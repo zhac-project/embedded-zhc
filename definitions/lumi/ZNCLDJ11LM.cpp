@@ -13,7 +13,7 @@
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasic,
+    &::zhc::lumi::kFzLumiBasicVoltage,   // lumi_basic: tag 1 voltage only (no meta.battery)
     &::zhc::lumi::kFzLumiCurtainPosition,
     &::zhc::lumi::kFzLumiCoverLift,
 };
@@ -25,7 +25,6 @@ const TzConverter* const kTz[] = {
 constexpr const char* kModels[] = { "lumi.curtain" };
 constexpr const char* kMotorStates[] = { "stopped", "opening", "closing" };
 constexpr Expose kExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},

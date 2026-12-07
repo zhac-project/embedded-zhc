@@ -13,7 +13,7 @@
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasic,
+    &::zhc::lumi::kFzLumiBasicVoltage,   // lumi_basic: tag 1 voltage only (no meta.battery)
     &::zhc::lumi::kFzLumiCurtainPosition,
     &::zhc::lumi::kFzLumiCoverLift,
     &::zhc::lumi::kFzLumiCurtainStatus,

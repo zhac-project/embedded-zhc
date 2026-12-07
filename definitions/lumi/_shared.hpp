@@ -46,17 +46,22 @@ extern const FzConverter kFzLumiBasic;
 //                is) and 152 power, as z2m numericAttributes2Payload.
 //   min_mv / max_mv — tag 1's battery % on this linear curve (z2m
 //                meta.battery.voltageToPercentage {min, max}); 0 = 2850-3000.
+//   tag1_voltage_only — tag 1 is `voltage` only, no `battery` (z2m adds the % only
+//                for a model with meta.battery: the curtain motors have none).
 struct LumiBasicOpts {
     bool          energy;
     const char*   tag100_key;
     bool          meter = false;
     std::uint16_t min_mv = 0;
     std::uint16_t max_mv = 0;
+    bool          tag1_voltage_only = false;
 };
 // Wall switches with an MI-struct energy counter (QBKG11LM).
 extern const FzConverter kFzLumiBasicEnergy;
 // The MI-struct electricity meter: energy + the meter tags (LLKZMK11LM lumi_basic).
 extern const FzConverter kFzLumiBasicMeter;
+// lumi_basic with tag 1 as voltage only (the curtain motors: no meta.battery).
+extern const FzConverter kFzLumiBasicVoltage;
 
 // Decode a `genMultistateInput` 0x0055 presentValue report into an
 // `action` string. The raw→label map is supplied per device via the

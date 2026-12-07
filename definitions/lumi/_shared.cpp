@@ -303,7 +303,7 @@ bool fz_lumi_basic(const DecodedMessage& msg,
             voltage.u = kv.value.u;
             out.put("voltage", voltage);
             emitted_anything = true;
-            if (opts && opts->meter) continue;
+            if (opts && (opts->meter || opts->tag1_voltage_only)) continue;
 
             Value battery{}; battery.type = ValueType::Uint;
             if (opts && opts->max_mv > opts->min_mv) {
@@ -432,6 +432,25 @@ extern const FzConverter kFzLumiBasicMeter{
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_lumi_basic },
     .user_config       = &kLumiBasicMeterOpts,
+};
+
+namespace {
+constexpr LumiBasicOpts kLumiBasicVoltageOpts{ .energy = false, .tag100_key = nullptr, .tag1_voltage_only = true };
+}  // namespace
+
+extern const FzConverter kFzLumiBasicVoltage{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genBasic",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_lumi_basic },
+    .user_config       = &kLumiBasicVoltageOpts,
 };
 
 // ── Multistate action mapper ────────────────────────────────────────
@@ -3358,23 +3377,28 @@ bool fz_lumi_door_lock_report(const DecodedMessage& msg,
         // lock final status: hex digits 6-9 (bytes 3-4)
         const std::size_t n = to_hex(*v, hex, sizeof(hex));
         const int c = hex_at(hex, n, 6, 4);
-        struct Row { std::initializer_list<int> commands; unsigned action; const char* state; const char* reverse; };
+        // state / reverse: z2m "UNLOCK" / "LOCK" under e.binary(name, STATE, "UNLOCK", "LOCK"),
+        // so published as the binary's value: true = UNLOCK (value_on), false = LOCK.
+        struct Row { std::initializer_list<int> commands; unsigned action; bool state_unlock; bool reverse_unlock; };
         const Row rows[] = {
-            {{0x0301, 0x0341}, 4, "UNLOCK", "UNLOCK"},
-            {{0x0311, 0x0351}, 4, "LOCK", "UNLOCK"},
-            {{0x0205, 0x0245}, 3, "UNLOCK", "LOCK"},
-            {{0x0215, 0x0255, 0x1355}, 3, "LOCK", "LOCK"},
-            {{0x0111, 0x1351, 0x1451}, 5, "LOCK", "UNLOCK"},
-            {{0x0B00, 0x0640, 0x0600}, 12, "UNLOCK", "UNLOCK"},
-            {{0x0C00, 0x2300, 0x0540, 0x0440}, 11, "UNLOCK", "UNLOCK"},
-            {{0x2400, 0x2401}, 17, "UNLOCK", "UNLOCK"},
+            {{0x0301, 0x0341}, 4, true, true},
+            {{0x0311, 0x0351}, 4, false, true},
+            {{0x0205, 0x0245}, 3, true, false},
+            {{0x0215, 0x0255, 0x1355}, 3, false, false},
+            {{0x0111, 0x1351, 0x1451}, 5, false, true},
+            {{0x0B00, 0x0640, 0x0600}, 12, true, true},
+            {{0x0C00, 0x2300, 0x0540, 0x0440}, 11, true, true},
+            {{0x2400, 0x2401}, 17, true, true},
         };
         for (const Row& r : rows) {
             for (int k : r.commands) {
                 if (k != c) continue;
                 put_str(out, "action", lock_status(r.action));
-                put_str(out, "state", r.state);
-                return put_str(out, "reverse", r.reverse);
+                Value b{}; b.type = ValueType::Bool;
+                b.b = r.state_unlock;
+                out.put("state", b);
+                b.b = r.reverse_unlock;
+                return out.put("reverse", b);
             }
         }
         return false;
@@ -3394,13 +3418,9 @@ bool fz_lumi_door_lock_report(const DecodedMessage& msg,
         }
         return type == 0x00 && put_str(out, "action", lock_status(13));
     }
-    if (const Value* v = msg.payload.find("65281"); v && v->type == ValueType::BytesRef && !v->bytes.empty()) {
-        // password added / deleted: hex 18-19 command, 12-13 user id
-        const std::size_t n = to_hex(*v, hex, sizeof(hex));
-        const int command = hex_at(hex, n, 18, 2);
-        return command >= 0 && put_str(out, "action", lock_status(6u + static_cast<unsigned>(command))) &&
-               put_count(out, "action_user", hex_at(hex, n, 12, 2));
-    }
+    // 65281 (password added / deleted): not decoded. z2m reads it as a string at hex
+    // 18-19 / 12-13, but herdsman parses 0xFF01 as an MI struct, so z2m's Buffer.from
+    // throws and nothing is published; the offsets have no traceable source.
     if (const Value* v = msg.payload.find("65522"); v && v->type == ValueType::BytesRef && !v->bytes.empty()) {
         // language: hex 6-7. z2m compares that pair with "2", which never matches
         // ("02"), so it always reports chinese; 2 here is english.

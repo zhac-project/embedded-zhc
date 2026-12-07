@@ -3,8 +3,8 @@
 // Tier 3: Aqara ZNMS12LM door lock S2.
 // z2m-source: lumi.ts #ZNMS12LM (lumi.lock.acn02).
 // z2m: lumi_basic (battery % on meta {min 3000, max 4200} mV), lumi_door_lock_report
-// (0xFFF6 status → action / state / reverse, open / failed / bell / users /
-// language) and lumi_door_lock_low_battery (genPowerCfg batteryAlarmMask → battery_low).
+// (0xFFF6 status → action / state / reverse, open / failed / bell / language; the
+// 0xFF01 users branch is not decoded, see the lock converter) and lumi_door_lock_low_battery (genPowerCfg batteryAlarmMask → battery_low).
 #include <iterator>
 
 #include "definitions/_generic/_shared.hpp"
@@ -33,14 +33,16 @@ constexpr FzConverter kFzLowBattery = ::zhc::generic::zcl_attr_fz("genPowerCfg",
 
 const FzConverter* const kFz[] = { &kFzBasic, &::zhc::lumi::kFzLumiDoorLockReport, &kFzLowBattery };
 constexpr const char* kModels[] = { "lumi.lock.acn02" };
-// state / reverse publish z2m's binary values, "UNLOCK" (on) / "LOCK" (off).
+// state / reverse: z2m's binary values "UNLOCK" (value_on) / "LOCK" (value_off), published
+// as the binary true / false (the hub's binary convention, HA payload_on "1").
 constexpr Expose kExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, "Empty battery indicator", nullptr, 0,
      ExposeCategory::Diagnostic},
-    {"state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"reverse", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Binary, Access::State, nullptr, "true = unlocked (z2m UNLOCK), false = locked", nullptr, 0},
+    {"reverse", ExposeType::Binary, Access::State, nullptr,
+     "true = reverse lock off (z2m UNLOCK), false = reverse locked", nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::lumi::kLumiLockActions,
      std::size(::zhc::lumi::kLumiLockActions)},
 };

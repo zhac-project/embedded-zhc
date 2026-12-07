@@ -1730,6 +1730,13 @@ bool has_bind(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluste
         if (d.bindings[i].endpoint == ep && d.bindings[i].cluster_id == cluster) return true;
     return false;
 }
+// The bind row exists and is one of the last `bindings_optional_count` (optional) rows.
+bool optional_bind(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster) {
+    for (std::uint8_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].endpoint == ep && d.bindings[i].cluster_id == cluster)
+            return i + d.bindings_optional_count >= d.bindings_count;
+    return false;
+}
 const ReportingSpec* find_report(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster,
                                  std::uint16_t attr) {
     for (std::uint8_t i = 0; i < d.reports_count; ++i) {
@@ -2388,12 +2395,14 @@ void w1_t4_fix1() {
     }
 
     // N1 (W1-T3 re-review): DS-K02D's cover endpoint is assumed to be 1, so the lift row is
-    // optional and there is no bind (W1-T2 pattern): a refusal cannot abort configure.
+    // optional (W1-T2 pattern): a refusal cannot abort configure. W1-T5 fix 1: the
+    // closuresWindowCovering bind z2m makes is back, as an optional bind row.
     {
         const PreparedDefinition& ds = def_for("lumi.switch.aeu003", "LUMI");
         const ReportingSpec* lift = find_report(ds, 1, 0x0102, 0x0008);
-        check(!has_bind(ds, 1, 0x0102) && lift && (lift->flags & kReportFlagOptional),
-              "DS-K02D lift report optional, no closuresWindowCovering bind");
+        check(optional_bind(ds, 1, 0x0102) && optional_bind(ds, 1, 0x0702) && lift && (lift->flags & kReportFlagOptional) &&
+                  optional_bind(ds, 3, 0x0012) == false && has_bind(ds, 3, 0x0012),
+              "DS-K02D lift report optional, closuresWindowCovering / seMetering binds optional");
     }
 }
 
@@ -2484,12 +2493,11 @@ void w1_t3_fix1() {
 // identify (no genIdentify writer); ZNMS11LM state / reverse (z2m exposes them,
 // but its converter never publishes them for this model); ZNCLDJ01LM / C200
 // automatic_calibration (z2m's multi-step calibration with waits and polling);
-// SRTS-A01 schedule_settings (text schedule codec); ZNCWWSQ01LM schedule (list of
-// objects); WT-A03E system_mode, sensor, external_temperature_input / _problem,
-// preset_*_temperature, weekly_schedule_*, save / clear_schedule,
-// schedule_upload_status (the W600's stateful multi-write extends). Write-deferred
-// keys are listed read-only (S): ZNYB01LM night_light_mode, SRTS-A01 sensor,
-// UT-A01E ntc_sensor_type, ZNCJMB14LM switch_N_icon / switch_N_text.
+// ZNCWWSQ01LM schedule (list of objects); WT-A03E external_temperature_input,
+// weekly_schedule_*, save / clear_schedule, schedule_upload_status (multi-frame /
+// OTA-upload extends). Write-deferred keys are listed read-only (S): ZNYB01LM
+// night_light_mode, SRTS-A01 sensor, UT-A01E ntc_sensor_type, WT-A03E system_mode /
+// sensor (several frames each).
 const Switch kDevicesT5[] = {
     {"lumi.vibration.agl002", "DWZTCGQ11LM", {{"battery", S}, {"voltage", S}, {"device_mode", SS}, {"door_window_type", SS}, {"sensitivity", SS}, {"report_interval", SS}, {"orientation_detection", SS}, {"movement_detection", SS}, {"fall_detection", SS}, {"vibration_detection", SS}, {"triple_tap_detection", SS}, {"orientation", S}, {"contact", S}, {"device_posture", S}, {"action", S}}},
     {"lumi.light.acn036", "SSWQDYH02", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"on_transition_time", SS}, {"off_transition_time", SS}, {"on_level", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"min_brightness", SS}, {"max_brightness", SS}}},
@@ -2506,11 +2514,11 @@ const Switch kDevicesT5[] = {
     {"lumi.curtain.vagl02", "ZNGZDJ16LM", {{"state", SS}, {"position", SS}, {"running", S}}},
     {"lumi.curtain.acn04", "ZNCLDJ01LM", {{"limits_calibration", W}, {"state", SS}, {"position", SS}, {"curtain_speed", SS}, {"manual_open_close", SS}, {"adaptive_pulling_speed", SS}, {"manual_stop", SS}, {"reverse_direction", SS}, {"status", S}, {"last_manual_operation", S}, {"curtain_position", S}, {"traverse_time", S}, {"calibration_status", S}, {"calibrated", S}, {"identify_beep", SS}}},
     {"lumi.curtain.acn018", "C200", {{"limits_calibration", W}, {"state", SS}, {"position", SS}, {"curtain_speed", SS}, {"manual_open_close", SS}, {"adaptive_pulling_speed", SS}, {"manual_stop", SS}, {"reverse_direction", SS}, {"status", S}, {"last_manual_operation", S}, {"curtain_position", S}, {"traverse_time", S}, {"calibration_status", S}, {"calibrated", S}, {"identify_beep", SS}}},
-    {"lumi.switch.n4acn4", "ZNCJMB14LM", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"standby_enabled", SS}, {"theme", SS}, {"beep_volume", SS}, {"lcd_brightness", SS}, {"language", SS}, {"screen_saver_style", SS}, {"standby_time", SS}, {"font_size", SS}, {"lcd_auto_brightness_enabled", SS}, {"homepage", SS}, {"screen_saver_enabled", SS}, {"standby_lcd_brightness", SS}, {"available_switches", SS}, {"switch_1_icon", S}, {"switch_1_text", S}, {"switch_2_icon", S}, {"switch_2_text", S}, {"switch_3_icon", S}, {"switch_3_text", S}}},
-    {"lumi.airrtc.agl001", "SRTS-A01", {{"setup", S}, {"occupied_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", SS}, {"preset", SS}, {"sensor", S}, {"external_temperature_input", SS}, {"calibrated", S}, {"calibrate", SS}, {"child_lock", SS}, {"window_detection", SS}, {"window_open", S}, {"valve_detection", SS}, {"valve_alarm", S}, {"away_preset_temperature", SS}, {"voltage", S}, {"battery", S}, {"power_outage_count", S}, {"device_temperature", S}, {"schedule", SS}}},
+    {"lumi.switch.n4acn4", "ZNCJMB14LM", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"standby_enabled", SS}, {"theme", SS}, {"beep_volume", SS}, {"lcd_brightness", SS}, {"language", SS}, {"screen_saver_style", SS}, {"standby_time", SS}, {"font_size", SS}, {"lcd_auto_brightness_enabled", SS}, {"homepage", SS}, {"screen_saver_enabled", SS}, {"standby_lcd_brightness", SS}, {"available_switches", SS}, {"switch_1_icon", SS}, {"switch_1_text", SS}, {"switch_2_icon", SS}, {"switch_2_text", SS}, {"switch_3_icon", SS}, {"switch_3_text", SS}}},
+    {"lumi.airrtc.agl001", "SRTS-A01", {{"setup", S}, {"occupied_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", SS}, {"preset", SS}, {"sensor", S}, {"external_temperature_input", SS}, {"calibrated", S}, {"calibrate", SS}, {"child_lock", SS}, {"window_detection", SS}, {"window_open", S}, {"valve_detection", SS}, {"valve_alarm", S}, {"away_preset_temperature", SS}, {"voltage", S}, {"battery", S}, {"power_outage_count", S}, {"device_temperature", S}, {"schedule", SS}, {"schedule_settings", SS}}},
     {"aqara.feeder.acn001", "ZNCWWSQ01LM", {{"feed", SS}, {"feeding_source", S}, {"feeding_size", S}, {"portions_per_day", S}, {"weight_per_day", S}, {"error", S}, {"led_indicator", SS}, {"child_lock", SS}, {"mode", SS}, {"serving_size", SS}, {"portion_weight", SS}}},
     {"lumi.valve.agl001", "VC-X01D", {{"state", SS}, {"battery", S}}},
-    {"lumi.airrtc.aeu005", "WT-A03E", {{"battery", S}, {"voltage", S}, {"valve_alarm", S}, {"window_open", S}, {"local_temperature", S}, {"local_temperature_calibration", SS}, {"occupied_heating_setpoint", SS}, {"running_state", S}, {"preset", SS}, {"temperature_setpoint_hold_duration", SS}, {"override_active", S}, {"local_temperature_internal", S}, {"calibrate", W}, {"calibrated", S}, {"temperature_control_abnormal_notification", SS}, {"display_flip", SS}, {"window_detection", SS}, {"child_lock", SS}, {"anti_freeze_temperature", SS}, {"position", S}}},
+    {"lumi.airrtc.aeu005", "WT-A03E", {{"battery", S}, {"voltage", S}, {"valve_alarm", S}, {"window_open", S}, {"local_temperature", S}, {"local_temperature_calibration", SS}, {"occupied_heating_setpoint", SS}, {"running_state", S}, {"preset", SS}, {"temperature_setpoint_hold_duration", SS}, {"override_active", S}, {"local_temperature_internal", S}, {"calibrate", W}, {"calibrated", S}, {"temperature_control_abnormal_notification", SS}, {"display_flip", SS}, {"window_detection", SS}, {"child_lock", SS}, {"anti_freeze_temperature", SS}, {"position", S}, {"system_mode", S}, {"sensor", S}, {"external_temperature_problem", S}, {"preset_home_temperature", SS}, {"preset_away_temperature", SS}, {"preset_sleep_temperature", SS}, {"preset_vacation_temperature", SS}, {"preset_wind_down_temperature", SS}}},
     {"lumi.airrtc.aeu001", "UT-A01E", {{"power", S}, {"energy", S}, {"local_temperature", S}, {"local_temperature_calibration", SS}, {"occupied_heating_setpoint", SS}, {"system_mode", SS}, {"running_state", S}, {"temperature_setpoint_hold", SS}, {"temperature_setpoint_hold_duration", SS}, {"max_heat_setpoint_limit", SS}, {"min_heat_setpoint_limit", SS}, {"preset", SS}, {"state", S}, {"humidity", S}, {"sensor", SS}, {"ntc_sensor_type", S}, {"ntc_r25", SS}, {"ntc_beta", SS}, {"window_detection", SS}, {"power_outage_memory", SS}, {"child_lock", SS}, {"hysteresis", SS}}},
     {"lumi.light.acn037", "GDSD12LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_temp_startup", SS}, {"effect", W}, {"power_on_behavior", SS}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}}},
 };
@@ -2745,10 +2753,11 @@ void w1_t5_locks() {
     const DispatchResult b = status(d12, {0x00, 0x00, 0x00, 0x01, 0x11});
     const DispatchResult c = status(d13, {0x00, 0x00, 0x00, 0x02, 0x55});
     const DispatchResult e = status(d13, {0x00, 0x00, 0x00, 0x24, 0x01});
-    check(r_str(a, "action", "reverse_lock_cancel") && r_str(a, "state", "UNLOCK") && r_str(a, "reverse", "UNLOCK") &&
-              r_str(b, "action", "locked") && r_str(b, "state", "LOCK") && r_str(b, "reverse", "UNLOCK") &&
-              r_str(c, "action", "reverse_lock") && r_str(c, "state", "LOCK") && r_str(c, "reverse", "LOCK") &&
-              r_str(e, "action", "door_closed") && r_str(e, "state", "UNLOCK"),
+    // state / reverse are binary exposes, z2m value_on "UNLOCK", value_off "LOCK": published as booleans.
+    check(r_str(a, "action", "reverse_lock_cancel") && r_bool(a, "state", true) && r_bool(a, "reverse", true) &&
+              r_str(b, "action", "locked") && r_bool(b, "state", false) && r_bool(b, "reverse", true) &&
+              r_str(c, "action", "reverse_lock") && r_bool(c, "state", false) && r_bool(c, "reverse", false) &&
+              r_str(e, "action", "door_closed") && r_bool(e, "state", true),
           "ZNMS12LM / ZNMS13LM lock status");
     // 0xFF10 opened by finger / password, 0xFF11 failed / bell (strings).
     auto attr_str = [](const PreparedDefinition& d, std::uint16_t attr, std::initializer_list<std::uint8_t> s) {
@@ -3130,6 +3139,160 @@ void w1_t5_climate() {
     }
 }
 
+// W1-T5 fix round 1 (w1_t5-review.md I1 / I2 + controller rulings).
+std::vector<std::pair<const char*, const char*>> g_states;
+bool fake_states(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    for (const auto& [k, v] : g_states)
+        if (std::strcmp(k, key) == 0) { std::snprintf(out, cap, "%s", v); return true; }
+    return false;
+}
+Encoded encode_states(const PreparedDefinition& d, const char* key, const Value& v,
+                      std::vector<std::pair<const char*, const char*>> states) {
+    g_states = std::move(states);
+    RuntimeContext ctx{};
+    ctx.state_text = &fake_states;
+    const Encoded e = encode(d, key, v, &ctx);
+    g_states.clear();
+    return e;
+}
+DispatchResult dispatch_states(const PreparedDefinition& d, const Report& r,
+                               std::vector<std::pair<const char*, const char*>> states, std::uint8_t ep = 1) {
+    g_states = std::move(states);
+    RuntimeContext& ctx = test_ctx();
+    ctx.state_text = &fake_states;
+    const DispatchResult res = dispatch_in(ctx, d, 0xFCC0, ep, r.span());
+    g_states.clear();
+    return res;
+}
+
+void w1_t5_fix1() {
+    std::printf("W1-T5 fix 1: SRTS-A01 schedule, W600 read side, panel S1 texts, curtain battery, locks\n");
+    // I1 SRTS-A01 schedule_settings: lumi_trv 0x0276, trv.decodeSchedule / stringifySchedule
+    // and parseSchedule / validateSchedule / encodeSchedule (one octet-string write).
+    {
+        const PreparedDefinition& d = def_for("lumi.airrtc.agl001", "LUMI");
+        const char* week = "mon,tue,wed,thu,fri|6:00,21.0|8:00,16.0|18:00,21.5|23:00,16.0";
+        const char* weekend = "sat,sun|22:00,18.0|6:00,20.0|8:00,17.5|20:00,21.0";
+        const DispatchResult r = t3_manu(d, 0x0276, 0x41, {0x1A, 0x04, 0x3E, 0x01, 0x68, 0x00, 0x00, 0x08, 0x34, 0x01, 0xE0,
+                                                           0x00, 0x00, 0x06, 0x40, 0x04, 0x38, 0x00, 0x00, 0x08, 0x66,
+                                                           0x05, 0x64, 0x00, 0x00, 0x06, 0x40});
+        const DispatchResult n = t3_manu(d, 0x0276, 0x41, {0x1A, 0x04, 0xC0, 0x05, 0x28, 0x00, 0x00, 0x07, 0x08, 0x81, 0x68,
+                                                           0x00, 0x00, 0x07, 0xD0, 0x01, 0xE0, 0x00, 0x00, 0x06, 0xD6,
+                                                           0x04, 0xB0, 0x00, 0x00, 0x08, 0x34});
+        check(r_str(r, "schedule_settings", week) && r_str(n, "schedule_settings", weekend) &&
+                  !t3_manu(d, 0x0276, 0x41, {0x00}).merged.find("schedule_settings"),
+              "SRTS-A01 schedule_settings read (next-day flag masked, empty buffer ignored)");
+        check(is_manu_bytes(encode(d, "schedule_settings", str(week)), 0x0276, 0x41,
+                            {0x1A, 0x04, 0x3E, 0x01, 0x68, 0x00, 0x00, 0x08, 0x34, 0x01, 0xE0, 0x00, 0x00, 0x06, 0x40,
+                             0x04, 0x38, 0x00, 0x00, 0x08, 0x66, 0x05, 0x64, 0x00, 0x00, 0x06, 0x40}) &&
+                  is_manu_bytes(encode(d, "schedule_settings", str(weekend)), 0x0276, 0x41,
+                                {0x1A, 0x04, 0xC0, 0x05, 0x28, 0x00, 0x00, 0x07, 0x08, 0x81, 0x68, 0x00, 0x00, 0x07, 0xD0,
+                                 0x01, 0xE0, 0x00, 0x00, 0x06, 0xD6, 0x04, 0xB0, 0x00, 0x00, 0x08, 0x34}),
+              "SRTS-A01 schedule_settings write (next-day flag on the time after midnight)");
+        bool refused = true;
+        for (const char* bad : {"mon|6:00,21.0|6:30,16.0|18:00,21.5|23:00,16.0", "mon|6:00,21.0",
+                                "mon|6:00,31.0|8:00,16.0|18:00,21.5|23:00,16.0",
+                                "xyz|6:00,21.0|8:00,16.0|18:00,21.5|23:00,16.0",
+                                "mon|6:00,21.0|8:00,16.0|18:00,21.5|7:00,16.0", "mon|6:0x,21.0|8:00,16.0|18:00,21.5|23:00,16.0",
+                                "mon|24:00,21.0|8:00,16.0|18:00,21.5|23:00,16.0"})
+            if (encode(d, "schedule_settings", str(bad)).ok) { std::printf("  accepted %s\n", bad); refused = false; }
+        check(refused, "SRTS-A01 schedule_settings: validateSchedule's refusals");
+    }
+    // I1 WT-A03E read side: sensor (0x0280, endpoint 1), external_temperature_problem
+    // (0x027E == 2), the preset temperature table (0x0317), system_mode (0x0271 + 0x027D).
+    {
+        const PreparedDefinition& d = def_for("lumi.airrtc.aeu005", "LUMI");
+        Report s2(0x115F); s2.u8(0x0280, 0x20, 1);
+        check(r_str(t3_manu(d, 0x0280, 0x20, {0x01}), "sensor", "external") &&
+                  r_str(t3_manu(d, 0x0280, 0x20, {0x00}), "sensor", "internal") &&
+                  !dispatch(d, 0xFCC0, 2, s2.span()).merged.find("sensor") &&
+                  r_bool(t3_manu(d, 0x027E, 0x20, {0x02}), "external_temperature_problem", true) &&
+                  r_bool(t3_manu(d, 0x027E, 0x20, {0x01}), "external_temperature_problem", false),
+              "WT-A03E sensor / external_temperature_problem");
+        const DispatchResult p = t3_manu(d, 0x0317, 0x41, {0x1A, 0x05, 0x01, 0x00, 0x00, 0xD0, 0x07, 0x02, 0x00, 0x00, 0xDC,
+                                                           0x05, 0x03, 0x00, 0x00, 0x08, 0x07, 0x05, 0x00, 0x00, 0xF4, 0x01,
+                                                           0x06, 0x00, 0x00, 0x34, 0x08});
+        check(approx(r_float(p, "preset_home_temperature"), 20) && approx(r_float(p, "preset_away_temperature"), 15) &&
+                  approx(r_float(p, "preset_sleep_temperature"), 18) &&
+                  approx(r_float(p, "preset_vacation_temperature"), 5) &&
+                  approx(r_float(p, "preset_wind_down_temperature"), 21),
+              "WT-A03E preset temperature table read");
+        const std::vector<std::pair<const char*, const char*>> others = {
+            {"preset_away_temperature", "15"}, {"preset_sleep_temperature", "18"},
+            {"preset_vacation_temperature", "5"}, {"preset_wind_down_temperature", "21"}};
+        check(is_manu_bytes(encode_states(d, "preset_home_temperature", real(22.5f), others), 0x0317, 0x41,
+                            {0x1A, 0x05, 0x01, 0x00, 0x00, 0xCA, 0x08, 0x02, 0x00, 0x00, 0xDC, 0x05, 0x03, 0x00, 0x00,
+                             0x08, 0x07, 0x05, 0x00, 0x00, 0xF4, 0x01, 0x06, 0x00, 0x00, 0x34, 0x08}) &&
+                  !encode_states(d, "preset_home_temperature", real(22.3f), others).ok &&
+                  !encode_states(d, "preset_home_temperature", real(31.0f), others).ok &&
+                  !encode_states(d, "preset_home_temperature", real(22.5f), {{"preset_away_temperature", "15"}}).ok,
+              "WT-A03E preset temperature table write (the other four from the kept state, 0.5 °C steps)");
+        Report au(0x115F); au.u8(0x0271, 0x20, 1).u8(0x027D, 0x20, 1);
+        Report he(0x115F); he.u8(0x0271, 0x20, 1).u8(0x027D, 0x20, 0);
+        Report of(0x115F); of.u8(0x0271, 0x20, 0);
+        Report on(0x115F); on.u8(0x0271, 0x20, 1);
+        Report sc(0x115F); sc.u8(0x027D, 0x20, 1);
+        const DispatchResult a = dispatch(d, 0xFCC0, 1, au.span());
+        const DispatchResult h = dispatch(d, 0xFCC0, 1, he.span());
+        const DispatchResult o = dispatch(d, 0xFCC0, 1, of.span());
+        check(r_str(a, "system_mode", "auto") && r_str(a, "schedule", "ON") && r_str(h, "system_mode", "heat") &&
+                  r_str(h, "schedule", "OFF") && r_str(o, "system_mode", "off") && r_str(o, "schedule", "OFF") &&
+                  r_bool(o, "override_active", false) && r_str(o, "running_state", "idle"),
+              "WT-A03E system_mode from 0x0271 + 0x027D");
+        check(r_str(dispatch_states(d, on, {{"schedule", "ON"}}), "system_mode", "auto") &&
+                  r_str(dispatch_states(d, on, {{"schedule", "OFF"}}), "system_mode", "heat") &&
+                  !dispatch(d, 0xFCC0, 1, on.span()).merged.find("system_mode") &&
+                  r_str(dispatch_states(d, sc, {{"system_mode", "heat"}}), "system_mode", "auto") &&
+                  r_str(dispatch_states(d, sc, {{"system_mode", "off"}}), "schedule", "OFF"),
+              "WT-A03E system_mode: the missing half from the kept state");
+        check(reads(d, 0xFCC0, 0x0280, 0x115F) && reads(d, 0xFCC0, 0x027E, 0x115F) && reads(d, 0xFCC0, 0x0317, 0x115F),
+              "WT-A03E configure reads sensor source / status / preset table");
+    }
+    // I1 ZNCJMB14LM switch_N_icon / switch_N_text: one 0x0223+N-1 write each, the other
+    // half from the kept state (z2m switch_N_text_icon: icon 1 / text "" when not given).
+    {
+        const PreparedDefinition& d = def_for("lumi.switch.n4acn4", "LUMI");
+        check(is_manu_bytes(encode_state(d, "switch_1_icon", str("3"), "switch_1_text", "AB"), 0x0223, 0x41,
+                            {0x03, 0x03, 'A', 'B'}) &&
+                  is_manu_bytes(encode_state(d, "switch_2_text", str("Hall"), "switch_2_icon", "5"), 0x0224, 0x41,
+                                {0x05, 0x05, 'H', 'a', 'l', 'l'}) &&
+                  is_manu_bytes(encode(d, "switch_3_text", str("X")), 0x0225, 0x41, {0x02, 0x01, 'X'}) &&
+                  is_manu_bytes(encode(d, "switch_1_icon", str("2")), 0x0223, 0x41, {0x01, 0x02}) &&
+                  !encode(d, "switch_1_icon", str("12")).ok,
+              "ZNCJMB14LM switch_N_icon / switch_N_text writes");
+    }
+    // I2: lumi_basic tag 1 is voltage only on the curtain motors (no meta.battery);
+    // ZNCLDJ12LM's battery is MI tag 101, whatever the record order.
+    for (const char* zm : {"lumi.curtain", "lumi.curtain.hagl07", "lumi.curtain.aq2", "lumi.curtain.vagl02"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        const DispatchResult r = t3_mi(d, {0x01, 0x21, 0xB8, 0x0B});
+        if (!approx(r_float(r, "voltage"), 3000) || r.merged.find("battery") || has_expose(d, "battery")) {
+            std::printf("  %s\n", d.model); check(false, "curtain: MI tag 1 voltage, no battery");
+        }
+    }
+    {
+        const PreparedDefinition& d = def_for("lumi.curtain.hagl04", "LUMI");
+        const DispatchResult a = t3_mi(d, {0x01, 0x21, 0xB8, 0x0B, 0x65, 0x20, 0x50});
+        const DispatchResult b = t3_mi(d, {0x65, 0x20, 0x50, 0x01, 0x21, 0xB8, 0x0B});
+        check(approx(r_float(a, "battery"), 80) && approx(r_float(a, "voltage"), 3000) && approx(r_float(b, "battery"), 80),
+              "ZNCLDJ12LM battery = MI tag 101 with tag 1 in the same struct");
+    }
+    // Ruling: the ZNMS12LM / ZNMS13LM 0xFF01 string decode has no z2m source (herdsman
+    // reads 65281 as an MI struct there): nothing published.
+    {
+        const PreparedDefinition& d12 = def_for("lumi.lock.acn02", "LUMI");
+        Report r; r.v.insert(r.v.end(), {0x01, 0xFF, 0x42, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x01});
+        check(!dispatch(d12, 0x0101, 1, r.span()).merged.find("action"), "ZNMS12LM: no 0xFF01 lock action");
+    }
+    // M8: UT-A01E setpoint limits round to 0.5 °C (tz.thermostat_min / max_heat_setpoint_limit).
+    {
+        const PreparedDefinition& d = def_for("lumi.airrtc.aeu001", "LUMI");
+        check(is_write(encode(d, "min_heat_setpoint_limit", real(10.3f)), 0x0201, 0x0015, 0x29, 1050) &&
+                  is_write(encode(d, "max_heat_setpoint_limit", real(25.2f)), 0x0201, 0x0016, 0x29, 2500),
+              "UT-A01E setpoint limits rounded to 0.5 °C");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -3181,6 +3344,7 @@ int main() {
     w1_t5_sensors_lights();
     w1_t5_panel_feeder();
     w1_t5_climate();
+    w1_t5_fix1();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

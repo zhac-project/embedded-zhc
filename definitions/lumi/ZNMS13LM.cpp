@@ -3,7 +3,8 @@
 // Tier 3: Aqara ZNMS13LM door lock S2 Pro.
 // z2m-source: lumi.ts #ZNMS13LM (lumi.lock.acn03).
 // z2m: lumi_door_lock_report only (no lumi_basic): 0xFFF6 status → action / state /
-// reverse ("UNLOCK" / "LOCK"), open / failed / bell / users / language → action.
+// reverse (binary: true = UNLOCK), open / failed / bell / language → action. The 0xFF01
+// users branch has no traceable source (herdsman reads 0xFF01 as an MI struct): not decoded.
 // lumi.lock.acn01 is not a z2m model; kept as it was.
 #include <iterator>
 
@@ -13,8 +14,9 @@ namespace {
 const FzConverter* const kFz[] = { &::zhc::lumi::kFzLumiDoorLockReport };
 constexpr const char* kModels[] = { "lumi.lock.acn01", "lumi.lock.acn03" };
 constexpr Expose kExposes[] = {
-    {"state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"reverse", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Binary, Access::State, nullptr, "true = unlocked (z2m UNLOCK), false = locked", nullptr, 0},
+    {"reverse", ExposeType::Binary, Access::State, nullptr,
+     "true = reverse lock off (z2m UNLOCK), false = reverse locked", nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::lumi::kLumiLockActions,
      std::size(::zhc::lumi::kLumiLockActions)},
 };

@@ -15,11 +15,17 @@
 // frame (Lumi header, the virtual sensor's id, 0x0055, the value x 100 as a
 // big-endian float), only while sensor is external (the hub's kept state, z2m
 // meta.state). configure reads 0x040A and genPowerCfg batteryVoltage.
-// Deferred: schedule_settings (z2m's text schedule codec), the sensor write (two
-// 0xFFF2 frames carrying the device's IEEE address and the time), identify.
+// schedule_settings: 0x0276 octet string <-> z2m's text
+// "days|H:MM,temp|H:MM,temp|H:MM,temp|H:MM,temp" (trv.decodeSchedule / stringifySchedule,
+// parseSchedule / validateSchedule / encodeSchedule; one write).
+// Deferred: the sensor write (two 0xFFF2 frames carrying the device's IEEE address and
+// the time), identify.
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <string_view>
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
@@ -124,17 +130,145 @@ constexpr TzConverter kTzExternalTemperature{
     .key = "external_temperature_input", .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
     .fn = tz_external_temperature, .user_config = nullptr};
 
+// ── schedule_settings (trv schedule codec, lib/lumi.ts) ────────────────
+constexpr const char* kDays[] = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"};
+constexpr std::size_t kScheduleBytes = 26;   // 0x04, days, 4 x [time BE, 00 00, temperature BE]
+
+// trv.decodeSchedule + stringifySchedule. An empty buffer (the first message after
+// pairing) or a short one (z2m's reads throw) publishes nothing.
+bool fz_schedule(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("630");   // 0x0276
+    if (!v || v->type != ValueType::BytesRef || v->bytes.size() < kScheduleBytes) return false;
+    const auto b = v->bytes;
+    char text[128];
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < std::size(kDays); ++i)
+        if ((b[1] >> (i + 1)) & 1)
+            n += static_cast<std::size_t>(std::snprintf(text + n, sizeof(text) - n, "%s%s", n ? "," : "", kDays[i]));
+    for (std::size_t e = 0; e < 4; ++e) {
+        const std::size_t o = 2 + e * 6;
+        const unsigned t = ((unsigned(b[o]) << 8) | b[o + 1]) & 0x7FFF;   // next-day flag masked
+        const unsigned c = (unsigned(b[o + 4]) << 8) | b[o + 5];          // 0.01 °C
+        // JS String(c / 100), with ".0" added to a whole number.
+        n += static_cast<std::size_t>(
+            c % 100 == 0  ? std::snprintf(text + n, sizeof(text) - n, "|%u:%02u,%u.0", t / 60, t % 60, c / 100)
+            : c % 10 == 0 ? std::snprintf(text + n, sizeof(text) - n, "|%u:%02u,%u.%u", t / 60, t % 60, c / 100, c % 100 / 10)
+                          : std::snprintf(text + n, sizeof(text) - n, "|%u:%02u,%u.%02u", t / 60, t % 60, c / 100, c % 100));
+    }
+    const char* s = ctx.alloc_str(text, n);
+    if (!s) return false;
+    Value o{}; o.type = ValueType::StringRef; o.str = s;
+    return out.put("schedule_settings", o);
+}
+constexpr FzConverter kFzSchedule{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "manuSpecificLumi",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_schedule },
+    .user_config       = nullptr,
+};
+
+// parseTime: "H:MM" / "HH:M" (trimmed, 1-2 digits each), hours 0-23, minutes 0-59; -1 if not.
+int parse_time(std::string_view s) {
+    while (!s.empty() && s.front() == ' ') s.remove_prefix(1);
+    while (!s.empty() && s.back() == ' ') s.remove_suffix(1);
+    const std::size_t colon = s.find(':');
+    if (colon == std::string_view::npos || colon == 0 || colon > 2 || s.size() - colon - 1 < 1 || s.size() - colon - 1 > 2)
+        return -1;
+    int h = 0, m = 0;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (i == colon) continue;
+        if (s[i] < '0' || s[i] > '9') return -1;
+        (i < colon ? h : m) = (i < colon ? h : m) * 10 + (s[i] - '0');
+    }
+    return h <= 23 && m <= 59 ? h * 60 + m : -1;
+}
+// trv.parseSchedule + validateSchedule + encodeSchedule, then one octet-string write.
+bool tz_schedule(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                 std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (in.type != ValueType::StringRef || !in.str) return false;
+    std::string_view rest(in.str);
+    std::uint8_t sched[kScheduleBytes] = {0x04};
+    int times[4] = {};
+    std::size_t events = 0;
+    for (std::size_t frag = 0; ; ++frag) {
+        const std::size_t bar = rest.find('|');
+        const std::string_view f = rest.substr(0, bar);
+        if (frag == 0) {   // the days: validateDaySelection
+            for (std::string_view d = f;;) {
+                const std::size_t comma = d.find(',');
+                const std::string_view day = d.substr(0, comma);
+                std::size_t k = 0;
+                while (k < std::size(kDays) && day != kDays[k]) ++k;
+                if (k == std::size(kDays)) return false;
+                sched[1] = static_cast<std::uint8_t>(sched[1] | (1u << (k + 1)));
+                if (comma == std::string_view::npos) break;
+                d.remove_prefix(comma + 1);
+            }
+        } else {           // an event: parseTime + parseFloat, 5-30 °C
+            if (events == 4) return false;
+            const std::size_t comma = f.find(',');
+            if (comma == std::string_view::npos) return false;
+            const int t = parse_time(f.substr(0, comma));
+            char num[24] = {};
+            const std::string_view tv = f.substr(comma + 1, f.find(',', comma + 1) - comma - 1);
+            if (t < 0 || tv.empty() || tv.size() >= sizeof(num)) return false;
+            std::memcpy(num, tv.data(), tv.size());
+            char* end = nullptr;
+            const double temp = std::strtod(num, &end);
+            if (end == num || !(temp >= 5 && temp <= 30)) return false;
+            times[events] = t;
+            const std::size_t o = 2 + events * 6;
+            const bool next_day = events > 0 && t < times[events - 1];
+            const unsigned wire_t = static_cast<unsigned>(t) | (next_day ? 0x8000u : 0u);
+            const auto c = static_cast<unsigned>(temp * 100);   // writeUInt16BE truncates
+            sched[o] = std::uint8_t(wire_t >> 8); sched[o + 1] = std::uint8_t(wire_t);
+            sched[o + 4] = std::uint8_t(c >> 8);  sched[o + 5] = std::uint8_t(c);
+            ++events;
+        }
+        if (bar == std::string_view::npos) break;
+        rest.remove_prefix(bar + 1);
+    }
+    if (events != 4) return false;
+    // At least 1 h between events, at most 24 h from the first to the last.
+    int total = 0;
+    for (std::size_t e = 1; e < 4; ++e) {
+        const int d = times[e] < times[e - 1] ? 24 * 60 - times[e - 1] + times[e] : times[e] - times[e - 1];
+        if (d < 60) return false;
+        total += d;
+    }
+    if (total > 24 * 60) return false;
+    const std::uint8_t h[] = {0x14, 0x5F, 0x11, 0x00, 0x02, 0x76, 0x02, 0x41, std::uint8_t(kScheduleBytes)};
+    if (out.size() < sizeof(h) + kScheduleBytes) return false;
+    std::memcpy(out.data(), h, sizeof(h));
+    std::memcpy(out.data() + sizeof(h), sched, kScheduleBytes);
+    out_size = sizeof(h) + kScheduleBytes;
+    return true;
+}
+constexpr TzConverter kTzScheduleSettings{
+    .key = "schedule_settings", .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
+    .fn = tz_schedule, .user_config = nullptr};
+
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzBattery,
     &kFzStates,
     &kFzValveAlarm,
+    &kFzSchedule,
     &::zhc::lumi::kFzLumiHeartbeat,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &kTzSystemMode, &kTzPreset, &kTzWindowDetection, &kTzValveDetection, &kTzChildLock, &kTzAwayPreset,
-    &kTzSchedule, &kTzCalibrate, &kTzExternalTemperature,
+    &kTzSchedule, &kTzCalibrate, &kTzExternalTemperature, &kTzScheduleSettings,
 };
 constexpr const char* kModels[] = { "lumi.airrtc.agl001" };
 constexpr const char* kSystemModes[] = { "off", "heat" };
@@ -175,6 +309,8 @@ constexpr Expose kExposes[] = {
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"schedule", ExposeType::Binary, Access::StateSet, nullptr, "When enabled, the device will change its state based "
      "on your schedule settings", nullptr, 0},
+    {"schedule_settings", ExposeType::String, Access::StateSet, nullptr, "Allows schedule configuration", nullptr, 0,
+     ExposeCategory::Config},
 };
 
 // z2m configure: read the battery (0x040A) and genPowerCfg batteryVoltage.

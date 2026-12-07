@@ -12,8 +12,8 @@
 // false, energy: {divisor: 1000}}); lumiMultiClick per wireless button (0x0286
 // {true 2, false 1} on EP3 / EP4). configure (m.windowCovering configureReporting,
 // m.electricityMeter): report the lift percentage {1 s, MAX, 1} and currentSummDelivered
-// {10 s, MAX, 0.1 x 1000 = 100} on endpoint 1, both optional and unbound: z2m binds and
-// reports on the endpoints that carry the clusters, which are not known here.
+// {10 s, MAX, 0.1 x 1000 = 100} on endpoint 1, binds and reports all optional: z2m binds
+// and reports on the endpoints that carry the clusters, which are not known here.
 // z2m-source: lumi.ts #DS-K02D/DS-K02E (lumi.switch.aeu003)
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
@@ -101,12 +101,17 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {3, 0x0012},   // z2m also binds manuSpecificLumi here; no lumi def does (3b74e93)
     {4, 0x0012},
+    // z2m m.windowCovering / m.electricityMeter bind closuresWindowCovering / seMetering
+    // on the endpoint they find at run time; ZHAC assumes 1, so both rows are optional
+    // (bindings_optional_count).
+    {1, 0x0102},
+    {1, 0x0702},
 };
 constexpr ReportingSpec kReports[] = {
     {3, 0x0012, 0x0055, 0x21, 0, 0xFFFF, 1, 0},   // presentValue: reporting off
     {4, 0x0012, 0x0055, 0x21, 0, 0xFFFF, 1, 0},
-    // currentPositionLiftPercentage. The cover endpoint is assumed to be 1: optional and
-    // unbound, so a refusal cannot abort configure (W1-T2 pattern).
+    // currentPositionLiftPercentage. The cover endpoint is assumed to be 1: optional, as
+    // its bind, so a refusal cannot abort configure (W1-T2 pattern).
     {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0, kReportFlagOptional},
     {1, 0x0702, 0x0000, 0x25, 10, 65000, 100, 0, kReportFlagOptional},   // currentSummDelivered
 };
@@ -122,6 +127,7 @@ extern const PreparedDefinition kDefDS_K02D_DS_K02E{
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=2,   // the closuresWindowCovering / seMetering rows
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 }

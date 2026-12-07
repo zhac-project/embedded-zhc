@@ -10,8 +10,12 @@
 // 0x0218, homepage 0x0219, screen_saver_enabled 0x0221, standby_lcd_brightness 0x0222,
 // available_switches 0x022B; switch_N_icon / switch_N_text from 0x0223-0x0225 (octet
 // string: icon, then the text). configure: bind genOnOff on 1-3, reporting.onOff on 1.
-// Deferred: the switch_N_text_icon write (one octet string from both features, an
-// object input), so switch_N_icon / switch_N_text are read only here.
+// switch_N_text_icon (z2m's composite) is written as its flat features: each write is
+// one 0x0223+N-1 octet string [icon, text…], the other half from the hub's kept state
+// (z2m's defaults when not known: icon 1, text ""). Text: ASCII only (z2m sends each
+// character's code unit truncated to a byte, so anything else arrives garbled).
+#include <cstdio>
+#include <cstring>
 #include <iterator>
 
 #include "definitions/lumi/_shared.hpp"
@@ -87,6 +91,44 @@ bool fz_switch_text(const DecodedMessage& msg, const FzConverter&, const Prepare
     }
     return any;
 }
+// The switch_N_text_icon write, one flat key: N from the key, the other feature kept.
+bool tz_switch_text(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                    RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (key.size() < 13 || key.substr(0, 7) != "switch_" || key[7] < '1' || key[7] > '3') return false;
+    const int n = key[7] - '0';
+    const bool icon_key = key.substr(8) == "_icon";
+    char other_key[24];
+    std::snprintf(other_key, sizeof(other_key), "switch_%d_%s", n, icon_key ? "text" : "icon");
+    char kept[64] = "";
+    const bool known = ctx.state_text && ctx.state_text(ctx.device_index, other_key, kept, sizeof(kept));
+    const char* icon_s = icon_key ? (in.type == ValueType::StringRef ? in.str : nullptr) : (known ? kept : "1");
+    const char* text = icon_key ? (known ? kept : "") : (in.type == ValueType::StringRef ? in.str : nullptr);
+    std::uint8_t icon = 0;
+    for (std::size_t i = 0; icon_s && i < std::size(kIcons); ++i)
+        if (std::strcmp(icon_s, kIcons[i]) == 0) icon = static_cast<std::uint8_t>(i + 1);
+    if (!icon || !text) return false;
+    const std::size_t len = std::strlen(text);
+    for (std::size_t i = 0; i < len; ++i)
+        if (static_cast<unsigned char>(text[i]) >= 0x80) return false;
+    const std::uint16_t attr = static_cast<std::uint16_t>(0x0223 + n - 1);
+    if (len > 200 || out.size() < 10 + len) return false;
+    const std::uint8_t h[] = {0x14, 0x5F, 0x11, 0x00, 0x02, std::uint8_t(attr), std::uint8_t(attr >> 8), 0x41,
+                              std::uint8_t(len + 1), icon};
+    std::memcpy(out.data(), h, sizeof(h));
+    std::memcpy(out.data() + sizeof(h), text, len);
+    out_size = sizeof(h) + len;
+    return true;
+}
+constexpr TzConverter switch_text_tz(const char* key) {
+    return TzConverter{ .key = key, .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
+                        .fn = tz_switch_text, .user_config = nullptr };
+}
+constexpr TzConverter kTzSwitchTexts[] = {
+    switch_text_tz("switch_1_icon"), switch_text_tz("switch_1_text"), switch_text_tz("switch_2_icon"),
+    switch_text_tz("switch_2_text"), switch_text_tz("switch_3_icon"), switch_text_tz("switch_3_text"),
+};
+
 constexpr FzConverter kFzSwitchText{
     .family            = FrameFamily::Zcl,
     .cluster           = "manuSpecificLumi",
@@ -109,10 +151,12 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &::zhc::lumi::kFzLumiSettingRead,
         &kFzSwitchText,
     }};
-    static constexpr std::array<const TzConverter*, 16> tz{{
+    static constexpr std::array<const TzConverter*, 22> tz{{
         &::zhc::lumi::kTzLumiStateLeft, &::zhc::lumi::kTzLumiStateCenter, &::zhc::lumi::kTzLumiStateRight3,
         &kTzLanguage, &kTzLcdBrightness, &kTzBeep, &kTzStandbyEnabled, &kTzSaverStyle, &kTzTheme, &kTzStandbyTime,
         &kTzFontSize, &kTzAutoBrightness, &kTzHomepage, &kTzSaverEnabled, &kTzStandbyBrightness, &kTzSwitches,
+        &kTzSwitchTexts[0], &kTzSwitchTexts[1], &kTzSwitchTexts[2], &kTzSwitchTexts[3], &kTzSwitchTexts[4],
+        &kTzSwitchTexts[5],
     }};
 };
 using FX = ::zhc::lumi::factory::LumiOnOff<E, X>;
@@ -148,12 +192,12 @@ constexpr Expose kExposes[] = {
     {"available_switches", ExposeType::Enum, Access::StateSet, nullptr,
      "Control which switches are available in the switches screen (none disables switches screen)", kSwitchSets,
      std::size(kSwitchSets)},
-    {"switch_1_icon", ExposeType::Enum, Access::State, nullptr, "Switch 1 icon", kIcons, std::size(kIcons)},
-    {"switch_1_text", ExposeType::String, Access::State, nullptr, "Switch 1 text", nullptr, 0},
-    {"switch_2_icon", ExposeType::Enum, Access::State, nullptr, "Switch 2 icon", kIcons, std::size(kIcons)},
-    {"switch_2_text", ExposeType::String, Access::State, nullptr, "Switch 2 text", nullptr, 0},
-    {"switch_3_icon", ExposeType::Enum, Access::State, nullptr, "Switch 3 icon", kIcons, std::size(kIcons)},
-    {"switch_3_text", ExposeType::String, Access::State, nullptr, "Switch 3 text", nullptr, 0},
+    {"switch_1_icon", ExposeType::Enum, Access::StateSet, nullptr, "Switch 1 icon", kIcons, std::size(kIcons)},
+    {"switch_1_text", ExposeType::String, Access::StateSet, nullptr, "Switch 1 text", nullptr, 0},
+    {"switch_2_icon", ExposeType::Enum, Access::StateSet, nullptr, "Switch 2 icon", kIcons, std::size(kIcons)},
+    {"switch_2_text", ExposeType::String, Access::StateSet, nullptr, "Switch 2 text", nullptr, 0},
+    {"switch_3_icon", ExposeType::Enum, Access::StateSet, nullptr, "Switch 3 icon", kIcons, std::size(kIcons)},
+    {"switch_3_text", ExposeType::String, Access::StateSet, nullptr, "Switch 3 text", nullptr, 0},
 };
 
 // z2m configure: bind genOnOff on every rocker, reporting.onOff on the left one only

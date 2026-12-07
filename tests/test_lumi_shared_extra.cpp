@@ -243,7 +243,8 @@ static void test_lumi_curtain_position_emits_float() {
 // ── fz_lumi_door_lock_report ──────────────────────────────────────
 
 // z2m lumi_door_lock_report (ZNMS12LM / ZNMS13LM): the 0xFFF6 status string,
-// command in bytes 3-4 (0x0111 = locked from inside).
+// command in bytes 3-4 (0x0111 = locked from inside). `state` is a binary expose
+// (z2m value_on "UNLOCK"), so "LOCK" is published as false.
 static void test_lumi_door_lock_report_maps_to_locked() {
     const FzConverter* const list[] = { &lumi::kFzLumiDoorLockReport };
     auto def = make_def(list, 1);
@@ -264,7 +265,7 @@ static void test_lumi_door_lock_report_maps_to_locked() {
     const Value* a = r.merged.find("action");
     const Value* s = r.merged.find("state");
     assert(a && std::strcmp(a->str, "locked") == 0);
-    assert(s && std::strcmp(s->str, "LOCK") == 0);
+    assert(s && s->type == ValueType::Bool && !s->b);
 }
 
 int main() {

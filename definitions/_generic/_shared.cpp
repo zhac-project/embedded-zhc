@@ -5073,7 +5073,7 @@ extern const FzConverter kFzCO{
 // Closes z2m tz.thermostat_min_heat_setpoint_limit /
 // max_heat_setpoint_limit / min_cool_setpoint_limit /
 // max_cool_setpoint_limit. Attributes are INT16 in 0.01 °C units; the
-// input is °C (15 → 1500), like the kTzThermostat setpoint.
+// input is °C rounded to half a degree as z2m does (10.3 → 1050).
 
 namespace {
 constexpr ZclWriteSpec kSpecMinHeatSetpointLimit =
@@ -5089,22 +5089,22 @@ constexpr ZclWriteSpec kSpecMaxCoolSetpointLimit =
 extern const TzConverter kTzMinHeatSetpointLimit{
     .key = "min_heat_setpoint_limit", .cluster = "hvacThermostat",
     .cluster_id = 0x0201, .command_id = 0x02,
-    .fn = tz_zcl_write_attr, .user_config = &kSpecMinHeatSetpointLimit,
+    .fn = tz_thermostat_half_degree, .user_config = &kSpecMinHeatSetpointLimit,
 };
 extern const TzConverter kTzMaxHeatSetpointLimit{
     .key = "max_heat_setpoint_limit", .cluster = "hvacThermostat",
     .cluster_id = 0x0201, .command_id = 0x02,
-    .fn = tz_zcl_write_attr, .user_config = &kSpecMaxHeatSetpointLimit,
+    .fn = tz_thermostat_half_degree, .user_config = &kSpecMaxHeatSetpointLimit,
 };
 extern const TzConverter kTzMinCoolSetpointLimit{
     .key = "min_cool_setpoint_limit", .cluster = "hvacThermostat",
     .cluster_id = 0x0201, .command_id = 0x02,
-    .fn = tz_zcl_write_attr, .user_config = &kSpecMinCoolSetpointLimit,
+    .fn = tz_thermostat_half_degree, .user_config = &kSpecMinCoolSetpointLimit,
 };
 extern const TzConverter kTzMaxCoolSetpointLimit{
     .key = "max_cool_setpoint_limit", .cluster = "hvacThermostat",
     .cluster_id = 0x0201, .command_id = 0x02,
-    .fn = tz_zcl_write_attr, .user_config = &kSpecMaxCoolSetpointLimit,
+    .fn = tz_thermostat_half_degree, .user_config = &kSpecMaxCoolSetpointLimit,
 };
 
 // ── hvacThermostat setpointRaiseLower (cluster cmd 0x00) ────────────

@@ -16,22 +16,37 @@
 //     window_detection 0x0273, child_lock 0x0277, anti_freeze_temperature 0x0279
 //     (u32, 0.01 °C), w600ValvePosition 0x0360 (float %).
 //   * configure: bind hvacThermostat, report localTemp / occupiedHeatingSetpoint
-//     {MIN, 1 h, 0.1 °C}; read 0x0271 / 0x027D / 0x0311 and the hold.
+//     {MIN, 1 h, 0.1 °C}; read 0x0271 / 0x027D / 0x0311, 0x0280 / 0x027E, 0x0317 and
+//     the hold.
 // The setpoint and preset writes are z2m's first write only: z2m also switches
 // heating on first when it is off, and sets the hold (tempSetpointHold = 1) while the
 // schedule runs — it decides from the device state and its own timers.
-// Deferred (the W600 extends keep device state and timers or write several
-// frames): system_mode (derived from 0x0271 heating + 0x027D schedule, written as up
-// to three frames), schedule, sensor / external_temperature_input /
-// external_temperature_problem (0xFFF2 sensor binding), preset_*_temperature (0x0317
-// table), weekly_schedule_* / save_schedule / clear_schedule / schedule_upload_status
-// (an OTA-image upload), customTimeResponse, identify.
+//   * system_mode (deriveW600SystemMode: 0x0271 heating off → off, heating + 0x027D
+//     schedule → auto, heating without → heat; the half a report lacks from the hub's
+//     kept system_mode / schedule, as z2m from meta.state) and w600Schedule's
+//     `schedule` ON / OFF; heating off also publishes schedule OFF, override_active
+//     false, running_state idle. Read only: z2m writes it as up to three frames.
+//   * w600ExternalTempSensor's read side (endpoint 1): sensor 0x0280 {0 internal,
+//     1 external}, external_temperature_problem = 0x027E == 2. The sensor /
+//     external_temperature_input writes are 0xFFF2 binding sequences: deferred.
+//   * w600PresetTemperatureTable: 0x0317 [count, count x (id, 0, 0, u16 LE 0.01 °C)] →
+//     preset_<name>_temperature; a write sends the whole table (one frame), the four
+//     presets not written from the hub's kept state (z2m: its cache or meta.state),
+//     5-30 °C in 0.5 °C steps.
+// Deferred: weekly_schedule_* / save_schedule / clear_schedule / schedule_upload_status
+// (an OTA-image upload), customTimeResponse, the heating-off follow-up writes (schedule
+// 0, tempSetpointHold 0) z2m sends from its converter, identify.
+#include <cctype>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <string_view>
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -171,8 +186,129 @@ bool fz_heartbeat(const DecodedMessage& msg, const FzConverter&, const PreparedD
 }
 constexpr FzConverter kFzHeartbeat = lumi_fz(fz_heartbeat);
 
+// The hub's kept text of `key` (z2m meta.state), or false.
+bool kept(RuntimeContext& ctx, const char* key, char* buf, std::size_t cap) {
+    return ctx.state_text && ctx.state_text(ctx.device_index, key, buf, cap);
+}
+// parseW600HeatingEnabled / parseW600BinaryEnabled on a kept text: 1, 0, or -1 unknown.
+int kept_flag(RuntimeContext& ctx, const char* key, const char* on1, const char* on2, const char* off) {
+    char b[16];
+    if (!kept(ctx, key, b, sizeof(b))) return -1;
+    for (char& c : b) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    if (std::strcmp(b, on1) == 0 || std::strcmp(b, on2) == 0) return 1;
+    return std::strcmp(b, off) == 0 || std::strcmp(b, "false") == 0 ? 0 : -1;
+}
+
+struct W600Preset { std::uint8_t id; const char* key; };
+constexpr W600Preset kPresetTable[] = {   // W600_PRESET_ORDER
+    {1, "preset_home_temperature"}, {2, "preset_away_temperature"}, {3, "preset_sleep_temperature"},
+    {5, "preset_vacation_temperature"}, {6, "preset_wind_down_temperature"}};
+
+bool put_str(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const char* s) {
+    Value o{}; o.type = ValueType::StringRef; o.str = s;
+    return out.put(key, o);
+}
+bool put_bool(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, bool b) {
+    Value o{}; o.type = ValueType::Bool; o.b = b;
+    return out.put(key, o);
+}
+
+// w600Thermostat / w600Schedule / w600ExternalTempSensor / w600PresetTemperatureTable
+// on manuSpecificLumi (see the header).
+bool fz_w600_lumi(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    auto u = [&msg](const char* id, std::uint64_t& n) {
+        const Value* v = msg.payload.find(id);
+        if (!v || v->type != ValueType::Uint) return false;
+        n = v->u;
+        return true;
+    };
+    bool any = false;
+    std::uint64_t heat = 0, sched = 0, n = 0;
+    const bool has_heat = u("625", heat);     // 0x0271
+    const bool has_sched = u("637", sched);   // 0x027D
+    if (has_heat || has_sched) {
+        const int heating = has_heat ? (heat == 1 ? 1 : 0) : kept_flag(ctx, "system_mode", "heat", "auto", "off");
+        const int schedule = has_sched ? (sched == 1 ? 1 : 0) : kept_flag(ctx, "schedule", "on", "true", "off");
+        const char* mode = heating == 0                    ? "off"
+                         : heating == 1 && schedule == 1 ? "auto"
+                         : heating == 1 && schedule == 0 ? "heat" : nullptr;
+        if (mode) any |= put_str(out, "system_mode", mode);
+        if (has_sched) any |= put_str(out, "schedule", heating != 0 && sched == 1 ? "ON" : "OFF");
+        if (heating == 0) {
+            put_str(out, "schedule", "OFF");
+            put_bool(out, "override_active", false);
+            any |= put_str(out, "running_state", "idle");
+        }
+    }
+    if (msg.src_endpoint == 1) {
+        if (u("640", n) && n <= 1) any |= put_str(out, "sensor", n == 1 ? "external" : "internal");   // 0x0280
+        if (u("638", n)) any |= put_bool(out, "external_temperature_problem", n == 2);                // 0x027E
+    }
+    if (const Value* t = msg.payload.find("791"); t && t->type == ValueType::BytesRef && !t->bytes.empty()) {   // 0x0317
+        const auto b = t->bytes;
+        for (std::size_t i = 0, off = 1; i < b[0] && off + 5 <= b.size(); ++i, off += 5) {
+            for (const W600Preset& p : kPresetTable) {
+                if (p.id != b[off]) continue;
+                Value o{}; o.type = ValueType::Float;
+                o.f = static_cast<float>(b[off + 3] | (b[off + 4] << 8)) / 100.0f;
+                any |= out.put(p.key, o);
+            }
+        }
+    }
+    return any;
+}
+constexpr FzConverter kFzW600Lumi = lumi_fz(fz_w600_lumi);
+
+// w600PresetTemperatureTable write: the whole table, the written preset from the input
+// (parseW600HalfDegreeTemperature: 5-30 °C, 0.5 °C steps), the others kept.
+bool tz_preset_temperature(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                           RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    double d = 0;
+    if (in.type == ValueType::Float)     d = in.f;
+    else if (in.type == ValueType::Int)  d = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint) d = static_cast<double>(in.u);
+    else return false;
+    if (!std::isfinite(d) || d < 5 || d > 30) return false;
+    const long scaled = std::lround(d * 100);
+    if (scaled % 50 != 0) return false;
+    std::uint8_t table[1 + std::size(kPresetTable) * 5] = {static_cast<std::uint8_t>(std::size(kPresetTable))};
+    for (std::size_t i = 0; i < std::size(kPresetTable); ++i) {
+        long c = scaled;
+        if (key != kPresetTable[i].key) {   // the kept value ("Read the preset temperature properties first.")
+            char b[32];
+            char* end = nullptr;
+            if (!kept(ctx, kPresetTable[i].key, b, sizeof(b))) return false;
+            const double v = std::strtod(b, &end);
+            if (end == b || !std::isfinite(v) || v < 0 || v > 655) return false;
+            c = std::lround(v * 100);
+        }
+        std::uint8_t* e = table + 1 + i * 5;
+        e[0] = kPresetTable[i].id;
+        e[3] = static_cast<std::uint8_t>(c);
+        e[4] = static_cast<std::uint8_t>(c >> 8);
+    }
+    const std::uint8_t h[] = {0x14, 0x5F, 0x11, 0x00, 0x02, 0x17, 0x03, 0x41, std::uint8_t(sizeof(table))};
+    if (out.size() < sizeof(h) + sizeof(table)) return false;
+    std::memcpy(out.data(), h, sizeof(h));
+    std::memcpy(out.data() + sizeof(h), table, sizeof(table));
+    out_size = sizeof(h) + sizeof(table);
+    return true;
+}
+constexpr TzConverter preset_temperature_tz(const char* key) {
+    return TzConverter{ .key = key, .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
+                        .fn = tz_preset_temperature, .user_config = nullptr };
+}
+constexpr TzConverter kTzPresetTemperatures[] = {
+    preset_temperature_tz(kPresetTable[0].key), preset_temperature_tz(kPresetTable[1].key),
+    preset_temperature_tz(kPresetTable[2].key), preset_temperature_tz(kPresetTable[3].key),
+    preset_temperature_tz(kPresetTable[4].key),
+};
+
 const FzConverter* const kFz[] = {
     &kFzW600Thermostat,
+    &kFzW600Lumi,
     &kFzStates,     // preset none, calibrated + the LumiSetting writers' read-back
     &kFzValve,
     &kFzHeartbeat,
@@ -182,12 +318,18 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzThermostatTemperatureSetpointHoldDuration,
     &kTzPreset, &kTzCalibrate, &kTzAbnormal, &kTzDisplayFlip, &kTzWindowDetection, &kTzChildLock, &kTzAntiFreeze,
+    &kTzPresetTemperatures[0], &kTzPresetTemperatures[1], &kTzPresetTemperatures[2], &kTzPresetTemperatures[3],
+    &kTzPresetTemperatures[4],
 };
 constexpr const char* kModels[] = { "lumi.airrtc.aeu005" };
 constexpr const char* kRunningStates[] = { "idle", "heat" };
 constexpr const char* kPresets[] = { "home", "away", "sleep", "vacation", "wind_down", "none" };
 constexpr const char* kCalibrateValues[] = { "start" };
 constexpr const char* kCalibratedValues[] = { "not_ready", "ready", "error", "in_progress" };
+constexpr const char* kSystemModes[] = { "off", "heat", "auto" };
+constexpr const char* kSensors[] = { "internal", "external" };
+#define ZHC_W600_PRESET_TEMPERATURE(key, desc) \
+    {key, ExposeType::Numeric, Access::StateSet, "°C", desc, nullptr, 0, ExposeCategory::Config, 5, 30}
 
 constexpr Expose kExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Battery percentage", nullptr, 0},
@@ -227,7 +369,21 @@ constexpr Expose kExposes[] = {
      "Minimum temperature limit for frost protection", nullptr, 0, ExposeCategory::Config, 5, 15},
     {"position", ExposeType::Numeric, Access::State, "%", "Position of the valve, 100% is fully open", nullptr, 0,
      ExposeCategory::State, 0, 100},
+    {"system_mode", ExposeType::Enum, Access::State, nullptr, "Mode of this device", kSystemModes,
+     std::size(kSystemModes)},
+    {"sensor", ExposeType::Enum, Access::State, nullptr,
+     "Choose whether the thermostat uses its internal sensor or data provided via 'External Sensor Temperature'",
+     kSensors, std::size(kSensors)},
+    {"external_temperature_problem", ExposeType::Binary, Access::State, nullptr,
+     "Thermostat fell back to its internal sensor after 75 minutes without a fresh external temperature", nullptr, 0,
+     ExposeCategory::Diagnostic},
+    ZHC_W600_PRESET_TEMPERATURE("preset_home_temperature", "Home preset temperature"),
+    ZHC_W600_PRESET_TEMPERATURE("preset_away_temperature", "Away preset temperature"),
+    ZHC_W600_PRESET_TEMPERATURE("preset_sleep_temperature", "Sleep preset temperature"),
+    ZHC_W600_PRESET_TEMPERATURE("preset_vacation_temperature", "Vacation preset temperature"),
+    ZHC_W600_PRESET_TEMPERATURE("preset_wind_down_temperature", "Wind-down preset temperature"),
 };
+#undef ZHC_W600_PRESET_TEMPERATURE
 
 constexpr BindingSpec kBindings[] = {
     {1, 0x0201},   // hvacThermostat
@@ -237,9 +393,13 @@ constexpr ReportingSpec kReports[] = {
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0, kReportFlagOptional},   // occupiedHeatingSetpoint
 };
 constexpr std::uint8_t kReadLumi[] = { 0x71, 0x02, 0x7D, 0x02, 0x11, 0x03 };
+constexpr std::uint8_t kReadSensor[] = { 0x80, 0x02, 0x7E, 0x02 };   // w600ExternalTempSensor configure
+constexpr std::uint8_t kReadPresetTable[] = { 0x17, 0x03 };         // w600PresetTemperatureTable configure
 constexpr std::uint8_t kReadThermostat[] = { 0x23, 0x00, 0x10, 0x00, 0x24, 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0xFCC0, 0x00, 0, kReadLumi, sizeof(kReadLumi), 0, 0x115F },
+    { ConfigStepOp::Read, 1, 0xFCC0, 0x00, 0, kReadSensor, sizeof(kReadSensor), 0, 0x115F },
+    { ConfigStepOp::Read, 1, 0xFCC0, 0x00, 0, kReadPresetTable, sizeof(kReadPresetTable), 0, 0x115F },
     { ConfigStepOp::Read, 1, 0x0201, 0x00, 0, kReadThermostat, sizeof(kReadThermostat), 0, 0 },
 };
 
