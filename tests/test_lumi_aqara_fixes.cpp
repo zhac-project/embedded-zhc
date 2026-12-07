@@ -260,6 +260,7 @@ constexpr const char* kPreventResetModels[] = {
     "WXKG07LM", "WXKG17LM",
     "ZNQBKG16LM", "ZNQBKG38LM", "ZNQBKG39LM", "ZNQBKG40LM", "ZNQBKG41LM", "ZNQBKG42LM",
     "ZNQBKG43LM", "ZNQBKG44LM", "ZNQBKG45LM", "ZNWXKG01LM", "ZNXNKG01LM", "ZNXNKG02LM",
+    "ZNQBKG24LM", "ZNQBKG25LM",
 };
 constexpr const char* kPreventLeaveModels[] = {"FP310", "KD-R01D", "PS-S04D", "WS-K05E",
                                                "WS-K07E", "WS-K08D"};
@@ -349,7 +350,7 @@ constexpr const char* kHeartbeatModels[] = {
     "ZNLDP12LM", "ZNLDP13LM", "ZNLDP14LM", "ZNLDP18LM", "ZNLDP19LM", "ZNQBCZ11LM",
     "ZNQBKG16LM", "ZNQBKG38LM", "ZNQBKG39LM", "ZNQBKG40LM", "ZNQBKG41LM", "ZNQBKG42LM",
     "ZNQBKG43LM", "ZNQBKG44LM", "ZNQBKG45LM", "ZNTGMK12LM", "ZNWXKG01LM", "ZNXNKG01LM",
-    "ZNXNKG02LM",
+    "ZNXNKG02LM", "ZNQBKG24LM", "ZNQBKG25LM",
 };
 // meta.battery.voltageToPercentage (lumi_specific tag 1) or lumiBattery on tag 1.
 constexpr const char* kTag1BatteryModels[] = {
@@ -372,7 +373,7 @@ constexpr const char* kVoltsModels[] = {
     "QBKG30LM", "QBKG31LM", "QBKG32LM", "QBKG34LM", "SP-EUC01", "SSM-U01", "WP-P01D",
     "WS-K01D", "WS-K05E", "WS-USC03", "WS-USC04", "ZNCZ04LM", "ZNCZ12LM", "ZNCZ15LM", "ZNDDMK11LM",
     "ZNQBCZ11LM", "ZNQBKG16LM", "ZNQBKG38LM", "ZNQBKG39LM", "ZNQBKG40LM", "ZNQBKG41LM",
-    "ZNQBKG42LM", "ZNQBKG43LM", "ZNQBKG44LM", "ZNQBKG45LM", "ZNXNKG01LM",
+    "ZNQBKG42LM", "ZNQBKG43LM", "ZNQBKG44LM", "ZNQBKG45LM", "ZNXNKG01LM", "ZNQBKG24LM", "ZNQBKG25LM",
 };
 constexpr const char* kBatteryModels[] = {
     "CTP-R01", "DJT12LM", "DWZTCGQ11LM", "FP310", "GZCGQ01LM", "GZCGQ11LM", "JYGZ01AQ",
@@ -680,7 +681,7 @@ constexpr const char* kEventModeModels[] = {
     "WS-K01D", "WS-K05E", "WS-USC01", "WS-USC02", "WS-USC03", "WS-USC04", "ZNQBKG16LM",
     "ZNQBKG38LM", "ZNQBKG39LM", "ZNQBKG40LM", "ZNQBKG41LM", "ZNWXKG01LM", "ZNXNKG01LM",
     "ZNXNKG02LM", "WXCJKG11LM", "WXCJKG12LM", "WXCJKG13LM", "WXKG13LM", "WXKG14LM",
-    "WXKG15LM", "WXKG21LM", "WXKG22LM", "CTP-R01", "GZCGQ11LM",
+    "WXKG15LM", "WXKG21LM", "WXKG22LM", "CTP-R01", "GZCGQ11LM", "ZNQBKG25LM",
 };
 
 bool writes_event_mode(const PreparedDefinition& def) {
@@ -729,6 +730,9 @@ constexpr Op kOps[] = {
     {"QBKG40LM", "operation_mode", 0xFCC0, 0x0200, 1},
     {"QBKG41LM", "operation_mode_left", 0xFCC0, 0x0200, 1},
     {"QBKG41LM", "operation_mode_right", 0xFCC0, 0x0200, 2},
+    {"ZNQBKG24LM", "operation_mode", 0xFCC0, 0x0200, 1},
+    {"ZNQBKG25LM", "operation_mode_left", 0xFCC0, 0x0200, 1},
+    {"ZNQBKG25LM", "operation_mode_right", 0xFCC0, 0x0200, 2},
     {"WS-EUK01", "operation_mode", 0xFCC0, 0x0200, 1},
     {"WS-EUK02", "operation_mode_left", 0xFCC0, 0x0200, 1},
     {"WS-EUK02", "operation_mode_right", 0xFCC0, 0x0200, 2},
@@ -967,9 +971,11 @@ void item7_split() {
     // The three they came out of keep everything but that fingerprint, and bind
     // nothing, as z2m.
     struct Shape { const char* model; const char* fp; std::uint8_t fz, tz, exposes, binds, steps; };
-    for (const Shape& s : {Shape{"QBKG21LM", "lumi.switch.b1lacn02", 4, 4, 6, 0, 0},
-                           Shape{"QBKG22LM", "lumi.switch.b2lacn02", 4, 5, 7, 0, 0},
-                           Shape{"WS-EUK03", "lumi.switch.n1aeu1", 5, 4, 4, 0, 1}}) {
+    // SLS 2026-12-07: QBKG21LM / QBKG22LM gained lumi_action (+ action expose), QBKG22LM
+    // its per-rocker state writers and exposes (W1-T1); WS-EUK03 its z2m converters (W1-T2).
+    for (const Shape& s : {Shape{"QBKG21LM", "lumi.switch.b1lacn02", 5, 4, 7, 0, 0},
+                           Shape{"QBKG22LM", "lumi.switch.b2lacn02", 5, 7, 9, 0, 0},
+                           Shape{"WS-EUK03", "lumi.switch.n1aeu1", 7, 5, 10, 0, 1}}) {
         const auto& d = def_of(s.model);
         assert(d.zigbee_models_count == 1 && std::strcmp(d.zigbee_models[0], s.fp) == 0);
         if (d.from_zigbee_count != s.fz || d.to_zigbee_count != s.tz || d.exposes_count != s.exposes ||

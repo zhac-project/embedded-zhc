@@ -42,6 +42,44 @@ struct ArenaKeysScope {
     ~ArenaKeysScope() { arena.count = 0; }
 };
 
+// z2m numericAttributes2Payload cases "100" / "101" / "102" (lumi_basic and
+// lumi_specific alike) on the switches and relays it lists: a relay's state,
+// value === 1 ? ON : OFF. Null for any other model or tag.
+const char* relay_state_key(const char* model, const char* tag) {
+    if (!model) return nullptr;
+    auto any = [model](std::initializer_list<const char*> ms) {
+        for (const char* m : ms)
+            if (std::strcmp(model, m) == 0) return true;
+        return false;
+    };
+    if (std::strcmp(tag, "100") == 0) {
+        if (any({"QBCZ15LM"})) return "state_relay";
+        if (any({"LLKZMK11LM"})) return "state_l1";
+        if (any({"QBKG18LM", "QBKG20LM", "QBKG31LM", "QBKG39LM", "QBKG41LM", "QBKG12LM", "QBKG03LM", "QBKG25LM"}))
+            return "state_left";
+    } else if (std::strcmp(tag, "101") == 0) {
+        if (any({"QBCZ15LM"})) return "state_usb";
+        if (any({"QBKG25LM", "QBKG33LM", "QBKG34LM"})) return "state_center";
+        if (any({"LLKZMK11LM"})) return "state_l2";
+        if (any({"QBKG18LM", "QBKG20LM", "QBKG31LM", "QBKG39LM", "QBKG41LM", "QBKG12LM", "QBKG03LM"}))
+            return "state_right";
+    } else if (std::strcmp(tag, "102") == 0) {
+        if (any({"QBKG25LM", "QBKG33LM", "QBKG34LM"})) return "state_right";
+    }
+    return nullptr;
+}
+
+// Publish `key` = (value == 1) for a relay-state tag; false for a non-number.
+bool put_relay_state(const char* key, const Value& v, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    Value s{};
+    s.type = ValueType::Bool;
+    if (v.type == ValueType::Bool)      s.b = v.b;
+    else if (v.type == ValueType::Uint) s.b = v.u == 1;
+    else if (v.type == ValueType::Int)  s.b = v.i == 1;
+    else return false;
+    return out.put(key, s);
+}
+
 }  // namespace
 
 bool fz_lumi_basic(const DecodedMessage& msg,
@@ -69,6 +107,11 @@ bool fz_lumi_basic(const DecodedMessage& msg,
     bool emitted_anything = false;
     for (std::uint8_t i = 0; i < tlv.count; ++i) {
         const auto& kv = tlv.items[i];
+
+        if (const char* rk = relay_state_key(def.model, kv.key); rk && put_relay_state(rk, kv.value, out)) {
+            emitted_anything = true;
+            continue;
+        }
 
         // Opt-in tags (LumiBasicOpts). Raw pass-through, like z2m.
         if (opts && kv.value.type != ValueType::BytesRef) {
@@ -344,6 +387,26 @@ extern const FzConverter kFzLumiActionMultistate{
     .user_config       = nullptr,
 };
 
+namespace {
+// z2m hasAlreadyProcessedMessage: a transaction number the same endpoint sent in
+// the last 10 s is a re-send. Per button (its place in the lookup, 0 without one)
+// DeviceRuntimeState::scratch[2..15] keeps {tsn, 0x80 | seconds & 0x7F}.
+// ponytail: the last number per button in whole seconds, not z2m's five per
+// endpoint in ms; a re-send behind another press of the same button gets through.
+constexpr std::size_t  kTsnSlot    = 2;
+constexpr std::uint8_t kTsnButtons = 7;
+bool already_processed(RuntimeContext& ctx, std::uint8_t button, std::uint8_t tsn) {
+    DeviceRuntimeState* st = ctx.device_state();
+    if (!st || button >= kTsnButtons) return false;
+    std::uint8_t* s = &st->scratch[kTsnSlot + 2u * button];
+    const auto tick = static_cast<std::uint8_t>((ctx.now() / 1000u) & 0x7Fu);
+    if ((s[1] & 0x80) && s[0] == tsn && ((tick - s[1]) & 0x7F) < 10) return true;
+    s[0] = tsn;
+    s[1] = static_cast<std::uint8_t>(0x80 | tick);
+    return false;
+}
+}  // namespace
+
 // z2m lumi_action_multistate, wall-switch branch (see the header).
 bool fz_lumi_switch_action(const DecodedMessage& msg, const FzConverter& self,
                            const PreparedDefinition&, RuntimeContext& ctx,
@@ -357,11 +420,15 @@ bool fz_lumi_switch_action(const DecodedMessage& msg, const FzConverter& self,
         if (actions.entries[i].value == v->u) action = actions.entries[i].action;
     if (!action) return false;
 
-    if (lookup && lookup->count) {
-        const char* button = nullptr;
-        for (std::uint8_t i = 0; i < lookup->count && !button; ++i)
-            if (lookup->buttons[i].endpoint == msg.src_endpoint) button = lookup->buttons[i].name;
-        if (!button) return false;
+    const char* button = nullptr;
+    std::uint8_t slot = 0;
+    for (std::uint8_t i = 0; lookup && i < lookup->count && !button; ++i)
+        if (lookup->buttons[i].endpoint == msg.src_endpoint) { button = lookup->buttons[i].name; slot = i; }
+    if (lookup && lookup->count && !button) return false;
+    // A re-send: claimed, nothing published.
+    if (lookup && lookup->dedup && already_processed(ctx, slot, msg.transaction_sequence)) return true;
+
+    if (button) {
         char buf[32];
         const int n = std::snprintf(buf, sizeof(buf), "%s_%s", action, button);
         if (n <= 0 || static_cast<std::size_t>(n) >= sizeof(buf)) return false;
@@ -383,16 +450,19 @@ constexpr LumiButton kButtonsLR[]  = {{41, "left"}, {42, "right"}, {51, "both"}}
 constexpr LumiButton kButtonsLCR[] = {{41, "left"},        {42, "center"},     {43, "right"},       {51, "left_center"},
                                       {52, "left_right"},  {53, "center_right"}, {61, "all"}};
 constexpr LumiButton kButtonsOnOff[] = {{4, "left"}, {5, "right"}, {6, "both"}};
-constexpr LumiButtons kMapLR5{kButtonsLR5, sizeof(kButtonsLR5) / sizeof(kButtonsLR5[0])};
-constexpr LumiButtons kMapLR{kButtonsLR, sizeof(kButtonsLR) / sizeof(kButtonsLR[0])};
-constexpr LumiButtons kMapLCR{kButtonsLCR, sizeof(kButtonsLCR) / sizeof(kButtonsLCR[0])};
+// lumi_action_multistate: de-duplicated (see already_processed).
+constexpr LumiButtons kMapPlain{nullptr, 0, nullptr, true};
+constexpr LumiButtons kMapLR5{kButtonsLR5, sizeof(kButtonsLR5) / sizeof(kButtonsLR5[0]), nullptr, true};
+constexpr LumiButtons kMapLR{kButtonsLR, sizeof(kButtonsLR) / sizeof(kButtonsLR[0]), nullptr, true};
+constexpr LumiButtons kMapLCR{kButtonsLCR, sizeof(kButtonsLCR) / sizeof(kButtonsLCR[0]), nullptr, true};
+// lumiAction (actionEnumLookup): no de-dup in z2m.
 constexpr LumiButtons kMapT1{nullptr, 0, &kT1Actions};
 constexpr LumiButtons kMapT1LR{kButtonsLR, sizeof(kButtonsLR) / sizeof(kButtonsLR[0]), &kT1Actions};
 constexpr LumiButtons kMapT1LCR{kButtonsLCR, sizeof(kButtonsLCR) / sizeof(kButtonsLCR[0]), &kT1Actions};
 constexpr LumiButtons kMapOnOff{kButtonsOnOff, sizeof(kButtonsOnOff) / sizeof(kButtonsOnOff[0])};
 }  // namespace
 
-extern const FzConverter kFzLumiSwitchAction      = lumi_switch_action_converter(nullptr);
+extern const FzConverter kFzLumiSwitchAction      = lumi_switch_action_converter(&kMapPlain);
 extern const FzConverter kFzLumiSwitchActionLR5   = lumi_switch_action_converter(&kMapLR5);
 extern const FzConverter kFzLumiSwitchActionLR    = lumi_switch_action_converter(&kMapLR);
 extern const FzConverter kFzLumiSwitchActionLCR   = lumi_switch_action_converter(&kMapLCR);
@@ -412,7 +482,8 @@ constexpr LumiButton kButtonsTB41[] = {{41, "top"}, {42, "bottom"}, {51, "both"}
 constexpr LumiButton kButtonsTCBW[] = {{1, "top"}, {2, "center"}, {3, "bottom"}, {4, "wireless"}};
 constexpr LumiButton kButtonsTCB[]  = {{1, "top"}, {2, "center"}, {3, "bottom"}};
 constexpr LumiButton kButtonsTB[]   = {{1, "top"}, {2, "bottom"}};
-constexpr LumiButtons kMapTB41{kButtonsTB41, sizeof(kButtonsTB41) / sizeof(kButtonsTB41[0])};
+constexpr LumiButtons kMapTB41{kButtonsTB41, sizeof(kButtonsTB41) / sizeof(kButtonsTB41[0]), nullptr,
+                               true};   // lumi_action_multistate: de-duplicated
 constexpr LumiButtons kMapHSDR{nullptr, 0, &kLumiActionsHSDR};
 constexpr LumiButtons kMapSingle{nullptr, 0, &kLumiActionsSingle};
 constexpr LumiButtons kMapHSDRTB{kButtonsTB, sizeof(kButtonsTB) / sizeof(kButtonsTB[0]), &kLumiActionsHSDR};
@@ -1315,9 +1386,9 @@ namespace {
 // The 0x00F7 tags the heartbeat reads, ascending. z2m walks the decoded struct
 // as a JS object, whose integer keys come out in ascending order; that decides
 // who wins when two tags feed one key (voltage: 150 after 1).
-constexpr std::uint8_t kHbTags[] = {1, 2, 3, 5, 23, 24, 101, 102, 149, 150, 151, 152};
+constexpr std::uint8_t kHbTags[] = {1, 2, 3, 5, 23, 24, 100, 101, 102, 149, 150, 151, 152};
 constexpr const char* kHbKeys[] = {"1", "2", "3", "5", "23", "24",
-                                   "101", "102", "149", "150", "151", "152"};
+                                   "100", "101", "102", "149", "150", "151", "152"};
 static_assert(sizeof(kHbTags) == sizeof(kHbKeys) / sizeof(kHbKeys[0]));
 
 const char* hb_key(std::uint8_t tag) {
@@ -1482,6 +1553,15 @@ bool fz_lumi_heartbeat(const DecodedMessage& msg, const FzConverter& self,
             }
         }
     }
+    // Relay state on the switches z2m lists (cases 100 / 101 / 102).
+    bool any = false;
+    if (o->specific) {
+        for (const char* t : {"100", "101", "102"}) {
+            const char* rk = relay_state_key(model, t);
+            const Value* v = rk ? tags.find(t) : nullptr;
+            if (v && put_relay_state(rk, *v, out)) any = true;
+        }
+    }
     // z2m lumiBattery: a separate converter after lumi_specific, so it wins.
     // It only takes truthy values.
     if (o->lb_volt_tag) {
@@ -1498,7 +1578,6 @@ bool fz_lumi_heartbeat(const DecodedMessage& msg, const FzConverter& self,
         }
     }
 
-    bool any = false;
     const std::pair<const char*, const Value*> keys[] = {
         {"voltage", &voltage}, {"battery", &battery}, {"device_temperature", &temperature},
         {"power_outage_count", &outage}, {"energy", &energy}, {"power", &power},

@@ -369,10 +369,15 @@ struct LumiButton {
     std::uint8_t endpoint;
     const char*  name;
 };
+// `dedup`: z2m lumi_action_multistate's hasAlreadyProcessedMessage — a frame
+// whose transaction number the same endpoint sent in the last 10 s is a re-send
+// and publishes nothing (DeviceRuntimeState::scratch[2..15]). Off for lumiAction,
+// which does no de-dup in z2m.
 struct LumiButtons {
     const LumiButton*    buttons;
     std::uint8_t         count;
     const LumiActionMap* actions = nullptr;
+    bool                 dedup = false;
 };
 bool fz_lumi_switch_action(const DecodedMessage& msg, const FzConverter& self,
                            const PreparedDefinition& def, RuntimeContext& ctx,

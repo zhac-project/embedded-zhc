@@ -57,8 +57,17 @@ constexpr Expose kExposes[] = {
      std::size(::zhc::lumi::kLumiSwitchActionsLCR)},
 };
 
+// z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff
+// and reports onOff {MIN 0, MAX 65000, change 1} on every rocker.
 constexpr BindingSpec kBindings[] = {
     {1, 0x0006},
+    {2, 0x0006},
+    {3, 0x0006},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
 };
 
 extern const PreparedDefinition kDefQBKG33LM{
@@ -69,5 +78,6 @@ extern const PreparedDefinition kDefQBKG33LM{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 }

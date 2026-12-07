@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Aqara QBKG23LM smart wall switch D1 (with neutral, single rocker).
 // z2m-source: lumi.ts #QBKG23LM (lumi.switch.b1nacn02).
-// Power from genAnalogInput (lumi_power), energy from the MI struct
-// (lumi_basic), the rocker from genMultistateInput (lumi_action_multistate).
+// Power from genAnalogInput (lumi_power), energy / voltage (tag 150 x 0.1, over
+// tag 1) / current / power from the MI struct (lumi_basic), the rocker from
+// genMultistateInput (lumi_action_multistate).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -16,9 +17,9 @@ struct X : ::zhc::lumi::factory::NoExtras {
     }};
 };
 using FX = ::zhc::lumi::factory::LumiOnOff<E, X>;
-// The factory's fz with lumi_basic's energy tag.
+// The factory's fz with lumi_basic's meter tags (149-152).
 const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasicEnergy,
+    &::zhc::lumi::kFzLumiBasicMeter,
     &FX::kFzOnOffBound,
     &::zhc::lumi::kFzLumiSwitchAction,   // lumi_action_multistate
     &::zhc::lumi::kFzLumiPowerAnalog,    // lumi_power
@@ -30,7 +31,7 @@ constexpr const char* kActions[] = {"single", "release"};
 
 constexpr Expose kExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},   // e.voltage()
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

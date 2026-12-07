@@ -30,7 +30,7 @@ constexpr FzConverter kFzOnOff{
 
 // lumi_action_multistate: buttonLookup {41 top, 42 bottom, 51 both}.
 constexpr ::zhc::lumi::LumiButton kButtons[] = {{41, "top"}, {42, "bottom"}, {51, "both"}};
-constexpr ::zhc::lumi::LumiButtons kButtonMap{kButtons, std::size(kButtons)};
+constexpr ::zhc::lumi::LumiButtons kButtonMap{kButtons, std::size(kButtons), nullptr, true};   // + re-send de-dup
 constexpr FzConverter kFzAction = ::zhc::lumi::lumi_switch_action_converter(&kButtonMap);
 
 const FzConverter* const kFz[] = {

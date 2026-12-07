@@ -47,8 +47,17 @@ constexpr Expose kExposes[] = {
      std::size(::zhc::lumi::kLumiSwitchActionsSingleDouble)},
 };
 
+// z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff
+// and reports onOff {MIN 0, MAX 65000, change 1} on every rocker;
+// lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5} (single float).
+// The genAnalogInput endpoint is not in z2m's definition (it takes every
+// endpoint that has the cluster): endpoint 1, optional, and not bound.
 constexpr BindingSpec kBindings[] = {
     {1, 0x0006},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},
 };
 
 extern const PreparedDefinition kDefQBKG19LM{
@@ -61,5 +70,6 @@ extern const PreparedDefinition kDefQBKG19LM{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 }

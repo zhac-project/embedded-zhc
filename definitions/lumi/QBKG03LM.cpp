@@ -3,12 +3,13 @@
 // Tier 2: Aqara QBKG03LM 2-gang wall switch (no neutral).
 // z2m-source: lumi.ts #QBKG03LM (lumi.ctrl_neutral2).
 // z2m endpoint map {system: 1, left: 2, right: 3}; the rockers report presses
-// as genOnOff on 4 / 5 / 6 (lumi_action).
+// as genOnOff on 4 / 5 / 6 (lumi_action). A report from endpoint 1 is z2m's
+// state_system (postfixWithEndpointName), which z2m does not expose either.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
 namespace {
-struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{2,"state_left"},{3,"state_right"}}; static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
+struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_system"},{2,"state_left"},{3,"state_right"}}; static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
     static constexpr std::array<const FzConverter*, 3> fz{{

@@ -281,6 +281,9 @@ const Switch kSwitches[] = {
     {"lumi.switch.b2lc04", "QBKG39LM", {{"state_left", SS}, {"state_right", SS}, {"device_temperature", S}, {"operation_mode_left", SS}, {"operation_mode_right", SS}, {"mode_switch", SS}, {"power_outage_memory", SS}, {"flip_indicator_light", SS}, {"action", S}}},
     {"lumi.switch.b1nc01", "QBKG40LM", {{"state", SS}, {"power_outage_memory", SS}, {"device_temperature", S}, {"flip_indicator_light", SS}, {"operation_mode", SS}, {"action", S}}},
     {"lumi.switch.b2nc01", "QBKG41LM", {{"state_left", SS}, {"state_right", SS}, {"operation_mode_left", SS}, {"operation_mode_right", SS}, {"power_outage_memory", SS}, {"device_temperature", S}, {"flip_indicator_light", SS}, {"action", S}}},
+    // Fix round 1: acn029 / acn030 are z2m's H1M switches, not QBKG40LM / QBKG41LM.
+    {"lumi.switch.acn029", "ZNQBKG24LM", {{"state", SS}, {"power", S}, {"energy", S}, {"voltage", S}, {"device_temperature", S}, {"operation_mode", SS}, {"power_outage_memory", SS}, {"led_disabled_night", SS}, {"flip_indicator_light", SS}, {"action", S}}},
+    {"lumi.switch.acn030", "ZNQBKG25LM", {{"power", S}, {"energy", S}, {"voltage", S}, {"state_left", SS}, {"state_right", SS}, {"operation_mode_left", SS}, {"operation_mode_right", SS}, {"power_outage_memory", SS}, {"led_disabled_night", SS}, {"device_temperature", S}, {"flip_indicator_light", SS}, {"action", S}}},
 };
 
 bool has(const Switch& s, const char* name) {
@@ -334,6 +337,9 @@ void w1_t1_multistate_actions() {
         {"lumi.switch.b1lacn01", 1, 1, "single"}, {"lumi.switch.b1nacn01", 1, 2, "double"},
         {"lumi.switch.b2lacn01", 41, 1, "single_left"}, {"lumi.switch.b2nacn01", 51, 2, "double_both"},
         {"lumi.switch.b3l01", 53, 1, "single_center_right"}, {"lumi.switch.b3n01", 61, 2, "double_all"},
+        // ZNQBKG24LM: no buttonLookup; ZNQBKG25LM: {41 left, 42 right, 51 both}.
+        {"lumi.switch.acn029", 1, 2, "double"}, {"lumi.switch.acn030", 41, 1, "single_left"},
+        {"lumi.switch.acn030", 51, 2, "double_both"},
     };
     for (const auto& a : acts) {
         const PreparedDefinition& d = def_for(a.zm, "LUMI");
@@ -456,6 +462,8 @@ void w1_t1_states() {
         {"lumi.switch.b1nacn02", {{"state", 1}}}, {"lumi.switch.l1acn1", {{"state", 1}}},
         {"lumi.switch.n1acn1", {{"state", 1}}}, {"lumi.switch.b1lc04", {{"state", 1}}},
         {"lumi.switch.b1nc01", {{"state", 1}}},
+        {"lumi.switch.acn029", {{"state", 1}}},
+        {"lumi.switch.acn030", {{"state_left", 1}, {"state_right", 2}}},
     };
     for (const auto& m : maps) {
         const PreparedDefinition& d = def_for(m.zm, "LUMI");
@@ -524,7 +532,7 @@ void w1_t1_metering() {
     std::printf("W1-T1 QBKG power / energy / current\n");
     for (const char* zm : {"lumi.ctrl_ln2.aq1", "lumi.switch.b1nacn02", "lumi.switch.b2nacn02", "lumi.switch.n3acn3",
                            "lumi.switch.n1acn1", "lumi.switch.n2acn1", "lumi.switch.n3acn1", "lumi.switch.b1nacn01",
-                           "lumi.switch.b2nacn01"}) {
+                           "lumi.switch.b2nacn01", "lumi.switch.acn029", "lumi.switch.acn030"}) {
         const PreparedDefinition& d = def_for(zm, "LUMI");
         Report r; r.raw(0x0055, 0x39, {0x00, 0x00, 0xBC, 0x41});   // 23.5 W
         if (!approx(r_float(dispatch(d, 0x000C, 1, r.span()), "power"), 23.5f)) {
@@ -539,6 +547,16 @@ void w1_t1_metering() {
             std::printf("  %s\n", d.model); check(false, "energy from the 0xFF01 MI struct (tag 149)");
         }
     }
+    // QBKG23LM lumi_basic: tag 1 as is, then tag 150 x 0.1 over it (z2m handles the
+    // keys in ascending order): 3000, then 2302.0 -> 230.2 V; e.voltage() is in V.
+    {
+        const PreparedDefinition& d = def_for("lumi.switch.b1nacn02", "LUMI");
+        Report r; r.raw(0xFF01, 0x42, {0x0A, 0x01, 0x21, 0xB8, 0x0B, 0x96, 0x39, 0x00, 0xE0, 0x0F, 0x45});
+        const Expose* v = find_expose(d, "voltage");
+        check(approx(r_float(dispatch(d, 0x0000, 1, r.span()), "voltage"), 230.2f) && v && v->unit &&
+                  std::strcmp(v->unit, "V") == 0,
+              "QBKG23LM voltage from MI tag 150 x 0.1, in V");
+    }
     // lumiElectricityMeter: 0x00F7 tags 149 energy, 151 current x 0.001.
     for (const char* zm : {"lumi.switch.b1nacn01", "lumi.switch.b2nacn01", "lumi.switch.b3n01"}) {
         const PreparedDefinition& d = def_for(zm, "LUMI");
@@ -549,6 +567,153 @@ void w1_t1_metering() {
             std::printf("  %s\n", d.model); check(false, "energy / current from the 0x00F7 heartbeat");
         }
     }
+}
+
+// ── W1-T1 fix round 1 ───────────────────────────────────────────────
+
+bool t1_has_bind(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].endpoint == ep && d.bindings[i].cluster_id == cluster) return true;
+    return false;
+}
+const ReportingSpec* t1_report(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster, std::uint16_t attr) {
+    for (std::size_t i = 0; i < d.reports_count; ++i)
+        if (d.reports[i].endpoint == ep && d.reports[i].cluster_id == cluster && d.reports[i].attr_id == attr)
+            return &d.reports[i];
+    return nullptr;
+}
+
+// I1: z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff
+// and reports onOff {MIN 0, MAX 65000, change 1} on every endpoint with genOnOff;
+// lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5}.
+void w1_t1_fix1_configure() {
+    std::printf("W1-T1 fix 1: T1 genOnOff bind / report per rocker, lumiPower reporting\n");
+    const struct { const char* zm; std::initializer_list<std::uint8_t> eps; bool power; } t1[] = {
+        {"lumi.switch.b1lacn01", {1}, false},    {"lumi.switch.b2lacn01", {1, 2}, false},
+        {"lumi.switch.b1nacn01", {1}, true},     {"lumi.switch.b2nacn01", {1, 2}, true},
+        {"lumi.switch.b3l01", {1, 2, 3}, false}, {"lumi.switch.b3n01", {1, 2, 3}, false},
+    };
+    for (const auto& t : t1) {
+        const PreparedDefinition& d = def_for(t.zm, "LUMI");
+        for (std::uint8_t ep : t.eps) {
+            const ReportingSpec* r = t1_report(d, ep, 0x0006, 0x0000);
+            if (!t1_has_bind(d, ep, 0x0006) || !r || r->attr_type != 0x10 || r->min_interval != 0 ||
+                r->max_interval != 65000 || r->reportable_change != 1 || r->manufacturer_code != 0) {
+                std::printf("  %s ep %u\n", d.model, unsigned(ep)); check(false, "genOnOff bind + onOff report");
+            }
+        }
+        const ReportingSpec* p = t1_report(d, 1, 0x000C, 0x0055);
+        const bool power_ok = p && p->attr_type == 0x39 && p->min_interval == 10 && p->max_interval == 3600 &&
+                              p->reportable_change == 0x40A00000u;   // 5.0f
+        if (power_ok != t.power) { std::printf("  %s\n", d.model); check(false, "lumiPower presentValue reporting"); }
+        for (std::size_t i = 0; i < d.bindings_count; ++i)
+            check(d.bindings[i].cluster_id != 0xFCC0, "no 0xFCC0 bind");
+    }
+}
+
+// I2: lumi_action_multistate drops a transaction number the same endpoint sent in
+// the last 10 s (utils.ts hasAlreadyProcessedMessage); lumiAction (T1) does not.
+void w1_t1_fix1_dedup() {
+    std::printf("W1-T1 fix 1: multistate re-send de-dup\n");
+    static RuntimeStore<1> store;
+    static std::uint32_t now = 5000;
+    auto press = [](const PreparedDefinition& d, std::uint8_t ep, std::uint8_t tsn, std::uint16_t raw) {
+        RuntimeContext& ctx = test_ctx();
+        ctx.store = &store;
+        ctx.store_get = &RuntimeStore<1>::get;
+        ctx.device_index = 0;
+        ctx.now_ms = [] { return now; };
+        Report r; r.v[1] = tsn; r.u16(0x0055, 0x21, raw);
+        return std::string(r_action(dispatch_in(ctx, d, 0x0012, ep, r.span())));
+    };
+    {
+        store = RuntimeStore<1>{};
+        const PreparedDefinition& d = def_for("lumi.switch.l2acn1", "LUMI");   // QBKG28LM
+        const std::string a = press(d, 41, 0x20, 1), b = press(d, 41, 0x20, 1), c = press(d, 42, 0x20, 1),
+                          e = press(d, 41, 0x21, 2);
+        now += 11000;
+        const std::string f = press(d, 41, 0x21, 2);
+        if (a != "single_left" || !b.empty() || c != "single_right" || e != "double_left" || f != "double_left") {
+            std::printf("  QBKG28LM: '%s' '%s' '%s' '%s' '%s'\n", a.c_str(), b.c_str(), c.c_str(), e.c_str(), f.c_str());
+            check(false, "QBKG28LM: a re-sent frame is one action, per endpoint, for 10 s");
+        }
+    }
+    for (const char* zm : {"lumi.switch.l1acn1", "lumi.ctrl_ln2.aq1", "lumi.switch.l3acn3", "lumi.switch.l2aeu1",
+                           "lumi.switch.b2naus01", "lumi.switch.b1naus01"}) {
+        store = RuntimeStore<1>{};
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        const std::uint8_t ep = std::strcmp(zm, "lumi.switch.l1acn1") == 0 || std::strcmp(zm, "lumi.switch.b1naus01") == 0
+                                    ? 1 : std::strcmp(zm, "lumi.ctrl_ln2.aq1") == 0 ? 5 : 41;
+        const std::string a = press(d, ep, 0x30, 1), b = press(d, ep, 0x30, 1);
+        if (a.empty() || !b.empty()) {
+            std::printf("  %s: '%s' '%s'\n", d.model, a.c_str(), b.c_str());
+            check(false, "lumi_action_multistate re-send published once");
+        }
+    }
+    {
+        store = RuntimeStore<1>{};
+        const PreparedDefinition& d = def_for("lumi.switch.b2lacn01", "LUMI");   // QBKG18LM, lumiAction
+        check(press(d, 41, 0x40, 1) == "single_left" && press(d, 41, 0x40, 1) == "single_left",
+              "QBKG18LM lumiAction: no de-dup (actionEnumLookup)");
+    }
+}
+
+// Minor: relay state from the MI struct (lumi_basic 0xFF01) and the 0x00F7
+// heartbeat (lumi_specific), numericAttributes2Payload cases 100 / 101 / 102.
+void w1_t1_fix1_relay_state() {
+    std::printf("W1-T1 fix 1: relay state from MI tags 100 / 101 / 102\n");
+    auto f7 = [](const PreparedDefinition& d, std::initializer_list<std::uint8_t> tags) {
+        Report r(0x115F);
+        std::vector<std::uint8_t> v{static_cast<std::uint8_t>(tags.size())};
+        v.insert(v.end(), tags);
+        r.v.insert(r.v.end(), {0xF7, 0x00, 0x41});
+        r.v.insert(r.v.end(), v.begin(), v.end());
+        return dispatch(d, 0xFCC0, 1, r.span());
+    };
+    auto ff01 = [](const PreparedDefinition& d, std::initializer_list<std::uint8_t> tags) {
+        Report r;
+        r.v.insert(r.v.end(), {0x01, 0xFF, 0x42, static_cast<std::uint8_t>(tags.size())});
+        r.v.insert(r.v.end(), tags);
+        return dispatch(d, 0x0000, 1, r.span());
+    };
+    {
+        const DispatchResult r = f7(def_for("lumi.switch.b2lacn01", "LUMI"), {0x64, 0x10, 0x01, 0x65, 0x10, 0x00});
+        check(r_bool(r, "state_left", true) && r_bool(r, "state_right", false), "QBKG18LM heartbeat tags 100 / 101");
+    }
+    {
+        const DispatchResult r =
+            f7(def_for("lumi.switch.l3acn3", "LUMI"), {0x64, 0x10, 0x00, 0x65, 0x10, 0x01, 0x66, 0x10, 0x01});
+        check(r_bool(r, "state_left", false) && r_bool(r, "state_center", true) && r_bool(r, "state_right", true),
+              "QBKG25LM heartbeat tags 100 / 101 / 102");
+    }
+    {
+        // QBKG33LM is in z2m's 101 / 102 lists, not in its 100 list.
+        const DispatchResult r =
+            f7(def_for("lumi.switch.b3l01", "LUMI"), {0x64, 0x10, 0x01, 0x65, 0x10, 0x01, 0x66, 0x10, 0x00});
+        check(!r.merged.find("state_left") && r_bool(r, "state_center", true) && r_bool(r, "state_right", false),
+              "QBKG33LM heartbeat tags 101 / 102 only");
+    }
+    for (const char* zm : {"lumi.ctrl_neutral2", "lumi.ctrl_ln2.aq1"}) {
+        const DispatchResult r = ff01(def_for(zm, "LUMI"), {0x64, 0x10, 0x01, 0x65, 0x20, 0x00});
+        check(r_bool(r, "state_left", true) && r_bool(r, "state_right", false), "QBKG03LM / QBKG12LM MI tags 100 / 101");
+    }
+    {
+        const DispatchResult r = f7(def_for("lumi.switch.l2acn1", "LUMI"), {0x64, 0x10, 0x01, 0x65, 0x10, 0x01});
+        check(!r.merged.find("state_left") && !r.merged.find("state_right"), "QBKG28LM: not in z2m's lists");
+    }
+}
+
+// Minors: QBKG03LM / QBKG22LM endpoint 1 is z2m's `system` (postfixWithEndpointName);
+// model IDs: lumi.switch.b3nacn02 stays on QBKG29LM.
+void w1_t1_fix1_minors() {
+    std::printf("W1-T1 fix 1: endpoint 1 of QBKG03LM / QBKG22LM, model IDs\n");
+    for (const char* zm : {"lumi.ctrl_neutral2", "lumi.switch.b2lacn02"}) {
+        Report r; r.u8(0x0000, 0x10, 1).raw(0xF000, 0x23, {0x01, 0x00, 0x00, 0x00});
+        const DispatchResult res = dispatch(def_for(zm, "LUMI"), 0x0006, 1, r.span());
+        check(r_bool(res, "state_system", true) && !res.merged.find("state"), "endpoint 1 -> state_system");
+    }
+    const PreparedDefinition& d = def_for("lumi.switch.b3nacn02", "LUMI");
+    check(d.model && std::strcmp(d.model, "QBKG29LM") == 0, "lumi.switch.b3nacn02 -> QBKG29LM");
 }
 
 // ── W1-T2: Aqara/Xiaomi switches and relays (SSM-U*, WS-EUK*, WS-USC*, WS-K*,
@@ -920,6 +1085,10 @@ int main() {
     w1_t1_states();
     w1_t1_settings();
     w1_t1_metering();
+    w1_t1_fix1_configure();
+    w1_t1_fix1_dedup();
+    w1_t1_fix1_relay_state();
+    w1_t1_fix1_minors();
     // W1-T2: Aqara/Xiaomi switches and relays (SSM-U*, WS-*, ZNQBKG38-45LM, ZNXNKG*, LLKZMK*, ZNTGMK12LM).
     w1_t2_exposes();
     w1_t2_actions();

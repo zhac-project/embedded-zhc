@@ -9,13 +9,10 @@
 namespace zhc::devices::lumi {
 namespace {
 
-// lumi_action_multistate: no button lookup for this model, so the action alone.
-constexpr FzConverter kFzAction = ::zhc::lumi::lumi_switch_action_converter(nullptr);
-
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,             // fz.on_off
     &::zhc::lumi::kFzLumiPowerAnalog,      // lumi_power
-    &kFzAction,                            // lumi_action_multistate
+    &::zhc::lumi::kFzLumiSwitchAction,     // lumi_action_multistate (no button lookup)
     &::zhc::lumi::kFzLumiHeartbeat,        // lumi_specific: 0x00F7
     &::zhc::lumi::kFzLumiSettings,         // lumi_specific: its settings
     &::zhc::lumi::kFzLumiPreventReset,     // lumiPreventReset

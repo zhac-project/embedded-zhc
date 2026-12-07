@@ -4,7 +4,7 @@
 // z2m-source: lumi.ts #QBKG41LM (lumi.switch.b2nc01).
 // z2m endpoint map {left: 1, right: 2} (the center rocker here was a mix-up);
 // the rockers from genMultistateInput on 41 / 42 / 51.
-// lumi.switch.acn030 is not a z2m model; kept as it was.
+// lumi.switch.acn030 is z2m ZNQBKG25LM, its own definition.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -27,7 +27,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
     }};
 };
 using FX = ::zhc::lumi::factory::LumiOnOff<E, X>;
-constexpr const char* kModels[] = { "lumi.switch.acn030", "lumi.switch.b2nc01" };
+constexpr const char* kModels[] = { "lumi.switch.b2nc01" };
 }
 
 constexpr Expose kExposes[] = {
