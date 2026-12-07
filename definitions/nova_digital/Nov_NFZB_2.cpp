@@ -3,30 +3,69 @@
 // Tier 3: Nova Digital NFZB-2 2-gang switch with backlight, countdown and
 // inching (z2m v26.92.0 parity, added v26.82.0).
 // z2m-source: nova_digital.ts #NFZB-2  (fingerprint TS0002 / _TZ3210_5ksufhqi)
+//   tuya.modernExtend.tuyaBase()
+//   tuya.modernExtend.tuyaOnOff({powerOutageMemory, backlightModeOffOn, indicatorMode, onOffCountdown,
+//                                inchingSwitch, endpoints: ["l1", "l2"]})
+//   endpoint {l1: 1, l2: 2}, meta {multiEndpoint}
+//   configure: tuya.configureMagicPacket; bind genOnOff + reporting.onOff on 1 and 2.
 //
 // One of the three devices the family-modelID coverage bug hid: it shares the
 // TS0002 modelID with existing defs but is a distinct device by manufacturer.
 //
-// On/off rides standard genOnOff on two endpoints (l1 = EP1, l2 = EP2).
-// DEFERRED: the tuyaOnOff options (powerOutageMemory, backlightModeOffOn,
-// indicatorMode, onOffCountdown, inchingSwitch) all ride the Tuya private
-// cluster and have no generic converter -- the gangs themselves are covered.
+// Per gang: state_lN and countdown_lN (genOnOff onTime / offWaitTime, set by onWithTimedOff).
+// Device-wide and bare, as z2m exposes them: power_outage_memory (genOnOff 0x8002),
+// backlight_mode (0x5000 tuyaBacklightSwitch, binary ON / OFF), indicator_mode (0x8001).
+// DEFERRED: inching (inching_control_set: inching_control_N / inching_time_N). z2m sends it as one
+// set-only composite — every channel's control and time in one manuSpecificTuya4 setInchingSwitch
+// command — and the device never reports it back; a flat key arrives alone, so the hub would
+// have to invent the half it was not given.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::nova_digital {
 namespace {
-const FzConverter* const kFz[] = { &::zhc::generic::kFzOnOff };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff };
+const FzConverter* const kFz[] = {
+    &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzOnOffCountdown,
+    &::zhc::tuya::kFzTuyaPowerOutageMemory,
+    &::zhc::tuya::kFzTuyaBacklightSwitch,
+    &::zhc::tuya::kFzTuyaIndicatorMode,
+};
+const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzOnWithTimedOff,
+    &::zhc::tuya::kTzTuyaPowerOutageMemory,
+    &::zhc::tuya::kTzTuyaBacklightSwitch,
+    &::zhc::tuya::kTzTuyaIndicatorMode,
+};
 constexpr const char* kModels[] = { "TS0002" };
 constexpr const char* kManus[]  = { "_TZ3210_5ksufhqi" };
-
+constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+constexpr const char* kSkip[] = { "power_outage_memory", "backlight_mode", "indicator_mode" };
+constexpr const char* kPomOpts[] = { "on", "off", "restore" };
+constexpr const char* kIndicatorOpts[] = { "off", "off/on", "on/off", "on" };
+// tuyaExposes.countdown(): 0 … 43200 s, step 1.
+#define GANG(l) \
+    {"state_" l, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
+    {"countdown_" l, ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, \
+     0, 43200, 1}
 constexpr Expose kExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, "Switch state", nullptr, 0},
+    GANG("l1"), GANG("l2"),
+    {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage",
+     kPomOpts, sizeof(kPomOpts) / sizeof(kPomOpts[0]), ExposeCategory::Config},
+    {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0,
+     ExposeCategory::Config},
+    {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode",
+     kIndicatorOpts, sizeof(kIndicatorOpts) / sizeof(kIndicatorOpts[0]), ExposeCategory::Config},
 };
-
+#undef GANG
 constexpr BindingSpec kBindings[] = {
     {1, 0x0006},
     {2, 0x0006},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
 };
 }  // namespace
 
@@ -41,6 +80,11 @@ extern const PreparedDefinition kDef_NFZB_2{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
+    .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
 };
 
 }  // namespace zhc::devices::nova_digital

@@ -2,17 +2,63 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Philips 046677585235 — auto-generated.
 // Hue Dymera indoor and outdoor wall light
-// z2m-source: philips.ts #046677585235.
+// z2m-source: philips.ts #046677585235
+//   m.deviceEndpoints({endpoints: {top: 11, bottom: 12}})
+//   philips.m.light({colorTemp: {range: [153, 500]}, color: true, endpointNames: ["top", "bottom"]})
+//     (color modes xy + hs, enhancedHue; hueEffect; powerOnBehavior; colorTemp startup)
+//   m.identify({endpointNames: ["top", "bottom"]})
+//
+// Two lights on endpoints 11 / 12 (the port mapped 1 / 2 and bound endpoint 1, which the lamp has
+// not got). Per light, as z2m names them: state, brightness, color_temp (153-500 mired),
+// color_temp_startup, the colour (color_<label> flattened as ZHAC does: color_x / color_y / hue /
+// saturation) and power_on_behavior. m.light configures no reporting; the port's light binds
+// (genOnOff / genLevelCtrl / lightingColorCtrl, as every ZHAC Hue light) move to 11 and 12.
+// DEFERRED: effect / effect_speed / effect_color per light — Hue's own effects
+// (manuSpecificPhilips2), a Hue-wide class (W4); identify_<label> — round-level class.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/_shared.hpp"
 
 namespace zhc::devices::philips {
 namespace {
-
 constexpr const char* kModels_D046677585235[] = { "LCW004", "LCW005" };
-
-constexpr ::zhc::EndpointLabel kEndpoints_D046677585235[] = { {"top", 1}, {"bottom", 2} };
-
+constexpr ::zhc::EndpointLabel kEndpoints_D046677585235[] = { {"top", 11}, {"bottom", 12} };
+const FzConverter* const kFz_D046677585235[] = {
+    &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColorTempStartup,
+    &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+};
+const TzConverter* const kTz_D046677585235[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzColorEnhancedHue,
+    &::zhc::generic::kTzPowerOnBehavior1,
+};
+constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
+#define LIGHT(l) \
+    {"state_" l, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
+    {"brightness_" l, ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, \
+     ExposeCategory::State, 0, 254, 1}, \
+    {"color_temp_" l, ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, \
+     ExposeCategory::State, 153, 500, 1}, \
+    {"color_temp_startup_" l, ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, \
+     ExposeCategory::Config, 153, 500, 1}, \
+    {"color_x_" l, ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
+    {"color_y_" l, ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
+    {"hue_" l, ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
+    {"saturation_" l, ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
+    {"power_on_behavior_" l, ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob, \
+     sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config}
+constexpr Expose kExposes_D046677585235[] = { LIGHT("top"), LIGHT("bottom") };
+#undef LIGHT
+constexpr BindingSpec kBindings_D046677585235[] = {
+    {11, 0x0006}, {11, 0x0008}, {11, 0x0300},
+    {12, 0x0006}, {12, 0x0008}, {12, 0x0300},
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_D046677585235{
@@ -24,18 +70,18 @@ extern const PreparedDefinition kDef_D046677585235{
     .model                   = "046677585235",
     .vendor                  = "Philips",
     .meta                    = nullptr,
-    .exposes                 = kExposesPhilipsColorCTLight,
-    .exposes_count           = kExposesPhilipsColorCTLightCount,
+    .exposes                 = kExposes_D046677585235,
+    .exposes_count           = sizeof(kExposes_D046677585235)/sizeof(kExposes_D046677585235[0]),
     .white_labels            = nullptr,
     .white_labels_count      = 0,
-    .from_zigbee             = kFzPhilipsColorCTLight,
-    .from_zigbee_count       = kFzPhilipsColorCTLightCount,
-    .to_zigbee               = kTzPhilipsColorCTLight,
-    .to_zigbee_count         = kTzPhilipsColorCTLightCount,
+    .from_zigbee             = kFz_D046677585235,
+    .from_zigbee_count       = sizeof(kFz_D046677585235)/sizeof(kFz_D046677585235[0]),
+    .to_zigbee               = kTz_D046677585235,
+    .to_zigbee_count         = sizeof(kTz_D046677585235)/sizeof(kTz_D046677585235[0]),
     .configure               = nullptr,
     .on_event                = nullptr,
-    .bindings                = kBindingsPhilipsCTLight,
-    .bindings_count          = kBindingsPhilipsCTLightCount,
+    .bindings                = kBindings_D046677585235,
+    .bindings_count          = sizeof(kBindings_D046677585235)/sizeof(kBindings_D046677585235[0]),
     .endpoint_map       = kEndpoints_D046677585235,
     .endpoint_map_count = sizeof(kEndpoints_D046677585235)/sizeof(kEndpoints_D046677585235[0]),
 };

@@ -402,6 +402,8 @@ extern const FzConverter kFzIasSosAlarm;
 // zoneAttributes ["alarm_1"] on a device that reports tamper on another
 // cluster (Sonoff SNZT-04P).
 extern const FzConverter kFzIasContactAlarmOnly;
+// Contact from alarm_2 alone (inverted bit 1), for zoneAttributes ["alarm_2"] (OWON SLC631).
+extern const FzConverter kFzIasContactAlarm2Only;
 // Occupancy (bit 0) alone, for zoneAttributes ["alarm_1"] (HOBEIAN ZG-204Z).
 extern const FzConverter kFzIasMotionAlarmOnly;
 // Water leak (bit 0) alone, for zoneType "water_leak" with zoneAttributes ["alarm_1"]

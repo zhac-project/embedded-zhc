@@ -46,18 +46,19 @@ extern const TzConverter kTzNikoActionReporting;   // action_reporting
 // ── Fz reads ───────────────────────────────────────────────────────
 //
 // kFzNikoConfig  emits `operation_mode`, `child_lock`, `led_enable`,
-//                `led_color`, `led_state`, `led_sync_mode` from
-//                attribute reports on cluster 0xFC00. Multi-endpoint
-//                handling for `led_state` / `led_sync_mode` is *not*
-//                done here — runtime keys are bitfield-as-uint and the
-//                S3 shadow keeps per-key state. Good enough for parity.
+//                `led_color`, `led_state`, `led_sync_mode` (Off / On /
+//                Inverted) from attribute reports on cluster 0xFC00
+//                (niko.ts local.fz.switch_operation_mode / switch_status_led).
+// kFzNikoConfig2Ep  the same for a two-channel switch (z2m meta.multiEndpoint):
+//                `led_state_l1` / `_l2` (bits 0 / 1) and `led_sync_mode_l1` /
+//                `_l2` (bits 0-3 / 4-7) instead of the single keys.
 extern const FzConverter kFzNikoConfig;
+extern const FzConverter kFzNikoConfig2Ep;
 
-// kFzNikoState   emits `action` from cluster 0xFC01 attr 0x0002. The
-//                shifted-button decoding (left/right/_ext, single/hold/
-//                release) follows niko.ts `local.fz.switch_action`.
-//                The model name is matched at runtime (not done here) —
-//                two-button vs one-button mapping done via user_config.
+// kFzNikoSwitchAction1Btn / 2Btn  emit `action_reporting` and `action` from
+//                cluster 0xFC01 (niko.ts local.fz.switch_action): single /
+//                hold / release per button — 552-721X1 "" / ext, 552-721X2
+//                left / left_ext / right / right_ext.
 extern const FzConverter kFzNikoSwitchAction1Btn;
 extern const FzConverter kFzNikoSwitchAction2Btn;
 

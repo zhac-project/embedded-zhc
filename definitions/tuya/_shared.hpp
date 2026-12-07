@@ -433,6 +433,25 @@ extern const TzConverter kTzTuyaCoverCalibrationTime;
 extern const TzConverter kTzTuyaCoverReversal;
 extern const FzConverter kFzTuyaCoverSwitchType;
 extern const TzConverter kTzTuyaCoverSwitchType;
+// More tuyaOnOff options (z2m lib/tuya.ts):
+// kFzTuyaBacklightModeLmh — backlightModeLowMediumHigh: genOnOff 0x8001 → `backlight_mode`
+//   low / medium / high (tuyaFz.backlight_mode_low_medium_high; the writer is
+//   kTzTuyaBacklightMode, which takes both value sets as backlight_indicator_mode_1).
+// kFz/kTzTuyaBacklightSwitch — backlightModeOffOn: genOnOff 0x5000 tuyaBacklightSwitch
+//   (enum8 0 / 1) → `backlight_mode` binary ON / OFF (tuyaFz.backlight_mode_off_on,
+//   tuyaTz.backlight_indicator_mode_2).
+// kFz/kTzTuyaSwitchTypeButton — switchTypeButton: manuSpecificTuya3 0xD030 →
+//   `switch_type_button` {release 0, press 1}.
+// kFz/kTzTuyaTs110eSwitchType — TS110E dimmers: genLevelCtrl 0xFC02 (uint8) →
+//   `switch_type` {momentary 0, toggle 1, state 2} (tuya.fz.TS110E_switch_type,
+//   tuya.tz.TS110E_options).
+extern const FzConverter kFzTuyaBacklightModeLmh;
+extern const FzConverter kFzTuyaBacklightSwitch;
+extern const TzConverter kTzTuyaBacklightSwitch;
+extern const FzConverter kFzTuyaSwitchTypeButton;
+extern const TzConverter kTzTuyaSwitchTypeButton;
+extern const FzConverter kFzTuyaTs110eSwitchType;
+extern const TzConverter kTzTuyaTs110eSwitchType;
 
 // ── tuyaLight extras ─────────────────────────────────────────────────
 //

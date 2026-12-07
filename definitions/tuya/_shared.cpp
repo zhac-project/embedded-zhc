@@ -1752,13 +1752,13 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecIndicatorMode{
     "indicator_mode", 0x8001, 0x30, 0, kIndicatorLut, 4,
 };
 
-// z2m tuyaTz.backlight_indicator_mode_1, backlight_mode branch
-// (off/normal/inverted; its low/medium/high aliases are not ported).
+// z2m tuyaTz.backlight_indicator_mode_1, backlight_mode branch: off/normal/inverted
+// and low/medium/high (backlightModeLowMediumHigh) on the same values.
 constexpr ::zhc::generic::ZclWriteLookup kBacklightLut[] = {
-    {"off", 0}, {"normal", 1}, {"inverted", 2},
+    {"off", 0}, {"normal", 1}, {"inverted", 2}, {"low", 0}, {"medium", 1}, {"high", 2},
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecBacklightMode{
-    "backlight_mode", 0x8001, 0x30, 0, kBacklightLut, 3,
+    "backlight_mode", 0x8001, 0x30, 0, kBacklightLut, sizeof(kBacklightLut) / sizeof(kBacklightLut[0]),
 };
 
 // z2m tuyaTz.child_lock: getFromLookup(value, {lock: true, unlock: false}), which
@@ -2438,6 +2438,26 @@ constexpr ZclAttrRow kCoverSwitchTypeRows[] = { {0x8000, "switch_type", 1, kCove
 constexpr ZclAttrMap kCoverSwitchTypeMap{kCoverSwitchTypeRows, 1};
 constexpr ZclWriteSpec kCoverSwitchTypeSpec{"switch_type", 0x8000, 0x30, 0, kCoverSwitchTypeLut, 2};
 
+// tuyaOnOff extras (see _shared.hpp): backlight low / medium / high, the backlight switch,
+// the button switch type, and the TS110E dimmer's switch type.
+constexpr ZclWriteLookup kBacklightLmhLut[] = { {"low", 0}, {"medium", 1}, {"high", 2} };
+constexpr ZclAttrRow kBacklightLmhRows[] = { {0x8001, "backlight_mode", 1, kBacklightLmhLut, 3} };
+constexpr ZclAttrMap kBacklightLmhMap{kBacklightLmhRows, 1};
+constexpr ZclWriteLookup kBacklightSwitchLut[] = { {"ON", 1}, {"OFF", 0}, {"on", 1}, {"off", 0} };
+constexpr ZclAttrRow kBacklightSwitchRows[] = {
+    {0x5000, "backlight_mode", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool} };
+constexpr ZclAttrMap kBacklightSwitchMap{kBacklightSwitchRows, 1};
+constexpr ZclWriteSpec kBacklightSwitchSpec{"backlight_mode", 0x5000, 0x30, 0, kBacklightSwitchLut,
+                                            sizeof(kBacklightSwitchLut) / sizeof(kBacklightSwitchLut[0])};
+constexpr ZclWriteLookup kSwitchTypeButtonLut[] = { {"release", 0}, {"press", 1} };
+constexpr ZclAttrRow kSwitchTypeButtonRows[] = { {0xD030, "switch_type_button", 1, kSwitchTypeButtonLut, 2} };
+constexpr ZclAttrMap kSwitchTypeButtonMap{kSwitchTypeButtonRows, 1};
+constexpr ZclWriteSpec kSwitchTypeButtonSpec{"switch_type_button", 0xD030, 0x30, 0, kSwitchTypeButtonLut, 2};
+constexpr ZclWriteLookup kTs110eSwitchTypeLut[] = { {"momentary", 0}, {"toggle", 1}, {"state", 2} };
+constexpr ZclAttrRow kTs110eSwitchTypeRows[] = { {0xFC02, "switch_type", 1, kTs110eSwitchTypeLut, 3} };
+constexpr ZclAttrMap kTs110eSwitchTypeMap{kTs110eSwitchTypeRows, 1};
+constexpr ZclWriteSpec kTs110eSwitchTypeSpec{"switch_type", 0xFC02, 0x20, 0, kTs110eSwitchTypeLut, 3};
+
 constexpr FzConverter meter_fz(const char* cluster, FromZigbeeFn fn, const void* cal) {
     return FzConverter{
         .family            = FrameFamily::Zcl,
@@ -2474,5 +2494,16 @@ extern const FzConverter kFzTuyaCoverSwitchType =
     ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kCoverSwitchTypeMap);
 extern const TzConverter kTzTuyaCoverSwitchType =
     ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kCoverSwitchTypeSpec);
+extern const FzConverter kFzTuyaBacklightModeLmh = ::zhc::generic::zcl_attr_fz("genOnOff", &kBacklightLmhMap);
+extern const FzConverter kFzTuyaBacklightSwitch = ::zhc::generic::zcl_attr_fz("genOnOff", &kBacklightSwitchMap);
+extern const TzConverter kTzTuyaBacklightSwitch =
+    ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kBacklightSwitchSpec);
+extern const FzConverter kFzTuyaSwitchTypeButton =
+    ::zhc::generic::zcl_attr_fz("manuSpecificTuya2", &kSwitchTypeButtonMap);
+extern const TzConverter kTzTuyaSwitchTypeButton =
+    ::zhc::generic::zcl_write_tz("manuSpecificTuya2", 0xE001, &kSwitchTypeButtonSpec);
+extern const FzConverter kFzTuyaTs110eSwitchType = ::zhc::generic::zcl_attr_fz("genLevelCtrl", &kTs110eSwitchTypeMap);
+extern const TzConverter kTzTuyaTs110eSwitchType =
+    ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kTs110eSwitchTypeSpec);
 
 }  // namespace zhc::tuya

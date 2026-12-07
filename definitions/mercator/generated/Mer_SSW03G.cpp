@@ -2,33 +2,45 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Mercator SSW03G — hand-rewritten (multi-EP triple switch).
 // Triple switch.
+// z2m-source: mercator.ts #SSW03G
+//   tuya.modernExtend.tuyaBase()
+//   tuya.modernExtend.tuyaOnOff({backlightModeLowMediumHigh: true, endpoints: ["left", "center", "right"]})
+//   endpoint {left: 1, center: 2, right: 3}, meta {multiEndpoint}
+//   configure: tuya.configureMagicPacket; bind genOnOff on 1-3; powerSource "Mains (single phase)".
 //
-// z2m extend: tuya.modernExtend.tuyaOnOff({backlightModeLowMediumHigh:true,
-//   endpoints:["left","center","right"]})
-//   + endpoint:(d)=>({left:1,center:2,right:3})
-//
-// 2026-04-28p MERCATOR sweep — wired endpoint_map. The
-// `backlightModeLowMediumHigh` config is a writeable enum on cluster
-// 0x0008/genLevelCtrl that the generic shared runtime does not yet
-// model — see runtime gap in MERCATOR_PARITY.md.
-//
-// z2m-source: mercator.ts #SSW03G.
+// state_<side> per gang. tuyaOnOff's power_on_behavior (genOnOff 0x8002, off / on / previous) and
+// backlight_mode (0x8001, low / medium / high) are device-wide and bare, as z2m exposes them
+// (ruling W2-T1: z2m's power_on_behavior_1 fz postfixes the endpoint, a name it never exposes).
+// The hub sends the magic packet after the binds.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
 
 const FzConverter* const kFz_SSW03G[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::tuya::kFzTuyaPowerOnBehavior,
+    &::zhc::tuya::kFzTuyaBacklightModeLmh,
 };
 const TzConverter* const kTz_SSW03G[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior,
+    &::zhc::tuya::kTzTuyaBacklightMode,
 };
 constexpr const char* kModels_SSW03G[] = { "TS0013" };
 constexpr const char* kManus_SSW03G[] = { "_TZ3000_khtlvdfc" };
 
+constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
+constexpr const char* kBacklight[] = { "low", "medium", "high" };
 constexpr Expose kExposes_SSW03G[] = {
-    { "state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "state_center", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "state_right", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
+      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config },
+    { "backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, "Intensity of the backlight", kBacklight,
+      sizeof(kBacklight) / sizeof(kBacklight[0]), ExposeCategory::Config },
 };
 
 constexpr BindingSpec kBindings_SSW03G[] = {
@@ -40,6 +52,7 @@ constexpr ::zhc::EndpointLabel kEndpoints_SSW03G[] = {
     { "center", 2 },
     { "right",  3 },
 };
+constexpr const char* kSkip_SSW03G[] = { "power_on_behavior", "backlight_mode" };
 
 }  // namespace
 
@@ -55,8 +68,12 @@ extern const PreparedDefinition kDef_SSW03G{
     .to_zigbee=kTz_SSW03G, .to_zigbee_count=sizeof(kTz_SSW03G)/sizeof(kTz_SSW03G[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SSW03G, .bindings_count=sizeof(kBindings_SSW03G)/sizeof(kBindings_SSW03G[0]),
+    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map       = kEndpoints_SSW03G,
     .endpoint_map_count = sizeof(kEndpoints_SSW03G)/sizeof(kEndpoints_SSW03G[0]),
+    .endpoint_skip_keys=kSkip_SSW03G, .endpoint_skip_keys_count=sizeof(kSkip_SSW03G)/sizeof(kSkip_SSW03G[0]),
+    .power_source_override=0x01,  // configure sets "Mains (single phase)"
 };
 
 }  // namespace zhc::devices::mercator

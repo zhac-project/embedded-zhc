@@ -32,6 +32,17 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecPowerOnBehavior{
 
 constexpr const char* kPowerOnBehaviorEnum[] = {"off", "previous"};
 
+// The read side (orviboSwitchPowerOnBehavior's fz, readResponse only).
+constexpr ::zhc::generic::ZclAttrRow kPowerOnBehaviorRows[] = {
+    {0x0001, "power_on_behavior", 1, kPowerOnBehaviorLookup,
+     sizeof(kPowerOnBehaviorLookup) / sizeof(kPowerOnBehaviorLookup[0])},
+};
+constexpr ::zhc::generic::ZclAttrMap kPowerOnBehaviorMap{kPowerOnBehaviorRows, 1};
+constexpr ::zhc::FzConverter read_response_only(::zhc::FzConverter c) {
+    c.type_mask = ::zhc::type_bit(::zhc::MessageType::ReadResponse);
+    return c;
+}
+
 // ── Scene-remote raw-action decode ──────────────────────────────────
 //
 // Static "button_<n>_<verb>" literal table. Rows are button index 1..7,
@@ -116,6 +127,9 @@ extern const ::zhc::Expose kExposePowerOnBehaviorOrvibo{
     /* enum_count  = */ 2,
     /* category    = */ ::zhc::ExposeCategory::Config,
 };
+
+extern const ::zhc::FzConverter kFzOrviboPowerOnBehavior =
+    read_response_only(::zhc::generic::zcl_attr_fz("manuSpecificOrvibo2", &kPowerOnBehaviorMap));
 
 extern const ::zhc::TzConverter kTzOrviboPowerOnBehavior{
     /* key         = */ "power_on_behavior",

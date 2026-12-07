@@ -22,13 +22,24 @@ constexpr ::zhc::EndpointLabel kEndpoints_D929004296701[] = {
 
 constexpr Expose kExposes_D929004296701[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    // m.onOff powerOnBehavior: genOnOff startUpOnOff (off / on / toggle / previous).
+    {"power_on_behavior_l1", ExposeType::Enum, Access::StateSet, nullptr, nullptr,
+     ::zhc::generic::kPowerOnBehaviorValues,
+     sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]),
+     ExposeCategory::Config},
 };
 
-const FzConverter* const kFz_D929004296701[] = { &::zhc::generic::kFzOnOff };
-const TzConverter* const kTz_D929004296701[] = { &::zhc::generic::kTzOnOff };
+const FzConverter* const kFz_D929004296701[] = {
+    &::zhc::generic::kFzOnOff, &::zhc::generic::kFzPowerOnBehavior1 };
+const TzConverter* const kTz_D929004296701[] = {
+    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzPowerOnBehavior1 };
 
 constexpr BindingSpec kBindings_D929004296701[] = {
     {11, 0x0006},   // genOnOff
+};
+// m.onOff configureReporting: onOff {0, 65000, 1}.
+constexpr ReportingSpec kReports_D929004296701[] = {
+    {11, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
 };
 
 }  // namespace
@@ -54,6 +65,8 @@ extern const PreparedDefinition kDef_D929004296701{
     .on_event                = nullptr,
     .bindings                = kBindings_D929004296701,
     .bindings_count          = sizeof(kBindings_D929004296701)/sizeof(kBindings_D929004296701[0]),
+    .reports                 = kReports_D929004296701,
+    .reports_count           = sizeof(kReports_D929004296701)/sizeof(kReports_D929004296701[0]),
     .endpoint_map            = kEndpoints_D929004296701,
     .endpoint_map_count      = sizeof(kEndpoints_D929004296701)/sizeof(kEndpoints_D929004296701[0]),
 };

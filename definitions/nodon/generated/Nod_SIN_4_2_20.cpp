@@ -22,14 +22,18 @@ namespace zhc::devices::nodon {
 namespace {
 const FzConverter* const kFz_SIN_4_2_20[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SIN_4_2_20[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
     &kTzNodonSwitchTypeOnOff,
 };
 constexpr const char* kModels_SIN_4_2_20[] = { "SIN-4-2-20" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_SIN_4_2_20[] = { {"l1", 1}, {"l2", 2} };
+constexpr std::uint8_t kPobCount =
+    sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]);
 
 }  // namespace
 
@@ -43,10 +47,21 @@ constexpr Expose kAutoExposes[] = {
         "Switch type for endpoint l1.", nullptr, 0, ExposeCategory::Config},
     {"switch_type_l2", ExposeType::Enum,   Access::StateSet, nullptr,
         "Switch type for endpoint l2.", nullptr, 0, ExposeCategory::Config},
+    // m.onOff powerOnBehavior: genOnOff startUpOnOff per channel.
+    {"power_on_behavior_l1", ExposeType::Enum, Access::StateSet, nullptr, nullptr,
+        ::zhc::generic::kPowerOnBehaviorValues, kPobCount, ExposeCategory::Config},
+    {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr,
+        ::zhc::generic::kPowerOnBehaviorValues, kPobCount, ExposeCategory::Config},
 };
 
+// m.onOff configureReporting: genOnOff bound, onOff {0, 65000, 1} reported on both channels.
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
+    {2, 0x0006},
+};
+constexpr ReportingSpec kAutoReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
 };
 // --- end auto-generated block ---
 
@@ -61,6 +76,7 @@ extern const PreparedDefinition kDef_SIN_4_2_20{
     .to_zigbee=kTz_SIN_4_2_20, .to_zigbee_count=sizeof(kTz_SIN_4_2_20)/sizeof(kTz_SIN_4_2_20[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kAutoReports, .reports_count=sizeof(kAutoReports)/sizeof(kAutoReports[0]),
     .endpoint_map       = kEndpoints_SIN_4_2_20,
     .endpoint_map_count = sizeof(kEndpoints_SIN_4_2_20)/sizeof(kEndpoints_SIN_4_2_20[0]),
 };

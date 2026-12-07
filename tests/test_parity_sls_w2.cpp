@@ -1214,6 +1214,382 @@ void w2_t2_misc() {
     check(r_bool(bi2, "state_right", false), "067772 state_right from genBinaryInput");
 }
 
+// ── W2-T3: multi-endpoint devices, vendors Makegood … QA ────────────
+
+// Every expose of the z2m oracle, per model (identify left out: round-level class;
+// NFZB-2 inching_* and 046677585235 effect_* deferred, see the report; 552-721X2
+// led_state_lN / led_sync_mode_lN read-only: the hub's write path hands a converter
+// no endpoint label to merge the per-endpoint bitmap with).
+const Row kRowsT3[] = {
+    {"TS011F", "_TZ3000_dd8wwzcy", "MG-AUZG01", {{"state_l1", SS}, {"state_l2", SS}, {"power_outage_memory", SS},
+        {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}}},
+    {"TS011F", "_TZ3210_bep7ccew", "MG-GPO01", {{"state_right", SS}, {"state_left", SS}, {"countdown_right", SS},
+        {"countdown_left", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S},
+        {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3210_qlmnxmac", "MG-GPO01", {{"state_right", SS}, {"state_left", SS}}},
+    {"TS0013", "_TZ3000_khtlvdfc", "SSW03G", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS},
+        {"power_on_behavior", SS}, {"backlight_mode", SS}}},
+    {"4512768", "x", "4512768", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}, {"power_l1", S}, {"power_l2", S}, {"voltage_l1", S}, {"voltage_l2", S},
+        {"current_l1", S}, {"current_l2", S}, {"energy_l1", S}, {"energy_l2", S}}},
+    {"Double connectable switch,10A", "x", "552-721X2", {{"state_l1", SS}, {"state_l2", SS}, {"operation_mode", SS},
+        {"action_reporting", SS}, {"led_enable", SS}, {"led_color", SS}, {"led_state_l1", S}, {"led_state_l2", S},
+        {"led_sync_mode_l1", S}, {"led_sync_mode_l2", S}, {"action", S}}},
+    {"SIN-4-2-20", "x", "SIN-4-2-20", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"SIN-4-2-20_PRO", "x", "SIN-4-2-20_PRO", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"TS011F", "_TZ3210_6cmeijtd", "A11Z", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"switch_type_button", SS},
+        {"indicator_mode", SS}, {"child_lock", SS}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}}},
+    {"TS0002", "_TZ3210_5ksufhqi", "NFZB-2", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS},
+        {"countdown_l2", SS}, {"power_outage_memory", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"LXN59-2S7LX1.0", "x", "LXN59-2S7LX1.0", {{"state_left", SS}, {"state_right", SS},
+        {"power_on_behavior_left", SS}, {"power_on_behavior_right", SS}}},
+    {"LXN-3S27LX1.0", "x", "HGZB-43", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS},
+        {"power_on_behavior_top", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_bottom", SS}}},
+    {"LXN-4S27LX1.0", "x", "HGZB-4S", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS},
+        {"power_on_behavior_l4", SS}}},
+    {"FB56+ZSW1IKJ2.5", "x", "HGZB-043", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS},
+        {"power_on_behavior_top", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_bottom", SS}}},
+    {"FB56+ZSW1HKJ1.7", "x", "HGZB-042", {{"state_top", SS}, {"state_bottom", SS}, {"power_on_behavior_top", SS},
+        {"power_on_behavior_bottom", SS}}},
+    {"FNB56-ZSW02LX2.0", "x", "HGZB-42", {{"state_top", SS}, {"state_bottom", SS}, {"power_on_behavior_top", SS},
+        {"power_on_behavior_bottom", SS}}},
+    {"FNB56-SKT1DHG1.4", "x", "MG-AUWS01", {{"state_left", SS}, {"state_right", SS},
+        {"power_on_behavior_left", SS}, {"power_on_behavior_right", SS}}},
+    {"LXN56-TS27LX1.2", "x", "LXN56-TS27LX1.2", {{"state_left", SS}, {"state_right", SS},
+        {"power_on_behavior_left", SS}, {"power_on_behavior_right", SS}}},
+    {"82c167c95ed746cdbd21d6817f72c593", "x", "RL804QZB", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}}},
+    {"396483ce8b3f4e0d8e9d79079a35a420", "x", "CM10ZW", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}}},
+    {"9ea4d5d8778d4f7089ac06a3969e784b", "x", "R20W2Z", {{"state_l1", SS}, {"state_l2", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}}},
+    {"bbfed49c738948b989911f9f9f73d759", "x", "R30W3Z", {{"power_on_behavior", SS}, {"state_left", SS},
+        {"state_center", SS}, {"state_right", SS}}},
+    {"SLC631", "x", "SLC631", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"contact", S}}},
+    // color_top / color_bottom (xy + hs) flattened as ZHAC does: color_x / color_y / hue / saturation.
+    {"LCW004", "x", "046677585235", {{"state_top", SS}, {"brightness_top", SS}, {"color_temp_top", SS},
+        {"color_temp_startup_top", SS}, {"color_x_top", SS}, {"color_y_top", SS}, {"hue_top", SS},
+        {"saturation_top", SS}, {"state_bottom", SS}, {"brightness_bottom", SS}, {"color_temp_bottom", SS},
+        {"color_temp_startup_bottom", SS}, {"color_x_bottom", SS}, {"color_y_bottom", SS}, {"hue_bottom", SS},
+        {"saturation_bottom", SS}, {"power_on_behavior_top", SS}, {"power_on_behavior_bottom", SS}}},
+    {"LOM013", "x", "929004296701", {{"state_l1", SS}, {"power_on_behavior_l1", SS}}},
+    {"LPC-V1", "x", "LPC-V1", {{"water_leak_alarm_1", S}, {"water_leak_alarm_2", S}, {"tamper", S},
+        {"battery_low", S}, {"state_2", SS}, {"state_3", SS}, {"state_4", SS}, {"state_5", SS}}},
+    {"TS000F", "_TZ3210_a2erlvb8", "QARZ1DC", {{"state_l1", SS}, {"power_on_behavior", SS}}},
+    {"TS0001", "_TZ3000_gtdswg8k", "QARZDC1LR", {{"state_l1", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0002", "_TZ3000_rfjctviq", "QARZ2LR", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS},
+        {"switch_type", SS}}},
+    {"TS0003", "_TZ3000_zeuulson", "QARZ3LR", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0004", "_TZ3000_wwtnshol", "QARZ4LR", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"state_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS110E", "_TZ3210_tkkb1ym8", "QADZ2", {{"power_on_behavior", SS}, {"switch_type", SS}, {"state_l1", SS},
+        {"brightness_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}}},
+};
+
+void w2_t3_exposes() {
+    std::printf("W2-T3 exposes as the z2m oracle\n");
+    check_exposes(kRowsT3);
+    // Other ids z2m lists for the same models.
+    for (const char* zm : {"FNB56-ZSW03LX2.0"})
+        check(std::strcmp(def_for(zm, "x").model ? def_for(zm, "x").model : "", "HGZB-43") == 0, "HGZB-43 FNB56 id");
+    const PreparedDefinition& hg42 = def_for("LXN-2S27LX1.0", "3A Smart Home DE");
+    check(hg42.model && std::strcmp(hg42.model, "HGZB-42") == 0, "HGZB-42 fingerprint");
+    // Options and bounds as z2m declares them.
+    const Expose* bl = find_expose(def_for("TS0013", "_TZ3000_khtlvdfc"), "backlight_mode");
+    check(bl && has_option(bl, "low") && has_option(bl, "high") && !has_option(bl, "inverted"),
+          "SSW03G backlight_mode low / medium / high");
+    const Expose* pob = find_expose(def_for("TS0013", "_TZ3000_khtlvdfc"), "power_on_behavior");
+    check(pob && has_option(pob, "previous") && !has_option(pob, "toggle"), "SSW03G power_on_behavior options");
+    const Expose* stb = find_expose(def_for("TS011F", "_TZ3210_6cmeijtd"), "switch_type_button");
+    check(stb && has_option(stb, "release") && has_option(stb, "press"), "A11Z switch_type_button options");
+    const Expose* cd = find_expose(def_for("TS011F", "_TZ3210_6cmeijtd"), "countdown_l3");
+    check(cd && cd->value_max == 43200 && cd->unit && std::strcmp(cd->unit, "s") == 0, "A11Z countdown 0-43200 s");
+    const Expose* nbl = find_expose(def_for("TS0002", "_TZ3210_5ksufhqi"), "backlight_mode");
+    check(nbl && nbl->type == ExposeType::Binary, "NFZB-2 backlight_mode binary");
+    const Expose* st = find_expose(def_for("TS0003", "_TZ3000_zeuulson"), "switch_type");
+    check(st && has_option(st, "toggle") && has_option(st, "state") && has_option(st, "momentary"),
+          "QARZ3LR switch_type options");
+    const Expose* ct = find_expose(def_for("LCW004", "x"), "color_temp_startup_bottom");
+    check(ct && ct->value_min == 153 && ct->value_max == 500, "046677585235 color_temp_startup 153-500");
+    const Expose* lc = find_expose(def_for("Double connectable switch,10A", "x"), "led_color");
+    check(lc && has_option(lc, "Purple") && has_option(lc, "OFF"), "552-721X2 led_color options");
+    const Expose* sm = find_expose(def_for("Double connectable switch,10A", "x"), "led_sync_mode_l2");
+    check(sm && has_option(sm, "Inverted"), "552-721X2 led_sync_mode options");
+}
+
+const Chan kStatesT3[] = {
+    {"TS011F", "_TZ3000_dd8wwzcy", 2, "state_l2"}, {"TS011F", "_TZ3210_bep7ccew", 2, "state_left"},
+    {"TS0013", "_TZ3000_khtlvdfc", 2, "state_center"}, {"4512768", "x", 2, "state_l2"},
+    {"Double connectable switch,10A", "x", 2, "state_l2"}, {"SIN-4-2-20", "x", 2, "state_l2"},
+    {"SIN-4-2-20_PRO", "x", 1, "state_l1"}, {"TS011F", "_TZ3210_6cmeijtd", 3, "state_l3"},
+    {"TS0002", "_TZ3210_5ksufhqi", 2, "state_l2"}, {"LXN59-2S7LX1.0", "x", 2, "state_right"},
+    {"LXN-3S27LX1.0", "x", 2, "state_center"}, {"LXN-4S27LX1.0", "x", 4, "state_l4"},
+    {"FB56+ZSW1IKJ2.5", "x", 17, "state_center"}, {"FB56+ZSW1HKJ1.7", "x", 17, "state_bottom"},
+    {"FNB56-ZSW02LX2.0", "x", 11, "state_top"}, {"FNB56-SKT1DHG1.4", "x", 12, "state_right"},
+    {"LXN56-TS27LX1.2", "x", 1, "state_left"}, {"82c167c95ed746cdbd21d6817f72c593", "x", 3, "state_l3"},
+    {"396483ce8b3f4e0d8e9d79079a35a420", "x", 2, "state_l2"}, {"9ea4d5d8778d4f7089ac06a3969e784b", "x", 2, "state_l2"},
+    {"bbfed49c738948b989911f9f9f73d759", "x", 2, "state_center"}, {"SLC631", "x", 3, "state_l3"},
+    {"LCW004", "x", 12, "state_bottom"}, {"LOM013", "x", 11, "state_l1"}, {"LPC-V1", "x", 4, "state_4"},
+    {"TS000F", "_TZ3210_a2erlvb8", 1, "state_l1"}, {"TS0001", "_TZ3000_gtdswg8k", 1, "state_l1"},
+    {"TS0002", "_TZ3000_rfjctviq", 2, "state_l2"}, {"TS0003", "_TZ3000_zeuulson", 3, "state_l3"},
+    {"TS0004", "_TZ3000_wwtnshol", 4, "state_l4"}, {"TS110E", "_TZ3210_tkkb1ym8", 2, "state_l2"},
+};
+
+void w2_t3_states() {
+    std::printf("W2-T3 per-channel state\n");
+    check_states(kStatesT3);
+}
+
+// m.onOff / m.light power_on_behavior (genOnOff startUpOnOff 0x4003) per channel.
+const Chan kPowerOnT3[] = {
+    {"4512768", "x", 2, "power_on_behavior_l2"}, {"SIN-4-2-20", "x", 1, "power_on_behavior_l1"},
+    {"SIN-4-2-20_PRO", "x", 2, "power_on_behavior_l2"}, {"LXN59-2S7LX1.0", "x", 1, "power_on_behavior_left"},
+    {"LXN-3S27LX1.0", "x", 3, "power_on_behavior_bottom"}, {"LXN-4S27LX1.0", "x", 2, "power_on_behavior_l2"},
+    {"FB56+ZSW1IKJ2.5", "x", 18, "power_on_behavior_bottom"}, {"FB56+ZSW1HKJ1.7", "x", 16, "power_on_behavior_top"},
+    {"FNB56-ZSW02LX2.0", "x", 12, "power_on_behavior_bottom"}, {"FNB56-SKT1DHG1.4", "x", 11, "power_on_behavior_left"},
+    {"LXN56-TS27LX1.2", "x", 2, "power_on_behavior_right"},
+    {"82c167c95ed746cdbd21d6817f72c593", "x", 2, "power_on_behavior_l2"},
+    {"396483ce8b3f4e0d8e9d79079a35a420", "x", 3, "power_on_behavior_l3"},
+    {"9ea4d5d8778d4f7089ac06a3969e784b", "x", 1, "power_on_behavior_l1"},
+    {"LCW004", "x", 11, "power_on_behavior_top"}, {"LOM013", "x", 11, "power_on_behavior_l1"},
+};
+
+void w2_t3_power_on_behavior() {
+    std::printf("W2-T3 power_on_behavior per channel\n");
+    check_power_on(kPowerOnT3);
+}
+
+// m.onOff configureReporting (default true): genOnOff bound, onOff {0, 65000, 1}, per channel.
+const Cfg kOnOffCfgT3[] = {
+    {"4512768", "x", {1, 2}}, {"SIN-4-2-20", "x", {1, 2}}, {"SIN-4-2-20_PRO", "x", {1, 2}},
+    {"LXN59-2S7LX1.0", "x", {1, 2}}, {"LXN-3S27LX1.0", "x", {1, 2, 3}}, {"LXN-4S27LX1.0", "x", {1, 2, 3, 4}},
+    {"FB56+ZSW1IKJ2.5", "x", {16, 17, 18}}, {"FB56+ZSW1HKJ1.7", "x", {16, 17}}, {"FNB56-SKT1DHG1.4", "x", {11, 12}},
+    {"LXN56-TS27LX1.2", "x", {1, 2}}, {"396483ce8b3f4e0d8e9d79079a35a420", "x", {1, 2, 3}},
+    {"9ea4d5d8778d4f7089ac06a3969e784b", "x", {1, 2}}, {"SLC631", "x", {1, 2, 3}}, {"LOM013", "x", {11}},
+    {"LPC-V1", "x", {2, 3, 4, 5}}, {"TS110E", "_TZ3210_tkkb1ym8", {1, 2}},
+};
+
+void w2_t3_configure() {
+    std::printf("W2-T3 configure\n");
+    for (const Cfg& c : kOnOffCfgT3) {
+        const PreparedDefinition& d = def_for(c.zm, c.manu);
+        for (std::uint8_t ep : c.eps)
+            if (!onoff_configured(d, ep)) { std::printf("  %s ep %u\n", c.zm, ep); check(false, "onOff bind + report"); }
+    }
+    // reporting.onOff(endpoint) defaults: {0, 1 h, 0}.
+    const PreparedDefinition& niko = def_for("Double connectable switch,10A", "x");
+    const PreparedDefinition& nfzb = def_for("TS0002", "_TZ3210_5ksufhqi");
+    const PreparedDefinition& gpo = def_for("TS011F", "_TZ3210_bep7ccew");
+    check(onoff_configured(niko, 1, 3600, 0) && onoff_configured(niko, 2, 3600, 0), "552-721X2 onOff reports");
+    check(onoff_configured(nfzb, 1, 3600, 0) && onoff_configured(nfzb, 2, 3600, 0) && has_magic_packet(nfzb),
+          "NFZB-2 configure");
+    // MG-GPO01: genOnOff / haElectricalMeasurement / seMetering on 1, genOnOff on 2.
+    check(has_magic_packet(gpo) && onoff_configured(gpo, 1, 3600, 0) && has_bind(gpo, 2, 0x0006) &&
+          has_bind(gpo, 1, 0x0B04) && has_bind(gpo, 1, 0x0702) &&
+          report_is(gpo, 1, 0x0B04, 0x0505, 0x21, 5, 3600, 1) && report_is(gpo, 1, 0x0B04, 0x0508, 0x21, 5, 3600, 1) &&
+          report_is(gpo, 1, 0x0B04, 0x050B, 0x29, 5, 3600, 1) && report_is(gpo, 1, 0x0702, 0x0000, 0x25, 5, 3600, 5),
+          "MG-GPO01 configure");
+    // MG-AUZG01: the same binds, rmsVoltage {5}, rmsCurrent {50}, activePower {10}, currentSummDelivered default.
+    const PreparedDefinition& auz = def_for("TS011F", "_TZ3000_dd8wwzcy");
+    check(has_magic_packet(auz) && has_bind(auz, 1, 0x0006) && has_bind(auz, 2, 0x0006) && has_bind(auz, 1, 0x0B04) &&
+          has_bind(auz, 1, 0x0702) && report_is(auz, 1, 0x0B04, 0x0505, 0x21, 5, 3600, 5) &&
+          report_is(auz, 1, 0x0B04, 0x0508, 0x21, 5, 3600, 50) && report_is(auz, 1, 0x0B04, 0x050B, 0x29, 5, 3600, 10) &&
+          report_is(auz, 1, 0x0702, 0x0000, 0x25, 5, 3600, 257), "MG-AUZG01 configure");
+    // tuyaBase: the magic packet.
+    for (const Row& r : kRowsT3)
+        if ((std::strncmp(r.zm, "TS0", 3) == 0 || std::strncmp(r.zm, "TS1", 3) == 0) && !has_magic_packet(def_for(r.zm, r.manu))) {
+            std::printf("  %s\n", r.model);
+            check(false, "Tuya magic packet");
+        }
+    check(def_for("TS0013", "_TZ3000_khtlvdfc").power_source_override == 0x01, "SSW03G mains");
+    // Switches on endpoints 11 / 12 and 16-18 have no endpoint 1.
+    for (const char* zm : {"FB56+ZSW1IKJ2.5", "FB56+ZSW1HKJ1.7", "FNB56-SKT1DHG1.4", "FNB56-ZSW02LX2.0", "LCW004"})
+        check(!has_bind(def_for(zm, "x"), 1, 0x0006), "no bind on a missing endpoint 1");
+    // HGZB-42: configureReporting false, configure binds genOnOff on 11 and 12 only.
+    const PreparedDefinition& h42 = def_for("FNB56-ZSW02LX2.0", "x");
+    check(has_bind(h42, 11, 0x0006) && has_bind(h42, 12, 0x0006) && h42.reports_count == 0, "HGZB-42 binds 11 / 12");
+    // Dymera: the port's light binds on the lights' endpoints 11 / 12.
+    const PreparedDefinition& dym = def_for("LCW004", "x");
+    check(has_bind(dym, 11, 0x0300) && has_bind(dym, 12, 0x0008), "046677585235 binds on 11 / 12");
+    // R30W3Z: z2m binds nothing on manuSpecificOrvibo2.
+    check(!has_bind(def_for("bbfed49c738948b989911f9f9f73d759", "x"), 1, 0xFF00), "R30W3Z no 0xFF00 bind");
+    // SLC631: ssIasZone bound on endpoint 2 only if the device has it.
+    const PreparedDefinition& slc = def_for("SLC631", "x");
+    check(bind_optional(slc, find_bind(slc, 2, 0x0500)) && !has_bind(slc, 1, 0x0500), "SLC631 optional IAS bind on 2");
+    // QADZ2 m.light configureReporting: currentLevel {5 s, MAX, 1}.
+    const PreparedDefinition& qadz = def_for("TS110E", "_TZ3210_tkkb1ym8");
+    for (std::uint8_t ep : {1, 2})
+        check(has_bind(qadz, ep, 0x0008) && report_is(qadz, ep, 0x0008, 0x0000, 0x20, 5, 65000, 1),
+              "QADZ2 currentLevel report");
+}
+
+// tuyaOnOff settings (genOnOff 0x8000-0x8002 / 0x5000, manuSpecificTuya3 0xD010 / 0xD030),
+// the TS011F meter divisors, TS110E switch type.
+void w2_t3_tuya() {
+    std::printf("W2-T3 Tuya\n");
+    const PreparedDefinition& auz = def_for("TS011F", "_TZ3000_dd8wwzcy");
+    const DispatchResult a = dispatch(auz, 0x0006, 2, Report().u8(0x8002, 0x30, 2).u8(0x8001, 0x30, 3).span());
+    check(r_str(a, "power_outage_memory", "restore") && r_str(a, "indicator_mode", "on"),
+          "MG-AUZG01 settings bare");
+    check(is_write(encode(auz, "power_outage_memory", str("off")), 0x0006, 0x8002, 0x30, 0) &&
+          is_write(encode(auz, "indicator_mode", str("off/on")), 0x0006, 0x8001, 0x30, 1), "MG-AUZG01 setting writes");
+    const DispatchResult am = dispatch(auz, 0x0B04, 1, Report().u16(0x0508, 0x21, 2500).u16(0x050B, 0x29, 400).span());
+    check(approx(r_float(am, "current"), 2.5f) && approx(r_float(am, "power"), 400) && !am.merged.find("power_l1"),
+          "MG-AUZG01 meter bare, current / 1000");
+    check(approx(r_float(dispatch(auz, 0x0702, 1, Report().raw(0x0000, 0x25, {0x10, 0x27, 0, 0, 0, 0}).span()),
+                         "energy"), 100), "MG-AUZG01 energy / 100");
+
+    const PreparedDefinition& gpo = def_for("TS011F", "_TZ3210_bep7ccew");
+    check(r_float(dispatch(gpo, 0x0006, 2, Report().u16(0x4001, 0x21, 120).span()), "countdown_left") == 120,
+          "MG-GPO01 countdown_left");
+    const DispatchResult g = dispatch(gpo, 0x0006, 1, Report().u8(0x8000, 0x10, 1).u8(0x8002, 0x30, 1).span());
+    check(r_bool(g, "child_lock", true) && r_str(g, "power_outage_memory", "on") && !g.merged.find("child_lock_right"),
+          "MG-GPO01 child_lock / power_outage_memory bare");
+    check(is_cmd(encode(gpo, "countdown", num(60)), 0x0006, 0x42, {0x00, 0x3C, 0x00, 0x3C, 0x00}),
+          "MG-GPO01 countdown -> onWithTimedOff");
+    check(is_write(encode(gpo, "child_lock", str("UNLOCK")), 0x0006, 0x8000, 0x10, 0), "MG-GPO01 child_lock write");
+    check(approx(r_float(dispatch(gpo, 0x0B04, 1, Report().u16(0x0508, 0x21, 1500).span()), "current"), 1.5f),
+          "MG-GPO01 current / 1000");
+
+    // Mercator SSW03G: backlightModeLowMediumHigh on 0x8001, power_on_behavior_1 (0x8002), both bare.
+    const PreparedDefinition& ssw = def_for("TS0013", "_TZ3000_khtlvdfc");
+    const DispatchResult s = dispatch(ssw, 0x0006, 3, Report().u8(0x8001, 0x30, 2).u8(0x8002, 0x30, 2).span());
+    check(r_str(s, "backlight_mode", "high") && r_str(s, "power_on_behavior", "previous"), "SSW03G settings bare");
+    check(is_write(encode(ssw, "backlight_mode", str("medium")), 0x0006, 0x8001, 0x30, 1) &&
+          is_write(encode(ssw, "power_on_behavior", str("on")), 0x0006, 0x8002, 0x30, 1), "SSW03G writes");
+
+    // Nous A11Z: powerOnBehavior2 per channel, switch_type_button, indicator_mode, child_lock, countdown.
+    const PreparedDefinition& nous = def_for("TS011F", "_TZ3210_6cmeijtd");
+    check(r_str(dispatch(nous, 0xE001, 2, Report().u8(0xD010, 0x30, 2).span()), "power_on_behavior_l2", "previous"),
+          "A11Z power_on_behavior_l2");
+    check(is_write(encode(nous, "power_on_behavior", str("off")), 0xE001, 0xD010, 0x30, 0), "A11Z power_on_behavior write");
+    const DispatchResult nb = dispatch(nous, 0xE001, 1, Report().u8(0xD030, 0x30, 1).span());
+    check(r_str(nb, "switch_type_button", "press") && !nb.merged.find("switch_type_button_l1"),
+          "A11Z switch_type_button bare");
+    check(is_write(encode(nous, "switch_type_button", str("release")), 0xE001, 0xD030, 0x30, 0),
+          "A11Z switch_type_button write");
+    const DispatchResult ni = dispatch(nous, 0x0006, 1, Report().u8(0x8001, 0x30, 2).u8(0x8000, 0x10, 0).span());
+    check(r_str(ni, "indicator_mode", "on/off") && r_bool(ni, "child_lock", false), "A11Z indicator_mode / child_lock");
+    check(r_float(dispatch(nous, 0x0006, 3, Report().u16(0x4001, 0x21, 30).span()), "countdown_l3") == 30,
+          "A11Z countdown_l3");
+    const DispatchResult nm = dispatch(nous, 0x0B04, 1, Report().u16(0x0508, 0x21, 750).u16(0x0505, 0x21, 230).span());
+    check(approx(r_float(nm, "current"), 0.75f) && approx(r_float(nm, "voltage"), 230), "A11Z meter bare");
+
+    // Nova Digital NFZB-2: backlightModeOffOn (0x5000), power_outage_memory, indicator_mode, countdown.
+    const PreparedDefinition& nfzb = def_for("TS0002", "_TZ3210_5ksufhqi");
+    const DispatchResult nf = dispatch(nfzb, 0x0006, 1, Report().u8(0x5000, 0x30, 1).u8(0x8002, 0x30, 0)
+                                                           .u8(0x8001, 0x30, 1).span());
+    check(r_bool(nf, "backlight_mode", true) && r_str(nf, "power_outage_memory", "off") &&
+          r_str(nf, "indicator_mode", "off/on"), "NFZB-2 settings bare");
+    check(is_write(encode(nfzb, "backlight_mode", str("OFF")), 0x0006, 0x5000, 0x30, 0) &&
+          is_write(encode(nfzb, "backlight_mode", flag(true)), 0x0006, 0x5000, 0x30, 1), "NFZB-2 backlight_mode write");
+    check(r_float(dispatch(nfzb, 0x0006, 2, Report().u16(0x4002, 0x21, 15).span()), "countdown_l2") == 15,
+          "NFZB-2 countdown_l2 from offWaitTime");
+
+    // QA relays: power_on_behavior_1 (0x8002) and switch_type (manuSpecificTuya3 0xD030), both bare.
+    for (const char* manu : {"_TZ3000_rfjctviq"}) {
+        const PreparedDefinition& q = def_for("TS0002", manu);
+        check(r_str(dispatch(q, 0xE001, 2, Report().u8(0xD030, 0x30, 2).span()), "switch_type", "momentary") &&
+              r_str(dispatch(q, 0x0006, 2, Report().u8(0x8002, 0x30, 1).span()), "power_on_behavior", "on"),
+              "QARZ2LR settings bare");
+        check(is_write(encode(q, "switch_type", str("state")), 0xE001, 0xD030, 0x30, 1) &&
+              is_write(encode(q, "power_on_behavior", str("previous")), 0x0006, 0x8002, 0x30, 2), "QARZ2LR writes");
+    }
+    check(r_str(dispatch(def_for("TS000F", "_TZ3210_a2erlvb8"), 0x0006, 1, Report().u8(0x8002, 0x30, 0).span()),
+                "power_on_behavior", "off"), "QARZ1DC power_on_behavior bare");
+
+    // QA QADZ2: TS110E brightness (genLevelCtrl 0xF000, 0-1000), TS110E switch type (0xFC02), POB.
+    const PreparedDefinition& qd = def_for("TS110E", "_TZ3210_tkkb1ym8");
+    check(r_float(dispatch(qd, 0x0008, 2, Report().u16(0xF000, 0x21, 400).span()), "brightness_l2") == 102,
+          "QADZ2 brightness_l2 from 0xF000");
+    const DispatchResult qs = dispatch(qd, 0x0008, 1, Report().u8(0xFC02, 0x20, 1).span());
+    check(r_str(qs, "switch_type", "toggle") && !qs.merged.find("switch_type_l1"), "QADZ2 switch_type bare");
+    check(is_write(encode(qd, "switch_type", str("state")), 0x0008, 0xFC02, 0x20, 2), "QADZ2 switch_type write");
+    check(r_str(dispatch(qd, 0x0006, 1, Report().u8(0x8002, 0x30, 2).span()), "power_on_behavior", "previous"),
+          "QADZ2 power_on_behavior bare");
+}
+
+// The rest: per-endpoint meters, IAS zones, Niko, Orvibo, Philips.
+void w2_t3_misc() {
+    std::printf("W2-T3 meters, IAS, Niko, Orvibo, Philips\n");
+    // Namron 4512768: m.electricityMeter({endpointNames: ["l1", "l2"]}), voltage per endpoint too.
+    const PreparedDefinition& nam = def_for("4512768", "x");
+    const DispatchResult ne = dispatch(nam, 0x0B04, 2, Report().u16(0x0505, 0x21, 231).u16(0x050B, 0x29, 50).span());
+    check(r_float(ne, "voltage_l2") == 231 && r_float(ne, "power_l2") == 50 && !ne.merged.find("voltage"),
+          "4512768 voltage_l2 / power_l2");
+    check(has_bind(nam, 2, 0x0B04) && has_bind(nam, 2, 0x0702) && has_bind(nam, 1, 0x0B04), "4512768 meter binds");
+
+    // OWON SLC631: iasZoneAlarm contact from alarm_2 (inverted), bare, nothing else.
+    const PreparedDefinition& slc = def_for("SLC631", "x");
+    const std::uint8_t open_frame[] = {0x09, 0x0A, 0x00, 0x02, 0x00, 0x00, 0x01, 0x00, 0x00};
+    const std::uint8_t shut_frame[] = {0x09, 0x0B, 0x00, 0x0D, 0x00, 0x00, 0x01, 0x00, 0x00};
+    const DispatchResult so = dispatch(slc, 0x0500, 2, open_frame);
+    const DispatchResult ss = dispatch(slc, 0x0500, 2, shut_frame);
+    check(r_bool(so, "contact", false) && r_bool(ss, "contact", true) && !so.merged.find("contact_l2") &&
+          !ss.merged.find("tamper") && !ss.merged.find("battery_low"), "SLC631 contact from alarm_2");
+
+    // Pulsar LPC-V1: water_leak alarm_1 / alarm_2 + tamper / battery_low.
+    const PreparedDefinition& lpc = def_for("LPC-V1", "x");
+    const std::uint8_t leak_frame[] = {0x09, 0x0A, 0x00, 0x06, 0x00, 0x00, 0x01, 0x00, 0x00};
+    const DispatchResult lz = dispatch(lpc, 0x0500, 1, leak_frame);
+    check(r_bool(lz, "water_leak_alarm_1", false) && r_bool(lz, "water_leak_alarm_2", true) &&
+          r_bool(lz, "tamper", true) && r_bool(lz, "battery_low", false) && !lz.merged.find("water_leak"),
+          "LPC-V1 water_leak_alarm_1 / _2");
+
+    // Niko 552-721X2: ledState bit per endpoint, ledSyncMode 4 bits per endpoint, switchAction shifts.
+    const PreparedDefinition& niko = def_for("Double connectable switch,10A", "x");
+    const DispatchResult nl = dispatch(niko, 0xFC00, 1, Report(0x125F).u8(0x0105, 0x18, 0x02)
+                                                          .raw(0x0107, 0x1B, {0x21, 0, 0, 0}).u8(0x0000, 0x30, 2).span());
+    check(r_str(nl, "led_state_l1", "OFF") && r_str(nl, "led_state_l2", "ON") &&
+          r_str(nl, "led_sync_mode_l1", "On") && r_str(nl, "led_sync_mode_l2", "Inverted") &&
+          r_str(nl, "operation_mode", "control_relay") && !nl.merged.find("operation_mode_l1") &&
+          !nl.merged.find("led_state_l1_l1"), "552-721X2 LED state / sync per endpoint");
+    auto niko_action = [&](std::uint32_t v) {
+        return dispatch(niko, 0xFC01, 1, Report(0x125F).raw(0x0002, 0x1B, {std::uint8_t(v), std::uint8_t(v >> 8),
+                                                                           std::uint8_t(v >> 16), 0}).span());
+    };
+    check(std::strcmp(r_action(niko_action(64)), "single_left") == 0, "552-721X2 single_left");
+    check(std::strcmp(r_action(niko_action(2u << 12)), "hold_right") == 0, "552-721X2 hold_right");
+    check(std::strcmp(r_action(niko_action(3u << 16)), "release_right_ext") == 0, "552-721X2 release_right_ext");
+    check(!niko_action(16).merged.find("action"), "552-721X2 press start: no action");
+    check(r_bool(dispatch(niko, 0xFC01, 1, Report(0x125F).u8(0x0001, 0x18, 0x1F).span()), "action_reporting", true),
+          "552-721X2 action_reporting");
+    // switch_action_reporting writes {false: 0x01, true: 0x1F}; configure enables reporting (17).
+    check(is_write(encode(niko, "action_reporting", flag(true)), 0xFC01, 0x0001, 0x18, 0x1F, 0x125F) &&
+          is_write(encode(niko, "action_reporting", flag(false)), 0xFC01, 0x0001, 0x18, 0x01, 0x125F),
+          "552-721X2 action_reporting write");
+    check(niko.config_steps_count == 1 && niko.config_steps[0].op == ConfigStepOp::Write &&
+          niko.config_steps[0].cluster_id == 0xFC01 && niko.config_steps[0].attr_id == 0x0001 &&
+          niko.config_steps[0].manu_code == 0x125F && niko.config_steps[0].payload[0] == 17,
+          "552-721X2 configure enables action reporting");
+    check(!has_expose(niko, "led_state") && !has_expose(niko, "state"), "552-721X2 no bare LED / state keys");
+
+    // Orvibo R30W3Z: manuSpecificOrvibo2 powerOnBehavior read response, bare (1 off, 2 previous).
+    const PreparedDefinition& r30 = def_for("bbfed49c738948b989911f9f9f73d759", "x");
+    const std::uint8_t rr[] = {0x18, 0x0A, 0x01, 0x01, 0x00, 0x00, 0x20, 0x02};
+    const DispatchResult ro = dispatch(r30, 0xFF00, 1, rr);
+    check(r_str(ro, "power_on_behavior", "previous") && !ro.merged.find("power_on_behavior_left"),
+          "R30W3Z power_on_behavior read");
+    check(is_write(encode(r30, "power_on_behavior", str("off")), 0xFF00, 0x0001, 0x20, 1), "R30W3Z write");
+
+    // Philips 046677585235 (Dymera): two lights on endpoints 11 / 12.
+    const PreparedDefinition& dym = def_for("LCW004", "x");
+    check(r_float(dispatch(dym, 0x0300, 11, Report().u16(0x4010, 0x21, 300).span()), "color_temp_startup_top") == 300,
+          "046677585235 color_temp_startup_top");
+    const DispatchResult dx = dispatch(dym, 0x0300, 12, Report().u16(0x0003, 0x21, 32768).span());
+    check(approx(r_float(dx, "color_x_bottom"), 0.5f, 0.001f), "046677585235 color_x_bottom");
+    check(r_float(dispatch(dym, 0x0008, 12, Report().u8(0x0000, 0x20, 200).span()), "brightness_bottom") == 200,
+          "046677585235 brightness_bottom");
+    check(is_write(encode(dym, "color_temp_startup", num(250)), 0x0300, 0x4010, 0x21, 250),
+          "046677585235 color_temp_startup write");
+}
+
 }  // namespace
 
 int main() {
@@ -1238,6 +1614,13 @@ int main() {
     w2_t2_tuya();
     w2_t2_covers();
     w2_t2_misc();
+    // W2-T3: multi-endpoint devices, vendors Makegood … QA.
+    w2_t3_exposes();
+    w2_t3_states();
+    w2_t3_power_on_behavior();
+    w2_t3_configure();
+    w2_t3_tuya();
+    w2_t3_misc();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

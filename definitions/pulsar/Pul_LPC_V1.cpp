@@ -3,37 +3,51 @@
 // Tier 3: Pulsar LLC LPC-V1 leak protection controller
 // (z2m v26.92.0 parity, added v26.82.0).
 // z2m-source: pulsar.ts #LPC-V1
+//   m.iasZoneAlarm({zoneType: "water_leak", zoneAttributes: ["alarm_1", "alarm_2", "tamper", "battery_low"]})
+//   m.deviceEndpoints({endpoints: {"2": 2, "3": 3, "4": 4, "5": 5}})
+//   m.onOff({endpointNames: ["2", "3", "4", "5"], powerOnBehavior: false})
 //
-// Two halves: an IAS Zone water-leak sensor, and four relay outputs on
-// endpoints 2..5 that drive the shut-off valves. kFzIasWaterLeakAlarm emits
-// water_leak plus the tamper / battery_low zone bits.
-//
-// Upstream also reads zone alarm_2; ZHC's water-leak labeller reports the
-// primary alarm bit only, which is the leak itself.
+// Two halves: an IAS Zone water-leak sensor and four relay outputs on endpoints 2..5 that drive
+// the shut-off valves. With both alarm bits in zoneAttributes z2m splits the alarm into
+// water_leak_alarm_1 (zoneStatus bit 0) and water_leak_alarm_2 (bit 1), next to tamper /
+// battery_low. Each output is state_<endpoint>. Configure: onOff binds genOnOff and reports onOff
+// {0, 65000, 1} on 2-5; z2m binds no ssIasZone (the port's bind stays, optional — the hub's IAS
+// enrolment does not need it).
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::pulsar {
 namespace {
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasWaterLeakAlarm,
+    &::zhc::generic::kFzIasWaterLeakAlarm1,
+    &::zhc::generic::kFzIasWaterLeakAlarm2,
     &::zhc::generic::kFzOnOff,
 };
 const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff };
 constexpr const char* kModels[] = { "LPC-V1" };
-
+constexpr ::zhc::EndpointLabel kEndpoints[] = { {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5} };
+constexpr const char* kSkip[] = { "water_leak_alarm_1", "water_leak_alarm_2" };
 constexpr Expose kExposes[] = {
-    {"water_leak",  ExposeType::Binary, Access::State,    nullptr, "Water leak detected", nullptr, 0},
+    {"water_leak_alarm_1", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected a water leak (alarm_1)", nullptr, 0},
+    {"water_leak_alarm_2", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected a water leak (alarm_2)", nullptr, 0},
     {"tamper",      ExposeType::Binary, Access::State,    nullptr, "Tamper detected",     nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State,    nullptr, "Battery low",         nullptr, 0},
-    {"state",       ExposeType::Binary, Access::StateSet, nullptr, "Valve output state",  nullptr, 0},
+    {"state_2",     ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_3",     ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_4",     ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_5",     ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
-
 constexpr BindingSpec kBindings[] = {
-    {1, 0x0500},
     {2, 0x0006},
     {3, 0x0006},
     {4, 0x0006},
     {5, 0x0006},
+    {1, 0x0500},  // ssIasZone — optional (the last bindings_optional_count rows)
+};
+constexpr ReportingSpec kReports[] = {
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {5, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
 };
 }  // namespace
 
@@ -48,6 +62,10 @@ extern const PreparedDefinition kDef_LPC_V1{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .bindings_optional_count=1,
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
+    .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
 };
 
 }  // namespace zhc::devices::pulsar

@@ -1387,6 +1387,8 @@ constexpr IasAlarmLabel kLbl_Sos         { "sos",             0 };
 // zoneType "contact", zoneAttributes ["alarm_1"] only (Sonoff SNZT-04P,
 // whose tamper is 0xFC11 attribute 0x2000).
 constexpr IasAlarmLabel kLbl_ContactOnly { "contact",         0, true, true };
+// zoneType "contact", zoneAttributes ["alarm_2"] only: `contact` = !bit1 (OWON SLC631).
+constexpr IasAlarmLabel kLbl_Contact2Only { "contact",        1, true, true };
 // zoneType "occupancy", zoneAttributes ["alarm_1"] only (HOBEIAN ZG-204Z).
 constexpr IasAlarmLabel kLbl_MotionOnly  { "occupancy",       0, false, true };
 // zoneType "water_leak", zoneAttributes ["alarm_1"] only (Ensystec Leak-Protect).
@@ -1436,6 +1438,7 @@ ZHC_IAS_TYPED_CVT(kFzIasGenericAlarm,   &kLbl_Alarm);
 ZHC_IAS_TYPED_CVT(kFzIasSosAlarm2,      &kLbl_Sos2);
 ZHC_IAS_TYPED_CVT(kFzIasSosAlarm,       &kLbl_Sos);
 ZHC_IAS_TYPED_CVT(kFzIasContactAlarmOnly, &kLbl_ContactOnly);
+ZHC_IAS_TYPED_CVT(kFzIasContactAlarm2Only, &kLbl_Contact2Only);
 ZHC_IAS_TYPED_CVT(kFzIasMotionAlarmOnly,  &kLbl_MotionOnly);
 ZHC_IAS_TYPED_CVT(kFzIasWaterLeakAlarmOnly, &kLbl_WaterLeakOnly);
 ZHC_IAS_TYPED_CVT(kFzIasGenericAlarmOnly, &kLbl_AlarmOnly);
@@ -3821,6 +3824,15 @@ bool zcl_coerce(const Value& in, const ZclWriteSpec& s,
         }
         for (std::uint8_t i = 0; i < s.lookup_count; ++i) {
             if (s.lookup[i].label && std::strcmp(s.lookup[i].label, num) == 0) {
+                out = s.lookup[i].value; return true;
+            }
+        }
+    }
+    // Likewise a Bool on a key whose labels are "true" / "false" (Niko
+    // action_reporting {false: 0x01, true: 0x1F}).
+    if (s.lookup && in.type == ValueType::Bool) {
+        for (std::uint8_t i = 0; i < s.lookup_count; ++i) {
+            if (s.lookup[i].label && std::strcmp(s.lookup[i].label, in.b ? "true" : "false") == 0) {
                 out = s.lookup[i].value; return true;
             }
         }

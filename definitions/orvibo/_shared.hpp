@@ -25,12 +25,12 @@ namespace zhc::orvibo {
 // non-manu-specific writeAttributes frame on cluster 0xFF00 / attr
 // 0x0001 with the lookup `off→1`, `previous→2`.
 //
-// Inbound decode of `manuSpecificOrvibo2` attribute reports is not
-// shipped yet (no generic enum8 attr-report decoder exists for
-// vendor-private clusters). The shadow still stores the most-recent
-// successful tz write, so the value round-trips on the SPA without
-// the inbound path.
+// kFzOrviboPowerOnBehavior: the read response of that attribute (1 off,
+// 2 previous) → bare `power_on_behavior`, as orviboSwitchPowerOnBehavior's fz.
+// 0xFF00 has no name in the cluster table, so its frames reach every
+// converter of the def; a def that wires this one decodes attribute 1 of them.
 extern const ::zhc::TzConverter kTzOrviboPowerOnBehavior;
+extern const ::zhc::FzConverter kFzOrviboPowerOnBehavior;
 
 // Static expose row reusable by every Orvibo switch port.
 //   "power_on_behavior" Enum {off, previous} StateSet, Config category.

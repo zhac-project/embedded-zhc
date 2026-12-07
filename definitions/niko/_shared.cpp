@@ -141,7 +141,7 @@ extern const TzConverter kTzNikoActionReporting{
 namespace {
 
 bool fz_niko_config(const DecodedMessage& msg,
-                     const FzConverter&,
+                     const FzConverter& self,
                      const PreparedDefinition&,
                      RuntimeContext&,
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
@@ -189,20 +189,36 @@ bool fz_niko_config(const DecodedMessage& msg,
         emitted = true;
     }
 
-    // 0x0105 ledState — bitmap8. Single-endpoint mapping only.
+    // 0x0105 ledState — bitmap8, one bit per endpoint on a two-channel switch
+    // (z2m model.meta.multiEndpoint: led_state_l1 = bit 0, led_state_l2 = bit 1).
+    const bool two_ep = self.user_config != nullptr;
     if (const Value* v = msg.payload.find("261"); v && v->type == ValueType::Uint) {
         Value o{}; o.type = ValueType::StringRef;
-        o.str = (v->u & 0x01) ? "ON" : "OFF";
-        out.put("led_state", o);
+        if (two_ep) {
+            o.str = (v->u & 0x01) ? "ON" : "OFF"; out.put("led_state_l1", o);
+            o.str = (v->u & 0x02) ? "ON" : "OFF"; out.put("led_state_l2", o);
+        } else {
+            o.str = (v->u & 0x01) ? "ON" : "OFF";
+            out.put("led_state", o);
+        }
         emitted = true;
     }
 
-    // 0x0107 ledSyncMode — bitmap32. Emit the raw uint; the consumer
-    // does the per-endpoint shift if they need it. PARTIAL parity.
+    // 0x0107 ledSyncMode — bitmap32, {0 Off, 1 On, 2 Inverted}; four bits per
+    // endpoint on a two-channel switch (l1 bits 0-3, l2 bits 4-7).
     if (const Value* v = msg.payload.find("263"); v && v->type == ValueType::Uint) {
-        Value o{}; o.type = ValueType::Uint; o.u = v->u;
-        out.put("led_sync_mode_raw", o);
-        emitted = true;
+        constexpr const char* kSync[] = {"Off", "On", "Inverted"};
+        auto put_sync = [&](const char* key, std::uint64_t raw) {
+            if (raw >= sizeof(kSync) / sizeof(kSync[0])) return;
+            Value o{}; o.type = ValueType::StringRef; o.str = kSync[raw];
+            emitted |= out.put(key, o);
+        };
+        if (two_ep) {
+            put_sync("led_sync_mode_l1", v->u & 0xF);
+            put_sync("led_sync_mode_l2", (v->u >> 4) & 0xF);
+        } else {
+            put_sync("led_sync_mode", v->u);
+        }
     }
 
     return emitted;
@@ -210,18 +226,27 @@ bool fz_niko_config(const DecodedMessage& msg,
 
 // ── Fz: NikoState switchAction (cluster 0xFC01) ────────────────────
 //
-// We expose `action_reporting` (bool) and `action_raw` (uint32) only.
-// The TS reference does considerable bit-fiddling on `switchAction` to
-// emit named events like `single_left` / `hold_right_ext`. Ports that
-// surface "action" expose entries should compose the string in the
-// runtime layer — emitting the raw 32-bit field here keeps `_shared`
-// stateless (no static buffers, no model branching) and matches the
-// rest of the ZHC convention for opaque button events. PARTIAL parity
-// for the named-event mapping (BLOCKED until the runtime gets a
-// per-device shifted-button decoder).
+// niko.ts local.fz.switch_action: `action_reporting` from bits 1-4 of 0x0001,
+// and `action` from 0x0002: per button, the nibble at its shift is 4 single,
+// 2 hold, 3 release (a press reports 16 then 64, a hold 16, 32, 48). The
+// button table (user_config) is the model's: 552-721X1 {"" 4, ext 8},
+// 552-721X2 {left 4, left_ext 8, right 12, right_ext 16}.
+struct NikoButton { std::uint8_t shift; const char* single; const char* hold; const char* release; };
+struct NikoButtons { const NikoButton* rows; std::uint8_t count; };
+constexpr NikoButton kButtons1[] = {
+    {4, "single", "hold", "release"}, {8, "single_ext", "hold_ext", "release_ext"},
+};
+constexpr NikoButton kButtons2[] = {
+    {4, "single_left", "hold_left", "release_left"},
+    {8, "single_left_ext", "hold_left_ext", "release_left_ext"},
+    {12, "single_right", "hold_right", "release_right"},
+    {16, "single_right_ext", "hold_right_ext", "release_right_ext"},
+};
+constexpr NikoButtons kButtonsX1{kButtons1, sizeof(kButtons1) / sizeof(kButtons1[0])};
+constexpr NikoButtons kButtonsX2{kButtons2, sizeof(kButtons2) / sizeof(kButtons2[0])};
 
 bool fz_niko_state(const DecodedMessage& msg,
-                    const FzConverter&,
+                    const FzConverter& self,
                     const PreparedDefinition&,
                     RuntimeContext&,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
@@ -234,18 +259,29 @@ bool fz_niko_state(const DecodedMessage& msg,
         emitted = true;
     }
 
-    // 0x0002 switchAction — bitmap32 → forwarded as uint.
-    if (const Value* v = msg.payload.find("2");
-            v && (v->type == ValueType::Uint || v->type == ValueType::Int)) {
-        Value o{}; o.type = ValueType::Uint;
-        o.u = (v->type == ValueType::Uint) ? v->u
-                                            : static_cast<std::uint64_t>(v->i);
-        out.put("action_raw", o);
-        emitted = true;
+    // 0x0002 switchAction — bitmap32. z2m publishes one action per matching
+    // button; one frame carries one button's nibble in practice, so the last wins.
+    const auto* buttons = static_cast<const NikoButtons*>(self.user_config);
+    if (const Value* v = msg.payload.find("2"); buttons && v && v->type == ValueType::Uint) {
+        for (std::uint8_t i = 0; i < buttons->count; ++i) {
+            const NikoButton& b = buttons->rows[i];
+            const char* a = nullptr;
+            switch ((v->u >> b.shift) & 0xF) {
+                case 4: a = b.single; break;
+                case 2: a = b.hold; break;
+                case 3: a = b.release; break;
+                default: break;
+            }
+            if (!a) continue;
+            Value o{}; o.type = ValueType::StringRef; o.str = a;
+            emitted |= out.put("action", o);
+        }
     }
 
     return emitted;
 }
+
+constexpr bool kTwoEndpoints = true;
 
 }  // namespace
 
@@ -264,6 +300,21 @@ extern const FzConverter kFzNikoConfig{
     .user_config       = nullptr,
 };
 
+extern const FzConverter kFzNikoConfig2Ep{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "manuSpecificNikoConfig",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = &fz_niko_config },
+    .user_config       = &kTwoEndpoints,
+};
+
 extern const FzConverter kFzNikoSwitchAction1Btn{
     .family            = FrameFamily::Zcl,
     .cluster           = "manuSpecificNikoState",
@@ -276,7 +327,7 @@ extern const FzConverter kFzNikoSwitchAction1Btn{
     .frame_flags_value = 0,
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = &fz_niko_state },
-    .user_config       = nullptr,
+    .user_config       = &kButtonsX1,
 };
 
 extern const FzConverter kFzNikoSwitchAction2Btn{
@@ -291,7 +342,7 @@ extern const FzConverter kFzNikoSwitchAction2Btn{
     .frame_flags_value = 0,
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = &fz_niko_state },
-    .user_config       = nullptr,
+    .user_config       = &kButtonsX2,
 };
 
 }  // namespace zhc::devices::niko

@@ -213,7 +213,8 @@ static void test_niko_scene_action() {
 // ── 552-721X2: double switch, per-endpoint on/off binds ──────────────
 static void test_niko_dual_switch() {
     const auto& def = devices::niko::kDef_D552_721X2;
-    assert(def_exposes(def, "state"));            // controllable relay(s)
+    // z2m names each relay: state_l1 / state_l2 (SLS parity round W2-T3).
+    assert(def_exposes(def, "state_l1") && def_exposes(def, "state_l2") && !def_exposes(def, "state"));
     assert(def_binds_ep(def, 1, 0x0006));
     assert(def_binds_ep(def, 2, 0x0006));
 }
