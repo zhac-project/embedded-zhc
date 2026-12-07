@@ -17,7 +17,7 @@ namespace zhc::devices::schneider {
 namespace {
 const FzConverter* const kFz_E8331SRY800ZB_NEW[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::schneider::kFzSchneiderVisaSwitch,
+    &::zhc::schneider::kFzSchneiderVisaMode,     // visaIndicatorMode only, as z2m
 };
 const TzConverter* const kTz_E8331SRY800ZB_NEW[] = {
     &::zhc::generic::kTzOnOff,

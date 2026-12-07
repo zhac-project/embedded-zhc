@@ -182,6 +182,12 @@ constexpr SchneiderAttrEntry kVisaSwitchEntries[] = {
         kEnumIndicatorMode,
         sizeof(kEnumIndicatorMode) / sizeof(kEnumIndicatorMode[0])},
 };
+// The _NEW AvatarOn switches: visaIndicatorMode only (no luminance / colour in z2m).
+constexpr SchneiderAttrEntry kVisaModeEntries[] = {
+    {0x0002, "indicator_mode", SchneiderAttrType::Enum,
+        kEnumIndicatorMode,
+        sizeof(kEnumIndicatorMode) / sizeof(kEnumIndicatorMode[0])},
+};
 constexpr SchneiderAttrEntry kVisaSwitchEnum8Entries[] = {
     {0x0000, "indicator_luminance_level", SchneiderAttrType::Enum,
         kEnumIndicatorLuminance,
@@ -281,6 +287,10 @@ extern const SchneiderAttrMap kVisaMapSwitch{
     kVisaSwitchEntries,
     sizeof(kVisaSwitchEntries) / sizeof(kVisaSwitchEntries[0]),
 };
+extern const SchneiderAttrMap kVisaMapMode{
+    kVisaModeEntries,
+    sizeof(kVisaModeEntries) / sizeof(kVisaModeEntries[0]),
+};
 extern const SchneiderAttrMap kVisaMapSwitchEnum8{
     kVisaSwitchEnum8Entries,
     sizeof(kVisaSwitchEnum8Entries) / sizeof(kVisaSwitchEnum8Entries[0]),
@@ -325,6 +335,8 @@ extern const SchneiderAttrMap kBallastMapLk{
 
 ZHC_SCHNEIDER_FZ(kFzSchneiderVisaSwitch,   "visaConfiguration",
                  fz_schneider_visa_attrs,  kVisaMapSwitch);
+ZHC_SCHNEIDER_FZ(kFzSchneiderVisaMode,     "visaConfiguration",
+                 fz_schneider_visa_attrs,  kVisaMapMode);
 ZHC_SCHNEIDER_FZ(kFzSchneiderVisaSwitchEnum8, "visaConfiguration",
                  fz_schneider_visa_attrs,  kVisaMapSwitchEnum8);
 ZHC_SCHNEIDER_FZ(kFzSchneiderVisaCurtain1, "visaConfiguration",
@@ -468,15 +480,6 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecCurtainStatusCh2{
 };
 
 // manuSpecificSchneiderLightSwitchConfiguration (0xFF17) — mfg 0x105E
-constexpr ::zhc::generic::ZclWriteLookup kLookupLedIndication[] = {
-    {"always_off", 0}, {"on_when_off", 1},
-    {"on_when_on", 2}, {"always_on", 3},
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndication{
-    "led_indication", 0x0000, 0x30, kSchneiderMfgCode,
-    kLookupLedIndication,
-    sizeof(kLookupLedIndication) / sizeof(kLookupLedIndication[0]),
-};
 constexpr ::zhc::generic::ZclWriteLookup kLookupLsIndicatorMode[] = {
     {"reverse_with_load", 2}, {"consistent_with_load", 0},
     {"always_off", 3},        {"always_on", 1},
@@ -601,9 +604,6 @@ ZHC_SCHNEIDER_TZ(kTzSchneiderIndicatorModeEnum8, kSpecIndicatorModeEnum8,
                  "indicator_mode", "visaConfiguration", 0xFC04);
 
 // manuSpecificSchneiderLightSwitchConfiguration (0xFF17)
-ZHC_SCHNEIDER_TZ(kTzSchneiderLedIndication, kSpecLedIndication,
-                 "led_indication",
-                 "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
 ZHC_SCHNEIDER_TZ(kTzSchneiderLsIndicatorMode, kSpecLsIndicatorMode,
                  "indicator_mode",
                  "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);

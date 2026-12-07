@@ -2484,6 +2484,36 @@ void c5d_query_on_configure() {
                 "%zu fingerprints unsupported\n", want.size(), flagged.size(), unsupported);
 }
 
+// ── W2-T4 fix round 1 ───────────────────────────────────────────────
+
+void w2_t4_fix1() {
+    std::printf("W2-T4 fix round 1\n");
+    // I1: z2m maps the one-relay 2GANG/SWITCH/1 to MEG5126-0300 too, and m.onOff configures only the
+    // endpoints the insert has: endpoint 2's bind and report are optional, endpoint 1's mandatory.
+    const PreparedDefinition& meg = def_for("2GANG/SWITCH/1", "x");
+    const ReportingSpec* r1 = find_report(meg, 1, 0x0006, 0x0000);
+    const ReportingSpec* r2 = find_report(meg, 2, 0x0006, 0x0000);
+    check(bind_optional(meg, find_bind(meg, 2, 0x0006)) && find_bind(meg, 1, 0x0006) &&
+          !bind_optional(meg, find_bind(meg, 1, 0x0006)), "MEG5126-0300 endpoint-2 bind optional, endpoint 1 mandatory");
+    check(r1 && !(r1->flags & kReportFlagOptional) && r2 && (r2->flags & kReportFlagOptional),
+          "MEG5126-0300 endpoint-2 report optional, endpoint 1 mandatory");
+    // M2: the _NEW AvatarOn switches have only visaIndicatorMode in z2m: luminance (0x0000) and colour
+    // (0x0001) are not decoded there.
+    for (const char* zm : {"A3N31SR800ZB_xx_C1", "A3N32SR800ZB_xx_C1", "A3N33SR800ZB_xx_C1"}) {
+        const PreparedDefinition& d = def_for(zm, "x");
+        const DispatchResult v = dispatch(d, 0xFC04, 10, Report(0x105E).u8(0x0000, 0x20, 2).u8(0x0001, 0x20, 1)
+                                                           .u8(0x0002, 0x20, 3).span());
+        bool extra = false;   // bare or endpoint-suffixed
+        for (std::uint8_t i = 0; i < v.merged.count; ++i)
+            extra = extra || std::strncmp(v.merged.items[i].key, "indicator_luminance", 19) == 0 ||
+                    std::strncmp(v.merged.items[i].key, "indicator_color", 15) == 0;
+        if (extra || !r_str(v, "indicator_mode", "always_on")) {
+            std::printf("  %s\n", zm);
+            check(false, "_NEW: indicator_mode only");
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -2526,6 +2556,7 @@ int main() {
     w2_t4_tuya();
     w2_t4_schneider();
     w2_t4_misc();
+    w2_t4_fix1();
     // C5D: binds, reporting and decoders the hub supplement used to cover; Tuya query flag.
     c5d_configure();
     c5d_decoders();

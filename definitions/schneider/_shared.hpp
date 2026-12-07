@@ -94,9 +94,10 @@ bool fz_schneider_thermostat_attrs(const DecodedMessage& msg,
                                     RuntimeContext& ctx,
                                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
-// Decode `lightingBallastCfg` (0x0301) Schneider-specific
-// `wiserControlMode` attribute (0xE000). Single attribute → emits
-// `dimmer_mode` enum.
+// Decode `lightingBallastCfg` (0x0301): minLevel / maxLevel →
+// `ballast_minimum_level` / `ballast_maximum_level` and the Schneider
+// `wiserControlMode` attribute (0xE000) → `dimmer_mode` (kBallastMap /
+// kBallastMapLk below).
 bool fz_schneider_ballast_attrs(const DecodedMessage& msg,
                                  const FzConverter& self,
                                  const PreparedDefinition& def,
@@ -127,6 +128,7 @@ inline constexpr const char* kLkDimmerModeValues[] = { "RC", "RL" };
 // (kVisaMapSwitchEnum8, with the *Enum8 writers). The keys are device-wide: a def with an
 // endpoint_map lists them in endpoint_skip_keys.
 extern const SchneiderAttrMap kVisaMapSwitch;        // indicator_*
+extern const SchneiderAttrMap kVisaMapMode;          // indicator_mode only (the _NEW AvatarOn switches)
 extern const SchneiderAttrMap kVisaMapSwitchEnum8;   // indicator_*, ENUM8 mapping
 extern const SchneiderAttrMap kVisaMapCurtain1;      // motor_type_1 / curtain_status_1 + indicator_*
 extern const SchneiderAttrMap kVisaMapCurtain2;      // motor_type_1/2, curtain_status_1/2 + indicator_*
@@ -139,6 +141,7 @@ extern const SchneiderAttrMap kBallastMap;
 extern const SchneiderAttrMap kBallastMapLk;
 
 extern const FzConverter kFzSchneiderVisaSwitch;
+extern const FzConverter kFzSchneiderVisaMode;
 extern const FzConverter kFzSchneiderVisaSwitchEnum8;
 extern const FzConverter kFzSchneiderVisaCurtain1;
 extern const FzConverter kFzSchneiderVisaCurtain2;
@@ -158,9 +161,9 @@ extern const FzConverter kFzSchneiderWiserCurtain;
 // String inputs are accepted; the generic helper does the lookup.
 
 // visaConfiguration (0xFC04, mfg 0x105E):
-extern const TzConverter kTzSchneiderIndicatorLuminance;  // 0x0000 enum8
-extern const TzConverter kTzSchneiderIndicatorColor;      // 0x0001 enum8
-extern const TzConverter kTzSchneiderIndicatorMode;       // 0x0002 enum8
+extern const TzConverter kTzSchneiderIndicatorLuminance;  // 0x0000 uint8
+extern const TzConverter kTzSchneiderIndicatorColor;      // 0x0001 uint8
+extern const TzConverter kTzSchneiderIndicatorMode;       // 0x0002 uint8, [0, 1, 2, 3]
 extern const TzConverter kTzSchneiderMotorTypeCh1;        // 0x0003 u8
 extern const TzConverter kTzSchneiderMotorTypeCh2;        // 0x0004 u8
 extern const TzConverter kTzSchneiderCurtainStatusCh1;    // 0x0005 u8
@@ -172,7 +175,6 @@ extern const TzConverter kTzSchneiderIndicatorModeEnum8;       // 0x0002 enum8, 
 // manuSpecificSchneiderLightSwitchConfiguration (0xFF17, mfg 0x105E):
 extern const TzConverter kTzSchneiderLsIndicatorMode;     // 0x0000 enum8 indicator_mode
 extern const TzConverter kTzSchneiderSwitchActions;       // 0x0001 enum8 switch_actions
-extern const TzConverter kTzSchneiderLedIndication;       // 0x0000 enum8
 extern const TzConverter kTzSchneiderUpSceneId;           // 0x0010 u8
 extern const TzConverter kTzSchneiderUpGroupId;           // 0x0011 u16
 extern const TzConverter kTzSchneiderDownSceneId;         // 0x0020 u8
