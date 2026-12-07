@@ -242,13 +242,16 @@ static void test_lumi_curtain_position_emits_float() {
 
 // ── fz_lumi_door_lock_report ──────────────────────────────────────
 
+// z2m lumi_door_lock_report (ZNMS12LM / ZNMS13LM): the 0xFFF6 status string,
+// command in bytes 3-4 (0x0111 = locked from inside).
 static void test_lumi_door_lock_report_maps_to_locked() {
     const FzConverter* const list[] = { &lumi::kFzLumiDoorLockReport };
     auto def = make_def(list, 1);
+    def.model = "ZNMS12LM";
 
     constexpr std::uint8_t kFrame[] = {
         0x18, 0x01, 0x0A,
-        0x00, 0x00, 0x30, 0x02,    // closuresDoorLock attr 0 enum8 = 2 (locked)
+        0xF6, 0xFF, 0x42, 0x05, 0x00, 0x00, 0x00, 0x01, 0x11,   // attr 0xFFF6 char string
     };
     auto raw = build_frame(0x0101, 1, kFrame);
     DecodedMessage msg{};
@@ -258,8 +261,10 @@ static void test_lumi_door_lock_report_maps_to_locked() {
     RuntimeContext ctx{};
     const auto r = dispatch_from_zigbee(msg, {}, def, raw, ctx);
     assert(r.any_matched);
-    const Value* s = r.merged.find("lock_state");
-    assert(s && std::strcmp(s->str, "locked") == 0);
+    const Value* a = r.merged.find("action");
+    const Value* s = r.merged.find("state");
+    assert(a && std::strcmp(a->str, "locked") == 0);
+    assert(s && std::strcmp(s->str, "LOCK") == 0);
 }
 
 int main() {

@@ -7,12 +7,14 @@
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"   // ZclWriteSpec / tz_zcl_write_attr
 
+#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
+#include <iterator>
 #include <utility>
 
 #include "zhc/runtime/dispatch.hpp"
@@ -59,7 +61,7 @@ const char* relay_state_key(const char* model, const char* tag) {
         if (any({"QBCZ11LM", "ZNCZ02LM", "ZNCZ04LM", "ZNCZ11LM", "ZNCZ12LM", "ZNCZ15LM", "QBCZ14LM", "SP-EUC01",
                  "WP-P01D", "SP-P06E", "SP-P05D", "SP-P06D", "ZNLDP12LM", "ZNLDP13LM", "SSWQD03LM", "SSWQD22LM",
                  "ZNDDQDQ11LM", "ZNDDQDQ12LM", "ZNDDQDQ13LM", "T2_E27", "T2_E27_CCT", "LGYCDD01LM",
-                 "XDD11LM", "XDD12LM"}))
+                 "XDD11LM", "XDD12LM", "SSWQDYH02", "TDL01LM"}))
             return "state";
         if (any({"QBCZ15LM"})) return "state_relay";
         if (any({"LLKZMK11LM"})) return "state_l1";
@@ -107,6 +109,10 @@ bool model_in(const char* model, std::initializer_list<const char*> ms) {
 //   101  illuminance (0 above 65000)              RTCGQ12LM, RTCGQ14LM, RTCGQ15LM
 //        humidity / 100 (0..100)                  VOCKQJK11LM
 //        presence {0 false, 1 true, 255 none}     RTCZCGQ11LM
+//        battery (MI struct only)                 ZNCLDJ12LM
+//   SRTS-A01 heartbeat (lumi_trv's trv.decodeHeartbeat): 101 setup (== 3) +
+//        preset {0 manual, 1 auto, 2 away}, 102 local_temperature / 100,
+//        104 valve_alarm (== 1), 105 battery
 //   103  monitoring_mode {0 undirected, 1 left_right}             RTCZCGQ11LM
 //   105  motion_sensitivity {1 low, 2 medium, 3 high}            RTCGQ13LM
 //        approach_distance {0 far, 1 medium, 2 near}             RTCZCGQ11LM
@@ -157,11 +163,25 @@ bool lumi_model_tag(const char* model, const char* tag, const Value& v, bool hea
             if (model_in(model, {"RTCGQ12LM", "RTCGQ14LM", "RTCGQ15LM"})) return put_int("illuminance", n > 65000 ? 0 : n);
             if (model_in(model, {"VOCKQJK11LM"})) return d / 100 >= 0 && d / 100 <= 100 && put_num("humidity", d / 100);
             if (model_in(model, {"RTCZCGQ11LM"})) return (n == 0 || n == 1) && put_bool("presence", n == 1);
+            // The heartbeat's own battery cases cover 101 there.
+            if (!heartbeat && model_in(model, {"ZNCLDJ12LM"})) return put_int("battery", n);
+            // SRTS-A01 lumi_trv heartbeat (trv.decodeHeartbeat): trv.decodePreset.
+            if (heartbeat && model_in(model, {"SRTS-A01"})) {
+                put_bool("setup", n == 3);
+                return n > 2 || put_enum("preset", {"manual", "auto", "away"}, 0);
+            }
+            break;
+        case 102:
+            if (heartbeat && model_in(model, {"SRTS-A01"})) return put_num("local_temperature", d / 100);
+            break;
+        case 104:
+            if (heartbeat && model_in(model, {"SRTS-A01"})) return put_bool("valve_alarm", n == 1);
             break;
         case 103:
             if (model_in(model, {"RTCZCGQ11LM"})) return put_enum("monitoring_mode", {"undirected", "left_right"}, 0);
             break;
         case 105:
+            if (heartbeat && model_in(model, {"SRTS-A01"})) return put_int("battery", n);
             if (model_in(model, {"RTCGQ13LM"})) return put_enum("motion_sensitivity", {"low", "medium", "high"}, 1);
             if (model_in(model, {"RTCZCGQ11LM"})) return put_enum("approach_distance", {"far", "medium", "near"}, 0);
             if (model_in(model, {"RTCGQ14LM"})) return put_int("detection_interval", n);
@@ -187,12 +207,32 @@ bool lumi_model_tag(const char* model, const char* tag, const Value& v, bool hea
 bool fz_lumi_basic(const DecodedMessage& msg,
                     const FzConverter& self,
                     const PreparedDefinition& def,
-                    RuntimeContext&,
+                    RuntimeContext& ctx,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    // z2m numericAttributes2Payload case "1028" (genBasic 0x0404 on the curtain
+    // motors): motor_state {0 stopped, 1 opening, 2 closing}, running = value != 0.
+    bool motor = false;
+    if (const Value* m = msg.payload.find("1028"); m && m->type == ValueType::Uint) {
+        static constexpr const char* kMotor[] = {"stopped", "opening", "closing"};
+        if (m->u < std::size(kMotor)) {
+            Value s{}; s.type = ValueType::StringRef; s.str = kMotor[m->u];
+            out.put("motor_state", s);
+        }
+        Value r{}; r.type = ValueType::Bool; r.b = m->u != 0;
+        out.put("running", r);
+        motor = true;
+        // lumiReadPositionOnReport("genBasic") (ZNCLDJ11LM): read the position once
+        // the motor stops.
+        if (m->u == 0 && msg.type == MessageType::AttributeReport && def.model &&
+            std::strcmp(def.model, "ZNCLDJ11LM") == 0 && ctx.configure_read) {
+            static constexpr std::uint8_t kPresentValue[] = {0x55, 0x00};
+            ctx.configure_read(ctx.device_index, 1, 0x000D, kPresentValue, 1, 0);
+        }
+    }
     // Xiaomi packs everything into attr 0xFF01 (= "65281" decimal key
     // when no static map was supplied to the decoder).
     const Value* v = msg.payload.find("65281");
-    if (!v || v->type != ValueType::BytesRef) return false;
+    if (!v || v->type != ValueType::BytesRef) return motor;
 
     // Parse into `msg.mi_struct_arena` (mutable) to keep this function
     // off the hot task-stack path. The keys go into a local scratch
@@ -202,11 +242,11 @@ bool fz_lumi_basic(const DecodedMessage& msg,
     const ArenaKeysScope keys_scope{tlv};
     char key_scratch[8 * ZHC_MI_STRUCT_CAP];
     if (!parse_mi_struct(v->bytes, key_scratch, sizeof(key_scratch), tlv)) {
-        return false;
+        return motor;
     }
 
     const auto* opts = static_cast<const LumiBasicOpts*>(self.user_config);
-    bool emitted_anything = false;
+    bool emitted_anything = motor;
     for (std::uint8_t i = 0; i < tlv.count; ++i) {
         const auto& kv = tlv.items[i];
 
@@ -262,7 +302,14 @@ bool fz_lumi_basic(const DecodedMessage& msg,
             out.put("voltage", voltage);
 
             Value battery{}; battery.type = ValueType::Uint;
-            battery.u = voltage_to_pct(kv.value.u);
+            if (opts && opts->max_mv > opts->min_mv) {
+                // z2m batteryVoltageToPercentage {min, max}: rounded, clamped.
+                const double lo = opts->min_mv, hi = opts->max_mv;
+                const double c = std::fmin(std::fmax(static_cast<double>(kv.value.u), lo), hi);
+                battery.u = static_cast<std::uint64_t>(std::floor((c - lo) / (hi - lo) * 100.0 + 0.5));
+            } else {
+                battery.u = voltage_to_pct(kv.value.u);
+            }
             out.put("battery", battery);
             emitted_anything = true;
             continue;
@@ -1487,9 +1534,10 @@ bool tz_lumi_setting(std::string_view key, const Value& input, const TzConverter
         v.u = s->on;
     } else if (s->kind == LumiSettingKind::Binary) {
         bool b = false;
+        const bool str = input.type == ValueType::StringRef && input.str;
         if (input.type == ValueType::Bool) b = input.b;
-        else if (input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "ON") == 0) b = true;
-        else if (input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "OFF") == 0) b = false;
+        else if (str && (std::strcmp(input.str, "ON") == 0 || std::strcmp(input.str, "LOCK") == 0)) b = true;
+        else if (str && (std::strcmp(input.str, "OFF") == 0 || std::strcmp(input.str, "UNLOCK") == 0)) b = false;
         else return false;
         v = Value{};
         v.type = ValueType::Uint;
@@ -2095,9 +2143,9 @@ namespace {
 // The 0x00F7 tags the heartbeat reads, ascending. z2m walks the decoded struct
 // as a JS object, whose integer keys come out in ascending order; that decides
 // who wins when two tags feed one key (voltage: 150 after 1).
-constexpr std::uint8_t kHbTags[] = {1, 2, 3, 5, 6, 10, 23, 24, 100, 101, 102, 103, 105, 106, 107, 149, 150, 151, 152, 155};
+constexpr std::uint8_t kHbTags[] = {1, 2, 3, 5, 6, 10, 23, 24, 100, 101, 102, 103, 104, 105, 106, 107, 149, 150, 151, 152, 155};
 constexpr const char* kHbKeys[] = {"1", "2", "3", "5", "6", "10", "23", "24", "100", "101", "102", "103",
-                                   "105", "106", "107", "149", "150", "151", "152", "155"};
+                                   "104", "105", "106", "107", "149", "150", "151", "152", "155"};
 static_assert(sizeof(kHbTags) == sizeof(kHbKeys) / sizeof(kHbKeys[0]));
 
 const char* hb_key(std::uint8_t tag) {
@@ -2216,11 +2264,15 @@ bool fz_lumi_heartbeat(const DecodedMessage& msg, const FzConverter& self,
     // One slot per published key; a later tag overwrites, as in z2m's payload.
     Value voltage{}, battery{}, temperature{}, outage{}, energy{}, power{}, current{};
 
+    // z2m lumi_trv's trv.decodeHeartbeat (SRTS-A01) reads 3, 5 and its own 101-105
+    // only (lumi_model_tag): no tag 1 voltage, no 149-152 metering.
+    const bool trv = model_is(model, {"SRTS-A01"});
     if (o->specific) {
         for (std::size_t k = 0; k < sizeof(kHbTags); ++k) {
             const Value* v = tags.find(kHbKeys[k]);
             if (!v) continue;
             const double d = hb_num(*v);
+            if (trv && kHbTags[k] != 3 && kHbTags[k] != 5) continue;
             switch (kHbTags[k]) {
                 case 1:
                     voltage = *v;
@@ -2977,13 +3029,26 @@ ZHC_LUMI_ATTRREPORT_CONVERTER(kFzLumiOperationModeBasic, "genBasic",
 
 // ── fz_lumi_curtain_position ────────────────────────────────────────
 
+namespace {
+// lumiReadPositionOnReport: read genAnalogOutput presentValue from endpoint 1.
+void read_curtain_position(RuntimeContext& ctx) {
+    static constexpr std::uint8_t kPresentValue[] = {0x55, 0x00};
+    if (ctx.configure_read) ctx.configure_read(ctx.device_index, 1, 0x000D, kPresentValue, 1, 0);
+}
+bool put_cover(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const Value& position, bool closed) {
+    Value st{}; st.type = ValueType::StringRef; st.str = closed ? "CLOSE" : "OPEN";
+    out.put("position", position);
+    return out.put("state", st);
+}
+}  // namespace
+
 bool fz_lumi_curtain_position(const DecodedMessage& msg,
                                 const FzConverter&,
-                                const PreparedDefinition&,
-                                RuntimeContext&,
+                                const PreparedDefinition& def,
+                                RuntimeContext& ctx,
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    // attr 0x0055 (decimal 85) — presentValue on genAnalogOutput.
-    // Can arrive as Float (0x39) or u16 (0x21 / 0x29). Emit clipped 0..100.
+    // attr 0x0055 (decimal 85) — presentValue on genAnalogOutput: a single
+    // float, or an integer. z2m precisionRound(value, 2); kept within 0..100.
     const Value* v = msg.payload.find("85");
     if (!v) return false;
 
@@ -2993,42 +3058,353 @@ bool fz_lumi_curtain_position(const DecodedMessage& msg,
     else if (v->type == ValueType::Int)   pct = static_cast<float>(v->i);
     else return false;
 
+    if (def.model && std::strcmp(def.model, "ZNCLDJ12LM") == 0 && msg.type == MessageType::AttributeReport) {
+        read_curtain_position(ctx);   // lumiReadPositionOnReport("genAnalogOutput")
+        if (pct == 0.0f || pct == 2.0f) return true;   // wrong values, re-read
+    }
+    pct = std::round(pct * 100.0f) / 100.0f;
     if (pct < 0.0f)   pct = 0.0f;
     if (pct > 100.0f) pct = 100.0f;
 
     Value o{}; o.type = ValueType::Float; o.f = pct;
-    out.put("position", o);
-    return true;
+    return put_cover(out, o, pct == 0.0f);
 }
 
 ZHC_LUMI_ATTRREPORT_CONVERTER(kFzLumiCurtainPosition, "genAnalogOutput",
                               fz_lumi_curtain_position);
 
+namespace {
+bool fz_lumi_cover_lift(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("8");   // currentPositionLiftPercentage
+    if (!v || v->type != ValueType::Uint || v->u > 100) return false;
+    Value p{}; p.type = ValueType::Uint; p.u = v->u;
+    return put_cover(out, p, v->u == 0);
+}
+
+bool fz_lumi_curtain_status(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition& def,
+                            RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("85");   // presentValue
+    if (!v || v->type != ValueType::Uint) return false;
+    static constexpr const char* kStates[] = {"closing", "opening", "stopped", "blocked"};
+    const bool znjlbl = def.model && std::strcmp(def.model, "ZNJLBL01LM") == 0;
+    if (v->u < (znjlbl ? 4u : 3u)) {
+        Value s{}; s.type = ValueType::StringRef; s.str = kStates[v->u];
+        out.put("motor_state", s);
+    }
+    Value r{}; r.type = ValueType::Bool; r.b = v->u < 2;
+    out.put("running", r);
+    if (znjlbl && v->u > 1) read_curtain_position(ctx);   // lumiReadPositionOnReport("genMultistateOutput")
+    return true;
+}
+
+bool ieq(const char* s, const char* target) {
+    for (; *s && *target; ++s, ++target)
+        if (std::tolower(static_cast<unsigned char>(*s)) != *target) return false;
+    return *s == *target;
+}
+
+// z2m lumi_curtain_position_state; which part a converter does follows its
+// cluster and command id (see the header).
+bool tz_lumi_curtain(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition&,
+                     RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    const bool is_str = in.type == ValueType::StringRef && in.str;
+    const bool stop = key == "state" && is_str && ieq(in.str, "stop");
+    const bool lift = self.cluster_id == 0x0102 && self.command_id == 0x05;
+    if (self.cluster_id == 0x0013 || (self.cluster_id == 0x0102 && !lift)) {   // STOP only
+        if (!stop || out.size() < 8) return false;
+        if (self.cluster_id == 0x0013) {
+            const std::uint8_t f[] = {0x10, 0x00, 0x02, 0x55, 0x00, 0x21, 0x02, 0x00};
+            std::memcpy(out.data(), f, sizeof(f));
+            out_size = sizeof(f);
+        } else {
+            const std::uint8_t f[] = {0x11, 0x00, 0x02};
+            std::memcpy(out.data(), f, sizeof(f));
+            out_size = sizeof(f);
+        }
+        if (self.user_config) {   // read the position back after the stop
+            ctx.read_back.cluster[0] = 0x000D;
+            ctx.read_back.attr[0]    = 0x0055;
+            ctx.read_back.count      = 1;
+        }
+        return true;
+    }
+    if (stop) return false;
+    float pos = 0.0f;
+    if (key == "state") {
+        if (!is_str) return false;
+        if (ieq(in.str, "open") || ieq(in.str, "on"))        pos = 100.0f;
+        else if (ieq(in.str, "close") || ieq(in.str, "off")) pos = 0.0f;
+        else return false;
+    } else if (in.type == ValueType::Float) {
+        pos = in.f;
+    } else if (in.type == ValueType::Uint) {
+        pos = static_cast<float>(in.u);
+    } else if (in.type == ValueType::Int) {
+        pos = static_cast<float>(in.i);
+    } else {
+        return false;
+    }
+    if (!(pos >= 0.0f)) pos = 0.0f;
+    if (pos > 100.0f) pos = 100.0f;
+    if (lift) {   // goToLiftPercentage
+        if (out.size() < 4) return false;
+        const std::uint8_t f[] = {0x11, 0x00, 0x05, static_cast<std::uint8_t>(std::lround(pos))};
+        std::memcpy(out.data(), f, sizeof(f));
+        out_size = sizeof(f);
+        return true;
+    }
+    if (out.size() < 10) return false;
+    std::uint32_t bits = 0;
+    std::memcpy(&bits, &pos, sizeof(bits));
+    const std::uint8_t f[] = {0x10, 0x00, 0x02, 0x55, 0x00, 0x39,
+                              std::uint8_t(bits), std::uint8_t(bits >> 8), std::uint8_t(bits >> 16),
+                              std::uint8_t(bits >> 24)};
+    std::memcpy(out.data(), f, sizeof(f));
+    out_size = sizeof(f);
+    return true;
+}
+constexpr TzConverter curtain_tz(const char* key, const char* cluster, std::uint16_t cluster_id,
+                                 std::uint16_t command_id, const void* read_back = nullptr) {
+    return TzConverter{ .key = key, .cluster = cluster, .cluster_id = cluster_id, .command_id = command_id,
+                        .fn = tz_lumi_curtain, .user_config = read_back };
+}
+constexpr bool kReadBack = true;
+
+constexpr LumiSetting kCurtainHandOpen{0x0401, 0x10, LumiSettingKind::Binary, 0, 1};
+constexpr LumiSetting kCurtainReverse{0x0400, 0x10, LumiSettingKind::Binary};
+constexpr ::zhc::generic::ZclWriteLookup kLimitsCalibrationLut[] = {{"start", 1}, {"end", 2}, {"reset", 0}};
+constexpr ::zhc::generic::ZclWriteSpec kLimitsCalibrationSpec{
+    "limits_calibration", 0x0407, 0x20, 0x115F, kLimitsCalibrationLut,
+    sizeof(kLimitsCalibrationLut) / sizeof(kLimitsCalibrationLut[0])};
+}  // namespace
+
+ZHC_LUMI_ATTRREPORT_CONVERTER(kFzLumiCoverLift, "closuresWindowCovering", fz_lumi_cover_lift);
+extern const FzConverter kFzLumiCurtainStatus{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genMultistateOutput",
+    .type_mask         = type_bit(MessageType::AttributeReport),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_lumi_curtain_status },
+    .user_config       = nullptr,
+};
+extern const TzConverter kTzLumiCurtainState    = curtain_tz("state", "genAnalogOutput", 0x000D, 0x02);
+extern const TzConverter kTzLumiCurtainPosition = curtain_tz("position", "genAnalogOutput", 0x000D, 0x02);
+extern const TzConverter kTzLumiCurtainStop     = curtain_tz("state", "closuresWindowCovering", 0x0102, 0x02, &kReadBack);
+extern const TzConverter kTzLumiCurtainStopNoRead = curtain_tz("state", "closuresWindowCovering", 0x0102, 0x02);
+extern const TzConverter kTzLumiCurtainStopMultistate =
+    curtain_tz("state", "genMultistateOutput", 0x0013, 0x02, &kReadBack);
+extern const TzConverter kTzLumiCurtainLiftState    = curtain_tz("state", "closuresWindowCovering", 0x0102, 0x05);
+extern const TzConverter kTzLumiCurtainLiftPosition = curtain_tz("position", "closuresWindowCovering", 0x0102, 0x05);
+extern const TzConverter kTzLumiCurtainHandOpen  = lumi_setting_tz("hand_open", &kCurtainHandOpen);
+extern const TzConverter kTzLumiCurtainReverse   = lumi_setting_tz("reverse_direction", &kCurtainReverse);
+extern const TzConverter kTzLumiCurtainLimitsCalibration =
+    ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kLimitsCalibrationSpec);
+
+// The lumiCurtain* extends (see the header).
+namespace {
+constexpr ::zhc::generic::ZclWriteLookup kCurtainStatusLut[] = {{"closing", 0}, {"opening", 1}, {"stopped", 2}, {"blocked", 3}};
+constexpr ::zhc::generic::ZclWriteLookup kCurtainLastManualLut[] = {{"open", 1}, {"close", 2}, {"stop", 3}};
+constexpr ::zhc::generic::ZclWriteLookup kCurtainCalibrationLut[] = {
+    {"not_calibrated", 0}, {"half_calibrated", 1}, {"fully_calibrated", 2}};
+constexpr ::zhc::generic::ZclWriteLookup kCurtainIdentifyBeepLut[] = {{"short", 0}, {"1_sec", 1}, {"2_sec", 2}};
+constexpr LumiSetting kCurtainSpeed{0x043B, 0x20, LumiSettingKind::Numeric};
+constexpr LumiSetting kCurtainManualOpenClose{0x0401, 0x10, LumiSettingKind::Binary};
+constexpr LumiSetting kCurtainAdaptivePullingSpeed{0x0442, 0x20, LumiSettingKind::Binary};
+constexpr LumiSetting kCurtainManualStop{0x043A, 0x10, LumiSettingKind::Binary};
+constexpr LumiSetting kCurtainIdentifyBeep{0x0404, 0x20, LumiSettingKind::Enum, 1, 0, kCurtainIdentifyBeepLut,
+                                           std::size(kCurtainIdentifyBeepLut)};
+constexpr LumiSetting kCurtainStatus{0x0421, 0x20, LumiSettingKind::Enum, 1, 0, kCurtainStatusLut, std::size(kCurtainStatusLut)};
+constexpr LumiSetting kCurtainLastManual{0x0425, 0x20, LumiSettingKind::Enum, 1, 0, kCurtainLastManualLut,
+                                         std::size(kCurtainLastManualLut)};
+constexpr LumiSetting kCurtainPositionManu{0x041F, 0x20, LumiSettingKind::Numeric};
+constexpr LumiSetting kCurtainTraverseTime{0x0403, 0x20, LumiSettingKind::Numeric};
+constexpr LumiSetting kCurtainCalibrationStatus{0x0426, 0x20, LumiSettingKind::Enum, 1, 0, kCurtainCalibrationLut,
+                                                std::size(kCurtainCalibrationLut)};
+constexpr LumiSetting kCurtainCalibrated{0x0402, 0x10, LumiSettingKind::Binary};
+constexpr LumiStateRead kCurtainStateRows[] = {
+    {"status", &kCurtainStatus}, {"last_manual_operation", &kCurtainLastManual},
+    {"curtain_position", &kCurtainPositionManu}, {"traverse_time", &kCurtainTraverseTime},
+    {"calibration_status", &kCurtainCalibrationStatus}, {"calibrated", &kCurtainCalibrated}};
+constexpr LumiStateReads kCurtainStateReads{kCurtainStateRows, std::size(kCurtainStateRows)};
+constexpr ::zhc::generic::ZclAttrRow kCoverModeRows[] = {
+    {0x0017, "reverse_direction", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kCoverModeMap{kCoverModeRows, std::size(kCoverModeRows)};
+constexpr ::zhc::generic::ZclWriteSpec kCoverModeSpec{"reverse_direction", 0x0017, 0x18, 0, nullptr, 0};
+}  // namespace
+
+extern const TzConverter kTzLumiCurtainSpeed = lumi_setting_tz("curtain_speed", &kCurtainSpeed);
+extern const TzConverter kTzLumiCurtainManualOpenClose = lumi_setting_tz("manual_open_close", &kCurtainManualOpenClose);
+extern const TzConverter kTzLumiCurtainAdaptivePullingSpeed =
+    lumi_setting_tz("adaptive_pulling_speed", &kCurtainAdaptivePullingSpeed);
+extern const TzConverter kTzLumiCurtainManualStop = lumi_setting_tz("manual_stop", &kCurtainManualStop);
+extern const TzConverter kTzLumiCurtainIdentifyBeep = lumi_setting_tz("identify_beep", &kCurtainIdentifyBeep);
+extern const FzConverter kFzLumiCurtainStates = lumi_setting_read_converter(&kCurtainStateReads);
+extern const FzConverter kFzLumiCurtainModeReverse = ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kCoverModeMap);
+extern const TzConverter kTzLumiCurtainModeReverse =
+    ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kCoverModeSpec);
+
 // ── fz_lumi_door_lock_report ────────────────────────────────────────
+
+namespace {
+constexpr const char* kLockStatus[] = {
+    nullptr, "finger_not_match", "password_not_match", "reverse_lock", "reverse_lock_cancel", "locked",
+    "lock_opened", "finger_add", "finger_delete", "password_add", "password_delete", "lock_opened_inside",
+    "lock_opened_outside", "ring_bell", "change_language_to", "finger_open", "password_open", "door_closed"};
+const char* lock_status(unsigned i) { return i < std::size(kLockStatus) ? kLockStatus[i] : nullptr; }
+
+// One hex digit pair of the attribute's lowercase hex text (z2m's substr on it) as
+// a number; -1 when the text is too short.
+int hex_at(const char* hex, std::size_t len, std::size_t pos, std::size_t n) {
+    if (pos + n > len) return -1;
+    int v = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const char c = hex[pos + i];
+        v = v * 16 + (c <= '9' ? c - '0' : c - 'a' + 10);
+    }
+    return v;
+}
+// z2m's text of the value: a string's bytes as hex, a number's unpadded hex.
+std::size_t to_hex(const Value& v, char* buf, std::size_t cap) {
+    if (v.type == ValueType::BytesRef) {
+        std::size_t n = 0;
+        for (std::uint8_t b : v.bytes) {
+            if (n + 3 > cap) break;
+            std::snprintf(buf + n, 3, "%02x", b);
+            n += 2;
+        }
+        return n;
+    }
+    if (v.type == ValueType::Uint) {
+        const int n = std::snprintf(buf, cap, "%llx", static_cast<unsigned long long>(v.u));
+        return n > 0 ? static_cast<std::size_t>(n) : 0;
+    }
+    return 0;
+}
+bool put_str(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const char* s) {
+    if (!s) return false;
+    Value o{}; o.type = ValueType::StringRef; o.str = s;
+    return out.put(key, o);
+}
+bool put_count(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, int n) {
+    if (n < 0) return false;
+    Value o{}; o.type = ValueType::Uint; o.u = static_cast<std::uint64_t>(n);
+    return out.put(key, o);
+}
+// `<finger_open | password_open>_<admin | user>_id<n>`, from the per-dispatch arena.
+bool put_open_action(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, RuntimeContext& ctx, int command, bool admin, int user) {
+    const char* base = command >= 0 ? lock_status(14u + static_cast<unsigned>(command)) : nullptr;
+    if (!base || user < 0) return false;
+    char b[48];
+    const int n = std::snprintf(b, sizeof(b), "%s_%s_id%d", base, admin ? "admin" : "user", user);
+    if (n <= 0) return false;
+    put_str(out, "action", ctx.alloc_str(b, static_cast<std::size_t>(n)));
+    return put_count(out, "action_user", user);
+}
+}  // namespace
 
 bool fz_lumi_door_lock_report(const DecodedMessage& msg,
                                 const FzConverter&,
-                                const PreparedDefinition&,
-                                RuntimeContext&,
+                                const PreparedDefinition& def,
+                                RuntimeContext& ctx,
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const Value* v = msg.payload.find("0");   // attr 0x0000 lockState
-    if (!v) return false;
-
-    std::uint64_t raw;
-    if      (v->type == ValueType::Uint) raw = v->u;
-    else if (v->type == ValueType::Int)  raw = static_cast<std::uint64_t>(v->i);
-    else return false;
-
-    const char* label;
-    switch (raw) {
-        case 0: label = "not_fully_locked"; break;
-        case 1: label = "unlocked";         break;
-        case 2: label = "locked";           break;
-        default: return false;
+    const char* model = def.model ? def.model : "";
+    char hex[64];
+    if (std::strcmp(model, "ZNMS11LM") == 0) {
+        if (const Value* v = msg.payload.find("65296"); v && v->type == ValueType::Uint && v->u) {
+            // finger / password success: digit 0 command, 1 user type, 5-6 user id
+            const std::size_t n = to_hex(*v, hex, sizeof(hex));
+            return put_open_action(out, ctx, hex_at(hex, n, 0, 1), hex_at(hex, n, 1, 1) == 1, hex_at(hex, n, 5, 2));
+        }
+        if (const Value* v = msg.payload.find("65297"); v && v->type == ValueType::Uint && v->u) {
+            // finger, password failed or bell: digit 0 times, 5-6 type
+            const std::size_t n = to_hex(*v, hex, sizeof(hex));
+            const int type = hex_at(hex, n, 5, 2);
+            // (z2m publishes the finger case as `action_action`, a typo: published as action.)
+            if (type == 0x40 || type == 0x02) {
+                put_str(out, "action", lock_status(type == 0x40 ? 1 : 2));
+                return put_count(out, "action_repeat", hex_at(hex, n, 0, 1));
+            }
+            return type == 0x00 && put_str(out, "action", lock_status(13));
+        }
+        if (const Value* v = msg.payload.find("65281"); v && v->type == ValueType::BytesRef) {
+            // user added / deleted: MI struct tag 1, digit 0 command, 5-6 user id
+            auto& tlv = msg.mi_struct_arena;
+            tlv = FixedPayload<ZHC_MI_STRUCT_CAP>{};
+            const ArenaKeysScope keys_scope{tlv};
+            char key_scratch[8 * ZHC_MI_STRUCT_CAP];
+            if (!parse_mi_struct(v->bytes, key_scratch, sizeof(key_scratch), tlv)) return false;
+            const Value* t = tlv.find("1");
+            if (!t || t->type != ValueType::Uint || !t->u) return false;
+            const std::size_t n = to_hex(*t, hex, sizeof(hex));
+            const int command = hex_at(hex, n, 0, 1);
+            return command >= 0 && put_str(out, "action", lock_status(6u + static_cast<unsigned>(command))) &&
+                   put_count(out, "action_user", hex_at(hex, n, 5, 2));
+        }
+        return false;
     }
-    Value o{}; o.type = ValueType::StringRef; o.str = label;
-    out.put("lock_state", o);
-    return true;
+    if (std::strcmp(model, "ZNMS12LM") != 0 && std::strcmp(model, "ZNMS13LM") != 0) return false;
+    if (const Value* v = msg.payload.find("65526"); v && v->type == ValueType::BytesRef && !v->bytes.empty()) {
+        // lock final status: hex digits 6-9 (bytes 3-4)
+        const std::size_t n = to_hex(*v, hex, sizeof(hex));
+        const int c = hex_at(hex, n, 6, 4);
+        struct Row { std::initializer_list<int> commands; unsigned action; const char* state; const char* reverse; };
+        const Row rows[] = {
+            {{0x0301, 0x0341}, 4, "UNLOCK", "UNLOCK"},
+            {{0x0311, 0x0351}, 4, "LOCK", "UNLOCK"},
+            {{0x0205, 0x0245}, 3, "UNLOCK", "LOCK"},
+            {{0x0215, 0x0255, 0x1355}, 3, "LOCK", "LOCK"},
+            {{0x0111, 0x1351, 0x1451}, 5, "LOCK", "UNLOCK"},
+            {{0x0B00, 0x0640, 0x0600}, 12, "UNLOCK", "UNLOCK"},
+            {{0x0C00, 0x2300, 0x0540, 0x0440}, 11, "UNLOCK", "UNLOCK"},
+            {{0x2400, 0x2401}, 17, "UNLOCK", "UNLOCK"},
+        };
+        for (const Row& r : rows) {
+            for (int k : r.commands) {
+                if (k != c) continue;
+                put_str(out, "action", lock_status(r.action));
+                put_str(out, "state", r.state);
+                return put_str(out, "reverse", r.reverse);
+            }
+        }
+        return false;
+    }
+    if (const Value* v = msg.payload.find("65296"); v && v->type == ValueType::BytesRef && !v->bytes.empty()) {
+        // finger / password success: hex 6-7 command, 8 user type, 12-13 user id
+        const std::size_t n = to_hex(*v, hex, sizeof(hex));
+        return put_open_action(out, ctx, hex_at(hex, n, 6, 2), hex_at(hex, n, 8, 1) == 1, hex_at(hex, n, 12, 2));
+    }
+    if (const Value* v = msg.payload.find("65297"); v && v->type == ValueType::BytesRef && !v->bytes.empty()) {
+        // finger, password failed or bell: hex 6-7 times, 12-13 type
+        const std::size_t n = to_hex(*v, hex, sizeof(hex));
+        const int type = hex_at(hex, n, 12, 2);
+        if (type == 0x40 || type == 0x02) {
+            put_str(out, "action", lock_status(type == 0x40 ? 1 : 2));
+            return put_count(out, "action_repeat", hex_at(hex, n, 6, 2));
+        }
+        return type == 0x00 && put_str(out, "action", lock_status(13));
+    }
+    if (const Value* v = msg.payload.find("65281"); v && v->type == ValueType::BytesRef && !v->bytes.empty()) {
+        // password added / deleted: hex 18-19 command, 12-13 user id
+        const std::size_t n = to_hex(*v, hex, sizeof(hex));
+        const int command = hex_at(hex, n, 18, 2);
+        return command >= 0 && put_str(out, "action", lock_status(6u + static_cast<unsigned>(command))) &&
+               put_count(out, "action_user", hex_at(hex, n, 12, 2));
+    }
+    if (const Value* v = msg.payload.find("65522"); v && v->type == ValueType::BytesRef && !v->bytes.empty()) {
+        // language: hex 6-7. z2m compares that pair with "2", which never matches
+        // ("02"), so it always reports chinese; 2 here is english.
+        const std::size_t n = to_hex(*v, hex, sizeof(hex));
+        return put_str(out, "action", hex_at(hex, n, 6, 2) == 2 ? "change_language_to_english"
+                                                                : "change_language_to_chinese");
+    }
+    return false;
 }
 
 ZHC_LUMI_ATTRREPORT_CONVERTER(kFzLumiDoorLockReport, "closuresDoorLock",

@@ -163,9 +163,10 @@ bool has_option(const Expose* e, const char* value) {
 
 // Outbound: encode one key through the definition's to_zigbee list.
 struct Encoded { bool ok = false; std::uint16_t cluster = 0; std::uint8_t endpoint = 0; std::vector<std::uint8_t> frame; };
-Encoded encode(const PreparedDefinition& def, const char* key, const Value& v) {
+Encoded encode(const PreparedDefinition& def, const char* key, const Value& v, RuntimeContext* in = nullptr) {
     Encoded e{};
-    RuntimeContext ctx{};
+    RuntimeContext own{};
+    RuntimeContext& ctx = in ? *in : own;
     std::uint8_t buf[96] = {};
     for (std::size_t i = 0; i < def.to_zigbee_count; ++i) {
         const TzConverter* c = def.to_zigbee[i];
@@ -2393,6 +2394,659 @@ void w1_t3_fix1() {
     }
 }
 
+// ── W1-T5: Aqara/Xiaomi curtains, climate, locks and the rest ───────
+
+// Every expose of the z2m oracle, per model, in ZHAC's names (level_config
+// features flat, switch_N_text_icon as its two features). Left out, deferred:
+// identify (no genIdentify writer); ZNMS11LM state / reverse (z2m exposes them,
+// but its converter never publishes them for this model); ZNCLDJ01LM / C200
+// automatic_calibration (z2m's multi-step calibration with waits and polling);
+// SRTS-A01 schedule_settings (text schedule codec); ZNCWWSQ01LM schedule (list of
+// objects); WT-A03E system_mode, sensor, external_temperature_input / _problem,
+// preset_*_temperature, weekly_schedule_*, save / clear_schedule,
+// schedule_upload_status (the W600's stateful multi-write extends). Write-deferred
+// keys are listed read-only (S): ZNYB01LM night_light_mode, SRTS-A01 sensor,
+// UT-A01E ntc_sensor_type, ZNCJMB14LM switch_N_icon / switch_N_text.
+const Switch kDevicesT5[] = {
+    {"lumi.vibration.agl002", "DWZTCGQ11LM", {{"battery", S}, {"voltage", S}, {"device_mode", SS}, {"door_window_type", SS}, {"sensitivity", SS}, {"report_interval", SS}, {"orientation_detection", SS}, {"movement_detection", SS}, {"fall_detection", SS}, {"vibration_detection", SS}, {"triple_tap_detection", SS}, {"orientation", S}, {"contact", S}, {"device_posture", S}, {"action", S}}},
+    {"lumi.light.acn036", "SSWQDYH02", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"on_transition_time", SS}, {"off_transition_time", SS}, {"on_level", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"min_brightness", SS}, {"max_brightness", SS}}},
+    {"lumi.light.acn128", "TDL01LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"on_transition_time", SS}, {"off_transition_time", SS}, {"on_level", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"min_brightness", SS}, {"max_brightness", SS}}},
+    {"lumi.bhf_light.acn001", "ZNYB01LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_temp_startup", SS}, {"local_temperature", S}, {"current_heating_setpoint", SS}, {"system_mode", SS}, {"running_state", S}, {"fan_mode", SS}, {"swing_mode", SS}, {"heater_power", S}, {"operating_mode", SS}, {"night_light_mode", S}, {"mute_prompt_tone", SS}, {"mute_prompt_start_time", SS}, {"mute_prompt_end_time", SS}, {"constant_temperature_mode", SS}}},
+    {"lumi.curtain.acn003", "ZNCLBL01LM", {{"state", SS}, {"position", SS}, {"hand_open", SS}, {"limits_calibration", W}, {"battery", S}, {"voltage", S}, {"device_temperature", S}, {"illuminance", S}, {"motor_state", S}, {"running", S}, {"hooks_lock", SS}, {"hooks_state", S}, {"target_position", S}, {"power_source", S}, {"charging", S}, {"action", S}}},
+    {"lumi.curtain", "ZNCLDJ11LM", {{"state", SS}, {"position", SS}, {"running", S}, {"motor_state", S}}},
+    {"lumi.curtain.hagl04", "ZNCLDJ12LM", {{"state", SS}, {"position", SS}, {"battery", S}, {"running", S}, {"motor_state", S}, {"power_outage_count", S}}},
+    {"lumi.curtain.hagl07", "ZNCLDJ14LM", {{"state", SS}, {"position", SS}, {"reverse_direction", SS}, {"hand_open", SS}, {"running", S}, {"motor_state", S}, {"power_outage_count", S}}},
+    {"lumi.lock.aq1", "ZNMS11LM", {{"action", S}}},
+    {"lumi.lock.acn02", "ZNMS12LM", {{"battery", S}, {"voltage", S}, {"battery_low", S}, {"state", S}, {"reverse", S}, {"action", S}}},
+    {"lumi.lock.acn03", "ZNMS13LM", {{"state", S}, {"reverse", S}, {"action", S}}},
+    {"lumi.curtain.aq2", "ZNGZDJ11LM", {{"state", SS}, {"position", SS}, {"running", S}}},
+    {"lumi.curtain.vagl02", "ZNGZDJ16LM", {{"state", SS}, {"position", SS}, {"running", S}}},
+    {"lumi.curtain.acn04", "ZNCLDJ01LM", {{"limits_calibration", W}, {"state", SS}, {"position", SS}, {"curtain_speed", SS}, {"manual_open_close", SS}, {"adaptive_pulling_speed", SS}, {"manual_stop", SS}, {"reverse_direction", SS}, {"status", S}, {"last_manual_operation", S}, {"curtain_position", S}, {"traverse_time", S}, {"calibration_status", S}, {"calibrated", S}, {"identify_beep", SS}}},
+    {"lumi.curtain.acn018", "C200", {{"limits_calibration", W}, {"state", SS}, {"position", SS}, {"curtain_speed", SS}, {"manual_open_close", SS}, {"adaptive_pulling_speed", SS}, {"manual_stop", SS}, {"reverse_direction", SS}, {"status", S}, {"last_manual_operation", S}, {"curtain_position", S}, {"traverse_time", S}, {"calibration_status", S}, {"calibrated", S}, {"identify_beep", SS}}},
+    {"lumi.switch.n4acn4", "ZNCJMB14LM", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"standby_enabled", SS}, {"theme", SS}, {"beep_volume", SS}, {"lcd_brightness", SS}, {"language", SS}, {"screen_saver_style", SS}, {"standby_time", SS}, {"font_size", SS}, {"lcd_auto_brightness_enabled", SS}, {"homepage", SS}, {"screen_saver_enabled", SS}, {"standby_lcd_brightness", SS}, {"available_switches", SS}, {"switch_1_icon", S}, {"switch_1_text", S}, {"switch_2_icon", S}, {"switch_2_text", S}, {"switch_3_icon", S}, {"switch_3_text", S}}},
+    {"lumi.airrtc.agl001", "SRTS-A01", {{"setup", S}, {"occupied_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", SS}, {"preset", SS}, {"sensor", S}, {"external_temperature_input", SS}, {"calibrated", S}, {"calibrate", SS}, {"child_lock", SS}, {"window_detection", SS}, {"window_open", S}, {"valve_detection", SS}, {"valve_alarm", S}, {"away_preset_temperature", SS}, {"voltage", S}, {"battery", S}, {"power_outage_count", S}, {"device_temperature", S}, {"schedule", SS}}},
+    {"aqara.feeder.acn001", "ZNCWWSQ01LM", {{"feed", SS}, {"feeding_source", S}, {"feeding_size", S}, {"portions_per_day", S}, {"weight_per_day", S}, {"error", S}, {"led_indicator", SS}, {"child_lock", SS}, {"mode", SS}, {"serving_size", SS}, {"portion_weight", SS}}},
+    {"lumi.valve.agl001", "VC-X01D", {{"state", SS}, {"battery", S}}},
+    {"lumi.airrtc.aeu005", "WT-A03E", {{"battery", S}, {"voltage", S}, {"valve_alarm", S}, {"window_open", S}, {"local_temperature", S}, {"local_temperature_calibration", SS}, {"occupied_heating_setpoint", SS}, {"running_state", S}, {"preset", SS}, {"temperature_setpoint_hold_duration", SS}, {"override_active", S}, {"local_temperature_internal", S}, {"calibrate", W}, {"calibrated", S}, {"temperature_control_abnormal_notification", SS}, {"display_flip", SS}, {"window_detection", SS}, {"child_lock", SS}, {"anti_freeze_temperature", SS}, {"position", S}}},
+    {"lumi.airrtc.aeu001", "UT-A01E", {{"power", S}, {"energy", S}, {"local_temperature", S}, {"local_temperature_calibration", SS}, {"occupied_heating_setpoint", SS}, {"system_mode", SS}, {"running_state", S}, {"temperature_setpoint_hold", SS}, {"temperature_setpoint_hold_duration", SS}, {"max_heat_setpoint_limit", SS}, {"min_heat_setpoint_limit", SS}, {"preset", SS}, {"state", S}, {"humidity", S}, {"sensor", SS}, {"ntc_sensor_type", S}, {"ntc_r25", SS}, {"ntc_beta", SS}, {"window_detection", SS}, {"power_outage_memory", SS}, {"child_lock", SS}, {"hysteresis", SS}}},
+    {"lumi.light.acn037", "GDSD12LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_temp_startup", SS}, {"effect", W}, {"power_on_behavior", SS}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}}},
+};
+
+void w1_t5_exposes() {
+    std::printf("W1-T5 exposes as the z2m oracle\n");
+    for (const Switch& s : kDevicesT5) {
+        const PreparedDefinition& d = def_for(s.zm, "LUMI");
+        if (!d.model || std::strcmp(d.model, s.model) != 0) {
+            std::printf("  %s -> %s\n", s.zm, d.model ? d.model : "none"); check(false, "W1-T5 model resolves"); continue;
+        }
+        for (const Ex& e : s.exposes) {
+            const Expose* x = find_expose(d, e.name);
+            if (!x || x->access != e.access) {
+                std::printf("  %s %s: %s\n", s.model, e.name, x ? "wrong access" : "missing");
+                check(false, "z2m expose present with z2m access");
+            }
+        }
+    }
+    check(!has_expose(def_for("lumi.switch.n4acn4", "LUMI"), "state"), "ZNCJMB14LM: state per rocker only");
+    const PreparedDefinition& p = def_for("lumi.vibration.agl002", "LUMI");
+    check(has_option(find_expose(p, "action"), "fall") && has_option(find_expose(p, "action"), "static"),
+          "DWZTCGQ11LM action options");
+    check(has_option(find_expose(def_for("lumi.curtain.acn003", "LUMI"), "motor_state"), "pause") &&
+              has_option(find_expose(def_for("lumi.curtain", "LUMI"), "state"), "STOP"),
+          "curtain motor_state / state options");
+    check(has_option(find_expose(def_for("lumi.lock.acn02", "LUMI"), "action"), "door_closed"), "lock action options");
+    // No source in z2m for these any more (no lumi_basic): battery / voltage /
+    // device_temperature / power_outage_count stubs removed.
+    for (const char* zm : {"lumi.valve.agl001", "aqara.feeder.acn001", "lumi.airrtc.aeu001", "lumi.curtain.acn04",
+                           "lumi.lock.aq1", "lumi.lock.acn03"})
+        if (has_expose(def_for(zm, "LUMI"), "device_temperature")) { std::printf("  %s\n", zm); check(false, "no stub exposes"); }
+}
+
+// A frame [fc 0x14 5F 11 tsn 02 attr lo hi type bytes…]: a manuSpecificLumi write of `attr` whose value is `bytes`.
+bool is_manu_bytes(const Encoded& e, std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> bytes) {
+    return e.ok && e.cluster == 0xFCC0 && e.frame.size() == 8 + bytes.size() && e.frame[0] == 0x14 &&
+           e.frame[1] == 0x5F && e.frame[2] == 0x11 && e.frame[4] == 0x02 && e.frame[5] == (attr & 0xFF) &&
+           e.frame[6] == (attr >> 8) && e.frame[7] == type && std::equal(bytes.begin(), bytes.end(), e.frame.begin() + 8);
+}
+// The hub's kept text of one key, for writers that read the device state (z2m meta.state).
+const char* g_state_key = nullptr;
+const char* g_state_val = nullptr;
+bool fake_state(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (!g_state_key || std::strcmp(key, g_state_key) != 0) return false;
+    std::snprintf(out, cap, "%s", g_state_val);
+    return true;
+}
+Encoded encode_state(const PreparedDefinition& d, const char* key, const Value& v, const char* skey, const char* sval) {
+    g_state_key = skey; g_state_val = sval;
+    RuntimeContext ctx{};
+    ctx.state_text = &fake_state;
+    const Encoded e = encode(d, key, v, &ctx);
+    g_state_key = nullptr;
+    return e;
+}
+Report ao(float f) {
+    const std::uint32_t b = f32(f);
+    Report r; r.raw(0x0055, 0x39, {std::uint8_t(b), std::uint8_t(b >> 8), std::uint8_t(b >> 16), std::uint8_t(b >> 24)});
+    return r;
+}
+bool is_ao_write(const Encoded& e, float f) { return is_write(e, 0x000D, 0x0055, 0x39, f32(f)); }
+bool is_cover_cmd(const Encoded& e, std::initializer_list<std::uint8_t> tail) {
+    return e.ok && e.cluster == 0x0102 && e.frame.size() == 2 + tail.size() && e.frame[0] == 0x11 &&
+           std::equal(tail.begin(), tail.end(), e.frame.begin() + 2);
+}
+TzReadBack read_back(const PreparedDefinition& d, const char* key, const Value& v) {
+    RuntimeContext ctx{};
+    std::uint8_t buf[96] = {};
+    return dispatch_to_zigbee(d, key, v, ctx, std::span<std::uint8_t>(buf, sizeof(buf))).read_back;
+}
+
+void w1_t5_curtains() {
+    std::printf("W1-T5 curtains\n");
+    // lumi_curtain_position (genAnalogOutput) + lumi_curtain_position_tilt (lift %,
+    // as reported) + lumi_curtain_position_state; lumi_basic 0x0404 motor state.
+    for (const char* zm : {"lumi.curtain", "lumi.curtain.hagl04", "lumi.curtain.hagl07", "lumi.curtain.aq2",
+                           "lumi.curtain.vagl02"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        const DispatchResult a = dispatch(d, 0x000D, 1, ao(42.5f).span());
+        const DispatchResult c = dispatch(d, 0x000D, 1, ao(0.0f).span());
+        // (ZNCLDJ12LM drops a reported 0: checked below.)
+        bool ok = approx(r_float(a, "position"), 42.5f) && r_str(a, "state", "OPEN") &&
+                  (std::strcmp(zm, "lumi.curtain.hagl04") == 0 || r_str(c, "state", "CLOSE"));
+        ok = ok && is_ao_write(encode(d, "state", str("OPEN")), 100.0f) && is_ao_write(encode(d, "state", str("CLOSE")), 0.0f) &&
+             is_ao_write(encode(d, "position", num(40)), 40.0f);
+        if (std::strcmp(zm, "lumi.curtain.hagl07") != 0) {
+            Report lf; lf.u8(0x0008, 0x20, 30);
+            const DispatchResult l = dispatch(d, 0x0102, 1, lf.span());
+            ok = ok && approx(r_float(l, "position"), 30) && r_str(l, "state", "OPEN") &&
+                 is_cover_cmd(encode(d, "state", str("STOP")), {0x02});
+        }
+        if (!ok) { std::printf("  %s\n", d.model); check(false, "curtain position / state read and written"); }
+    }
+    for (const char* zm : {"lumi.curtain", "lumi.curtain.aq2", "lumi.curtain.vagl02"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report o; o.u8(0x0404, 0x20, 1);
+        Report c; c.u8(0x0404, 0x20, 2);
+        Report s; s.u8(0x0404, 0x20, 0);
+        const DispatchResult ro = dispatch(d, 0x0000, 1, o.span());
+        if (!r_str(ro, "motor_state", "opening") || !r_bool(ro, "running", true) ||
+            !r_str(dispatch(d, 0x0000, 1, c.span()), "motor_state", "closing") ||
+            !r_bool(dispatch(d, 0x0000, 1, s.span()), "running", false)) {
+            std::printf("  %s\n", d.model); check(false, "genBasic 0x0404 motor_state / running");
+        }
+    }
+    // The stop: ZNCLDJ14LM on genMultistateOutput, the others with the cover command;
+    // all but ZNCLDJ11LM read the position back afterwards.
+    {
+        const PreparedDefinition& d14 = def_for("lumi.curtain.hagl07", "LUMI");
+        check(is_write(encode(d14, "state", str("STOP")), 0x0013, 0x0055, 0x21, 2), "ZNCLDJ14LM stop on genMultistateOutput");
+        const TzReadBack r14 = read_back(d14, "state", str("STOP"));
+        const TzReadBack r12 = read_back(def_for("lumi.curtain.hagl04", "LUMI"), "state", str("STOP"));
+        const TzReadBack r11 = read_back(def_for("lumi.curtain", "LUMI"), "state", str("STOP"));
+        check(r14.count == 1 && r14.cluster[0] == 0x000D && r14.attr[0] == 0x0055 && r12.count == 1 &&
+                  r12.cluster[0] == 0x000D && r11.count == 0,
+              "stop reads the position back (not on ZNCLDJ11LM)");
+    }
+    // lumi_curtain_status: genMultistateOutput {0 closing, 1 opening, 2 stopped}.
+    for (const char* zm : {"lumi.curtain.hagl04", "lumi.curtain.hagl07"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report m1; m1.u16(0x0055, 0x21, 1);
+        Report m2; m2.u16(0x0055, 0x21, 2);
+        const DispatchResult a = dispatch(d, 0x0013, 1, m1.span());
+        const DispatchResult b = dispatch(d, 0x0013, 1, m2.span());
+        if (!r_str(a, "motor_state", "opening") || !r_bool(a, "running", true) || !r_str(b, "motor_state", "stopped") ||
+            !r_bool(b, "running", false)) {
+            std::printf("  %s\n", d.model); check(false, "lumi_curtain_status");
+        }
+    }
+    // ZNCLDJ12LM: attribute reports of 0 / 2 are wrong values (dropped); battery = MI tag 101.
+    {
+        const PreparedDefinition& d = def_for("lumi.curtain.hagl04", "LUMI");
+        check(!dispatch(d, 0x000D, 1, ao(2.0f).span()).merged.find("position"), "ZNCLDJ12LM drops a reported 2");
+        check(approx(r_float(t3_mi(d, {0x65, 0x20, 0x50}), "battery"), 80), "ZNCLDJ12LM battery = MI tag 101");
+    }
+    // ZNCLDJ14LM: lumi_curtain_options / hand_open (inverted) / reverse.
+    t3_setting("lumi.curtain.hagl07", "hand_open", 0x0401, 0x10, {0x00}, flag(true), flag(false), 1);
+    t3_setting("lumi.curtain.hagl07", "reverse_direction", 0x0400, 0x10, {0x01}, flag(true), flag(true), 1);
+
+    // ZNCLBL01LM: lift %, lumi_specific state, fz.battery / fz.power_source, settings.
+    {
+        const PreparedDefinition& d = def_for("lumi.curtain.acn003", "LUMI");
+        Report lf; lf.u8(0x0008, 0x20, 30);
+        const DispatchResult l = dispatch(d, 0x0102, 1, lf.span());
+        check(approx(r_float(l, "position"), 30) && r_str(l, "state", "OPEN"), "ZNCLBL01LM lift position");
+        check(!dispatch(d, 0x000D, 1, ao(50.0f).span()).merged.find("position"), "ZNCLBL01LM: no genAnalogOutput position");
+        t3_setting("lumi.curtain.acn003", "hand_open", 0x0401, 0x10, {0x00}, flag(true), flag(true), 0);
+        const DispatchResult m = t3_manu(d, 0x0404, 0x20, {0x02});
+        const DispatchResult s = t3_manu(d, 0x0421, 0x20, {0x02});
+        const DispatchResult c = t3_manu(d, 0x0421, 0x20, {0x00});
+        check(r_str(m, "motor_state", "closing") && r_bool(m, "running", true) && r_str(s, "motor_state", "stopped") &&
+                  r_bool(s, "running", false) && r_str(c, "motor_state", "closing"),
+              "ZNCLBL01LM motor_state 0x0404 / 0x0421");
+        check(approx(r_float(t3_manu(d, 0x040B, 0x21, {0xE4, 0x0C}), "voltage"), 3300) &&
+                  approx(r_float(t3_manu(d, 0x041F, 0x20, {0x37}), "target_position"), 55) &&
+                  std::strcmp(r_action(t3_manu(d, 0x0425, 0x20, {0x01})), "manual_open") == 0 &&
+                  approx(r_float(t3_manu(d, 0x0429, 0x20, {0x0A}), "illuminance"), 500),
+              "ZNCLBL01LM voltage / target_position / action / illuminance");
+        const DispatchResult h = t3_manu(d, 0x0428, 0x20, {0x02});
+        check(r_str(h, "hooks_state", "locking") && r_str(h, "hooks_lock", "UNLOCK"), "ZNCLBL01LM hooks_state / hooks_lock");
+        Report b; b.u8(0x0021, 0x20, 180).u8(0x0020, 0x20, 30);
+        const DispatchResult br = dispatch(d, 0x0001, 1, b.span());
+        check(approx(r_float(br, "battery"), 90) && approx(r_float(br, "voltage"), 3000), "ZNCLBL01LM fz.battery");
+        Report ps; ps.u8(0x0007, 0x30, 4);
+        Report pb; pb.u8(0x0007, 0x30, 3);
+        const DispatchResult p4 = dispatch(d, 0x0000, 1, ps.span());
+        const DispatchResult p3 = dispatch(d, 0x0000, 1, pb.span());
+        check(r_str(p4, "power_source", "dc_source") && r_bool(p4, "charging", true) &&
+                  r_str(p3, "power_source", "battery") && r_bool(p3, "charging", false),
+              "ZNCLBL01LM fz.power_source / charging");
+        check(is_cover_cmd(encode(d, "position", num(40)), {0x05, 40}) &&
+                  is_cover_cmd(encode(d, "state", str("OPEN")), {0x05, 100}) &&
+                  is_cover_cmd(encode(d, "state", str("CLOSE")), {0x05, 0}) &&
+                  is_cover_cmd(encode(d, "state", str("STOP")), {0x02}),
+              "ZNCLBL01LM goToLiftPercentage / stop");
+        check(is_write(encode(d, "hooks_lock", str("LOCK")), 0xFCC0, 0x0427, 0x20, 1, 0x115F) &&
+                  is_write(encode(d, "limits_calibration", str("start")), 0xFCC0, 0x0407, 0x20, 1, 0x115F) &&
+                  is_write(encode(d, "limits_calibration", str("end")), 0xFCC0, 0x0407, 0x20, 2, 0x115F) &&
+                  is_write(encode(d, "limits_calibration", str("reset")), 0xFCC0, 0x0407, 0x20, 0, 0x115F),
+              "ZNCLBL01LM hooks_lock / limits_calibration");
+        check(reads(d, 0xFCC0, 0x00EE, 0x115F) && reads(d, 0x0001, 0x0021, 0) && reads(d, 0xFCC0, 0x040B, 0x115F) &&
+                  reads(d, 0xFCC0, 0x0428, 0x115F) && reads(d, 0x0000, 0x0007, 0) && reads(d, 0x0102, 0x0008, 0),
+              "ZNCLBL01LM configure reads");
+    }
+
+    // ZNCLDJ01LM / C200: m.windowCovering (coverInverted) + the lumiCurtain* settings.
+    for (const char* zm : {"lumi.curtain.acn04", "lumi.curtain.acn018"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report lf; lf.u8(0x0008, 0x20, 30);
+        Report lz; lz.u8(0x0008, 0x20, 0);
+        const DispatchResult l = dispatch(d, 0x0102, 1, lf.span());
+        bool ok = approx(r_float(l, "position"), 30) && r_str(l, "state", "OPEN") &&
+                  r_str(dispatch(d, 0x0102, 1, lz.span()), "state", "CLOSE") &&
+                  is_cover_cmd(encode(d, "state", str("OPEN")), {0x00}) &&
+                  is_cover_cmd(encode(d, "state", str("STOP")), {0x02}) &&
+                  is_cover_cmd(encode(d, "position", num(40)), {0x05, 40});
+        Report rv; rv.u8(0x0017, 0x18, 1);
+        ok = ok && r_bool(dispatch(d, 0x0102, 1, rv.span()), "reverse_direction", true) &&
+             is_write(encode(d, "reverse_direction", flag(true)), 0x0102, 0x0017, 0x18, 1);
+        ok = ok && is_write(encode(d, "limits_calibration", str("start")), 0xFCC0, 0x0407, 0x20, 1, 0x115F);
+        ok = ok && has_bind(d, 1, 0x0102) && find_report(d, 1, 0x0102, 0x0008) &&
+             find_report(d, 1, 0x0102, 0x0008)->max_interval == 65000;
+        if (!ok) { std::printf("  %s\n", d.model); check(false, "m.windowCovering coverInverted"); }
+        t3_setting(zm, "curtain_speed", 0x043B, 0x20, {0x32}, num(50), num(80), 80);
+        t3_setting(zm, "manual_open_close", 0x0401, 0x10, {0x01}, flag(true), flag(false), 0);
+        t3_setting(zm, "adaptive_pulling_speed", 0x0442, 0x20, {0x01}, flag(true), flag(false), 0);
+        t3_setting(zm, "manual_stop", 0x043A, 0x10, {0x01}, flag(true), flag(true), 1);
+        t3_setting(zm, "status", 0x0421, 0x20, {0x03}, str("blocked"), kNone, 0);
+        t3_setting(zm, "last_manual_operation", 0x0425, 0x20, {0x02}, str("close"), kNone, 0);
+        t3_setting(zm, "curtain_position", 0x041F, 0x20, {0x2A}, num(42), kNone, 0);
+        t3_setting(zm, "traverse_time", 0x0403, 0x20, {0x14}, num(20), kNone, 0);
+        t3_setting(zm, "calibration_status", 0x0426, 0x20, {0x02}, str("fully_calibrated"), kNone, 0);
+        t3_setting(zm, "calibrated", 0x0402, 0x10, {0x01}, flag(true), kNone, 0);
+        t3_setting(zm, "identify_beep", 0x0404, 0x20, {0x01}, str("1_sec"), str("2_sec"), 2);
+    }
+    check(!t3_mi(def_for("lumi.curtain.acn04", "LUMI"), {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage"),
+          "ZNCLDJ01LM: no lumi_basic");
+}
+
+void w1_t5_locks() {
+    std::printf("W1-T5 door locks\n");
+    // lumi_door_lock_report: 0xFFF6 lock status string (bytes 3-4 = command).
+    auto status = [](const PreparedDefinition& d, std::initializer_list<std::uint8_t> s) {
+        Report r; r.v.insert(r.v.end(), {0xF6, 0xFF, 0x42, static_cast<std::uint8_t>(s.size())});
+        r.v.insert(r.v.end(), s);
+        return dispatch(d, 0x0101, 1, r.span());
+    };
+    const PreparedDefinition& d12 = def_for("lumi.lock.acn02", "LUMI");
+    const PreparedDefinition& d13 = def_for("lumi.lock.acn03", "LUMI");
+    const DispatchResult a = status(d12, {0x00, 0x00, 0x00, 0x03, 0x01});
+    const DispatchResult b = status(d12, {0x00, 0x00, 0x00, 0x01, 0x11});
+    const DispatchResult c = status(d13, {0x00, 0x00, 0x00, 0x02, 0x55});
+    const DispatchResult e = status(d13, {0x00, 0x00, 0x00, 0x24, 0x01});
+    check(r_str(a, "action", "reverse_lock_cancel") && r_str(a, "state", "UNLOCK") && r_str(a, "reverse", "UNLOCK") &&
+              r_str(b, "action", "locked") && r_str(b, "state", "LOCK") && r_str(b, "reverse", "UNLOCK") &&
+              r_str(c, "action", "reverse_lock") && r_str(c, "state", "LOCK") && r_str(c, "reverse", "LOCK") &&
+              r_str(e, "action", "door_closed") && r_str(e, "state", "UNLOCK"),
+          "ZNMS12LM / ZNMS13LM lock status");
+    // 0xFF10 opened by finger / password, 0xFF11 failed / bell (strings).
+    auto attr_str = [](const PreparedDefinition& d, std::uint16_t attr, std::initializer_list<std::uint8_t> s) {
+        Report r; r.v.insert(r.v.end(), {std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), 0x42, static_cast<std::uint8_t>(s.size())});
+        r.v.insert(r.v.end(), s);
+        return dispatch(d, 0x0101, 1, r.span());
+    };
+    const DispatchResult o = attr_str(d12, 0xFF10, {0x00, 0x00, 0x00, 0x02, 0x20, 0x00, 0x07});
+    const DispatchResult f = attr_str(d13, 0xFF11, {0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x40});
+    const DispatchResult g = attr_str(d13, 0xFF11, {0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00});
+    check(r_str(o, "action", "password_open_user_id7") && approx(r_float(o, "action_user"), 7) &&
+              r_str(f, "action", "finger_not_match") && approx(r_float(f, "action_repeat"), 3) &&
+              r_str(g, "action", "ring_bell"),
+          "ZNMS12LM / ZNMS13LM open / failed / bell");
+    // ZNMS11LM: the same attributes as numbers (their hex digits, unpadded).
+    const PreparedDefinition& d11 = def_for("lumi.lock.aq1", "LUMI");
+    Report n1; n1.raw(0xFF10, 0x23, {0x78, 0x56, 0x34, 0x12});
+    Report n2; n2.raw(0xFF11, 0x23, {0x00, 0x00, 0x00, 0x10});
+    const DispatchResult p = dispatch(d11, 0x0101, 1, n1.span());
+    check(r_str(p, "action", "finger_open_user_id103") && approx(r_float(p, "action_user"), 103) &&
+              r_str(dispatch(d11, 0x0101, 1, n2.span()), "action", "ring_bell"),
+          "ZNMS11LM open / bell");
+    check(!t3_mi(d11, {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage") &&
+              !t3_mi(d13, {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage"),
+          "ZNMS11LM / ZNMS13LM: no lumi_basic");
+    // ZNMS12LM: lumi_door_lock_low_battery, lumi_basic battery on 3000-4200 mV.
+    Report lb; lb.u8(0x0035, 0x18, 1);
+    check(r_bool(dispatch(d12, 0x0001, 1, lb.span()), "battery_low", true), "ZNMS12LM battery_low");
+    const DispatchResult v = t3_mi(d12, {0x01, 0x21, 0x10, 0x0E});
+    check(approx(r_float(v, "voltage"), 3600) && approx(r_float(v, "battery"), 50), "ZNMS12LM battery 3000-4200 mV");
+}
+
+void w1_t5_sensors_lights() {
+    std::printf("W1-T5 P100, spotlights, valve, track light\n");
+    // DWZTCGQ11LM settings and states (manuSpecificLumi), action, contact.
+    const char* p = "lumi.vibration.agl002";
+    t3_setting(p, "device_mode", 0x0116, 0x20, {0x05}, str("object"), str("door_window"), 3);
+    t3_setting(p, "door_window_type", 0x01EB, 0x20, {0x04}, str("hinged_door"), str("casement_window"), 1);
+    t3_setting(p, "sensitivity", 0x010C, 0x20, {0x07}, num(7), num(3), 3);
+    t3_setting(p, "report_interval", 0x01EC, 0x23, {0x3C, 0x00, 0x00, 0x00}, num(60), num(120), 120);
+    t3_setting(p, "orientation_detection", 0x01F0, 0x10, {0x01}, flag(true), flag(false), 0);
+    t3_setting(p, "movement_detection", 0x01ED, 0x10, {0x01}, flag(true), flag(false), 0);
+    t3_setting(p, "fall_detection", 0x01D8, 0x10, {0x01}, flag(true), flag(false), 0);
+    t3_setting(p, "vibration_detection", 0x0107, 0x10, {0x01}, flag(true), flag(false), 0);
+    t3_setting(p, "triple_tap_detection", 0x01EF, 0x10, {0x01}, flag(true), flag(true), 1);
+    t3_setting(p, "orientation", 0x01F1, 0x20, {0x03}, str("vertical"), kNone, 0);
+    t3_setting(p, "device_posture", 0x01EE, 0x20, {0x02}, str("abnormal"), kNone, 0);
+    {
+        const PreparedDefinition& d = def_for(p, "LUMI");
+        Report f; f.u16(0x0055, 0x21, 4);
+        Report t; t.u16(0x0055, 0x21, 0);
+        Report on; on.u8(0x0000, 0x10, 1);
+        Report off; off.u8(0x0000, 0x10, 0);
+        check(action_is(d, dispatch(d, 0x0101, 1, f.span()), "fall") &&
+                  action_is(d, dispatch(d, 0x0101, 1, t.span()), "triple_tap") &&
+                  action_is(d, t3_manu(d, 0x01F3, 0x20, {0x01}), "static") &&
+                  !t3_manu(d, 0x01F3, 0x20, {0x00}).merged.find("action"),
+              "DWZTCGQ11LM action (closuresDoorLock 0x0055, static 0x01F3)");
+        check(r_bool(dispatch(d, 0x0006, 1, on.span()), "contact", false) &&
+                  r_bool(dispatch(d, 0x0006, 1, off.span()), "contact", true),
+              "DWZTCGQ11LM contact = onOff 0");
+        check(!t3_mi(d, {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage"), "DWZTCGQ11LM: no lumi_basic");
+    }
+    // SSWQDYH02 / TDL01LM: lumiLight with level_config, power_on_behavior enum, min / max brightness.
+    for (const char* zm : {"lumi.light.acn036", "lumi.light.acn128"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report on; on.u8(0x0000, 0x10, 1);
+        Report ct; ct.u16(0x0007, 0x21, 250);
+        if (!r_bool(dispatch(d, 0x0006, 1, on.span()), "state", true) ||
+            !approx(r_float(dispatch(d, 0x0300, 1, ct.span()), "color_temp"), 250) ||
+            encode(d, "brightness", num(100)).cluster != 0x0008 || !r_bool(t3_mi(d, {0x64, 0x20, 0x01}), "state", true) ||
+            t3_mi(d, {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage")) {
+            std::printf("  %s\n", d.model); check(false, "lumiLight state / color_temp / bulb interval, no lumi_basic");
+        }
+        t3_setting(zm, "power_on_behavior", 0x0517, 0x20, {0x02}, str("off"), str("previous"), 1);
+        t3_setting(zm, "min_brightness", 0x0515, 0x20, {0x0A}, num(10), num(5), 5);
+        t3_setting(zm, "max_brightness", 0x0516, 0x20, {0x5A}, num(90), num(100), 100);
+        t4_level(zm, "on_transition_time", 0x0012, 0x21, {0x0F, 0x00}, real(1.5f), num(2), 20);
+        t4_level(zm, "off_transition_time", 0x0013, 0x21, {0x0A, 0x00}, real(1.0f), real(0.5f), 5);
+        t4_level(zm, "on_level", 0x0011, 0x20, {0xFF}, str("previous"), num(100), 100);
+    }
+    // GDSD12LM (m.light): color_temp_startup, the identify effects, power_on_behavior.
+    {
+        const PreparedDefinition& d = def_for("lumi.light.acn037", "LUMI");
+        Report s; s.u16(0x4010, 0x21, 300);
+        Report pob; pob.u8(0x4003, 0x30, 0xFF);
+        check(approx(r_float(dispatch(d, 0x0300, 1, s.span()), "color_temp_startup"), 300) &&
+                  encode(d, "color_temp_startup", num(250)).cluster == 0x0300 &&
+                  encode(d, "effect", str("blink")).cluster == 0x0003 &&
+                  r_str(dispatch(d, 0x0006, 1, pob.span()), "power_on_behavior", "previous") &&
+                  encode(d, "power_on_behavior", str("on")).cluster == 0x0006,
+              "GDSD12LM color_temp_startup / effect / power_on_behavior");
+    }
+    // VC-X01D: m.onOff + m.battery({dontDividePercentage: true}), their configure.
+    {
+        const PreparedDefinition& d = def_for("lumi.valve.agl001", "LUMI");
+        Report on; on.u8(0x0000, 0x10, 1);
+        Report b; b.u8(0x0021, 0x20, 80);
+        check(r_bool(dispatch(d, 0x0006, 1, on.span()), "state", true) && encode(d, "state", str("ON")).cluster == 0x0006 &&
+                  approx(r_float(dispatch(d, 0x0001, 1, b.span()), "battery"), 80),
+              "VC-X01D state / battery (not halved)");
+        const ReportingSpec* br = find_report(d, 1, 0x0001, 0x0021);
+        check(onoff_report(d, 1) && has_bind(d, 1, 0x0001) && br && br->attr_type == 0x20 && br->min_interval == 3600 &&
+                  br->max_interval == 65000 && br->reportable_change == 10,
+              "VC-X01D configure: onOff + batteryPercentageRemaining reporting");
+        check(!t3_mi(d, {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage"), "VC-X01D: no lumi_basic");
+    }
+}
+
+void w1_t5_panel_feeder() {
+    std::printf("W1-T5 smart panel S1, pet feeder\n");
+    // ZNCJMB14LM: state per rocker, the panel settings (lumi_smart_panel_ZNCJMB14LM).
+    {
+        const PreparedDefinition& d = def_for("lumi.switch.n4acn4", "LUMI");
+        Report on; on.u8(0x0000, 0x10, 1);
+        check(r_bool(dispatch(d, 0x0006, 1, on.span()), "state_left", true) &&
+                  r_bool(dispatch(d, 0x0006, 2, on.span()), "state_center", true) &&
+                  r_bool(dispatch(d, 0x0006, 3, on.span()), "state_right", true) &&
+                  encode(d, "state_center", str("ON")).endpoint == 2 && encode(d, "state_right", str("ON")).endpoint == 3,
+              "ZNCJMB14LM state_left / center / right");
+        const ReportingSpec* r = find_report(d, 1, 0x0006, 0x0000);
+        check(has_bind(d, 1, 0x0006) && has_bind(d, 2, 0x0006) && has_bind(d, 3, 0x0006) && r && r->max_interval == 3600 &&
+                  !find_report(d, 2, 0x0006, 0x0000),
+              "ZNCJMB14LM binds 1-3, reports onOff on 1");
+        const char* zm = "lumi.switch.n4acn4";
+        t3_setting(zm, "theme", 0x0215, 0x20, {0x01}, str("concise"), str("classic"), 0);
+        t3_setting(zm, "screen_saver_style", 0x0214, 0x20, {0x02}, str("analog clock"), str("classic"), 1);
+        t3_setting(zm, "standby_enabled", 0x0213, 0x10, {0x01}, flag(true), flag(false), 0);
+        t3_setting(zm, "beep_volume", 0x0212, 0x20, {0x03}, str("high"), str("mute"), 0);
+        t3_setting(zm, "lcd_brightness", 0x0211, 0x20, {0x32}, num(50), num(80), 80);
+        t3_setting(zm, "available_switches", 0x022B, 0x20, {0x05}, str("1 and 3"), str("2 and 3"), 6);
+        t3_setting(zm, "font_size", 0x0217, 0x20, {0x05}, str("large"), str("small"), 3);
+        t3_setting(zm, "homepage", 0x0219, 0x20, {0x02}, str("thermostat"), str("switch"), 3);
+        t3_setting(zm, "language", 0x0210, 0x20, {0x01}, str("english"), str("chinese"), 0);
+        t3_setting(zm, "standby_time", 0x0216, 0x23, {0x3C, 0x00, 0x00, 0x00}, num(60), num(300), 300);
+        t3_setting(zm, "lcd_auto_brightness_enabled", 0x0218, 0x10, {0x01}, flag(true), flag(false), 0);
+        t3_setting(zm, "screen_saver_enabled", 0x0221, 0x10, {0x01}, flag(true), flag(true), 1);
+        t3_setting(zm, "standby_lcd_brightness", 0x0222, 0x20, {0x14}, num(20), num(30), 30);
+        const DispatchResult t = t3_manu(d, 0x0224, 0x41, {0x03, 0x03, 'A', 'B'});
+        check(r_str(t, "switch_2_icon", "3") && r_str(t, "switch_2_text", "AB"), "ZNCJMB14LM switch_2 icon / text");
+    }
+    // ZNCWWSQ01LM: lumi_feeder over 0xFFF1 [00 05 seq attr(BE 4) len value].
+    {
+        const PreparedDefinition& d = def_for("aqara.feeder.acn001", "LUMI");
+        auto fe = [&d](std::uint32_t attr, std::initializer_list<std::uint8_t> val) {
+            std::vector<std::uint8_t> b{0x00, 0x05, 0x01, std::uint8_t(attr >> 24), std::uint8_t(attr >> 16),
+                                       std::uint8_t(attr >> 8), std::uint8_t(attr), static_cast<std::uint8_t>(val.size())};
+            b.insert(b.end(), val);
+            Report r(0x115F); r.v.insert(r.v.end(), {0xF1, 0xFF, 0x41, static_cast<std::uint8_t>(b.size())});
+            r.v.insert(r.v.end(), b.begin(), b.end());
+            return dispatch(d, 0xFCC0, 1, r.span());
+        };
+        const DispatchResult rep = fe(0x041502BC, {'0', '2', ',', '3'});
+        check(r_str(fe(0x04150055, {0x01}), "feed", "") && r_str(rep, "feeding_source", "remote") &&
+                  approx(r_float(rep, "feeding_size"), 3) &&
+                  approx(r_float(fe(0x0D680055, {0x00, 0x03}), "portions_per_day"), 3) &&
+                  approx(r_float(fe(0x0D690055, {0x00, 0x00, 0x00, 0x3C}), "weight_per_day"), 60) &&
+                  r_bool(fe(0x0D0B0055, {0x01}), "error", true) && r_bool(fe(0x04170055, {0x01}), "led_indicator", true) &&
+                  r_bool(fe(0x04160055, {0x01}), "child_lock", true) && r_str(fe(0x04180055, {0x01}), "mode", "schedule") &&
+                  approx(r_float(fe(0x0E5C0055, {0x05}), "serving_size"), 5) &&
+                  approx(r_float(fe(0x0E5F0055, {0x08}), "portion_weight"), 8),
+              "ZNCWWSQ01LM lumi_feeder read");
+        // The write: [00 02 seq attr(BE 4) len value(BE)] as an octet string.
+        auto fw = [&d](const char* key, const Value& v, std::uint32_t attr, std::initializer_list<std::uint8_t> val) {
+            const Encoded e = encode(d, key, v);
+            const std::size_t n = 8 + val.size();
+            return e.ok && e.cluster == 0xFCC0 && e.frame.size() == 9 + n && e.frame[1] == 0x5F && e.frame[2] == 0x11 &&
+                   e.frame[4] == 0x02 && e.frame[5] == 0xF1 && e.frame[6] == 0xFF && e.frame[7] == 0x41 &&
+                   e.frame[8] == n && e.frame[9] == 0x00 && e.frame[10] == 0x02 && e.frame[12] == std::uint8_t(attr >> 24) &&
+                   e.frame[13] == std::uint8_t(attr >> 16) && e.frame[14] == std::uint8_t(attr >> 8) &&
+                   e.frame[15] == std::uint8_t(attr) && e.frame[16] == val.size() &&
+                   std::equal(val.begin(), val.end(), e.frame.begin() + 17);
+        };
+        check(fw("feed", str("START"), 0x04150055, {0x01}) && fw("led_indicator", flag(false), 0x04170055, {0x00}) &&
+                  fw("child_lock", str("LOCK"), 0x04160055, {0x01}) && fw("mode", str("manual"), 0x04180055, {0x00}) &&
+                  fw("serving_size", num(5), 0x0E5C0055, {0x00, 0x00, 0x00, 0x05}) &&
+                  fw("portion_weight", num(8), 0x0E5F0055, {0x00, 0x00, 0x00, 0x08}),
+              "ZNCWWSQ01LM lumi_feeder write");
+        check(reads(d, 0xFCC0, 0xFFF1, 0x115F) && d.power_source_override == 0x01, "ZNCWWSQ01LM configure read, mains");
+    }
+}
+
+void w1_t5_climate() {
+    std::printf("W1-T5 thermostats and the bathroom heater\n");
+    // SRTS-A01: lumi_trv (0xFCC0), its heartbeat, fz.thermostat, fz.battery.
+    const char* e1 = "lumi.airrtc.agl001";
+    {
+        const PreparedDefinition& d = def_for(e1, "LUMI");
+        t3_setting(e1, "system_mode", 0x0271, 0x20, {0x01}, str("heat"), str("off"), 0);
+        t3_setting(e1, "preset", 0x0272, 0x20, {0x02}, str("away"), str("auto"), 1);
+        t3_setting(e1, "window_detection", 0x0273, 0x20, {0x01}, flag(true), flag(false), 0);
+        t3_setting(e1, "valve_detection", 0x0274, 0x20, {0x01}, flag(true), flag(true), 1);
+        t3_setting(e1, "child_lock", 0x0277, 0x20, {0x01}, flag(true), str("LOCK"), 1);
+        t3_setting(e1, "away_preset_temperature", 0x0279, 0x23, {0x34, 0x08, 0x00, 0x00}, real(21.0f), real(15.5f), 1550);
+        t3_setting(e1, "schedule", 0x027D, 0x20, {0x01}, flag(true), flag(false), 0);
+        t3_setting(e1, "calibrated", 0x027B, 0x20, {0x01}, flag(true), kNone, 0);
+        t3_setting(e1, "sensor", 0x027E, 0x20, {0x02}, str("external"), kNone, 0);
+        t3_setting(e1, "window_open", 0x027A, 0x20, {0x01}, flag(true), kNone, 0);
+        t3_setting(e1, "valve_alarm", 0x0275, 0x20, {0x04}, flag(true), kNone, 0);
+        t3_setting(e1, "battery", 0x040A, 0x20, {0x5A}, num(90), kNone, 0);
+        check(is_write(encode(d, "calibrate", str("calibrate")), 0xFCC0, 0x0270, 0x20, 1, 0x115F), "SRTS-A01 calibrate");
+        const DispatchResult su = t3_manu(d, 0x0272, 0x20, {0x03});
+        check(r_bool(su, "setup", true) && !su.merged.find("preset") && r_bool(t3_manu(d, 0x0272, 0x20, {0x00}), "setup", false),
+              "SRTS-A01 setup = preset 3");
+        const DispatchResult hb = t3_heartbeat(d, {0x65, 0x20, 0x01, 0x66, 0x29, 0x66, 0x08, 0x68, 0x20, 0x01, 0x69, 0x20, 0x50,
+                                                   0x03, 0x28, 0x19});
+        check(r_str(hb, "preset", "auto") && approx(r_float(hb, "local_temperature"), 21.5f) &&
+                  r_bool(hb, "valve_alarm", true) && approx(r_float(hb, "battery"), 80) &&
+                  approx(r_float(hb, "device_temperature"), 25),
+              "SRTS-A01 heartbeat tags 101-105");
+        Report th; th.u16(0x0000, 0x29, 2150).u16(0x0012, 0x29, 2000);
+        const DispatchResult t = dispatch(d, 0x0201, 1, th.span());
+        check(approx(r_float(t, "local_temperature"), 21.5f) && approx(r_float(t, "occupied_heating_setpoint"), 20),
+              "SRTS-A01 fz.thermostat");
+        check(is_write(encode(d, "occupied_heating_setpoint", real(21.3f)), 0x0201, 0x0012, 0x29, 2150),
+              "SRTS-A01 setpoint rounded to 0.5 (tz.thermostat_occupied_heating_setpoint)");
+        Report b; b.u8(0x0020, 0x20, 30).u8(0x0021, 0x20, 180);
+        const DispatchResult br = dispatch(d, 0x0001, 1, b.span());
+        check(approx(r_float(br, "voltage"), 3000) && approx(r_float(br, "battery"), 90), "SRTS-A01 fz.battery");
+        // external_temperature_input: one 0xFFF2 frame, only with the external sensor selected.
+        const Encoded x = encode_state(d, "external_temperature_input", real(21.5f), "sensor", "external");
+        check(is_manu_bytes(x, 0xFFF2, 0x41, {0x19, 0xAA, 0x71, 0x13, 0x44, 0x12, 0x7C, 0x05, 0x41, 0x10, 0x00, 0x15, 0x8D,
+                                              0x00, 0x01, 0x9D, 0x1B, 0x98, 0x00, 0x01, 0x00, 0x55, 0x45, 0x06, 0x60, 0x00}) &&
+                  !encode_state(d, "external_temperature_input", real(21.5f), "sensor", "internal").ok,
+              "SRTS-A01 external_temperature_input");
+        check(reads(d, 0xFCC0, 0x040A, 0x115F) && reads(d, 0x0001, 0x0020, 0), "SRTS-A01 configure reads");
+        check(!t3_mi(d, {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage"), "SRTS-A01: no lumi_basic");
+        // trv.decodeHeartbeat has no tag 1 (voltage comes from genPowerCfg) and no 149-152.
+        const DispatchResult hv = t3_heartbeat(d, {0x01, 0x21, 0xB8, 0x0B, 0x05, 0x21, 0x03, 0x00});
+        check(!hv.merged.find("voltage") && approx(r_float(hv, "power_outage_count"), 2),
+              "SRTS-A01 heartbeat: no tag 1 voltage, tag 5 outage count - 1");
+    }
+    // UT-A01E (W500): m.thermostat, m.electricityMeter, m.humidity, settings, NTC sensor.
+    const char* w5 = "lumi.airrtc.aeu001";
+    {
+        const PreparedDefinition& d = def_for(w5, "LUMI");
+        Report th;
+        th.u16(0x0000, 0x29, 2150).u8(0x0010, 0x28, 0xF1).u16(0x0012, 0x29, 2200).u8(0x001C, 0x30, 4)
+          .u16(0x0029, 0x19, 1).u8(0x0023, 0x30, 1).u16(0x0024, 0x21, 60).u16(0x0015, 0x29, 500).u16(0x0016, 0x29, 3000);
+        const DispatchResult t = dispatch(d, 0x0201, 1, th.span());
+        check(approx(r_float(t, "local_temperature"), 21.5f) && approx(r_float(t, "local_temperature_calibration"), -1.5f) &&
+                  approx(r_float(t, "occupied_heating_setpoint"), 22) && r_str(t, "system_mode", "heat") &&
+                  r_str(t, "running_state", "heat") && r_bool(t, "temperature_setpoint_hold", true) &&
+                  approx(r_float(t, "temperature_setpoint_hold_duration"), 60) &&
+                  approx(r_float(t, "min_heat_setpoint_limit"), 5) && approx(r_float(t, "max_heat_setpoint_limit"), 30),
+              "UT-A01E fz.thermostat");
+        Report idle; idle.u16(0x0029, 0x19, 0).u8(0x001C, 0x30, 0);
+        const DispatchResult i = dispatch(d, 0x0201, 1, idle.span());
+        check(r_str(i, "running_state", "idle") && r_str(i, "system_mode", "off"), "UT-A01E idle / off");
+        check(is_write(encode(d, "occupied_heating_setpoint", real(21.3f)), 0x0201, 0x0012, 0x29, 2150) &&
+                  is_write(encode(d, "local_temperature_calibration", real(-1.5f)), 0x0201, 0x0010, 0x28, 0xF1) &&
+                  is_write(encode(d, "system_mode", str("heat")), 0x0201, 0x001C, 0x30, 4) &&
+                  is_write(encode(d, "temperature_setpoint_hold", flag(true)), 0x0201, 0x0023, 0x30, 1) &&
+                  is_write(encode(d, "temperature_setpoint_hold_duration", num(120)), 0x0201, 0x0024, 0x21, 120) &&
+                  is_write(encode(d, "min_heat_setpoint_limit", num(10)), 0x0201, 0x0015, 0x29, 1000) &&
+                  is_write(encode(d, "max_heat_setpoint_limit", num(25)), 0x0201, 0x0016, 0x29, 2500),
+              "UT-A01E thermostat writes");
+        Report pw; pw.u16(0x050B, 0x29, 150);
+        Report en; en.raw(0x0000, 0x25, {0x39, 0x30, 0x00, 0x00, 0x00, 0x00});
+        Report hu; hu.u16(0x0000, 0x21, 5550);
+        check(approx(r_float(dispatch(d, 0x0B04, 1, pw.span()), "power"), 150) &&
+                  approx(r_float(dispatch(d, 0x0702, 1, en.span()), "energy"), 12.345f) &&
+                  approx(r_float(dispatch(d, 0x0405, 1, hu.span()), "humidity"), 55.5f),
+              "UT-A01E power / energy (/1000) / humidity");
+        t3_setting(w5, "preset", 0x0311, 0x20, {0x03}, str("sleep"), str("manual"), 8);
+        t3_setting(w5, "state", 0x0310, 0x20, {0x02}, str("idle"), kNone, 0);
+        t3_setting(w5, "sensor", 0x0280, 0x20, {0x02}, str("ntc"), str("external"), 1);
+        t3_setting(w5, "window_detection", 0x0273, 0x20, {0x01}, flag(true), flag(false), 0);
+        t3_setting(w5, "power_outage_memory", 0x0201, 0x10, {0x01}, flag(true), flag(false), 0);
+        t3_setting(w5, "child_lock", 0x0277, 0x20, {0x01}, flag(true), str("UNLOCK"), 0);
+        t3_setting(w5, "hysteresis", 0x030C, 0x20, {0x0F}, real(1.5f), real(2.5f), 25);
+        // w500NtcSensor: R25 in kOhm (Ohm after a power cycle), beta in the float's low 16 bits.
+        const DispatchResult n = t3_manu(d, 0x0315, 0x23, {0x10, 0x27, 0x00, 0x00});
+        const DispatchResult c = t3_manu(d, 0x0315, 0x23, {0x14, 0x00, 0x00, 0x00});
+        check(approx(r_float(n, "ntc_r25"), 10) && r_str(n, "ntc_sensor_type", "ntc_10k") && r_str(c, "ntc_sensor_type", "custom") &&
+                  approx(r_float(t3_manu(d, 0x0316, 0x39, {0x6E, 0x0F, 0x77, 0x45}), "ntc_beta"), 3950),
+              "UT-A01E NTC r25 / beta / sensor type");
+        check(is_write(encode(d, "ntc_r25", num(50)), 0xFCC0, 0x0315, 0x23, 50, 0x115F) &&
+                  is_write(encode(d, "ntc_beta", num(3950)), 0xFCC0, 0x0316, 0x39, 0x45770F6Eu, 0x115F),
+              "UT-A01E ntc_r25 / ntc_beta writes");
+        const ReportingSpec* lt = find_report(d, 1, 0x0201, 0x0000);
+        const ReportingSpec* pr = find_report(d, 1, 0x0B04, 0x050B);
+        const ReportingSpec* er = find_report(d, 1, 0x0702, 0x0000);
+        check(has_bind(d, 1, 0x0201) && lt && lt->max_interval == 3600 && lt->reportable_change == 10 &&
+                  find_report(d, 1, 0x0201, 0x001C) && find_report(d, 1, 0x0201, 0x0029) && pr && pr->reportable_change == 5 &&
+                  er && er->reportable_change == 100,
+              "UT-A01E configure reporting");
+        check(!t3_mi(d, {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage"), "UT-A01E: no lumi_basic");
+    }
+    // WT-A03E (W600): the thermostat's stateless part, settings, valve position, heartbeat.
+    const char* w6 = "lumi.airrtc.aeu005";
+    {
+        const PreparedDefinition& d = def_for(w6, "LUMI");
+        Report th; th.u16(0x0000, 0x29, 2150).u16(0x0012, 0x29, 2000).u8(0x0023, 0x30, 1).u16(0x0024, 0x21, 30);
+        const DispatchResult t = dispatch(d, 0x0201, 1, th.span());
+        Report t2; t2.u16(0x0000, 0x29, 2075);
+        const DispatchResult i = dispatch(d, 0x0201, 2, t2.span());
+        check(approx(r_float(t, "local_temperature"), 21.5f) && approx(r_float(t, "occupied_heating_setpoint"), 20) &&
+                  r_bool(t, "override_active", true) && !t.merged.find("temperature_setpoint_hold") &&
+                  approx(r_float(t, "temperature_setpoint_hold_duration"), 30) &&
+                  approx(r_float(i, "local_temperature_internal"), 20.75f) && !i.merged.find("local_temperature"),
+              "WT-A03E thermostat (endpoint 2 = internal sensor, hold = override_active)");
+        check(is_write(encode(d, "occupied_heating_setpoint", real(21.3f)), 0x0201, 0x0012, 0x29, 2150) &&
+                  is_write(encode(d, "local_temperature_calibration", real(-2.5f)), 0x0201, 0x0010, 0x28, 0xE7) &&
+                  is_write(encode(d, "temperature_setpoint_hold_duration", num(65535)), 0x0201, 0x0024, 0x21, 65535),
+              "WT-A03E thermostat writes");
+        const DispatchResult v = t3_manu(d, 0x0360, 0x39, {0x00, 0x00, 0x0E, 0x42});
+        const DispatchResult z = t3_manu(d, 0x0360, 0x39, {0x00, 0x00, 0x00, 0x00});
+        check(approx(r_float(v, "position"), 35.5f) && r_str(v, "running_state", "heat") && r_str(z, "running_state", "idle"),
+              "WT-A03E valve position / running_state");
+        t3_setting(w6, "preset", 0x0311, 0x20, {0x06}, str("wind_down"), str("sleep"), 3);
+        check(r_str(t3_manu(d, 0x0311, 0x20, {0xFF}), "preset", "none"), "WT-A03E preset 255 = none");
+        check(is_write(encode(d, "calibrate", str("start")), 0xFCC0, 0x0270, 0x20, 1, 0x115F), "WT-A03E calibrate");
+        t3_setting(w6, "calibrated", 0x027B, 0x20, {0x03}, str("in_progress"), kNone, 0);
+        t3_setting(w6, "temperature_control_abnormal_notification", 0x0274, 0x20, {0x01}, flag(true), flag(false), 0);
+        t3_setting(w6, "display_flip", 0x0330, 0x20, {0x01}, flag(true), flag(false), 0);
+        t3_setting(w6, "window_detection", 0x0273, 0x20, {0x01}, flag(true), flag(false), 0);
+        t3_setting(w6, "child_lock", 0x0277, 0x20, {0x01}, flag(true), str("LOCK"), 1);
+        t3_setting(w6, "anti_freeze_temperature", 0x0279, 0x23, {0xF4, 0x01, 0x00, 0x00}, real(5.0f), real(7.5f), 750);
+        // W600 heartbeat: 0x17 voltage, 0x18 battery, 0x9C status buffer (byte 4).
+        const DispatchResult hb = t3_heartbeat(d, {0x17, 0x21, 0xB8, 0x0B, 0x18, 0x20, 0x55,
+                                                   0x9C, 0x41, 0x08, 0x00, 0x00, 0x00, 0x00, 0x0D, 0x00, 0x00, 0x00});
+        const DispatchResult al = t3_heartbeat(d, {0x9C, 0x41, 0x08, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00});
+        check(approx(r_float(hb, "voltage"), 3000) && approx(r_float(hb, "battery"), 85) && r_bool(hb, "window_open", true) &&
+                  r_bool(hb, "valve_alarm", false) && r_bool(al, "valve_alarm", true) && !al.merged.find("window_open"),
+              "WT-A03E heartbeat");
+        const ReportingSpec* lt = find_report(d, 1, 0x0201, 0x0000);
+        check(has_bind(d, 1, 0x0201) && lt && find_report(d, 1, 0x0201, 0x0012) && reads(d, 0xFCC0, 0x0311, 0x115F) &&
+                  reads(d, 0x0201, 0x0023, 0),
+              "WT-A03E configure");
+    }
+    // ZNYB01LM: m.light (color_temp_startup) + lumiBathroomHeaterT1 (0x024F packed u64 …).
+    {
+        const PreparedDefinition& d = def_for("lumi.bhf_light.acn001", "LUMI");
+        Report s; s.u16(0x4010, 0x21, 300);
+        check(approx(r_float(dispatch(d, 0x0300, 1, s.span()), "color_temp_startup"), 300) &&
+                  encode(d, "color_temp_startup", num(250)).cluster == 0x0300,
+              "ZNYB01LM color_temp_startup");
+        // target 22.00, current 21.00, powered fan_only, fan medium + swing on.
+        const DispatchResult p = t3_manu(d, 0x024F, 0x27, {0xFE, 0xFF, 0x1C, 0x14, 0x34, 0x08, 0x98, 0x08});
+        check(approx(r_float(p, "current_heating_setpoint"), 22) && approx(r_float(p, "local_temperature"), 21) &&
+                  r_bool(p, "heater_power", true) && r_str(p, "operating_mode", "fan_only") &&
+                  r_str(p, "system_mode", "fan_only") && r_str(p, "running_state", "fan_only") &&
+                  r_str(p, "fan_mode", "medium") && r_str(p, "swing_mode", "on"),
+              "ZNYB01LM packed state");
+        const DispatchResult o = t3_manu(d, 0x024F, 0x27, {0xFF, 0xFF, 0xFF, 0x03, 0xFF, 0xFF, 0xFF, 0xFF});
+        check(r_bool(o, "heater_power", false) && r_str(o, "system_mode", "off") && r_str(o, "running_state", "idle") &&
+                  !o.merged.find("local_temperature"),
+              "ZNYB01LM packed state off");
+        const DispatchResult h = t3_heartbeat(d, {0x78, 0x27, 0xFE, 0xFF, 0x1C, 0x14, 0x34, 0x08, 0x98, 0x08});
+        check(approx(r_float(h, "local_temperature"), 21), "ZNYB01LM packed state in the heartbeat");
+        const DispatchResult m = t3_manu(d, 0x0257, 0x23, {0x28, 0x05, 0xC2, 0x01});
+        check(r_str(m, "mute_prompt_start_time", "22:00") && r_str(m, "mute_prompt_end_time", "07:30") &&
+                  r_bool(t3_manu(d, 0x0256, 0x20, {0x01}), "mute_prompt_tone", true) &&
+                  r_bool(t3_manu(d, 0x02BE, 0x20, {0x01}), "constant_temperature_mode", true) &&
+                  r_bool(t3_manu(d, 0x0518, 0x23, {0x02, 0x00, 0x00, 0x00}), "night_light_mode", true),
+              "ZNYB01LM mute prompt / constant temperature / night light");
+        check(is_manu_bytes(encode(d, "current_heating_setpoint", num(30)), 0x024F, 0x27,
+                            {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xB8, 0x0B}) &&
+                  !encode(d, "current_heating_setpoint", num(50)).ok &&
+                  is_manu_bytes(encode(d, "operating_mode", str("warm")), 0x024F, 0x27,
+                                {0xFF, 0xFF, 0xFF, 0x10, 0xFF, 0xFF, 0xFF, 0xFF}) &&
+                  is_manu_bytes(encode(d, "system_mode", str("off")), 0x024F, 0x27,
+                                {0xFC, 0xFF, 0xFF, 0x0F, 0xFF, 0xFF, 0xFF, 0xFF}) &&
+                  is_manu_bytes(encode(d, "system_mode", str("dry")), 0x024F, 0x27,
+                                {0xFF, 0xFF, 0xFF, 0x13, 0xFF, 0xFF, 0xFF, 0xFF}),
+              "ZNYB01LM packed writes");
+        check(is_manu_bytes(encode_state(d, "fan_mode", str("high"), "swing_mode", "off"), 0x024F, 0x27,
+                            {0xFF, 0xFF, 0x2D, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}) &&
+                  is_manu_bytes(encode_state(d, "swing_mode", str("on"), "fan_mode", "low"), 0x024F, 0x27,
+                                {0xFD, 0xFF, 0x0C, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}) &&
+                  !encode(d, "fan_mode", str("high")).ok,
+              "ZNYB01LM fan_mode / swing_mode (with the other from the state)");
+        check(is_write(encode(d, "mute_prompt_tone", flag(true)), 0xFCC0, 0x0256, 0x20, 1, 0x115F) &&
+                  is_write(encode(d, "constant_temperature_mode", flag(false)), 0xFCC0, 0x02BE, 0x20, 0, 0x115F) &&
+                  is_write(encode_state(d, "mute_prompt_start_time", str("23:15"), "mute_prompt_end_time", "07:30"),
+                           0xFCC0, 0x0257, 0x23, 0x01C20573u, 0x115F),
+              "ZNYB01LM mute prompt / constant temperature writes");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -2436,6 +3090,13 @@ int main() {
     w1_t4_lights();
     w1_t4_configure();
     w1_t4_indicator();
+    // W1-T5: Aqara/Xiaomi curtains, climate, locks and the rest.
+    w1_t5_exposes();
+    w1_t5_curtains();
+    w1_t5_locks();
+    w1_t5_sensors_lights();
+    w1_t5_panel_feeder();
+    w1_t5_climate();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

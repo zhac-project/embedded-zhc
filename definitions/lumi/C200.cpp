@@ -1,49 +1,73 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 3: Aqara C200 curtain motor (z2m v26.76.0 parity).
+// Tier 3: Aqara C200 curtain motor.
 // z2m-source: lumi.ts #C200
 //
-// z2m wires m.windowCovering({controls:["lift"], coverInverted:true}) for cover
-// state/position on closuresWindowCovering (0x0102) plus lumiCurtainPosition(),
-// which reads the live position from genAnalogOutput attr 0x0055. Ported here as:
-// position readout via kFzLumiCurtainPosition (0x0055) + cover open/close/stop and
-// go-to-lift-% control via the generic cover tz on 0x0102.
-//
-// DEFERRED: the ~12 Aqara 0xFCC0 curtain-config extends (speed, manual
-// open/close, reverse direction, traverse-time, calibration-status, calibrated,
-// identify-beep, limits/automatic calibration). coverInverted is not modelled.
-#include "definitions/lumi/_shared.hpp"
+// z2m: m.windowCovering({controls: ["lift"], coverInverted: true, configureReporting:
+// true}) — position = the lift percentage as reported, cover_state open / close /
+// stop commands, goToLiftPercentage as given; bind closuresWindowCovering and report
+// the lift {1 s, MAX, 1} — plus the lumiCurtain* extends (speed, manual open/close,
+// adaptive pulling speed, manual stop, reverse via windowCoveringMode, status, last
+// manual operation, curtain position, traverse time, calibration status, calibrated,
+// identify beep; see the lumi _shared header) and lumi_curtain_limits_calibration
+// (0x0407). No lumi_basic.
+// Deferred: automatic_calibration (z2m's multi-step routine: a reset, 3 s wait,
+// goToLiftPercentage 100, then polling 0x0421 until the motor stops — not one
+// frame); identify (no genIdentify writer).
+#include <iterator>
+
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/lumi/_shared.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiCurtainPosition,
+    &::zhc::lumi::kFzLumiCoverLift,
+    &::zhc::lumi::kFzLumiCurtainModeReverse,
+    &::zhc::lumi::kFzLumiCurtainStates,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzCoverState,
     &::zhc::generic::kTzCoverPositionLift,
+    &::zhc::lumi::kTzLumiCurtainModeReverse,
+    &::zhc::lumi::kTzLumiCurtainSpeed,
+    &::zhc::lumi::kTzLumiCurtainManualOpenClose,
+    &::zhc::lumi::kTzLumiCurtainAdaptivePullingSpeed,
+    &::zhc::lumi::kTzLumiCurtainManualStop,
+    &::zhc::lumi::kTzLumiCurtainIdentifyBeep,
+    &::zhc::lumi::kTzLumiCurtainLimitsCalibration,
 };
 constexpr const char* kModels[] = { "lumi.curtain.acn018" };
+
+constexpr Expose kExposes[] = {
+    {"limits_calibration", ExposeType::Enum, Access::Set, nullptr, "Calibrate the position limits",
+     ::zhc::lumi::kLumiLimitsCalibrationValues, std::size(::zhc::lumi::kLumiLimitsCalibrationValues)},
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, ::zhc::lumi::kLumiCoverStates,
+     std::size(::zhc::lumi::kLumiCoverStates)},
+    {"position", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0,
+     ExposeCategory::State, 0, 100, 1},
+    ZHC_LUMI_CURTAIN_EXTEND_EXPOSES,
+};
+
+constexpr BindingSpec kBindings[] = {
+    {1, 0x0102},   // closuresWindowCovering
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},   // currentPositionLiftPercentage
+};
 }  // namespace
-
-constexpr Expose kAutoExposes[] = {
-    {"state",    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
-};
-
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},  // closuresWindowCovering (cover state + go-to-position)
-};
 
 extern const PreparedDefinition kDefC200{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
+    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="C200",.vendor="Xiaomi",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
+
 }  // namespace zhc::devices::lumi

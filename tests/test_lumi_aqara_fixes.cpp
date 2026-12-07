@@ -332,6 +332,8 @@ void item2_prevent_reset_and_leave() {
 // the constant-25 °C list, 5 outage count - 1, 101/102 battery on the models that put
 // it there, 149 energy, 150 voltage x0.1 (x0.01 on KD-R01D/WS-K05E), 151 current x0.001,
 // 152 power. lumiBattery (a separate extend) reads its own voltage/percentage tags.
+// SRTS-A01's lumi_trv decodes the same 0x00F7 struct (trv.decodeHeartbeat): 3, 5 and
+// its own 101-105, no voltage (W1-T5).
 constexpr const char* kHeartbeatModels[] = {
     "CL-L02D", "CTP-R01", "DJT12LM", "DWZTCGQ11LM", "FP1E", "FP310", "GZCGQ01LM", "GZCGQ11LM",
     "JTBZ01AQ", "JWDL001A", "JWSP001A", "JYGZ01AQ", "KD-R01D", "LGYCDD01LM", "LLKZMK12LM",
@@ -339,7 +341,7 @@ constexpr const char* kHeartbeatModels[] = {
     "QBKG18LM", "QBKG19LM", "QBKG20LM", "QBKG24LM", "QBKG25LM", "QBKG26LM", "QBKG27LM",
     "QBKG28LM", "QBKG29LM", "QBKG30LM", "QBKG31LM", "QBKG32LM", "QBKG33LM", "QBKG34LM",
     "QBKG38LM", "QBKG39LM", "QBKG40LM", "QBKG41LM", "RTCGQ12LM", "RTCGQ13LM", "RTCGQ14LM",
-    "RTCGQ15LM", "RTCZCGQ11LM", "SJCGQ12LM", "SJCGQ13LM", "SP-EUC01", "SP-P05D", "SP-P06D", "SP-P06E", "SSM-U01", "SSM-U02",
+    "RTCGQ15LM", "RTCZCGQ11LM", "SJCGQ12LM", "SJCGQ13LM", "SP-EUC01", "SP-P05D", "SP-P06D", "SP-P06E", "SRTS-A01", "SSM-U01", "SSM-U02",
     "SSWQD03LM", "SSWQD22LM", "SSWQDYH02", "T2_E27", "T2_E27_CCT", "TDL01LM", "TH-S04D",
     "VOCKQJK11LM", "WP-P09D", "WP-P01D", "WSDCGQ12LM", "WS-EUK01", "WS-EUK02", "WS-EUK03",
     "WS-EUK04", "WS-K01D", "WS-K02E", "WS-K03E", "WS-K04E", "WS-K05E", "WS-K07E", "WS-K08D",
@@ -378,7 +380,7 @@ constexpr const char* kVoltsModels[] = {
 constexpr const char* kBatteryModels[] = {
     "CTP-R01", "DJT12LM", "DWZTCGQ11LM", "FP310", "GZCGQ01LM", "GZCGQ11LM", "JYGZ01AQ",
     "MCCGQ12LM", "MCCGQ13LM", "MCCGQ14LM", "PS-S04D", "RTCGQ12LM", "RTCGQ13LM", "RTCGQ14LM",
-    "RTCGQ15LM", "SJCGQ12LM", "SJCGQ13LM", "TH-S04D", "VOCKQJK11LM", "WSDCGQ12LM",
+    "RTCGQ15LM", "SJCGQ12LM", "SJCGQ13LM", "SRTS-A01", "TH-S04D", "VOCKQJK11LM", "WSDCGQ12LM",
     "WXCJKG11LM", "WXCJKG12LM", "WXCJKG13LM", "WXKG04LM", "WXKG05LM", "WXKG13LM", "WXKG14LM", "WXKG15LM",
     "WXKG16LM", "WXKG17LM", "WXKG20LM", "WXKG21LM", "WXKG22LM", "ZNCLBL01LM", "ZNJLBL01LM",
     "ZNXNKG02LM",
@@ -539,7 +541,9 @@ void item3_heartbeat() {
             const bool v = r.merged.find("voltage") != nullptr;
             const bool b = r.merged.find("battery") != nullptr;
             const bool o = r.merged.find("power_outage_count") != nullptr;
-            const bool want_v = hb && std::strcmp(def.model, "DWZTCGQ11LM") != 0;
+            // DWZTCGQ11LM: lumiBattery only; SRTS-A01: lumi_trv's trv.decodeHeartbeat (3, 5, 101-105).
+            const bool want_v = hb && std::strcmp(def.model, "DWZTCGQ11LM") != 0 &&
+                                std::strcmp(def.model, "SRTS-A01") != 0;
             const bool want_b = in(kTag1BatteryModels, def.model);
             const bool want_o = hb && !in(kBatteryOnlyModels, def.model);
             if (v != want_v || b != want_b || o != want_o) {

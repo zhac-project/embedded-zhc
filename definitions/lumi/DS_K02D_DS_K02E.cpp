@@ -44,29 +44,8 @@ constexpr const char* kActions[] = {
     "hold_top_wireless_button", "hold_bottom_wireless_button", "single_top_wireless_button",
     "single_bottom_wireless_button", "double_top_wireless_button", "double_bottom_wireless_button",
     "release_top_wireless_button", "release_bottom_wireless_button" };
-// fz.cover_position_tilt with meta.coverInverted: position = the lift percentage.
-bool fz_cover(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
-              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const Value* v = msg.payload.find("8");   // currentPositionLiftPercentage
-    if (!v || v->type != ValueType::Uint || v->u > 100) return false;
-    Value p{}; p.type = ValueType::Uint; p.u = v->u;
-    Value st{}; st.type = ValueType::StringRef; st.str = v->u == 0 ? "CLOSE" : "OPEN";
-    out.put("position", p);
-    return out.put("state", st);
-}
-constexpr FzConverter kFzCover{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "closuresWindowCovering",
-    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
-    .command_id        = WILDCARD_CMD_ID,
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ServerToClient,
-    .fn                = { .zcl_fn = fz_cover },
-    .user_config       = nullptr,
-};
+// fz.cover_position_tilt with meta.coverInverted (position = the lift percentage):
+// the shared kFzLumiCoverLift.
 constexpr ::zhc::lumi::LumiMeterCalibration kEnergyDiv{1000};
 constexpr FzConverter kFzEnergy{
     .family            = FrameFamily::Zcl,
@@ -88,7 +67,7 @@ constexpr TzConverter kTzMultiClickBottom =
 const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiBasic,
     &kFzWirelessAction,
-    &kFzCover,
+    &::zhc::lumi::kFzLumiCoverLift,
     &kFzEnergy,
     &::zhc::lumi::kFzLumiSettingRead,   // multi_click_* from their own endpoints
 };

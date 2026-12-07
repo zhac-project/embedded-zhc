@@ -44,10 +44,14 @@ extern const FzConverter kFzLumiBasic;
 //                is per model in z2m (state / smoke_density / temp …).
 //   meter      — tags 150 voltage x 0.1, 151 current x 0.001 (LLKZMK11LM as
 //                is) and 152 power, as z2m numericAttributes2Payload.
+//   min_mv / max_mv — tag 1's battery % on this linear curve (z2m
+//                meta.battery.voltageToPercentage {min, max}); 0 = 2850-3000.
 struct LumiBasicOpts {
-    bool        energy;
-    const char* tag100_key;
-    bool        meter = false;
+    bool          energy;
+    const char*   tag100_key;
+    bool          meter = false;
+    std::uint16_t min_mv = 0;
+    std::uint16_t max_mv = 0;
 };
 // Wall switches with an MI-struct energy counter (QBKG11LM).
 extern const FzConverter kFzLumiBasicEnergy;
@@ -515,7 +519,7 @@ inline constexpr const char* kLumiSliderActions[] = {
 // under the key of every writer the definition has for it — a writer with an
 // endpoint only from that endpoint (z2m `endpointName`), the others from any.
 //   Binary:  raw `on` reads true, anything else false (z2m `value === valueOn[1]`);
-//            true / "ON" writes `on`, false / "OFF" writes `off`.
+//            true / "ON" / "LOCK" writes `on`, false / "OFF" / "UNLOCK" writes `off`.
 //   Enum:    by `lookup`; a value it does not name reads as nothing.
 //   Numeric: as reported / as given; with a `scale` (z2m modernExtend.numeric
 //            scale) the device value is the published one times `scale`.
@@ -1240,8 +1244,10 @@ bool fz_lumi_operation_mode_basic(const DecodedMessage& msg,
 
 extern const FzConverter kFzLumiOperationModeBasic;
 
-// `genAnalogOutput` attr 0x0055 float → "position" (0-100).
-// Aqara curtains report position as a percentage already; no scaling.
+// z2m lumi_curtain_position: `genAnalogOutput` attr 0x0055 → "position" (0-100,
+// as reported) and "state" (CLOSE at 0, else OPEN). ZNCLDJ12LM: an attribute
+// report of 0 or 2 is a wrong value and dropped, and every attribute report is
+// read back (lumiReadPositionOnReport("genAnalogOutput")).
 bool fz_lumi_curtain_position(const DecodedMessage& msg,
                                 const FzConverter& self,
                                 const PreparedDefinition& def,
@@ -1250,8 +1256,98 @@ bool fz_lumi_curtain_position(const DecodedMessage& msg,
 
 extern const FzConverter kFzLumiCurtainPosition;
 
-// `closuresDoorLock` (0x0101) attr 0x0000 u8 → "lock_state" via a
-// canonical lookup table (1 = unlocked, 2 = locked, 0 = not_fully_locked).
+// z2m lumi_curtain_position_tilt (and fz.cover_position_tilt with
+// meta.coverInverted): closuresWindowCovering currentPositionLiftPercentage as
+// reported → "position", "state" CLOSE at 0, else OPEN.
+extern const FzConverter kFzLumiCoverLift;
+// z2m lumi_curtain_status: genMultistateOutput presentValue → "motor_state"
+// {0 closing, 1 opening, 2 stopped; 3 blocked on ZNJLBL01LM}, "running" (< 2);
+// ZNJLBL01LM reads the position back once the motor stops
+// (lumiReadPositionOnReport("genMultistateOutput")).
+extern const FzConverter kFzLumiCurtainStatus;
+inline constexpr const char* kLumiCoverStates[] = {"OPEN", "CLOSE", "STOP"};
+// z2m lumi_curtain_position_state, by cluster:
+//   kTzLumiCurtainState / Position   genAnalogOutput presentValue (single float);
+//                                    state OPEN / ON 100, CLOSE / OFF 0
+//   kTzLumiCurtainStop               STOP as closuresWindowCovering stop, then
+//                                    the position read back (genAnalogOutput)
+//   kTzLumiCurtainStopNoRead         the same without the read (ZNCLDJ11LM, ZNCLBL01LM)
+//   kTzLumiCurtainStopMultistate     STOP as genMultistateOutput presentValue 2 +
+//                                    the read (ZNJLBL01LM, ZNCLDJ14LM)
+//   kTzLumiCurtainLiftState / Position  goToLiftPercentage (ZNCLBL01LM)
+// A definition lists its STOP converter before the state one.
+extern const TzConverter kTzLumiCurtainState;
+extern const TzConverter kTzLumiCurtainPosition;
+extern const TzConverter kTzLumiCurtainStop;
+extern const TzConverter kTzLumiCurtainStopNoRead;
+extern const TzConverter kTzLumiCurtainStopMultistate;
+extern const TzConverter kTzLumiCurtainLiftState;
+extern const TzConverter kTzLumiCurtainLiftPosition;
+// curtainHandOpen 0x0401 (bool, inverted: 0 = hand open on) and curtainReverse 0x0400.
+extern const TzConverter kTzLumiCurtainHandOpen;
+extern const TzConverter kTzLumiCurtainReverse;
+// lumi_curtain_limits_calibration: 0x0407 u8 {start 1, end 2, reset 0}, write only.
+extern const TzConverter kTzLumiCurtainLimitsCalibration;
+inline constexpr const char* kLumiLimitsCalibrationValues[] = {"start", "end", "reset"};
+
+// The lumiCurtain* extends (ZNCLDJ01LM, C200), settings: curtain_speed 0x043B (u8 %),
+// manual_open_close 0x0401 (bool), adaptive_pulling_speed 0x0442 (u8 0 / 1),
+// manual_stop 0x043A (bool), identify_beep 0x0404 {short 0, 1_sec 1, 2_sec 2}.
+// kFzLumiCurtainStates reads them back and the read-only ones: status 0x0421
+// {closing 0, opening 1, stopped 2, blocked 3}, last_manual_operation 0x0425 {open 1,
+// close 2, stop 3}, curtain_position 0x041F, traverse_time 0x0403, calibration_status
+// 0x0426 {not_calibrated 0, half_calibrated 1, fully_calibrated 2}, calibrated 0x0402.
+// lumiCurtainReverse: closuresWindowCovering windowCoveringMode (0x0017) = 1 ↔
+// reverse_direction.
+extern const TzConverter kTzLumiCurtainSpeed;
+extern const TzConverter kTzLumiCurtainManualOpenClose;
+extern const TzConverter kTzLumiCurtainAdaptivePullingSpeed;
+extern const TzConverter kTzLumiCurtainManualStop;
+extern const TzConverter kTzLumiCurtainIdentifyBeep;
+extern const FzConverter kFzLumiCurtainStates;
+extern const FzConverter kFzLumiCurtainModeReverse;
+extern const TzConverter kTzLumiCurtainModeReverse;
+inline constexpr const char* kLumiCurtainStatusValues[] = {"closing", "opening", "stopped", "blocked"};
+inline constexpr const char* kLumiCurtainLastManualValues[] = {"open", "close", "stop"};
+inline constexpr const char* kLumiCurtainCalibrationValues[] = {"not_calibrated", "half_calibrated", "fully_calibrated"};
+inline constexpr const char* kLumiCurtainIdentifyBeepValues[] = {"short", "1_sec", "2_sec"};
+#define ZHC_LUMI_CURTAIN_EXTEND_EXPOSES                                                                          \
+    {"curtain_speed", ExposeType::Numeric, Access::StateSet, "%", "Speed of curtain movement", nullptr, 0,        \
+     ExposeCategory::Config, 1, 100},                                                                             \
+    {"manual_open_close", ExposeType::Binary, Access::StateSet, nullptr,                                          \
+     "Gently pull to open/close the curtain automatically", nullptr, 0, ExposeCategory::Config},                  \
+    {"adaptive_pulling_speed", ExposeType::Binary, Access::StateSet, nullptr,                                     \
+     "The faster/slower the curtain is pulled manually, the faster/slower the curtain will move", nullptr, 0,     \
+     ExposeCategory::Config},                                                                                     \
+    {"manual_stop", ExposeType::Binary, Access::StateSet, nullptr,                                                \
+     "Manually pulling the curtain during operation stops the motor", nullptr, 0, ExposeCategory::Config},        \
+    {"reverse_direction", ExposeType::Binary, Access::StateSet, nullptr, "Whether the curtain direction is inverted", \
+     nullptr, 0, ExposeCategory::Config},                                                                         \
+    {"status", ExposeType::Enum, Access::State, nullptr, "Current status of the curtain",                         \
+     ::zhc::lumi::kLumiCurtainStatusValues, std::size(::zhc::lumi::kLumiCurtainStatusValues),                     \
+     ExposeCategory::Diagnostic},                                                                                 \
+    {"last_manual_operation", ExposeType::Enum, Access::State, nullptr, "Last triggered manual operation",        \
+     ::zhc::lumi::kLumiCurtainLastManualValues, std::size(::zhc::lumi::kLumiCurtainLastManualValues),             \
+     ExposeCategory::Diagnostic},                                                                                 \
+    {"curtain_position", ExposeType::Numeric, Access::State, "%", "Current position of the curtain", nullptr, 0,  \
+     ExposeCategory::Diagnostic, 1, 100},                                                                         \
+    {"traverse_time", ExposeType::Numeric, Access::State, "sec", "Time in seconds to get from one end to another", \
+     nullptr, 0, ExposeCategory::Diagnostic},                                                                     \
+    {"calibration_status", ExposeType::Enum, Access::State, nullptr, "Calibration status of the curtain",         \
+     ::zhc::lumi::kLumiCurtainCalibrationValues, std::size(::zhc::lumi::kLumiCurtainCalibrationValues),           \
+     ExposeCategory::Diagnostic},                                                                                 \
+    {"calibrated", ExposeType::Binary, Access::State, nullptr, "Indicates if this device is calibrated", nullptr, \
+     0, ExposeCategory::Diagnostic},                                                                              \
+    {"identify_beep", ExposeType::Enum, Access::StateSet, nullptr, "Device will beep for chosen time duration",   \
+     ::zhc::lumi::kLumiCurtainIdentifyBeepValues, std::size(::zhc::lumi::kLumiCurtainIdentifyBeepValues),         \
+     ExposeCategory::Config}
+
+// z2m lumi_door_lock_report (closuresDoorLock), per model:
+//   ZNMS11LM            0xFF10 / 0xFF11 as numbers (their unpadded hex digits),
+//                       0xFF01 MI tag 1: action, action_user, action_repeat
+//   ZNMS12LM, ZNMS13LM  0xFFF6 lock status string → action, state, reverse
+//                       (LOCK / UNLOCK); 0xFF10 / 0xFF11 / 0xFF01 / 0xFFF2 strings
+//                       → action (+ action_user / action_repeat)
 bool fz_lumi_door_lock_report(const DecodedMessage& msg,
                                 const FzConverter& self,
                                 const PreparedDefinition& def,
@@ -1259,6 +1355,10 @@ bool fz_lumi_door_lock_report(const DecodedMessage& msg,
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
 extern const FzConverter kFzLumiDoorLockReport;
+inline constexpr const char* kLumiLockActions[] = {
+    "finger_not_match", "password_not_match", "reverse_lock", "reverse_lock_cancel", "locked", "lock_opened",
+    "finger_add", "finger_delete", "password_add", "password_delete", "lock_opened_inside", "lock_opened_outside",
+    "ring_bell", "change_language_to", "finger_open", "password_open", "door_closed"};
 
 // ── Shared attribute-reporting templates ───────────────────────────
 //

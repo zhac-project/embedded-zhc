@@ -554,6 +554,17 @@ extern const FzConverter kFzBinaryInput;
 // port emits the decodable boolean half.
 extern const FzConverter kFzBinaryOutput;
 extern const FzConverter kFzThermostat;
+// z2m fz.thermostat under z2m's names (modernExtend.thermostat):
+// local_temperature (0x0000), local_temperature_calibration (0x0010, / 10),
+// occupied_heating_setpoint (0x0012), min / max_heat_setpoint_limit (0x0015 /
+// 0x0016) in °C, the invalid marker dropped; system_mode (0x001C) and
+// running_state (0x0029) by constants.thermostatSystemModes /
+// thermostatRunningStates; temperature_setpoint_hold (0x0023 == 1) and
+// temperature_setpoint_hold_duration (0x0024). The other fz.thermostat
+// attributes are not decoded here.
+extern const FzConverter kFzThermostatZ2m;
+bool fz_thermostat_z2m(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                       RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 extern const FzConverter kFzIasZone;
 // ssIasZone ZoneStatus attribute report (attr 0x0002, u16), bit 0 → `alarm`
 // ONLY — no tamper / battery_low. Mirrors z2m `fz.ias_alarm_only_alarm_1`
@@ -800,6 +811,15 @@ bool put_thermostat_celsius(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out,
 // wrapping into 16 bits. Other attributes go through per-device
 // `tz_zcl_write_attr` specs, which take °C too (thermostat_celsius_spec).
 extern const TzConverter kTzThermostat;
+// z2m tz.thermostat_occupied_heating_setpoint (rounded to 0.5 °C),
+// tz.thermostat_local_temperature_calibration (int8, 0.1 °C),
+// tz.thermostat_temperature_setpoint_hold (enum8) / _hold_duration (u16). A
+// definition that also lists kTzThermostat (for system_mode) puts the setpoint
+// converter first.
+extern const TzConverter kTzThermostatOccupiedHeatingSetpoint;
+extern const TzConverter kTzThermostatLocalTemperatureCalibration;
+extern const TzConverter kTzThermostatTemperatureSetpointHold;
+extern const TzConverter kTzThermostatTemperatureSetpointHoldDuration;
 
 // Data-driven ZCL writeAttributes encoder. Handles both standard
 // (fc=0x10) and manufacturer-specific (fc=0x14) writes via
