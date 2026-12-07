@@ -11,29 +11,26 @@
 //              seMetering divisor 1000 and acVoltage / acCurrent / acPower divisors 10 / 1000 / 10.
 //
 // state_l1 / state_l2 per socket; the meter (endpoint 1) publishes bare power / current / voltage /
-// energy scaled by the saved divisors. z2m's readMeteringMultiplierDivisor is not ported: its
-// result is overwritten by the saved divisor right after. The hub sends the magic packet after the
-// binds and reports (its configure order); z2m sends it first.
+// energy scaled by the saved divisors (power also from seMetering instantaneousDemand, as fz.metering;
+// z2m neither reports nor reads it). z2m's readMeteringMultiplierDivisor is not ported: its result is
+// overwritten by the saved divisor right after. The hub sends the magic packet after the binds and
+// reports (its configure order); z2m sends it first.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::honyar {
 namespace {
 constexpr ::zhc::lumi::LumiPowerCalibration kPower{10, 1000, 10};
-constexpr ::zhc::lumi::LumiMeterCalibration kMeter{1000};
+constexpr ::zhc::generic::MeteringDivisor kMeter{1000};   // energy / 1000, instantaneousDemand × 1000 / 1000
 constexpr FzConverter kFzPower{
     .family=FrameFamily::Zcl, .cluster="haElectricalMeasurement",
     .type_mask=type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
     .command_id=WILDCARD_CMD_ID, .attr_id=WILDCARD_ATTR_ID, .endpoint=WILDCARD_ENDPOINT,
     .frame_flags_mask=0, .frame_flags_value=0, .direction=Direction::ServerToClient,
     .fn={.zcl_fn=&::zhc::lumi::fz_lumi_power}, .user_config=&kPower };
-constexpr FzConverter kFzMeter{
-    .family=FrameFamily::Zcl, .cluster="seMetering",
-    .type_mask=type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
-    .command_id=WILDCARD_CMD_ID, .attr_id=WILDCARD_ATTR_ID, .endpoint=WILDCARD_ENDPOINT,
-    .frame_flags_mask=0, .frame_flags_value=0, .direction=Direction::ServerToClient,
-    .fn={.zcl_fn=&::zhc::lumi::fz_lumi_electricity_meter}, .user_config=&kMeter };
+constexpr FzConverter kFzMeter = ::zhc::generic::metering_divisor_fz(&kMeter);
 
 const FzConverter* const kFz_U86Z223A10_ZJU01_GD_[] = {
     &::zhc::generic::kFzOnOff,

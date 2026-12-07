@@ -1214,6 +1214,44 @@ void w2_t2_misc() {
     check(r_bool(bi2, "state_right", false), "067772 state_right from genBinaryInput");
 }
 
+// W2-T2 fix round 1 (review w2_t2-review.md).
+void w2_t2_fix1() {
+    std::printf("W2-T2 fix round 1\n");
+    // M4: z2m fz.metering also publishes power = instantaneousDemand (0x0400, int24, kW) × multiplier /
+    // divisor × 1000 with the configure-saved seMetering divisor (07752L / WP30-EU 100, HY0157 1000).
+    struct Meter { const char* zm; const char* manu; float power; float energy; };
+    for (const Meter& m : {Meter{"TS011F", "_TZ3000_jak16dll", 150, 123.45f}, Meter{"TS011F", "_TZ3000_c7nc9w3c", 150, 123.45f},
+                           Meter{"HY0157", "x", 15, 12.345f}}) {
+        const DispatchResult r = dispatch(def_for(m.zm, m.manu), 0x0702, 1,
+                                          Report().raw(0x0400, 0x2A, {0x0F, 0x00, 0x00})
+                                                  .raw(0x0000, 0x25, {0x39, 0x30, 0, 0, 0, 0}).span());
+        if (!approx(r_float(r, "power"), m.power) || !approx(r_float(r, "energy"), m.energy, 0.001f)) {
+            std::printf("  %s/%s power %g energy %g\n", m.zm, m.manu, r_float(r, "power"), r_float(r, "energy"));
+            check(false, "instantaneousDemand -> power (bare, scaled)");
+        }
+    }
+    // z2m reads no instantaneousDemand: WP30-EU's poll stays electrical measurement only.
+    check(def_for("TS011F", "_TZ3000_c7nc9w3c").meter_poll == kMeterPollElectrical, "WP30-EU poll unchanged");
+
+    // M1: unknown percentages (> 100, 0xFF) publish nothing; a tilt-only report carries no state.
+    const PreparedDefinition& cur = def_for("FB56+CUR18SB2.0", "x");
+    const DispatchResult unk = dispatch(cur, 0x0102, 15, Report().u8(0x0008, 0x20, 0xFF).u8(0x0009, 0x20, 0xFF).span());
+    check(!unk.merged.find("position_top") && !unk.merged.find("state_top") && !unk.merged.find("tilt_top"),
+          "TCUR218W-V1 lift / tilt 0xFF dropped");
+    const DispatchResult tilt = dispatch(cur, 0x0102, 14, Report().u8(0x0009, 0x20, 0).span());
+    check(r_float(tilt, "tilt_bottom") == 100 && !tilt.merged.find("state_bottom"), "TCUR218W-V1 tilt-only: no state");
+    const PreparedDefinition& dual = def_for("TS130F", "_TZ3000_j1xl73iw");
+    const DispatchResult dunk = dispatch(dual, 0x0102, 1, Report().u8(0x0008, 0x20, 101).span());
+    check(!dunk.merged.find("position_left") && !dunk.merged.find("state_left"), "TS130F_dual lift 101 dropped");
+    const DispatchResult dtilt = dispatch(dual, 0x0102, 2, Report().u8(0x0009, 0x20, 30).span());
+    check(r_float(dtilt, "tilt_right") == 30 && !dtilt.merged.find("state_right"), "TS130F_dual tilt-only: as is, no state");
+    // tz.cover_state: OPEN upOpen 0x00, CLOSE downClose 0x01, STOP 0x02 (normal and coverInverted covers).
+    for (const PreparedDefinition* d : {&cur, &dual})
+        check(is_cmd(encode(*d, "state", str("OPEN")), 0x0102, 0x00, {}) &&
+              is_cmd(encode(*d, "state", str("CLOSE")), 0x0102, 0x01, {}) &&
+              is_cmd(encode(*d, "state", str("STOP")), 0x0102, 0x02, {}), "cover state OPEN / CLOSE / STOP");
+}
+
 // ── W2-T3: multi-endpoint devices, vendors Makegood … QA ────────────
 
 // Every expose of the z2m oracle, per model (identify left out: round-level class;
@@ -1614,6 +1652,7 @@ int main() {
     w2_t2_tuya();
     w2_t2_covers();
     w2_t2_misc();
+    w2_t2_fix1();
     // W2-T3: multi-endpoint devices, vendors Makegood … QA.
     w2_t3_exposes();
     w2_t3_states();

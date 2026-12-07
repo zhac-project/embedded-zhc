@@ -12,7 +12,9 @@
 // state_l1 … state_l3 per socket (on_off_force_multiendpoint). No meta.multiEndpoint, so z2m
 // publishes the meter and power_outage_memory (genOnOff 0x8002, off / on / restore) bare. The meter
 // is polled (haElectricalMeasurement every 60 s, meter_poll), not bound: the port's seMetering /
-// haElectricalMeasurement binds were not z2m's. The hub sends the magic packet after the binds.
+// haElectricalMeasurement binds were not z2m's. seMetering (energy, and power from instantaneousDemand
+// as fz.metering) is decoded when the plug sends it; z2m polls only haElectricalMeasurement.
+// The hub sends the magic packet after the binds.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 

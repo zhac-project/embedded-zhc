@@ -5,6 +5,7 @@
 // z2m-source: zigbee-herdsman-converters/src/converters/fromZigbee.ts
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -4416,6 +4417,24 @@ extern const FzConverter kFzMetering{
     .fn                = { .zcl_fn = fz_metering },
     .user_config       = nullptr,
 };
+
+// ── fz_metering_divisor (seMetering, configure-saved divisor) — metering.hpp ──
+bool fz_metering_divisor(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                         RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* d = static_cast<const MeteringDivisor*>(self.user_config);
+    const double div = d && d->divisor ? static_cast<double>(d->divisor) : 1.0;
+    auto put = [&](const char* attr, const char* key, double scale) {
+        const Value* v = msg.payload.find(attr);
+        if (!v || (v->type != ValueType::Uint && v->type != ValueType::Int)) return false;
+        const double raw = v->type == ValueType::Uint ? static_cast<double>(v->u) : static_cast<double>(v->i);
+        Value o{}; o.type = ValueType::Float; o.f = static_cast<float>(raw * scale / div);
+        out.put(key, o);
+        return true;
+    };
+    const bool power = put("1024", "power", 1000.0);   // instantaneousDemand, kW → W
+    const bool energy = put("0", "energy", 1.0);        // currentSummDelivered, kWh
+    return power || energy;
+}
 
 // ── fz_electrical_measurement (haElectricalMeasurement 0x0B04) ──────
 //

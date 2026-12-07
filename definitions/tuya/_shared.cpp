@@ -9,7 +9,8 @@
 
 #include <span>
 #include "definitions/_generic/_shared.hpp"  // ZclWriteSpec / tz_zcl_write_attr
-#include "definitions/lumi/_shared.hpp"     // fz_lumi_power / fz_lumi_electricity_meter (TS011F meter)
+#include "definitions/_generic/metering.hpp"  // fz_metering_divisor (TS011F meter)
+#include "definitions/lumi/_shared.hpp"     // fz_lumi_power (TS011F meter)
 
 #include <cctype>
 #include <cstdint>
@@ -2414,7 +2415,8 @@ constexpr ZclAttrRow kChildLockRows[] = { {0x8000, "child_lock", 1, nullptr, 0, 
 constexpr ZclAttrMap kChildLockMap{kChildLockRows, 1};
 
 constexpr ::zhc::lumi::LumiPowerCalibration kPlugPower{1, 1000, 1};
-constexpr ::zhc::lumi::LumiMeterCalibration kPlugMeter{100};
+// seMetering divisor 100: energy kWh / 100 and (z2m fz.metering) instantaneousDemand → power × 1000 / 100.
+constexpr ::zhc::generic::MeteringDivisor kPlugMeter{100};
 
 constexpr ZclWriteLookup kMovingLut[] = { {"UP", 0}, {"STOP", 1}, {"DOWN", 2} };
 constexpr ZclAttrRow kCoverOptionRows[] = {
@@ -2480,8 +2482,7 @@ extern const TzConverter kTzTuyaPowerOutageMemory = ::zhc::generic::zcl_write_tz
 extern const FzConverter kFzTuyaChildLock = ::zhc::generic::zcl_attr_fz("genOnOff", &kChildLockMap);
 extern const FzConverter kFzTuyaPlugElectrical =
     meter_fz("haElectricalMeasurement", &::zhc::lumi::fz_lumi_power, &kPlugPower);
-extern const FzConverter kFzTuyaPlugMetering =
-    meter_fz("seMetering", &::zhc::lumi::fz_lumi_electricity_meter, &kPlugMeter);
+extern const FzConverter kFzTuyaPlugMetering = ::zhc::generic::metering_divisor_fz(&kPlugMeter);
 extern const FzConverter kFzTuyaCoverOptions =
     ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kCoverOptionMap);
 extern const TzConverter kTzTuyaCoverCalibration =
