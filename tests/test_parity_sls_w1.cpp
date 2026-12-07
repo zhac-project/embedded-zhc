@@ -3249,7 +3249,8 @@ void w1_t5_fix1() {
               "WT-A03E configure reads sensor source / status / preset table");
     }
     // I1 ZNCJMB14LM switch_N_icon / switch_N_text: one 0x0223+N-1 write each, the other
-    // half from the kept state (z2m switch_N_text_icon: icon 1 / text "" when not given).
+    // half from the kept state. Text without a kept icon: icon 1 (z2m's default). Icon
+    // without a kept text: refused, as z2m throws there (fix 2, N3: it would blank the label).
     {
         const PreparedDefinition& d = def_for("lumi.switch.n4acn4", "LUMI");
         check(is_manu_bytes(encode_state(d, "switch_1_icon", str("3"), "switch_1_text", "AB"), 0x0223, 0x41,
@@ -3257,7 +3258,7 @@ void w1_t5_fix1() {
                   is_manu_bytes(encode_state(d, "switch_2_text", str("Hall"), "switch_2_icon", "5"), 0x0224, 0x41,
                                 {0x05, 0x05, 'H', 'a', 'l', 'l'}) &&
                   is_manu_bytes(encode(d, "switch_3_text", str("X")), 0x0225, 0x41, {0x02, 0x01, 'X'}) &&
-                  is_manu_bytes(encode(d, "switch_1_icon", str("2")), 0x0223, 0x41, {0x01, 0x02}) &&
+                  !encode(d, "switch_1_icon", str("2")).ok &&
                   !encode(d, "switch_1_icon", str("12")).ok,
               "ZNCJMB14LM switch_N_icon / switch_N_text writes");
     }

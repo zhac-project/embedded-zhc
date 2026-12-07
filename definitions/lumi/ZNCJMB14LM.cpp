@@ -11,8 +11,9 @@
 // available_switches 0x022B; switch_N_icon / switch_N_text from 0x0223-0x0225 (octet
 // string: icon, then the text). configure: bind genOnOff on 1-3, reporting.onOff on 1.
 // switch_N_text_icon (z2m's composite) is written as its flat features: each write is
-// one 0x0223+N-1 octet string [icon, text…], the other half from the hub's kept state
-// (z2m's defaults when not known: icon 1, text ""). Text: ASCII only (z2m sends each
+// one 0x0223+N-1 octet string [icon, text…], the other half from the hub's kept state.
+// A text write without a known icon uses z2m's icon 1; an icon write without a known
+// text is refused (z2m throws on the missing text). Text: ASCII only (z2m sends each
 // character's code unit truncated to a byte, so anything else arrives garbled).
 #include <cstdio>
 #include <cstring>
@@ -102,8 +103,11 @@ bool tz_switch_text(std::string_view key, const Value& in, const TzConverter&, c
     std::snprintf(other_key, sizeof(other_key), "switch_%d_%s", n, icon_key ? "text" : "icon");
     char kept[64] = "";
     const bool known = ctx.state_text && ctx.state_text(ctx.device_index, other_key, kept, sizeof(kept));
+    // An icon without a known text is refused: z2m throws there ("".text), and an empty
+    // text would blank the label. A text without a known icon takes z2m's icon 1.
+    if (icon_key && !known) return false;
     const char* icon_s = icon_key ? (in.type == ValueType::StringRef ? in.str : nullptr) : (known ? kept : "1");
-    const char* text = icon_key ? (known ? kept : "") : (in.type == ValueType::StringRef ? in.str : nullptr);
+    const char* text = icon_key ? kept : (in.type == ValueType::StringRef ? in.str : nullptr);
     std::uint8_t icon = 0;
     for (std::size_t i = 0; icon_s && i < std::size(kIcons); ++i)
         if (std::strcmp(icon_s, kIcons[i]) == 0) icon = static_cast<std::uint8_t>(i + 1);

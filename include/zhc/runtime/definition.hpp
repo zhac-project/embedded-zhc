@@ -73,9 +73,12 @@ inline constexpr std::uint8_t kEpSuffixBatteryLow = 0x02;   // "battery_low"
 
 // Multi-endpoint label → endpoint mapping. Used by `PreparedDefinition::
 // endpoint_map` to drive Fz key suffixing and Tz outbound routing.
-// `label` is the user-facing tail string after the underscore in
-// suffixed keys (e.g. `"l2"` produces keys like `state_l2`); `endpoint`
-// is the actual ZCL endpoint id the device exposes.
+// `label` is the user-facing key suffix after `<base>_` (e.g. `"l2"`
+// produces `state_l2`). A label may itself contain '_' (`"top_left"` →
+// `state_top_left`): the hub's send path routes a key to the longest label
+// it ends with as `_<label>` after a non-empty base, as z2m routes by the
+// full endpoint name (zhac-components d9956bd). `endpoint` is the actual
+// ZCL endpoint id the device exposes.
 struct EndpointLabel {
     const char*   label;     // "l1" / "l2" / "left" / "ch1"
     std::uint8_t  endpoint;  // 1 / 2 / 3
