@@ -10,11 +10,7 @@
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
 namespace {
-// m.enumLookup sensitivity: 0x0234 u16 {low 720, medium 360, high 180}.
-constexpr ::zhc::generic::ZclWriteLookup kSensitivityLut[] = {{"low", 720}, {"medium", 360}, {"high", 180}};
-constexpr ::zhc::lumi::LumiSetting kSensitivity{0x0234, 0x21, ::zhc::lumi::LumiSettingKind::Enum, 1, 0,
-                                                kSensitivityLut, sizeof(kSensitivityLut) / sizeof(kSensitivityLut[0])};
-constexpr TzConverter kTzSensitivity = ::zhc::lumi::lumi_setting_tz("sensitivity", &kSensitivity);
+// m.enumLookup sensitivity: 0x0234 u16 {low 720, medium 360, high 180} (shared with KD-R01D).
 constexpr const char* kSensitivities[] = {"low", "medium", "high"};
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
@@ -27,7 +23,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
     }};
     static constexpr std::array<const TzConverter*, 2> tz{{
         &::zhc::lumi::kTzLumiCommandMode,
-        &kTzSensitivity,
+        &::zhc::lumi::kTzLumiRotationSensitivity,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiLight<::zhc::lumi::factory::LumiLightOpts{.level=true,.color_temp=false}, X>;

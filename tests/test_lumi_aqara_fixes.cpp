@@ -344,7 +344,7 @@ constexpr const char* kHeartbeatModels[] = {
     "VOCKQJK11LM", "WP-P09D", "WP-P01D", "WSDCGQ12LM", "WS-EUK01", "WS-EUK02", "WS-EUK03",
     "WS-EUK04", "WS-K01D", "WS-K02E", "WS-K03E", "WS-K04E", "WS-K05E", "WS-K07E", "WS-K08D",
     "WS-USC01", "WS-USC02", "WS-USC03", "WS-USC04", "WXCJKG11LM", "WXCJKG12LM", "WXCJKG13LM",
-    "WXKG04LM", "WXKG13LM", "WXKG14LM",
+    "WXKG04LM", "WXKG05LM", "WXKG13LM", "WXKG14LM",
     "WXKG15LM", "WXKG16LM", "WXKG17LM", "WXKG20LM", "WXKG21LM", "WXKG22LM", "ZNCLBL01LM",
     "ZNCZ04LM", "ZNCZ12LM", "ZNCZ15LM", "ZNDDMK11LM", "ZNDDQDQ11LM", "ZNDDQDQ12LM", "ZNDDQDQ13LM", "ZNJLBL01LM",
     "ZNLDP12LM", "ZNLDP13LM", "ZNLDP14LM", "ZNLDP18LM", "ZNLDP19LM", "ZNQBCZ11LM",
@@ -357,7 +357,7 @@ constexpr const char* kTag1BatteryModels[] = {
     "CTP-R01", "GZCGQ01LM", "GZCGQ11LM", "JYGZ01AQ", "MCCGQ12LM", "MCCGQ13LM", "MCCGQ14LM",
     "RTCGQ12LM", "RTCGQ13LM", "RTCGQ14LM", "RTCGQ15LM", "SJCGQ12LM", "SJCGQ13LM",
     "VOCKQJK11LM", "WSDCGQ12LM", "WXCJKG11LM", "WXCJKG12LM", "WXCJKG13LM", "WXKG04LM",
-    "WXKG13LM", "WXKG14LM", "WXKG15LM", "WXKG16LM", "WXKG17LM", "WXKG20LM", "WXKG21LM",
+    "WXKG05LM", "WXKG13LM", "WXKG14LM", "WXKG15LM", "WXKG16LM", "WXKG17LM", "WXKG20LM", "WXKG21LM",
     "WXKG22LM", "DJT12LM", "ZNXNKG02LM",
 };
 // lumiBattery without lumi_specific: no tag but the battery ones.
@@ -379,7 +379,7 @@ constexpr const char* kBatteryModels[] = {
     "CTP-R01", "DJT12LM", "DWZTCGQ11LM", "FP310", "GZCGQ01LM", "GZCGQ11LM", "JYGZ01AQ",
     "MCCGQ12LM", "MCCGQ13LM", "MCCGQ14LM", "PS-S04D", "RTCGQ12LM", "RTCGQ13LM", "RTCGQ14LM",
     "RTCGQ15LM", "SJCGQ12LM", "SJCGQ13LM", "TH-S04D", "VOCKQJK11LM", "WSDCGQ12LM",
-    "WXCJKG11LM", "WXCJKG12LM", "WXCJKG13LM", "WXKG04LM", "WXKG13LM", "WXKG14LM", "WXKG15LM",
+    "WXCJKG11LM", "WXCJKG12LM", "WXCJKG13LM", "WXKG04LM", "WXKG05LM", "WXKG13LM", "WXKG14LM", "WXKG15LM",
     "WXKG16LM", "WXKG17LM", "WXKG20LM", "WXKG21LM", "WXKG22LM", "ZNCLBL01LM", "ZNJLBL01LM",
     "ZNXNKG02LM",
 };
@@ -815,6 +815,13 @@ constexpr Op kOps[] = {
     // lumiCommandMode
     {"ZNXNKG01LM", "operation_mode", 0xFCC0, 0x0009, 1},
     {"ZNXNKG02LM", "operation_mode", 0xFCC0, 0x0009, 1},
+    // lumi_operation_mode_opple (W1-T3: the Opple remotes and the H1 / H1M wireless switches)
+    {"WXCJKG11LM", "operation_mode", 0xFCC0, 0x0009, 1},
+    {"WXCJKG12LM", "operation_mode", 0xFCC0, 0x0009, 1},
+    {"WXCJKG13LM", "operation_mode", 0xFCC0, 0x0009, 1},
+    {"WXKG14LM", "operation_mode", 0xFCC0, 0x0009, 1},
+    {"WXKG15LM", "operation_mode", 0xFCC0, 0x0009, 1},
+    {"WXKG22LM", "operation_mode", 0xFCC0, 0x0009, 1},
 };
 
 constexpr const char* kOpKeys[] = {

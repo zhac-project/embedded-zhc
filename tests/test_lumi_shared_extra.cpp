@@ -53,7 +53,7 @@ bool approx(float a, float b, float eps) { return std::fabs(a - b) <= eps; }
 static void test_mccgq01lm_contact_open() {
     constexpr std::uint8_t kFrame[] = {
         0x18, 0x01, 0x0A,
-        0x00, 0x00, 0x10, 0x00,   // genOnOff attr 0 bool = 0 (open)
+        0x00, 0x00, 0x10, 0x01,   // genOnOff attr 0 bool = 1 (open; z2m lumi_contact: contact = onOff === 0)
     };
     auto raw = build_frame(0x0006, 1, kFrame);
     DecodedMessage msg{};
@@ -72,7 +72,7 @@ static void test_mccgq01lm_contact_open() {
 static void test_mccgq01lm_contact_closed() {
     constexpr std::uint8_t kFrame[] = {
         0x18, 0x02, 0x0A,
-        0x00, 0x00, 0x10, 0x01,
+        0x00, 0x00, 0x10, 0x00,   // onOff = 0: closed
     };
     auto raw = build_frame(0x0006, 1, kFrame);
     DecodedMessage msg{};

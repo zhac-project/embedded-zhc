@@ -34,47 +34,13 @@ constexpr FzConverter kFzBasic{
     .user_config       = &kBasicOpts,
 };
 
-// z2m lumi_sensitivity.
-constexpr ::zhc::generic::ZclWriteLookup kSensitivityLut[] = {
-    {"low", 0x04010000}, {"medium", 0x04020000}, {"high", 0x04030000},
-};
-constexpr ::zhc::generic::ZclWriteSpec kSensitivityWrite{
-    "sensitivity", 0xFFF1, 0x23, 0x115F, kSensitivityLut, 3,
-};
-constexpr TzConverter kTzSensitivity{
-    .key         = "sensitivity",
-    .cluster     = "ssIasZone",
-    .cluster_id  = 0x0500,
-    .command_id  = 0x02,
-    .fn          = &::zhc::generic::tz_zcl_write_attr,
-    .user_config = &kSensitivityWrite,
-};
-
-// z2m lumi_selftest: fixed value 0x03010000, whatever the input.
-constexpr ::zhc::generic::ZclWriteSpec kSelftestWrite{
-    "selftest", 0xFFF1, 0x23, 0x115F, nullptr, 0,
-};
-bool tz_selftest(std::string_view key, const Value&, const TzConverter& self,
-                 const PreparedDefinition& def, RuntimeContext& ctx,
-                 std::span<std::uint8_t> out, std::size_t& out_size) {
-    Value v{}; v.type = ValueType::Uint; v.u = 0x03010000;
-    return ::zhc::generic::tz_zcl_write_attr(key, v, self, def, ctx, out, out_size);
-}
-constexpr TzConverter kTzSelftest{
-    .key         = "selftest",
-    .cluster     = "ssIasZone",
-    .cluster_id  = 0x0500,
-    .command_id  = 0x02,
-    .fn          = &tz_selftest,
-    .user_config = &kSelftestWrite,
-};
-
 const FzConverter* const kFz[] = {
     &kFzBasic,
     &::zhc::generic::kFzIasSmokeAlarm,
     &::zhc::generic::kFzIasTestBit,
 };
-const TzConverter* const kTz[] = { &kTzSensitivity, &kTzSelftest };
+// z2m lumi_sensitivity / lumi_selftest (shared with JTQJ-BF-01LM/BW).
+const TzConverter* const kTz[] = { &::zhc::lumi::kTzLumiIasSensitivity, &::zhc::lumi::kTzLumiIasSelftest };
 constexpr const char* kModels[] = { "lumi.sensor_smoke" };
 constexpr const char* kSensitivityValues[] = { "low", "medium", "high" };
 constexpr const char* kSelftestValues[] = { "" };

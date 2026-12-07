@@ -6,6 +6,8 @@
 // hasAlreadyProcessedMessage does), lumiP1Battery (genPowerCfg batteryVoltage
 // ×100 mV, battery % on 2850-3000) and lumiP1DetectionDistance (0xFCC0 0x010C
 // {10mm 1, 20mm 2, 30mm 3}). Not ported: the battery_voltage_range user option.
+// W1-T3: tamper from lumi_specific 0x0140 {0 false, 1 true} and fz.ias_contact_alarm_1
+// (contact = !alarm_1, tamper, battery_low).
 // z2m-source: lumi.ts #MCCGQ13LM (lumi.magnet.agl01).
 
 #include "definitions/lumi/_shared.hpp"
@@ -59,6 +61,11 @@ constexpr FzConverter kFzDetectionDistance = ::zhc::generic::zcl_attr_fz("manuSp
 constexpr ::zhc::generic::ZclWriteSpec kDistanceSpec{ "detection_distance", 0x010C, 0x20, kLumiManu, kDistances, 3 };
 constexpr TzConverter kTzDetectionDistance = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kDistanceSpec);
 
+constexpr ::zhc::lumi::LumiSetting kTamper{0x0140, 0x20, ::zhc::lumi::LumiSettingKind::Binary, 1, 0, nullptr, 0, 1,
+                                           /*strict=*/true};
+constexpr ::zhc::lumi::LumiStateRead kReadList[] = {{"tamper", &kTamper}};
+constexpr ::zhc::lumi::LumiStateReads kReads{kReadList, sizeof(kReadList) / sizeof(kReadList[0])};
+constexpr FzConverter kFzTamper = ::zhc::lumi::lumi_setting_read_converter(&kReads);
 const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiBasic,
     &::zhc::lumi::kFzLumiManuContact,
@@ -67,6 +74,8 @@ const FzConverter* const kFz[] = {
     &kFzP1Action,
     &::zhc::lumi::kFzLumiBatteryVoltage,   // 2850-3000 mV
     &kFzDetectionDistance,
+    &kFzTamper,
+    &::zhc::generic::kFzIasContactAlarm,
 };
 const TzConverter* const kTz[] = { &kTzDetectionDistance };
 constexpr const char* kModels[] = { "lumi.magnet.ac01", "lumi.magnet.agl01" };
@@ -80,6 +89,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, 1},
     {"detection_distance", ExposeType::Enum, Access::StateSet, nullptr,
      "The sensor will be considered \"off\" within the set distance. Press the device button right before "

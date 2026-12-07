@@ -147,13 +147,20 @@ void test_wxcjkg11lm_mode_write() {
 // Shared check for the lumi event-mode defs wired in feat/wire-lumi-mode:
 // every one writes manuSpecificLumi (0xFCC0) attr mode (0x0009, uint8) = 1
 // with manufacturerCode 0x115F on endpoint 1, and nothing else.
-void assert_lumi_mode_write(const PreparedDefinition& def) {
+// `multi_click`: z2m also writes 0x0125 = 2 ("multiple clicks", W1-T3:
+// WXKG15LM / WXKG21LM / WXKG22LM).
+void assert_lumi_mode_write(const PreparedDefinition& def, bool multi_click = false) {
     s_writes.clear();
     auto ctx = make_ctx();
 
     const bool ok = run_configure(def, ctx);
     assert(ok);
-    assert(s_writes.size() == 1);          // exactly one Write op in the def
+    assert(s_writes.size() == (multi_click ? 2u : 1u));
+    if (multi_click) {
+        const WriteCall& m = only_write_to(0xFCC0, 0x0125);
+        assert(m.endpoint == 1 && m.attr_type == 0x20 && m.manu_code == 0x115F);
+        assert(m.value == std::vector<std::uint8_t>{0x02});
+    }
 
     const WriteCall& w = only_write_to(0xFCC0, 0x0009);
     assert(w.endpoint  == 1);
@@ -172,13 +179,13 @@ void test_wxcjkg13lm_mode_write() {
 }
 // WXKG15LM is the parent def for the Aqara WRS-R02 whiteLabel.
 void test_wxkg15lm_mode_write() {
-    assert_lumi_mode_write(devices::lumi::kDefWXKG15LM);
+    assert_lumi_mode_write(devices::lumi::kDefWXKG15LM, true);
 }
 void test_wxkg21lm_mode_write() {
-    assert_lumi_mode_write(devices::lumi::kDefWXKG21LM);
+    assert_lumi_mode_write(devices::lumi::kDefWXKG21LM, true);
 }
 void test_wxkg22lm_mode_write() {
-    assert_lumi_mode_write(devices::lumi::kDefWXKG22LM);
+    assert_lumi_mode_write(devices::lumi::kDefWXKG22LM, true);
 }
 
 }  // namespace

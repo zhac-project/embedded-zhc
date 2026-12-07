@@ -1,14 +1,18 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 3: Aqara SJCGQ13LM water-leak sensor (E1).
-// IAS zone alarm — muted until v2.
-// z2m-source: lumi.ts #SJCGQ13LM (lumi.sensor_wleak.acn01).
+// Tier 2: Aqara SJCGQ13LM water leak sensor E1.
+// z2m-source: lumi.ts #SJCGQ13LM (lumi.flood.acn001)
+// fz.ias_water_leak_alarm_1 (water_leak, battery_low, tamper), lumi_specific (0x00F7
+// heartbeat, tag 100 water_leak = value == 1) and fz.battery (genPowerCfg).
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiBasic,
     &::zhc::lumi::kFzLumiHeartbeatBattery,
+    &::zhc::generic::kFzIasWaterLeakAlarm,
+    &::zhc::lumi::kFzLumiBatteryVoltage,
 };
 constexpr const char* kModels[] = { "lumi.flood.acn001", "lumi.sensor_wleak.acn01" };
 }
@@ -19,6 +23,8 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
 };
 // --- end auto-generated block ---
 

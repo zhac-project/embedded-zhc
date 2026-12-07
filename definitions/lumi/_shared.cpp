@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <initializer_list>
 #include <utility>
@@ -80,6 +81,93 @@ bool put_relay_state(const char* key, const Value& v, FixedPayload<ZHC_FIXED_PAY
     return out.put(key, s);
 }
 
+bool model_in(const char* model, std::initializer_list<const char*> ms) {
+    for (const char* m : ms)
+        if (std::strcmp(model, m) == 0) return true;
+    return false;
+}
+
+// z2m numericAttributes2Payload's per-model sensor cases, for an MI-struct tag
+// (lumi_basic) or a 0x00F7 heartbeat tag (lumi_specific; `heartbeat`):
+//   6    trigger_count = (low 16 bits) - 1        MCCGQ11LM, SJCGQ11LM
+//   100  click_mode {1 fast, 2 multi}             WXKG14LM, WXKG16LM, WXKG17LM
+//        occupancy                                RTCGQ15LM
+//        temperature / 100 (-65..65)              VOCKQJK11LM
+//        contact = (value == 0)                   MCCGQ11LM, MCCGQ14LM
+//        water_leak = (value == 1)                SJCGQ13LM
+//   101  illuminance (0 above 65000)              RTCGQ12LM, RTCGQ14LM, RTCGQ15LM
+//        humidity / 100 (0..100)                  VOCKQJK11LM
+//        presence {0 false, 1 true, 255 none}     RTCZCGQ11LM
+//   103  monitoring_mode {0 undirected, 1 left_right}             RTCZCGQ11LM
+//   105  motion_sensitivity {1 low, 2 medium, 3 high}            RTCGQ13LM
+//        approach_distance {0 far, 1 medium, 2 near}             RTCZCGQ11LM
+//        detection_interval                                       RTCGQ14LM
+//   106  motion_sensitivity, 107 trigger_indicator = (value == 1) RTCGQ14LM
+//   155  operation_mode {0 action_mode, 1 scene_mode}  CTP-R01, heartbeat only
+// (FP1's tag 102 is presence_event or motion_sensitivity by its firmware's
+// applicationVersion, which converters do not see: not read.)
+bool lumi_model_tag(const char* model, const char* tag, const Value& v, bool heartbeat,
+                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (!model) return false;
+    double d = 0;
+    if (v.type == ValueType::Uint)       d = static_cast<double>(v.u);
+    else if (v.type == ValueType::Int)   d = static_cast<double>(v.i);
+    else if (v.type == ValueType::Float) d = v.f;
+    else if (v.type == ValueType::Bool)  d = v.b ? 1 : 0;
+    else return false;
+    const auto n = static_cast<std::int64_t>(d);
+    Value o{};
+    auto put_bool = [&](const char* key, bool b) { o.type = ValueType::Bool; o.b = b; return out.put(key, o); };
+    auto put_num = [&](const char* key, double x) { o.type = ValueType::Float; o.f = static_cast<float>(x); return out.put(key, o); };
+    auto put_int = [&](const char* key, std::int64_t x) { o.type = ValueType::Int; o.i = x; return out.put(key, o); };
+    auto put_enum = [&](const char* key, std::initializer_list<const char*> labels, std::int64_t first) {
+        const std::int64_t i = n - first;
+        if (i < 0 || i >= static_cast<std::int64_t>(labels.size())) return false;
+        o.type = ValueType::StringRef;
+        o.str = labels.begin()[i];
+        return out.put(key, o);
+    };
+    const int t = std::atoi(tag);
+    switch (t) {
+        case 6:
+            if (model_in(model, {"MCCGQ11LM", "SJCGQ11LM"})) return put_int("trigger_count", (n & 0xFFFF) - 1);
+            break;
+        case 100:
+            if (model_in(model, {"WXKG14LM", "WXKG16LM", "WXKG17LM"})) return put_enum("click_mode", {"fast", "multi"}, 1);
+            if (model_in(model, {"RTCGQ15LM"})) return put_bool("occupancy", n != 0);
+            if (model_in(model, {"VOCKQJK11LM"})) return d / 100 > -65 && d / 100 < 65 && put_num("temperature", d / 100);
+            if (model_in(model, {"MCCGQ11LM", "MCCGQ14LM"})) return put_bool("contact", n == 0);
+            if (model_in(model, {"SJCGQ13LM"})) return put_bool("water_leak", n == 1);
+            break;
+        case 101:
+            if (model_in(model, {"RTCGQ12LM", "RTCGQ14LM", "RTCGQ15LM"})) return put_int("illuminance", n > 65000 ? 0 : n);
+            if (model_in(model, {"VOCKQJK11LM"})) return d / 100 >= 0 && d / 100 <= 100 && put_num("humidity", d / 100);
+            if (model_in(model, {"RTCZCGQ11LM"})) return (n == 0 || n == 1) && put_bool("presence", n == 1);
+            break;
+        case 103:
+            if (model_in(model, {"RTCZCGQ11LM"})) return put_enum("monitoring_mode", {"undirected", "left_right"}, 0);
+            break;
+        case 105:
+            if (model_in(model, {"RTCGQ13LM"})) return put_enum("motion_sensitivity", {"low", "medium", "high"}, 1);
+            if (model_in(model, {"RTCZCGQ11LM"})) return put_enum("approach_distance", {"far", "medium", "near"}, 0);
+            if (model_in(model, {"RTCGQ14LM"})) return put_int("detection_interval", n);
+            break;
+        case 106:
+            if (model_in(model, {"RTCGQ14LM"})) return put_enum("motion_sensitivity", {"low", "medium", "high"}, 1);
+            break;
+        case 107:
+            if (model_in(model, {"RTCGQ14LM"})) return put_bool("trigger_indicator", n == 1);
+            break;
+        case 155:
+            if (heartbeat && model_in(model, {"CTP-R01"}))
+                return put_enum("operation_mode", {"action_mode", "scene_mode"}, 0);
+            break;
+        default:
+            break;
+    }
+    return false;
+}
+
 }  // namespace
 
 bool fz_lumi_basic(const DecodedMessage& msg,
@@ -109,6 +197,10 @@ bool fz_lumi_basic(const DecodedMessage& msg,
         const auto& kv = tlv.items[i];
 
         if (const char* rk = relay_state_key(def.model, kv.key); rk && put_relay_state(rk, kv.value, out)) {
+            emitted_anything = true;
+            continue;
+        }
+        if (lumi_model_tag(def.model, kv.key, kv.value, false, out)) {
             emitted_anything = true;
             continue;
         }
@@ -469,6 +561,12 @@ extern const FzConverter kFzLumiSwitchActionLCR   = lumi_switch_action_converter
 extern const FzConverter kFzLumiSwitchActionT1    = lumi_switch_action_converter(&kMapT1);
 extern const FzConverter kFzLumiSwitchActionT1LR  = lumi_switch_action_converter(&kMapT1LR);
 extern const FzConverter kFzLumiSwitchActionT1LCR = lumi_switch_action_converter(&kMapT1LCR);
+
+namespace {
+constexpr LumiButton kButtonsLRB[] = {{1, "left"}, {2, "right"}, {3, "both"}};
+constexpr LumiButtons kMapLRB{kButtonsLRB, sizeof(kButtonsLRB) / sizeof(kButtonsLRB[0]), nullptr, true};
+}  // namespace
+extern const FzConverter kFzLumiSwitchActionLRB = lumi_switch_action_converter(&kMapLRB);
 
 // z2m lumiAction (see the header).
 namespace {
@@ -859,6 +957,81 @@ bool fz_lumi_action_opple(const DecodedMessage& msg,
     return true;
 }
 
+// ── Opple remotes in command mode ────────────────────────────────────
+namespace {
+constexpr std::size_t kOppleHeldSlot = 1;   // DeviceRuntimeState::scratch: held button, 0 = none
+
+bool opple_put(RuntimeContext& ctx, unsigned button, const char* what, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    char b[24];
+    const int n = std::snprintf(b, sizeof(b), "button_%u_%s", button, what);
+    Value a{}; a.type = ValueType::StringRef; a.str = ctx.alloc_str(b, static_cast<std::size_t>(n));
+    return a.str && out.put("action", a);
+}
+bool opple_hold(RuntimeContext& ctx, unsigned button, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (auto* st = ctx.device_state()) {
+        st->scratch[kOppleHeldSlot] = static_cast<std::uint8_t>(button);
+        st->hold_start_ms = ctx.now();
+    }
+    return opple_put(ctx, button, "hold", out);
+}
+bool opple_release(RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    auto* st = ctx.device_state();
+    if (!st || !st->scratch[kOppleHeldSlot]) return false;
+    Value d{}; d.type = ValueType::Uint; d.u = ctx.now() - st->hold_start_ms;
+    out.put("action_duration", d);
+    return opple_put(ctx, st->scratch[kOppleHeldSlot], "release", out);
+}
+
+bool fz_lumi_opple_command(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                           RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto& b = msg.raw_body;
+    const std::uint8_t mode = b.empty() ? 0 : b[0];
+    const std::string_view cluster = msg.cluster ? msg.cluster : "";
+    if (cluster == "genOnOff") {
+        if (msg.command_id == 0x01) return opple_put(ctx, 2, "single", out);
+        if (msg.command_id == 0x00) return opple_put(ctx, 1, "single", out);
+        return false;
+    }
+    if (cluster == "genLevelCtrl") {
+        if (msg.command_id == 0x02 && !b.empty()) return opple_put(ctx, mode == 0 ? 4 : 3, "single", out);
+        if (msg.command_id == 0x01 && !b.empty()) return opple_hold(ctx, mode == 0 ? 4 : 3, out);
+        if (msg.command_id == 0x03) return opple_release(ctx, out);
+        return false;
+    }
+    if (b.empty()) return false;
+    if (msg.command_id == 0x4C) {   // stepColorTemp
+        if (self.user_config) return opple_put(ctx, mode == 1 ? 3 : 4, "double", out);
+        return opple_put(ctx, mode == 1 ? 5 : 6, "single", out);
+    }
+    if (msg.command_id == 0x4B) {   // moveColorTemp
+        if (mode == 0) return opple_release(ctx, out);
+        return opple_hold(ctx, mode == 3 ? 6 : 5, out);
+    }
+    return false;
+}
+
+constexpr bool kOpple12 = true;
+constexpr FzConverter opple_command_fz(const char* cluster, const void* opts) {
+    return FzConverter{
+        .family            = FrameFamily::Zcl,
+        .cluster           = cluster,
+        .type_mask         = type_bit(MessageType::Command),
+        .command_id        = WILDCARD_CMD_ID,
+        .attr_id           = WILDCARD_ATTR_ID,
+        .endpoint          = WILDCARD_ENDPOINT,
+        .frame_flags_mask  = 0,
+        .frame_flags_value = 0,
+        .direction         = Direction::ClientToServer,
+        .fn                = { .zcl_fn = fz_lumi_opple_command },
+        .user_config       = opts,
+    };
+}
+}  // namespace
+extern const FzConverter kFzLumiOppleOnOff   = opple_command_fz("genOnOff", nullptr);
+extern const FzConverter kFzLumiOppleLevel   = opple_command_fz("genLevelCtrl", nullptr);
+extern const FzConverter kFzLumiOppleColor   = opple_command_fz("lightingColorCtrl", nullptr);
+extern const FzConverter kFzLumiOppleColor12 = opple_command_fz("lightingColorCtrl", &kOpple12);
+
 // ── lumi_power_analog — z2m `lumi_power` ──────────────────────────
 //
 // `kFzLumiPower` (above in this file — pre-existing) decodes the
@@ -1218,7 +1391,11 @@ bool tz_lumi_setting(std::string_view key, const Value& input, const TzConverter
     const auto* s = static_cast<const LumiSetting*>(self.user_config);
     if (!s) return false;
     Value v = input;
-    if (s->kind == LumiSettingKind::Binary) {
+    if (s->kind == LumiSettingKind::Command) {
+        v = Value{};
+        v.type = ValueType::Uint;
+        v.u = s->on;
+    } else if (s->kind == LumiSettingKind::Binary) {
         bool b = false;
         if (input.type == ValueType::Bool) b = input.b;
         else if (input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "ON") == 0) b = true;
@@ -1230,55 +1407,77 @@ bool tz_lumi_setting(std::string_view key, const Value& input, const TzConverter
     } else if (s->kind == LumiSettingKind::Enum && input.type != ValueType::StringRef) {
         return false;
     }
-    const ::zhc::generic::ZclWriteSpec spec{nullptr, s->attr_id, s->attr_type, 0x115F, s->lookup, s->lookup_count};
+    const ::zhc::generic::ZclWriteSpec spec{nullptr, s->attr_id, s->attr_type, 0x115F, s->lookup, s->lookup_count,
+                                            0, s->kind == LumiSettingKind::Numeric ? s->scale : std::int32_t{1}};
     TzConverter t = self;
     t.user_config = &spec;
     return ::zhc::generic::tz_zcl_write_attr(key, v, t, def, ctx, out_frame, out_size);
 }
 
 namespace {
-bool fz_lumi_setting_read(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition& def,
+// One setting's report, decoded into `out` as the setting says.
+bool lumi_setting_value(const LumiSetting& s, const Value& v, Value& o) {
+    if (s.kind == LumiSettingKind::Command) return false;
+    if (s.kind == LumiSettingKind::Numeric) {
+        if (s.scale <= 1) { o = v; return true; }
+        double d = 0;
+        if (v.type == ValueType::Uint)       d = static_cast<double>(v.u);
+        else if (v.type == ValueType::Int)   d = static_cast<double>(v.i);
+        else if (v.type == ValueType::Float) d = v.f;
+        else return false;
+        o = Value{};
+        o.type = ValueType::Float;
+        o.f = static_cast<float>(d / s.scale);
+        return true;
+    }
+    std::uint64_t n = 0;
+    if (v.type == ValueType::Bool)      n = v.b ? 1 : 0;   // herdsman reads 0x10 as a number
+    else if (v.type == ValueType::Uint) n = v.u;
+    else return false;
+    o = Value{};
+    if (s.kind == LumiSettingKind::Binary) {
+        if (s.strict && n != s.on && n != s.off) return false;
+        o.type = ValueType::Bool;
+        o.b    = n == s.on;
+        return true;
+    }
+    for (std::uint8_t k = 0; k < s.lookup_count; ++k) {
+        if (s.lookup[k].value != n) continue;
+        o.type = ValueType::StringRef;
+        o.str  = s.lookup[k].label;
+        return true;
+    }
+    return false;
+}
+
+bool put_setting(const char* key, const LumiSetting& s, const DecodedMessage& msg,
+                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    char id[8];
+    std::snprintf(id, sizeof(id), "%u", static_cast<unsigned>(s.attr_id));
+    const Value* v = msg.payload.find(id);
+    Value o{};
+    return v && lumi_setting_value(s, *v, o) && out.put(key, o);
+}
+
+constexpr ::zhc::generic::ZclWriteLookup kClickModeLut[] = {{"fast", 1}, {"multi", 2}};
+constexpr ::zhc::generic::ZclWriteLookup kSwitchTypeLut[] = {{"toggle", 1}, {"momentary", 2}};
+}  // namespace
+
+bool fz_lumi_setting_read(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
                           RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool any = false;
     for (std::uint8_t i = 0; i < def.to_zigbee_count; ++i) {
         const TzConverter* t = def.to_zigbee[i];
         if (!t || t->fn != &tz_lumi_setting || !t->user_config) continue;
         if (t->endpoint && t->endpoint != msg.src_endpoint) continue;
-        const auto* s = static_cast<const LumiSetting*>(t->user_config);
-        char id[8];
-        std::snprintf(id, sizeof(id), "%u", static_cast<unsigned>(s->attr_id));
-        const Value* v = msg.payload.find(id);
-        if (!v) continue;
-        if (s->kind == LumiSettingKind::Numeric) {
-            out.put(t->key, *v);
-            any = true;
-            continue;
-        }
-        std::uint64_t n = 0;
-        if (v->type == ValueType::Bool)      n = v->b ? 1 : 0;   // herdsman reads 0x10 as a number
-        else if (v->type == ValueType::Uint) n = v->u;
-        else continue;
-        Value o{};
-        if (s->kind == LumiSettingKind::Binary) {
-            o.type = ValueType::Bool;
-            o.b    = n == s->on;
-        } else if (s->kind == LumiSettingKind::Enum) {
-            const char* label = nullptr;
-            for (std::uint8_t k = 0; k < s->lookup_count && !label; ++k)
-                if (s->lookup[k].value == n) label = s->lookup[k].label;
-            if (!label) continue;
-            o.type = ValueType::StringRef;
-            o.str  = label;
-        }
-        out.put(t->key, o);
-        any = true;
+        if (put_setting(t->key, *static_cast<const LumiSetting*>(t->user_config), msg, out)) any = true;
+    }
+    if (const auto* reads = static_cast<const LumiStateReads*>(self.user_config)) {
+        for (std::uint8_t i = 0; i < reads->count; ++i)
+            if (put_setting(reads->entries[i].key, *reads->entries[i].setting, msg, out)) any = true;
     }
     return any;
 }
-
-constexpr ::zhc::generic::ZclWriteLookup kClickModeLut[] = {{"fast", 1}, {"multi", 2}};
-constexpr ::zhc::generic::ZclWriteLookup kSwitchTypeLut[] = {{"toggle", 1}, {"momentary", 2}};
-}  // namespace
 
 extern const FzConverter kFzLumiSettingRead{
     .family            = FrameFamily::Zcl,
@@ -1313,6 +1512,351 @@ extern const TzConverter kTzLumiLedIndicator = lumi_setting_tz("led_indicator", 
 extern const LumiSetting kLumiSettingSwitchType{0x000A, 0x20, LumiSettingKind::Enum, 1, 0, kSwitchTypeLut,
                                                 sizeof(kSwitchTypeLut) / sizeof(kSwitchTypeLut[0])};
 extern const TzConverter kTzLumiSwitchType = lumi_setting_tz("switch_type", &kLumiSettingSwitchType);
+extern const TzConverter kTzLumiMultiClick = lumi_setting_tz("multi_click", &kLumiSettingMultiClick);
+
+// The sensors', dimmers' and presence sensors' settings (see the header).
+namespace {
+constexpr ::zhc::generic::ZclWriteLookup kSensitivityLut[] = {{"low", 1}, {"medium", 2}, {"high", 3}};
+constexpr ::zhc::generic::ZclWriteLookup kPhaseLut[] = {{"forward", 0}, {"reverse", 1}};
+constexpr ::zhc::generic::ZclWriteLookup kRotationSensitivityLut[] = {{"low", 720}, {"medium", 360}, {"high", 180}};
+constexpr ::zhc::generic::ZclWriteLookup kSamplingLut[] = {
+    {"off", 0}, {"low", 1}, {"medium", 2}, {"high", 3}, {"custom", 4}};
+constexpr ::zhc::generic::ZclWriteLookup kReportModeLut[] = {
+    {"threshold", 1}, {"reporting interval", 2}, {"threshold and interval", 3}};
+template <std::size_t N>
+constexpr LumiSetting lumi_enum(std::uint16_t attr, std::uint8_t type, const ::zhc::generic::ZclWriteLookup (&lut)[N]) {
+    return LumiSetting{attr, type, LumiSettingKind::Enum, 1, 0, lut, static_cast<std::uint8_t>(N)};
+}
+constexpr LumiSetting lumi_numeric(std::uint16_t attr, std::uint8_t type, std::uint16_t scale = 1) {
+    return LumiSetting{attr, type, LumiSettingKind::Numeric, 1, 0, nullptr, 0, scale};
+}
+constexpr LumiSetting kDetectionInterval = lumi_numeric(0x0102, 0x20);
+constexpr LumiSetting kDetectionPeriod   = lumi_numeric(0x0000, 0x21);
+constexpr LumiSetting kTriggerIndicator{0x0152, 0x20, LumiSettingKind::Binary};
+constexpr LumiSetting kSwitchClickMode   = lumi_enum(0x0125, 0x20, kClickModeLut);
+constexpr LumiSetting kPhase             = lumi_enum(0x030A, 0x20, kPhaseLut);
+constexpr LumiSetting kMinBrightness     = lumi_numeric(0x0515, 0x20);
+constexpr LumiSetting kMaxBrightness     = lumi_numeric(0x0516, 0x20);
+constexpr LumiSetting kRotationSensitivity = lumi_enum(0x0234, 0x21, kRotationSensitivityLut);
+constexpr LumiSetting kAiInterference{0x015E, 0x20, LumiSettingKind::Binary};
+constexpr LumiSetting kAiAdaptive{0x015D, 0x20, LumiSettingKind::Binary};
+constexpr LumiSetting kSpatialLearning{0x0157, 0x20, LumiSettingKind::Command, 1};
+constexpr LumiSetting kRestartDevice{0x00E8, 0x10, LumiSettingKind::Command, 0};
+constexpr LumiSetting kTrackTargetDistance{0x0198, 0x20, LumiSettingKind::Command, 1};
+constexpr LumiSetting kAbsenceDelayTimer       = lumi_numeric(0x0197, 0x23);
+constexpr LumiSetting kTempHumSampling         = lumi_enum(0x0170, 0x20, kSamplingLut);
+constexpr LumiSetting kTempHumSamplingPeriod   = lumi_numeric(0x0162, 0x23, 1000);
+constexpr LumiSetting kTempReportingInterval   = lumi_numeric(0x0163, 0x23, 1000);
+constexpr LumiSetting kTempReportingThreshold  = lumi_numeric(0x0164, 0x21, 100);
+constexpr LumiSetting kTempReportingMode       = lumi_enum(0x0165, 0x20, kReportModeLut);
+constexpr LumiSetting kHumReportingInterval    = lumi_numeric(0x016A, 0x23, 1000);
+constexpr LumiSetting kHumReportingThreshold   = lumi_numeric(0x016B, 0x21, 100);
+constexpr LumiSetting kHumReportMode           = lumi_enum(0x016C, 0x20, kReportModeLut);
+constexpr LumiSetting kLightSampling           = lumi_enum(0x0192, 0x20, kSamplingLut);
+constexpr LumiSetting kLightSamplingPeriod     = lumi_numeric(0x0193, 0x23, 1000);
+constexpr LumiSetting kLightReportingInterval  = lumi_numeric(0x0194, 0x23, 1000);
+constexpr LumiSetting kLightReportingThreshold = lumi_numeric(0x0195, 0x21, 100);
+constexpr LumiSetting kLightReportMode         = lumi_enum(0x0196, 0x20, kReportModeLut);
+}  // namespace
+extern const LumiSetting kLumiSettingMotionSensitivity = lumi_enum(0x010C, 0x20, kSensitivityLut);
+extern const LumiSetting kLumiSettingPresence{0x0142, 0x20, LumiSettingKind::Binary};
+extern const LumiSetting kLumiSettingTargetDistance = lumi_numeric(0x015F, 0x23, 100);
+extern const TzConverter kTzLumiDetectionInterval   = lumi_setting_tz("detection_interval", &kDetectionInterval);
+extern const TzConverter kTzLumiDetectionPeriod     = lumi_setting_tz("detection_period", &kDetectionPeriod);
+extern const TzConverter kTzLumiMotionSensitivity   = lumi_setting_tz("motion_sensitivity", &kLumiSettingMotionSensitivity);
+extern const TzConverter kTzLumiTriggerIndicator    = lumi_setting_tz("trigger_indicator", &kTriggerIndicator);
+extern const TzConverter kTzLumiSwitchClickMode     = lumi_setting_tz("click_mode", &kSwitchClickMode);
+extern const TzConverter kTzLumiPhase               = lumi_setting_tz("phase", &kPhase);
+extern const TzConverter kTzLumiMinBrightness       = lumi_setting_tz("min_brightness", &kMinBrightness);
+extern const TzConverter kTzLumiMaxBrightness       = lumi_setting_tz("max_brightness", &kMaxBrightness);
+extern const TzConverter kTzLumiRotationSensitivity = lumi_setting_tz("sensitivity", &kRotationSensitivity);
+extern const TzConverter kTzLumiAiInterference =
+    lumi_setting_tz("ai_interference_source_selfidentification", &kAiInterference);
+extern const TzConverter kTzLumiAiAdaptiveSensitivity = lumi_setting_tz("ai_sensitivity_adaptive", &kAiAdaptive);
+extern const TzConverter kTzLumiSpatialLearning     = lumi_setting_tz("spatial_learning", &kSpatialLearning);
+extern const TzConverter kTzLumiRestartDevice       = lumi_setting_tz("restart_device", &kRestartDevice);
+extern const TzConverter kTzLumiTrackTargetDistance = lumi_setting_tz("track_target_distance", &kTrackTargetDistance);
+extern const TzConverter kTzLumiAbsenceDelayTimer   = lumi_setting_tz("absence_delay_timer", &kAbsenceDelayTimer);
+extern const TzConverter kTzLumiTempHumSampling     = lumi_setting_tz("temp_and_humidity_sampling", &kTempHumSampling);
+extern const TzConverter kTzLumiTempHumSamplingPeriod =
+    lumi_setting_tz("temp_and_humidity_sampling_period", &kTempHumSamplingPeriod);
+extern const TzConverter kTzLumiTempReportingInterval = lumi_setting_tz("temp_reporting_interval", &kTempReportingInterval);
+extern const TzConverter kTzLumiTempReportingThreshold =
+    lumi_setting_tz("temp_reporting_threshold", &kTempReportingThreshold);
+extern const TzConverter kTzLumiTempReportingMode   = lumi_setting_tz("temp_reporting_mode", &kTempReportingMode);
+extern const TzConverter kTzLumiHumidityReportingInterval =
+    lumi_setting_tz("humidity_reporting_interval", &kHumReportingInterval);
+extern const TzConverter kTzLumiHumidityReportingThreshold =
+    lumi_setting_tz("humidity_reporting_threshold", &kHumReportingThreshold);
+extern const TzConverter kTzLumiHumidityReportMode  = lumi_setting_tz("humidity_report_mode", &kHumReportMode);
+extern const TzConverter kTzLumiLightSampling       = lumi_setting_tz("light_sampling", &kLightSampling);
+extern const TzConverter kTzLumiLightSamplingPeriod = lumi_setting_tz("light_sampling_period", &kLightSamplingPeriod);
+extern const TzConverter kTzLumiLightReportingInterval =
+    lumi_setting_tz("light_reporting_interval", &kLightReportingInterval);
+extern const TzConverter kTzLumiLightReportingThreshold =
+    lumi_setting_tz("light_reporting_threshold", &kLightReportingThreshold);
+extern const TzConverter kTzLumiLightReportMode     = lumi_setting_tz("light_report_mode", &kLightReportMode);
+
+// ── lumiLedDisabledNightTime: 0x023E u32 (0xMMHHmmhh) ──────────────────
+namespace {
+constexpr std::uint16_t kLedNightAttr = 0x023E;
+
+// "H:MM" / "HH:MM" → minutes; -1 when it is not a time z2m's parseTime takes.
+int lumi_parse_time(const char* s) {
+    if (!s) return -1;
+    while (*s == ' ') ++s;
+    int h = 0, m = 0, hd = 0, md = 0;
+    for (; *s >= '0' && *s <= '9'; ++s, ++hd) h = h * 10 + (*s - '0');
+    if (*s++ != ':') return -1;
+    for (; *s >= '0' && *s <= '9'; ++s, ++md) m = m * 10 + (*s - '0');
+    while (*s == ' ') ++s;
+    if (*s || hd < 1 || hd > 2 || md < 1 || md > 2 || h > 23 || m > 59) return -1;
+    return h * 60 + m;
+}
+
+bool fz_lumi_led_night_time(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+                            RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("574");   // 0x023E
+    if (!v || v->type != ValueType::Uint) return false;
+    const std::uint32_t raw = static_cast<std::uint32_t>(v->u);
+    const unsigned sh = raw & 0xFF, sm = (raw >> 8) & 0xFF, eh = (raw >> 16) & 0xFF, em = raw >> 24;
+    const bool ok = sh <= 23 && sm <= 59 && eh <= 23 && em <= 59;
+    char b[6];
+    Value s{}; s.type = ValueType::StringRef;
+    std::snprintf(b, sizeof(b), "%02u:%02u", sh % 100, sm % 100);
+    s.str = ok ? ctx.alloc_str(b, 5) : "--:--";
+    Value e{}; e.type = ValueType::StringRef;
+    std::snprintf(b, sizeof(b), "%02u:%02u", eh % 100, em % 100);
+    e.str = ok ? ctx.alloc_str(b, 5) : "--:--";
+    if (!s.str || !e.str) return false;
+    Value r{}; r.type = ValueType::Uint; r.u = raw;
+    out.put("schedule_start_time", s);
+    out.put("schedule_end_time", e);
+    out.put("schedule_time_raw", r);
+    return true;
+}
+
+// Writes both ends: the converter's key from the input, the other from the state.
+bool tz_lumi_led_night_time(std::string_view key, const Value& input, const TzConverter& self,
+                            const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
+                            std::size_t& out_size) {
+    if (input.type != ValueType::StringRef) return false;
+    const bool start = key == "schedule_start_time";
+    char other[48];
+    const char* other_key = start ? "schedule_end_time" : "schedule_start_time";
+    const bool known = ctx.state_text && ctx.state_text(ctx.device_index, other_key, other, sizeof(other));
+    const int mine = lumi_parse_time(input.str);
+    int theirs = known ? lumi_parse_time(other) : 0;
+    if (mine < 0) return false;
+    if (theirs < 0) theirs = 0;   // "--:--" in the state: as z2m's parse of it would not, take 00:00
+    const int s = start ? mine : theirs, e = start ? theirs : mine;
+    Value v{};
+    v.type = ValueType::Uint;
+    v.u = static_cast<std::uint32_t>(s / 60) | (static_cast<std::uint32_t>(s % 60) << 8) |
+          (static_cast<std::uint32_t>(e / 60) << 16) | (static_cast<std::uint32_t>(e % 60) << 24);
+    const ::zhc::generic::ZclWriteSpec spec{nullptr, kLedNightAttr, 0x23, 0x115F, nullptr, 0};
+    TzConverter t = self;
+    t.user_config = &spec;
+    return ::zhc::generic::tz_zcl_write_attr(key, v, t, def, ctx, out_frame, out_size);
+}
+
+constexpr TzConverter lumi_led_night_tz(const char* key) {
+    return TzConverter{
+        .key = key, .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
+        .fn = &tz_lumi_led_night_time, .user_config = nullptr,
+    };
+}
+}  // namespace
+extern const FzConverter kFzLumiLedNightTime{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "manuSpecificLumi",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_lumi_led_night_time },
+    .user_config       = nullptr,
+};
+extern const TzConverter kTzLumiLedNightStart = lumi_led_night_tz("schedule_start_time");
+extern const TzConverter kTzLumiLedNightEnd   = lumi_led_night_tz("schedule_end_time");
+
+// ── fp300DetectionRange / fp310DetectionRange: 0x019A octet string ────
+namespace {
+constexpr std::uint32_t kRangePrefixDefault = 0x0300;
+constexpr std::uint8_t  kRangeBands = 24;
+
+bool fz_lumi_detection_range(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                             RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* o = static_cast<const LumiDetectionRangeOpts*>(self.user_config);
+    const Value* v = msg.payload.find("410");   // 0x019A
+    if (!o || !v || v->type != ValueType::BytesRef || v->bytes.empty()) return false;
+    const auto& b = v->bytes;
+    // z2m readUIntLE(2, 3) / readUIntLE(0, 2): a shorter buffer throws there.
+    if (b.size() < 5) return false;
+    const std::uint32_t mask = b[2] | (std::uint32_t{b[3]} << 8) | (std::uint32_t{b[4]} << 16);
+    Value r{};
+    if (o->zones) {   // 1 zone = 0.25 m, as many zones as the mask has bits up to its highest
+        unsigned zones = 0;
+        for (std::uint32_t m = mask; m; m >>= 1) ++zones;
+        r.type = ValueType::Float;
+        r.f = static_cast<float>(zones) * 0.25f;
+        return out.put("detection_range", r);
+    }
+    r.type = ValueType::Uint;
+    r.u = mask;
+    Value p{};
+    p.type = ValueType::Uint;
+    p.u = b[0] | (std::uint32_t{b[1]} << 8);
+    out.put("detection_range_prefix", p);
+    return out.put("detection_range", r);
+}
+
+// A number the host kept for `key` (z2m's meta.state), or `fallback`.
+std::uint32_t state_number(RuntimeContext& ctx, const char* key, std::uint32_t fallback) {
+    char b[24];
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, b, sizeof(b))) return fallback;
+    b[sizeof(b) - 1] = '\0';
+    char* end = nullptr;
+    const unsigned long n = std::strtoul(b, &end, 10);
+    return end != b && *end == '\0' ? static_cast<std::uint32_t>(n) : fallback;
+}
+
+bool number_of(const Value& v, double& d) {
+    if (v.type == ValueType::Uint)       d = static_cast<double>(v.u);
+    else if (v.type == ValueType::Int)   d = static_cast<double>(v.i);
+    else if (v.type == ValueType::Float) d = v.f;
+    else return false;
+    return d == d;
+}
+
+bool tz_lumi_detection_range(std::string_view key, const Value& input, const TzConverter& self,
+                             const PreparedDefinition&, RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
+                             std::size_t& out_size) {
+    const auto* o = static_cast<const LumiDetectionRangeOpts*>(self.user_config);
+    if (!o) return false;
+    std::uint32_t prefix = kRangePrefixDefault, mask = 0;
+    double d = 0;
+    if (key == "detection_range") {
+        if (!number_of(input, d)) return false;
+        if (o->zones) {
+            const double metres = d < 0 ? 0 : d > 6 ? 6 : d;
+            const unsigned zones = static_cast<unsigned>(std::floor(metres / 0.25 + 0.5));
+            mask = zones ? (1u << zones) - 1 : 0;
+        } else {
+            if (d < 0 || d > 0xFFFFFF) return false;
+            mask = static_cast<std::uint32_t>(d);
+        }
+    } else if (!o->zones && key.size() > 16 && key.substr(0, 16) == "detection_range_") {
+        // detection_range_<n>: band n of the stored range.
+        unsigned band = 0;
+        for (char c : key.substr(16)) {
+            if (c < '0' || c > '9') return false;
+            band = band * 10 + static_cast<unsigned>(c - '0');
+        }
+        if (band >= kRangeBands) return false;
+        bool on = false;
+        if (input.type == ValueType::Bool) on = input.b;
+        else if (input.type == ValueType::StringRef && input.str) on = std::strcmp(input.str, "ON") == 0;
+        else return false;
+        mask = state_number(ctx, "detection_range", 0) & 0xFFFFFF;
+        mask = on ? (mask | (1u << band)) : (mask & ~(1u << band));
+    } else {
+        return false;
+    }
+    if (!o->zones) prefix = state_number(ctx, "detection_range_prefix", kRangePrefixDefault) & 0xFFFF;
+    // fc · manu · tsn · writeAttributes · 0x019A · octet string(5)
+    const std::uint8_t frame[] = {0x14, 0x5F, 0x11, 0x00, 0x02, 0x9A, 0x01, 0x41, 0x05,
+                                  static_cast<std::uint8_t>(prefix & 0xFF), static_cast<std::uint8_t>(prefix >> 8),
+                                  static_cast<std::uint8_t>(mask & 0xFF), static_cast<std::uint8_t>((mask >> 8) & 0xFF),
+                                  static_cast<std::uint8_t>((mask >> 16) & 0xFF)};
+    if (out_frame.size() < sizeof(frame)) return false;
+    std::memcpy(out_frame.data(), frame, sizeof(frame));
+    out_size = sizeof(frame);
+    return true;
+}
+
+constexpr LumiDetectionRangeOpts kRangeFp300{false};
+constexpr LumiDetectionRangeOpts kRangeFp310{true};
+constexpr FzConverter lumi_detection_range_fz(const LumiDetectionRangeOpts* o) {
+    return FzConverter{
+        .family            = FrameFamily::Zcl,
+        .cluster           = "manuSpecificLumi",
+        .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+        .command_id        = WILDCARD_CMD_ID,
+        .attr_id           = WILDCARD_ATTR_ID,
+        .endpoint          = WILDCARD_ENDPOINT,
+        .frame_flags_mask  = 0,
+        .frame_flags_value = 0,
+        .direction         = Direction::ServerToClient,
+        .fn                = { .zcl_fn = fz_lumi_detection_range },
+        .user_config       = o,
+    };
+}
+}  // namespace
+extern const FzConverter kFzLumiFp300DetectionRange = lumi_detection_range_fz(&kRangeFp300);
+extern const FzConverter kFzLumiFp310DetectionRange = lumi_detection_range_fz(&kRangeFp310);
+// FP300: one converter for detection_range and every detection_range_<n> (no key = any key).
+extern const TzConverter kTzLumiFp300DetectionRange{
+    .key = nullptr, .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
+    .fn = &tz_lumi_detection_range, .user_config = &kRangeFp300,
+};
+extern const TzConverter kTzLumiFp310DetectionRange{
+    .key = "detection_range", .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
+    .fn = &tz_lumi_detection_range, .user_config = &kRangeFp310,
+};
+
+// ── lumi_occupancy_illuminance: 0x0112 = 65536 + lux ─────────────────
+namespace {
+bool fz_lumi_occupancy_illuminance(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+                                   RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("274");   // 0x0112 "illuminance"
+    if (!v || v->type != ValueType::Uint) return false;
+    Value occ{}; occ.type = ValueType::Bool; occ.b = true;
+    Value lux{}; lux.type = ValueType::Int;
+    lux.i = v->u > 130536 ? 0 : static_cast<std::int64_t>(v->u) - 65536;
+    out.put("occupancy", occ);
+    return out.put("illuminance", lux);
+}
+}  // namespace
+extern const FzConverter kFzLumiOccupancyIlluminance{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "manuSpecificLumi",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_lumi_occupancy_illuminance },
+    .user_config       = nullptr,
+};
+
+// ── lumi_sensitivity / lumi_selftest: ssIasZone 0xFFF1 (u32) ─────────
+namespace {
+constexpr ::zhc::generic::ZclWriteLookup kIasSensitivityLut[] = {
+    {"low", 0x04010000}, {"medium", 0x04020000}, {"high", 0x04030000}};
+constexpr ::zhc::generic::ZclWriteSpec kIasSensitivityWrite{
+    "sensitivity", 0xFFF1, 0x23, 0x115F, kIasSensitivityLut,
+    sizeof(kIasSensitivityLut) / sizeof(kIasSensitivityLut[0])};
+constexpr ::zhc::generic::ZclWriteSpec kIasSelftestWrite{"selftest", 0xFFF1, 0x23, 0x115F, nullptr, 0};
+bool tz_lumi_ias_selftest(std::string_view key, const Value&, const TzConverter& self, const PreparedDefinition& def,
+                          RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    Value v{}; v.type = ValueType::Uint; v.u = 0x03010000;
+    return ::zhc::generic::tz_zcl_write_attr(key, v, self, def, ctx, out, out_size);
+}
+}  // namespace
+extern const TzConverter kTzLumiIasSensitivity{
+    .key = "sensitivity", .cluster = "ssIasZone", .cluster_id = 0x0500, .command_id = 0x02,
+    .fn = &::zhc::generic::tz_zcl_write_attr, .user_config = &kIasSensitivityWrite,
+};
+extern const TzConverter kTzLumiIasSelftest{
+    .key = "selftest", .cluster = "ssIasZone", .cluster_id = 0x0500, .command_id = 0x02,
+    .fn = &tz_lumi_ias_selftest, .user_config = &kIasSelftestWrite,
+};
 
 // ── Aqara's own requests: "may I reset?" and "leave" ────────────────
 //
@@ -1386,9 +1930,9 @@ namespace {
 // The 0x00F7 tags the heartbeat reads, ascending. z2m walks the decoded struct
 // as a JS object, whose integer keys come out in ascending order; that decides
 // who wins when two tags feed one key (voltage: 150 after 1).
-constexpr std::uint8_t kHbTags[] = {1, 2, 3, 5, 23, 24, 100, 101, 102, 149, 150, 151, 152};
-constexpr const char* kHbKeys[] = {"1", "2", "3", "5", "23", "24",
-                                   "100", "101", "102", "149", "150", "151", "152"};
+constexpr std::uint8_t kHbTags[] = {1, 2, 3, 5, 6, 23, 24, 100, 101, 102, 103, 105, 106, 107, 149, 150, 151, 152, 155};
+constexpr const char* kHbKeys[] = {"1", "2", "3", "5", "6", "23", "24", "100", "101", "102", "103",
+                                   "105", "106", "107", "149", "150", "151", "152", "155"};
 static_assert(sizeof(kHbTags) == sizeof(kHbKeys) / sizeof(kHbKeys[0]));
 
 const char* hb_key(std::uint8_t tag) {
@@ -1560,6 +2104,11 @@ bool fz_lumi_heartbeat(const DecodedMessage& msg, const FzConverter& self,
             const char* rk = relay_state_key(model, t);
             const Value* v = rk ? tags.find(t) : nullptr;
             if (v && put_relay_state(rk, *v, out)) any = true;
+        }
+        // The sensors' per-model tags (lumi_model_tag).
+        for (std::size_t k = 0; k < sizeof(kHbTags); ++k) {
+            const Value* v = tags.find(kHbKeys[k]);
+            if (v && lumi_model_tag(model, kHbKeys[k], *v, true, out)) any = true;
         }
     }
     // z2m lumiBattery: a separate converter after lumi_specific, so it wins.
@@ -2138,12 +2687,14 @@ bool fz_lumi_contact(const DecodedMessage& msg,
     const Value* v = msg.payload.find("0");   // attr 0x0000
     if (!v) return false;
 
-    bool open;
-    if      (v->type == ValueType::Bool) open = !v->b;
-    else if (v->type == ValueType::Uint) open = v->u == 0;
+    // z2m lumi_contact: `contact: msg.data.onOff === 0` — the sensor reports 1
+    // when the door opens (the magnet leaves), 0 when it closes.
+    bool closed;
+    if      (v->type == ValueType::Bool) closed = !v->b;
+    else if (v->type == ValueType::Uint) closed = v->u == 0;
     else return false;
 
-    Value contact{}; contact.type = ValueType::Bool; contact.b = !open;
+    Value contact{}; contact.type = ValueType::Bool; contact.b = closed;
     out.put("contact", contact);
     return true;
 }

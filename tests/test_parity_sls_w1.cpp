@@ -909,7 +909,7 @@ bool same(const Value* v, const Value& w) {
     if (w.type == ValueType::Bool) return v->type == ValueType::Bool && v->b == w.b;
     const float f = v->type == ValueType::Uint ? float(v->u) : v->type == ValueType::Int ? float(v->i)
                   : v->type == ValueType::Float ? v->f : -1e9f;
-    return approx(f, float(w.u));
+    return approx(f, w.type == ValueType::Float ? w.f : float(w.u));
 }
 
 // A manuSpecificLumi setting (code 0x115F): its report from `ep` reads back as
@@ -1074,6 +1074,621 @@ void w1_t2_metering() {
     }
 }
 
+// ── W1-T3: Aqara/Xiaomi sensors and buttons (motion, FP1/FP1E/FP300/FP310,
+//    contact, water, gas, vibration, air, cube, wireless switches, KD-R01D,
+//    DS-K02D, JW lights, TH-S04D) ───────────────────────────────────────
+
+constexpr Access W = Access::Set;   // z2m access 2: set only
+
+// Every expose of the z2m oracle, per model. Left out, deferred: identify (the hub
+// has no genIdentify writer), RTCZCGQ11LM region_upsert / region_delete / zones /
+// region_id / configured_regions (a list-of-objects input and a z2m-side cache),
+// KD-R01D level_config (execute_if_off, on/off_transition_time: flattened in W3),
+// TH-S04D's W100 thermostat and external sensor (multi-frame PMTSD protocol) and
+// PS-S04D detection_range_composite (its detection_range_<n> are flat keys here).
+const Switch kDevicesT3[] = {
+    {"lumi.remote.cagl02", "CTP-R01", {{"battery", S}, {"voltage", S}, {"power_outage_count", S}, {"operation_mode", W}, {"side", S}, {"action_from_side", S}, {"action_angle", S}, {"action", S}}},
+    {"lumi.vibration.aq1", "DJT11LM", {{"battery", S}, {"device_temperature", S}, {"vibration", S}, {"strength", S}, {"sensitivity", SS}, {"angle_x", S}, {"angle_y", S}, {"angle_z", S}, {"x_axis", S}, {"y_axis", S}, {"z_axis", S}, {"voltage", S}, {"power_outage_count", S}, {"action", S}}},
+    {"lumi.vibration.agl01", "DJT12LM", {{"report_interval", W}, {"sensitivity_adjustment", W}, {"battery", S}, {"voltage", S}, {"action", S}}},
+    {"lumi.sen_ill.agl01", "GZCGQ11LM", {{"battery", S}, {"voltage", S}, {"detection_period", SS}, {"illuminance", S}}},
+    {"lumi.sensor_magnet.aq2", "MCCGQ11LM", {{"battery", S}, {"contact", S}, {"device_temperature", S}, {"voltage", S}, {"power_outage_count", S}, {"trigger_count", S}}},
+    {"lumi.magnet.ac01", "MCCGQ13LM", {{"contact", S}, {"tamper", S}, {"battery", S}, {"voltage", S}, {"detection_distance", SS}, {"action", S}}},
+    {"lumi.magnet.acn001", "MCCGQ14LM", {{"contact", S}, {"battery", S}, {"battery_low", S}, {"voltage", S}}},
+    {"lumi.motion.agl02", "RTCGQ12LM", {{"occupancy", S}, {"illuminance", S}, {"detection_interval", SS}, {"device_temperature", S}, {"battery", S}, {"voltage", S}, {"power_outage_count", S}}},
+    {"lumi.motion.agl04", "RTCGQ13LM", {{"occupancy", S}, {"motion_sensitivity", SS}, {"detection_interval", SS}, {"device_temperature", S}, {"battery", S}, {"voltage", S}, {"power_outage_count", S}}},
+    {"lumi.motion.ac02", "RTCGQ14LM", {{"occupancy", S}, {"illuminance", S}, {"motion_sensitivity", SS}, {"detection_interval", SS}, {"trigger_indicator", SS}, {"device_temperature", S}, {"battery", S}, {"voltage", S}}},
+    {"lumi.motion.acn001", "RTCGQ15LM", {{"occupancy", S}, {"illuminance", S}, {"detection_interval", SS}, {"device_temperature", S}, {"battery", S}, {"voltage", S}, {"power_outage_count", S}}},
+    {"lumi.motion.ac01", "RTCZCGQ11LM", {{"presence", S}, {"device_temperature", S}, {"power_outage_count", S}, {"presence_event", S}, {"monitoring_mode", SS}, {"approach_distance", SS}, {"motion_sensitivity", SS}, {"reset_nopresence_status", W}, {"action", S}}},
+    {"lumi.sensor_wleak.aq1", "SJCGQ11LM", {{"battery", S}, {"voltage", S}, {"device_temperature", S}, {"power_outage_count", S}, {"trigger_count", S}, {"water_leak", S}, {"battery_low", S}}},
+    {"lumi.flood.agl02", "SJCGQ12LM", {{"battery", S}, {"water_leak", S}, {"battery_low", S}, {"tamper", S}, {"voltage", S}}},
+    {"lumi.flood.acn001", "SJCGQ13LM", {{"water_leak", S}, {"battery", S}, {"battery_low", S}, {"voltage", S}, {"device_temperature", S}, {"power_outage_count", S}}},
+    {"lumi.remote.b286opcn01", "WXCJKG11LM", {{"battery", S}, {"voltage", S}, {"operation_mode", SS}, {"action", S}}},
+    {"lumi.remote.b486opcn01", "WXCJKG12LM", {{"battery", S}, {"voltage", S}, {"operation_mode", SS}, {"action", S}}},
+    {"lumi.remote.b686opcn01", "WXCJKG13LM", {{"battery", S}, {"voltage", S}, {"operation_mode", SS}, {"power_outage_count", S}, {"action", S}}},
+    {"lumi.remote.b18ac1", "WXKG14LM", {{"battery", S}, {"voltage", S}, {"click_mode", SS}, {"operation_mode", SS}, {"action", S}}},
+    {"lumi.remote.b28ac1", "WXKG15LM", {{"battery", S}, {"voltage", S}, {"click_mode", SS}, {"operation_mode", SS}, {"action", S}}},
+    {"lumi.remote.acn003", "WXKG16LM", {{"battery", S}, {"voltage", S}, {"click_mode", SS}, {"action", S}}},
+    {"lumi.remote.acn008", "WXKG21LM", {{"battery", S}, {"voltage", S}, {"click_mode", SS}, {"action", S}}},
+    {"lumi.remote.acn009", "WXKG22LM", {{"battery", S}, {"voltage", S}, {"click_mode", SS}, {"operation_mode", SS}, {"action", S}}},
+    {"lumi.airm.fhac01", "KQJCMB11LM", {{"temperature", S}, {"humidity", S}, {"pm25", S}, {"co2", S}}},
+    {"lumi.light.cwjwcn01", "JWSP001A", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_outage_memory", SS}}},
+    {"lumi.light.cwjwcn02", "JWDL001A", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_outage_memory", SS}}},
+    {"lumi.sensor_occupy.agl1", "FP1E", {{"device_temperature", S}, {"power_outage_count", S}, {"motion_sensitivity", SS}, {"presence", S}, {"movement", S}, {"target_distance", S}, {"detection_range", SS}, {"spatial_learning", W}, {"restart_device", W}, {"ai_interference_source_selfidentification", SS}, {"ai_sensitivity_adaptive", SS}}},
+    {"lumi.sensor_natgas", "JTQJ-BF-01LM/BW", {{"gas", S}, {"tamper", S}, {"sensitivity", SS}, {"gas_density", S}, {"selftest", W}}},
+    {"lumi.airmonitor.acn01", "VOCKQJK11LM", {{"device_temperature", S}, {"battery", S}, {"voltage", S}, {"air_quality", S}, {"voc", S}, {"temperature", S}, {"humidity", S}, {"display_unit", SS}}},
+    {"lumi.remote.acn004", "WXKG17LM", {{"battery", S}, {"voltage", S}, {"click_mode", SS}, {"action", S}}},
+    {"lumi.switch.aeu003", "DS-K02D/DS-K02E", {{"energy", S}, {"state", SS}, {"position", SS}, {"multi_click_top_wireless_button", SS}, {"multi_click_bottom_wireless_button", SS}, {"action", S}}},
+    {"lumi.switch.agl011", "KD-R01D", {{"device_temperature", S}, {"power", S}, {"energy", S}, {"voltage", S}, {"current", S}, {"led_indicator", SS}, {"flip_indicator_light", SS}, {"power_on_behavior", SS}, {"state", SS}, {"brightness", SS}, {"effect", W}, {"action_rotation_angle", S}, {"action_rotation_angle_speed", S}, {"action_rotation_percent", S}, {"action_rotation_percent_speed", S}, {"action_rotation_time", S}, {"action_rotation_button_state", S}, {"operation_mode", SS}, {"multi_click", SS}, {"mode_switch", SS}, {"event_mode", SS}, {"sensitivity", SS}, {"phase", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"action", S}}},
+    {"lumi.sensor_ht.agl001", "TH-S04D", {{"battery", S}, {"temperature", S}, {"humidity", S}, {"auto_hide_middle_line", SS}, {"high_temperature", SS}, {"low_temperature", SS}, {"high_humidity", SS}, {"low_humidity", SS}, {"sampling", SS}, {"period", SS}, {"temp_report_mode", SS}, {"temp_period", SS}, {"temp_threshold", SS}, {"humi_report_mode", SS}, {"humi_period", SS}, {"humi_threshold", SS}, {"action", S}}},
+    {"lumi.sensor_occupy.agl8", "PS-S04D", {{"power_outage_count", S}, {"motion_sensitivity", SS}, {"battery", S}, {"voltage", S}, {"presence", S}, {"pir_detection", S}, {"presence_detection_options", SS}, {"ai_interference_source_selfidentification", SS}, {"ai_sensitivity_adaptive", SS}, {"absence_delay_timer", SS}, {"pir_detection_interval", SS}, {"illuminance", S}, {"humidity", S}, {"temperature", S}, {"spatial_learning", W}, {"restart_device", W}, {"temp_and_humidity_sampling", SS}, {"temp_and_humidity_sampling_period", SS}, {"temp_reporting_interval", SS}, {"temp_reporting_threshold", SS}, {"temp_reporting_mode", SS}, {"humidity_reporting_interval", SS}, {"humidity_reporting_threshold", SS}, {"humidity_report_mode", SS}, {"light_sampling", SS}, {"light_sampling_period", SS}, {"light_reporting_interval", SS}, {"light_reporting_threshold", SS}, {"light_report_mode", SS}, {"track_target_distance", W}, {"target_distance", S}, {"detection_range", SS}, {"detection_range_0", W}, {"detection_range_1", W}, {"detection_range_2", W}, {"detection_range_3", W}, {"detection_range_4", W}, {"detection_range_5", W}, {"detection_range_6", W}, {"detection_range_7", W}, {"detection_range_8", W}, {"detection_range_9", W}, {"detection_range_10", W}, {"detection_range_11", W}, {"detection_range_12", W}, {"detection_range_13", W}, {"detection_range_14", W}, {"detection_range_15", W}, {"detection_range_16", W}, {"detection_range_17", W}, {"detection_range_18", W}, {"detection_range_19", W}, {"detection_range_20", W}, {"detection_range_21", W}, {"detection_range_22", W}, {"detection_range_23", W}, {"led_disabled_night", SS}, {"schedule_start_time", SS}, {"schedule_end_time", SS}}},
+    {"lumi.sensor_occupy.acn1", "FP310", {{"battery", S}, {"voltage", S}, {"presence", S}, {"illuminance", S}, {"humidity", S}, {"temperature", S}, {"presence_sensitivity", SS}, {"absence_delay_timer", SS}, {"spatial_learning", W}, {"restart_device", W}, {"ai_interference_source_selfidentification", SS}, {"ai_sensitivity_adaptive", SS}, {"temp_and_humidity_sampling", SS}, {"temp_and_humidity_sampling_period", SS}, {"temp_reporting_interval", SS}, {"temp_reporting_threshold", SS}, {"temp_reporting_mode", SS}, {"humidity_reporting_interval", SS}, {"humidity_reporting_threshold", SS}, {"humidity_report_mode", SS}, {"light_sampling", SS}, {"light_sampling_period", SS}, {"light_reporting_interval", SS}, {"light_reporting_threshold", SS}, {"light_report_mode", SS}, {"track_target_distance", W}, {"target_distance", S}, {"detection_range", SS}, {"led_disabled_night", SS}, {"schedule_start_time", SS}, {"schedule_end_time", SS}}},
+};
+
+void w1_t3_exposes() {
+    std::printf("W1-T3 exposes as the z2m oracle\n");
+    for (const Switch& s : kDevicesT3) {
+        const PreparedDefinition& d = def_for(s.zm, "LUMI");
+        if (!d.model || std::strcmp(d.model, s.model) != 0) {
+            std::printf("  %s -> %s\n", s.zm, d.model ? d.model : "none"); check(false, "W1-T3 model resolves"); continue;
+        }
+        for (const Ex& e : s.exposes) {
+            const Expose* x = find_expose(d, e.name);
+            if (!x || x->access != e.access) {
+                std::printf("  %s %s: %s\n", s.model, e.name, x ? "wrong access" : "missing");
+                check(false, "z2m expose present with z2m access");
+            }
+        }
+        // z2m's action is an enum.
+        const Expose* a = find_expose(d, "action");
+        if (a && (a->type != ExposeType::Enum || a->enum_count == 0)) {
+            std::printf("  %s action\n", s.model); check(false, "action is an enum with options");
+        }
+    }
+    // 0x0102 is z2m's detection_interval; the old detection_period name on the
+    // motion sensors was this attribute, and RTCGQ13LM / 15LM have no trigger indicator.
+    for (const char* zm : {"lumi.motion.agl04", "lumi.motion.ac02", "lumi.motion.acn001"})
+        check(!has_expose(def_for(zm, "LUMI"), "detection_period"), "motion sensor: 0x0102 is detection_interval");
+    check(!has_expose(def_for("lumi.motion.agl04", "LUMI"), "trigger_indicator") &&
+              !has_expose(def_for("lumi.motion.acn001", "LUMI"), "trigger_indicator") &&
+              !has_expose(def_for("lumi.motion.acn001", "LUMI"), "motion_sensitivity"),
+          "RTCGQ13LM / RTCGQ15LM expose only z2m's settings");
+    check(!has_expose(def_for("lumi.sensor_natgas", "LUMI"), "water_leak"), "the gas detector exposes no water_leak");
+    // z2m's enum types (motion_sensitivity was a binary).
+    const Expose* ms = find_expose(def_for("lumi.motion.agl04", "LUMI"), "motion_sensitivity");
+    check(ms && ms->type == ExposeType::Enum && has_option(ms, "high"), "RTCGQ13LM motion_sensitivity is an enum");
+}
+
+// `action` is `want` and one of the definition's action options.
+bool action_is(const PreparedDefinition& d, const DispatchResult& r, const char* want) {
+    return std::strcmp(r_action(r), want) == 0 && has_option(find_expose(d, "action"), want);
+}
+const Value kNone{};
+Value real(float f) { Value v{}; v.type = ValueType::Float; v.f = f; return v; }
+
+// A manuSpecificLumi setting (code 0x115F): a report of `attr` (`type`, value bytes
+// `val`, from endpoint 1) reads back as `key` = `want` (kNone: z2m reads nothing
+// back), and writing `in` (kNone: not writable) sends `attr` = `wire` of `type`.
+void t3_setting(const char* zm, const char* key, std::uint16_t attr, std::uint8_t type,
+                std::initializer_list<std::uint8_t> val, const Value& want, const Value& in, std::uint32_t wire) {
+    const PreparedDefinition& d = def_for(zm, "LUMI");
+    bool read = true, wrote = true;
+    if (want.type != ValueType::None) {
+        Report r(0x115F); r.raw(attr, type, val);
+        read = same(dispatch(d, 0xFCC0, 1, r.span()).merged.find(key), want);
+    }
+    if (in.type != ValueType::None) wrote = is_write(encode(d, key, in), 0xFCC0, attr, type, wire, 0x115F);
+    if (!read || !wrote) {
+        std::printf("  %s %s: read %d write %d\n", d.model, key, read, wrote);
+        check(false, "W1-T3 setting read back / written");
+    }
+}
+// A manuSpecificLumi state report (code 0x115F) from endpoint 1.
+DispatchResult t3_manu(const PreparedDefinition& d, std::uint16_t attr, std::uint8_t type,
+                       std::initializer_list<std::uint8_t> val) {
+    Report r(0x115F); r.raw(attr, type, val);
+    return dispatch(d, 0xFCC0, 1, r.span());
+}
+// The 0x00F7 heartbeat carrying `tags` (tag · type · value records).
+DispatchResult t3_heartbeat(const PreparedDefinition& d, std::initializer_list<std::uint8_t> tags) {
+    std::vector<std::uint8_t> body{static_cast<std::uint8_t>(tags.size())};
+    body.insert(body.end(), tags);
+    Report r(0x115F); r.v.insert(r.v.end(), {0xF7, 0x00, 0x41}); r.v.insert(r.v.end(), body.begin(), body.end());
+    return dispatch(d, 0xFCC0, 1, r.span());
+}
+// The genBasic 0xFF01 MI struct carrying `tags`.
+DispatchResult t3_mi(const PreparedDefinition& d, std::initializer_list<std::uint8_t> tags) {
+    Report r; r.v.insert(r.v.end(), {0x01, 0xFF, 0x42, static_cast<std::uint8_t>(tags.size())});
+    r.v.insert(r.v.end(), tags);
+    return dispatch(d, 0x0000, 1, r.span());
+}
+// ssIasZone zoneStatusChangeNotification carrying `status`.
+DispatchResult t3_zone(const PreparedDefinition& d, std::uint16_t status) {
+    const std::uint8_t b[] = {0x09, 0x01, 0x00, std::uint8_t(status & 0xFF), std::uint8_t(status >> 8),
+                              0x00, 0x01, 0x00, 0x00};
+    return dispatch(d, 0x0500, 1, std::span<const std::uint8_t>(b, sizeof(b)));
+}
+// A genMultistateInput presentValue press from `ep`.
+DispatchResult t3_press(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t raw) {
+    Report r; r.u16(0x0055, 0x21, raw);
+    return dispatch(d, 0x0012, ep, r.span());
+}
+
+// Motion sensors RTCGQ12-15LM: lumi_occupancy(_illuminance), lumi_specific, detection_interval.
+void w1_t3_motion() {
+    std::printf("W1-T3 motion sensors\n");
+    // lumi_occupancy_illuminance: 0xFCC0 0x0112 (u32) = 65536 + lux → occupancy + illuminance.
+    for (const char* zm : {"lumi.motion.agl02", "lumi.motion.ac02", "lumi.motion.acn001"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        const DispatchResult r = t3_manu(d, 0x0112, 0x23, {0x78, 0x00, 0x01, 0x00});   // 65656
+        const DispatchResult big = t3_manu(d, 0x0112, 0x23, {0xE9, 0xFD, 0x01, 0x00});  // 130537
+        const DispatchResult hb = t3_heartbeat(d, {0x65, 0x21, 0xC8, 0x00});               // tag 101 = 200
+        const DispatchResult hb0 = t3_heartbeat(d, {0x65, 0x21, 0xE9, 0xFD});              // 65001 -> 0
+        if (!r_bool(r, "occupancy", true) || !approx(r_float(r, "illuminance"), 120) ||
+            !approx(r_float(big, "illuminance"), 0) || !approx(r_float(hb, "illuminance"), 200) ||
+            !approx(r_float(hb0, "illuminance"), 0)) {
+            std::printf("  %s\n", d.model); check(false, "lumi illuminance (0x0112 / tag 101) -> occupancy + illuminance");
+        }
+    }
+    // RTCGQ13LM has no illuminance; tag 105 is its motion_sensitivity.
+    {
+        const PreparedDefinition& d = def_for("lumi.motion.agl04", "LUMI");
+        check(r_str(t3_heartbeat(d, {0x69, 0x20, 0x02}), "motion_sensitivity", "medium"),
+              "RTCGQ13LM tag 105 -> motion_sensitivity");
+        check(!t3_manu(d, 0x0112, 0x23, {0x78, 0x00, 0x01, 0x00}).merged.find("illuminance"),
+              "RTCGQ13LM: no illuminance");
+    }
+    // RTCGQ14LM tags 105 detection_interval, 106 motion_sensitivity, 107 trigger_indicator.
+    {
+        const DispatchResult r = t3_heartbeat(def_for("lumi.motion.ac02", "LUMI"),
+                                              {0x69, 0x20, 0x1E, 0x6A, 0x20, 0x03, 0x6B, 0x20, 0x01});
+        check(approx(r_float(r, "detection_interval"), 30) && r_str(r, "motion_sensitivity", "high") &&
+                  r_bool(r, "trigger_indicator", true),
+              "RTCGQ14LM tags 105 / 106 / 107");
+    }
+    // RTCGQ15LM tag 100 -> occupancy.
+    check(r_bool(t3_heartbeat(def_for("lumi.motion.acn001", "LUMI"), {0x64, 0x20, 0x01}), "occupancy", true),
+          "RTCGQ15LM tag 100 -> occupancy");
+    // detection_interval: 0x0102 u8 (lumi_detection_interval) on all four.
+    for (const char* zm : {"lumi.motion.agl02", "lumi.motion.agl04", "lumi.motion.ac02", "lumi.motion.acn001"})
+        t3_setting(zm, "detection_interval", 0x0102, 0x20, {0x3C}, num(60), num(30), 30);
+    // motion_sensitivity: 0x010C u8 {low 1, medium 2, high 3}.
+    for (const char* zm : {"lumi.motion.agl04", "lumi.motion.ac02"})
+        t3_setting(zm, "motion_sensitivity", 0x010C, 0x20, {0x03}, str("high"), str("low"), 1);
+    // trigger_indicator: 0x0152 u8, 1 = true.
+    t3_setting("lumi.motion.ac02", "trigger_indicator", 0x0152, 0x20, {0x01}, flag(true), flag(false), 0);
+}
+
+// FP1 (RTCZCGQ11LM), FP1E, FP300 (PS-S04D), FP310.
+void w1_t3_presence() {
+    std::printf("W1-T3 presence sensors\n");
+    // FP1: lumi_specific 0x0142 presence {0 false, 1 true, 255 null}, 0x0143 presence_event.
+    {
+        const PreparedDefinition& d = def_for("lumi.motion.ac01", "LUMI");
+        const DispatchResult on = t3_manu(d, 0x0142, 0x20, {0x01});
+        check(r_bool(on, "presence", true) && !on.merged.find("power_outage_count"),
+              "FP1 0x0142 -> presence (not power_outage_count)");
+        check(r_bool(t3_manu(d, 0x0142, 0x20, {0x00}), "presence", false), "FP1 0x0142 = 0 -> no presence");
+        check(!t3_manu(d, 0x0142, 0x20, {0xFF}).merged.find("presence"), "FP1 0x0142 = 255 -> nothing");
+        check(r_str(t3_manu(d, 0x0143, 0x20, {0x02}), "presence_event", "left_enter"), "FP1 0x0143 -> presence_event");
+        // lumi_presence_region_events: 0x0151 [region, event {1 enter, 2 leave, 4 occupied, 8 unoccupied}].
+        check(action_is(d, t3_manu(d, 0x0151, 0x41, {0x02, 0x03, 0x01}), "region_3_enter"), "FP1 region 3 enter");
+        check(action_is(d, t3_manu(d, 0x0151, 0x41, {0x02, 0x0A, 0x08}), "region_10_unoccupied"),
+              "FP1 region 10 unoccupied");
+        check(!t3_manu(d, 0x0151, 0x41, {0x02, 0x01, 0x03}).merged.find("action"), "FP1 unknown region event -> nothing");
+        // Heartbeat tags 101 presence, 103 monitoring_mode, 105 approach_distance.
+        const DispatchResult hb = t3_heartbeat(d, {0x65, 0x20, 0x01, 0x67, 0x20, 0x01, 0x69, 0x20, 0x02});
+        check(r_bool(hb, "presence", true) && r_str(hb, "monitoring_mode", "left_right") &&
+                  r_str(hb, "approach_distance", "near"),
+              "FP1 heartbeat tags 101 / 103 / 105");
+        t3_setting("lumi.motion.ac01", "monitoring_mode", 0x0144, 0x20, {0x00}, str("undirected"), str("left_right"), 1);
+        t3_setting("lumi.motion.ac01", "approach_distance", 0x0146, 0x20, {0x01}, str("medium"), str("near"), 2);
+        t3_setting("lumi.motion.ac01", "motion_sensitivity", 0x010C, 0x20, {0x02}, str("medium"), str("high"), 3);
+        t3_setting("lumi.motion.ac01", "reset_nopresence_status", 0x0157, 0x20, {}, kNone, str(""), 1);
+    }
+    // Other Lumi devices keep their own reading of 0x0142 (the contact family map).
+    check(r_float(t3_manu(def_for("lumi.magnet.acn002", "LUMI"), 0x0142, 0x21, {0x03, 0x00}), "power_outage_count") == 3,
+          "a contact sensor keeps 0x0142 -> power_outage_count");
+    // FP1E: fp1ePresence (binary: 1 true, else false), movement, target_distance (/100 m).
+    {
+        const PreparedDefinition& d = def_for("lumi.sensor_occupy.agl1", "LUMI");
+        check(r_bool(t3_manu(d, 0x0142, 0x20, {0x01}), "presence", true) &&
+                  r_bool(t3_manu(d, 0x0142, 0x20, {0xFF}), "presence", false),
+              "FP1E 0x0142 -> presence");
+        check(r_str(t3_manu(d, 0x0160, 0x20, {0x03}), "movement", "movement"), "FP1E 0x0160 -> movement");
+        check(approx(r_float(t3_manu(d, 0x015F, 0x23, {0x96, 0x00, 0x00, 0x00}), "target_distance"), 1.5f),
+              "FP1E 0x015F -> target_distance m");
+    }
+    t3_setting("lumi.sensor_occupy.agl1", "detection_range", 0x015B, 0x23, {0x2C, 0x01, 0x00, 0x00}, real(3.0f),
+               real(1.5f), 150);
+    t3_setting("lumi.sensor_occupy.agl1", "motion_sensitivity", 0x010C, 0x20, {0x01}, str("low"), str("medium"), 2);
+    for (const char* zm : {"lumi.sensor_occupy.agl1", "lumi.sensor_occupy.agl8", "lumi.sensor_occupy.acn1"}) {
+        t3_setting(zm, "ai_interference_source_selfidentification", 0x015E, 0x20, {0x01}, flag(true), str("ON"), 1);
+        t3_setting(zm, "ai_sensitivity_adaptive", 0x015D, 0x20, {0x00}, flag(false), flag(true), 1);
+        t3_setting(zm, "spatial_learning", 0x0157, 0x20, {}, kNone, str("Start Learning"), 1);
+        t3_setting(zm, "restart_device", 0x00E8, 0x10, {}, kNone, str("Restart Device"), 0);
+    }
+    // FP300 / FP310 shared settings (m.numeric scale, m.enumLookup).
+    for (const char* zm : {"lumi.sensor_occupy.agl8", "lumi.sensor_occupy.acn1"}) {
+        t3_setting(zm, "absence_delay_timer", 0x0197, 0x23, {0x1E, 0x00, 0x00, 0x00}, num(30), num(60), 60);
+        t3_setting(zm, "temp_and_humidity_sampling", 0x0170, 0x20, {0x02}, str("medium"), str("custom"), 4);
+        t3_setting(zm, "temp_and_humidity_sampling_period", 0x0162, 0x23, {0xD0, 0x07, 0x00, 0x00}, num(2),
+                   real(1.5f), 1500);
+        t3_setting(zm, "temp_reporting_interval", 0x0163, 0x23, {0xA0, 0xBB, 0x0D, 0x00}, num(900), num(600), 600000);
+        t3_setting(zm, "temp_reporting_threshold", 0x0164, 0x21, {0x32, 0x00}, real(0.5f), real(0.3f), 30);
+        t3_setting(zm, "temp_reporting_mode", 0x0165, 0x20, {0x02}, str("reporting interval"),
+                   str("threshold and interval"), 3);
+        t3_setting(zm, "humidity_reporting_interval", 0x016A, 0x23, {0x40, 0x77, 0x1B, 0x00}, num(1800), num(1200),
+                   1200000);
+        t3_setting(zm, "humidity_reporting_threshold", 0x016B, 0x21, {0xC8, 0x00}, num(2), real(2.5f), 250);
+        t3_setting(zm, "humidity_report_mode", 0x016C, 0x20, {0x01}, str("threshold"), str("reporting interval"), 2);
+        t3_setting(zm, "light_sampling", 0x0192, 0x20, {0x00}, str("off"), str("high"), 3);
+        t3_setting(zm, "light_sampling_period", 0x0193, 0x23, {0xF4, 0x01, 0x00, 0x00}, real(0.5f), num(10), 10000);
+        t3_setting(zm, "light_reporting_interval", 0x0194, 0x23, {0x20, 0x4E, 0x00, 0x00}, num(20), num(40), 40000);
+        t3_setting(zm, "light_reporting_threshold", 0x0195, 0x21, {0xE8, 0x03}, num(10), real(3.5f), 350);
+        t3_setting(zm, "light_report_mode", 0x0196, 0x20, {0x03}, str("threshold and interval"), str("threshold"), 1);
+        t3_setting(zm, "track_target_distance", 0x0198, 0x20, {}, kNone, str("start_tracking_distance"), 1);
+        t3_setting(zm, "led_disabled_night", 0x0203, 0x10, {0x01}, flag(true), flag(false), 0);
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        check(approx(r_float(t3_manu(d, 0x015F, 0x23, {0xFA, 0x00, 0x00, 0x00}), "target_distance"), 2.5f),
+              "FP300 / FP310 target_distance");
+        // lumiLedDisabledNightTime: 0x023E u32 = start h | start m << 8 | end h << 16 | end m << 24.
+        const DispatchResult t = t3_manu(d, 0x023E, 0x23, {0x16, 0x1E, 0x07, 0x05});
+        check(r_str(t, "schedule_start_time", "22:30") && r_str(t, "schedule_end_time", "07:05"),
+              "LED night schedule read back");
+        check(r_str(t3_manu(d, 0x023E, 0x23, {0x19, 0x00, 0x00, 0x00}), "schedule_start_time", "--:--"),
+              "LED night schedule out of range -> --:--");
+        // Writing one end takes the other from the state, 00:00 when unknown.
+        check(is_write(encode(d, "schedule_start_time", str("21:00")), 0xFCC0, 0x023E, 0x23, 21, 0x115F) &&
+                  is_write(encode(d, "schedule_end_time", str("6:45")), 0xFCC0, 0x023E, 0x23,
+                           (6u << 16) | (45u << 24), 0x115F),
+              "LED night schedule written");
+        // Temperature / humidity / illuminance from the standard clusters (m.temperature etc.).
+        Report tr; tr.u16(0x0000, 0x29, 2150);
+        Report hr; hr.u16(0x0000, 0x21, 4520);
+        Report ir; ir.u16(0x0000, 0x21, 10001);
+        check(approx(r_float(dispatch(d, 0x0402, 1, tr.span()), "temperature"), 21.5f) &&
+                  approx(r_float(dispatch(d, 0x0405, 1, hr.span()), "humidity"), 45.2f) &&
+                  approx(r_float(dispatch(d, 0x0400, 1, ir.span()), "illuminance"), 10.0f),
+              "FP300 / FP310 temperature / humidity / illuminance");
+    }
+    // FP300: presence (lumi_specific + fp1ePresence), pir_detection, its own settings.
+    {
+        const PreparedDefinition& d = def_for("lumi.sensor_occupy.agl8", "LUMI");
+        check(r_bool(t3_manu(d, 0x0142, 0x20, {0x01}), "presence", true) &&
+                  r_bool(t3_manu(d, 0x014D, 0x20, {0x01}), "pir_detection", true),
+              "FP300 presence / pir_detection");
+        t3_setting("lumi.sensor_occupy.agl8", "motion_sensitivity", 0x010C, 0x20, {0x03}, str("high"), str("low"), 1);
+        t3_setting("lumi.sensor_occupy.agl8", "presence_detection_options", 0x0199, 0x20, {0x01}, str("mmwave"),
+                   str("pir"), 2);
+        t3_setting("lumi.sensor_occupy.agl8", "pir_detection_interval", 0x014F, 0x21, {0x0A, 0x00}, num(10), num(20), 20);
+        // fp300DetectionRange: 0x019A octet string [prefix u16][24-bit range mask].
+        check(approx(r_float(t3_manu(d, 0x019A, 0x41, {0x05, 0x00, 0x03, 0xFF, 0x0F, 0x00}), "detection_range"), 4095),
+              "FP300 detection_range read back");
+        const std::vector<std::uint8_t> want{0x14, 0x5F, 0x11, 0x00, 0x02, 0x9A, 0x01, 0x41, 0x05, 0x00, 0x03, 0xFF, 0x00, 0x00};
+        const Encoded e = encode(d, "detection_range", num(255));
+        check(e.ok && e.cluster == 0xFCC0 && e.frame == want, "FP300 detection_range written with prefix 0x0300");
+        const std::vector<std::uint8_t> bit5{0x14, 0x5F, 0x11, 0x00, 0x02, 0x9A, 0x01, 0x41, 0x05, 0x00, 0x03, 0x20, 0x00, 0x00};
+        const Encoded b = encode(d, "detection_range_5", flag(true));
+        check(b.ok && b.frame == bit5, "FP300 detection_range_5 sets bit 5");
+    }
+    // FP310: presence_sensitivity (0x010C) and its zone-count detection_range (0.25 m per zone).
+    {
+        const PreparedDefinition& d = def_for("lumi.sensor_occupy.acn1", "LUMI");
+        t3_setting("lumi.sensor_occupy.acn1", "presence_sensitivity", 0x010C, 0x20, {0x01}, str("low"), str("high"), 3);
+        check(approx(r_float(t3_manu(d, 0x019A, 0x41, {0x05, 0x00, 0x03, 0xFF, 0x00, 0x00}), "detection_range"), 2.0f),
+              "FP310 detection_range: 8 zones = 2 m");
+        const std::vector<std::uint8_t> want{0x14, 0x5F, 0x11, 0x00, 0x02, 0x9A, 0x01, 0x41, 0x05, 0x00, 0x03, 0x3F, 0x00, 0x00};
+        const Encoded e = encode(d, "detection_range", real(1.5f));
+        check(e.ok && e.frame == want, "FP310 detection_range 1.5 m written as 6 zones");
+        check(r_bool(t3_manu(d, 0x0142, 0x20, {0x01}), "presence", true), "FP310 presence");
+    }
+}
+
+// Contact, water, gas, vibration and light sensors.
+void w1_t3_sensors() {
+    std::printf("W1-T3 contact / water / gas / vibration / light sensors\n");
+    // MCCGQ11LM lumi_basic: MI tag 6 trigger_count (low 16 bits - 1), tag 100 contact (0 = closed).
+    {
+        const PreparedDefinition& d = def_for("lumi.sensor_magnet.aq2", "LUMI");
+        const DispatchResult r = t3_mi(d, {0x06, 0x21, 0x05, 0x00, 0x64, 0x20, 0x00});
+        check(approx(r_float(r, "trigger_count"), 4) && r_bool(r, "contact", true), "MCCGQ11LM MI tags 6 / 100");
+        Report o; o.u8(0x0000, 0x10, 0x01);
+        check(r_bool(dispatch(d, 0x0006, 1, o.span()), "contact", false), "MCCGQ11LM lumi_contact");
+    }
+    // SJCGQ11LM: MI tag 6 trigger_count; m.iasZoneAlarm water_leak + battery_low.
+    {
+        const PreparedDefinition& d = def_for("lumi.sensor_wleak.aq1", "LUMI");
+        check(approx(r_float(t3_mi(d, {0x06, 0x23, 0x02, 0x00, 0x01, 0x00}), "trigger_count"), 1),
+              "SJCGQ11LM MI tag 6 (65538 -> low 16 bits 2) -> trigger_count 1");
+        const DispatchResult z = t3_zone(d, 0x0009);
+        check(r_bool(z, "water_leak", true) && r_bool(z, "battery_low", true), "SJCGQ11LM IAS water_leak / battery_low");
+    }
+    // MCCGQ13LM: 0x0140 tamper; fz.ias_contact_alarm_1.
+    {
+        const PreparedDefinition& d = def_for("lumi.magnet.ac01", "LUMI");
+        check(r_bool(t3_manu(d, 0x0140, 0x20, {0x01}), "tamper", true), "MCCGQ13LM 0x0140 -> tamper");
+        const DispatchResult z = t3_zone(d, 0x0005);
+        check(r_bool(z, "contact", false) && r_bool(z, "tamper", true), "MCCGQ13LM IAS contact / tamper");
+    }
+    // MCCGQ14LM: fz.ias_contact_alarm_1 (battery_low), heartbeat tag 100 contact.
+    {
+        const PreparedDefinition& d = def_for("lumi.magnet.acn001", "LUMI");
+        const DispatchResult z = t3_zone(d, 0x0008);
+        check(r_bool(z, "battery_low", true) && r_bool(z, "contact", true), "MCCGQ14LM IAS battery_low / contact");
+        check(r_bool(t3_heartbeat(d, {0x64, 0x20, 0x01}), "contact", false), "MCCGQ14LM tag 100 -> contact");
+    }
+    // SJCGQ12LM: tamper from the IAS zone; SJCGQ13LM: IAS water_leak + heartbeat tag 100.
+    check(r_bool(t3_zone(def_for("lumi.flood.agl02", "LUMI"), 0x0004), "tamper", true), "SJCGQ12LM IAS tamper");
+    {
+        const PreparedDefinition& d = def_for("lumi.flood.acn001", "LUMI");
+        const DispatchResult z = t3_zone(d, 0x0009);
+        check(r_bool(z, "water_leak", true) && r_bool(z, "battery_low", true), "SJCGQ13LM IAS water_leak / battery_low");
+        check(r_bool(t3_heartbeat(d, {0x64, 0x20, 0x01}), "water_leak", true), "SJCGQ13LM tag 100 -> water_leak");
+    }
+    // JTQJ-BF-01LM/BW: fz.ias_gas_alarm_1, lumi_gas_density (MI tag 100), lumi_gas_sensitivity
+    // (ssIasZone 0xFFF0 "0x020<n>…"), lumi_sensitivity / lumi_selftest (ssIasZone 0xFFF1 u32).
+    {
+        const PreparedDefinition& d = def_for("lumi.sensor_natgas", "LUMI");
+        const DispatchResult z = t3_zone(d, 0x0005);
+        check(r_bool(z, "gas", true) && r_bool(z, "tamper", true) && !z.merged.find("water_leak"),
+              "JTQJ IAS gas / tamper");
+        check(approx(r_float(t3_mi(d, {0x64, 0x21, 0x0F, 0x00}), "gas_density"), 15), "JTQJ MI tag 100 -> gas_density");
+        Report s; s.raw(0xFFF0, 0x23, {0x00, 0x00, 0x03, 0x02});
+        check(r_str(dispatch(d, 0x0500, 1, s.span()), "sensitivity", "high"), "JTQJ 0xFFF0 0x0203.... -> high");
+        check(is_write(encode(d, "sensitivity", str("medium")), 0x0500, 0xFFF1, 0x23, 0x04020000, 0x115F) &&
+                  is_write(encode(d, "selftest", str("")), 0x0500, 0xFFF1, 0x23, 0x03010000, 0x115F),
+              "JTQJ sensitivity / selftest written");
+        // The smoke detector still has them (shared now).
+        const PreparedDefinition& smoke = def_for("lumi.sensor_smoke", "LUMI");
+        check(is_write(encode(smoke, "sensitivity", str("high")), 0x0500, 0xFFF1, 0x23, 0x04030000, 0x115F) &&
+                  is_write(encode(smoke, "selftest", str("")), 0x0500, 0xFFF1, 0x23, 0x03010000, 0x115F),
+              "JTYJ-GD-01LM/BW sensitivity / selftest unchanged");
+    }
+    // DJT11LM lumi_vibration_analog: closuresDoorLock 0x0055 action, 0x0505 strength,
+    // 0x0508 x / y / z + angles; lumi_vibration_sensitivity genBasic 0xFF0D.
+    {
+        const PreparedDefinition& d = def_for("lumi.vibration.aq1", "LUMI");
+        Report v; v.u16(0x0055, 0x21, 1);
+        const DispatchResult rv = dispatch(d, 0x0101, 1, v.span());
+        check(action_is(d, rv, "vibration") && r_bool(rv, "vibration", true), "DJT11LM vibration");
+        Report t; t.u16(0x0055, 0x21, 2);
+        const DispatchResult rt = dispatch(d, 0x0101, 1, t.span());
+        check(action_is(d, rt, "tilt") && !rt.merged.find("vibration"), "DJT11LM tilt");
+        Report s; s.raw(0x0505, 0x23, {0x00, 0x34, 0x12, 0x00});
+        check(approx(r_float(dispatch(d, 0x0101, 1, s.span()), "strength"), 0x3412), "DJT11LM strength");
+        Report a; a.raw(0x0508, 0x25, {0x64, 0x00, 0x00, 0x00, 0x9C, 0xFF});
+        const DispatchResult ra = dispatch(d, 0x0101, 1, a.span());
+        check(approx(r_float(ra, "x_axis"), 100) && approx(r_float(ra, "y_axis"), 0) &&
+                  approx(r_float(ra, "z_axis"), -100) && approx(r_float(ra, "angle_x"), 45) &&
+                  approx(r_float(ra, "angle_y"), 0) && approx(r_float(ra, "angle_z"), -45),
+              "DJT11LM axes and angles");
+        check(is_write(encode(d, "sensitivity", str("high")), 0x0000, 0xFF0D, 0x20, 1, 0x115F) &&
+                  is_write(encode(d, "sensitivity", num(11)), 0x0000, 0xFF0D, 0x20, 11, 0x115F),
+              "DJT11LM sensitivity -> genBasic 0xFF0D");
+    }
+    // DJT12LM lumiVibration: ssIasZone attr 45 {1 shake, 2 triple_strike}, multistate 1, 0x0118 movement.
+    {
+        const PreparedDefinition& d = def_for("lumi.vibration.agl01", "LUMI");
+        Report z; z.u8(0x002D, 0x20, 0x02);
+        check(action_is(d, dispatch(d, 0x0500, 1, z.span()), "triple_strike"), "DJT12LM IAS 45 -> triple_strike");
+        check(action_is(d, t3_press(d, 1, 1), "triple_strike"), "DJT12LM multistate 1 -> triple_strike");
+        check(action_is(d, t3_manu(d, 0x0118, 0x20, {0x01}), "movement"), "DJT12LM 0x0118 -> movement");
+        t3_setting("lumi.vibration.agl01", "report_interval", 0x0110, 0x20, {}, kNone, str("5s"), 2);
+        t3_setting("lumi.vibration.agl01", "sensitivity_adjustment", 0x010E, 0x20, {}, kNone, str("low"), 3);
+    }
+    // GZCGQ11LM: lumi_detection_period (0x0000 u16), m.illuminance.
+    {
+        t3_setting("lumi.sen_ill.agl01", "detection_period", 0x0000, 0x21, {0x0A, 0x00}, num(10), num(20), 20);
+        Report ir; ir.u16(0x0000, 0x21, 10001);
+        check(approx(r_float(dispatch(def_for("lumi.sen_ill.agl01", "LUMI"), 0x0400, 1, ir.span()), "illuminance"), 10.0f),
+              "GZCGQ11LM illuminance (lux)");
+    }
+    // KQJCMB11LM: fz.temperature / fz.humidity, lumi_pm25, lumi_co2 (floor of measuredValue).
+    {
+        const PreparedDefinition& d = def_for("lumi.airm.fhac01", "LUMI");
+        Report t; t.u16(0x0000, 0x29, 2310);
+        Report h; h.u16(0x0000, 0x21, 5500);
+        Report p; p.raw(0x0000, 0x39, {0x00, 0x00, 0x48, 0x41});   // 12.5
+        Report c; c.raw(0x0000, 0x39, {0x9A, 0x59, 0xE1, 0x43});   // 450.7
+        check(approx(r_float(dispatch(d, 0x0402, 1, t.span()), "temperature"), 23.1f) &&
+                  approx(r_float(dispatch(d, 0x0405, 1, h.span()), "humidity"), 55) &&
+                  approx(r_float(dispatch(d, 0x042A, 1, p.span()), "pm25"), 12.5f) &&
+                  approx(r_float(dispatch(d, 0x040D, 1, c.span()), "co2"), 450),
+              "KQJCMB11LM temperature / humidity / pm25 / co2");
+    }
+    // VOCKQJK11LM: lumiVoc (genAnalogInput), lumiAirQuality (0x0129), lumiDisplayUnit (0x0114),
+    // m.temperature / m.humidity, heartbeat tags 100 / 101 (/ 100).
+    {
+        const PreparedDefinition& d = def_for("lumi.airmonitor.acn01", "LUMI");
+        Report v; v.raw(0x0055, 0x39, {0x00, 0x00, 0xF0, 0x42});   // 120
+        check(approx(r_float(dispatch(d, 0x000C, 1, v.span()), "voc"), 120), "VOCKQJK11LM voc");
+        check(r_str(t3_manu(d, 0x0129, 0x20, {0x02}), "air_quality", "good"), "VOCKQJK11LM air_quality");
+        t3_setting("lumi.airmonitor.acn01", "display_unit", 0x0114, 0x20, {0x01}, str("ppb_celsius"),
+                   str("ppb_fahrenheit"), 0x11);
+        Report t; t.u16(0x0000, 0x29, 2150);
+        check(approx(r_float(dispatch(d, 0x0402, 1, t.span()), "temperature"), 21.5f), "VOCKQJK11LM temperature");
+        const DispatchResult hb = t3_heartbeat(d, {0x64, 0x29, 0x66, 0x08, 0x65, 0x21, 0x94, 0x11});
+        check(approx(r_float(hb, "temperature"), 21.5f) && approx(r_float(hb, "humidity"), 45),
+              "VOCKQJK11LM heartbeat tags 100 / 101");
+    }
+}
+
+// Cube, wireless switches, Opple remotes.
+void w1_t3_buttons() {
+    std::printf("W1-T3 cube and wireless switches\n");
+    // CTP-R01: 0x0149 side_up (side = value + 1), operation_mode 0x0148 / tag 155.
+    {
+        const PreparedDefinition& d = def_for("lumi.remote.cagl02", "LUMI");
+        const DispatchResult r = t3_manu(d, 0x0149, 0x20, {0x02});
+        check(action_is(d, r, "side_up") && approx(r_float(r, "side"), 3), "CTP-R01 0x0149 -> side_up, side 3");
+        check(r_str(t3_manu(d, 0x0148, 0x20, {0x01}), "operation_mode", "scene_mode"), "CTP-R01 0x0148 -> operation_mode");
+        check(r_str(t3_heartbeat(d, {0x9B, 0x20, 0x00}), "operation_mode", "action_mode"), "CTP-R01 tag 155");
+        check(is_write(encode(d, "operation_mode", str("scene_mode")), 0xFCC0, 0x0148, 0x20, 1, 0x115F),
+              "CTP-R01 operation_mode written");
+        const DispatchResult f = t3_press(d, 1, 1026);
+        check(action_is(d, f, "flip_to_side") && approx(r_float(f, "side"), 3), "CTP-R01 flip_to_side");
+    }
+    // lumi_action_multistate, actionLookup {0 hold, 1 single, 2 double, 3 triple, 255 release}.
+    const struct { const char* zm; std::uint8_t ep; std::uint16_t raw; const char* want; } presses[] = {
+        {"lumi.remote.b18ac1", 1, 1, "single"}, {"lumi.remote.b18ac1", 1, 3, "triple"},
+        {"lumi.remote.acn003", 1, 2, "double"}, {"lumi.remote.acn008", 1, 0, "hold"},
+        {"lumi.remote.b28ac1", 1, 1, "single_left"}, {"lumi.remote.b28ac1", 2, 2, "double_right"},
+        {"lumi.remote.b28ac1", 3, 0, "hold_both"}, {"lumi.remote.acn004", 1, 1, "single_left"},
+        {"lumi.remote.acn004", 2, 0, "hold_right"}, {"lumi.remote.acn009", 3, 3, "triple_both"},
+        {"lumi.remote.b286opcn01", 2, 1, "button_2_single"}, {"lumi.remote.b486opcn01", 4, 5, "button_4_quintuple"},
+        {"lumi.remote.b686opcn01", 6, 0, "button_6_hold"},
+    };
+    for (const auto& p : presses) {
+        const PreparedDefinition& d = def_for(p.zm, "LUMI");
+        const DispatchResult r = t3_press(d, p.ep, p.raw);
+        if (!action_is(d, r, p.want)) {
+            std::printf("  %s ep%u %u -> '%s' (want %s)\n", d.model, unsigned(p.ep), unsigned(p.raw), r_action(r), p.want);
+            check(false, "W1-T3 multistate action");
+        }
+    }
+    // A re-sent frame (same transaction) publishes once (hasAlreadyProcessedMessage).
+    {
+        const PreparedDefinition& d = def_for("lumi.remote.acn004", "LUMI");
+        static RuntimeStore<1> store;
+        RuntimeContext& ctx = test_ctx();
+        ctx.store = &store;
+        ctx.store_get = &RuntimeStore<1>::get;
+        ctx.now_ms = [] { return std::uint32_t{7000}; };
+        Report r; r.v[1] = 0x77; r.u16(0x0055, 0x21, 1);
+        const bool first = std::strcmp(r_action(dispatch_in(ctx, d, 0x0012, 2, r.span())), "single_right") == 0;
+        const bool again = dispatch_in(ctx, d, 0x0012, 2, r.span()).merged.find("action") == nullptr;
+        check(first && again, "WXKG17LM re-sent press publishes once");
+    }
+    // click_mode: 0x0125 {fast 1, multi 2}; operation_mode: 0x0009 {command 0, event 1} @1.
+    for (const char* zm : {"lumi.remote.b18ac1", "lumi.remote.b28ac1", "lumi.remote.acn003", "lumi.remote.acn004",
+                           "lumi.remote.acn008", "lumi.remote.acn009"})
+        t3_setting(zm, "click_mode", 0x0125, 0x20, {0x01}, str("fast"), str("multi"), 2);
+    for (const char* zm : {"lumi.remote.b18ac1", "lumi.remote.b28ac1", "lumi.remote.acn009", "lumi.remote.b286opcn01",
+                           "lumi.remote.b486opcn01", "lumi.remote.b686opcn01"}) {
+        t3_setting(zm, "operation_mode", 0x0009, 0x20, {0x01}, str("event"), str("command"), 0);
+        check(encode(def_for(zm, "LUMI"), "operation_mode", str("event")).endpoint == 1, "operation_mode on endpoint 1");
+    }
+    // Heartbeat tag 100 -> click_mode on WXKG14LM / WXKG16LM / WXKG17LM.
+    for (const char* zm : {"lumi.remote.b18ac1", "lumi.remote.acn003", "lumi.remote.acn004"})
+        check(r_str(t3_heartbeat(def_for(zm, "LUMI"), {0x64, 0x20, 0x02}), "click_mode", "multi"),
+              "tag 100 -> click_mode");
+    // The Opple remotes in command mode (lumi_action_on / _off / _step / _move / _stop /
+    // _step_color_temp / _move_color_temp).
+    {
+        static RuntimeStore<1> store;
+        auto cmd = [](const PreparedDefinition& d, std::uint16_t cluster, std::initializer_list<std::uint8_t> body) {
+            RuntimeContext& ctx = test_ctx();
+            ctx.store = &store;
+            ctx.store_get = &RuntimeStore<1>::get;
+            ctx.now_ms = [] { return std::uint32_t{1000}; };
+            std::vector<std::uint8_t> f{0x01, 0x05};
+            f.insert(f.end(), body);
+            return std::string(r_action(dispatch_in(ctx, d, cluster, 1, std::span<const std::uint8_t>(f.data(), f.size()))));
+        };
+        const PreparedDefinition& d13 = def_for("lumi.remote.b686opcn01", "LUMI");
+        const PreparedDefinition& d12 = def_for("lumi.remote.b486opcn01", "LUMI");
+        const std::string on = cmd(d13, 0x0006, {0x01}), off = cmd(d13, 0x0006, {0x00});
+        const std::string step = cmd(d13, 0x0008, {0x02, 0x00, 0x01, 0x00, 0x00});
+        const std::string hold = cmd(d13, 0x0008, {0x01, 0x01, 0x10}), rel = cmd(d13, 0x0008, {0x03});
+        const std::string ct = cmd(d13, 0x0300, {0x4C, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00});
+        const std::string ct12 = cmd(d12, 0x0300, {0x4C, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00});
+        const std::string mct = cmd(d13, 0x0300, {0x4B, 0x03, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00});
+        const std::string mstop = cmd(d13, 0x0300, {0x4B, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00});
+        if (on != "button_2_single" || off != "button_1_single" || step != "button_4_single" ||
+            hold != "button_3_hold" || rel != "button_3_release" || ct != "button_5_single" ||
+            ct12 != "button_3_double" || mct != "button_6_hold" || mstop != "button_6_release") {
+            std::printf("  '%s' '%s' '%s' '%s' '%s' '%s' '%s' '%s' '%s'\n", on.c_str(), off.c_str(), step.c_str(),
+                        hold.c_str(), rel.c_str(), ct.c_str(), ct12.c_str(), mct.c_str(), mstop.c_str());
+            check(false, "Opple command-mode actions");
+        }
+        check(has_option(find_expose(d13, "action"), "button_6_release") &&
+                  has_option(find_expose(d12, "action"), "button_3_double"),
+              "Opple command-mode actions are action options");
+    }
+    // lumi.remote.b186acn03 is z2m's WXKG05LM (T1 single rocker), not WXKG15LM.
+    {
+        const PreparedDefinition& d = def_for("lumi.remote.b186acn03", "LUMI");
+        Report o; o.u8(0x0000, 0x10, 0x01);
+        check(d.model && std::strcmp(d.model, "WXKG05LM") == 0 && action_is(d, t3_press(d, 1, 2), "double") &&
+                  action_is(d, dispatch(d, 0x0006, 1, o.span()), "single"),
+              "lumi.remote.b186acn03 -> WXKG05LM, lumi_action + lumi_action_multistate");
+    }
+    // WXKG17LM had a plain `state` from tag 100; z2m reads click_mode there.
+    check(!t3_heartbeat(def_for("lumi.remote.acn004", "LUMI"), {0x64, 0x20, 0x01}).merged.find("state"),
+          "WXKG17LM tag 100 is no state");
+}
+
+// KD-R01D dimmer, DS-K02D shutter switch, JW lights.
+void w1_t3_mains() {
+    std::printf("W1-T3 KD-R01D / DS-K02D / JWSP001A / JWDL001A\n");
+    {
+        const PreparedDefinition& d = def_for("lumi.switch.agl011", "LUMI");
+        Report p; p.raw(0x0055, 0x39, {0x00, 0x00, 0xBC, 0x41});
+        check(approx(r_float(dispatch(d, 0x000C, 1, p.span()), "power"), 23.5f), "KD-R01D lumiPower");
+        const DispatchResult hb = t3_heartbeat(d, {0x95, 0x39, 0x00, 0x00, 0x10, 0x40, 0x97, 0x39, 0x00, 0x00, 0xF0, 0x42});
+        check(approx(r_float(hb, "energy"), 2.25f) && approx(r_float(hb, "current"), 0.12f, 0.001f),
+              "KD-R01D energy / current from the heartbeat");
+        Report o; o.u8(0x0000, 0x10, 0x01);
+        Report l; l.u8(0x0000, 0x20, 0x80);
+        check(r_bool(dispatch(d, 0x0006, 1, o.span()), "state", true) &&
+                  approx(r_float(dispatch(d, 0x0008, 1, l.span()), "brightness"), 128),
+              "KD-R01D state / brightness");
+        check(encode(d, "state", str("ON")).ok && encode(d, "brightness", num(100)).ok, "KD-R01D light writes");
+        const Encoded fx = encode(d, "effect", str("blink"));
+        check(fx.ok && fx.cluster == 0x0003, "KD-R01D effect -> genIdentify");
+        t3_setting("lumi.switch.agl011", "led_indicator", 0x0203, 0x10, {0x01}, flag(true), flag(false), 0);
+        t3_setting("lumi.switch.agl011", "flip_indicator_light", 0x00F0, 0x20, {0x01}, flag(true), str("OFF"), 0);
+        t3_setting("lumi.switch.agl011", "power_on_behavior", 0x0517, 0x20, {0x01}, str("previous"), str("off"), 2);
+        t3_setting("lumi.switch.agl011", "multi_click", 0x0286, 0x20, {0x01}, flag(false), flag(true), 2);
+        t3_setting("lumi.switch.agl011", "sensitivity", 0x0234, 0x21, {0xD0, 0x02}, str("low"), str("high"), 180);
+        t3_setting("lumi.switch.agl011", "phase", 0x030A, 0x20, {0x00}, str("forward"), str("reverse"), 1);
+        t3_setting("lumi.switch.agl011", "min_brightness", 0x0515, 0x20, {0x0A}, num(10), num(5), 5);
+        t3_setting("lumi.switch.agl011", "max_brightness", 0x0516, 0x20, {0x5A}, num(90), num(100), 100);
+    }
+    // The settings KD-R01D now shares with WS-K05E / ZNXNKG02LM still work there.
+    t3_setting("lumi.switch.agl007", "phase", 0x030A, 0x20, {0x01}, str("reverse"), str("forward"), 0);
+    t3_setting("lumi.switch.agl007", "max_brightness", 0x0516, 0x20, {0x50}, num(80), num(70), 70);
+    t3_setting("lumi.remote.rkba01", "sensitivity", 0x0234, 0x21, {0x68, 0x01}, str("medium"), str("low"), 720);
+    {
+        const PreparedDefinition& d = def_for("lumi.switch.aeu003", "LUMI");
+        // m.windowCovering({coverInverted: true}): position as reported, state from it.
+        Report p; p.u8(0x0008, 0x20, 30);
+        Report c; c.u8(0x0008, 0x20, 0);
+        const DispatchResult rp = dispatch(d, 0x0102, 1, p.span());
+        check(approx(r_float(rp, "position"), 30) && r_str(rp, "state", "OPEN") &&
+                  r_str(dispatch(d, 0x0102, 1, c.span()), "state", "CLOSE"),
+              "DS-K02D position / state");
+        const Encoded pos = encode(d, "position", num(40));
+        check(pos.ok && pos.cluster == 0x0102 && pos.frame.size() >= 4 && pos.frame.back() == 40,
+              "DS-K02D position 40 sent as 40 (coverInverted)");
+        check(encode(d, "state", str("OPEN")).cluster == 0x0102, "DS-K02D state -> closuresWindowCovering");
+        // m.electricityMeter({cluster: "metering", energy: {divisor: 1000}}).
+        Report e; e.raw(0x0000, 0x25, {0x39, 0x30, 0x00, 0x00, 0x00, 0x00});   // 12345
+        check(approx(r_float(dispatch(d, 0x0702, 1, e.span()), "energy"), 12.345f, 0.001f), "DS-K02D energy / 1000");
+        // lumiMultiClick per wireless button: 0x0286 {true 2, false 1} on endpoints 3 / 4.
+        const Encoded top = encode(d, "multi_click_top_wireless_button", flag(true));
+        const Encoded bottom = encode(d, "multi_click_bottom_wireless_button", flag(false));
+        check(is_write(top, 0xFCC0, 0x0286, 0x20, 2, 0x115F) && top.endpoint == 3 &&
+                  is_write(bottom, 0xFCC0, 0x0286, 0x20, 1, 0x115F) && bottom.endpoint == 4,
+              "DS-K02D multi_click per wireless button");
+        Report m(0x115F); m.u8(0x0286, 0x20, 2);
+        check(r_bool(dispatch(d, 0xFCC0, 4, m.span()), "multi_click_bottom_wireless_button", true) &&
+                  !dispatch(d, 0xFCC0, 4, m.span()).merged.find("multi_click_top_wireless_button"),
+              "DS-K02D multi_click read back per endpoint");
+    }
+    // lumiLight({colorTemp: true, powerOutageMemory: "switch"}).
+    for (const char* zm : {"lumi.light.cwjwcn01", "lumi.light.cwjwcn02"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report o; o.u8(0x0000, 0x10, 0x01);
+        Report ct; ct.u16(0x0007, 0x21, 250);
+        check(r_bool(dispatch(d, 0x0006, 1, o.span()), "state", true) &&
+                  approx(r_float(dispatch(d, 0x0300, 1, ct.span()), "color_temp"), 250) &&
+                  encode(d, "color_temp", num(300)).cluster == 0x0300,
+              "JW light state / color_temp");
+        t3_setting(zm, "power_outage_memory", 0x0201, 0x10, {0x01}, flag(true), flag(false), 0);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -1096,6 +1711,13 @@ int main() {
     w1_t2_states();
     w1_t2_settings();
     w1_t2_metering();
+    // W1-T3: Aqara/Xiaomi sensors and buttons.
+    w1_t3_exposes();
+    w1_t3_motion();
+    w1_t3_presence();
+    w1_t3_sensors();
+    w1_t3_buttons();
+    w1_t3_mains();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

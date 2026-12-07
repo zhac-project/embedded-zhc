@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Aqara MCCGQ11LM door/window contact sensor.
-//
-// Same shape as MCCGQ01LM — fz_lumi_basic + fz_lumi_contact.
-// z2m-source: lumi.ts #MCCGQ11LM (lumi.sensor_magnet.aq2).
+// Tier 2: Aqara MCCGQ11LM door/window contact sensor.
+// z2m-source: lumi.ts #MCCGQ11LM (lumi.sensor_magnet.aq2)
+// lumi_basic (MI struct: battery, voltage, device temperature, outage count, tag 6
+// trigger_count, tag 100 contact) + lumi_contact (genOnOff onOff == 0 → closed).
+// Not ported: identify (no genIdentify writer in the hub yet).
 
 #include "definitions/lumi/_shared.hpp"
 
@@ -22,6 +23,10 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"trigger_count", ExposeType::Numeric, Access::State, nullptr,
+     "Indicates how many times the sensor was triggered (since last scheduled report)", nullptr, 0,
+     ExposeCategory::Diagnostic},
 };
 // --- end auto-generated block ---
 

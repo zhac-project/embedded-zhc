@@ -442,6 +442,15 @@ inline constexpr const char* kLumiSwitchActionsHoldLR[] = {
     "single_left", "double_left", "hold_left", "hold_release_left",
     "single_right", "double_right", "hold_right", "hold_release_right",
     "single_both", "double_both", "hold_both", "hold_release_both"};
+// The wireless switches (WXKG14-17LM, WXKG21LM, WXKG22LM): lumi_action_multistate's
+// default actionLookup, alone or with the buttonLookup {1 left, 2 right, 3 both}
+// (kFzLumiSwitchActionLRB, re-sends dropped as on kFzLumiSwitchAction).
+extern const FzConverter kFzLumiSwitchActionLRB;
+inline constexpr const char* kLumiSwitchActionsDefault[] = {"single", "double", "triple", "hold", "release"};
+inline constexpr const char* kLumiSwitchActionsLRB[] = {
+    "single_left", "single_right", "single_both", "double_left", "double_right", "double_both",
+    "triple_left", "triple_right", "triple_both", "hold_left", "hold_right", "hold_both",
+    "release_left", "release_right", "release_both"};
 
 // z2m e.power_outage_memory() / e.led_disabled_night() / e.flip_indicator_light()
 // and the wall switches' mode_switch enum.
@@ -503,8 +512,13 @@ inline constexpr const char* kLumiSliderActions[] = {
 //   Binary:  raw `on` reads true, anything else false (z2m `value === valueOn[1]`);
 //            true / "ON" writes `on`, false / "OFF" writes `off`.
 //   Enum:    by `lookup`; a value it does not name reads as nothing.
-//   Numeric: as reported / as given.
-enum class LumiSettingKind : std::uint8_t { Binary, Enum, Numeric };
+//   Numeric: as reported / as given; with a `scale` (z2m modernExtend.numeric
+//            scale) the device value is the published one times `scale`.
+//   Command: writes `on` whatever the input (z2m's fixed-value writes, e.g.
+//            restart_device); nothing reads back.
+// `strict` (Binary): a value that is neither `on` nor `off` reads as nothing
+// (z2m lumi_specific lookups with a null entry, e.g. FP1 presence 255).
+enum class LumiSettingKind : std::uint8_t { Binary, Enum, Numeric, Command };
 struct LumiSetting {
     std::uint16_t   attr_id;
     std::uint8_t    attr_type;
@@ -513,6 +527,8 @@ struct LumiSetting {
     std::uint32_t   off = 0;
     const ::zhc::generic::ZclWriteLookup* lookup = nullptr;
     std::uint8_t    lookup_count = 0;
+    std::uint16_t   scale = 1;
+    bool            strict = false;
 };
 bool tz_lumi_setting(std::string_view key, const Value& input, const TzConverter& self,
                      const PreparedDefinition& def, RuntimeContext& ctx,
@@ -529,6 +545,38 @@ constexpr TzConverter lumi_setting_tz(const char* key, const LumiSetting* s, std
     };
 }
 extern const FzConverter kFzLumiSettingRead;
+
+// Read-only manuSpecificLumi values (z2m modernExtend binary / enumLookup /
+// numeric with access STATE_GET, and lumi_specific's per-model state cases):
+// each entry publishes `key` from its attribute, decoded as a LumiSetting is. A
+// converter made with lumi_setting_read_converter also reads back the
+// definition's LumiSetting writers, as kFzLumiSettingRead does.
+struct LumiStateRead {
+    const char*        key;
+    const LumiSetting* setting;
+};
+struct LumiStateReads {
+    const LumiStateRead* entries;
+    std::uint8_t         count;
+};
+bool fz_lumi_setting_read(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                          RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+constexpr FzConverter lumi_setting_read_converter(const LumiStateReads* reads) {
+    return FzConverter{
+        .family            = FrameFamily::Zcl,
+        .cluster           = "manuSpecificLumi",
+        .type_mask         = type_bit(MessageType::AttributeReport) |
+                             type_bit(MessageType::ReadResponse),
+        .command_id        = WILDCARD_CMD_ID,
+        .attr_id           = WILDCARD_ATTR_ID,
+        .endpoint          = WILDCARD_ENDPOINT,
+        .frame_flags_mask  = 0,
+        .frame_flags_value = 0,
+        .direction         = Direction::ServerToClient,
+        .fn                = { .zcl_fn = &fz_lumi_setting_read },
+        .user_config       = reads,
+    };
+}
 
 // lumiLockRelay: 0x0285 u8 {true 1, false 0}; per rocker with the rocker's endpoint.
 extern const LumiSetting kLumiSettingLockRelay;
@@ -553,6 +601,174 @@ extern const TzConverter kTzLumiLedIndicator;
 extern const LumiSetting kLumiSettingSwitchType;
 extern const TzConverter kTzLumiSwitchType;
 inline constexpr const char* kLumiSwitchTypeValues[] = {"toggle", "momentary"};
+// lumiMultiClick() with no endpoint name (KD-R01D): multi_click, any endpoint.
+extern const TzConverter kTzLumiMultiClick;
+
+// The sensors' settings (lib/lumi.ts toZigbee):
+//   lumi_detection_interval  0x0102 u8 (s)
+//   lumi_detection_period    0x0000 u16 (s) (GZCGQ11LM)
+//   lumi_motion_sensitivity  0x010C u8 {low 1, medium 2, high 3}; FP310's
+//                            presence_sensitivity is the same attribute
+//   lumi_trigger_indicator   0x0152 u8 {true 1, false 0}
+//   lumi_switch_click_mode   0x0125 u8 {fast 1, multi 2} (the wireless switches)
+extern const TzConverter kTzLumiDetectionInterval;
+extern const TzConverter kTzLumiDetectionPeriod;
+extern const LumiSetting kLumiSettingMotionSensitivity;
+extern const TzConverter kTzLumiMotionSensitivity;
+extern const TzConverter kTzLumiTriggerIndicator;
+extern const TzConverter kTzLumiSwitchClickMode;
+inline constexpr const char* kLumiMotionSensitivityValues[] = {"low", "medium", "high"};
+
+// The dimmers' m.enumLookup / m.numeric settings (WS-K05E, KD-R01D) and the knobs'
+// rotation sensitivity (ZNXNKG02LM, KD-R01D):
+//   phase           0x030A u8 {forward 0, reverse 1}
+//   min_brightness  0x0515 u8 (%), max_brightness 0x0516 u8 (%)
+//   sensitivity     0x0234 u16 {low 720, medium 360, high 180}
+extern const TzConverter kTzLumiPhase;
+extern const TzConverter kTzLumiMinBrightness;
+extern const TzConverter kTzLumiMaxBrightness;
+extern const TzConverter kTzLumiRotationSensitivity;
+inline constexpr const char* kLumiPhaseValues[] = {"forward", "reverse"};
+inline constexpr const char* kLumiRotationSensitivityValues[] = {"low", "medium", "high"};
+
+// The presence sensors' extends (fp1e*, fp300*), FP1E / FP300 / FP310:
+//   presence         0x0142 u8, 1 = true, anything else false (read only)
+//   target_distance  0x015F u32 / 100 m (read only)
+//   ai_interference_source_selfidentification 0x015E u8, ai_sensitivity_adaptive
+//                    0x015D u8 {ON 1, OFF 0}
+//   spatial_learning 0x0157 = 1, restart_device 0x00E8 (bool) = 0, whatever the input
+extern const LumiSetting kLumiSettingPresence;
+extern const LumiSetting kLumiSettingTargetDistance;
+extern const TzConverter kTzLumiAiInterference;
+extern const TzConverter kTzLumiAiAdaptiveSensitivity;
+extern const TzConverter kTzLumiSpatialLearning;
+extern const TzConverter kTzLumiRestartDevice;
+inline constexpr const char* kLumiSpatialLearningValues[] = {"Start Learning"};
+inline constexpr const char* kLumiRestartDeviceValues[] = {"Restart Device"};
+
+// FP300 (PS-S04D) and FP310: the m.numeric / m.enumLookup sampling and reporting
+// settings both define, fp300TrackDistance (0x0198 = 1) and lumiLedDisabledNightTime:
+// 0x023E u32 = start hour | start minute << 8 | end hour << 16 | end minute << 24
+// → schedule_start_time / schedule_end_time "HH:MM" ("--:--" out of range); a
+// write of one end takes the other from the state, 00:00 when unknown.
+extern const TzConverter kTzLumiAbsenceDelayTimer;          // 0x0197 u32 (s)
+extern const TzConverter kTzLumiTempHumSampling;            // 0x0170 {off 0, low 1, medium 2, high 3, custom 4}
+extern const TzConverter kTzLumiTempHumSamplingPeriod;      // 0x0162 u32 ms → s
+extern const TzConverter kTzLumiTempReportingInterval;      // 0x0163 u32 ms → s
+extern const TzConverter kTzLumiTempReportingThreshold;     // 0x0164 u16 / 100 °C
+extern const TzConverter kTzLumiTempReportingMode;          // 0x0165 {threshold 1, reporting interval 2, threshold and interval 3}
+extern const TzConverter kTzLumiHumidityReportingInterval;  // 0x016A u32 ms → s
+extern const TzConverter kTzLumiHumidityReportingThreshold; // 0x016B u16 / 100 %
+extern const TzConverter kTzLumiHumidityReportMode;         // 0x016C
+extern const TzConverter kTzLumiLightSampling;              // 0x0192
+extern const TzConverter kTzLumiLightSamplingPeriod;        // 0x0193 u32 ms → s
+extern const TzConverter kTzLumiLightReportingInterval;     // 0x0194 u32 ms → s
+extern const TzConverter kTzLumiLightReportingThreshold;    // 0x0195 u16 / 100 %
+extern const TzConverter kTzLumiLightReportMode;            // 0x0196
+extern const TzConverter kTzLumiTrackTargetDistance;        // 0x0198 = 1
+extern const FzConverter kFzLumiLedNightTime;
+extern const TzConverter kTzLumiLedNightStart;
+extern const TzConverter kTzLumiLedNightEnd;
+inline constexpr const char* kLumiSamplingValues[] = {"off", "low", "medium", "high", "custom"};
+inline constexpr const char* kLumiReportModeValues[] = {"threshold", "reporting interval", "threshold and interval"};
+inline constexpr const char* kLumiTrackTargetDistanceValues[] = {"start_tracking_distance"};
+#define ZHC_LUMI_FP300_TZ \
+    &::zhc::lumi::kTzLumiAbsenceDelayTimer, &::zhc::lumi::kTzLumiTempHumSampling, \
+    &::zhc::lumi::kTzLumiTempHumSamplingPeriod, &::zhc::lumi::kTzLumiTempReportingInterval, \
+    &::zhc::lumi::kTzLumiTempReportingThreshold, &::zhc::lumi::kTzLumiTempReportingMode, \
+    &::zhc::lumi::kTzLumiHumidityReportingInterval, &::zhc::lumi::kTzLumiHumidityReportingThreshold, \
+    &::zhc::lumi::kTzLumiHumidityReportMode, &::zhc::lumi::kTzLumiLightSampling, \
+    &::zhc::lumi::kTzLumiLightSamplingPeriod, &::zhc::lumi::kTzLumiLightReportingInterval, \
+    &::zhc::lumi::kTzLumiLightReportingThreshold, &::zhc::lumi::kTzLumiLightReportMode, \
+    &::zhc::lumi::kTzLumiTrackTargetDistance, &::zhc::lumi::kTzLumiSpatialLearning, \
+    &::zhc::lumi::kTzLumiRestartDevice, &::zhc::lumi::kTzLumiAiInterference, \
+    &::zhc::lumi::kTzLumiAiAdaptiveSensitivity, &::zhc::lumi::kTzLumiLedDisabledNight, \
+    &::zhc::lumi::kTzLumiLedNightStart, &::zhc::lumi::kTzLumiLedNightEnd
+// Their exposes (absence_delay_timer's bounds are per model; FP300 1-300 s, FP310 10-300 s).
+#define ZHC_LUMI_FP1E_EXPOSES \
+    {"presence", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected presence", \
+     nullptr, 0}, \
+    {"target_distance", ExposeType::Numeric, Access::State, "m", "Distance to the detected target", nullptr, 0}, \
+    {"spatial_learning", ExposeType::Enum, Access::Set, nullptr, "Initiate AI Spatial Learning.", \
+     ::zhc::lumi::kLumiSpatialLearningValues, std::size(::zhc::lumi::kLumiSpatialLearningValues)}, \
+    {"restart_device", ExposeType::Enum, Access::Set, nullptr, "Restarts the device.", \
+     ::zhc::lumi::kLumiRestartDeviceValues, std::size(::zhc::lumi::kLumiRestartDeviceValues)}, \
+    {"ai_interference_source_selfidentification", ExposeType::Binary, Access::StateSet, nullptr, \
+     "AI interference source self-identification switch, when enabled can identify fans, air conditioners and " \
+     "other interference sources", nullptr, 0}, \
+    {"ai_sensitivity_adaptive", ExposeType::Binary, Access::StateSet, nullptr, "Adaptive sensitivity switch function.", \
+     nullptr, 0}
+#define ZHC_LUMI_FP300_EXPOSES \
+    {"temp_and_humidity_sampling", ExposeType::Enum, Access::StateSet, nullptr, \
+     "Sampling time frequency, increasing affects battery life. Setting to custom allows specifying period, " \
+     "interval & threshold.", ::zhc::lumi::kLumiSamplingValues, std::size(::zhc::lumi::kLumiSamplingValues)}, \
+    {"temp_and_humidity_sampling_period", ExposeType::Numeric, Access::StateSet, "sec", \
+     "How often temp & humidity readings are taken on the device when in custom mode.", nullptr, 0, \
+     ExposeCategory::State, 0, 3600}, \
+    {"temp_reporting_interval", ExposeType::Numeric, Access::StateSet, "sec", \
+     "Custom time interval for temperature data reporting.", nullptr, 0, ExposeCategory::State, 600, 3600, 600}, \
+    {"temp_reporting_threshold", ExposeType::Numeric, Access::StateSet, "°C", \
+     "Reporting will trigger as temperature change reaches this value when in custom mode.", nullptr, 0, \
+     ExposeCategory::State, 0, 3}, \
+    {"temp_reporting_mode", ExposeType::Enum, Access::StateSet, nullptr, \
+     "Temperature reporting type when in custom mode.", ::zhc::lumi::kLumiReportModeValues, std::size(::zhc::lumi::kLumiReportModeValues)}, \
+    {"humidity_reporting_interval", ExposeType::Numeric, Access::StateSet, "sec", \
+     "Custom time interval for humidity data reporting.", nullptr, 0, ExposeCategory::State, 600, 3600, 600}, \
+    {"humidity_reporting_threshold", ExposeType::Numeric, Access::StateSet, "%", \
+     "Reporting will trigger as humidity change reaches this value when in custom mode.", nullptr, 0, \
+     ExposeCategory::State, 2, 15}, \
+    {"humidity_report_mode", ExposeType::Enum, Access::StateSet, nullptr, \
+     "Humidity reporting type when in custom mode.", ::zhc::lumi::kLumiReportModeValues, std::size(::zhc::lumi::kLumiReportModeValues)}, \
+    {"light_sampling", ExposeType::Enum, Access::StateSet, nullptr, \
+     "Sampling time frequency, increasing affects battery life. Setting to custom allows specifying period, " \
+     "interval & threshold.", ::zhc::lumi::kLumiSamplingValues, std::size(::zhc::lumi::kLumiSamplingValues)}, \
+    {"light_sampling_period", ExposeType::Numeric, Access::StateSet, "sec", \
+     "How often illumination readings are taken on the device when in custom mode.", nullptr, 0, \
+     ExposeCategory::State, 0, 3600}, \
+    {"light_reporting_interval", ExposeType::Numeric, Access::StateSet, "sec", \
+     "Custom interval for illumination data reporting.", nullptr, 0, ExposeCategory::State, 20, 3600, 20}, \
+    {"light_reporting_threshold", ExposeType::Numeric, Access::StateSet, "%", \
+     "Reporting will trigger as illumination percentage change reaches this value when in custom mode.", nullptr, 0, \
+     ExposeCategory::State, 3, 20}, \
+    {"light_report_mode", ExposeType::Enum, Access::StateSet, nullptr, \
+     "illumination reporting type when in custom mode.", ::zhc::lumi::kLumiReportModeValues, std::size(::zhc::lumi::kLumiReportModeValues)}, \
+    {"track_target_distance", ExposeType::Enum, Access::Set, nullptr, "Initiate current target distance tracking.", \
+     ::zhc::lumi::kLumiTrackTargetDistanceValues, std::size(::zhc::lumi::kLumiTrackTargetDistanceValues)}, \
+    {"led_disabled_night", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables LED indicator at night", \
+     nullptr, 0, ExposeCategory::Config}, \
+    {"schedule_start_time", ExposeType::String, Access::StateSet, nullptr, \
+     "LED disable schedule start time (HH:MM format)", nullptr, 0}, \
+    {"schedule_end_time", ExposeType::String, Access::StateSet, nullptr, \
+     "LED disable schedule end time (HH:MM format)", nullptr, 0}
+
+// fp300DetectionRange / fp310DetectionRange: manuSpecificLumi 0x019A, an octet
+// string [prefix u16 LE][24-bit range mask LE], code 0x115F.
+//   FP300 (zones = false): detection_range is the mask itself, bit n the 0.25 m
+//     band n (detection_range_<n>, z2m's detection_range_composite flattened);
+//     the prefix is published as detection_range_prefix and written back from
+//     the state (0x0300 when unknown). A detection_range_<n> write changes bit n
+//     of the stored detection_range.
+//   FP310 (zones = true): detection_range in metres = 0.25 × the mask's bit
+//     length; a write sends the 0.25 m zones up to it, prefix 0x0300.
+struct LumiDetectionRangeOpts { bool zones; };
+extern const FzConverter kFzLumiFp300DetectionRange;
+extern const TzConverter kTzLumiFp300DetectionRange;   // detection_range and detection_range_<n>
+extern const FzConverter kFzLumiFp310DetectionRange;
+extern const TzConverter kTzLumiFp310DetectionRange;
+
+// z2m lumi_occupancy_illuminance (RTCGQ12LM / 14LM / 15LM): manuSpecificLumi
+// 0x0112 (u32) = 65536 + lux → occupancy true and illuminance (0 above 130536).
+// The hub clears occupancy after PreparedDefinition::occupancy_timeout.
+extern const FzConverter kFzLumiOccupancyIlluminance;
+
+// z2m lumi_sensitivity / lumi_selftest on the Honeywell detectors (JTYJ-GD-01LM/BW,
+// JTQJ-BF-01LM/BW): ssIasZone 0xFFF1 u32, code 0x115F — sensitivity {low
+// 0x04010000, medium 0x04020000, high 0x04030000}, selftest 0x03010000 whatever
+// the input.
+extern const TzConverter kTzLumiIasSensitivity;
+extern const TzConverter kTzLumiIasSelftest;
+inline constexpr const char* kLumiIasSensitivityValues[] = {"low", "medium", "high"};
+inline constexpr const char* kLumiSelftestValues[] = {""};
 
 // Exposes of the settings above, as z2m names and describes them.
 inline constexpr Expose kLumiExposeClickMode{
@@ -701,6 +917,23 @@ bool fz_lumi_action_opple(const DecodedMessage& msg,
                            const PreparedDefinition& def,
                            RuntimeContext& ctx,
                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// The Opple remotes in command mode (z2m lumi_action_on / _off / _step / _move /
+// _stop / _step_color_temp / _move_color_temp): genOnOff on → button_2_single, off
+// → button_1_single; genLevelCtrl step / move (mode 0 → button 4, else 3) → single /
+// hold, stop → the held button's release (+ action_duration); lightingColorCtrl
+// stepColorTemp (mode 1 → button 5, else 6, single; WXCJKG12LM: 3 / 4, double),
+// moveColorTemp (mode 3 → button 6, 1 → 5, hold; 0 → release). The held button and
+// its start: DeviceRuntimeState::scratch[1] / hold_start_ms.
+extern const FzConverter kFzLumiOppleOnOff;
+extern const FzConverter kFzLumiOppleLevel;
+extern const FzConverter kFzLumiOppleColor;     // stepColorTemp → buttons 5 / 6, single
+extern const FzConverter kFzLumiOppleColor12;   // WXCJKG12LM: stepColorTemp → buttons 3 / 4, double
+// One Opple button's actions, as lumi_action_multistate publishes them for the
+// Opple remotes (actionLookup + {5 quintuple, 6 many}).
+#define ZHC_LUMI_OPPLE_ACTIONS(n) \
+    "button_" #n "_hold", "button_" #n "_release", "button_" #n "_single", "button_" #n "_double", \
+    "button_" #n "_triple", "button_" #n "_quintuple", "button_" #n "_many"
 
 // WXKG01LM-specific press/release state machine on `genOnOff`. Ports
 // z2m's `lumi_action_WXKG01LM` but with a retroactive hold-detection
@@ -863,9 +1096,9 @@ extern const FzConverter kFzLumiElectricityMeter;
 // canonical key. Per-device tweaks (endpoint label, action map) are
 // threaded via `FzConverter::user_config`.
 
-// `genOnOff` attr 0x0000 bool → "contact" inverted. Aqara contact
-// sensors report 0=open / 1=closed. z2m emits `contact: true` when
-// closed, matching home-assistant convention.
+// `genOnOff` attr 0x0000 → "contact" = (onOff == 0): Aqara contact sensors
+// report 1 when open and 0 when closed, and z2m emits `contact: true` when
+// closed (lumi_contact: `contact: msg.data.onOff === 0`).
 //
 // z2m-source: lumi.ts `fz.lumi_contact`.
 bool fz_lumi_contact(const DecodedMessage& msg,

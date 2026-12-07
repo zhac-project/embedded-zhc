@@ -1,20 +1,19 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 3: Aqara SJCGQ11LM water-leak sensor.
-//
-// Alarm state arrives as an IAS zone command — the cluster-specific
-// command path isn't wired into dispatch yet, so for now only the
-// battery TLV on genBasic is exposed. Leak reporting lands with v2's
-// IAS handler.
-//
-// z2m-source: lumi.ts #SJCGQ11LM (lumi.sensor_wleak.aq1).
+// Tier 2: Aqara SJCGQ11LM water leak sensor.
+// z2m-source: lumi.ts #SJCGQ11LM (lumi.sensor_wleak.aq1)
+// lumi_basic (MI struct: battery, voltage, device temperature, outage count, tag 6
+// trigger_count) and m.iasZoneAlarm({zoneType: "water_leak", zoneAttributes:
+// ["alarm_1", "battery_low"]}) on the IAS zone status change.
 
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiBasic,
+    &::zhc::generic::kFzIasWaterLeakAlarm,
 };
 constexpr const char* kModels[] = { "lumi.sensor_wleak.aq1" };
 }
@@ -25,6 +24,11 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"trigger_count", ExposeType::Numeric, Access::State, nullptr,
+     "Indicates how many times the sensor was triggered (since last scheduled report)", nullptr, 0,
+     ExposeCategory::Diagnostic},
+    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
 };
 // --- end auto-generated block ---
 

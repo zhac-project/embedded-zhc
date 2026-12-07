@@ -24,6 +24,8 @@ constexpr const char* kModels[] = { "lumi.flood.agl02", "lumi.sensor_wleak.agl02
 constexpr Expose kAutoExposes[] = {
     {"water_leak",  ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
+    // z2m e.tamper(): the IAS zone status' tamper bit, decoded by kFzIasWaterLeakAlarm.
+    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},

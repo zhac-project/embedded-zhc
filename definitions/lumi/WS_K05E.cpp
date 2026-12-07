@@ -16,8 +16,6 @@
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
 namespace {
-using ::zhc::lumi::LumiSetting;
-using ::zhc::lumi::LumiSettingKind;
 using ::zhc::lumi::lumi_setting_tz;
 // lumiAction({actionLookup: {hold: 0, single: 1, double: 2, release: 255}, endpointNames: [power, bright, dim]}).
 constexpr ::zhc::lumi::LumiButton kButtons[] = {{1, "power"}, {2, "bright"}, {3, "dim"}};
@@ -31,16 +29,6 @@ constexpr const char* kActions[] = {
 constexpr TzConverter kTzMultiClickPower = lumi_setting_tz("multi_click_power", &::zhc::lumi::kLumiSettingMultiClick, 1);
 constexpr TzConverter kTzMultiClickBright = lumi_setting_tz("multi_click_bright", &::zhc::lumi::kLumiSettingMultiClick, 2);
 constexpr TzConverter kTzMultiClickDim = lumi_setting_tz("multi_click_dim", &::zhc::lumi::kLumiSettingMultiClick, 3);
-// m.enumLookup phase: 0x030A {forward 0, reverse 1}.
-constexpr ::zhc::generic::ZclWriteLookup kPhaseLut[] = {{"forward", 0}, {"reverse", 1}};
-constexpr LumiSetting kPhase{0x030A, 0x20, LumiSettingKind::Enum, 1, 0, kPhaseLut, sizeof(kPhaseLut) / sizeof(kPhaseLut[0])};
-constexpr const char* kPhases[] = {"forward", "reverse"};
-constexpr TzConverter kTzPhase = lumi_setting_tz("phase", &kPhase);
-// m.numeric min_brightness 0x0515 (0-99 %), max_brightness 0x0516 (1-100 %), u8.
-constexpr LumiSetting kMinBrightness{0x0515, 0x20, LumiSettingKind::Numeric};
-constexpr LumiSetting kMaxBrightness{0x0516, 0x20, LumiSettingKind::Numeric};
-constexpr TzConverter kTzMinBrightness = lumi_setting_tz("min_brightness", &kMinBrightness);
-constexpr TzConverter kTzMaxBrightness = lumi_setting_tz("max_brightness", &kMaxBrightness);
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
     static constexpr std::array<const FzConverter*, 7> fz{{
@@ -63,9 +51,9 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &kTzMultiClickPower,
         &kTzMultiClickBright,
         &kTzMultiClickDim,
-        &kTzPhase,
-        &kTzMinBrightness,
-        &kTzMaxBrightness,
+        &::zhc::lumi::kTzLumiPhase,          // shared with KD-R01D
+        &::zhc::lumi::kTzLumiMinBrightness,
+        &::zhc::lumi::kTzLumiMaxBrightness,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiLight<::zhc::lumi::factory::LumiLightOpts{.level=true,.color_temp=false}, X>;
@@ -102,7 +90,8 @@ constexpr Expose kExposes[] = {
      nullptr, 0, ExposeCategory::Config},
     {"multi_click_dim", ExposeType::Binary, Access::StateSet, nullptr, "Multi-click mode for brightness down button",
      nullptr, 0, ExposeCategory::Config},
-    {"phase", ExposeType::Enum, Access::StateSet, nullptr, "Dimming phase", kPhases, std::size(kPhases)},
+    {"phase", ExposeType::Enum, Access::StateSet, nullptr, "Dimming phase", ::zhc::lumi::kLumiPhaseValues,
+     std::size(::zhc::lumi::kLumiPhaseValues)},
     {"min_brightness", ExposeType::Numeric, Access::StateSet, "%", "Minimum brightness level", nullptr, 0,
      ExposeCategory::Config, 0, 99},
     {"max_brightness", ExposeType::Numeric, Access::StateSet, "%", "Maximum brightness level", nullptr, 0,

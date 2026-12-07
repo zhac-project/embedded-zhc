@@ -475,6 +475,7 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/SJCGQ12LM_ES.cpp
     definitions/lumi/ZNMHLDJ01LM.cpp
     definitions/lumi/JYGZ01AQ.cpp
+    definitions/lumi/WXKG05LM.cpp
     definitions/lumi/WXKG15LM.cpp
     definitions/lumi/WXKG18LM.cpp
 

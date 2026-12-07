@@ -1,8 +1,14 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Aqara WXCJKG12LM wired scene switch 2-button (Opple).
-// Emits `action = button_<ep>_<label>`; label set mirrors z2m.
-// z2m-source: lumi.ts #WXCJKG12LM (lumi.remote.b286opcn01).
+// Tier 2: Aqara WXCJKG12LM Opple wireless switch (double band).
+// z2m-source: lumi.ts #WXCJKG12LM (lumi.remote.b486opcn01)
+// lumi_action_multistate: `button_<endpoint>_<action>` ({0 hold, 1 single, 2 double,
+// 3 triple, 5 quintuple, 6 many, 255 release}); in command mode the commands z2m
+// reads (genOnOff, genLevelCtrl step, lightingColorCtrl stepColorTemp, kFzLumiOppleOnOff etc.); lumi_specific
+// (0x00F7 heartbeat), fz.battery and lumi_operation_mode_opple (0x0009 {command 0,
+// event 1} on endpoint 1, read back).
+// Not ported: the release z2m publishes 5 s after a hold (no publish-later path in
+// the hub) and the re-send de-dup (hasAlreadyProcessedMessage) on these remotes.
 #include "definitions/lumi/_shared.hpp"
 namespace zhc::devices::lumi {
 namespace {
@@ -29,7 +35,14 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiBasic,
     &kFzAction,
     &::zhc::lumi::kFzLumiHeartbeatBattery,
+    &::zhc::lumi::kFzLumiBatteryVoltage,    // fz.battery
+    &::zhc::lumi::kFzLumiOperationMode,     // operation_mode (0x0009) read back
+    &::zhc::lumi::kFzLumiOppleOnOff,
+    &::zhc::lumi::kFzLumiOppleLevel,
+    &::zhc::lumi::kFzLumiOppleColor12,
 };
+const TzConverter* const kTz[] = { &::zhc::lumi::kTzLumiCommandMode };   // lumi_operation_mode_opple
+constexpr const char* kActions[] = { ZHC_LUMI_OPPLE_ACTIONS(1), ZHC_LUMI_OPPLE_ACTIONS(2), ZHC_LUMI_OPPLE_ACTIONS(3), ZHC_LUMI_OPPLE_ACTIONS(4) };
 constexpr const char* kModels[] = { "lumi.remote.b486opcn01" };
 }
 
@@ -39,6 +52,10 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, std::size(kActions)},
+    {"operation_mode", ExposeType::Enum, Access::StateSet, nullptr,
+     "Operation mode, select \"command\" to enable bindings (wake up the device before changing modes!)",
+     ::zhc::lumi::kLumiCommandModeValues, std::size(::zhc::lumi::kLumiCommandModeValues)},
 };
 // --- end auto-generated block ---
 
@@ -63,7 +80,7 @@ extern const PreparedDefinition kDefWXCJKG12LM{
     .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels = nullptr, .white_labels_count = 0,
     .from_zigbee = kFz, .from_zigbee_count = sizeof(kFz)/sizeof(kFz[0]),
-    .to_zigbee = nullptr, .to_zigbee_count = 0,
+    .to_zigbee = kTz, .to_zigbee_count = sizeof(kTz)/sizeof(kTz[0]),
     .configure = nullptr, .on_event = nullptr,
     .config_steps = kConfigSteps,
     .config_steps_count = sizeof(kConfigSteps)/sizeof(kConfigSteps[0]),

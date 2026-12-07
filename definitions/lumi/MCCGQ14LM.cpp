@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Aqara MCCGQ14LM door/window contact (T1).
-// z2m-source: lumi.ts #MCCGQ14LM (lumi.magnet.agl02).
+// Tier 2: Aqara MCCGQ14LM door/window sensor E1.
+// z2m-source: lumi.ts #MCCGQ14LM (lumi.magnet.acn001)
+// fz.ias_contact_alarm_1 (contact, battery_low, tamper), lumi_specific (0x00F7
+// heartbeat, tag 100 contact = value == 0) and fz.battery (genPowerCfg).
+#include "definitions/_generic/_shared.hpp"
 
 #include "definitions/lumi/_shared.hpp"
 
@@ -12,6 +15,8 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiManuContact,
     &::zhc::lumi::kFzLumiContact,
     &::zhc::lumi::kFzLumiHeartbeatBattery,
+    &::zhc::generic::kFzIasContactAlarm,
+    &::zhc::lumi::kFzLumiBatteryVoltage,
 };
 constexpr const char* kModels[] = { "lumi.magnet.acn001" };
 }
@@ -23,6 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
 };
 // --- end auto-generated block ---
 
