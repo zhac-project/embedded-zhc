@@ -8,7 +8,8 @@
 //   configure: bind genOnOff on 11 and 12 (configureReporting for onOff fails, z2m #20867)
 //
 // Each channel is its own key, as z2m names it: state_<label> and power_on_behavior_<label>.
-// The port bound genOnOff on endpoint 1, which this switch has not got.
+// The port bound genOnOff on endpoint 1, which this switch has not got; the 11 / 12 binds are optional
+// (NUE-AUWZO2 shares the fingerprint). A bare key goes to endpoint 11, z2m's first channel.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::nue_3a {
@@ -48,7 +49,11 @@ extern const PreparedDefinition kDef_HGZB_42{
     .to_zigbee=kTz_HGZB_42, .to_zigbee_count=sizeof(kTz_HGZB_42)/sizeof(kTz_HGZB_42[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_HGZB_42, .bindings_count=sizeof(kBindings_HGZB_42)/sizeof(kBindings_HGZB_42[0]),
+    // Optional: NUE-AUWZO2 (endpoints 1 / 2) has the same fingerprint and resolves here until
+    // fingerprints match endpoints (W5); a bind on an endpoint it lacks must not abort its configure.
+    .bindings_optional_count=sizeof(kBindings_HGZB_42)/sizeof(kBindings_HGZB_42[0]),
     .endpoint_map=kEndpoints_HGZB_42, .endpoint_map_count=sizeof(kEndpoints_HGZB_42)/sizeof(kEndpoints_HGZB_42[0]),
+    .default_endpoint=11,   // a bare key goes to z2m's first channel (no endpoint 1)
     .fingerprints=kFp_HGZB_42, .fingerprints_count=sizeof(kFp_HGZB_42)/sizeof(kFp_HGZB_42[0]),
 };
 

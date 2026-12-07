@@ -337,7 +337,10 @@ bool fz_color(const DecodedMessage& msg,
     // hue + saturation in hs mode).
     bool emitted = false;
     ColorMem mem{};
-    const bool have_mem = color_mem_load(ctx, mem);
+    // The memory is per device: a definition mapping two or more endpoints (several
+    // lights) builds its pairs and colour only from what the frame carries, so one
+    // light's axis or mode never completes another's.
+    const bool have_mem = def.endpoint_map_count < 2 && color_mem_load(ctx, mem);
     bool xy_changed = false, hs_changed = false, mode_seen = false;
     // Attr 0x0000 currentHue (u8 [0,254]).
     if (const Value* v = msg.payload.find("0")) {
@@ -403,7 +406,8 @@ bool fz_color(const DecodedMessage& msg,
         }
     }
     // color_hex (mem_hex; color_state gives the hub's mirror the same value).
-    // ponytail: per-device memory, as color_xy/color_hs: a multi-endpoint light's pair can mix endpoints.
+    // ponytail: per-device memory, so an endpoint-mapped light gets pairs / colour from one frame
+    // only (see have_mem); per-endpoint memory if a light that reports one axis at a time needs more.
     if (xy_changed || hs_changed || mode_seen) {
         char hex[8];
         if (mem_hex(mem, hex)) {

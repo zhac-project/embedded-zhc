@@ -69,6 +69,7 @@ extern const PreparedDefinition kDef_D929004296701{
     .reports_count           = sizeof(kReports_D929004296701)/sizeof(kReports_D929004296701[0]),
     .endpoint_map            = kEndpoints_D929004296701,
     .endpoint_map_count      = sizeof(kEndpoints_D929004296701)/sizeof(kEndpoints_D929004296701[0]),
+    .default_endpoint        = 11,   // a bare key goes to the relay (no endpoint 1)
 };
 
 }  // namespace zhc::devices::philips

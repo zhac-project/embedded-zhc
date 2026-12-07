@@ -12,6 +12,9 @@
 // takes it out of the device-global list).
 // Configure: onOff binds genOnOff and reports onOff {0, 65000, 1} on both channels; the meter
 // clusters are bound on both, their reporting (divisor-dependent changes) is not ported.
+// DEFERRED (D2): z2m reads each endpoint's acVoltage/Current/Power and seMetering divisor /
+// multiplier at configure and scales the readings; until the library reads them the meter
+// keys carry the raw values.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::namron {

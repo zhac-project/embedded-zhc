@@ -54,6 +54,7 @@ extern const PreparedDefinition kDef_HGZB_042{
     .bindings=kBindings_HGZB_042, .bindings_count=sizeof(kBindings_HGZB_042)/sizeof(kBindings_HGZB_042[0]),
     .reports=kReports_HGZB_042, .reports_count=sizeof(kReports_HGZB_042)/sizeof(kReports_HGZB_042[0]),
     .endpoint_map=kEndpoints_HGZB_042, .endpoint_map_count=sizeof(kEndpoints_HGZB_042)/sizeof(kEndpoints_HGZB_042[0]),
+    .default_endpoint=16,   // a bare key goes to z2m's first channel (no endpoint 1)
 };
 
 }  // namespace zhc::devices::nue_3a

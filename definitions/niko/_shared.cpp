@@ -192,13 +192,14 @@ bool fz_niko_config(const DecodedMessage& msg,
     // 0x0105 ledState — bitmap8, one bit per endpoint on a two-channel switch
     // (z2m model.meta.multiEndpoint: led_state_l1 = bit 0, led_state_l2 = bit 1).
     const bool two_ep = self.user_config != nullptr;
+    // Published as the Binary expose's Bool (true = z2m "ON"), as the hub's binary keys.
     if (const Value* v = msg.payload.find("261"); v && v->type == ValueType::Uint) {
-        Value o{}; o.type = ValueType::StringRef;
+        Value o{}; o.type = ValueType::Bool;
         if (two_ep) {
-            o.str = (v->u & 0x01) ? "ON" : "OFF"; out.put("led_state_l1", o);
-            o.str = (v->u & 0x02) ? "ON" : "OFF"; out.put("led_state_l2", o);
+            o.b = (v->u & 0x01) != 0; out.put("led_state_l1", o);
+            o.b = (v->u & 0x02) != 0; out.put("led_state_l2", o);
         } else {
-            o.str = (v->u & 0x01) ? "ON" : "OFF";
+            o.b = (v->u & 0x01) != 0;
             out.put("led_state", o);
         }
         emitted = true;

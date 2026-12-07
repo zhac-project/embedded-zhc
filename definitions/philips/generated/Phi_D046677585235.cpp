@@ -84,6 +84,7 @@ extern const PreparedDefinition kDef_D046677585235{
     .bindings_count          = sizeof(kBindings_D046677585235)/sizeof(kBindings_D046677585235[0]),
     .endpoint_map       = kEndpoints_D046677585235,
     .endpoint_map_count = sizeof(kEndpoints_D046677585235)/sizeof(kEndpoints_D046677585235[0]),
+    .default_endpoint   = 11,   // a bare key goes to the top light, z2m's first endpoint (no endpoint 1)
 };
 
 }  // namespace zhc::devices::philips

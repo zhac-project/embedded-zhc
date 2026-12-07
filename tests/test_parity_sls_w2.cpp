@@ -1558,9 +1558,11 @@ void w2_t3_misc() {
     std::printf("W2-T3 meters, IAS, Niko, Orvibo, Philips\n");
     // Namron 4512768: m.electricityMeter({endpointNames: ["l1", "l2"]}), voltage per endpoint too.
     const PreparedDefinition& nam = def_for("4512768", "x");
+    // Names only: z2m scales by the divisors it reads from each endpoint at configure (deferred to D2),
+    // so the values here are raw and not checked.
     const DispatchResult ne = dispatch(nam, 0x0B04, 2, Report().u16(0x0505, 0x21, 231).u16(0x050B, 0x29, 50).span());
-    check(r_float(ne, "voltage_l2") == 231 && r_float(ne, "power_l2") == 50 && !ne.merged.find("voltage"),
-          "4512768 voltage_l2 / power_l2");
+    check(ne.merged.find("voltage_l2") && ne.merged.find("power_l2") && !ne.merged.find("voltage") &&
+          !ne.merged.find("power"), "4512768 voltage_l2 / power_l2 keys");
     check(has_bind(nam, 2, 0x0B04) && has_bind(nam, 2, 0x0702) && has_bind(nam, 1, 0x0B04), "4512768 meter binds");
 
     // OWON SLC631: iasZoneAlarm contact from alarm_2 (inverted), bare, nothing else.
@@ -1584,7 +1586,8 @@ void w2_t3_misc() {
     const PreparedDefinition& niko = def_for("Double connectable switch,10A", "x");
     const DispatchResult nl = dispatch(niko, 0xFC00, 1, Report(0x125F).u8(0x0105, 0x18, 0x02)
                                                           .raw(0x0107, 0x1B, {0x21, 0, 0, 0}).u8(0x0000, 0x30, 2).span());
-    check(r_str(nl, "led_state_l1", "OFF") && r_str(nl, "led_state_l2", "ON") &&
+    // Binary exposes publish a Bool (true = ON), as the W1-T5 lock ruling.
+    check(r_bool(nl, "led_state_l1", false) && r_bool(nl, "led_state_l2", true) &&
           r_str(nl, "led_sync_mode_l1", "On") && r_str(nl, "led_sync_mode_l2", "Inverted") &&
           r_str(nl, "operation_mode", "control_relay") && !nl.merged.find("operation_mode_l1") &&
           !nl.merged.find("led_state_l1_l1"), "552-721X2 LED state / sync per endpoint");
@@ -1626,6 +1629,63 @@ void w2_t3_misc() {
           "046677585235 brightness_bottom");
     check(is_write(encode(dym, "color_temp_startup", num(250)), 0x0300, 0x4010, 0x21, 250),
           "046677585235 color_temp_startup write");
+}
+
+// W2-T3 fix round 1 (w2_t3-review.md).
+void w2_t3_fix1() {
+    std::printf("W2-T3 fix round 1\n");
+    // I2: the Dymera's two lights must not share colour memory. The top light goes to hs mode; the
+    // bottom light then reports currentX alone — no pair and no colour can be built for it.
+    static RuntimeStore<1> store{};
+    auto with_store = []() -> RuntimeContext& {
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+        return c;
+    };
+    const PreparedDefinition& dym = def_for("LCW004", "x");
+    dispatch_in(with_store(), dym, 0x0300, 11,
+                Report().u8(0x0000, 0x20, 170).u8(0x0001, 0x20, 254).u8(0x0008, 0x30, 0).span());
+    const DispatchResult bx = dispatch_in(with_store(), dym, 0x0300, 12, Report().u16(0x0003, 0x21, 20000).span());
+    check(bx.merged.find("color_x_bottom") && !bx.merged.find("color_hex_bottom") && !bx.merged.find("color_xy_bottom"),
+          "046677585235 bottom colour not built from the top light");
+    const DispatchResult by = dispatch_in(with_store(), dym, 0x0300, 12,
+                                          Report().u16(0x0003, 0x21, 20000).u16(0x0004, 0x21, 20000).span());
+    check(r_str(by, "color_xy_bottom", "0.3052,0.3052") && by.merged.find("color_hex_bottom"),
+          "046677585235 bottom pair from its own frame");
+    const DispatchResult bh = dispatch_in(with_store(), dym, 0x0300, 11, Report().u8(0x0000, 0x20, 100).span());
+    check(!bh.merged.find("color_hs_top"), "046677585235 top hs pair not completed from memory");
+
+    // M4: HGZB-42 shares its fingerprint with NUE-AUWZO2 (endpoints 1 / 2): its 11 / 12 binds are optional.
+    const PreparedDefinition& h42 = def_for("FNB56-ZSW02LX2.0", "x");
+    check(bind_optional(h42, find_bind(h42, 11, 0x0006)) && bind_optional(h42, find_bind(h42, 12, 0x0006)),
+          "HGZB-42 binds optional");
+
+    // M5: a bare key goes to z2m's first channel, not to an endpoint 1 these devices lack.
+    struct Dflt { const char* zm; std::uint8_t ep; };
+    for (const Dflt& d : {Dflt{"FB56+ZSW1HKJ1.7", 16}, Dflt{"FB56+ZSW1IKJ2.5", 16}, Dflt{"FNB56-ZSW02LX2.0", 11},
+                          Dflt{"FNB56-SKT1DHG1.4", 11}, Dflt{"LCW004", 11}, Dflt{"LOM013", 11}})
+        if (def_for(d.zm, "x").default_endpoint != d.ep) {
+            std::printf("  %s default_endpoint\n", d.zm);
+            check(false, "default_endpoint = first channel");
+        }
+
+    // M6: 552-721X1 button table {"" 4, ext 8} and the single-endpoint LED decode.
+    const PreparedDefinition& x1 = def_for("Single connectable switch,10A", "x");
+    auto x1_action = [&](std::uint32_t v) {
+        return dispatch(x1, 0xFC01, 1, Report(0x125F).raw(0x0002, 0x1B, {std::uint8_t(v), std::uint8_t(v >> 8),
+                                                                         std::uint8_t(v >> 16), 0}).span());
+    };
+    check(std::strcmp(r_action(x1_action(64)), "single") == 0 && std::strcmp(r_action(x1_action(32)), "hold") == 0 &&
+          std::strcmp(r_action(x1_action(3u << 8)), "release_ext") == 0 &&
+          std::strcmp(r_action(x1_action(4u << 8)), "single_ext") == 0, "552-721X1 single / hold / release_ext");
+    const DispatchResult x1l = dispatch(x1, 0xFC00, 1, Report(0x125F).u8(0x0105, 0x18, 0x01)
+                                                         .raw(0x0107, 0x1B, {0x02, 0, 0, 0}).span());
+    check(r_bool(x1l, "led_state", true) && r_str(x1l, "led_sync_mode", "Inverted") &&
+          !x1l.merged.find("led_state_l1") && !x1l.merged.find("led_sync_mode_raw"), "552-721X1 led_state / led_sync_mode");
+    // orviboSwitchPowerOnBehavior decodes read responses only.
+    const PreparedDefinition& r30 = def_for("bbfed49c738948b989911f9f9f73d759", "x");
+    check(!dispatch(r30, 0xFF00, 1, Report().u8(0x0001, 0x20, 2).span()).merged.find("power_on_behavior"),
+          "R30W3Z ignores attribute reports");
 }
 
 // ── W2-T4: multi-endpoint devices, vendors QA … Shenzhen Homa ───────
@@ -2114,6 +2174,7 @@ int main() {
     w2_t3_configure();
     w2_t3_tuya();
     w2_t3_misc();
+    w2_t3_fix1();
     // W2-T4: multi-endpoint devices, vendors QA … Shenzhen Homa.
     w2_t4_exposes();
     w2_t4_states();
