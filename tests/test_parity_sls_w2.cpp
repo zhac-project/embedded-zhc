@@ -544,7 +544,8 @@ void w2_t1_configure() {
 // tuya.modernExtend.tuyaOnOff: countdown (genOnOff onTime 0x4001, set by onWithTimedOff),
 // powerOnBehavior (genOnOff moesStartUpOnOff 0x8002 / manuSpecificTuya3 0xD010),
 // backlight_mode (0x8001), switch_type (manuSpecificTuya3 0xD030), child_lock (0x8000).
-// The fz for the device-wide settings returns a bare key (no postfixWithEndpointName).
+// The device-wide settings are exposed bare and decoded under that name (ruling W2-T1: z2m's
+// power_on_behavior_1 fz postfixes the endpoint, a name z2m never exposes).
 void w2_t1_tuya() {
     std::printf("W2-T1 Tuya on/off modules (AOYAN, AutomatOn)\n");
     const PreparedDefinition& ay2 = def_for("AY-602ZL", "x");
@@ -792,6 +793,65 @@ void w2_t1_ensystec() {
           "Ensystec configure");
 }
 
+// ── W2-T1 fix round 1 ───────────────────────────────────────────────
+
+void w2_t1_fix1() {
+    std::printf("W2-T1 fix 1: level WithOnOff commands, optional rows, Ensystec meter scale\n");
+    // I3: z2m command_move_to_level / command_move / command_step take the WithOnOff types too.
+    const PreparedDefinition& zga = def_for("ZGA003", "x");
+    const std::uint8_t move_on[] = {0x01, 0x0A, 0x05, 0x00, 0x32};         // moveWithOnOff up, rate 50
+    const DispatchResult mv = dispatch(zga, 0x0008, 3, move_on);
+    check(std::strcmp(r_action(mv), "brightness_move_up_3") == 0 && r_float(mv, "action_rate") == 50,
+          "ZGA003 moveWithOnOff -> brightness_move_up_3");
+    const std::uint8_t mtl_on[] = {0x01, 0x0A, 0x04, 0x80, 0x0A, 0x00};    // moveToLevelWithOnOff 128
+    check(std::strcmp(r_action(dispatch(zga, 0x0008, 4, mtl_on)), "brightness_move_to_level_4") == 0,
+          "ZGA003 moveToLevelWithOnOff -> brightness_move_to_level_4");
+    const std::uint8_t step_on[] = {0x01, 0x0A, 0x06, 0x01, 0x20, 0x0A, 0x00};  // stepWithOnOff down 32
+    check(std::strcmp(r_action(dispatch(zga, 0x0008, 4, step_on)), "brightness_step_down_4") == 0,
+          "ZGA003 stepWithOnOff -> brightness_step_down_4");
+
+    // I2: m.iasZoneAlarm without zoneStatusReporting binds nothing; Ensystec's mandatory binds
+    // are m.onOff's genOnOff on 1-3 only.
+    const PreparedDefinition& ens = def_for("Ensystec.ELPC", "x");
+    const std::size_t mandatory = ens.bindings_count - ens.bindings_optional_count;
+    bool onoff_only = mandatory == 3;
+    for (std::size_t i = 0; i < mandatory; ++i) onoff_only = onoff_only && ens.bindings[i].cluster_id == 0x0006;
+    check(onoff_only && !has_bind(ens, 1, 0x0500), "Ensystec mandatory binds = genOnOff 1-3, no ssIasZone");
+
+    // Z6: one definition for Z601-Z604; the center / right rows must not abort a smaller variant.
+    const PreparedDefinition& z6 = def_for("Z601", "x");
+    const ReportingSpec* r1 = find_report(z6, 1, 0x0006, 0x0000);
+    const ReportingSpec* r2 = find_report(z6, 2, 0x0006, 0x0000);
+    const ReportingSpec* r3 = find_report(z6, 3, 0x0006, 0x0000);
+    check(r1 && !(r1->flags & kReportFlagOptional) && !bind_optional(z6, find_bind(z6, 1, 0x0006)) &&
+          r2 && (r2->flags & kReportFlagOptional) && bind_optional(z6, find_bind(z6, 2, 0x0006)) &&
+          r3 && (r3->flags & kReportFlagOptional) && bind_optional(z6, find_bind(z6, 3, 0x0006)),
+          "Z6 endpoints 2 / 3 optional, 1 mandatory");
+
+    // I1: the meter scale lives in the device's runtime state, not in a shadow key: a later
+    // currentSummDelivered-only report (no state_text at all) is scaled by the divisor seen before.
+    RuntimeStore<2> store{};
+    auto with_store = [&]() -> RuntimeContext& {
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<2>::get; c.device_index = 1;
+        return c;
+    };
+    dispatch_in(with_store(), ens, 0x0702, 8, Report().raw(0x0302, 0x22, {0xE8, 0x03, 0x00})
+        .raw(0x0301, 0x22, {0x02, 0x00, 0x00}).span());
+    const DispatchResult later = dispatch_in(with_store(), ens, 0x0702, 8,
+                                             Report().raw(0x0000, 0x25, {0x40, 0xE2, 0x01, 0, 0, 0}).span());
+    check(approx(r_float(later, "input_2_water_meter_8"), 246.912f, 0.001f), "Ensystec meter keeps divisor / multiplier");
+    // ... per input: input 3 (endpoint 9) has none and is scaled by 1.
+    const DispatchResult other = dispatch_in(with_store(), ens, 0x0702, 9,
+                                             Report().raw(0x0000, 0x25, {0x05, 0, 0, 0, 0, 0}).span());
+    check(r_float(other, "input_3_water_meter_9") == 5, "Ensystec meter scale per input");
+    // A divisor written through the hub holds for the read-back that follows (z2m globalStore.putValue).
+    encode(ens, "input_4_divisor", num(100), &with_store());
+    const DispatchResult rb = dispatch_in(with_store(), ens, 0x0702, 10,
+                                          Report().raw(0x0000, 0x25, {0xE8, 0x03, 0, 0, 0, 0}).span());
+    check(r_float(rb, "input_4_water_meter_10") == 10, "Ensystec divisor write kept for the read-back");
+}
+
 }  // namespace
 
 int main() {
@@ -807,6 +867,7 @@ int main() {
     w2_t1_ptvo();
     w2_t1_develco_lights();
     w2_t1_ensystec();
+    w2_t1_fix1();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

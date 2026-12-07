@@ -9,8 +9,8 @@
 // Each channel is its own key, as z2m names it: state_<label> and power_on_behavior_<label>.
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
-// Labels with an '_' decode per channel, but the hub's send path routes on the text after the
-// last '_', so state_top_left and friends cannot be written until it matches whole labels.
+// power_on_behavior_bottom_left / _bottom_right are longer than the hub's 27-character keys
+// until task C2 raises that limit.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::diyruz {

@@ -8,7 +8,9 @@
 //
 // Each channel is its own key, as z2m names it: state_<label> and power_on_behavior_<label>.
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
-// channel endpoint.
+// channel endpoint it finds. One definition covers Z601-Z604 and z2m does not tell their gang
+// counts apart, so the center / right rows (endpoints 2 / 3) are optional: a model without
+// them still gets the left gang configured.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::atsmart {
@@ -36,11 +38,12 @@ constexpr Expose kExposes_Z6[] = {
     {"power_on_behavior_right", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_Z6[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+constexpr BindingSpec kBindings_Z6[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };   // 2 / 3 optional
+constexpr std::uint8_t kOptionalBinds_Z6 = 2;
 constexpr ReportingSpec kReports_Z6[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0, kReportFlagOptional},
+    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0, kReportFlagOptional},
 };
 }  // namespace
 
@@ -55,6 +58,7 @@ extern const PreparedDefinition kDef_Z6{
     .to_zigbee=kTz_Z6, .to_zigbee_count=sizeof(kTz_Z6)/sizeof(kTz_Z6[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_Z6, .bindings_count=sizeof(kBindings_Z6)/sizeof(kBindings_Z6[0]),
+    .bindings_optional_count=kOptionalBinds_Z6,
     .reports=kReports_Z6, .reports_count=sizeof(kReports_Z6)/sizeof(kReports_Z6[0]),
     .endpoint_map=kEndpoints_Z6, .endpoint_map_count=sizeof(kEndpoints_Z6)/sizeof(kEndpoints_Z6[0]),
 };

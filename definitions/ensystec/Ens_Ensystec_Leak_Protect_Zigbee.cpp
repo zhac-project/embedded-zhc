@@ -22,12 +22,15 @@
 // endpoint (input N = endpoint N + 6, channel N = endpoint N + 16), dispatch adds `_<ep>`.
 // battery_low is suffixed too (endpoint_suffix_globals), water_leak and power stay bare.
 // The meters scale currentSummDelivered by the multiplier / divisor of the same report or,
-// as z2m's globalStore does, the last ones published (the hub's persisted state).
+// as z2m's globalStore does, the last ones seen, kept in the device's runtime state.
 // Configure: genOnOff bind + onOff report on 1-3 as m.onOff; the custom attributes' and
 // meters' binds and reports z2m makes per endpoint are optional rows (z2m finds those
 // endpoints at run time), then the meters' multiplier / divisor / currentSummDelivered read.
 // Not ported: the configure-time reads of the m.binary / m.enumLookup attributes (access
 // GET); ota.
+// Hub limit (task C2): this definition has 102 keys; the hub keeps 32 per device and cuts a
+// key at 27 characters (input_N_wire_break_control_<ep>, channel_N_connection_control_<ep>,
+// electric_valve_connection_out1_2 / _out2_3 are longer).
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
@@ -106,7 +109,42 @@ bool fz_leak_protect(const DecodedMessage& msg, const FzConverter&, const Prepar
     return any;
 }
 
-// A number the hub persisted for `key` (z2m's globalStore of the last divisor / multiplier).
+// z2m keeps each meter's last divisor / multiplier in globalStore (memory, per endpoint) and
+// scales by 1 while it has none. Here they live in the device's runtime scratch, 3 bytes per
+// input — multiplier (1 … 255), divisor (1 … 65535) little-endian, 0 = not known — so no shadow
+// key the hub may drop is needed while it runs. ponytail: a larger multiplier / divisor (z2m
+// allows 16777215) is not kept; for it, and after a hub restart until the device reports it
+// again, the persisted key stands in, then 1 as in z2m.
+constexpr unsigned kInputs = 10;
+static_assert(sizeof(DeviceRuntimeState{}.scratch) >= 3 * kInputs, "3 bytes per input");
+std::uint8_t* scale_slot(RuntimeContext& ctx, unsigned in) {
+    DeviceRuntimeState* st = ctx.device_state();
+    return st && in >= 1 && in <= kInputs ? st->scratch.data() + 3 * (in - 1) : nullptr;
+}
+void keep_multiplier(RuntimeContext& ctx, unsigned in, std::uint64_t m) {
+    if (std::uint8_t* s = scale_slot(ctx, in)) s[0] = m <= 0xFF ? static_cast<std::uint8_t>(m) : 0;
+}
+void keep_divisor(RuntimeContext& ctx, unsigned in, std::uint64_t d) {
+    if (std::uint8_t* s = scale_slot(ctx, in)) {
+        const std::uint64_t v = d <= 0xFFFF ? d : 0;
+        s[1] = static_cast<std::uint8_t>(v & 0xFF);
+        s[2] = static_cast<std::uint8_t>(v >> 8);
+    }
+}
+bool kept_multiplier(RuntimeContext& ctx, unsigned in, std::uint64_t& m) {
+    const std::uint8_t* s = scale_slot(ctx, in);
+    if (!s || !s[0]) return false;
+    m = s[0];
+    return true;
+}
+bool kept_divisor(RuntimeContext& ctx, unsigned in, std::uint64_t& d) {
+    const std::uint8_t* s = scale_slot(ctx, in);
+    if (!s || !(s[1] | s[2])) return false;
+    d = static_cast<std::uint64_t>(s[1] | (s[2] << 8));
+    return true;
+}
+
+// A number the hub persisted for `key`.
 bool stored_number(RuntimeContext& ctx, const char* key, std::uint64_t& out) {
     char b[24];
     if (!key || !ctx.state_text || !ctx.state_text(ctx.device_index, key, b, sizeof(b))) return false;
@@ -115,7 +153,8 @@ bool stored_number(RuntimeContext& ctx, const char* key, std::uint64_t& out) {
 }
 
 // elpcCurrentSummDelivered fz: divisor / multiplier as they are, the meter as
-// currentSummDelivered * multiplier / divisor (1 for either one not known).
+// currentSummDelivered * multiplier / divisor: the frame's, else the kept ones, else the
+// persisted keys, else 1.
 bool fz_water_meter(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
                     RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const unsigned ep = msg.src_endpoint, in = input_of(ep);
@@ -132,13 +171,17 @@ bool fz_water_meter(const DecodedMessage& msg, const FzConverter&, const Prepare
         return true;
     };
     char stored[40];
-    if (!put_uint("divisor", div, divisor)) {
+    if (put_uint("divisor", div, divisor) || kept_divisor(ctx, in, divisor)) {
+        keep_divisor(ctx, in, divisor);
+    } else {
         std::snprintf(stored, sizeof(stored), "input_%u_divisor_%u", in, ep);
-        stored_number(ctx, stored, divisor);
+        if (stored_number(ctx, stored, divisor)) keep_divisor(ctx, in, divisor);
     }
-    if (!put_uint("multiplier", mul, multiplier)) {
+    if (put_uint("multiplier", mul, multiplier) || kept_multiplier(ctx, in, multiplier)) {
+        keep_multiplier(ctx, in, multiplier);
+    } else {
         std::snprintf(stored, sizeof(stored), "input_%u_multiplier_%u", in, ep);
-        stored_number(ctx, stored, multiplier);
+        if (stored_number(ctx, stored, multiplier)) keep_multiplier(ctx, in, multiplier);
     }
     if (sum && sum->type == ValueType::Uint) {
         if (divisor == 0) divisor = 1;   // z2m would publish Infinity
@@ -204,13 +247,14 @@ constexpr ZclAttrMap kPowerMap{kPowerRows, sizeof(kPowerRows) / sizeof(kPowerRow
 constexpr FzConverter kFzPower = ::zhc::generic::zcl_attr_fz("genBasic", &kPowerMap);
 
 // `input_<1..10>_<feature>` (the adapter took the endpoint suffix off): the feature.
-bool input_feature(std::string_view key, std::string_view& feature) {
+bool input_feature(std::string_view key, std::string_view& feature, unsigned* input = nullptr) {
     if (key.substr(0, 6) != "input_") return false;
     std::size_t i = 6;
     unsigned n = 0;
     while (i < key.size() && key[i] >= '0' && key[i] <= '9' && n <= 10) n = n * 10 + unsigned(key[i++] - '0');
     if (n < 1 || n > 10 || i >= key.size() || key[i] != '_') return false;
     feature = key.substr(i + 1);
+    if (input) *input = n;
     return true;
 }
 
@@ -250,7 +294,8 @@ bool tz_water_meter(std::string_view key, const Value& input, const TzConverter&
     out_size = 0;
     std::string_view feature;
     std::uint64_t v = 0;
-    if (!input_feature(key, feature) || !whole_number(input, v)) return false;
+    unsigned in = 0;
+    if (!input_feature(key, feature, &in) || !whole_number(input, v)) return false;
     std::uint16_t attr = 0;
     std::uint8_t type = 0x22, len = 3;
     if (feature == "divisor")         attr = 0x0302;
@@ -264,6 +309,9 @@ bool tz_water_meter(std::string_view key, const Value& input, const TzConverter&
     std::memcpy(out.data(), head, sizeof(head));
     for (std::uint8_t i = 0; i < len; ++i) out[sizeof(head) + i] = static_cast<std::uint8_t>(v >> (8 * i));
     out_size = sizeof(head) + len;
+    // As z2m's globalStore.putValue, the new scale holds for the read-back below.
+    if (attr == 0x0302) keep_divisor(ctx, in, v);
+    if (attr == 0x0301) keep_multiplier(ctx, in, v);
     if (len == 3) {
         ctx.read_back.cluster[0] = 0x0702;
         ctx.read_back.attr[0] = 0x0000;
@@ -388,12 +436,12 @@ constexpr Expose kExposes_Ensystec_Leak_Protect_Zigbee[] = {
 #undef ELPC_CHANNEL
 
 #define ELPC_OPT(ep, cl) {ep, cl}
-// m.onOff's genOnOff binds and the port's ssIasZone bind come first and are mandatory;
-// the rest are optional (bindings_optional_count).
-constexpr std::uint8_t kMandatoryBinds_Ensystec = 4;
+// m.onOff's genOnOff binds come first and are mandatory; the rest are optional
+// (bindings_optional_count). m.iasZoneAlarm without zoneStatusReporting configures nothing,
+// so ssIasZone is not bound (the port's guessed endpoint-1 bind is gone).
+constexpr std::uint8_t kMandatoryBinds_Ensystec = 3;
 constexpr BindingSpec kBindings_Ensystec_Leak_Protect_Zigbee[] = {
     {1, 0x0006}, {2, 0x0006}, {3, 0x0006},
-    {1, 0x0500},
     ELPC_OPT(1, 0x0000), ELPC_OPT(1, 0x6604),
     ELPC_OPT(7, 0x6604),  ELPC_OPT(8, 0x6604),  ELPC_OPT(9, 0x6604),  ELPC_OPT(10, 0x6604), ELPC_OPT(11, 0x6604),
     ELPC_OPT(12, 0x6604), ELPC_OPT(13, 0x6604), ELPC_OPT(14, 0x6604), ELPC_OPT(15, 0x6604), ELPC_OPT(16, 0x6604),
@@ -403,7 +451,7 @@ constexpr BindingSpec kBindings_Ensystec_Leak_Protect_Zigbee[] = {
     ELPC_OPT(12, 0x0702), ELPC_OPT(13, 0x0702), ELPC_OPT(14, 0x0702), ELPC_OPT(15, 0x0702), ELPC_OPT(16, 0x0702),
 };
 #undef ELPC_OPT
-static_assert(kBindings_Ensystec_Leak_Protect_Zigbee[kMandatoryBinds_Ensystec - 1].cluster_id == 0x0500 &&
+static_assert(kBindings_Ensystec_Leak_Protect_Zigbee[kMandatoryBinds_Ensystec - 1].cluster_id == 0x0006 &&
               kBindings_Ensystec_Leak_Protect_Zigbee[kMandatoryBinds_Ensystec].cluster_id == 0x0000,
               "mandatory binds first");
 constexpr std::uint8_t kOptionalBinds_Ensystec = sizeof(kBindings_Ensystec_Leak_Protect_Zigbee) /

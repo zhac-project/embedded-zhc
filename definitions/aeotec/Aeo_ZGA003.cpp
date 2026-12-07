@@ -9,6 +9,8 @@
 //   m.electricityMeter({endpointNames: ["1", "2"]})                -> power_1 … energy_2
 //   m.commandsOnOff({endpointNames: ["3", "4"]})                   -> action on_3, off_4, …
 //   m.commandsLevelCtrl({endpointNames: ["3", "4"]})               -> action brightness_*_3 / _4
+//     (fz command_move_to_level / command_move / command_step / command_stop: each with its
+//     WithOnOff command type)
 //
 // Every metered key is per endpoint, voltage too (endpoint_suffix_globals takes it out of the
 // device-global list). The command actions keep the key `action` and carry the endpoint in
@@ -30,8 +32,11 @@ const FzConverter* const kFz_ZGA003[] = {
     &::zhc::generic::kFzCommandOffWithEffect,
     &::zhc::generic::kFzCommandToggle,
     &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
 };

@@ -198,6 +198,12 @@ extern const FzConverter kFzCommandMove;
 // Emits: action = "brightness_stop"
 extern const FzConverter kFzCommandStop;
 extern const FzConverter kFzCommandStopWithOnOff;    // variant cmd 0x07
+// The WithOnOff variants of moveToLevel / move / step (genLevelCtrl cmds 0x04 /
+// 0x05 / 0x06): z2m's command_move_to_level / command_move / command_step take
+// both types, so these publish the same actions as the plain commands.
+extern const FzConverter kFzCommandMoveToLevelWithOnOff;
+extern const FzConverter kFzCommandMoveWithOnOff;
+extern const FzConverter kFzCommandStepWithOnOff;
 
 // `closuresWindowCovering` (cluster 0x0102) cluster-specific commands
 // on window-cover remotes:

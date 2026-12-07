@@ -8,6 +8,9 @@
 //   m.onOff({endpointNames: ["l1", "l2"]})
 //   m.electricityMeter({...})                                   -> one meter, bare keys
 //   fzLocal / tzLocal.switch_type                               -> external_switch_type_e11
+//     (z2m's fz publishes a bare external_switch_type + external_switch_type_numeric while it
+//     exposes external_switch_type_e11. Ruling (W2-T1): decode under the exposed name, so the
+//     endpoint-11 read lands on _e11; _numeric is not ported.)
 //   configure: startUpOnOff 0xff (previous) on endpoints 1 / 2, switch type toggle on endpoint 1
 //              (genBasic 0x8803, manu 0x1224), read back from endpoint 11
 //

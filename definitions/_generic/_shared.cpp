@@ -942,6 +942,50 @@ extern const FzConverter kFzCommandStop{
     .user_config       = nullptr,
 };
 
+// z2m fromZigbee.ts command_move_to_level / command_move / command_step:
+// type [plain, WithOnOff], same payload and action.
+extern const FzConverter kFzCommandMoveToLevelWithOnOff{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genLevelCtrl",
+    .type_mask         = type_bit(MessageType::Command),
+    .command_id        = 0x04,   // genLevelCtrl cmd MoveToLevelWithOnOff
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .zcl_fn = fz_cmd_move_to_level },
+    .user_config       = nullptr,
+};
+
+extern const FzConverter kFzCommandMoveWithOnOff{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genLevelCtrl",
+    .type_mask         = type_bit(MessageType::Command),
+    .command_id        = 0x05,   // genLevelCtrl cmd MoveWithOnOff
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .zcl_fn = fz_cmd_move },
+    .user_config       = nullptr,
+};
+
+extern const FzConverter kFzCommandStepWithOnOff{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genLevelCtrl",
+    .type_mask         = type_bit(MessageType::Command),
+    .command_id        = 0x06,   // genLevelCtrl cmd StepWithOnOff
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .zcl_fn = fz_cmd_step },
+    .user_config       = nullptr,
+};
+
 extern const FzConverter kFzCommandStopWithOnOff{
     .family            = FrameFamily::Zcl,
     .cluster           = "genLevelCtrl",

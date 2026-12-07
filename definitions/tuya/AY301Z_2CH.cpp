@@ -11,8 +11,10 @@
 // Per gang `countdown_l1` / `countdown_l2` (genOnOff onTime / offWaitTime, set by
 // onWithTimedOff). For the device `power_on_behavior` (tuyaOnOff's default
 // powerOnBehavior: genOnOff 0x8002, off / on / previous) and `switch_type`
-// (manuSpecificTuya3 0xD030, toggle / state / momentary); z2m's fz returns both bare
-// and exposes them without an endpoint, so they stay bare here (endpoint_skip_keys).
+// (manuSpecificTuya3 0xD030, toggle / state / momentary), both exposed without an endpoint.
+// z2m's switch_type fz publishes bare; its power_on_behavior_1 fz postfixes the endpoint
+// (`power_on_behavior_l1`), a name it never exposes. Ruling (W2-T1): decode under the name
+// z2m exposes, so both stay bare here (endpoint_skip_keys).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsOnOff_2ep, magic packet, Tuya attrs
 namespace zhc::devices::tuya {

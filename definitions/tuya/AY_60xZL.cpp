@@ -12,9 +12,11 @@
 // These are NOT Tuya-DP devices: on/off rides standard genOnOff, one endpoint per gang.
 // tuyaOnOff adds per gang `countdown_<label>` (genOnOff onTime / offWaitTime, set by
 // onWithTimedOff) and, for the device, `power_on_behavior` (genOnOff 0x8002, off / on /
-// previous) and `backlight_mode` (0x8001, off / normal / inverted). z2m's fz for those two
-// returns a bare key and its exposes carry no endpoint, so they stay bare here
-// (endpoint_skip_keys); a write goes to the default endpoint, 1.
+// previous) and `backlight_mode` (0x8001, off / normal / inverted). z2m exposes both bare.
+// Its backlight fz publishes bare too; its power_on_behavior_1 fz postfixes the endpoint
+// (`power_on_behavior_left`), a name it never exposes. Ruling (W2-T1): decode under the name
+// z2m exposes, so both stay bare here (endpoint_skip_keys); a write goes to the default
+// endpoint, 1.
 //
 // Each entry carries a second zigbeeModel — upstream folds the AY-8xxZL
 // white-label into the AY-6xxZL definition, so both model ids must match.
