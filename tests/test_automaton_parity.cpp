@@ -117,7 +117,8 @@ void test_automaton_aut000069() {
     assert(def_exposes(d, "state_l4"));
     assert(def_exposes(d, "state_l5"));
     assert(!def_exposes(d, "state"));
-    assert(d.exposes_count == 5);
+    // + countdown_lN / power_on_behavior_lN per zone and child_lock (z2m v26.139.0).
+    assert(d.exposes_count == 16);
 
     // endpoint_map + bindings cover all five zones (z2m binds genOnOff on
     // EP1..EP5).

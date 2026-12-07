@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Easyiot ZB-PSW04 — auto-generated.
+// Tier 2: Easyiot ZB-PSW04 — per-channel hand port (z2m v26.139.0 parity).
 // Zigbee 4-channel relay (endpoints l1..l4 → ep1..ep4)
-// z2m-source: easyiot.ts #ZB-PSW04.
+// z2m-source: easyiot.ts #ZB-PSW04
+//   m.deviceEndpoints({endpoints: {l1: 1, l2: 2, l3: 3, l4: 4}})
+//   m.onOff({powerOnBehavior: false, configureReporting: false, endpointNames: ["l1", "l2", "l3", "l4"]})
 //
-// TODO(easyiot): per-endpoint state exposes (state_l1..state_l4)
-// require runtime endpoint-name plumbing; current ZHC port exposes a
-// single "state" handled wildcard across all endpoints.
+// Each channel is its own key, as z2m names it: state_<label>.
+// configureReporting: false — z2m configures nothing; the genOnOff binds are kept from the port.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::easyiot {
@@ -18,16 +19,14 @@ const TzConverter* const kTz_ZB_PSW04[] = {
     &::zhc::generic::kTzOnOff,
 };
 
-constexpr Expose kExposes_ZB_PSW04[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-
-constexpr BindingSpec kBindings_ZB_PSW04[] = {
-    {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006},
-};
-
 constexpr ::zhc::EndpointLabel kEndpoints_ZB_PSW04[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
-
+constexpr Expose kExposes_ZB_PSW04[] = {
+    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+};
+constexpr BindingSpec kBindings_ZB_PSW04[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
 }  // namespace
 
 constexpr FingerprintPair kFp_ZB_PSW04[] = { {"ZB-PSW04", "easyiot"} };
@@ -43,8 +42,7 @@ extern const PreparedDefinition kDef_ZB_PSW04{
     .to_zigbee=kTz_ZB_PSW04, .to_zigbee_count=sizeof(kTz_ZB_PSW04)/sizeof(kTz_ZB_PSW04[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ZB_PSW04, .bindings_count=sizeof(kBindings_ZB_PSW04)/sizeof(kBindings_ZB_PSW04[0]),
-    .endpoint_map       = kEndpoints_ZB_PSW04,
-    .endpoint_map_count = sizeof(kEndpoints_ZB_PSW04)/sizeof(kEndpoints_ZB_PSW04[0]),
+    .endpoint_map=kEndpoints_ZB_PSW04, .endpoint_map_count=sizeof(kEndpoints_ZB_PSW04)/sizeof(kEndpoints_ZB_PSW04[0]),
     .fingerprints=kFp_ZB_PSW04, .fingerprints_count=sizeof(kFp_ZB_PSW04)/sizeof(kFp_ZB_PSW04[0]),
 };
 

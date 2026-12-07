@@ -89,6 +89,12 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
         case 0x0B04: return "haElectricalMeasurement";
         case 0x0B05: return "haDiagnostic";
 
+        // 0x6604 — Ensystec Leak-Protect custom cluster (z2m deviceAddCustomCluster
+        // "EnsystecLeakProtect", manufacturerCode 0x6666). Named so its attributes
+        // (0x6601 onLine collides with genOnOff's custom electricValveConnection)
+        // reach only the converter for this cluster.
+        case 0x6604: return "ensystecLeakProtect";
+
         // Vendor-specific
         // 0xE001 is upstream herdsman's "manuSpecificTuya3"
         // (attributes: powerOnBehavior 0xD010, switchMode 0xD020,

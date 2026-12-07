@@ -67,6 +67,10 @@ struct BindingSpec {
     std::uint16_t cluster_id;
 };
 
+// `PreparedDefinition::endpoint_suffix_globals` bits.
+inline constexpr std::uint8_t kEpSuffixVoltage    = 0x01;   // "voltage"
+inline constexpr std::uint8_t kEpSuffixBatteryLow = 0x02;   // "battery_low"
+
 // Multi-endpoint label → endpoint mapping. Used by `PreparedDefinition::
 // endpoint_map` to drive Fz key suffixing and Tz outbound routing.
 // `label` is the user-facing tail string after the underscore in
@@ -281,6 +285,12 @@ struct PreparedDefinition {
     // field optional for every existing device cpp.
     const BindingSpec*   bindings       = nullptr;
     std::uint8_t         bindings_count = 0;
+    // The last `bindings_optional_count` rows of `bindings` are optional: a
+    // failed one does not abort `run_configure` (z2m binds endpoints it finds
+    // at run time; a row for one the device may lack is optional, as
+    // kReportFlagOptional on a report). A count, not a per-row flag, so it
+    // sits in padding and no BindingSpec grows. Default 0 = all mandatory.
+    std::uint8_t         bindings_optional_count = 0;
     const ReportingSpec* reports        = nullptr;
     std::uint8_t         reports_count  = 0;
     // Declarative configure pipeline (v2). Fires after bindings +
@@ -317,6 +327,18 @@ struct PreparedDefinition {
     // non-global key is suffixed, as before.
     const char* const*   endpoint_skip_keys       = nullptr;
     std::uint8_t         endpoint_skip_keys_count = 0;
+
+    // The opposite: kEpSuffix* bits naming keys of kAlwaysGlobalKeys this def
+    // suffixes per endpoint like any other, because z2m does (a two-channel
+    // meter's `voltage_1`, a `battery_low_1` read on endpoint 1). Bits, not a
+    // key list, so the field fits in padding. Default 0 = none.
+    std::uint8_t         endpoint_suffix_globals = 0;
+
+    // z2m postfixWithEndpointName on the action VALUE (fz.command_on & co.,
+    // m.commandsOnOff({endpointNames})): `action` stays the key and its value
+    // gets `_<label>` (`on_l1`, `release_left`). Unlike endpoint_action_suffix,
+    // which suffixes the key.
+    bool                 endpoint_action_value_suffix = false;
 
     // Outbound Tz default endpoint. When non-zero AND the outbound key
     // doesn't match any `endpoint_map` suffix, the adapter routes the

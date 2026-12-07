@@ -1760,8 +1760,13 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecBacklightMode{
     "backlight_mode", 0x8001, 0x30, 0, kBacklightLut, 3,
 };
 
+// z2m tuyaTz.child_lock: getFromLookup(value, {lock: true, unlock: false}), which
+// also takes the upper-case words the expose publishes (LOCK / UNLOCK).
+constexpr ::zhc::generic::ZclWriteLookup kChildLockLut[] = {
+    {"LOCK", 1}, {"UNLOCK", 0}, {"lock", 1}, {"unlock", 0},
+};
 constexpr ::zhc::generic::ZclWriteSpec kSpecChildLock{
-    "child_lock", 0x8000, 0x10, 0, nullptr, 0,
+    "child_lock", 0x8000, 0x10, 0, kChildLockLut, sizeof(kChildLockLut) / sizeof(kChildLockLut[0]),
 };
 
 // manuSpecificTuya3 (0xE001) switchType: ENUM8 attr 0xD030.

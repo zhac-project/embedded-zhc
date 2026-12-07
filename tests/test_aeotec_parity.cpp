@@ -194,8 +194,8 @@ void test_zga003_electrical_and_actions() {
     using namespace zhc::devices::aeotec;
     const auto& def = kDef_ZGA003;
 
-    assert(def_exposes(def, "voltage"));        // electrical half added
-    assert(def_exposes(def, "current"));
+    assert(def_exposes(def, "voltage_1"));      // electrical half added, per endpoint (z2m v26.139.0)
+    assert(def_exposes(def, "current_2"));
     assert(def_exposes(def, "device_temperature"));
     assert(def_exposes(def, "action"));
     assert(def.to_zigbee_count == 1);
@@ -203,7 +203,7 @@ void test_zga003_electrical_and_actions() {
     assert(def_binds(def, 2, 0x0B04));          // and ep2
     assert(def_binds(def, 3, 0x0006));          // command endpoints
     assert(def_binds(def, 4, 0x0006));
-    assert(def.endpoint_action_suffix);
+    assert(def.endpoint_action_value_suffix);   // z2m: action `off_4`, key `action`
 
     // rmsCurrent on ep1 -> current_1 (suffixed; ep1 is in the {1,2,3,4} map).
     RuntimeContext c1{};
@@ -214,11 +214,11 @@ void test_zga003_electrical_and_actions() {
     assert(ir.merged.find("current_1") != nullptr);
     assert(ir.merged.find("current") == nullptr);   // bare key suffixed away
 
-    // genOnOff Off (cmd 0x00) on ep4 -> action_4.
+    // genOnOff Off (cmd 0x00) on ep4 -> action off_4 (z2m postfixWithEndpointName on the value).
     RuntimeContext c2{};
     auto a4 = dispatch_zcl_ep(c2, def, 0x0006, 4, "genOnOff", cmd_frame(0x00));
     assert(a4.any_matched);
-    assert(action_is(a4, "action_4", "off"));
+    assert(action_is(a4, "action", "off_4"));
 }
 
 // ── ZGA004: cover lift + tilt both live + actions; no phantom on/off. ───────

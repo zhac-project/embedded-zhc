@@ -112,6 +112,15 @@ extern const FzConverter kFzColor;
 // light's color_mode expose lists these.
 inline constexpr const char* kColorModes[] = { "hs", "xy", "color_temp" };
 
+// z2m e.power_on_behavior() values: m.onOff / m.light (genOnOff startUpOnOff).
+inline constexpr const char* kPowerOnBehaviorValues[] = { "off", "on", "toggle", "previous" };
+// The same without toggle: Tuya moesStartUpOnOff / manuSpecificTuya3 powerOnBehavior,
+// and e.power_on_behavior(["off", "on", "previous"]).
+inline constexpr const char* kPowerOnBehaviorValuesNoToggle[] = { "off", "on", "previous" };
+// z2m e.effect() (m.light effect: true): the genIdentify effects kTzEffect sends.
+inline constexpr const char* kIdentifyEffectValues[] = {
+    "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };
+
 // genOnOff attr 0x4003 startUpOnOff (enum8) → "power_on_behavior"
 // ("off" / "on" / "toggle" / "previous").
 bool fz_power_on_behavior(const DecodedMessage& msg,
@@ -389,6 +398,9 @@ extern const FzConverter kFzIasSosAlarm;
 extern const FzConverter kFzIasContactAlarmOnly;
 // Occupancy (bit 0) alone, for zoneAttributes ["alarm_1"] (HOBEIAN ZG-204Z).
 extern const FzConverter kFzIasMotionAlarmOnly;
+// Water leak (bit 0) alone, for zoneType "water_leak" with zoneAttributes ["alarm_1"]
+// (Ensystec Leak-Protect, whose battery_low is a custom attribute).
+extern const FzConverter kFzIasWaterLeakAlarmOnly;
 // `alarm` (bit 0) alone, for zoneType "alarm" with zoneAttributes ["alarm_1"]
 // (AduroSmart 81868 siren). Pair with kFzIasZoneAlarmOnly for zoneStatus reports.
 extern const FzConverter kFzIasGenericAlarmOnly;

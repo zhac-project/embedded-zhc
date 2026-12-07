@@ -1345,6 +1345,8 @@ constexpr IasAlarmLabel kLbl_Sos         { "sos",             0 };
 constexpr IasAlarmLabel kLbl_ContactOnly { "contact",         0, true, true };
 // zoneType "occupancy", zoneAttributes ["alarm_1"] only (HOBEIAN ZG-204Z).
 constexpr IasAlarmLabel kLbl_MotionOnly  { "occupancy",       0, false, true };
+// zoneType "water_leak", zoneAttributes ["alarm_1"] only (Ensystec Leak-Protect).
+constexpr IasAlarmLabel kLbl_WaterLeakOnly { "water_leak",    0, false, true };
 // zoneType "alarm", zoneAttributes ["alarm_1"] only (AduroSmart 81868).
 constexpr IasAlarmLabel kLbl_AlarmOnly   { "alarm",           0, false, true };
 // z2m lumi_smoke: `test` = zoneStatus bit 1 (test mode), next to the
@@ -1391,6 +1393,7 @@ ZHC_IAS_TYPED_CVT(kFzIasSosAlarm2,      &kLbl_Sos2);
 ZHC_IAS_TYPED_CVT(kFzIasSosAlarm,       &kLbl_Sos);
 ZHC_IAS_TYPED_CVT(kFzIasContactAlarmOnly, &kLbl_ContactOnly);
 ZHC_IAS_TYPED_CVT(kFzIasMotionAlarmOnly,  &kLbl_MotionOnly);
+ZHC_IAS_TYPED_CVT(kFzIasWaterLeakAlarmOnly, &kLbl_WaterLeakOnly);
 ZHC_IAS_TYPED_CVT(kFzIasGenericAlarmOnly, &kLbl_AlarmOnly);
 ZHC_IAS_TYPED_CVT(kFzIasTestBit,        &kLbl_Test);
 

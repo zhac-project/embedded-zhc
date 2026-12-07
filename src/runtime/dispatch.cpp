@@ -98,6 +98,11 @@ constexpr const char* kAlwaysGlobalKeys[] = {
 
 bool is_always_global_key(const char* key, const PreparedDefinition& def) {
     if (!key) return true;  // null is always global (skip rewrite)
+    // A def that has z2m's per-endpoint name for one of the keys below.
+    if (((def.endpoint_suffix_globals & kEpSuffixVoltage) && std::strcmp(key, "voltage") == 0) ||
+        ((def.endpoint_suffix_globals & kEpSuffixBatteryLow) && std::strcmp(key, "battery_low") == 0)) {
+        return false;
+    }
     for (const char* k : kAlwaysGlobalKeys) {
         if (std::strcmp(k, key) == 0) {
             // Per-device opt-in: multi-EP key fobs / scene remotes set
@@ -155,6 +160,12 @@ void rewrite_keys_with_endpoint(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& merged,
                                  RuntimeContext& ctx) {
     for (std::uint8_t i = 0; i < merged.count; ++i) {
         const char* key = merged.items[i].key;
+        Value& val = merged.items[i].value;
+        if (def.endpoint_action_value_suffix && key && std::strcmp(key, "action") == 0 &&
+            val.type == ValueType::StringRef && val.str) {
+            // z2m postfixWithEndpointName on the value: `on` from `l1` -> `on_l1`.
+            if (const char* v = alloc_suffixed_key(ctx, val.str, lbl.label)) val.str = v;
+        }
         if (is_always_global_key(key, def)) continue;
         const char* new_key = alloc_suffixed_key(ctx, key, lbl.label);
         if (new_key) merged.items[i].key = new_key;
@@ -301,6 +312,8 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
             const auto& b = def.bindings[i];
             if (!ctx.configure_bind(ctx.device_index, b.endpoint,
                                      b.cluster_id)) {
+                // The trailing optional rows, as kReportFlagOptional below.
+                if (i + def.bindings_optional_count >= def.bindings_count) continue;
                 ok = false;
                 break;
             }

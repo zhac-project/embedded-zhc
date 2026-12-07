@@ -107,10 +107,11 @@ static void test_bindings_all_endpoints() {
     assert(def_binds(def, 4, CL_ONOFF));   // <-- the fix: was missing
 }
 
-// ── Exposes: a single bare "state" (endpoint_map suffixes at runtime). ─
+// ── Exposes: one state per gang, as z2m names them (v26.139.0). ─
 static void test_exposes_bare_state() {
     const auto& def = devices::dqsmart::kDef_dqhome_re4;
-    assert(def_exposes(def, "state"));
+    assert(!def_exposes(def, "state"));
+    assert(def_exposes(def, "state_l1") && def_exposes(def, "state_l4"));
     // No phantom power_on_behavior (z2m powerOnBehavior:false).
     assert(!def_exposes(def, "power_on_behavior"));
     // No phantom Light bundle.
