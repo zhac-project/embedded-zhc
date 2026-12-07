@@ -9,10 +9,12 @@
 // decoupled mode), lumiAction {hold 0, single 1, double 2, release 255},
 // lumiMultiClick, lumiSwitchMode, event_mode (0x0009 {command 0, event 1}) and the
 // m.enumLookup / m.numeric sensitivity (0x0234), phase (0x030A), min_brightness
-// (0x0515) and max_brightness (0x0516) shared with WS-K05E / ZNXNKG02LM. configure
-// binds genOnOff and genLevelCtrl (m.bindCluster).
-// Not ported: level_config (execute_if_off, on / off_transition_time; z2m publishes
-// it as a nested composite, flattened in W3), m.light / lumiPower configure-reporting.
+// (0x0515) and max_brightness (0x0516) shared with WS-K05E / ZNXNKG02LM. m.light's
+// levelConfig features (execute_if_off, on / off_transition_time) as flat keys (W3
+// ruling: fz / tz.level_config). No lumi_basic (0xFF01). configure binds genOnOff and
+// genLevelCtrl (m.bindCluster); lumiPower reports genAnalogInput presentValue
+// {10 s, 1 h, 5} (endpoint 1, optional, no bind: the W1-T2 rows). m.light configures
+// no reporting (configureReporting defaults to false).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
@@ -26,7 +28,8 @@ constexpr const char* kEventModes[] = { "command", "event" };
 constexpr const char* kEffects[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };
 // What z2m adds on top of the factory light bundle (on/off, brightness).
 struct X : ::zhc::lumi::factory::NoExtras {
-    static constexpr std::array<const FzConverter*, 7> fz{{
+    static constexpr bool basic = false;   // z2m: no lumi_basic, the heartbeat only
+    static constexpr std::array<const FzConverter*, 8> fz{{
         &::zhc::lumi::kFzLumiActionHSDR,     // lumiAction
         &::zhc::lumi::kFzLumiHeartbeat,      // lumi_specific: energy / voltage / current, outage count
         &::zhc::lumi::kFzLumiPreventLeave,
@@ -34,8 +37,9 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &::zhc::lumi::kFzLumiSettingRead,    // led_indicator, multi_click, sensitivity, phase, min / max_brightness
         &::zhc::lumi::kFzLumiPowerAnalog,    // lumiPower
         &kFzKnob,
+        &::zhc::generic::kFzLevelConfig,
     }};
-    static constexpr std::array<const TzConverter*, 12> tz{{
+    static constexpr std::array<const TzConverter*, 13> tz{{
         &::zhc::generic::kTzEffect,
         &::zhc::lumi::kTzLumiOperationMode,
         &::zhc::lumi::kTzLumiEventMode,
@@ -48,6 +52,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &::zhc::lumi::kTzLumiPhase,
         &::zhc::lumi::kTzLumiMinBrightness,
         &::zhc::lumi::kTzLumiMaxBrightness,
+        &::zhc::generic::kTzLevelConfig,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiLight<::zhc::lumi::factory::LumiLightOpts{.level=true,.color_temp=false}, X>;
@@ -56,10 +61,20 @@ constexpr BindingSpec kBindings[] = {
     {1, 0x0006},   // m.bindCluster genOnOff
     {1, 0x0008},   // m.bindCluster genLevelCtrl
 };
+constexpr ReportingSpec kReports[] = {
+    {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},   // lumiPower
+};
 }
 constexpr Expose kExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"on_transition_time", ExposeType::Numeric, Access::StateSet, nullptr,
+     "Seconds taken to move the current level from the minimum level to the maximum level when an On command is "
+     "received", nullptr, 0},
+    {"off_transition_time", ExposeType::Numeric, Access::StateSet, nullptr,
+     "Seconds taken to move the current level from the maximum level to the minimum level when an Off command is "
+     "received", nullptr, 0},
+    {"execute_if_off", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"effect", ExposeType::Enum, Access::Set, nullptr, nullptr, kEffects, std::size(kEffects)},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
@@ -101,5 +116,6 @@ extern const PreparedDefinition kDefKD_R01D{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 }

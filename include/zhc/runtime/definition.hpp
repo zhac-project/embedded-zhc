@@ -363,6 +363,12 @@ struct PreparedDefinition {
     // reports "no motion" itself, or keeps a device-side delay.
     std::uint16_t        occupancy_timeout = 0;
 
+    // Hub-side vibration reset in seconds: z2m's option `vibration_timeout`
+    // (lumi.fz.lumi_vibration_analog, fz.ias_vibration_alarm_1_with_timeout) for
+    // sensors that report vibration but never its end. The hub publishes
+    // `vibration` = false that long after the last `vibration` = true. 0 = none.
+    std::uint16_t        vibration_timeout = 0;
+
     // Exact (modelID, manufacturerName) pairs from z2m `fingerprint:`
     // entries that carry both. Matched by find_definition Pass 0, before any
     // `zigbee_models` pass, in registry order. A def may list only pairs:

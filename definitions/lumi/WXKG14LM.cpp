@@ -7,7 +7,6 @@
 // lumi_specific (0x00F7 heartbeat, tag 100 click_mode; 0x0125 click_mode read back);
 // lumi_switch_click_mode (0x0125 {fast 1, multi 2}) and lumi_operation_mode_opple (0x0009 {command 0, event 1} on endpoint 1, read back).
 // configure: manuSpecificLumi mode (0x0009) = 1, "event"; read click_mode (0x0125).
-// Not ported: fz.command_toggle (command mode's toggle, no action option in z2m).
 #include "definitions/lumi/_shared.hpp"
 namespace zhc::devices::lumi {
 namespace {
@@ -16,6 +15,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiSwitchAction,
     &::zhc::lumi::kFzLumiHeartbeatBattery,
     &::zhc::lumi::kFzLumiSettingRead,       // click_mode
+    &::zhc::lumi::kFzLumiCommandToggle,      // fz.command_toggle (command mode)
     &::zhc::lumi::kFzLumiOperationMode,     // operation_mode
 };
 const TzConverter* const kTz[] = {

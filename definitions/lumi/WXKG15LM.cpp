@@ -7,7 +7,7 @@
 // lumi_specific (0x00F7 heartbeat; 0x0125 click_mode read back), fz.battery (genPowerCfg);
 // lumi_switch_click_mode (0x0125 {fast 1, multi 2}) and lumi_operation_mode_opple (0x0009 {command 0, event 1} on endpoint 1, read back).
 // configure: mode (0x0009) = 1, "event"; 0x0125 = 2, multi-click; bind genOnOff + genPowerCfg on endpoint 1, genOnOff on endpoint 3.
-// Not ported: fz.command_toggle (command mode's toggle, no action option in z2m) and identify (no genIdentify writer in the hub yet).
+// Not ported: identify (no genIdentify writer in the library yet).
 #include "definitions/lumi/_shared.hpp"
 namespace zhc::devices::lumi {
 namespace {
@@ -16,6 +16,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiSwitchActionLRB,
     &::zhc::lumi::kFzLumiHeartbeatBattery,
     &::zhc::lumi::kFzLumiSettingRead,       // click_mode
+    &::zhc::lumi::kFzLumiCommandToggleEp,    // fz.command_toggle (command mode)
     &::zhc::lumi::kFzLumiOperationMode,     // operation_mode
     &::zhc::lumi::kFzLumiBatteryVoltage,    // fz.battery
 };

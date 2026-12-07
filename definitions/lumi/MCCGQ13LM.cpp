@@ -68,7 +68,6 @@ constexpr ::zhc::lumi::LumiStateReads kReads{kReadList, sizeof(kReadList) / size
 constexpr FzConverter kFzTamper = ::zhc::lumi::lumi_setting_read_converter(&kReads);
 const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiBasic,
-    &::zhc::lumi::kFzLumiManuContact,
     &::zhc::lumi::kFzLumiContact,
     &::zhc::lumi::kFzLumiHeartbeatBattery,
     &kFzP1Action,

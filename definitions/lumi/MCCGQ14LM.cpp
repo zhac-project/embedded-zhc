@@ -12,7 +12,6 @@ namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiBasic,
-    &::zhc::lumi::kFzLumiManuContact,
     &::zhc::lumi::kFzLumiContact,
     &::zhc::lumi::kFzLumiHeartbeatBattery,
     &::zhc::generic::kFzIasContactAlarm,

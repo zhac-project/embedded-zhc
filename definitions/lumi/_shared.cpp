@@ -618,6 +618,44 @@ constexpr LumiButtons kMapLRB{kButtonsLRB, sizeof(kButtonsLRB) / sizeof(kButtons
 }  // namespace
 extern const FzConverter kFzLumiSwitchActionLRB = lumi_switch_action_converter(&kMapLRB);
 
+// z2m fz.command_toggle on the H1 wireless switches in command mode (see the header).
+namespace {
+constexpr bool kToggleEp = true;
+bool fz_lumi_command_toggle(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                            RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const std::uint8_t ep = msg.src_endpoint;
+    // hasAlreadyProcessedMessage, per endpoint: the slot lumi_action_multistate uses there.
+    if (ep >= 1 && already_processed(ctx, static_cast<std::uint8_t>(ep - 1), msg.transaction_sequence)) return true;
+    Value a{};
+    a.type = ValueType::StringRef;
+    a.str  = "toggle";
+    if (self.user_config) {   // meta.multiEndpoint: postfixWithEndpointName → toggle_<endpoint ID>
+        char b[16];
+        const int n = std::snprintf(b, sizeof(b), "toggle_%u", unsigned(ep));
+        a.str = ctx.alloc_str(b, static_cast<std::size_t>(n));
+        if (!a.str) return false;
+    }
+    return out.put("action", a);
+}
+constexpr FzConverter command_toggle_fz(const void* opts) {
+    return FzConverter{
+        .family            = FrameFamily::Zcl,
+        .cluster           = "genOnOff",
+        .type_mask         = type_bit(MessageType::Command),
+        .command_id        = 0x02,   // toggle
+        .attr_id           = WILDCARD_ATTR_ID,
+        .endpoint          = WILDCARD_ENDPOINT,
+        .frame_flags_mask  = 0,
+        .frame_flags_value = 0,
+        .direction         = Direction::ClientToServer,
+        .fn                = { .zcl_fn = fz_lumi_command_toggle },
+        .user_config       = opts,
+    };
+}
+}  // namespace
+extern const FzConverter kFzLumiCommandToggle   = command_toggle_fz(nullptr);
+extern const FzConverter kFzLumiCommandToggleEp = command_toggle_fz(&kToggleEp);
+
 // z2m lumiAction (see the header).
 namespace {
 constexpr LumiActionEntry kHSDREntries[] = {{0, "hold"}, {1, "single"}, {2, "double"}, {255, "release"}};

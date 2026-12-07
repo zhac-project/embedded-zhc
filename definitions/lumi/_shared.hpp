@@ -446,6 +446,11 @@ inline constexpr const char* kLumiSwitchActionsHoldLR[] = {
 // default actionLookup, alone or with the buttonLookup {1 left, 2 right, 3 both}
 // (kFzLumiSwitchActionLRB, re-sends dropped as on kFzLumiSwitchAction).
 extern const FzConverter kFzLumiSwitchActionLRB;
+// z2m fz.command_toggle in command mode: `action` toggle (WXKG14LM), toggle_<endpoint
+// ID> with meta.multiEndpoint (kFzLumiCommandToggleEp: WXKG15LM, WXKG22LM); a re-sent
+// frame is dropped per endpoint, sharing lumi_action_multistate's de-dup slot.
+extern const FzConverter kFzLumiCommandToggle;
+extern const FzConverter kFzLumiCommandToggleEp;
 inline constexpr const char* kLumiSwitchActionsDefault[] = {"single", "double", "triple", "hold", "release"};
 inline constexpr const char* kLumiSwitchActionsLRB[] = {
     "single_left", "single_right", "single_both", "double_left", "double_right", "double_both",

@@ -1020,8 +1020,8 @@ void w1_t2_metering() {
             std::printf("  %s\n", d.model); check(false, "power from genAnalogInput presentValue");
         }
     }
-    // lumi_specific / lumiElectricityMeter: 0x00F7 tags 149 energy (LLKZMK12LM / 1000),
-    // 151 current x 0.001, 152 power.
+    // lumi_specific / lumiElectricityMeter: 0x00F7 tags 149 energy (as reported; z2m divides
+    // LLKZMK12LM's by 1000 only on old firmware), 151 current x 0.001, 152 power.
     for (const char* zm : {"lumi.switch.n0agl1", "lumi.switch.n1aeu1", "lumi.switch.n2aeu1", "lumi.switch.rkna01",
                            "lumi.switch.acn047", "lumi.switch.acn048", "lumi.switch.acn049", "lumi.switch.acn054",
                            "lumi.switch.acn055", "lumi.switch.acn056", "lumi.switch.acn057", "lumi.switch.acn058",
@@ -1122,7 +1122,7 @@ const Switch kDevicesT3[] = {
     {"lumi.airmonitor.acn01", "VOCKQJK11LM", {{"device_temperature", S}, {"battery", S}, {"voltage", S}, {"air_quality", S}, {"voc", S}, {"temperature", S}, {"humidity", S}, {"display_unit", SS}}},
     {"lumi.remote.acn004", "WXKG17LM", {{"battery", S}, {"voltage", S}, {"click_mode", SS}, {"action", S}}},
     {"lumi.switch.aeu003", "DS-K02D/DS-K02E", {{"energy", S}, {"state", SS}, {"position", SS}, {"multi_click_top_wireless_button", SS}, {"multi_click_bottom_wireless_button", SS}, {"action", S}}},
-    {"lumi.switch.agl011", "KD-R01D", {{"device_temperature", S}, {"power", S}, {"energy", S}, {"voltage", S}, {"current", S}, {"led_indicator", SS}, {"flip_indicator_light", SS}, {"power_on_behavior", SS}, {"state", SS}, {"brightness", SS}, {"effect", W}, {"action_rotation_angle", S}, {"action_rotation_angle_speed", S}, {"action_rotation_percent", S}, {"action_rotation_percent_speed", S}, {"action_rotation_time", S}, {"action_rotation_button_state", S}, {"operation_mode", SS}, {"multi_click", SS}, {"mode_switch", SS}, {"event_mode", SS}, {"sensitivity", SS}, {"phase", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"action", S}}},
+    {"lumi.switch.agl011", "KD-R01D", {{"device_temperature", S}, {"power", S}, {"energy", S}, {"voltage", S}, {"current", S}, {"led_indicator", SS}, {"flip_indicator_light", SS}, {"power_on_behavior", SS}, {"state", SS}, {"brightness", SS}, {"on_transition_time", SS}, {"off_transition_time", SS}, {"execute_if_off", SS}, {"effect", W}, {"action_rotation_angle", S}, {"action_rotation_angle_speed", S}, {"action_rotation_percent", S}, {"action_rotation_percent_speed", S}, {"action_rotation_time", S}, {"action_rotation_button_state", S}, {"operation_mode", SS}, {"multi_click", SS}, {"mode_switch", SS}, {"event_mode", SS}, {"sensitivity", SS}, {"phase", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"action", S}}},
     {"lumi.sensor_ht.agl001", "TH-S04D", {{"battery", S}, {"temperature", S}, {"humidity", S}, {"auto_hide_middle_line", SS}, {"high_temperature", SS}, {"low_temperature", SS}, {"high_humidity", SS}, {"low_humidity", SS}, {"sampling", SS}, {"period", SS}, {"temp_report_mode", SS}, {"temp_period", SS}, {"temp_threshold", SS}, {"humi_report_mode", SS}, {"humi_period", SS}, {"humi_threshold", SS}, {"action", S}}},
     {"lumi.sensor_occupy.agl8", "PS-S04D", {{"power_outage_count", S}, {"motion_sensitivity", SS}, {"battery", S}, {"voltage", S}, {"presence", S}, {"pir_detection", S}, {"presence_detection_options", SS}, {"ai_interference_source_selfidentification", SS}, {"ai_sensitivity_adaptive", SS}, {"absence_delay_timer", SS}, {"pir_detection_interval", SS}, {"illuminance", S}, {"humidity", S}, {"temperature", S}, {"spatial_learning", W}, {"restart_device", W}, {"temp_and_humidity_sampling", SS}, {"temp_and_humidity_sampling_period", SS}, {"temp_reporting_interval", SS}, {"temp_reporting_threshold", SS}, {"temp_reporting_mode", SS}, {"humidity_reporting_interval", SS}, {"humidity_reporting_threshold", SS}, {"humidity_report_mode", SS}, {"light_sampling", SS}, {"light_sampling_period", SS}, {"light_reporting_interval", SS}, {"light_reporting_threshold", SS}, {"light_report_mode", SS}, {"track_target_distance", W}, {"target_distance", S}, {"detection_range", SS}, {"detection_range_0", W}, {"detection_range_1", W}, {"detection_range_2", W}, {"detection_range_3", W}, {"detection_range_4", W}, {"detection_range_5", W}, {"detection_range_6", W}, {"detection_range_7", W}, {"detection_range_8", W}, {"detection_range_9", W}, {"detection_range_10", W}, {"detection_range_11", W}, {"detection_range_12", W}, {"detection_range_13", W}, {"detection_range_14", W}, {"detection_range_15", W}, {"detection_range_16", W}, {"detection_range_17", W}, {"detection_range_18", W}, {"detection_range_19", W}, {"detection_range_20", W}, {"detection_range_21", W}, {"detection_range_22", W}, {"detection_range_23", W}, {"led_disabled_night", SS}, {"schedule_start_time", SS}, {"schedule_end_time", SS}}},
     {"lumi.sensor_occupy.acn1", "FP310", {{"battery", S}, {"voltage", S}, {"presence", S}, {"illuminance", S}, {"humidity", S}, {"temperature", S}, {"presence_sensitivity", SS}, {"absence_delay_timer", SS}, {"spatial_learning", W}, {"restart_device", W}, {"ai_interference_source_selfidentification", SS}, {"ai_sensitivity_adaptive", SS}, {"temp_and_humidity_sampling", SS}, {"temp_and_humidity_sampling_period", SS}, {"temp_reporting_interval", SS}, {"temp_reporting_threshold", SS}, {"temp_reporting_mode", SS}, {"humidity_reporting_interval", SS}, {"humidity_reporting_threshold", SS}, {"humidity_report_mode", SS}, {"light_sampling", SS}, {"light_sampling_period", SS}, {"light_reporting_interval", SS}, {"light_reporting_threshold", SS}, {"light_report_mode", SS}, {"track_target_distance", W}, {"target_distance", S}, {"detection_range", SS}, {"led_disabled_night", SS}, {"schedule_start_time", SS}, {"schedule_end_time", SS}}},
@@ -1289,9 +1289,10 @@ void w1_t3_presence() {
         t3_setting("lumi.motion.ac01", "motion_sensitivity", 0x010C, 0x20, {0x02}, str("medium"), str("high"), 3);
         t3_setting("lumi.motion.ac01", "reset_nopresence_status", 0x0157, 0x20, {}, kNone, str(""), 1);
     }
-    // Other Lumi devices keep their own reading of 0x0142 (the contact family map).
-    check(r_float(t3_manu(def_for("lumi.magnet.acn002", "LUMI"), 0x0142, 0x21, {0x03, 0x00}), "power_outage_count") == 3,
-          "a contact sensor keeps 0x0142 -> power_outage_count");
+    // z2m reads 0x0142 on no other model: the contact sensors publish nothing for it.
+    for (const char* zm : {"lumi.magnet.ac01", "lumi.magnet.acn001"})
+        check(t3_manu(def_for(zm, "LUMI"), 0x0142, 0x20, {0x01}).merged.count == 0,
+              "MCCGQ13LM / MCCGQ14LM: 0x0142 publishes nothing (z2m lumi_specific case 322)");
     // FP1E: fp1ePresence (binary: 1 true, else false), movement, target_distance (/100 m).
     {
         const PreparedDefinition& d = def_for("lumi.sensor_occupy.agl1", "LUMI");
@@ -1437,8 +1438,12 @@ void w1_t3_sensors() {
         check(r_bool(z, "gas", true) && r_bool(z, "tamper", true) && !z.merged.find("water_leak"),
               "JTQJ IAS gas / tamper");
         check(approx(r_float(t3_mi(d, {0x64, 0x21, 0x0F, 0x00}), "gas_density"), 15), "JTQJ MI tag 100 -> gas_density");
-        Report s; s.raw(0xFFF0, 0x23, {0x00, 0x00, 0x03, 0x02});
-        check(r_str(dispatch(d, 0x0500, 1, s.span()), "sensitivity", "high"), "JTQJ 0xFFF0 0x0203.... -> high");
+        // z2m `value.startsWith("0x020")`: the attribute as a character string.
+        Report s; s.raw(0xFFF0, 0x42, {10, '0', 'x', '0', '2', '0', '3', '0', '0', '0', '0'});
+        check(r_str(dispatch(d, 0x0500, 1, s.span()), "sensitivity", "high"), "JTQJ 0xFFF0 \"0x0203....\" -> high");
+        Report u; u.raw(0xFFF0, 0x23, {0x00, 0x00, 0x03, 0x02});
+        check(!dispatch(d, 0x0500, 1, u.span()).merged.find("sensitivity"),
+              "JTQJ 0xFFF0 as a number: nothing (z2m's startsWith throws)");
         check(is_write(encode(d, "sensitivity", str("medium")), 0x0500, 0xFFF1, 0x23, 0x04020000, 0x115F) &&
                   is_write(encode(d, "selftest", str("")), 0x0500, 0xFFF1, 0x23, 0x03010000, 0x115F),
               "JTQJ sensitivity / selftest written");
@@ -2308,6 +2313,86 @@ void w1_t4_indicator() {
     }
 }
 
+// W1-T3 fix round 1 (w1_t3-review.md I1-I3 + minors).
+void w1_t3_fix1() {
+    std::printf("W1-T3 fix 1: vibration reset, command toggle, reporting, KD-R01D level_config\n");
+    // I1: z2m lumi_vibration_analog publishes `vibration: false` vibration_timeout (90 s)
+    // after the last vibration; the hub's shadow clears it from the definition's value.
+    {
+        const PreparedDefinition& d = def_for("lumi.vibration.aq1", "LUMI");
+        check(d.vibration_timeout == 90, "DJT11LM vibration_timeout 90 s (z2m default)");
+        check(def_for("lumi.vibration.agl01", "LUMI").vibration_timeout == 0 &&
+                  def_for("lumi.sensor_motion.aq2", "LUMI").vibration_timeout == 0,
+              "no vibration reset elsewhere (DJT12LM, RTCGQ11LM)");
+    }
+    // I2: fz.command_toggle on WXKG14LM (`toggle`) and the multiEndpoint WXKG15LM / WXKG22LM
+    // (`toggle_<endpoint>`), re-sent frames dropped (hasAlreadyProcessedMessage).
+    {
+        static RuntimeStore<1> store;
+        auto toggle = [](const PreparedDefinition& d, std::uint8_t ep, std::uint8_t tsn) {
+            RuntimeContext& ctx = test_ctx();
+            ctx.store = &store;
+            ctx.store_get = &RuntimeStore<1>::get;
+            ctx.now_ms = [] { return std::uint32_t{3000}; };
+            const std::uint8_t f[] = {0x01, tsn, 0x02};
+            return std::string(r_action(dispatch_in(ctx, d, 0x0006, ep, std::span<const std::uint8_t>(f, sizeof(f)))));
+        };
+        store = RuntimeStore<1>{};
+        const std::string a = toggle(def_for("lumi.remote.b18ac1", "LUMI"), 1, 0x30);
+        const std::string b = toggle(def_for("lumi.remote.b18ac1", "LUMI"), 1, 0x30);
+        store = RuntimeStore<1>{};
+        const std::string c = toggle(def_for("lumi.remote.b28ac1", "LUMI"), 2, 0x31);
+        store = RuntimeStore<1>{};
+        const std::string e = toggle(def_for("lumi.remote.acn009", "LUMI"), 1, 0x32);
+        if (a != "toggle" || !b.empty() || c != "toggle_2" || e != "toggle_1") {
+            std::printf("  '%s' '%s' '%s' '%s'\n", a.c_str(), b.c_str(), c.c_str(), e.c_str());
+            check(false, "command mode toggle as z2m fz.command_toggle");
+        }
+    }
+    // I3: configure reporting where z2m configures it.
+    {
+        const PreparedDefinition& kd = def_for("lumi.switch.agl011", "LUMI");
+        check(power_report(kd), "KD-R01D lumiPower reporting {10 s, 1 h, 5}");
+        const PreparedDefinition& ds = def_for("lumi.switch.aeu003", "LUMI");
+        const ReportingSpec* lift = find_report(ds, 1, 0x0102, 0x0008);
+        const ReportingSpec* energy = find_report(ds, 1, 0x0702, 0x0000);
+        check(has_bind(ds, 1, 0x0102) && lift && lift->attr_type == 0x20 && lift->min_interval == 1 &&
+                  lift->max_interval == 65000 && lift->reportable_change == 1,
+              "DS-K02D lift percentage bound and reported {1 s, MAX, 1}");
+        check(energy && energy->attr_type == 0x25 && energy->min_interval == 10 && energy->max_interval == 65000 &&
+                  energy->reportable_change == 100,
+              "DS-K02D currentSummDelivered reported {10 s, MAX, 0.1 kWh = 100}");
+        const PreparedDefinition& fp = def_for("lumi.sensor_occupy.agl8", "LUMI");
+        const ReportingSpec* t = find_report(fp, 1, 0x0402, 0x0000);
+        const ReportingSpec* h = find_report(fp, 1, 0x0405, 0x0000);
+        const ReportingSpec* l = find_report(fp, 1, 0x0400, 0x0000);
+        check(t && t->attr_type == 0x29 && t->min_interval == 10 && t->max_interval == 3600 && t->reportable_change == 100 &&
+                  h && h->attr_type == 0x21 && h->min_interval == 10 && h->max_interval == 3600 &&
+                  h->reportable_change == 100 && l && l->attr_type == 0x21 && l->min_interval == 10 &&
+                  l->max_interval == 3600 && l->reportable_change == 5,
+              "PS-S04D temperature / humidity / illuminance reporting (m.temperature / humidity / illuminance)");
+    }
+    // KD-R01D: m.light levelConfig features as flat keys (W3 ruling), and no lumi_basic.
+    {
+        const PreparedDefinition& d = def_for("lumi.switch.agl011", "LUMI");
+        Report lc; lc.u16(0x0012, 0x21, 15).u16(0x0013, 0x21, 65535).u8(0x000F, 0x18, 1);
+        const DispatchResult r = dispatch(d, 0x0008, 1, lc.span());
+        check(approx(r_float(r, "on_transition_time"), 1.5f) && r_str(r, "off_transition_time", "disabled") &&
+                  r_bool(r, "execute_if_off", true),
+              "KD-R01D level_config read");
+        check(is_write(encode(d, "on_transition_time", num(2)), 0x0008, 0x0012, 0x21, 20) &&
+                  is_write(encode(d, "execute_if_off", flag(true)), 0x0008, 0x000F, 0x18, 1),
+              "KD-R01D level_config write");
+        check(!t3_mi(d, {0x01, 0x21, 0xB8, 0x0B}).merged.find("voltage"), "KD-R01D: no lumi_basic 0xFF01 voltage");
+    }
+    // ZNXNKG02LM: z2m has no lumi_specific there, so no device_temperature / power_outage_count.
+    {
+        const PreparedDefinition& d = def_for("lumi.remote.rkba01", "LUMI");
+        check(!has_expose(d, "device_temperature") && !has_expose(d, "power_outage_count"),
+              "ZNXNKG02LM exposes no device_temperature / power_outage_count");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -2342,6 +2427,7 @@ int main() {
     w1_t3_sensors();
     w1_t3_buttons();
     w1_t3_mains();
+    w1_t3_fix1();
     // W1-T4: Aqara/Xiaomi plugs, relays and lights.
     w1_t4_exposes();
     w1_t4_plug_settings();

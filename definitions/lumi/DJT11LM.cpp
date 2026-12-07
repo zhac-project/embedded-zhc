@@ -8,9 +8,9 @@
 // two bytes swapped), 0x0508 x / y / z axes (three LE int16) with the derived
 // angles; lumi_vibration_sensitivity: genBasic 0xFF0D u8, code 0x115F, {low 21,
 // medium 11, high 1} or 1-21.
-// Not ported: the vibration_timeout reset (z2m publishes vibration false 90 s
-// later; the hub has no publish-later path for it) and the x / y / z
-// calibration options.
+// vibration_timeout: z2m publishes vibration false 90 s after the last vibration;
+// the hub's shadow does (PreparedDefinition::vibration_timeout, z2m's default; no
+// per-device option). Not ported: the x / y / z calibration options.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
 
@@ -136,5 +136,6 @@ extern const PreparedDefinition kDefDJT11LM{
     .from_zigbee = kFz, .from_zigbee_count = sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee = kTz, .to_zigbee_count = sizeof(kTz)/sizeof(kTz[0]),
     .configure = nullptr, .on_event = nullptr,
+    .vibration_timeout = 90,
 };
 }

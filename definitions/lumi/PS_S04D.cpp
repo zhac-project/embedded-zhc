@@ -72,9 +72,13 @@ constexpr ConfigStep kConfigSteps[] = {
     {ConfigStepOp::Read, 1, 0xFCC0, 0x00, 0, kReadHeartbeat, sizeof(kReadHeartbeat), 0, /*manu_code=*/0x115F},
 };
 // "Configure reporting so presence (0x0142) and PIR detection (0x014d) update autonomously."
+// m.illuminance / m.humidity / m.temperature: their default reporting {10 s, 1 h}.
 constexpr ReportingSpec kReports[] = {
     {1, 0xFCC0, 0x0142, 0x20, 0, 3600, 1, 0x115F},
     {1, 0xFCC0, 0x014D, 0x20, 0, 3600, 1, 0x115F},
+    {1, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0},     // illuminance, change 5
+    {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},   // humidity, 1 %
+    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},   // temperature, 1 °C
 };
 constexpr BindingSpec kBindings[] = {
     {1, 0x0402},  // msTemperatureMeasurement

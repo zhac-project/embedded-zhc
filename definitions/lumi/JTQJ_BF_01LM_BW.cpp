@@ -39,9 +39,8 @@ bool fz_gas_sensitivity(const DecodedMessage& msg, const FzConverter&, const Pre
     const Value* v = msg.payload.find("65520");   // 0xFFF0
     if (!v) return false;
     char text[16] = {};
-    if (v->type == ValueType::Uint) {
-        std::snprintf(text, sizeof(text), "0x%08x", static_cast<unsigned>(v->u));
-    } else if (v->type == ValueType::StringRef && v->str) {
+    // z2m `value.startsWith("0x020")`: a character string only (a number throws there).
+    if (v->type == ValueType::StringRef && v->str) {
         std::snprintf(text, sizeof(text), "%s", v->str);
     } else if (v->type == ValueType::BytesRef) {
         const std::size_t n = v->bytes.size() < sizeof(text) - 1 ? v->bytes.size() : sizeof(text) - 1;

@@ -1138,10 +1138,16 @@ void wave4_lumi() {
         check(has_binding(d, 3, 0x0012) && has_binding(d, 4, 0x0012) && !has_binding(d, 3, 0xFCC0) &&
               !has_binding(d, 4, 0xFCC0) && !has_binding(d, 1, 0x0012),
               "DS-K02D binds EP3/EP4 multistate (no 0xFCC0 bind: house rule since 3b74e93)");
-        bool off = d.reports_count == 2;
-        for (std::size_t i = 0; i < d.reports_count; ++i)
-            off = off && d.reports[i].cluster_id == 0x0012 && d.reports[i].attr_id == 0x0055 &&
-                  d.reports[i].max_interval == 0xFFFF && d.reports[i].reportable_change == 1;
+        // SLS W1-T3 fix 1: the cover / metering rows (endpoint 1) come on top.
+        std::size_t multistate = 0;
+        bool off = true;
+        for (std::size_t i = 0; i < d.reports_count; ++i) {
+            if (d.reports[i].cluster_id != 0x0012) continue;
+            ++multistate;
+            off = off && d.reports[i].attr_id == 0x0055 && d.reports[i].max_interval == 0xFFFF &&
+                  d.reports[i].reportable_change == 1;
+        }
+        off = off && multistate == 2;
         check(off && has_report(d, 3, 0x0012, 0x0055, 1) && has_report(d, 4, 0x0012, 0x0055, 1),
               "DS-K02D presentValue reporting off (max 0xFFFF)");
     }
