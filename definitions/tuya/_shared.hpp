@@ -405,6 +405,34 @@ extern const TzConverter kTzTuyaSwitchType;
 // z2m-source: lib/tuya.ts tuyaFz.power_on_behavior_2 / tuyaTz.power_on_behavior_2.
 extern const FzConverter kFzTuyaPowerOnBehavior2;
 extern const TzConverter kTzTuyaPowerOnBehavior2;
+// tuyaOnOff({powerOutageMemory}): genOnOff 0x8002 moesStartUpOnOff as
+// `power_outage_memory` {off 0, on 1, restore 2} (z2m tuyaFz.power_outage_memory /
+// tuyaTz.power_on_behavior_1's power_outage_memory key), and tuyaOnOff({childLock}):
+// genOnOff 0x8000 → `child_lock` bool (true = LOCK, z2m tuyaFz.child_lock; the
+// writer is kTzTuyaChildLock above).
+extern const FzConverter kFzTuyaPowerOutageMemory;
+extern const TzConverter kTzTuyaPowerOutageMemory;
+extern const FzConverter kFzTuyaChildLock;
+// tuyaOnOff({electricalMeasurements}) on TS011F-style plugs whose configure saves
+// acCurrentDivisor 1000 and seMetering divisor 100: haElectricalMeasurement →
+// voltage (V) / current (A, / 1000) / power (W), seMetering currentSummDelivered →
+// energy (kWh, / 100). z2m fz.electrical_measurement + fz.metering.
+extern const FzConverter kFzTuyaPlugElectrical;
+extern const FzConverter kFzTuyaPlugMetering;
+// Tuya ZCL window-covering modules (tuya.clusters.addTuyaClosuresWindowCoveringCluster):
+// kFzTuyaCoverOptions = tuya.fz.cover_options — 0xF000 tuyaMovingState → `moving`
+// UP / STOP / DOWN, 0xF001 tuyaCalibration → `calibration` (0 = ON → true),
+// 0xF002 tuyaMotorReversal → `motor_reversal` (1 = ON → true), 0xF003
+// moesCalibrationTime → `calibration_time` s (/ 10). Writers: tuya.tz.cover_calibration
+// (calibration, calibration_time × 10) and tuya.tz.cover_reversal.
+// kFz/kTzTuyaCoverSwitchType = tuya.modernExtend.tuyaCoverSwitchType — 0x8000
+// tuyaSwitchType `switch_type` {momentary 0, toggle 1}.
+extern const FzConverter kFzTuyaCoverOptions;
+extern const TzConverter kTzTuyaCoverCalibration;
+extern const TzConverter kTzTuyaCoverCalibrationTime;
+extern const TzConverter kTzTuyaCoverReversal;
+extern const FzConverter kFzTuyaCoverSwitchType;
+extern const TzConverter kTzTuyaCoverSwitchType;
 
 // ── tuyaLight extras ─────────────────────────────────────────────────
 //

@@ -169,13 +169,15 @@ void test_wk34_eu() {
 void test_wp30_eu_unaffected() {
     using namespace zhc::devices::lellki;
     const PreparedDefinition& def = kDef_WP30_EU;
-    assert(def_exposes(def, "state"));
+    assert(def_exposes(def, "state_l1") && def_exposes(def, "state_l3"));   // per socket (SLS W2-T2)
     assert(def_exposes(def, "power"));
     assert(def_exposes(def, "voltage"));
     assert(def_exposes(def, "current"));
     assert(def_exposes(def, "energy"));
-    assert(def_binds(def, 0x0702));
-    assert(def_binds(def, 0x0B04));
+    // z2m polls the meter (electricityMeasurementPoll) and binds only genOnOff.
+    assert(!def_binds(def, 0x0702));
+    assert(!def_binds(def, 0x0B04));
+    assert(def.meter_poll == kMeterPollElectrical);
     // l1/l2/l3 endpoint_map intact -> state keys suffix per endpoint.
     assert(def_has_endpoint(def, "l1", 1));
     assert(def_has_endpoint(def, "l2", 2));
@@ -187,7 +189,7 @@ void test_plain_onoff_unaffected() {
     using namespace zhc::devices::lellki;
     // WP33/WP34: 5-gang switch, NO metering, endpoint_map l1..l5.
     const PreparedDefinition& mg = kDef_WP33_EU_WP34_EU;
-    assert(def_exposes(mg, "state"));
+    assert(def_exposes(mg, "state_l1") && def_exposes(mg, "state_l5"));   // per outlet (SLS W2-T2)
     assert(!def_exposes(mg, "power"));
     assert(!def_binds(mg, 0x0702));
     assert(!def_binds(mg, 0x0B04));

@@ -550,6 +550,18 @@ extern const FzConverter kFzCoverPosition;
 // "tilt". The lift half lives in kFzCoverPosition (attr 0x0008). Pair both
 // on tilt-capable covers (z2m m.windowCovering({controls:["lift","tilt"]})).
 extern const FzConverter kFzCoverTilt;
+// z2m's own fz.cover_position_tilt + tz.cover_position_tilt, open = 100. Without
+// meta.coverInverted z2m flips the ZCL percentage (0 = open): position / tilt =
+// 100 - lift / tilt %, state CLOSE at lift 100 (else OPEN), and a write sends
+// 100 - value — kFzCoverPositionTiltZ2m + kTzCoverPositionZ2m / kTzCoverTiltZ2m.
+// With meta.coverInverted z2m takes the percentage as is and state is CLOSE at
+// lift 0 — kFzCoverPositionTiltZ2mInverted with the plain kTzCoverPosition*.
+// Values above 100 (unknown position) are dropped. kFzCoverPosition / kFzCoverTilt
+// above pass the ZCL percentage through unflipped.
+extern const FzConverter kFzCoverPositionTiltZ2m;
+extern const FzConverter kFzCoverPositionTiltZ2mInverted;
+extern const TzConverter kTzCoverPositionZ2m;
+extern const TzConverter kTzCoverTiltZ2m;
 // Position-via-brightness covers: the device has no closuresWindowCovering
 // cluster and instead proxies position through genLevelCtrl `currentLevel`
 // (attr 0x0000, u8 0-255 mapped to 0-100 %) and open/close state through

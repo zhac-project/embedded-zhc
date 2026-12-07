@@ -9,6 +9,7 @@
 
 #include <span>
 #include "definitions/_generic/_shared.hpp"  // ZclWriteSpec / tz_zcl_write_attr
+#include "definitions/lumi/_shared.hpp"     // fz_lumi_power / fz_lumi_electricity_meter (TS011F meter)
 
 #include <cctype>
 #include <cstdint>
@@ -2395,5 +2396,83 @@ bool tuya_dp_expand_temperature_in_unit(const TuyaDpMapEntry& e, const Value& ra
     out.put(e.out_key, v);
     return true;
 }
+
+// ── tuyaOnOff power outage memory / child lock, TS011F meter, ZCL covers ──
+// (see _shared.hpp)
+
+namespace {
+using ::zhc::generic::ZclAttrMap;
+using ::zhc::generic::ZclAttrRow;
+using ::zhc::generic::ZclWriteLookup;
+using ::zhc::generic::ZclWriteSpec;
+
+constexpr ZclWriteLookup kPomLut[] = { {"off", 0}, {"on", 1}, {"restore", 2} };
+constexpr ZclAttrRow kPomRows[] = { {0x8002, "power_outage_memory", 1, kPomLut, 3} };
+constexpr ZclAttrMap kPomMap{kPomRows, 1};
+constexpr ZclWriteSpec kPomSpec{"power_outage_memory", 0x8002, 0x30, 0, kPomLut, 3};
+constexpr ZclAttrRow kChildLockRows[] = { {0x8000, "child_lock", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool} };
+constexpr ZclAttrMap kChildLockMap{kChildLockRows, 1};
+
+constexpr ::zhc::lumi::LumiPowerCalibration kPlugPower{1, 1000, 1};
+constexpr ::zhc::lumi::LumiMeterCalibration kPlugMeter{100};
+
+constexpr ZclWriteLookup kMovingLut[] = { {"UP", 0}, {"STOP", 1}, {"DOWN", 2} };
+constexpr ZclAttrRow kCoverOptionRows[] = {
+    {0xF000, "moving", 1, kMovingLut, 3},
+    {0xF001, "calibration", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool | ::zhc::generic::kZclAttrFlagInvert},
+    {0xF002, "motor_reversal", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool},
+    {0xF003, "calibration_time", 10},
+};
+constexpr ZclAttrMap kCoverOptionMap{kCoverOptionRows, sizeof(kCoverOptionRows) / sizeof(kCoverOptionRows[0])};
+// tuya.tz.cover_calibration {ON: 0, OFF: 1} (true = ON), tuya.tz.cover_reversal {ON: 1, OFF: 0}.
+constexpr ZclWriteLookup kCalibrationLut[] = { {"ON", 0}, {"OFF", 1}, {"on", 0}, {"off", 1} };
+constexpr ZclWriteSpec kCalibrationSpec{"calibration", 0xF001, 0x30, 0, kCalibrationLut,
+                                        sizeof(kCalibrationLut) / sizeof(kCalibrationLut[0]),
+                                        ::zhc::generic::kZclWriteFlagInvertBool};
+constexpr ZclWriteLookup kReversalLut[] = { {"ON", 1}, {"OFF", 0}, {"on", 1}, {"off", 0} };
+constexpr ZclWriteSpec kReversalSpec{"motor_reversal", 0xF002, 0x30, 0, kReversalLut,
+                                     sizeof(kReversalLut) / sizeof(kReversalLut[0])};
+constexpr ZclWriteSpec kCalibrationTimeSpec{"calibration_time", 0xF003, 0x21, 0, nullptr, 0, 0, 10, 0, 65535};
+constexpr ZclWriteLookup kCoverSwitchTypeLut[] = { {"momentary", 0}, {"toggle", 1} };
+constexpr ZclAttrRow kCoverSwitchTypeRows[] = { {0x8000, "switch_type", 1, kCoverSwitchTypeLut, 2} };
+constexpr ZclAttrMap kCoverSwitchTypeMap{kCoverSwitchTypeRows, 1};
+constexpr ZclWriteSpec kCoverSwitchTypeSpec{"switch_type", 0x8000, 0x30, 0, kCoverSwitchTypeLut, 2};
+
+constexpr FzConverter meter_fz(const char* cluster, FromZigbeeFn fn, const void* cal) {
+    return FzConverter{
+        .family            = FrameFamily::Zcl,
+        .cluster           = cluster,
+        .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+        .command_id        = WILDCARD_CMD_ID,
+        .attr_id           = WILDCARD_ATTR_ID,
+        .endpoint          = WILDCARD_ENDPOINT,
+        .frame_flags_mask  = 0,
+        .frame_flags_value = 0,
+        .direction         = Direction::ServerToClient,
+        .fn                = { .zcl_fn = fn },
+        .user_config       = cal,
+    };
+}
+}  // namespace
+
+extern const FzConverter kFzTuyaPowerOutageMemory = ::zhc::generic::zcl_attr_fz("genOnOff", &kPomMap);
+extern const TzConverter kTzTuyaPowerOutageMemory = ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kPomSpec);
+extern const FzConverter kFzTuyaChildLock = ::zhc::generic::zcl_attr_fz("genOnOff", &kChildLockMap);
+extern const FzConverter kFzTuyaPlugElectrical =
+    meter_fz("haElectricalMeasurement", &::zhc::lumi::fz_lumi_power, &kPlugPower);
+extern const FzConverter kFzTuyaPlugMetering =
+    meter_fz("seMetering", &::zhc::lumi::fz_lumi_electricity_meter, &kPlugMeter);
+extern const FzConverter kFzTuyaCoverOptions =
+    ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kCoverOptionMap);
+extern const TzConverter kTzTuyaCoverCalibration =
+    ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kCalibrationSpec);
+extern const TzConverter kTzTuyaCoverCalibrationTime =
+    ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kCalibrationTimeSpec);
+extern const TzConverter kTzTuyaCoverReversal =
+    ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kReversalSpec);
+extern const FzConverter kFzTuyaCoverSwitchType =
+    ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kCoverSwitchTypeMap);
+extern const TzConverter kTzTuyaCoverSwitchType =
+    ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kCoverSwitchTypeSpec);
 
 }  // namespace zhc::tuya

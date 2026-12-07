@@ -48,6 +48,7 @@
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/types.hpp"
 #include "zhc/zcl/decoder.hpp"
+#include "test_ctx.hpp"
 
 namespace zhc::devices::feibit {
 extern const PreparedDefinition kDef_SBM01ZB;       // motion  -> occupancy
@@ -304,7 +305,13 @@ void test_covers() {
     assert(has15 && has14);
     assert(def_binds(dual, 15, 0x0102));
     assert(def_binds(dual, 14, 0x0102));
-    check_cover_tilt(dual, 15);
+    // Per track as z2m names them (SLS W2-T2): position_top / tilt_bottom, z2m's open = 100.
+    assert(def_exposes(dual, "position_top") && def_exposes(dual, "tilt_bottom") && !def_exposes(dual, "position"));
+    const std::array<std::uint8_t, 1> t = {70};
+    auto tr = dispatch_zcl_ep(test_ctx(), dual, 0x0102, 15, "closuresWindowCovering",
+                              attr_report(0x0009, 0x20, std::span<const std::uint8_t>(t.data(), t.size())));
+    const Value* tilt = tr.merged.find("tilt_top");
+    assert(tilt && tilt->type == ValueType::Uint && tilt->u == 30);
 }
 
 // ── Wrong-bundle remotes: action, no settable state, no write path. ────────

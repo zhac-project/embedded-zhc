@@ -101,9 +101,9 @@ void test_9133_action_remote() {
 // ── 9134 — 5-gang powerstrip, endpoint_map drives state_l1..l5 ──────
 void test_9134_multigang() {
     const auto& def = devices::led_trading::kDef_D9134;
-    // Exposes stay bare; the runtime suffixes per endpoint_map.
-    assert(def_exposes(def, "state"));
-    assert(!def_exposes(def, "state_l1"));   // bare in schema, suffixed at runtime
+    // Per-socket exposes as z2m names them (SLS W2-T2), no bare state.
+    assert(!def_exposes(def, "state"));
+    assert(def_exposes(def, "state_l1") && def_exposes(def, "state_l5"));
     // endpoint_map must enumerate all five gangs so dispatch suffixes them.
     assert(def.endpoint_map_count == 5);
     for (std::uint8_t ep = 1; ep <= 5; ++ep) {

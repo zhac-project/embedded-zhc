@@ -49,6 +49,10 @@ bool fz_cluster_fc01(const DecodedMessage& msg,
 // on cluster 0xFC01.
 extern const FzConverter kFzClusterFc01;
 
+// fzLegrand.binary_input_on_off: genBinaryInput presentValue (0x0055) → `state`
+// (true = ON); a multi-endpoint def suffixes it per endpoint (state_left, …).
+extern const FzConverter kFzBinaryInputOnOff;
+
 // ── fz_legrand_pilot_wire_mode ──────────────────────────────────────
 //
 // Decode `manuSpecificLegrandDevices2` (0xFC40) `pilotWireMode`

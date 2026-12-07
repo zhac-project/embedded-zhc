@@ -325,4 +325,13 @@ extern const FzConverter kFzBattery3V2100{
     .user_config       = nullptr,
 };
 
+namespace {
+constexpr ::zhc::generic::ZclAttrRow kBinaryInputRows[] = {
+    {0x0055, "state", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool},
+};
+constexpr ::zhc::generic::ZclAttrMap kBinaryInputMap{kBinaryInputRows, 1};
+}  // namespace
+
+extern const FzConverter kFzBinaryInputOnOff = ::zhc::generic::zcl_attr_fz("genBinaryInput", &kBinaryInputMap);
+
 }  // namespace zhc::legrand

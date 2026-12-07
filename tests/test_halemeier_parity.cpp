@@ -199,8 +199,9 @@ void check_zx1() {
 // ── 4-channel drivers: endpoint_map regression ───────────────────────
 void check_4ch() {
     const auto& d4k = devices::halemeier::kDef_HA_ZM12_24_4K;
-    assert(def_exposes(d4k, "state"));
-    assert(def_exposes(d4k, "brightness"));
+    // Per channel as z2m names them (SLS W2-T2), no bare state / brightness.
+    assert(def_exposes(d4k, "state_l1") && def_exposes(d4k, "brightness_l4"));
+    assert(!def_exposes(d4k, "state") && !def_exposes(d4k, "brightness"));
     assert(d4k.endpoint_map_count == 4);
     assert(has_endpoint(d4k, "l1", 1) && has_endpoint(d4k, "l2", 2) &&
            has_endpoint(d4k, "l3", 3) && has_endpoint(d4k, "l4", 4));

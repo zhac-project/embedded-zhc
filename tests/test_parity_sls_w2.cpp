@@ -413,9 +413,8 @@ const Row kRows[] = {
         {"power_on_behavior_l4", SS}}},
 };
 
-void w2_t1_exposes() {
-    std::printf("W2-T1 exposes as the z2m oracle\n");
-    for (const Row& r : kRows) {
+void check_exposes(std::span<const Row> rows) {
+    for (const Row& r : rows) {
         const PreparedDefinition& d = def_for(r.zm, r.manu);
         if (!d.model || std::strcmp(d.model, r.model) != 0) {
             std::printf("  %s/%s resolves to %s, not %s\n", r.zm, r.manu, d.model ? d.model : "-", r.model);
@@ -435,6 +434,10 @@ void w2_t1_exposes() {
             check(false, "no bare state");
         }
     }
+}
+void w2_t1_exposes() {
+    std::printf("W2-T1 exposes as the z2m oracle\n");
+    check_exposes(kRows);
 }
 
 // fz.on_off postfixed with the endpoint's name (m.deviceEndpoints / endpoint()).
@@ -458,9 +461,8 @@ const Chan kStates[] = {
     {"ZB-SW03", "x", 3, "state_right"}, {"ZB-SW04", "x", 4, "state_l4"},
 };
 
-void w2_t1_states() {
-    std::printf("W2-T1 per-channel state\n");
-    for (const Chan& c : kStates) {
+void check_states(std::span<const Chan> chans) {
+    for (const Chan& c : chans) {
         const PreparedDefinition& d = def_for(c.zm, c.manu);
         const DispatchResult r = onoff_report(d, c.ep, true);
         if (!r_bool(r, c.key, true) || r.merged.find("state")) {
@@ -468,6 +470,10 @@ void w2_t1_states() {
             check(false, "state per channel");
         }
     }
+}
+void w2_t1_states() {
+    std::printf("W2-T1 per-channel state\n");
+    check_states(kStates);
 }
 
 // fz.power_on_behavior / tz.power_on_behavior (genOnOff startUpOnOff 0x4003, enum8:
@@ -483,9 +489,8 @@ const Chan kPowerOn[] = {
     {"ZB-SW04", "x", 3, "power_on_behavior_l3"},
 };
 
-void w2_t1_power_on_behavior() {
-    std::printf("W2-T1 power_on_behavior per channel\n");
-    for (const Chan& c : kPowerOn) {
+void check_power_on(std::span<const Chan> chans) {
+    for (const Chan& c : chans) {
         const PreparedDefinition& d = def_for(c.zm, c.manu);
         const DispatchResult r = dispatch(d, 0x0006, c.ep, Report().u8(0x4003, 0x30, 0xFF).span());
         const Encoded e = encode(d, "power_on_behavior", str("toggle"));
@@ -500,6 +505,10 @@ void w2_t1_power_on_behavior() {
             check(false, "power_on_behavior options");
         }
     }
+}
+void w2_t1_power_on_behavior() {
+    std::printf("W2-T1 power_on_behavior per channel\n");
+    check_power_on(kPowerOn);
 }
 
 // Join-time configure: modernExtend onOff / light with configureReporting bind genOnOff
@@ -852,6 +861,359 @@ void w2_t1_fix1() {
     check(r_float(rb, "input_4_water_meter_10") == 10, "Ensystec divisor write kept for the read-back");
 }
 
+// ── W2-T2: multi-endpoint devices, vendors Ewelink … Lupus ─────────
+
+bool report_is(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster, std::uint16_t attr,
+               std::uint8_t type, std::uint16_t min, std::uint16_t max, std::uint32_t change) {
+    const ReportingSpec* r = find_report(d, ep, cluster, attr);
+    return r && r->attr_type == type && r->min_interval == min && r->max_interval == max &&
+           r->reportable_change == change;
+}
+// A cluster-specific command frame [0x11 tsn cmd payload…] from a to_zigbee converter.
+bool is_cmd(const Encoded& e, std::uint16_t cluster, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload) {
+    if (!e.ok || e.cluster != cluster || e.frame.size() != 3 + payload.size() || e.frame[2] != cmd) return false;
+    return std::equal(payload.begin(), payload.end(), e.frame.begin() + 3);
+}
+
+// Every expose of the z2m oracle, per model (identify left out: round-level class).
+const Row kRowsT2[] = {
+    {"ZB-SW05", "x", "ZB-SW05", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS},
+        {"state_l5", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS},
+        {"power_on_behavior_l4", SS}, {"power_on_behavior_l5", SS}}},
+    {"E220-KR3N0Z0-HA", "x", "ECW-100-A03", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS},
+        {"power_on_behavior_top", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_bottom", SS}}},
+    {"FB56+ZSW1HKJ2.2", "x", "SLS301ZB_2", {{"state_left", SS}, {"state_right", SS}, {"power_on_behavior_left", SS},
+        {"power_on_behavior_right", SS}}},
+    {"FB56+ZSW1IKJ1.1", "x", "SLS301ZB_3", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS},
+        {"power_on_behavior_left", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_right", SS}}},
+    {"FB56+CUR18SB2.0", "x", "TCUR218W-V1", {{"state_top", SS}, {"position_top", SS}, {"tilt_top", SS},
+        {"state_bottom", SS}, {"position_bottom", SS}, {"tilt_bottom", SS}}},
+    {"FZB56+ZSW2FYM1.1", "x", "TZSW22FW-L4", {{"state_top", SS}, {"state_bottom", SS}, {"power_on_behavior_top", SS},
+        {"power_on_behavior_bottom", SS}}},
+    {"GWA1522_Actuator_2_CH", "x", "GWA1522", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"HA-ZM12/24-4K", "x", "HA-ZM12/24-4K", {{"state_l1", SS}, {"brightness_l1", SS}, {"state_l2", SS},
+        {"brightness_l2", SS}, {"state_l3", SS}, {"brightness_l3", SS}, {"state_l4", SS}, {"brightness_l4", SS},
+        {"effect_l1", W}, {"effect_l2", W}, {"effect_l3", W}, {"effect_l4", W}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"power_on_behavior_l4", SS}}},
+    {"HA-ZM12mw2-4K", "x", "HA-ZM12mw2-4K", {{"state_l1", SS}, {"brightness_l1", SS}, {"color_temp_l1", SS},
+        {"color_temp_startup_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}, {"color_temp_l2", SS},
+        {"color_temp_startup_l2", SS}, {"state_l3", SS}, {"brightness_l3", SS}, {"color_temp_l3", SS},
+        {"color_temp_startup_l3", SS}, {"state_l4", SS}, {"brightness_l4", SS}, {"color_temp_l4", SS},
+        {"color_temp_startup_l4", SS}, {"effect_l1", W}, {"effect_l2", W}, {"effect_l3", W}, {"effect_l4", W},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS},
+        {"power_on_behavior_l4", SS}}},
+    {"AGGE Zigbee 2 gang smart push dimmer", "x", "2619839", {{"state_l1", SS}, {"brightness_l1", SS},
+        {"state_l2", SS}, {"brightness_l2", SS}, {"effect_l1", W}, {"effect_l2", W}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"HS2SW3A-EF-3.0", "HEIMAN", "HS2SW3A/HS2SW3A-N", {{"state_left", SS}, {"state_center", SS},
+        {"state_right", SS}, {"device_temperature", S}}},
+    {"HejSW03", "x", "GLSK3ZB-1713", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS}}},
+    {"00500c35", "x", "U86K31ND6", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS},
+        {"power_on_behavior_left", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_right", SS}}},
+    {"HY0157", "x", "U86Z223A10-ZJU01(GD)", {{"state_l1", SS}, {"state_l2", SS}, {"power", S}, {"current", S},
+        {"voltage", S}, {"energy", S}}},
+    {"DimmerSwitch-2Gang-ZB3.0", "x", "D086-ZG", {{"state_l1", SS}, {"brightness_l1", SS}, {"state_l2", SS},
+        {"brightness_l2", SS}, {"effect_l1", W}, {"effect_l2", W}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"TOFSMYGGA plug outdoor", "x", "E2435-NA", {{"state_1", SS}, {"state_2", SS}, {"power_on_behavior_1", SS},
+        {"power_on_behavior_2", SS}}},
+    {"TS011F", "_TZ3000_jak16dll", "07752L", {{"state_l1", SS}, {"state_l2", SS}, {"power_outage_memory", SS},
+        {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"3AFE292000068622", "x", "KK-LP-Q02D", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"3AFE292000068623", "x", "KK-LP-Q03D", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}}},
+    {"HK-LN-SOCKET-A", "x", "9134", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS},
+        {"state_l5", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS},
+        {"power_on_behavior_l4", SS}, {"power_on_behavior_l5", SS}}},
+    {" NLIS - Double light switch", "x", "067772", {{"led_in_dark", SS}, {"led_if_on", SS}, {"state_left", SS},
+        {"state_right", SS}, {"power_on_behavior_left", SS}, {"power_on_behavior_right", SS}}},
+    {"NLIS - Triple light switch", "x", "281506", {{"led_in_dark", SS}, {"led_if_on", SS}, {"state_right", SS},
+        {"state_center", SS}, {"state_left", SS}, {"power_on_behavior_right", SS}, {"power_on_behavior_center", SS},
+        {"power_on_behavior_left", SS}}},
+    {"JZ-ZB-002", "x", "JZ-ZB-002", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"JZ-ZB-003", "x", "JZ-ZB-003", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}}},
+    {"TS011F", "_TZ3210_c7nc9w3c", "WP30-EU", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"power", S},
+        {"current", S}, {"voltage", S}, {"energy", S}, {"power_outage_memory", SS}}},
+    {"JZ-ZB-005", "x", "WP33-EU/WP34-EU", {{"power_on_behavior", SS}, {"state_l1", SS}, {"state_l2", SS},
+        {"state_l3", SS}, {"state_l4", SS}, {"state_l5", SS}}},
+    {"TS011F", "_TZ3000_wzauvbcs", "HG06338", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior", SS}}},
+    {"TI0001-switch-2gang", "x", "TI0001-switch-2gang", {{"state_left", SS}, {"state_right", SS}}},
+    {"TS110F", "_TZ3000_92chsky7", "QS-Zigbee-D02-TRIAC-2C-L", {{"state_l1", SS}, {"brightness_l1", SS},
+        {"state_l2", SS}, {"brightness_l2", SS}, {"effect_l1", W}, {"effect_l2", W}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"TS130F", "_TZ3000_j1xl73iw", "TS130F_dual", {{"moving_left", S}, {"moving_right", S},
+        {"calibration_time_left", SS}, {"calibration_time_right", SS}, {"state_left", SS}, {"position_left", SS},
+        {"calibration_left", SS}, {"motor_reversal_left", SS}, {"state_right", SS}, {"position_right", SS},
+        {"calibration_right", SS}, {"motor_reversal_right", SS}, {"switch_type", SS}}},
+    {"PRS3CH2_00.00.05.10TC", "x", "12127", {{"state_l1", SS}, {"state_l2", SS}}},
+};
+
+void w2_t2_exposes() {
+    std::printf("W2-T2 exposes as the z2m oracle\n");
+    check_exposes(kRowsT2);
+    // Bounds and options as z2m declares them.
+    const Expose* ct = find_expose(def_for("HA-ZM12mw2-4K", "x"), "color_temp_startup_l3");
+    check(ct && ct->value_min == 160 && ct->value_max == 450, "HA-ZM12mw2-4K color_temp_startup range 160-450");
+    const Expose* ct1 = find_expose(def_for("HA-ZM12mw2-4K", "x"), "color_temp_l1");
+    check(ct1 && ct1->value_min == 160 && ct1->value_max == 450, "HA-ZM12mw2-4K color_temp range 160-450");
+    const Expose* fx = find_expose(def_for("TS110F", "_TZ3000_92chsky7"), "effect_l2");
+    check(fx && has_option(fx, "blink") && has_option(fx, "stop_effect"), "QS-Zigbee-D02 effect options");
+    const Expose* cal = find_expose(def_for("TS130F", "_TZ3000_j1xl73iw"), "calibration_time_left");
+    check(cal && cal->value_min == 0 && cal->value_max == 500 && cal->unit && std::strcmp(cal->unit, "s") == 0,
+          "TS130F_dual calibration_time 0-500 s");
+    const Expose* st = find_expose(def_for("TS130F", "_TZ3000_j1xl73iw"), "switch_type");
+    check(st && has_option(st, "momentary") && has_option(st, "toggle"), "TS130F_dual switch_type options");
+    const Expose* cov = find_expose(def_for("FB56+CUR18SB2.0", "x"), "state_bottom");
+    check(cov && cov->type == ExposeType::Enum && has_option(cov, "OPEN") && has_option(cov, "STOP"),
+          "TCUR218W-V1 cover state enum");
+    const Expose* pom = find_expose(def_for("TS011F", "_TZ3000_jak16dll"), "power_outage_memory");
+    check(pom && has_option(pom, "restore") && !has_option(pom, "previous"), "07752L power_outage_memory options");
+    const Expose* im = find_expose(def_for("TS011F", "_TZ3000_jak16dll"), "indicator_mode");
+    check(im && has_option(im, "off/on") && has_option(im, "on"), "07752L indicator_mode options");
+    const Expose* pob = find_expose(def_for("TS011F", "_TZ3000_wzauvbcs"), "power_on_behavior");
+    check(pob && has_option(pob, "previous") && !has_option(pob, "toggle"), "HG06338 power_on_behavior options");
+}
+
+const Chan kStatesT2[] = {
+    {"ZB-SW05", "x", 5, "state_l5"}, {"E220-KR3N0Z0-HA", "x", 2, "state_center"},
+    {"FB56+ZSW1HKJ2.2", "x", 17, "state_right"}, {"FB56+ZSW1IKJ2.2", "x", 17, "state_center"},
+    {"FZB56+ZSW2FYM1.1", "x", 17, "state_bottom"}, {"GWA1522_Actuator_2_CH", "x", 2, "state_l2"},
+    {"HA-ZM12/24-4K", "x", 3, "state_l3"}, {"HA-ZM12mw2-4K", "x", 4, "state_l4"},
+    {"AGGE Zigbee 2 gang smart push dimmer", "x", 2, "state_l2"}, {"HS2SW3A-N", "x", 2, "state_center"},
+    {"HejSW03", "x", 2, "state_center"}, {"00500c35", "x", 3, "state_right"}, {"HY0157", "x", 2, "state_l2"},
+    {"DimmerSwitch-2Gang-ZB3.0", "x", 2, "state_l2"}, {"TOFSMYGGA plug outdoor", "x", 2, "state_2"},
+    {"TS011F", "_TZ3000_jak16dll", 2, "state_l2"}, {"3AFE292000068622", "x", 2, "state_l2"},
+    {"3AFE292000068623", "x", 3, "state_l3"}, {"HK-LN-SOCKET-EU-5", "x", 5, "state_l5"},
+    {" NLIS - Double light switch", "x", 2, "state_left"}, {"NLIS - Triple light switch", "x", 2, "state_center"},
+    {"JZ-ZB-002", "x", 2, "state_l2"}, {"JZ-ZB-003", "x", 3, "state_l3"}, {"TS011F", "_TZ3000_c7nc9w3c", 3, "state_l3"},
+    {"E220-KR5N0Z0-HA", "x", 5, "state_l5"}, {"TS011F", "_TZ3000_vmpbygs5", 3, "state_l3"},
+    {"TS110F", "_TZ3000_92chsky7", 2, "state_l2"}, {"PRS3CH2_00.00.05.12TC", "x", 2, "state_l2"},
+};
+
+void w2_t2_states() {
+    std::printf("W2-T2 per-channel state\n");
+    check_states(kStatesT2);
+}
+
+const Chan kPowerOnT2[] = {
+    {"ZB-SW05", "x", 5, "power_on_behavior_l5"}, {"E220-KR3N0Z0-HA", "x", 3, "power_on_behavior_bottom"},
+    {"FB56+ZSW1HKJ1.1", "x", 16, "power_on_behavior_left"}, {"FB56+ZSW1IKJ2.2", "x", 18, "power_on_behavior_right"},
+    {"FZB56+ZSW2FYM1.1", "x", 16, "power_on_behavior_top"}, {"GWA1522_Actuator_2_CH", "x", 1, "power_on_behavior_l1"},
+    {"HA-ZM12/24-4K", "x", 4, "power_on_behavior_l4"}, {"HA-ZM12mw2-4K", "x", 2, "power_on_behavior_l2"},
+    {"AGGE Zigbee 2 gang smart push dimmer", "x", 1, "power_on_behavior_l1"},
+    {"00500c35", "x", 2, "power_on_behavior_center"}, {"DimmerSwitch-2Gang-ZB3.0", "x", 2, "power_on_behavior_l2"},
+    {"TOFSMYGGA plug outdoor", "x", 1, "power_on_behavior_1"}, {"3AFE292000068622", "x", 1, "power_on_behavior_l1"},
+    {"3AFE292000068623", "x", 2, "power_on_behavior_l2"}, {"HK-LN-SOCKET-A", "x", 4, "power_on_behavior_l4"},
+    {" NLIS - Double light switch", "x", 1, "power_on_behavior_right"},
+    {"NLIS - Triple light switch", "x", 3, "power_on_behavior_left"}, {"JZ-ZB-002", "x", 2, "power_on_behavior_l2"},
+    {"JZ-ZB-003", "x", 3, "power_on_behavior_l3"}, {"TS110F", "_TZ3000_92chsky7", 1, "power_on_behavior_l1"},
+};
+
+void w2_t2_power_on_behavior() {
+    std::printf("W2-T2 power_on_behavior per channel\n");
+    check_power_on(kPowerOnT2);
+}
+
+// m.onOff (configureReporting default true) / m.light({configureReporting: true}) / explicit
+// configure: genOnOff bound and onOff reported {0, 65000, 1} on every channel endpoint.
+const Cfg kOnOffCfgT2[] = {
+    {"E220-KR3N0Z0-HA", "x", {1, 2, 3}}, {"FB56+ZSW1HKJ2.2", "x", {16, 17}}, {"FB56+ZSW1IKJ2.2", "x", {16, 17, 18}},
+    {"FZB56+ZSW2FYM1.1", "x", {16, 17}}, {"GWA1522_Actuator_2_CH", "x", {1, 2}},
+    {"AGGE Zigbee 2 gang smart push dimmer", "x", {1, 2}}, {"00500c35", "x", {1, 2, 3}},
+    {"DimmerSwitch-2Gang-ZB3.0", "x", {1, 2}}, {"TOFSMYGGA plug outdoor", "x", {1, 2}},
+    {"3AFE292000068622", "x", {1, 2}}, {"3AFE292000068623", "x", {1, 2, 3}}, {"HK-LN-SOCKET-A", "x", {1, 2, 3, 4, 5}},
+    {" NLIS - Double light switch", "x", {1, 2}}, {"NLIS - Triple light switch", "x", {1, 2, 3}},
+    {"JZ-ZB-002", "x", {1, 2}}, {"JZ-ZB-003", "x", {1, 2, 3}}, {"JZ-ZB-005", "x", {1, 2, 3, 4, 5}},
+    {"TS110F", "_TZ3000_92chsky7", {1, 2}}, {"PRS3CH2_00.00.05.10TC", "x", {1, 2}},
+};
+
+void w2_t2_configure() {
+    std::printf("W2-T2 configure\n");
+    for (const Cfg& c : kOnOffCfgT2) {
+        const PreparedDefinition& d = def_for(c.zm, c.manu);
+        for (std::uint8_t ep : c.eps)
+            if (!onoff_configured(d, ep)) { std::printf("  %s ep %u\n", c.zm, ep); check(false, "onOff bind + report"); }
+    }
+    // m.light configureReporting: currentLevel {5 s, MAX, 1} with genLevelCtrl bound.
+    for (const char* zm : {"AGGE Zigbee 2 gang smart push dimmer", "DimmerSwitch-2Gang-ZB3.0", "TS110F"}) {
+        const PreparedDefinition& d = def_for(zm, std::strcmp(zm, "TS110F") == 0 ? "_TZ3000_92chsky7" : "x");
+        for (std::uint8_t ep : {1, 2})
+            if (!has_bind(d, ep, 0x0008) || !report_is(d, ep, 0x0008, 0x0000, 0x20, 5, 65000, 1)) {
+                std::printf("  %s ep %u\n", zm, ep);
+                check(false, "currentLevel bind + report");
+            }
+    }
+    // Feibit switches live on endpoints 16-18: no bind on an endpoint 1 they have not got.
+    for (const char* zm : {"FB56+ZSW1HKJ2.2", "FB56+ZSW1IKJ2.2", "FZB56+ZSW2FYM1.1"})
+        check(!has_bind(def_for(zm, "x"), 1, 0x0006), "Feibit switch no bind on endpoint 1");
+    // z2m binds no manuSpecificLegrandDevices cluster (cluster_fc01 decodes read responses).
+    check(!has_bind(def_for(" NLIS - Double light switch", "x"), 1, 0xFC01) &&
+          !has_bind(def_for("NLIS - Triple light switch", "x"), 1, 0xFC01), "Legrand no 0xFC01 bind");
+    // Livolo works on endpoint 6 and z2m binds nothing.
+    const PreparedDefinition& liv = def_for("TI0001-switch-2gang", "x");
+    check(liv.bindings_count == 0 && liv.default_endpoint == 6, "Livolo 2-gang: no binds, endpoint 6");
+    // WP33-EU / WP34-EU: one definition over several products, endpoints 2-5 optional.
+    const PreparedDefinition& wp33 = def_for("JZ-ZB-005", "x");
+    const ReportingSpec* w1 = find_report(wp33, 1, 0x0006, 0x0000);
+    const ReportingSpec* w5 = find_report(wp33, 5, 0x0006, 0x0000);
+    check(w1 && !(w1->flags & kReportFlagOptional) && !bind_optional(wp33, find_bind(wp33, 1, 0x0006)) &&
+          w5 && (w5->flags & kReportFlagOptional) && bind_optional(wp33, find_bind(wp33, 5, 0x0006)),
+          "WP33-EU endpoint 1 mandatory, 5 optional");
+    check(has_magic_packet(wp33), "WP33-EU magic packet");
+    // HS2SW3A: genOnOff on 1-3, genDeviceTempCfg on 1, deviceTemperature {300, 3600, 1}.
+    const PreparedDefinition& hs = def_for("HS2SW3A-EF-3.0", "HEIMAN");
+    check(has_bind(hs, 1, 0x0006) && has_bind(hs, 2, 0x0006) && has_bind(hs, 3, 0x0006) && has_bind(hs, 1, 0x0002) &&
+          report_is(hs, 1, 0x0002, 0x0000, 0x29, 300, 3600, 1), "HS2SW3A binds + deviceTemperature report");
+    // m.windowCovering: lift + tilt reported {1 s, MAX, 1} on both tracks.
+    const PreparedDefinition& cur = def_for("FB56+CUR18SB2.0", "x");
+    for (std::uint8_t ep : {14, 15})
+        check(has_bind(cur, ep, 0x0102) && report_is(cur, ep, 0x0102, 0x0008, 0x20, 1, 65000, 1) &&
+              report_is(cur, ep, 0x0102, 0x0009, 0x20, 1, 65000, 1), "TCUR218W-V1 lift / tilt reports");
+}
+
+// Tuya modules: tuyaOnOff settings, the TS011F meter divisors, configure.
+void w2_t2_tuya() {
+    std::printf("W2-T2 Tuya plugs and switches\n");
+    // Immax 07752L — tuyaOnOff({powerOutageMemory, indicatorMode, childLock, electricalMeasurements}).
+    const PreparedDefinition& im = def_for("TS011F", "_TZ3000_jak16dll");
+    const DispatchResult s = dispatch(im, 0x0006, 1, Report().u8(0x8002, 0x30, 2).u8(0x8001, 0x30, 1)
+                                                         .u8(0x8000, 0x10, 1).span());
+    check(r_str(s, "power_outage_memory", "restore") && r_str(s, "indicator_mode", "off/on") &&
+          r_bool(s, "child_lock", true), "07752L settings decoded bare");
+    check(is_write(encode(im, "power_outage_memory", str("restore")), 0x0006, 0x8002, 0x30, 2),
+          "07752L power_outage_memory write");
+    check(is_write(encode(im, "indicator_mode", str("on")), 0x0006, 0x8001, 0x30, 3), "07752L indicator_mode write");
+    check(is_write(encode(im, "child_lock", str("LOCK")), 0x0006, 0x8000, 0x10, 1), "07752L child_lock write");
+    // configure saves acCurrentDivisor 1000 and seMetering divisor 100.
+    const DispatchResult el = dispatch(im, 0x0B04, 1, Report().u16(0x0505, 0x21, 231).u16(0x0508, 0x21, 1234)
+                                                          .u16(0x050B, 0x29, 150).span());
+    check(approx(r_float(el, "voltage"), 231) && approx(r_float(el, "current"), 1.234f, 0.0005f) &&
+          approx(r_float(el, "power"), 150), "07752L voltage / current / power bare, current / 1000");
+    const DispatchResult en = dispatch(im, 0x0702, 1, Report().raw(0x0000, 0x25, {0x39, 0x30, 0, 0, 0, 0}).span());
+    check(approx(r_float(en, "energy"), 123.45f, 0.001f), "07752L energy / 100");
+    check(has_bind(im, 1, 0x0006) && has_bind(im, 1, 0x0B04) && has_bind(im, 1, 0x0702) &&
+          report_is(im, 1, 0x0B04, 0x0505, 0x21, 5, 3600, 5) && report_is(im, 1, 0x0B04, 0x0508, 0x21, 5, 3600, 50) &&
+          report_is(im, 1, 0x0B04, 0x050B, 0x29, 5, 3600, 10) && report_is(im, 1, 0x0702, 0x0000, 0x25, 5, 3600, 257) &&
+          has_magic_packet(im), "07752L configure");
+
+    // LELLKI WP30-EU — power_outage_memory, meter on endpoint 1, electricityMeasurementPoll.
+    const PreparedDefinition& wp30 = def_for("TS011F", "_TZ3000_c7nc9w3c");
+    check(r_str(dispatch(wp30, 0x0006, 1, Report().u8(0x8002, 0x30, 0).span()), "power_outage_memory", "off"),
+          "WP30-EU power_outage_memory bare");
+    check(is_write(encode(wp30, "power_outage_memory", str("on")), 0x0006, 0x8002, 0x30, 1),
+          "WP30-EU power_outage_memory write");
+    check(approx(r_float(dispatch(wp30, 0x0B04, 1, Report().u16(0x0508, 0x21, 500).span()), "current"), 0.5f),
+          "WP30-EU current / 1000");
+    check(approx(r_float(dispatch(wp30, 0x0702, 1, Report().raw(0x0000, 0x25, {0xE8, 0x03, 0, 0, 0, 0}).span()),
+                         "energy"), 10), "WP30-EU energy / 100");
+    bool wp30_ok = has_magic_packet(wp30) && wp30.meter_poll == kMeterPollElectrical &&
+                   !has_bind(wp30, 1, 0x0702) && !has_bind(wp30, 1, 0x0B04);
+    for (std::uint8_t ep : {1, 2, 3}) wp30_ok = wp30_ok && onoff_configured(wp30, ep, 3600, 0);
+    check(wp30_ok, "WP30-EU configure: genOnOff 1-3, onOff {0, 3600, 0}, poll, no meter binds");
+
+    // LELLKI WP33-EU / WP34-EU — tuya power_on_behavior_2 (manuSpecificTuya3 0xD010), exposed bare.
+    const PreparedDefinition& wp33 = def_for("JZ-ZB-005", "x");
+    check(r_str(dispatch(wp33, 0xE001, 1, Report().u8(0xD010, 0x30, 2).span()), "power_on_behavior", "previous"),
+          "WP33-EU power_on_behavior bare");
+    check(is_write(encode(wp33, "power_on_behavior", str("on")), 0xE001, 0xD010, 0x30, 1),
+          "WP33-EU power_on_behavior write");
+
+    // Lidl HG06338 — tuyaOnOff default power_on_behavior_1 (genOnOff 0x8002), exposed bare.
+    const PreparedDefinition& hg = def_for("TS011F", "_TZ3000_1obwwnmq");
+    check(r_str(dispatch(hg, 0x0006, 2, Report().u8(0x8002, 0x30, 0).span()), "power_on_behavior", "off"),
+          "HG06338 power_on_behavior bare");
+    check(is_write(encode(hg, "power_on_behavior", str("previous")), 0x0006, 0x8002, 0x30, 2),
+          "HG06338 power_on_behavior write");
+    check(has_magic_packet(hg) && has_bind(hg, 1, 0x0006) && has_bind(hg, 2, 0x0006) && has_bind(hg, 3, 0x0006),
+          "HG06338 configure");
+
+    // Honyar U86Z223A10-ZJU01(GD) — meter on endpoint 1 with z2m's saved divisors.
+    const PreparedDefinition& hy = def_for("HY0157", "x");
+    const DispatchResult he = dispatch(hy, 0x0B04, 1, Report().u16(0x0505, 0x21, 2301).u16(0x0508, 0x21, 1234)
+                                                          .u16(0x050B, 0x29, 1500).span());
+    check(approx(r_float(he, "voltage"), 230.1f) && approx(r_float(he, "current"), 1.234f, 0.0005f) &&
+          approx(r_float(he, "power"), 150), "HY0157 voltage / 10, current / 1000, power / 10, bare");
+    check(approx(r_float(dispatch(hy, 0x0702, 1, Report().raw(0x0000, 0x25, {0x39, 0x30, 0, 0, 0, 0}).span()),
+                         "energy"), 12.345f, 0.001f), "HY0157 energy / 1000");
+    check(has_magic_packet(hy) && has_bind(hy, 1, 0x0006) && has_bind(hy, 1, 0x0B04) && has_bind(hy, 1, 0x0702) &&
+          has_bind(hy, 2, 0x0006) && report_is(hy, 1, 0x0B04, 0x050B, 0x29, 10, 3600, 10) &&
+          report_is(hy, 1, 0x0B04, 0x0508, 0x21, 10, 3600, 50) && report_is(hy, 1, 0x0B04, 0x0505, 0x21, 10, 3600, 10) &&
+          report_is(hy, 1, 0x0702, 0x0000, 0x25, 10, 3600, 257), "HY0157 configure");
+}
+
+// fz.cover_position_tilt / tz.cover_state + tz.cover_position_tilt: z2m position = 100 - lift %,
+// state CLOSE at lift 100; with meta.coverInverted (TS130F_dual) position = lift %, CLOSE at 0.
+void w2_t2_covers() {
+    std::printf("W2-T2 covers\n");
+    const PreparedDefinition& cur = def_for("FB56+CUR18SB2.0", "x");
+    const DispatchResult top = dispatch(cur, 0x0102, 15, Report().u8(0x0008, 0x20, 30).span());
+    check(r_float(top, "position_top") == 70 && r_str(top, "state_top", "OPEN"), "TCUR218W-V1 position_top / state_top");
+    const DispatchResult shut = dispatch(cur, 0x0102, 14, Report().u8(0x0008, 0x20, 100).u8(0x0009, 0x20, 20).span());
+    check(r_float(shut, "position_bottom") == 0 && r_str(shut, "state_bottom", "CLOSE") &&
+          r_float(shut, "tilt_bottom") == 80, "TCUR218W-V1 bottom closed, tilt_bottom");
+    check(is_cmd(encode(cur, "position", num(30)), 0x0102, 0x05, {70}), "TCUR218W-V1 position write inverted");
+    check(is_cmd(encode(cur, "tilt", num(25)), 0x0102, 0x08, {75}), "TCUR218W-V1 tilt write inverted");
+    check(is_cmd(encode(cur, "state", str("STOP")), 0x0102, 0x02, {}), "TCUR218W-V1 state STOP");
+
+    const PreparedDefinition& dual = def_for("TS130F", "_TZ3000_j1xl73iw");
+    const DispatchResult l = dispatch(dual, 0x0102, 1, Report().u8(0x0008, 0x20, 0).span());
+    check(r_float(l, "position_left") == 0 && r_str(l, "state_left", "CLOSE"), "TS130F_dual state_left CLOSE at 0");
+    const DispatchResult r = dispatch(dual, 0x0102, 2, Report().u8(0x0008, 0x20, 40).span());
+    check(r_float(r, "position_right") == 40 && r_str(r, "state_right", "OPEN"), "TS130F_dual state_right OPEN");
+    // tuya.fz.cover_options: tuyaMovingState 0xF000, tuyaCalibration 0xF001 (0 = ON),
+    // tuyaMotorReversal 0xF002 (1 = ON), moesCalibrationTime 0xF003 (/ 10); tuyaSwitchType 0x8000.
+    const DispatchResult o = dispatch(dual, 0x0102, 1, Report().u8(0xF000, 0x30, 2).u8(0xF001, 0x30, 0)
+                                                           .u8(0xF002, 0x30, 1).u16(0xF003, 0x21, 345)
+                                                           .u8(0x8000, 0x30, 1).span());
+    check(r_str(o, "moving_left", "DOWN") && r_bool(o, "calibration_left", true) &&
+          r_bool(o, "motor_reversal_left", true) && approx(r_float(o, "calibration_time_left"), 34.5f) &&
+          r_str(o, "switch_type", "toggle"), "TS130F_dual cover options + switch_type");
+    check(r_bool(dispatch(dual, 0x0102, 2, Report().u8(0xF001, 0x30, 1).span()), "calibration_right", false),
+          "TS130F_dual calibration OFF");
+    check(is_write(encode(dual, "calibration", flag(true)), 0x0102, 0xF001, 0x30, 0) &&
+          is_write(encode(dual, "calibration", str("OFF")), 0x0102, 0xF001, 0x30, 1), "TS130F_dual calibration write");
+    check(is_write(encode(dual, "motor_reversal", str("ON")), 0x0102, 0xF002, 0x30, 1),
+          "TS130F_dual motor_reversal write");
+    check(is_write(encode(dual, "calibration_time", num(30)), 0x0102, 0xF003, 0x21, 300),
+          "TS130F_dual calibration_time write");
+    check(is_write(encode(dual, "switch_type", str("momentary")), 0x0102, 0x8000, 0x30, 0),
+          "TS130F_dual switch_type write");
+    check(is_cmd(encode(dual, "position", num(40)), 0x0102, 0x05, {40}), "TS130F_dual position write as given");
+}
+
+// m.light per channel: brightness, color temp, startup, effect; Heiman / Legrand / Livolo extras.
+void w2_t2_misc() {
+    std::printf("W2-T2 lights and the rest\n");
+    const PreparedDefinition& ws = def_for("HA-ZM12mw2-4K", "x");
+    check(r_float(dispatch(ws, 0x0300, 3, Report().u16(0x0007, 0x21, 300).span()), "color_temp_l3") == 300,
+          "HA-ZM12mw2-4K color_temp_l3");
+    check(r_float(dispatch(ws, 0x0300, 2, Report().u16(0x4010, 0x21, 250).span()), "color_temp_startup_l2") == 250,
+          "HA-ZM12mw2-4K color_temp_startup_l2");
+    check(is_write(encode(ws, "color_temp_startup", num(250)), 0x0300, 0x4010, 0x21, 250),
+          "HA-ZM12mw2-4K color_temp_startup write");
+    const PreparedDefinition& h4 = def_for("HA-ZM12/24-4K", "x");
+    check(r_float(dispatch(h4, 0x0008, 2, Report().u8(0x0000, 0x20, 100).span()), "brightness_l2") == 100,
+          "HA-ZM12/24-4K brightness_l2");
+    for (const char* zm : {"HA-ZM12/24-4K", "AGGE Zigbee 2 gang smart push dimmer", "DimmerSwitch-2Gang-ZB3.0"})
+        check(encode(def_for(zm, "x"), "effect", str("blink")).cluster == 0x0003, "light effect via genIdentify");
+    // Heiman HS2SW3A: fz.device_temperature, global key.
+    const DispatchResult dt = dispatch(def_for("HS2SW3A-EF-3.0", "HEIMAN"), 0x0002, 1,
+                                       Report().u16(0x0000, 0x29, 35).span());
+    check(r_float(dt, "device_temperature") == 35, "HS2SW3A device_temperature");
+    // Legrand fzLegrand.binary_input_on_off: genBinaryInput presentValue -> state_<endpoint>.
+    const DispatchResult bi = dispatch(def_for("NLIS - Triple light switch", "x"), 0x000F, 2,
+                                       Report().u8(0x0055, 0x10, 1).span());
+    check(r_bool(bi, "state_center", true), "281506 state_center from genBinaryInput");
+    const DispatchResult bi2 = dispatch(def_for(" NLIS - Double light switch", "x"), 0x000F, 1,
+                                        Report().u8(0x0055, 0x10, 0).span());
+    check(r_bool(bi2, "state_right", false), "067772 state_right from genBinaryInput");
+}
+
 }  // namespace
 
 int main() {
@@ -868,6 +1230,14 @@ int main() {
     w2_t1_develco_lights();
     w2_t1_ensystec();
     w2_t1_fix1();
+    // W2-T2: multi-endpoint devices, vendors Ewelink … Lupus.
+    w2_t2_exposes();
+    w2_t2_states();
+    w2_t2_power_on_behavior();
+    w2_t2_configure();
+    w2_t2_tuya();
+    w2_t2_covers();
+    w2_t2_misc();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

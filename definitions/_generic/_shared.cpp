@@ -2318,8 +2318,10 @@ bool tz_cover_state(std::string_view key, const Value& input,
     return true;
 }
 
+// A non-null user_config flips the percentage (z2m tz.cover_position_tilt without
+// meta.coverInverted sends 100 - value): kTzCoverPositionZ2m / kTzCoverTiltZ2m.
 bool tz_cover_lift(std::string_view key, const Value& input,
-                    const TzConverter&, const PreparedDefinition&,
+                    const TzConverter& self, const PreparedDefinition&,
                     RuntimeContext&, std::span<std::uint8_t> out_frame,
                     std::size_t& out_size) {
     if (key != "position") return false;
@@ -2331,7 +2333,7 @@ bool tz_cover_lift(std::string_view key, const Value& input,
 
     if (out_frame.size() < 4) return false;
     out_frame[0] = 0x11; out_frame[1] = 0; out_frame[2] = 0x05;
-    out_frame[3] = static_cast<std::uint8_t>(pct);
+    out_frame[3] = static_cast<std::uint8_t>(self.user_config ? 100 - pct : pct);
     out_size = 4;
     return true;
 }
@@ -2339,7 +2341,7 @@ bool tz_cover_lift(std::string_view key, const Value& input,
 // closuresWindowCovering cmd 0x08 (goToTiltPercentage). z2m
 // tz.cover_position_tilt equivalent — accepts `tilt` (Uint/Int 0..100).
 bool tz_cover_tilt(std::string_view key, const Value& input,
-                    const TzConverter&, const PreparedDefinition&,
+                    const TzConverter& self, const PreparedDefinition&,
                     RuntimeContext&, std::span<std::uint8_t> out_frame,
                     std::size_t& out_size) {
     if (key != "tilt") return false;
@@ -2351,12 +2353,79 @@ bool tz_cover_tilt(std::string_view key, const Value& input,
 
     if (out_frame.size() < 4) return false;
     out_frame[0] = 0x11; out_frame[1] = 0; out_frame[2] = 0x08;
-    out_frame[3] = static_cast<std::uint8_t>(pct);
+    out_frame[3] = static_cast<std::uint8_t>(self.user_config ? 100 - pct : pct);
     out_size = 4;
     return true;
 }
 
+constexpr bool kCoverFlip = true;       // tz user_config marker: send z2m's 100 - value
+constexpr bool kCoverInverted = true;   // fz user_config marker: meta.coverInverted
+
+// z2m fz.cover_position_tilt. user_config non-null = meta.coverInverted (no flip,
+// CLOSE at lift 0); null = z2m's default (100 - value, CLOSE at lift 100).
+bool fz_cover_position_tilt_z2m(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                                RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const bool inverted = self.user_config != nullptr;
+    bool emitted = false;
+    if (const Value* v = msg.payload.find("8"); v && v->type == ValueType::Uint && v->u <= 100) {
+        Value p{}; p.type = ValueType::Uint; p.u = inverted ? v->u : 100 - v->u;
+        Value s{}; s.type = ValueType::StringRef; s.str = v->u == (inverted ? 0u : 100u) ? "CLOSE" : "OPEN";
+        out.put("position", p);
+        out.put("state", s);
+        emitted = true;
+    }
+    if (const Value* v = msg.payload.find("9"); v && v->type == ValueType::Uint && v->u <= 100) {
+        Value t{}; t.type = ValueType::Uint; t.u = inverted ? v->u : 100 - v->u;
+        out.put("tilt", t);
+        emitted = true;
+    }
+    return emitted;
+}
+
 }  // namespace
+
+extern const FzConverter kFzCoverPositionTiltZ2m{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "closuresWindowCovering",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_cover_position_tilt_z2m },
+    .user_config       = nullptr,
+};
+extern const FzConverter kFzCoverPositionTiltZ2mInverted{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "closuresWindowCovering",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_cover_position_tilt_z2m },
+    .user_config       = &kCoverInverted,
+};
+extern const TzConverter kTzCoverPositionZ2m{
+    .key         = "position",
+    .cluster     = "closuresWindowCovering",
+    .cluster_id  = 0x0102,
+    .command_id  = 0x05,        // goToLiftPercentage
+    .fn          = tz_cover_lift,
+    .user_config = &kCoverFlip,
+};
+extern const TzConverter kTzCoverTiltZ2m{
+    .key         = "tilt",
+    .cluster     = "closuresWindowCovering",
+    .cluster_id  = 0x0102,
+    .command_id  = 0x08,        // goToTiltPercentage
+    .fn          = tz_cover_tilt,
+    .user_config = &kCoverFlip,
+};
 
 extern const TzConverter kTzCoverState{
     .key         = "state",
