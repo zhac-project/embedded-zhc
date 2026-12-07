@@ -4,6 +4,9 @@
 
 #include <cmath>
 #include <cstdint>
+#include <cstring>
+
+#include "definitions/_generic/_shared.hpp"
 
 namespace zhc::terncy {
 
@@ -260,23 +263,13 @@ namespace {
 
 // Action strings are emitted as `StringRef`, so every value needs a
 // pointer that outlives the payload. z2m builds `${action}_${ep}` at
-// runtime; here the full cross-product is a static table indexed
-// [endpoint-slot][action]. Nine actions x four endpoints = 36 literals,
-// ~330 bytes of .rodata — cheaper than a formatting scratch buffer on
-// the decode path.
+// runtime; here the full cross-product is the static table
+// kTerncyWs01Actions (_shared.hpp, also the expose's values), indexed
+// [endpoint-slot * 9 + action].
 constexpr std::uint8_t kWs01ActionCount = 9;   // 7 clicks + hold + release
 constexpr std::uint8_t kWs01EpSlots     = 4;   // l1..l4
-
-constexpr const char* kWs01Actions[kWs01EpSlots][kWs01ActionCount] = {
-    {"single_l1", "double_l1", "triple_l1", "quadruple_l1",
-     "5_click_l1", "6_click_l1", "7_click_l1", "hold_l1", "release_l1"},
-    {"single_l2", "double_l2", "triple_l2", "quadruple_l2",
-     "5_click_l2", "6_click_l2", "7_click_l2", "hold_l2", "release_l2"},
-    {"single_l3", "double_l3", "triple_l3", "quadruple_l3",
-     "5_click_l3", "6_click_l3", "7_click_l3", "hold_l3", "release_l3"},
-    {"single_l4", "double_l4", "triple_l4", "quadruple_l4",
-     "5_click_l4", "6_click_l4", "7_click_l4", "hold_l4", "release_l4"},
-};
+static_assert(sizeof(kTerncyWs01Actions) / sizeof(kTerncyWs01Actions[0]) == kWs01ActionCount * kWs01EpSlots);
+const char* ws01_action(std::uint8_t slot, std::uint8_t idx) { return kTerncyWs01Actions[slot * kWs01ActionCount + idx]; }
 
 constexpr std::uint8_t kWs01Hold    = 7;
 constexpr std::uint8_t kWs01Release = 8;
@@ -310,7 +303,7 @@ bool fz_terncy_ws01_action(const DecodedMessage& msg,
         const std::uint8_t click = msg.raw_body[1];
         if (click < 1 || click > 7) return false;   // table is 1-based
         Value action{}; action.type = ValueType::StringRef;
-        action.str = kWs01Actions[slot][click - 1];
+        action.str = ws01_action(slot, click - 1);
         out.put("action", action);
         return true;
     }
@@ -324,7 +317,7 @@ bool fz_terncy_ws01_action(const DecodedMessage& msg,
         else return false;
 
         Value action{}; action.type = ValueType::StringRef;
-        action.str = kWs01Actions[slot][idx];
+        action.str = ws01_action(slot, idx);
         out.put("action", action);
 
         Value dur{}; dur.type = ValueType::Uint;
@@ -352,6 +345,56 @@ extern const FzConverter kFzTerncyWs01Action{
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_terncy_ws01_action },
     .user_config       = nullptr,
+};
+
+// ── WS01 switch configuration ────────────────────────────────────────
+
+namespace {
+namespace g = ::zhc::generic;
+constexpr g::ZclWriteLookup kWs01OperationModes[] = { {"control_relay", 0}, {"wireless", 1} };
+constexpr g::ZclWriteLookup kWs01LedStatus[] = { {"off", 0}, {"on", 1} };
+constexpr g::ZclWriteLookup kWs01LedFeedback[] = { {"positive", 0}, {"negative", 1} };
+constexpr g::ZclAttrRow kWs01ConfigRows[] = {
+    { 0x001C, "operation_mode", 1, kWs01OperationModes, sizeof(kWs01OperationModes) / sizeof(kWs01OperationModes[0]) },
+    { 0x0020, "wireless_led_status", 1, kWs01LedStatus, sizeof(kWs01LedStatus) / sizeof(kWs01LedStatus[0]) },
+    { 0x001F, "led_feedback_mode", 1, kWs01LedFeedback, sizeof(kWs01LedFeedback) / sizeof(kWs01LedFeedback[0]) },
+};
+constexpr g::ZclAttrMap kWs01ConfigMap{ kWs01ConfigRows, sizeof(kWs01ConfigRows) / sizeof(kWs01ConfigRows[0]) };
+
+struct Ws01Command { std::uint8_t cmd; const g::ZclWriteLookup* lookup; std::uint8_t count; };
+constexpr Ws01Command kWs01PureInput{ 0x1D, kWs01OperationModes,
+                                      sizeof(kWs01OperationModes) / sizeof(kWs01OperationModes[0]) };
+constexpr Ws01Command kWs01ButtonLed{ 0x1F, kWs01LedStatus, sizeof(kWs01LedStatus) / sizeof(kWs01LedStatus[0]) };
+
+// enablePureInput / setButtonLedStatus {value: uint8}, manufacturer code 0x1228, default response on.
+bool tz_terncy_ws01_command(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition&,
+                            RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    const auto* c = static_cast<const Ws01Command*>(self.user_config);
+    if (!c || key != self.key || in.type != ValueType::StringRef || !in.str || out.size() < 6) return false;
+    for (std::uint8_t i = 0; i < c->count; ++i) {
+        if (std::strcmp(c->lookup[i].label, in.str) != 0) continue;
+        out[0] = 0x05;   // cluster-specific, manufacturer-specific, client to server
+        out[1] = 0x28;   // 0x1228 XIAOYAN
+        out[2] = 0x12;
+        out[3] = 0x00;   // tsn
+        out[4] = c->cmd;
+        out[5] = static_cast<std::uint8_t>(c->lookup[i].value);
+        n = 6;
+        return true;
+    }
+    return false;
+}
+}  // namespace
+
+extern const FzConverter kFzTerncyWs01Config = g::zcl_attr_fz("manuSpecificClusterAduroSmart", &kWs01ConfigMap);
+extern const TzConverter kTzTerncyWs01OperationMode{
+    .key = "operation_mode", .cluster = "manuSpecificClusterAduroSmart", .cluster_id = 0xFCCC, .command_id = 0x1D,
+    .fn = tz_terncy_ws01_command, .user_config = &kWs01PureInput,
+};
+extern const TzConverter kTzTerncyWs01WirelessLedStatus{
+    .key = "wireless_led_status", .cluster = "manuSpecificClusterAduroSmart", .cluster_id = 0xFCCC,
+    .command_id = 0x1F, .fn = tz_terncy_ws01_command, .user_config = &kWs01ButtonLed,
 };
 
 }  // namespace zhc::terncy

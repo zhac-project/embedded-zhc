@@ -1,20 +1,24 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: SONOFF MINI-ZB2GS dual-channel relay (l1 = EP1, l2 = EP2), hand
-// edit of the generated on/off copy. z2m v26.133.0
-// sonoffExtend.externalSwitchActions({endpointNames: [l1, l2], gate fw >= 1.1.2}):
-// the external switch's genOnOff `toggle` command plus eWeLink 0xFC11
-// attribute 0x0028 (detachRelayActionEvent) 2 double_click / 3 long_press /
-// 4 switch_on / 5 switch_off. z2m puts the endpoint in the value
-// (`toggle_l1`); the house puts it in the key (`action_l1` = toggle) via
-// endpoint_action_suffix. The firmware gate needs no port: older firmware
-// never sends the attribute. Configure binds genOnOff + 0xFC11 and reports
-// onOff 1 s .. 30 min on BOTH endpoints (the old copy bound EP1 only).
-// Not ported: external trigger mode, detach relay, inching, network_indicator,
-// turbo_mode, delayed power-on state/time, stepper sequence (0xFC11 config),
-// power_on_behavior, the configure-time attribute reads.
-// z2m-source: sonoff.ts #MINI-ZB2GS.
+// Tier 2: SONOFF MINI-ZB2GS dual-channel relay — per-channel hand port (z2m v26.139.0 parity).
+// z2m-source: sonoff.ts #MINI-ZB2GS
+//   m.deviceEndpoints({l1: 1, l2: 2}), sonoffExtend.externalSwitchActions({endpointNames: [l1, l2]}),
+//   m.onOff({endpointNames: [l1, l2]}), externalSwitchTriggerMode({endpointNames: [l1, l2]}),
+//   detachRelayModeControl(2), inchingControlSet, m.binary network_indicator / turbo_mode /
+//   delayed_power_on_state_channel_1 (l1) / _2 (l2), m.numeric delayed_power_on_time (l1, l2),
+//   programmableStepperSequence; configure binds genOnOff + 0xFC11 and reports onOff {1, 1800, 0}
+//   and externalTriggerMode {0, 3600, 1} on both endpoints.
+//
+// Per channel: state_lN, power_on_behavior_lN, external_trigger_mode_lN,
+// delayed_power_on_state_channel_1_l1 / _2_l2, delayed_power_on_time_lN; device-wide (bare):
+// network_indicator, turbo_mode, detach_relay_outlet1 / 2 (decoded; see ewelink.hpp). The external
+// switch's actions carry the channel in the value, as z2m: toggle_l1, double_click_l2, … (the
+// genOnOff toggle command plus 0xFC11 attribute 0x0028 2 double_click / 3 long_press / 4 switch_on /
+// 5 switch_off; z2m gates the attribute on firmware >= 1.1.2 — older firmware never sends it).
+// Not ported: inching_control_set (one set-only command per channel with control + time + mode),
+// programmable_stepper_seq1-4 (composites), writing detach_relay_mode, the configure-time reads.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -32,24 +36,60 @@ constexpr FzConverter kFzRelayAction_MINI_ZB2GS =
 
 const FzConverter* const kFz_MINI_ZB2GS[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzCommandToggle,
     &kFzRelayAction_MINI_ZB2GS,
+    &::zhc::sonoff::kFzEwelinkMiniZb2gs,
 };
 const TzConverter* const kTz_MINI_ZB2GS[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::sonoff::kTzEwTriggerMode,
+    &::zhc::sonoff::kTzEwNetworkIndicator,
+    &::zhc::sonoff::kTzEwTurboMode,
+    &::zhc::sonoff::kTzEwDelayedState1,
+    &::zhc::sonoff::kTzEwDelayedState2,
+    &::zhc::sonoff::kTzEwDelayedTime,
 };
 constexpr const char* kModels_MINI_ZB2GS[] = { "MINI-ZB2GS" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_MINI_ZB2GS[] = { {"l1", 1}, {"l2", 2} };
-
+constexpr const char* kSkip_MINI_ZB2GS[] = { "network_indicator", "turbo_mode", "detach_relay_outlet1",
+                                             "detach_relay_outlet2" };
+constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
+constexpr auto& kTrigger = ::zhc::sonoff::kEwTriggerModeValues;
 constexpr const char* kActionOpts_MINI_ZB2GS[] = {
-    "toggle", "double_click", "long_press", "switch_on", "switch_off",
+    "toggle_l1", "toggle_l2", "double_click_l1", "double_click_l2", "long_press_l1", "long_press_l2",
+    "switch_on_l1", "switch_on_l2", "switch_off_l1", "switch_off_l2",
 };
+#define CHANNEL(l) \
+    {"state_" l, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
+    {"power_on_behavior_" l, ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob, \
+     sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config}, \
+    {"external_trigger_mode_" l, ExposeType::Enum, Access::StateSet, nullptr, \
+     "External trigger mode, which can be one of edge, pulse, following(off), following(on).", kTrigger, \
+     sizeof(kTrigger) / sizeof(kTrigger[0]), ExposeCategory::Config}, \
+    {"delayed_power_on_time_" l, ExposeType::Numeric, Access::StateSet, "seconds", "Delayed Power-on time", \
+     nullptr, 0, ExposeCategory::Config, 0, 3600, 0}
 constexpr Expose kExposes_MINI_ZB2GS[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
      kActionOpts_MINI_ZB2GS, sizeof(kActionOpts_MINI_ZB2GS)/sizeof(kActionOpts_MINI_ZB2GS[0])},
+    CHANNEL("l1"), CHANNEL("l2"),
+    {"detach_relay_outlet1", ExposeType::Binary, Access::State, nullptr, "Enable/disable detach relay.", nullptr, 0,
+     ExposeCategory::Config},
+    {"detach_relay_outlet2", ExposeType::Binary, Access::State, nullptr, "Enable/disable detach relay.", nullptr, 0,
+     ExposeCategory::Config},
+    {"network_indicator", ExposeType::Binary, Access::StateSet, nullptr,
+     "Network indicator settings, turn off/on the blue online status network indicator.", nullptr, 0,
+     ExposeCategory::Config},
+    {"turbo_mode", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable Radio power turbo mode", nullptr, 0,
+     ExposeCategory::Config},
+    {"delayed_power_on_state_channel_1_l1", ExposeType::Binary, Access::StateSet, nullptr,
+     "Delayed Power-on State(Channel 1)", nullptr, 0, ExposeCategory::Config},
+    {"delayed_power_on_state_channel_2_l2", ExposeType::Binary, Access::StateSet, nullptr,
+     "Delayed Power-on State(Channel 2)", nullptr, 0, ExposeCategory::Config},
 };
+#undef CHANNEL
 
 constexpr BindingSpec kBindings_MINI_ZB2GS[] = {
     {1, 0x0006},
@@ -60,6 +100,8 @@ constexpr BindingSpec kBindings_MINI_ZB2GS[] = {
 constexpr ReportingSpec kReports_MINI_ZB2GS[] = {
     {1, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
     {2, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
+    {1, 0xFC11, 0x0016, 0x20, 0, 3600, 1, 0},
+    {2, 0xFC11, 0x0016, 0x20, 0, 3600, 1, 0},
 };
 
 }  // namespace
@@ -78,7 +120,8 @@ extern const PreparedDefinition kDef_MINI_ZB2GS{
     .reports=kReports_MINI_ZB2GS, .reports_count=sizeof(kReports_MINI_ZB2GS)/sizeof(kReports_MINI_ZB2GS[0]),
     .endpoint_map       = kEndpoints_MINI_ZB2GS,
     .endpoint_map_count = sizeof(kEndpoints_MINI_ZB2GS)/sizeof(kEndpoints_MINI_ZB2GS[0]),
-    .endpoint_action_suffix = true,  // action -> action_l1 / action_l2 (z2m: toggle_l1 / toggle_l2)
+    .endpoint_skip_keys=kSkip_MINI_ZB2GS, .endpoint_skip_keys_count=sizeof(kSkip_MINI_ZB2GS)/sizeof(kSkip_MINI_ZB2GS[0]),
+    .endpoint_action_value_suffix = true,   // action toggle_l1 / long_press_l2 (z2m postfixWithEndpointName)
 };
 
 }  // namespace zhc::devices::sonoff

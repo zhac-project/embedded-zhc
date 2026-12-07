@@ -1,23 +1,15 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Smartenit 4040B — wireless metering 30A dual-load switch.
-// z2m-source: smartenit.ts #4040B — fz.on_off, fz.metering;
-//             endpoint: {l1: 1, l2: 2}; exposes switch(l1)+switch(l2)+power+energy.
+// Tier 2: Smartenit 4040B — wireless metering 30A dual-load switch (z2m v26.139.0 parity).
+// z2m-source: smartenit.ts #4040B — fz.on_off, fz.metering; endpoint: {l1: 1, l2: 2};
+//             exposes switch(l1) + switch(l2) + power + energy; configure binds genOnOff + seMetering
+//             on endpoints 1 and 2.
 //
-// Real gap: the Tier-1 auto-port dropped the seMetering bind on ep2. Restored
-// genOnOff + seMetering binds on ep1 AND ep2 (z2m configure binds both clusters
-// on both endpoints).
-//
-// DEFERRED (INFRA, dual-load state split): z2m maps l1→ep1, l2→ep2 with
-// switch().withEndpoint() (per-load state) BUT keeps power/energy as a single
-// untagged e.power()/e.energy(). The runtime suffix rewrite can only suffix
-// ALL non-global keys or none — there is no per-def metering-skip hook — so an
-// endpoint_map here would wrongly suffix power/energy to power_l1/energy_l1
-// (diverging from z2m's bare keys; only `voltage` is in kAlwaysGlobalKeys[]).
-// The def therefore ships MAPLESS: a single bare `state` (the two loads
-// collapse, last-writer-wins) + bare power/energy (correct), identical to the
-// structurally-equal Makegood GPO01/AUZG01 and Honyar HY0157. The per-load
-// state split waits on the dispatch infra.
+// Each load is its own key, as z2m exposes them: state_l1 / state_l2 (z2m's definition has no
+// meta.multiEndpoint, so its fz.on_off publishes a bare `state` that matches neither expose; the
+// keys follow the exposes). power / energy stay bare (endpoint_skip_keys).
+// Not ported: z2m saves seMetering divisor 100000 on endpoint 2 at configure (the device does not
+// answer the read) — meter scaling is task D2; the meter publishes the raw values as before.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::smartenit {
@@ -31,13 +23,16 @@ const TzConverter* const kTz_D4040B[] = {
 };
 constexpr const char* kModels_D4040B[] = { "ZBMLC30" };
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+constexpr ::zhc::EndpointLabel kEndpoints_D4040B[] = { {"l1", 1}, {"l2", 2} };
+constexpr const char* kSkip_D4040B[] = { "power", "energy" };
+constexpr Expose kExposes_D4040B[] = {
+    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
+constexpr BindingSpec kBindings_D4040B[] = {
     {1, 0x0006},  // genOnOff   ep1 (l1)
     {1, 0x0702},  // seMetering ep1
     {2, 0x0006},  // genOnOff   ep2 (l2)
@@ -51,12 +46,14 @@ extern const PreparedDefinition kDef_D4040B{
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="4040B", .vendor="Smartenit",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr, .exposes=kExposes_D4040B, .exposes_count=sizeof(kExposes_D4040B)/sizeof(kExposes_D4040B[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_D4040B, .from_zigbee_count=sizeof(kFz_D4040B)/sizeof(kFz_D4040B[0]),
     .to_zigbee=kTz_D4040B, .to_zigbee_count=sizeof(kTz_D4040B)/sizeof(kTz_D4040B[0]),
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBindings_D4040B, .bindings_count=sizeof(kBindings_D4040B)/sizeof(kBindings_D4040B[0]),
+    .endpoint_map=kEndpoints_D4040B, .endpoint_map_count=sizeof(kEndpoints_D4040B)/sizeof(kEndpoints_D4040B[0]),
+    .endpoint_skip_keys=kSkip_D4040B, .endpoint_skip_keys_count=sizeof(kSkip_D4040B)/sizeof(kSkip_D4040B[0]),
 };
 
 }  // namespace zhc::devices::smartenit

@@ -2531,6 +2531,426 @@ void w2_t5_zhot201() {
     check(d.bindings_count == 3 && d.reports_count == 3, "ZHOT201: no rows z2m does not make");
 }
 
+// ── W2-T5: multi-endpoint devices, vendors Shinasystem … Terncy ─────
+
+Value flt(float f) { Value v{}; v.type = ValueType::Float; v.f = f; return v; }
+
+// Every expose of the z2m oracle, per model. Left out: identify (round-level class), Sonoff
+// inching_control_set / programmable_stepper_seqN and Sunricher calibrate (deferred, see the
+// report). detach_relay_outletN: z2m's composite detach_relay_mode, flattened; decoded only (the
+// write needs every outlet in one bitmap), so State here where the oracle says set.
+#define T5_SM_LIGHT(l) {"state_" l, SS}, {"brightness_" l, SS}, {"effect_" l, W}, {"power_on_behavior_" l, SS}
+#define T5_TERNCY(l) {"state_" l, SS}, {"power_on_behavior_" l, SS}, {"operation_mode_" l, SS}, \
+    {"wireless_led_status_" l, SS}, {"led_feedback_mode_" l, S}
+#define T5_METER3 {"power_3", S}, {"voltage_3", S}, {"current_3", S}, {"energy_3", S}
+#define T5_ZBM5_COMMON {"device_work_mode", S}, {"network_indicator", SS}, {"detach_relay_outlet1", S}, \
+    {"detach_relay_outlet2", S}, {"action", S}
+#define T5_MINI_COMMON {"action", S}, {"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS}, \
+    {"power_on_behavior_l2", SS}, {"external_trigger_mode_l1", SS}, {"external_trigger_mode_l2", SS}, \
+    {"detach_relay_outlet1", S}, {"detach_relay_outlet2", S}, {"delayed_power_on_state_channel_1_l1", SS}, \
+    {"delayed_power_on_state_channel_2_l2", SS}, {"delayed_power_on_time_l1", SS}, {"delayed_power_on_time_l2", SS}
+#define T5_MOTION {"state_1", SS}, {"brightness_1", SS}, {"effect_1", W}, {"power_on_behavior_1", SS}, \
+    {"occupancy_2", S}, {"illuminance_3", S}, {"dimming_brightness_curve", SS}, \
+    {"motion_sensor_lux_threshold", SS}, {"motion_sensor_sensitivity", SS}, {"brightness_module_enable", SS}, \
+    {"light_on_time", SS}, {"pwm_brightness_value", SS}, {"pwm_output_percentage", SS}, \
+    {"light_status_after_first_delay", SS}, {"second_delay_time", SS}, {"light_status_after_second_delay", SS}, \
+    {"linearity_error_ratio_lux", SS}, {"fixed_deviation_lux", SS}, {"action", S}
+const Row kRowsT5[] = {
+    {"ISM300Z3", "x", "ISM300Z3", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"operation_mode_l1", SS},
+        {"rf_pairing_l1", SS}, {"switch_3way_mode_l1", SS}}},
+    {"SBM300Z3", "x", "SBM300Z3", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS}}},
+    {"SQM300Z3", "x", "SQM300Z3", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS}}},
+    {"SM0501", "x", "SM0501", {T5_SM_LIGHT("left"), T5_SM_LIGHT("center"), T5_SM_LIGHT("right")}},
+    {"SM0502", "x", "SM0502", {T5_SM_LIGHT("left"), T5_SM_LIGHT("right")}},
+    {"QS-Zigbee-SEC02-Mod", "x", "QS-Zigbee-SEC02-Mod", {{"state_1", SS}, {"state_2", SS},
+        {"power_on_behavior_1", SS}, {"power_on_behavior_2", SS}, {"switch_actions_1", SS}, {"switch_actions_2", SS},
+        {"switch_type_1", SS}, {"switch_type_2", SS}, {"operation_mode_1", SS}, {"operation_mode_2", SS},
+        {"scene_id_1", SS}, {"scene_id_2", SS}, {"group_id_1", SS}, {"group_id_2", SS}, {"min_level_1", SS},
+        {"min_level_2", SS}, {"max_level_1", SS}, {"max_level_2", SS}, {"action", S}}},
+    {"S-ZB-1RE1-R251", "x", "S-ZB-1RE1-R251", {{"state_1", SS}, {"state_2", SS}, T5_METER3, {"action", S}}},
+    {"ZBMLC30", "x", "4040B", {{"state_l1", SS}, {"state_l2", SS}, {"power", S}, {"energy", S}}},
+    {"MINI-ZB2GS", "x", "MINI-ZB2GS", {T5_MINI_COMMON, {"network_indicator", SS}, {"turbo_mode", SS}}},
+    {"MINI-ZB2GS-L", "x", "MINI-ZB2GS-L", {T5_MINI_COMMON}},
+    {"ZBM5-2C-120", "x", "ZBM5-2C-120", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}, T5_ZBM5_COMMON}},
+    {"ZBM5-2C-80/86", "x", "ZBM5-2C-80/86", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}, T5_ZBM5_COMMON}},
+    {"ZBM5-3C-120", "x", "ZBM5-3C-120", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, T5_ZBM5_COMMON,
+        {"detach_relay_outlet3", S}}},
+    {"ZBM5-3C-80/86", "x", "ZBM5-3C-80/86", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, T5_ZBM5_COMMON,
+        {"detach_relay_outlet3", S}}},
+    {"1719SP-PS2-02", "x", "SP-PS2-02", {{"state_left", SS}, {"state_right", SS}, {"power_on_behavior_left", SS},
+        {"power_on_behavior_right", SS}}},
+    {"1719SP-PS3-02", "x", "SP-PS3-02", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS},
+        {"power_on_behavior_left", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_right", SS}}},
+    {"ON/OFF (2CH)", "Sunricher", "SR-ZG9001T2-SW", {{"state_1", SS}, {"state_2", SS}, {"power_on_behavior_1", SS},
+        {"power_on_behavior_2", SS}, {"external_switch_type", SS}, {"action", S}}},
+    {"ON/OFF (2CH)", "Somfy", "SR-ZG9001T2-SW", {{"state_1", SS}, {"state_2", SS}}},
+    {"SR-ZG9023A-EU", "x", "SR-ZG9023A-EU", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS},
+        {"state_l5", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS},
+        {"power_on_behavior_l4", SS}, {"power_on_behavior_l5", SS}}},
+    {"HK-DIM-MW2", "x", "SR-ZG9032A-MW", {T5_MOTION, {"network_join_search_count", SS}, {"light_pwm_frequency", SS},
+        {"start_up_on_off", SS}, {"motion_sensor_operation_mode", SS}, {"motion_sensor_microwave_detection", SS},
+        {"touchlink_onoff_broadcast", SS}}},
+    {"HK-DIM-PIR", "x", "SR-ZG9032A-PIR", {T5_MOTION}},
+    {"ZG9041A-2R", "x", "SR-ZG9041A-2R", {{"state_1", SS}, {"state_2", SS}, T5_METER3, {"action", S}}},
+    {"ZG9098A-WinOnly", "x", "SR-ZG9081A", {{"state_1", SS}, {"position_1", SS}, {"tilt_1", SS}, T5_METER3,
+        {"curtain_type", SS}}},
+    {"ZG9098A-Light", "x", "SR-ZG9098A-Light", {{"state_1", SS}, {"state_2", SS}, T5_METER3, {"dev_mode", SS},
+        {"action", S}}},
+    {"ZG9098A-Win", "x", "SR-ZG9098A-Win", {{"state_1", SS}, {"position_1", SS}, {"tilt_1", SS}, T5_METER3,
+        {"dev_mode", SS}, {"curtain_type", SS}, {"action", S}}},
+    {"ON/OFF(2CH)", "Sunricher", "SR-ZG9101SAC-HP-SWITCH-2CH", {{"state_l1", SS}, {"state_l2", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power", S}, {"voltage", S}, {"current", S},
+        {"energy", S}, {"external_switch_type", SS}, {"action", S}}},
+    {"DIM", "Sunricher", "SR-ZG9101SAC-HP2", {T5_SM_LIGHT("l1"), T5_SM_LIGHT("l2"), {"minimum_pwm", SS}}},
+    {"TERNCY-WS01-S1", "x", "TERNCY-WS01-S1", {T5_TERNCY("l1"), {"action", S}, {"action_duration", S}}},
+    {"TERNCY-WS01-S2", "x", "TERNCY-WS01-S2", {T5_TERNCY("l1"), T5_TERNCY("l2"), {"action", S}, {"action_duration", S}}},
+    {"TERNCY-WS01-S3", "x", "TERNCY-WS01-S3", {T5_TERNCY("l1"), T5_TERNCY("l2"), T5_TERNCY("l3"), {"action", S},
+        {"action_duration", S}}},
+    {"TERNCY-WS01-D1", "x", "TERNCY-WS01-D1", {T5_TERNCY("l1"), {"action", S}, {"action_duration", S}}},
+    {"TERNCY-WS01-D2", "x", "TERNCY-WS01-D2", {T5_TERNCY("l1"), T5_TERNCY("l2"), {"action", S}, {"action_duration", S}}},
+    {"TERNCY-WS01-D3", "x", "TERNCY-WS01-D3", {T5_TERNCY("l1"), T5_TERNCY("l2"), T5_TERNCY("l3"), {"action", S},
+        {"action_duration", S}}},
+    {"TERNCY-WS01-D4", "x", "TERNCY-WS01-D4", {T5_TERNCY("l1"), T5_TERNCY("l2"), T5_TERNCY("l3"), T5_TERNCY("l4"),
+        {"action", S}, {"action_duration", S}}},
+    // Outside the worklist: the S4 was a generated copy named "TERNCY-WS01" (relays only).
+    {"TERNCY-WS01-S4", "x", "TERNCY-WS01-S4", {T5_TERNCY("l1"), T5_TERNCY("l2"), T5_TERNCY("l3"), T5_TERNCY("l4"),
+        {"action", S}, {"action_duration", S}}},
+};
+#undef T5_SM_LIGHT
+#undef T5_TERNCY
+#undef T5_METER3
+#undef T5_ZBM5_COMMON
+#undef T5_MINI_COMMON
+#undef T5_MOTION
+
+void w2_t5_exposes() {
+    std::printf("W2-T5 exposes as the z2m oracle\n");
+    check_exposes(kRowsT5);
+    check(has_options(find_expose(def_for("ISM300Z3", "x"), "operation_mode_l1"), {"auto", "push", "latch"}) &&
+              has_options(find_expose(def_for("ISM300Z3", "x"), "rf_pairing_l1"), {"none", "l1", "l2", "l3"}),
+          "ISM300Z3 setting options");
+    const PreparedDefinition& sec = def_for("QS-Zigbee-SEC02-Mod", "x");
+    const Expose* st = find_expose(sec, "switch_type_2");
+    const Expose* gid = find_expose(sec, "group_id_1");
+    check(st && st->enum_count == 10 && has_option(st, "light_rgb_control_down") &&
+              has_options(find_expose(sec, "operation_mode_1"), {"control_relay", "decoupled"}) && gid &&
+              gid->value_max == 65527 && has_option(find_expose(sec, "action"), "quintuple_2"),
+          "QS-Zigbee-SEC02-Mod options and bounds");
+    check(has_options(find_expose(def_for("MINI-ZB2GS", "x"), "external_trigger_mode_l2"),
+                      {"edge", "pulse", "following(off)", "following(on)"}),
+          "MINI-ZB2GS external_trigger_mode options");
+    // z2m 0.5-3599.5 s in 0.5 s steps: the expose holds whole bounds, the writer refuses outside z2m's range.
+    const PreparedDefinition& minil = def_for("MINI-ZB2GS-L", "x");
+    const Expose* dt = find_expose(minil, "delayed_power_on_time_l1");
+    check(dt && dt->value_min == 0 && dt->value_max == 3600 && !encode(minil, "delayed_power_on_time", num(0)).ok &&
+              !encode(minil, "delayed_power_on_time", num(3600)).ok &&
+              is_write(encode(minil, "delayed_power_on_time", flt(3599.5f)), 0xFC11, 0x0015, 0x21, 7199),
+          "MINI-ZB2GS-L delayed_power_on_time 0.5-3599.5");
+    check(has_options(find_expose(def_for("MINI-ZB2GS", "x"), "action"),
+                      {"toggle_l1", "toggle_l2", "double_click_l1", "double_click_l2", "long_press_l1",
+                       "long_press_l2", "switch_on_l1", "switch_on_l2", "switch_off_l1", "switch_off_l2"}),
+          "MINI-ZB2GS action values");
+    check(has_options(find_expose(def_for("ZBM5-3C-120", "x"), "action"), {"toggle_l1", "toggle_l2", "toggle_l3"}) &&
+              has_options(find_expose(def_for("ZBM5-2C-120", "x"), "device_work_mode"),
+                          {"Zigbee end device", "Zigbee router"}),
+          "ZBM5 action / device_work_mode values");
+    check(has_options(find_expose(def_for("ON/OFF (2CH)", "Sunricher"), "external_switch_type"),
+                      {"push_button", "normal_on_off", "three_way"}), "SR-ZG9001T2-SW external_switch_type options");
+    const PreparedDefinition& mw = def_for("HK-DIM-MW2", "x");
+    const Expose* fdl = find_expose(mw, "fixed_deviation_lux");
+    check(has_options(find_expose(mw, "start_up_on_off"), {"off", "on", "last_state"}) &&
+              has_options(find_expose(mw, "dimming_brightness_curve"), {"linear", "gamma_1_5", "gamma_1_8"}) && fdl &&
+              fdl->value_min == -100 && fdl->value_max == 100,
+          "SR-ZG9032A-MW options and bounds");
+    check(has_options(find_expose(def_for("ZG9098A-Win", "x"), "state_1"), {"OPEN", "CLOSE", "STOP"}) &&
+              has_options(find_expose(def_for("ZG9098A-Win", "x"), "dev_mode"), {"curtain", "light"}) &&
+              has_options(find_expose(def_for("ZG9098A-WinOnly", "x"), "curtain_type"), {"normal", "venetian_blind"}),
+          "SR-ZG9098A-Win / SR-ZG9081A options");
+    const Expose* pwm = find_expose(def_for("DIM", "Sunricher"), "minimum_pwm");
+    check(pwm && pwm->value_max == 50 && pwm->unit && std::strcmp(pwm->unit, "%") == 0, "SR-ZG9101SAC-HP2 minimum_pwm 0-50 %");
+    const PreparedDefinition& t1 = def_for("TERNCY-WS01-D1", "x");
+    const Expose* ta = find_expose(t1, "action");
+    check(ta && ta->type == ExposeType::Enum && ta->enum_count == 36 && has_option(ta, "7_click_l4") &&
+              has_option(ta, "release_l1") && has_options(find_expose(t1, "operation_mode_l1"), {"control_relay", "wireless"}),
+          "TERNCY-WS01 action values (all four endpoints, as z2m) and options");
+}
+
+const Chan kStatesT5[] = {
+    {"ISM300Z3", "x", 3, "state_l3"}, {"SBM300Z3", "x", 2, "state_center"}, {"SQM300Z3", "x", 3, "state_bottom"},
+    {"SM0501", "x", 3, "state_center"}, {"SM0502", "x", 2, "state_right"}, {"QS-Zigbee-SEC02-Mod", "x", 2, "state_2"},
+    {"S-ZB-1RE1-R251", "x", 2, "state_2"}, {"ZBMLC30", "x", 2, "state_l2"}, {"MINI-ZB2GS", "x", 2, "state_l2"},
+    {"MINI-ZB2GS-L", "x", 1, "state_l1"}, {"ZBM5-2C-120", "x", 2, "state_l2"}, {"ZBM5-2C-80/86", "x", 2, "state_l2"},
+    {"ZBM5-3C-120", "x", 3, "state_l3"}, {"ZBM5-3C-80/86", "x", 3, "state_l3"}, {"1719SP-PS2-02", "x", 17, "state_right"},
+    {"1719SP-PS3-02", "x", 17, "state_center"}, {"ON/OFF (2CH)", "Sunricher", 2, "state_2"},
+    {"SR-ZG9023A-EU", "x", 5, "state_l5"}, {"HK-DIM-MW2", "x", 1, "state_1"}, {"HK-DIM-PIR", "x", 1, "state_1"},
+    {"ZG9041A-2R", "x", 2, "state_2"}, {"ZG9098A-Light", "x", 2, "state_2"}, {"ON/OFF(2CH)", "Sunricher", 2, "state_l2"},
+    {"DIM", "Sunricher", 2, "state_l2"}, {"TERNCY-WS01-D4", "x", 4, "state_l4"}, {"TERNCY-WS01-S3", "x", 3, "state_l3"},
+    {"TERNCY-WS01-D1", "x", 1, "state_l1"},
+};
+
+void w2_t5_states() {
+    std::printf("W2-T5 per-channel state\n");
+    check_states(kStatesT5);
+}
+
+const Chan kPowerOnT5[] = {
+    {"SM0501", "x", 4, "power_on_behavior_right"}, {"SM0502", "x", 1, "power_on_behavior_left"},
+    {"QS-Zigbee-SEC02-Mod", "x", 1, "power_on_behavior_1"}, {"MINI-ZB2GS", "x", 2, "power_on_behavior_l2"},
+    {"MINI-ZB2GS-L", "x", 1, "power_on_behavior_l1"}, {"ZBM5-2C-120", "x", 1, "power_on_behavior_l1"},
+    {"ZBM5-3C-80/86", "x", 3, "power_on_behavior_l3"}, {"1719SP-PS2-02", "x", 16, "power_on_behavior_left"},
+    {"1719SP-PS3-02", "x", 18, "power_on_behavior_right"}, {"ON/OFF (2CH)", "Sunricher", 2, "power_on_behavior_2"},
+    {"SR-ZG9023A-EU", "x", 4, "power_on_behavior_l4"}, {"HK-DIM-MW2", "x", 1, "power_on_behavior_1"},
+    {"HK-DIM-PIR", "x", 1, "power_on_behavior_1"}, {"ON/OFF(2CH)", "Sunricher", 1, "power_on_behavior_l1"},
+    {"DIM", "Sunricher", 2, "power_on_behavior_l2"}, {"TERNCY-WS01-D2", "x", 2, "power_on_behavior_l2"},
+    {"TERNCY-WS01-S1", "x", 1, "power_on_behavior_l1"},
+};
+
+void w2_t5_power_on_behavior() {
+    std::printf("W2-T5 power_on_behavior per channel\n");
+    check_power_on(kPowerOnT5);
+}
+
+// m.onOff / m.light configureReporting: genOnOff bound, onOff {0, 65000, 1}, per channel.
+const Cfg kOnOffCfgT5[] = {
+    {"ISM300Z3", "x", {1, 2, 3}}, {"SBM300Z3", "x", {1, 2, 3}}, {"SQM300Z3", "x", {1, 2, 3}},
+    {"QS-Zigbee-SEC02-Mod", "x", {1, 2}}, {"S-ZB-1RE1-R251", "x", {1, 2}}, {"1719SP-PS2-02", "x", {16, 17}},
+    {"1719SP-PS3-02", "x", {16, 17, 18}}, {"ON/OFF (2CH)", "Sunricher", {1, 2}}, {"SR-ZG9023A-EU", "x", {1, 2, 3, 4, 5}},
+    {"HK-DIM-MW2", "x", {1}}, {"ZG9041A-2R", "x", {1, 2}}, {"ZG9098A-Light", "x", {1, 2}},
+    {"ON/OFF(2CH)", "Sunricher", {1, 2}}, {"DIM", "Sunricher", {1, 2}}, {"TERNCY-WS01-S1", "x", {1}},
+    {"TERNCY-WS01-S2", "x", {1, 2}}, {"TERNCY-WS01-S3", "x", {1, 2, 3}}, {"TERNCY-WS01-D1", "x", {1}},
+    {"TERNCY-WS01-D2", "x", {1, 2}}, {"TERNCY-WS01-D3", "x", {1, 2, 3}}, {"TERNCY-WS01-D4", "x", {1, 2, 3, 4}},
+};
+
+void w2_t5_configure() {
+    std::printf("W2-T5 configure\n");
+    for (const Cfg& c : kOnOffCfgT5) {
+        const PreparedDefinition& d = def_for(c.zm, c.manu);
+        for (std::uint8_t ep : c.eps)
+            if (!onoff_configured(d, ep)) { std::printf("  %s ep %u\n", c.zm, ep); check(false, "onOff bind + report"); }
+    }
+    // m.light configureReporting: currentLevel {5 s, MAX, 1}.
+    const Cfg kLevel[] = {{"HK-DIM-MW2", "x", {1}}, {"DIM", "Sunricher", {1, 2}}};
+    for (const Cfg& c : kLevel) {
+        const PreparedDefinition& d = def_for(c.zm, c.manu);
+        for (std::uint8_t ep : c.eps)
+            if (!has_bind(d, ep, 0x0008) || !report_is(d, ep, 0x0008, 0x0000, 0x20, 5, 65000, 1)) {
+                std::printf("  %s ep %u level\n", c.zm, ep);
+                check(false, "currentLevel bind + report");
+            }
+    }
+    // m.occupancy {MIN, 1_HOUR, 0} on "2", m.illuminance {10 s, 1_HOUR, 5} on "3".
+    for (const char* zm : {"HK-DIM-MW2", "HK-DIM-PIR"}) {
+        const PreparedDefinition& d = def_for(zm, "x");
+        check(has_bind(d, 2, 0x0406) && report_is(d, 2, 0x0406, 0x0000, 0x18, 0, 3600, 0) && has_bind(d, 3, 0x0400) &&
+                  report_is(d, 3, 0x0400, 0x0000, 0x21, 10, 3600, 5), "SR-ZG9032A occupancy / illuminance reporting");
+    }
+    // m.light without configureReporting on the PIR: commandsOnOff / commandsLevelCtrl bind endpoint 1 only.
+    const PreparedDefinition& pir = def_for("HK-DIM-PIR", "x");
+    check(has_bind(pir, 1, 0x0006) && has_bind(pir, 1, 0x0008) && !find_report(pir, 1, 0x0006, 0x0000),
+          "SR-ZG9032A-PIR binds, no on/off reporting");
+    // Sonoff configure: genOnOff + 0xFC11 bound, onOff {1, 1800, 0} (ZBM5: 1800 / 1805 / 1810);
+    // MINI-ZB2GS(-L) also report externalTriggerMode {0, 3600, 1} on both channels.
+    for (const char* zm : {"MINI-ZB2GS", "MINI-ZB2GS-L"}) {
+        const PreparedDefinition& d = def_for(zm, "x");
+        for (std::uint8_t ep : {1, 2})
+            check(has_bind(d, ep, 0x0006) && has_bind(d, ep, 0xFC11) &&
+                      report_is(d, ep, 0x0006, 0x0000, 0x10, 1, 1800, 0) &&
+                      report_is(d, ep, 0xFC11, 0x0016, 0x20, 0, 3600, 1), "MINI-ZB2GS configure");
+    }
+    for (const char* zm : {"ZBM5-3C-120", "ZBM5-3C-80/86"}) {
+        const PreparedDefinition& d = def_for(zm, "x");
+        check(has_bind(d, 1, 0xFC11) && !has_bind(d, 2, 0xFC11) && has_bind(d, 3, 0x0006) &&
+                  report_is(d, 1, 0x0006, 0x0000, 0x10, 1, 1800, 0) && report_is(d, 2, 0x0006, 0x0000, 0x10, 1, 1805, 0) &&
+                  report_is(d, 3, 0x0006, 0x0000, 0x10, 1, 1810, 0), "ZBM5-3C configure");
+    }
+    const PreparedDefinition& z2 = def_for("ZBM5-2C-80/86", "x");
+    check(has_bind(z2, 2, 0x0006) && report_is(z2, 2, 0x0006, 0x0000, 0x10, 1, 1805, 0), "ZBM5-2C-80/86 configure");
+    // QS-Zigbee-SEC02-Mod: m.commands* bind genOnOff / genLevelCtrl / lightingColorCtrl / genScenes, localAction
+    // genMultistateInput, operation_mode reports customRelayControl {0, 65000, 0}, per channel.
+    const PreparedDefinition& sec = def_for("QS-Zigbee-SEC02-Mod", "x");
+    for (std::uint8_t ep : {1, 2})
+        check(has_bind(sec, ep, 0x0012) && has_bind(sec, ep, 0x0008) && has_bind(sec, ep, 0x0300) &&
+                  has_bind(sec, ep, 0x0005) && has_bind(sec, ep, 0x0007) &&
+                  report_is(sec, ep, 0x0007, 0xF001, 0x30, 0, 65000, 0), "QS-Zigbee-SEC02-Mod configure");
+    // Covers: windowCovering bound on 1, lift / tilt {1 s, MAX, 1}.
+    for (const char* zm : {"ZG9098A-WinOnly", "ZG9098A-Win"}) {
+        const PreparedDefinition& d = def_for(zm, "x");
+        check(has_bind(d, 1, 0x0102) && report_is(d, 1, 0x0102, 0x0008, 0x20, 1, 65000, 1) &&
+                  report_is(d, 1, 0x0102, 0x0009, 0x20, 1, 65000, 1), "Sunricher curtain configure");
+    }
+    // Meter on endpoint 3: bound there (reporting needs the divisors, task D2); voltage published as
+    // voltage_3 too (z2m), not the bare always-global key.
+    for (const char* zm : {"S-ZB-1RE1-R251", "ZG9041A-2R", "ZG9098A-Light", "ZG9098A-Win", "ZG9098A-WinOnly"}) {
+        const PreparedDefinition& d = def_for(zm, "x");
+        check(has_bind(d, 3, 0x0B04) && has_bind(d, 3, 0x0702) && !has_bind(d, 1, 0x0702), "meter binds on endpoint 3");
+        const DispatchResult m = dispatch(d, 0x0B04, 3, Report().u16(0x0505, 0x21, 230).u16(0x050B, 0x29, 150).span());
+        if (!m.merged.find("voltage_3") || m.merged.find("voltage") || !m.merged.find("power_3")) {
+            std::printf("  %s\n", zm);
+            check(false, "meter keys on endpoint 3 (voltage_3)");
+        }
+    }
+    // SR-ZG9101SAC-HP-SWITCH-2CH: multiEndpointSkip keeps its one meter bare.
+    const DispatchResult hp = dispatch(def_for("ON/OFF(2CH)", "Sunricher"), 0x0B04, 1,
+                                       Report().u16(0x0505, 0x21, 230).u16(0x050B, 0x29, 150).span());
+    check(hp.merged.find("voltage") && hp.merged.find("power") && !hp.merged.find("power_l1"),
+          "SR-ZG9101SAC-HP-SWITCH-2CH meter bare");
+    // m.light without configureReporting on the Simon dimmers: nothing reported.
+    check(def_for("SM0501", "x").reports_count == 0, "SM0501 no reporting");
+    const PreparedDefinition& sm = def_for("ZBMLC30", "x");
+    check(has_bind(sm, 2, 0x0702) && has_bind(sm, 2, 0x0006) && sm.reports_count == 0, "4040B binds only");
+}
+
+DispatchResult zcl_report(const char* zm, const char* manu, std::uint16_t cluster, std::uint8_t ep, const Report& r) {
+    return dispatch(def_for(zm, manu), cluster, ep, r.span());
+}
+bool is_manu_cmd(const Encoded& e, std::uint16_t cluster, std::uint16_t manu, std::uint8_t cmd, std::uint8_t value) {
+    return e.ok && e.cluster == cluster && e.frame.size() == 6 && (e.frame[0] & 0x05) == 0x05 &&
+           e.frame[1] == (manu & 0xFF) && e.frame[2] == (manu >> 8) && e.frame[4] == cmd && e.frame[5] == value;
+}
+
+void w2_t5_settings() {
+    std::printf("W2-T5 settings\n");
+    // Shinasystem ISM300Z3: m.enumLookup endpointName l1 on genOnOff 0x9000 / 0x9001 / 0x900F (uint8).
+    const DispatchResult op = zcl_report("ISM300Z3", "x", 0x0006, 1, Report().u8(0x9000, 0x20, 2).u8(0x900F, 0x20, 1));
+    check(r_str(op, "operation_mode_l1", "latch") && r_str(op, "switch_3way_mode_l1", "enable"), "ISM300Z3 settings decode");
+    check(!zcl_report("ISM300Z3", "x", 0x0006, 2, Report().u8(0x9000, 0x20, 2)).merged.find("operation_mode_l2"),
+          "ISM300Z3 settings only from l1");
+    const PreparedDefinition& ism = def_for("ISM300Z3", "x");
+    check(is_write(encode(ism, "operation_mode", str("push")), 0x0006, 0x9000, 0x20, 1) &&
+              is_write(encode(ism, "rf_pairing", str("l3")), 0x0006, 0x9001, 0x20, 3) &&
+              is_write(encode(ism, "switch_3way_mode", str("enable")), 0x0006, 0x900F, 0x20, 1), "ISM300Z3 settings write");
+
+    // QS-Zigbee-SEC02-Mod.
+    const char* sm = "QS-Zigbee-SEC02-Mod";
+    const DispatchResult cfg = zcl_report(sm, "x", 0x0007, 2, Report().u8(0xF000, 0x30, 9).u8(0xF001, 0x30, 1)
+                                                                .u8(0x0010, 0x30, 1));
+    check(r_str(cfg, "switch_type_2", "scene") && r_str(cfg, "operation_mode_2", "decoupled") &&
+              r_str(cfg, "switch_actions_2", "on"), "QS-Zigbee-SEC02-Mod switch config decode");
+    const DispatchResult sc = zcl_report(sm, "x", 0x0005, 1, Report().u8(0xF000, 0x20, 7).u16(0xF001, 0x21, 300));
+    const DispatchResult lv = zcl_report(sm, "x", 0x0008, 2, Report().u8(0x0002, 0x20, 5).u8(0x0003, 0x20, 200));
+    check(r_float(sc, "scene_id_1") == 7 && r_float(sc, "group_id_1") == 300 && r_float(lv, "min_level_2") == 5 &&
+              r_float(lv, "max_level_2") == 200, "QS-Zigbee-SEC02-Mod scene / level settings decode");
+    const PreparedDefinition& sec = def_for(sm, "x");
+    check(is_write(encode(sec, "switch_type", str("light_rgb_control")), 0x0007, 0xF000, 0x30, 6) &&
+              is_write(encode(sec, "operation_mode", str("decoupled")), 0x0007, 0xF001, 0x30, 1) &&
+              is_write(encode(sec, "switch_actions", str("off")), 0x0007, 0x0010, 0x30, 0) &&
+              is_write(encode(sec, "scene_id", num(12)), 0x0005, 0xF000, 0x20, 12) &&
+              is_write(encode(sec, "group_id", num(500)), 0x0005, 0xF001, 0x21, 500) &&
+              is_write(encode(sec, "min_level", num(3)), 0x0008, 0x0002, 0x20, 3) &&
+              is_write(encode(sec, "max_level", num(250)), 0x0008, 0x0003, 0x20, 250), "QS-Zigbee-SEC02-Mod writes");
+
+    // Sonoff eWeLink cluster 0xFC11.
+    const DispatchResult et = zcl_report("MINI-ZB2GS", "x", 0xFC11, 2, Report().u8(0x0016, 0x20, 130).u8(0x0014, 0x10, 1)
+                                                                          .u16(0x0015, 0x21, 7));
+    check(r_str(et, "external_trigger_mode_l2", "following(on)") &&
+              r_bool(et, "delayed_power_on_state_channel_2_l2", true) && approx(r_float(et, "delayed_power_on_time_l2"), 3.5f),
+          "MINI-ZB2GS channel settings decode");
+    const DispatchResult g = zcl_report("MINI-ZB2GS", "x", 0xFC11, 1, Report().u8(0x0001, 0x10, 1).u16(0x0012, 0x29, 20)
+                                                                         .u8(0x0019, 0x18, 0x02));
+    check(r_bool(g, "network_indicator", true) && r_bool(g, "turbo_mode", true) &&
+              r_bool(g, "detach_relay_outlet1", false) && r_bool(g, "detach_relay_outlet2", true) &&
+              !g.merged.find("detach_relay_outlet3") && !g.merged.find("network_indicator_l1"),
+          "MINI-ZB2GS device settings decode (bare)");
+    check(r_bool(zcl_report("MINI-ZB2GS", "x", 0xFC11, 1, Report().u16(0x0012, 0x29, 9)), "turbo_mode", false),
+          "MINI-ZB2GS turbo_mode off");
+    const PreparedDefinition& mini = def_for("MINI-ZB2GS", "x");
+    check(is_write(encode(mini, "external_trigger_mode", str("pulse")), 0xFC11, 0x0016, 0x20, 1) &&
+              is_write(encode(mini, "delayed_power_on_time", flt(2.5f)), 0xFC11, 0x0015, 0x21, 5) &&
+              is_write(encode(mini, "delayed_power_on_state_channel_1", flag(true)), 0xFC11, 0x0014, 0x10, 1) &&
+              is_write(encode(mini, "network_indicator", flag(false)), 0xFC11, 0x0001, 0x10, 0) &&
+              is_write(encode(mini, "turbo_mode", flag(true)), 0xFC11, 0x0012, 0x29, 20) &&
+              is_write(encode(mini, "turbo_mode", flag(false)), 0xFC11, 0x0012, 0x29, 9), "MINI-ZB2GS writes");
+    check(!encode(def_for("MINI-ZB2GS-L", "x"), "turbo_mode", flag(true)).ok, "MINI-ZB2GS-L has no turbo_mode");
+    check(r_str(zcl_report("ZBM5-2C-120", "x", 0xFC11, 1, Report().u8(0x0018, 0x20, 1)), "device_work_mode",
+                "Zigbee router"), "ZBM5 device_work_mode decode");
+    const DispatchResult z3 = zcl_report("ZBM5-3C-120", "x", 0xFC11, 1, Report().u8(0x0019, 0x18, 0x05));
+    check(r_bool(z3, "detach_relay_outlet1", true) && r_bool(z3, "detach_relay_outlet3", true), "ZBM5-3C detach relays");
+
+    // Sunricher.
+    check(r_str(zcl_report("ON/OFF (2CH)", "Sunricher", 0x0000, 1, Report(0x1224).u8(0x8803, 0x20, 2)),
+                "external_switch_type", "three_way"), "SR-ZG9001T2-SW external_switch_type decode (bare)");
+    check(is_write(encode(def_for("ON/OFF(2CH)", "Sunricher"), "external_switch_type", str("normal_on_off")), 0x0000,
+                   0x8803, 0x20, 1, 0x1224), "SR-ZG9101SAC-HP-SWITCH-2CH external_switch_type write");
+    const DispatchResult mwb = zcl_report("HK-DIM-MW2", "x", 0x0000, 1, Report().u8(0x8806, 0x20, 0x0F)
+                                                                           .u16(0x9001, 0x21, 3300).u16(0x890E, 0x29, 0xFFFB));
+    check(r_str(mwb, "dimming_brightness_curve", "gamma_1_5") && r_float(mwb, "light_pwm_frequency") == 3300 &&
+              r_float(mwb, "fixed_deviation_lux") == -5, "SR-ZG9032A-MW settings decode");
+    const DispatchResult su = zcl_report("HK-DIM-MW2", "x", 0x0006, 1, Report().u8(0x4003, 0x30, 0xFF));
+    check(r_str(su, "start_up_on_off", "last_state") && r_str(su, "power_on_behavior_1", "previous"),
+          "SR-ZG9032A-MW start_up_on_off next to power_on_behavior_1");
+    const PreparedDefinition& mw = def_for("HK-DIM-MW2", "x");
+    check(is_write(encode(mw, "light_on_time", num(120)), 0x0000, 0x8902, 0x21, 120) &&
+              is_write(encode(mw, "start_up_on_off", str("on")), 0x0006, 0x4003, 0x30, 1) &&
+              is_write(encode(mw, "motion_sensor_operation_mode", str("manual")), 0x0000, 0x8904, 0x20, 1),
+          "SR-ZG9032A-MW writes (no manufacturer code)");
+    check(is_write(encode(def_for("HK-DIM-PIR", "x"), "light_on_time", num(120)), 0x0000, 0x8902, 0x21, 120, 0x1224),
+          "SR-ZG9032A-PIR writes (manufacturer code)");
+    check(r_str(zcl_report("ZG9098A-Light", "x", 0x0000, 1, Report(0x1224).u8(0x0001, 0x30, 1)), "dev_mode", "light") &&
+              !zcl_report("ZG9098A-Light", "x", 0x0000, 1, Report().u8(0x0001, 0x20, 1)).merged.find("dev_mode"),
+          "SR-ZG9098A-Light dev_mode only from the manufacturer attribute");
+    check(is_write(encode(def_for("ZG9098A-Win", "x"), "dev_mode", str("curtain")), 0x0000, 0x0001, 0x30, 0, 0x1224) &&
+              is_write(encode(def_for("ZG9098A-Win", "x"), "curtain_type", str("venetian_blind")), 0x0102, 0x1000, 0x30,
+                       1, 0x1224) &&
+              is_write(encode(def_for("ZG9098A-WinOnly", "x"), "curtain_type", str("normal")), 0x0102, 0x1000, 0x30, 0),
+          "Sunricher dev_mode / curtain_type writes");
+    check(r_str(zcl_report("ZG9098A-WinOnly", "x", 0x0102, 1, Report().u8(0x1000, 0x30, 1)), "curtain_type",
+                "venetian_blind"), "SR-ZG9081A curtain_type decode");
+    check(r_float(zcl_report("DIM", "Sunricher", 0x0000, 1, Report(0x1224).u8(0x7809, 0x20, 51)), "minimum_pwm") == 10 &&
+              is_write(encode(def_for("DIM", "Sunricher"), "minimum_pwm", num(20)), 0x0000, 0x7809, 0x20, 102, 0x1224),
+          "SR-ZG9101SAC-HP2 minimum_pwm (×5.1)");
+    // coverInverted: the lift percentage as is, CLOSE at 0.
+    const DispatchResult cv = zcl_report("ZG9098A-WinOnly", "x", 0x0102, 1, Report().u8(0x0008, 0x20, 30)
+                                                                                .u8(0x0009, 0x20, 0));
+    check(r_float(cv, "position_1") == 30 && r_float(cv, "tilt_1") == 0 && r_str(cv, "state_1", "OPEN"),
+          "SR-ZG9081A position / tilt per channel, as reported");
+    const Encoded pos = encode(def_for("ZG9098A-Win", "x"), "position", num(40));
+    check(is_cmd(pos, 0x0102, 0x05, {40}), "SR-ZG9098A-Win position write as given");
+
+    // Terncy WS01 switch config on 0xFCCC.
+    const DispatchResult tc = zcl_report("TERNCY-WS01-D2", "x", 0xFCCC, 2, Report(0x1228).u8(0x001C, 0x10, 1)
+                                                                             .u8(0x0020, 0x20, 1).u8(0x001F, 0x20, 1));
+    check(r_str(tc, "operation_mode_l2", "wireless") && r_str(tc, "wireless_led_status_l2", "on") &&
+              r_str(tc, "led_feedback_mode_l2", "negative"), "TERNCY-WS01 switch config decode");
+    const PreparedDefinition& tw = def_for("TERNCY-WS01-S3", "x");
+    check(is_manu_cmd(encode(tw, "operation_mode", str("wireless")), 0xFCCC, 0x1228, 0x1D, 1) &&
+              is_manu_cmd(encode(tw, "wireless_led_status", str("off")), 0xFCCC, 0x1228, 0x1F, 0),
+          "TERNCY-WS01 enablePureInput / setButtonLedStatus commands");
+}
+
+void w2_t5_actions() {
+    std::printf("W2-T5 actions\n");
+    // localActionExtend: genMultistateInput presentValue {0 hold, 1 single, … 5 quintuple, 255 release}.
+    check(std::strcmp(r_action(zcl_report("QS-Zigbee-SEC02-Mod", "x", 0x0012, 1, Report().u16(0x0055, 0x21, 2))),
+                      "double_1") == 0 &&
+              std::strcmp(r_action(zcl_report("QS-Zigbee-SEC02-Mod", "x", 0x0012, 2, Report().u16(0x0055, 0x21, 255))),
+                          "release_2") == 0, "QS-Zigbee-SEC02-Mod multistate actions");
+    const std::uint8_t on[] = {0x01, 0x0A, 0x01};
+    const std::uint8_t toggle[] = {0x01, 0x0A, 0x02};
+    const std::uint8_t recall[] = {0x01, 0x0A, 0x05, 0x00, 0x00, 0x03};
+    check(std::strcmp(r_action(dispatch(def_for("QS-Zigbee-SEC02-Mod", "x"), 0x0006, 2, on)), "on_2") == 0,
+          "QS-Zigbee-SEC02-Mod on_2");
+    check(std::strcmp(r_action(dispatch(def_for("ON/OFF (2CH)", "Sunricher"), 0x0006, 1, on)), "on_1") == 0 &&
+              std::strcmp(r_action(dispatch(def_for("ON/OFF(2CH)", "Sunricher"), 0x0006, 2, toggle)), "toggle_l2") == 0,
+          "Sunricher switch actions per endpoint");
+    check(std::strcmp(r_action(dispatch(def_for("ZG9041A-2R", "x"), 0x0005, 2, recall)), "recall_3_2") == 0 &&
+              std::strcmp(r_action(dispatch(def_for("S-ZB-1RE1-R251", "x"), 0x0005, 1, recall)), "recall_3_1") == 0,
+          "scene recall per endpoint");
+    const PreparedDefinition& mini = def_for("MINI-ZB2GS", "x");
+    const DispatchResult lp = dispatch(mini, 0xFC11, 2, Report().u8(0x0028, 0x20, 3).span());
+    check(std::strcmp(r_action(lp), "long_press_l2") == 0 && !lp.merged.find("action_l2"), "MINI-ZB2GS long_press_l2");
+    check(std::strcmp(r_action(dispatch(def_for("MINI-ZB2GS-L", "x"), 0x0006, 1, toggle)), "toggle_l1") == 0,
+          "MINI-ZB2GS-L toggle_l1");
+    check(std::strcmp(r_action(dispatch(def_for("ZBM5-2C-120", "x"), 0x0006, 2, toggle)), "toggle_l2") == 0,
+          "ZBM5-2C toggle_l2");
+    const std::uint8_t mtl[] = {0x01, 0x0A, 0x00, 0x80, 0x0A, 0x00};
+    check(std::strcmp(r_action(dispatch(def_for("HK-DIM-PIR", "x"), 0x0008, 1, mtl)), "brightness_move_to_level_1") == 0,
+          "SR-ZG9032A-PIR brightness_move_to_level_1");
+}
+
 }  // namespace
 
 int main() {
@@ -2580,6 +3000,12 @@ int main() {
     c5d_query_on_configure();
     // W2-T5: multi-endpoint devices, vendors Shinasystem … Terncy; item 0 Develco ZHOT201.
     w2_t5_zhot201();
+    w2_t5_exposes();
+    w2_t5_states();
+    w2_t5_power_on_behavior();
+    w2_t5_configure();
+    w2_t5_settings();
+    w2_t5_actions();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

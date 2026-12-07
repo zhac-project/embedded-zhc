@@ -253,11 +253,21 @@ int main() {
     check_temperature(kDef_SR_ZG9033TH, 1);
     check_humidity(kDef_SR_ZG9033TH, 2);
 
-    // 3c. PIR/light hybrid: light retained, occupancy (ep2) + illuminance (ep3) added.
-    assert(def_exposes(kDef_SR_ZG9032A_PIR, "state"));
-    assert(def_exposes(kDef_SR_ZG9032A_PIR, "brightness"));
-    check_occupancy(kDef_SR_ZG9032A_PIR, 2);
-    check_illuminance(kDef_SR_ZG9032A_PIR, 3);
+    // 3c. PIR/light hybrid: light on ep1, occupancy (ep2) + illuminance (ep3), exposed under
+    // z2m's per-endpoint names (SLS round W2-T5).
+    assert(def_exposes(kDef_SR_ZG9032A_PIR, "state_1"));
+    assert(def_exposes(kDef_SR_ZG9032A_PIR, "brightness_1"));
+    assert(def_exposes(kDef_SR_ZG9032A_PIR, "occupancy_2"));
+    assert(def_exposes(kDef_SR_ZG9032A_PIR, "illuminance_3"));
+    {
+        const std::uint8_t occ[] = {0x01};
+        auto r = dispatch_zcl_ep(kDef_SR_ZG9032A_PIR, 0x0406, 2, "msOccupancySensing", attr_report(0x0000, 0x18, occ));
+        assert(b_true(r.merged.find("occupancy_2")));
+        const std::uint8_t lux[] = {0xE8, 0x03};
+        auto l = dispatch_zcl_ep(kDef_SR_ZG9032A_PIR, 0x0400, 3, "msIlluminanceMeasurement",
+                                 attr_report(0x0000, 0x21, lux));
+        assert(l.merged.find("illuminance_3"));
+    }
 
     return 0;
 }

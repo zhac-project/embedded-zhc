@@ -14,7 +14,7 @@
 //       0x0B04 binding.
 //   * S-ZB-1RE1-R251 — 2ch relay + meter on endpoint 3. Same 0x0B04 gap; the
 //       meter lives on ep3, so dispatch suffixes its runtime keys to <key>_3
-//       (except `voltage`, which is an always-global key) via the endpoint_map.
+//       (`voltage` too, through endpoint_suffix_globals) via the endpoint_map.
 //   * S-ZB-COV1-R251 — curtain with BOTH lift and tilt controls + meter.
 //       z2m: m.windowCovering({controls:["lift","tilt"]}). The auto-port wired
 //       only kFzCoverPosition (attr 0x0008) and dropped tilt (attr 0x0009) plus
@@ -156,11 +156,13 @@ void test_pdm1_decodes_electrical() {
 
 void test_1re1_exposes_and_bindings() {
     const auto& def = devices::smarli::kDef_S_ZB_1RE1_R251;
-    assert(has_expose(def, "state"));
-    assert(has_expose(def, "power"));
-    assert(has_expose(def, "voltage"));   // ← gap fixed
-    assert(has_expose(def, "current"));   // ← gap fixed
-    assert(has_expose(def, "energy"));
+    // z2m names (SLS round W2-T5): state_1 / state_2, the meter on endpoint 3 as power_3 …
+    assert(has_expose(def, "state_1"));
+    assert(has_expose(def, "state_2"));
+    assert(has_expose(def, "power_3"));
+    assert(has_expose(def, "voltage_3"));
+    assert(has_expose(def, "current_3"));
+    assert(has_expose(def, "energy_3"));
     assert(has_fz_cluster(def, "haElectricalMeasurement"));  // ← gap fixed
     assert(has_binding(def, 0x0B04));     // ← gap fixed
     assert(def.endpoint_map_count == 3);
@@ -168,8 +170,8 @@ void test_1re1_exposes_and_bindings() {
 
 void test_1re1_decodes_electrical_suffixed_to_ep3() {
     const auto& def = devices::smarli::kDef_S_ZB_1RE1_R251;
-    // Meter cluster lives on endpoint 3 → keys suffixed _3, except `voltage`
-    // which is an always-global key (never suffixed).
+    // Meter cluster lives on endpoint 3 → keys suffixed _3, `voltage` too
+    // (endpoint_suffix_globals, z2m voltage_3).
     auto r = dispatch_report(def, 0x0B04, "haElectricalMeasurement", 3,
                              {kElecReport, sizeof(kElecReport)});
     assert(r.any_matched);
@@ -177,9 +179,10 @@ void test_1re1_decodes_electrical_suffixed_to_ep3() {
     assert(p && p->type == ValueType::Int && p->i == 150);
     const Value* c = r.merged.find("current_3");
     assert(c && c->type == ValueType::Uint && c->u == 625);
-    const Value* v = r.merged.find("voltage");   // global key, not suffixed
+    const Value* v = r.merged.find("voltage_3");
     assert(v && v->type == ValueType::Uint && v->u == 230);
     assert(r.merged.find("power") == nullptr);   // bare key was suffixed away
+    assert(r.merged.find("voltage") == nullptr);
 }
 
 // ─────────────────────────────────────────────────────────────────────

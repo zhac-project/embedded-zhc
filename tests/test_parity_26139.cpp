@@ -801,8 +801,8 @@ void w2_sonoff() {
     const PreparedDefinition& d = def_for("MINI-ZB2GS-L", "SONOFF");
     Report dc; dc.u8(0x0028, 0x20, 2);
     Report s; s.u8(0x0000, 0x10, 1);
-    check(r_str(dispatch(d, 0xFC11, 1, dc.span()), "action_l1", "double_click") &&
-              r_bool(dispatch(d, 0x0006, 2, s.span()), "state_l2", true) && is_enum(d, "action", 5) &&
+    check(r_str(dispatch(d, 0xFC11, 1, dc.span()), "action", "double_click_l1") &&
+              r_bool(dispatch(d, 0x0006, 2, s.span()), "state_l2", true) && is_enum(d, "action", 10) &&
               has_bind(d, 2, 0xFC11) && has_report(d, 2, 0x0006, 0x0000),
           "MINI-ZB2GS-L: l1/l2 relays + external switch actions (as MINI-ZB2GS)");
     check(def_for("ZBCurtain", "SONOFF").power_source_override == 0x03, "ZBCurtain power source Battery");

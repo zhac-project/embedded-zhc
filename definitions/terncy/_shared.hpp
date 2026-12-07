@@ -126,4 +126,33 @@ extern const FzConverter kFzTerncyTempScale10;
 //             fzLocal.ws01_action.
 extern const FzConverter kFzTerncyWs01Action;
 
+// The WS01 action values, z2m ws01EndpointActions(): every endpoint l1..l4 whatever the gang
+// count, nine actions each — the expose's values and the decoder's strings.
+inline constexpr const char* kTerncyWs01Actions[] = {
+    "single_l1", "double_l1", "triple_l1", "quadruple_l1", "5_click_l1", "6_click_l1", "7_click_l1", "hold_l1",
+    "release_l1",
+    "single_l2", "double_l2", "triple_l2", "quadruple_l2", "5_click_l2", "6_click_l2", "7_click_l2", "hold_l2",
+    "release_l2",
+    "single_l3", "double_l3", "triple_l3", "quadruple_l3", "5_click_l3", "6_click_l3", "7_click_l3", "hold_l3",
+    "release_l3",
+    "single_l4", "double_l4", "triple_l4", "quadruple_l4", "5_click_l4", "6_click_l4", "7_click_l4", "hold_l4",
+    "release_l4",
+};
+
+// WS01 per-gang switch configuration on manuSpecificClusterAduroSmart, from the relay's endpoint
+// (z2m fzLocal.ws01_switch_config / tzLocal.ws01_*):
+//   cfgSwPureInput 0x001C BOOLEAN  -> operation_mode      control_relay / wireless
+//   cfgButtonLedStatus 0x0020 UINT8 -> wireless_led_status off / on
+//   cfgButtonLedPolarity 0x001F UINT8 -> led_feedback_mode positive / negative
+// Written through the cluster's commands, manufacturer code 0x1228: operation_mode by
+// enablePureInput (0x1D), wireless_led_status by setButtonLedStatus (0x1F), {value: uint8}.
+// led_feedback_mode is decoded only: z2m writes cfgButtonLedPolarity from source endpoint 110, which
+// the hub's send path cannot set.
+extern const FzConverter kFzTerncyWs01Config;
+extern const TzConverter kTzTerncyWs01OperationMode;
+extern const TzConverter kTzTerncyWs01WirelessLedStatus;
+inline constexpr const char* kTerncyWs01OperationModeValues[] = { "control_relay", "wireless" };
+inline constexpr const char* kTerncyWs01LedStatusValues[] = { "off", "on" };
+inline constexpr const char* kTerncyWs01LedFeedbackValues[] = { "positive", "negative" };
+
 }  // namespace zhc::terncy

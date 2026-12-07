@@ -2380,17 +2380,17 @@ void w3_h5_mini_zb2gs() {
     std::printf("W3h5 SONOFF MINI-ZB2GS\n");
     resolves({"MINI-ZB2GS", "SONOFF", "MINI-ZB2GS"});
     const PreparedDefinition& d = def_for("MINI-ZB2GS", "SONOFF");
-    check(r_str(w3_h5_frame(d, 0x0006, 2, {0x01, 0x11, 0x02}), "action_l2", "toggle"),
-          "MINI-ZB2GS EP2 genOnOff toggle -> action_l2 toggle (fz.command_toggle, z2m toggle_l2)");
+    check(r_str(w3_h5_frame(d, 0x0006, 2, {0x01, 0x11, 0x02}), "action", "toggle_l2"),
+          "MINI-ZB2GS EP2 genOnOff toggle -> action toggle_l2 (fz.command_toggle; SLS W2-T5: value suffix as z2m)");
     Report dc; dc.u8(0x0028, 0x20, 2);
-    check(r_str(dispatch(d, 0xFC11, 1, dc.span()), "action_l1", "double_click"),
-          "MINI-ZB2GS EP1 0xFC11 0x0028 2 -> action_l1 double_click (z2m double_click_l1)");
+    check(r_str(dispatch(d, 0xFC11, 1, dc.span()), "action", "double_click_l1"),
+          "MINI-ZB2GS EP1 0xFC11 0x0028 2 -> action double_click_l1");
     Report so; so.u8(0x0028, 0x20, 5);
-    check(r_str(dispatch(d, 0xFC11, 2, so.span()), "action_l2", "switch_off"),
-          "MINI-ZB2GS EP2 0xFC11 0x0028 5 -> action_l2 switch_off");
+    check(r_str(dispatch(d, 0xFC11, 2, so.span()), "action", "switch_off_l2"),
+          "MINI-ZB2GS EP2 0xFC11 0x0028 5 -> action switch_off_l2");
     Report s; s.u8(0x0000, 0x10, 1);
     check(r_bool(dispatch(d, 0x0006, 2, s.span()), "state_l2", true), "MINI-ZB2GS EP2 onOff 1 -> state_l2 ON");
-    check(w3_h5_enum(d, "action", 5), "MINI-ZB2GS action enum: toggle, double_click, long_press, switch_on, switch_off");
+    check(w3_h5_enum(d, "action", 10), "MINI-ZB2GS action enum: toggle, double_click, long_press, switch_on, switch_off per channel");
     check(w3_h5_has_bind(d, 1, 0x0006) && w3_h5_has_bind(d, 1, 0xFC11) && w3_h5_has_bind(d, 2, 0x0006) &&
           w3_h5_has_bind(d, 2, 0xFC11), "MINI-ZB2GS binds genOnOff + customClusterEwelink on EP1 and EP2 (configure)");
     check(w3_h5_has_report(d, 1, 0x0006, 0x0000) && w3_h5_has_report(d, 2, 0x0006, 0x0000),
