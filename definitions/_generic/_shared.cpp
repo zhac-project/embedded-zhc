@@ -318,6 +318,29 @@ bool mem_hex(const ColorMem& mem, char (&hex)[8]) {
     zhc::color::format_hex(rgb, hex);
     return true;
 }
+
+// How many distinct endpoints of the def's endpoint_map carry colour, counted up to 2:
+// a mapped label with a colour expose (color_x_<l> / color_xy_<l> / color_<l> / hue_<l>).
+// Labels on one endpoint count once.
+int colour_endpoints(const PreparedDefinition& def) {
+    if (def.endpoint_map_count < 2) return 0;
+    constexpr const char* kPrefixes[] = { "color_x_", "color_xy_", "color_", "hue_" };
+    std::uint8_t first = 0;   // ZCL endpoints start at 1
+    for (std::size_t i = 0; i < def.exposes_count; ++i) {
+        const char* n = def.exposes[i].name;
+        for (const char* p : kPrefixes) {
+            const std::size_t len = std::strlen(p);
+            if (!n || std::strncmp(n, p, len) != 0) continue;
+            for (std::uint8_t k = 0; k < def.endpoint_map_count; ++k) {
+                const EndpointLabel& l = def.endpoint_map[k];
+                if (!l.label || std::strcmp(l.label, n + len) != 0) continue;
+                if (first == 0) first = l.endpoint;
+                else if (l.endpoint != first) return 2;
+            }
+        }
+    }
+    return first ? 1 : 0;
+}
 }  // namespace
 
 // ── fz_color (xy) ───────────────────────────────────────────────────
@@ -337,10 +360,11 @@ bool fz_color(const DecodedMessage& msg,
     // hue + saturation in hs mode).
     bool emitted = false;
     ColorMem mem{};
-    // The memory is per device: a definition mapping two or more endpoints (several
-    // lights) builds its pairs and colour only from what the frame carries, so one
-    // light's axis or mode never completes another's.
-    const bool have_mem = def.endpoint_map_count < 2 && color_mem_load(ctx, mem);
+    // The memory is per device: a definition with two colour endpoints (two lights,
+    // the Hue Dymera) builds its pairs and colour only from what the frame carries,
+    // so one light's axis or mode never completes another's. One colour endpoint
+    // (next to white / relay labels) keeps the memory, as z2m keeps it per endpoint.
+    const bool have_mem = colour_endpoints(def) < 2 && color_mem_load(ctx, mem);
     bool xy_changed = false, hs_changed = false, mode_seen = false;
     // Attr 0x0000 currentHue (u8 [0,254]).
     if (const Value* v = msg.payload.find("0")) {
@@ -406,8 +430,8 @@ bool fz_color(const DecodedMessage& msg,
         }
     }
     // color_hex (mem_hex; color_state gives the hub's mirror the same value).
-    // ponytail: per-device memory, so an endpoint-mapped light gets pairs / colour from one frame
-    // only (see have_mem); per-endpoint memory if a light that reports one axis at a time needs more.
+    // ponytail: per-device memory, so a light with two colour endpoints gets pairs / colour from one
+    // frame only (see have_mem); per-endpoint memory (z2m syncColorState) if one needs more.
     if (xy_changed || hs_changed || mode_seen) {
         char hex[8];
         if (mem_hex(mem, hex)) {

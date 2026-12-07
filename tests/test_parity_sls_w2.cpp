@@ -72,6 +72,9 @@
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
 
+// HOMA1001 is several z2m definitions told apart by endpoints; the colour test names the RGBW one.
+namespace zhc::devices::shenzhen_homa { extern const PreparedDefinition kDef_HOMA1001_RGBW; }
+
 using namespace zhc;
 
 namespace {
@@ -1688,6 +1691,42 @@ void w2_t3_fix1() {
           "R30W3Z ignores attribute reports");
 }
 
+// W2-T3 fix round 2 (w2_t3-fix1-review.md).
+void w2_t3_fix2() {
+    std::printf("W2-T3 fix round 2\n");
+    // N1: only a definition with two colour endpoints builds pairs from the frame alone. One colour
+    // endpoint (next to other labels) keeps the per-device memory: currentX, then currentY alone →
+    // the pair, completed from the remembered x (z2m syncColorState completes it per endpoint too).
+    struct One { const char* zm; std::uint8_t ep; const char* key; const PreparedDefinition* def = nullptr; };
+    for (const One& o : {One{"zigfred uno", 5, "color_xy_l1"}, One{"zigfred plus", 5, "color_xy_l1"},
+                         One{"lumi.light.acn032", 2, "color_xy_rgb"}, One{"lumi.dimmer.rcbac1", 1, "color_xy_l1"},
+                         One{"EBF-RGB-ZMB-CLB", 3, "color_xy_rgb"}, One{"FLS-PP3", 1, "color_xy_rgb"},
+                         One{"LGT001", 1, "color_xy_switch"},
+                         One{"HOMA1001", 11, "color_xy_rgb", &devices::shenzhen_homa::kDef_HOMA1001_RGBW}}) {
+        RuntimeStore<1> st{};
+        auto with = [&]() -> RuntimeContext& {
+            RuntimeContext& c = test_ctx();
+            c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+            return c;
+        };
+        const PreparedDefinition& d = o.def ? *o.def : def_for(o.zm, "x");
+        dispatch_in(with(), d, 0x0300, o.ep, Report().u16(0x0003, 0x21, 20000).span());
+        const DispatchResult r = dispatch_in(with(), d, 0x0300, o.ep, Report().u16(0x0004, 0x21, 30000).span());
+        if (!r_str(r, o.key, "0.3052,0.4578")) {
+            std::printf("  %s: %s\n", o.zm, o.key);
+            check(false, "single colour endpoint: pair completed from memory");
+        }
+    }
+
+    // M6 leftover: a switchAction frame with two buttons. z2m publishes one action per button in
+    // button order; ZHAC publishes one key per frame — the last, which is z2m's final value.
+    const PreparedDefinition& niko = def_for("Double connectable switch,10A", "x");
+    const std::uint32_t both = (4u << 4) | (2u << 12);   // single_left + hold_right
+    const DispatchResult nb = dispatch(niko, 0xFC01, 1, Report(0x125F).raw(0x0002, 0x1B,
+        {std::uint8_t(both), std::uint8_t(both >> 8), std::uint8_t(both >> 16), 0}).span());
+    check(std::strcmp(r_action(nb), "hold_right") == 0, "552-721X2 two buttons in one frame: the last");
+}
+
 // ── W2-T4: multi-endpoint devices, vendors QA … Shenzhen Homa ───────
 
 // Every expose of the z2m oracle, per model (identify left out: round-level class;
@@ -2478,6 +2517,7 @@ int main() {
     w2_t3_tuya();
     w2_t3_misc();
     w2_t3_fix1();
+    w2_t3_fix2();
     // W2-T4: multi-endpoint devices, vendors QA … Shenzhen Homa.
     w2_t4_exposes();
     w2_t4_states();
