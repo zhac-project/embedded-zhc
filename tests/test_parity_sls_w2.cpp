@@ -2514,6 +2514,23 @@ void w2_t4_fix1() {
     }
 }
 
+// ── W2-T5 item 0: Develco ZHOT201 endpoint-0 rows ───────────────────
+
+// m.occupancy / m.temperature / m.illuminance configure getEndpointsWithCluster(device, cluster,
+// "input"): endpoint 0 = every endpoint that lists the cluster (hub, zhac-components 97341b7).
+// Reporting: occupancy {MIN, 1_HOUR, 0}, temperature {10_SECONDS, 1_HOUR, 100}, illuminance {.., 5}.
+void w2_t5_zhot201() {
+    std::printf("W2-T5 Develco ZHOT201 endpoint-0 rows\n");
+    const PreparedDefinition& d = def_model("ZHOT201");
+    for (std::uint16_t cl : {0x0406, 0x0402, 0x0400}) {
+        const BindingSpec* b = find_bind(d, 0, cl);
+        if (!b || bind_optional(d, b)) { std::printf("  bind 0x%04X\n", cl); check(false, "ZHOT201 endpoint-0 bind"); }
+    }
+    check(report_is(d, 0, 0x0406, 0x0000, 0x18, 0, 3600, 0) && report_is(d, 0, 0x0402, 0x0000, 0x29, 10, 3600, 100) &&
+          report_is(d, 0, 0x0400, 0x0000, 0x21, 10, 3600, 5), "ZHOT201 endpoint-0 reports as z2m");
+    check(d.bindings_count == 3 && d.reports_count == 3, "ZHOT201: no rows z2m does not make");
+}
+
 }  // namespace
 
 int main() {
@@ -2561,6 +2578,8 @@ int main() {
     c5d_configure();
     c5d_decoders();
     c5d_query_on_configure();
+    // W2-T5: multi-endpoint devices, vendors Shinasystem … Terncy; item 0 Develco ZHOT201.
+    w2_t5_zhot201();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

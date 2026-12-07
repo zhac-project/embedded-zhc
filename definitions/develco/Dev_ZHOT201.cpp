@@ -8,9 +8,11 @@
 // reads the short (6-byte) zoneStatusChangeNotification this device sends: kFzIasZoneStatusChange
 // needs only the status word, so it decodes that frame too (it also publishes the unexposed
 // alarm_1 / alarm_2).
-// Not ported: binds and reporting. z2m configures the clusters on whichever endpoints carry them,
-// and Develco sensors spread them over vendor endpoints (35 / 38 / 39 on the MOSZB family) that
-// z2m does not name for this model; the device's own default reporting applies.
+// Binds and reporting use endpoint 0: z2m's m.occupancy / m.temperature / m.illuminance configure
+// getEndpointsWithCluster(device, cluster, "input"), and Develco sensors spread their clusters over
+// vendor endpoints (35 / 38 / 39 on the MOSZB family) z2m does not name for this model. A row with
+// endpoint 0 goes to every endpoint whose simple descriptor lists the cluster as an input cluster
+// (resolved in the hub, zhac-components 97341b7). Configure reads not ported (round-wide).
 // z2m-source: develco.ts #ZHOT201.
 #include "definitions/_generic/_shared.hpp"
 
@@ -53,6 +55,12 @@ constexpr Expose kExp[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 constexpr const char* kModels[] = { "ZHOT201", "ZHOT101 - ZigBee Occupancy, Temperature & Light Sensor" };
+constexpr BindingSpec kBinds[] = { {0, 0x0406}, {0, 0x0402}, {0, 0x0400} };
+constexpr ReportingSpec kReports[] = {
+    {0, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0},      // m.occupancy {MIN, 1_HOUR, 0}
+    {0, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},   // m.temperature {10_SECONDS, 1_HOUR, 100}
+    {0, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0},     // m.illuminance {10_SECONDS, 1_HOUR, 5}
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_ZHOT201{
@@ -65,6 +73,8 @@ extern const PreparedDefinition kDef_ZHOT201{
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
+    .bindings=kBinds, .bindings_count=sizeof(kBinds)/sizeof(kBinds[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 
 }  // namespace zhc::devices::develco
