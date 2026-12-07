@@ -27,6 +27,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
+    {1, 0x0001},
 };
 // --- end auto-generated block ---
 
@@ -43,6 +44,12 @@ constexpr FingerprintPair kFp_SNZB_03[] = {
     {"SNZB-03", "eWeLink"},
 };
 
+// z2m ewelinkBattery(): percentage {3600, 7200, 2}, voltage {3600, 7200, 100}.
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 7200, 2, 0},
+    {1, 0x0001, 0x0020, 0x20, 3600, 7200, 100, 0},
+};
+
 extern const PreparedDefinition kDef_SNZB_03{
     .zigbee_models=kModels_SNZB_03, .zigbee_models_count=sizeof(kModels_SNZB_03)/sizeof(kModels_SNZB_03[0]),
     .manufacturer_name_prefix=nullptr,
@@ -54,6 +61,8 @@ extern const PreparedDefinition kDef_SNZB_03{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
     .fingerprints=kFp_SNZB_03, .fingerprints_count=sizeof(kFp_SNZB_03)/sizeof(kFp_SNZB_03[0]),
 };
 

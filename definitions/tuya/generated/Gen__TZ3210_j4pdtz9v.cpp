@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0001 / _TZ3210_j4pdtz9v).
+// z2m-source: tuya.ts #TS0001_fingerbot (C5D: fz.on_off + tz.on_off, genOnOff bind).
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -43,6 +45,7 @@ constexpr FzConverter kFzDp__TZ3210_j4pdtz9v{
 const FzConverter* const kFz__TZ3210_j4pdtz9v[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZ3210_j4pdtz9v,
+    &::zhc::generic::kFzOnOff,
 };
 constexpr TzConverter kTzDp__TZ3210_j4pdtz9v{
     .key         = nullptr,                // wildcard — claims any mapped key
@@ -52,7 +55,7 @@ constexpr TzConverter kTzDp__TZ3210_j4pdtz9v{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZ3210_j4pdtz9v,
 };
-const TzConverter* const kTz__TZ3210_j4pdtz9v[] = { &kTzDp__TZ3210_j4pdtz9v };
+const TzConverter* const kTz__TZ3210_j4pdtz9v[] = { &::zhc::generic::kTzOnOff, &kTzDp__TZ3210_j4pdtz9v };
 constexpr const char* kM__TZ3210_j4pdtz9v[] = { "TS0001" };
 constexpr const char* kN__TZ3210_j4pdtz9v[] = { "_TZ3210_j4pdtz9v" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
@@ -70,6 +73,9 @@ constexpr Expose kAutoExposes__TZ3210_j4pdtz9v[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
+// z2m configure: reporting.bind(device.getEndpoint(1), ["genOnOff"]).
+constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006} };
+
 constexpr WhiteLabel kWhiteLabels_Gen_TZ3210_j4pdtz9v[] = {
     {"Adaprox","TS0001_fingerbot_1"},
 };
@@ -85,5 +91,8 @@ extern const PreparedDefinition kDefGen__TZ3210_j4pdtz9v{
     .to_zigbee=kTz__TZ3210_j4pdtz9v,
     .to_zigbee_count=sizeof(kTz__TZ3210_j4pdtz9v)/sizeof(kTz__TZ3210_j4pdtz9v[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .bindings=kZ2mBinds,
+    .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
+};
 }  // namespace zhc::devices::tuya

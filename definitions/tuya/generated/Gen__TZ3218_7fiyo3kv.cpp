@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS000F / _TZ3218_7fiyo3kv).
+// z2m-source: tuya.ts #TYZGTH1CH-D1RF (C5D: tuyaOnOff genOnOff decode + write; z2m binds nothing).
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -30,6 +32,7 @@ constexpr FzConverter kFzDp__TZ3218_7fiyo3kv{
 const FzConverter* const kFz__TZ3218_7fiyo3kv[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZ3218_7fiyo3kv,
+    &::zhc::generic::kFzOnOff,
 };
 constexpr TzConverter kTzDp__TZ3218_7fiyo3kv{
     .key         = nullptr,                // wildcard — claims any mapped key
@@ -39,7 +42,7 @@ constexpr TzConverter kTzDp__TZ3218_7fiyo3kv{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZ3218_7fiyo3kv,
 };
-const TzConverter* const kTz__TZ3218_7fiyo3kv[] = { &kTzDp__TZ3218_7fiyo3kv };
+const TzConverter* const kTz__TZ3218_7fiyo3kv[] = { &::zhc::generic::kTzOnOff, &kTzDp__TZ3218_7fiyo3kv };
 constexpr const char* kM__TZ3218_7fiyo3kv[] = { "TS000F" };
 constexpr const char* kN__TZ3218_7fiyo3kv[] = { "_TZ3218_7fiyo3kv" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---

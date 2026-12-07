@@ -8,6 +8,7 @@
 // Energy/power/etc. surface via the shadow. WARNING: this drives a mains
 // breaker relay — the write encode is host-tested but on-device switching is
 // UNVERIFIED (no hardware); validate before relying on remote control.
+// z2m-source: tuya.ts #TS0601_din (C5D: genOnOff bind).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -27,6 +28,9 @@ constexpr const char* kN[]={"_TZE200_byzdayie","_TZE200_ewxhg6o9"};
 constexpr Expose kExp[]={
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}};
 }
+// z2m configure: reporting.bind(device.getEndpoint(1), ["genOnOff"]).
+constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006} };
+
 extern const PreparedDefinition kDefTS0601_din{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=2,.model="TS0601_din",
@@ -34,5 +38,8 @@ extern const PreparedDefinition kDefTS0601_din{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .bindings=kZ2mBinds,
+    .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
+};
 }  // namespace zhc::devices::tuya

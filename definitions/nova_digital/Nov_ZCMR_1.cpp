@@ -64,6 +64,8 @@ extern const PreparedDefinition kDef_ZCMR_1{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
 
 }  // namespace zhc::devices::nova_digital

@@ -124,6 +124,8 @@ extern const PreparedDefinition kDef_ZTH05Z_onenuo{
     .white_labels_count=sizeof(kWhiteLabels_Onenuo)/sizeof(kWhiteLabels_Onenuo[0]),
     .from_zigbee=FXOnenuo::fz_list, .from_zigbee_count=FXOnenuo::fz_count,
     .to_zigbee=FXOnenuo::tz_list, .to_zigbee_count=FXOnenuo::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
 
 }  // namespace zhc::devices::tuya

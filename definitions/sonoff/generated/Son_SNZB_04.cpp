@@ -26,9 +26,16 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
+    {1, 0x0001},
 };
 // --- end auto-generated block ---
 
+
+// z2m ewelinkBattery(): percentage {3600, 7200, 2}, voltage {3600, 7200, 100}.
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 7200, 2, 0},
+    {1, 0x0001, 0x0020, 0x20, 3600, 7200, 100, 0},
+};
 
 constexpr WhiteLabel kWhiteLabels_SNZB_04[] = {
     {"eWeLink","RHK06"},
@@ -46,6 +53,8 @@ extern const PreparedDefinition kDef_SNZB_04{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
 };
 
 }  // namespace zhc::devices::sonoff

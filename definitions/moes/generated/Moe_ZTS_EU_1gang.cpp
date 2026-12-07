@@ -67,7 +67,7 @@ constexpr Expose kExp_ZTS_EU_1gang[] = {
     { "power_on_behavior", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "indicate_light",    ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_ZTS_EU_1gang[] = { {1, 0xEF00} };
+constexpr BindingSpec kBind_ZTS_EU_1gang[] = { {1, 0xEF00}, {1, 0x0006} };
 }  // namespace
 extern const PreparedDefinition kDef_ZTS_EU_1gang{
     .zigbee_models=kModels_ZTS_EU_1gang, .zigbee_models_count=sizeof(kModels_ZTS_EU_1gang)/sizeof(kModels_ZTS_EU_1gang[0]),

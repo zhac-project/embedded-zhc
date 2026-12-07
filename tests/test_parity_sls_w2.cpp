@@ -2142,6 +2142,309 @@ void w2_t4_misc() {
                   "brightness_2") == 30, "SM309-S-2CH brightness_2");
 }
 
+// ── C5D: the binds, reporting and decoders the hub supplement used to cover ──
+//
+// The hub supplement now leaves a cluster to the definition when the definition binds it, decodes
+// it or exposes its key (zhac-components C5). These definitions relied on the supplement for what
+// z2m's own configure does. Expected rows = z2m's configure run against a mock device (the C5
+// reviewer's oracle, z2m_configure.js, re-run recording every item's endpoint, interval and change).
+
+// The registered definition with this `.model`, in the hub's registry order.
+const PreparedDefinition& def_model(const char* model) {
+    for (const PreparedDefinition* d : all())
+        if (d && d->model && std::strcmp(d->model, model) == 0) return *d;
+    static const PreparedDefinition kNone{};
+    std::printf("  model %s is not registered\n", model);
+    check(false, "definition registered");
+    return kNone;
+}
+
+struct CBind { std::uint8_t ep; std::uint16_t cluster; bool optional; };
+struct CRep {
+    std::uint8_t ep; std::uint16_t cluster; std::uint16_t attr; std::uint8_t type;
+    std::uint16_t min, max; std::uint32_t change; bool optional;
+};
+struct CRow { const char* model; std::initializer_list<CBind> binds; std::initializer_list<CRep> reports; };
+
+constexpr CBind kBindPower{1, 0x0001, false};
+constexpr CBind kBindOnOff{1, 0x0006, false};
+constexpr CBind kBindLevel{1, 0x0008, false};
+// m.battery(): batteryPercentageRemaining {1_HOUR, MAX, 10}.
+constexpr CRep kRepBattery{1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, false};
+// m.onOff() / tuyaLight({configureReporting: true}): onOff {MIN, MAX, 1}.
+constexpr CRep kRepOnOff{1, 0x0006, 0x0000, 0x10, 0, 65000, 1, false};
+// reporting.batteryPercentageRemaining(endpoint): {HOUR, MAX, 0}.
+constexpr CRep kRepBatteryReporting{1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, false};
+// ewelinkBattery(): percentage {3600, 7200, 2}, voltage {3600, 7200, 100}.
+constexpr CRep kRepEwelinkPct{1, 0x0001, 0x0021, 0x20, 3600, 7200, 2, false};
+constexpr CRep kRepEwelinkVolt{1, 0x0001, 0x0020, 0x20, 3600, 7200, 100, false};
+
+const CRow kC5dRows[] = {
+    {"AY-204Z", {kBindPower}, {kRepBattery}},                                   // tuya.ts #AY-204Z m.battery
+    {"TS1101__TZ3000_7ysdnebc", {kBindOnOff}, {kRepOnOff}},                     // #TS1101_dimmer_module_2ch
+    {"TS1002__TZ3000_etufnltx", {kBindPower}, {kRepBattery}},                   // #F00XN00-04-1
+    {"TS0601__TZ3000_kkerjand", {kBindPower}, {kRepBattery}},                   // #SZT06 V2.0
+    {"TS0049__TZ3000_kz1anoi8", {kBindPower, kBindOnOff}, {kRepBattery, kRepOnOff}},   // #HZ-WT02
+    {"TS0601__TZ3000_uim07oem", {kBindOnOff}, {}},                              // #TS0601_switch
+    {"TS0001__TZ3210_7vgttna6", {kBindOnOff}, {}},                              // #TS0001_fingerbot
+    {"TS0001__TZ3210_a04acm9s", {kBindOnOff}, {}},
+    {"TS0001__TZ3210_cm9mbpr1", {kBindOnOff}, {}},
+    {"TS0001__TZ3210_dse8ogfy", {kBindOnOff}, {}},
+    {"TS0001__TZ3210_j4pdtz9v", {kBindOnOff}, {}},
+    {"TS0207__TZ3210_p68kms0l", {kBindPower}, {kRepBattery}},                   // #RB-SRAIN01
+    {"TS0207__TZ3210_tgvtvdoc", {kBindPower}, {kRepBattery}},
+    {"TS0049__TZ3290_ixd9mvv4", {kBindPower, kBindOnOff}, {kRepBattery, kRepOnOff}},   // #LYAI-14
+    // #TS0601_dimmer_1_gang_1: reporting.onOff {max: 0} = {0, 0, 0}; reporting.brightness {max: 0} = {1, 0, 1}.
+    {"TS0601__TZE200_4mh6tyyo", {kBindOnOff, kBindLevel},
+     {{1, 0x0006, 0x0000, 0x10, 0, 0, 0, false}, {1, 0x0008, 0x0000, 0x20, 1, 0, 1, false}}},
+    {"TS0601__TZE200_ykgar0ow", {kBindOnOff, kBindLevel},
+     {{1, 0x0006, 0x0000, 0x10, 0, 0, 0, false}, {1, 0x0008, 0x0000, 0x20, 1, 0, 1, false}}},
+    {"TS0601__TZE200_juzago6i", {kBindPower}, {kRepBattery}},                   // #TS0601-PIR-Sensor
+    {"TS0601_switch_1_gang", {kBindOnOff}, {}},
+    {"TS0601_din", {kBindOnOff}, {}},
+    {"TS0501B_dimmer", {kBindOnOff}, {kRepOnOff}},
+    {"TS004F__TZ3000_egvb1p2g", {kBindPower, kBindOnOff}, {kRepBatteryReporting}},   // moes.ts #ERS-10TZBVB-AA
+    {"TS004F__TZ3000_ja5osu5g", {kBindPower, kBindOnOff}, {kRepBatteryReporting}},
+    {"TS004F__TZ3000_kaflzta4", {kBindPower, kBindOnOff}, {kRepBatteryReporting}},
+    {"TS004F__TZ3000_kjfzuycl", {kBindPower, kBindOnOff}, {kRepBatteryReporting}},
+    {"TS004F__TZ3000_lrfvzq1e", {kBindPower, kBindOnOff}, {kRepBatteryReporting}},
+    {"TS0601__TZE200_amp6tsvy", {kBindOnOff}, {}},                              // moes.ts #ZTS-EU_1gang
+    {"TS0601__TZE200_tviaymwx", {kBindOnOff}, {}},
+    {"ZTS-EU_1gang", {kBindOnOff}, {}},
+    {"SNZB-01-KF", {kBindPower}, {kRepEwelinkPct, kRepEwelinkVolt}},           // sonoff.ts ewelinkBattery
+    {"SNZB-03", {kBindPower}, {kRepEwelinkPct, kRepEwelinkVolt}},
+    {"SNZB-04", {kBindPower}, {kRepEwelinkPct, kRepEwelinkVolt}},
+    {"SNZB-04P", {kBindPower}, {kRepEwelinkPct, kRepEwelinkVolt}},
+    {"4512793", {kBindPower}, {kRepBattery}},                                   // namron.ts m.battery
+    {"SBBT-102C", {kBindOnOff}, {}},                                            // shelly.ts
+    {"SBBT-104CUS", {kBindOnOff, kBindLevel}, {}},
+    {"SBRC-005B-B", {kBindOnOff, kBindLevel}, {}},
+    {"BN-600085", {kBindOnOff, kBindLevel, {1, 0x0300, false}}, {}},           // dresden_elektronik.ts
+    // m.commands*({endpointNames: ["1", "2"]}): endpoint 2 is bound when the device has it.
+    {"BN-600087", {kBindOnOff, kBindLevel, {1, 0x0300, false}, {2, 0x0006, true}, {2, 0x0008, true},
+                   {2, 0x0300, true}}, {}},
+    // lidl.ts #PSBZS A1: reporting.onOff {max: 0xffff} = {0, 65535, 0}.
+    {"PSBZS A1", {kBindOnOff}, {{1, 0x0006, 0x0000, 0x10, 0, 65535, 0, false}}},
+    // nodon.ts #IRB-4-1-00 m.humidity: measuredValue {10_SECONDS, 1_HOUR, 100}.
+    {"IRB-4-1-00", {{1, 0x0405, false}}, {{1, 0x0405, 0x0000, 0x21, 10, 3600, 100, false}}},
+};
+
+void c5d_configure() {
+    std::printf("C5D binds + reporting\n");
+    for (const CRow& row : kC5dRows) {
+        const PreparedDefinition& d = def_model(row.model);
+        for (const CBind& b : row.binds) {
+            const BindingSpec* got = find_bind(d, b.ep, b.cluster);
+            if (!got || bind_optional(d, got) != b.optional) {
+                std::printf("  %s bind ep %u cluster 0x%04X%s\n", row.model, b.ep, b.cluster,
+                            got ? " (optional flag)" : "");
+                check(false, "z2m bind");
+            }
+        }
+        for (const CRep& r : row.reports) {
+            const ReportingSpec* got = find_report(d, r.ep, r.cluster, r.attr);
+            if (!report_is(d, r.ep, r.cluster, r.attr, r.type, r.min, r.max, r.change) ||
+                ((got->flags & kReportFlagOptional) != 0) != r.optional) {
+                std::printf("  %s report ep %u 0x%04X/0x%04X\n", row.model, r.ep, r.cluster, r.attr);
+                check(false, "z2m report");
+            }
+        }
+    }
+    // TYZGTH1CH-D1RF: tuyaOnOff decodes and writes genOnOff but z2m binds nothing.
+    check(!has_bind(def_model("TS000F__TZ3218_7fiyo3kv"), 1, 0x0006), "TYZGTH1CH-D1RF: no bind z2m does not make");
+}
+
+// C-1: keys the definition exposes but could not produce once the supplement stepped back.
+void c5d_decoders() {
+    std::printf("C5D decoders\n");
+    // fz.on_off + tz.on_off: TS0001_fingerbot ×5 and TYZGTH1CH-D1RF.
+    for (const char* model : {"TS0001__TZ3210_7vgttna6", "TS0001__TZ3210_a04acm9s", "TS0001__TZ3210_cm9mbpr1",
+                              "TS0001__TZ3210_dse8ogfy", "TS0001__TZ3210_j4pdtz9v", "TS000F__TZ3218_7fiyo3kv"}) {
+        const PreparedDefinition& d = def_model(model);
+        if (!r_bool(onoff_report(d, 1, true), "state", true) || !r_bool(onoff_report(d, 1, false), "state", false) ||
+            !is_cmd(encode(d, "state", str("ON")), 0x0006, 0x01, {}) ||
+            !is_cmd(encode(d, "state", str("OFF")), 0x0006, 0x00, {})) {
+            std::printf("  %s\n", model);
+            check(false, "genOnOff state decode + write");
+        }
+    }
+    // fz.battery: batteryPercentageRemaining 0x0021 counts half percent (z2m divides by 2).
+    for (const char* model : {"TS0049__TZ3290_ixd9mvv4", "TS0207__TZ3210_p68kms0l", "TS0207__TZ3210_tgvtvdoc",
+                              "TS0601__TZE200_juzago6i"}) {
+        const DispatchResult r = dispatch(def_model(model), 0x0001, 1, Report().u8(0x0021, 0x20, 150).span());
+        if (!approx(r_float(r, "battery"), 75)) { std::printf("  %s\n", model); check(false, "genPowerCfg battery"); }
+    }
+    // LYAI-14 fz.on_off; TS0601_dimmer_1_gang_1 fz.on_off + fz.brightness.
+    check(r_bool(onoff_report(def_model("TS0049__TZ3290_ixd9mvv4"), 1, true), "state", true), "LYAI-14 genOnOff state");
+    for (const char* model : {"TS0601__TZE200_4mh6tyyo", "TS0601__TZE200_ykgar0ow"}) {
+        const PreparedDefinition& d = def_model(model);
+        if (!r_bool(onoff_report(d, 1, false), "state", false) ||
+            r_float(dispatch(d, 0x0008, 1, Report().u8(0x0000, 0x20, 120).span()), "brightness") != 120) {
+            std::printf("  %s\n", model);
+            check(false, "dimmer genOnOff / genLevelCtrl decode");
+        }
+    }
+}
+
+// z2m tuyaBase({queryOnConfigure: true}) — every z2m definition whose configure sends the Tuya
+// dataQuery, as its fingerprints (zigbeeModel-only entries with any manufacturer).
+struct QPair { const char* zm; const char* manu; };
+const QPair kQueryOnConfigure[] = {
+    // girier.ts #TS0601_GIRIER
+    {"TS0601", "_TZE28C1000000_ntqql63p"},
+    // iotperfect.ts #PF-PM02D-TYZ
+    {"TS0601", "_TZE200_vrjkcam9"}, {"TS0601", "_TZE28C1000000_v5xjyphj"}, {"TS0601", "_TZE200_d0ypnbvn"},
+    {"TS0601", "_TZE204_v5xjyphj"}, {"TS0601", "_TZE204_d0ypnbvn"}, {"TS0601", "_TZE284_v5xjyphj"},
+    {"TS0601", "_TZE284_d0ypnbvn"},
+    // lincukoo.ts #CZF02
+    {"TS0601", "_TZE284_gw05grph"}, {"TS0601", "_TZE284_chcnj5st"}, {"TS0601", "_TZE284_pislt0wa"},
+    {"TS0601", "_TZE2841000000_gw05grph"}, {"TS0601", "_TZE2841000000_chcnj5st"},
+    {"TS0601", "_TZE2841000000_pislt0wa"},
+    // lincukoo.ts #TS0601_vibration_alarm_sensor
+    {"TS0601", "_TZE284_aghfucwi"}, {"TS0601", "_TZE284_2qx7sivb"}, {"TS0601", "_TZE284_8sejxcue"},
+    {"TS0601", "_TZE284_7trh4ihp"}, {"TS0601", "_TZE2841000000_aghfucwi"}, {"TS0601", "_TZE2841000000_2qx7sivb"},
+    {"TS0601", "_TZE2841000000_8sejxcue"}, {"TS0601", "_TZE2841000000_7trh4ihp"},
+    // automaton.ts #CH8Z
+    {"TS0601", "_TZE284_1oft6qso"},
+    // moes.ts #ZC-LS02
+    {"TS0601", "_TZE284_koxaopnk"},
+    // moes.ts #ZM6LT1
+    {"TS0601", "_TZE28C1000000_2fnssffc"}, {"TS0601", "_TZE284_2fnssffc"}, {"TS0601", "_TZE284_y7hpvgyp"},
+    // moes.ts #ZM7LT3
+    {"TS0601", "_TZE284_cf4b5ktf"}, {"TS0601", "_TZE28C1000000_cf4b5ktf"},
+    // mowe.ts #MW836P
+    {"TS0601", "_TZE284_mexuq6lm"},
+    // neo.ts #NAS-AB02B0
+    {"TS0601", "_TZE200_d0yu2xgi"}, {"0yu2xgi", "x"},
+    // neo.ts #NAS-AB02B2
+    {"TS0601", "_TZE200_t1blo2bj"}, {"TS0601", "_TZE204_t1blo2bj"}, {"TS0601", "_TZE204_q76rtoa9"}, {"1blo2bj", "x"},
+    {"lrfgpny", "x"}, {"q76rtoa9", "x"},
+    // neo.ts #NAS-AB06B2
+    {"TS0601", "_TZE200_nlrfgpny"}, {"TS0601", "_TZE284_nlrfgpny"}, {"TS0601", "_TZE204_nlrfgpny"},
+    {"TS0601", "_TZE2841000000_nlrfgpny"},
+    // neo.ts #NAS-WV03B
+    {"TS0601", "_TZE204_rzrrjkz2"}, {"TS0601", "_TZE284_rzrrjkz2"}, {"TS0601", "_TZE204_uab532m0"},
+    {"TS0601", "_TZE284_uab532m0"}, {"TS0601", "_TZE204_nnhwcvbk"}, {"TS0601", "_TZE284_nnhwcvbk"},
+    {"TS0601", "_TZE204_z7a2jmyy"}, {"TS0601", "_TZE284_z7a2jmyy"}, {"TS0601", "_TZE204_4fblxpma"},
+    {"TS0601", "_TZE284_4fblxpma"},
+    // nous.ts #D4Z
+    {"TS0601", "_TZE204_loejka0i"}, {"TS0601", "_TZE284_loejka0i"}, {"TS0601", "_TZE200_loejka0i"},
+    // nous.ts #D5Z
+    {"TS0601", "_TZE204_t9ffmdin"},
+    // nous.ts #D1Z
+    {"TS0601", "_TZE204_vfnf7zhq"},
+    // nova_digital.ts #ZCMR-1
+    {"TS0601", "_TZE204_dqy15zxy"},
+    // nova_digital.ts #MS-TRI-ZB
+    {"TS0601", "_TZE20C1000000_9segdjw4"},
+    // sygonix.ts #SY-6872860
+    {"TS0601", "_TZE284_hva0ao7p"},
+    // tuya.ts #EAYCBM-Z-1P
+    {"TS0601", "_TZE204_davzgqq0"},
+    // tuya.ts #TS020C
+    {"TS020C", "x"},
+    // tuya.ts #TS0601_temperature_humidity_sensor_2
+    {"TS0601", "_TZE200_yjjdcqsq"}, {"TS0601", "_TZE284_9yapgbuv"}, {"TS0601", "_TZE200_9yapgbuv"},
+    {"TS0601", "_TZE200_utkemkbs"}, {"TS0601", "_TZE204_utkemkbs"}, {"TS0601", "_TZE284_utkemkbs"},
+    {"TS0601", "_TZE204_9yapgbuv"}, {"TS0601", "_TZE204_upagmta9"}, {"TS0601", "_TZE200_cirvgep4"},
+    {"TS0601", "_TZE204_d7lpruvi"}, {"TS0601", "_TZE200_upagmta9"}, {"TS0601", "_TZE204_yjjdcqsq"},
+    {"TS0601", "_TZE204_jygvp6fk"}, {"TS0601", "_TZE204_cirvgep4"}, {"TS0601", "_TZE284_yjjdcqsq"},
+    {"TS0601", "_TZE200_d7lpruvi"}, {"TS0601", "_TZE284_hdyjyqjm"}, {"TS0601", "_TZE284_d7lpruvi"},
+    {"TS0601", "_TZE284_upagmta9"}, {"TS0601", "_TZE204_ksz749x8"}, {"TS0601", "_TZE204_1wnh8bqp"},
+    {"TS0601", "_TZE284_1wnh8bqp"}, {"TS0601", "_TZE284_ksz749x8"}, {"TS0601", "_TZE204_kwi6bbk4"},
+    // tuya.ts #TS0601_temperature_humidity_sensor_3
+    {"TS0601", "_TZE200_s1xgth2u"}, {"TS0601", "_TZE200_t3xd7l44"}, {"TS0601", "_TZE284_kdqrazmy"},
+    // tuya.ts #TS0601_temperature_humidity_sensor_4
+    {"TS0601", "_TZE284_9ern5sfh"},
+    // tuya.ts #ZTH05Z
+    {"TS0601", "_TZE200_vvmbj46n"}, {"TS0601", "_TZE284_vvmbj46n"}, {"TS0601", "_TZE200_w6n8jeuu"},
+    {"TS0601", "_TZE284_cwyqwqbf"}, {"TS0601", "_TZE284_qf5mzewi"}, {"TS0601", "_TZE2841000000_qf5mzewi"},
+    // tuya.ts #TS0601_air_quality_sensor_3
+    {"TS0601", "_TZE204_vw5ufrvc"},
+    // tuya.ts #TS0601_co2_temperature_humidity_sensor
+    {"TS0601", "_TZE204_pkpfn9hc"},
+    // tuya.ts #JKD-839Z
+    {"TS0601", "_TZE204_mqij5jas"},
+    // tuya.ts #ZB-DG03
+    {"TS0601", "_TZE204_v6iczj35"},
+    // tuya.ts #TS0601_smoke_co
+    {"TS0601", "_TZE284_6ycgarab"}, {"TS0601", "_TZE284_aoah6bv8"}, {"TS0601", "_TZE2841000000_6ycgarab"},
+    // tuya.ts #Pro Line X10
+    {"TS0601", "_TZE284_rfpyqax9"}, {"TS0601", "_TZE204_rfpyqax9"},
+    // tuya.ts #RSH-HS06
+    {"TS0601", "_TZE200_ysm4dsb1"},
+    // tuya.ts #TOWSMR1
+    {"TS0601", "_TZE204_kobbcyum"}, {"TS0601", "_TZE284_kobbcyum"}, {"TS0601", "_TZE284_hecsejsb"},
+    {"TS0601", "_TZE284_432zhuwe"}, {"TS0601", "_TZE204_432zhuwe"}, {"TS0601", "_TZE284_s5vuaadg"},
+    {"TS0601", "_TZE284_tuhfx7tf"}, {"TS0601", "_TZE204_tuhfx7tf"},
+    // tuya.ts #TO-Q-SYS-JZT
+    {"TS0601", "_TZE284_6ocnqlhn"},
+    // tuya.ts #TS0601_din_4
+    {"TS0601", "_TZE204_fhvdgeuh"}, {"TS0601", "_TZE200_abatw3kj"}, {"TS0601", "_TZE204_4bjixefp"},
+    // tuya.ts #ME201WZ
+    {"TS0601", "_TZE284_kyyu8rbj"}, {"TS0601", "_TZE284_mxujdmxo"}, {"TS0601", "_TZE2841000000_kyyu8rbj"},
+    {"TS0601", "_TZE2841000000_7uqwvoua"},
+    // tuya.ts #TLC2206
+    {"TS0601", "_TZE200_lvkk0hdg"},
+    // tuya.ts #872WZ
+    {"TS0601", "_TZE204_7yyuo8sr"},
+    // tuya.ts #GX03
+    {"TS0601", "_TZE284_8zizsafo"}, {"TS0601", "_TZE284_iilebqoo"}, {"TS0601", "_TZE284_n41i9jyt"},
+    // tuya.ts #TO-Q-SA1
+    {"TS0601", "_TZE284_pglpvdar"}, {"TS0601", "_TZE284_4hdbt6rn"},
+    // tuya.ts #07P4
+    {"TS0601", "_TZE284_0or4eirj"},
+    // tuya.ts #F3-Pro
+    {"TS0601", "_TZE284_7zazvlyn"}, {"TS0601", "_TZE284_idn2htgu"},
+    // tuya.ts #TS0601_smart_temperature_switch
+    {"TS0601", "_TZE284_roujjevx"},
+    // tuya.ts #ZAS-01P
+    {"TS0601", "_TZE20C_ycab9txf"},
+    // tuya.ts #MS032Z
+    {"TS0601", "_TZE284_rovbuqdo"},
+    // tuya.ts #SP107E-Zigbee
+    {"TS0601", "_TZE204_zajeikkt"},
+    // tuya.ts #ZY-N1
+    {"TS0601", "_TZE204_r6kfl9ta"},
+    // tuya.ts #HYT001ZB
+    {"TS0601", "_TZE284_48ye65rk"},
+    // zemismart.ts #ZM16B
+    {"TS0601", "_TZE284_3mzb0sdz"}, {"TS0601", "_TZE2841000000_3mzb0sdz"},
+    // zemismart.ts #ZMZ609-2
+    {"TS0601", "_TZE284_o409r73p"}, {"TS0601", "_TZE28C1000000_o409r73p"},
+    // engo.ts #EONE-230W
+    {"TS0601", "_TZE204_ca3i8m8p"}, {"TS0601", "_TZE200_awnadkan"},
+    // engo.ts #EONE-BATB
+    {"TS0601", "_TZE200_gtouvmvl"},
+};
+
+void c5d_query_on_configure() {
+    std::printf("C5D tuya_query_on_configure\n");
+    std::vector<const PreparedDefinition*> want;
+    std::size_t unsupported = 0;
+    for (const QPair& p : kQueryOnConfigure) {
+        const PreparedDefinition* d = find_definition(p.zm, p.manu, all());
+        if (!d) { ++unsupported; continue; }
+        if (!d->tuya_query_on_configure) {
+            std::printf("  %s / %s -> %s [%s x%u]\n", p.zm, p.manu, d->model,
+                        d->manufacturer_names_count ? d->manufacturer_names[0] : "-", d->manufacturer_names_count);
+            check(false, "query flag where z2m queries");
+        }
+        if (std::find(want.begin(), want.end(), d) == want.end()) want.push_back(d);
+    }
+    std::vector<const PreparedDefinition*> flagged;
+    for (const PreparedDefinition* d : all())
+        if (d && d->tuya_query_on_configure && std::find(flagged.begin(), flagged.end(), d) == flagged.end())
+            flagged.push_back(d);
+    for (const PreparedDefinition* d : flagged)
+        if (std::find(want.begin(), want.end(), d) == want.end()) {
+            std::printf("  %s flagged, z2m does not query\n", d->model);
+            check(false, "query flag only where z2m queries");
+        }
+    std::printf("  %zu definitions resolve from z2m's queryOnConfigure fingerprints (%zu flagged), "
+                "%zu fingerprints unsupported\n", want.size(), flagged.size(), unsupported);
+}
+
 }  // namespace
 
 int main() {
@@ -2183,6 +2486,10 @@ int main() {
     w2_t4_tuya();
     w2_t4_schneider();
     w2_t4_misc();
+    // C5D: binds, reporting and decoders the hub supplement used to cover; Tuya query flag.
+    c5d_configure();
+    c5d_decoders();
+    c5d_query_on_configure();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

@@ -42,8 +42,12 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
+    {1, 0x0006},
+    {1, 0x0008},
 };
 // --- end auto-generated block ---
+// z2m binds its command clusters on every endpoint; endpoints 2+ left out: no endpoint_map
+// here to tell their actions apart.
 
 
 constexpr WhiteLabel kWhiteLabels_SBBT_104CUS[] = {

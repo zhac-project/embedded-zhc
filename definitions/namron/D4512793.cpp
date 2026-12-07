@@ -81,6 +81,12 @@ constexpr Expose kExp_D4512793[] = {
 };
 }  // namespace
 
+// z2m m.battery(): batteryPercentageRemaining {1_HOUR, MAX, 10}.
+constexpr BindingSpec kZ2mBinds[] = { {1, 0x0001} };
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
+};
+
 extern const PreparedDefinition kDef_D4512793{
     .zigbee_models=kModels_D4512793, .zigbee_models_count=sizeof(kModels_D4512793)/sizeof(kModels_D4512793[0]),
     .manufacturer_name_prefix=nullptr,
@@ -91,6 +97,10 @@ extern const PreparedDefinition kDef_D4512793{
     .from_zigbee=kFz_D4512793, .from_zigbee_count=sizeof(kFz_D4512793)/sizeof(kFz_D4512793[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
+    .bindings=kZ2mBinds,
+    .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
 };
 
 }  // namespace zhc::devices::namron

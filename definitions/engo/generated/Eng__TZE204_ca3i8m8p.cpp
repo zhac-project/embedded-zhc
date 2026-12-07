@@ -201,5 +201,6 @@ extern const PreparedDefinition kDefEng__TZE204_ca3i8m8p{
     .configure=::zhc::tuya::extend::tuya_base_configure(),
     .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 }  // namespace zhc::devices::engo

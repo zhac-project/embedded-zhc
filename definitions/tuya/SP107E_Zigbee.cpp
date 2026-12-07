@@ -93,6 +93,8 @@ extern const PreparedDefinition kDef_SP107E_Zigbee{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=FXSp107e::fz_list, .from_zigbee_count=FXSp107e::fz_count,
     .to_zigbee=FXSp107e::tz_list, .to_zigbee_count=FXSp107e::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
 
 }  // namespace zhc::devices::tuya

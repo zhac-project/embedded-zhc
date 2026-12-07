@@ -48,6 +48,8 @@ extern const PreparedDefinition kDef_TS0601_co2_th{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=FXCo2Th::fz_list, .from_zigbee_count=FXCo2Th::fz_count,
     .to_zigbee=FXCo2Th::tz_list, .to_zigbee_count=FXCo2Th::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
 
 }  // namespace zhc::devices::tuya

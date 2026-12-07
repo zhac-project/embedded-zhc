@@ -88,6 +88,7 @@ extern const PreparedDefinition kDef_NAS_AB02B2{
     .to_zigbee=kTz_NAS_AB02B2, .to_zigbee_count=sizeof(kTz_NAS_AB02B2)/sizeof(kTz_NAS_AB02B2[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBindings_NAS_AB02B2, .bindings_count=sizeof(kBindings_NAS_AB02B2)/sizeof(kBindings_NAS_AB02B2[0]),
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 
 }  // namespace zhc::devices::neo

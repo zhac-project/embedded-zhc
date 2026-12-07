@@ -90,6 +90,8 @@ extern const PreparedDefinition kDef_ZMZ609_2{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=FXZmz609::fz_list, .from_zigbee_count=FXZmz609::fz_count,
     .to_zigbee=FXZmz609::tz_list, .to_zigbee_count=FXZmz609::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
 
 }  // namespace zhc::devices::zemismart

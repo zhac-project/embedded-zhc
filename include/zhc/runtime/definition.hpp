@@ -370,6 +370,12 @@ struct PreparedDefinition {
     // generator does not emit it yet.
     std::uint8_t         tuya_time_start = 0;
 
+    // z2m `tuyaBase({queryOnConfigure: true})`: the configure ends with a Tuya
+    // dataQuery (0xEF00 cmd 0x03) so the MCU reports every DP at once. Set
+    // from z2m per def, never inferred from `bindings` (z2m binds no 0xEF00).
+    // Sits in the padding byte before `occupancy_timeout` (host and 32-bit).
+    bool                 tuya_query_on_configure = false;
+
     // Hub-side meter polling for devices that never report their meter
     // (z2m `electricityMeasurementPoll`). OR of kMeterPoll* bits; 0 = no
     // polling. The hub owns the interval (z2m default 60 s) and reads EP1

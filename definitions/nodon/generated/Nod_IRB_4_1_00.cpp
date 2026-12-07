@@ -46,8 +46,14 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0201},
     {1, 0x0202},
+    {1, 0x0405},
 };
 // --- end auto-generated block ---
+
+// z2m m.humidity(): measuredValue {10_SECONDS, 1_HOUR, 100}.
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},
+};
 
 extern const PreparedDefinition kDef_IRB_4_1_00{
     .zigbee_models=kModels_IRB_4_1_00, .zigbee_models_count=sizeof(kModels_IRB_4_1_00)/sizeof(kModels_IRB_4_1_00[0]),
@@ -60,6 +66,8 @@ extern const PreparedDefinition kDef_IRB_4_1_00{
     .to_zigbee=kTz_IRB_4_1_00, .to_zigbee_count=sizeof(kTz_IRB_4_1_00)/sizeof(kTz_IRB_4_1_00[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
 };
 
 }  // namespace zhc::devices::nodon

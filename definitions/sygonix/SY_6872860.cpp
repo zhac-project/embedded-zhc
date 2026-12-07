@@ -145,6 +145,7 @@ extern const PreparedDefinition kDef_SY_6872860{
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 
 }  // namespace zhc::devices::sygonix

@@ -27,6 +27,13 @@ constexpr Expose kExp_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[] = {
 constexpr BindingSpec kBind_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[] = { { 1, 0x0001 }, { 1, 0x0006 } };
 }  // namespace
 
+// z2m tuyaLight({configureReporting: true}): genOnOff bind + onOff {MIN, MAX, 1}. genLevelCtrl / colour stay
+// with the hub supplement: this def neither binds, decodes nor exposes them.
+constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006} };
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+};
+
 constexpr WhiteLabel kWhiteLabels_TS0501B_dimmer[] = {
     {"Tuya","L1(ZW)"},
 };
@@ -40,6 +47,10 @@ extern const PreparedDefinition kDef_TS0501B_dimmer{
     .from_zigbee=kFz_min_TS0501B_dimmer_Tuy_TS0501B_dimmer, .from_zigbee_count=sizeof(kFz_min_TS0501B_dimmer_Tuy_TS0501B_dimmer)/sizeof(kFz_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
+    .bindings=kZ2mBinds,
+    .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
 };
 
 }  // namespace zhc::devices::tuya

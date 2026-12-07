@@ -45,6 +45,9 @@ constexpr Expose kAutoExposes[] = {
 
 }  // namespace
 
+// z2m m.commandsOnOff / commandsLevelCtrl / commandsColorCtrl: bind the output clusters.
+constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006}, {1, 0x0008}, {1, 0x0300} };
+
 extern const PreparedDefinition kDef_BN_600085{
     .zigbee_models=kModels_BN_600085, .zigbee_models_count=sizeof(kModels_BN_600085)/sizeof(kModels_BN_600085[0]),
     .manufacturer_name_prefix=nullptr,
@@ -56,7 +59,8 @@ extern const PreparedDefinition kDef_BN_600085{
     .from_zigbee=kFz_BN_600085, .from_zigbee_count=sizeof(kFz_BN_600085)/sizeof(kFz_BN_600085[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
-    .bindings=nullptr, .bindings_count=0,
+    .bindings=kZ2mBinds,
+    .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
 };
 
 }  // namespace zhc::devices::dresden_elektronik

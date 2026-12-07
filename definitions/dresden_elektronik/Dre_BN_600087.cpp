@@ -41,6 +41,12 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
+    {1, 0x0006},
+    {1, 0x0008},
+    {1, 0x0300},
+    {2, 0x0006},
+    {2, 0x0008},
+    {2, 0x0300},
 };
 
 }  // namespace
@@ -57,6 +63,7 @@ extern const PreparedDefinition kDef_BN_600087{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=3,
     .endpoint_map       = kEndpoints_BN_600087,
     .endpoint_map_count = sizeof(kEndpoints_BN_600087)/sizeof(kEndpoints_BN_600087[0]),
     .endpoint_action_suffix = true,  // action → action_1 / action_2 (per-button identity)

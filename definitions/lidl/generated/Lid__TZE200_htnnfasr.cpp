@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/lidl.ts (fingerprint TS0601 / _TZE200_htnnfasr).
+// z2m-source: lidl.ts #PSBZS A1 (C5D: genOnOff bind, reporting.onOff {max: 0xffff}).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::lidl {
@@ -62,8 +63,14 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0xEF00},
+    {1, 0x0006},
 };
 // --- end auto-generated block ---
+
+// z2m binds genOnOff only to throttle its report (fz.ignore_onoff_report; the DPs carry state).
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65535, 0, 0},
+};
 
 extern const PreparedDefinition kDefLid__TZE200_htnnfasr{
     .zigbee_models=kM__TZE200_htnnfasr,.zigbee_models_count=sizeof(kM__TZE200_htnnfasr)/sizeof(kM__TZE200_htnnfasr[0]),
@@ -79,5 +86,7 @@ extern const PreparedDefinition kDefLid__TZE200_htnnfasr{
     .configure=::zhc::tuya::extend::tuya_base_configure(),
     .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
 };
 }  // namespace zhc::devices::lidl

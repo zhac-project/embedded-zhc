@@ -6,6 +6,7 @@
 //   1..1 state per endpoint l1..l1
 //   14 powerOnBehavior Enum (0=off/1=on/2=previous)
 //   15 indicateLight Enum (0=off/1=switch/2=position/3=freeze)
+// z2m-source: moes.ts #ZTS-EU_1gang (C5D: genOnOff bind).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -67,7 +68,7 @@ constexpr Expose kExp_ZTS_EU[] = {
     { "power_on_behavior", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "indicate_light",    ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBindings_ZTS_EU[] = { {1, 0xEF00} };
+constexpr BindingSpec kBindings_ZTS_EU[] = { {1, 0xEF00}, {1, 0x0006} };
 }  // namespace
 extern const PreparedDefinition kDefMoes__TZE200_tviaymwx{
     .zigbee_models=kM_ZTS_EU,.zigbee_models_count=sizeof(kM_ZTS_EU)/sizeof(kM_ZTS_EU[0]),

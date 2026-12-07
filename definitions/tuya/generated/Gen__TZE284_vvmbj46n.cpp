@@ -114,5 +114,7 @@ extern const PreparedDefinition kDefGen__TZE284_vvmbj46n{
     .to_zigbee=kTz__TZE284_vvmbj46n,
     .to_zigbee_count=sizeof(kTz__TZE284_vvmbj46n)/sizeof(kTz__TZE284_vvmbj46n[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
 }  // namespace zhc::devices::tuya

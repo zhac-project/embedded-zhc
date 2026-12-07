@@ -84,5 +84,7 @@ extern const PreparedDefinition kDefGen__TZE200_9yapgbuv{
     .to_zigbee=kTz__TZE200_9yapgbuv,
     .to_zigbee_count=sizeof(kTz__TZE200_9yapgbuv)/sizeof(kTz__TZE200_9yapgbuv[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
 }  // namespace zhc::devices::tuya

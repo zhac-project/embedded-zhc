@@ -86,6 +86,8 @@ extern const PreparedDefinition kDef_TS0601_TZE204_upagmta9{
     .from_zigbee_count=sizeof(kFz__TZE204_upagmta9)/sizeof(kFz__TZE204_upagmta9[0]),
     .to_zigbee=kTz__TZE204_upagmta9,
     .to_zigbee_count=sizeof(kTz__TZE204_upagmta9)/sizeof(kTz__TZE204_upagmta9[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
 
 }  // namespace zhc::devices::tuya

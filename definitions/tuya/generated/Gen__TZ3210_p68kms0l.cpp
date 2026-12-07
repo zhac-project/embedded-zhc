@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0207 / _TZ3210_p68kms0l).
+// z2m-source: tuya.ts #RB-SRAIN01 (C5D: m.battery fz + genPowerCfg bind + reporting).
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -31,6 +33,7 @@ constexpr FzConverter kFzDp__TZ3210_p68kms0l{
 const FzConverter* const kFz__TZ3210_p68kms0l[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZ3210_p68kms0l,
+    &::zhc::generic::kFzBattery,
 };
 constexpr TzConverter kTzDp__TZ3210_p68kms0l{
     .key         = nullptr,                // wildcard — claims any mapped key
@@ -55,6 +58,12 @@ constexpr Expose kAutoExposes__TZ3210_p68kms0l[] = {
 };
 // --- end auto-generated exposes ---
 }  // namespace
+// z2m m.battery(): batteryPercentageRemaining {1_HOUR, MAX, 10}.
+constexpr BindingSpec kZ2mBinds[] = { {1, 0x0001} };
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
+};
+
 extern const PreparedDefinition kDefGen__TZ3210_p68kms0l{
     .zigbee_models=kM__TZ3210_p68kms0l,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -67,5 +76,10 @@ extern const PreparedDefinition kDefGen__TZ3210_p68kms0l{
     .to_zigbee=kTz__TZ3210_p68kms0l,
     .to_zigbee_count=sizeof(kTz__TZ3210_p68kms0l)/sizeof(kTz__TZ3210_p68kms0l[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .bindings=kZ2mBinds,
+    .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
+};
 }  // namespace zhc::devices::tuya

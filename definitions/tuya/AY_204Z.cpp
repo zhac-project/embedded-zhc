@@ -80,6 +80,12 @@ constexpr const char* kM[] = { "AY-204Z" };
 constexpr const char* kN[] = { "AOYAN", "AOYAN ", "AOYAN  " };
 }  // namespace
 
+// z2m m.battery(): batteryPercentageRemaining {1_HOUR, MAX, 10}.
+constexpr BindingSpec kZ2mBinds[] = { {1, 0x0001} };
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
+};
+
 extern const PreparedDefinition kDef_AY_204Z{
     .zigbee_models=kM,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -90,6 +96,11 @@ extern const PreparedDefinition kDef_AY_204Z{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .bindings=kZ2mBinds,
+    .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
+};
 
 }  // namespace zhc::devices::tuya

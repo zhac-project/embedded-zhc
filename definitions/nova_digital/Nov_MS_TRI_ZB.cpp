@@ -105,6 +105,7 @@ extern const PreparedDefinition kDef_MS_TRI_ZB{
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 
 }  // namespace zhc::devices::nova_digital

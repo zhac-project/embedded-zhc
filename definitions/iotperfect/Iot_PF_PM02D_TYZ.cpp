@@ -101,6 +101,7 @@ extern const PreparedDefinition kDef_PF_PM02D_TYZ{
     .to_zigbee=kTz_PF_PM02D_TYZ, .to_zigbee_count=sizeof(kTz_PF_PM02D_TYZ)/sizeof(kTz_PF_PM02D_TYZ[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBind_PF_PM02D_TYZ, .bindings_count=sizeof(kBind_PF_PM02D_TYZ)/sizeof(kBind_PF_PM02D_TYZ[0]),
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 
 }  // namespace zhc::devices::iotperfect

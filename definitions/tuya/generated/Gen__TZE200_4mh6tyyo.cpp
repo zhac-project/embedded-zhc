@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_4mh6tyyo).
+// z2m-source: tuya.ts #TS0601_dimmer_1_gang_1 (C5D: fz.on_off + fz.brightness, binds + reporting).
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -51,6 +53,8 @@ constexpr FzConverter kFzDp__TZE200_4mh6tyyo{
 const FzConverter* const kFz__TZE200_4mh6tyyo[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZE200_4mh6tyyo,
+    &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzBrightness,
 };
 constexpr TzConverter kTzDp__TZE200_4mh6tyyo{
     .key         = nullptr,                // wildcard — claims any mapped key
@@ -79,6 +83,14 @@ constexpr Expose kAutoExposes__TZE200_4mh6tyyo[] = {
 };
 // --- end auto-generated exposes ---
 }  // namespace
+
+// z2m configure for _TZE200_ykgar0ow / _TZE200_4mh6tyyo: bind genOnOff + genLevelCtrl,
+// reporting.onOff {max: 0} and reporting.brightness {max: 0} (change-only reports).
+constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006}, {1, 0x0008} };
+constexpr ReportingSpec kZ2mReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 0, 0, 0},
+    {1, 0x0008, 0x0000, 0x20, 1, 0, 1, 0},
+};
 
 constexpr WhiteLabel kWhiteLabels_Gen_TZE200_4mh6tyyo[] = {
     {"Moes","ZS-SR-EUD-1"},
@@ -112,5 +124,10 @@ extern const PreparedDefinition kDefGen__TZE200_4mh6tyyo{
     .to_zigbee=kTz__TZE200_4mh6tyyo,
     .to_zigbee_count=sizeof(kTz__TZE200_4mh6tyyo)/sizeof(kTz__TZE200_4mh6tyyo[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .bindings=kZ2mBinds,
+    .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
+    .reports=kZ2mReports,
+    .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
+};
 }  // namespace zhc::devices::tuya
