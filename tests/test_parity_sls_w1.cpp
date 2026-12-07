@@ -551,6 +551,364 @@ void w1_t1_metering() {
     }
 }
 
+// ── W1-T2: Aqara/Xiaomi switches and relays (SSM-U*, WS-EUK*, WS-USC*, WS-K*,
+//    ZNQBKG38-45LM, ZNXNKG*, LLKZMK*, ZNTGMK12LM) ──────────────────────
+
+// Every expose of the z2m oracle, per model. Left out, deferred: LLKZMK11LM
+// power_outage_memory (two genBasic 0xFFF0 writes) and WS-K05E level_config
+// (a nested composite: execute_if_off, on/off_transition_time, on_level).
+const Switch kSwitchesT2[] = {
+    {"lumi.switch.n0agl1", "SSM-U01", {{"state", SS}, {"energy", S}, {"power", S}, {"device_temperature", S}, {"power_outage_memory", SS}, {"power_outage_count", S}, {"switch_type", SS}, {"voltage", S}, {"current", S}}},
+    {"lumi.switch.l0agl1", "SSM-U02", {{"state", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"power_outage_count", S}, {"device_temperature", S}}},
+    {"lumi.switch.l1aeu1", "WS-EUK01", {{"state", SS}, {"power_outage_memory", SS}, {"flip_indicator_light", SS}, {"led_disabled_night", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"operation_mode", SS}, {"mode_switch", SS}, {"action", S}}},
+    {"lumi.switch.n1aeu1", "WS-EUK03", {{"state", SS}, {"power", S}, {"energy", S}, {"flip_indicator_light", SS}, {"power_outage_memory", SS}, {"device_temperature", S}, {"led_disabled_night", SS}, {"power_outage_count", S}, {"operation_mode", SS}, {"action", S}}},
+    {"lumi.switch.n2aeu1", "WS-EUK04", {{"state_left", SS}, {"state_right", SS}, {"power", S}, {"energy", S}, {"operation_mode_left", SS}, {"operation_mode_right", SS}, {"device_temperature", S}, {"power_outage_memory", SS}, {"flip_indicator_light", SS}, {"led_disabled_night", SS}, {"power_outage_count", S}, {"action", S}}},
+    {"lumi.switch.rkna01", "ZNXNKG01LM", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_outage_memory", SS}, {"operation_mode", SS}, {"action_rotation_angle", S}, {"action_rotation_angle_speed", S}, {"action_rotation_percent", S}, {"action_rotation_percent_speed", S}, {"action_rotation_time", S}, {"action_rotation_button_state", S}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"action", S}}},
+    {"lumi.remote.rkba01", "ZNXNKG02LM", {{"operation_mode", SS}, {"battery", S}, {"voltage", S}, {"action_rotation_angle", S}, {"action_rotation_angle_speed", S}, {"action_rotation_percent", S}, {"action_rotation_percent_speed", S}, {"action_rotation_time", S}, {"action_rotation_button_state", S}, {"sensitivity", SS}, {"action", S}}},
+    {"lumi.switch.b1laus01", "WS-USC01", {{"state", SS}, {"flip_indicator_light", SS}, {"power_outage_memory", SS}, {"operation_mode", SS}, {"mode_switch", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"action", S}}},
+    {"lumi.switch.b2laus01", "WS-USC02", {{"state_top", SS}, {"state_bottom", SS}, {"operation_mode_top", SS}, {"operation_mode_bottom", SS}, {"mode_switch", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"flip_indicator_light", SS}, {"power_outage_memory", SS}, {"action", S}}},
+    {"lumi.relay.c2acn01", "LLKZMK11LM", {{"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"current", S}, {"state_l1", SS}, {"state_l2", SS}, {"power_outage_count", S}, {"interlock", SS}}},
+    {"lumi.switch.acn047", "LLKZMK12LM", {{"state_l1", SS}, {"state_l2", SS}, {"power", S}, {"current", S}, {"energy", S}, {"voltage", S}, {"device_temperature", S}, {"switch_type", SS}, {"power_on_behavior", SS}, {"operation_mode_l1", SS}, {"operation_mode_l2", SS}, {"interlock", SS}, {"mode", SS}, {"pulse_length", SS}, {"action", S}}},
+    {"lumi.light.cwacn1", "ZNTGMK12LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}}},
+    {"lumi.switch.acn048", "ZNQBKG38LM", {{"state", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode", SS}, {"lock_relay", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"click_mode", SS}, {"action", S}}},
+    {"lumi.switch.acn049", "ZNQBKG39LM", {{"state_top", SS}, {"state_bottom", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_top", SS}, {"operation_mode_bottom", SS}, {"lock_relay_top", SS}, {"lock_relay_bottom", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"click_mode", SS}, {"action", S}}},
+    {"lumi.switch.acn054", "ZNQBKG40LM", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_top", SS}, {"operation_mode_center", SS}, {"operation_mode_bottom", SS}, {"lock_relay_top", SS}, {"lock_relay_center", SS}, {"lock_relay_bottom", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"click_mode", SS}, {"action", S}}},
+    {"lumi.switch.acn055", "ZNQBKG41LM", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_top", SS}, {"operation_mode_center", SS}, {"operation_mode_bottom", SS}, {"lock_relay_top", SS}, {"lock_relay_center", SS}, {"lock_relay_bottom", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"click_mode", SS}, {"action", S}}},
+    {"lumi.switch.acn056", "ZNQBKG42LM", {{"state", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode", SS}, {"lock_relay", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"click_mode", SS}, {"action_slide_time", S}, {"action_slide_speed", S}, {"action_slide_relative_displacement", S}, {"action_slide_time_delta", S}, {"mode_switch", SS}, {"action", S}}},
+    {"lumi.switch.acn057", "ZNQBKG43LM", {{"state_top", SS}, {"state_bottom", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_top", SS}, {"operation_mode_bottom", SS}, {"lock_relay_top", SS}, {"lock_relay_bottom", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"click_mode", SS}, {"action_slide_time", S}, {"action_slide_speed", S}, {"action_slide_relative_displacement", S}, {"action_slide_time_delta", S}, {"mode_switch", SS}, {"action", S}}},
+    {"lumi.switch.acn058", "ZNQBKG44LM", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_top", SS}, {"operation_mode_center", SS}, {"operation_mode_bottom", SS}, {"lock_relay_top", SS}, {"lock_relay_center", SS}, {"lock_relay_bottom", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"click_mode", SS}, {"action_slide_time", S}, {"action_slide_speed", S}, {"action_slide_relative_displacement", S}, {"action_slide_time_delta", S}, {"mode_switch", SS}, {"action", S}}},
+    {"lumi.switch.acn059", "ZNQBKG45LM", {{"state_top", SS}, {"state_center", SS}, {"state_bottom", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_top", SS}, {"operation_mode_center", SS}, {"operation_mode_bottom", SS}, {"lock_relay_top", SS}, {"lock_relay_center", SS}, {"lock_relay_bottom", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"click_mode", SS}, {"action_slide_time", S}, {"action_slide_speed", S}, {"action_slide_relative_displacement", S}, {"action_slide_time_delta", S}, {"mode_switch", SS}, {"action", S}}},
+    {"lumi.switch.acn061", "WS-K01D", {{"state", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_outage_memory", SS}, {"operation_mode", SS}, {"energy", S}, {"voltage", S}, {"current", S}, {"power", S}, {"led_disabled_night", SS}, {"flip_indicator_light", SS}, {"action", S}}},
+    {"lumi.switch.agl009", "WS-K07E", {{"power", S}, {"current", S}, {"energy", S}, {"led_indicator", SS}, {"flip_indicator_light", SS}, {"state_up", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_up", SS}, {"lock_relay_up", SS}, {"multi_click_down", SS}, {"action", S}}},
+    {"lumi.switch.agl007", "WS-K05E", {{"state", SS}, {"brightness", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power", S}, {"energy", S}, {"voltage", S}, {"current", S}, {"led_indicator", SS}, {"flip_indicator_light", SS}, {"mode_switch", SS}, {"operation_mode_power", SS}, {"operation_mode_bright", SS}, {"operation_mode_dim", SS}, {"power_on_behavior", SS}, {"multi_click_power", SS}, {"multi_click_bright", SS}, {"multi_click_dim", SS}, {"phase", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"action", S}}},
+    {"lumi.switch.agl006", "WS-K04E", {{"power", S}, {"state_top", SS}, {"state_center", SS}, {"state_bottom", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_top", SS}, {"operation_mode_center", SS}, {"operation_mode_bottom", SS}, {"lock_relay_top", SS}, {"lock_relay_center", SS}, {"lock_relay_bottom", SS}, {"multi_click_wireless", SS}, {"led_disabled_night", SS}, {"flip_indicator_light", SS}, {"mode_switch", SS}, {"action", S}}},
+    {"lumi.switch.agl004", "WS-K02E", {{"power", S}, {"state_top", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_top", SS}, {"lock_relay_top", SS}, {"multi_click_wireless", SS}, {"led_disabled_night", SS}, {"flip_indicator_light", SS}, {"mode_switch", SS}, {"action", S}}},
+    {"lumi.switch.agl005", "WS-K03E", {{"power", S}, {"state_up", SS}, {"state_down", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"operation_mode_up", SS}, {"operation_mode_down", SS}, {"lock_relay_up", SS}, {"lock_relay_down", SS}, {"led_disabled_night", SS}, {"flip_indicator_light", SS}, {"mode_switch", SS}, {"action", S}}},
+};
+
+void w1_t2_exposes() {
+    std::printf("W1-T2 exposes as the z2m oracle\n");
+    for (const Switch& s : kSwitchesT2) {
+        const PreparedDefinition& d = def_for(s.zm, "LUMI");
+        if (!d.model || std::strcmp(d.model, s.model) != 0) {
+            std::printf("  %s -> %s\n", s.zm, d.model ? d.model : "none"); check(false, "W1-T2 model resolves"); continue;
+        }
+        bool per_rocker = false;
+        for (const Ex& e : s.exposes) {
+            per_rocker = per_rocker || std::strncmp(e.name, "state_", 6) == 0;
+            const Expose* x = find_expose(d, e.name);
+            if (!x || x->access != e.access) {
+                std::printf("  %s %s: %s\n", s.model, e.name, x ? "wrong access" : "missing");
+                check(false, "z2m expose present with z2m access");
+            }
+        }
+        if (per_rocker && has_expose(d, "state")) {
+            std::printf("  %s\n", s.model); check(false, "per-rocker device exposes no plain state");
+        }
+    }
+    // zigbeeModels ZHAC had filed under these definitions that z2m gives other models:
+    // lumi.switch.l0acn1 is DLKZMK12LM (single switch module, as SSM-U02), not a
+    // double-rocker WS-EUK04; lumi.dimmer.rcbac1 is ZNDDMK11LM (light strip driver),
+    // not the ZNXNKG01LM knob.
+    const PreparedDefinition& m = def_for("lumi.switch.l0acn1", "LUMI");
+    check(m.model && std::strcmp(m.model, "SSM-U02") == 0, "lumi.switch.l0acn1 (DLKZMK12LM) on the SSM-U02 module def");
+    const PreparedDefinition& k = def_for("lumi.dimmer.rcbac1", "LUMI");
+    check(k.model && std::strcmp(k.model, "ZNDDMK11LM") == 0 && has_expose(k, "state") && has_expose(k, "brightness"),
+          "lumi.dimmer.rcbac1 is ZNDDMK11LM and keeps its light");
+}
+
+// lumi_action_multistate / lumiAction: genMultistateInput presentValue (u16). The
+// decoded value must also be an action option.
+void w1_t2_actions() {
+    std::printf("W1-T2 genMultistateInput actions\n");
+    const struct { const char* zm; std::uint8_t ep; std::uint16_t raw; const char* want; } acts[] = {
+        // lumi_action_multistate, no buttonLookup.
+        {"lumi.switch.l1aeu1", 1, 1, "single"}, {"lumi.switch.n1aeu1", 1, 2, "double"},
+        {"lumi.switch.b1laus01", 1, 1, "single"},
+        // {41 left, 42 right, 51 both} and {41 top, 42 bottom, 51 both}.
+        {"lumi.switch.n2aeu1", 41, 1, "single_left"}, {"lumi.switch.n2aeu1", 51, 2, "double_both"},
+        {"lumi.switch.b2laus01", 41, 1, "single_top"}, {"lumi.switch.b2laus01", 42, 2, "double_bottom"},
+        {"lumi.switch.b2laus01", 51, 1, "single_both"},
+        // lumiAction {hold 0, single 1, double 2, release 255}, no endpoint names.
+        {"lumi.switch.rkna01", 1, 0, "hold"}, {"lumi.switch.rkna01", 1, 255, "release"},
+        {"lumi.remote.rkba01", 1, 2, "double"},
+        // lumiAction() = {single 1}.
+        {"lumi.switch.acn048", 1, 1, "single"}, {"lumi.switch.acn056", 1, 1, "single"},
+        {"lumi.switch.acn047", 1, 1, "single_l1"}, {"lumi.switch.acn047", 2, 1, "single_l2"},
+        // lumiAction {single 1, double 2}.
+        {"lumi.switch.acn061", 1, 2, "double"},
+        // {hold, single, double, release} on the device's endpoint names.
+        {"lumi.switch.acn049", 1, 0, "hold_top"}, {"lumi.switch.acn049", 2, 255, "release_bottom"},
+        {"lumi.switch.acn057", 2, 2, "double_bottom"},
+        {"lumi.switch.acn054", 2, 1, "single_center"}, {"lumi.switch.acn054", 3, 2, "double_bottom"},
+        {"lumi.switch.acn058", 3, 0, "hold_bottom"},
+        {"lumi.switch.acn055", 4, 1, "single_wireless"}, {"lumi.switch.acn059", 1, 2, "double_top"},
+        {"lumi.switch.agl006", 4, 0, "hold_wireless"}, {"lumi.switch.agl006", 2, 1, "single_center"},
+        {"lumi.switch.agl004", 1, 1, "single_top"}, {"lumi.switch.agl004", 4, 2, "double_wireless"},
+        {"lumi.switch.agl005", 1, 1, "single_up"}, {"lumi.switch.agl005", 2, 2, "double_down"},
+        {"lumi.switch.agl009", 1, 1, "single_up"}, {"lumi.switch.agl009", 4, 2, "double_down"},
+        {"lumi.switch.agl007", 1, 1, "single_power"}, {"lumi.switch.agl007", 2, 0, "hold_bright"},
+        {"lumi.switch.agl007", 3, 255, "release_dim"},
+    };
+    for (const auto& a : acts) {
+        const PreparedDefinition& d = def_for(a.zm, "LUMI");
+        Report r; r.u16(0x0055, 0x21, a.raw);
+        const DispatchResult res = dispatch(d, 0x0012, a.ep, r.span());
+        if (std::strcmp(r_action(res), a.want) != 0 || !has_option(find_expose(d, "action"), a.want)) {
+            std::printf("  %s ep %u value %u: got '%s' want '%s'\n", d.model, unsigned(a.ep), unsigned(a.raw),
+                        r_action(res), a.want);
+            check(false, "W1-T2 multistate action");
+        }
+    }
+    // Nothing outside the lookup (z2m getFromLookupByValue throws).
+    const struct { const char* zm; std::uint8_t ep; std::uint16_t raw; } none[] = {
+        {"lumi.switch.acn047", 1, 2}, {"lumi.switch.acn048", 1, 2}, {"lumi.switch.acn061", 1, 0},
+        {"lumi.switch.acn049", 1, 3},
+    };
+    for (const auto& n : none) {
+        const PreparedDefinition& d = def_for(n.zm, "LUMI");
+        Report r; r.u16(0x0055, 0x21, n.raw);
+        if (dispatch(d, 0x0012, n.ep, r.span()).merged.find("action")) {
+            std::printf("  %s ep %u value %u\n", d.model, unsigned(n.ep), unsigned(n.raw));
+            check(false, "W1-T2: no action outside z2m's lookup");
+        }
+    }
+}
+
+// lumiSlider (Z1 Pro): manuSpecificLumi 652 → action slider_*, with 561 / 562 /
+// 563 / 769 as reported.
+void w1_t2_slider() {
+    std::printf("W1-T2 Z1 Pro slider\n");
+    for (const char* zm : {"lumi.switch.acn056", "lumi.switch.acn057", "lumi.switch.acn058", "lumi.switch.acn059"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report r(0x115F);
+        r.u8(0x028C, 0x20, 4).u16(0x0231, 0x21, 120).u16(0x0232, 0x21, 300).u8(0x0233, 0x20, 25).u16(0x0301, 0x21, 40);
+        const DispatchResult res = dispatch(d, 0xFCC0, 1, r.span());
+        if (!r_str(res, "action", "slider_up") || !has_option(find_expose(d, "action"), "slider_up") ||
+            !approx(r_float(res, "action_slide_time"), 120) || !approx(r_float(res, "action_slide_speed"), 300) ||
+            !approx(r_float(res, "action_slide_relative_displacement"), 25) ||
+            !approx(r_float(res, "action_slide_time_delta"), 40)) {
+            std::printf("  %s: action '%s'\n", d.model, r_action(res)); check(false, "Z1 Pro slider");
+        }
+        Report h(0x115F); h.u8(0x028C, 0x20, 3);
+        check(r_str(dispatch(d, 0xFCC0, 1, h.span()), "action", "slider_hold"), "Z1 Pro slider_hold");
+    }
+}
+
+// Relay state per rocker endpoint (z2m endpoint map) and tz.on_off routing.
+void w1_t2_states() {
+    std::printf("W1-T2 rocker endpoints\n");
+    struct Rocker { const char* key; std::uint8_t ep; };
+    const std::initializer_list<Rocker> tcb = {{"state_top", 1}, {"state_center", 2}, {"state_bottom", 3}};
+    const struct { const char* zm; std::initializer_list<Rocker> rockers; } maps[] = {
+        {"lumi.switch.n0agl1", {{"state", 1}}}, {"lumi.switch.l0agl1", {{"state", 1}}},
+        {"lumi.switch.l0acn1", {{"state", 1}}}, {"lumi.switch.l1aeu1", {{"state", 1}}},
+        {"lumi.switch.n1aeu1", {{"state", 1}}}, {"lumi.switch.b1laus01", {{"state", 1}}},
+        {"lumi.switch.acn061", {{"state", 1}}}, {"lumi.switch.acn048", {{"state", 1}}},
+        {"lumi.switch.acn056", {{"state", 1}}}, {"lumi.light.cwacn1", {{"state", 1}}},
+        {"lumi.switch.agl007", {{"state", 1}}},
+        {"lumi.switch.n2aeu1", {{"state_left", 1}, {"state_right", 2}}},
+        {"lumi.switch.b2laus01", {{"state_top", 1}, {"state_bottom", 2}}},
+        {"lumi.relay.c2acn01", {{"state_l1", 1}, {"state_l2", 2}}},
+        {"lumi.switch.acn047", {{"state_l1", 1}, {"state_l2", 2}}},
+        {"lumi.switch.rkna01", {{"state_left", 1}, {"state_center", 2}, {"state_right", 3}}},
+        {"lumi.switch.acn049", {{"state_top", 1}, {"state_bottom", 2}}},
+        {"lumi.switch.acn057", {{"state_top", 1}, {"state_bottom", 2}}},
+        {"lumi.switch.acn054", tcb}, {"lumi.switch.acn055", tcb}, {"lumi.switch.acn058", tcb},
+        {"lumi.switch.acn059", tcb}, {"lumi.switch.agl006", tcb},
+        {"lumi.switch.agl004", {{"state_top", 1}}},
+        {"lumi.switch.agl005", {{"state_up", 1}, {"state_down", 2}}},
+        {"lumi.switch.agl009", {{"state_up", 1}}},
+    };
+    for (const auto& m : maps) {
+        const PreparedDefinition& d = def_for(m.zm, "LUMI");
+        for (const Rocker& k : m.rockers) {
+            Report r; r.u8(0x0000, 0x10, 1);
+            const bool decoded = r_bool(dispatch(d, 0x0006, k.ep, r.span()), k.key, true);
+            const Encoded e = encode(d, k.key, str("ON"));
+            const bool routed = e.ok && e.cluster == 0x0006 &&
+                                (e.endpoint == k.ep || (e.endpoint == 0 && std::strcmp(k.key, "state") == 0));
+            if (!decoded || !routed) {
+                std::printf("  %s %s @%u: decoded %d routed %d (ep %u)\n", d.model, k.key, unsigned(k.ep), decoded,
+                            routed, unsigned(e.endpoint));
+                check(false, "W1-T2 rocker state on z2m's endpoint");
+            }
+        }
+    }
+}
+
+Value num(std::uint32_t u) { Value v{}; v.type = ValueType::Uint; v.u = u; return v; }
+bool same(const Value* v, const Value& w) {
+    if (!v) return false;
+    if (w.type == ValueType::StringRef) return v->type == ValueType::StringRef && v->str && std::strcmp(v->str, w.str) == 0;
+    if (w.type == ValueType::Bool) return v->type == ValueType::Bool && v->b == w.b;
+    const float f = v->type == ValueType::Uint ? float(v->u) : v->type == ValueType::Int ? float(v->i)
+                  : v->type == ValueType::Float ? v->f : -1e9f;
+    return approx(f, float(w.u));
+}
+
+// A manuSpecificLumi setting (code 0x115F): its report from `ep` reads back as
+// `key` = `want` (from another endpoint not at all), and writing `in` sends
+// `attr` = `wire` of `type` to `ep` (0: the plain key, wherever the caller sends it).
+void setting(const char* zm, const char* key, std::uint8_t ep, std::uint16_t attr, std::uint8_t type,
+             const Value& in, std::uint32_t wire, std::uint32_t report, const Value& want) {
+    const PreparedDefinition& d = def_for(zm, "LUMI");
+    auto rep = [&](std::uint8_t from) {
+        Report r(0x115F);
+        if (type == 0x21) r.u16(attr, type, static_cast<std::uint16_t>(report));
+        else r.u8(attr, type, static_cast<std::uint8_t>(report));
+        return dispatch(d, 0xFCC0, from, r.span());
+    };
+    const bool read = same(rep(ep ? ep : 1).merged.find(key), want);
+    const bool gated = ep == 0 || !rep(ep == 1 ? 2 : 1).merged.find(key);
+    const Encoded e = encode(d, key, in);
+    const bool wrote = is_write(e, 0xFCC0, attr, type, wire, 0x115F) && e.endpoint == ep;
+    if (!read || !gated || !wrote) {
+        std::printf("  %s %s @%u: read %d gated %d write %d\n", d.model, key, unsigned(ep), read, gated, wrote);
+        check(false, "W1-T2 setting read back / written");
+    }
+}
+
+void w1_t2_settings() {
+    std::printf("W1-T2 settings\n");
+    // The settings W1-T1's switches have too, on every model whose oracle has them.
+    for (const Switch& s : kSwitchesT2) {
+        if (has(s, "power_outage_memory"))
+            setting(s.zm, "power_outage_memory", 0, 0x0201, 0x10, flag(true), 1, 1, flag(true));
+        if (has(s, "led_disabled_night"))
+            setting(s.zm, "led_disabled_night", 0, 0x0203, 0x10, flag(true), 1, 1, flag(true));
+        if (has(s, "flip_indicator_light"))
+            setting(s.zm, "flip_indicator_light", 0, 0x00F0, 0x20, str("ON"), 1, 1, flag(true));
+        if (has(s, "mode_switch"))
+            setting(s.zm, "mode_switch", 0, 0x0004, 0x21, str("quick_mode"), 1, 4, str("anti_flicker_mode"));
+        if (has(s, "click_mode"))   // lumiClickMode({attribute: 0x0286}) {fast 1, multi 2}
+            setting(s.zm, "click_mode", 0, 0x0286, 0x20, str("fast"), 1, 2, str("multi"));
+        if (has(s, "lock_relay")) setting(s.zm, "lock_relay", 0, 0x0285, 0x20, flag(true), 1, 1, flag(true));
+    }
+    // lumiLockRelay per rocker: 0x0285 on the rocker's endpoint.
+    const struct { const char* zm; const char* key; std::uint8_t ep; } locks[] = {
+        {"lumi.switch.acn049", "lock_relay_top", 1}, {"lumi.switch.acn049", "lock_relay_bottom", 2},
+        {"lumi.switch.acn057", "lock_relay_top", 1}, {"lumi.switch.acn057", "lock_relay_bottom", 2},
+        {"lumi.switch.acn054", "lock_relay_top", 1}, {"lumi.switch.acn054", "lock_relay_center", 2},
+        {"lumi.switch.acn054", "lock_relay_bottom", 3}, {"lumi.switch.acn055", "lock_relay_bottom", 3},
+        {"lumi.switch.acn058", "lock_relay_center", 2}, {"lumi.switch.acn059", "lock_relay_top", 1},
+        {"lumi.switch.agl006", "lock_relay_bottom", 3}, {"lumi.switch.agl004", "lock_relay_top", 1},
+        {"lumi.switch.agl005", "lock_relay_up", 1}, {"lumi.switch.agl005", "lock_relay_down", 2},
+        {"lumi.switch.agl009", "lock_relay_up", 1},
+    };
+    for (const auto& l : locks) setting(l.zm, l.key, l.ep, 0x0285, 0x20, flag(true), 1, 1, flag(true));
+    // lumiMultiClick: 0x0286 {true 2, false 1} on the button's endpoint.
+    const struct { const char* zm; const char* key; std::uint8_t ep; } clicks[] = {
+        {"lumi.switch.agl009", "multi_click_down", 4}, {"lumi.switch.agl004", "multi_click_wireless", 4},
+        {"lumi.switch.agl006", "multi_click_wireless", 4}, {"lumi.switch.agl007", "multi_click_power", 1},
+        {"lumi.switch.agl007", "multi_click_bright", 2}, {"lumi.switch.agl007", "multi_click_dim", 3},
+    };
+    for (const auto& c : clicks) {
+        setting(c.zm, c.key, c.ep, 0x0286, 0x20, flag(true), 2, 2, flag(true));
+        setting(c.zm, c.key, c.ep, 0x0286, 0x20, flag(false), 1, 1, flag(false));
+    }
+    // lumiLedIndicator: 0x0203, ON = 1.
+    for (const char* zm : {"lumi.switch.agl009", "lumi.switch.agl007"})
+        setting(zm, "led_indicator", 0, 0x0203, 0x10, flag(true), 1, 1, flag(true));
+    // lumi_switch_type {toggle 1, momentary 2} (z2m reads only 1 / 2 back); lumiSwitchType adds none 3.
+    for (const char* zm : {"lumi.switch.n0agl1", "lumi.switch.l0agl1"}) {
+        setting(zm, "switch_type", 0, 0x000A, 0x20, str("momentary"), 2, 1, str("toggle"));
+        Report r(0x115F); r.u8(0x000A, 0x20, 3);
+        check(!dispatch(def_for(zm, "LUMI"), 0xFCC0, 1, r.span()).merged.find("switch_type"),
+              "SSM switch_type: 3 reads back as nothing");
+    }
+    setting("lumi.switch.acn047", "switch_type", 0, 0x000A, 0x20, str("none"), 3, 3, str("none"));
+    // LLKZMK12LM: power_on_behavior {on 0, previous 1, off 2, toggle 3}, interlock 0x02D0,
+    // mode 0x0289 {power 0, pulse 1, dry 3}, pulse_length 0x00EB (u16, ms).
+    setting("lumi.switch.acn047", "power_on_behavior", 0, 0x0517, 0x20, str("toggle"), 3, 3, str("toggle"));
+    setting("lumi.switch.acn047", "interlock", 0, 0x02D0, 0x10, flag(true), 1, 1, flag(true));
+    setting("lumi.switch.acn047", "mode", 0, 0x0289, 0x20, str("pulse"), 1, 3, str("dry"));
+    setting("lumi.switch.acn047", "pulse_length", 0, 0x00EB, 0x21, num(1000), 1000, 500, num(500));
+    // ZNXNKG02LM sensitivity 0x0234 (u16) {low 720, medium 360, high 180}.
+    setting("lumi.remote.rkba01", "sensitivity", 0, 0x0234, 0x21, str("low"), 720, 180, str("high"));
+    // WS-K05E: power_on_behavior (lumiPowerOnBehavior()), phase 0x030A {forward 0, reverse 1},
+    // min_brightness 0x0515 / max_brightness 0x0516 (u8, %).
+    setting("lumi.switch.agl007", "power_on_behavior", 0, 0x0517, 0x20, str("inverted"), 3, 1, str("previous"));
+    setting("lumi.switch.agl007", "phase", 0, 0x030A, 0x20, str("reverse"), 1, 0, str("forward"));
+    setting("lumi.switch.agl007", "min_brightness", 0, 0x0515, 0x20, num(5), 5, 10, num(10));
+    setting("lumi.switch.agl007", "max_brightness", 0, 0x0516, 0x20, num(100), 100, 90, num(90));
+    // LLKZMK11LM lumi_interlock: genBinaryOutput 0xFF06 (bool), code 0x115F.
+    check(is_write(encode(def_for("lumi.relay.c2acn01", "LUMI"), "interlock", flag(true)), 0x0010, 0xFF06, 0x10, 1,
+                   0x115F),
+          "LLKZMK11LM interlock -> genBinaryOutput 0xFF06");
+}
+
+// power / energy / current, as z2m decodes them per model.
+void w1_t2_metering() {
+    std::printf("W1-T2 power / energy / current\n");
+    // lumiPower / lumi_power: genAnalogInput presentValue.
+    for (const char* zm : {"lumi.switch.n0agl1", "lumi.switch.n2aeu1", "lumi.relay.c2acn01", "lumi.switch.acn047",
+                           "lumi.switch.rkna01", "lumi.switch.acn048", "lumi.switch.acn049", "lumi.switch.acn054",
+                           "lumi.switch.acn055", "lumi.switch.acn056", "lumi.switch.acn057", "lumi.switch.acn058",
+                           "lumi.switch.acn059", "lumi.switch.acn061", "lumi.switch.agl007", "lumi.switch.agl006",
+                           "lumi.switch.agl004", "lumi.switch.agl005"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report r; r.raw(0x0055, 0x39, {0x00, 0x00, 0xBC, 0x41});   // 23.5 W
+        if (!approx(r_float(dispatch(d, 0x000C, 1, r.span()), "power"), 23.5f)) {
+            std::printf("  %s\n", d.model); check(false, "power from genAnalogInput presentValue");
+        }
+    }
+    // lumi_specific / lumiElectricityMeter: 0x00F7 tags 149 energy (LLKZMK12LM / 1000),
+    // 151 current x 0.001, 152 power.
+    for (const char* zm : {"lumi.switch.n0agl1", "lumi.switch.n1aeu1", "lumi.switch.n2aeu1", "lumi.switch.rkna01",
+                           "lumi.switch.acn047", "lumi.switch.acn048", "lumi.switch.acn049", "lumi.switch.acn054",
+                           "lumi.switch.acn055", "lumi.switch.acn056", "lumi.switch.acn057", "lumi.switch.acn058",
+                           "lumi.switch.acn059", "lumi.switch.acn061", "lumi.switch.agl007"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report r(0x115F);
+        r.raw(0x00F7, 0x41, {0x12, 0x95, 0x39, 0x00, 0x00, 0x10, 0x40, 0x97, 0x39, 0x00, 0x00, 0xF0, 0x42,
+                             0x98, 0x39, 0x00, 0x00, 0xBC, 0x41});
+        const DispatchResult res = dispatch(d, 0xFCC0, 1, r.span());
+        const float energy = std::strcmp(d.model, "LLKZMK12LM") == 0 ? 0.00225f : 2.25f;
+        if (!approx(r_float(res, "energy"), energy, 0.0001f) ||
+            (has_expose(d, "current") && !approx(r_float(res, "current"), 0.12f, 0.001f)) ||
+            !approx(r_float(res, "power"), 23.5f)) {
+            std::printf("  %s\n", d.model); check(false, "energy / current / power from the 0x00F7 heartbeat");
+        }
+    }
+    // WS-EUK03 fz.electrical_measurement: activePower x 1 (no multiplier / divisor read).
+    {
+        const PreparedDefinition& d = def_for("lumi.switch.n1aeu1", "LUMI");
+        Report r; r.u16(0x050B, 0x29, 42);
+        check(approx(r_float(dispatch(d, 0x0B04, 1, r.span()), "power"), 42), "WS-EUK03 power from activePower");
+    }
+    // WS-K07E m.electricityMeter: activePower, rmsCurrent (divisor 1), currentSummDelivered.
+    {
+        const PreparedDefinition& d = def_for("lumi.switch.agl009", "LUMI");
+        Report p; p.u16(0x050B, 0x29, 42).u16(0x0508, 0x21, 3);
+        const DispatchResult rp = dispatch(d, 0x0B04, 1, p.span());
+        Report e; e.raw(0x0000, 0x25, {0x0A, 0x00, 0x00, 0x00, 0x00, 0x00});
+        check(approx(r_float(rp, "power"), 42) && approx(r_float(rp, "current"), 3) &&
+                  approx(r_float(dispatch(d, 0x0702, 1, e.span()), "energy"), 10),
+              "WS-K07E power / current / energy from the standard clusters");
+    }
+    // LLKZMK11LM lumi_basic: MI struct (0xFF01) tags 149 energy, 150 voltage x 0.1,
+    // 151 current as is, 152 power.
+    {
+        const PreparedDefinition& d = def_for("lumi.relay.c2acn01", "LUMI");
+        Report r;
+        r.raw(0xFF01, 0x42, {0x14, 0x95, 0x39, 0x00, 0x00, 0xC0, 0x3F, 0x96, 0x21, 0x01, 0x09, 0x97, 0x21, 0x03, 0x00,
+                             0x98, 0x39, 0x00, 0x00, 0xBC, 0x41});
+        const DispatchResult res = dispatch(d, 0x0000, 1, r.span());
+        check(approx(r_float(res, "energy"), 1.5f) && approx(r_float(res, "voltage"), 230.5f) &&
+                  approx(r_float(res, "current"), 3) && approx(r_float(res, "power"), 23.5f),
+              "LLKZMK11LM energy / voltage / current / power from the MI struct");
+    }
+    // SSM-U01 fz.device_temperature: genDeviceTempCfg currentTemperature (°C), which
+    // its configure reports.
+    {
+        Report r; r.u16(0x0000, 0x29, 31);
+        check(approx(r_float(dispatch(def_for("lumi.switch.n0agl1", "LUMI"), 0x0002, 1, r.span()), "device_temperature"),
+                     31),
+              "SSM-U01 device_temperature from genDeviceTempCfg");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -562,6 +920,13 @@ int main() {
     w1_t1_states();
     w1_t1_settings();
     w1_t1_metering();
+    // W1-T2: Aqara/Xiaomi switches and relays (SSM-U*, WS-*, ZNQBKG38-45LM, ZNXNKG*, LLKZMK*, ZNTGMK12LM).
+    w1_t2_exposes();
+    w1_t2_actions();
+    w1_t2_slider();
+    w1_t2_states();
+    w1_t2_settings();
+    w1_t2_metering();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

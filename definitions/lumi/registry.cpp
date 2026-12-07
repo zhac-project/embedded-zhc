@@ -255,6 +255,7 @@ extern const PreparedDefinition kDefZNQPKG01LM;
 extern const PreparedDefinition kDefZNWXKG01LM;
 extern const PreparedDefinition kDefZNXJKG01LM;
 extern const PreparedDefinition kDefZNXNKG01LM;
+extern const PreparedDefinition kDefZNDDMK11LM;
 extern const PreparedDefinition kDefZNXNKG02LM;
 extern const PreparedDefinition kDefZNXNKG03LM;
 extern const PreparedDefinition kDefZNXNKG04LM;
@@ -444,6 +445,7 @@ extern const PreparedDefinition* const kLumiRegistry[] = {
     &kDefZNWXKG01LM,
     &kDefZNXJKG01LM,
     &kDefZNXNKG01LM,
+    &kDefZNDDMK11LM,
     &kDefZNXNKG02LM,
     &kDefZNXNKG03LM,
     &kDefZNXNKG04LM,

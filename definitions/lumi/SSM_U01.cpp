@@ -1,7 +1,12 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Aqara SSM-U01 smart module (1-ch, neutral).
-// z2m-source: lumi.ts #SSM-U01 (lumi.switch.n0acn2).
+// z2m-source: lumi.ts #SSM-U01 (lumi.switch.n0agl1)
+// z2m-source: lumi.ts #DLKZMK11LM (lumi.switch.n0acn2: the CN twin, same converters)
+// power from genAnalogInput (lumi_power), energy / voltage / current from the
+// 0x00F7 heartbeat (lumi_specific), device_temperature also from genDeviceTempCfg
+// (fz.device_temperature), switch_type (0xFCC0 0x000A) and power_outage_memory
+// written and read back.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -9,8 +14,15 @@ namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state"}}; static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,1}; };
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
-    static constexpr std::array<const FzConverter*, 1> fz{{
+    static constexpr std::array<const FzConverter*, 5> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
+        &::zhc::lumi::kFzLumiPowerAnalog,       // lumi_power
+        &::zhc::generic::kFzDeviceTemperature,  // fz.device_temperature
+        &::zhc::lumi::kFzLumiSettings,          // power_outage_memory read-back
+        &::zhc::lumi::kFzLumiSettingRead,       // switch_type read-back
+    }};
+    static constexpr std::array<const TzConverter*, 1> tz{{
+        &::zhc::lumi::kTzLumiSwitchType,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiOnOff<E, X>;
@@ -23,6 +35,11 @@ constexpr Expose kAutoExposes[] = {
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::lumi::kLumiExposeEnergy,
+    ::zhc::lumi::kLumiExposePower,
+    ::zhc::lumi::kLumiExposeCurrent,
+    ::zhc::lumi::kLumiExposePowerOutageMemory,
+    ::zhc::lumi::kLumiExposeSwitchType,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -54,5 +71,7 @@ extern const PreparedDefinition kDefSSMU01{
     // z2m reporting.onOff + reporting.deviceTemperature.
     .reports=::zhc::lumi::kReportsLumiOnOffDevTemp,
     .reports_count=::zhc::lumi::kReportsLumiOnOffDevTempCount,
+    // z2m m.forcePowerSource({powerSource: "Mains (single phase)"}).
+    .power_source_override=0x01,
 };
 }

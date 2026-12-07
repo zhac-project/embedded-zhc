@@ -46,7 +46,7 @@ struct ArenaKeysScope {
 
 bool fz_lumi_basic(const DecodedMessage& msg,
                     const FzConverter& self,
-                    const PreparedDefinition&,
+                    const PreparedDefinition& def,
                     RuntimeContext&,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     // Xiaomi packs everything into attr 0xFF01 (= "65281" decimal key
@@ -77,6 +77,29 @@ bool fz_lumi_basic(const DecodedMessage& msg,
             else if (opts->tag100_key && std::strcmp(kv.key, "100") == 0) key = opts->tag100_key;
             if (key) {
                 out.put(key, kv.value);
+                emitted_anything = true;
+                continue;
+            }
+            // z2m numericAttributes2Payload cases 150 / 151 / 152.
+            const bool num = kv.value.type == ValueType::Uint || kv.value.type == ValueType::Int ||
+                             kv.value.type == ValueType::Float;
+            const char* mkey = !opts->meter || !num           ? nullptr
+                             : std::strcmp(kv.key, "150") == 0 ? "voltage"
+                             : std::strcmp(kv.key, "151") == 0 ? "current"
+                             : std::strcmp(kv.key, "152") == 0 ? "power" : nullptr;
+            if (mkey) {
+                const bool raw_current = def.model && std::strcmp(def.model, "LLKZMK11LM") == 0;
+                const double scale = mkey[0] == 'v' ? 0.1 : (mkey[0] == 'c' && !raw_current) ? 0.001 : 1.0;
+                Value o = kv.value;
+                if (scale != 1.0) {
+                    const double d = kv.value.type == ValueType::Uint ? static_cast<double>(kv.value.u)
+                                   : kv.value.type == ValueType::Int  ? static_cast<double>(kv.value.i)
+                                                                      : static_cast<double>(kv.value.f);
+                    o = Value{};
+                    o.type = ValueType::Float;
+                    o.f = static_cast<float>(d * scale);
+                }
+                out.put(mkey, o);
                 emitted_anything = true;
                 continue;
             }
@@ -154,6 +177,25 @@ extern const FzConverter kFzLumiBasicEnergy{
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_lumi_basic },
     .user_config       = &kLumiBasicEnergyOpts,
+};
+
+namespace {
+constexpr LumiBasicOpts kLumiBasicMeterOpts{ .energy = true, .tag100_key = nullptr, .meter = true };
+}  // namespace
+
+extern const FzConverter kFzLumiBasicMeter{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genBasic",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_lumi_basic },
+    .user_config       = &kLumiBasicMeterOpts,
 };
 
 // ── Multistate action mapper ────────────────────────────────────────
@@ -357,6 +399,69 @@ extern const FzConverter kFzLumiSwitchActionLCR   = lumi_switch_action_converter
 extern const FzConverter kFzLumiSwitchActionT1    = lumi_switch_action_converter(&kMapT1);
 extern const FzConverter kFzLumiSwitchActionT1LR  = lumi_switch_action_converter(&kMapT1LR);
 extern const FzConverter kFzLumiSwitchActionT1LCR = lumi_switch_action_converter(&kMapT1LCR);
+
+// z2m lumiAction (see the header).
+namespace {
+constexpr LumiActionEntry kHSDREntries[] = {{0, "hold"}, {1, "single"}, {2, "double"}, {255, "release"}};
+constexpr LumiActionEntry kSingleEntries[] = {{1, "single"}};
+}  // namespace
+extern const LumiActionMap kLumiActionsHSDR{kHSDREntries, sizeof(kHSDREntries) / sizeof(kHSDREntries[0])};
+extern const LumiActionMap kLumiActionsSingle{kSingleEntries, sizeof(kSingleEntries) / sizeof(kSingleEntries[0])};
+namespace {
+constexpr LumiButton kButtonsTB41[] = {{41, "top"}, {42, "bottom"}, {51, "both"}};
+constexpr LumiButton kButtonsTCBW[] = {{1, "top"}, {2, "center"}, {3, "bottom"}, {4, "wireless"}};
+constexpr LumiButton kButtonsTCB[]  = {{1, "top"}, {2, "center"}, {3, "bottom"}};
+constexpr LumiButton kButtonsTB[]   = {{1, "top"}, {2, "bottom"}};
+constexpr LumiButtons kMapTB41{kButtonsTB41, sizeof(kButtonsTB41) / sizeof(kButtonsTB41[0])};
+constexpr LumiButtons kMapHSDR{nullptr, 0, &kLumiActionsHSDR};
+constexpr LumiButtons kMapSingle{nullptr, 0, &kLumiActionsSingle};
+constexpr LumiButtons kMapHSDRTB{kButtonsTB, sizeof(kButtonsTB) / sizeof(kButtonsTB[0]), &kLumiActionsHSDR};
+constexpr LumiButtons kMapHSDRTCB{kButtonsTCB, sizeof(kButtonsTCB) / sizeof(kButtonsTCB[0]), &kLumiActionsHSDR};
+constexpr LumiButtons kMapHSDRTCBW{kButtonsTCBW, sizeof(kButtonsTCBW) / sizeof(kButtonsTCBW[0]), &kLumiActionsHSDR};
+}  // namespace
+extern const FzConverter kFzLumiSwitchActionTB                    = lumi_switch_action_converter(&kMapTB41);
+extern const FzConverter kFzLumiActionHSDR                        = lumi_switch_action_converter(&kMapHSDR);
+extern const FzConverter kFzLumiActionSingle                      = lumi_switch_action_converter(&kMapSingle);
+extern const FzConverter kFzLumiActionHSDRTopBottom               = lumi_switch_action_converter(&kMapHSDRTB);
+extern const FzConverter kFzLumiActionHSDRTopCenterBottom         = lumi_switch_action_converter(&kMapHSDRTCB);
+extern const FzConverter kFzLumiActionHSDRTopCenterBottomWireless = lumi_switch_action_converter(&kMapHSDRTCBW);
+
+// z2m lumiSlider (see the header).
+namespace {
+bool fz_lumi_slider(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* a = msg.payload.find("652");
+    if (!a) return false;
+    if (a->type == ValueType::Uint && a->u >= 1 &&
+        a->u <= sizeof(kLumiSliderActions) / sizeof(kLumiSliderActions[0])) {
+        Value s{};
+        s.type = ValueType::StringRef;
+        s.str  = kLumiSliderActions[a->u - 1];
+        out.put("action", s);
+    }
+    const std::pair<const char*, const char*> figures[] = {
+        {"561", "action_slide_time"}, {"562", "action_slide_speed"},
+        {"563", "action_slide_relative_displacement"}, {"769", "action_slide_time_delta"}};
+    for (const auto& [attr, key] : figures)
+        if (const Value* v = msg.payload.find(attr)) out.put(key, *v);
+    return out.count != 0;
+}
+}  // namespace
+
+extern const FzConverter kFzLumiSlider{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "manuSpecificLumi",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_lumi_slider },
+    .user_config       = nullptr,
+};
 
 // z2m lumi_action, wall-switch branch (see the header).
 namespace {
@@ -1027,7 +1132,116 @@ ZHC_LUMI_STATE_TZ(kTzLumiStateRight,  "state_right",  2)
 ZHC_LUMI_STATE_TZ(kTzLumiStateLeft2,  "state_left",   2)
 ZHC_LUMI_STATE_TZ(kTzLumiStateCenter, "state_center", 2)
 ZHC_LUMI_STATE_TZ(kTzLumiStateRight3, "state_right",  3)
+ZHC_LUMI_STATE_TZ(kTzLumiStateBottom3, "state_bottom", 3)
+ZHC_LUMI_STATE_TZ(kTzLumiStateUp,     "state_up",     1)
+ZHC_LUMI_STATE_TZ(kTzLumiStateDown,   "state_down",   2)
+ZHC_LUMI_STATE_TZ(kTzLumiStateL1,     "state_l1",     1)
+ZHC_LUMI_STATE_TZ(kTzLumiStateL2,     "state_l2",     2)
 #undef ZHC_LUMI_STATE_TZ
+
+// ── manuSpecificLumi settings (LumiSetting, see the header) ─────────
+
+bool tz_lumi_setting(std::string_view key, const Value& input, const TzConverter& self,
+                     const PreparedDefinition& def, RuntimeContext& ctx,
+                     std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    const auto* s = static_cast<const LumiSetting*>(self.user_config);
+    if (!s) return false;
+    Value v = input;
+    if (s->kind == LumiSettingKind::Binary) {
+        bool b = false;
+        if (input.type == ValueType::Bool) b = input.b;
+        else if (input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "ON") == 0) b = true;
+        else if (input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "OFF") == 0) b = false;
+        else return false;
+        v = Value{};
+        v.type = ValueType::Uint;
+        v.u = b ? s->on : s->off;
+    } else if (s->kind == LumiSettingKind::Enum && input.type != ValueType::StringRef) {
+        return false;
+    }
+    const ::zhc::generic::ZclWriteSpec spec{nullptr, s->attr_id, s->attr_type, 0x115F, s->lookup, s->lookup_count};
+    TzConverter t = self;
+    t.user_config = &spec;
+    return ::zhc::generic::tz_zcl_write_attr(key, v, t, def, ctx, out_frame, out_size);
+}
+
+namespace {
+bool fz_lumi_setting_read(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition& def,
+                          RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    for (std::uint8_t i = 0; i < def.to_zigbee_count; ++i) {
+        const TzConverter* t = def.to_zigbee[i];
+        if (!t || t->fn != &tz_lumi_setting || !t->user_config) continue;
+        if (t->endpoint && t->endpoint != msg.src_endpoint) continue;
+        const auto* s = static_cast<const LumiSetting*>(t->user_config);
+        char id[8];
+        std::snprintf(id, sizeof(id), "%u", static_cast<unsigned>(s->attr_id));
+        const Value* v = msg.payload.find(id);
+        if (!v) continue;
+        if (s->kind == LumiSettingKind::Numeric) {
+            out.put(t->key, *v);
+            any = true;
+            continue;
+        }
+        std::uint64_t n = 0;
+        if (v->type == ValueType::Bool)      n = v->b ? 1 : 0;   // herdsman reads 0x10 as a number
+        else if (v->type == ValueType::Uint) n = v->u;
+        else continue;
+        Value o{};
+        if (s->kind == LumiSettingKind::Binary) {
+            o.type = ValueType::Bool;
+            o.b    = n == s->on;
+        } else if (s->kind == LumiSettingKind::Enum) {
+            const char* label = nullptr;
+            for (std::uint8_t k = 0; k < s->lookup_count && !label; ++k)
+                if (s->lookup[k].value == n) label = s->lookup[k].label;
+            if (!label) continue;
+            o.type = ValueType::StringRef;
+            o.str  = label;
+        }
+        out.put(t->key, o);
+        any = true;
+    }
+    return any;
+}
+
+constexpr ::zhc::generic::ZclWriteLookup kClickModeLut[] = {{"fast", 1}, {"multi", 2}};
+constexpr ::zhc::generic::ZclWriteLookup kSwitchTypeLut[] = {{"toggle", 1}, {"momentary", 2}};
+}  // namespace
+
+extern const FzConverter kFzLumiSettingRead{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "manuSpecificLumi",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_lumi_setting_read },
+    .user_config       = nullptr,
+};
+
+extern const LumiSetting kLumiSettingLockRelay{0x0285, 0x20, LumiSettingKind::Binary};
+extern const TzConverter kTzLumiLockRelay        = lumi_setting_tz("lock_relay", &kLumiSettingLockRelay);
+extern const TzConverter kTzLumiLockRelayTop     = lumi_setting_tz("lock_relay_top", &kLumiSettingLockRelay, 1);
+extern const TzConverter kTzLumiLockRelayCenter  = lumi_setting_tz("lock_relay_center", &kLumiSettingLockRelay, 2);
+extern const TzConverter kTzLumiLockRelayBottom2 = lumi_setting_tz("lock_relay_bottom", &kLumiSettingLockRelay, 2);
+extern const TzConverter kTzLumiLockRelayBottom3 = lumi_setting_tz("lock_relay_bottom", &kLumiSettingLockRelay, 3);
+extern const TzConverter kTzLumiLockRelayUp      = lumi_setting_tz("lock_relay_up", &kLumiSettingLockRelay, 1);
+extern const TzConverter kTzLumiLockRelayDown    = lumi_setting_tz("lock_relay_down", &kLumiSettingLockRelay, 2);
+extern const LumiSetting kLumiSettingClickMode{0x0286, 0x20, LumiSettingKind::Enum, 1, 0, kClickModeLut,
+                                               sizeof(kClickModeLut) / sizeof(kClickModeLut[0])};
+extern const TzConverter kTzLumiClickMode = lumi_setting_tz("click_mode", &kLumiSettingClickMode);
+extern const LumiSetting kLumiSettingMultiClick{0x0286, 0x20, LumiSettingKind::Binary, 2, 1};
+extern const TzConverter kTzLumiMultiClickWireless = lumi_setting_tz("multi_click_wireless", &kLumiSettingMultiClick, 4);
+extern const LumiSetting kLumiSettingLedIndicator{0x0203, 0x10, LumiSettingKind::Binary};
+extern const TzConverter kTzLumiLedIndicator = lumi_setting_tz("led_indicator", &kLumiSettingLedIndicator);
+extern const LumiSetting kLumiSettingSwitchType{0x000A, 0x20, LumiSettingKind::Enum, 1, 0, kSwitchTypeLut,
+                                                sizeof(kSwitchTypeLut) / sizeof(kSwitchTypeLut[0])};
+extern const TzConverter kTzLumiSwitchType = lumi_setting_tz("switch_type", &kLumiSettingSwitchType);
 
 // ── Aqara's own requests: "may I reset?" and "leave" ────────────────
 //

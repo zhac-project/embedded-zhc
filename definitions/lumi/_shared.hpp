@@ -6,8 +6,15 @@
 // pulls from this header should carry a `// Tier 2: uses shared lumi
 // converters` comment and a `// z2m-source:` provenance line.
 
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string_view>
+
 #include "zhc/runtime/definition.hpp"
 #include "zhc/types.hpp"
+
+namespace zhc::generic { struct ZclWriteLookup; }
 
 namespace zhc::lumi {
 
@@ -35,12 +42,17 @@ extern const FzConverter kFzLumiBasic;
 //   energy     — tag 0x95 (149) → "energy" (raw, as z2m; u32 or float)
 //   tag100_key — tag 0x64 (100) → this key (raw). The meaning of tag 100
 //                is per model in z2m (state / smoke_density / temp …).
+//   meter      — tags 150 voltage x 0.1, 151 current x 0.001 (LLKZMK11LM as
+//                is) and 152 power, as z2m numericAttributes2Payload.
 struct LumiBasicOpts {
     bool        energy;
     const char* tag100_key;
+    bool        meter = false;
 };
 // Wall switches with an MI-struct energy counter (QBKG11LM).
 extern const FzConverter kFzLumiBasicEnergy;
+// The MI-struct electricity meter: energy + the meter tags (LLKZMK11LM lumi_basic).
+extern const FzConverter kFzLumiBasicMeter;
 
 // Decode a `genMultistateInput` 0x0055 presentValue report into an
 // `action` string. The raw→label map is supplied per device via the
@@ -340,6 +352,11 @@ extern const TzConverter kTzLumiStateRight;    // state_right  @2
 extern const TzConverter kTzLumiStateLeft2;    // state_left   @2 (QBKG03LM / QBKG22LM)
 extern const TzConverter kTzLumiStateCenter;   // state_center @2
 extern const TzConverter kTzLumiStateRight3;   // state_right  @3
+extern const TzConverter kTzLumiStateBottom3;  // state_bottom @3 (top / center / bottom)
+extern const TzConverter kTzLumiStateUp;       // state_up     @1
+extern const TzConverter kTzLumiStateDown;     // state_down   @2
+extern const TzConverter kTzLumiStateL1;       // state_l1     @1
+extern const TzConverter kTzLumiStateL2;       // state_l2     @2
 
 // z2m lumi_action_multistate on a wall switch: genMultistateInput presentValue
 // through actionLookup {0 hold, 1 single, 2 double, 3 triple, 255 release},
@@ -447,6 +464,110 @@ inline constexpr Expose kLumiExposeEnergy{
     "energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0};
 inline constexpr Expose kLumiExposeCurrent{
     "current", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current", nullptr, 0};
+
+// z2m lumiAction (modernExtend actionEnumLookup on genMultistateInput): the
+// lookup {hold 0, single 1, double 2, release 255} most of them pass, and the
+// default {single 1}. `${action}_${endpoint name}` where the extend names the
+// endpoints; nothing from an endpoint it does not name, or outside the lookup.
+extern const LumiActionMap kLumiActionsHSDR;
+extern const LumiActionMap kLumiActionsSingle;
+extern const FzConverter kFzLumiActionHSDR;              // no endpoint names
+extern const FzConverter kFzLumiActionSingle;            // {single 1}, no endpoint names
+extern const FzConverter kFzLumiActionHSDRTopBottom;     // {1 top, 2 bottom}
+extern const FzConverter kFzLumiActionHSDRTopCenterBottom;           // {1 top, 2 center, 3 bottom}
+extern const FzConverter kFzLumiActionHSDRTopCenterBottomWireless;   // + {4 wireless}
+// lumi_action_multistate buttonLookup {41 top, 42 bottom, 51 both} (WS-USC02 / WS-USC04).
+extern const FzConverter kFzLumiSwitchActionTB;
+
+// z2m lumiSlider (Z1 Pro): manuSpecificLumi 652 (0x028C) → action {1 slider_single,
+// 2 slider_double, 3 slider_hold, 4 slider_up, 5 slider_down}, with 561
+// action_slide_time, 562 action_slide_speed, 563 action_slide_relative_displacement
+// and 769 action_slide_time_delta as reported.
+extern const FzConverter kFzLumiSlider;
+inline constexpr const char* kLumiSliderActions[] = {
+    "slider_single", "slider_double", "slider_hold", "slider_up", "slider_down"};
+
+// ── manuSpecificLumi settings (modernExtend binary / enumLookup / numeric) ──
+//
+// One setting of z2m's lumi extends (lumiLockRelay, lumiClickMode, lumiMultiClick,
+// lumiSwitchType, ...) or a model's own m.binary / m.enumLookup / m.numeric on
+// manuSpecificLumi, code 0x115F. tz_lumi_setting writes it under the converter's
+// key, to the converter's endpoint; kFzLumiSettingRead publishes a report of it
+// under the key of every writer the definition has for it — a writer with an
+// endpoint only from that endpoint (z2m `endpointName`), the others from any.
+//   Binary:  raw `on` reads true, anything else false (z2m `value === valueOn[1]`);
+//            true / "ON" writes `on`, false / "OFF" writes `off`.
+//   Enum:    by `lookup`; a value it does not name reads as nothing.
+//   Numeric: as reported / as given.
+enum class LumiSettingKind : std::uint8_t { Binary, Enum, Numeric };
+struct LumiSetting {
+    std::uint16_t   attr_id;
+    std::uint8_t    attr_type;
+    LumiSettingKind kind;
+    std::uint32_t   on  = 1;
+    std::uint32_t   off = 0;
+    const ::zhc::generic::ZclWriteLookup* lookup = nullptr;
+    std::uint8_t    lookup_count = 0;
+};
+bool tz_lumi_setting(std::string_view key, const Value& input, const TzConverter& self,
+                     const PreparedDefinition& def, RuntimeContext& ctx,
+                     std::span<std::uint8_t> out_frame, std::size_t& out_size);
+constexpr TzConverter lumi_setting_tz(const char* key, const LumiSetting* s, std::uint8_t endpoint = 0) {
+    return TzConverter{
+        .key         = key,
+        .cluster     = "manuSpecificLumi",
+        .cluster_id  = 0xFCC0,
+        .command_id  = 0x02,
+        .fn          = &tz_lumi_setting,
+        .user_config = s,
+        .endpoint    = endpoint,
+    };
+}
+extern const FzConverter kFzLumiSettingRead;
+
+// lumiLockRelay: 0x0285 u8 {true 1, false 0}; per rocker with the rocker's endpoint.
+extern const LumiSetting kLumiSettingLockRelay;
+extern const TzConverter kTzLumiLockRelay;          // lock_relay        (any endpoint)
+extern const TzConverter kTzLumiLockRelayTop;       // lock_relay_top    @1
+extern const TzConverter kTzLumiLockRelayCenter;    // lock_relay_center @2
+extern const TzConverter kTzLumiLockRelayBottom2;   // lock_relay_bottom @2
+extern const TzConverter kTzLumiLockRelayBottom3;   // lock_relay_bottom @3
+extern const TzConverter kTzLumiLockRelayUp;        // lock_relay_up     @1
+extern const TzConverter kTzLumiLockRelayDown;      // lock_relay_down   @2
+// lumiClickMode({attribute: {ID: 0x0286, type: 0x20}}) (Z1): {fast 1, multi 2}.
+extern const LumiSetting kLumiSettingClickMode;
+extern const TzConverter kTzLumiClickMode;
+inline constexpr const char* kLumiClickModeValues[] = {"fast", "multi"};
+// lumiMultiClick: 0x0286 u8 {true 2, false 1}, on the button's endpoint.
+extern const LumiSetting kLumiSettingMultiClick;
+extern const TzConverter kTzLumiMultiClickWireless; // multi_click_wireless @4
+// lumiLedIndicator: 0x0203 bool {ON 1, OFF 0} (the H2 switches; a Bool here).
+extern const LumiSetting kLumiSettingLedIndicator;
+extern const TzConverter kTzLumiLedIndicator;
+// lumi_switch_type (SSM-U01 / SSM-U02): 0x000A u8 {toggle 1, momentary 2}.
+extern const LumiSetting kLumiSettingSwitchType;
+extern const TzConverter kTzLumiSwitchType;
+inline constexpr const char* kLumiSwitchTypeValues[] = {"toggle", "momentary"};
+
+// Exposes of the settings above, as z2m names and describes them.
+inline constexpr Expose kLumiExposeClickMode{
+    "click_mode", ExposeType::Enum, Access::StateSet, nullptr,
+    "Click mode for wireless button. fast: only supports single click but allows faster response time."
+    "multi: supports multiple types of clicks but is slower, because it awaits multiple clicks.",
+    kLumiClickModeValues, sizeof(kLumiClickModeValues) / sizeof(kLumiClickModeValues[0]), ExposeCategory::Config};
+inline constexpr Expose kLumiExposeLedIndicator{
+    "led_indicator", ExposeType::Binary, Access::StateSet, nullptr, "LED indicator", nullptr, 0,
+    ExposeCategory::Config};
+inline constexpr Expose kLumiExposeSwitchType{
+    "switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Wall switch type", kLumiSwitchTypeValues,
+    sizeof(kLumiSwitchTypeValues) / sizeof(kLumiSwitchTypeValues[0])};
+// The Z1 Pro slider figures (lumiSlider).
+#define ZHC_LUMI_SLIDER_EXPOSES \
+    {"action_slide_time", ExposeType::Numeric, Access::State, "ms", nullptr, nullptr, 0, ExposeCategory::Diagnostic}, \
+    {"action_slide_speed", ExposeType::Numeric, Access::State, "mm/s", nullptr, nullptr, 0, ExposeCategory::Diagnostic}, \
+    {"action_slide_relative_displacement", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0, \
+     ExposeCategory::Diagnostic}, \
+    {"action_slide_time_delta", ExposeType::Numeric, Access::State, "ms", nullptr, nullptr, 0, ExposeCategory::Diagnostic}
 
 // z2m lumiKnobRotation: manuSpecificLumi 570 (0x023A) → action start_rotating /
 // rotation / stop_rotating (low 7 bits 1 / 2 / 3), the figures 558 angle,
