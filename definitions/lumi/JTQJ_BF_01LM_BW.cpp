@@ -33,7 +33,7 @@ constexpr FzConverter kFzGasDensity{
     .user_config       = &kBasicOpts,
 };
 // z2m lumi_gas_sensitivity: the value as text "0x020<n>…", n = 1 low, 2 medium, 3 high.
-// A char string is read as sent; a number as z2m would print it, 0x%08x.
+// A character string only; a number throws in z2m, so nothing is published.
 bool fz_gas_sensitivity(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const Value* v = msg.payload.find("65520");   // 0xFFF0

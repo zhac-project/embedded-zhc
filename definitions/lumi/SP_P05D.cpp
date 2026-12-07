@@ -6,13 +6,15 @@
 // lumiIndicatorLight's on/off (0x0203) as `state_led` and its brightness
 // (`brightness_led`), led_color_mode (0x02DF), lumiOverloadProtection (0x020B) and
 // led_max_power / led_max_energy (0x02E0 / 0x02E1), single floats read back through
-// kFzLumiSettingRead. Before this file both plugs fell through the substring pass onto
-// ZNCZ02LM ("lumi.plug").
-// Not ported: color_led (z2m clamps the colour into the indicator's gamut before
-// tz.light_color), identify.
+// kFzLumiSettingRead, and the indicator's colour (`color_x_led` / `color_y_led`, z2m
+// color_led), clamped into its gamut before moveToColor. Before this file both plugs fell
+// through the substring pass onto ZNCZ02LM ("lumi.plug").
+// Not ported: identify.
 // z2m-source: lumi.ts #SP-P05D, #SP-P06D.
 #include <algorithm>
 #include <cmath>
+#include <string_view>
+#include <utility>
 
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
@@ -98,6 +100,86 @@ constexpr TzConverter kTzLedBrightness{
     .fn = &tz_led_brightness, .user_config = nullptr,
 };
 
+// lumiIndicatorLight's colour (fz.color_colortemp with multiEndpoint, endpoint "led" = 1):
+// currentX / currentY as color_x_led / color_y_led, raw / 65535 as kFzColor publishes them.
+bool fz_led_color(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    for (const auto& [attr, key] : {std::pair{"3", "color_x_led"}, std::pair{"4", "color_y_led"}}) {
+        const Value* v = msg.payload.find(attr);
+        if (!v || v->type != ValueType::Uint || v->u > 0xFFFF) continue;
+        Value o{};
+        o.type = ValueType::Float;
+        o.f = static_cast<float>(v->u) / 65535.0f;
+        any = out.put(key, o) || any;
+    }
+    return any;
+}
+// z2m clampToIndicatorGamut: the indicator stays dark outside its gamut (sRGB primaries),
+// so a colour outside it goes to the closest point of an edge it is outside of, each
+// coordinate precisionRound(…, 4).
+void clamp_to_indicator_gamut(double& x, double& y) {
+    static constexpr double kGamut[][2] = {{0.64, 0.33}, {0.3, 0.6}, {0.15, 0.06}};
+    constexpr std::size_t kN = sizeof(kGamut) / sizeof(kGamut[0]);
+    double bx = x, by = y, best = HUGE_VAL;
+    for (std::size_t i = 0; i < kN; ++i) {
+        const double* p = kGamut[i];
+        const double* q = kGamut[(i + 1) % kN];
+        const double dx = q[0] - p[0], dy = q[1] - p[1];
+        if (dx * (y - p[1]) - dy * (x - p[0]) >= 0) continue;
+        const double t = std::clamp(((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy), 0.0, 1.0);
+        const double cx = std::round((p[0] + t * dx) * 1e4) / 1e4;
+        const double cy = std::round((p[1] + t * dy) * 1e4) / 1e4;
+        const double d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+        if (d < best) { bx = cx; by = cy; best = d; }
+    }
+    x = bx;
+    y = by;
+}
+// Its colour write (z2m tz.light_color on "led"): color_x_led / color_y_led / color_xy_led /
+// color_hex_led, read as the generic colour writer reads them without `_led`, then
+// clamped and sent as moveToColor on endpoint 1.
+bool tz_led_color(std::string_view key, const Value& input, const TzConverter& self, const PreparedDefinition& def,
+                  RuntimeContext& ctx, std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    constexpr std::string_view kSuffix = "_led";
+    if (!key.ends_with(kSuffix)) return false;
+    const std::string_view base = key.substr(0, key.size() - kSuffix.size());
+    if (base != "color_x" && base != "color_y" && base != "color_xy" && base != "color_hex") return false;
+    if (!::zhc::generic::tz_color(base, input, self, def, ctx, out_frame, out_size)) return false;
+    // [fc, tsn, 0x07, x lo, x hi, y lo, y hi, transition lo, hi]
+    if (out_size != 9 || out_frame[2] != 0x07) { out_size = 0; return false; }
+    double x = (out_frame[3] | (out_frame[4] << 8)) / 65535.0;
+    double y = (out_frame[5] | (out_frame[6] << 8)) / 65535.0;
+    const double x0 = x, y0 = y;
+    clamp_to_indicator_gamut(x, y);
+    if (x == x0 && y == y0) return true;   // inside: sent as given
+    const auto ux = static_cast<std::uint16_t>(std::lround(x * 65535.0));
+    const auto uy = static_cast<std::uint16_t>(std::lround(y * 65535.0));
+    out_frame[3] = static_cast<std::uint8_t>(ux & 0xFF);
+    out_frame[4] = static_cast<std::uint8_t>(ux >> 8);
+    out_frame[5] = static_cast<std::uint8_t>(uy & 0xFF);
+    out_frame[6] = static_cast<std::uint8_t>(uy >> 8);
+    return true;
+}
+constexpr FzConverter kFzLedColor{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "lightingColorCtrl",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = &fz_led_color },
+    .user_config       = nullptr,
+};
+constexpr TzConverter kTzLedColor{
+    .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300, .command_id = 0x07,
+    .fn = &tz_led_color, .user_config = nullptr, .endpoint = 1,
+};
+
 const FzConverter* const kFz_SP_P05D[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzElectricalMeasurement,
@@ -107,6 +189,7 @@ const FzConverter* const kFz_SP_P05D[] = {
     &::zhc::lumi::kFzLumiSettingRead,   // overload_protection, led_max_power / _energy
     &kFzSettings,
     &kFzLedBrightness,
+    &kFzLedColor,
 };
 const TzConverter* const kTz_SP_P05D[] = {
     &::zhc::generic::kTzOnOff,
@@ -120,6 +203,7 @@ const TzConverter* const kTz_SP_P05D[] = {
     &kTzLedMaxPower,
     &kTzLedMaxEnergy,
     &kTzLedBrightness,
+    &kTzLedColor,   // wildcard key (color_*_led): last
 };
 
 constexpr const char* kModels_SP_P05D[] = { "lumi.plug.aeu005" };
@@ -140,6 +224,10 @@ constexpr Expose kExposes_SP_P05D[] = {
     {"state_led", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the indicator light", nullptr, 0},
     {"brightness_led", ExposeType::Numeric, Access::StateSet, nullptr, "Brightness of the indicator light", nullptr, 0,
      ExposeCategory::State, 0, 254},
+    {"color_x_led", ExposeType::Numeric, Access::StateSet, nullptr, "Colour of the indicator light (CIE 1931 x)",
+     nullptr, 0},
+    {"color_y_led", ExposeType::Numeric, Access::StateSet, nullptr, "Colour of the indicator light (CIE 1931 y)",
+     nullptr, 0},
     {"led_color_mode", ExposeType::Enum, Access::StateSet, nullptr,
      "Indicator light colour: fixed, or a gradient by current power, daily or monthly energy", kLedModeOpts, 4,
      ExposeCategory::Config},

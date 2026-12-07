@@ -1888,16 +1888,15 @@ void w1_t2_fix1_minors() {
 // Every expose of the z2m oracle, per model, in ZHAC's names: a colour {x, y} is
 // color_x / color_y (with the endpoint's suffix), level_config's features are flat
 // keys. Left out, deferred: identify (no genIdentify writer), power_outage_memory on
-// QBCZ11LM / ZNCZ02LM (two genBasic 0xFFF0 writes), SP-P05D / SP-P06D color_led
-// (z2m clamps it into the indicator's gamut), effect_colors / segment_colors /
-// effect_segments (list and pattern inputs).
+// QBCZ11LM / ZNCZ02LM (two genBasic 0xFFF0 writes), effect_colors / segment_colors
+// (list inputs), effect_segments (z2m sizes it from the stored strip length).
 const Switch kDevicesT4[] = {
     {"lumi.ctrl_86plug", "QBCZ11LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}}},
     {"lumi.plug.maeu01", "SP-EUC01", {{"state", SS}, {"power", S}, {"energy", S}, {"power_outage_memory", SS}, {"voltage", S}, {"current", S}, {"device_temperature", S}, {"consumer_connected", S}, {"led_disabled_night", SS}, {"overload_protection", SS}, {"auto_off", SS}, {"button_lock", SS}}},
     {"lumi.plug.aeu001", "WP-P01D", {{"state", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"voltage", S}, {"current", S}, {"overload_protection", SS}, {"led_indicator", SS}, {"button_lock", SS}, {"charging_protection", SS}, {"charging_limit", SS}}},
     {"lumi.plug.aeu006", "SP-P06E", {{"state", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"current", S}, {"overload_protection", SS}, {"led_indicator", SS}, {"flip_indicator_light", SS}, {"child_lock", SS}, {"charging_protection", SS}}},
-    {"lumi.plug.aeu005", "SP-P05D", {{"state_led", SS}, {"brightness_led", SS}, {"state", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"current", S}, {"overload_protection", SS}, {"flip_indicator_light", SS}, {"child_lock", SS}, {"charging_protection", SS}, {"led_color_mode", SS}, {"led_max_power", SS}, {"led_max_energy", SS}}},
-    {"lumi.plug.aeu007", "SP-P06D", {{"state_led", SS}, {"brightness_led", SS}, {"state", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"current", S}, {"overload_protection", SS}, {"flip_indicator_light", SS}, {"child_lock", SS}, {"charging_protection", SS}, {"led_color_mode", SS}, {"led_max_power", SS}, {"led_max_energy", SS}}},
+    {"lumi.plug.aeu005", "SP-P05D", {{"state_led", SS}, {"brightness_led", SS}, {"color_x_led", SS}, {"color_y_led", SS}, {"state", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"current", S}, {"overload_protection", SS}, {"flip_indicator_light", SS}, {"child_lock", SS}, {"charging_protection", SS}, {"led_color_mode", SS}, {"led_max_power", SS}, {"led_max_energy", SS}}},
+    {"lumi.plug.aeu007", "SP-P06D", {{"state_led", SS}, {"brightness_led", SS}, {"color_x_led", SS}, {"color_y_led", SS}, {"state", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"current", S}, {"overload_protection", SS}, {"flip_indicator_light", SS}, {"child_lock", SS}, {"charging_protection", SS}, {"led_color_mode", SS}, {"led_max_power", SS}, {"led_max_energy", SS}}},
     {"lumi.plug", "ZNCZ02LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}}},
     {"lumi.plug.mmeu01", "ZNCZ04LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"current", S}, {"consumer_connected", S}, {"led_disabled_night", SS}, {"power_outage_memory", SS}, {"auto_off", SS}, {"overload_protection", SS}}},
     {"lumi.plug.aq1", "ZNCZ11LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"power_outage_memory", SS}, {"led_disabled_night", SS}, {"auto_off", SS}}},
@@ -2263,7 +2262,7 @@ void w1_t4_lights() {
             std::printf("  %s\n", d.model); check(false, "m.light color_temp_startup / effect");
         }
     }
-    // configure: z2m's reads of the settings (one attribute per read, as z2m does).
+    // configure: z2m's reads of the settings (one attribute per read: w1_t4_fix1).
     struct Rd { const char* zm; std::initializer_list<std::uint16_t> manu; };
     const Rd rds[] = {
         {"lumi.light.acn132", {0x0515, 0x0516, 0x0517, 0x051B, 0x051C, 0x051D, 0x051E, 0x051F, 0x0520, 0x0523, 0x0527, 0x0530}},
@@ -2314,6 +2313,90 @@ void w1_t4_indicator() {
     }
 }
 
+// moveToColor (0x07) on lightingColorCtrl, endpoint `ep`, with these x / y.
+bool is_move_to_color(const Encoded& e, std::uint16_t x, std::uint16_t y, std::uint8_t ep) {
+    return e.ok && e.cluster == 0x0300 && e.endpoint == ep && e.frame.size() == 9 && e.frame[2] == 0x07 &&
+           (e.frame[3] | (e.frame[4] << 8)) == x && (e.frame[5] | (e.frame[6] << 8)) == y;
+}
+
+// W1-T4 fix round 1 (w1_t4-review.md I2, I3, M1, M3; w1_t3-fix1-review.md N1).
+void w1_t4_fix1() {
+    std::printf("W1-T4 fix 1: plug units, indicator colour, configure reads, float ranges, DS-K02D\n");
+    // I2: units as z2m's exposes (e.power W, e.energy kWh, e.current A, e.voltage V).
+    struct Unit { const char* name; const char* unit; };
+    static constexpr Unit kUnits[] = {
+        {"power", "W"}, {"energy", "kWh"}, {"current", "A"}, {"voltage", "V"}, {"device_temperature", "°C"}};
+    for (const Switch& s : kDevicesT4) {
+        const PreparedDefinition& d = def_for(s.zm, "LUMI");
+        for (const Unit& u : kUnits) {
+            const Expose* x = find_expose(d, u.name);
+            if (x && (!x->unit || std::strcmp(x->unit, u.unit) != 0)) {
+                std::printf("  %s %s: %s\n", s.model, u.name, x->unit ? x->unit : "(none)");
+                check(false, "W1-T4 expose unit as z2m");
+            }
+        }
+    }
+    // Mains plugs: no battery; ZNCZ02LM exposes no voltage. MI struct tag 1 (3000) is not
+    // a battery there, and tag 150 (2304) is the mains voltage in 0.1 V.
+    for (const char* zm : {"lumi.ctrl_86plug", "lumi.plug.aq1", "lumi.plug"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        const DispatchResult r = t3_mi(d, {0x01, 0x21, 0xB8, 0x0B, 0x96, 0x21, 0x00, 0x09});
+        if (has_expose(d, "battery") || r.merged.find("battery") || !approx(r_float(r, "voltage"), 230.4f, 0.05f)) {
+            std::printf("  %s\n", d.model); check(false, "mains plug: no battery, voltage in V from tag 150");
+        }
+    }
+    check(!has_expose(def_for("lumi.plug", "LUMI"), "voltage"), "ZNCZ02LM exposes no voltage (z2m)");
+
+    // I3: SP-P05D / SP-P06D lumiIndicatorLight colour: currentX / currentY on endpoint 1
+    // are color_x_led / color_y_led; a write is clamped into the indicator's gamut
+    // (clampToIndicatorGamut), then sent as moveToColor.
+    for (const char* zm : {"lumi.plug.aeu005", "lumi.plug.aeu007"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report c; c.u16(0x0003, 0x21, 32768).u16(0x0004, 0x21, 16384);
+        const DispatchResult r = dispatch(d, 0x0300, 1, c.span());
+        const bool read = approx(r_float(r, "color_x_led"), 0.5f) && approx(r_float(r, "color_y_led"), 0.25f) &&
+                          !r.merged.find("color_x");
+        const bool inside = is_move_to_color(encode(d, "color_xy_led", str("0.3,0.3")), 19661, 19661, 1);
+        const bool red = is_move_to_color(encode(d, "color_xy_led", str("0.7,0.2")), 41359, 21305, 1);
+        const bool axis = is_move_to_color(encode(d, "color_x_led", real(0.1f)), 17033, 29858, 1);
+        if (!read || !inside || !red || !axis) {
+            std::printf("  %s: read %d inside %d red %d axis %d\n", d.model, read, inside, red, axis);
+            check(false, "indicator colour: color_x_led / color_y_led, gamut-clamped moveToColor");
+        }
+    }
+
+    // M1: z2m reads each manuSpecificLumi setting on its own, so no reply outgrows a frame.
+    for (const char* zm : {"lumi.light.acn132", "lumi.light.acn032", "lumi.light.agl001", "lumi.light.agl002"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        for (std::uint8_t i = 0; i < d.config_steps_count; ++i) {
+            const ConfigStep& s = d.config_steps[i];
+            if (s.op == ConfigStepOp::Read && s.cluster_id == 0xFCC0 && s.payload_len != 2) {
+                std::printf("  %s step %u: %u bytes\n", d.model, unsigned(i), unsigned(s.payload_len));
+                check(false, "one manuSpecificLumi attribute per configure read");
+            }
+        }
+    }
+
+    // M3: a single-float write outside the definition's expose range is refused.
+    {
+        const PreparedDefinition& eu = def_for("lumi.plug.maeu01", "LUMI");   // 100..2300
+        const PreparedDefinition& p9 = def_for("lumi.plug.aeu002", "LUMI");   // 100..3250
+        check(!encode(eu, "overload_protection", num(2400)).ok && !encode(eu, "overload_protection", num(50)).ok &&
+                  !encode(p9, "overload_protection", real(3300.0f)).ok &&
+                  is_write(encode(p9, "overload_protection", real(3250.0f)), 0xFCC0, 0x020B, 0x39, f32(3250.0f), 0x115F),
+              "overload_protection: a float outside the expose's range is refused");
+    }
+
+    // N1 (W1-T3 re-review): DS-K02D's cover endpoint is assumed to be 1, so the lift row is
+    // optional and there is no bind (W1-T2 pattern): a refusal cannot abort configure.
+    {
+        const PreparedDefinition& ds = def_for("lumi.switch.aeu003", "LUMI");
+        const ReportingSpec* lift = find_report(ds, 1, 0x0102, 0x0008);
+        check(!has_bind(ds, 1, 0x0102) && lift && (lift->flags & kReportFlagOptional),
+              "DS-K02D lift report optional, no closuresWindowCovering bind");
+    }
+}
+
 // W1-T3 fix round 1 (w1_t3-review.md I1-I3 + minors).
 void w1_t3_fix1() {
     std::printf("W1-T3 fix 1: vibration reset, command toggle, reporting, KD-R01D level_config\n");
@@ -2357,9 +2440,9 @@ void w1_t3_fix1() {
         const PreparedDefinition& ds = def_for("lumi.switch.aeu003", "LUMI");
         const ReportingSpec* lift = find_report(ds, 1, 0x0102, 0x0008);
         const ReportingSpec* energy = find_report(ds, 1, 0x0702, 0x0000);
-        check(has_bind(ds, 1, 0x0102) && lift && lift->attr_type == 0x20 && lift->min_interval == 1 &&
-                  lift->max_interval == 65000 && lift->reportable_change == 1,
-              "DS-K02D lift percentage bound and reported {1 s, MAX, 1}");
+        check(lift && lift->attr_type == 0x20 && lift->min_interval == 1 && lift->max_interval == 65000 &&
+                  lift->reportable_change == 1,
+              "DS-K02D lift percentage reported {1 s, MAX, 1}");
         check(energy && energy->attr_type == 0x25 && energy->min_interval == 10 && energy->max_interval == 65000 &&
                   energy->reportable_change == 100,
               "DS-K02D currentSummDelivered reported {10 s, MAX, 0.1 kWh = 100}");
@@ -3090,6 +3173,7 @@ int main() {
     w1_t4_lights();
     w1_t4_configure();
     w1_t4_indicator();
+    w1_t4_fix1();
     // W1-T5: Aqara/Xiaomi curtains, climate, locks and the rest.
     w1_t5_exposes();
     w1_t5_curtains();

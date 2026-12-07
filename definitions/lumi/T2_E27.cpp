@@ -9,7 +9,7 @@
 // (genLevelCtrl, s x 10), lumiTransitionCurveCurvature (0x0528 float),
 // lumiTransitionInitialBrightness (0x052C), lumiRGBEffect (0x051F u32 {off 0,
 // breathing 1, candlelight 2, fading 3, flash 4}), lumiRGBEffectSpeed (0x0520 %).
-// configure reads the settings (one read per cluster here, one per attribute in z2m).
+// configure reads the settings (one attribute per read, as z2m).
 // m.forcePowerSource Mains. Not ported: identify, effect_colors (a list of RGB colours).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
@@ -48,7 +48,13 @@ constexpr const char* kModels[] = { "lumi.light.agl001", "lumi.light.agl003", "l
 constexpr std::uint8_t kReadLumi[] = {0x15, 0x05, 0x16, 0x05, 0x1F, 0x05, 0x20, 0x05, 0x23, 0x05, 0x28, 0x05, 0x2C, 0x05};
 constexpr std::uint8_t kReadLevel[] = {0x12, 0x00, 0x13, 0x00};
 constexpr ConfigStep kConfigSteps[] = {
-    {ConfigStepOp::Read, 1, 0xFCC0, 0x00, 0, kReadLumi, sizeof(kReadLumi), 0, /*manu_code=*/0x115F},
+    ::zhc::lumi::lumi_read_step(kReadLumi + 0),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 2),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 4),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 6),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 8),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 10),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 12),
     {ConfigStepOp::Read, 1, 0x0008, 0x00, 0, kReadLevel, sizeof(kReadLevel), 0, 0},
 };
 }

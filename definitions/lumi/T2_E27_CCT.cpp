@@ -7,8 +7,8 @@
 // heartbeat) — lumiPowerOnBehavior({off 0, on 1, reverse 2, restore 3}),
 // lumiDimmingRangeMin / Max, lumiOffOnDuration / lumiOnOffDuration (genLevelCtrl,
 // s x 10), lumiTransitionCurveCurvature (0x0528 float), lumiTransitionInitialBrightness
-// (0x052C). configure reads the settings (one read per cluster here, one per attribute
-// in z2m). m.forcePowerSource Mains. Not ported: identify.
+// (0x052C). configure reads the settings (one attribute per read, as
+// z2m). m.forcePowerSource Mains. Not ported: identify.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -36,7 +36,10 @@ constexpr const char* kModels[] = { "lumi.light.agl002", "lumi.light.agl004", "l
 constexpr std::uint8_t kReadLumi[] = {0x15, 0x05, 0x16, 0x05, 0x28, 0x05, 0x2C, 0x05};
 constexpr std::uint8_t kReadLevel[] = {0x12, 0x00, 0x13, 0x00};
 constexpr ConfigStep kConfigSteps[] = {
-    {ConfigStepOp::Read, 1, 0xFCC0, 0x00, 0, kReadLumi, sizeof(kReadLumi), 0, /*manu_code=*/0x115F},
+    ::zhc::lumi::lumi_read_step(kReadLumi + 0),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 2),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 4),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 6),
     {ConfigStepOp::Read, 1, 0x0008, 0x00, 0, kReadLevel, sizeof(kReadLevel), 0, 0},
 };
 }

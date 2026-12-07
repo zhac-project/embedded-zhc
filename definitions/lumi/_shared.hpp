@@ -555,6 +555,13 @@ constexpr TzConverter lumi_setting_tz(const char* key, const LumiSetting* s, std
 }
 extern const FzConverter kFzLumiSettingRead;
 
+// A configure read of one manuSpecificLumi attribute on endpoint 1, code 0x115F; `attr`
+// points at its id, little-endian. z2m reads each setting on its own, so a reply with
+// octet strings (effect colours, segments) never outgrows one frame.
+constexpr ConfigStep lumi_read_step(const std::uint8_t* attr) {
+    return ConfigStep{ConfigStepOp::Read, 1, 0xFCC0, 0x00, 0, attr, 2, 0, 0x115F};
+}
+
 // Read-only manuSpecificLumi values (z2m modernExtend binary / enumLookup /
 // numeric with access STATE_GET, and lumi_specific's per-model state cases):
 // each entry publishes `key` from its attribute, decoded as a LumiSetting is. A

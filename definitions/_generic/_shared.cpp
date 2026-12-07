@@ -3679,6 +3679,18 @@ bool zcl_coerce_float(const Value& in, const ZclWriteSpec& s, std::uint32_t& out
     return true;
 }
 
+// The definition's own bounds for `key`: its Numeric expose's value_min..value_max,
+// when it declares them. ponytail: exact name only; a suffixed (per-endpoint) expose
+// goes unchecked.
+bool in_expose_range(const PreparedDefinition& def, std::string_view key, double v) {
+    for (std::uint8_t i = 0; def.exposes && i < def.exposes_count; ++i) {
+        const Expose& e = def.exposes[i];
+        if (e.type != ExposeType::Numeric || !e.name || key != e.name || e.value_max <= e.value_min) continue;
+        return v >= e.value_min && v <= e.value_max;
+    }
+    return true;
+}
+
 bool zcl_coerce(const Value& in, const ZclWriteSpec& s,
                  std::uint32_t& out) {
     // A whole number on a key whose labels are numbers names the label, as
@@ -3726,7 +3738,7 @@ bool zcl_coerce(const Value& in, const ZclWriteSpec& s,
 bool tz_zcl_write_attr(std::string_view key,
                         const Value& input,
                         const TzConverter& self,
-                        const PreparedDefinition&,
+                        const PreparedDefinition& def,
                         RuntimeContext&,
                         std::span<std::uint8_t> out_frame,
                         std::size_t& out_size) {
@@ -3738,6 +3750,12 @@ bool tz_zcl_write_attr(std::string_view key,
     std::uint32_t v = 0;
     if (spec->attr_type == 0x39) {
         if (!zcl_coerce_float(input, *spec, v)) return false;
+        // Refused outside the spec's range (on the value sent) and outside the
+        // definition's expose range (on the value given).
+        float f = 0.0f;
+        std::memcpy(&f, &v, sizeof(f));
+        if (spec->max_value > spec->min_value && (f < spec->min_value || f > spec->max_value)) return false;
+        if (!in_expose_range(def, key, static_cast<double>(f) / spec->multiplier)) return false;
     } else if (!zcl_coerce(input, *spec, v)) {
         return false;
     }

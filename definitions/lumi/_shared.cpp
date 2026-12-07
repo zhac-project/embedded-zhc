@@ -294,12 +294,16 @@ bool fz_lumi_basic(const DecodedMessage& msg,
             }
         }
 
-        // Tag 0x01 — battery voltage in millivolts (u16).
+        // Tag 0x01 — battery voltage in millivolts (u16). z2m adds `battery` only for
+        // a model with meta.battery; the meter's mains devices have none (their tag 150
+        // overwrites `voltage` in V).
         if (std::strcmp(kv.key, "1") == 0 &&
             kv.value.type == ValueType::Uint) {
             Value voltage{}; voltage.type = ValueType::Uint;
             voltage.u = kv.value.u;
             out.put("voltage", voltage);
+            emitted_anything = true;
+            if (opts && opts->meter) continue;
 
             Value battery{}; battery.type = ValueType::Uint;
             if (opts && opts->max_mv > opts->min_mv) {

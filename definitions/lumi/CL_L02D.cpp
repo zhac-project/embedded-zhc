@@ -9,8 +9,8 @@
 // — lumiPowerOnBehavior({on 0, previous 1, off 2}), lumiDimmingRangeMin / Max,
 // lumiOnOffDuration / lumiOffOnDuration (genLevelCtrl on endpoint 1, s x 10),
 // lumiT1MEffect (0x051F u32, write only), lumiRGBEffectSpeed (0x0520). The device's
-// settings are unsuffixed (endpoint_skip_keys). configure reads the settings (one read
-// per cluster here, one per attribute in z2m). m.forcePowerSource Mains.
+// settings are unsuffixed (endpoint_skip_keys). configure reads the settings (one
+// attribute per read, as z2m). m.forcePowerSource Mains.
 // Not ported: identify, effect_colors / segment_colors (lists of RGB colours);
 // lumi_bulb_interval (0xFF01) publishes z2m's unsuffixed, unexposed state, left out.
 #include "definitions/_generic/_shared.hpp"
@@ -54,7 +54,12 @@ constexpr const char* kSkip[] = {
 constexpr std::uint8_t kReadLumi[] = {0x15, 0x05, 0x16, 0x05, 0x1F, 0x05, 0x20, 0x05, 0x22, 0x05, 0x23, 0x05};
 constexpr std::uint8_t kReadLevel[] = {0x12, 0x00, 0x13, 0x00};
 constexpr ConfigStep kConfigSteps[] = {
-    {ConfigStepOp::Read, 1, 0xFCC0, 0x00, 0, kReadLumi, sizeof(kReadLumi), 0, /*manu_code=*/0x115F},
+    ::zhc::lumi::lumi_read_step(kReadLumi + 0),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 2),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 4),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 6),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 8),
+    ::zhc::lumi::lumi_read_step(kReadLumi + 10),
     {ConfigStepOp::Read, 1, 0x0008, 0x00, 0, kReadLevel, sizeof(kReadLevel), 0, 0},
 };
 }

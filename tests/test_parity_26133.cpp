@@ -2585,10 +2585,10 @@ void w4_l1b_wp_p09d() {
     check(!has_expose(d, "power_outage_memory"), "WP-P09D power_outage_memory expose gone (upstream key is power_on_behavior)");
     check(is_write(encode(d, "power_on_behavior", str("on")), 0xFCC0, 0x0517, 0x20, 0, 0x115F),
           "WP-P09D power_on_behavior on -> 0x0517 = 0");
-    // The endpoint map suffixes EP1 keys (W1 note); pinned until a per-def global-key list exists.
+    // z2m lumiPowerOnBehavior publishes it unsuffixed (SLS W1-T4: endpoint_skip_keys).
     Report p(0x115F); p.u8(0x0517, 0x20, 1);
-    check(r_str(dispatch(d, 0xFCC0, 1, p.span()), "power_on_behavior_1", "previous"),
-          "WP-P09D 0x0517 = 1 from EP1 -> power_on_behavior_1 previous (dispatcher suffix)");
+    check(r_str(dispatch(d, 0xFCC0, 1, p.span()), "power_on_behavior", "previous"),
+          "WP-P09D 0x0517 = 1 from EP1 -> power_on_behavior previous (unsuffixed, as z2m)");
 }
 
 void w4_l1d_wp_p01d() {

@@ -855,7 +855,9 @@ struct ZclWriteSpec {
     std::int32_t          multiplier = 1;
     // With max_value > min_value, a scaled write (multiplier != 1) whose
     // wire integer falls outside [min_value, max_value] is refused instead
-    // of being cut to the attribute's width. 0/0 = unchecked.
+    // of being cut to the attribute's width. 0/0 = unchecked. A single-float
+    // (0x39) write is checked on the value sent, and also against the
+    // definition's Numeric expose of the key when it declares a range.
     std::int32_t          min_value = 0;
     std::int32_t          max_value = 0;
 };
