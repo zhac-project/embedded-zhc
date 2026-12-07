@@ -308,12 +308,14 @@ bool fz_lumi_switch_action(const DecodedMessage& msg, const FzConverter& self,
                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const Value* v = msg.payload.find("85");   // presentValue 0x0055
     if (!v || v->type != ValueType::Uint) return false;
+    const auto* lookup = static_cast<const LumiButtons*>(self.user_config);
+    const LumiActionMap& actions = lookup && lookup->actions ? *lookup->actions : kDefaultLumiActionMap;
     const char* action = nullptr;
-    for (std::uint8_t i = 0; i < kDefaultLumiActionMap.count && !action; ++i)
-        if (kDefaultLumiActionMap.entries[i].value == v->u) action = kDefaultLumiActionMap.entries[i].action;
+    for (std::uint8_t i = 0; i < actions.count && !action; ++i)
+        if (actions.entries[i].value == v->u) action = actions.entries[i].action;
     if (!action) return false;
 
-    if (const auto* lookup = static_cast<const LumiButtons*>(self.user_config)) {
+    if (lookup && lookup->count) {
         const char* button = nullptr;
         for (std::uint8_t i = 0; i < lookup->count && !button; ++i)
             if (lookup->buttons[i].endpoint == msg.src_endpoint) button = lookup->buttons[i].name;
@@ -330,6 +332,129 @@ bool fz_lumi_switch_action(const DecodedMessage& msg, const FzConverter& self,
     out.put("action", a);
     return true;
 }
+
+namespace {
+constexpr LumiActionEntry kT1ActionEntries[] = {{1, "single"}, {2, "double"}};
+constexpr LumiActionMap kT1Actions{kT1ActionEntries, sizeof(kT1ActionEntries) / sizeof(kT1ActionEntries[0])};
+constexpr LumiButton kButtonsLR5[] = {{5, "left"}, {6, "right"}, {7, "both"}};
+constexpr LumiButton kButtonsLR[]  = {{41, "left"}, {42, "right"}, {51, "both"}};
+constexpr LumiButton kButtonsLCR[] = {{41, "left"},        {42, "center"},     {43, "right"},       {51, "left_center"},
+                                      {52, "left_right"},  {53, "center_right"}, {61, "all"}};
+constexpr LumiButton kButtonsOnOff[] = {{4, "left"}, {5, "right"}, {6, "both"}};
+constexpr LumiButtons kMapLR5{kButtonsLR5, sizeof(kButtonsLR5) / sizeof(kButtonsLR5[0])};
+constexpr LumiButtons kMapLR{kButtonsLR, sizeof(kButtonsLR) / sizeof(kButtonsLR[0])};
+constexpr LumiButtons kMapLCR{kButtonsLCR, sizeof(kButtonsLCR) / sizeof(kButtonsLCR[0])};
+constexpr LumiButtons kMapT1{nullptr, 0, &kT1Actions};
+constexpr LumiButtons kMapT1LR{kButtonsLR, sizeof(kButtonsLR) / sizeof(kButtonsLR[0]), &kT1Actions};
+constexpr LumiButtons kMapT1LCR{kButtonsLCR, sizeof(kButtonsLCR) / sizeof(kButtonsLCR[0]), &kT1Actions};
+constexpr LumiButtons kMapOnOff{kButtonsOnOff, sizeof(kButtonsOnOff) / sizeof(kButtonsOnOff[0])};
+}  // namespace
+
+extern const FzConverter kFzLumiSwitchAction      = lumi_switch_action_converter(nullptr);
+extern const FzConverter kFzLumiSwitchActionLR5   = lumi_switch_action_converter(&kMapLR5);
+extern const FzConverter kFzLumiSwitchActionLR    = lumi_switch_action_converter(&kMapLR);
+extern const FzConverter kFzLumiSwitchActionLCR   = lumi_switch_action_converter(&kMapLCR);
+extern const FzConverter kFzLumiSwitchActionT1    = lumi_switch_action_converter(&kMapT1);
+extern const FzConverter kFzLumiSwitchActionT1LR  = lumi_switch_action_converter(&kMapT1LR);
+extern const FzConverter kFzLumiSwitchActionT1LCR = lumi_switch_action_converter(&kMapT1LCR);
+
+// z2m lumi_action, wall-switch branch (see the header).
+namespace {
+// JavaScript truthiness of a reported value.
+bool truthy(const Value& v) {
+    switch (v.type) {
+        case ValueType::None:  return false;
+        case ValueType::Bool:  return v.b;
+        case ValueType::Uint:  return v.u != 0;
+        case ValueType::Int:   return v.i != 0;
+        case ValueType::Float: return v.f != 0.0f;
+        default:               return true;
+    }
+}
+// onOff (0x0000) as the report carries it: a boolean's raw byte, -1 if absent.
+int onoff_raw(const DecodedMessage& msg) {
+    const std::span<const std::uint8_t> b = msg.raw_body;
+    for (std::size_t i = 0; i + 3 < b.size();) {
+        const std::uint16_t attr = static_cast<std::uint16_t>(b[i] | (b[i + 1] << 8));
+        const std::uint8_t type = b[i + 2];
+        if (attr == 0x0000 && (type == 0x10 || type == 0x20)) return b[i + 3];
+        Value skip{};
+        const int n = parse_zcl_value(b.subspan(i + 3), type, skip);
+        if (n < 0) break;
+        i += 3 + static_cast<std::size_t>(n);
+    }
+    const Value* v = msg.payload.find("0");
+    if (v && v->type == ValueType::Bool) return v->b ? 1 : 0;
+    if (v && v->type == ValueType::Uint && v->u <= 0xFF) return static_cast<int>(v->u);
+    return -1;
+}
+constexpr std::size_t kHoldSlot = 0;   // DeviceRuntimeState::scratch: held rockers, a bit per endpoint
+}  // namespace
+
+bool fz_lumi_onoff_action(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                          RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* o = static_cast<const LumiOnOffActionOpts*>(self.user_config);
+    if (!o) return false;
+    if (const Value* f = msg.payload.find("61440"); f && truthy(*f)) return false;
+    if (o->only_endpoint && msg.src_endpoint != o->only_endpoint) return false;
+    const int raw = onoff_raw(msg);
+    const char* action = nullptr;
+    if (o->hold_release) action = raw == 0 ? "hold" : raw == 1 ? "release" : raw == 2 ? "double" : nullptr;
+    else if (raw == 0 || raw == 1) action = "single";
+    if (!action) return false;
+
+    const char* button = nullptr;
+    for (std::uint8_t i = 0; o->buttons && i < o->buttons->count && !button; ++i)
+        if (o->buttons->buttons[i].endpoint == msg.src_endpoint) button = o->buttons->buttons[i].name;
+
+    // z2m globalStore "hold", per endpoint.
+    const std::uint8_t bit = static_cast<std::uint8_t>(1u << (msg.src_endpoint & 7));
+    auto* st = ctx.device_state();
+    if (std::strcmp(action, "release") == 0)
+        action = st && (st->scratch[kHoldSlot] & bit) ? "hold_release" : "single";
+    if (st) {
+        if (std::strcmp(action, "hold") == 0) st->scratch[kHoldSlot] |= bit;
+        else st->scratch[kHoldSlot] &= static_cast<std::uint8_t>(~bit);
+    }
+
+    if (button) {
+        char buf[32];
+        const int n = std::snprintf(buf, sizeof(buf), "%s_%s", action, button);
+        if (n <= 0 || static_cast<std::size_t>(n) >= sizeof(buf)) return false;
+        action = ctx.alloc_str(buf, static_cast<std::size_t>(n));
+        if (!action) return false;
+    }
+    Value a{};
+    a.type = ValueType::StringRef;
+    a.str  = action;
+    out.put("action", a);
+    return true;
+}
+
+namespace {
+constexpr LumiOnOffActionOpts kOnOffHold{nullptr, 4, true};
+constexpr LumiOnOffActionOpts kOnOffHoldLR{&kMapOnOff, 0, true};
+constexpr LumiOnOffActionOpts kOnOffLR{&kMapOnOff, 0, false};
+constexpr FzConverter lumi_onoff_action_converter(const LumiOnOffActionOpts* opts) {
+    return FzConverter{
+        .family            = FrameFamily::Zcl,
+        .cluster           = "genOnOff",
+        .type_mask         = type_bit(MessageType::AttributeReport),
+        .command_id        = WILDCARD_CMD_ID,
+        .attr_id           = WILDCARD_ATTR_ID,
+        .endpoint          = WILDCARD_ENDPOINT,
+        .frame_flags_mask  = 0,
+        .frame_flags_value = 0,
+        .direction         = Direction::ServerToClient,
+        .fn                = { .zcl_fn = &fz_lumi_onoff_action },
+        .user_config       = opts,
+    };
+}
+}  // namespace
+
+extern const FzConverter kFzLumiOnOffActionHold   = lumi_onoff_action_converter(&kOnOffHold);
+extern const FzConverter kFzLumiOnOffActionHoldLR = lumi_onoff_action_converter(&kOnOffHoldLR);
+extern const FzConverter kFzLumiOnOffActionLR     = lumi_onoff_action_converter(&kOnOffLR);
 
 // z2m lumiKnobRotation (see the header).
 bool fz_lumi_knob_rotation(const DecodedMessage& msg, const FzConverter& self,
@@ -899,6 +1024,9 @@ ZHC_LUMI_STATE_TZ(kTzLumiStateTop,    "state_top",    1)
 ZHC_LUMI_STATE_TZ(kTzLumiStateBottom, "state_bottom", 2)
 ZHC_LUMI_STATE_TZ(kTzLumiStateLeft,   "state_left",   1)
 ZHC_LUMI_STATE_TZ(kTzLumiStateRight,  "state_right",  2)
+ZHC_LUMI_STATE_TZ(kTzLumiStateLeft2,  "state_left",   2)
+ZHC_LUMI_STATE_TZ(kTzLumiStateCenter, "state_center", 2)
+ZHC_LUMI_STATE_TZ(kTzLumiStateRight3, "state_right",  3)
 #undef ZHC_LUMI_STATE_TZ
 
 // ── Aqara's own requests: "may I reset?" and "leave" ────────────────

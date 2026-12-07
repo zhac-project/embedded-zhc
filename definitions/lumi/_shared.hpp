@@ -337,19 +337,25 @@ extern const TzConverter kTzLumiStateTop;      // state_top    @1
 extern const TzConverter kTzLumiStateBottom;   // state_bottom @2
 extern const TzConverter kTzLumiStateLeft;     // state_left   @1
 extern const TzConverter kTzLumiStateRight;    // state_right  @2
+extern const TzConverter kTzLumiStateLeft2;    // state_left   @2 (QBKG03LM / QBKG22LM)
+extern const TzConverter kTzLumiStateCenter;   // state_center @2
+extern const TzConverter kTzLumiStateRight3;   // state_right  @3
 
 // z2m lumi_action_multistate on a wall switch: genMultistateInput presentValue
 // through actionLookup {0 hold, 1 single, 2 double, 3 triple, 255 release},
 // then `${action}_${button}` with the button the model's buttonLookup names
 // for the reporting endpoint, and nothing from an endpoint it does not name.
-// A model without a buttonLookup (null user_config) gets the action alone.
+// A model without a buttonLookup (null user_config, or no buttons) gets the
+// action alone. `actions` replaces the actionLookup (z2m lumiAction's own,
+// e.g. the T1 switches' {single 1, double 2}); a value outside it is nothing.
 struct LumiButton {
     std::uint8_t endpoint;
     const char*  name;
 };
 struct LumiButtons {
-    const LumiButton* buttons;
-    std::uint8_t      count;
+    const LumiButton*    buttons;
+    std::uint8_t         count;
+    const LumiActionMap* actions = nullptr;
 };
 bool fz_lumi_switch_action(const DecodedMessage& msg, const FzConverter& self,
                            const PreparedDefinition& def, RuntimeContext& ctx,
@@ -370,6 +376,77 @@ constexpr FzConverter lumi_switch_action_converter(const LumiButtons* buttons) {
         .user_config       = buttons,
     };
 }
+// The wall switches' buttonLookups (z2m lumi_action_multistate / lumiAction).
+extern const FzConverter kFzLumiSwitchAction;       // no buttonLookup
+extern const FzConverter kFzLumiSwitchActionLR5;    // {5 left, 6 right, 7 both}
+extern const FzConverter kFzLumiSwitchActionLR;     // {41 left, 42 right, 51 both}
+extern const FzConverter kFzLumiSwitchActionLCR;    // {41 left, 42 center, 43 right, 51 left_center,
+                                                    //  52 left_right, 53 center_right, 61 all}
+extern const FzConverter kFzLumiSwitchActionT1;     // T1 lumiAction {single 1, double 2}, no buttons
+extern const FzConverter kFzLumiSwitchActionT1LR;   // the same with {41 left, 42 right, 51 both}
+extern const FzConverter kFzLumiSwitchActionT1LCR;  // the same with the triple-rocker lookup
+
+// z2m lumi_action, wall-switch branch (QBKG03LM / 04LM / 12LM / 21LM / 22LM): a
+// genOnOff attribute report is a rocker press unless its 0xF000 (61440) is
+// truthy, as on the relay's own reports. `onOff` is read as the device sent
+// it, since a press can be 2 (double), which a ZCL boolean decode folds into
+// true. QBKG03LM / 04LM / 21LM / 22LM: {0 hold, 1 release, 2 double}, and a
+// release after a hold is hold_release, otherwise single (z2m publishes that
+// first, then "release"; one action per frame here, so the first). QBKG12LM:
+// {0 single, 1 single}. `_<button>` from the endpoint map; none from an
+// endpoint it does not name. QBKG04LM / 21LM take endpoint 4 only.
+struct LumiOnOffActionOpts {
+    const LumiButtons* buttons;          // null: no button names
+    std::uint8_t       only_endpoint;    // 0: any endpoint
+    bool               hold_release;
+};
+bool fz_lumi_onoff_action(const DecodedMessage& msg, const FzConverter& self,
+                          const PreparedDefinition& def, RuntimeContext& ctx,
+                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+extern const FzConverter kFzLumiOnOffActionHold;     // QBKG04LM, QBKG21LM: endpoint 4
+extern const FzConverter kFzLumiOnOffActionHoldLR;   // QBKG03LM, QBKG22LM: {4 left, 5 right, 6 both}
+extern const FzConverter kFzLumiOnOffActionLR;       // QBKG12LM: {4 left, 5 right, 6 both}, single only
+
+// Action option lists of the wall switches, as the converters above publish them.
+inline constexpr const char* kLumiSwitchActionsSingleDouble[] = {"single", "double"};
+inline constexpr const char* kLumiSwitchActionsLR[] = {
+    "single_left", "double_left", "single_right", "double_right", "single_both", "double_both"};
+inline constexpr const char* kLumiSwitchActionsLCR[] = {
+    "single_left", "double_left", "single_center", "double_center", "single_right", "double_right",
+    "single_left_center", "double_left_center", "single_left_right", "double_left_right",
+    "single_center_right", "double_center_right", "single_all", "double_all"};
+inline constexpr const char* kLumiSwitchActionsHold[] = {"single", "double", "hold", "hold_release"};
+inline constexpr const char* kLumiSwitchActionsHoldLR[] = {
+    "single_left", "double_left", "hold_left", "hold_release_left",
+    "single_right", "double_right", "hold_right", "hold_release_right",
+    "single_both", "double_both", "hold_both", "hold_release_both"};
+
+// z2m e.power_outage_memory() / e.led_disabled_night() / e.flip_indicator_light()
+// and the wall switches' mode_switch enum.
+inline constexpr Expose kLumiExposePowerOutageMemory{
+    "power_outage_memory", ExposeType::Binary, Access::StateSet, nullptr,
+    "Enable/disable the power outage memory, this recovers the on/off mode after power failure", nullptr, 0,
+    ExposeCategory::Config};
+inline constexpr Expose kLumiExposeLedDisabledNight{
+    "led_disabled_night", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable the LED at night",
+    nullptr, 0, ExposeCategory::Config};
+inline constexpr Expose kLumiExposeFlipIndicatorLight{
+    "flip_indicator_light", ExposeType::Binary, Access::StateSet, nullptr,
+    "After turn on, the indicator light turns on while switch is off, and vice versa", nullptr, 0,
+    ExposeCategory::Config};
+inline constexpr Expose kLumiExposeModeSwitch{
+    "mode_switch", ExposeType::Enum, Access::StateSet, nullptr,
+    "Anti flicker mode can be used to solve blinking issues of some lights. Quick mode makes the device "
+    "respond faster.",
+    kLumiModeSwitchValues, sizeof(kLumiModeSwitchValues) / sizeof(kLumiModeSwitchValues[0]),
+    ExposeCategory::Config};
+// z2m e.power() / e.energy() / e.current().
+inline constexpr Expose kLumiExposePower{
+    "power", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power", nullptr, 0};
+inline constexpr Expose kLumiExposeEnergy{
+    "energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0};
+inline constexpr Expose kLumiExposeCurrent{
+    "current", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current", nullptr, 0};
 
 // z2m lumiKnobRotation: manuSpecificLumi 570 (0x023A) → action start_rotating /
 // rotation / stop_rotating (low 7 bits 1 / 2 / 3), the figures 558 angle,

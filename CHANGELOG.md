@@ -10,6 +10,8 @@ across the ZHAC platform.
 
 ### Changed
 
+- Aqara/Xiaomi wall switches QBKG03LM, QBKG04LM, QBKG12LM, QBKG17LM-QBKG34LM and QBKG38LM-QBKG41LM (25 models) now match z2m v26.139.0: button presses publish `action` (e.g. `single_left`, `double_all`, also in decoupled mode), each rocker has its own `state_left` / `state_center` / `state_right` on z2m's endpoint (QBKG03LM / QBKG22LM relays are on endpoints 2 / 3, QBKG04LM / QBKG21LM on endpoint 2; QBKG30LM / QBKG40LM are single rockers, QBKG31LM / QBKG41LM double, QBKG32LM-QBKG34LM triple), and the settings z2m offers are there and read back (`power_outage_memory`, `led_disabled_night`, `flip_indicator_light`, `mode_switch`), with `power` / `energy` / `current` on the metering models. Multi-rocker switches no longer expose a plain `state`; rules on it must move to the rocker's key. QBKG11LM is unchanged.
+
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 - BHT-002: on/off is now `system_mode` (`off` / `heat`), as in z2m. Rules and automations that used `state` on these thermostats must switch to `system_mode`. A thermostat that reported `state` before the update keeps that old row (and a rule on it keeps reading the frozen value) until its cache is cleared: press **Re-interview** once on the thermostat's page after the update (zhac-components clears the cached rows on a re-interview).

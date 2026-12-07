@@ -3403,6 +3403,9 @@ add_executable(zhc_parity_26133_tests tests/test_parity_26133.cpp)
 target_link_libraries(zhc_parity_26133_tests PRIVATE zhc_definitions)
 add_executable(zhc_parity_26139_tests tests/test_parity_26139.cpp)
 target_link_libraries(zhc_parity_26139_tests PRIVATE zhc_definitions)
+# SLS-driven z2m v26.139.0 parity round (2026-12-07), wave 1.
+add_executable(zhc_parity_sls_w1_tests tests/test_parity_sls_w1.cpp)
+target_link_libraries(zhc_parity_sls_w1_tests PRIVATE zhc_definitions)
 
 # BTicino (Legrand-family): F20T60A DIN power module was ported with the
 # wrong cluster (seMetering 0x0702 + phantom energy) when z2m's
@@ -3894,6 +3897,7 @@ add_test(NAME zhc_thermostat_units_tests    COMMAND zhc_thermostat_units_tests)
 add_test(NAME zhc_parity_26125_tests        COMMAND zhc_parity_26125_tests)
 add_test(NAME zhc_parity_26133_tests        COMMAND zhc_parity_26133_tests)
 add_test(NAME zhc_parity_26139_tests        COMMAND zhc_parity_26139_tests)
+add_test(NAME zhc_parity_sls_w1_tests       COMMAND zhc_parity_sls_w1_tests)
 
 # Literal `_count` guard. Three consecutive z2m parity windows shipped a
 # definition whose hardcoded count disagreed with its array — once reading past
