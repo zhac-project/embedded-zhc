@@ -184,7 +184,9 @@ void test_sm308_2ch() {
     assert(def_exposes(def, "power"));
     assert(def_exposes(def, "voltage"));   // added
     assert(def_exposes(def, "current"));   // added
-    assert(def_exposes(def, "state"));
+    // z2m names each relay (SLS W2-T4): state_l1 / state_l2, no bare state.
+    assert(def_exposes(def, "state_l1") && def_exposes(def, "state_l2"));
+    assert(!def_exposes(def, "state"));
 
     // genOnOff bound on BOTH relay channels; metering + electrical on EP1.
     assert(def_binds(def, 1, 0x0006));
@@ -201,14 +203,14 @@ void test_sm308_2ch() {
     assert(sr.merged.find("state_l2") != nullptr);   // suffixed per endpoint_map
     assert(sr.merged.find("state") == nullptr);
 
-    // Electrical half: rmsCurrent (0x0508) on EP1 -> current_l1 (EP1 is in the
-    // map, so a non-global key is suffixed); "voltage" stays bare (global key).
+    // Electrical half: rmsCurrent (0x0508) on EP1 -> bare current (z2m
+    // meta.multiEndpointSkip: power / energy / voltage / current).
     RuntimeContext c1{};
     const std::array<std::uint8_t, 2> i = {0xF4, 0x01};   // 500 LE
     auto ir = dispatch_zcl_ep(c1, def, 0x0B04, 1, "haElectricalMeasurement",
                               attr_report(0x0508, 0x21, std::span<const std::uint8_t>(i.data(), i.size())));
     assert(ir.any_matched);
-    assert(ir.merged.find("current_l1") != nullptr);    // current is suffixed
+    assert(ir.merged.find("current") != nullptr && ir.merged.find("current_l1") == nullptr);
 
     RuntimeContext c2{};
     const std::array<std::uint8_t, 2> v = {0xE6, 0x00};   // 230 LE
@@ -217,13 +219,13 @@ void test_sm308_2ch() {
     assert(vr.any_matched);
     assert(vr.merged.find("voltage") != nullptr);        // voltage stays bare
 
-    // seMetering energy on EP1 -> energy_l1 (suffixed; reported whole-device).
+    // seMetering energy on EP1 -> bare energy (multiEndpointSkip).
     RuntimeContext c3{};
     const std::array<std::uint8_t, 6> e = {0x10, 0x00, 0x00, 0x00, 0x00, 0x00};
     auto er = dispatch_zcl_ep(c3, def, 0x0702, 1, "seMetering",
                               attr_report(0x0000, 0x25, std::span<const std::uint8_t>(e.data(), e.size())));
     assert(er.any_matched);
-    assert(er.merged.find("energy_l1") != nullptr);
+    assert(er.merged.find("energy") != nullptr && er.merged.find("energy_l1") == nullptr);
 }
 
 }  // namespace

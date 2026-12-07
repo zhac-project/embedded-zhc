@@ -8,9 +8,13 @@
 #include "definitions/schneider/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"   // ZclWriteSpec / tz_zcl_write_attr
 
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
+#include <span>
+#include <string_view>
 
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/zcl/foundation.hpp"
@@ -130,15 +134,20 @@ constexpr SchneiderEnumEntry kEnumIndicatorLuminance[] = {
 constexpr SchneiderEnumEntry kEnumIndicatorColor[] = {
     {0, "white"}, {1, "blue"},
 };
-// visaIndicatorMode is per-device (the ts helper takes an int[4] of
-// raw values for [reverseWithLoad, consistentWithLoad, alwaysOff,
-// alwaysOn]) — but every device in z2m so far uses the same
-// canonical mapping 1/2/4/8. We expose only the canonical labels.
+// visaIndicatorMode([reverseWithLoad, consistentWithLoad, alwaysOff, alwaysOn])
+// is per device: [0, 1, 2, 3] on the UINT8 visa devices, [2, 0, 3, 1] on
+// E8332DST350ZB (ENUM8 cluster, kEnumIndicatorModeEnum8).
 constexpr SchneiderEnumEntry kEnumIndicatorMode[] = {
-    {1, "reverse_with_load"},
-    {2, "consistent_with_load"},
-    {4, "always_off"},
-    {8, "always_on"},
+    {0, "reverse_with_load"},
+    {1, "consistent_with_load"},
+    {2, "always_off"},
+    {3, "always_on"},
+};
+constexpr SchneiderEnumEntry kEnumIndicatorModeEnum8[] = {
+    {2, "reverse_with_load"},
+    {0, "consistent_with_load"},
+    {3, "always_off"},
+    {1, "always_on"},
 };
 constexpr SchneiderEnumEntry kEnumCurtainStatus[] = {
     {0, "stop"}, {1, "opening"}, {2, "closing"},
@@ -150,8 +159,14 @@ constexpr SchneiderEnumEntry kEnumWiserZoneMode[] = {
     {1, "manual"}, {2, "schedule"}, {3, "energy_saver"}, {6, "holiday"},
 };
 
+// lightingBallastCfg wiserControlMode (0xE000): fzLocal.wiser_lighting_ballast_configuration
+// (constants.wiserDimmerControlMode), and the LK FUGA dimmer's own
+// fzLocal.schneider_lighting_ballast_configuration {1: RC, 2: RL}.
 constexpr SchneiderEnumEntry kEnumDimmerMode[] = {
-    {0, "RC"}, {1, "RL"}, {2, "RL_LED"},
+    {0, "auto"}, {1, "rc"}, {2, "rl"}, {3, "rl_led"},
+};
+constexpr SchneiderEnumEntry kEnumDimmerModeLk[] = {
+    {1, "RC"}, {2, "RL"},
 };
 
 // ── Per-cluster attribute maps ────────────────────────────────────
@@ -166,6 +181,17 @@ constexpr SchneiderAttrEntry kVisaSwitchEntries[] = {
     {0x0002, "indicator_mode", SchneiderAttrType::Enum,
         kEnumIndicatorMode,
         sizeof(kEnumIndicatorMode) / sizeof(kEnumIndicatorMode[0])},
+};
+constexpr SchneiderAttrEntry kVisaSwitchEnum8Entries[] = {
+    {0x0000, "indicator_luminance_level", SchneiderAttrType::Enum,
+        kEnumIndicatorLuminance,
+        sizeof(kEnumIndicatorLuminance) / sizeof(kEnumIndicatorLuminance[0])},
+    {0x0001, "indicator_color", SchneiderAttrType::Enum,
+        kEnumIndicatorColor,
+        sizeof(kEnumIndicatorColor) / sizeof(kEnumIndicatorColor[0])},
+    {0x0002, "indicator_mode", SchneiderAttrType::Enum,
+        kEnumIndicatorModeEnum8,
+        sizeof(kEnumIndicatorModeEnum8) / sizeof(kEnumIndicatorModeEnum8[0])},
 };
 
 // Curtain (1ch) extends switch with motorTypeChannel1 + curtainStatusChannel1.
@@ -182,10 +208,10 @@ constexpr SchneiderAttrEntry kVisaCurtain1Entries[] = {
     {0x0002, "indicator_mode", SchneiderAttrType::Enum,
         kEnumIndicatorMode,
         sizeof(kEnumIndicatorMode) / sizeof(kEnumIndicatorMode[0])},
-    {0x0003, "motor_type",     SchneiderAttrType::Enum,
+    {0x0003, "motor_type_1",     SchneiderAttrType::Enum,
         kEnumMotorType,
         sizeof(kEnumMotorType) / sizeof(kEnumMotorType[0])},
-    {0x0005, "curtain_status", SchneiderAttrType::Enum,
+    {0x0005, "curtain_status_1", SchneiderAttrType::Enum,
         kEnumCurtainStatus,
         sizeof(kEnumCurtainStatus) / sizeof(kEnumCurtainStatus[0])},
 };
@@ -233,10 +259,20 @@ constexpr SchneiderAttrEntry kThermostatEntries[] = {
     {0xE21A, "heating_emitter",            SchneiderAttrType::UintU, nullptr, 0},
 };
 
+// fz.lighting_ballast_configuration minLevel / maxLevel + the dimmer mode.
 constexpr SchneiderAttrEntry kBallastEntries[] = {
+    {0x0010, "ballast_minimum_level", SchneiderAttrType::UintU, nullptr, 0},
+    {0x0011, "ballast_maximum_level", SchneiderAttrType::UintU, nullptr, 0},
     {0xE000, "dimmer_mode", SchneiderAttrType::Enum,
         kEnumDimmerMode,
         sizeof(kEnumDimmerMode) / sizeof(kEnumDimmerMode[0])},
+};
+constexpr SchneiderAttrEntry kBallastLkEntries[] = {
+    {0x0010, "ballast_minimum_level", SchneiderAttrType::UintU, nullptr, 0},
+    {0x0011, "ballast_maximum_level", SchneiderAttrType::UintU, nullptr, 0},
+    {0xE000, "dimmer_mode", SchneiderAttrType::Enum,
+        kEnumDimmerModeLk,
+        sizeof(kEnumDimmerModeLk) / sizeof(kEnumDimmerModeLk[0])},
 };
 
 }  // namespace
@@ -244,6 +280,10 @@ constexpr SchneiderAttrEntry kBallastEntries[] = {
 extern const SchneiderAttrMap kVisaMapSwitch{
     kVisaSwitchEntries,
     sizeof(kVisaSwitchEntries) / sizeof(kVisaSwitchEntries[0]),
+};
+extern const SchneiderAttrMap kVisaMapSwitchEnum8{
+    kVisaSwitchEnum8Entries,
+    sizeof(kVisaSwitchEnum8Entries) / sizeof(kVisaSwitchEnum8Entries[0]),
 };
 extern const SchneiderAttrMap kVisaMapCurtain1{
     kVisaCurtain1Entries,
@@ -260,6 +300,10 @@ extern const SchneiderAttrMap kThermostatMap{
 extern const SchneiderAttrMap kBallastMap{
     kBallastEntries,
     sizeof(kBallastEntries) / sizeof(kBallastEntries[0]),
+};
+extern const SchneiderAttrMap kBallastMapLk{
+    kBallastLkEntries,
+    sizeof(kBallastLkEntries) / sizeof(kBallastLkEntries[0]),
 };
 
 // ── Canonical FzConverters ────────────────────────────────────────
@@ -281,6 +325,8 @@ extern const SchneiderAttrMap kBallastMap{
 
 ZHC_SCHNEIDER_FZ(kFzSchneiderVisaSwitch,   "visaConfiguration",
                  fz_schneider_visa_attrs,  kVisaMapSwitch);
+ZHC_SCHNEIDER_FZ(kFzSchneiderVisaSwitchEnum8, "visaConfiguration",
+                 fz_schneider_visa_attrs,  kVisaMapSwitchEnum8);
 ZHC_SCHNEIDER_FZ(kFzSchneiderVisaCurtain1, "visaConfiguration",
                  fz_schneider_visa_attrs,  kVisaMapCurtain1);
 ZHC_SCHNEIDER_FZ(kFzSchneiderVisaCurtain2, "visaConfiguration",
@@ -289,20 +335,34 @@ ZHC_SCHNEIDER_FZ(kFzSchneiderThermostat,   "hvacThermostat",
                  fz_schneider_thermostat_attrs, kThermostatMap);
 ZHC_SCHNEIDER_FZ(kFzSchneiderBallast,      "lightingBallastCfg",
                  fz_schneider_ballast_attrs, kBallastMap);
+ZHC_SCHNEIDER_FZ(kFzSchneiderBallastLk,    "lightingBallastCfg",
+                 fz_schneider_ballast_attrs, kBallastMapLk);
 
-// addSchneiderLightSwitchConfigurationCluster — same custom cluster
-// but it only has one read-relevant attr (ledIndication 0x0000) plus
-// a handful of write-only group/scene IDs. We reuse the visa decoder
-// shape against a tiny one-entry map.
+// addSchneiderLightSwitchConfigurationCluster (0xFF17): the file-local
+// indicatorMode() (ledIndication 0x0000, flashOnClick default) and
+// switchActions() (0x0001) enumLookups, per button endpoint where a def names one.
 namespace {
-constexpr SchneiderEnumEntry kEnumLedIndication[] = {
-    {0, "always_off"}, {1, "on_when_off"},
-    {2, "on_when_on"}, {3, "always_on"},
+constexpr SchneiderEnumEntry kEnumLsIndicatorMode[] = {
+    {2, "reverse_with_load"}, {0, "consistent_with_load"},
+    {3, "always_off"},        {1, "always_on"},
+    {4, "flash_on_click"},
+};
+constexpr SchneiderEnumEntry kEnumSwitchActions[] = {
+    {0, "light"},              {254, "light_opposite"},
+    {1, "dimmer"},             {253, "dimmer_opposite"},
+    {2, "standard_shutter"},   {252, "standard_shutter_opposite"},
+    {3, "schneider_shutter"},  {251, "schneider_shutter_opposite"},
+    {4, "scene"},              {5, "toggle_light"},
+    {6, "toggle_dimmer"},      {7, "alternate_light"},
+    {8, "alternate_dimmer"},   {127, "not_used"},
 };
 constexpr SchneiderAttrEntry kLightSwitchCfgEntries[] = {
-    {0x0000, "led_indication", SchneiderAttrType::Enum,
-        kEnumLedIndication,
-        sizeof(kEnumLedIndication) / sizeof(kEnumLedIndication[0])},
+    {0x0000, "indicator_mode", SchneiderAttrType::Enum,
+        kEnumLsIndicatorMode,
+        sizeof(kEnumLsIndicatorMode) / sizeof(kEnumLsIndicatorMode[0])},
+    {0x0001, "switch_actions", SchneiderAttrType::Enum,
+        kEnumSwitchActions,
+        sizeof(kEnumSwitchActions) / sizeof(kEnumSwitchActions[0])},
 };
 }  // namespace
 extern const SchneiderAttrMap kLightSwitchCfgMap{
@@ -334,8 +394,12 @@ constexpr ::zhc::generic::ZclWriteLookup kLookupIndicatorColor[] = {
     {"white", 0}, {"blue", 1},
 };
 constexpr ::zhc::generic::ZclWriteLookup kLookupIndicatorMode[] = {
-    {"reverse_with_load", 1}, {"consistent_with_load", 2},
-    {"always_off", 4},        {"always_on", 8},
+    {"reverse_with_load", 0}, {"consistent_with_load", 1},
+    {"always_off", 2},        {"always_on", 3},
+};
+constexpr ::zhc::generic::ZclWriteLookup kLookupIndicatorModeEnum8[] = {
+    {"reverse_with_load", 2}, {"consistent_with_load", 0},
+    {"always_off", 3},        {"always_on", 1},
 };
 constexpr ::zhc::generic::ZclWriteLookup kLookupCurtainStatus[] = {
     {"stop", 0}, {"opening", 1}, {"closing", 2},
@@ -344,23 +408,43 @@ constexpr ::zhc::generic::ZclWriteLookup kLookupMotorType[] = {
     {"ac_motor", 0}, {"pulse_motor", 1},
 };
 constexpr ::zhc::generic::ZclWriteLookup kLookupDimmerMode[] = {
-    {"RC", 0}, {"RL", 1}, {"RL_LED", 2},
+    {"auto", 0}, {"rc", 1}, {"rl", 2}, {"rl_led", 3},
+};
+constexpr ::zhc::generic::ZclWriteLookup kLookupDimmerModeLk[] = {
+    {"RC", 1}, {"RL", 2},
 };
 
+// addVisaConfigurationCluster(UINT8): the indicator attributes are written as uint8;
+// addVisaConfigurationCluster(ENUM8) (E8332DST350ZB) as enum8.
 constexpr ::zhc::generic::ZclWriteSpec kSpecIndicatorLuminance{
-    "indicator_luminance_level", 0x0000, 0x30, kSchneiderMfgCode,
+    "indicator_luminance_level", 0x0000, 0x20, kSchneiderMfgCode,
     kLookupIndicatorLuminance,
     sizeof(kLookupIndicatorLuminance) / sizeof(kLookupIndicatorLuminance[0]),
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecIndicatorColor{
-    "indicator_color", 0x0001, 0x30, kSchneiderMfgCode,
+    "indicator_color", 0x0001, 0x20, kSchneiderMfgCode,
     kLookupIndicatorColor,
     sizeof(kLookupIndicatorColor) / sizeof(kLookupIndicatorColor[0]),
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecIndicatorMode{
-    "indicator_mode", 0x0002, 0x30, kSchneiderMfgCode,
+    "indicator_mode", 0x0002, 0x20, kSchneiderMfgCode,
     kLookupIndicatorMode,
     sizeof(kLookupIndicatorMode) / sizeof(kLookupIndicatorMode[0]),
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecIndicatorLuminanceEnum8{
+    "indicator_luminance_level", 0x0000, 0x30, kSchneiderMfgCode,
+    kLookupIndicatorLuminance,
+    sizeof(kLookupIndicatorLuminance) / sizeof(kLookupIndicatorLuminance[0]),
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecIndicatorColorEnum8{
+    "indicator_color", 0x0001, 0x30, kSchneiderMfgCode,
+    kLookupIndicatorColor,
+    sizeof(kLookupIndicatorColor) / sizeof(kLookupIndicatorColor[0]),
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecIndicatorModeEnum8{
+    "indicator_mode", 0x0002, 0x30, kSchneiderMfgCode,
+    kLookupIndicatorModeEnum8,
+    sizeof(kLookupIndicatorModeEnum8) / sizeof(kLookupIndicatorModeEnum8[0]),
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecMotorTypeCh1{
     "motor_type_1", 0x0003, 0x20, kSchneiderMfgCode,
@@ -392,6 +476,30 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndication{
     "led_indication", 0x0000, 0x30, kSchneiderMfgCode,
     kLookupLedIndication,
     sizeof(kLookupLedIndication) / sizeof(kLookupLedIndication[0]),
+};
+constexpr ::zhc::generic::ZclWriteLookup kLookupLsIndicatorMode[] = {
+    {"reverse_with_load", 2}, {"consistent_with_load", 0},
+    {"always_off", 3},        {"always_on", 1},
+    {"flash_on_click", 4},
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLsIndicatorMode{
+    "indicator_mode", 0x0000, 0x30, kSchneiderMfgCode,
+    kLookupLsIndicatorMode,
+    sizeof(kLookupLsIndicatorMode) / sizeof(kLookupLsIndicatorMode[0]),
+};
+constexpr ::zhc::generic::ZclWriteLookup kLookupSwitchActions[] = {
+    {"light", 0},              {"light_opposite", 254},
+    {"dimmer", 1},             {"dimmer_opposite", 253},
+    {"standard_shutter", 2},   {"standard_shutter_opposite", 252},
+    {"schneider_shutter", 3},  {"schneider_shutter_opposite", 251},
+    {"scene", 4},              {"toggle_light", 5},
+    {"toggle_dimmer", 6},      {"alternate_light", 7},
+    {"alternate_dimmer", 8},   {"not_used", 127},
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecSwitchActions{
+    "switch_actions", 0x0001, 0x30, kSchneiderMfgCode,
+    kLookupSwitchActions,
+    sizeof(kLookupSwitchActions) / sizeof(kLookupSwitchActions[0]),
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecUpSceneId{
     "up_scene_id", 0x0010, 0x20, kSchneiderMfgCode, nullptr, 0,
@@ -441,6 +549,22 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecDimmerMode{
     kLookupDimmerMode,
     sizeof(kLookupDimmerMode) / sizeof(kLookupDimmerMode[0]),
 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecDimmerModeLk{
+    "dimmer_mode", 0xE000, 0x30, kSchneiderMfgCode,
+    kLookupDimmerModeLk,
+    sizeof(kLookupDimmerModeLk) / sizeof(kLookupDimmerModeLk[0]),
+};
+// tz.ballast_config: minLevel / maxLevel (uint8, profile-wide).
+constexpr ::zhc::generic::ZclWriteSpec kSpecBallastMin{
+    "ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0,
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecBallastMax{
+    "ballast_maximum_level", 0x0011, 0x20, 0, nullptr, 0,
+};
+// visaWiserCurtain: transition writes onOffTransitionTime = value * 10.
+constexpr ::zhc::generic::ZclWriteSpec kSpecWiserCurtainTransition{
+    "transition", 0x0010, 0x21, 0, nullptr, 0, 0, 10, 0, 3000,
+};
 
 }  // namespace
 
@@ -469,10 +593,22 @@ ZHC_SCHNEIDER_TZ(kTzSchneiderCurtainStatusCh1, kSpecCurtainStatusCh1,
                  "curtain_status_1", "visaConfiguration", 0xFC04);
 ZHC_SCHNEIDER_TZ(kTzSchneiderCurtainStatusCh2, kSpecCurtainStatusCh2,
                  "curtain_status_2", "visaConfiguration", 0xFC04);
+ZHC_SCHNEIDER_TZ(kTzSchneiderIndicatorLuminanceEnum8, kSpecIndicatorLuminanceEnum8,
+                 "indicator_luminance_level", "visaConfiguration", 0xFC04);
+ZHC_SCHNEIDER_TZ(kTzSchneiderIndicatorColorEnum8, kSpecIndicatorColorEnum8,
+                 "indicator_color", "visaConfiguration", 0xFC04);
+ZHC_SCHNEIDER_TZ(kTzSchneiderIndicatorModeEnum8, kSpecIndicatorModeEnum8,
+                 "indicator_mode", "visaConfiguration", 0xFC04);
 
 // manuSpecificSchneiderLightSwitchConfiguration (0xFF17)
 ZHC_SCHNEIDER_TZ(kTzSchneiderLedIndication, kSpecLedIndication,
                  "led_indication",
+                 "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
+ZHC_SCHNEIDER_TZ(kTzSchneiderLsIndicatorMode, kSpecLsIndicatorMode,
+                 "indicator_mode",
+                 "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
+ZHC_SCHNEIDER_TZ(kTzSchneiderSwitchActions, kSpecSwitchActions,
+                 "switch_actions",
                  "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
 ZHC_SCHNEIDER_TZ(kTzSchneiderUpSceneId, kSpecUpSceneId,
                  "up_scene_id",
@@ -510,8 +646,108 @@ ZHC_SCHNEIDER_TZ(kTzSchneiderWiserHactConfig, kSpecWiserHactConfig,
 // lightingBallastCfg (0x0301)
 ZHC_SCHNEIDER_TZ(kTzSchneiderDimmerMode, kSpecDimmerMode,
                  "dimmer_mode", "lightingBallastCfg", 0x0301);
+ZHC_SCHNEIDER_TZ(kTzSchneiderDimmerModeLk, kSpecDimmerModeLk,
+                 "dimmer_mode", "lightingBallastCfg", 0x0301);
+ZHC_SCHNEIDER_TZ(kTzSchneiderBallastMin, kSpecBallastMin,
+                 "ballast_minimum_level", "lightingBallastCfg", 0x0301);
+ZHC_SCHNEIDER_TZ(kTzSchneiderBallastMax, kSpecBallastMax,
+                 "ballast_maximum_level", "lightingBallastCfg", 0x0301);
+ZHC_SCHNEIDER_TZ(kTzSchneiderWiserCurtainTransition, kSpecWiserCurtainTransition,
+                 "transition", "genLevelCtrl", 0x0008);
 
 #undef ZHC_SCHNEIDER_TZ
+
+// ── visaWiserCurtain: a curtain driven through genLevelCtrl ───────
+//
+// fromZigbee: currentLevel 0-255 → position 0-100 (mapNumberRange, rounded),
+// onOffTransitionTime → transition (/ 10 s). toZigbee: position → moveToLevelWithOnOff
+// {level 0-255, transtime 0, optionsMask 0, optionsOverride 0}; state OPEN / CLOSE →
+// genOnOff on / off, STOP → genLevelCtrl stop {0, 0}. The decoder takes genLevelCtrl
+// frames only: an unlabelled custom cluster (visaConfiguration) fails open into every
+// converter, and its attribute 0 is not a level.
+namespace {
+
+bool fz_wiser_curtain(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+                      RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (!msg.cluster || std::strcmp(msg.cluster, "genLevelCtrl") != 0) return false;
+    bool emitted = false;
+    if (const Value* v = msg.payload.find("0"); v && v->type == ValueType::Uint) {
+        Value o{}; o.type = ValueType::Uint;
+        o.u = (v->u * 100 + 127) / 255;   // Math.round(v * 100 / 255)
+        out.put("position", o);
+        emitted = true;
+    }
+    if (const Value* v = msg.payload.find("16"); v && v->type == ValueType::Uint) {
+        Value o{}; o.type = ValueType::Float; o.f = static_cast<float>(v->u) / 10.0f;
+        out.put("transition", o);
+        emitted = true;
+    }
+    return emitted;
+}
+
+// [0x11 tsn cmd payload…], as the generic command writers.
+bool cmd_frame(std::span<std::uint8_t> out, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload,
+               std::size_t& out_size) {
+    if (out.size() < 3 + payload.size()) return false;
+    out[0] = 0x11; out[1] = 0x00; out[2] = cmd;
+    std::size_t i = 3;
+    for (std::uint8_t b : payload) out[i++] = b;
+    out_size = i;
+    return true;
+}
+
+bool tz_wiser_curtain_position(std::string_view key, const Value& input, const TzConverter&,
+                               const PreparedDefinition&, RuntimeContext&,
+                               std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "position") return false;
+    double pos = 0.0;
+    if      (input.type == ValueType::Uint)  pos = static_cast<double>(input.u);
+    else if (input.type == ValueType::Int)   pos = static_cast<double>(input.i);
+    else if (input.type == ValueType::Float) pos = static_cast<double>(input.f);
+    else return false;
+    if (!(pos >= 0.0 && pos <= 100.0)) return false;
+    const auto level = static_cast<std::uint8_t>(std::floor(pos * 255.0 / 100.0 + 0.5));   // Math.round
+    return cmd_frame(out, 0x04, {level, 0x00, 0x00, 0x00, 0x00}, out_size);
+}
+
+bool tz_wiser_curtain_state(std::string_view key, const Value& input, const TzConverter&,
+                            const PreparedDefinition&, RuntimeContext& ctx,
+                            std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "state" || input.type != ValueType::StringRef || !input.str) return false;
+    if (std::strcmp(input.str, "OPEN") == 0)  return cmd_frame(out, 0x01, {}, out_size);
+    if (std::strcmp(input.str, "CLOSE") == 0) return cmd_frame(out, 0x00, {}, out_size);
+    if (std::strcmp(input.str, "STOP") == 0) {
+        ctx.tz_cluster_override = 0x0008;   // genLevelCtrl stop
+        return cmd_frame(out, 0x03, {0x00, 0x00}, out_size);
+    }
+    return false;
+}
+
+}  // namespace
+
+extern const FzConverter kFzSchneiderWiserCurtain{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genLevelCtrl",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = &fz_wiser_curtain },
+    .user_config       = nullptr,
+};
+extern const TzConverter kTzSchneiderWiserCurtainPosition{
+    .key = "position", .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x04,
+    .fn = tz_wiser_curtain_position, .user_config = nullptr,
+};
+extern const TzConverter kTzSchneiderWiserCurtainState{
+    .key = "state", .cluster = "genOnOff", .cluster_id = 0x0006, .command_id = 0x00,
+    .fn = tz_wiser_curtain_state, .user_config = nullptr,
+};
 
 // ── Long-tail helpers intentionally NOT ported ────────────────────
 //

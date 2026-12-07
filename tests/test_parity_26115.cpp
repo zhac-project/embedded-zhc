@@ -816,7 +816,8 @@ void test_vendor_fixes() {
     { const auto* d = resolved("TUBE_T8_CON_1200_16W_840ZBV");
       check(d && expose_of(*d, "brightness"), "4058075823976 brightness"); }
     { const auto* d = resolved("UFH");
-      check(d && expose_of(*d, "demand_percentage") && expose_of(*d, "cycle_time"), "CCTFR6000 resolves with demand / cycle time"); }
+      check(d && expose_of(*d, "demand_percentage_1") && expose_of(*d, "cycle_time_8"),   // per channel (SLS W2-T4)
+            "CCTFR6000 resolves with demand / cycle time"); }
     { const auto* d = resolved("3RDP01072Z");
       check(d && expose_of(*d, "metering_only_mode"), "3RDP01072Z resolves with metering_only_mode"); }
     { const auto* d = resolved("SPLZB-137");

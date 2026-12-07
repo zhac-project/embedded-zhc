@@ -1628,6 +1628,460 @@ void w2_t3_misc() {
           "046677585235 color_temp_startup write");
 }
 
+// ── W2-T4: multi-endpoint devices, vendors QA … Shenzhen Homa ───────
+
+// Every expose of the z2m oracle, per model (identify left out: round-level class;
+// 545D6102 level_config_l1 flattened into its features; S4PL-00416EU's Shelly RPC
+// settings (LED UI, power_on_behavior_N) and Wi-Fi setup deferred, see the report).
+const Row kRowsT4[] = {
+    {"TS0726", "_TZ3000_wopf2sox", "QAT42Z1", {{"state_l1", SS}, {"power_on_behavior_l1", SS}, {"backlight_mode", SS},
+        {"action", S}}},
+    {"TS0001", "_TZ3000_dov0a3p1", "QAT42Z1H", {{"state_l1", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}}},
+    {"TS0726", "_TZ3000_ssup6h68", "QAT42Z2", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}, {"backlight_mode", SS}, {"action", S}}},
+    {"TS0002", "_TZ3000_gkesadus", "QAT42Z2H", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS},
+        {"backlight_mode", SS}}},
+    {"TS0726", "_TZ3000_kt6xxa4o", "QAT42Z3", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS},
+        {"backlight_mode", SS}, {"action", S}}},
+    {"TS0003", "_TZ3000_pmsxmttq", "QAT42Z3H", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS},
+        {"power_on_behavior", SS}, {"backlight_mode", SS}}},
+    {"ROB_200-012-0", "x", "ROB_200-012-0", {{"state_l1", SS}, {"brightness_l1", SS}, {"state_l2", SS},
+        {"brightness_l2", SS}, {"effect_l1", W}, {"effect_l2", W}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"ROB_200-026-0", "x", "ROB_200-026-0", {{"state_l1", SS}, {"state_l2", SS}, {"energy", S},
+        {"power_on_behavior", SS}}},
+    {"ROB_200-026-1", "x", "ROB_200-026-1", {{"state_1", SS}, {"state_2", SS}, {"power_on_behavior_1", SS},
+        {"power_on_behavior_2", SS}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}}},
+    {"ROB_200-050-0", "x", "ROB_200-050-0", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS},
+        {"state_l5", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS},
+        {"power_on_behavior_l4", SS}, {"power_on_behavior_l5", SS}}},
+    {"SM308-2CH", "x", "SM308-2CH", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}}},
+    {"SM309-S-2CH", "x", "SM309-S-2CH", {{"state_1", SS}, {"brightness_1", SS}, {"state_2", SS}, {"brightness_2", SS},
+        {"effect_1", W}, {"effect_2", W}, {"power_on_behavior_1", SS}, {"power_on_behavior_2", SS}}},
+    {"CH/Socket/2", "x", "3025CSGZ", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"LK Dimmer", "x", "545D6102", {{"ballast_minimum_level_l1", SS}, {"ballast_maximum_level_l1", SS},
+        {"dimmer_mode_l1", SS}, {"state_l1", SS}, {"brightness_l1", SS}, {"on_off_transition_time_l1", SS},
+        {"on_transition_time_l1", SS}, {"off_transition_time_l1", SS}, {"execute_if_off_l1", SS}, {"on_level_l1", SS},
+        {"current_level_startup_l1", SS}, {"effect_l1", W}, {"power_on_behavior_l1", SS}, {"indicator_mode_s1", SS},
+        {"indicator_mode_s2", SS}, {"indicator_mode_s3", SS}, {"indicator_mode_s4", SS}, {"switch_actions_s1", SS},
+        {"switch_actions_s2", SS}, {"switch_actions_s3", SS}, {"switch_actions_s4", SS}, {"action", S}}},
+    {"LK Switch", "x", "545D6514", {{"state_l1", SS}, {"state_l2", SS}, {"indicator_mode_s1", SS},
+        {"indicator_mode_s2", SS}, {"indicator_mode_s3", SS}, {"indicator_mode_s4", SS}, {"switch_actions_s1", SS},
+        {"switch_actions_s2", SS}, {"switch_actions_s3", SS}, {"switch_actions_s4", SS}, {"action", S}}},
+    {"UFH", "x", "CCTFR6000", {{"state_1", SS}, {"state_2", SS}, {"state_3", SS}, {"state_4", SS}, {"state_5", SS},
+        {"state_6", SS}, {"state_7", SS}, {"state_8", SS}, {"demand_percentage_1", SS}, {"demand_percentage_2", SS},
+        {"demand_percentage_3", SS}, {"demand_percentage_4", SS}, {"demand_percentage_5", SS},
+        {"demand_percentage_6", SS}, {"demand_percentage_7", SS}, {"demand_percentage_8", SS}, {"cycle_time_1", SS},
+        {"cycle_time_2", SS}, {"cycle_time_3", SS}, {"cycle_time_4", SS}, {"cycle_time_5", SS}, {"cycle_time_6", SS},
+        {"cycle_time_7", SS}, {"cycle_time_8", SS}}},
+    {"E8331SCN200ZB", "x", "E8331SCN200ZB", {{"indicator_luminance_level", SS}, {"indicator_color", SS},
+        {"indicator_mode", SS}, {"state_l1", SS}, {"position_l1", SS}, {"transition_l1", SS}, {"motor_type_1", SS},
+        {"curtain_status_1", S}}},
+    {"E8331SRY800ZB", "x", "E8331SRY800ZB", {{"state_l1", SS}, {"indicator_luminance_level", SS},
+        {"indicator_color", SS}, {"indicator_mode", SS}}},
+    {"A3N31SR800ZB_xx_C1", "x", "E8331SRY800ZB_NEW", {{"state_l1", SS}, {"indicator_mode", SS}}},
+    {"E8332DST350ZB", "x", "E8332DST350ZB", {{"state_l1", SS}, {"brightness_l1", SS}, {"state_l2", SS},
+        {"brightness_l2", SS}, {"indicator_luminance_level", SS}, {"indicator_color", SS}, {"indicator_mode", SS}}},
+    {"E8332SCN300ZB", "x", "E8332SCN300ZB", {{"indicator_luminance_level", SS}, {"indicator_color", SS},
+        {"indicator_mode", SS}, {"state_l1", SS}, {"position_l1", SS}, {"state_l2", SS}, {"position_l2", SS},
+        {"transition_l1", SS}, {"transition_l2", SS}, {"motor_type_1", SS}, {"motor_type_2", SS},
+        {"curtain_status_1", S}, {"curtain_status_2", S}}},
+    {"E8332SRY800ZB", "x", "E8332SRY800ZB", {{"state_l1", SS}, {"state_l2", SS}, {"indicator_luminance_level", SS},
+        {"indicator_color", SS}, {"indicator_mode", SS}}},
+    {"A3N32SR800ZB_xx_C1", "x", "E8332SRY800ZB_NEW", {{"state_l1", SS}, {"state_l2", SS}, {"indicator_mode", SS}}},
+    {"E8333SRY800ZB", "x", "E8333SRY800ZB", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"indicator_luminance_level", SS}, {"indicator_color", SS}, {"indicator_mode", SS}}},
+    {"A3N33SR800ZB_xx_C1", "x", "E8333SRY800ZB_NEW", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"indicator_mode", SS}}},
+    {"2GANG/SWITCH/2", "x", "MEG5126-0300", {{"state_l1", SS}, {"state_l2", SS}}},
+    {"2GANG/DIMMER/2", "x", "MEG5126-0300/MEG5172-0000", {{"ballast_minimum_level", SS},
+        {"ballast_maximum_level", SS}, {"dimmer_mode", SS}, {"state_left", SS}, {"brightness_left", SS},
+        {"state_right", SS}, {"brightness_right", SS}, {"effect_left", W}, {"effect_right", W},
+        {"power_on_behavior_left", SS}, {"power_on_behavior_right", SS}, {"switch_actions_left_btn", SS},
+        {"switch_actions_right_btn", SS}, {"indicator_mode_left_btn", SS}}},
+    {"U202DST600ZB", "x", "U202DST600ZB", {{"state_l1", SS}, {"brightness_l1", SS}, {"state_l2", SS},
+        {"brightness_l2", SS}, {"effect_l1", W}, {"effect_l2", W}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"U202SRY2KWZB", "x", "U202SRY2KWZB", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
+        {"power_on_behavior_l2", SS}}},
+    {"Power Strip", "Shelly", "S4PL-00416EU", {{"state_1", SS}, {"state_2", SS}, {"state_3", SS}, {"state_4", SS},
+        {"power_1", S}, {"power_2", S}, {"power_3", S}, {"power_4", S}, {"voltage_1", S}, {"voltage_2", S},
+        {"voltage_3", S}, {"voltage_4", S}, {"ac_frequency_1", S}, {"ac_frequency_2", S}, {"ac_frequency_3", S},
+        {"ac_frequency_4", S}, {"current_1", S}, {"current_2", S}, {"current_3", S}, {"current_4", S},
+        {"energy_1", S}, {"energy_2", S}, {"energy_3", S}, {"energy_4", S}}},
+    {"HOMA1005", "x", "HLC614-ZLL", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}}},
+};
+
+// A cluster-specific command from the device (frame control 0x01: client to server).
+DispatchResult command_in(const PreparedDefinition& d, std::uint16_t cluster, std::uint8_t ep,
+                          std::initializer_list<std::uint8_t> body) {
+    std::vector<std::uint8_t> f{0x01, 0x2A};
+    f.insert(f.end(), body);
+    return dispatch(d, cluster, ep, std::span<const std::uint8_t>(f.data(), f.size()));
+}
+bool has_options(const Expose* e, std::initializer_list<const char*> values) {
+    if (!e || e->enum_count != values.size()) return false;
+    for (const char* v : values) if (!has_option(e, v)) return false;
+    return true;
+}
+
+void w2_t4_exposes() {
+    std::printf("W2-T4 exposes as the z2m oracle\n");
+    check_exposes(kRowsT4);
+    // Other ids z2m lists for the same models.
+    check(std::strcmp(def_for("TS0003", "_TZ3000_0q5fjqgw").model ? def_for("TS0003", "_TZ3000_0q5fjqgw").model : "",
+                      "QAT42Z3H") == 0, "QAT42Z3H _TZ3000_0q5fjqgw");
+    check(std::strcmp(def_for("2GANG/SWITCH/1", "x").model ? def_for("2GANG/SWITCH/1", "x").model : "",
+                      "MEG5126-0300") == 0, "MEG5126-0300 2GANG/SWITCH/1");
+    // Options and bounds as z2m declares them.
+    const PreparedDefinition& qa1 = def_for("TS0726", "_TZ3000_wopf2sox");
+    check(has_options(find_expose(qa1, "power_on_behavior_l1"), {"off", "on", "previous"}),
+          "QAT42Z1 power_on_behavior_l1 off / on / previous");
+    const Expose* qbl = find_expose(qa1, "backlight_mode");
+    check(qbl && qbl->type == ExposeType::Binary, "QAT42Z1 backlight_mode binary");
+    // actionEnumLookup publishes `button_` + the buttonLookup name of the endpoint.
+    check(has_options(find_expose(def_for("TS0726", "_TZ3000_kt6xxa4o"), "action"),
+                      {"button_1_up", "button_1_down", "button_2_up", "button_2_down", "button_3_up", "button_3_down"}),
+          "QAT42Z3 action values");
+    check(has_options(find_expose(def_for("TS0003", "_TZ3000_pmsxmttq"), "power_on_behavior"), {"off", "on", "previous"}),
+          "QAT42Z3H power_on_behavior options");
+    check(has_options(find_expose(def_for("ROB_200-026-0", "x"), "power_on_behavior"), {"off", "previous", "on"}),
+          "ROB_200-026-0 e.power_on_behavior() options");
+    check(has_options(find_expose(def_for("ROB_200-012-0", "x"), "effect_l2"),
+                      {"blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect"}),
+          "ROB_200-012-0 effect_l2 options");
+    const PreparedDefinition& lkd = def_for("LK Dimmer", "x");
+    check(has_options(find_expose(lkd, "dimmer_mode_l1"), {"RC", "RL"}), "545D6102 dimmer_mode RC / RL");
+    const Expose* bmin = find_expose(lkd, "ballast_minimum_level_l1");
+    check(bmin && bmin->value_min == 1 && bmin->value_max == 254, "545D6102 ballast_minimum_level 1-254");
+    check(has_options(find_expose(lkd, "indicator_mode_s3"),
+                      {"reverse_with_load", "consistent_with_load", "always_off", "always_on", "flash_on_click"}),
+          "545D6102 indicator_mode options");
+    const Expose* swa = find_expose(lkd, "switch_actions_s4");
+    check(swa && swa->enum_count == 14 && has_option(swa, "light_opposite") && has_option(swa, "not_used") &&
+          has_option(swa, "alternate_dimmer"), "545D6102 switch_actions options");
+    const PreparedDefinition& meg = def_for("2GANG/DIMMER/2", "x");
+    check(has_options(find_expose(meg, "dimmer_mode"), {"auto", "rc", "rl", "rl_led"}), "MEG5172 dimmer_mode options");
+    check(has_options(find_expose(meg, "indicator_mode_left_btn"),
+                      {"reverse_with_load", "consistent_with_load", "always_off", "always_on", "flash_on_click"}),
+          "MEG5172 indicator_mode_left_btn options");
+    const PreparedDefinition& sry = def_for("E8331SRY800ZB", "x");
+    check(has_options(find_expose(sry, "indicator_luminance_level"), {"100", "80", "60", "40", "20", "0"}) &&
+          has_options(find_expose(sry, "indicator_color"), {"white", "blue"}) &&
+          has_options(find_expose(sry, "indicator_mode"),
+                      {"reverse_with_load", "consistent_with_load", "always_off", "always_on"}),
+          "E8331SRY800ZB indicator options");
+    const PreparedDefinition& scn = def_for("E8332SCN300ZB", "x");
+    check(has_options(find_expose(scn, "state_l2"), {"OPEN", "CLOSE", "STOP"}), "E8332SCN300ZB state_l2 OPEN / CLOSE / STOP");
+    const Expose* tr = find_expose(scn, "transition_l1");
+    check(tr && tr->value_min == 0 && tr->value_max == 300 && tr->unit && std::strcmp(tr->unit, "s") == 0,
+          "E8332SCN300ZB transition 0-300 s");
+    const Expose* pos = find_expose(scn, "position_l2");
+    check(pos && pos->value_max == 100, "E8332SCN300ZB position 0-100");
+    check(has_options(find_expose(scn, "motor_type_2"), {"ac_motor", "pulse_motor"}), "E8332SCN300ZB motor_type enum");
+    check(has_options(find_expose(scn, "curtain_status_1"), {"stop", "opening", "closing"}),
+          "E8332SCN300ZB curtain_status enum");
+    const PreparedDefinition& ufh = def_for("UFH", "x");
+    const Expose* dp = find_expose(ufh, "demand_percentage_1");
+    const Expose* ct = find_expose(ufh, "cycle_time_8");
+    check(dp && dp->value_max == 100 && ct && ct->value_min == 300 && ct->value_max == 3200, "CCTFR6000 bounds");
+    check(!has_expose(ufh, "demand_percentage") && !has_expose(ufh, "cycle_time"), "CCTFR6000 no bare settings");
+}
+
+const Chan kStatesT4[] = {
+    {"TS0726", "_TZ3000_wopf2sox", 1, "state_l1"}, {"TS0001", "_TZ3000_dov0a3p1", 1, "state_l1"},
+    {"TS0726", "_TZ3000_ssup6h68", 2, "state_l2"}, {"TS0002", "_TZ3000_gkesadus", 2, "state_l2"},
+    {"TS0726", "_TZ3000_kt6xxa4o", 3, "state_l3"}, {"TS0003", "_TZ3000_pmsxmttq", 2, "state_center"},
+    {"ROB_200-012-0", "x", 2, "state_l2"}, {"ROB_200-026-0", "x", 2, "state_l2"}, {"ROB_200-026-1", "x", 2, "state_2"},
+    {"ROB_200-050-0", "x", 5, "state_l5"}, {"SM308-2CH", "x", 2, "state_l2"}, {"SM309-S-2CH", "x", 2, "state_2"},
+    {"CH/Socket/2", "x", 2, "state_l2"}, {"LK Dimmer", "x", 3, "state_l1"}, {"LK Switch", "x", 2, "state_l2"},
+    {"UFH", "x", 7, "state_7"}, {"E8331SRY800ZB", "x", 10, "state_l1"}, {"A3N31SR800ZB_xx_C1", "x", 10, "state_l1"},
+    {"E8332DST350ZB", "x", 11, "state_l2"}, {"E8332SRY800ZB", "x", 11, "state_l2"},
+    {"A3N32SR800ZB_xx_C1", "x", 10, "state_l1"}, {"E8333SRY800ZB", "x", 12, "state_l3"},
+    {"A3N33SR800ZB_xx_C1", "x", 12, "state_l3"}, {"2GANG/SWITCH/2", "x", 2, "state_l2"},
+    {"2GANG/DIMMER/2", "x", 4, "state_left"}, {"2GANG/DIMMER/2", "x", 3, "state_right"},
+    {"U202DST600ZB", "x", 11, "state_l2"}, {"U202SRY2KWZB", "x", 10, "state_l1"}, {"Power Strip", "Shelly", 3, "state_3"},
+    {"HOMA1005", "x", 3, "state_l3"},
+};
+
+void w2_t4_states() {
+    std::printf("W2-T4 per-channel state\n");
+    check_states(kStatesT4);
+}
+
+// m.onOff / m.light power_on_behavior (genOnOff startUpOnOff 0x4003) per channel.
+const Chan kPowerOnT4[] = {
+    {"ROB_200-012-0", "x", 1, "power_on_behavior_l1"}, {"ROB_200-026-1", "x", 2, "power_on_behavior_2"},
+    {"ROB_200-050-0", "x", 4, "power_on_behavior_l4"}, {"SM308-2CH", "x", 2, "power_on_behavior_l2"},
+    {"SM309-S-2CH", "x", 1, "power_on_behavior_1"}, {"CH/Socket/2", "x", 1, "power_on_behavior_l1"},
+    {"LK Dimmer", "x", 3, "power_on_behavior_l1"}, {"2GANG/DIMMER/2", "x", 4, "power_on_behavior_left"},
+    {"U202DST600ZB", "x", 11, "power_on_behavior_l2"}, {"U202SRY2KWZB", "x", 10, "power_on_behavior_l1"},
+    {"HOMA1005", "x", 2, "power_on_behavior_l2"},
+};
+
+void w2_t4_power_on_behavior() {
+    std::printf("W2-T4 power_on_behavior per channel\n");
+    check_power_on(kPowerOnT4);
+    // ROBB ROB_200-026-0: fz.power_on_behavior per endpoint, exposed bare (ruling W2-T1).
+    const PreparedDefinition& rob = def_for("ROB_200-026-0", "x");
+    const DispatchResult r = dispatch(rob, 0x0006, 2, Report().u8(0x4003, 0x30, 0xFF).span());
+    check(r_str(r, "power_on_behavior", "previous") && !r.merged.find("power_on_behavior_l2"),
+          "ROB_200-026-0 power_on_behavior bare");
+    check(is_write(encode(rob, "power_on_behavior", str("on")), 0x0006, 0x4003, 0x30, 1),
+          "ROB_200-026-0 power_on_behavior write");
+}
+
+// m.onOff / m.light configureReporting: genOnOff bound, onOff {0, 65000, 1}, per channel.
+const Cfg kOnOffCfgT4[] = {
+    {"ROB_200-012-0", "x", {1, 2}}, {"ROB_200-026-1", "x", {1, 2}}, {"ROB_200-050-0", "x", {1, 2, 3, 4, 5}},
+    {"SM308-2CH", "x", {1, 2}}, {"CH/Socket/2", "x", {1, 2}}, {"LK Dimmer", "x", {3}},
+    {"UFH", "x", {1, 2, 3, 4, 5, 6, 7, 8}}, {"E8331SRY800ZB", "x", {10}}, {"A3N31SR800ZB_xx_C1", "x", {10}},
+    {"E8332DST350ZB", "x", {10, 11}}, {"E8332SRY800ZB", "x", {10, 11}}, {"A3N32SR800ZB_xx_C1", "x", {10, 11}},
+    {"E8333SRY800ZB", "x", {10, 11, 12}}, {"A3N33SR800ZB_xx_C1", "x", {10, 11, 12}},
+    {"2GANG/SWITCH/2", "x", {1, 2}}, {"2GANG/DIMMER/2", "x", {3, 4}}, {"U202DST600ZB", "x", {10, 11}},
+    {"U202SRY2KWZB", "x", {10, 11}}, {"Power Strip", "Shelly", {1, 2, 3, 4}}, {"HOMA1005", "x", {1, 2, 3}},
+};
+// m.light configureReporting: genLevelCtrl bound, currentLevel {5 s, MAX, 1}.
+const Cfg kLevelCfgT4[] = {
+    {"ROB_200-012-0", "x", {1, 2}}, {"LK Dimmer", "x", {3}}, {"E8332DST350ZB", "x", {10, 11}},
+    {"2GANG/DIMMER/2", "x", {3, 4}}, {"U202DST600ZB", "x", {10, 11}},
+};
+
+void w2_t4_configure() {
+    std::printf("W2-T4 configure\n");
+    for (const Cfg& c : kOnOffCfgT4) {
+        const PreparedDefinition& d = def_for(c.zm, c.manu);
+        for (std::uint8_t ep : c.eps)
+            if (!onoff_configured(d, ep)) { std::printf("  %s ep %u\n", c.zm, ep); check(false, "onOff bind + report"); }
+    }
+    for (const Cfg& c : kLevelCfgT4) {
+        const PreparedDefinition& d = def_for(c.zm, c.manu);
+        for (std::uint8_t ep : c.eps)
+            if (!has_bind(d, ep, 0x0008) || !report_is(d, ep, 0x0008, 0x0000, 0x20, 5, 65000, 1)) {
+                std::printf("  %s ep %u\n", c.zm, ep);
+                check(false, "currentLevel bind + report");
+            }
+    }
+    // Devices whose channels sit on endpoints 3/4, 10-12: no bind on a missing endpoint 1.
+    for (const char* zm : {"LK Dimmer", "2GANG/DIMMER/2", "E8331SRY800ZB", "A3N31SR800ZB_xx_C1", "E8332DST350ZB",
+                           "E8332SRY800ZB", "A3N32SR800ZB_xx_C1", "E8333SRY800ZB", "A3N33SR800ZB_xx_C1", "U202DST600ZB",
+                           "U202SRY2KWZB"}) {
+        const PreparedDefinition& d = def_for(zm, "x");
+        bool ep1 = false;
+        for (std::size_t i = 0; i < d.bindings_count; ++i) ep1 = ep1 || d.bindings[i].endpoint == 1;
+        if (ep1) { std::printf("  %s\n", zm); check(false, "no bind on a missing endpoint 1"); }
+    }
+    // ROB_200-026-0: reporting.onOff {0, 1 h, 0} on 1/2, meter binds + activePower {5, 1 h, 1},
+    // currentSummDelivered {60, 1 h, 1} on 1.
+    const PreparedDefinition& rob = def_for("ROB_200-026-0", "x");
+    check(onoff_configured(rob, 1, 3600, 0) && onoff_configured(rob, 2, 3600, 0) && has_bind(rob, 1, 0x0B04) &&
+          has_bind(rob, 1, 0x0702) && report_is(rob, 1, 0x0B04, 0x050B, 0x29, 5, 3600, 1) &&
+          report_is(rob, 1, 0x0702, 0x0000, 0x25, 60, 3600, 1), "ROB_200-026-0 configure");
+    // 545D6514: genOnOff bound on every endpoint with a genOnOff client or ID <= 2, onOff reported on 1/2;
+    // the button endpoints 21-24 are found at run time (optional rows).
+    const PreparedDefinition& lks = def_for("LK Switch", "x");
+    check(onoff_configured(lks, 1, 3600, 0) && onoff_configured(lks, 2, 3600, 0), "545D6514 onOff 1 / 2");
+    for (std::uint8_t ep : {21, 22, 23, 24})
+        check(bind_optional(lks, find_bind(lks, ep, 0x0006)), "545D6514 optional genOnOff bind 21-24");
+    // 545D6102: lightingBallastCfg on 3; genOnOff + genLevelCtrl on 21/22, genScenes on 23/24 (optional).
+    const PreparedDefinition& lkd = def_for("LK Dimmer", "x");
+    check(has_bind(lkd, 3, 0x0301) && !bind_optional(lkd, find_bind(lkd, 3, 0x0301)), "545D6102 ballast bind on 3");
+    for (std::uint8_t ep : {21, 22})
+        check(bind_optional(lkd, find_bind(lkd, ep, 0x0006)) && bind_optional(lkd, find_bind(lkd, ep, 0x0008)),
+              "545D6102 optional switch binds 21 / 22");
+    for (std::uint8_t ep : {23, 24})
+        check(bind_optional(lkd, find_bind(lkd, ep, 0x0005)), "545D6102 optional scene binds 23 / 24");
+    // tuyaBase: the magic packet.
+    for (const Row& r : kRowsT4)
+        if (std::strncmp(r.zm, "TS0", 3) == 0 && !has_magic_packet(def_for(r.zm, r.manu))) {
+            std::printf("  %s\n", r.model);
+            check(false, "Tuya magic packet");
+        }
+    // m.light without configureReporting (SM309-S-2CH): no reporting.
+    check(def_for("SM309-S-2CH", "x").reports_count == 0, "SM309-S-2CH no reports");
+    // Shelly: the meter clusters bound on every channel.
+    const PreparedDefinition& sh = def_for("Power Strip", "Shelly");
+    for (std::uint8_t ep : {1, 2, 3, 4})
+        check(has_bind(sh, ep, 0x0B04) && has_bind(sh, ep, 0x0702), "S4PL-00416EU meter binds");
+}
+
+// QA: tuyaOnOff({powerOnBehavior2}) per channel (manuSpecificTuya3 0xD010), backlightModeOffOn (genOnOff
+// 0x5000), power_on_behavior_1 (0x8002) bare on the wall switches, commandTuyaAction buttons.
+void w2_t4_tuya() {
+    std::printf("W2-T4 QA\n");
+    const PreparedDefinition& q2 = def_for("TS0726", "_TZ3000_ssup6h68");
+    check(r_str(dispatch(q2, 0xE001, 2, Report().u8(0xD010, 0x30, 2).span()), "power_on_behavior_l2", "previous"),
+          "QAT42Z2 power_on_behavior_l2");
+    check(is_write(encode(q2, "power_on_behavior", str("on")), 0xE001, 0xD010, 0x30, 1), "QAT42Z2 power_on_behavior write");
+    const DispatchResult qb = dispatch(q2, 0x0006, 2, Report().u8(0x5000, 0x30, 1).span());
+    check(r_bool(qb, "backlight_mode", true) && !qb.merged.find("backlight_mode_l2"), "QAT42Z2 backlight_mode bare");
+    check(is_write(encode(q2, "backlight_mode", str("OFF")), 0x0006, 0x5000, 0x30, 0), "QAT42Z2 backlight_mode write");
+    // buttonLookup {1_up: 4, 1_down: 1, 2_up: 5, 2_down: 2, 3_up: 6, 3_down: 3}; actionLookup {button: 0}.
+    const PreparedDefinition& q3 = def_for("TS0726", "_TZ3000_kt6xxa4o");
+    check(std::strcmp(r_action(command_in(q3, 0x0006, 4, {0xFD, 0x00})), "button_1_up") == 0, "QAT42Z3 button_1_up");
+    check(std::strcmp(r_action(command_in(q3, 0x0006, 3, {0xFD, 0x00})), "button_3_down") == 0, "QAT42Z3 button_3_down");
+    check(std::strcmp(r_action(command_in(q3, 0x0006, 6, {0xFD, 0x00})), "button_3_up") == 0, "QAT42Z3 button_3_up");
+    check(!command_in(q3, 0x0006, 4, {0xFD, 0x01}).merged.find("action"), "QAT42Z3 value 1: no action");
+    check(std::strcmp(r_action(command_in(def_for("TS0726", "_TZ3000_wopf2sox"), 0x0006, 2, {0xFD, 0x00})),
+                      "button_2_down") == 0, "QAT42Z1 button_2_down");
+    const PreparedDefinition& h = def_for("TS0003", "_TZ3000_pmsxmttq");
+    const DispatchResult hp = dispatch(h, 0x0006, 3, Report().u8(0x8002, 0x30, 2).u8(0x5000, 0x30, 0).span());
+    check(r_str(hp, "power_on_behavior", "previous") && r_bool(hp, "backlight_mode", false) &&
+          !hp.merged.find("power_on_behavior_right"), "QAT42Z3H settings bare");
+    check(is_write(encode(h, "power_on_behavior", str("off")), 0x0006, 0x8002, 0x30, 0) &&
+          is_write(encode(h, "backlight_mode", flag(true)), 0x0006, 0x5000, 0x30, 1), "QAT42Z3H writes");
+}
+
+// Schneider: visaConfiguration (0xFC04), light-switch configuration (0xFF17), ballast (0x0301),
+// the Wiser curtain on genLevelCtrl, actions from the LK front buttons.
+void w2_t4_schneider() {
+    std::printf("W2-T4 Schneider\n");
+    // addVisaConfigurationCluster(UINT8), visaIndicatorMode([0, 1, 2, 3]): device-wide, bare.
+    const PreparedDefinition& sry = def_for("E8332SRY800ZB", "x");
+    const DispatchResult v = dispatch(sry, 0xFC04, 10, Report(0x105E).u8(0x0000, 0x20, 2).u8(0x0001, 0x20, 1)
+                                                         .u8(0x0002, 0x20, 0).span());
+    check(r_str(v, "indicator_luminance_level", "60") && r_str(v, "indicator_color", "blue") &&
+          r_str(v, "indicator_mode", "reverse_with_load") && !v.merged.find("indicator_mode_l1"),
+          "E8332SRY800ZB indicator settings bare");
+    check(is_write(encode(sry, "indicator_mode", str("always_on")), 0xFC04, 0x0002, 0x20, 3, 0x105E) &&
+          is_write(encode(sry, "indicator_luminance_level", str("20")), 0xFC04, 0x0000, 0x20, 4, 0x105E) &&
+          is_write(encode(sry, "indicator_color", str("white")), 0xFC04, 0x0001, 0x20, 0, 0x105E),
+          "E8332SRY800ZB indicator writes (uint8)");
+    const PreparedDefinition& srn = def_for("A3N33SR800ZB_xx_C1", "x");
+    check(r_str(dispatch(srn, 0xFC04, 10, Report(0x105E).u8(0x0002, 0x20, 2).span()), "indicator_mode", "always_off") &&
+          is_write(encode(srn, "indicator_mode", str("consistent_with_load")), 0xFC04, 0x0002, 0x20, 1, 0x105E),
+          "E8333SRY800ZB_NEW indicator_mode");
+    // E8332DST350ZB: addVisaConfigurationCluster(ENUM8), visaIndicatorMode([2, 0, 3, 1]).
+    const PreparedDefinition& dst = def_for("E8332DST350ZB", "x");
+    check(r_str(dispatch(dst, 0xFC04, 10, Report(0x105E).u8(0x0002, 0x30, 2).span()), "indicator_mode",
+                "reverse_with_load"), "E8332DST350ZB indicator_mode 2 = reverse_with_load");
+    check(is_write(encode(dst, "indicator_mode", str("always_on")), 0xFC04, 0x0002, 0x30, 1, 0x105E) &&
+          is_write(encode(dst, "indicator_color", str("blue")), 0xFC04, 0x0001, 0x30, 1, 0x105E),
+          "E8332DST350ZB indicator writes (enum8)");
+    check(r_float(dispatch(dst, 0x0008, 11, Report().u8(0x0000, 0x20, 77).span()), "brightness_l2") == 77,
+          "E8332DST350ZB brightness_l2");
+
+    // 545D6514 / 545D6102: indicatorMode / switchActions per button endpoint (0xFF17, enum8, manu 0x105E).
+    const PreparedDefinition& lks = def_for("LK Switch", "x");
+    check(r_str(dispatch(lks, 0xFF17, 22, Report(0x105E).u8(0x0000, 0x30, 4).span()), "indicator_mode_s2",
+                "flash_on_click"), "545D6514 indicator_mode_s2");
+    check(r_str(dispatch(lks, 0xFF17, 24, Report(0x105E).u8(0x0001, 0x30, 254).span()), "switch_actions_s4",
+                "light_opposite"), "545D6514 switch_actions_s4");
+    check(is_write(encode(lks, "indicator_mode", str("always_off")), 0xFF17, 0x0000, 0x30, 3, 0x105E) &&
+          is_write(encode(lks, "switch_actions", str("dimmer_opposite")), 0xFF17, 0x0001, 0x30, 253, 0x105E),
+          "545D6514 indicator_mode / switch_actions writes");
+    // fz.command_on / command_off postfixed with the button's endpoint name.
+    check(std::strcmp(r_action(command_in(lks, 0x0006, 21, {0x01})), "on_s1") == 0, "545D6514 on_s1");
+    check(std::strcmp(r_action(command_in(lks, 0x0006, 24, {0x00})), "off_s4") == 0, "545D6514 off_s4");
+
+    const PreparedDefinition& lkd = def_for("LK Dimmer", "x");
+    const DispatchResult b = dispatch(lkd, 0x0301, 3, Report().u8(0x0010, 0x20, 10).u8(0x0011, 0x20, 200).span());
+    check(r_float(b, "ballast_minimum_level_l1") == 10 && r_float(b, "ballast_maximum_level_l1") == 200,
+          "545D6102 ballast levels");
+    check(r_str(dispatch(lkd, 0x0301, 3, Report(0x105E).u8(0xE000, 0x30, 2).span()), "dimmer_mode_l1", "RL"),
+          "545D6102 dimmer_mode RL");
+    check(is_write(encode(lkd, "dimmer_mode", str("RC")), 0x0301, 0xE000, 0x30, 1, 0x105E) &&
+          is_write(encode(lkd, "ballast_maximum_level", num(250)), 0x0301, 0x0011, 0x20, 250),
+          "545D6102 dimmer_mode / ballast writes");
+    check(r_float(dispatch(lkd, 0x0008, 3, Report().u8(0x0011, 0x20, 128).span()), "on_level_l1") == 128,
+          "545D6102 on_level_l1");
+    check(std::strcmp(r_action(command_in(lkd, 0x0006, 21, {0x01})), "on_s1") == 0, "545D6102 on_s1");
+    const DispatchResult mv = command_in(lkd, 0x0008, 22, {0x01, 0x00, 0x32});
+    check(std::strcmp(r_action(mv), "brightness_move_up_s2") == 0 && r_float(mv, "action_rate") == 50,
+          "545D6102 brightness_move_up_s2");
+    check(std::strcmp(r_action(command_in(lkd, 0x0008, 21, {0x07})), "brightness_stop_s1") == 0,
+          "545D6102 brightness_stop_s1 (stop with on/off)");
+    check(std::strcmp(r_action(command_in(lkd, 0x0005, 23, {0x05, 0x00, 0x00, 0x03})), "recall_3_s3") == 0,
+          "545D6102 recall_3_s3");
+
+    // MEG5126-0300/MEG5172-0000: ballast + wiser dimmer_mode bare, buttons left_btn 22 / right_btn 21.
+    const PreparedDefinition& meg = def_for("2GANG/DIMMER/2", "x");
+    const DispatchResult mb = dispatch(meg, 0x0301, 4, Report().u8(0x0010, 0x20, 3).span());
+    check(r_float(mb, "ballast_minimum_level") == 3 && !mb.merged.find("ballast_minimum_level_left"),
+          "MEG5172 ballast_minimum_level bare");
+    check(r_str(dispatch(meg, 0x0301, 3, Report(0x105E).u8(0xE000, 0x30, 3).span()), "dimmer_mode", "rl_led"),
+          "MEG5172 dimmer_mode rl_led");
+    check(is_write(encode(meg, "dimmer_mode", str("auto")), 0x0301, 0xE000, 0x30, 0, 0x105E), "MEG5172 dimmer_mode write");
+    check(r_str(dispatch(meg, 0xFF17, 21, Report(0x105E).u8(0x0001, 0x30, 4).span()), "switch_actions_right_btn",
+                "scene") &&
+          r_str(dispatch(meg, 0xFF17, 22, Report(0x105E).u8(0x0000, 0x30, 1).span()), "indicator_mode_left_btn",
+                "always_on"), "MEG5172 button settings");
+    check(r_float(dispatch(meg, 0x0008, 4, Report().u8(0x0000, 0x20, 99).span()), "brightness_left") == 99,
+          "MEG5172 brightness_left");
+
+    // Wiser curtain (visaWiserCurtain): position = currentLevel 0-255 -> 0-100, transition = onOffTransitionTime / 10.
+    const PreparedDefinition& scn = def_for("E8332SCN300ZB", "x");
+    const DispatchResult c = dispatch(scn, 0x0008, 11, Report().u8(0x0000, 0x20, 128).u16(0x0010, 0x21, 50).span());
+    check(r_float(c, "position_l2") == 50 && approx(r_float(c, "transition_l2"), 5), "E8332SCN300ZB position / transition");
+    check(is_cmd(encode(scn, "position", num(50)), 0x0008, 0x04, {0x80, 0x00, 0x00, 0x00, 0x00}),
+          "E8332SCN300ZB position -> moveToLevelWithOnOff");
+    check(is_write(encode(scn, "transition", num(3)), 0x0008, 0x0010, 0x21, 30), "E8332SCN300ZB transition write");
+    RuntimeContext& ctx = test_ctx();
+    ctx.tz_cluster_override = 0xFFFF;
+    const Encoded open = encode(scn, "state", str("OPEN"), &ctx);
+    const std::uint16_t open_cluster = ctx.tz_cluster_override == 0xFFFF ? open.cluster : ctx.tz_cluster_override;
+    ctx.tz_cluster_override = 0xFFFF;
+    const Encoded stop = encode(scn, "state", str("STOP"), &ctx);
+    const std::uint16_t stop_cluster = ctx.tz_cluster_override == 0xFFFF ? stop.cluster : ctx.tz_cluster_override;
+    ctx.tz_cluster_override = 0xFFFF;
+    const Encoded close = encode(scn, "state", str("CLOSE"), &ctx);
+    const std::uint16_t close_cluster = ctx.tz_cluster_override == 0xFFFF ? close.cluster : ctx.tz_cluster_override;
+    ctx.tz_cluster_override = 0xFFFF;
+    check(open.ok && open_cluster == 0x0006 && open.frame.size() == 3 && open.frame[2] == 0x01, "curtain OPEN -> on");
+    check(close.ok && close_cluster == 0x0006 && close.frame.size() == 3 && close.frame[2] == 0x00, "curtain CLOSE -> off");
+    check(stop.ok && stop_cluster == 0x0008 && stop.frame.size() == 5 && stop.frame[2] == 0x03, "curtain STOP -> stop");
+    const DispatchResult cv = dispatch(scn, 0xFC04, 10, Report(0x105E).u8(0x0004, 0x20, 1).u8(0x0005, 0x20, 2).span());
+    check(r_str(cv, "motor_type_2", "pulse_motor") && r_str(cv, "curtain_status_1", "closing") &&
+          !cv.merged.find("position_l1"), "E8332SCN300ZB motor_type_2 / curtain_status_1");
+    check(is_write(encode(scn, "motor_type_1", str("pulse_motor")), 0xFC04, 0x0003, 0x20, 1, 0x105E),
+          "E8332SCN300ZB motor_type_1 write");
+    const PreparedDefinition& scn1 = def_for("E8331SCN200ZB", "x");
+    check(r_float(dispatch(scn1, 0x0008, 10, Report().u8(0x0000, 0x20, 255).span()), "position_l1") == 100 &&
+          r_str(dispatch(scn1, 0xFC04, 10, Report(0x105E).u8(0x0003, 0x20, 0).span()), "motor_type_1", "ac_motor"),
+          "E8331SCN200ZB position_l1 / motor_type_1");
+
+    // CCTFR6000: the schneiderCycleTime settings per channel.
+    const PreparedDefinition& ufh = def_for("UFH", "x");
+    check(r_float(dispatch(ufh, 0xFF16, 8, Report(0x105E).u16(0x0010, 0x21, 900).span()), "cycle_time_8") == 900,
+          "CCTFR6000 cycle_time_8");
+}
+
+// ROBB / Samotech / Shelly meters, ROBB light effect.
+void w2_t4_misc() {
+    std::printf("W2-T4 meters, lights\n");
+    // ROB_200-026-0: multiEndpointSkip power / energy.
+    const PreparedDefinition& rob = def_for("ROB_200-026-0", "x");
+    const DispatchResult re = dispatch(rob, 0x0702, 1, Report().raw(0x0000, 0x25, {0x10, 0x27, 0, 0, 0, 0}).span());
+    check(re.merged.find("energy") && !re.merged.find("energy_l1"), "ROB_200-026-0 energy bare");
+    // ROB_200-026-1 / SM308-2CH: m.electricityMeter() without endpointNames, published bare.
+    for (const char* zm : {"ROB_200-026-1", "SM308-2CH"}) {
+        const DispatchResult m = dispatch(def_for(zm, "x"), 0x0B04, 1, Report().u16(0x050B, 0x29, 120)
+                                                                     .u16(0x0508, 0x21, 500).u16(0x0505, 0x21, 230).span());
+        if (r_float(m, "power") != 120 || !m.merged.find("current") || !m.merged.find("voltage") ||
+            m.merged.find("current_1") || m.merged.find("current_l1")) {
+            std::printf("  %s\n", zm);
+            check(false, "meter bare");
+        }
+    }
+    // S4PL-00416EU: m.electricityMeter({endpointNames: ["1".."4"], acFrequency}).
+    const PreparedDefinition& sh = def_for("Power Strip", "Shelly");
+    const DispatchResult s = dispatch(sh, 0x0B04, 2, Report().u16(0x050B, 0x29, 40).u16(0x0505, 0x21, 229)
+                                                      .u16(0x0300, 0x21, 50).span());
+    check(r_float(s, "power_2") == 40 && r_float(s, "voltage_2") == 229 && r_float(s, "ac_frequency_2") == 50 &&
+          !s.merged.find("voltage"), "S4PL-00416EU meter per channel");
+    check(dispatch(sh, 0x0702, 4, Report().raw(0x0000, 0x25, {0x10, 0x27, 0, 0, 0, 0}).span()).merged.find("energy_4"),
+          "S4PL-00416EU energy_4");
+    // m.light effect: genIdentify triggerEffect (blink = 0, variant 0).
+    check(is_cmd(encode(def_for("ROB_200-012-0", "x"), "effect", str("blink")), 0x0003, 0x40, {0x00, 0x00}),
+          "ROB_200-012-0 effect write");
+    check(r_float(dispatch(def_for("SM309-S-2CH", "x"), 0x0008, 2, Report().u8(0x0000, 0x20, 30).span()),
+                  "brightness_2") == 30, "SM309-S-2CH brightness_2");
+}
+
 }  // namespace
 
 int main() {
@@ -1660,6 +2114,14 @@ int main() {
     w2_t3_configure();
     w2_t3_tuya();
     w2_t3_misc();
+    // W2-T4: multi-endpoint devices, vendors QA … Shenzhen Homa.
+    w2_t4_exposes();
+    w2_t4_states();
+    w2_t4_power_on_behavior();
+    w2_t4_configure();
+    w2_t4_tuya();
+    w2_t4_schneider();
+    w2_t4_misc();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

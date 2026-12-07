@@ -105,18 +105,51 @@ bool fz_schneider_ballast_attrs(const DecodedMessage& msg,
 
 // Shared maps + canonical FzConverters wired at namespace scope.
 // Per-device cpps just include this header and reference these.
+// Enum values of the exposes behind the converters below, in z2m's order.
+inline constexpr const char* kVisaLuminanceValues[] = { "100", "80", "60", "40", "20", "0" };
+inline constexpr const char* kVisaColorValues[] = { "white", "blue" };
+inline constexpr const char* kVisaIndicatorModeValues[] = {
+    "reverse_with_load", "consistent_with_load", "always_off", "always_on" };
+inline constexpr const char* kMotorTypeValues[] = { "ac_motor", "pulse_motor" };
+inline constexpr const char* kCurtainStatusValues[] = { "stop", "opening", "closing" };
+inline constexpr const char* kCoverStateValues[] = { "OPEN", "CLOSE", "STOP" };
+inline constexpr const char* kLsIndicatorModeValues[] = {
+    "reverse_with_load", "consistent_with_load", "always_off", "always_on", "flash_on_click" };
+inline constexpr const char* kSwitchActionsValues[] = {
+    "light", "light_opposite", "dimmer", "dimmer_opposite", "standard_shutter", "standard_shutter_opposite",
+    "schneider_shutter", "schneider_shutter_opposite", "scene", "toggle_light", "toggle_dimmer",
+    "alternate_light", "alternate_dimmer", "not_used" };
+inline constexpr const char* kWiserDimmerModeValues[] = { "auto", "rc", "rl", "rl_led" };
+inline constexpr const char* kLkDimmerModeValues[] = { "RC", "RL" };
+
+// visaConfiguration (0xFC04): addVisaConfigurationCluster(UINT8) + visaIndicatorMode([0, 1, 2, 3])
+// (kVisaMapSwitch, curtains); E8332DST350ZB's ENUM8 cluster + visaIndicatorMode([2, 0, 3, 1])
+// (kVisaMapSwitchEnum8, with the *Enum8 writers). The keys are device-wide: a def with an
+// endpoint_map lists them in endpoint_skip_keys.
 extern const SchneiderAttrMap kVisaMapSwitch;        // indicator_*
-extern const SchneiderAttrMap kVisaMapCurtain1;      // curtain_status_1 + indicator_*
-extern const SchneiderAttrMap kVisaMapCurtain2;      // curtain_status_1/2 + indicator_*
+extern const SchneiderAttrMap kVisaMapSwitchEnum8;   // indicator_*, ENUM8 mapping
+extern const SchneiderAttrMap kVisaMapCurtain1;      // motor_type_1 / curtain_status_1 + indicator_*
+extern const SchneiderAttrMap kVisaMapCurtain2;      // motor_type_1/2, curtain_status_1/2 + indicator_*
 extern const SchneiderAttrMap kThermostatMap;        // wiser thermostat manu attrs
-extern const SchneiderAttrMap kBallastMap;           // wiserControlMode
+// lightingBallastCfg: minLevel / maxLevel → ballast_minimum_level / ballast_maximum_level and
+// wiserControlMode (0xE000) → dimmer_mode: auto / rc / rl / rl_led (fzLocal.wiser_lighting_
+// ballast_configuration), or RC 1 / RL 2 on the LK FUGA dimmer (schneider_lighting_ballast_
+// configuration, kBallastMapLk).
+extern const SchneiderAttrMap kBallastMap;
+extern const SchneiderAttrMap kBallastMapLk;
 
 extern const FzConverter kFzSchneiderVisaSwitch;
+extern const FzConverter kFzSchneiderVisaSwitchEnum8;
 extern const FzConverter kFzSchneiderVisaCurtain1;
 extern const FzConverter kFzSchneiderVisaCurtain2;
 extern const FzConverter kFzSchneiderThermostat;
 extern const FzConverter kFzSchneiderBallast;
-extern const FzConverter kFzSchneiderLightSwitchConfig;  // 0xFF17 ledIndication
+extern const FzConverter kFzSchneiderBallastLk;
+// 0xFF17: indicatorMode() (ledIndication 0x0000) → indicator_mode, switchActions() (0x0001)
+// → switch_actions; per button endpoint through the def's endpoint_map.
+extern const FzConverter kFzSchneiderLightSwitchConfig;
+// visaWiserCurtain: genLevelCtrl currentLevel → position (0-100), onOffTransitionTime → transition (s).
+extern const FzConverter kFzSchneiderWiserCurtain;
 
 // ── TzConverters — one per writable attribute ─────────────────────
 //
@@ -132,8 +165,13 @@ extern const TzConverter kTzSchneiderMotorTypeCh1;        // 0x0003 u8
 extern const TzConverter kTzSchneiderMotorTypeCh2;        // 0x0004 u8
 extern const TzConverter kTzSchneiderCurtainStatusCh1;    // 0x0005 u8
 extern const TzConverter kTzSchneiderCurtainStatusCh2;    // 0x0006 u8
+extern const TzConverter kTzSchneiderIndicatorLuminanceEnum8;  // 0x0000 enum8
+extern const TzConverter kTzSchneiderIndicatorColorEnum8;      // 0x0001 enum8
+extern const TzConverter kTzSchneiderIndicatorModeEnum8;       // 0x0002 enum8, [2, 0, 3, 1]
 
 // manuSpecificSchneiderLightSwitchConfiguration (0xFF17, mfg 0x105E):
+extern const TzConverter kTzSchneiderLsIndicatorMode;     // 0x0000 enum8 indicator_mode
+extern const TzConverter kTzSchneiderSwitchActions;       // 0x0001 enum8 switch_actions
 extern const TzConverter kTzSchneiderLedIndication;       // 0x0000 enum8
 extern const TzConverter kTzSchneiderUpSceneId;           // 0x0010 u8
 extern const TzConverter kTzSchneiderUpGroupId;           // 0x0011 u16
@@ -152,7 +190,16 @@ extern const TzConverter kTzSchneiderWiserZoneMode;       // 0xE010 enum8
 extern const TzConverter kTzSchneiderWiserHactConfig;     // 0xE011 enum8
 
 // lightingBallastCfg (0x0301, mfg 0x105E) — Wiser custom attr:
-extern const TzConverter kTzSchneiderDimmerMode;          // 0xE000 enum8
+extern const TzConverter kTzSchneiderDimmerMode;          // 0xE000 enum8 auto / rc / rl / rl_led
+extern const TzConverter kTzSchneiderDimmerModeLk;        // 0xE000 enum8 RC 1 / RL 2
+extern const TzConverter kTzSchneiderBallastMin;          // 0x0010 u8 (tz.ballast_config)
+extern const TzConverter kTzSchneiderBallastMax;          // 0x0011 u8
+
+// visaWiserCurtain writers: position → moveToLevelWithOnOff, transition → onOffTransitionTime
+// (× 10), state OPEN / CLOSE → genOnOff on / off, STOP → genLevelCtrl stop.
+extern const TzConverter kTzSchneiderWiserCurtainPosition;
+extern const TzConverter kTzSchneiderWiserCurtainTransition;
+extern const TzConverter kTzSchneiderWiserCurtainState;
 
 // (Long tail intentionally deferred — see _shared.cpp comment block at
 // the bottom for the helpers we did NOT port and the reason.)
