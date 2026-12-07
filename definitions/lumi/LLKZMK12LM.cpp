@@ -3,7 +3,8 @@
 // Tier 2: Aqara LLKZMK12LM dual relay module T2 (white label DCM-K01).
 // z2m-source: lumi.ts #LLKZMK12LM (lumi.switch.acn047)
 // z2m endpoint map {l1: 1, l2: 2}. power from genAnalogInput (lumi_power) and the
-// 0x00F7 heartbeat, energy (/ 1000) / voltage / current from the heartbeat;
+// 0x00F7 heartbeat, energy (as reported: z2m divides by 1000 below firmware 33,
+// which converters cannot see) / voltage / current from the heartbeat;
 // lumiAction {single 1} on l1 / l2; switch_type, power_on_behavior, interlock,
 // mode and pulse_length (0xFCC0) written and read back.
 #include "definitions/lumi/_shared.hpp"
@@ -46,6 +47,7 @@ constexpr TzConverter kTzMode = lumi_setting_tz("mode", &kMode);
 constexpr TzConverter kTzPulseLength = lumi_setting_tz("pulse_length", &kPulseLength);
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
     static constexpr std::array<const FzConverter*, 5> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
         &::zhc::lumi::kFzLumiOperationMode,

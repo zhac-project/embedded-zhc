@@ -28,6 +28,7 @@ constexpr TzConverter kTzMultiClickDown =
     ::zhc::lumi::lumi_setting_tz("multi_click_down", &::zhc::lumi::kLumiSettingMultiClick, 4);
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
     static constexpr std::array<const FzConverter*, 7> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
         &::zhc::lumi::kFzLumiPreventLeave,
@@ -73,8 +74,15 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, std::size(kActions)},
 };
 
+// z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff and
+// reports onOff {MIN 0, MAX 65000, change 1} on every relay endpoint.
+// (m.bindCluster genOnOff on the same endpoints adds no other bind.)
+// m.electricityMeter({configureReporting: false}): no metering reporting.
 constexpr BindingSpec kBindings[] = {
     {1, 0x0006},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
 };
 
 extern const PreparedDefinition kDefWS_K07E{
@@ -87,5 +95,6 @@ extern const PreparedDefinition kDefWS_K07E{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 }

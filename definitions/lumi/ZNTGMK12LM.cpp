@@ -10,6 +10,7 @@
 namespace zhc::devices::lumi {
 namespace {
 struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
     static constexpr std::array<const FzConverter*, 1> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
     }};

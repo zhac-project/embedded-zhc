@@ -14,6 +14,7 @@ namespace {
 constexpr const char* kSensitivities[] = {"low", "medium", "high"};
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
     static constexpr std::array<const FzConverter*, 5> fz{{
         &::zhc::lumi::kFzLumiKnobRotation,
         &::zhc::lumi::kFzLumiBattery,

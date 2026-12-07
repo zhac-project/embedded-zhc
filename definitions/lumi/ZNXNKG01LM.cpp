@@ -17,6 +17,7 @@ struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_left
           static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
     static constexpr std::array<const FzConverter*, 6> fz{{
         &::zhc::lumi::kFzLumiKnobRotation,
         &::zhc::lumi::kFzLumiHeartbeat,
@@ -57,8 +58,18 @@ constexpr Expose kExposes[] = {
     ::zhc::lumi::kLumiExposePower,
 };
 
+// z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff and
+// reports onOff {MIN 0, MAX 65000, change 1} on every relay endpoint.
+// lumiPower({reporting: false}): no power reporting.
 constexpr BindingSpec kBindings[] = {
     {1, 0x0006},
+    {2, 0x0006},
+    {3, 0x0006},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
 };
 
 extern const PreparedDefinition kDefZNXNKG01LM{
@@ -68,6 +79,7 @@ extern const PreparedDefinition kDefZNXNKG01LM{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     // z2m: manuSpecificLumi mode (0x0009) = 1, "event", at configure.
     .config_steps = ::zhc::lumi::kConfigStepsLumiEventMode,
     .config_steps_count = std::size(::zhc::lumi::kConfigStepsLumiEventMode),

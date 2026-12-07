@@ -39,9 +39,13 @@ namespace zhc::lumi::factory {
 // has besides lumiOnOff / lumiAction / lumiPower / lumiLight (lumi_specific,
 // lumiPreventReset, operation_mode writers, ...). A definition derives from
 // NoExtras and hides `fz` and/or `tz` with its own std::array.
+// `basic = false` drops the bundle's kFzLumiBasic (genBasic 0xFF01 MI struct) for
+// a model z2m gives no lumi_basic: the modern ones decode the 0x00F7 heartbeat
+// only, and the struct's tag 1 (mV) would land under their volts expose.
 struct NoExtras {
     static constexpr std::array<const FzConverter*, 0> fz{};
     static constexpr std::array<const TzConverter*, 0> tz{};
+    static constexpr bool basic = true;
 };
 
 namespace detail {
@@ -51,6 +55,17 @@ constexpr std::array<T, A + B> concat(const std::array<T, A>& a, const std::arra
     for (std::size_t i = 0; i < A; ++i) out[i] = a[i];
     for (std::size_t i = 0; i < B; ++i) out[A + i] = b[i];
     return out;
+}
+// The bundle's fz list without its first entry (kFzLumiBasic) unless `keep`.
+template <bool keep, typename T, std::size_t N>
+constexpr auto basic_or_not(const std::array<T, N>& a) {
+    if constexpr (keep) {
+        return a;
+    } else {
+        std::array<T, N - 1> out{};
+        for (std::size_t i = 1; i < N; ++i) out[i - 1] = a[i];
+        return out;
+    }
 }
 }  // namespace detail
 
@@ -115,7 +130,8 @@ struct LightTzList {
 
 template <LumiLightOpts OPTS, typename ExtraT = NoExtras>
 struct LumiLight {
-    static constexpr auto fz_array = detail::concat(detail::LightFzList<OPTS>::value, ExtraT::fz);
+    static constexpr auto fz_array =
+        detail::concat(detail::basic_or_not<ExtraT::basic>(detail::LightFzList<OPTS>::value), ExtraT::fz);
     static constexpr auto tz_array = detail::concat(detail::LightTzList<OPTS>::value, ExtraT::tz);
 
     // Pointer-list views the device plugs directly into
@@ -163,7 +179,8 @@ struct LumiOnOff {
     };
 
     static constexpr auto fz_array = detail::concat(
-        std::array<const FzConverter*, 2>{{&::zhc::lumi::kFzLumiBasic, &kFzOnOffBound}},
+        detail::basic_or_not<ExtraT::basic>(
+            std::array<const FzConverter*, 2>{{&::zhc::lumi::kFzLumiBasic, &kFzOnOffBound}}),
         ExtraT::fz);
     // Wall-switch family (QBKG*/ZNQBKG*/WS-EUK*) accepts the same
     // 0xFCC0 attrs as the plug family. Wire them; unsupported models

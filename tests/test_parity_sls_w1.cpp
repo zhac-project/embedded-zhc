@@ -778,8 +778,9 @@ void w1_t2_exposes() {
     const PreparedDefinition& m = def_for("lumi.switch.l0acn1", "LUMI");
     check(m.model && std::strcmp(m.model, "SSM-U02") == 0, "lumi.switch.l0acn1 (DLKZMK12LM) on the SSM-U02 module def");
     const PreparedDefinition& k = def_for("lumi.dimmer.rcbac1", "LUMI");
-    check(k.model && std::strcmp(k.model, "ZNDDMK11LM") == 0 && has_expose(k, "state") && has_expose(k, "brightness"),
-          "lumi.dimmer.rcbac1 is ZNDDMK11LM and keeps its light");
+    check(k.model && std::strcmp(k.model, "ZNDDMK11LM") == 0 && has_expose(k, "state_l1") &&
+              has_expose(k, "brightness_l1"),
+          "lumi.dimmer.rcbac1 is ZNDDMK11LM and keeps its light (z2m's l1 / l2 names)");
 }
 
 // lumi_action_multistate / lumiAction: genMultistateInput presentValue (u16). The
@@ -1029,8 +1030,10 @@ void w1_t2_metering() {
         r.raw(0x00F7, 0x41, {0x12, 0x95, 0x39, 0x00, 0x00, 0x10, 0x40, 0x97, 0x39, 0x00, 0x00, 0xF0, 0x42,
                              0x98, 0x39, 0x00, 0x00, 0xBC, 0x41});
         const DispatchResult res = dispatch(d, 0xFCC0, 1, r.span());
-        const float energy = std::strcmp(d.model, "LLKZMK12LM") == 0 ? 0.00225f : 2.25f;
-        if (!approx(r_float(res, "energy"), energy, 0.0001f) ||
+        // z2m divides LLKZMK12LM's tag 149 by 1000 only below firmware 33 / date code
+        // 20250917 (llkzmk12lmReportsEnergyInKwh); converters see neither, and ZHAC
+        // takes current firmware: kWh as reported, like every other model.
+        if (!approx(r_float(res, "energy"), 2.25f, 0.0001f) ||
             (has_expose(d, "current") && !approx(r_float(res, "current"), 0.12f, 0.001f)) ||
             !approx(r_float(res, "power"), 23.5f)) {
             std::printf("  %s\n", d.model); check(false, "energy / current / power from the 0x00F7 heartbeat");
@@ -1689,6 +1692,188 @@ void w1_t3_mains() {
     }
 }
 
+// ── W1-T2 fix round 1 (review w1_t2-review.md, W1-T1 re-review N1 / N4) ──
+
+// I2: z2m lumi_specific case "247" runs numericAttributes2Payload over the
+// heartbeat: case "10" is switch_type {1 toggle, 2 momentary} on SSM-U01,
+// DLKZMK11LM, SSM-U02 and DLKZMK12LM, and nothing for any other value (29146 is
+// seen there, z2m #17961) or model.
+void w1_t2_fix1_switch_type() {
+    std::printf("W1-T2 fix 1: switch_type from heartbeat tag 10\n");
+    auto hb = [](const char* zm, std::uint16_t v) {
+        Report r(0x115F);
+        r.raw(0x00F7, 0x41, {0x04, 0x0A, 0x21, std::uint8_t(v & 0xFF), std::uint8_t(v >> 8)});
+        return dispatch(def_for(zm, "LUMI"), 0xFCC0, 1, r.span());
+    };
+    for (const char* zm : {"lumi.switch.n0agl1", "lumi.switch.n0acn2", "lumi.switch.l0agl1", "lumi.switch.l0acn1"}) {
+        if (!r_str(hb(zm, 2), "switch_type", "momentary") || !r_str(hb(zm, 1), "switch_type", "toggle") ||
+            hb(zm, 29146).merged.find("switch_type")) {
+            std::printf("  %s\n", zm); check(false, "SSM switch_type from heartbeat tag 10 (1 / 2 only)");
+        }
+    }
+    check(!hb("lumi.switch.acn048", 2).merged.find("switch_type"), "tag 10 is switch_type on the SSM modules only");
+}
+
+// I4: z2m lumiOnOff -> modernExtend.onOff configure (setupAttributes: bind genOnOff,
+// report onOff {MIN 0, MAX 65000, change 1}) on every relay endpoint; lumiPower
+// reports genAnalogInput presentValue {10 s, 1 h, 5} (endpoint 1, optional, no bind);
+// WS-K05E lumiLight({configureReporting: true}) adds currentLevel {5 s, MAX, 1}.
+bool has_bind(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster) {
+    for (std::uint8_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].endpoint == ep && d.bindings[i].cluster_id == cluster) return true;
+    return false;
+}
+const ReportingSpec* find_report(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster,
+                                 std::uint16_t attr) {
+    for (std::uint8_t i = 0; i < d.reports_count; ++i) {
+        const ReportingSpec& r = d.reports[i];
+        if (r.endpoint == ep && r.cluster_id == cluster && r.attr_id == attr) return &r;
+    }
+    return nullptr;
+}
+bool onoff_report(const PreparedDefinition& d, std::uint8_t ep) {
+    const ReportingSpec* r = find_report(d, ep, 0x0006, 0x0000);
+    return has_bind(d, ep, 0x0006) && r && r->attr_type == 0x10 && r->min_interval == 0 && r->max_interval == 65000 &&
+           r->reportable_change == 1 && !(r->flags & kReportFlagOptional);
+}
+bool power_report(const PreparedDefinition& d) {
+    const ReportingSpec* r = find_report(d, 1, 0x000C, 0x0055);
+    return r && r->attr_type == 0x39 && r->min_interval == 10 && r->max_interval == 3600 &&
+           r->reportable_change == 0x40A00000u && (r->flags & kReportFlagOptional) && !has_bind(d, 1, 0x000C);
+}
+void w1_t2_fix1_configure() {
+    std::printf("W1-T2 fix 1: genOnOff binds / reports per relay, lumiPower reporting\n");
+    struct Cfg { const char* zm; std::initializer_list<std::uint8_t> eps; bool power; };
+    const Cfg cfgs[] = {
+        {"lumi.switch.acn048", {1}, true},       {"lumi.switch.acn049", {1, 2}, true},
+        {"lumi.switch.acn054", {1, 2, 3}, true}, {"lumi.switch.acn055", {1, 2, 3}, true},
+        {"lumi.switch.acn056", {1}, true},       {"lumi.switch.acn057", {1, 2}, true},
+        {"lumi.switch.acn058", {1, 2, 3}, true}, {"lumi.switch.acn059", {1, 2, 3}, true},
+        {"lumi.switch.acn061", {1}, true},       {"lumi.switch.agl004", {1}, true},
+        {"lumi.switch.agl005", {1, 2}, true},    {"lumi.switch.agl006", {1, 2, 3}, true},
+        {"lumi.switch.agl009", {1}, false},      {"lumi.switch.rkna01", {1, 2, 3}, false},
+    };
+    for (const Cfg& c : cfgs) {
+        const PreparedDefinition& d = def_for(c.zm, "LUMI");
+        for (std::uint8_t ep : c.eps)
+            if (!onoff_report(d, ep)) { std::printf("  %s ep %u\n", d.model, unsigned(ep)); check(false, "genOnOff bind + report"); }
+        if (power_report(d) != c.power) { std::printf("  %s\n", d.model); check(false, "lumiPower reporting as z2m"); }
+        for (std::uint8_t i = 0; i < d.bindings_count; ++i)
+            check(d.bindings[i].cluster_id != 0xFCC0, "no manuSpecificLumi bind");
+    }
+    const PreparedDefinition& k = def_for("lumi.switch.agl007", "LUMI");   // WS-K05E
+    const ReportingSpec* lv = find_report(k, 1, 0x0008, 0x0000);
+    check(onoff_report(k, 1) && has_bind(k, 1, 0x0008) && lv && lv->attr_type == 0x20 && lv->min_interval == 5 &&
+              lv->max_interval == 65000 && lv->reportable_change == 1 && power_report(k),
+          "WS-K05E lumiLight / lumiPower configure");
+}
+
+// I5: lumi_action_multistate's hasAlreadyProcessedMessage on the H1 EU / US switches;
+// lumiAction (actionEnumLookup) has none.
+void w1_t2_fix1_dedup() {
+    std::printf("W1-T2 fix 1: multistate re-send de-dup\n");
+    static RuntimeStore<1> store;
+    static std::uint32_t now = 9000;
+    auto press = [](const PreparedDefinition& d, std::uint8_t ep, std::uint8_t tsn) {
+        RuntimeContext& ctx = test_ctx();
+        ctx.store = &store;
+        ctx.store_get = &RuntimeStore<1>::get;
+        ctx.device_index = 0;
+        ctx.now_ms = [] { return now; };
+        Report r; r.v[1] = tsn; r.u16(0x0055, 0x21, 1);
+        return std::string(r_action(dispatch_in(ctx, d, 0x0012, ep, r.span())));
+    };
+    const struct { const char* zm; std::uint8_t ep; const char* want; } once[] = {
+        {"lumi.switch.n2aeu1", 41, "single_left"}, {"lumi.switch.l1aeu1", 1, "single"},
+        {"lumi.switch.n1aeu1", 1, "single"},       {"lumi.switch.b1laus01", 1, "single"},
+        {"lumi.switch.b2laus01", 41, "single_top"},
+    };
+    for (const auto& o : once) {
+        store = RuntimeStore<1>{};
+        const PreparedDefinition& d = def_for(o.zm, "LUMI");
+        const std::string a = press(d, o.ep, 0x50), b = press(d, o.ep, 0x50);
+        if (a != o.want || !b.empty()) {
+            std::printf("  %s: '%s' '%s'\n", d.model, a.c_str(), b.c_str());
+            check(false, "W1-T2 lumi_action_multistate re-send published once");
+        }
+    }
+    store = RuntimeStore<1>{};
+    const PreparedDefinition& z = def_for("lumi.switch.acn049", "LUMI");
+    check(press(z, 1, 0x60) == "single_top" && press(z, 1, 0x60) == "single_top", "Z1 lumiAction: no de-dup");
+}
+
+// I6: ZNDDMK11LM with z2m's names: m.deviceEndpoints {l1: 1, l2: 2}, the light per
+// endpoint, power / energy / voltage / device_temperature / power_outage_memory the
+// device's own (unsuffixed).
+void w1_t2_fix1_znddmk11lm() {
+    std::printf("W1-T2 fix 1: ZNDDMK11LM l1 / l2\n");
+    const PreparedDefinition& d = def_for("lumi.dimmer.rcbac1", "LUMI");
+    for (const Ex& e : {Ex{"power", S}, Ex{"energy", S}, Ex{"voltage", S}, Ex{"device_temperature", S},
+                        Ex{"power_outage_memory", SS}, Ex{"state_l1", SS}, Ex{"brightness_l1", SS},
+                        Ex{"color_temp_l1", SS}, Ex{"color_x_l1", SS}, Ex{"color_y_l1", SS}, Ex{"state_l2", SS},
+                        Ex{"brightness_l2", SS}, Ex{"color_temp_l2", SS}}) {
+        const Expose* x = find_expose(d, e.name);
+        if (!x || x->access != e.access) { std::printf("  %s\n", e.name); check(false, "ZNDDMK11LM expose"); }
+    }
+    check(!has_expose(d, "state") && !has_expose(d, "brightness"), "ZNDDMK11LM: no plain light keys");
+    Report on; on.u8(0x0000, 0x10, 1);
+    Report lv; lv.u8(0x0000, 0x20, 128);
+    Report ct; ct.u16(0x0007, 0x21, 250);
+    check(r_bool(dispatch(d, 0x0006, 2, on.span()), "state_l2", true) &&
+              approx(r_float(dispatch(d, 0x0008, 1, lv.span()), "brightness_l1"), 128) &&
+              approx(r_float(dispatch(d, 0x0300, 2, ct.span()), "color_temp_l2"), 250),
+          "ZNDDMK11LM light keys per endpoint");
+    bool l1 = false, l2 = false;
+    for (std::uint8_t i = 0; i < d.endpoint_map_count; ++i) {
+        l1 = l1 || (d.endpoint_map[i].endpoint == 1 && std::strcmp(d.endpoint_map[i].label, "l1") == 0);
+        l2 = l2 || (d.endpoint_map[i].endpoint == 2 && std::strcmp(d.endpoint_map[i].label, "l2") == 0);
+    }
+    const Encoded st = encode(d, "state", str("ON"));
+    check(l1 && l2 && st.ok && st.cluster == 0x0006 && st.endpoint == 0, "ZNDDMK11LM tz by endpoint suffix");
+    Report p; p.raw(0x0055, 0x39, {0x00, 0x00, 0xBC, 0x41});
+    Report hb(0x115F); hb.raw(0x00F7, 0x41, {0x06, 0x95, 0x39, 0x00, 0x00, 0x10, 0x40});
+    Report pom(0x115F); pom.u8(0x0201, 0x10, 1);
+    check(approx(r_float(dispatch(d, 0x000C, 1, p.span()), "power"), 23.5f) &&
+              approx(r_float(dispatch(d, 0xFCC0, 1, hb.span()), "energy"), 2.25f) &&
+              r_bool(dispatch(d, 0xFCC0, 1, pom.span()), "power_outage_memory", true) &&
+              is_write(encode(d, "power_outage_memory", flag(true)), 0xFCC0, 0x0201, 0x10, 1, 0x115F),
+          "ZNDDMK11LM power / energy / power_outage_memory unsuffixed");
+}
+
+// W1-T1 re-review N1: QBKG04LM / QBKG21LM endpoint 1 is z2m's `system` ({system: 1,
+// default: 2}); its report must not land on the relay's `state`.
+// N4: z2m has no lumi_basic on these: a genBasic 0xFF01 struct publishes no
+// `voltage` (it was tag 1 in mV under a V expose); LLKZMK11LM / QBKG23LM keep it.
+void w1_t2_fix1_minors() {
+    std::printf("W1-T2 fix 1: QBKG04LM / QBKG21LM state_system, no lumi_basic where z2m has none\n");
+    for (const char* zm : {"lumi.ctrl_neutral1", "lumi.switch.b1lacn02"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report r; r.u8(0x0000, 0x10, 1).raw(0xF000, 0x23, {0x01, 0x00, 0x00, 0x00});
+        const DispatchResult one = dispatch(d, 0x0006, 1, r.span());
+        const DispatchResult two = dispatch(d, 0x0006, 2, r.span());
+        check(r_bool(one, "state_system", true) && !one.merged.find("state") && r_bool(two, "state", true),
+              "QBKG04LM / QBKG21LM endpoint 1 -> state_system");
+    }
+    Report mi; mi.raw(0xFF01, 0x42, {0x04, 0x01, 0x21, 0xB8, 0x0B});   // tag 1 = 3000 mV
+    for (const char* zm : {"lumi.switch.n0agl1", "lumi.switch.l0agl1", "lumi.switch.l1aeu1", "lumi.switch.n1aeu1",
+                           "lumi.switch.n2aeu1", "lumi.switch.b1laus01", "lumi.switch.b2laus01", "lumi.switch.rkna01",
+                           "lumi.remote.rkba01", "lumi.switch.acn047", "lumi.light.cwacn1", "lumi.switch.acn048",
+                           "lumi.switch.acn049", "lumi.switch.acn054", "lumi.switch.acn055", "lumi.switch.acn056",
+                           "lumi.switch.acn057", "lumi.switch.acn058", "lumi.switch.acn059", "lumi.switch.acn061",
+                           "lumi.switch.agl004", "lumi.switch.agl005", "lumi.switch.agl006", "lumi.switch.agl007",
+                           "lumi.switch.agl009", "lumi.dimmer.rcbac1", "lumi.switch.acn029", "lumi.switch.acn030",
+                           "lumi.switch.n1acn1", "lumi.switch.n2acn1", "lumi.switch.n3acn1", "lumi.switch.b3n01",
+                           "lumi.switch.b1nacn01", "lumi.switch.b2nacn01", "lumi.switch.n3acn3"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        if (dispatch(d, 0x0000, 1, mi.span()).merged.find("voltage")) {
+            std::printf("  %s\n", d.model); check(false, "no lumi_basic (0xFF01) where z2m has none");
+        }
+    }
+    for (const char* zm : {"lumi.relay.c2acn01", "lumi.switch.b1nacn02"})
+        check(dispatch(def_for(zm, "LUMI"), 0x0000, 1, mi.span()).merged.find("voltage") != nullptr,
+              "lumi_basic kept where z2m has it");
+}
+
 }  // namespace
 
 int main() {
@@ -1711,6 +1896,11 @@ int main() {
     w1_t2_states();
     w1_t2_settings();
     w1_t2_metering();
+    w1_t2_fix1_switch_type();
+    w1_t2_fix1_configure();
+    w1_t2_fix1_dedup();
+    w1_t2_fix1_znddmk11lm();
+    w1_t2_fix1_minors();
     // W1-T3: Aqara/Xiaomi sensors and buttons.
     w1_t3_exposes();
     w1_t3_motion();

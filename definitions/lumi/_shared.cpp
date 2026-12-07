@@ -90,6 +90,8 @@ bool model_in(const char* model, std::initializer_list<const char*> ms) {
 // z2m numericAttributes2Payload's per-model sensor cases, for an MI-struct tag
 // (lumi_basic) or a 0x00F7 heartbeat tag (lumi_specific; `heartbeat`):
 //   6    trigger_count = (low 16 bits) - 1        MCCGQ11LM, SJCGQ11LM
+//   10   switch_type {1 toggle, 2 momentary}, other values nothing
+//                                                 SSM-U01, DLKZMK11LM, SSM-U02, DLKZMK12LM
 //   100  click_mode {1 fast, 2 multi}             WXKG14LM, WXKG16LM, WXKG17LM
 //        occupancy                                RTCGQ15LM
 //        temperature / 100 (-65..65)              VOCKQJK11LM
@@ -131,6 +133,11 @@ bool lumi_model_tag(const char* model, const char* tag, const Value& v, bool hea
     switch (t) {
         case 6:
             if (model_in(model, {"MCCGQ11LM", "SJCGQ11LM"})) return put_int("trigger_count", (n & 0xFFFF) - 1);
+            break;
+        case 10:
+            // z2m #17961: SSM-U02 sends 29146 here sometimes.
+            if (model_in(model, {"SSM-U01", "DLKZMK11LM", "SSM-U02", "DLKZMK12LM"}) && (n == 1 || n == 2))
+                return put_enum("switch_type", {"toggle", "momentary"}, 1);
             break;
         case 100:
             if (model_in(model, {"WXKG14LM", "WXKG16LM", "WXKG17LM"})) return put_enum("click_mode", {"fast", "multi"}, 1);
@@ -1930,8 +1937,8 @@ namespace {
 // The 0x00F7 tags the heartbeat reads, ascending. z2m walks the decoded struct
 // as a JS object, whose integer keys come out in ascending order; that decides
 // who wins when two tags feed one key (voltage: 150 after 1).
-constexpr std::uint8_t kHbTags[] = {1, 2, 3, 5, 6, 23, 24, 100, 101, 102, 103, 105, 106, 107, 149, 150, 151, 152, 155};
-constexpr const char* kHbKeys[] = {"1", "2", "3", "5", "6", "23", "24", "100", "101", "102", "103",
+constexpr std::uint8_t kHbTags[] = {1, 2, 3, 5, 6, 10, 23, 24, 100, 101, 102, 103, 105, 106, 107, 149, 150, 151, 152, 155};
+constexpr const char* kHbKeys[] = {"1", "2", "3", "5", "6", "10", "23", "24", "100", "101", "102", "103",
                                    "105", "106", "107", "149", "150", "151", "152", "155"};
 static_assert(sizeof(kHbTags) == sizeof(kHbKeys) / sizeof(kHbKeys[0]));
 
@@ -2082,7 +2089,10 @@ bool fz_lumi_heartbeat(const DecodedMessage& msg, const FzConverter& self,
                     if (model_is(model, {"TH-S04D"})) battery = *v;
                     break;
                 case 149:
-                    energy = model_is(model, {"LLKZMK12LM"}) ? hb_float(d / 1000) : *v;
+                    // z2m divides LLKZMK12LM's by 1000 below firmware 33 / date code
+                    // 20250917 (llkzmk12lmReportsEnergyInKwh). Converters see neither:
+                    // current firmware's kWh, as reported.
+                    energy = *v;
                     break;
                 case 150:
                     if (model_is(model, {"KD-R01D", "WS-K05E"})) voltage = hb_float(d * 0.01);

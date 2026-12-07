@@ -234,7 +234,7 @@ extern const FzConverter kFzLumiPreventLeave;
 //   tag 5    power_outage_count = value - 1
 //   tag 101  battery: ZNJLBL01LM / ZNCLDJ12LM as is, ZNCLBL01LM / 2
 //   tag 102  battery: TH-S04D
-//   tag 149  energy (LLKZMK12LM / 1000)
+//   tag 149  energy (as reported; z2m's LLKZMK12LM / 1000 below firmware 33 is unseen)
 //   tag 150  voltage x 0.1 (KD-R01D, WS-K05E x 0.01; none on JTYJ-GD-01LM/BW)
 //   tag 151  current x 0.001 (LLKZMK11LM as is)
 //   tag 152  power (none on DJT11LM)

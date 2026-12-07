@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Aqara QBKG04LM 1-gang wall switch (no neutral).
 // z2m-source: lumi.ts #QBKG04LM (lumi.ctrl_neutral1).
-// z2m endpoint map {system: 1, default: 2}: the relay is endpoint 2; the rocker
+// z2m endpoint map {system: 1, default: 2}: the relay is endpoint 2 (endpoint 1
+// reports as z2m's state_system, unexposed, as QBKG03LM / QBKG22LM); the rocker
 // reports presses as genOnOff on endpoint 4 (lumi_action).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
 namespace {
-struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{2,"state"}}; static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
+struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_system"},{2,"state"}}; static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
     static constexpr std::array<const FzConverter*, 3> fz{{

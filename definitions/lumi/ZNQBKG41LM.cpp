@@ -8,7 +8,6 @@
 // power from genAnalogInput (lumiPower) and the heartbeat, energy / voltage / current
 // from the 0x00F7 heartbeat (lumiElectricityMeter); led_disabled_night and click_mode
 // (0x0286 {fast 1, multi 2}) written and read back.
-// Not ported: lumiPower configure-reporting of genAnalogInput (10 s / 1 h / 5).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -17,6 +16,7 @@ struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_top"
           static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
     static constexpr std::array<const FzConverter*, 6> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
         &::zhc::lumi::kFzLumiPreventReset,
@@ -81,8 +81,21 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, std::size(kActions)},
 };
 
+// z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff and
+// reports onOff {MIN 0, MAX 65000, change 1} on every relay endpoint.
+// Endpoint 4 (wireless) has no relay: not bound (unknown whether it has genOnOff).
+// lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5} (single float); z2m
+// takes every endpoint with genAnalogInput, unnamed: endpoint 1, optional, no bind.
 constexpr BindingSpec kBindings[] = {
     {1, 0x0006},
+    {2, 0x0006},
+    {3, 0x0006},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},
 };
 
 extern const PreparedDefinition kDefZNQBKG41LM{
@@ -95,6 +108,7 @@ extern const PreparedDefinition kDefZNQBKG41LM{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     // z2m lumiSetEventMode: manuSpecificLumi mode (0x0009) = 1, "event", at configure.
     .config_steps = ::zhc::lumi::kConfigStepsLumiEventMode,
     .config_steps_count = std::size(::zhc::lumi::kConfigStepsLumiEventMode),

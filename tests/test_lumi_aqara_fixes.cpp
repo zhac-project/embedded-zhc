@@ -502,15 +502,16 @@ void item3_heartbeat() {
              assert(is_num(r.merged.find("current"), 0.217574, 1e-4));
              assert(is_int(r.merged.find("power_outage_count"), 2));
          });
-    // Per-model scales: KD-R01D voltage x0.01 (float 23508), LLKZMK12LM energy / 1000
-    // (float 1234), TH-S04D battery from tag 102, ZNCLBL01LM battery = tag 101 / 2,
+    // Per-model scales: KD-R01D voltage x0.01 (float 23508), LLKZMK12LM energy as
+    // reported (float 1234: z2m's / 1000 applies below firmware 33 only, which
+    // converters cannot see; current firmware reports kWh), TH-S04D battery from tag 102, ZNCLBL01LM battery = tag 101 / 2,
     // JT-BZ-01AQ/A outage count from tag 2.
     feed(def_of("KD-R01D"), 0xFCC0, 1, f7({0x96, 0x39, 0x00, 0xA8, 0xB7, 0x46}),
          [](const DispatchResult& r) { assert(is_num(r.merged.find("voltage"), 235.08, 1e-3)); });
     feed(def_of("WS-EUK04"), 0xFCC0, 1, f7({0x96, 0x39, 0x00, 0xA8, 0xB7, 0x46}),
          [](const DispatchResult& r) { assert(is_num(r.merged.find("voltage"), 2350.8, 1e-2)); });
     feed(def_of("LLKZMK12LM"), 0xFCC0, 1, f7({0x95, 0x39, 0x00, 0x40, 0x9A, 0x44}),
-         [](const DispatchResult& r) { assert(is_num(r.merged.find("energy"), 1.234, 1e-5)); });
+         [](const DispatchResult& r) { assert(is_num(r.merged.find("energy"), 1234.0, 1e-3)); });
     feed(def_of("TH-S04D"), 0xFCC0, 1, f7({0x01, 0x21, 0xE8, 0x0B, 0x66, 0x20, 0x5A}),
          [](const DispatchResult& r) {
              assert(is_uint(r.merged.find("voltage"), 3048));
@@ -979,10 +980,11 @@ void item7_split() {
     // nothing, as z2m.
     struct Shape { const char* model; const char* fp; std::uint8_t fz, tz, exposes, binds, steps; };
     // SLS 2026-12-07: QBKG21LM / QBKG22LM gained lumi_action (+ action expose), QBKG22LM
-    // its per-rocker state writers and exposes (W1-T1); WS-EUK03 its z2m converters (W1-T2).
+    // its per-rocker state writers and exposes (W1-T1); WS-EUK03 its z2m converters (W1-T2),
+    // without the genBasic 0xFF01 decoder z2m does not give it (W1-T2 fix 1).
     for (const Shape& s : {Shape{"QBKG21LM", "lumi.switch.b1lacn02", 5, 4, 7, 0, 0},
                            Shape{"QBKG22LM", "lumi.switch.b2lacn02", 5, 7, 9, 0, 0},
-                           Shape{"WS-EUK03", "lumi.switch.n1aeu1", 7, 5, 10, 0, 1}}) {
+                           Shape{"WS-EUK03", "lumi.switch.n1aeu1", 6, 5, 10, 0, 1}}) {
         const auto& d = def_of(s.model);
         assert(d.zigbee_models_count == 1 && std::strcmp(d.zigbee_models[0], s.fp) == 0);
         if (d.from_zigbee_count != s.fz || d.to_zigbee_count != s.tz || d.exposes_count != s.exposes ||

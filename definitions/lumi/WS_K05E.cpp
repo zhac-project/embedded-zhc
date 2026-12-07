@@ -10,8 +10,7 @@
 // led_indicator, flip_indicator_light, mode_switch, power_on_behavior, phase and
 // min / max_brightness written and read back.
 // Not ported: level_config (execute_if_off, on / off_transition_time, on_level —
-// z2m publishes it as a nested composite, which ZHAC exposes have no form for),
-// lumiLight / lumiPower configure-reporting.
+// z2m publishes it as a nested composite, which ZHAC exposes have no form for).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -31,6 +30,7 @@ constexpr TzConverter kTzMultiClickBright = lumi_setting_tz("multi_click_bright"
 constexpr TzConverter kTzMultiClickDim = lumi_setting_tz("multi_click_dim", &::zhc::lumi::kLumiSettingMultiClick, 3);
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
     static constexpr std::array<const FzConverter*, 7> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
         &::zhc::lumi::kFzLumiPreventReset,
@@ -99,6 +99,21 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, std::size(kActions)},
 };
 
+// lumiLight({configureReporting: true}): setupAttributes binds and reports genOnOff
+// onOff {MIN 0, MAX 65000, 1} and genLevelCtrl currentLevel {5 s, MAX, 1}
+// (m.bindCluster genOnOff / genLevelCtrl adds no other bind; manuSpecificLumi is
+// never bound); lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5},
+// endpoint 1 (z2m names none), optional, no bind. The load is endpoint 1 (power).
+constexpr BindingSpec kBindings[] = {
+    {1, 0x0006},
+    {1, 0x0008},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
+    {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},
+};
+
 extern const PreparedDefinition kDefWS_K05E{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
@@ -108,6 +123,8 @@ extern const PreparedDefinition kDefWS_K05E{
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
+    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     // z2m lumiSetEventMode: manuSpecificLumi mode (0x0009) = 1, "event", at configure.
     .config_steps = ::zhc::lumi::kConfigStepsLumiEventMode,
     .config_steps_count = std::size(::zhc::lumi::kConfigStepsLumiEventMode),

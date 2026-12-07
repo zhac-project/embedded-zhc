@@ -7,7 +7,6 @@
 // genMultistateInput (lumiAction {hold 0, single 1, double 2, release 255} on the
 // endpoint names); power from genAnalogInput (lumiPower); led_disabled_night,
 // flip_indicator_light, mode_switch and multi_click_wireless written and read back.
-// Not ported: lumiPower configure-reporting of genAnalogInput (10 s / 1 h / 5).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -21,6 +20,7 @@ constexpr const char* kActions[] = {
 };
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
     static constexpr std::array<const FzConverter*, 6> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
         &::zhc::lumi::kFzLumiPreventReset,
@@ -82,8 +82,22 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, std::size(kActions)},
 };
 
+// z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff and
+// reports onOff {MIN 0, MAX 65000, change 1} on every relay endpoint.
+// (m.bindCluster genOnOff on the same endpoints adds no other bind.)
+// Endpoint 4 (wireless) has no relay: not bound (unknown whether it has genOnOff).
+// lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5} (single float); z2m
+// takes every endpoint with genAnalogInput, unnamed: endpoint 1, optional, no bind.
 constexpr BindingSpec kBindings[] = {
     {1, 0x0006},
+    {2, 0x0006},
+    {3, 0x0006},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},
 };
 
 extern const PreparedDefinition kDefWS_K04E{
@@ -96,5 +110,6 @@ extern const PreparedDefinition kDefWS_K04E{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 }
