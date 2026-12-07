@@ -1189,7 +1189,7 @@ void wave4_lumi() {
         check(r_bool(r, "child_lock", true) && r_str(r, "power_on_behavior", "off") && r_bool(r, "charging_protection", true) &&
               r_bool(r, "led_indicator", false), "SP-P06E settings read");
         check(has_expose(d, "power_on_behavior") && has_expose(d, "child_lock") && has_expose(d, "energy") &&
-              !has_expose(d, "overload_protection") && has_report(d, 1, 0x0006, 0x0000, 0) &&
+              has_expose(d, "overload_protection") && has_report(d, 1, 0x0006, 0x0000, 1) &&
               has_report(d, 1, 0x0B04, 0x050B, 5), "SP-P06E exposes + reports");
     }
     {   // F043 ZNJLBL01LM roller shade driver E1 (lumi.curtain.acn002 off ZNCLDJ14LM)

@@ -2,21 +2,34 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Aqara WP-P01D smart plug (US Pro).
 // z2m-source: lumi.ts #WP-P01D (lumi.plug.maus02).
+// z2m: lumiOnOff({powerOutageMemory: "enum"}) (no lumi_basic: the 0x00F7 heartbeat
+// only), lumiPower (genAnalogInput), lumiElectricityMeter (heartbeat 149-152),
+// lumiOverloadProtection (0x020B float), lumiLedIndicator (0x0203), lumiButtonLock,
+// charging_protection (0x0202) and charging_limit (0x0206 float, 0.1-2 W).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct C { static constexpr ::zhc::lumi::LumiPowerCalibration power{1,1000,10};
            static constexpr ::zhc::lumi::LumiMeterCalibration meter{1000}; };
+constexpr ::zhc::lumi::LumiSetting kChargingLimit{0x0206, 0x39, ::zhc::lumi::LumiSettingKind::Numeric};
+constexpr TzConverter kTzChargingLimit = ::zhc::lumi::lumi_setting_tz("charging_limit", &kChargingLimit);
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
-    static constexpr std::array<const FzConverter*, 2> fz{{
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01), the heartbeat only
+    static constexpr std::array<const FzConverter*, 4> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
         &::zhc::lumi::kFzLumiSettings,   // its settings read back, button_lock among them
+        &::zhc::lumi::kFzLumiSettingRead,
+        &::zhc::lumi::kFzLumiPowerAnalog,
     }};
-    static constexpr std::array<const TzConverter*, 2> tz{{
+    static constexpr std::array<const TzConverter*, 6> tz{{
         &::zhc::lumi::kTzLumiButtonLock,
         &::zhc::lumi::kTzLumiPowerOnBehavior,   // lumiOnOff powerOutageMemory: "enum"
+        &::zhc::lumi::kTzLumiOverloadProtection,
+        &::zhc::lumi::kTzLumiLedIndicator,
+        &::zhc::lumi::kTzLumiChargingProtection,
+        &kTzChargingLimit,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiPower<C, X>;
@@ -37,10 +50,22 @@ constexpr Expose kAutoExposes[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr,
      "Controls the behavior when the device is powered on after power loss",
      ::zhc::lumi::kLumiPowerOnBehaviorValues, std::size(::zhc::lumi::kLumiPowerOnBehaviorValues), ExposeCategory::Config},
+    ::zhc::lumi::lumi_expose_overload_protection(100, 3840),
+    ::zhc::lumi::kLumiExposeLedIndicator,
+    {"charging_protection", ExposeType::Binary, Access::StateSet, nullptr,
+     "Turn off the outlet if the power is below the set limit for half an hour", nullptr, 0},
+    {"charging_limit", ExposeType::Numeric, Access::StateSet, "W", "Charging protection power limit", nullptr, 0},
 };
 
+// z2m lumiOnOff -> modernExtend.onOff configure: bind genOnOff, report onOff {MIN 0,
+// MAX 65000, change 1}; lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5}
+// (endpoint 1, optional, no bind: z2m names no endpoint).
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},
 };
 // --- end auto-generated block ---
 
@@ -51,5 +76,6 @@ extern const PreparedDefinition kDefWPP01D{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 }

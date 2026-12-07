@@ -2,13 +2,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Aqara QBCZ11LM outlet (EU, metering).
 // z2m-source: lumi.ts #QBCZ11LM (lumi.plug.maeu04).
+// z2m: fz.on_off, lumi_power (genAnalogInput presentValue), lumi_basic (the 0xFF01
+// struct: energy 149, voltage 150, current 151, power 152, the relay at tag 100).
+// Not ported: power_outage_memory (two genBasic 0xFFF0 writes; the factory's 0xFCC0
+// writer stays unexposed), power `get`.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct C { static constexpr ::zhc::lumi::LumiPowerCalibration power{1,1000,10};
            static constexpr ::zhc::lumi::LumiMeterCalibration meter{1000}; };
-using FX = ::zhc::lumi::factory::LumiPower<C>;
+struct X : ::zhc::lumi::factory::NoExtras {
+    static constexpr bool basic = false;   // lumi_basic in full below
+    static constexpr std::array<const FzConverter*, 2> fz{{
+        &::zhc::lumi::kFzLumiBasicMeter,
+        &::zhc::lumi::kFzLumiPowerAnalog,
+    }};
+};
+using FX = ::zhc::lumi::factory::LumiPower<C, X>;
 constexpr const char* kModels[] = { "lumi.ctrl_86plug", "lumi.ctrl_86plug.aq1", "lumi.plug.maeu04" };
 }
 

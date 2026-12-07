@@ -350,7 +350,7 @@ constexpr const char* kHeartbeatModels[] = {
     "ZNLDP12LM", "ZNLDP13LM", "ZNLDP14LM", "ZNLDP18LM", "ZNLDP19LM", "ZNQBCZ11LM",
     "ZNQBKG16LM", "ZNQBKG38LM", "ZNQBKG39LM", "ZNQBKG40LM", "ZNQBKG41LM", "ZNQBKG42LM",
     "ZNQBKG43LM", "ZNQBKG44LM", "ZNQBKG45LM", "ZNTGMK12LM", "ZNWXKG01LM", "ZNXNKG01LM",
-    "ZNXNKG02LM", "ZNQBKG24LM", "ZNQBKG25LM",
+    "ZNXNKG02LM", "ZNQBKG24LM", "ZNQBKG25LM", "XDD11LM", "XDD12LM",
 };
 // meta.battery.voltageToPercentage (lumi_specific tag 1) or lumiBattery on tag 1.
 constexpr const char* kTag1BatteryModels[] = {

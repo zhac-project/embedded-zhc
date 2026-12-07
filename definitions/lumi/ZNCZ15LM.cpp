@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Aqara ZNCZ15LM smart plug (EU variant, lumi.plug.mmeu01).
+// Tier 2: Aqara ZNCZ15LM smart plug T1 (CN, lumi.plug.macn01).
 //
 // Full decode + write path:
 //   fz: lumi_basic + lumi_power + lumi_meter + genOnOff
@@ -8,9 +8,12 @@
 //        power_outage_memory   (attr 0x0201 bool)
 //        led_disabled_night    (attr 0x0203 bool)
 //
-// z2m-source: lumi.ts #ZNCZ15LM (lumi.plug.mmeu01) +
+// z2m-source: lumi.ts #ZNCZ15LM (lumi.plug.macn01) +
 //             lib/lumi.ts tz.lumi_switch_power_outage_memory /
 //             tz.lumi_led_disabled_night.
+// z2m fz: on_off, lumi_power (genAnalogInput), lumi_specific (no lumi_basic: the
+// 0x00F7 heartbeat for device_temperature / energy / current / power, 519
+// consumer_connected, 523 overload_protection). tz adds lumi_overload_protection.
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
@@ -60,8 +63,9 @@ constexpr FzConverter kFzMeterBound{
 
 // ── arrays ───────────────────────────────────────────────────────
 const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasic,
     &::zhc::generic::kFzOnOff,
+    &::zhc::lumi::kFzLumiPowerAnalog,
+    &::zhc::lumi::kFzLumiConsumerConnected,   // + overload_protection
     &kFzPowerBound,
     &kFzMeterBound,
     &::zhc::lumi::kFzLumiHeartbeat,
@@ -72,6 +76,7 @@ const TzConverter* const kTz[] = {
     &::zhc::lumi::kTzLumiPowerOutageMemory,
     &::zhc::lumi::kTzLumiLedDisabledNight,
     &::zhc::lumi::kTzLumiButtonLock,
+    &::zhc::lumi::kTzLumiOverloadProtection,
 };
 
 constexpr const char* kZigbeeModels[] = { "lumi.plug.macn01" };
@@ -117,6 +122,9 @@ constexpr Expose kExposes[] = {
      nullptr, "Disable LED indicator at night",    nullptr, 0},
     {"button_lock", ExposeType::Binary, Access::StateSet, nullptr,
      "Disables the physical switch button", nullptr, 0, ExposeCategory::Config},
+    {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    ::zhc::lumi::kLumiExposeConsumerConnected,
+    ::zhc::lumi::lumi_expose_overload_protection(100, 2500),
 };
 
 }  // namespace

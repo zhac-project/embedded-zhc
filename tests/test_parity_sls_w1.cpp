@@ -5,6 +5,7 @@
 // zigbee-herdsman-converters v26.139.0. Expected exposes come from the z2m
 // oracle (zhac-tools/parity/z2m_oracle/z2m_exposes.json), decode values from
 // z2m's converter code. Worklists and reports: zhac-tools/parity/sls_2026_12_07/.
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstdint>
@@ -1874,6 +1875,439 @@ void w1_t2_fix1_minors() {
               "lumi_basic kept where z2m has it");
 }
 
+// ── W1-T4: Aqara/Xiaomi plugs, relays and lights (QBCZ*, ZNCZ*, SP-*, WP-*,
+//    ZNQBCZ11LM, SSWQD*, T2_E27*, LGYCDD01LM, CL-L02D, LB-L18D, LS-L*,
+//    HLQDQ01LM, ZNLDP*, ZNDDQDQ*) ─────────────────────────────────────
+
+// Every expose of the z2m oracle, per model, in ZHAC's names: a colour {x, y} is
+// color_x / color_y (with the endpoint's suffix), level_config's features are flat
+// keys. Left out, deferred: identify (no genIdentify writer), power_outage_memory on
+// QBCZ11LM / ZNCZ02LM (two genBasic 0xFFF0 writes), SP-P05D / SP-P06D color_led
+// (z2m clamps it into the indicator's gamut), effect_colors / segment_colors /
+// effect_segments (list and pattern inputs).
+const Switch kDevicesT4[] = {
+    {"lumi.ctrl_86plug", "QBCZ11LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}}},
+    {"lumi.plug.maeu01", "SP-EUC01", {{"state", SS}, {"power", S}, {"energy", S}, {"power_outage_memory", SS}, {"voltage", S}, {"current", S}, {"device_temperature", S}, {"consumer_connected", S}, {"led_disabled_night", SS}, {"overload_protection", SS}, {"auto_off", SS}, {"button_lock", SS}}},
+    {"lumi.plug.aeu001", "WP-P01D", {{"state", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"voltage", S}, {"current", S}, {"overload_protection", SS}, {"led_indicator", SS}, {"button_lock", SS}, {"charging_protection", SS}, {"charging_limit", SS}}},
+    {"lumi.plug.aeu006", "SP-P06E", {{"state", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"current", S}, {"overload_protection", SS}, {"led_indicator", SS}, {"flip_indicator_light", SS}, {"child_lock", SS}, {"charging_protection", SS}}},
+    {"lumi.plug.aeu005", "SP-P05D", {{"state_led", SS}, {"brightness_led", SS}, {"state", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"current", S}, {"overload_protection", SS}, {"flip_indicator_light", SS}, {"child_lock", SS}, {"charging_protection", SS}, {"led_color_mode", SS}, {"led_max_power", SS}, {"led_max_energy", SS}}},
+    {"lumi.plug.aeu007", "SP-P06D", {{"state_led", SS}, {"brightness_led", SS}, {"state", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power", S}, {"energy", S}, {"current", S}, {"overload_protection", SS}, {"flip_indicator_light", SS}, {"child_lock", SS}, {"charging_protection", SS}, {"led_color_mode", SS}, {"led_max_power", SS}, {"led_max_energy", SS}}},
+    {"lumi.plug", "ZNCZ02LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}}},
+    {"lumi.plug.mmeu01", "ZNCZ04LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"current", S}, {"consumer_connected", S}, {"led_disabled_night", SS}, {"power_outage_memory", SS}, {"auto_off", SS}, {"overload_protection", SS}}},
+    {"lumi.plug.aq1", "ZNCZ11LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"power_outage_memory", SS}, {"led_disabled_night", SS}, {"auto_off", SS}}},
+    {"lumi.plug.maus01", "ZNCZ12LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"current", S}, {"consumer_connected", S}, {"led_disabled_night", SS}, {"power_outage_memory", SS}, {"auto_off", SS}, {"overload_protection", SS}}},
+    {"lumi.plug.macn01", "ZNCZ15LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"current", S}, {"consumer_connected", S}, {"power_outage_memory", SS}, {"led_disabled_night", SS}, {"button_lock", SS}, {"overload_protection", SS}}},
+    {"lumi.light.aqcn02", "ZNLDP12LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_outage_memory", SS}}},
+    {"lumi.light.cwac02", "ZNLDP13LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_outage_memory", SS}}},
+    // lumi.light.cwopcn01 / 02 sat on ZNLDP12LM / ZNLDP13LM: z2m's XDD11LM / XDD12LM.
+    {"lumi.light.cwopcn01", "XDD11LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_outage_memory", SS}}},
+    {"lumi.light.cwopcn02", "XDD12LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_outage_memory", SS}}},
+    {"lumi.plug.aeu002", "WP-P09D", {{"state_1", SS}, {"state_2", SS}, {"state_usb", SS}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"power_1", S}, {"power_2", S}, {"power_usb", S}, {"energy", S}, {"current", S}, {"multi_click_1", SS}, {"multi_click_2", SS}, {"child_lock_1", SS}, {"child_lock_2", SS}, {"overload_protection", SS}, {"led_indicator", SS}, {"flip_indicator_light", SS}, {"action", S}}},
+    {"lumi.light.acn132", "LGYCDD01LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_x", SS}, {"color_y", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"dimming_range_minimum", SS}, {"dimming_range_maximum", SS}, {"on_off_duration", SS}, {"off_on_duration", SS}, {"length", SS}, {"audio", SS}, {"audio_sensitivity", SS}, {"audio_effect", SS}, {"effect", SS}, {"effect_speed", SS}}},
+    {"lumi.plug.acn005", "ZNQBCZ11LM", {{"button_switch_mode", SS}, {"state_relay", SS}, {"state_usb", SS}, {"device_temperature", S}, {"power_outage_count", S}, {"power_on_behavior", SS}, {"led_disabled_night", SS}, {"power", S}, {"energy", S}, {"voltage", S}, {"current", S}, {"overload_protection", SS}, {"button_lock", SS}}},
+    {"lumi.light.cbacn1", "HLQDQ01LM", {{"state", SS}, {"brightness", SS}, {"effect", W}, {"power_on_behavior", SS}}},
+    {"lumi.dimmer.acn003", "ZNDDQDQ11LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"dimming_range_minimum", SS}, {"dimming_range_maximum", SS}, {"off_on_duration", SS}, {"on_off_duration", SS}, {"transition_curve_curvature", SS}}},
+    {"lumi.dimmer.acn004", "ZNDDQDQ12LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"dimming_range_minimum", SS}, {"dimming_range_maximum", SS}, {"off_on_duration", SS}, {"on_off_duration", SS}, {"transition_curve_curvature", SS}}},
+    {"lumi.dimmer.acn005", "ZNDDQDQ13LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"dimming_range_minimum", SS}, {"dimming_range_maximum", SS}, {"off_on_duration", SS}, {"on_off_duration", SS}, {"transition_curve_curvature", SS}}},
+    {"lumi.light.acn026", "SSWQD03LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_outage_memory", SS}}},
+    {"lumi.plug.sacn03", "QBCZ15LM", {{"state_relay", SS}, {"state_usb", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"current", S}, {"power_outage_memory", SS}, {"led_disabled_night", SS}, {"button_lock", SS}, {"button_switch_mode", SS}, {"overload_protection", SS}}},
+    {"lumi.plug.sacn02", "QBCZ14LM", {{"state", SS}, {"power", S}, {"energy", S}, {"device_temperature", S}, {"voltage", S}, {"current", S}, {"power_outage_memory", SS}, {"led_disabled_night", SS}, {"button_lock", SS}, {"overload_protection", SS}}},
+    {"lumi.light.acn032", "CL-L02D", {{"state_white", SS}, {"brightness_white", SS}, {"color_temp_white", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"state_rgb", SS}, {"brightness_rgb", SS}, {"color_temp_rgb", SS}, {"color_x_rgb", SS}, {"color_y_rgb", SS}, {"power_on_behavior", SS}, {"dimming_range_minimum", SS}, {"dimming_range_maximum", SS}, {"on_off_duration", SS}, {"off_on_duration", SS}, {"effect", W}, {"effect_speed", SS}}},
+    {"lumi.light.agl001", "T2_E27", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_x", SS}, {"color_y", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"dimming_range_minimum", SS}, {"dimming_range_maximum", SS}, {"off_on_duration", SS}, {"on_off_duration", SS}, {"transition_curve_curvature", SS}, {"transition_initial_brightness", SS}, {"effect", SS}, {"effect_speed", SS}}},
+    {"lumi.light.agl002", "T2_E27_CCT", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"power_on_behavior", SS}, {"dimming_range_minimum", SS}, {"dimming_range_maximum", SS}, {"off_on_duration", SS}, {"on_off_duration", SS}, {"transition_curve_curvature", SS}, {"transition_initial_brightness", SS}}},
+    {"lumi.light.acn040", "SSWQD22LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"on_transition_time", SS}, {"off_transition_time", SS}, {"on_level", SS}, {"power_outage_count", S}, {"device_temperature", S}, {"min_brightness", SS}, {"max_brightness", SS}}},
+    {"lumi.models.4447_6207", "LB-L18D", {{"effect", W}, {"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_temp_startup", SS}, {"color_x", SS}, {"color_y", SS}, {"hue", SS}, {"saturation", SS}, {"power_on_behavior", SS}}},
+    {"lumi.models.4447_6213", "LS-L08D", {{"effect", W}, {"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_temp_startup", SS}, {"color_x", SS}, {"color_y", SS}, {"hue", SS}, {"saturation", SS}, {"power_on_behavior", SS}}},
+    {"lumi.models.4447_6212", "LS-L05E", {{"effect", W}, {"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_temp_startup", SS}, {"color_x", SS}, {"color_y", SS}, {"hue", SS}, {"saturation", SS}, {"power_on_behavior", SS}}},
+};
+
+void w1_t4_exposes() {
+    std::printf("W1-T4 exposes as the z2m oracle\n");
+    for (const Switch& s : kDevicesT4) {
+        const PreparedDefinition& d = def_for(s.zm, "LUMI");
+        if (!d.model || std::strcmp(d.model, s.model) != 0) {
+            std::printf("  %s -> %s\n", s.zm, d.model ? d.model : "none"); check(false, "W1-T4 model resolves"); continue;
+        }
+        for (const Ex& e : s.exposes) {
+            const Expose* x = find_expose(d, e.name);
+            if (!x || x->access != e.access) {
+                std::printf("  %s %s: %s\n", s.model, e.name, x ? "wrong access" : "missing");
+                check(false, "z2m expose present with z2m access");
+            }
+        }
+    }
+    // Per-endpoint devices publish state_<endpoint> only, as z2m does.
+    for (const char* zm : {"lumi.plug.sacn03", "lumi.plug.acn005", "lumi.plug.aeu002", "lumi.light.acn032"})
+        if (has_expose(def_for(zm, "LUMI"), "state")) { std::printf("  %s\n", zm); check(false, "per-endpoint device exposes no plain state"); }
+    // HLQDQ01LM is z2m m.light(): no lumi_basic battery / voltage.
+    const PreparedDefinition& h = def_for("lumi.light.cbacn1", "LUMI");
+    check(!has_expose(h, "battery") && !has_expose(h, "voltage"), "HLQDQ01LM: no battery / voltage (m.light only)");
+    check(has_option(find_expose(h, "effect"), "finish_effect") && !has_option(find_expose(h, "effect"), "colorloop"),
+          "HLQDQ01LM effect: the identify effects");
+    check(has_option(find_expose(def_for("lumi.models.4447_6207", "LUMI"), "effect"), "colorloop"),
+          "LB-L18D effect: + colorloop (m.light with colour)");
+    check(has_option(find_expose(def_for("lumi.light.agl001", "LUMI"), "effect"), "candlelight") &&
+              has_option(find_expose(def_for("lumi.light.acn132", "LUMI"), "effect"), "rainbow2") &&
+              has_option(find_expose(def_for("lumi.light.acn032", "LUMI"), "effect"), "rolling"),
+          "lumiRGBEffect / lumiT1MEffect options per model");
+}
+
+std::uint32_t f32(float f) { std::uint32_t u = 0; std::memcpy(&u, &f, sizeof(u)); return u; }
+// A manuSpecificLumi single-float setting (type 0x39): a report of `rep` reads back
+// as `rep`, writing `in` sends `in`.
+void t4_float(const char* zm, const char* key, std::uint16_t attr, float rep, float in) {
+    const std::uint32_t r = f32(rep);
+    t3_setting(zm, key, attr, 0x39,
+               {std::uint8_t(r), std::uint8_t(r >> 8), std::uint8_t(r >> 16), std::uint8_t(r >> 24)}, real(rep),
+               real(in), f32(in));
+}
+// A genLevelCtrl attribute (no manufacturer code) from `ep`: a report of `val`
+// reads back as `key` = `want` (kNone: not checked), writing `in` sends `wire`.
+void t4_level(const char* zm, const char* key, std::uint16_t attr, std::uint8_t type,
+              std::initializer_list<std::uint8_t> val, const Value& want, const Value& in, std::uint32_t wire,
+              std::uint8_t ep = 1) {
+    const PreparedDefinition& d = def_for(zm, "LUMI");
+    Report r; r.raw(attr, type, val);
+    const bool read = want.type == ValueType::None || same(dispatch(d, 0x0008, ep, r.span()).merged.find(key), want);
+    const bool wrote = in.type == ValueType::None || is_write(encode(d, key, in), 0x0008, attr, type, wire);
+    if (!read || !wrote) {
+        std::printf("  %s %s: read %d write %d\n", d.model, key, read, wrote);
+        check(false, "W1-T4 genLevelCtrl setting read back / written");
+    }
+}
+// genBasic 0xFFF0 octet string, code 0x115F: [fc 5F 11 tsn 02 F0 FF 41 len bytes…].
+bool is_fff0(const Encoded& e, std::initializer_list<std::uint8_t> bytes) {
+    return e.ok && e.cluster == 0x0000 && e.frame.size() == 9 + bytes.size() && e.frame[1] == 0x5F &&
+           e.frame[2] == 0x11 && e.frame[4] == 0x02 && e.frame[5] == 0xF0 && e.frame[6] == 0xFF && e.frame[7] == 0x41 &&
+           e.frame[8] == static_cast<std::uint8_t>(bytes.size()) && std::equal(bytes.begin(), bytes.end(), e.frame.begin() + 9);
+}
+
+void w1_t4_plug_settings() {
+    std::printf("W1-T4 plug settings\n");
+    // lumi_switch_power_outage_memory / lumi_led_disabled_night: 0xFCC0 0x0201 / 0x0203.
+    for (const char* zm : {"lumi.plug.maeu01", "lumi.plug.mmeu01", "lumi.plug.macn01", "lumi.plug.sacn02",
+                           "lumi.plug.sacn03"})
+        t3_setting(zm, "power_outage_memory", 0x0201, 0x10, {0x01}, flag(true), flag(false), 0);
+    for (const char* zm : {"lumi.plug.maeu01", "lumi.plug.mmeu01", "lumi.plug.maus01", "lumi.plug.macn01",
+                           "lumi.plug.sacn02", "lumi.plug.sacn03", "lumi.plug.acn005"})
+        t3_setting(zm, "led_disabled_night", 0x0203, 0x10, {0x01}, flag(true), flag(false), 0);
+    // lumi_auto_off 0x0202 (bool); lumi_specific 519 consumer_connected (read only).
+    for (const char* zm : {"lumi.plug.maeu01", "lumi.plug.mmeu01", "lumi.plug.maus01"})
+        t3_setting(zm, "auto_off", 0x0202, 0x10, {0x01}, flag(true), flag(false), 0);
+    for (const char* zm : {"lumi.plug.maeu01", "lumi.plug.mmeu01", "lumi.plug.maus01", "lumi.plug.macn01"})
+        t3_setting(zm, "consumer_connected", 0x0207, 0x10, {0x01}, flag(true), kNone, 0);
+    // lumi_overload_protection / lumiOverloadProtection: 0x020B single float.
+    for (const char* zm : {"lumi.plug.maeu01", "lumi.plug.mmeu01", "lumi.plug.maus01", "lumi.plug.macn01",
+                           "lumi.plug.sacn02", "lumi.plug.sacn03", "lumi.plug.acn005", "lumi.plug.aeu001",
+                           "lumi.plug.aeu006", "lumi.plug.aeu005", "lumi.plug.aeu007"})
+        t4_float(zm, "overload_protection", 0x020B, 1500.0f, 2300.0f);
+    check(is_write(encode(def_for("lumi.plug.mmeu01", "LUMI"), "overload_protection", num(2300)), 0xFCC0, 0x020B, 0x39,
+                   f32(2300.0f), 0x115F),
+          "overload_protection: a whole number goes out as a single float");
+    // lumi_button_switch_mode 0x0226 {relay 0, relay_and_usb 1}.
+    for (const char* zm : {"lumi.plug.sacn03", "lumi.plug.acn005"})
+        t3_setting(zm, "button_switch_mode", 0x0226, 0x20, {0x01}, str("relay_and_usb"), str("relay"), 0);
+    // lumiPowerOnBehavior() {on 0, previous 1, off 2, inverted 3}; lumiLedIndicator 0x0203.
+    for (const char* zm : {"lumi.plug.aeu001", "lumi.plug.acn005"})
+        t3_setting(zm, "power_on_behavior", 0x0517, 0x20, {0x01}, str("previous"), str("inverted"), 3);
+    t3_setting("lumi.plug.aeu001", "led_indicator", 0x0203, 0x10, {0x01}, flag(true), flag(false), 0);
+    // WP-P01D charging_protection 0x0202 (bool), charging_limit 0x0206 (single float, W).
+    t3_setting("lumi.plug.aeu001", "charging_protection", 0x0202, 0x10, {0x01}, flag(true), flag(false), 0);
+    t4_float("lumi.plug.aeu001", "charging_limit", 0x0206, 0.5f, 1.5f);
+    // SP-P05D / SP-P06D led_max_power 0x02E0, led_max_energy 0x02E1 (single floats).
+    for (const char* zm : {"lumi.plug.aeu005", "lumi.plug.aeu007"}) {
+        t4_float(zm, "led_max_power", 0x02E0, 1000.0f, 2000.0f);
+        t4_float(zm, "led_max_energy", 0x02E1, 50.0f, 100.0f);
+    }
+    // ZNCZ11LM / ZNCZ12LM: genBasic 0xFFF0 octet strings, one write each.
+    for (const char* zm : {"lumi.plug.aq1", "lumi.plug.maus01"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        check(is_fff0(encode(d, "power_outage_memory", flag(true)), {0xAA, 0x80, 0x05, 0xD1, 0x47, 0x00, 0x01, 0x10, 0x01}) &&
+                  is_fff0(encode(d, "power_outage_memory", flag(false)), {0xAA, 0x80, 0x05, 0xD1, 0x47, 0x01, 0x01, 0x10, 0x00}),
+              "ZNCZ11LM / ZNCZ12LM power_outage_memory -> genBasic 0xFFF0");
+    }
+    {
+        const PreparedDefinition& d = def_for("lumi.plug.aq1", "LUMI");
+        check(is_fff0(encode(d, "led_disabled_night", flag(true)), {0xAA, 0x80, 0x05, 0xD1, 0x47, 0x00, 0x03, 0x10, 0x00}) &&
+                  is_fff0(encode(d, "led_disabled_night", flag(false)), {0xAA, 0x80, 0x05, 0xD1, 0x47, 0x01, 0x03, 0x10, 0x01}) &&
+                  is_fff0(encode(d, "auto_off", flag(true)), {0xAA, 0x80, 0x05, 0xD1, 0x47, 0x00, 0x02, 0x10, 0x01}) &&
+                  is_fff0(encode(d, "auto_off", flag(false)), {0xAA, 0x80, 0x05, 0xD1, 0x47, 0x01, 0x02, 0x10, 0x00}),
+              "ZNCZ11LM led_disabled_night / auto_off -> genBasic 0xFFF0");
+    }
+    // WP-P09D: per-socket multi_click / child_lock on the socket's endpoint, read back
+    // from it only and unsuffixed; the device's own settings unsuffixed from endpoint 1.
+    for (std::uint8_t ep : {1, 2}) {
+        char mc[16], cl[16];
+        std::snprintf(mc, sizeof(mc), "multi_click_%u", unsigned(ep));
+        std::snprintf(cl, sizeof(cl), "child_lock_%u", unsigned(ep));
+        setting("lumi.plug.aeu002", mc, ep, 0x0286, 0x20, flag(true), 2, 2, flag(true));
+        setting("lumi.plug.aeu002", cl, ep, 0x0285, 0x20, flag(true), 1, 1, flag(true));
+    }
+    setting("lumi.plug.aeu002", "power_on_behavior", 0, 0x0517, 0x20, str("off"), 2, 1, str("previous"));
+    setting("lumi.plug.aeu002", "led_indicator", 0, 0x0203, 0x10, flag(true), 1, 1, flag(true));
+    setting("lumi.plug.aeu002", "flip_indicator_light", 0, 0x00F0, 0x20, str("ON"), 1, 1, flag(true));
+    t4_float("lumi.plug.aeu002", "overload_protection", 0x020B, 1500.0f, 3000.0f);
+}
+
+void w1_t4_metering() {
+    std::printf("W1-T4 power / energy / current\n");
+    // lumi_power / lumiPower: genAnalogInput presentValue.
+    for (const char* zm : {"lumi.ctrl_86plug", "lumi.plug.maeu01", "lumi.plug.aeu001", "lumi.plug", "lumi.plug.mmeu01",
+                           "lumi.plug.aq1", "lumi.plug.maus01", "lumi.plug.macn01", "lumi.plug.sacn02",
+                           "lumi.plug.sacn03", "lumi.plug.acn005"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report r; r.raw(0x0055, 0x39, {0x00, 0x00, 0xBC, 0x41});   // 23.5 W
+        if (!approx(r_float(dispatch(d, 0x000C, 1, r.span()), "power"), 23.5f)) {
+            std::printf("  %s\n", d.model); check(false, "power from genAnalogInput presentValue");
+        }
+    }
+    // lumi_basic (0xFF01): tag 149 energy, and tag 100 the relay (numericAttributes2Payload's
+    // default branch: state = value === 1).
+    for (const char* zm : {"lumi.ctrl_86plug", "lumi.plug", "lumi.plug.aq1", "lumi.plug.maus01", "lumi.plug.maeu01"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        const DispatchResult r = t3_mi(d, {0x64, 0x10, 0x01, 0x95, 0x39, 0x00, 0x00, 0x10, 0x40});
+        if (!approx(r_float(r, "energy"), 2.25f) || !r_bool(r, "state", true)) {
+            std::printf("  %s\n", d.model); check(false, "lumi_basic energy / state from the MI struct");
+        }
+    }
+    // lumi_specific / lumiElectricityMeter: 0x00F7 tags 149 energy, 151 current x 0.001,
+    // 152 power; on WP-P09D the device's own (unsuffixed).
+    for (const char* zm : {"lumi.plug.mmeu01", "lumi.plug.maus01", "lumi.plug.macn01", "lumi.plug.sacn02",
+                           "lumi.plug.sacn03", "lumi.plug.acn005", "lumi.plug.aeu001", "lumi.plug.aeu002"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        const DispatchResult r = t3_heartbeat(d, {0x95, 0x39, 0x00, 0x00, 0x10, 0x40, 0x97, 0x39, 0x00, 0x00, 0xF0, 0x42});
+        if (!approx(r_float(r, "energy"), 2.25f) || !approx(r_float(r, "current"), 0.12f, 0.001f)) {
+            std::printf("  %s\n", d.model); check(false, "energy / current from the 0x00F7 heartbeat");
+        }
+    }
+    // Heartbeat tag 100 on a single relay / light: state (the default branch).
+    for (const char* zm : {"lumi.plug.mmeu01", "lumi.plug.macn01", "lumi.plug.sacn02", "lumi.plug.aeu001",
+                           "lumi.plug.aeu006", "lumi.plug.aeu005", "lumi.light.agl001", "lumi.dimmer.acn003",
+                           "lumi.light.acn026", "lumi.light.cwopcn01"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        if (!r_bool(t3_heartbeat(d, {0x64, 0x20, 0x01}), "state", true) ||
+            !r_bool(t3_heartbeat(d, {0x64, 0x20, 0x00}), "state", false)) {
+            std::printf("  %s\n", d.model); check(false, "heartbeat tag 100 -> state");
+        }
+    }
+    // No lumi_basic (0xFF01 tag 1 in mV) where z2m has none.
+    Report mi; mi.raw(0xFF01, 0x42, {0x04, 0x01, 0x21, 0xB8, 0x0B});   // tag 1 = 3000 mV
+    for (const char* zm : {"lumi.plug.aeu001", "lumi.plug.mmeu01", "lumi.plug.macn01", "lumi.plug.sacn02",
+                           "lumi.plug.sacn03", "lumi.plug.acn005", "lumi.light.aqcn02", "lumi.light.cwac02",
+                           "lumi.light.acn026", "lumi.light.acn040", "lumi.dimmer.acn003", "lumi.dimmer.acn004",
+                           "lumi.dimmer.acn005", "lumi.light.agl001", "lumi.light.agl002", "lumi.light.acn132",
+                           "lumi.light.acn032", "lumi.light.cbacn1"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        if (dispatch(d, 0x0000, 1, mi.span()).merged.find("voltage")) {
+            std::printf("  %s\n", d.model); check(false, "no lumi_basic (0xFF01) where z2m has none");
+        }
+    }
+    // SP-EUC01 fz.device_temperature: genDeviceTempCfg currentTemperature.
+    Report t; t.u16(0x0000, 0x29, 31);
+    check(approx(r_float(dispatch(def_for("lumi.plug.maeu01", "LUMI"), 0x0002, 1, t.span()), "device_temperature"), 31),
+          "SP-EUC01 device_temperature from genDeviceTempCfg");
+    // lumiLight's lumi_bulb_interval: MI struct tags 100 state, 101 brightness, 102 color_temp.
+    for (const char* zm : {"lumi.light.aqcn02", "lumi.light.acn026", "lumi.dimmer.acn003", "lumi.light.agl002"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        const DispatchResult r = t3_mi(d, {0x64, 0x10, 0x01, 0x65, 0x20, 0x80, 0x66, 0x21, 0xFA, 0x00});
+        if (!r_bool(r, "state", true) || !approx(r_float(r, "brightness"), 128) || !approx(r_float(r, "color_temp"), 250)) {
+            std::printf("  %s\n", d.model); check(false, "lumi_bulb_interval state / brightness / color_temp");
+        }
+    }
+}
+
+void w1_t4_states_actions() {
+    std::printf("W1-T4 relay / USB states, WP-P09D actions\n");
+    for (const char* zm : {"lumi.plug.sacn03", "lumi.plug.acn005"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report on; on.u8(0x0000, 0x10, 1);
+        const DispatchResult r1 = dispatch(d, 0x0006, 1, on.span());
+        const Encoded e1 = encode(d, "state_relay", str("ON"));
+        const Encoded e2 = encode(d, "state_usb", str("OFF"));
+        if (!r_bool(r1, "state_relay", true) || r1.merged.find("state") ||
+            !r_bool(dispatch(d, 0x0006, 2, on.span()), "state_usb", true) || !e1.ok || e1.cluster != 0x0006 ||
+            e1.endpoint != 1 || !e2.ok || e2.endpoint != 2) {
+            std::printf("  %s\n", d.model); check(false, "state_relay @1 / state_usb @2");
+        }
+    }
+    // WP-P09D lumiAction({endpointNames: ["1", "2"], {hold 0, single 1, double 2, release 255}}).
+    const PreparedDefinition& w = def_for("lumi.plug.aeu002", "LUMI");
+    check(action_is(w, t3_press(w, 1, 1), "single_1") && action_is(w, t3_press(w, 2, 0), "hold_2") &&
+              action_is(w, t3_press(w, 2, 255), "release_2") && action_is(w, t3_press(w, 1, 2), "double_1") &&
+              !t3_press(w, 3, 1).merged.find("action"),
+          "WP-P09D action per socket");
+}
+
+// ConfigStep Read of `attr` on `cluster` with `manu`.
+bool reads(const PreparedDefinition& d, std::uint16_t cluster, std::uint16_t attr, std::uint16_t manu) {
+    for (std::uint8_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op != ConfigStepOp::Read || s.cluster_id != cluster || s.manu_code != manu) continue;
+        for (std::uint8_t k = 0; k + 1 < s.payload_len; k += 2)
+            if ((s.payload[k] | (s.payload[k + 1] << 8)) == attr) return true;
+    }
+    return false;
+}
+
+void w1_t4_lights() {
+    std::printf("W1-T4 lights\n");
+    // lumiLight / m.light: on/off, brightness, color_temp read and written.
+    for (const char* zm : {"lumi.light.aqcn02", "lumi.light.cwac02", "lumi.light.acn026", "lumi.light.acn040",
+                           "lumi.dimmer.acn003", "lumi.dimmer.acn004", "lumi.dimmer.acn005", "lumi.light.agl001",
+                           "lumi.light.agl002", "lumi.light.acn132", "lumi.light.cbacn1"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report on; on.u8(0x0000, 0x10, 1);
+        Report lv; lv.u8(0x0000, 0x20, 128);
+        Report ct; ct.u16(0x0007, 0x21, 250);
+        const bool has_ct = has_expose(d, "color_temp");
+        if (!r_bool(dispatch(d, 0x0006, 1, on.span()), "state", true) ||
+            !approx(r_float(dispatch(d, 0x0008, 1, lv.span()), "brightness"), 128) ||
+            (has_ct && !approx(r_float(dispatch(d, 0x0300, 1, ct.span()), "color_temp"), 250)) ||
+            encode(d, "state", str("ON")).cluster != 0x0006 || encode(d, "brightness", num(100)).cluster != 0x0008 ||
+            (has_ct && encode(d, "color_temp", num(300)).cluster != 0x0300)) {
+            std::printf("  %s\n", d.model); check(false, "light state / brightness / color_temp");
+        }
+    }
+    // Colour (xy): currentX / currentY, written as moveToColor.
+    for (const char* zm : {"lumi.light.agl001", "lumi.light.acn132"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report x; x.u16(0x0003, 0x21, 32768);
+        if (!approx(r_float(dispatch(d, 0x0300, 1, x.span()), "color_x"), 0.5f) ||
+            encode(d, "color_x", real(0.3f)).cluster != 0x0300) {
+            std::printf("  %s\n", d.model); check(false, "light colour x / y");
+        }
+    }
+    // CL-L02D: white on endpoint 1, rgb on 2; the device's settings unsuffixed.
+    {
+        const PreparedDefinition& d = def_for("lumi.light.acn032", "LUMI");
+        Report on; on.u8(0x0000, 0x10, 1);
+        Report x; x.u16(0x0003, 0x21, 32768);
+        Report ct; ct.u16(0x0007, 0x21, 250);
+        check(r_bool(dispatch(d, 0x0006, 1, on.span()), "state_white", true) &&
+                  r_bool(dispatch(d, 0x0006, 2, on.span()), "state_rgb", true) &&
+                  approx(r_float(dispatch(d, 0x0300, 1, ct.span()), "color_temp_white"), 250) &&
+                  approx(r_float(dispatch(d, 0x0300, 2, x.span()), "color_x_rgb"), 0.5f),
+              "CL-L02D white / rgb per endpoint");
+        Report pob(0x115F); pob.u8(0x0517, 0x20, 2);
+        Report dur; dur.u16(0x0013, 0x21, 25);
+        check(r_str(dispatch(d, 0xFCC0, 1, pob.span()), "power_on_behavior", "off") &&
+                  approx(r_float(dispatch(d, 0x0008, 1, dur.span()), "on_off_duration"), 2.5f),
+              "CL-L02D power_on_behavior / on_off_duration unsuffixed");
+        t3_setting("lumi.light.acn032", "effect", 0x051F, 0x23, {0x05, 0x00, 0x00, 0x00}, kNone, str("rolling"), 5);
+        t3_setting("lumi.light.acn032", "effect_speed", 0x0520, 0x20, {0x32}, num(50), num(80), 80);
+        t3_setting("lumi.light.acn032", "dimming_range_minimum", 0x0515, 0x20, {0x0A}, num(10), num(5), 5);
+    }
+    // lumiPowerOnBehavior({on 0, previous 1, off 2}) / T2 {off 0, on 1, reverse 2, restore 3}.
+    for (const char* zm : {"lumi.dimmer.acn003", "lumi.dimmer.acn004", "lumi.dimmer.acn005", "lumi.light.acn132"})
+        t3_setting(zm, "power_on_behavior", 0x0517, 0x20, {0x02}, str("off"), str("previous"), 1);
+    for (const char* zm : {"lumi.light.agl001", "lumi.light.agl002"})
+        t3_setting(zm, "power_on_behavior", 0x0517, 0x20, {0x03}, str("restore"), str("reverse"), 2);
+    // lumiDimmingRangeMin / Max, lumiOffOnDuration / lumiOnOffDuration (genLevelCtrl,
+    // scale 10), lumiTransitionCurveCurvature (single float), lumiTransitionInitialBrightness.
+    for (const char* zm : {"lumi.dimmer.acn003", "lumi.dimmer.acn004", "lumi.dimmer.acn005", "lumi.light.agl001",
+                           "lumi.light.agl002", "lumi.light.acn132", "lumi.light.acn032"}) {
+        t3_setting(zm, "dimming_range_minimum", 0x0515, 0x20, {0x0A}, num(10), num(5), 5);
+        t3_setting(zm, "dimming_range_maximum", 0x0516, 0x20, {0x5A}, num(90), num(100), 100);
+        t4_level(zm, "off_on_duration", 0x0012, 0x21, {0x19, 0x00}, real(2.5f), real(1.5f), 15);
+        t4_level(zm, "on_off_duration", 0x0013, 0x21, {0x0A, 0x00}, real(1.0f), num(3), 30);
+    }
+    for (const char* zm : {"lumi.dimmer.acn003", "lumi.light.agl001", "lumi.light.agl002"})
+        t4_float(zm, "transition_curve_curvature", 0x0528, 1.5f, 0.5f);
+    for (const char* zm : {"lumi.light.agl001", "lumi.light.agl002"})
+        t3_setting(zm, "transition_initial_brightness", 0x052C, 0x20, {0x14}, num(20), num(30), 30);
+    // lumiRGBEffect (0x051F u32) and lumiRGBEffectSpeed (0x0520 %).
+    t3_setting("lumi.light.agl001", "effect", 0x051F, 0x23, {0x02, 0x00, 0x00, 0x00}, str("candlelight"), str("flash"), 4);
+    t3_setting("lumi.light.acn132", "effect", 0x051F, 0x23, {0x05, 0x00, 0x00, 0x00}, str("rainbow2"), str("dash"), 7);
+    for (const char* zm : {"lumi.light.agl001", "lumi.light.acn132"})
+        t3_setting(zm, "effect_speed", 0x0520, 0x20, {0x32}, num(50), num(80), 80);
+    // LGYCDD01LM: length (scale 5), audio, audio_sensitivity, audio_effect.
+    t3_setting("lumi.light.acn132", "length", 0x051B, 0x20, {0x0A}, real(2.0f), real(3.0f), 15);
+    t3_setting("lumi.light.acn132", "audio", 0x051C, 0x20, {0x01}, flag(true), flag(false), 0);
+    t3_setting("lumi.light.acn132", "audio_sensitivity", 0x051E, 0x20, {0x02}, str("high"), str("low"), 0);
+    t3_setting("lumi.light.acn132", "audio_effect", 0x051D, 0x23, {0x03, 0x00, 0x00, 0x00}, str("wave"), str("blink"), 1);
+    // SSWQD22LM: min / max_brightness and level_config's on/off transition time and on_level.
+    t3_setting("lumi.light.acn040", "min_brightness", 0x0515, 0x20, {0x0A}, num(10), num(5), 5);
+    t3_setting("lumi.light.acn040", "max_brightness", 0x0516, 0x20, {0x5A}, num(90), num(100), 100);
+    t4_level("lumi.light.acn040", "on_transition_time", 0x0012, 0x21, {0x0F, 0x00}, real(1.5f), num(2), 20);
+    t4_level("lumi.light.acn040", "on_transition_time", 0x0012, 0x21, {0xFF, 0xFF}, str("disabled"), str("disabled"), 65535);
+    t4_level("lumi.light.acn040", "off_transition_time", 0x0013, 0x21, {0x0A, 0x00}, real(1.0f), real(0.5f), 5);
+    t4_level("lumi.light.acn040", "on_level", 0x0011, 0x20, {0xFF}, str("previous"), str("previous"), 255);
+    t4_level("lumi.light.acn040", "on_level", 0x0011, 0x20, {0x64}, num(100), num(0), 1);
+    // power_outage_memory: "switch" 0xFCC0 0x0201 (ZNLDP13LM, SSWQD03LM); "light" genBasic 0xFF19 (ZNLDP12LM).
+    for (const char* zm : {"lumi.light.cwac02", "lumi.light.acn026", "lumi.light.cwopcn01", "lumi.light.cwopcn02"})
+        t3_setting(zm, "power_outage_memory", 0x0201, 0x10, {0x01}, flag(true), flag(false), 0);
+    check(is_write(encode(def_for("lumi.light.aqcn02", "LUMI"), "power_outage_memory", flag(true)), 0x0000, 0xFF19, 0x10,
+                   1, 0x115F),
+          "ZNLDP12LM power_outage_memory -> genBasic 0xFF19");
+    // HLQDQ01LM / LB-L18D (m.light): power_on_behavior genOnOff 0x4003, effect, color_temp_startup.
+    {
+        const PreparedDefinition& d = def_for("lumi.light.cbacn1", "LUMI");
+        Report p; p.u8(0x4003, 0x30, 0xFF);
+        check(r_str(dispatch(d, 0x0006, 1, p.span()), "power_on_behavior", "previous") &&
+                  encode(d, "power_on_behavior", str("on")).cluster == 0x0006 &&
+                  encode(d, "effect", str("blink")).cluster == 0x0003,
+              "HLQDQ01LM power_on_behavior / effect");
+    }
+    for (const char* zm : {"lumi.models.4447_6207", "lumi.models.4447_6213", "lumi.models.4447_6212"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report s; s.u16(0x4010, 0x21, 300);
+        if (!approx(r_float(dispatch(d, 0x0300, 1, s.span()), "color_temp_startup"), 300) ||
+            encode(d, "color_temp_startup", num(250)).cluster != 0x0300 ||
+            encode(d, "effect", str("breathe")).cluster != 0x0003 || encode(d, "effect", str("colorloop")).cluster != 0x0300) {
+            std::printf("  %s\n", d.model); check(false, "m.light color_temp_startup / effect");
+        }
+    }
+    // configure: z2m's reads of the settings (one attribute per read, as z2m does).
+    struct Rd { const char* zm; std::initializer_list<std::uint16_t> manu; };
+    const Rd rds[] = {
+        {"lumi.light.acn132", {0x0515, 0x0516, 0x0517, 0x051B, 0x051C, 0x051D, 0x051E, 0x051F, 0x0520, 0x0523, 0x0527, 0x0530}},
+        {"lumi.light.acn032", {0x0515, 0x0516, 0x051F, 0x0520, 0x0522, 0x0523}},
+        {"lumi.light.agl001", {0x0515, 0x0516, 0x051F, 0x0520, 0x0523, 0x0528, 0x052C}},
+        {"lumi.light.agl002", {0x0515, 0x0516, 0x0528, 0x052C}},
+    };
+    for (const Rd& r : rds) {
+        const PreparedDefinition& d = def_for(r.zm, "LUMI");
+        bool ok = reads(d, 0x0008, 0x0012, 0) && reads(d, 0x0008, 0x0013, 0);
+        for (std::uint16_t a : r.manu) ok = ok && reads(d, 0xFCC0, a, 0x115F);
+        if (!ok) { std::printf("  %s\n", d.model); check(false, "configure reads the settings"); }
+    }
+}
+
+// lumiOnOff -> modernExtend.onOff configure on every relay endpoint; lumiPower reporting.
+void w1_t4_configure() {
+    std::printf("W1-T4 genOnOff binds / reports, lumiPower reporting\n");
+    struct Cfg { const char* zm; std::initializer_list<std::uint8_t> eps; bool power; };
+    const Cfg cfgs[] = {
+        {"lumi.plug.aeu001", {1}, true},  {"lumi.plug.aeu006", {1}, false},       {"lumi.plug.aeu005", {1}, false},
+        {"lumi.plug.aeu007", {1}, false}, {"lumi.plug.acn005", {1, 2}, true},     {"lumi.plug.aeu002", {1, 2, 3}, false},
+    };
+    for (const Cfg& c : cfgs) {
+        const PreparedDefinition& d = def_for(c.zm, "LUMI");
+        for (std::uint8_t ep : c.eps)
+            if (!onoff_report(d, ep)) { std::printf("  %s ep %u\n", d.model, unsigned(ep)); check(false, "genOnOff bind + report"); }
+        if (power_report(d) != c.power) { std::printf("  %s\n", d.model); check(false, "lumiPower reporting as z2m"); }
+        for (std::uint8_t i = 0; i < d.bindings_count; ++i)
+            check(d.bindings[i].cluster_id != 0xFCC0, "no manuSpecificLumi bind");
+    }
+}
+
+// SP-P05D / SP-P06D lumiIndicatorLight: the LED's brightness on endpoint 1 is genLevelCtrl,
+// written with moveToLevel (never WithOnOff, which switches the relay), level 1..254.
+void w1_t4_indicator() {
+    std::printf("W1-T4 SP-P05D / SP-P06D indicator light\n");
+    for (const char* zm : {"lumi.plug.aeu005", "lumi.plug.aeu007"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        Report lv; lv.u8(0x0000, 0x20, 100);
+        const DispatchResult r = dispatch(d, 0x0008, 1, lv.span());
+        const Encoded e = encode(d, "brightness_led", num(300));
+        const Encoded z = encode(d, "brightness_led", num(0));
+        if (!approx(r_float(r, "brightness_led"), 100) || r.merged.find("brightness") || !e.ok || e.cluster != 0x0008 ||
+            e.frame.size() != 6 || e.frame[2] != 0x00 || e.frame[3] != 254 || !z.ok || z.frame[3] != 1) {
+            std::printf("  %s\n", d.model); check(false, "brightness_led: genLevelCtrl moveToLevel, 1..254");
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -1908,6 +2342,14 @@ int main() {
     w1_t3_sensors();
     w1_t3_buttons();
     w1_t3_mains();
+    // W1-T4: Aqara/Xiaomi plugs, relays and lights.
+    w1_t4_exposes();
+    w1_t4_plug_settings();
+    w1_t4_metering();
+    w1_t4_states_actions();
+    w1_t4_lights();
+    w1_t4_configure();
+    w1_t4_indicator();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

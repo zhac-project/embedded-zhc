@@ -418,8 +418,6 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/QBKG38LM.cpp
     definitions/lumi/ZNCJMB14LM.cpp
     definitions/lumi/SSWQD03LM.cpp
-    definitions/lumi/ZNDDQDQ13LM.cpp
-    definitions/lumi/ZNDDQDQ12LM.cpp
     definitions/lumi/ZNDDQDQ11LM.cpp
     definitions/lumi/HLQDQ01LM.cpp
     definitions/lumi/ZNTGMK12LM.cpp
@@ -569,6 +567,7 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/ZNLDP16LM.cpp
     definitions/lumi/ZNLDP17LM.cpp
     definitions/lumi/HCXDD13LM.cpp
+    definitions/lumi/XDD11LM.cpp
     definitions/lumi/WP-P09D.cpp
     definitions/lumi/ZNLDP18LM.cpp
     definitions/lumi/ZNLDP19LM.cpp

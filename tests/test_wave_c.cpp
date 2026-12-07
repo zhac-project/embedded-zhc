@@ -37,8 +37,8 @@ using namespace zhc;
 namespace {
 struct Row { const PreparedDefinition* def; const char* model; std::uint8_t tz_expected; };
 const Row kRows[] = {
-    { &devices::lumi::kDefZNLDP12LM, "ZNLDP12LM", 3 },
-    { &devices::lumi::kDefZNLDP13LM, "ZNLDP13LM", 3 },
+    { &devices::lumi::kDefZNLDP12LM, "ZNLDP12LM", 4 },   // + power_outage_memory (genBasic 0xFF19)
+    { &devices::lumi::kDefZNLDP13LM, "ZNLDP13LM", 4 },   // + power_outage_memory (0xFCC0 0x0201)
     { &devices::lumi::kDefZNLDP14LM, "ZNLDP14LM", 3 },
     { &devices::lumi::kDefZNLDP16LM, "ZNLDP16LM", 3 },
     { &devices::lumi::kDefZNLDP17LM, "ZNLDP17LM", 3 },

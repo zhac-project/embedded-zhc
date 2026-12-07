@@ -721,6 +721,13 @@ extern const TzConverter kTzColor;
 // limits are z2m toZigbee.ts' (see the comments in _shared.cpp).
 extern const TzConverter kTzColorEnhancedHue;
 extern const TzConverter kTzColorTempStartup;
+// z2m fz.level_config / tz.level_config with the composite's features as flat keys
+// (on_off_transition_time, on_transition_time, off_transition_time, on_level,
+// current_level_startup, execute_if_off): genLevelCtrl 0x0010 / 0x0012 / 0x0013 (s),
+// 0x0011, 0x4000, options 0x000F bit 0. A definition exposes the features z2m's
+// withLevelConfig names for it.
+extern const FzConverter kFzLevelConfig;
+extern const TzConverter kTzLevelConfig;
 extern const TzConverter kTzBrightnessMove;
 extern const TzConverter kTzBrightnessStep;
 extern const TzConverter kTzColorTempMove;

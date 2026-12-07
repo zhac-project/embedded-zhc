@@ -6,6 +6,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
@@ -3241,7 +3242,114 @@ bool fz_color_temp_startup(const DecodedMessage& msg, const FzConverter&, const 
     return true;
 }
 
+// z2m fz.level_config (fromZigbee.ts:628) with the composite's features as flat
+// keys: genLevelCtrl onOffTransitionTime 0x0010, onTransitionTime 0x0012 and
+// offTransitionTime 0x0013 in seconds (raw / 10; 65535 "disabled" on the last two),
+// onLevel 0x0011 (255 "previous"), startUpCurrentLevel 0x4000 (255 "previous",
+// 0 "minimum"), options 0x000F bit 0 execute_if_off.
+bool fz_level_config(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+                     RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    auto get = [&](const char* id, std::uint64_t& n) {
+        const Value* v = msg.payload.find(id);
+        if (!v || (v->type != ValueType::Uint && v->type != ValueType::Bool)) return false;
+        n = v->type == ValueType::Bool ? (v->b ? 1 : 0) : v->u;
+        return true;
+    };
+    auto put = [&](const char* key, Value o) { any = out.put(key, o) || any; };
+    auto word = [](const char* w) { Value o{}; o.type = ValueType::StringRef; o.str = w; return o; };
+    auto whole = [](std::uint64_t n) { Value o{}; o.type = ValueType::Uint; o.u = n; return o; };
+    auto secs = [](std::uint64_t n) { Value o{}; o.type = ValueType::Float; o.f = static_cast<float>(n) / 10.0f; return o; };
+    std::uint64_t n = 0;
+    if (get("16", n)) put("on_off_transition_time", secs(n));
+    if (get("18", n)) put("on_transition_time", n == 65535 ? word("disabled") : secs(n));
+    if (get("19", n)) put("off_transition_time", n == 65535 ? word("disabled") : secs(n));
+    if (get("16384", n)) put("current_level_startup", n == 255 ? word("previous") : n == 0 ? word("minimum") : whole(n));
+    if (get("17", n)) put("on_level", n == 255 ? word("previous") : whole(n));
+    if (get("15", n)) { Value o{}; o.type = ValueType::Bool; o.b = (n & 1) != 0; put("execute_if_off", o); }
+    return any;
+}
+
+// z2m tz.level_config (toZigbee.ts:740), one feature per key: the times in seconds
+// (x 10, 0..65535; on/off_transition_time above 65535 send 65534, "disabled" 65535),
+// on_level ("previous" 255, above 255 → 254, below 1 → 1), current_level_startup
+// ("previous" 255, "minimum" 0, above 255 → 254, below 0 → 1), execute_if_off as
+// options bit 0. A genLevelCtrl writeAttributes.
+bool tz_level_config(std::string_view key, const Value& input, const TzConverter&, const PreparedDefinition&,
+                     RuntimeContext&, std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    double d = 0;
+    bool number = true;
+    if (input.type == ValueType::Float)     d = input.f;
+    else if (input.type == ValueType::Uint) d = static_cast<double>(input.u);
+    else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);
+    else number = false;
+    number = number && std::isfinite(d);
+    std::uint16_t attr = 0;
+    std::uint8_t type = 0x20;
+    double v = 0;
+    if (key == "on_off_transition_time") {
+        if (!number) return false;
+        attr = 0x0010; type = 0x21;
+        v = std::clamp(d * 10, 0.0, 65535.0);
+    } else if (key == "on_transition_time" || key == "off_transition_time") {
+        attr = key == "on_transition_time" ? 0x0012 : 0x0013; type = 0x21;
+        if (ms_word(input, "disabled", true)) v = 65535;
+        else if (number) v = d * 10 > 65535 ? 65534 : std::max(d * 10, 0.0);
+        else return false;
+    } else if (key == "on_level") {
+        attr = 0x0011;
+        if (ms_word(input, "previous", true)) v = 255;
+        else if (number) v = d > 255 ? 254 : std::max(d, 1.0);
+        else return false;
+    } else if (key == "current_level_startup") {
+        attr = 0x4000;
+        if (ms_word(input, "previous", true)) v = 255;
+        else if (ms_word(input, "minimum", true)) v = 0;
+        else if (number) v = d > 255 ? 254 : d < 0 ? 1 : d;
+        else return false;
+    } else if (key == "execute_if_off") {
+        attr = 0x000F; type = 0x18;
+        if (input.type == ValueType::Bool) v = input.b ? 1 : 0;
+        else if (number) v = d != 0 ? 1 : 0;
+        else return false;
+    } else {
+        return false;
+    }
+    const std::size_t n = type == 0x21 ? 8 : 7;
+    if (out_frame.size() < n) return false;
+    const auto raw = static_cast<std::uint32_t>(std::llround(v));
+    // writeAttributes (0x02): frame control 0x10 (profile-wide), TSN left to the adapter.
+    out_frame[0] = 0x10; out_frame[1] = 0x00; out_frame[2] = 0x02;
+    out_frame[3] = static_cast<std::uint8_t>(attr & 0xFF);
+    out_frame[4] = static_cast<std::uint8_t>(attr >> 8);
+    out_frame[5] = type;
+    if (type == 0x21) ms_put16(out_frame, 6, raw);
+    else out_frame[6] = static_cast<std::uint8_t>(raw);
+    out_size = n;
+    return true;
+}
+
 }  // namespace
+
+extern const FzConverter kFzLevelConfig{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genLevelCtrl",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_level_config },
+    .user_config       = nullptr,
+};
+extern const TzConverter kTzLevelConfig{
+    .key = nullptr, .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x02,   // writeAttributes
+    .fn = tz_level_config, .user_config = nullptr,
+};
 
 extern const TzConverter kTzColorTempStartup{
     .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300, .command_id = 0x02,   // writeAttributes
@@ -3550,8 +3658,24 @@ std::size_t zcl_type_len(std::uint8_t t) {
         case 0x29: return 2;   // s16
         case 0x30: return 1;   // enum8
         case 0x31: return 2;   // enum16
+        case 0x39: return 4;   // single float (zcl_coerce_float)
         default:   return 0;
     }
+}
+
+// A single-float attribute (0x39) takes the number itself, times the spec's
+// multiplier, as its IEEE 754 bits (z2m writes the value as given); anything
+// that is not a finite number is refused.
+bool zcl_coerce_float(const Value& in, const ZclWriteSpec& s, std::uint32_t& out) {
+    double d = 0.0;
+    if (in.type == ValueType::Float)     d = static_cast<double>(in.f);
+    else if (in.type == ValueType::Int)  d = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint) d = static_cast<double>(in.u);
+    else return false;
+    const float f = static_cast<float>(d * static_cast<double>(s.multiplier));
+    if (!std::isfinite(f)) return false;
+    std::memcpy(&out, &f, sizeof(out));
+    return true;
 }
 
 bool zcl_coerce(const Value& in, const ZclWriteSpec& s,
@@ -3611,12 +3735,16 @@ bool tz_zcl_write_attr(std::string_view key,
     if (spec->key && key != spec->key) return false;
 
     std::uint32_t v = 0;
-    if (!zcl_coerce(input, *spec, v)) return false;
+    if (spec->attr_type == 0x39) {
+        if (!zcl_coerce_float(input, *spec, v)) return false;
+    } else if (!zcl_coerce(input, *spec, v)) {
+        return false;
+    }
     if ((spec->flags & kZclWriteFlagInvertBool) &&
         input.type == ValueType::Bool) {
         v = v ? 0 : 1;
     }
-    if (spec->multiplier != 1) {
+    if (spec->multiplier != 1 && spec->attr_type != 0x39) {
         double d = 0.0;
         if (input.type == ValueType::Float)     d = static_cast<double>(input.f);
         else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);

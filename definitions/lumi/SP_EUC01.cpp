@@ -2,6 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Aqara SP-EUC01 smart plug (EU, metering).
 // z2m-source: lumi.ts #SP-EUC01 (lumi.plug.maeu03).
+// z2m fz: on_off, lumi_basic (in full: energy 149, the meter tags, the relay at 100),
+// electrical_measurement, metering, lumi_specific, lumi_power (genAnalogInput),
+// device_temperature (genDeviceTempCfg). tz: power_outage_memory (0x0201),
+// led_disabled_night (0x0203), overload_protection (0x020B float), auto_off (0x0202),
+// button_lock. Not ported: m.poll of genDeviceTempCfg every 30 min (no poll timer).
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -10,12 +16,19 @@ struct C { static constexpr ::zhc::lumi::LumiPowerCalibration power{1,1000,10};
            static constexpr ::zhc::lumi::LumiMeterCalibration meter{1000}; };
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
-    static constexpr std::array<const FzConverter*, 2> fz{{
+    static constexpr bool basic = false;   // lumi_basic in full below
+    static constexpr std::array<const FzConverter*, 6> fz{{
+        &::zhc::lumi::kFzLumiBasicMeter,
         &::zhc::lumi::kFzLumiHeartbeat,
         &::zhc::lumi::kFzLumiSettings,   // its settings read back, button_lock among them
+        &::zhc::lumi::kFzLumiConsumerConnected,   // + auto_off / overload_protection
+        &::zhc::lumi::kFzLumiPowerAnalog,
+        &::zhc::generic::kFzDeviceTemperature,
     }};
-    static constexpr std::array<const TzConverter*, 1> tz{{
+    static constexpr std::array<const TzConverter*, 3> tz{{
         &::zhc::lumi::kTzLumiButtonLock,
+        &::zhc::lumi::kTzLumiAutoOff,
+        &::zhc::lumi::kTzLumiOverloadProtection,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiPower<C, X>;
@@ -33,6 +46,13 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"button_lock", ExposeType::Binary, Access::StateSet, nullptr,
      "Disables the physical switch button", nullptr, 0, ExposeCategory::Config},
+    ::zhc::lumi::kLumiExposePowerOutageMemory,
+    ::zhc::lumi::kLumiExposeConsumerConnected,
+    ::zhc::lumi::kLumiExposeLedDisabledNight,
+    ::zhc::lumi::lumi_expose_overload_protection(100, 2300),
+    {"auto_off", ExposeType::Binary, Access::StateSet, nullptr,
+     "Turn the device automatically off when attached device consumes less than 2W for 20 minutes", nullptr, 0,
+     ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

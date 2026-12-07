@@ -54,6 +54,13 @@ const char* relay_state_key(const char* model, const char* tag) {
         return false;
     };
     if (std::strcmp(tag, "100") == 0) {
+        // The default branch (a model none of the cases names): `state`. Taken for
+        // the single-relay plugs and the lights, whose tag 100 is the relay / light.
+        if (any({"QBCZ11LM", "ZNCZ02LM", "ZNCZ04LM", "ZNCZ11LM", "ZNCZ12LM", "ZNCZ15LM", "QBCZ14LM", "SP-EUC01",
+                 "WP-P01D", "SP-P06E", "SP-P05D", "SP-P06D", "ZNLDP12LM", "ZNLDP13LM", "SSWQD03LM", "SSWQD22LM",
+                 "ZNDDQDQ11LM", "ZNDDQDQ12LM", "ZNDDQDQ13LM", "T2_E27", "T2_E27_CCT", "LGYCDD01LM",
+                 "XDD11LM", "XDD12LM"}))
+            return "state";
         if (any({"QBCZ15LM"})) return "state_relay";
         if (any({"LLKZMK11LM"})) return "state_l1";
         if (any({"QBKG18LM", "QBKG20LM", "QBKG31LM", "QBKG39LM", "QBKG41LM", "QBKG12LM", "QBKG03LM", "QBKG25LM"}))
@@ -303,8 +310,44 @@ extern const FzConverter kFzLumiBasic{
 };
 
 namespace {
+// z2m lumi_bulb_interval (lumiLight): {state: data["100"] === 1 ? "ON" : "OFF",
+// brightness: data["101"], color_temp: data["102"]} from the 0xFF01 struct.
+bool fz_lumi_bulb_interval(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+                           RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("65281");
+    if (!v || v->type != ValueType::BytesRef) return false;
+    auto& tlv = msg.mi_struct_arena;
+    tlv = FixedPayload<ZHC_MI_STRUCT_CAP>{};
+    const ArenaKeysScope keys_scope{tlv};
+    char key_scratch[8 * ZHC_MI_STRUCT_CAP];
+    if (!parse_mi_struct(v->bytes, key_scratch, sizeof(key_scratch), tlv)) return false;
+    const Value* s = tlv.find("100");
+    Value st{};
+    st.type = ValueType::Bool;
+    st.b = s && ((s->type == ValueType::Bool && s->b) || (s->type == ValueType::Uint && s->u == 1));
+    out.put("state", st);
+    if (const Value* b = tlv.find("101"); b && b->type != ValueType::BytesRef) out.put("brightness", *b);
+    if (const Value* c = tlv.find("102"); c && c->type != ValueType::BytesRef) out.put("color_temp", *c);
+    return true;
+}
+
 constexpr LumiBasicOpts kLumiBasicEnergyOpts{ .energy = true, .tag100_key = nullptr };
 }  // namespace
+
+extern const FzConverter kFzLumiBulbInterval{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genBasic",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_lumi_bulb_interval },
+    .user_config       = nullptr,
+};
 
 extern const FzConverter kFzLumiBasicEnergy{
     .family            = FrameFamily::Zcl,
@@ -1388,6 +1431,8 @@ ZHC_LUMI_STATE_TZ(kTzLumiStateUp,     "state_up",     1)
 ZHC_LUMI_STATE_TZ(kTzLumiStateDown,   "state_down",   2)
 ZHC_LUMI_STATE_TZ(kTzLumiStateL1,     "state_l1",     1)
 ZHC_LUMI_STATE_TZ(kTzLumiStateL2,     "state_l2",     2)
+ZHC_LUMI_STATE_TZ(kTzLumiStateRelay,  "state_relay",  1)
+ZHC_LUMI_STATE_TZ(kTzLumiStateUsb,    "state_usb",    2)
 #undef ZHC_LUMI_STATE_TZ
 
 // ── manuSpecificLumi settings (LumiSetting, see the header) ─────────
@@ -1603,6 +1648,81 @@ extern const TzConverter kTzLumiLightReportingInterval =
 extern const TzConverter kTzLumiLightReportingThreshold =
     lumi_setting_tz("light_reporting_threshold", &kLightReportingThreshold);
 extern const TzConverter kTzLumiLightReportMode     = lumi_setting_tz("light_report_mode", &kLightReportMode);
+
+// The plugs' and the T1 / T2 lights' settings (see the header).
+namespace {
+constexpr ::zhc::generic::ZclWriteLookup kButtonSwitchModeLut[] = {{"relay", 0}, {"relay_and_usb", 1}};
+constexpr ::zhc::generic::ZclWriteLookup kPowerOnBehaviorT2Lut[] = {{"off", 0}, {"on", 1}, {"reverse", 2}, {"restore", 3}};
+constexpr LumiSetting kBool0202{0x0202, 0x10, LumiSettingKind::Binary};   // auto_off, charging_protection
+constexpr LumiSetting kOverloadProtection = lumi_numeric(0x020B, 0x39);
+constexpr LumiSetting kButtonSwitchMode   = lumi_enum(0x0226, 0x20, kButtonSwitchModeLut);
+constexpr LumiSetting kConsumerConnected{0x0207, 0x10, LumiSettingKind::Binary};
+constexpr LumiSetting kCurveCurvature     = lumi_numeric(0x0528, 0x39);
+constexpr LumiSetting kInitialBrightness  = lumi_numeric(0x052C, 0x20);
+constexpr LumiSetting kEffectSpeed        = lumi_numeric(0x0520, 0x20);
+constexpr LumiSetting kPowerOnBehaviorT2  = lumi_enum(0x0517, 0x20, kPowerOnBehaviorT2Lut);
+constexpr LumiStateRead kConsumerConnectedRead[] = {{"consumer_connected", &kConsumerConnected}};
+constexpr LumiStateReads kConsumerConnectedReads{
+    kConsumerConnectedRead, sizeof(kConsumerConnectedRead) / sizeof(kConsumerConnectedRead[0])};
+constexpr ::zhc::generic::ZclAttrRow kDurationRows[] = {{0x0012, "off_on_duration", 10}, {0x0013, "on_off_duration", 10}};
+constexpr ::zhc::generic::ZclAttrMap kDurationMap{kDurationRows, sizeof(kDurationRows) / sizeof(kDurationRows[0])};
+constexpr ::zhc::generic::ZclWriteSpec kSpecOffOnDuration{"off_on_duration", 0x0012, 0x21, 0, nullptr, 0, 0, 10};
+constexpr ::zhc::generic::ZclWriteSpec kSpecOnOffDuration{"on_off_duration", 0x0013, 0x21, 0, nullptr, 0, 0, 10};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLightPowerOutageMemory{"power_outage_memory", 0xFF19, 0x10, 0x115F, nullptr, 0};
+
+// One genBasic 0xFFF0 octet-string write: aa 80 05 d1 47 {00 true, 01 false}
+// <setting> 10 <value>, where true's value byte is `on_value` and false's the other.
+struct LumiBasicFff0 {
+    std::uint8_t setting;
+    std::uint8_t on_value;
+};
+constexpr LumiBasicFff0 kFff0PowerOutageMemory{0x01, 0x01};
+constexpr LumiBasicFff0 kFff0LedDisabledNight{0x03, 0x00};
+constexpr LumiBasicFff0 kFff0AutoOff{0x02, 0x01};
+bool tz_lumi_basic_fff0(std::string_view, const Value& input, const TzConverter& self, const PreparedDefinition&,
+                        RuntimeContext&, std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    const auto* c = static_cast<const LumiBasicFff0*>(self.user_config);
+    bool b = false;
+    if (input.type == ValueType::Bool) b = input.b;
+    else if (input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "ON") == 0) b = true;
+    else if (!(input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "OFF") == 0)) return false;
+    const std::uint8_t value = b ? c->on_value : static_cast<std::uint8_t>(c->on_value ^ 1);
+    // fc 0x14 (manufacturer-specific, no default response), code 0x115F, TSN, writeAttributes,
+    // attr 0xFFF0, octet string of 9.
+    const std::uint8_t frame[] = {0x14, 0x5F, 0x11, 0x00, 0x02, 0xF0, 0xFF, 0x41, 0x09,
+                                  0xAA, 0x80, 0x05, 0xD1, 0x47, static_cast<std::uint8_t>(b ? 0x00 : 0x01),
+                                  c->setting, 0x10, value};
+    if (out_frame.size() < sizeof(frame)) return false;
+    std::memcpy(out_frame.data(), frame, sizeof(frame));
+    out_size = sizeof(frame);
+    return true;
+}
+constexpr TzConverter lumi_basic_fff0_tz(const char* key, const LumiBasicFff0* c) {
+    return TzConverter{.key = key, .cluster = "genBasic", .cluster_id = 0x0000, .command_id = 0x02,
+                       .fn = &tz_lumi_basic_fff0, .user_config = c};
+}
+}  // namespace
+extern const TzConverter kTzLumiAutoOff             = lumi_setting_tz("auto_off", &kBool0202);
+extern const TzConverter kTzLumiChargingProtection  = lumi_setting_tz("charging_protection", &kBool0202);
+extern const TzConverter kTzLumiOverloadProtection  = lumi_setting_tz("overload_protection", &kOverloadProtection);
+extern const TzConverter kTzLumiButtonSwitchMode    = lumi_setting_tz("button_switch_mode", &kButtonSwitchMode);
+extern const FzConverter kFzLumiConsumerConnected   = lumi_setting_read_converter(&kConsumerConnectedReads);
+extern const TzConverter kTzLumiPowerOutageMemoryBasic = lumi_basic_fff0_tz("power_outage_memory", &kFff0PowerOutageMemory);
+extern const TzConverter kTzLumiLedDisabledNightBasic  = lumi_basic_fff0_tz("led_disabled_night", &kFff0LedDisabledNight);
+extern const TzConverter kTzLumiAutoOffBasic           = lumi_basic_fff0_tz("auto_off", &kFff0AutoOff);
+extern const TzConverter kTzLumiLightPowerOutageMemory =
+    ::zhc::generic::zcl_write_tz("genBasic", 0x0000, &kSpecLightPowerOutageMemory);
+extern const TzConverter kTzLumiDimmingRangeMin     = lumi_setting_tz("dimming_range_minimum", &kMinBrightness);
+extern const TzConverter kTzLumiDimmingRangeMax     = lumi_setting_tz("dimming_range_maximum", &kMaxBrightness);
+extern const TzConverter kTzLumiTransitionCurveCurvature = lumi_setting_tz("transition_curve_curvature", &kCurveCurvature);
+extern const TzConverter kTzLumiTransitionInitialBrightness =
+    lumi_setting_tz("transition_initial_brightness", &kInitialBrightness);
+extern const TzConverter kTzLumiEffectSpeed         = lumi_setting_tz("effect_speed", &kEffectSpeed);
+extern const TzConverter kTzLumiPowerOnBehaviorT2   = lumi_setting_tz("power_on_behavior", &kPowerOnBehaviorT2);
+extern const FzConverter kFzLumiLightDurations      = ::zhc::generic::zcl_attr_fz("genLevelCtrl", &kDurationMap);
+extern const TzConverter kTzLumiOffOnDuration = ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kSpecOffOnDuration);
+extern const TzConverter kTzLumiOnOffDuration = ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kSpecOnOffDuration);
 
 // ── lumiLedDisabledNightTime: 0x023E u32 (0xMMHHmmhh) ──────────────────
 namespace {

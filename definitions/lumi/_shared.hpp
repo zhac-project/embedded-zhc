@@ -604,6 +604,86 @@ inline constexpr const char* kLumiSwitchTypeValues[] = {"toggle", "momentary"};
 // lumiMultiClick() with no endpoint name (KD-R01D): multi_click, any endpoint.
 extern const TzConverter kTzLumiMultiClick;
 
+// The plugs' settings (lib/lumi.ts lumi_auto_off, lumi_overload_protection /
+// lumiOverloadProtection, lumi_button_switch_mode, lumi_specific case 519):
+//   auto_off            0x0202 bool (ZNCZ04LM / ZNCZ12LM / SP-EUC01)
+//   charging_protection 0x0202 bool (WP-P01D's m.binary)
+//   overload_protection 0x020B single float (W)
+//   button_switch_mode  0x0226 u8 {relay 0, relay_and_usb 1}
+//   consumer_connected  0x0207 (value === 1), read only
+extern const TzConverter kTzLumiAutoOff;
+extern const TzConverter kTzLumiChargingProtection;
+extern const TzConverter kTzLumiOverloadProtection;
+extern const TzConverter kTzLumiButtonSwitchMode;
+inline constexpr const char* kLumiButtonSwitchModeValues[] = {"relay", "relay_and_usb"};
+// consumer_connected, plus every LumiSetting writer of the definition read back.
+extern const FzConverter kFzLumiConsumerConnected;
+inline constexpr Expose kLumiExposeConsumerConnected{
+    "consumer_connected", ExposeType::Binary, Access::State, nullptr,
+    "Indicates whether a plug is physically attached. Device does not have to pull power or even be connected "
+    "electrically (state of this binary switch can be ON even if main power switch is OFF)",
+    nullptr, 0, ExposeCategory::Diagnostic};
+// z2m e.overload_protection(min, max).
+constexpr Expose lumi_expose_overload_protection(std::int32_t min, std::int32_t max) {
+    return Expose{"overload_protection", ExposeType::Numeric, Access::StateSet, "W",
+                  "Maximum allowed load, turns off if exceeded", nullptr, 0, ExposeCategory::Config, min, max};
+}
+// ZNCZ11LM / ZNCZ12LM lumi_switch_power_outage_memory and ZNCZ11LM lumi_led_disabled_night /
+// lumi_auto_off: one genBasic 0xFFF0 octet-string write, code 0x115F:
+// aa 80 05 d1 47, then 00 (true) / 01 (false), the setting (01 POM, 03 LDN, 02 auto_off),
+// 10, and the value byte (LDN's is inverted).
+extern const TzConverter kTzLumiPowerOutageMemoryBasic;
+extern const TzConverter kTzLumiLedDisabledNightBasic;
+extern const TzConverter kTzLumiAutoOffBasic;
+// lumi_light_power_outage_memory (lumiLight powerOutageMemory "light"): genBasic 0xFF19 bool, code 0x115F.
+extern const TzConverter kTzLumiLightPowerOutageMemory;
+// The relay and USB of the USB outlets (QBCZ15LM, ZNQBCZ11LM): state_relay @1, state_usb @2.
+extern const TzConverter kTzLumiStateRelay;
+extern const TzConverter kTzLumiStateUsb;
+
+// The T1 / T2 lights' settings (lumiDimmingRangeMin / Max, lumiOffOnDuration /
+// lumiOnOffDuration, lumiTransitionCurveCurvature / InitialBrightness, lumiRGBEffectSpeed,
+// lumiPowerOnBehavior({off 0, on 1, reverse 2, restore 3}) of the T2 bulbs):
+//   dimming_range_minimum 0x0515 u8 %, dimming_range_maximum 0x0516 u8 %
+//   transition_curve_curvature 0x0528 single float, transition_initial_brightness 0x052C u8 %
+//   effect_speed 0x0520 u8 %, power_on_behavior 0x0517 u8
+//   off_on_duration / on_off_duration: genLevelCtrl 0x0012 / 0x0013 u16 in 0.1 s (z2m scale 10), no code
+extern const TzConverter kTzLumiDimmingRangeMin;
+extern const TzConverter kTzLumiDimmingRangeMax;
+extern const TzConverter kTzLumiTransitionCurveCurvature;
+extern const TzConverter kTzLumiTransitionInitialBrightness;
+extern const TzConverter kTzLumiEffectSpeed;
+extern const TzConverter kTzLumiPowerOnBehaviorT2;
+inline constexpr const char* kLumiPowerOnBehaviorT2Values[] = {"off", "on", "reverse", "restore"};
+extern const FzConverter kFzLumiLightDurations;
+extern const TzConverter kTzLumiOffOnDuration;
+extern const TzConverter kTzLumiOnOffDuration;
+inline constexpr Expose kLumiExposeDimmingRangeMin{
+    "dimming_range_minimum", ExposeType::Numeric, Access::StateSet, "%", "Minimum allowed dimming value", nullptr, 0,
+    ExposeCategory::Config, 1, 99, 1};
+inline constexpr Expose kLumiExposeDimmingRangeMax{
+    "dimming_range_maximum", ExposeType::Numeric, Access::StateSet, "%", "Maximum allowed dimming value", nullptr, 0,
+    ExposeCategory::Config, 2, 100, 1};
+inline constexpr Expose kLumiExposeOffOnDuration{
+    "off_on_duration", ExposeType::Numeric, Access::StateSet, "s",
+    "Duration for light to gradually brighten when turning on", nullptr, 0, ExposeCategory::Config, 0, 10};
+inline constexpr Expose kLumiExposeOnOffDuration{
+    "on_off_duration", ExposeType::Numeric, Access::StateSet, "s",
+    "Duration for light to gradually dim when turning off", nullptr, 0, ExposeCategory::Config, 0, 10};
+inline constexpr Expose kLumiExposeTransitionCurveCurvature{
+    "transition_curve_curvature", ExposeType::Numeric, Access::StateSet, nullptr,
+    "Transition curve shape: 0.2-1 (fast to slow), 1 (uniform), 1-6 (slow to fast)", nullptr, 0,
+    ExposeCategory::Config};
+inline constexpr Expose kLumiExposeTransitionInitialBrightness{
+    "transition_initial_brightness", ExposeType::Numeric, Access::StateSet, "%",
+    "Starting brightness level when light turns on before transition", nullptr, 0, ExposeCategory::Config, 0, 50, 1};
+inline constexpr Expose kLumiExposeEffectSpeed{
+    "effect_speed", ExposeType::Numeric, Access::StateSet, "%",
+    "RGB dynamic effect speed (0-100%, 0 when no effect is active)", nullptr, 0, ExposeCategory::State, 0, 100, 1};
+// lumiLight's lumi_bulb_interval: a genBasic 0xFF01 struct publishes state (tag 100 == 1,
+// so OFF when the tag is missing, as z2m), brightness (101) and color_temp (102).
+extern const FzConverter kFzLumiBulbInterval;
+
 // The sensors' settings (lib/lumi.ts toZigbee):
 //   lumi_detection_interval  0x0102 u8 (s)
 //   lumi_detection_period    0x0000 u16 (s) (GZCGQ11LM)

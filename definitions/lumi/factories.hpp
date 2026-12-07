@@ -81,6 +81,8 @@ struct LumiLightOpts {
     bool color_temp          = false;
     bool power_outage_memory = false;  // reserved: wires configure step
                                         // in a later task.
+    bool color               = false;  // xy colour: kFzColor (also decodes
+                                        // color_temp) + kTzColor
 };
 
 namespace detail {
@@ -88,7 +90,7 @@ namespace detail {
 consteval std::size_t light_fz_count(LumiLightOpts o) {
     std::size_t n = 2;  // lumi_basic + on_off
     if (o.level)      ++n;
-    if (o.color_temp) ++n;
+    if (o.color_temp || o.color) ++n;
     return n;
 }
 
@@ -96,6 +98,7 @@ consteval std::size_t light_tz_count(LumiLightOpts o) {
     std::size_t n = 1;  // on_off
     if (o.level)      ++n;
     if (o.color_temp) ++n;
+    if (o.color)      ++n;
     return n;
 }
 
@@ -108,7 +111,8 @@ struct LightFzList {
         arr[i++] = &::zhc::lumi::kFzLumiBasic;
         arr[i++] = &::zhc::generic::kFzOnOff;
         if constexpr (OPTS.level)      arr[i++] = &::zhc::generic::kFzBrightness;
-        if constexpr (OPTS.color_temp) arr[i++] = &::zhc::generic::kFzColorTemperature;
+        if constexpr (OPTS.color)      arr[i++] = &::zhc::generic::kFzColor;
+        else if constexpr (OPTS.color_temp) arr[i++] = &::zhc::generic::kFzColorTemperature;
         return arr;
     }();
 };
@@ -122,6 +126,7 @@ struct LightTzList {
         arr[i++] = &::zhc::generic::kTzOnOff;
         if constexpr (OPTS.level)      arr[i++] = &::zhc::generic::kTzBrightness;
         if constexpr (OPTS.color_temp) arr[i++] = &::zhc::generic::kTzColorTemp;
+        if constexpr (OPTS.color)      arr[i++] = &::zhc::generic::kTzColor;
         return arr;
     }();
 };
@@ -290,12 +295,12 @@ struct LumiPower {
     };
 
     static constexpr auto fz_array = detail::concat(
-        std::array<const FzConverter*, 4>{{
+        detail::basic_or_not<ExtraT::basic>(std::array<const FzConverter*, 4>{{
             &::zhc::lumi::kFzLumiBasic,
             &::zhc::generic::kFzOnOff,
             &kFzPowerBound,
             &kFzMeterBound,
-        }},
+        }}),
         ExtraT::fz);
     // Every Aqara metering plug in z2m's modern tz list accepts
     // power_outage_memory + led_disabled_night writes on 0xFCC0.

@@ -6,8 +6,9 @@
 // 0x00F7 heartbeat (lumiElectricityMeter without voltage), and on
 // manuSpecificLumi: led_indicator (0x0203), flip_indicator_light (0x00F0),
 // child_lock (0x0285, LOCK 1) and charging_protection (0x0202). Binary settings
-// read back as Bool, as ZHAC exposes take them.
-// Not ported: overload_protection (a float32 write) and identify.
+// read back as Bool, as ZHAC exposes take them. lumiOverloadProtection: 0x020B single
+// float (W), read back through kFzLumiSettingRead.
+// Not ported: identify.
 // z2m-source: lumi.ts #SP-P06E.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
@@ -46,6 +47,7 @@ const FzConverter* const kFz_SP_P06E[] = {
     &::zhc::lumi::kFzLumiElectricityMeter,
     &::zhc::lumi::kFzLumiHeartbeat,
     &::zhc::lumi::kFzLumiSettings,
+    &::zhc::lumi::kFzLumiSettingRead,   // overload_protection
     &kFzSettings,
 };
 const TzConverter* const kTz_SP_P06E[] = {
@@ -55,6 +57,7 @@ const TzConverter* const kTz_SP_P06E[] = {
     &kTzChildLock,
     &kTzCharging,
     &kTzPowerOn,
+    &::zhc::lumi::kTzLumiOverloadProtection,
 };
 
 constexpr const char* kModels_SP_P06E[] = { "lumi.plug.aeu006" };
@@ -79,15 +82,17 @@ constexpr Expose kExposes_SP_P06E[] = {
      ExposeCategory::Config},
     {"charging_protection", ExposeType::Binary, Access::StateSet, nullptr,
      "Turn off the plug if the power is below 3W for half an hour", nullptr, 0},
+    ::zhc::lumi::lumi_expose_overload_protection(100, 3840),
 };
 
 constexpr BindingSpec kBindings_SP_P06E[] = {
     {1, 0x0006},
     {1, 0x0B04},
 };
-// m.onOff and m.electricityMeter power defaults (min 10 s, max MAX, change 5).
+// lumiOnOff -> modernExtend.onOff setupAttributes (onOff {MIN 0, MAX 65000, change 1})
+// and m.electricityMeter power defaults (min 10 s, max MAX, change 5).
 constexpr ReportingSpec kReports_SP_P06E[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {1, 0x0B04, 0x050B, 0x29, 10, 65000, 5, 0},
 };
 

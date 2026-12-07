@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Aqara ZNCZ04LM smart plug (CN).
 // z2m-source: lumi.ts #ZNCZ04LM (lumi.plug.lumi1).
+// z2m fz: on_off, lumi_power (genAnalogInput), lumi_specific (no lumi_basic: the
+// 0x00F7 heartbeat and the 0xFCC0 settings). tz: power_outage_memory (0x0201),
+// auto_off (0x0202), led_disabled_night (0x0203), overload_protection (0x020B float).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -10,8 +13,16 @@ struct C { static constexpr ::zhc::lumi::LumiPowerCalibration power{1,1000,10};
            static constexpr ::zhc::lumi::LumiMeterCalibration meter{1000}; };
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {
-    static constexpr std::array<const FzConverter*, 1> fz{{
+    static constexpr bool basic = false;   // z2m: no lumi_basic (0xFF01)
+    static constexpr std::array<const FzConverter*, 4> fz{{
         &::zhc::lumi::kFzLumiHeartbeat,
+        &::zhc::lumi::kFzLumiPowerAnalog,
+        &::zhc::lumi::kFzLumiSettings,             // power_outage_memory, led_disabled_night
+        &::zhc::lumi::kFzLumiConsumerConnected,    // + auto_off / overload_protection
+    }};
+    static constexpr std::array<const TzConverter*, 2> tz{{
+        &::zhc::lumi::kTzLumiAutoOff,
+        &::zhc::lumi::kTzLumiOverloadProtection,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiPower<C, X>;
@@ -27,6 +38,13 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    ::zhc::lumi::kLumiExposeConsumerConnected,
+    ::zhc::lumi::kLumiExposeLedDisabledNight,
+    ::zhc::lumi::kLumiExposePowerOutageMemory,
+    {"auto_off", ExposeType::Binary, Access::StateSet, nullptr,
+     "Turn the device automatically off when attached device consumes less than 2W for 20 minutes", nullptr, 0,
+     ExposeCategory::Config},
+    ::zhc::lumi::lumi_expose_overload_protection(100, 2300),
 };
 // --- end auto-generated block ---
 

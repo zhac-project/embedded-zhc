@@ -5,8 +5,9 @@
 //   LS-L08D LED downlight T2 RGB CCT (lumi.models.4447_6213), white label Aqara LS-L08E;
 //   LS-L05E LED strip T2 (lumi.models.4447_6212).
 // m.light({colorTemp: {range: [111, 500]}, color: {modes: ["xy", "hs"]}}) with its
-// power_on_behavior (genOnOff 0x4003); no binds or reports (configureReporting
-// false). Not ported: effects, identify, OTA (lumiZigbeeOTA).
+// power_on_behavior (genOnOff 0x4003), color_temp_startup (lightingColorCtrl 0x4010)
+// and effect (genIdentify triggerEffect, colorloop / stop_colorloop as moveHue); no
+// binds or reports (configureReporting false). Not ported: identify, OTA (lumiZigbeeOTA).
 // z2m-source: lumi.ts #LB-L18D, #LS-L08D, #LS-L05E.
 #include "definitions/_generic/_shared.hpp"
 
@@ -20,6 +21,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
@@ -27,8 +29,13 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzEffect,
+    &::zhc::generic::kTzEffectColorLoop,
 };
 constexpr const char* kPobOpts[] = { "off", "on", "toggle", "previous" };
+constexpr const char* kEffects[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect",
+                                     "colorloop", "stop_colorloop" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -39,6 +46,10 @@ constexpr Expose kExp[] = {
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPobOpts, std::size(kPobOpts),
      ExposeCategory::Config},
+    {"color_temp_startup", ExposeType::Numeric, Access::StateSet, "mired",
+     "Color temperature after cold power on of this light", nullptr, 0, ExposeCategory::State, 111, 500, 1},
+    {"effect", ExposeType::Enum, Access::Set, nullptr,
+     "Triggers an effect on the light (e.g. make light blink for a few seconds)", kEffects, std::size(kEffects)},
 };
 constexpr const char* kM_LB_L18D[] = { "lumi.models.4447_6207" };
 constexpr const char* kM_LS_L08D[] = { "lumi.models.4447_6213" };

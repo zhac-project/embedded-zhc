@@ -10,8 +10,10 @@
 //   seMetering       → fz_lumi_electricity_meter with /1000 on energy
 //   genOnOff         → fz_on_off (generic relay state)
 //
-// z2m-source: zigbee-herdsman-converters/src/devices/lumi.ts
-//             #ZNCZ02LM.
+// z2m-source: lumi.ts #ZNCZ02LM
+// z2m: fz.on_off, lumi_power (genAnalogInput presentValue → power), lumi_basic in
+// full (energy 149, the meter tags, the relay at tag 100). Not ported:
+// power_outage_memory (two genBasic 0xFFF0 writes), power `get`.
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
@@ -61,7 +63,8 @@ constexpr FzConverter kFzMeterZNCZ02LM{
 };
 
 const FzConverter* const kFzList[] = {
-    &::zhc::lumi::kFzLumiBasic,
+    &::zhc::lumi::kFzLumiBasicMeter,
+    &::zhc::lumi::kFzLumiPowerAnalog,
     &::zhc::generic::kFzOnOff,
     &kFzPowerZNCZ02LM,
     &kFzMeterZNCZ02LM,
@@ -79,6 +82,8 @@ constexpr Expose kAutoExposes[] = {
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::lumi::kLumiExposePower,
+    ::zhc::lumi::kLumiExposeEnergy,
 };
 
 // genOnOff stays bound for the onOff reporting below, though z2m 26.115.1
