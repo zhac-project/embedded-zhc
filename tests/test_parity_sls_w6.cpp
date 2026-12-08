@@ -75,6 +75,7 @@
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "zhc/runtime/attr_store.hpp"
 #include "zhc/runtime/poll.hpp"
@@ -1171,19 +1172,50 @@ const PreparedDefinition* generic_light() {
     }
     return nullptr;
 }
+// The shadow the light writers read (state_text): nullptr = no hook / not kept.
+const char* g_shadow_state = nullptr;
+const char* g_shadow_brightness = nullptr;
+bool shadow_text(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    const char* v = std::strcmp(key, "state") == 0 ? g_shadow_state
+                  : std::strcmp(key, "brightness") == 0 ? g_shadow_brightness : nullptr;
+    if (!v || std::strlen(v) + 1 > cap) return false;
+    std::strcpy(out, v);
+    return true;
+}
 Encoded with_msg(const PreparedDefinition& d, const char* key, std::initializer_list<KeyValue> msg,
-                 std::uint16_t transition_ds = kTransitionUnset) {
+                 std::uint16_t transition_ds = kTransitionUnset, std::uint8_t frame = 0,
+                 const char* shadow_state = nullptr) {
     RuntimeContext& ctx = test_ctx();
     static std::vector<KeyValue> buf;
     buf.assign(msg.begin(), msg.end());
     const std::size_t n = buf.size();
     ctx.tz_message = buf.data(); ctx.tz_message_count = static_cast<std::uint8_t>(n); ctx.tz_consumed = 0;
     ctx.transition_ds = transition_ds;
+    g_shadow_state = shadow_state;
+    ctx.state_text = shadow_state ? &shadow_text : nullptr;
     const Value* v = nullptr;
     for (std::size_t i = 0; i < n; ++i) if (std::strcmp(buf[i].key, key) == 0) v = &buf[i].value;
-    Encoded e = encode(d, key, *v, ctx);
+    Encoded e{};
+    if (v && frame) (void)encode(d, key, *v, ctx, 0);   // extra frames come after the main one on the same ctx
+    if (v) e = encode(d, key, *v, ctx, frame);
+    else check(false, "w6_t2b: with_msg key in the message");
     ctx.tz_message = nullptr; ctx.tz_message_count = 0; ctx.tz_consumed = 0; ctx.transition_ds = kTransitionUnset;
+    ctx.state_text = nullptr; ctx.tz_frame = 0; g_shadow_state = nullptr;
     return e;
+}
+const PreparedDefinition* light_with(const TzConverter* level, bool multi) {
+    for (const PreparedDefinition* d : registries()) {
+        if (!d || (d->endpoint_map_count != 0) != multi) continue;
+        bool st = false, br = false;
+        for (std::size_t i = 0; i < d->to_zigbee_count; ++i) {
+            if (d->to_zigbee[i] && d->to_zigbee[i]->key && std::strcmp(d->to_zigbee[i]->key, "state") == 0 && !st)
+                st = d->to_zigbee[i] == &generic::kTzOnOff;
+            if (d->to_zigbee[i] && d->to_zigbee[i]->key && std::strcmp(d->to_zigbee[i]->key, "brightness") == 0 && !br)
+                br = d->to_zigbee[i] == level;
+        }
+        if (st && br) return d;
+    }
+    return nullptr;
 }
 void w6_t2b_light_onoff_brightness() {
     const PreparedDefinition* l = generic_light();
@@ -1767,6 +1799,76 @@ void w6_t3b_fix1() {
           "w6_t3b fix1: C-ZB-RD1P-REM energy → energy (not energy_l1)");
     check(named("S4SW-001P16EU") == nullptr, "w6_t3b fix1: no separate S4SW-001P16EU (z2m white label of S4SW-001P8EU)");
 }
+// W6-T2 phase B fix round 1 (review w6_t2b-review.md I2 + M2-M4, M7 rows).
+void w6_t2b_fix1() {
+    const PreparedDefinition* l = generic_light();
+    if (!l) return;
+    Encoded e{};
+    // I2: moveToLevel lights (z2m moveToLevelWithOnOffDisable).
+    const PreparedDefinition* mtl = light_with(&generic::kTzBrightnessMoveToLevel, false);
+    check(mtl != nullptr, "w6_t2b: a moveToLevel light");
+    if (mtl) {
+        std::printf("  w6_t2b: moveToLevel light %s\n", mtl->model);
+        e = with_msg(*mtl, "state", {{"state", str("ON")}, {"brightness", num(30)}}, kTransitionUnset, 0, "OFF");
+        bytes_are(e, {0x11, 0x00, 0x00, 30, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: moveToLevel {ON, 30} while off → moveToLevel 30 first");
+        check(e.r.cluster_id == 0x0008 && e.r.frames_after == 1 && e.r.frames_before == 0 && (e.r.consumed & 2u),
+              "w6_t2b: moveToLevel light: On goes after the level");
+        e = with_msg(*mtl, "state", {{"state", str("ON")}, {"brightness", num(30)}}, kTransitionUnset, 1, "OFF");
+        bytes_are(e, {0x11, 0x00, 0x01}, "w6_t2b: moveToLevel light extra frame = On");
+        check(e.r.cluster_id == 0x0006, "w6_t2b: the On on genOnOff");
+        e = with_msg(*mtl, "brightness", {{"state", str("ON")}, {"brightness", num(30)}}, kTransitionUnset, 0, "OFF");
+        bytes_are(e, {0x11, 0x00, 0x00, 30, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: same from the brightness converter");
+        check(e.r.frames_after == 1 && (e.r.consumed & 1u), "w6_t2b: ... with the On after, state consumed");
+        e = with_msg(*mtl, "state", {{"state", str("ON")}, {"brightness", num(30)}}, kTransitionUnset, 0, "ON");
+        bytes_are(e, {0x11, 0x00, 0x00, 30, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: moveToLevel {ON, 30} while on → moveToLevel only");
+        check(e.r.frames_after == 0, "w6_t2b: no On when already on");
+        e = with_msg(*mtl, "state", {{"state", str("ON")}, {"brightness", num(30)}});
+        check(e.r.frames_after == 0 && e.r.cluster_id == 0x0008, "w6_t2b: unknown shadow → moveToLevel only (z2m)");
+        e = with_msg(*mtl, "brightness", {{"brightness", num(30)}, {"state", str("OFF")}}, kTransitionUnset, 0, "ON");
+        bytes_are(e, {0x11, 0x00, 0x00}, "w6_t2b: moveToLevel {OFF, 30} → Off only");
+        check(e.r.cluster_id == 0x0006 && e.r.frames_after == 0, "w6_t2b: Off on genOnOff, nothing after");
+        e = with_msg(*mtl, "state", {{"state", str("OFF")}, {"brightness", num(30)}}, 20, 0, "ON");
+        bytes_are(e, {0x11, 0x00, 0x00}, "w6_t2b: moveToLevel {OFF, 30, transition} → Off (z2m: no fade here)");
+    }
+    // Short form (omitOptionalLevelAndColorParams) and turnsOffAtBrightness1.
+    if (const PreparedDefinition* sh = light_with(&generic::kTzBrightnessShort, false)) {
+        e = with_msg(*sh, "state", {{"state", str("ON")}, {"brightness", num(100)}});
+        bytes_are(e, {0x11, 0x00, 0x04, 100, 0x00, 0x00}, "w6_t2b: short form {ON, 100} → 3-byte payload");
+    } else check(false, "w6_t2b: a short-form light");
+    if (const PreparedDefinition* t1 = light_with(&generic::kTzBrightnessTurnsOffAt1, false)) {
+        e = with_msg(*t1, "state", {{"state", str("ON")}, {"brightness", num(1)}});
+        bytes_are(e, {0x11, 0x00, 0x04, 2, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: turnsOffAt1 {ON, 1} → 2 (state side)");
+        e = with_msg(*t1, "brightness", {{"state", str("ON")}, {"brightness", num(0)}});
+        bytes_are(e, {0x11, 0x00, 0x04, 2, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: turnsOffAt1 {ON, 0} → 2 (brightness side)");
+    } else check(false, "w6_t2b: a turnsOffAtBrightness1 light");
+    // OFF + 0 → moveToLevelWithOnOff 0; OFF + N + transition → the fade frame on genLevelCtrl.
+    e = with_msg(*l, "state", {{"state", str("OFF")}, {"brightness", num(0)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 0, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: {OFF, 0} → moveToLevelWithOnOff 0");
+    e = with_msg(*l, "brightness", {{"brightness", num(100)}, {"state", str("OFF")}}, 15);
+    bytes_are(e, {0x11, 0x00, 0x04, 0, 15, 0x00, 0x00, 0x00}, "w6_t2b: {OFF, 100, 1.5 s} → fade to 0");
+    check(e.r.cluster_id == 0x0008, "w6_t2b: fade on genLevelCtrl");
+    // TOGGLE: shadow on → Toggle; unknown → level frame (z2m toggles unknown to on).
+    e = with_msg(*l, "state", {{"state", str("TOGGLE")}, {"brightness", num(80)}}, kTransitionUnset, 0, "ON");
+    bytes_are(e, {0x11, 0x00, 0x02}, "w6_t2b: {TOGGLE, 80} on a lit light → Toggle");
+    e = with_msg(*l, "state", {{"state", str("TOGGLE")}, {"brightness", num(80)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 80, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: {TOGGLE, 80} unknown → moveToLevelWithOnOff 80");
+    // brightness_percent bounds, and brightness wins over brightness_percent (both consumed).
+    e = with_msg(*l, "state", {{"state", str("ON")}, {"brightness_percent", num(100)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 254, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: 100 % → 254");
+    e = with_msg(*l, "state", {{"state", str("ON")}, {"brightness_percent", num(0)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 1, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: 0 % with ON → 1");
+    e = with_msg(*l, "state", {{"state", str("ON")}, {"brightness_percent", num(101)}});
+    check(!e.r.ok, "w6_t2b: 101 % refused");
+    e = with_msg(*l, "state", {{"state", str("ON")}, {"brightness", num(10)}, {"brightness_percent", num(50)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 10, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: brightness wins over brightness_percent");
+    check((e.r.consumed & 6u) == 6u, "w6_t2b: both level keys consumed");
+    // A multi-endpoint light combines per endpoint group too.
+    if (const PreparedDefinition* ml = light_with(&generic::kTzBrightness, true)) {
+        std::printf("  w6_t2b: multi-endpoint light %s\n", ml->model);
+        e = with_msg(*ml, "state", {{"state", str("ON")}, {"brightness", num(60)}});
+        bytes_are(e, {0x11, 0x00, 0x04, 60, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: multi-endpoint {ON, 60} → one frame");
+    } else check(false, "w6_t2b: a multi-endpoint generic light");
+}
 
 }  // namespace
 
@@ -1795,6 +1897,7 @@ int main() {
     w6_t3b_meter_configure();
     w6_t3b_fix1();
     w6_t2b_light_onoff_brightness();
+    w6_t2b_fix1();
     w6_t4_locks();
     w6_t4_ias_wd();
     w6_t4_ballast();

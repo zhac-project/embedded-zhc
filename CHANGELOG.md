@@ -78,8 +78,13 @@ across the ZHAC platform.
   `brightness` (or `brightness_percent`) now goes out as z2m's `light_onoff_brightness` sends it: ON + level as one
   moveToLevelWithOnOff (no on-then-dim flash), OFF + level as Off alone (a fade with a transition; moveToLevelWithOnOff
   0 for level 0), the transition inside that one frame. Applies to every light whose writers are the generic on/off
-  and moveToLevelWithOnOff brightness ones; Tuya datapoint dimmers, moveToLevel lights and vendor writers keep
-  one frame per key (as z2m does for them). A brightness alone is unchanged.
+  and brightness ones. Lights that must not get moveToLevelWithOnOff (Tuya TS0505B on eight manufacturers,
+  CK-BL702-AL-01; fix round 1) follow z2m's own branch for them: ON + level while off → moveToLevel first, then On
+  (no flash at the old level); ON + level while on → moveToLevel only; OFF + level → Off only. A level of 0 sent
+  to a lit light (with OFF, or alone) remembers the level it had, so the next ON comes back there (z2m). With
+  brightness and brightness_percent in one message, brightness wins and both are taken. Vendor writers keep one
+  frame per key. Tuya datapoint dimmers still send both datapoints; z2m skips the state datapoint when it already
+  matches (`stateOnAndBrightnessPresent`) — not done yet. A brightness alone is unchanged.
 
 - **Energy meters: review fixes** (W6-T3b fix round 1).
   - OWON SLC611: energy and power scale by the device's own seMetering pair again (z2m reads it after saving 1/1,

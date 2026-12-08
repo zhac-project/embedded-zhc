@@ -2621,6 +2621,20 @@ void level_mem_forget(RuntimeContext& ctx) {
     }
 }
 
+int shadow_on(const RuntimeContext& ctx);
+int shadow_brightness(const RuntimeContext& ctx);
+const TzConverter* light_fade_writer(const PreparedDefinition& def);
+// A light sent to level 0 (z2m brightness === 0 → moveToLevelWithOnOff 0): as z2m, remember the level it had
+// when the shadow says it was on, and that it went off through the level, so the next ON restores it (fix round 1
+// M2). Single-endpoint lights only (the memory is per device).
+void remember_off_level(const PreparedDefinition& def, RuntimeContext& ctx) {
+    LevelMem m{};
+    if (!light_fade_writer(def) || shadow_on(ctx) != 1 || !level_mem_load(ctx, m)) return;
+    if (const int b = shadow_brightness(ctx)) m.level = static_cast<std::uint8_t>(b);
+    m.flags = static_cast<std::uint8_t>(m.flags | kLevelFaded);
+    level_mem_store(ctx, m);
+}
+
 // The shadow's on/off state, from the host's text ("1"/"0" from the hub's
 // shadow, or "ON"/"OFF"): 1 on, 0 off, -1 unknown (no hook, nothing kept).
 int shadow_on(const RuntimeContext& ctx) {
@@ -2746,7 +2760,7 @@ bool tz_on_off(std::string_view key, const Value& input,
     const int cmd = on_off_cmd(input);
     if (cmd < 0) return false;
     // z2m light_onoff_brightness: a brightness / brightness_percent in the same message goes in this one call.
-    if (self.cluster_id == 0x0006) {
+    if (self.cluster_id == 0x0006 && light_state_writer(def) == &self) {
         if (const TzConverter* lw = light_level_writer(def)) {
             const int level = take_level(ctx);
             if (level == -2) return false;
@@ -2826,7 +2840,9 @@ bool tz_brightness(std::string_view key, const Value& input,
             }
         }
     }
-    return brightness_plain(static_cast<std::uint64_t>(level), self, ctx, out_frame, out_size);
+    if (!brightness_plain(static_cast<std::uint64_t>(level), self, ctx, out_frame, out_size)) return false;
+    if (level == 0 && self.command_id == 0x04) remember_off_level(def, ctx);   // z2m: brightness 0 = off
+    return true;
 }
 
 // z2m meta.omitOptionalLevelAndColorParams: moveToLevelWithOnOff without the options bytes.
@@ -2886,15 +2902,17 @@ extern const TzConverter kTzBrightnessTurnsOffAt1{
 //   ON (or TOGGLE to on) + level → one moveToLevelWithOnOff (level 0 → 1; turnsOffAtBrightness1: 1 → 2),
 //   OFF (or TOGGLE to off) + level → the state frame alone (Off / Toggle, the fade with a transition); a level 0
 //     without a transition → moveToLevelWithOnOff 0, as z2m,
-// whichever of the two converters the hub calls first. Only a definition whose writers are these generic ones
-// (moveToLevelWithOnOff variants) combines: moveToLevel lights (moveToLevelWithOnOffDisable), Tuya datapoint
-// dimmers and vendor writers keep one frame per key, as z2m's own converters there do.
+// whichever of the two converters the hub calls first. moveToLevel lights (kTzBrightnessMoveToLevel = z2m
+// moveToLevelWithOnOffDisable) take z2m's other branch (fix round 1): ON + N while the light is off → moveToLevel N,
+// then On (one extra frame after, W6-T1 multi-frame); ON + N while on / unknown → moveToLevel N; OFF + N → Off.
+// Only a definition whose writers are these generic ones combines; Tuya datapoint dimmers and vendor writers keep
+// one frame per key.
 namespace {
 const TzConverter* light_level_writer(const PreparedDefinition& def) {
     for (std::uint8_t i = 0; def.to_zigbee && i < def.to_zigbee_count; i++) {
         const TzConverter* c = def.to_zigbee[i];
         if (!c || !c->key || std::strcmp(c->key, "brightness") != 0) continue;
-        if (c->cluster_id == 0x0008 && c->command_id == 0x04 &&
+        if (c->cluster_id == 0x0008 && (c->command_id == 0x04 || c->command_id == 0x00) &&
             (c->fn == &tz_brightness || c->fn == &tz_brightness_turns_off_at_1))
             return c;
         return nullptr;     // the first brightness writer decides, as dispatch_to_zigbee picks it
@@ -2911,12 +2929,15 @@ const TzConverter* light_state_writer(const PreparedDefinition& def) {
 }
 // The message's level: brightness, else brightness_percent (z2m mapNumberRange 0-100 → 0-255, rounded). -1 none,
 // -2 invalid (z2m throws for the whole message).
+// Both keys are taken (z2m's one converter call covers both; brightness wins, fix round 1 M3).
 int take_level(RuntimeContext& ctx) {
-    if (const Value* v = tz_take(ctx, "brightness")) {
-        const int l = level_of(*v);
+    const Value* b = tz_take(ctx, "brightness");
+    const Value* pc = tz_take(ctx, "brightness_percent");
+    if (b) {
+        const int l = level_of(*b);
         return l < 0 ? -2 : l;
     }
-    if (const Value* v = tz_take(ctx, "brightness_percent")) {
+    if (const Value* v = pc) {
         double p;
         if (v->type == ValueType::Uint) p = static_cast<double>(v->u);
         else if (v->type == ValueType::Int) p = static_cast<double>(v->i);
@@ -2931,11 +2952,33 @@ int take_level(RuntimeContext& ctx) {
 bool light_state_and_level(const PreparedDefinition& def, RuntimeContext& ctx, const TzConverter& state_writer,
                            const TzConverter& level_writer, std::uint8_t cmd, int level, bool from_state,
                            std::span<std::uint8_t> out_frame, std::size_t& out_size) {
-    const int target = cmd != 0x02 ? cmd : (shadow_on(ctx) == 1 ? 0 : 1);   // z2m: unknown toggles to on
+    const int cur = shadow_on(ctx);
+    const int target = cmd != 0x02 ? cmd : (cur == 1 ? 0 : 1);   // z2m: unknown toggles to on
+    if (level_writer.command_id == 0x00) {
+        // z2m moveToLevelWithOnOffDisable: OFF (+ level) → the state frame alone; ON + N → moveToLevel N, and when
+        // the shadow says the light is off, the On (or Toggle) after it.
+        if (ctx.tz_frame == 1) {
+            if (!write_header(out_frame, cmd, /*payload_len=*/0, out_size)) return false;
+            ctx.tz_cluster_override = 0x0006;
+            return true;
+        }
+        if (target == 0) {   // z2m: the on_off command itself (no level fade on these lights)
+            if (!write_header(out_frame, cmd, /*payload_len=*/0, out_size)) return false;
+            ctx.tz_cluster_override = 0x0006;
+            return true;
+        }
+        if (!brightness_plain(static_cast<std::uint64_t>(level == 0 ? 1 : level), level_writer, ctx, out_frame,
+                              out_size))
+            return false;
+        ctx.tz_cluster_override = 0x0008;
+        if (cur == 0) ctx.tz_frames_after = 1;
+        return true;
+    }
     if (target == 0) {
         if (level == 0 && !transition_specified(ctx)) {
             if (!brightness_plain(0, level_writer, ctx, out_frame, out_size)) return false;
             if (from_state) ctx.tz_cluster_override = 0x0008;
+            remember_off_level(def, ctx);
             return true;
         }
         if (!on_off_plain(cmd, state_writer, def, ctx, out_frame, out_size)) return false;
