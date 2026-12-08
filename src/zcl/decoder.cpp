@@ -52,8 +52,8 @@ bool decode_frame(const InboundApsFrame& frame,
     // Stamp the cluster name so dispatch can filter converters by cluster.
     // cluster_name() labels standard clusters by id and the manufacturer-
     // specific clusters we can resolve unambiguously by (id, manufacturer
-    // code); anything ambiguous stays nullptr → dispatch fail-open. See
-    // CLUSTER_NAMES_AUDIT.md.
+    // code); anything ambiguous stays nullptr and dispatch matches it by the
+    // frame's cluster id (cluster_name_denotes).
     out.cluster               = cluster_name(frame.cluster_id,
                                              hdr.manufacturer_code,
                                              hdr.manufacturer_specific);

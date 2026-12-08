@@ -10,10 +10,12 @@
 // that split.
 //
 // Add new clusters in numeric order. Returning `nullptr` for an unknown
-// id is intentional — callers then leave `msg.cluster` null, and
-// dispatch falls through via `cluster_match`'s null-is-any rule.
+// id is intentional — callers then leave `msg.cluster` null, and dispatch
+// hands the frame only to converters whose cluster name stands for its id
+// (`cluster_name_denotes` below; `cluster_match` in src/runtime/dispatch.cpp).
 
 #include <cstdint>
+#include <cstring>
 
 namespace zhc {
 
@@ -124,10 +126,8 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
         case 0xFE05: return "manuSpecificJxuan";
         // 0xFF0C (65292) — Third Reality smart-scale cluster. Attr 0x0001
         // `readWeight` (INT16 grams) plus five commands (tare, start/stop
-        // reporting, set weight, unit convert). An unnamed id decodes to
-        // nullptr, and cluster_match() (src/runtime/dispatch.cpp) then hands
-        // the frame to every converter of the definition; named here so only
-        // the vendor converter decodes it.
+        // reporting, set weight, unit convert). Named here so only the vendor
+        // converter decodes it.
         case 0xFF0C: return "3rScaleSensorcluster";
         // 0xFF17 / 0xFF23 — Schneider custom clusters (z2m
         // addSchneiderLightSwitchConfigurationCluster /
@@ -153,9 +153,9 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
 //   • custom clusters whose id is unique across every vendor — keyed by id.
 // Everything else — the existing-table collisions 0xFC00/0xFC11/0xFF01, and
 // orvibo 0x0017 / sdevices 0x0B05 which carry no usable discriminator — is left
-// UNLABELLED (nullptr → dispatch fail-open) rather than risk mislabelling a
-// vendor. manufacturerCode values are z2m / zigbee-herdsman constants; see
-// CLUSTER_NAMES_AUDIT.md.
+// UNLABELLED (nullptr; dispatch then matches converters by the frame's id, see
+// cluster_name_denotes) rather than risk mislabelling a vendor.
+// manufacturerCode values are z2m / zigbee-herdsman constants.
 inline const char* cluster_name(std::uint16_t cluster_id,
                                 std::uint16_t manufacturer_code,
                                 bool manufacturer_specific) {
@@ -197,10 +197,69 @@ inline const char* cluster_name(std::uint16_t cluster_id,
             case 0xFC90: return "heimanClusterSpecial";
             case 0xFEE7: return "aminaControlCluster";
         }
-        // Unresolved manufacturer-specific frame → leave unlabelled (fail-open).
+        // Unresolved manufacturer-specific frame → leave unlabelled.
         return nullptr;
     }
     return cluster_id_to_name(cluster_id);
+}
+
+// Vendor clusters that reach dispatch unlabelled: labelled above only with the
+// vendor's manufacturer code, or never (the id is shared by several vendors).
+// Dispatch gives an unlabelled frame only to converters whose cluster name
+// stands for the frame's id — zigbee-herdsman resolves a device's custom
+// cluster by id the same way — so a converter bound to such a cluster needs
+// its {id, name} here (tests/test_dispatch_cluster_match.cpp checks every
+// registered converter). Ids from z2m / zigbee-herdsman.
+struct VendorCluster {
+    std::uint16_t id;
+    const char*   name;
+};
+inline constexpr VendorCluster kVendorClusters[] = {
+    // Labelled above with the vendor's manufacturer code only.
+    {0x0000, "vsmartSwitchControl"},
+    {0xFC01, "manuSpecificNikoState"},
+    {0xFC01, "manuSpecificLegrandDevices"},
+    {0xFC01, "manuSpecificUbisysDimmerSetup"},
+    {0xFC03, "manuSpecificDevelcoAirQuality"},
+    {0xFC03, "manuSpecificYandex"},
+    {0xFC0A, "manuSpecificYokisPilotWire"},
+    {0xFC40, "manuSpecificLegrandDevices2"},
+    {0xFC42, "manuSpecificSiglisZigfred"},
+    {0xFC7B, "perenioSpecific"},
+    {0xFC81, "heimanSpecificAirQuality"},
+    {0xFC90, "heimanClusterSpecial"},
+    {0xFCA0, "boschEnergyDevice"},
+    {0xFEE7, "aminaControlCluster"},
+    {0xFF03, "3rDualPlugSpecialcluster"},
+    {0xFF16, "schneiderCycleTime"},
+    // Never labelled.
+    {0x0017, "manuSpecificOrvibo"},
+    {0xE003, "repenicPrivateE003"},
+    {0xFC00, "manuSpecificNikoConfig"},
+    {0xFC02, "manuSpecificYokisInput"},
+    {0xFC03, "manuSpecificYokisEntryConfigurator"},
+    {0xFC04, "manuSpecificYokisSubSystem"},
+    {0xFC04, "visaConfiguration"},                 // Schneider Wiser
+    {0xFC06, "manuSpecificYokisLightControl"},
+    {0xFC07, "manuSpecificYokisDimmer"},
+    {0xFC09, "manuSpecificYokisChannel"},
+    {0xFC10, "h2ActionEvent"},                     // Coselig
+    {0xFCCF, "manuSpecificSDevices"},              // Sber
+    {0xFF00, "manuSpecificOrvibo2"},
+    {0xFF01, "manuSpecificSinope"},
+    {0xFF66, "liXeePrivate"},
+};
+
+// True when converter cluster `name` stands for cluster `cluster_id`: the id's
+// label in cluster_id_to_name() (a manufacturer-specific genBasic or 0xFCC0
+// frame stays genBasic / manuSpecificLumi) or one of the vendor clusters above.
+inline bool cluster_name_denotes(std::uint16_t cluster_id, const char* name) {
+    const char* label = cluster_id_to_name(cluster_id);
+    if (label && std::strcmp(label, name) == 0) return true;
+    for (const VendorCluster& v : kVendorClusters) {
+        if (v.id == cluster_id && std::strcmp(v.name, name) == 0) return true;
+    }
+    return false;
 }
 
 }  // namespace zhc

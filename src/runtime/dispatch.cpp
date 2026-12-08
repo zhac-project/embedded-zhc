@@ -6,21 +6,29 @@
 #include <cstdio>
 #include <cstring>
 
+#include "zhc/cluster_names.hpp"
+
 namespace zhc {
 
 namespace {
 
-bool cluster_match(const FzConverter& c, const DecodedMessage& m) {
+// A converter takes frames of its own cluster only. A frame the decoder could
+// not label (a vendor id several vendors share, or a vendor label it gives only
+// with the vendor's manufacturer code) goes to the converters whose cluster
+// name stands for the frame's id — never to every converter of the definition,
+// where genOnOff's decoder read Schneider 0xFC04 attribute 0 as `state`.
+bool cluster_match(const FzConverter& c, const DecodedMessage& m, std::uint16_t cluster_id) {
     if (c.cluster == nullptr) return true;            // any
-    if (m.cluster == nullptr) return true;            // id-based dispatch only
-    return std::strcmp(c.cluster, m.cluster) == 0;
+    if (m.cluster != nullptr) return std::strcmp(c.cluster, m.cluster) == 0;
+    return cluster_name_denotes(cluster_id, c.cluster);
 }
 
 bool selector_match(const FzConverter& c,
                     const DecodedMessage& m,
-                    std::uint8_t raw_endpoint) {
+                    const InboundApsFrame& raw) {
+    const std::uint8_t raw_endpoint = raw.src_endpoint;
     if (c.family != m.family) return false;
-    if (!cluster_match(c, m))  return false;
+    if (!cluster_match(c, m, raw.cluster_id)) return false;
 
     const std::uint32_t type_bit_m = type_bit(m.type);
     if ((c.type_mask & type_bit_m) == 0) return false;
@@ -244,7 +252,7 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     for (std::uint8_t i = 0; i < def.from_zigbee_count; ++i) {
         const FzConverter* cvt = def.from_zigbee[i];
         if (!cvt) continue;
-        if (!selector_match(*cvt, msg, raw_frame.src_endpoint)) continue;
+        if (!selector_match(*cvt, msg, raw_frame)) continue;
 
         FixedPayload<ZHC_FIXED_PAYLOAD_CAP> scratch{};
         bool emitted = false;

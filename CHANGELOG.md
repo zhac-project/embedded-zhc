@@ -230,6 +230,13 @@ across the ZHAC platform.
 
 ### Fixed
 
+- Device converters now only see frames of their own cluster. A frame on a manufacturer cluster
+  without a fixed name (0xFC04, used by Schneider Wiser, Yokis and Salus) used to reach every
+  converter of the device, so Schneider Wiser switches and dimmers (E8331DST300ZB,
+  E8332DST350ZB, E8331/2/3SRY800ZB, A3N3xSR800ZB) reported a bogus `state` / `brightness`
+  after their indicator settings were read or reported.
+  Such frames now go only to the converters bound to that cluster id, as zigbee2mqtt does —
+  also for Yokis, Niko, Sinope, Sber, Orvibo, LiXee, Coselig and Repenic devices.
 - **z2m v26.139.0 parity, wave 1 (Tuya, small ports).** zigbee-herdsman-converters
   v26.133.0 → v26.139.0, branch `feat/z2m-parity-v26.139`. Ledger:
   `zhac-tools/parity/catchup_26133_26139/PROGRESS.md`.

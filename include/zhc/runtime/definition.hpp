@@ -198,7 +198,8 @@ constexpr std::uint32_t type_bit(MessageType t) {
 // comment check (Task 6).
 //
 // Selector enforcement in v1 dispatch (Task 4):
-//   - family, cluster (null = any, else strcmp), type_mask, command_id
+//   - family, cluster (null = any, else strcmp; a frame with no cluster
+//     label matches by id, cluster_name_denotes), type_mask, command_id
 //     (0xFFFF = any), endpoint (0xFF = any), direction — all enforced.
 //   - attr_id and frame_flags_{mask,value} are reserved fields; v1
 //     dispatch does NOT enforce them. Per-converter logic may read
