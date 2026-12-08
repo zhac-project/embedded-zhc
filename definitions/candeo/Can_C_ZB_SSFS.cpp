@@ -8,6 +8,7 @@
 // Not ported: z2m's enforce_child_lock option on on/off writes.
 // z2m-source: candeo.ts #C-ZB-SSFS.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -57,15 +58,14 @@ constexpr const char* kM[] = { "C-ZB-SSFS" };
 constexpr const char* kN[] = { "Candeo" };
 constexpr BindingSpec kBind[] = {
     {1, 0x0006},
-    {1, 0x0B04},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0B04, 0x050B, 0x29, 5, 300, 10, 0},
-    {1, 0x0B04, 0x0505, 0x21, 5, 600, 5, 0},
-    {1, 0x0B04, 0x0508, 0x21, 5, 900, 10, 0},
-    {1, 0x0702, 0x0000, 0x25, 5, 1800, 50, 0},
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 300, 10),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 5, 900, 10),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 5, 600, 5),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 5, 1800, 50),
 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kReadOnOffExtras, sizeof(kReadOnOffExtras), 0 },
@@ -83,6 +83,7 @@ extern const PreparedDefinition kDef_C_ZB_SSFS{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };

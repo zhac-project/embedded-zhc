@@ -982,8 +982,9 @@ void wave4_zcl_m() {
               "EMIZB-132 zero / invalid energy dropped");
         const Encoded w = encode(d, "interface_mode", str("aidon_meter"));
         check(is_write(w, 0x0702, 0x0302, 0x31, 0x0202, 0x1015) && w.ep == 2, "EMIZB-132 interface_mode write on EP2");
-        check(has_binding(d, 2, 0x0702) && has_binding(d, 2, 0x0B04) && !has_binding(d, 1, 0x0702) &&
-              has_report(d, 2, 0x0B04, 0x0304, 1) && has_report(d, 2, 0x0B04, 0x0305, 1), "EMIZB-132 EP2 binds + reports");
+        // z2m's genericMeter configures every endpoint with the clusters (EP2 on this meter): endpoint-0 rows (W6-T3b).
+        check(has_binding(d, 0, 0x0702) && has_binding(d, 0, 0x0B04) && !has_binding(d, 1, 0x0702) &&
+              has_report(d, 0, 0x0B04, 0x0304, 1) && has_report(d, 0, 0x0B04, 0x0305, 1), "EMIZB-132 EP2 binds + reports");
     }
     {   // F029 Sinopé TH1400ZB / TH1300ZB: a localTemp report re-reads floor/room temperature
         RuntimeContext ctx{};
@@ -1196,7 +1197,7 @@ void wave4_lumi() {
               r_bool(r, "led_indicator", false), "SP-P06E settings read");
         check(has_expose(d, "power_on_behavior") && has_expose(d, "child_lock") && has_expose(d, "energy") &&
               has_expose(d, "overload_protection") && has_report(d, 1, 0x0006, 0x0000, 1) &&
-              has_report(d, 1, 0x0B04, 0x050B, 5), "SP-P06E exposes + reports");
+              has_report(d, 0, 0x0B04, 0x050B, 5), "SP-P06E exposes + reports");   // every endpoint (W6-T3b)
     }
     {   // F043 ZNJLBL01LM roller shade driver E1 (lumi.curtain.acn002 off ZNCLDJ14LM)
         const PreparedDefinition& d = def_for("lumi.curtain.acn002", "LUMI");

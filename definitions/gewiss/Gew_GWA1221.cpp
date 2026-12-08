@@ -10,6 +10,7 @@
 // led_moving_brightness (percent written as value * 255 / 100), identify.
 // z2m-source: gewiss.ts #GWA1221.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::gewiss {
@@ -64,12 +65,12 @@ constexpr Expose kExposes_GWA1221[] = {
 constexpr BindingSpec kBindings_GWA1221[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0B04},
+    {0, 0x0B04},
 };
 constexpr ReportingSpec kReports_GWA1221[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
     {1, 0x0008, 0x0000, 0x20, 0, 3600, 1, 0},
-    {1, 0x0B04, 0x0508, 0x21, 10, 65000, 5, 0},
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 5),
 };
 
 }  // namespace
@@ -85,6 +86,7 @@ extern const PreparedDefinition kDef_GWA1221{
     .to_zigbee=kTz_GWA1221, .to_zigbee_count=sizeof(kTz_GWA1221)/sizeof(kTz_GWA1221[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_GWA1221, .bindings_count=sizeof(kBindings_GWA1221)/sizeof(kBindings_GWA1221[0]),
+    .bindings_optional_count=1,
     .reports=kReports_GWA1221, .reports_count=sizeof(kReports_GWA1221)/sizeof(kReports_GWA1221[0]),
 };
 

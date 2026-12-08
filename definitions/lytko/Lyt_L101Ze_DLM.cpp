@@ -20,6 +20,7 @@
 //
 // z2m-source: zigbee-herdsman-converters/src/devices/lytko.ts #L101Ze-DLM.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/lytko/_shared.hpp"
 
 namespace zhc::devices::lytko {
@@ -54,9 +55,20 @@ constexpr Expose kExp_L101Ze_DLM[] = {
 constexpr BindingSpec kBind_L101Ze_DLM[] = {
     {3, 0x0201},  // hvacThermostat on endpoint 3
     {4, 0x0201},  // hvacThermostat on endpoint 4
+    ZHC_METER_BIND,
 };
 constexpr ::zhc::EndpointLabel kEndpoints_L101Ze_DLM[] = { {"3", 3}, {"4", 4} };
 
+constexpr ReportingSpec kMeterReports_Def_L101Ze_DLM[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+    {3, 0x0B04, 0x050F, 0x21, 60, 3600, 1, 0},
+    {4, 0x0B04, 0x050F, 0x21, 60, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_L101Ze_DLM[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_L101Ze_DLM{
@@ -70,6 +82,11 @@ extern const PreparedDefinition kDef_L101Ze_DLM{
     .to_zigbee=kTz_L101Ze_DLM, .to_zigbee_count=sizeof(kTz_L101Ze_DLM)/sizeof(kTz_L101Ze_DLM[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_L101Ze_DLM, .bindings_count=sizeof(kBind_L101Ze_DLM)/sizeof(kBind_L101Ze_DLM[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_L101Ze_DLM,
+    .reports_count=sizeof(kMeterReports_Def_L101Ze_DLM)/sizeof(kMeterReports_Def_L101Ze_DLM[0]),
+    .config_steps=kMeterSteps_Def_L101Ze_DLM,
+    .config_steps_count=sizeof(kMeterSteps_Def_L101Ze_DLM)/sizeof(kMeterSteps_Def_L101Ze_DLM[0]),
     .endpoint_map       = kEndpoints_L101Ze_DLM,
     .endpoint_map_count = sizeof(kEndpoints_L101Ze_DLM)/sizeof(kEndpoints_L101Ze_DLM[0]),
 };

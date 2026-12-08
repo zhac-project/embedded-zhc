@@ -774,7 +774,8 @@ void w2_namron() {
               is_write(encode(d, "dimming_speed", num(5)), 0x0008, 0x0014, 0x20, 5) &&
               is_write(encode(d, "dimmer_mode", str("trailing_edge")), 0x0008, 0xB000, 0x30, 0),
           "4512788 dimming_speed / dimmer_mode");
-    check(has_bind(d, 1, 0x0B04) && has_report(d, 1, 0x0B04, 0x050B) && has_report(d, 1, 0x0702, 0x0000) &&
+    // m.electricityMeter rows on every endpoint with the cluster (endpoint 0, W6-T3b).
+    check(has_bind(d, 0, 0x0B04) && has_report(d, 0, 0x0B04, 0x050B) && has_report(d, 0, 0x0702, 0x0000) &&
               has_report(d, 1, 0x0006, 0x0000) && has_report(d, 1, 0x0008, 0x0000) && has_expose(d, "voltage") &&
               has_expose(d, "current"),
           "4512788 binds / reports electricity + light");

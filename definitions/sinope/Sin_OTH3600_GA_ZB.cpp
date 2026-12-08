@@ -14,6 +14,7 @@
 // from attribute values cached across two clusters.
 // z2m-source: sinope.ts #OTH3600-GA-ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
 
 namespace zhc::devices::sinope {
@@ -95,7 +96,6 @@ constexpr const char* kM[] = { "OTH3600-GA-ZB" };
 constexpr BindingSpec kBind[] = {
     {1, 0x0201},
     {1, 0x0402},
-    {1, 0x0702},
 };
 constexpr ReportingSpec kRep[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},       // localTemp
@@ -113,6 +113,7 @@ constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0B04, 0x00, 0, kReadElectrical, sizeof(kReadElectrical), 0 },
     { ConfigStepOp::Read, 1, 0x0702, 0x00, 0, kReadMetering, sizeof(kReadMetering), 0 },
     { ConfigStepOp::Read, 1, 0xFF01, 0x00, 0, kReadSinope, sizeof(kReadSinope), 0, 0x119C },
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
 };
 }  // namespace
 

@@ -12,9 +12,11 @@ namespace {
 constexpr ::zhc::generic::MeterPin kMeterPinRows_DM2550ZB[] = { {0x0302, 1, 1000, 0} };
 constexpr ::zhc::generic::MeterPins kMeterPins_DM2550ZB{kMeterPinRows_DM2550ZB, sizeof(kMeterPinRows_DM2550ZB) / sizeof(kMeterPinRows_DM2550ZB[0])};
 constexpr FzConverter kFzMeteringPinned_DM2550ZB = ::zhc::generic::metering_fz(&kMeterPins_DM2550ZB);
+constexpr FzConverter kFzElectricalPinned_DM2550ZB = ::zhc::generic::electrical_measurement_fz(&kMeterPins_DM2550ZB);   // cluster "both" (W6-T3b)
 const FzConverter* const kFz_DM2550ZB[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &kFzElectricalPinned_DM2550ZB,
     &kFzMeteringPinned_DM2550ZB,
     &::zhc::generic::kFzPowerOnBehavior1,
 };

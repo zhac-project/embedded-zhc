@@ -17,6 +17,7 @@
 // definitions/bituo_technik). All raw pass-through; runtime scales downstream.
 // z2m-source: datek.ts #HSE2905E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/datek/_shared.hpp"
 
 namespace zhc::devices::datek {
@@ -31,6 +32,22 @@ const FzConverter* const kFz_HSE2905E[] = {
 
 constexpr const char* kModels_HSE2905E[] = { "Meter Reader" };
 
+constexpr ReportingSpec kMeterReports_Def_HSE2905E[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0001, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0908, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0A08, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0905, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0A05, 0x21, 10, 65000, 5000),
+};
+constexpr ConfigStep kMeterSteps_Def_HSE2905E[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -49,9 +66,8 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},  // seMetering
-    {1, 0x0B04},  // haElectricalMeasurement
     {1, 0x0402},  // msTemperatureMeasurement
+    ZHC_METER_BIND,
 };
 // --- end hand-curated block ---
 
@@ -66,6 +82,11 @@ extern const PreparedDefinition kDef_HSE2905E{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_HSE2905E,
+.reports_count=sizeof(kMeterReports_Def_HSE2905E)/sizeof(kMeterReports_Def_HSE2905E[0]),
+.config_steps=kMeterSteps_Def_HSE2905E,
+.config_steps_count=sizeof(kMeterSteps_Def_HSE2905E)/sizeof(kMeterSteps_Def_HSE2905E[0]),
 };
 
 }  // namespace zhc::devices::datek

@@ -58,12 +58,12 @@ inline constexpr std::uint8_t          kBindingsSengledColorLightCount = 3;
 
 // ── Full RGBW (sengledLight({colorTemp: {...}, color: {modes:["xy"]}})) ──
 extern const ::zhc::FzConverter* const kFzSengledColorCTLight[];
-inline constexpr std::uint8_t          kFzSengledColorCTLightCount = 5;
+inline constexpr std::uint8_t          kFzSengledColorCTLightCount = 6;
 extern const ::zhc::TzConverter* const kTzSengledColorCTLight[];
 inline constexpr std::uint8_t          kTzSengledColorCTLightCount = 5;
 extern const ::zhc::Expose             kExposesSengledColorCTLight[];
-inline constexpr std::uint8_t          kExposesSengledColorCTLightCount = 8;
+inline constexpr std::uint8_t          kExposesSengledColorCTLightCount = 10;
 extern const ::zhc::BindingSpec        kBindingsSengledColorCTLight[];
-inline constexpr std::uint8_t          kBindingsSengledColorCTLightCount = 3;
+inline constexpr std::uint8_t          kBindingsSengledColorCTLightCount = 4;
 
 }  // namespace zhc::devices::sengled

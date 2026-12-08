@@ -29,8 +29,10 @@ namespace {
 constexpr ::zhc::generic::MeterPin kMeterPinRows_RM3500ZB[] = { {0x0302, 1, 1000, 0} };
 constexpr ::zhc::generic::MeterPins kMeterPins_RM3500ZB{kMeterPinRows_RM3500ZB, sizeof(kMeterPinRows_RM3500ZB) / sizeof(kMeterPinRows_RM3500ZB[0])};
 constexpr FzConverter kFzMeteringPinned_RM3500ZB = ::zhc::generic::metering_fz(&kMeterPins_RM3500ZB);
+constexpr FzConverter kFzElectricalPinned_RM3500ZB = ::zhc::generic::electrical_measurement_fz(&kMeterPins_RM3500ZB);   // cluster "both" (W6-T3b)
 const FzConverter* const kFz_RM3500ZB[] = {
     &::zhc::generic::kFzOnOff,
+    &kFzElectricalPinned_RM3500ZB,
     &kFzMeteringPinned_RM3500ZB,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzIasWaterLeakAlarm,

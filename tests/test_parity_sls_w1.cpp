@@ -2400,7 +2400,7 @@ void w1_t4_fix1() {
     {
         const PreparedDefinition& ds = def_for("lumi.switch.aeu003", "LUMI");
         const ReportingSpec* lift = find_report(ds, 1, 0x0102, 0x0008);
-        check(optional_bind(ds, 1, 0x0102) && optional_bind(ds, 1, 0x0702) && lift && (lift->flags & kReportFlagOptional) &&
+        check(optional_bind(ds, 1, 0x0102) && optional_bind(ds, 0, 0x0702) && lift && (lift->flags & kReportFlagOptional) &&
                   optional_bind(ds, 3, 0x0012) == false && has_bind(ds, 3, 0x0012),
               "DS-K02D lift report optional, closuresWindowCovering / seMetering binds optional");
     }
@@ -2448,7 +2448,8 @@ void w1_t3_fix1() {
         check(power_report(kd), "KD-R01D lumiPower reporting {10 s, 1 h, 5}");
         const PreparedDefinition& ds = def_for("lumi.switch.aeu003", "LUMI");
         const ReportingSpec* lift = find_report(ds, 1, 0x0102, 0x0008);
-        const ReportingSpec* energy = find_report(ds, 1, 0x0702, 0x0000);
+        // m.electricityMeter: every endpoint with seMetering (endpoint-0 row, W6-T3b).
+        const ReportingSpec* energy = find_report(ds, 0, 0x0702, 0x0000);
         check(lift && lift->attr_type == 0x20 && lift->min_interval == 1 && lift->max_interval == 65000 &&
                   lift->reportable_change == 1,
               "DS-K02D lift percentage reported {1 s, MAX, 1}");
@@ -3039,8 +3040,8 @@ void w1_t5_climate() {
                   is_write(encode(d, "ntc_beta", num(3950)), 0xFCC0, 0x0316, 0x39, 0x45770F6Eu, 0x115F),
               "UT-A01E ntc_r25 / ntc_beta writes");
         const ReportingSpec* lt = find_report(d, 1, 0x0201, 0x0000);
-        const ReportingSpec* pr = find_report(d, 1, 0x0B04, 0x050B);
-        const ReportingSpec* er = find_report(d, 1, 0x0702, 0x0000);
+        const ReportingSpec* pr = find_report(d, 0, 0x0B04, 0x050B);   // every endpoint with the cluster (W6-T3b)
+        const ReportingSpec* er = find_report(d, 0, 0x0702, 0x0000);
         check(has_bind(d, 1, 0x0201) && lt && lt->max_interval == 3600 && lt->reportable_change == 10 &&
                   find_report(d, 1, 0x0201, 0x001C) && find_report(d, 1, 0x0201, 0x0029) && pr && pr->reportable_change == 5 &&
                   er && er->reportable_change == 100,

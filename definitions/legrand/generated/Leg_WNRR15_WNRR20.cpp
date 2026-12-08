@@ -12,6 +12,7 @@
 // (power stays raw, like every ZHAC electrical-measurement def).
 // z2m-source: legrand.ts #WNRR15/WNRR20.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/legrand/_shared.hpp"
 
 namespace zhc::devices::legrand {
@@ -38,6 +39,11 @@ const TzConverter* const kTz_WNRR15_WNRR20[] = {
 constexpr const char* kModels_WNRR15_WNRR20[] = { " Mobile outlet" };
 constexpr const char* kPowerOnBehaviors[] = { "off", "previous", "on" };   // z2m e.power_on_behavior() (W3-T2 fix round 1)
 
+constexpr ConfigStep kMeterSteps_Def_WNRR15_WNRR20[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -63,7 +69,7 @@ constexpr BindingSpec kAutoBindings[] = {
 constexpr ReportingSpec kReports_WNRR15_WNRR20[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
     {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
-    {1, 0x0B04, 0x050F, 0x21, 5, 3600, 1, 0, kReportFlagOptional},
+    {1, 0x0B04, 0x050F, 0x21, 5, 3600, 1, 0, kReportFlagOptional},   // z2m try/catch (issue 16732)
 };
 
 constexpr WhiteLabel kWhiteLabels_WNRR15_WNRR20[] = { {"Legrand", "064887"} };
@@ -81,6 +87,8 @@ extern const PreparedDefinition kDef_WNRR15_WNRR20{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports_WNRR15_WNRR20, .reports_count=sizeof(kReports_WNRR15_WNRR20)/sizeof(kReports_WNRR15_WNRR20[0]),
+    .config_steps=kMeterSteps_Def_WNRR15_WNRR20,
+    .config_steps_count=sizeof(kMeterSteps_Def_WNRR15_WNRR20)/sizeof(kMeterSteps_Def_WNRR15_WNRR20[0]),
 };
 
 }  // namespace zhc::devices::legrand

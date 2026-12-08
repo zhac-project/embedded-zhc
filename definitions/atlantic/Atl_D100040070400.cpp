@@ -15,6 +15,7 @@
 // pi_heating_demand, connected_load, device_temperature).
 // z2m-source: atlantic.ts #100040070400.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::atlantic {
 namespace {
@@ -82,13 +83,13 @@ constexpr Expose kExp[] = {
 constexpr const char* kM[] = { "100040070400" };
 constexpr BindingSpec kBind[] = {
     {1, 0x0201},
-    {1, 0x0702},
+    {0, 0x0702},
 };
 constexpr ReportingSpec kRep[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},    // localTemp
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},    // occupiedHeatingSetpoint
     {1, 0x0201, 0x001C, 0x30, 0, 3600, 0, 0},     // systemMode
-    {1, 0x0702, 0x0000, 0x25, 10, 65000, 100, 0}, // currentSummDelivered, 0.1 kWh
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
 }  // namespace
 
@@ -103,6 +104,7 @@ extern const PreparedDefinition kDef_D100040070400{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=1,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
 };
 

@@ -24,6 +24,7 @@
 #include <iterator>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
@@ -249,15 +250,14 @@ constexpr Expose kExposes[] = {
 
 constexpr BindingSpec kBindings[] = {
     {1, 0x0201},   // hvacThermostat
-    {1, 0x0B04},   // haElectricalMeasurement
-    {1, 0x0702},   // seMetering
+    ZHC_METER_BIND,
 };
 constexpr ReportingSpec kReports[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0, kReportFlagOptional},     // localTemp
     {1, 0x0201, 0x001C, 0x30, 0, 65000, 0, 0, kReportFlagOptional},     // systemMode
     {1, 0x0201, 0x0029, 0x19, 0, 65000, 0, 0, kReportFlagOptional},     // runningState
-    {1, 0x0B04, 0x050B, 0x29, 10, 65000, 5, 0, kReportFlagOptional},    // activePower
-    {1, 0x0702, 0x0000, 0x25, 10, 65000, 100, 0, kReportFlagOptional},  // currentSummDelivered
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
 constexpr std::uint8_t kReadThermostat[] = { 0x10, 0x00, 0x24, 0x00, 0x15, 0x00, 0x16, 0x00 };
 constexpr ConfigStep kSteps[] = {
@@ -276,6 +276,7 @@ extern const PreparedDefinition kDefUT_A01E{
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .bindings_optional_count=2,
     .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kSteps,.config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };

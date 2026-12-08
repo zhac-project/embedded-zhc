@@ -33,6 +33,7 @@
 //     can't be expressed in ZHC's static expose model.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/amina/_shared.hpp"
 
 #include <cstdint>
@@ -411,6 +412,10 @@ constexpr const char* kModels_amina_S[] = { "amina S" };
 constexpr std::uint8_t kReadMaxLevel[] = { 0x11, 0x00 };
 constexpr ConfigStep kSteps_amina_S[] = {
     { ConfigStepOp::Read, 10, 0x0008, 0x00, 0, kReadMaxLevel, sizeof(kReadMaxLevel), 0, 0 },
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
 };
 
 constexpr Expose kAutoExposes[] = {
@@ -449,9 +454,22 @@ constexpr BindingSpec kAutoBindings[] = {
     {10, 0x0006},          // genOnOff
     {10, 0x0008},          // genLevelCtrl
     {10, kAminaCluster},   // aminaControlCluster
-    {10, 0x0B04},          // haElectricalMeasurement
+    {0, 0x0B04},
 };
 
+constexpr ReportingSpec kMeterReports_Def_amina_S[] = {
+    ZHC_METER_REPORT(0x0B04, 0x0304, 0x2B, 10, 65000, 10),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x090B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0A0B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0908, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0A08, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0905, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0A05, 0x21, 10, 65000, 5000),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_amina_S{
@@ -475,8 +493,9 @@ extern const PreparedDefinition kDef_amina_S{
     .on_event                 = nullptr,
     .bindings                 = kAutoBindings,
     .bindings_count           = sizeof(kAutoBindings) / sizeof(kAutoBindings[0]),
-    .reports                  = nullptr,
-    .reports_count            = 0,
+    .bindings_optional_count=1,
+    .reports                  = kMeterReports_Def_amina_S,
+    .reports_count            = sizeof(kMeterReports_Def_amina_S)/sizeof(kMeterReports_Def_amina_S[0]),
     .config_steps             = kSteps_amina_S,
     .config_steps_count       = sizeof(kSteps_amina_S) / sizeof(kSteps_amina_S[0]),
 };

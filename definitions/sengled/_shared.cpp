@@ -108,6 +108,7 @@ const ::zhc::FzConverter* const kFzSengledColorCTLight[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzColorTempStartup,
+    &::zhc::generic::kFzMetering,   // m.electricityMeter({cluster: "metering"}): power / energy (W6-T3b)
 };
 static_assert(kFzSengledColorCTLightCount == std::size(kFzSengledColorCTLight));
 
@@ -136,11 +137,16 @@ const ::zhc::Expose kExposesSengledColorCTLight[] = {
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
     ::zhc::generic::kExposeColorTempStartup,
+    { "power",      ::zhc::ExposeType::Numeric, ::zhc::Access::State,
+      "W", nullptr, nullptr, 0 },
+    { "energy",     ::zhc::ExposeType::Numeric, ::zhc::Access::State,
+      "kWh", nullptr, nullptr, 0 },
 };
 static_assert(kExposesSengledColorCTLightCount == std::size(kExposesSengledColorCTLight));
 
 const ::zhc::BindingSpec kBindingsSengledColorCTLight[] = {
     { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
+    { 0, 0x0702 },   // every endpoint with seMetering (m.electricityMeter; optional, W6-T3b)
 };
 static_assert(kBindingsSengledColorCTLightCount == std::size(kBindingsSengledColorCTLight));
 

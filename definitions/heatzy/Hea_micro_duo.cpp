@@ -22,6 +22,7 @@
 // stopBleOta commands on 0xFC01 + re-read); ota.
 // z2m-source: heatzy.ts #micro-duo.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::heatzy {
 namespace {
@@ -105,17 +106,20 @@ constexpr const char* kM[] = { "micro-duo" };
 constexpr const char* kManu[] = { "Heatzy" };
 constexpr BindingSpec kBind[] = {
     {kEpRelay, 0x0006},
-    {kEpRelay, 0x0B04},
-    {kEpRelay, 0x0702},
     {kEpPilotWire, 0xFC00},
     {kEpBleOta, 0xFC01},
+    ZHC_METER_BIND,
 };
 constexpr ReportingSpec kRep[] = {
     {kEpRelay, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},    // onOff MIN..MAX
-    {kEpRelay, 0x0B04, 0x050B, 0x29, 10, 65000, 5, 0},   // activePower
-    {kEpRelay, 0x0702, 0x0000, 0x25, 10, 65000, 1, 0},   // currentSummDelivered
     {kEpPilotWire, 0xFC00, 0x0000, 0x20, 0, 65000, 1, 0},
     {kEpBleOta, 0xFC01, 0x0000, 0x20, 0, 65000, 1, 0},
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_micro_duo[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
 };
 }  // namespace
 
@@ -130,7 +134,10 @@ extern const PreparedDefinition kDef_micro_duo{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kMeterSteps_Def_micro_duo,
+    .config_steps_count=sizeof(kMeterSteps_Def_micro_duo)/sizeof(kMeterSteps_Def_micro_duo[0]),
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
 };
 

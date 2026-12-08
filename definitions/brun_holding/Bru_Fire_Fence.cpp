@@ -28,9 +28,11 @@ namespace {
 constexpr ::zhc::generic::MeterPin kMeterPinRows_Fire_Fence[] = { {0x0605, 1, 1, 0} };
 constexpr ::zhc::generic::MeterPins kMeterPins_Fire_Fence{kMeterPinRows_Fire_Fence, sizeof(kMeterPinRows_Fire_Fence) / sizeof(kMeterPinRows_Fire_Fence[0])};
 constexpr FzConverter kFzMeteringPinned_Fire_Fence = ::zhc::generic::metering_fz(&kMeterPins_Fire_Fence);
+constexpr FzConverter kFzElectricalPinned_Fire_Fence = ::zhc::generic::electrical_measurement_fz(&kMeterPins_Fire_Fence);   // cluster "both" (W6-T3b)
 const FzConverter* const kFz_Fire_Fence[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
+    &kFzElectricalPinned_Fire_Fence,
     &kFzMeteringPinned_Fire_Fence,
     &::zhc::generic::kFzTemperature,
 };

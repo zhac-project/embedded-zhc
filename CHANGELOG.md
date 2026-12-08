@@ -10,6 +10,21 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Energy meters report like z2m: 39 meters with their own decoders, Sengled bulbs measure power** (W6-T3b
+  batch 3). z2m's meter reporting / multiplier-divisor reads / binds on meters ZHAC decodes with vendor converters:
+  Atlantic water heaters / heat pumps (100040070400, 100042838900, 100050072300, 100050768800, 100052992400,
+  100052994200), Bituo Technik SPM01 / SPM02 / SDM01 / SDM02 (all variants), Namron 4512788, Candeo C-ZB-SSFS,
+  Develco EMIZB-132, Datek HSE2905E, Gewiss GWA1221, Heatzy micro duo, Honyar U86Z223A10-ZJU01(GD), Nous A11Z,
+  Legrand WNRR15/WNRR20, Amina S, Aqara DS-K02D / SP-P06E / UT-A01E, Lytko L101Ze-SLM / -DLM, Sinopé OTH3600-GA-ZB
+  and Sprut Neptun.Smart (multiplier / divisor reads on its four meter endpoints). Their values were already z2m's
+  (checked against z2m's fixed divisors). Sengled E11-N1EA / E12-N1E / E1F-N5E / E21-N1EA / E22-N1E bulbs now decode
+  and expose power and energy (seMetering, z2m `m.electricityMeter({cluster: "metering"})`). 14 batch-2 meters
+  (Inovelli VZM30/32-SN, Sinopé TH112xZB-G2 / DM2550ZB / SP26x0ZB / RM3500ZB, Namron 1402790 / 4512785 / 4512792,
+  ROBB ROB_200-011-0, Schneider MUR36014, Brun Holding Fire Fence) also decode haElectricalMeasurement themselves
+  with z2m's fixed divisors (current / voltage / power were not decoded by the definition before).
+  Meter rows on Aqara DS-K02D / SP-P06E / UT-A01E, Namron 4512788 and Develco EMIZB-132 move to every endpoint with
+  the cluster (z2m's genericMeter) — re-interview to apply.
+
 - **Energy meters report like z2m: 66 more, 46 of them with z2m's fixed divisors** (W6-T3b batch 2). The meter
   reporting / reads / binds are z2m's as in batch 1 (incl. Legrand 412015 / 412175, Develco SPLZB / SMRZB, Owon PC321,
   Schneider EKO09738 / EKO09716 / 545D6115, Salus SP600, SlackyDiy / Bacchus / ZiPulses DIY counters). Where z2m's

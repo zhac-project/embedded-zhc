@@ -54,12 +54,20 @@ constexpr Expose kExposes_U86Z223A10_ZJU01_GD_[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_U86Z223A10_ZJU01_GD_[] = { {1, 0x0006}, {1, 0x0B04}, {1, 0x0702}, {2, 0x0006} };
+constexpr BindingSpec kBindings_U86Z223A10_ZJU01_GD_[] = { {1, 0x0006}, {2, 0x0006} ,
+    {1, 0x0702},
+    {1, 0x0B04},
+};
 constexpr ReportingSpec kReports_U86Z223A10_ZJU01_GD_[] = {
-    {1, 0x0B04, 0x050B, 0x29, 10, 3600, 10, 0},    // activePower
-    {1, 0x0B04, 0x0508, 0x21, 10, 3600, 50, 0},    // rmsCurrent
-    {1, 0x0B04, 0x0505, 0x21, 10, 3600, 10, 0},    // rmsVoltage
-    {1, 0x0702, 0x0000, 0x25, 10, 3600, 257, 0},   // currentSummDelivered
+    {1, 0x0B04, 0x050B, 0x29, 10, 3600, 10, 0},
+    {1, 0x0B04, 0x0508, 0x21, 10, 3600, 50, 0},
+    {1, 0x0B04, 0x0505, 0x21, 10, 3600, 10, 0},
+    {1, 0x0702, 0x0000, 0x25, 10, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_U86Z223A10_ZJU01_GD_[] = {
+    {::zhc::ConfigStepOp::Read, 1, 0x0000, 0x00, 0, ::zhc::tuya::kTuyaMagicPacketAttrs,
+     sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0},   // = kConfigStepsTuyaMagicPacket (tuyaBase configure)
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
 };
 }  // namespace
 
@@ -75,8 +83,8 @@ extern const PreparedDefinition kDef_U86Z223A10_ZJU01_GD_{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_U86Z223A10_ZJU01_GD_, .bindings_count=sizeof(kBindings_U86Z223A10_ZJU01_GD_)/sizeof(kBindings_U86Z223A10_ZJU01_GD_[0]),
     .reports=kReports_U86Z223A10_ZJU01_GD_, .reports_count=sizeof(kReports_U86Z223A10_ZJU01_GD_)/sizeof(kReports_U86Z223A10_ZJU01_GD_[0]),
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .config_steps=kMeterSteps_Def_U86Z223A10_ZJU01_GD_,
+    .config_steps_count=sizeof(kMeterSteps_Def_U86Z223A10_ZJU01_GD_)/sizeof(kMeterSteps_Def_U86Z223A10_ZJU01_GD_[0]),
     .endpoint_map=kEndpoints_U86Z223A10_ZJU01_GD_, .endpoint_map_count=sizeof(kEndpoints_U86Z223A10_ZJU01_GD_)/sizeof(kEndpoints_U86Z223A10_ZJU01_GD_[0]),
     .endpoint_skip_keys=kSkip_U86Z223A10_ZJU01_GD_,
     .endpoint_skip_keys_count=sizeof(kSkip_U86Z223A10_ZJU01_GD_)/sizeof(kSkip_U86Z223A10_ZJU01_GD_[0]),

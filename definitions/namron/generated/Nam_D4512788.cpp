@@ -11,6 +11,7 @@
 // Zigbee smart plug dimmer 150W
 // z2m-source: namron.ts #4512788.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::namron {
@@ -80,8 +81,7 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -90,10 +90,10 @@ constexpr BindingSpec kAutoBindings[] = {
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {1, 0x0B04, 0x050B, 0x29, 10, 65000, 50, 0},
-    {1, 0x0B04, 0x0505, 0x21, 10, 65000, 50, 0},
-    {1, 0x0B04, 0x0508, 0x21, 10, 65000, 5, 0},
-    {1, 0x0702, 0x0000, 0x25, 10, 65000, 10, 0},
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 10),
 };
 
 constexpr FingerprintPair kFp_D4512788[] = { {"D726-ZG", "HZC"} };
@@ -109,6 +109,7 @@ extern const PreparedDefinition kDef_D4512788{
     .to_zigbee=kTz_D4512788, .to_zigbee_count=sizeof(kTz_D4512788)/sizeof(kTz_D4512788[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .fingerprints=kFp_D4512788, .fingerprints_count=sizeof(kFp_D4512788)/sizeof(kFp_D4512788[0]),
 };

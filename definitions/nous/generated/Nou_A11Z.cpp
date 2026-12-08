@@ -19,6 +19,7 @@
 // (hub order). electricityMeter's reporting (divisor-dependent changes) is not ported, nor
 // TS011F_electrical_measurement's 5 s hold-back of a zero reading; identify is a round-level class.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::nous {
@@ -75,8 +76,17 @@ constexpr BindingSpec kBind_A11Z[] = {
     { 1, 0x0006 },  // genOnOff EP1
     { 2, 0x0006 },  // genOnOff EP2
     { 3, 0x0006 },  // genOnOff EP3
-    { 1, 0x0702 },  // seMetering (aggregate on EP1)
-    { 1, 0x0B04 },  // haElectricalMeasurement (aggregate on EP1)
+    ZHC_METER_BIND,
+};
+constexpr ReportingSpec kMeterReports_Def_A11Z[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 10),
+};
+constexpr ConfigStep kMeterSteps_Def_A11Z[] = {
+    {::zhc::ConfigStepOp::Read, 1, 0x0000, 0x00, 0, ::zhc::tuya::kTuyaMagicPacketAttrs,
+     sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0},   // = kConfigStepsTuyaMagicPacket (tuyaBase configure)
 };
 }  // namespace
 
@@ -91,8 +101,11 @@ extern const PreparedDefinition kDef_A11Z{
     .to_zigbee=kTz_A11Z, .to_zigbee_count=sizeof(kTz_A11Z)/sizeof(kTz_A11Z[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_A11Z, .bindings_count=sizeof(kBind_A11Z)/sizeof(kBind_A11Z[0]),
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_A11Z,
+    .reports_count=sizeof(kMeterReports_Def_A11Z)/sizeof(kMeterReports_Def_A11Z[0]),
+    .config_steps=kMeterSteps_Def_A11Z,
+    .config_steps_count=sizeof(kMeterSteps_Def_A11Z)/sizeof(kMeterSteps_Def_A11Z[0]),
     .endpoint_map=kEndpoints_A11Z, .endpoint_map_count=sizeof(kEndpoints_A11Z)/sizeof(kEndpoints_A11Z[0]),
     .endpoint_skip_keys=kSkip_A11Z, .endpoint_skip_keys_count=sizeof(kSkip_A11Z)/sizeof(kSkip_A11Z[0]),
 };

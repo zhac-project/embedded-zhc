@@ -17,6 +17,7 @@
 // electricityMeter config) and readGenBasicPrimaryVersions.
 // z2m-source: develco.ts #EMIZB-132.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
 
@@ -133,23 +134,22 @@ constexpr Expose kExposes[] = {
 };
 
 constexpr BindingSpec kBindings[] = {
-    {2, 0x0702},
-    {2, 0x0B04},
+    ZHC_METER_BIND,
 };
 
 // power / power_reactive per the m.numeric reporting {min 5, max 1 h, change
 // 1}; energy / voltage / current per m.electricityMeter defaults.
 constexpr ReportingSpec kReports[] = {
-    {2, 0x0B04, 0x0304, 0x2B, 5, 3600, 1, 0},
-    {2, 0x0B04, 0x0305, 0x2B, 5, 3600, 1, 0},
-    {2, 0x0702, 0x0000, 0x25, 10, 65000, 100, 0},
-    {2, 0x0702, 0x0001, 0x25, 10, 65000, 100, 0, ::zhc::kReportFlagOptional},
-    {2, 0x0B04, 0x0505, 0x21, 10, 65000, 50, 0},
-    {2, 0x0B04, 0x0905, 0x21, 10, 65000, 50, 0, ::zhc::kReportFlagOptional},
-    {2, 0x0B04, 0x0A05, 0x21, 10, 65000, 50, 0, ::zhc::kReportFlagOptional},
-    {2, 0x0B04, 0x0508, 0x21, 10, 65000, 1, 0},
-    {2, 0x0B04, 0x0908, 0x21, 10, 65000, 1, 0, ::zhc::kReportFlagOptional},
-    {2, 0x0B04, 0x0A08, 0x21, 10, 65000, 1, 0, ::zhc::kReportFlagOptional},
+    ZHC_METER_REPORT(0x0B04, 0x0304, 0x2B, 5, 3600, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0305, 0x2B, 5, 3600, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 0),
+    ZHC_METER_REPORT(0x0B04, 0x0908, 0x21, 10, 65000, 0),
+    ZHC_METER_REPORT(0x0B04, 0x0A08, 0x21, 10, 65000, 0),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0905, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0A05, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT(0x0702, 0x0001, 0x25, 10, 65000, 100),
 };
 
 // interface_mode has no reporting: read it so the current divisor is right.
@@ -171,6 +171,7 @@ extern const PreparedDefinition kDef_EMIZB_132{
     .to_zigbee=kTz_EMIZB_132, .to_zigbee_count=sizeof(kTz_EMIZB_132)/sizeof(kTz_EMIZB_132[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .bindings_optional_count=2,
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };

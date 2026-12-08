@@ -976,9 +976,9 @@ void w6_t3_meter_extras() {
 #include "parity_sls_w6_meter.inc"
 
 bool meter_cluster(std::uint16_t c) { return c == 0x0702 || c == 0x0B04; }
-std::string joined(std::vector<std::string> v) {
+std::string joined(std::vector<std::string> v, bool dedupe = true) {
     std::sort(v.begin(), v.end());
-    v.erase(std::unique(v.begin(), v.end()), v.end());
+    if (dedupe) v.erase(std::unique(v.begin(), v.end()), v.end());   // a doubled row / bind must show
     std::string s;
     for (const std::string& t : v) s += (s.empty() ? "" : " ") + t;
     return s;
@@ -1000,14 +1000,15 @@ std::string meter_rows(const PreparedDefinition& d) {
                       (r.flags & kReportFlagMeterChange) ? 'S' : 'F');
         v.emplace_back(b);
     }
-    return joined(v);
+    return joined(v, false);
 }
 std::string meter_reads(const PreparedDefinition& d) {
     std::vector<std::string> v;
     char b[32];
     for (std::size_t i = 0; i < d.config_steps_count; ++i) {
         const ConfigStep& s = d.config_steps[i];
-        if (s.op != ConfigStepOp::Read || !meter_cluster(s.cluster_id) || is_poll_step(s) || !s.payload) continue;
+        if (s.op != ConfigStepOp::Read || !meter_cluster(s.cluster_id) || is_poll_step(s) || !s.payload || s.manu_code)
+            continue;   // a manufacturer-specific read (Develco interfaceMode 0x0302) is not a pair read
         const unsigned ep = (s.endpoint == 0 && !(s.flags & kStepFlagEveryEndpoint)) ? 1u : s.endpoint;
         for (std::size_t k = 0; k + 1 < s.payload_len; k += 2) {
             const std::uint16_t a = static_cast<std::uint16_t>(s.payload[k] | (s.payload[k + 1] << 8));
@@ -1027,7 +1028,7 @@ std::string meter_binds(const PreparedDefinition& d) {
             std::snprintf(b, sizeof b, "%u:%04x", d.bindings[i].endpoint, d.bindings[i].cluster_id);
             v.emplace_back(b);
         }
-    return joined(v);
+    return joined(v, false);
 }
 std::string meter_pins(const PreparedDefinition& d) {
     std::vector<std::string> v;
@@ -1063,7 +1064,8 @@ void w6_t3b_meter_configure() {
         check(same(meter_rows(*d), c.rows, c.model, "reports"), "w6_t3b: meter reporting = z2m");
         check(same(meter_reads(*d), c.reads, c.model, "pair reads"), "w6_t3b: multiplier/divisor reads = z2m");
         check(same(meter_binds(*d), c.binds, c.model, "binds"), "w6_t3b: meter binds = z2m");
-        check(same(meter_pins(*d), c.pins, c.model, "pins"), "w6_t3b: pinned pairs = z2m saved pairs");
+        if (std::strcmp(c.pins, "*") != 0)
+            check(same(meter_pins(*d), c.pins, c.model, "pins"), "w6_t3b: pinned pairs = z2m saved pairs");
         std::string keys = c.keys;
         for (std::size_t p = 0; p < keys.size();) {
             std::size_t e = keys.find(' ', p);
@@ -1072,6 +1074,35 @@ void w6_t3b_meter_configure() {
             if (!k.empty() && !find_expose(*d, k.c_str())) {
                 std::printf("  %s: no expose %s\n", c.model, k.c_str());
                 check(false, "w6_t3b: meter expose = z2m");
+            }
+            p = e + 1;
+        }
+        // A report of each pinned reading decodes to z2m's raw x multiplier / divisor.
+        std::string dec = c.decode;
+        for (std::size_t p = 0; p < dec.size();) {
+            std::size_t e = dec.find(' ', p);
+            if (e == std::string::npos) e = dec.size();
+            unsigned ep = 0, cl = 0, attr = 0, type = 0;
+            unsigned long long raw = 0;
+            char key[40] = {};
+            double want = 0;
+            if (std::sscanf(dec.substr(p, e - p).c_str(), "%u:%x:%x:%x:%llu:%39[^:]:%lf", &ep, &cl, &attr, &type, &raw,
+                            key, &want) == 7) {
+                const std::size_t n = type == 0x25 ? 6 : 2;
+                std::vector<std::uint8_t> zcl = {0x18, 0x01, 0x0A, static_cast<std::uint8_t>(attr & 0xFF),
+                                                 static_cast<std::uint8_t>(attr >> 8), static_cast<std::uint8_t>(type)};
+                for (std::size_t b = 0; b < n; ++b) zcl.push_back(static_cast<std::uint8_t>(raw >> (8 * b)));
+                RuntimeContext& dctx = test_ctx();
+                auto r = dispatch_zcl(*d, static_cast<std::uint16_t>(cl), static_cast<std::uint8_t>(ep), zcl, dctx);
+                // z2m publishes raw x factor; the generic decoders round to 2 decimals (D2), the vendor ones may not.
+                const Value* v = r.merged.find(key);
+                const double got = !v ? -1e30 : v->type == ValueType::Float ? v->f
+                                 : v->type == ValueType::Uint ? static_cast<double>(v->u)
+                                 : v->type == ValueType::Int ? static_cast<double>(v->i) : -1e30;
+                if (std::fabs(got - want) > 0.0051 + std::fabs(want) * 1e-6) {
+                    std::printf("  %s: %04X/%04X raw %llu → %s %g, want %g\n", c.model, cl, attr, raw, key, got, want);
+                    check(false, "w6_t3b: pinned decode = z2m");
+                }
             }
             p = e + 1;
         }

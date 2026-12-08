@@ -21,6 +21,7 @@
 #include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
 
 namespace zhc::devices::sprut {
@@ -206,6 +207,13 @@ constexpr ReportingSpec kRep[] = {
     METER_REP(11), METER_REP(12), METER_REP(13), METER_REP(14) };
 #undef METER_REP
 constexpr const char* kModels[] = { "Neptun.Smart" };
+// z2m reporting.readMeteringMultiplierDivisor on each meter endpoint (W6-T3b).
+constexpr ConfigStep kMeterSteps_Def_Neptun_Smart[] = {
+    ZHC_METER_READ_EP(11, 0x0702, ::zhc::generic::kReadMeteringScale),
+    ZHC_METER_READ_EP(12, 0x0702, ::zhc::generic::kReadMeteringScale),
+    ZHC_METER_READ_EP(13, 0x0702, ::zhc::generic::kReadMeteringScale),
+    ZHC_METER_READ_EP(14, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_Neptun_Smart{
@@ -220,6 +228,8 @@ extern const PreparedDefinition kDef_Neptun_Smart{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kMeterSteps_Def_Neptun_Smart,
+    .config_steps_count=sizeof(kMeterSteps_Def_Neptun_Smart)/sizeof(kMeterSteps_Def_Neptun_Smart[0]),
     .endpoint_map=kEp, .endpoint_map_count=sizeof(kEp)/sizeof(kEp[0]),
     .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
     .default_endpoint=1,

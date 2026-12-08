@@ -6,6 +6,7 @@
 // space.
 // z2m-source: atlantic.ts #100042838900.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::atlantic {
 namespace {
@@ -40,7 +41,7 @@ constexpr ReportingSpec kRep[] = {
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},
     {1, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0},
     {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0},
-    {1, 0x0702, 0x0000, 0x25, 10, 3600, 100, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
 };
 }  // namespace
 

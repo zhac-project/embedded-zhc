@@ -16,6 +16,7 @@
 // and reports on the endpoints that carry the clusters, which are not known here.
 // z2m-source: lumi.ts #DS-K02D/DS-K02E (lumi.switch.aeu003)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/lumi/_shared.hpp"
 namespace zhc::devices::lumi {
 namespace {
@@ -102,10 +103,11 @@ constexpr BindingSpec kAutoBindings[] = {
     {3, 0x0012},   // z2m also binds manuSpecificLumi here; no lumi def does (3b74e93)
     {4, 0x0012},
     // z2m m.windowCovering / m.electricityMeter bind closuresWindowCovering / seMetering
-    // on the endpoint they find at run time; ZHAC assumes 1, so both rows are optional
+    // on the endpoint they find at run time; ZHAC assumes 1 for the cover and binds the
+    // meter on every endpoint with seMetering (endpoint 0, W6-T3b); both rows are optional
     // (bindings_optional_count).
     {1, 0x0102},
-    {1, 0x0702},
+    {0, 0x0702},
 };
 constexpr ReportingSpec kReports[] = {
     {3, 0x0012, 0x0055, 0x21, 0, 0xFFFF, 1, 0},   // presentValue: reporting off
@@ -113,7 +115,7 @@ constexpr ReportingSpec kReports[] = {
     // currentPositionLiftPercentage. The cover endpoint is assumed to be 1: optional, as
     // its bind, so a refusal cannot abort configure (W1-T2 pattern).
     {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0, kReportFlagOptional},
-    {1, 0x0702, 0x0000, 0x25, 10, 65000, 100, 0, kReportFlagOptional},   // currentSummDelivered
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
 // --- end auto-generated block ---
 

@@ -5,6 +5,7 @@
 // Smart energy monitor for 1P+N system
 // z2m-source: bituo_technik.ts #SPM01-U01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/bituo_technik/_shared.hpp"
 
 namespace zhc::devices::bituo_technik {
@@ -21,6 +22,13 @@ const TzConverter* const kTz_SPM01_U01[] = {
 };
 constexpr const char* kModels_SPM01_U01[] = { "SPM01X001", "SPM01X", "SPM01-1Z2" };
 
+constexpr ConfigStep kMeterSteps_Def_SPM01_U01[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -63,6 +71,8 @@ extern const PreparedDefinition kDef_SPM01_U01{
     .to_zigbee=kTz_SPM01_U01, .to_zigbee_count=sizeof(kTz_SPM01_U01)/sizeof(kTz_SPM01_U01[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.config_steps=kMeterSteps_Def_SPM01_U01,
+.config_steps_count=sizeof(kMeterSteps_Def_SPM01_U01)/sizeof(kMeterSteps_Def_SPM01_U01[0]),
 };
 
 }  // namespace zhc::devices::bituo_technik

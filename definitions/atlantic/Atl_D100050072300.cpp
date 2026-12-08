@@ -15,6 +15,7 @@
 // Not ported: identify; the running_state read behind STATE_GET.
 // z2m-source: atlantic.ts #100050072300.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::atlantic {
 namespace {
@@ -108,16 +109,15 @@ constexpr const char* kM[] = { "100050072300" };
 constexpr BindingSpec kBind[] = {
     {1, 0x0201},
     {1, 0x0406},
-    {1, 0x0B04},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 constexpr ReportingSpec kRep[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},    // localTemp
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},    // occupiedHeatingSetpoint
     {1, 0x0201, 0x001C, 0x30, 0, 3600, 0, 0},     // systemMode
     {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0},     // occupancy
-    {1, 0x0B04, 0x050B, 0x29, 10, 65000, 5, 0},   // activePower, 5 W
-    {1, 0x0702, 0x0000, 0x25, 10, 3600, 100, 0},  // currentSummDelivered, 0.1 kWh, max 1_HOUR
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 3600, 100),
 };
 }  // namespace
 
@@ -132,6 +132,7 @@ extern const PreparedDefinition kDef_D100050072300{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
 };
 

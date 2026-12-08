@@ -5,11 +5,19 @@
 // z2m-source: sengled.ts #E21-N1EA.
 // Mapping: sengledLight({colorTemp: {range: [154, 500]}, color: {modes: ["xy"]}}) -> ColorCTLight bundle.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sengled/_shared.hpp"
 
 namespace zhc::devices::sengled {
 namespace {
 constexpr const char* kModels_E21_N1EA[] = { "E21-N1EA" };
+constexpr ReportingSpec kMeterReports_Def_E21_N1EA[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_E21_N1EA[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_E21_N1EA{
@@ -23,6 +31,11 @@ extern const PreparedDefinition kDef_E21_N1EA{
     .to_zigbee=kTzSengledColorCTLight, .to_zigbee_count=kTzSengledColorCTLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsSengledColorCTLight, .bindings_count=kBindingsSengledColorCTLightCount,
+    .bindings_optional_count=1,
+    .reports=kMeterReports_Def_E21_N1EA,
+    .reports_count=sizeof(kMeterReports_Def_E21_N1EA)/sizeof(kMeterReports_Def_E21_N1EA[0]),
+    .config_steps=kMeterSteps_Def_E21_N1EA,
+    .config_steps_count=sizeof(kMeterSteps_Def_E21_N1EA)/sizeof(kMeterSteps_Def_E21_N1EA[0]),
 };
 
 }  // namespace zhc::devices::sengled
