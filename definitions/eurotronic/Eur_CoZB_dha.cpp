@@ -83,6 +83,10 @@ extern const PreparedDefinition kDef_CoZB_dha{
     .on_event                = nullptr,
     .bindings                = kAutoBindings,
     .bindings_count          = sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports                 = ::zhc::eurotronic::kEurotronicReports,
+    .reports_count           = sizeof(::zhc::eurotronic::kEurotronicReports) / sizeof(::zhc::eurotronic::kEurotronicReports[0]),
+    .config_steps            = ::zhc::eurotronic::kEurotronicSteps,
+    .config_steps_count      = sizeof(::zhc::eurotronic::kEurotronicSteps) / sizeof(::zhc::eurotronic::kEurotronicSteps[0]),
 };
 
 }  // namespace zhc::devices::eurotronic

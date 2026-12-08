@@ -3063,7 +3063,9 @@ void w1_t5_climate() {
               "WT-A03E thermostat (endpoint 2 = internal sensor, hold = override_active)");
         check(is_write(encode(d, "occupied_heating_setpoint", real(21.3f)), 0x0201, 0x0012, 0x29, 2150) &&
                   is_write(encode(d, "local_temperature_calibration", real(-2.5f)), 0x0201, 0x0010, 0x28, 0xE7) &&
-                  is_write(encode(d, "temperature_setpoint_hold_duration", num(65535)), 0x0201, 0x0024, 0x21, 65535),
+                  // W6-T6a fix 2: lumi.ts writes the hold duration with writeUndiv (0x03), not write (0x02).
+                  encode(d, "temperature_setpoint_hold_duration", num(65535)).frame ==
+                      std::vector<std::uint8_t>{0x10, 0x00, 0x03, 0x24, 0x00, 0x21, 0xFF, 0xFF},
               "WT-A03E thermostat writes");
         const DispatchResult v = t3_manu(d, 0x0360, 0x39, {0x00, 0x00, 0x0E, 0x42});
         const DispatchResult z = t3_manu(d, 0x0360, 0x39, {0x00, 0x00, 0x00, 0x00});

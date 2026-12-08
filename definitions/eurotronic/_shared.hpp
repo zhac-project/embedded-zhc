@@ -74,4 +74,22 @@ extern const TzConverter kTzEurotronicChildLock;
 // system_mode through hostFlags (tzLocal.eurotronic_host_flags), with the kept mirror_display / child_lock bits.
 extern const TzConverter kTzEurotronicSystemMode;
 
+// eurotronic.ts configure (SPZB0001 / COZB0001 / CoZB_dha): reporting.thermostatTemperature / PIHeatingDemand /
+// Occupied- and UnoccupiedHeatingSetpoint, currentHeatingSetpoint 0/3600/25 and hostFlags 0/3600/1 with code 0x1037
+// (so a change made on the valve corrects the kept mode / lock / mirror bits), batteryPercentageRemaining 3600/MAX/1
+// and its read.
+inline constexpr ReportingSpec kEurotronicReports[] = {
+    {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},        // localTemp
+    {1, 0x0201, 0x0008, 0x20, 0, 3600, 10, 0},        // pIHeatingDemand
+    {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},        // occupiedHeatingSetpoint
+    {1, 0x0201, 0x0014, 0x29, 0, 3600, 10, 0},        // unoccupiedHeatingSetpoint
+    {1, 0x0201, 0x4003, 0x29, 0, 3600, 25, 0x1037},   // currentHeatingSetpoint
+    {1, 0x0201, 0x4008, 0x22, 0, 3600, 1, 0x1037},    // hostFlags
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 1, 0},     // batteryPercentageRemaining
+};
+inline constexpr std::uint8_t kEurotronicReadBattery[] = { 0x21, 0x00 };
+inline constexpr ConfigStep kEurotronicSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kEurotronicReadBattery, sizeof(kEurotronicReadBattery), 0, 0},
+};
+
 }  // namespace zhc::eurotronic

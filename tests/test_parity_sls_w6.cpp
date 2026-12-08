@@ -2934,6 +2934,65 @@ void w6_t6a_eurotronic() {
         ctx.state_text = saved;
         std::snprintf(what, sizeof what, "w6_t6a eurotronic fix1: %s child_lock 1 (rule =1) → LOCK bit", m);
         bytes_are(encode(*d, "child_lock", num(1), ctx), {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x91, 0x00, 0x00}, what);
+        // Fix 2 (E-1): after the hub's own toggle (SPA Bool, rule =1) the shadow keeps "1" / "true", not "LOCK" / "ON";
+        // the next hostFlags write must keep those bits (z2m keeps its own "LOCK" / "ON" in meta.state).
+        static const EurRow kHubRows[] = {
+            {"system_mode", "heat", 0, "1", "1", nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x87, 0x00, 0x00}},
+            {"system_mode", "off", 0, "true", "true", nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0xA3, 0x00, 0x00}},
+            {"system_mode", "auto", 0, "0", "false", nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x11, 0x00, 0x00}},
+            {"system_mode", "heat", 0, "OFF", "UNLOCK", nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x05, 0x00, 0x00}},
+            {"mirror_display", "ON", 0, nullptr, "1", "heat", {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x87, 0x00, 0x00}},
+            {"child_lock", "UNLOCK", 0, "true", nullptr, "off", {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x23, 0x00, 0x00}},
+        };
+        ctx.state_text = eur_kept;
+        for (const EurRow& r : kHubRows) {
+            g_eur_row = &r;
+            std::snprintf(what, sizeof what, "w6_t6a eurotronic fix2: %s %s %s with kept mirror %s / lock %s", m, r.key, r.s,
+                          r.mirror ? r.mirror : "-", r.lock ? r.lock : "-");
+            bytes_are(encode(*d, r.key, str(r.s), ctx), r.bytes, what);
+        }
+        // Lock with a Bool (SPA toggle), the shadow then holds "1": a system_mode write keeps the lock bit.
+        static const EurRow kLocked{"child_lock", nullptr, 0, nullptr, "1", nullptr, {}};
+        g_eur_row = nullptr;
+        std::snprintf(what, sizeof what, "w6_t6a eurotronic fix2: %s child_lock Bool true → LOCK bit", m);
+        bytes_are(encode(*d, "child_lock", yes(), ctx), {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x91, 0x00, 0x00}, what);
+        g_eur_row = &kLocked;
+        std::snprintf(what, sizeof what, "w6_t6a eurotronic fix2: %s locked by Bool, then system_mode heat keeps the bit", m);
+        bytes_are(encode(*d, "system_mode", str("heat"), ctx), {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x85, 0x00, 0x00}, what);
+        static const EurRow kMirrored{"mirror_display", nullptr, 0, "1", nullptr, nullptr, {}};
+        g_eur_row = &kMirrored;
+        std::snprintf(what, sizeof what, "w6_t6a eurotronic fix2: %s mirrored by Bool, then system_mode off keeps the bit", m);
+        bytes_are(encode(*d, "system_mode", str("off"), ctx), {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x23, 0x00, 0x00}, what);
+        g_eur_row = nullptr;
+        ctx.state_text = saved;
+        // Fix 2: z2m's configure reporting (eurotronic.ts), hostFlags with code 0x1037 so a change on the valve
+        // corrects the kept bits.
+        {
+            struct { std::uint16_t c, a; std::uint8_t t; std::uint16_t mn, mx; std::uint32_t ch; std::uint16_t mfr; } kWant[] = {
+                {0x0201, 0x0000, 0x29, 0, 3600, 10, 0}, {0x0201, 0x0008, 0x20, 0, 3600, 10, 0},
+                {0x0201, 0x0012, 0x29, 0, 3600, 10, 0}, {0x0201, 0x0014, 0x29, 0, 3600, 10, 0},
+                {0x0201, 0x4003, 0x29, 0, 3600, 25, 0x1037}, {0x0201, 0x4008, 0x22, 0, 3600, 1, 0x1037},
+                {0x0001, 0x0021, 0x20, 3600, 65000, 1, 0}};
+            bool all = d->reports_count == sizeof(kWant) / sizeof(kWant[0]);
+            for (const auto& w : kWant) {
+                bool hit = false;
+                for (std::size_t i = 0; i < d->reports_count; ++i) {
+                    const ReportingSpec& r = d->reports[i];
+                    hit |= r.endpoint == 1 && r.cluster_id == w.c && r.attr_id == w.a && r.attr_type == w.t &&
+                           r.min_interval == w.mn && r.max_interval == w.mx && r.reportable_change == w.ch &&
+                           r.manufacturer_code == w.mfr;
+                }
+                all &= hit;
+            }
+            bool read = false;
+            for (std::size_t i = 0; i < d->config_steps_count; ++i) {
+                const ConfigStep& s = d->config_steps[i];
+                read |= s.op == ConfigStepOp::Read && s.cluster_id == 0x0001 && s.payload_len == 2 && s.payload[0] == 0x21 &&
+                        s.payload[1] == 0x00;
+            }
+            std::snprintf(what, sizeof what, "w6_t6a eurotronic fix2: %s reporting + battery read = z2m's configure", m);
+            check(all && read, what);
+        }
         const Expose* e = find_expose(*d, "local_temperature_calibration");
         std::snprintf(what, sizeof what, "w6_t6a eurotronic: %s local_temperature_calibration exposed (n, 3)", m);
         check(e && e->type == ExposeType::Numeric && e->access == Access::StateSet, what);
@@ -3217,6 +3276,17 @@ void w6_t6a2_lidl() {
     bytes_are(encode(*d, "system_mode", str("heat"), ctx), tuya_frame({2, 0x04, 0x00, 0x01, 1, 16, 0x02, 0x00, 0x04, 0, 0, 0, 41}),
               "w6_t6a2 lidl: system_mode heat with kept setpoint 20.5 → 41");
     ctx.state_text = saved;
+    // W6-T6a fix 2: a day schedule write is DP 109+day, Raw, 18 bytes (day + 9 temperatures + 8 times) — a 27-byte
+    // frame that fits a 27-byte buffer exactly and is refused by a 26-byte one (never written past).
+    {
+        std::uint8_t buf[27] = {};
+        const TzDispatchResult w = dispatch_to_zigbee(*d, "monday", str("{\"monday_temp_1\":20}"), ctx, std::span<std::uint8_t>(buf, 27));
+        check(w.ok && w.frame_size == 27 && buf[5] == 109 && buf[8] == 18 && buf[9] == 1,
+              "w6_t6a fix2 lidl: day schedule write = 27-byte frame, DP payload 18 bytes");
+        std::uint8_t small[26] = {};
+        check(!dispatch_to_zigbee(*d, "monday", str("{\"monday_temp_1\":20}"), ctx, std::span<std::uint8_t>(small, 26)).ok,
+              "w6_t6a fix2 lidl: day schedule write refused in a 26-byte buffer");
+    }
     // Fix 1 (I-1): heat / manual send the last real setpoint the valve reported — z2m's globalStore keeps dp16 only in
     // 1..59, so boost (60) and off (0) never replace it; with nothing reported, z2m's 43.
     {
@@ -3302,6 +3372,13 @@ void w6_t6a2_hive() {
               encode(*wt, "temperature_setpoint_hold_duration", num(65535), ctx).r.ok &&
               !encode(*wt, "temperature_setpoint_hold_duration", num(65536), ctx).r.ok,
           "w6_t6a2 fix1: UT-A01E hold_duration max 1440, WT-A03E 0..65535 (z2m)");
+    // W6-T6a fix 2 (N-2): lumi.ts holdDurationConverter writes with writeUndiv (0x03) and throws on a non-integer.
+    if (wt) {
+        bytes_are(encode(*wt, "temperature_setpoint_hold_duration", num(30), ctx), {0x10, 0x00, 0x03, 0x24, 0x00, 0x21, 0x1E, 0x00},
+                  "w6_t6a fix2: WT-A03E hold_duration 30 → writeUndiv 0x03");
+        check(!encode(*wt, "temperature_setpoint_hold_duration", real(30.5f), ctx).r.ok,
+              "w6_t6a fix2: WT-A03E hold_duration 30.5 refused (z2m: integer only)");
+    }
 }
 
 }  // namespace

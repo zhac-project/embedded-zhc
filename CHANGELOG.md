@@ -64,7 +64,8 @@ across the ZHAC platform.
   (water also emergency_heating), `running_state_*`, `temperature_setpoint_hold_*` and `…_hold_duration_*` (were one
   `current_heating_setpoint` / `local_temperature` / `system_mode` switch / `running_state`). Rules need the new names;
   reconfigure to apply z2m's binds and reporting on both endpoints. Fix 1: `temperature_setpoint_hold_duration_*`
-  above 1440 minutes is refused, as z2m refuses it (also on Aqara UT-A01E; WT-A03E keeps 0–65535 as z2m).
+  above 1440 minutes is refused, as z2m refuses it (also on Aqara UT-A01E; WT-A03E keeps 0–65535 as z2m, sent
+  as z2m's undivided write, whole minutes only).
 - **Onokom AC adapters (AUX / DK / GR / HR / HS / HT / MD / ME / TCL) as z2m** (W6-T6a2). Every z2m setting and
   reading: `ac_connected`, `state`, `current_temperature`, `target_temperature` (were `local_temperature` /
   `current_heating_setpoint`), `system_mode` (off / auto / cool / heat / fan_only / dry, was a switch) and `mode`,
@@ -117,6 +118,9 @@ across the ZHAC platform.
   heating (it went to the standard mode attribute the valve may ignore); `current_heating_setpoint` to the valve's
   immediate setpoint 0x4003 (it landed on the schedule setpoint); `occupied_heating_setpoint` rounded to half a
   degree (21.3 → 21.5).
+  Fix 2: a lock or mirror set from the hub (switch toggle, rule `=1`) is kept through the next mode change (it was
+  dropped: the valve silently unlocked); the valves now report their host flags, current setpoint, temperatures,
+  heating demand and battery as z2m configures them, so a change made on the valve is picked up (reconfigure).
 - **Bosch thermostats BTH-RA / BTH-RM / BTH-RM230Z as z2m** (W6-T6a). `occupied_heating_setpoint` replaces
   `current_heating_setpoint` (RM / RM230Z also `occupied_cooling_setpoint`), `system_mode` words, plus
   `local_temperature_calibration`, `running_state`, `setpoint_change_source`, `error_state` ("ok" / "E01 - E03"),

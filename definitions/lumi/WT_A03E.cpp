@@ -307,10 +307,21 @@ constexpr TzConverter kTzPresetTemperatures[] = {
     preset_temperature_tz(kPresetTable[4].key),
 };
 
-// lumi.ts holdDurationConverter: an integer 0..65535 written by attribute ID (herdsman skips the cluster's 1440 max
-// that the generic tz.thermostat_temperature_setpoint_hold_duration enforces).
+// lumi.ts holdDurationConverter: an integer 0..65535 (a fraction throws) written by attribute ID with writeUndiv
+// (0x03; herdsman skips the cluster's 1440 max that the generic tz.thermostat_temperature_setpoint_hold_duration
+// enforces). The write frame is built as a plain write, then its command byte becomes writeUndiv.
 constexpr ::zhc::generic::ZclWriteSpec kSpecHoldDuration{"temperature_setpoint_hold_duration", 0x0024, 0x21, 0, nullptr, 0};
-constexpr TzConverter kTzHoldDuration = ::zhc::generic::type_range_write_tz("hvacThermostat", 0x0201, &kSpecHoldDuration);
+bool tz_hold_duration(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
+                      RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    if (in.type == ValueType::Float && in.f != std::floor(in.f)) return false;
+    if (!::zhc::generic::tz_type_range_write(key, in, self, def, ctx, out, n) || n < 3) return false;
+    out[2] = 0x03;   // [fc 0x10, tsn, cmd]: writeAttributes → writeAttributesUndivided
+    return true;
+}
+constexpr TzConverter kTzHoldDuration{.key = "temperature_setpoint_hold_duration", .cluster = "hvacThermostat",
+                                      .cluster_id = 0x0201, .command_id = 0x03, .fn = tz_hold_duration,
+                                      .user_config = &kSpecHoldDuration};
 
 const FzConverter* const kFz[] = {
     &kFzW600Thermostat,

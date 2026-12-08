@@ -101,8 +101,14 @@ std::uint32_t compose_host_flags(RuntimeContext& ctx, const char* key, const Val
     }
     auto is = [&](const char* k, const char* want) {
         if (std::strcmp(key, k) != 0) {
-            const char* const labels[] = {want};
-            return ctx.state_index(k, labels, sizeof(labels) / sizeof(labels[0])) == 0;
+            // The kept text is the word z2m keeps ("LOCK" / "ON"), or what the hub's shadow holds after its own Bool /
+            // rule `=1` write ("1" / "true"); every other text ("0", "false", "UNLOCK", "OFF", none) leaves the bit off.
+            if (std::strcmp(k, "system_mode") == 0) {
+                const char* const labels[] = {want};
+                return ctx.state_index(k, labels, sizeof(labels) / sizeof(labels[0])) == 0;
+            }
+            const char* const labels[] = {want, "1", "true", "ON", "LOCK"};
+            return ctx.state_index(k, labels, sizeof(labels) / sizeof(labels[0])) >= 0;
         }
         if (in.type == ValueType::StringRef) return in.str && std::strcmp(in.str, want) == 0;
         std::uint32_t scalar = 0;
