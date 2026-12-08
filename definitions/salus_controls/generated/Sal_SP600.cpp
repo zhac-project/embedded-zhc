@@ -24,9 +24,10 @@ constexpr ReportingSpec kMeterReports_Def_SP600[] = {
     ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
     ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
-constexpr ConfigStep kMeterSteps_Def_SP600[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+// No multiplier / divisor read (W6-T3b fix 1): z2m's fzLocal.SP600_power ignores the pair on dateCode 20160120
+// units ("divisor/multiplier is not according to ZCL": power raw W, energy Wh / 1000) and scales by it otherwise.
+// The library has no device date code, so the pair is not read and the generic decoder publishes as before
+// this round (a pair the device reports itself still scales it). Deferred: date-code-gated decode.
 }  // namespace
 
 
@@ -58,8 +59,6 @@ extern const PreparedDefinition kDef_SP600{
 .bindings_optional_count=1,
 .reports=kMeterReports_Def_SP600,
 .reports_count=sizeof(kMeterReports_Def_SP600)/sizeof(kMeterReports_Def_SP600[0]),
-.config_steps=kMeterSteps_Def_SP600,
-.config_steps_count=sizeof(kMeterSteps_Def_SP600)/sizeof(kMeterSteps_Def_SP600[0]),
 };
 
 }  // namespace zhc::devices::salus_controls

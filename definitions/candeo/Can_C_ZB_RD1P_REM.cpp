@@ -32,6 +32,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 
 constexpr ::zhc::EndpointLabel kEndpoints_C_ZB_RD1P_REM[] = { {"l1", 1}, {"l2", 2} };
+// z2m has no deviceEndpoints here and publishes the meter keys bare (W6-T3b fix 1).
+constexpr const char* kMeterGlobal_C_ZB_RD1P_REM[] = { "power", "current", "energy" };
 
 constexpr ReportingSpec kMeterReports_Def_C_ZB_RD1P_REM[] = {
     ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 300, 10),
@@ -67,6 +69,8 @@ extern const PreparedDefinition kDef_C_ZB_RD1P_REM{
     .config_steps_count=sizeof(kMeterSteps_Def_C_ZB_RD1P_REM)/sizeof(kMeterSteps_Def_C_ZB_RD1P_REM[0]),
     .endpoint_map       = kEndpoints_C_ZB_RD1P_REM,
     .endpoint_map_count = sizeof(kEndpoints_C_ZB_RD1P_REM)/sizeof(kEndpoints_C_ZB_RD1P_REM[0]),
+    .endpoint_skip_keys = kMeterGlobal_C_ZB_RD1P_REM,
+    .endpoint_skip_keys_count = sizeof(kMeterGlobal_C_ZB_RD1P_REM)/sizeof(kMeterGlobal_C_ZB_RD1P_REM[0]),
     .fingerprints=kFp_C_ZB_RD1P_REM, .fingerprints_count=sizeof(kFp_C_ZB_RD1P_REM)/sizeof(kFp_C_ZB_RD1P_REM[0]),
 };
 

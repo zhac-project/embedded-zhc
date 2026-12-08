@@ -13,8 +13,10 @@
 // Single channel => thermostat on endpoint 3 (z2m deviceEndpoints
 // {1:1, 3:3}, thermostat endpointNames ["3"]).
 //
-// Omitted as INFRA (no generic decoder equivalent): z2m's
-// electricityMeter() power read and remote_sensing config enum.
+// The meter (z2m electricityMeter on endpoint 3: current / energy, + numeric power_apparent) decodes with the
+// generic meter decoders (W6-T3b fix 1). Its keys stay bare like the thermostat ones: z2m suffixes every key
+// with "_3" (deviceEndpoints {1, 3}); that rename belongs to the Lytko bundle (W6-T5).
+// Omitted as INFRA: remote_sensing config enum.
 // sensor_type / occupied_setback wired write-only via shared Lytko TZ.
 //
 // z2m-source: zigbee-herdsman-converters/src/devices/lytko.ts #L101Ze-SLM.
@@ -29,6 +31,10 @@ constexpr const char* kModels_L101Ze_SLM[] = { "L101Ze-SLM" };
 
 const FzConverter* const kFz_L101Ze_SLM[] = {
     &::zhc::generic::kFzThermostat,
+    // m.electricityMeter({cluster: "both", voltage: false, power: false, endpointNames: [...]}) and Lytko's
+    // numeric power_apparent (haElectricalMeasurement apparentPower, raw): the generic meter decoders (W6-T3b fix 1).
+    &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz_L101Ze_SLM[] = {
     &::zhc::generic::kTzThermostat,
@@ -44,6 +50,9 @@ constexpr Expose kExp_L101Ze_SLM[] = {
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"sensor_type", ExposeType::Enum, Access::StateSet, nullptr, "External sensor resistance kOhm", nullptr, 0},
     {"occupied_setback", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"power_apparent", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kBind_L101Ze_SLM[] = {

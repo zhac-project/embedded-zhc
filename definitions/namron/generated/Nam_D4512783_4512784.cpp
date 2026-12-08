@@ -27,6 +27,7 @@
 // derived thermostat_mode, the 900 s week_program poll, the week program
 // schedule text (cluster 0xE002) and keypad / display-unit settings.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
 #include <cstdio>
@@ -253,6 +254,8 @@ constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, kClusterThermostat, 0x00, 0, kReadStd, sizeof(kReadStd), 0 },
     { ConfigStepOp::Read, 1, kClusterThermostat, 0x00, 0, kReadCustom1, sizeof(kReadCustom1), 0 },
     { ConfigStepOp::Read, 1, kClusterThermostat, 0x00, 0, kReadCustom2, sizeof(kReadCustom2), 0 },
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
 };
 
 constexpr WhiteLabel kWhiteLabels_D4512783_4512784[] = {

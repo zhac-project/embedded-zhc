@@ -81,6 +81,24 @@ across the ZHAC platform.
   and moveToLevelWithOnOff brightness ones; Tuya datapoint dimmers, moveToLevel lights and vendor writers keep
   one frame per key (as z2m does for them). A brightness alone is unchanged.
 
+- **Energy meters: review fixes** (W6-T3b fix round 1).
+  - OWON SLC611: energy and power scale by the device's own seMetering pair again (z2m reads it after saving 1/1,
+    which replaces the saved pair); batch 2 had pinned 1/1 — **energy was ×1000 too high on units answering
+    divisor 1000**. Energy reporting change back to z2m's 0.1 kWh.
+  - Shelly 1PM Gen 4 (model id `1PM`) is now z2m's white label S4SW-001P16EU of the 1PM Mini Gen 4 definition
+    (S4SW-001P8EU): voltage, current, AC frequency, produced energy and the meter reporting it lacked
+    (**re-interview**; the separate S4SW-001P16EU definition is gone).
+  - Namron 4566700 / 4566701 (ZHAC 4512782) and 4566702 (ZHAC 4512783/4512784): z2m's meter reporting / pair reads;
+    the dimmer also decodes haElectricalMeasurement power.
+  - Lytko L101Ze-SLM / L101Ze-DLM decode their meters (current / energy / apparent power; DLM per channel `_3` /
+    `_4`; SLM keys stay bare like its thermostat keys until the Lytko endpoint rename).
+  - Candeo C-ZB-RD1P-DPM / -REM publish `power` / `current` / `energy` (were `_l1` / `_l2`, which their exposes never
+    showed).
+  - Salus SP600: no longer reads the multiplier / divisor at configure (z2m ignores that pair on dateCode 20160120
+    units, which the hub cannot tell apart yet); values as before this round.
+  - Note for upgrades: meters whose scale changes (pinned pairs at once, generic meters after the hub's boot
+    re-read of their pair) show a one-time step in Home Assistant's long-term energy statistics.
+
 - **Energy meters: shared bundles and hand ports** (W6-T3b batch 4). AduroSmart 81848 / 81853, 81883 (ZHAC 81949)
   and 83839 (ZHAC 81998) plugs / dimmers: z2m's pinned pairs and reporting (min 0 s, max 300 s, change 0) on every
   endpoint with haElectricalMeasurement — **power ÷10, voltage ÷100, current ÷1000 now (= z2m; raw counts before)**.

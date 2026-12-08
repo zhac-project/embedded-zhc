@@ -16,7 +16,10 @@ const FzConverter* const kFz_S4SW_001P8EU[] = {
 const TzConverter* const kTz_S4SW_001P8EU[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_S4SW_001P8EU[] = { "Mini1PM", "1PM Mini" };
+// z2m zigbeeModel ["Mini1PM", "1PM Mini", "1PM"]; "1PM" is the full-size 1PM Gen 4, z2m's white label
+// S4SW-001P16EU of this definition (W6-T3b fix 1: the separate stale S4SW-001P16EU definition is gone).
+constexpr const char* kModels_S4SW_001P8EU[] = { "Mini1PM", "1PM Mini", "1PM" };
+constexpr ::zhc::WhiteLabel kWhiteLabels_S4SW_001P8EU[] = { {"Shelly", "S4SW-001P16EU"} };
 
 constexpr ReportingSpec kMeterReports_Def_S4SW_001P8EU[] = {
     ZHC_METER_REPORTS_DEFAULT,
@@ -56,7 +59,7 @@ extern const PreparedDefinition kDef_S4SW_001P8EU{
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="S4SW-001P8EU", .vendor="Shelly",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=nullptr, .white_labels_count=0,
+    .white_labels=kWhiteLabels_S4SW_001P8EU, .white_labels_count=sizeof(kWhiteLabels_S4SW_001P8EU)/sizeof(kWhiteLabels_S4SW_001P8EU[0]),
     .from_zigbee=kFz_S4SW_001P8EU, .from_zigbee_count=sizeof(kFz_S4SW_001P8EU)/sizeof(kFz_S4SW_001P8EU[0]),
     .to_zigbee=kTz_S4SW_001P8EU, .to_zigbee_count=sizeof(kTz_S4SW_001P8EU)/sizeof(kTz_S4SW_001P8EU[0]),
     .configure=nullptr, .on_event=nullptr,

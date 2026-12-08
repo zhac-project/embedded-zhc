@@ -1742,6 +1742,32 @@ void w6_t4_actions() {
     }
 }
 
+// W6-T3b fix round 1: Lytko L101Ze meters decode (z2m electricityMeter, cluster "both", endpointNames 3 / 4);
+// Candeo C-ZB-RD1P-DPM / REM publish the meter keys bare as z2m (no deviceEndpoints there).
+void w6_t3b_fix1() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* dlm = named("L101Ze-DLM");
+    const PreparedDefinition* slm = named("L101Ze-SLM");
+    const PreparedDefinition* dpm = named("C-ZB-RD1P-DPM");
+    const PreparedDefinition* rem = named("C-ZB-RD1P-REM");
+    if (!dlm || !slm || !dpm || !rem) { check(false, "w6_t3b fix1: defs registered"); return; }
+    check(r_num(dispatch_zcl(*dlm, 0x0B04, 3, report(0x0508, 0x21, {0x96, 0x00}), ctx), "current_3", 150),
+          "w6_t3b fix1: L101Ze-DLM rmsCurrent EP3 → current_3");
+    check(r_num(dispatch_zcl(*dlm, 0x0702, 4, report(0x0000, 0x25, {0x10, 0, 0, 0, 0, 0}), ctx), "energy_4", 16),
+          "w6_t3b fix1: L101Ze-DLM currentSummDelivered EP4 → energy_4");
+    check(r_num(dispatch_zcl(*slm, 0x0B04, 3, report(0x0508, 0x21, {0x96, 0x00}), ctx), "current", 150),
+          "w6_t3b fix1: L101Ze-SLM rmsCurrent EP3 → current");
+    for (const char* k : {"current_3", "current_4", "energy_3", "energy_4", "power_apparent_3", "power_apparent_4"})
+        check(find_expose(*dlm, k) != nullptr, "w6_t3b fix1: L101Ze-DLM meter exposes");
+    for (const char* k : {"current", "energy", "power_apparent"})
+        check(find_expose(*slm, k) != nullptr, "w6_t3b fix1: L101Ze-SLM meter exposes");
+    check(r_num(dispatch_zcl(*dpm, 0x0B04, 1, report(0x050B, 0x29, {0x2C, 0x01}), ctx), "power", 300),
+          "w6_t3b fix1: C-ZB-RD1P-DPM activePower → power (not power_l1)");
+    check(r_num(dispatch_zcl(*rem, 0x0702, 1, report(0x0000, 0x25, {0x10, 0, 0, 0, 0, 0}), ctx), "energy", 16),
+          "w6_t3b fix1: C-ZB-RD1P-REM energy → energy (not energy_l1)");
+    check(named("S4SW-001P16EU") == nullptr, "w6_t3b fix1: no separate S4SW-001P16EU (z2m white label of S4SW-001P8EU)");
+}
+
 }  // namespace
 
 int main() {
@@ -1767,6 +1793,7 @@ int main() {
     w6_t3_zyct202();
     w6_t3_meter_extras();
     w6_t3b_meter_configure();
+    w6_t3b_fix1();
     w6_t2b_light_onoff_brightness();
     w6_t4_locks();
     w6_t4_ias_wd();

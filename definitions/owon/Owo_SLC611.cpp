@@ -26,7 +26,9 @@
 namespace zhc::devices::owon {
 namespace {
 
-constexpr ::zhc::generic::MeterPin kMeterPinRows_SLC611[] = { {0x0603, 1, 1000, 0}, {0x0601, 1, 10, 0}, {0x0302, 1, 1, 0} };
+// z2m saves power {divisor 1, multiplier 1} on seMetering, then the energy property reads the device's pair, which
+// replaces it in herdsman's cache (controller.ts:1111): seMetering scales by the device's pair (W6-T3b fix 1).
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SLC611[] = { {0x0603, 1, 1000, 0}, {0x0601, 1, 10, 0} };
 constexpr ::zhc::generic::MeterPins kMeterPins_SLC611{kMeterPinRows_SLC611, sizeof(kMeterPinRows_SLC611) / sizeof(kMeterPinRows_SLC611[0])};
 constexpr FzConverter kFzMeteringPinned_SLC611 = ::zhc::generic::metering_fz(&kMeterPins_SLC611);
 constexpr FzConverter kFzElectricalPinned_SLC611 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SLC611);
@@ -63,7 +65,7 @@ constexpr ReportingSpec kMeterReports_Def_SLC611[] = {
     ZHC_METER_REPORT(0x0B04, 0x0510, 0x28, 10, 65000, 10),
     ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 50),
     ZHC_METER_REPORT(0x0702, 0x0400, 0x2A, 10, 65000, 0),
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 0),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
 constexpr ConfigStep kMeterSteps_Def_SLC611[] = {
     ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),

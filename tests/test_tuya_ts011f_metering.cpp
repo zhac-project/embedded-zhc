@@ -271,14 +271,18 @@ int main() {
     assert(kDefTS011F_okaz9tjs.meter_poll == kBoth);
     assert(kDefTS011F.meter_poll == 0);
     // Opt-in only: in the Tuya registry (generated defs included) exactly
-    // the definitions z2m gives electricityMeasurementPoll poll — TS011F
-    // _TZ3000_okaz9tjs, TS011F_4, TS011F_din_smart_relay_polling and the
-    // TS0001_power variant (tuya.ts; W5-T4 batch D / F, W5-T5 batch C).
+    // the definitions z2m gives tuya.modernExtend.electricityMeasurementPoll
+    // poll (tuya.ts v26.139.0, every user grepped): TS0001_power, TS0121_plug
+    // (ZHAC "TS0121"), TS011F_plug_3 (+ its _TZ3000_okaz9tjs fingerprint, ZHAC
+    // "TS011F" okaz9tjs def), TS011F_din_smart_relay_polling and TS011F_4
+    // (W5-T4 batch D / F, W5-T5 batch C, W6-T3 batch B1).
     std::vector<std::string> polled;
     for (const auto* d : tuya_reg())
         if (d && d->meter_poll) polled.emplace_back(d->model);
     std::sort(polled.begin(), polled.end());
-    const std::vector<std::string> want{"TS0001_power", "TS011F", "TS011F_4", "TS011F_din_smart_relay_polling"};
+    std::vector<std::string> want{"TS0001_power", "TS0121", "TS011F", "TS011F_4", "TS011F_din_smart_relay_polling",
+                                  "TS011F_plug_3"};
+    std::sort(want.begin(), want.end());
     assert(polled == want);
 
     check_read_response_decode();

@@ -14,8 +14,8 @@
 // builders. Two-entry endpoint_map drives `<key>_3` / `<key>_4` key
 // suffixing in dispatch, so the exposes carry the matching suffixes.
 //
-// Omitted as INFRA (no generic decoder equivalent): electricityMeter()
-// power read + remote_sensing config enum. sensor_type / occupied_setback
+// The meters (electricityMeter on endpoints 3 / 4 + numeric power_apparent) decode with the generic meter
+// decoders (W6-T3b fix 1). Omitted as INFRA: remote_sensing config enum. sensor_type / occupied_setback
 // wired write-only via the shared Lytko TZ encoders.
 //
 // z2m-source: zigbee-herdsman-converters/src/devices/lytko.ts #L101Ze-DLM.
@@ -30,6 +30,10 @@ constexpr const char* kModels_L101Ze_DLM[] = { "L101Ze-DLM" };
 
 const FzConverter* const kFz_L101Ze_DLM[] = {
     &::zhc::generic::kFzThermostat,
+    // m.electricityMeter({cluster: "both", voltage: false, power: false, endpointNames: [...]}) and Lytko's
+    // numeric power_apparent (haElectricalMeasurement apparentPower, raw): the generic meter decoders (W6-T3b fix 1).
+    &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz_L101Ze_DLM[] = {
     &::zhc::generic::kTzThermostat,
@@ -50,6 +54,12 @@ constexpr Expose kExp_L101Ze_DLM[] = {
     {"local_temperature_calibration_4", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"sensor_type", ExposeType::Enum, Access::StateSet, nullptr, "External sensor resistance kOhm", nullptr, 0},
     {"occupied_setback", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"current_3", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"current_4", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"energy_3", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"energy_4", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"power_apparent_3", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
+    {"power_apparent_4", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kBind_L101Ze_DLM[] = {

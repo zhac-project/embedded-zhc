@@ -9,7 +9,6 @@ namespace zhc::devices::shelly {
 extern const PreparedDefinition kDef_S4DM_0A101WWL;
 extern const PreparedDefinition kDef_S4PL_00116US;
 extern const PreparedDefinition kDef_S4PL_00416EU;
-extern const PreparedDefinition kDef_S4SW_001P16EU;
 extern const PreparedDefinition kDef_S4SW_001P8EU;
 extern const PreparedDefinition kDef_S4SW_001X16EU;
 extern const PreparedDefinition kDef_S4SW_001X8EU;
@@ -38,7 +37,6 @@ const PreparedDefinition* const kShellyRegistry[] = {
     &kDef_S4DM_0A101WWL,
     &kDef_S4PL_00116US,
     &kDef_S4PL_00416EU,
-    &kDef_S4SW_001P16EU,
     &kDef_S4SW_001P8EU,
     &kDef_S4SW_001X16EU,
     &kDef_S4SW_001X8EU,
