@@ -97,6 +97,9 @@ int main() {
     for (const auto& vendor : regs) {
         for (const PreparedDefinition* d : vendor) {
             if (!d) continue;
+            // MIR-SR100 has z2m's own warning converter (multir.ts tzsr100Local: strobe off by default, a strobe
+            // duty cycle, strobe level high), pinned in test_parity_sls_w5 (W5-T1 batch D), not the library's.
+            if (d->model && std::strcmp(d->model, "MIR-SR100") == 0) continue;
             const Bytes start = start_warning(*d, boolean(true));
             if (start.empty()) continue;
             ++sirens;

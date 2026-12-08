@@ -1124,15 +1124,7 @@ void w5_t1_batch_f() {
 
     // SONOFF TRV-ZBT.
     const PreparedDefinition& trv = def_for("TRV-ZBT", "SONOFF");
-    check(all_exposed(trv, {{"occupied_heating_setpoint", SS}, {"local_temperature", S},
-        {"local_temperature_calibration", SS}, {"system_mode", SS}, {"running_state", S}, {"battery", S},
-        {"fault_status", S}, {"screen_direction", SS}, {"child_lock", SS}, {"open_window", SS},
-        {"frost_protection_temperature", SS}, {"temperature_sensor_select", SS}, {"external_temperature_input", SS},
-        {"idle_steps", S}, {"closing_steps", S}, {"valve_opening_limit_voltage", S}, {"valve_closing_limit_voltage", S},
-        {"valve_motor_running_voltage", S}, {"heating_valve_position", SS}, {"idle_valve_position", SS},
-        {"temperature_accuracy", SS}, {"smart_temperature_control", SS}, {"low_battery_valve_state", SS},
-        {"heat_percentage_hour", S}, {"valve_travel_calibration", SS}, {"motor_travel_calibration_status", S}}),
-          "TRV-ZBT exposes (ported part)");
+    // Its exposes: w5_t1_fix1_trv (fix round 1 ported the rest but the history).
     const DispatchResult tc = dispatch(trv, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x05, 0x00, 0x02, 0x0A})
         .u8(0x0021, 0x20, 2).u8(0x0000, 0x10, 1).u16(0x6002, 0x29, 700).u8(0x600E, 0x20, 3).u16(0x6011, 0x29, 0xFFC4)
         .u8(0x6013, 0x30, 2).u8(0x601C, 0x20, 30).u8(0x6037, 0x20, 1).span());
@@ -1869,6 +1861,365 @@ void w5_t2_batch_d() {
                         {14, 0x0702, 0x0301, 0x22, 5, 3600, 1}, {14, 0x0702, 0x0302, 0x22, 5, 3600, 1}}),
           "Neptun.Smart configure");
 }
+// ── W5-T1 fix round 1 (phase B) ────────────────────────────────────
+// A frame decoded without the dispatch assert: false when the decoder refuses it.
+bool decode_only(std::uint16_t cluster, const std::vector<std::uint8_t>& bytes, DecodedMessage& msg) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = 1; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+    raw.data = std::span<const std::uint8_t>(bytes.data(), bytes.size());
+    return decode_frame(raw, {}, msg);
+}
+// The report-config types both hub encoders accept (zhac-wired-core
+// components/esp_zigbee_backend/esp_zb_zcl_frame.h change_width; zhac-components
+// components/zigbee_mgr/zcl_commands.cpp zigbee_zcl_configure_report): a row of any other type
+// fails, and a mandatory row aborts the whole configure.
+bool hub_encodes_report_type(std::uint8_t t) {
+    return t == 0x10 || (t >= 0x18 && t <= 0x1F) || t == 0x30 || t == 0x31 || (t >= 0x20 && t <= 0x2F) ||
+           t == 0x38 || t == 0x39 || t == 0x3A || (t >= 0xE0 && t <= 0xE2);
+}
+
+void w5_t1_fix1() {
+    std::printf("W5-T1 fix round 1\n");
+    // Guard: every report row in the registry has a type the hub can send.
+    unsigned bad = 0;
+    for (const PreparedDefinition* d : registries())
+        for (std::size_t i = 0; d && i < d->reports_count; ++i)
+            if (!hub_encodes_report_type(d->reports[i].attr_type)) {
+                std::printf("  %s: report 0x%04X/0x%04X type 0x%02X not hub-encodable\n", d->model,
+                            unsigned(d->reports[i].cluster_id), unsigned(d->reports[i].attr_id),
+                            unsigned(d->reports[i].attr_type));
+                ++bad;
+            }
+    check(bad == 0, "every report row type is one the hub encoders accept");
+
+    // M1: the decoder's fixed lengths for the time / id / IEEE / key types — the attribute after each decodes.
+    struct T { std::uint8_t type; std::uint8_t len; };
+    const T kTypes[] = { {0xE0, 4}, {0xE1, 4}, {0xE2, 4}, {0xE8, 2}, {0xE9, 2}, {0xEA, 4}, {0xF0, 8}, {0xF1, 16} };
+    for (const T& t : kTypes) {
+        std::vector<std::uint8_t> rep{0x18, 0x01, 0x0A, 0x00, 0x00, t.type};
+        std::vector<std::uint8_t> rsp{0x18, 0x01, 0x01, 0x00, 0x00, 0x00, t.type};
+        for (std::uint8_t i = 0; i < t.len; ++i) { rep.push_back(std::uint8_t(0x11 + i)); rsp.push_back(std::uint8_t(0x11 + i)); }
+        rep.insert(rep.end(), {0x01, 0x00, 0x20, 0x07});
+        rsp.insert(rsp.end(), {0x01, 0x00, 0x00, 0x20, 0x07});
+        DecodedMessage a{}, b{};
+        const bool ra = decode_only(0x000A, rep, a), rb = decode_only(0x000A, rsp, b);
+        const Value* va = a.payload.find("1");
+        const Value* vb = b.payload.find("1");
+        char what[64];
+        std::snprintf(what, sizeof(what), "decoder type 0x%02X is %u bytes (report + read response)", t.type, t.len);
+        check(ra && rb && va && va->type == ValueType::Uint && va->u == 7 && vb && vb->type == ValueType::Uint &&
+              vb->u == 7, what);
+    }
+    {
+        std::vector<std::uint8_t> cut{0x18, 0x01, 0x0A, 0x00, 0x00, 0xF1};
+        for (int i = 0; i < 10; ++i) cut.push_back(0xAA);   // 10 of the key's 16 bytes
+        DecodedMessage m{};
+        const bool r = decode_only(0x000A, cut, m);
+        check(!r || !m.payload.find("0"), "a truncated security key is not decoded");
+    }
+    {
+        DecodedMessage m{};
+        const std::vector<std::uint8_t> arr{0x18, 0x01, 0x0A, 0x00, 0x00, 0x48, 0x20, 0x02, 0x00, 0x05, 0x06,
+                                            0x01, 0x00, 0x4C, 0x02, 0x00, 0x41, 0x02, 0xAA, 0xBB, 0x10, 0x01,
+                                            0x02, 0x00, 0x20, 0x07};
+        const bool r = decode_only(0x000A, arr, m);
+        const Value* a = m.payload.find("0");
+        const Value* st = m.payload.find("1");
+        const Value* after = m.payload.find("2");
+        check(r && a && a->type == ValueType::BytesRef && a->bytes.size() == 5 && st &&
+              st->type == ValueType::BytesRef && st->bytes.size() == 8 && after && after->u == 7,
+              "decoder array / structure lengths");
+        DecodedMessage c{};
+        const std::vector<std::uint8_t> cut{0x18, 0x01, 0x0A, 0x00, 0x00, 0x48, 0x20, 0x05, 0x00, 0x01};
+        check(!decode_only(0x000A, cut, c) || !c.payload.find("0"), "a truncated array is not decoded");
+    }
+    // The battery decoder no longer reads batteryAlarmMask (0x0035) as the alarm state.
+    const PreparedDefinition& rt = def_for("Router-ZG-807Z-SlD", "Slacky-DIY");
+    check(!r_has(dispatch(rt, 0x0001, 1, Report().u8(0x0035, 0x18, 0x01).span()), "battery_low"),
+          "batteryAlarmMask 0x0035 is not battery_low");
+
+    // M2: Heiman bits z2m does not name publish "normal".
+    const PreparedDefinition& s1 = def_for("S1-M", "HEIMAN");
+    const DispatchResult hu = dispatch(s1, 0xFC90, 1, Report(0x120B).u16(0x0002, 0x21, 0x0010).u16(0x0009, 0x19, 0x0040).span());
+    check(r_str(hu, "fault_state", "normal") && r_str(hu, "muted", "normal"), "Heiman unknown bits -> normal");
+}
+
+// W5-T1 fix round 1 (phase B) — I4: SONOFF TRV-ZBT and Aqara FP400 private protocols.
+struct Kept { const char* key; const char* text; };
+std::vector<Kept> g_kept;
+bool kept_text(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    for (const Kept& k : g_kept)
+        if (std::strcmp(k.key, key) == 0) { std::snprintf(out, cap, "%s", k.text); return true; }
+    return false;
+}
+struct Sent { std::uint8_t ep; std::uint16_t cluster; std::uint8_t cmd; std::vector<std::uint8_t> body;
+              std::uint16_t manu; std::uint8_t kind; };   // kind: 'c' command, 'r' read, 'b' bind, 'p' report
+std::vector<Sent> g_sent;
+bool sent_cmd(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint8_t cmd, const std::uint8_t* p,
+              std::uint8_t n, std::uint8_t) { g_sent.push_back({ep, cl, cmd, {p, p + n}, 0, 'c'}); return true; }
+bool sent_read(std::uint16_t, std::uint8_t ep, std::uint16_t cl, const std::uint8_t* ids, std::uint8_t n,
+               std::uint16_t manu) { g_sent.push_back({ep, cl, 0, {ids, ids + 2 * n}, manu, 'r'}); return true; }
+bool sent_bind(std::uint16_t, std::uint8_t ep, std::uint16_t cl) { g_sent.push_back({ep, cl, 0, {}, 0, 'b'}); return true; }
+bool sent_report(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint16_t attr, std::uint8_t type,
+                 std::uint16_t mn, std::uint16_t mx, std::uint32_t ch, std::uint16_t manu) {
+    g_sent.push_back({ep, cl, 0, {std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), type, std::uint8_t(mn & 0xFF),
+                                  std::uint8_t(mn >> 8), std::uint8_t(mx & 0xFF), std::uint8_t(mx >> 8),
+                                  std::uint8_t(ch)}, manu, 'p'});
+    return true;
+}
+RuntimeStore<4> g_fix_store;
+RuntimeContext& fix_ctx() {
+    RuntimeContext& ctx = test_ctx();
+    ctx.state_text = kept_text;
+    ctx.configure_cmd = sent_cmd;
+    ctx.configure_read = sent_read;
+    ctx.configure_bind = sent_bind;
+    ctx.configure_report = sent_report;
+    ctx.store = &g_fix_store;
+    ctx.store_get = &RuntimeStore<4>::get;
+    ctx.device_index = 1;
+    return ctx;
+}
+Encoded encode_kept(const PreparedDefinition& def, const char* key, const Value& v) {
+    Encoded e{};
+    RuntimeContext& ctx = fix_ctx();
+    std::uint8_t buf[64] = {};   // the hub's frame buffer
+    for (std::size_t i = 0; i < def.to_zigbee_count; ++i) {
+        const TzConverter* c = def.to_zigbee[i];
+        if (!c || (c->key && std::strcmp(c->key, key) != 0)) continue;
+        std::size_t n = 0;
+        if (c->fn(key, v, *c, def, ctx, std::span<std::uint8_t>(buf, sizeof(buf)), n) && n) {
+            e.ok = true; e.cluster = c->cluster_id; e.endpoint = c->endpoint;
+            e.frame.assign(buf, buf + n);
+            return e;
+        }
+    }
+    return e;
+}
+DispatchResult dispatch_kept(const PreparedDefinition& def, std::uint16_t cluster_id, std::uint8_t src_ep,
+                             const std::vector<std::uint8_t>& bytes) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster_id; raw.src_endpoint = src_ep; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+    raw.data = std::span<const std::uint8_t>(bytes.data(), bytes.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) return DispatchResult{};
+    return dispatch_from_zigbee(msg, {}, def, raw, fix_ctx());
+}
+bool frame_is(const Encoded& e, std::uint16_t cluster, std::initializer_list<std::uint8_t> want) {
+    // The whole frame with the sequence number (always 0 from the library) included.
+    return e.ok && e.cluster == cluster && e.frame.size() == want.size() && std::equal(want.begin(), want.end(), e.frame.begin());
+}
+
+void w5_t1_fix1_trv() {
+    std::printf("W5-T1 fix round 1: TRV-ZBT\n");
+    const PreparedDefinition& trv = def_for("TRV-ZBT", "SONOFF");
+    check(all_exposed(trv, {{"occupied_heating_setpoint", SS}, {"local_temperature", S},
+        {"local_temperature_calibration", SS}, {"system_mode", SS}, {"running_state", S}, {"battery", S},
+        {"fault_status", S}, {"screen_direction", SS}, {"child_lock", SS}, {"open_window", SS},
+        {"frost_protection_temperature", SS}, {"temperature_sensor_select", SS}, {"external_temperature_input", SS},
+        {"idle_steps", S}, {"closing_steps", S}, {"valve_opening_limit_voltage", S}, {"valve_closing_limit_voltage", S},
+        {"valve_motor_running_voltage", S}, {"heating_valve_position", SS}, {"idle_valve_position", SS},
+        {"temperature_accuracy", SS}, {"smart_temperature_control", SS}, {"temporary_mode_mode", SS},
+        {"temporary_mode_duration", SS}, {"temporary_mode_target_temperature", SS}, {"low_battery_valve_state", SS},
+        {"schedule_active_group", SS}, {"schedule_group_to_edit", SS}, {"weekly_schedule_sunday", SS},
+        {"weekly_schedule_monday", SS}, {"weekly_schedule_tuesday", SS}, {"weekly_schedule_wednesday", SS},
+        {"weekly_schedule_thursday", SS}, {"weekly_schedule_friday", SS}, {"weekly_schedule_saturday", SS},
+        {"remote_temperature_linkage", SS}, {"remote_setpoint_temperature", SS}, {"open_window_detected", S},
+        {"heat_percentage_hour", S}, {"valve_travel_calibration", SS}, {"motor_travel_calibration_status", S},
+        {"bluetooth_pairing", W}, {"bluetooth_pairing_status", S}}), "TRV-ZBT exposes (all but the history)");
+
+    // Temporary mode: the report with the kept state; a set writes time, temperature, mode in one frame.
+    g_kept = {};
+    const DispatchResult tm = dispatch_kept(trv, 0xFC11, 1, Report().u8(0x6014, 0x20, 1)
+        .raw(0x6015, 0x23, {0x08, 0x07, 0, 0}).u16(0x6016, 0x29, 2150).v);
+    check(r_str(tm, "temporary_mode_mode", "timer") && approx(r_float(tm, "temporary_mode_duration"), 30) &&
+          approx(r_float(tm, "temporary_mode_target_temperature"), 21.5f), "TRV-ZBT temporary mode report");
+    g_kept = {{"temporary_mode_mode", "boost"}};
+    const DispatchResult tb = dispatch_kept(trv, 0xFC11, 1, Report().raw(0x6015, 0x23, {0x20, 0x1C, 0, 0}).v);
+    check(r_str(tb, "temporary_mode_mode", "boost") && approx(r_float(tb, "temporary_mode_duration"), 120) &&
+          approx(r_float(tb, "temporary_mode_target_temperature"), 30), "TRV-ZBT boost report keeps 30 °C");
+    g_kept = {};
+    check(frame_is(encode_kept(trv, "temporary_mode_mode", str("timer")), 0xFC11,
+                   {0x10, 0, 0x02, 0x15, 0x60, 0x23, 0x2C, 0x01, 0, 0, 0x16, 0x60, 0x29, 0xB8, 0x0B, 0x14, 0x60, 0x20, 0x01}),
+          "TRV-ZBT timer: time, temperature, mode in one write");
+    g_kept = {{"temporary_mode_mode", "boost"}, {"temporary_mode_duration", "600"}};
+    check(frame_is(encode_kept(trv, "temporary_mode_target_temperature", real(22)), 0xFC11,
+                   {0x10, 0, 0x02, 0x15, 0x60, 0x23, 0x30, 0x2A, 0, 0, 0x16, 0x60, 0x29, 0xB8, 0x0B, 0x14, 0x60, 0x20, 0x00}),
+          "TRV-ZBT boost: at most 180 min, 30 °C");
+    g_kept = {};
+    check(is_write(encode_kept(trv, "temporary_mode_mode", str("disabled")), 0xFC11, 0x6014, 0x20, 0xFF) &&
+          !encode_kept(trv, "temporary_mode_duration", num(1441)).ok, "TRV-ZBT temporary mode off / range");
+
+    // Weekly schedule.
+    check(is_cmd(encode_kept(trv, "weekly_schedule_monday", str("06:00/21 00:00/18")), 0xFC11, 0x13,
+                 {0x01, 0x01, 0x00, 0x02, 0x02, 0x01, 0x00, 0x00, 0x08, 0x07, 0x68, 0x01, 0x34, 0x08}),
+          "TRV-ZBT schedule write (sorted, group 1)");
+    g_kept = {{"schedule_group_to_edit", "3"}};
+    check(is_cmd(encode_kept(trv, "weekly_schedule_sunday", str("00:00/20.5")), 0xFC11, 0x13,
+                 {0x01, 0x01, 0x02, 0x01, 0x01, 0x01, 0x00, 0x00, 0x02, 0x08}), "TRV-ZBT schedule write (group 3)");
+    g_kept = {};
+    check(!encode_kept(trv, "weekly_schedule_monday", str("01:00/20")).ok &&
+          !encode_kept(trv, "weekly_schedule_monday", str("00:00/31")).ok &&
+          !encode_kept(trv, "weekly_schedule_monday", str("00:00/20 24:00/20")).ok, "TRV-ZBT bad schedules refused");
+    check(is_cmd(encode_kept(trv, "schedule_group_to_edit", str("3")), 0xFC11, 0x13, {0x01, 0x00, 0x02}) &&
+          is_write(encode_kept(trv, "schedule_active_group", str("2")), 0xFC11, 0x601D, 0x20, 1),
+          "TRV-ZBT schedule group select / activate");
+    std::vector<std::uint8_t> rsp{0x19, 0x01, 0x13, 0x01, 0x00, 0x00, 0x02, 0x22, 0x01,
+                                  0x68, 0x01, 0x34, 0x08, 0x00, 0x00, 0x08, 0x07};
+    const DispatchResult sr = dispatch_kept(trv, 0xFC11, 1, rsp);
+    check(r_str(sr, "weekly_schedule_monday", "00:00/18 06:00/21") &&
+          r_str(sr, "weekly_schedule_friday", "00:00/18 06:00/21") && r_str(sr, "schedule_group_to_edit", "1") &&
+          !r_has(sr, "weekly_schedule_sunday"), "TRV-ZBT schedule read response");
+    g_kept = {{"schedule_group_to_edit", "2"}};
+    check(!r_has(dispatch_kept(trv, 0xFC11, 1, rsp), "weekly_schedule_monday"), "TRV-ZBT other group not mirrored");
+    g_kept = {};
+    g_sent.clear();
+    const DispatchResult ag = dispatch_kept(trv, 0xFC11, 1,
+        {0x18, 0x01, 0x01, 0x1D, 0x60, 0x00, 0x20, 0x02});   // read response weeklyScheduleActiveNum = 2
+    check(r_str(ag, "schedule_active_group", "3") && r_str(ag, "schedule_group_to_edit", "3") &&
+          g_sent.size() == 1 && g_sent[0].cmd == 0x13 && g_sent[0].body == std::vector<std::uint8_t>{0x01, 0x00, 0x02},
+          "TRV-ZBT active group read asks for its schedule");
+
+    // Remote temperature linkage + open window (ZCL arrays).
+    const DispatchResult rl = dispatch_kept(trv, 0xFC11, 1, Report().raw(0x601E, 0x48,
+        {0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x02, 0x03, 0x01, 0xD0, 0x07}).v);
+    check(r_bool(rl, "remote_temperature_linkage", true) && approx(r_float(rl, "remote_setpoint_temperature"), 20),
+          "TRV-ZBT remote linkage report");
+    check(r_bool(dispatch_kept(trv, 0xFC11, 1, Report().raw(0x6030, 0x48, {0x20, 0x03, 0x00, 0x00, 0x01, 0x01}).v),
+                 "open_window_detected", true) &&
+          !r_has(dispatch_kept(trv, 0xFC11, 1, Report().raw(0x6030, 0x48, {0x20, 0x03, 0x00, 0x01, 0x01, 0x01}).v),
+                 "open_window_detected"), "TRV-ZBT open window detected");
+    g_kept = {{"remote_setpoint_temperature", "21.5"}};
+    check(frame_is(encode_kept(trv, "remote_temperature_linkage", str("OFF")), 0xFC11,
+                   {0x10, 0, 0x02, 0x1E, 0x60, 0x48, 0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x02, 0x03, 0x00, 0x66, 0x08}),
+          "TRV-ZBT linkage OFF");
+    g_kept = {{"remote_temperature_linkage", "1"}};
+    check(frame_is(encode_kept(trv, "remote_setpoint_temperature", real(19)), 0xFC11,
+                   {0x10, 0, 0x02, 0x1E, 0x60, 0x48, 0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x02, 0x03, 0x01, 0x6C, 0x07}),
+          "TRV-ZBT remote setpoint with linkage on");
+    g_kept = {};
+    check(!encode_kept(trv, "remote_temperature_linkage", str("ON")).ok, "TRV-ZBT linkage ON needs a setpoint");
+
+    // Bluetooth pairing.
+    check(is_cmd(encode_kept(trv, "bluetooth_pairing", str("stop")), 0xFC11, 0x10, {0x03, 0x01, 0x02}) &&
+          !encode_kept(trv, "bluetooth_pairing", str("x")).ok, "TRV-ZBT bluetooth pairing");
+    check(r_str(dispatch_kept(trv, 0xFC11, 1, {0x19, 0x01, 0x10, 0x03, 0x00}), "bluetooth_pairing_status", "success") &&
+          r_str(dispatch_kept(trv, 0xFC11, 1, {0x09, 0x01, 0x10, 0x03, 0x05}), "bluetooth_pairing_status", "fail"),
+          "TRV-ZBT bluetooth pairing status");
+    check(has_read(trv, 0xFC11, {0x6014, 0x6015, 0x6016, 0x601D, 0x601E}) && has_read(trv, 0x0001, {0x0021}),
+          "TRV-ZBT configure reads");
+}
+
+void w5_t1_fix1_fp400() {
+    std::printf("W5-T1 fix round 1: FP400\n");
+    constexpr std::uint16_t L = 0x115F;
+    const PreparedDefinition& fp = def_for("lumi.models.4447_8295", "Aqara");
+#define FPZ(base, a) {base "_3", a}, {base "_4", a}, {base "_5", a}, {base "_6", a}, {base "_7", a}, {base "_8", a}, \
+    {base "_9", a}, {base "_10", a}
+    check(all_exposed(fp, {{"occupancy_1", S}, {"illuminance_2", S}, {"installation_mode", SS},
+        {"side_installation", SS}, {"installation_height", SS}, {"human_count_enabled", SS}, {"ai_high_precision", SS},
+        {"ai_adaptive_sensitivity", SS}, {"ai_entry_exit_recognition", SS}, {"ai_interference_recognition", SS},
+        {"coordinate_reverse", SS}, {"detection_direction", SS}, {"proximity_distance", SS},
+        {"presence_sensitivity", SS}, {"absence_timeout", SS}, {"installation_status", S}, {"installation_angle", S},
+        {"installation_height_min", S}, {"installation_height_max", S}, {"human_count", S}, {"activity_state", S},
+        {"minimum", S}, {"maximum", S}, {"default", S}, {"entry_exit_mask_hex", SS}, {"interference_mask_hex", SS},
+        {"edge_mask_hex", SS}, {"spatial_learning", W}, {"native_zone", W}, {"native_zone_remove", W},
+        FPZ("zone_id", S), FPZ("occupancy", S), FPZ("human_count", S), FPZ("presence_sensitivity", SS),
+        FPZ("absence_timeout", SS)}), "FP400 exposes (all but targets / native_zones / identify)");
+#undef FPZ
+    // Settings (endpoint 1 only).
+    std::vector<std::uint8_t> mask{0x41, 40};
+    for (int i = 0; i < 40; ++i) mask.push_back(std::uint8_t(i == 0 ? 0xAB : 0));
+    Report set(L);
+    set.u8(0x0000, 0x30, 2).u8(0x0023, 0x10, 1).u16(0x0004, 0x21, 2400).u8(0x0007, 0x30, 5).u8(0x002E, 0x30, 1);
+    set.v.insert(set.v.end(), {0x12, 0x00});
+    set.v.insert(set.v.end(), mask.begin(), mask.end());
+    const DispatchResult st = dispatch_kept(fp, 0xFC0A, 1, set.v);
+    check(r_str(st, "installation_mode", "ceiling") && r_bool(st, "human_count_enabled", true) &&
+          r_float(st, "installation_height") == 2400 && r_str(st, "installation_status", "top_facing_down") &&
+          r_str(st, "detection_direction", "left_right") &&
+          r_str(st, "entry_exit_mask_hex", "ab000000000000000000000000000000000000000000000000000000000000000000000000000000"),
+          "FP400 settings");
+    check(!r_has(dispatch_kept(fp, 0xFC0A, 3, Report(L).u8(0x0000, 0x30, 2).v), "installation_mode") &&
+          !r_has(dispatch_kept(fp, 0xFC0A, 3, Report(L).u8(0x0000, 0x30, 2).v), "installation_mode_3"),
+          "FP400 settings from the room only");
+    check(is_write(encode_kept(fp, "installation_mode", str("wall")), 0xFC0A, 0x0000, 0x30, 1, L) &&
+          is_write(encode_kept(fp, "ai_high_precision", str("ON")), 0xFC0A, 0x0029, 0x10, 1, L) &&
+          is_write(encode_kept(fp, "installation_height", num(2600)), 0xFC0A, 0x0004, 0x21, 2600, L) &&
+          is_write(encode_kept(fp, "presence_sensitivity", str("high")), 0x0080, 0x0000, 0x20, 2) &&
+          is_write(encode_kept(fp, "absence_timeout", num(30)), 0x0406, 0x0003, 0x21, 30), "FP400 setting writes");
+    const std::string hex = "ff" + std::string(78, '0');
+    const Encoded mw = encode_kept(fp, "edge_mask_hex", str(hex.c_str()));
+    check(mw.ok && mw.cluster == 0xFC0A && mw.endpoint == 1 && mw.frame.size() == 9 + 40 && mw.frame[0] == 0x14 &&
+          mw.frame[4] == 0x02 && mw.frame[5] == 0x14 && mw.frame[7] == 0x41 && mw.frame[8] == 40 && mw.frame[9] == 0xFF,
+          "FP400 mask write");
+    check(!encode_kept(fp, "edge_mask_hex", str("ff")).ok, "FP400 short mask refused");
+    check(frame_is(encode_kept(fp, "spatial_learning", str("start")), 0xFC0A, {0x05, 0x5F, 0x11, 0, 0x03}) &&
+          frame_is(encode_kept(fp, "native_zone_remove", num(3)), 0xFC0A, {0x05, 0x5F, 0x11, 0, 0x08, 0x03}),
+          "FP400 learning / zone remove");
+    // Diagnostics, room and zone values.
+    const DispatchResult dg = dispatch_kept(fp, 0xFC0B, 1, Report(L).u16(0x0002, 0x21, 2).v);
+    check(r_float(dg, "human_count") == 2, "FP400 room human_count");
+    check(r_str(dispatch_kept(fp, 0xFC0C, 1, Report(L).u8(0x0007, 0x30, 2).v), "activity_state", "still"),
+          "FP400 activity_state");
+    const DispatchResult zn = dispatch_kept(fp, 0xFC0B, 6, Report(L).u8(0x0001, 0x20, 2).u16(0x0002, 0x21, 1).v);
+    check(r_float(zn, "zone_id_6") == 2 && r_float(zn, "human_count_6") == 1, "FP400 zone id / people");
+    check(r_str(dispatch_kept(fp, 0x0080, 8, Report().u8(0x0000, 0x20, 1).v), "presence_sensitivity_8", "medium") &&
+          r_float(dispatch_kept(fp, 0x0406, 5, Report().u16(0x0003, 0x21, 45).v), "absence_timeout_5") == 45,
+          "FP400 zone sensitivity / timeout");
+    const DispatchResult bd = dispatch_kept(fp, 0x0406, 1, Report().raw(0x0004, 0x4C,
+        {0x03, 0x00, 0x21, 0x0A, 0x00, 0x21, 0x2C, 0x01, 0x21, 0x1E, 0x00}).v);
+    check(r_float(bd, "minimum") == 10 && r_float(bd, "maximum") == 300 && r_float(bd, "default") == 30,
+          "FP400 absence_timeout_bounds");
+    // 0x8A attribute-sync frames.
+    check(r_bool(dispatch_kept(fp, 0x0406, 4, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x00, 0x00, 0x18, 0x01}), "occupancy_4", true) &&
+          r_bool(dispatch_kept(fp, 0x0406, 1, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x00, 0x00, 0x18, 0x01}), "occupancy_1", true) &&
+          r_float(dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x02, 0x00, 0x21, 0x03, 0x00}), "human_count") == 3 &&
+          r_str(dispatch_kept(fp, 0xFC0C, 1, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x07, 0x00, 0x30, 0x01}), "activity_state", "active") &&
+          r_has(dispatch_kept(fp, 0x0400, 2, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x00, 0x00, 0x21, 0x31, 0x75}), "illuminance_2"),
+          "FP400 attribute-sync frames");
+    check(!r_has(dispatch_kept(fp, 0x0406, 4, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x00, 0x00, 0x20, 0x01}), "occupancy_4") &&
+          !r_has(dispatch_kept(fp, 0x0406, 4, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x00, 0x00, 0x18, 0x01, 0x05, 0x00, 0x20, 0x01}),
+                 "occupancy_4"), "FP400 sync frame with an unknown record ignored");
+    // Zone discovery: childEndpointList shares the reporting entries.
+    g_sent.clear();
+    dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x02, 0x00, 0x03, 0x05});
+    bool bound3 = false, rep5 = false;
+    for (const Sent& s : g_sent) {
+        bound3 |= s.kind == 'b' && s.ep == 3 && s.cluster == 0x0406;
+        rep5 |= s.kind == 'p' && s.ep == 5 && s.cluster == 0x0406 && s.body[2] == 0x18 && s.body[5] == 0x10 && s.body[6] == 0x0E;
+    }
+    check(bound3 && rep5 && g_sent.size() == 4, "FP400 zone endpoints bound and reported");
+    // Native zones: update a zone the list has, append one it has not.
+    const std::string zone = std::string("{\"zone_id\":2,\"mask_hex\":\"") + hex + "\",\"enabled\":false}";
+    const Encoded za = encode_kept(fp, "native_zone", str(zone.c_str()));
+    check(za.ok && za.frame.size() == 5 + 50 && za.frame[0] == 0x05 && za.frame[4] == 0x04 && za.frame[5] == 0x04 &&
+          za.frame[7] == 0x20 && za.frame[8] == 2 && za.frame[9] == 0x30 && za.frame[11] == 0x41 && za.frame[12] == 40 &&
+          za.frame[13] == 0xFF && za.frame[53] == 0x10 && za.frame[54] == 0, "FP400 native_zone appends a new zone");
+    std::vector<std::uint8_t> list{0x1C, 0x5F, 0x11, 0x01, 0x01, 0x10, 0x00, 0x00, 0x48, 0x4C, 0x01, 0x00,
+                                   0x04, 0x00, 0x20, 0x02, 0x30, 0x00, 0x41, 40};
+    for (int i = 0; i < 40; ++i) list.push_back(0);
+    list.insert(list.end(), {0x10, 0x01});
+    dispatch_kept(fp, 0xFC0A, 1, list);
+    const Encoded zu = encode_kept(fp, "native_zone", str(zone.c_str()));
+    check(zu.ok && zu.frame[4] == 0x06, "FP400 native_zone updates a listed zone");
+    check(!encode_kept(fp, "native_zone", str("{\"zone_id\":9,\"mask_hex\":\"00\"}")).ok, "FP400 bad zone refused");
+    g_sent.clear();
+    dispatch_kept(fp, 0xFC0A, 1, {0x1D, 0x5F, 0x11, 0x01, 0x07, 0x00});   // updateZoneResponse success
+    check(g_sent.size() == 1 && g_sent[0].kind == 'r' && g_sent[0].cluster == 0xFC0A && g_sent[0].manu == L,
+          "FP400 zone list read after a change");
+    // Configure.
+    check(configure_is(fp, {{1, 0x0406}, {2, 0x0400}},
+                       {{1, 0x0406, 0x0000, 0x18, 0, 3600, 0}, {2, 0x0400, 0x0000, 0x21, 10, 3600, 5}}) &&
+          has_read(fp, 0xFC0B, {0x0000}, L) && has_read(fp, 0xFC0B, {0x0002}, L) && has_read(fp, 0xFC0C, {0x0007}, L) &&
+          has_read(fp, 0x0080, {0x0000}), "FP400 configure");
+    bool wrote = false;
+    for (std::size_t i = 0; i < fp.config_steps_count; ++i)
+        wrote |= fp.config_steps[i].op == ConfigStepOp::Write && fp.config_steps[i].cluster_id == 0xFCC0 &&
+                 fp.config_steps[i].manu_code == L;
+    check(wrote, "FP400 pairing write 0xFCC0/0x00A0");
+}
+
 }  // namespace
 
 int main() {
@@ -1882,6 +2233,9 @@ int main() {
     w5_t1_batch_e();
     w5_t1_batch_f();
     w5_t1_batch_g();
+    w5_t1_fix1();
+    w5_t1_fix1_trv();
+    w5_t1_fix1_fp400();
     // W5-T2: 55 more.
     w5_t2_batch_a();
     w5_t2_batch_b();

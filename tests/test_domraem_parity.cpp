@@ -507,7 +507,8 @@ bool same(const char* a, const char* b) {
 void test_shared_sibling_resolution() {
     assert(same(resolve("66666",             "eWeLink"),   "SNZB-03"));                 // not SNZB-02 (sonoff.ts:9296 / :9753)
     assert(same(resolve("EcoDim-Zigbee 3.0", "EcoDim BV"), "Eco-Dim.07/Eco-Dim.10"));  // not the Eco-Dim.05 duo
-    assert(same(resolve("GL-C-007",          "GLEDOPTO"),  nullptr));                   // seven Gledopto defs, none held it
+    // W5-T1 recognised it: z2m's fingerprint pair {GL-C-007, GLEDOPTO} goes to its first candidate.
+    assert(same(resolve("GL-C-007",          "GLEDOPTO"),  "GL-C-007-1ID"));
     assert(same(resolve("GLEDOPTO",          "GLEDOPTO"),  nullptr));
 }
 

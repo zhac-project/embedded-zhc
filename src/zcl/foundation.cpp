@@ -193,6 +193,28 @@ int decode_value(std::span<const std::uint8_t> data,
         out.bytes = data.subspan(2, len);
         return 2 + len;
     }
+    // Array / set / bag (element type, count u16, elements) and structure (count u16, then a type byte and a
+    // value per field): BytesRef over the whole encoding, header included, for the converter to walk (SONOFF
+    // TRV-ZBT 0x601E / 0x6030, Aqara FP400 zone list and absence-timeout bounds). The length comes from
+    // walking the elements; a nested collection counts as one element.
+    if (type == 0x48 || type == 0x50 || type == 0x51 || type == 0x4C) {
+        const bool st = type == 0x4C;
+        const std::size_t head = st ? 2 : 3;
+        if (data.size() < head) return -1;
+        const std::uint16_t n = static_cast<std::uint16_t>(data[head - 2] | (data[head - 1] << 8));
+        std::size_t pos = head;
+        for (std::uint16_t i = 0; i < n && n != 0xFFFF; ++i) {
+            if (st && pos >= data.size()) return -1;
+            const std::uint8_t et = st ? data[pos++] : data[0];
+            Value ev{};
+            const int used = decode_value(data.subspan(pos), et, ev);
+            if (used < 0) return -1;
+            pos += static_cast<std::size_t>(used);
+        }
+        out.type  = ValueType::BytesRef;
+        out.bytes = data.subspan(0, pos);
+        return static_cast<int>(pos);
+    }
     return -1;
 }
 

@@ -59,7 +59,7 @@ bool emit_bitmap_text(const HeimanSpecificEntry& e,
         off += std::strlen(b.label);
     }
     scratch[off] = '\0';
-    Value o{}; o.type = ValueType::StringRef; o.str = scratch;
+    Value o{}; o.type = ValueType::StringRef; o.str = off ? scratch : "normal";   // z2m: no named bit -> "normal"
     out.put(e.out_key, o);
     return true;
 }

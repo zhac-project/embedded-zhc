@@ -178,13 +178,11 @@ static void test_x712a_dp_switch_surface() {
 }
 
 // ── 0-10V dimmer (VM-S02) — DP surface mirrors z2m datapoints ─────────
-// INFRA-deferred (tuyaDatapoints). Pin that the per-channel DP exposes
-// and endpoint_map are present so the UI is correct.
+// W5-T1: z2m's tuyaBase datapoints; the datapoint names the channel and every channel is endpoint 1, so the
+// keys carry their _l1 / _l2 themselves and there is no endpoint map.
 static void test_vm_s02_dp_surface() {
     const auto& def = devices::lonsonho::kDef_VM_Zigbee_S02_0_10V;
-    assert(def.endpoint_map_count == 2);
-    assert(def_has_endpoint(def, "l1"));
-    assert(def_has_endpoint(def, "l2"));
+    assert(def.endpoint_map_count == 0);
     const char* keys[] = {
         "state_l1", "brightness_l1", "min_brightness_l1", "max_brightness_l1",
         "switch_type_l1", "countdown_l1",

@@ -190,8 +190,17 @@ inline const char* cluster_name(std::uint16_t cluster_id,
                           // one label for both (same id + code); other vendors' 0xFF03 stay unlabelled
                 if (manufacturer_code == 0x1407) return "3rDualPlugSpecialcluster";
                 break;
+            // Aqara FP400 (lumi.ts fp400Clusters, code 0x115F); 0xFC0A is otherwise Yokis' (no collision known).
+            case 0xFC0A:
+                if (manufacturer_code == 0x115F) return "aqaraFp400Config";
+                return "manuSpecificYokisPilotWire";
+            case 0xFC0B:
+                if (manufacturer_code == 0x115F) return "aqaraFp400Radar";
+                break;
+            case 0xFC0C:
+                if (manufacturer_code == 0x115F) return "aqaraFp400Location";
+                break;
             // Unique-id custom clusters (no cross-vendor collision):
-            case 0xFC0A: return "manuSpecificYokisPilotWire";
             case 0xFC40: return "manuSpecificLegrandDevices2";
             case 0xFC42: return "manuSpecificSiglisZigfred";
             case 0xFC7B: return "perenioSpecific";
@@ -229,6 +238,9 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC03, "manuSpecificDevelcoAirQuality"},
     {0xFC03, "manuSpecificYandex"},
     {0xFC0A, "manuSpecificYokisPilotWire"},
+    {0xFC0A, "aqaraFp400Config"},
+    {0xFC0B, "aqaraFp400Radar"},
+    {0xFC0C, "aqaraFp400Location"},
     {0xFC40, "manuSpecificLegrandDevices2"},
     {0xFC42, "manuSpecificSiglisZigfred"},
     {0xFC7B, "perenioSpecific"},
@@ -240,6 +252,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF16, "schneiderCycleTime"},
     // Never labelled.
     {0x0017, "manuSpecificOrvibo"},
+    {0x0080, "aqaraFp400Sensitivity"},             // Aqara FP400 (no manufacturer code)
     {0x001B, "haApplianceControl"},                // Futurehome Charge (code 0x133D attributes)
     // z2m's manuSpecificTuya2 is 0xE002 (tuya.ts tuyaBase custom cluster); ZHAC's label for
     // that name is 0xE001 (z2m's Tuya3) for historical reasons. The Linptech TS0225 converter

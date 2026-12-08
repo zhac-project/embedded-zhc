@@ -178,7 +178,7 @@ void test_wsz01_action() {
     assert(!def_exposes(def, "state"));       // not a controllable switch
     assert(def.to_zigbee_count == 0);         // no TZ (button, not switch)
     assert(!def_binds(def, 0x0006));          // no phantom genOnOff bind
-    assert(def_binds(def, 0x0001));           // battery (genPowerCfg)
+    assert(!def_binds(def, 0x0001));          // W5-T1: z2m has no configure for it, so no bind
 
     auto rel = dispatch_wsz(def, 0);
     assert(rel.any_matched);
