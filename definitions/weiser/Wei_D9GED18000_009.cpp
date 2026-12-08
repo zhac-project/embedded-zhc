@@ -12,7 +12,7 @@
 // hardware; kwikset 99140-031 even lists the _W3 variants of this model).
 // 30-slot pin code count. SmartCode 10.
 // z2m-source: weiser.ts #9GED18000-009.
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/lock.hpp"
 
 namespace zhc::devices::weiser {
 namespace {
@@ -39,7 +39,7 @@ constexpr const char* kModels_D9GED18000_009[] = { "SMARTCODE_DEADBOLT_10" };
 // `lock_state`, and the operation-event `action` stream.
 static constexpr const char* kLockCmdOpts[]   = {"LOCK", "UNLOCK"};
 static constexpr const char* kLockStateOpts[] = {"not_fully_locked", "locked", "unlocked"};
-static constexpr const char* kLockActionOpts[] = {"unknown", "lock", "unlock", "lock_failure_invalid_pin_or_id", "lock_failure_invalid_schedule", "unlock_failure_invalid_pin_or_id", "unlock_failure_invalid_schedule", "one_touch_lock", "key_lock", "key_unlock", "auto_lock", "schedule_lock", "schedule_unlock", "manual_lock", "manual_unlock", "non_access_user_event"};
+static constexpr const char* kLockActionOpts[] = {"unknown", "lock", "unlock", "lock_failure_invalid_pin_or_id", "lock_failure_invalid_schedule", "unlock_failure_invalid_pin_or_id", "unlock_failure_invalid_schedule", "one_touch_lock", "key_lock", "key_unlock", "auto_lock", "schedule_lock", "schedule_unlock", "manual_lock", "manual_unlock", "non_access_user_operational_event"};
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
@@ -50,6 +50,8 @@ constexpr Expose kAutoExposes[] = {
     {"action_user", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"action_source", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"action_source_name", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeAutoRelockTime,
+    ::zhc::generic::kExposeLockSoundVolume,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

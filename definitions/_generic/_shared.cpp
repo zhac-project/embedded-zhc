@@ -20,6 +20,7 @@
 
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::alloc_str
+#include "zhc/runtime/json_text.hpp"
 #include "zhc/runtime/expose_range.hpp"   // default_numeric_range
 
 namespace zhc::generic {
@@ -4438,22 +4439,43 @@ extern const TzConverter kTzTemperatureDisplayMode = zcl_write_tz("hvacUserInter
 
 // ── fz_lock (closuresDoorLock 0x0101) ───────────────────────────────
 //
-// Emits "lock_state" from attribute 0x0000 (LockState, enum8):
-//   0 = not fully locked, 1 = locked, 2 = unlocked.
+// z2m fz.lock: lockState 0x0000 → `state` LOCK / UNLOCK (LOCK only for 1) + `lock_state`
+// (not_fully_locked / locked / unlocked; other values publish no lock_state), autoRelockTime 0x0023 →
+// `auto_relock_time`, soundVolume 0x0024 → `sound_volume` (constants.lockSoundVolume), doorState 0x0003 →
+// `door_state`.
 
 bool fz_lock(const DecodedMessage& msg,
               const FzConverter&,
               const PreparedDefinition&,
               RuntimeContext&,
               FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const Value* v = msg.payload.find("0");
-    if (!v || v->type != ValueType::Uint) return false;
-    // ZCL LockState enum8, in zigbee2mqtt's words (0xFF "undefined" is dropped).
-    const char* word = v->u == 0 ? "not_fully_locked" : v->u == 1 ? "locked" : v->u == 2 ? "unlocked" : nullptr;
-    if (!word) return false;
-    Value o{}; o.type = ValueType::StringRef; o.str = word;
-    out.put("lock_state", o);
-    return true;
+    static constexpr const char* kLockStates[] = {"not_fully_locked", "locked", "unlocked"};
+    static constexpr const char* kVolumes[] = {"silent_mode", "low_volume", "high_volume"};
+    auto word = [&](const char* key, const char* w) {
+        Value o{}; o.type = ValueType::StringRef; o.str = w;
+        out.put(key, o);
+    };
+    bool any = false;
+    if (const Value* v = msg.payload.find("0"); v && v->type == ValueType::Uint) {
+        word("state", v->u == 1 ? "LOCK" : "UNLOCK");
+        if (v->u < 3) word("lock_state", kLockStates[v->u]);
+        any = true;
+    }
+    if (const Value* v = msg.payload.find("35"); v && v->type == ValueType::Uint) {
+        out.put("auto_relock_time", *v);
+        any = true;
+    }
+    if (const Value* v = msg.payload.find("36"); v && v->type == ValueType::Uint && v->u < 3) {
+        word("sound_volume", kVolumes[v->u]);
+        any = true;
+    }
+    if (const Value* v = msg.payload.find("3"); v && v->type == ValueType::Uint) {
+        const char* d = v->u == 0 ? "open" : v->u == 1 ? "closed" : v->u == 2 ? "error_jammed"
+                      : v->u == 3 ? "error_forced_open" : v->u == 4 ? "error_unspecified"
+                      : v->u == 255 ? "undefined" : nullptr;
+        if (d) { word("door_state", d); any = true; }
+    }
+    return any;
 }
 
 extern const FzConverter kFzLock{
@@ -5295,11 +5317,12 @@ constexpr const char* kOpEventCodeLut[] = {
     "key_lock",                             "key_unlock",
     "auto_lock",                            "schedule_lock",
     "schedule_unlock",                      "manual_lock",
-    "manual_unlock",                        "non_access_user_event",
+    "manual_unlock",                        "non_access_user_operational_event",
 };
 
+// constants.lockSourceName (source 4 = fingerprint).
 constexpr const char* kLockSourceLut[] = {
-    "keypad", "rf", "manual", "rfid", "indeterminate",
+    "keypad", "rf", "manual", "rfid", "fingerprint",
 };
 
 bool fz_lock_event_common(const DecodedMessage& msg,
@@ -5313,9 +5336,11 @@ bool fz_lock_event_common(const DecodedMessage& msg,
     const std::uint16_t user_id =
         static_cast<std::uint16_t>(msg.raw_body[2]) |
         (static_cast<std::uint16_t>(msg.raw_body[3]) << 8);
-    Value a{}; a.type = ValueType::StringRef;
-    a.str = code < code_lut_n ? code_lut[code] : "unknown";
-    out.put("action", a);
+    if (code < code_lut_n) {   // z2m lookup[code]: an unknown code publishes no action
+        Value a{}; a.type = ValueType::StringRef;
+        a.str = code_lut[code];
+        out.put("action", a);
+    }
     Value u{}; u.type = ValueType::Uint; u.u = user_id;
     out.put("action_user", u);
     Value sn{}; sn.type = ValueType::Uint; sn.u = src;
@@ -5346,54 +5371,138 @@ bool fz_lock_operation_event(const DecodedMessage& msg,
         sizeof(kOpEventCodeLut)/sizeof(kOpEventCodeLut[0]), out);
 }
 
-// closuresDoorLock setPinCode (cmd 0x05) / clearPinCode (cmd 0x07).
-// Input: StringRef "<user_id>:<pin_digits>" — empty pin clears slot.
-// user_status defaults to enabled (1), user_type unrestricted (0).
+// closuresDoorLock setPinCode (cmd 0x05) / clearPinCode (cmd 0x07) = z2m tz.pincode_lock.
+// Inputs:
+//   `pin_code` object (JSON text) {user, user_type = unrestricted, user_enabled = true, pin_code}; pin_code null
+//     or absent → clearPinCode. userstatus = enabled ? 1 : 3, usertype from z2m's typeLookup, pincodevalue =
+//     pin_code.toString() (ASCII octet string).
+//   the flat features of one message (user, user_type, user_enabled, pin_code — any of them as the key, the
+//     others taken with tz_take); user and pin_code required (a flat message never clears).
+//   ZHAC's older text "<user>:<pin>" (empty pin clears), kept for rules / the SPA.
+// Not checked: z2m's user < meta.pinCodeCount (no per-definition pin count here).
+namespace {
+constexpr const char* kPinUserTypes[] = {"unrestricted", "year_day_schedule", "week_day_schedule", "master",
+                                         "non_access"};
+int pin_user_type(const char* w) {
+    for (std::size_t i = 0; i < sizeof(kPinUserTypes) / sizeof(kPinUserTypes[0]); ++i)
+        if (std::strcmp(w, kPinUserTypes[i]) == 0) return static_cast<int>(i);
+    return -1;
+}
+// A pin as text: a whole non-negative number (z2m toString()) or digits.
+bool pin_text(double d, char* buf, std::size_t cap) {
+    if (!(d >= 0) || d > 1e15 || d != std::floor(d)) return false;
+    return std::snprintf(buf, cap, "%.0f", d) > 0;
+}
+bool value_number(const Value& v, double& d) {
+    if (v.type == ValueType::Uint) d = static_cast<double>(v.u);
+    else if (v.type == ValueType::Int) d = static_cast<double>(v.i);
+    else if (v.type == ValueType::Float) d = v.f;
+    else if (v.type == ValueType::StringRef && v.str && *v.str) {
+        char* end = nullptr;
+        d = std::strtod(v.str, &end);
+        return end && *end == '\0';
+    } else return false;
+    return true;
+}
+bool pin_frame(std::uint16_t user, int status, int type, const char* pin, std::span<std::uint8_t> out,
+               std::size_t& n) {
+    const std::size_t pin_len = pin ? std::strlen(pin) : 0;
+    if (!pin) {   // clearPinCode {userid}
+        if (out.size() < 5) return false;
+        out[0] = 0x01; out[1] = 0x00; out[2] = 0x07;
+        out[3] = static_cast<std::uint8_t>(user & 0xFF);
+        out[4] = static_cast<std::uint8_t>(user >> 8);
+        n = 5; return true;
+    }
+    if (pin_len == 0 || pin_len > 32 || out.size() < 8 + pin_len) return false;
+    std::size_t p = 0;
+    out[p++] = 0x01; out[p++] = 0x00; out[p++] = 0x05;   // setPinCode
+    out[p++] = static_cast<std::uint8_t>(user & 0xFF);
+    out[p++] = static_cast<std::uint8_t>(user >> 8);
+    out[p++] = static_cast<std::uint8_t>(status);
+    out[p++] = static_cast<std::uint8_t>(type);
+    out[p++] = static_cast<std::uint8_t>(pin_len);
+    for (std::size_t i = 0; i < pin_len; ++i) out[p++] = static_cast<std::uint8_t>(pin[i]);
+    n = p; return true;
+}
+}  // namespace
+
 bool tz_lock_pin_code(std::string_view key, const Value& input,
                        const TzConverter&,
                        const PreparedDefinition&,
-                       RuntimeContext&,
+                       RuntimeContext& ctx,
                        std::span<std::uint8_t> out, std::size_t& n) {
-    if (key != "pin_code") return false;
-    if (input.type != ValueType::StringRef || !input.str) return false;
-    const char* s = input.str;
-    std::uint16_t user = 0;
-    bool have_digit = false;
-    while (*s >= '0' && *s <= '9') {
-        user = static_cast<std::uint16_t>(user * 10 + (*s - '0'));
-        ++s; have_digit = true;
+    char pin[40];
+    double d = 0;
+    // The composite as an object.
+    if (key == "pin_code" && input.type == ValueType::StringRef && input.str) {
+        const char* s = input.str;
+        while (*s == ' ') ++s;
+        if (*s == '{') {
+            JsonSpan obj, f;
+            if (!json_parse(input.str, kTextMax + 1, obj) || obj.kind() != '{') return false;
+            if (!json_member(obj, "user", f) || !json_number(f, d) || d < 0 || d > 0xFFFF || d != std::floor(d))
+                return false;
+            const auto user = static_cast<std::uint16_t>(d);
+            int type = 0;
+            char w[24];
+            if (json_member(obj, "user_type", f) && !json_is_null(f)) {
+                if (!json_string(f, w, sizeof w) || (type = pin_user_type(w)) < 0) return false;
+            }
+            bool enabled = true;
+            if (json_member(obj, "user_enabled", f) && !json_is_null(f) && !json_bool(f, enabled)) return false;
+            if (!json_member(obj, "pin_code", f) || json_is_null(f))
+                return pin_frame(user, 0, 0, nullptr, out, n);
+            if (json_number(f, d)) {
+                if (!pin_text(d, pin, sizeof pin)) return false;
+            } else if (!json_string(f, pin, sizeof pin) || !*pin) {
+                return false;
+            }
+            return pin_frame(user, enabled ? 1 : 3, type, pin, out, n);
+        }
+        // ZHAC's "<user>:<pin>" text.
+        if (const char* colon = std::strchr(s, ':')) {
+            std::uint32_t user = 0;
+            const char* q = s;
+            for (; q < colon && *q >= '0' && *q <= '9'; ++q) user = user * 10 + static_cast<std::uint32_t>(*q - '0');
+            if (q == s || q != colon || user > 0xFFFF) return false;
+            const char* p = colon + 1;
+            return pin_frame(static_cast<std::uint16_t>(user), 1, 0, *p ? p : nullptr, out, n);
+        }
     }
-    if (!have_digit || *s != ':') return false;
-    ++s;
-    const char* pin = s;
-    std::size_t pin_len = 0;
-    while (pin[pin_len] != '\0' && pin_len < 32) ++pin_len;
-    if (pin[pin_len] != '\0') return false;
-    if (pin_len == 0) {
-        if (out.size() < 5) return false;
-        out[0] = 0x01;  out[1] = 0x00;  out[2] = 0x07;  // clearPinCode
-        out[3] = static_cast<std::uint8_t>(user & 0xFF);
-        out[4] = static_cast<std::uint8_t>((user >> 8) & 0xFF);
-        n = 5; return true;
+    // The flat features of one message.
+    if (key != "pin_code" && key != "user" && key != "user_type" && key != "user_enabled") return false;
+    auto field = [&](const char* name) -> const Value* {
+        return key == name ? &input : tz_take(ctx, name);
+    };
+    const Value* u = field("user");
+    const Value* pc = field("pin_code");
+    if (!u || !pc || !value_number(*u, d) || d < 0 || d > 0xFFFF || d != std::floor(d)) return false;
+    const auto user = static_cast<std::uint16_t>(d);
+    if (pc->type == ValueType::StringRef) {
+        if (!pc->str || !*pc->str || std::strlen(pc->str) >= sizeof pin) return false;
+        for (const char* c = pc->str; *c; ++c) if (*c < '0' || *c > '9') return false;
+        std::strcpy(pin, pc->str);
+    } else if (!value_number(*pc, d) || !pin_text(d, pin, sizeof pin)) {
+        return false;
     }
-    const std::size_t total = 3 + 2 + 1 + 1 + 1 + pin_len;
-    if (out.size() < total) return false;
-    std::size_t p = 0;
-    out[p++] = 0x01;  out[p++] = 0x00;  out[p++] = 0x05;  // setPinCode
-    out[p++] = static_cast<std::uint8_t>(user & 0xFF);
-    out[p++] = static_cast<std::uint8_t>((user >> 8) & 0xFF);
-    out[p++] = 0x01;   // user_status: enabled
-    out[p++] = 0x00;   // user_type:   unrestricted
-    out[p++] = static_cast<std::uint8_t>(pin_len);
-    for (std::size_t i = 0; i < pin_len; ++i) {
-        out[p++] = static_cast<std::uint8_t>(pin[i]);
+    int type = 0;
+    if (const Value* t = field("user_type")) {
+        if (t->type != ValueType::StringRef || !t->str || (type = pin_user_type(t->str)) < 0) return false;
     }
-    n = p; return true;
+    bool enabled = true;
+    if (const Value* e = field("user_enabled")) {
+        if (e->type == ValueType::Bool) enabled = e->b;
+        else if (e->type == ValueType::Uint) enabled = e->u != 0;
+        else if (e->type == ValueType::StringRef && e->str) enabled = std::strcmp(e->str, "false") != 0;
+        else return false;
+    }
+    return pin_frame(user, enabled ? 1 : 3, type, pin, out, n);
 }
 
 // closuresDoorLock soundVolume (attr 0x0024, ENUM8). z2m lookup.
-constexpr ZclWriteLookup kLockSoundVolumeLut[] = {
-    {"silent", 0}, {"low", 1}, {"high", 2},
+constexpr ZclWriteLookup kLockSoundVolumeLut[] = {   // constants.lockSoundVolume
+    {"silent_mode", 0}, {"low_volume", 1}, {"high_volume", 2},
 };
 constexpr ZclWriteSpec kLockSoundVolumeSpec{
     "sound_volume", 0x0024, 0x30, 0,
@@ -5432,7 +5541,7 @@ extern const FzConverter kFzLockOperationEvent{
 };
 
 extern const TzConverter kTzLockPinCode{
-    .key         = "pin_code",
+    .key         = nullptr,   // pin_code, or one of its flat features (user, user_type, user_enabled)
     .cluster     = "closuresDoorLock",
     .cluster_id  = 0x0101,
     .command_id  = 0x05,

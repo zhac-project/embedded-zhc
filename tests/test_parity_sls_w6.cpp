@@ -1241,6 +1241,104 @@ void w6_t2b_light_onoff_brightness() {
     }
 }
 
+// ══ W6-T4 — device-class settings ═══════════════════════════════════
+
+bool has_report(const PreparedDefinition& d, std::uint16_t cluster, std::uint16_t attr) {
+    for (std::size_t i = 0; i < d.reports_count; ++i)
+        if (d.reports[i].cluster_id == cluster && d.reports[i].attr_id == attr) return true;
+    return false;
+}
+bool access_is(const PreparedDefinition& d, const char* name, Access a) {
+    const Expose* e = find_expose(d, name);
+    return e && e->access == a;
+}
+
+// Door locks: yale.ts lockExtend / m.lock — fz.lock, lock events, tz.pincode_lock, auto relock, sound volume.
+void w6_t4_locks() {
+    RuntimeContext& ctx = test_ctx();
+    // Every Yale lockExtend / m.lock definition: z2m's exposes and writers.
+    for (const char* m : {"YRD426NRSC", "YRL256 TS", "YRD226HA2619", "YRD256HA20BP", "YAYRD256HA2619", "YRD652HA20BP",
+                          "YMF30", "YMF40/YDM4109+/YDF40", "YRD210-HA-605", "YRL-220L", "YRD226/246 TSDB",
+                          "YRD220/YRD221", "YRD246HA20BP", "YRM476", "YRD216-HA2-619", "YRL226L TS", "YRL226 TS",
+                          "YRD410-BLE", "YRD420-BLE", "YMC420-W", "YDM60", "SOLIS01", "YRD430-BLE", "YRD450-BLE", "LIA",
+                          "YDD-D4F0-TSDB", "YDF40", "YMF40A RL", "YMI70A"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: Yale %s lock exposes", m);
+        if (!d) { check(false, what); continue; }
+        exposes_all(*d, {"state", "lock_state", "battery", "user", "user_type", "user_enabled", "pin_code", "action",
+                         "action_source_name", "action_user", "auto_relock_time", "sound_volume"}, what);
+        std::snprintf(what, sizeof what, "w6_t4: Yale %s access", m);
+        check(access_is(*d, "auto_relock_time", Access::StateSet) && access_is(*d, "sound_volume", Access::StateSet) &&
+              access_is(*d, "user", Access::Set) && access_is(*d, "action_user", Access::State), what);
+        std::snprintf(what, sizeof what, "w6_t4: Yale %s writes auto_relock_time", m);
+        check(encode(*d, "auto_relock_time", num(30), ctx).r.ok, what);
+        std::snprintf(what, sizeof what, "w6_t4: Yale %s reports battery", m);
+        check(has_report(*d, 0x0001, 0x0021), what);
+    }
+    const PreparedDefinition* y = named("YRD226/246 TSDB");
+    if (!y) return;
+    check(find_expose(*y, "battery_low") && has_report(*y, 0x0101, 0x0000), "w6_t4: lockExtend battery_low + lockState report");
+    check(!has_report(*named("YAYRD256HA2619"), 0x0101, 0x0000), "w6_t4: YAYRD256HA2619 lockExtend({}, false) — no lockState report");
+    // fz.lock: state + lock_state, auto relock, sound volume, door state.
+    auto r = dispatch_zcl(*y, 0x0101, 1, report(0x0000, 0x30, {0x01}), ctx);
+    check(r_str(r, "state", "LOCK") && r_str(r, "lock_state", "locked"), "w6_t4: lockState 1 → LOCK / locked");
+    r = dispatch_zcl(*y, 0x0101, 1, report(0x0000, 0x30, {0x02}), ctx);
+    check(r_str(r, "state", "UNLOCK") && r_str(r, "lock_state", "unlocked"), "w6_t4: lockState 2 → UNLOCK / unlocked");
+    r = dispatch_zcl(*y, 0x0101, 1, report(0x0023, 0x23, {0x1E, 0, 0, 0}), ctx);
+    check(r_uint(r, "auto_relock_time", 30), "w6_t4: autoRelockTime 30");
+    r = dispatch_zcl(*y, 0x0101, 1, report(0x0024, 0x20, {0x02}), ctx);
+    check(r_str(r, "sound_volume", "high_volume"), "w6_t4: soundVolume 2 → high_volume");
+    r = dispatch_zcl(*y, 0x0101, 1, report(0x0003, 0x30, {0x01}), ctx);
+    check(r_str(r, "door_state", "closed"), "w6_t4: doorState 1 → closed");
+    // fz.lock_operation_event: src 4 fingerprint, code 15, user 3.
+    std::vector<std::uint8_t> ev = {0x09, 0x05, 0x20, 0x04, 0x0F, 0x03, 0x00, 0x00, 0, 0, 0, 0, 0x00};
+    r = dispatch_zcl(*y, 0x0101, 1, ev, ctx);
+    check(r_str(r, "action", "non_access_user_operational_event") && r_str(r, "action_source_name", "fingerprint") &&
+          r_uint(r, "action_user", 3), "w6_t4: operation event → action / fingerprint / user 3");
+    // dontDividePercentage on YRD210-HA-605: 58 → 58 %.
+    r = dispatch_zcl(*named("YRD210-HA-605"), 0x0001, 1, report(0x0021, 0x20, {58}), ctx);
+    check(r_uint(r, "battery", 58), "w6_t4: YRD210-HA-605 battery not divided");
+    // Writers.
+    bytes_are(encode(*y, "auto_relock_time", num(30), ctx), {0x10, 0x00, 0x02, 0x23, 0x00, 0x23, 0x1E, 0, 0, 0},
+              "w6_t4: auto_relock_time 30 → closuresDoorLock 0x0023 u32");
+    bytes_are(encode(*y, "sound_volume", str("low_volume"), ctx), {0x10, 0x00, 0x02, 0x24, 0x00, 0x30, 0x01},
+              "w6_t4: sound_volume low_volume → 0x0024 enum8 1");
+    bytes_are(encode(*y, "pin_code",
+                     str("{\"user\":3,\"user_type\":\"master\",\"user_enabled\":false,\"pin_code\":1234}"), ctx),
+              {0x01, 0x00, 0x05, 0x03, 0x00, 0x03, 0x03, 0x04, '1', '2', '3', '4'},
+              "w6_t4: pin_code object → setPinCode user 3 disabled master \"1234\"");
+    bytes_are(encode(*y, "pin_code", str("{\"user\":3,\"pin_code\":null}"), ctx), {0x01, 0x00, 0x07, 0x03, 0x00},
+              "w6_t4: pin_code null → clearPinCode user 3");
+    bytes_are(encode(*y, "pin_code", str("{\"user\":7,\"pin_code\":42}"), ctx),
+              {0x01, 0x00, 0x05, 0x07, 0x00, 0x01, 0x00, 0x02, '4', '2'}, "w6_t4: pin_code defaults unrestricted / enabled");
+    auto e = with_msg(*y, "user", {{"user", num(5)}, {"pin_code", num(4321)}});
+    bytes_are(e, {0x01, 0x00, 0x05, 0x05, 0x00, 0x01, 0x00, 0x04, '4', '3', '2', '1'}, "w6_t4: flat user + pin_code → one setPinCode");
+    check(e.r.consumed & 2u, "w6_t4: pin_code consumed by user");
+    check(!with_msg(*y, "user", {{"user", num(5)}}).r.ok, "w6_t4: flat user without pin_code refused");
+    bytes_are(encode(*y, "pin_code", str("2:99"), ctx), {0x01, 0x00, 0x05, 0x02, 0x00, 0x01, 0x00, 0x02, '9', '9'},
+              "w6_t4: legacy user:pin text kept");
+    // Other lock definitions on the generic converters.
+    for (const char* m : {"9GED18000-009", "9GED21500-005", "HC-SLM-1"}) {
+        const PreparedDefinition* d = named(m);
+        check(d && find_expose(*d, "auto_relock_time") && find_expose(*d, "sound_volume") &&
+              encode(*d, "sound_volume", str("silent_mode"), ctx).r.ok && encode(*d, "auto_relock_time", num(0), ctx).r.ok,
+              "w6_t4: Weiser / Heimgard auto_relock_time + sound_volume");
+    }
+    for (const char* m : {"Nimly", "easyCodeTouch_v1"})
+        check(named(m) && access_is(*named(m), "auto_relock_time", Access::State), "w6_t4: Onesti auto_relock_time (state)");
+    const PreparedDefinition* dlm = named("DLM-300Z");
+    check(dlm && exposes_all(*dlm, {"state", "lock_state", "door_state", "action", "action_source_name", "action_user",
+                                     "user", "pin_code"}, "w6_t4: DLM-300Z exposes") &&
+          has_report(*dlm, 0x0101, 0x0003), "w6_t4: DLM-300Z exposes + doorState report");
+    if (dlm) {
+        r = dispatch_zcl(*dlm, 0x0101, 1, report(0x0003, 0x30, {0x00}), ctx);
+        check(r_str(r, "door_state", "open"), "w6_t4: DLM-300Z doorState 0 → open");
+        bytes_are(encode(*dlm, "pin_code", str("{\"user\":1,\"pin_code\":1234}"), ctx),
+                  {0x01, 0x00, 0x05, 0x01, 0x00, 0x01, 0x00, 0x04, '1', '2', '3', '4'}, "w6_t4: DLM-300Z pin_code");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -1267,6 +1365,7 @@ int main() {
     w6_t3_meter_extras();
     w6_t3b_meter_configure();
     w6_t2b_light_onoff_brightness();
+    w6_t4_locks();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

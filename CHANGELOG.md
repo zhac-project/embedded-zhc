@@ -10,6 +10,21 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Door locks: z2m's lock settings, PIN codes and events** (W6-T4 batch A). The 29 Yale locks (lockExtend / m.lock)
+  now share one bundle (`definitions/_generic/lock.hpp`): `state` LOCK / UNLOCK next to `lock_state`, `action` /
+  `action_source_name` / `action_user` from the lock's operation and programming events, `pin_code` (user, user_type,
+  user_enabled, pin_code), `auto_relock_time` (0–3600 s), `sound_volume`, `battery_low`, and z2m's reporting
+  (lockState, battery, battery alarm). Shinasystem DLM-300Z gains its events, `door_state` and PIN writer; Weiser
+  9GED18000-009 / 9GED21500-005 and Heimgard HC-SLM-1 expose auto relock and sound volume; Onesti Nimly /
+  easyCodeTouch_v1 show `auto_relock_time`. Every lock using the generic decoder now also publishes `state`,
+  `auto_relock_time`, `sound_volume` and `door_state` as z2m's fz.lock does. Changed values (z2m's words):
+  `sound_volume` silent_mode / low_volume / high_volume (was silent / low / high), action
+  `non_access_user_operational_event`, source 4 = `fingerprint`; an unknown event code publishes no `action`. A PIN is
+  set with z2m's object (`{"user":3,"pin_code":1234}`, `"pin_code":null` clears) or the flat features of one message;
+  the old `"<user>:<pin>"` text still works. Yale models with z2m's dontDividePercentage (YMF30, YMF40, YRD210,
+  YRL-220L, YRD220, YRD246, YRD216, SOLIS01, YMF40A RL, YDF40) no longer halve the battery; YDF40 binds the lock
+  cluster only, as z2m. Re-interview a paired Yale lock for the new binds / reporting.
+
 - **Lights: on/off and brightness in one command, as z2m** (W6-T2 phase B). A message carrying `state` and
   `brightness` (or `brightness_percent`) now goes out as z2m's `light_onoff_brightness` sends it: ON + level as one
   moveToLevelWithOnOff (no on-then-dim flash), OFF + level as Off alone (a fade with a transition; moveToLevelWithOnOff

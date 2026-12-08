@@ -4,7 +4,7 @@
 // Generic lock + battery + lock programming/operation events + PIN
 // code encoder + sound_volume write (landed 2026-04-28s via _generic).
 // z2m-source: heimgard_technologies.ts #HC-SLM-1.
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/lock.hpp"
 
 namespace zhc::devices::heimgard_technologies {
 namespace {
@@ -27,13 +27,14 @@ constexpr const char* kModels_HC_SLM_1[] = { "HC-SLM-1" };
 
 
 // --- hand-curated exposes/bindings (z2m parity) ---
-constexpr const char* kAutoOpts_HC_SLM_1_action[] = {"unknown", "lock", "unlock", "lock_failure_invalid_pin_or_id", "lock_failure_invalid_schedule", "unlock_failure_invalid_pin_or_id", "unlock_failure_invalid_schedule", "one_touch_lock", "key_lock", "key_unlock", "auto_lock", "schedule_lock", "schedule_unlock", "manual_lock", "manual_unlock", "non_access_user_event"};
+constexpr const char* kAutoOpts_HC_SLM_1_action[] = {"unknown", "lock", "unlock", "lock_failure_invalid_pin_or_id", "lock_failure_invalid_schedule", "unlock_failure_invalid_pin_or_id", "unlock_failure_invalid_schedule", "one_touch_lock", "key_lock", "key_unlock", "auto_lock", "schedule_lock", "schedule_unlock", "manual_lock", "manual_unlock", "non_access_user_operational_event"};
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0): action ---
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"lock_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"sound_volume", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeLockSoundVolume,
+    ::zhc::generic::kExposeAutoRelockTime,
     {"pin_code", ExposeType::String, Access::Set, nullptr, nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts_HC_SLM_1_action, 16},
     {"action_user", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},

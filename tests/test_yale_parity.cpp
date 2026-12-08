@@ -124,16 +124,18 @@ void check_lock_state(const PreparedDefinition& def) {
 
 // genPowerCfg (0x0001) attr 0x0021 batteryPercentageRemaining (u8, type
 // 0x20): half-percent units. kFzBattery emits "battery" = raw/2. This is
-// the channel that was dead on the 23 graduated defs.
-void check_battery(const PreparedDefinition& def) {
+// the channel that was dead on the 23 graduated defs. lockExtend({battery:
+// {dontDividePercentage: true}}) models (YDF40, SOLIS01, …) publish the raw
+// value (W6-T4, z2m); YDF40 binds closuresDoorLock alone (z2m).
+void check_battery(const PreparedDefinition& def, bool divided = true, bool binds_power = true) {
     assert(def_exposes(def, "battery"));
-    assert(def_binds(def, 0x0001));
+    assert(def_binds(def, 0x0001) == binds_power);
 
-    const std::uint8_t full[] = {0xC8};   // 200 half-% -> 100 %
+    const std::uint8_t full[] = {0x64};   // 100: half-% -> 50 %, undivided 100 %
     auto r = dispatch_zcl(def, 0x0001, "genPowerCfg", 1,
                           attr_report(0x0021, 0x20, full));
     assert(r.any_matched);
-    assert(u_eq(r.merged.find("battery"), 100));
+    assert(u_eq(r.merged.find("battery"), divided ? 50 : 100));
 }
 
 // kTzLock: key "state" -> closuresDoorLock (0x0101) lock (cmd 0x00) /
@@ -171,11 +173,11 @@ void test_lia_lock()  { check_lock_state(kDef_LIA); }
 // ── restored battery channel (the fix) ───────────────────────────────
 void test_yrd_batt()  { check_battery(kDef_YRD226HA2619); }
 void test_ydd_batt()  { check_battery(kDef_YDD_D4F0_TSDB); }
-void test_ydf_batt()  { check_battery(kDef_YDF40); }
+void test_ydf_batt()  { check_battery(kDef_YDF40, false, false); }
 void test_yrl_batt()  { check_battery(kDef_YRL226_TS); }
 void test_ble_batt()  { check_battery(kDef_YRD410_BLE); }
 void test_lia_batt()  { check_battery(kDef_LIA); }
-void test_solis_batt(){ check_battery(kDef_SOLIS01); }   // already-correct anchor
+void test_solis_batt(){ check_battery(kDef_SOLIS01, false); }
 
 // ── lock/unlock command encoder (regression guard) ───────────────────
 void test_yrd_tz()    { check_lock_tz(kDef_YRD226HA2619); }

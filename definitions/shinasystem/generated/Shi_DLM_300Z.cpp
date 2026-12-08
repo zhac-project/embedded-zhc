@@ -1,18 +1,28 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Shinasystem DLM-300Z — auto-generated.
+// Tier 1: Shinasystem DLM-300Z — auto-generated; W6-T4: z2m's lock converters, exposes and reporting.
 // Sihas door lock
 // z2m-source: shinasystem.ts #DLM-300Z.
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/lock.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
 const FzConverter* const kFz_DLM_300Z[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzLock,
+    &::zhc::generic::kFzLockOperationEvent,
+    &::zhc::generic::kFzLockProgrammingEvent,
 };
 const TzConverter* const kTz_DLM_300Z[] = {
     &::zhc::generic::kTzLock,
+    &::zhc::generic::kTzLockPinCode,
+};
+constexpr const char* kDoorOpenClosed[] = {"open", "closed"};
+// lockState 0 / 3600 / 0, battery 600 / 21600 / 1, doorState 0 / 1 h / 0.
+constexpr ReportingSpec kReports_DLM_300Z[] = {
+    {1, 0x0101, 0x0000, 0x30, 0, 3600, 0, 0},
+    {1, 0x0001, 0x0021, 0x20, 600, 21600, 1, 0},
+    {1, 0x0101, 0x0003, 0x30, 0, 3600, 0, 0},
 };
 constexpr const char* kModels_DLM_300Z[] = { "DLM-300Z" };
 
@@ -23,7 +33,14 @@ constexpr const char* kModels_DLM_300Z[] = { "DLM-300Z" };
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"lock_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeLockCmd,
+    ::zhc::generic::kExposeLockState,
+    {"door_state", ExposeType::Enum, Access::State, nullptr, "Door status", kDoorOpenClosed, 2},
+    ::zhc::generic::kExposeLockAction,
+    ::zhc::generic::kExposeLockActionSourceName,
+    ::zhc::generic::kExposeLockActionUser,
+    ::zhc::generic::kExposePinUser,
+    ::zhc::generic::kExposePinCode,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -43,6 +60,7 @@ extern const PreparedDefinition kDef_DLM_300Z{
     .to_zigbee=kTz_DLM_300Z, .to_zigbee_count=sizeof(kTz_DLM_300Z)/sizeof(kTz_DLM_300Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports_DLM_300Z, .reports_count=sizeof(kReports_DLM_300Z)/sizeof(kReports_DLM_300Z[0]),
 };
 
 }  // namespace zhc::devices::shinasystem
