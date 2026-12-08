@@ -977,6 +977,26 @@ extern const TzConverter kTzTpWgzbaTemporaryMode[] = {
     {"temporary_mode_target_temperature", "manuSpecificWoolley", 0xFC11, 0x11, tz_tp_temporary_mode, nullptr},
     {"temperature_sensor_select", "manuSpecificWoolley", 0xFC11, 0x02, tz_tp_remote_source, nullptr},
     {"external_temperature_input", "manuSpecificWoolley", 0xFC11, 0x02, tz_tp_remote_source, nullptr} };
+// W5-T2c: TP-WGZBA's weekly schedule (tpWgzbaWeeklySchedule / tpWgzbaReadScheduleOnConfigure) is TRV-ZBT's protocol
+// (weeklyScheduleActiveNum 0x601D, scheduleGroup 0x13, groups "1".."3", selected ?? active ?? 0), so it shares
+// these converters and the configure callback.
+extern const FzConverter kFzSonoffScheduleActive = kFzScheduleActive;
+extern const FzConverter kFzSonoffScheduleCmd = kFzScheduleCmd;
+extern const FzConverter kFzSonoffScheduleCmdC = kFzScheduleCmdC;
+#define TZ(k, fn, cmd, day) TzConverter{k, "manuSpecificWoolley", 0xFC11, cmd, fn, \
+    reinterpret_cast<const void*>(std::uintptr_t{day})}
+extern const TzConverter kTzSonoffSchedule[] = {
+    TZ("schedule_active_group", tz_schedule_group, 0x02, 0), TZ("schedule_group_to_edit", tz_schedule_group, 0x13, 0),
+    TZ("weekly_schedule_sunday", tz_weekly_schedule, 0x13, 0), TZ("weekly_schedule_monday", tz_weekly_schedule, 0x13, 1),
+    TZ("weekly_schedule_tuesday", tz_weekly_schedule, 0x13, 2),
+    TZ("weekly_schedule_wednesday", tz_weekly_schedule, 0x13, 3),
+    TZ("weekly_schedule_thursday", tz_weekly_schedule, 0x13, 4),
+    TZ("weekly_schedule_friday", tz_weekly_schedule, 0x13, 5),
+    TZ("weekly_schedule_saturday", tz_weekly_schedule, 0x13, 6) };
+#undef TZ
+bool sonoff_schedule_ask(std::uint16_t device_index, std::uint8_t ep, RuntimeContext& ctx) {
+    return cb_schedule_ask(device_index, ep, ctx);
+}
 
 extern const PreparedDefinition kDef_TRV_ZBL{
     .zigbee_models=kModelsZbl, .zigbee_models_count=sizeof(kModelsZbl)/sizeof(kModelsZbl[0]),

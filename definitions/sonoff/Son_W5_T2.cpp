@@ -55,7 +55,9 @@
 //   - NOT PORTED YET, library work left open after fix round 1 (see the W5-T2 report): MINI power_protector and
 //     local fast scenes, SWV-ZF2 irrigation plans / schedule status / rain delay / seasonal adjustment / valve
 //     alarm settings / manual defaults (composites, flattened like the others, built as ARRAY writes from the
-//     kept state), TP-WGZBA weekly schedule;
+//     kept state);
+//   - (W5-T2c) TP-WGZBA weekly schedule: TRV-ZBT's converters (Son_TRV_ZBT.cpp, the same 0x601D / 0x13 protocol);
+//     configure marks the 0x601D read whose answer asks for that group's schedule (tpWgzbaReadScheduleOnConfigure);
 //   - (fix round 2) TP-WGZBA temporary mode (setTemporaryMode 0x11 and its answer) and remote temperature source
 //     (0x601E) are ported in Son_TRV_ZBT.cpp, sharing TRV-ZBT's state rules; a duration / temperature changed while
 //     the mode is disabled is refused (z2m keeps it in state only: C10 state-only write);
@@ -81,6 +83,12 @@ extern const FzConverter kFzTpWgzbaTemporaryAnswer;
 extern const FzConverter kFzTpWgzbaTemporaryAnswerC;
 extern const FzConverter kFzTpWgzbaRemoteSource;
 extern const TzConverter kTzTpWgzbaTemporaryMode[5];
+// TP-WGZBA weekly schedule: TRV-ZBT's converters (Son_TRV_ZBT.cpp).
+extern const FzConverter kFzSonoffScheduleActive;
+extern const FzConverter kFzSonoffScheduleCmd;
+extern const FzConverter kFzSonoffScheduleCmdC;
+extern const TzConverter kTzSonoffSchedule[9];
+bool sonoff_schedule_ask(std::uint16_t device_index, std::uint8_t ep, RuntimeContext& ctx);
 namespace {
 namespace g = ::zhc::generic;
 namespace s = ::zhc::sonoff;
@@ -870,19 +878,27 @@ constexpr const char* kResetValues[] = { "reset" };
 constexpr const char* kTmpModeValues[] = { "disabled", "timer", "boost" };
 constexpr const char* kSensorSelectValues[] = { "local_temperature", "remote_temperature", "remote_source_offline" };
 const FzConverter* const kFzPanelList[] = { &g::kFzThermostatZ2m, &kFzPanel, &kFzPanelSpecial, &kFzPanelStruct,
-    &kFzSonoffTemporaryModeReport, &kFzTpWgzbaTemporaryAnswer, &kFzTpWgzbaTemporaryAnswerC, &kFzTpWgzbaRemoteSource };
+    &kFzSonoffTemporaryModeReport, &kFzTpWgzbaTemporaryAnswer, &kFzTpWgzbaTemporaryAnswerC, &kFzTpWgzbaRemoteSource,
+    &kFzSonoffScheduleActive, &kFzSonoffScheduleCmd, &kFzSonoffScheduleCmdC };
 const TzConverter* const kTzPanelList[] = {
     &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
     &kTzPanel[0], &kTzPanel[1], &kTzPanel[2], &kTzPanel[3], &kTzPanel[4], &kTzPanel[5], &kTzPanel[6], &kTzPanel[7],
     &kTzPanel[8], &kTzPanel[9], &kTzPanel[10], &kTzPanel[11], &kTzPanel[12], &kTzPanel[13], &kTzPanel[14],
     &kTzPanelStruct[0], &kTzPanelStruct[1], &kTzPanelStruct[2], &kTzPanelStruct[3], &kTzPanelStruct[4],
     &kTzTpWgzbaTemporaryMode[0], &kTzTpWgzbaTemporaryMode[1], &kTzTpWgzbaTemporaryMode[2],
-    &kTzTpWgzbaTemporaryMode[3], &kTzTpWgzbaTemporaryMode[4] };
+    &kTzTpWgzbaTemporaryMode[3], &kTzTpWgzbaTemporaryMode[4], &kTzSonoffSchedule[0], &kTzSonoffSchedule[1],
+    &kTzSonoffSchedule[2], &kTzSonoffSchedule[3], &kTzSonoffSchedule[4], &kTzSonoffSchedule[5], &kTzSonoffSchedule[6],
+    &kTzSonoffSchedule[7], &kTzSonoffSchedule[8] };
+constexpr const char* kPanelGroups[] = { "1", "2", "3" };
 constexpr const char* kPanelModes[] = { "off", "auto", "heat" };
 constexpr const char* kPanelRunning[] = { "idle", "heat" };
 constexpr const char* kRadarLevelValues[] = { "low", "medium", "high" };
 #define DEG "\xC2\xB0""C"
 #define BRIGHT(k) CFG_NUM(k, nullptr, 0, 8)
+#define PANEL_SCHED(k) {k, ExposeType::String, Access::StateSet, nullptr, \
+    "The preset heating schedule to use when the system mode is set to \"auto\". Up to 12 transitions can be " \
+    "defined per day, where a transition is expressed in the format 'HH:mm/temperature'. The first transition for " \
+    "each day must start at 00:00 and the valid temperature range is 5-30" DEG ".", nullptr, 0, ExposeCategory::Config}
 constexpr Expose kExpPanel[] = {
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, DEG, "Temperature setpoint", nullptr, 0,
      ExposeCategory::State, 5, 30, 0},
@@ -923,7 +939,16 @@ constexpr Expose kExpPanel[] = {
      "Temperature source used for control", N(kSensorSelectValues)},
     {"external_temperature_input", ExposeType::Numeric, Access::StateSet, DEG,
      "The value of an external temperature sensor", nullptr, 0, ExposeCategory::Config, 0, 100, 0},
+    // tpWgzbaWeeklySchedule (W5-T2c).
+    {"schedule_active_group", ExposeType::Enum, Access::StateSet, nullptr,
+     "The schedule group currently used in Auto mode.", N(kPanelGroups), ExposeCategory::Config},
+    {"schedule_group_to_edit", ExposeType::Enum, Access::StateSet, nullptr,
+     "Select the schedule group to view or edit.", N(kPanelGroups), ExposeCategory::Config},
+    PANEL_SCHED("weekly_schedule_sunday"), PANEL_SCHED("weekly_schedule_monday"), PANEL_SCHED("weekly_schedule_tuesday"),
+    PANEL_SCHED("weekly_schedule_wednesday"), PANEL_SCHED("weekly_schedule_thursday"),
+    PANEL_SCHED("weekly_schedule_friday"), PANEL_SCHED("weekly_schedule_saturday"),
 };
+#undef PANEL_SCHED
 #undef BRIGHT
 #undef DEG
 constexpr BindingSpec kBindPanel[] = { {1, 0x0201} };
@@ -937,6 +962,8 @@ constexpr std::uint8_t kReadPanel3[] = { A(0x6027), A(0x6028), A(0x601E), A(0x60
 #undef A
 constexpr ConfigStep kStepsPanel[] = {
     {ConfigStepOp::Read, 1, 0x0201, 0, 0, kReadCalibration, sizeof(kReadCalibration), 0, 0},
+    // tpWgzbaReadScheduleOnConfigure: the next 0x601D answer asks for that group's schedule.
+    {ConfigStepOp::Callback, 1, 0, 0, 0, nullptr, 0, 0, 0},
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel1, sizeof(kReadPanel1), 0, 0},
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel2, sizeof(kReadPanel2), 0, 0},
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel3, sizeof(kReadPanel3), 0, 0} };
@@ -1086,6 +1113,7 @@ constexpr const char* kMMiniGp[] = { "MINI-ZB1GP" };
 constexpr const char* kMSiren[] = { "SNZB-09P" };
 constexpr const char* kMPresence[] = { "SNZB-06P24" };
 constexpr const char* kMPanel[] = { "TP-WGZBA" };
+constexpr ConfigCallbackFn kCbPanel[] = { sonoff_schedule_ask };
 constexpr const char* kMValve[] = { "SWV-ZF2" };
 // One outlet: ewelink.cpp sizes detach_relay_outletN by the endpoint map; every key stays bare.
 constexpr EndpointLabel kEpMini[] = { {"l1", 1} };
@@ -1128,7 +1156,7 @@ SON_DEF(kDef_SNZB_06P24, kMPresence, "SNZB-06P24", kExpPresence, kFzPresenceList
     .config_steps_count = CNT(kStepsPresence), };
 SON_DEF(kDef_TP_WGZBA, kMPanel, "TP-WGZBA", kExpPanel, kFzPanelList, kTzPanelList)
     .bindings = kBindPanel, .bindings_count = CNT(kBindPanel), .config_steps = kStepsPanel,
-    .config_steps_count = CNT(kStepsPanel), };
+    .config_steps_count = CNT(kStepsPanel), .config_callbacks = kCbPanel, .config_callbacks_count = CNT(kCbPanel), };
 SON_DEF(kDef_SWV_ZF2, kMValve, "SWV-ZF2", kExpValve, kFzValveList, kTzValveList)
     .bindings = kBindValve, .bindings_count = CNT(kBindValve), .reports = kRepValve, .reports_count = CNT(kRepValve),
     .config_steps = kStepsValve, .config_steps_count = CNT(kStepsValve), .endpoint_map = kEpValve,

@@ -1700,7 +1700,10 @@ const Row kRowsT2C[] = {
         {"hysteresis_low", SS}, {"hysteresis_high", SS}, {"radar_do_not_disturb_period", SS},
         {"night_mode_period", SS}, {"open_window_detected", S}, {"factory_reset", W}, {"temporary_mode_mode", SS},
         {"temporary_mode_duration", SS}, {"temporary_mode_target_temperature", SS},
-        {"temperature_sensor_select", SS}, {"external_temperature_input", SS}}},
+        {"temperature_sensor_select", SS}, {"external_temperature_input", SS}, {"schedule_active_group", SS},
+        {"schedule_group_to_edit", SS}, {"weekly_schedule_sunday", SS}, {"weekly_schedule_monday", SS},
+        {"weekly_schedule_tuesday", SS}, {"weekly_schedule_wednesday", SS}, {"weekly_schedule_thursday", SS},
+        {"weekly_schedule_friday", SS}, {"weekly_schedule_saturday", SS}}},
     {"SWV-ZF2", "SONOFF", "SWV-ZF2", {{"flow", S}, {"battery", S}, {"state_1", SS}, {"state_2", SS},
         {"child_lock", SS}, {"valve_abnormal_state", S}, {"real_time_irrigation_duration_1", S},
         {"real_time_irrigation_duration_2", S}, {"real_time_irrigation_volume", S}, {"hour_irrigation_duration_1", S},
@@ -2459,6 +2462,41 @@ void w5_t2b() {
     check(!encode_kept(mini, "max_current_protect", real(12)).ok, "power_protector needs every other value kept");
     g_kept = {};
 }
+
+// W5-T2c batch 1: TP-WGZBA weekly schedule (tpWgzbaWeeklySchedule = TRV-ZBT's scheduleGroup protocol).
+void w5_t2c_panel() {
+    std::printf("W5-T2c TP-WGZBA weekly schedule\n");
+    const PreparedDefinition& panel = def_for("TP-WGZBA", "SONOFF");
+    g_kept = {{"schedule_group_to_edit", "2"}};
+    check(is_cmd(encode_kept(panel, "weekly_schedule_monday", str("06:00/22 00:00/20")), 0xFC11, 0x13,
+                 {0x01, 0x01, 0x01, 0x02, 0x02, 0x01, 0x00, 0x00, 0xD0, 0x07, 0x68, 0x01, 0x98, 0x08}) &&
+          is_cmd(encode_kept(panel, "schedule_group_to_edit", str("3")), 0xFC11, 0x13, {0x01, 0x00, 0x02}) &&
+          is_write(encode_kept(panel, "schedule_active_group", str("1")), 0xFC11, 0x601D, 0x20, 0),
+          "TP-WGZBA schedule writes");
+    g_kept = {};
+    const DispatchResult sr = dispatch_kept(panel, 0xFC11, 1, {0x19, 0x01, 0x13, 0x01, 0x00, 0x00, 0x02, 0x41, 0x01,
+                                                               0x00, 0x00, 0xD0, 0x07, 0x68, 0x01, 0x98, 0x08});
+    check(r_str(sr, "weekly_schedule_sunday", "00:00/20 06:00/22") &&
+          r_str(sr, "weekly_schedule_saturday", "00:00/20 06:00/22") && !r_has(sr, "weekly_schedule_monday"),
+          "TP-WGZBA schedule read response");
+    g_sent.clear();
+    bool marked = false;
+    for (std::size_t i = 0; i + 1 < panel.config_steps_count; ++i) {
+        const ConfigStep& c = panel.config_steps[i];
+        const ConfigStep& r = panel.config_steps[i + 1];
+        if (c.op != ConfigStepOp::Callback || r.op != ConfigStepOp::Read || !panel.config_callbacks ||
+            c.cmd_id >= panel.config_callbacks_count) continue;
+        for (std::size_t k = 0; k + 1 < r.payload_len; k += 2)
+            if (r.payload[k] == 0x1D && r.payload[k + 1] == 0x60)
+                marked = panel.config_callbacks[c.cmd_id](0, 1, fix_ctx());
+    }
+    const std::vector<std::uint8_t> active{0x18, 0x01, 0x01, 0x1D, 0x60, 0x00, 0x20, 0x01};   // group 2
+    const DispatchResult ag = dispatch_kept(panel, 0xFC11, 1, active);
+    dispatch_kept(panel, 0xFC11, 1, active);
+    check(marked && r_str(ag, "schedule_active_group", "2") && r_str(ag, "schedule_group_to_edit", "2") &&
+          g_sent.size() == 1 && g_sent[0].cmd == 0x13 && g_sent[0].body == std::vector<std::uint8_t>{0x01, 0x00, 0x01},
+          "TP-WGZBA configure reads the active group and asks for its schedule once");
+}
 }  // namespace
 
 int main() {
@@ -2483,6 +2521,7 @@ int main() {
     w5_t2_fix1();
     w5_t2_fix2();
     w5_t2b();
+    w5_t2c_panel();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;
