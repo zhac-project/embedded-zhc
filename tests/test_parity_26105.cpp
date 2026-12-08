@@ -314,7 +314,7 @@ void test_rdz101zb() {
     // does (nothing downstream scales them), and the systemMode enum number.
     check(r_celsius(r, "local_temperature", 21.5f), "local_temperature 2150 -> 21.5 °C");
     check(r_celsius(r, "current_heating_setpoint", 20.0f), "current_heating_setpoint 2000 -> 20.0 °C");
-    check(r_float(r, "system_mode", 4.f), "system_mode 4 (heat)");
+    check(r_str(r, "system_mode", "heat"), "system_mode 4 → heat (z2m fz.thermostat word)");
     check(r_str(r, "running_state", "heat"), "running_state heat");
     Report idle; idle.u16(0x0029, 0x19, 0x0000);
     r = dispatch(def, 0x0201, 1, idle.v);

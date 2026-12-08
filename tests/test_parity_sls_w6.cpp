@@ -1886,6 +1886,7 @@ void w6_t4_fix1() {
     struct M { const char* model; std::size_t values; int a; };
     const M modes[] = {
         {"U86KWF-ZPSJ", 3, 3},
+        {"AV2010/32", 2, 3},
         {"CCTFR6700", 3, 3},
         {"MEG5779", 3, 3},
         {"EKO07259", 2, 3},
@@ -1989,6 +1990,105 @@ void w6_t4_fix1() {
                    "w6_t4 fix: strobe_duty_cycle above 10 refused");
 }
 
+// ── W6-T4 fix round 2 (re-review of fix round 1) ──────────────────────
+// SR-ZG9093TRV away mode (z2m sunricher.extend.thermostatCurrentHeatingSetpoint): the device's kept
+// away_or_boost_mode, as the hub keeps it (ctx.state_text).
+bool sr_state_away(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (std::strcmp(key, "away_or_boost_mode") != 0 || cap < 5) return false;
+    std::memcpy(out, "away", 5);
+    return true;
+}
+void w6_t4_fix2() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* av = named("AV2010/32");
+    if (av) bytes_are(encode(*av, "system_mode", str("off"), ctx), {0x10, 0x00, 0x02, 0x1C, 0x00, 0x30, 0x00},
+                      "w6_t4 fix2: AV2010/32 system_mode off → 0x001C 0 (z2m tz.thermostat_system_mode)");
+    const PreparedDefinition* sr = named("SR-ZG9093TRV");
+    check(sr != nullptr, "w6_t4 fix2: SR-ZG9093TRV registered");
+    if (sr) {
+        // 0x2002 awayOrBoostMode 1 + both setpoints: the unoccupied one (0x0014) is the current setpoint.
+        auto r = dispatch_zcl(*sr, 0x0201, 1,
+                              {0x18, 0x01, 0x0A, 0x12, 0x00, 0x29, 0x66, 0x08, 0x14, 0x00, 0x29, 0x08, 0x07,
+                               0x02, 0x20, 0x30, 0x01}, ctx);
+        check(r_float(r, "current_heating_setpoint", 18.0), "w6_t4 fix2: SR-ZG9093TRV away → 0x0014 is current_heating_setpoint");
+        check(r_str(r, "away_or_boost_mode", "away"), "w6_t4 fix2: SR-ZG9093TRV 0x2002 → away_or_boost_mode");
+        // 0x0014 alone while the kept mode is away.
+        RuntimeContext& c2 = test_ctx();
+        c2.state_text = sr_state_away;
+        auto r2 = dispatch_zcl(*sr, 0x0201, 1, report(0x0014, 0x29, {0x08, 0x07}), c2);
+        check(r_float(r2, "current_heating_setpoint", 18.0), "w6_t4 fix2: SR-ZG9093TRV kept away + 0x0014 → current_heating_setpoint");
+        RuntimeContext& c3 = test_ctx();
+        c3.state_text = sr_state_away;
+        bytes_are(encode(*sr, "current_heating_setpoint", real(21.3f), c3), {0x10, 0x00, 0x02, 0x14, 0x00, 0x29, 0x66, 0x08},
+                  "w6_t4 fix2: SR-ZG9093TRV away writes unoccupiedHeatingSetpoint 0x0014 (21.5)");
+        bytes_are(encode(*sr, "current_heating_setpoint", real(21.3f), ctx), {0x10, 0x00, 0x02, 0x12, 0x00, 0x29, 0x66, 0x08},
+                  "w6_t4 fix2: SR-ZG9093TRV not away writes occupiedHeatingSetpoint 0x0012 (21.5)");
+    }
+    // The 53 remotes whose W6-T4 batch F `action` expose was reverted in fix round 1 (no decoder behind it) stay
+    // without one until W6-T7 wires their decoders.
+    const char* const reverted[] = {
+        "83633204",
+        "BHI-US",
+        "L4531C",
+        "C-ZB-RD1Pv2-DIM",
+        "C-ZB-SR5BR",
+        "3400-D",
+        "KEYZB-110",
+        "KEYPAD001",
+        "E2123",
+        "E2213",
+        "E2489",
+        "E2490",
+        "064873",
+        "067775/741811",
+        "600087L",
+        "752189",
+        "4512703",
+        "4512705",
+        "4512706",
+        "4512719",
+        "4512721",
+        "4512726",
+        "4512729",
+        "4512773",
+        "SE21",
+        "8718696743133",
+        "8718699693985",
+        "8719514440937/8719514440999",
+        "929003017102",
+        "929003711201",
+        "550D6001",
+        "E8332RWMZB",
+        "E8334RWMZB",
+        "MEG5116-0300_MEG5151-0000",
+        "MEG5116-0300_MEG5162-0000",
+        "MEG5126-0300_MEG5152-0000",
+        "WDE002906/MEG5001-0300",
+        "SW2500ZB",
+        "STS-PRS-251",
+        "SR-ZG2835RAC-NK4",
+        "SR-ZG2836D5",
+        "SR-ZG2836D5-Pro",
+        "SR-ZG2856-Pro",
+        "SR-ZG9002K16-Pro",
+        "SR-ZG9002KR12-Pro",
+        "ZG2858A",
+        "3RSB01085Z",
+        "3RSB22BZ",
+        "TLSR82xx_2btn_remote",
+        "ZG-101K",
+        "S1",
+        "S1-R",
+        "ZM-RM02"
+    };
+    for (const char* m : reverted) {
+        const PreparedDefinition* d = named(m);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t4 fix2: %s (reverted remote) has no action expose", m);
+        check(d && !find_expose(*d, "action"), what);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -2024,6 +2124,7 @@ int main() {
     w6_t4_listed();
     w6_t4_actions();
     w6_t4_fix1();
+    w6_t4_fix2();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

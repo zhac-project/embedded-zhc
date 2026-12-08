@@ -68,7 +68,6 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzThermostat,
 };
 
-constexpr const char* kSystemModeOpts[]   = { "off", "heat" };
 constexpr const char* kRunningStateOpts[] = { "idle", "heat" };
 constexpr const char* kW6V_RDZ101ZB_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExposes[] = {

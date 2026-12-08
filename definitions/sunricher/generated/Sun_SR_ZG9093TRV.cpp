@@ -4,24 +4,63 @@
 // Zigbee thermostatic radiator valve
 // z2m-source: sunricher.ts #SR-ZG9093TRV.
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: sunricher.ts #SR-ZG9093TRV).
+#include <cmath>
+#include <cstring>
+
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/dispatch.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-// W6-T4 fix I-2: z2m sunricher.extend.thermostatCurrentHeatingSetpoint (lib/sunricher.ts): current_heating_setpoint =
-// unoccupiedHeatingSetpoint when awayOrBoostMode (0x2002) is 1, else occupiedHeatingSetpoint, in °C. z2m reads
-// awayOrBoostMode from the device when the frame lacks it; here a frame without it counts as not away / boost.
+// W6-T4 fix I-2 / fix round 2: z2m sunricher.extend.thermostatCurrentHeatingSetpoint (lib/sunricher.ts):
+// current_heating_setpoint = unoccupiedHeatingSetpoint (0x0014) when awayOrBoostMode (0x2002) is 1, else
+// occupiedHeatingSetpoint (0x0012), in °C; the writer sends 0x0014 in away mode, else 0x0012, rounded to a half
+// degree. z2m reads awayOrBoostMode from the device and keeps it (globalStore); here the frame's 0x2002, else the
+// device's kept `away_or_boost_mode` (published from 0x2002 with z2m thermostatPreset's words {0 normal, 1 away,
+// 2 forced}; the hub keeps it, ctx.state_text). Unknown counts as not away.
+constexpr const char* kAwayOrBoostWords[] = {"normal", "away", "forced"};
+bool kept_away(RuntimeContext& ctx) {
+    char b[8];
+    return ctx.state_text && ctx.state_text(ctx.device_index, "away_or_boost_mode", b, sizeof b) &&
+           std::strcmp(b, "away") == 0;
+}
 bool fz_current_heating_setpoint(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
-                                 RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+                                 RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const Value* occ = msg.payload.find("18");
     const Value* unocc = msg.payload.find("20");
-    if (!occ && !unocc) return false;
     const Value* mode = msg.payload.find("8194");
-    const bool away = mode && mode->type == ValueType::Uint && mode->u == 1;
-    return ::zhc::generic::put_thermostat_celsius(out, "current_heating_setpoint", away && unocc ? unocc : occ, 100,
-                                                  false);
+    bool emitted = false;
+    if (mode && mode->type == ValueType::Uint && mode->u < 3) {
+        Value w{}; w.type = ValueType::StringRef; w.str = kAwayOrBoostWords[mode->u];
+        emitted = out.put("away_or_boost_mode", w);
+    }
+    if (!occ && !unocc) return emitted;
+    const bool away = mode && mode->type == ValueType::Uint ? mode->u == 1 : kept_away(ctx);
+    const Value* v = away && unocc ? unocc : occ;
+    return ::zhc::generic::put_thermostat_celsius(out, "current_heating_setpoint", v, 100, false) || emitted;
 }
+bool tz_current_heating_setpoint(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                                 RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    if (key != "current_heating_setpoint" || out.size() < 8) return false;
+    double v = 0;
+    if (in.type == ValueType::Float) v = in.f;
+    else if (in.type == ValueType::Int) v = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint) v = static_cast<double>(in.u);
+    else return false;
+    if (!(v > -100.0 && v < 100.0)) return false;
+    const auto raw = static_cast<std::int16_t>(std::lround(std::round(v * 2.0) / 2.0 * 100.0));
+    const std::uint16_t attr = kept_away(ctx) ? 0x0014 : 0x0012;
+    const std::uint8_t f[] = {0x10, 0x00, 0x02, static_cast<std::uint8_t>(attr), 0x00, 0x29,
+                              static_cast<std::uint8_t>(raw & 0xFF), static_cast<std::uint8_t>((raw >> 8) & 0xFF)};
+    std::memcpy(out.data(), f, sizeof f);
+    n = sizeof f;
+    return true;
+}
+constexpr TzConverter kTzCurrentHeatingSetpoint{.key = "current_heating_setpoint", .cluster = "hvacThermostat",
+                                                .cluster_id = 0x0201, .command_id = 0x02,
+                                                .fn = tz_current_heating_setpoint, .user_config = nullptr};
 constexpr FzConverter kFzCurrentHeatingSetpoint{
     .family = FrameFamily::Zcl, .cluster = "hvacThermostat",
     .type_mask = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
@@ -35,6 +74,7 @@ const FzConverter* const kFz_SR_ZG9093TRV[] = {
     &::zhc::generic::kFzHvacUserInterface,
 };
 const TzConverter* const kTz_SR_ZG9093TRV[] = {
+    &kTzCurrentHeatingSetpoint,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzTemperatureDisplayMode,

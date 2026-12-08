@@ -125,7 +125,6 @@ constexpr TzConverter kTzWorkMode       = g::zcl_write_tz("hzcValue", 0xE001, &k
 constexpr TzConverter kTzWindowCheck    = g::zcl_write_tz("hzcWindow", 0xE000, &kWindowCheckSpec);
 
 const FzConverter* const kFz[] = {
-
     &g::kFzBattery,
     &kFzTherm,
     &kFzUi,

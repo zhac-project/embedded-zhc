@@ -15,9 +15,11 @@ across the ZHAC platform.
   Cleverio SA100, Woox R7051 now sound). Develco SIRZB-110 / 111 send to endpoint 43 and SMSZB-120 / HESZB-120 to 35,
   as z2m (the siren endpoint). `strobe_duty_cycle` is 0–10 (z2m). Thermostat `system_mode` is an enum with each
   model's z2m modes on 54 thermostats (was a toggle or a list without values; a Binary system_mode sent 1 = auto),
-  and dropped where z2m has none (Schneider CCTFR6100Z3 / CCTFR6400 / WV704R0A0902, Bitron AV2010/32, Yandex
-  YNDX-00518 — still decoded). Bitron AV2010/32 exposes `occupied_heating_setpoint` (z2m); Sunricher SR-ZG9093TRV keeps
-  z2m's `current_heating_setpoint` (occupied, or unoccupied in away / boost mode). Lux KN-Z-WH1-B04 no longer
+  and dropped where z2m has none (Schneider CCTFR6100Z3 / CCTFR6400 / WV704R0A0902, Yandex YNDX-00518 — still
+  decoded). Bitron AV2010/32 exposes `occupied_heating_setpoint` and `system_mode` {heat, off} with its writer (z2m;
+  fix round 2). Sunricher SR-ZG9093TRV keeps z2m's `current_heating_setpoint` (occupied, or unoccupied in away mode)
+  and, as z2m, writes the unoccupied setpoint (0x0014) in away mode, rounded to a half degree; the away mode comes
+  from the device's `away_or_boost_mode` (published from attribute 0x2002, fix round 2). Lux KN-Z-WH1-B04 no longer
   overwrites the system_mode word with a number; Ecozy 1TST-EU, Netica FRZ1, Purmo Yali Parada Plus and HZC T000R_ZG
   no longer publish a stray `current_heating_setpoint` (Yali's extra expose removed). Lock / unlock commands carry z2m's
   empty PIN byte. Nova Digital SYZB-6W loses the countdown_l1–l6 added in batch E (not in z2m). Note: a hub that
@@ -26,9 +28,9 @@ across the ZHAC platform.
 
 - **Remotes and buttons: `action`** (W6-T4 batch F, corrected in fix round 1). 16 remotes now decode their button
   commands (z2m's generic on / off / toggle, level move / step / stop / move-to-level, scene recall, colour-temperature
-  and colour commands) into `action` and expose it with z2m's list: Philips RDM005, Schneider S520530W, Legrand
-  W564100, IKEA E1841 / E2201, iCasa ICTC-G-1, Sunricher SR-ZG9030A-MW / SR-ZG9030F-PS, Namron 4512701 / 4512702 /
-  4512728, NodOn SIN-4-1-20_EQU, Third Reality 3RSB02015Z / 3RTHS0324Z, CZB01, AwoX EPIR_Zm. Aqara WXKG04LM,
+  and colour commands) into `action` and expose it with z2m's list: Philips RDM005, Schneider S520530W / W564100,
+  IKEA E1841 / E2201 / ICTC-G-1, Sunricher SR-ZG9030A-MW / SR-ZG9030F-PS, Namron 4512701 / 4512702 /
+  4512728, ADEO SIN-4-1-20_EQU, Third Reality 3RSB02015Z / 3RTHS0324Z, CZB01, AwoX EPIR_Zm. Aqara WXKG04LM,
   Shinasystem DLM-300Z, Orvibo T40W4Z, Legrand 067766 / WNRR15, Eglo 901471 already decoded it and now expose it.
   Remotes whose z2m action comes from vendor converters (IKEA dots / arrows, Philips Hue notifications, Sunricher /
   Namron multi-endpoint button names, Candeo rotary, Tuya scene buttons, Ubisys S1, keypads, …) keep no `action`
