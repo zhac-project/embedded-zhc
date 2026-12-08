@@ -4322,6 +4322,7 @@ std::size_t zcl_type_len(std::uint8_t t) {
         case 0x23: return 4;   // u32
         case 0x28: return 1;   // s8
         case 0x29: return 2;   // s16
+        case 0x2B: return 4;   // s32 (DIYRuZ_AirSense pressure_offset, W6-T5b)
         case 0x30: return 1;   // enum8
         case 0x31: return 2;   // enum16
         case 0x39: return 4;   // single float (zcl_coerce_float)

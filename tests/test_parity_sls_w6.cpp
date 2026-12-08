@@ -2584,6 +2584,19 @@ void w6_t5b_lytko() {
           "w6_t5b lytko: L101Ze-SLN occupiedSetback from EP1 dropped (endpointNames 3)");
 }
 
+// Batch B: Diyruz, CustomDevicesDiy, Pushok, Bacchus Mercury, Sprut Bed.box, Easyiot ZB-LTH01 — every definition whose
+// exposes all map to a library converter or to an attribute row inferred from z2m's own converters (w6t5b/gen_full.py).
+void w6_t5b_batch_b() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t5b_b_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t5b_b_models.inc"
+    };
+    check_t5_models(models, "w6_t5b b");
+    check_t5_rows(rows, "w6_t5b b");
+}
+
 // ── W6-T4b fix round 1 ───────────────────────────────────────────────
 void w6_t4b_fix1() {
     RuntimeContext& ctx = test_ctx();
@@ -2664,6 +2677,7 @@ int main() {
     w6_t5_efekta();
     w6_t5_batch_b();
     w6_t5b_lytko();
+    w6_t5b_batch_b();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -146,19 +146,19 @@ int main() {
 
     // ===== DIYRuZ_Flower: soil_moisture restored (was dropped) ============
     // DIYRuZ_Flower opts into multi-endpoint (endpoint_map {bme:1, ds:2}),
-    // so the runtime suffixes every non-global key on EP1 with "_bme" and
-    // EP2 with "_ds". soil_moisture/humidity/illuminance therefore land as
-    // *_bme. The headline soil channel previously had no decoder at all.
+    // so the runtime suffixes temperature on EP1 with "_bme" and EP2 with "_ds".
+    // soil_moisture/humidity/illuminance stay bare as z2m publishes them
+    // (W6-T5b: skip-listed). The headline soil channel previously had no decoder at all.
     //
     // msSoilMoisture (0x0408) raw 4523 -> 45.23 %.  (z2m scale = 100)
     {
         auto r = report_u16(kDef_DIYRuZ_Flower, 0x0408, 1, 4523);
         assert(r.any_matched);
-        const Value* s = r.merged.find("soil_moisture_bme");
+        const Value* s = r.merged.find("soil_moisture");
         assert(s && s->type == ValueType::Float && near(s->f, 45.23f));
         // exclusivity: a soil report must not masquerade as another channel.
         assert(r.merged.find("temperature_bme") == nullptr);
-        assert(r.merged.find("humidity_bme") == nullptr);
+        assert(r.merged.find("humidity") == nullptr);
     }
     // regression: BME temperature on EP1 -> "temperature_bme" (0x0402, /100)
     {
@@ -166,7 +166,7 @@ int main() {
         assert(r.any_matched);
         const Value* t = r.merged.find("temperature_bme");
         assert(t && t->type == ValueType::Float && near(t->f, 21.50f));
-        assert(r.merged.find("soil_moisture_bme") == nullptr);
+        assert(r.merged.find("soil_moisture") == nullptr);
     }
     // regression: DS18B20 temperature on EP2 -> "temperature_ds"
     {
@@ -175,19 +175,19 @@ int main() {
         const Value* t = r.merged.find("temperature_ds");
         assert(t && t->type == ValueType::Float && near(t->f, 18.75f));
     }
-    // regression: humidity (0x0405, /100) still decodes -> "humidity_bme"
+    // regression: humidity (0x0405, /100) still decodes -> "humidity"
     {
         auto r = report_u16(kDef_DIYRuZ_Flower, 0x0405, 1, 6789);
         assert(r.any_matched);
-        const Value* h = r.merged.find("humidity_bme");
+        const Value* h = r.merged.find("humidity");
         assert(h && h->type == ValueType::Float && near(h->f, 67.89f));
     }
-    // regression: illuminance (m.illuminance(), 0x0400) -> "illuminance_bme",
+    // regression: illuminance (m.illuminance(), 0x0400) -> "illuminance",
     // in lux since R8 (z2m luxScale: 10^((12345 - 1) / 10000) = 17.155 lx)
     {
         auto r = report_u16(kDef_DIYRuZ_Flower, 0x0400, 1, 12345);
         assert(r.any_matched);
-        const Value* l = r.merged.find("illuminance_bme");
+        const Value* l = r.merged.find("illuminance");
         assert(l && l->type == ValueType::Float && near(l->f, 17.155f));
     }
 

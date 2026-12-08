@@ -9,6 +9,15 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **DIY firmwares rewritten from z2m's own converters** (W6-T5b batch B, 19 models). DIYRuZ FreePad / FreePad_LeTV_8
+  (per-button `switch_type_button_N` / `switch_actions_button_N`, `button_N_single` … actions), DIYRuZ_Flower
+  (`temperature_bme` / `temperature_ds`; soil / humidity / illuminance bare), DIYRuZ_AirSense (LED, ABC, thresholds,
+  offsets — writable), DIYRuZ_Zintercom (`time_report`), CustomDevicesDiy LYWSD03MMC (display / smiley / comfort
+  zone / calibrations), DNCKATSW004 (per-gang state, actions), ACW02-ZB (setpoint, fan / system mode, running state,
+  feature switches), b-parasite, Pushok POK003 / 006 / 008 / 009 / 010 / 021 (status, stall time, thermostat and
+  voltage-monitor settings, pulse counters), Bacchus Mercury counters (`energy_all`), Sprut Bed.box (positions,
+  massage, scenes), Easyiot ZB-LTH01. Keys z2m does not publish are gone (e.g. FreePad `state`); reconfigure to apply
+  z2m's reporting.
 - **Lytko thermostats as z2m** (W6-T5b batch A, 13 models). L101Z-* publish per-endpoint keys as z2m
   (`local_temperature_l3`, `occupied_heating_setpoint_l3`, `system_mode_l3` = off / heat, `running_mode_l3`,
   `local_temperature_calibration_l3`, `min_setpoint_deadband_l3`, `sensor_type_l3`, `target_temp_first_l3`,

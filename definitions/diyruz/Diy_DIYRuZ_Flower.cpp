@@ -1,70 +1,82 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Diyruz DIYRuZ_Flower — hand-rewritten 2026-04-28; soil_moisture
-// wired 2026-06-09.
-// Flower sensor: BME280 (EP1: temp/humidity/pressure/illuminance/battery
-// + msSoilMoisture) + DS18B20 (EP2: extra temperature).
-// z2m-source: diyruz.ts #DIYRuZ_Flower
-//   (fromZigbee: [temperature, humidity, soil_moisture, pressure, battery]
-//    + extend m.illuminance()).
-// soil_moisture (z2m fz.soil_moisture, msSoilMoisture 0x0408 measuredValue
-// / 100) is the headline channel; it was exposed but had no decoder while
-// kFzSoilMoisture did not exist. The generic now exists, so wire it. The
-// multi-EP runtime routes msTemperature reports from EP2 to the "ds"
-// label, EP1 to "bme".
-#include "definitions/_generic/_shared.hpp"
+// Tier 3: Diyruz DIYRuZ_Flower — Flower sensor.
+// W6-T5b: written from z2m v26.139.0 run on this model (w6t5b/run.js + gen_full.py): every expose with z2m's
+// name / type / access, decoded by the library converter z2m's key maps to or by an attribute row inferred from
+// z2m's own fromZigbee (raw sweep), written with the frame z2m's convertSet sends per value; configure = z2m's
+// configure (endpoint 0 = every endpoint with the cluster).
+// z2m-source: diyruz.ts #DIYRuZ_Flower.
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::diyruz {
 namespace {
-const FzConverter* const kFz_DIYRuZ_Flower[] = {
+
+using ::zhc::generic::kZclAttrFlagBool;
+using ::zhc::generic::kZclAttrFlagInvert;
+using ::zhc::generic::on_endpoint;
+using ::zhc::generic::ZclAttrMap;
+using ::zhc::generic::ZclAttrRow;
+using ::zhc::generic::ZclWriteLookup;
+using ::zhc::generic::ZclWriteSpec;
+using ::zhc::generic::zcl_attr_fz;
+using ::zhc::generic::zcl_write_tz;
+
+const FzConverter* const kFz[] = {
+    &::zhc::generic::kFzSoilMoisture,
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzPressure,
+    &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzSoilMoisture,
 };
-
-constexpr const char* kModels_DIYRuZ_Flower[] = { "DIYRuZ_Flower" };
-
-constexpr ::zhc::EndpointLabel kEndpoints_DIYRuZ_Flower[] = { {"bme", 1}, {"ds", 2} };
+constexpr Expose kExp[] = {
+    {"soil_moisture", ExposeType::Numeric, Access::State, "%", "Measured soil moisture value", nullptr, 0, ExposeCategory::State},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
+    {"pressure", ExposeType::Numeric, Access::State, "hPa", "The measured atmospheric pressure", nullptr, 0, ExposeCategory::State},
+    {"temperature_ds", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
+    {"temperature_bme", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
+    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
+};
+constexpr BindingSpec kBind[] = { {1, 0x0001}, {0, 0x0402}, {1, 0x0405}, {1, 0x0403}, {1, 0x0408}, {0, 0x0400} };
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0001, 0x0020, 0x20, 0, 3600, 0, 0x0000},
+    {1, 0x0001, 0x0021, 0x20, 0, 3600, 0, 0x0000},
+    {0, 0x0402, 0x0000, 0x29, 0, 3600, 0, 0x0000},
+    {1, 0x0405, 0x0000, 0x21, 0, 3600, 0, 0x0000},
+    {1, 0x0403, 0x0010, 0x29, 0, 3600, 0, 0x0000},
+    {1, 0x0408, 0x0000, 0x21, 0, 3600, 0, 0x0000},
+    {0, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x20, 0x00, 0x21, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x14, 0x00 };
+constexpr std::uint8_t kRead2[] = { 0x00, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0403, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x0000},
+    {ConfigStepOp::Read, 0, 0x0400, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead2, sizeof(kRead2), 0, 0x0000},
+};
+constexpr ::zhc::EndpointLabel kEndpoints[] = { {"bme", 1}, {"ds", 2} };
+constexpr const char* kSkip[] = { "battery", "humidity", "illuminance", "pressure", "soil_moisture" };
+constexpr const char* kModels[] = { "DIYRuZ_Flower" };
 
 }  // namespace
 
-
-constexpr Expose kAutoExposes[] = {
-    {"battery",       ExposeType::Numeric, Access::State, "%",   nullptr, nullptr, 0},
-    {"voltage",       ExposeType::Numeric, Access::State, "mV",  nullptr, nullptr, 0},
-    {"temperature",   ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0},
-    {"humidity",      ExposeType::Numeric, Access::State, "%",   nullptr, nullptr, 0},
-    {"pressure",      ExposeType::Numeric, Access::State, "hPa", nullptr, nullptr, 0},
-    {"illuminance",   ExposeType::Numeric, Access::State, "lx",  nullptr, nullptr, 0},
-    {"soil_moisture", ExposeType::Numeric, Access::State, "%",   nullptr, nullptr, 0},
-};
-
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0402},  // msTemperatureMeasurement (BME)
-    {1, 0x0405},  // msRelativeHumidity
-    {1, 0x0403},  // msPressureMeasurement
-    {1, 0x0400},  // msIlluminanceMeasurement
-    {1, 0x0408},  // msSoilMoisture (BME)
-    {2, 0x0402},  // msTemperatureMeasurement (DS18B20)
-};
-
 extern const PreparedDefinition kDef_DIYRuZ_Flower{
-    .zigbee_models=kModels_DIYRuZ_Flower, .zigbee_models_count=sizeof(kModels_DIYRuZ_Flower)/sizeof(kModels_DIYRuZ_Flower[0]),
+    .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="DIYRuZ_Flower", .vendor="Diyruz",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_DIYRuZ_Flower, .from_zigbee_count=sizeof(kFz_DIYRuZ_Flower)/sizeof(kFz_DIYRuZ_Flower[0]),
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-    .endpoint_map       = kEndpoints_DIYRuZ_Flower,
-    .endpoint_map_count = sizeof(kEndpoints_DIYRuZ_Flower)/sizeof(kEndpoints_DIYRuZ_Flower[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
+    .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
 };
 
 }  // namespace zhc::devices::diyruz

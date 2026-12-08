@@ -1,57 +1,71 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: CustomDevicesDiy b-parasite — graduated from generated/ to wire the
-// soil-moisture decoder that the generator left as a TODO.
-// b-parasite: open-source soil-moisture sensor (rbaron/b-parasite).
-// z2m-source: custom_devices_diy.ts #b-parasite —
-//   extend=[m.battery, m.temperature, m.humidity, m.soilMoisture, m.illuminance].
-#include "definitions/_generic/_shared.hpp"
+// Tier 3: CustomDevicesDiy b-parasite — b-parasite open source soil moisture sensor.
+// W6-T5b: written from z2m v26.139.0 run on this model (w6t5b/run.js + gen_full.py): every expose with z2m's
+// name / type / access, decoded by the library converter z2m's key maps to or by an attribute row inferred from
+// z2m's own fromZigbee (raw sweep), written with the frame z2m's convertSet sends per value; configure = z2m's
+// configure (endpoint 0 = every endpoint with the cluster).
+// z2m-source: custom_devices_diy.ts #b-parasite.
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
-// All five measurements now decode: battery (0x0001), temperature (0x0402),
-// humidity (0x0405), illuminance (0x0400), soil moisture (msSoilMoisture 0x0408).
-const FzConverter* const kFz_b_parasite[] = {
-    &::zhc::generic::kFzBattery,
+
+using ::zhc::generic::kZclAttrFlagBool;
+using ::zhc::generic::kZclAttrFlagInvert;
+using ::zhc::generic::on_endpoint;
+using ::zhc::generic::ZclAttrMap;
+using ::zhc::generic::ZclAttrRow;
+using ::zhc::generic::ZclWriteLookup;
+using ::zhc::generic::ZclWriteSpec;
+using ::zhc::generic::zcl_attr_fz;
+using ::zhc::generic::zcl_write_tz;
+
+const FzConverter* const kFz[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance,
+    &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzSoilMoisture,
+    &::zhc::generic::kFzIlluminance,
 };
-
-constexpr const char* kModels_b_parasite[] = { "b-parasite" };
+constexpr Expose kExp[] = {
+    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"soil_moisture", ExposeType::Numeric, Access::State, "%", "Measured soil moisture value", nullptr, 0, ExposeCategory::State},
+    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
+};
+constexpr BindingSpec kBind[] = { {10, 0x0001}, {10, 0x0402}, {10, 0x0405}, {10, 0x0408}, {0, 0x0400} };
+constexpr ReportingSpec kRep[] = {
+    {10, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0x0000},
+    {10, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0x0000},
+    {10, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0x0000},
+    {10, 0x0408, 0x0000, 0x21, 10, 3600, 100, 0x0000},
+    {0, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x00, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 10, 0x0001, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 0, 0x0400, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead1, sizeof(kRead1), 0, 0x0000},
+};
+constexpr const char* kModels[] = { "b-parasite" };
 
 }  // namespace
 
-
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"soil_moisture", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-};
-
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0400},
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x0408},
-};
-
 extern const PreparedDefinition kDef_b_parasite{
-    .zigbee_models=kModels_b_parasite, .zigbee_models_count=sizeof(kModels_b_parasite)/sizeof(kModels_b_parasite[0]),
+    .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="b-parasite", .vendor="CustomDevicesDiy",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_b_parasite, .from_zigbee_count=sizeof(kFz_b_parasite)/sizeof(kFz_b_parasite[0]),
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::custom_devices_diy
