@@ -3437,6 +3437,164 @@ void w6_t6a_fix1_audit() {
     }
 }
 
+// ── W6-T6b: remaining commercial vendor bundles ─────────────────────
+// Kept state and host clock for the W6-T6b writers / decoders (the hub's shadow and SNTP).
+std::vector<std::pair<std::string, std::string>> g_t6b_kept;
+bool t6b_kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    for (const auto& [k, v] : g_t6b_kept)
+        if (k == key && v.size() + 1 <= cap) { std::memcpy(out, v.c_str(), v.size() + 1); return true; }
+    return false;
+}
+bool t6b_clock_utc1(TimeAttrs& t) {   // 2026-12-08 07:30 local, UTC+1, no DST
+    t = TimeAttrs{};
+    t.time = 850030200 - 3600;
+    t.time_zone = 3600;
+    t.local_time = 850030200;
+    return true;
+}
+RuntimeContext& t6b_ctx() {
+    RuntimeContext& ctx = test_ctx();
+    ctx.state_text = t6b_kept;
+    ctx.wall_clock = t6b_clock_utc1;
+    ctx.tz_endpoint = 0;
+    return ctx;
+}
+bool r_bool6(const DispatchResult& r, const char* key, bool want) {
+    const Value* v = r.merged.find(key);
+    return v && v->type == ValueType::Bool && v->b == want;
+}
+bool exposes_all(const PreparedDefinition* d, std::initializer_list<std::pair<const char*, Access>> want, const char* tag) {
+    bool ok = d != nullptr;
+    for (const auto& [name, a] : want) {
+        const Expose* e = d ? find_expose(*d, name) : nullptr;
+        if (!e || e->access != a) { std::printf("  %s: expose %s missing or access differs\n", tag, name); ok = false; }
+    }
+    return ok;
+}
+bool reports_attr(const PreparedDefinition& d, std::uint16_t cl, std::uint16_t at, std::uint16_t mn, std::uint16_t mx) {
+    for (std::size_t i = 0; i < d.reports_count; ++i)
+        if (d.reports[i].cluster_id == cl && d.reports[i].attr_id == at && d.reports[i].min_interval == mn &&
+            d.reports[i].max_interval == mx) return true;
+    return false;
+}
+
+// W6-T6b SONOFF SWV-ZNE / SWV-ZFE (one outlet; ZNE without flow meter) and SWV (cyclic irrigation). Values from
+// z2m sonoff.ts (sonoffExtend manualDefaultSettings / irrigationPlanSettingsAndReport / irrigationScheduleStatus with
+// hasFlowMeter, no endpointNames; bigEndianNumericFzConvert; cyclicTimed / QuantitativeIrrigation).
+void w6_t6b_sonoff() {
+    constexpr Access S = Access::State, W = Access::Set, SW = Access::StateSet;
+    const PreparedDefinition* zne = resolve("SWV-ZNE", nullptr);
+    const PreparedDefinition* zfe = resolve("SWV-ZFE", nullptr);
+    const PreparedDefinition* swv = resolve("SWV", nullptr);
+    check(is(zne, "SWV-ZNE") && is(resolve("SWV-ZNU", nullptr), "SWV-ZNE") && is(zfe, "SWV-ZFE") &&
+          is(resolve("SWV-ZFU", nullptr), "SWV-ZFE") && is(swv, "SWV"), "w6_t6b sonoff: SWV-ZNE / ZNU, SWV-ZFE / ZFU, SWV");
+    if (!is(zne, "SWV-ZNE") || !is(zfe, "SWV-ZFE") || !is(swv, "SWV")) return;
+    check(exposes_all(zne, {{"battery", S}, {"state", SW}, {"child_lock", SW}, {"irrigation_duration", SW},
+              {"irrigation_plan_index", S}, {"irrigation_plan_mode", S}, {"irrigation_plan_settings", W},
+              {"irrigation_plan_remove", W}, {"schedule_status", S}, {"schedule_mode", S}, {"schedule_start_time", S},
+              {"rain_delay", W}, {"rain_delay_end_datetime", S}, {"january", SW}, {"december", SW},
+              {"real_time_irrigation_duration", S}, {"hour_irrigation_duration", S}}, "SWV-ZNE") &&
+          !find_expose(*zne, "irrigation_amount") && !find_expose(*zne, "irrigation_plan_amount") &&
+          !find_expose(*zne, "voltage") && !find_expose(*zne, "valve_abnormal_state"),
+          "w6_t6b sonoff: SWV-ZNE exposes (no flow-meter fields)");
+    check(exposes_all(zfe, {{"valve_abnormal_state", S}, {"irrigation_mode", SW}, {"irrigation_amount", SW},
+              {"fail_safe", SW}, {"irrigation_amount_unit", SW}, {"water_flow_unit", SW}, {"irrigation_plan_amount", S},
+              {"schedule_expected_amount", S}, {"actual_irrigation_amount", S}, {"enable_alarm_water_leak", SW},
+              {"real_time_irrigation_volume", S}, {"hour_irrigation_volume", S}, {"irrigation_plan_settings", W}},
+              "SWV-ZFE"), "w6_t6b sonoff: SWV-ZFE exposes");
+    RuntimeContext& ctx = t6b_ctx();
+    g_t6b_kept = {};
+    // ZNE manual default: duration mode, interval 10, liter (1), volume 10, fail-safe 10 (z2m's frame).
+    bytes_are(encode(*zne, "irrigation_duration", num(360), ctx), {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20, 0x0C, 0x00,
+              0x00, 0x01, 0x68, 0x01, 0x68, 0x00, 0x0A, 0x01, 0x00, 0x0A, 0x00, 0x0A}, "w6_t6b SWV-ZNE irrigation_duration 360");
+    auto rz = dispatch_zcl(*zne, 0xFC11, 1, report(0x501D, 0x48, {0x20, 0x0C, 0x00, 0x01, 0x00, 0x0A, 0x00, 0x1F, 0x00,
+                                                                  0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F}), ctx);
+    check(t5_num(rz, "irrigation_duration", 31) && !rz.merged.find("irrigation_mode") && !rz.merged.find("fail_safe"),
+          "w6_t6b SWV-ZNE manual defaults: irrigation_duration only");
+    // bigEndianNumericFzConvert swaps the decoded number: bytes 00 00 00 05 = 0x05000000 -> 5.
+    check(t5_num(dispatch_zcl(*zne, 0xFC11, 1, report(0x5006, 0x23, {0x00, 0x00, 0x00, 0x05}), ctx),
+                 "real_time_irrigation_duration", 5) &&
+          t5_num(dispatch_zcl(*zne, 0xFC11, 1, report(0x501C, 0x23, {0x05, 0x00, 0x00, 0x00}), ctx),
+                 "hour_irrigation_duration", 5), "w6_t6b SWV-ZNE real-time duration byte-swapped, hourly as reported");
+    // Plan report (command 0x09), mode 1 (capacity) shown as duration without a flow meter, no amounts.
+    auto pr = dispatch_zcl(*zne, 0xFC11, 1, {0x19, 0x01, 0x09, 0x02, 0x01, 0x03, 0x41, 0x32, 0xAA, 0x05, 0x00, 0x01, 0x00,
+        0x00, 0x5B, 0x68, 0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17, 0xD5, 0x20}, ctx);
+    check(t5_num(pr, "irrigation_plan_index", 2) && r_str(pr, "irrigation_plan_mode", "duration") &&
+          r_str(pr, "irrigation_plan_start_time", "06:30") && t5_num(pr, "irrigation_plan_total_duration", 30) &&
+          !pr.merged.find("irrigation_plan_amount") && !pr.merged.find("irrigation_plan_index_1"),
+          "w6_t6b SWV-ZNE plan report: bare keys, no amounts");
+    // Plan settings: no outlet needed; capacity -> duration, liter / 10 / 10 whatever the object holds.
+    const char* full = "{\"plan_index\":3,\"enable_state\":true,\"loop_type_mode\":\"weekdays\","
+        "\"loop_type_week_days\":{\"monday\":true,\"friday\":true,\"sunday\":\"yes\"},\"enable_date\":\"2026-12-08\","
+        "\"start_time\":\"06:30\",\"irrigation_mode\":\"capacity\",\"irrigation_total_duration\":20,"
+        "\"irrigation_duration\":5,\"interval_duration\":\"4\",\"irrigation_amount_unit\":\"us_gallon\","
+        "\"irrigation_amount\":300,\"fail_safe\":15,\"create_datetime\":\"2026-12-08T06:00:00+02:00\"}";
+    bytes_are(encode(*zne, "irrigation_plan_settings", str(full), ctx), {0x01, 0x00, 0x06, 3, 1, 3, 0x22, 0x32, 0xAA,
+              0x05, 0x00, 0, 0x00, 0x00, 0x5B, 0x68, 0x00, 20, 0x00, 5, 0x00, 4, 1, 0x00, 0x0A, 0x00, 0x0A, 0x6B, 0x17,
+              0x80, 0xC0}, "w6_t6b SWV-ZNE plan settings (no flow meter)");
+    bytes_are(encode(*zne, "irrigation_plan_remove", num(2), ctx), {0x11, 0x00, 0x07, 0x02},
+              "w6_t6b SWV-ZNE plan remove without an outlet");
+    // Schedule status from endpoint 1, running, mode 1 -> duration, no amounts.
+    auto st = dispatch_zcl(*zne, 0xFC11, 1, report(0x501F, 0x48, {0x20, 0x15, 0x00, 0x02, 0x03, 0x00, 0x01, 0x32, 0xAA,
+        0x59, 0x60, 0x32, 0xAA, 0x6E, 0x78, 0x32, 0xAA, 0x6C, 0x20, 0x01, 0x00, 0x64, 0x00, 0x32}), ctx);
+    check(r_str(st, "schedule_status", "running") && r_str(st, "schedule_mode", "duration") &&
+          r_str(st, "schedule_start_time", "2026-12-08T06:00:00+01:00") && !st.merged.find("schedule_expected_amount") &&
+          !st.merged.find("actual_irrigation_amount"), "w6_t6b SWV-ZNE schedule status");
+    check(binds(*zne, 0x0006) && binds(*zne, 0x0001) && binds(*zne, 0x0020) && reports_attr(*zne, 0x0001, 0x0021, 3600, 65000) &&
+          reads(*zne, 0x0006, 0x0000) && reads(*zne, 0xFC11, 0x0000) && reads(*zne, 0xFC11, 0x5006) &&
+          reads(*zne, 0xFC11, 0x501C), "w6_t6b SWV-ZNE configure (z2m)");
+    // ZFE: one-outlet abnormal state, byte-swapped volume, plan report with amounts, irrigation_amount_unit write.
+    check(r_str(dispatch_zcl(*zfe, 0xFC11, 1, report(0x500C, 0x20, {0x09}), ctx), "valve_abnormal_state",
+                "water_shortage,fail_safe") &&
+          !dispatch_zcl(*zfe, 0xFC11, 1, report(0x500C, 0x20, {0x10}), ctx).merged.find("valve_abnormal_state") &&
+          t5_num(dispatch_zcl(*zfe, 0xFC11, 1, report(0x5007, 0x23, {0x00, 0x00, 0x01, 0x00}), ctx),
+                 "real_time_irrigation_volume", 256), "w6_t6b SWV-ZFE abnormal state / volume (65536 swapped = 256)");
+    auto pf = dispatch_zcl(*zfe, 0xFC11, 1, {0x19, 0x01, 0x09, 0x02, 0x01, 0x03, 0x41, 0x32, 0xAA, 0x05, 0x00, 0x01, 0x00,
+        0x00, 0x5B, 0x68, 0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17, 0xD5, 0x20}, ctx);
+    check(r_str(pf, "irrigation_plan_mode", "capacity") && t5_num(pf, "irrigation_plan_amount", 100) &&
+          t5_num(pf, "irrigation_plan_fail_safe", 15), "w6_t6b SWV-ZFE plan report with amounts");
+    g_t6b_kept = {{"irrigation_duration", "10"}, {"irrigation_amount", "0"}, {"fail_safe", "0"},
+                  {"irrigation_mode", "duration"}, {"irrigation_amount_unit", "liter"}};
+    bytes_are(encode(*zfe, "irrigation_amount_unit", str("us_gallon"), ctx), {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20,
+              0x0C, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x0A, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00},
+              "w6_t6b SWV-ZFE irrigation_amount_unit us_gallon (code 0)");
+    bytes_are(encode(*zfe, "irrigation_amount", num(5000), ctx), {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20, 0x0C, 0x00,
+              0x00, 0x00, 0x0A, 0x00, 0x0A, 0x00, 0x0A, 0x01, 0x13, 0x88, 0x00, 0x00}, "w6_t6b SWV-ZFE irrigation_amount 5000");
+    g_t6b_kept = {};
+    // SWV: flow / 10, status lookup, auto close (30 = ENABLE), cyclic composites as one object, valve work state.
+    check(exposes_all(swv, {{"flow", S}, {"current_device_status", S}, {"auto_close_when_water_shortage", SW},
+              {"cyclic_timed_irrigation", SW}, {"cyclic_quantitative_irrigation", SW}, {"real_time_irrigation_duration", S},
+              {"irrigation_start_time", S}, {"irrigation_end_time", S}, {"daily_irrigation_volume", S},
+              {"valve_work_state", S}}, "SWV"), "w6_t6b sonoff: SWV exposes");
+    check(t5_num(dispatch_zcl(*swv, 0x0404, 1, report(0x0000, 0x21, {0x19, 0x00}), ctx), "flow", 2.5) &&
+          r_str(dispatch_zcl(*swv, 0xFC11, 1, report(0x500C, 0x20, {0x03}), ctx), "current_device_status",
+                "water_shortage & water_leakage") &&
+          r_bool6(dispatch_zcl(*swv, 0xFC11, 1, report(0x5011, 0x21, {0x1E, 0x00}), ctx), "auto_close_when_water_shortage", true) &&
+          r_bool6(dispatch_zcl(*swv, 0xFC11, 1, report(0x5011, 0x21, {0x0F, 0x00}), ctx), "auto_close_when_water_shortage", false) &&
+          r_bool6(dispatch_zcl(*swv, 0xFC11, 1, report(0x5010, 0x10, {0x01}), ctx), "valve_work_state", true) &&
+          t5_num(dispatch_zcl(*swv, 0xFC11, 1, report(0x500F, 0x23, {0x64, 0x00, 0x00, 0x00}), ctx), "daily_irrigation_volume", 100),
+          "w6_t6b SWV decodes");
+    check(r_str(dispatch_zcl(*swv, 0xFC11, 1, report(0x5008, 0x42, {0x0A, 0x01, 0x02, 0x00, 0x00, 0x00, 0xEF, 0x00, 0x00,
+                                                                     0x00, 0x64}), ctx), "cyclic_timed_irrigation",
+                "\x1D{\"current_count\":1,\"total_number\":2,\"irrigation_duration\":239,\"irrigation_interval\":100}") &&
+          r_str(dispatch_zcl(*swv, 0xFC11, 1, report(0x5009, 0x42, {0x0A, 0x00, 0x05, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+                                                                     0x0E, 0x10}), ctx), "cyclic_quantitative_irrigation",
+                "\x1D{\"current_count\":0,\"total_number\":5,\"irrigation_capacity\":256,\"irrigation_interval\":3600}"),
+          "w6_t6b SWV cyclic composites as one JSON object");
+    bytes_are(encode(*swv, "cyclic_timed_irrigation",
+                     str("{\"total_number\":3,\"irrigation_duration\":600,\"irrigation_interval\":3600}"), ctx),
+              {0x00, 0x00, 0x02, 0x08, 0x50, 0x42, 0x0A, 0x00, 0x03, 0x00, 0x00, 0x02, 0x58, 0x00, 0x00, 0x0E, 0x10},
+              "w6_t6b SWV cyclic_timed_irrigation write (CHAR_STR, default response on)");
+    bytes_are(encode(*swv, "cyclic_quantitative_irrigation",
+                     str("{\"current_count\":9,\"total_number\":2,\"irrigation_capacity\":1000,\"irrigation_interval\":60}"), ctx),
+              {0x00, 0x00, 0x02, 0x09, 0x50, 0x42, 0x0A, 0x00, 0x02, 0x00, 0x00, 0x03, 0xE8, 0x00, 0x00, 0x00, 0x3C},
+              "w6_t6b SWV cyclic_quantitative_irrigation write");
+    bytes_are(encode(*swv, "auto_close_when_water_shortage", str("ENABLE"), ctx), {0x10, 0x00, 0x02, 0x11, 0x50, 0x21, 0x1E, 0x00},
+              "w6_t6b SWV auto close ENABLE = 30");
+    check(binds(*swv, 0x0404) && reports_attr(*swv, 0x0006, 0x0000, 1, 1800) && reads(*swv, 0xFC11, 0x500C) &&
+          reads(*swv, 0xFC11, 0x5011), "w6_t6b SWV configure (z2m)");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3490,6 +3648,7 @@ int main() {
     w6_t6a2_lidl();
     w6_t6a2_onokom();
     w6_t6a2_hive();
+    w6_t6b_sonoff();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

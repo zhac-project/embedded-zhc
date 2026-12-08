@@ -46,6 +46,7 @@ extern const PreparedDefinition kDef_SNZB_05P;
 extern const PreparedDefinition kDef_SNZB_06P;
 extern const PreparedDefinition kDef_SWV;
 extern const PreparedDefinition kDef_SWV_ZNE;
+extern const PreparedDefinition kDef_SWV_ZFE;
 extern const PreparedDefinition kDef_TRVZB;
 extern const PreparedDefinition kDef_Z111PL0H_1JX;
 extern const PreparedDefinition kDef_ZBCurtain;
@@ -119,6 +120,7 @@ const PreparedDefinition* const kSonoffRegistry[] = {
     &kDef_SNZB_06P,
     &kDef_SWV,
     &kDef_SWV_ZNE,
+    &kDef_SWV_ZFE,
     &kDef_TRVZB,
     &kDef_Z111PL0H_1JX,
     &kDef_ZBCurtain,

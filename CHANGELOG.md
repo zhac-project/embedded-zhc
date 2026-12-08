@@ -9,6 +9,14 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **SONOFF SWV-ZNE / SWV-ZFE / SWV water valves as z2m** (W6-T6b). SWV-ZFE (and SWV-ZFU) gets its own definition
+  (it used SWV-ZNE's three keys): child lock, abnormal state, flow unit, manual defaults, irrigation plans, schedule
+  status, rain delay, seasonal adjustment, alarms, real-time and hourly duration / volume, as SWV-ZF2 has them but
+  without the `_1` / `_2` suffix. SWV-ZNE (and SWV-ZNU) gets the same without the flow-meter fields (manual
+  `irrigation_duration` only, plans and schedule status without amounts). The older SWV gets current_device_status,
+  auto_close_when_water_shortage, the cyclic timed / quantitative irrigation programs (one object each), real-time /
+  daily irrigation values, start / end time and valve_work_state. `voltage` is gone on all three (z2m has none); the
+  vendor shows as SONOFF. Rules need the new names. Records (24 h / 30 / 180 days) are still not ported.
 - **Hive SLR2 / SLR2b / SLR2c receivers as z2m** (W6-T6a2). Heating (endpoint 5) and hot water (6) are separate
   thermostats with z2m's keys: `occupied_heating_setpoint_heat` / `_water`, `local_temperature_*`, `system_mode_*`
   (water also emergency_heating), `running_state_*`, `temperature_setpoint_hold_*` and `…_hold_duration_*` (were one
