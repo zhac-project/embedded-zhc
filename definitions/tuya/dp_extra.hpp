@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
+// SPDX-License-Identifier: Apache-2.0
+#pragma once
+
+// Two more datapoint shapes, in a small header of their own so their users do not rebuild every includer
+// of tuya/_shared.hpp / dp.hpp:
+//   dp::scale_0_254(dp, key) — z2m valueConverter.scale0_254to0_1000: the device counts 0..1000, z2m
+//     publishes Math.round(v * 254 / 1000) and writes Math.round(v * 1000 / 254) (the write is the
+//     float-divisor encode every scaled datapoint uses; the decode rounds, as z2m does).
+//   dp::text(dp, key) — a string datapoint published and written as text (z2m valueConverter.raw on a
+//     dataTypes.string datapoint: getDataValue joins the bytes into a string; a string value is sent with
+//     sendDataPointStringBuffer, one byte per character). Decoded from a string or raw datapoint; written
+//     as a string datapoint (type 0x03) of up to kTuyaTextMax bytes.
+//
+// z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw, getDataValue,
+// dpValueFromString.
+
+#include <cstdint>
+
+#include "definitions/tuya/_shared.hpp"
+
+namespace zhc::tuya {
+
+// TuyaDpMapEntry::flags bit for dp::text (encode side in tz_tuya_datapoints).
+inline constexpr std::uint16_t kTuyaDpFlagText = 0x400;
+// Longest text a write sends (ZCL frames stay well inside one APS payload).
+inline constexpr std::uint8_t kTuyaTextMax = 64;
+
+bool tuya_dp_expand_round_scaled(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+namespace dp {
+
+constexpr TuyaDpMapEntry scale_0_254(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, 0, 1000.0f / 254.0f, &tuya_dp_expand_round_scaled,
+             nullptr };
+}
+
+constexpr TuyaDpMapEntry text(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::String, 1, nullptr, 0, kTuyaDpFlagText, 0.0f, &tuya_dp_expand_text, nullptr };
+}
+
+}  // namespace dp
+}  // namespace zhc::tuya

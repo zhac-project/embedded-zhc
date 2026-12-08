@@ -9,11 +9,13 @@ namespace zhc::devices::acova {
 extern const PreparedDefinition kDef_ALCANTARA2;
 extern const PreparedDefinition kDef_TAFFETAS2_PERCALE2;
 extern const PreparedDefinition kDef_IHC_Enki;
+extern const PreparedDefinition kDef_ALCANTARA3;
 
 const PreparedDefinition* const kAcovaRegistry[] = {
     &kDef_ALCANTARA2,
     &kDef_TAFFETAS2_PERCALE2,
     &kDef_IHC_Enki,
+    &kDef_ALCANTARA3,
 };
 const std::size_t kAcovaRegistryCount = sizeof(kAcovaRegistry) / sizeof(kAcovaRegistry[0]);
 

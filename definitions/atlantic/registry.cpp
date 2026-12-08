@@ -13,6 +13,7 @@ extern const PreparedDefinition kDef_D100052994200;
 extern const PreparedDefinition kDef_D100040070400;
 extern const PreparedDefinition kDef_D100050072300;
 extern const PreparedDefinition kDef_D100050768800;
+extern const PreparedDefinition kDef_D100050060900;
 
 const PreparedDefinition* const kAtlanticRegistry[] = {
     &kDef_GW003_AS_IN_TE_FC,
@@ -22,6 +23,7 @@ const PreparedDefinition* const kAtlanticRegistry[] = {
     &kDef_D100040070400,
     &kDef_D100050072300,
     &kDef_D100050768800,
+    &kDef_D100050060900,
 };
 const std::size_t kAtlanticRegistryCount = sizeof(kAtlanticRegistry) / sizeof(kAtlanticRegistry[0]);
 

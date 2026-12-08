@@ -25,6 +25,8 @@ extern const PreparedDefinition kDef_NAS_AB03B3;
 extern const PreparedDefinition kDef_NAS_AB06B3;
 extern const PreparedDefinition kDef_SNZB_05;
 extern const PreparedDefinition kDef_WS01;
+extern const PreparedDefinition kDef_MG3_5RZ;
+extern const PreparedDefinition kDef_CK_TLSR8656_SS5_01_7035_;
 
 const PreparedDefinition* const kEwelinkRegistry[] = {
     &kDef_AM25B_1_25_ES_E_Z,
@@ -46,6 +48,8 @@ const PreparedDefinition* const kEwelinkRegistry[] = {
     &kDef_NAS_AB06B3,
     &kDef_SNZB_05,
     &kDef_WS01,
+    &kDef_MG3_5RZ,
+    &kDef_CK_TLSR8656_SS5_01_7035_,
 };
 const std::size_t kEwelinkRegistryCount = sizeof(kEwelinkRegistry) / sizeof(kEwelinkRegistry[0]);
 

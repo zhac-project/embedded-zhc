@@ -28,6 +28,7 @@ extern const PreparedDefinition kDef_AU_A1ZBDWS;
 extern const PreparedDefinition kDef_AU_A1ZBPIRS;
 extern const PreparedDefinition kDef_AU_A1ZBR1GW;
 extern const PreparedDefinition kDef_AU_A1ZBR2GW;
+extern const PreparedDefinition kDef_AU_A1ZB2WDM_Slave;
 
 const PreparedDefinition* const kAuroraLightingRegistry[] = {
     &kDef_AU_A1CE14ZCX6,
@@ -52,6 +53,7 @@ const PreparedDefinition* const kAuroraLightingRegistry[] = {
     &kDef_AU_A1ZBPIRS,
     &kDef_AU_A1ZBR1GW,
     &kDef_AU_A1ZBR2GW,
+    &kDef_AU_A1ZB2WDM_Slave,
 };
 const std::size_t kAuroraLightingRegistryCount = sizeof(kAuroraLightingRegistry) / sizeof(kAuroraLightingRegistry[0]);
 

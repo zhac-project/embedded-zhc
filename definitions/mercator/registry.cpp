@@ -16,6 +16,7 @@ extern const PreparedDefinition kDef_SMA02P;
 extern const PreparedDefinition kDef_SMA03P;
 extern const PreparedDefinition kDef_SMA04P;
 extern const PreparedDefinition kDef_SMD4109W_RGB_ZB;
+extern const PreparedDefinition kDef_SISWD11_ZB;
 
 const PreparedDefinition* const kMercatorRegistry[] = {
     &kDef_SPP02G,
@@ -28,6 +29,7 @@ const PreparedDefinition* const kMercatorRegistry[] = {
     &kDef_SMA03P,
     &kDef_SMA04P,
     &kDef_SMD4109W_RGB_ZB,
+    &kDef_SISWD11_ZB,
 };
 const std::size_t kMercatorRegistryCount = sizeof(kMercatorRegistry) / sizeof(kMercatorRegistry[0]);
 

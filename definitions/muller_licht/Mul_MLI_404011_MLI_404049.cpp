@@ -30,8 +30,11 @@
 // `action=<event>` string. Battery-only remote — no to_zigbee, the device
 // is the genOnOff / genLevelCtrl client and we never write back.
 //
-// Fingerprint covers both the stock Müller-Licht model strings AND the
-// Tuya white-label TS1001 with manufacturer "_TZ3000_bdbb0fon".
+// W5-T1 recognition: z2m matches the zigbeeModels ZBT-Remote-ALL-RGBW and TS1001 for ANY manufacturer
+// (plus a manufacturer-only fingerprint _TZ3000_bdbb0fon, a TS1001). The old manufacturer list made the
+// definition Tuya-gated, so the Müller Licht remote itself (not _TZ3000_bdbb0fon) resolved to nothing. Plain
+// zigbeeModels now; the Lidl / Aldi TS1001 remotes keep their manufacturer-gated definitions (matched first).
+// The rest of this remote's parity (action_group, …) is a W6 row.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::muller_licht {
@@ -48,7 +51,6 @@ const FzConverter* const kFz_MLI_404011_MLI_404049[] = {
 };
 
 constexpr const char* kModels_MLI_404011_MLI_404049[] = { "ZBT-Remote-ALL-RGBW", "TS1001" };
-constexpr const char* kManus_MLI_404011_MLI_404049[]  = { "_TZ3000_bdbb0fon" };
 constexpr const char* kActionValues_MLI_404011_MLI_404049[] = {
     "on", "off", "toggle",
     "brightness_step_up", "brightness_step_down",
@@ -73,7 +75,7 @@ constexpr BindingSpec kAutoBindings[] = {
 extern const PreparedDefinition kDef_MLI_404011_MLI_404049{
     .zigbee_models=kModels_MLI_404011_MLI_404049, .zigbee_models_count=sizeof(kModels_MLI_404011_MLI_404049)/sizeof(kModels_MLI_404011_MLI_404049[0]),
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kManus_MLI_404011_MLI_404049, .manufacturer_names_count=sizeof(kManus_MLI_404011_MLI_404049)/sizeof(kManus_MLI_404011_MLI_404049[0]),
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="MLI-404011/MLI-404049", .vendor="MullerLicht",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,

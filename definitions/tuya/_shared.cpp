@@ -6,6 +6,7 @@
 //             (tuya.modernExtend, fz.tuya_*).
 
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"   // kTuyaDpFlagText
 
 #include <span>
 #include "definitions/_generic/_shared.hpp"  // ZclWriteSpec / tz_zcl_write_attr
@@ -1692,8 +1693,27 @@ bool tz_tuya_datapoints(std::string_view key,
                 return true;
             }
             return false;   // other Raw payloads — not yet
+        case TuyaDpType::String: {
+            // dp::text: the string as one byte per character (z2m dpValueFromString),
+            // built here directly like the Raw frames above (val[4] is too small).
+            if (!(entry->flags & kTuyaDpFlagText)) return false;
+            if (input.type != ValueType::StringRef || !input.str) return false;
+            const std::size_t len = std::strlen(input.str);
+            if (len > kTuyaTextMax || out.size() < 9 + len) return false;
+            out[0] = 0x01;                             // fc: cluster-specific c→s
+            out[1] = 0x00;                             // tsn — platform patches
+            out[2] = 0x00;                             // cmd: setData
+            out[3] = 0x00; out[4] = 0x01;              // tuya seq (big-endian, 1)
+            out[5] = entry->dp_id;
+            out[6] = static_cast<std::uint8_t>(TuyaDpType::String);
+            out[7] = 0x00;                             // len_be high
+            out[8] = static_cast<std::uint8_t>(len);   // len_be low
+            std::memcpy(out.data() + 9, input.str, len);
+            out_size = 9 + len;
+            return true;
+        }
         default:
-            return false;   // String / Bitmap — not yet
+            return false;   // Bitmap — not yet
     }
 
     // Total size: 3 ZCL header + 2 tuya seq + 1 dp_id + 1 dp_type +

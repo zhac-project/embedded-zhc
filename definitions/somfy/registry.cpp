@@ -26,6 +26,7 @@ extern const PreparedDefinition kDef_D1800194;
 extern const PreparedDefinition kDef_D1811680;
 extern const PreparedDefinition kDef_D1811681;
 extern const PreparedDefinition kDef_D1246595;
+extern const PreparedDefinition kDef_D1800195;
 
 const PreparedDefinition* const kSomfyRegistry[] = {
     &kDef_D1003296,
@@ -48,6 +49,7 @@ const PreparedDefinition* const kSomfyRegistry[] = {
     &kDef_D1811680,
     &kDef_D1811681,
     &kDef_D1246595,
+    &kDef_D1800195,
 };
 const std::size_t kSomfyRegistryCount = sizeof(kSomfyRegistry) / sizeof(kSomfyRegistry[0]);
 

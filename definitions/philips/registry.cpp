@@ -623,6 +623,7 @@ extern const PreparedDefinition kDef_D929004456604;
 extern const PreparedDefinition kDef_D929003693901;
 extern const PreparedDefinition kDef_D929003736801;
 extern const PreparedDefinition kDef_D9290038538A;
+extern const PreparedDefinition kDef_D9290042970A;
 
 const PreparedDefinition* const kPhilipsRegistry[] = {
     &kDef_D046677476816,
@@ -1237,6 +1238,7 @@ const PreparedDefinition* const kPhilipsRegistry[] = {
     &kDef_D929003693901,
     &kDef_D929003736801,
     &kDef_D9290038538A,
+    &kDef_D9290042970A,
 };
 const std::size_t kPhilipsRegistryCount =
     sizeof(kPhilipsRegistry) / sizeof(kPhilipsRegistry[0]);

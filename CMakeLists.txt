@@ -40,9 +40,11 @@ target_link_libraries(zhc_runtime PUBLIC zhc_core)
 
 add_library(zhc_definitions OBJECT
     definitions/_generic/_shared.cpp
+    definitions/_generic/ias_zone_alarm.cpp
     definitions/lumi/_shared.cpp
     definitions/lumi/registry.cpp
     definitions/tuya/_shared.cpp
+    definitions/tuya/dp_extra.cpp
     definitions/tuya/registry.cpp
     definitions/tuya/TS0224.cpp
     definitions/tuya/MS032Z.cpp
@@ -3416,6 +3418,9 @@ target_link_libraries(zhc_parity_sls_w1_tests PRIVATE zhc_definitions)
 # Wave 2: multi-endpoint devices (per-channel keys).
 add_executable(zhc_parity_sls_w2_tests tests/test_parity_sls_w2.cpp)
 target_link_libraries(zhc_parity_sls_w2_tests PRIVATE zhc_definitions)
+
+add_executable(zhc_parity_sls_w5_tests tests/test_parity_sls_w5.cpp)
+target_link_libraries(zhc_parity_sls_w5_tests PRIVATE zhc_definitions)
 # Dispatch: a converter sees only frames of its own cluster (unlabelled ids by id, D1).
 add_executable(zhc_dispatch_cluster_match_tests tests/test_dispatch_cluster_match.cpp)
 target_link_libraries(zhc_dispatch_cluster_match_tests PRIVATE zhc_definitions)
@@ -3921,6 +3926,7 @@ add_test(NAME zhc_parity_26133_tests        COMMAND zhc_parity_26133_tests)
 add_test(NAME zhc_parity_26139_tests        COMMAND zhc_parity_26139_tests)
 add_test(NAME zhc_parity_sls_w1_tests       COMMAND zhc_parity_sls_w1_tests)
 add_test(NAME zhc_parity_sls_w2_tests       COMMAND zhc_parity_sls_w2_tests)
+add_test(NAME zhc_parity_sls_w5_tests       COMMAND zhc_parity_sls_w5_tests)
 add_test(NAME zhc_dispatch_cluster_match_tests COMMAND zhc_dispatch_cluster_match_tests)
 add_test(NAME zhc_light_color_values_tests   COMMAND zhc_light_color_values_tests)
 add_test(NAME zhc_meter_divisor_tests        COMMAND zhc_meter_divisor_tests)

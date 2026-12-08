@@ -15,6 +15,7 @@ extern const PreparedDefinition kDef_HT_SLM_3;
 extern const PreparedDefinition kDef_HT_DWM_2;
 extern const PreparedDefinition kDef_HT_MOT_2;
 extern const PreparedDefinition kDef_HT_SMO_2;
+extern const PreparedDefinition kDef_HC_BPW4_1;
 
 const PreparedDefinition* const kHeimgardTechnologiesRegistry[] = {
     &kDef_HC_IWDIM_1,
@@ -26,6 +27,7 @@ const PreparedDefinition* const kHeimgardTechnologiesRegistry[] = {
     &kDef_HT_DWM_2,
     &kDef_HT_MOT_2,
     &kDef_HT_SMO_2,
+    &kDef_HC_BPW4_1,
 };
 const std::size_t kHeimgardTechnologiesRegistryCount = sizeof(kHeimgardTechnologiesRegistry) / sizeof(kHeimgardTechnologiesRegistry[0]);
 

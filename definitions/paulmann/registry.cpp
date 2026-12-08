@@ -44,6 +44,7 @@ extern const PreparedDefinition kDef_D948_47_29165;
 extern const PreparedDefinition kDef_D968_93;
 extern const PreparedDefinition kDef_D984_42;
 extern const PreparedDefinition kDef_CCT_I;
+extern const PreparedDefinition kDef_D500_54;
 
 const PreparedDefinition* const kPaulmannRegistry[] = {
     &kDef_D150257,
@@ -84,6 +85,7 @@ const PreparedDefinition* const kPaulmannRegistry[] = {
     &kDef_D968_93,
     &kDef_D984_42,
     &kDef_CCT_I,
+    &kDef_D500_54,
 };
 const std::size_t kPaulmannRegistryCount = sizeof(kPaulmannRegistry) / sizeof(kPaulmannRegistry[0]);
 

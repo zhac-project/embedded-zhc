@@ -14,14 +14,21 @@
 // no lumi 0xFCC0 battery / telemetry, and notes it is not Aqara-Home
 // compatible.
 //
+// W5-T1: recognised already (the stored modelID below); the zone decoder is now z2m's iasZoneAlarm with
+// alarm_1 + battery_low only (no tamper key, which z2m does not publish) and reads zoneStatus attribute
+// reports as well as status-change notifications.
 // z2m-source: lumi.ts #SJCGQ12LM-ES (lumi.flood.agl02\tF\x01).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/lumi/_shared.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
+constexpr ::zhc::generic::IasZoneAlarmCfg kLeak{
+    "water_leak", "water_leak", ::zhc::generic::kIasAlarm1 | ::zhc::generic::kIasBatteryLow, false };
+constexpr FzConverter kFzLeak = ::zhc::generic::ias_zone_alarm_fz(&kLeak);
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasWaterLeakAlarm,
+    &kFzLeak,
 };
 constexpr const char* kModels[] = { "lumi.flood.agl02?F?" };   // sent as "lumi.flood.agl02\tF\x01"
 constexpr Expose kExposes[] = {

@@ -5,6 +5,7 @@
 // z2m-source: zigbee-herdsman-converters/src/converters/fromZigbee.ts
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 
 #include <algorithm>
@@ -4887,6 +4888,8 @@ namespace {
 // z2m tz.thermostat_occupied_heating_setpoint (°C): rounded to half a degree,
 // round((value * 2).toFixed(1)) / 2, sent in 0.01 °C.
 constexpr ZclWriteSpec kSpecOccupiedHeatingSetpoint = thermostat_celsius_spec("occupied_heating_setpoint", 0x0012);
+// tz.thermostat_unoccupied_heating_setpoint: the same half-degree rounding on 0x0014.
+constexpr ZclWriteSpec kSpecUnoccupiedHeatingSetpoint = thermostat_celsius_spec("unoccupied_heating_setpoint", 0x0014);
 bool tz_thermostat_half_degree(std::string_view key, const Value& input, const TzConverter& self,
                                const PreparedDefinition& def, RuntimeContext& ctx,
                                std::span<std::uint8_t> out_frame, std::size_t& out_size) {
@@ -4911,6 +4914,9 @@ constexpr ZclWriteSpec kSpecSetpointHoldDuration{"temperature_setpoint_hold_dura
 extern const TzConverter kTzThermostatOccupiedHeatingSetpoint{
     .key = "occupied_heating_setpoint", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
     .fn = tz_thermostat_half_degree, .user_config = &kSpecOccupiedHeatingSetpoint};
+extern const TzConverter kTzThermostatUnoccupiedHeatingSetpoint{
+    .key = "unoccupied_heating_setpoint", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
+    .fn = tz_thermostat_half_degree, .user_config = &kSpecUnoccupiedHeatingSetpoint};
 extern const TzConverter kTzThermostatLocalTemperatureCalibration =
     zcl_write_tz("hvacThermostat", 0x0201, &kSpecLocalTempCalibration);
 extern const TzConverter kTzThermostatTemperatureSetpointHold = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSetpointHold);
