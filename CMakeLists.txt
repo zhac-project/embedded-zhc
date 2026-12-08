@@ -42,6 +42,7 @@ add_library(zhc_definitions OBJECT
     definitions/_generic/_shared.cpp
     definitions/_generic/ias_zone_alarm.cpp
     definitions/_generic/lock.cpp
+    definitions/_generic/command_actions.cpp
     definitions/lumi/_shared.cpp
     definitions/lumi/registry.cpp
     definitions/tuya/_shared.cpp

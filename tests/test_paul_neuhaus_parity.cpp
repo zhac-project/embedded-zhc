@@ -127,10 +127,10 @@ void check_q_remote() {
     assert(on.any_matched);
     assert(action_is(on, "on"));
 
-    // NEW: color_loop_set (action byte 1 → "activate_from_color_loop_start_enhanced_hue").
+    // NEW: color_loop_set (z2m: action "color_loop_set", action byte 1 in action_action).
     auto cl = color_loop_set(ctx, def);
     assert(cl.any_matched);
-    assert(action_is(cl, "activate_from_color_loop_start_enhanced_hue"));
+    assert(action_is(cl, "color_loop_set"));
 
     // NEW: enhanced_move_to_hue_and_saturation.
     auto en = enhanced_move_to_hue_sat(ctx, def);
@@ -154,10 +154,10 @@ void check_q_rgbw_remote() {
     assert(en.any_matched);
     assert(action_is(en, "enhanced_move_to_hue_and_saturation"));
 
-    // NEW: color_loop_set decodes.
+    // NEW: color_loop_set decodes (z2m: action "color_loop_set").
     auto cl = color_loop_set(ctx, def);
     assert(cl.any_matched);
-    assert(action_is(cl, "activate_from_color_loop_start_enhanced_hue"));
+    assert(action_is(cl, "color_loop_set"));
 
     // Regression: the wrong decoder is gone. A plain MoveToHueAndSaturation
     // (cmd 0x06) must NOT be claimed now that the def no longer wires it.

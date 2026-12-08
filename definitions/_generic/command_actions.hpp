@@ -6,14 +6,27 @@
 // the generic command decoders each extend uses, and z2m's action values for one endpoint
 // name (`<command>_<endpoint>`, the definition sets `endpoint_action_value_suffix`).
 //
-// The colour list is the subset a generic decoder publishes; z2m's color_hue_step_*,
-// color_saturation_step_*, move_to_hue, move_to_saturation and stop_move_step have no decoder
-// in the library and are left out of the value lists until one exists.
+// W6-T7a: + z2m's stepHue / stepSaturation / moveToSaturation / moveToHue / stopMoveStep and the
+// genScenes add / remove / removeAll decoders (command_actions.cpp), so the colour list is z2m's whole
+// commandsColorCtrl list.
 //
 // z2m-source: modernExtend.ts commandsOnOff / commandsLevelCtrl / commandsColorCtrl /
 // commandsWindowCovering.
 
 #include "definitions/_generic/_shared.hpp"
+
+namespace zhc::generic {
+// z2m-source: fromZigbee.ts command_step_hue / command_step_saturation / command_move_to_saturation /
+// command_move_to_hue / command_stop_move_step; modernExtend.ts commandsScenes (add / remove / remove_all).
+extern const FzConverter kFzCommandStepHue;            // 0x0300 / 0x02 -> color_hue_step_up / _down
+extern const FzConverter kFzCommandStepSaturation;     // 0x0300 / 0x05 -> color_saturation_step_up / _down
+extern const FzConverter kFzCommandMoveToSaturation;   // 0x0300 / 0x03 -> move_to_saturation
+extern const FzConverter kFzCommandMoveToHue;          // 0x0300 / 0x00 -> move_to_hue
+extern const FzConverter kFzCommandStopMoveStep;       // 0x0300 / 0x47 -> stop_move_step
+extern const FzConverter kFzCommandSceneAdd;           // 0x0005 / 0x00 -> add
+extern const FzConverter kFzCommandSceneRemove;        // 0x0005 / 0x02 -> remove
+extern const FzConverter kFzCommandSceneRemoveAll;     // 0x0005 / 0x03 -> remove_all
+}  // namespace zhc::generic
 
 // Converter pointers, for a definition's from_zigbee list.
 #define ZHC_FZ_COMMANDS_ON_OFF                                                                     \
@@ -28,7 +41,15 @@
     &::zhc::generic::kFzCommandMoveToColorTemp, &::zhc::generic::kFzCommandMoveColorTemperature,   \
     &::zhc::generic::kFzCommandStepColorTemp, &::zhc::generic::kFzCommandMoveToColor,              \
     &::zhc::generic::kFzCommandMoveHue, &::zhc::generic::kFzCommandMoveToHueAndSaturation,         \
-    &::zhc::generic::kFzCommandEnhancedMoveToHueAndSat, &::zhc::generic::kFzCommandColorLoopSet
+    &::zhc::generic::kFzCommandEnhancedMoveToHueAndSat, &::zhc::generic::kFzCommandColorLoopSet,     \
+    &::zhc::generic::kFzCommandStepHue, &::zhc::generic::kFzCommandStepSaturation,                 \
+    &::zhc::generic::kFzCommandMoveToSaturation, &::zhc::generic::kFzCommandMoveToHue,             \
+    &::zhc::generic::kFzCommandStopMoveStep
+// m.commandsScenes: recall_<scene> / store_<scene> / add / remove / remove_all.
+#define ZHC_FZ_COMMANDS_SCENES                                                                     \
+    &::zhc::generic::kFzCommandRecall, &::zhc::generic::kFzCommandStore,                           \
+    &::zhc::generic::kFzCommandSceneAdd, &::zhc::generic::kFzCommandSceneRemove,                   \
+    &::zhc::generic::kFzCommandSceneRemoveAll
 #define ZHC_FZ_COMMANDS_WINDOW_COVERING                                                            \
     &::zhc::generic::kFzCommandCoverOpen, &::zhc::generic::kFzCommandCoverClose,                   \
     &::zhc::generic::kFzCommandCoverStop
@@ -42,6 +63,8 @@
     "color_temperature_move_stop_" e, "color_temperature_move_up_" e,                              \
     "color_temperature_move_down_" e, "color_temperature_step_up_" e,                              \
     "color_temperature_step_down_" e, "enhanced_move_to_hue_and_saturation_" e,                    \
-    "move_to_hue_and_saturation_" e, "color_loop_set_" e, "color_temperature_move_" e,             \
-    "color_move_" e, "hue_move_" e, "hue_stop_" e
+    "move_to_hue_and_saturation_" e, "color_hue_step_up_" e, "color_hue_step_down_" e,             \
+    "color_saturation_step_up_" e, "color_saturation_step_down_" e, "color_loop_set_" e,           \
+    "color_temperature_move_" e, "color_move_" e, "hue_move_" e, "hue_stop_" e,                    \
+    "move_to_saturation_" e, "move_to_hue_" e, "stop_move_step_" e
 #define ZHC_ACTIONS_WINDOW_COVERING(e) "open_" e, "close_" e, "stop_" e

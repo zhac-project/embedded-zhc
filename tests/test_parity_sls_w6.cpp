@@ -3946,6 +3946,26 @@ void w6_t7a_actions() {
         std::snprintf(what, sizeof what, "w6_t7a: %s binds %04X on ep %u (z2m configure)", b.model, b.cluster, unsigned(b.ep));
         check(ok, what);
     }
+    // The new colour decoders' extra keys, as z2m's command_move_to_hue / move_to_saturation / step_hue publish them.
+    if (const PreparedDefinition* eg = named("300686")) {
+        RuntimeContext& c1 = test_ctx();
+        auto r = dispatch_zcl(*eg, 0x0300, 1, {0x01, 0x01, 0x00, 0x40, 0x00, 0x0A, 0x00}, c1);
+        check(r_uint(r, "action_hue", 64) && r_str(r, "action_direction", "decrement") && r_float(r, "action_transition_time", 1.0),
+              "w6_t7a: move_to_hue -> action_hue 64, decrement, 1 s");
+        RuntimeContext& c2 = test_ctx();
+        r = dispatch_zcl(*eg, 0x0300, 1, {0x01, 0x02, 0x03, 0x80, 0x0A, 0x00}, c2);
+        check(r_uint(r, "action_saturation", 128) && r_uint(r, "action_transition_time", 10),
+              "w6_t7a: move_to_saturation -> action_saturation 128, transition 10 (z2m: unscaled)");
+        RuntimeContext& c3 = test_ctx();
+        r = dispatch_zcl(*eg, 0x0300, 1, {0x01, 0x03, 0x02, 0x01, 0x10, 0x05}, c3);
+        check(r_uint(r, "action_step_size", 16) && r_float(r, "action_transition_time", 0.5),
+              "w6_t7a: color_hue_step_up -> step 16, 0.5 s");
+        RuntimeContext& c4 = test_ctx();
+        r = dispatch_zcl(*eg, 0x0300, 1, {0x01, 0x04, 0x44, 0x01, 0x01, 0x00, 0x0A, 0x00, 0x00, 0x00}, c4);
+        check(r_str(r, "action", "color_loop_set") && r_str(r, "action_action", "activate_from_color_loop_start_enhanced_hue") &&
+              r_str(r, "action_direction", "decrement") && r_uint(r, "action_time", 10),
+              "w6_t7a: color_loop_set -> action_action / direction / time (z2m command_color_loop_set)");
+    }
 }
 
 // W6-T6b Lixee ZiPulses: fzZiPulses (multiplier / divisor / unitOfMeasure) + tzSeMetering, energy from fz.metering.

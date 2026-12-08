@@ -12,6 +12,11 @@ across the ZHAC platform.
 - **Yokis TLC1-UP / TLM1-UP / TLM2-UP / TLM4-UP / GALET4-UP remotes publish `action` again** (W6-T7a): button presses
   (on / off / toggle, brightness moves / steps, open / close / stop) were lost in the W6-T6b settings rewrite; restored
   with z2m's values. The multi-button TLM2 / TLM4 / GALET4 add the button number as z2m does (`on_1`, `stop_3`).
+- **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
+  (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
+  and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads
+  publish them. A colour-loop command now publishes `action: color_loop_set` with the loop word in `action_action`
+  (was the loop word itself, e.g. `activate_from_color_loop_start_enhanced_hue`) — rules need the new name.
 - **Lixee ZiPulses as z2m** (W6-T6b): temperature, the writable `multiplier` / `divisor` / `unitOfMeasure` pulse
   settings, energy scaled as z2m; the `power` expose z2m does not have is gone. ZLinky_TIC unchanged.
 - **AwoX EBF_RGB_Zm and EGLO 300686 publish `action` as z2m** (W6-T6b): commands the light sends from its own remote

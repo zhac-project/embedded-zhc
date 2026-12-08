@@ -1847,19 +1847,38 @@ bool fz_cmd_color_loop_set(const DecodedMessage& msg, const FzConverter&,
                              const PreparedDefinition&, RuntimeContext&,
                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     // Body: updateflags u8 + action u8 + direction u8 + time u16le +
-    //       startHue u16le.
+    //       startHue u16le. z2m command_color_loop_set: action is always
+    //       "color_loop_set"; the loop action word goes to action_action
+    //       (W6-T7a; it used to be the action itself).
     const std::size_t off = msg.manufacturer_specific ? 5u : 3u;
     if (msg.raw_data.size() < off + 1) return false;
+    Value cls{}; cls.type = ValueType::StringRef; cls.str = "color_loop_set";
+    out.put("action", cls);
     const std::uint8_t flags = msg.raw_data[off];
     Value f{}; f.type = ValueType::Uint; f.u = flags;
     out.put("action_update_flags", f);
 
     if (msg.raw_data.size() >= off + 2) {
         const std::uint8_t act = msg.raw_data[off + 1];
-        Value a{}; a.type = ValueType::StringRef;
-        a.str = act < (sizeof(kColorLoopSetActionLut)/sizeof(kColorLoopSetActionLut[0]))
-                ? kColorLoopSetActionLut[act] : "color_loop_set";
-        out.put("action", a);
+        if (act < (sizeof(kColorLoopSetActionLut)/sizeof(kColorLoopSetActionLut[0]))) {
+            Value a{}; a.type = ValueType::StringRef; a.str = kColorLoopSetActionLut[act];
+            out.put("action_action", a);
+        }
+    }
+    if (msg.raw_data.size() >= off + 3) {
+        Value d{}; d.type = ValueType::StringRef;
+        d.str = msg.raw_data[off + 2] == 0 ? "decrement" : "increment";
+        out.put("action_direction", d);
+    }
+    if (msg.raw_data.size() >= off + 5) {
+        Value t{}; t.type = ValueType::Uint;
+        t.u = static_cast<std::uint16_t>(msg.raw_data[off + 3] | (msg.raw_data[off + 4] << 8));
+        out.put("action_time", t);
+    }
+    if (msg.raw_data.size() >= off + 7) {
+        Value h{}; h.type = ValueType::Uint;
+        h.u = static_cast<std::uint16_t>(msg.raw_data[off + 5] | (msg.raw_data[off + 6] << 8));
+        out.put("action_start_hue", h);
     }
     return true;
 }

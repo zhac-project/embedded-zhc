@@ -9,8 +9,8 @@
 // full-RGBW bundle so color_temp + colour decode and set.
 //
 // W6-T6b: m.commandsOnOff / commandsLevelCtrl / commandsColorCtrl — action from the library's command decoders
-// (command_actions.hpp; z2m's color_hue_step_*, color_saturation_step_*, move_to_hue, move_to_saturation and
-// stop_move_step have no decoder yet and stay out of the value list).
+// (command_actions.hpp). W6-T7a: + color_hue_step_*, color_saturation_step_*, move_to_hue, move_to_saturation,
+// stop_move_step (z2m's whole list).
 // z2m-source: eglo.ts #300686.
 #include "definitions/eglo/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
@@ -26,7 +26,9 @@ constexpr const char* kActions_D300686[] = {
     "brightness_step_down", "brightness_stop",
     "color_temperature_move_stop", "color_temperature_move_up", "color_temperature_move_down",
     "color_temperature_step_up", "color_temperature_step_down", "enhanced_move_to_hue_and_saturation",
-    "move_to_hue_and_saturation", "color_loop_set", "color_temperature_move", "color_move", "hue_move", "hue_stop" };
+    "move_to_hue_and_saturation", "color_hue_step_up", "color_hue_step_down", "color_saturation_step_up",
+    "color_saturation_step_down", "color_loop_set", "color_temperature_move", "color_move", "hue_move", "hue_stop",
+    "move_to_saturation", "move_to_hue", "stop_move_step" };
 const Expose kExp_D300686[] = {
     ZHC_EGLO_COLOR_CT_LIGHT_EXPOSES,
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions_D300686,
