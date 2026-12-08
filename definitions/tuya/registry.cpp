@@ -99,7 +99,6 @@ extern const PreparedDefinition kDefGen_ZG_302ZM_model;
 extern const PreparedDefinition kDefGen_ZG_305Z;
 extern const PreparedDefinition kDefGen__TZ3000_1dd0d5yi;
 extern const PreparedDefinition kDefGen__TZ3000_402vrq2i;
-extern const PreparedDefinition kDefGen__TZ3000_6ygjfyll;
 extern const PreparedDefinition kDefGen__TZ3000_7ysdnebc;
 // TS004F smart knob (ERS-10TZBVK-AA): manu-specific override, graduated out
 // of generated/Gen__TZ3000_abrsvsou.cpp → definitions/tuya/TS004F_knob.cpp.
@@ -109,28 +108,20 @@ extern const PreparedDefinition kDefGen__TZ3000_gwkzibhs;
 extern const PreparedDefinition kDef_WHD02;
 extern const PreparedDefinition kDefGen__TZ3000_kkerjand;
 extern const PreparedDefinition kDefGen__TZ3000_kz1anoi8;
-extern const PreparedDefinition kDefGen__TZ3000_mcxw5ehu;
-extern const PreparedDefinition kDefGen__TZ3000_msl6wxk9;
-extern const PreparedDefinition kDefGen__TZ3000_o4mkahkc;
 extern const PreparedDefinition kDefGen__TZ3000_pjb1ua0m;
 extern const PreparedDefinition kDefGen__TZ3000_sosdczdl;
 extern const PreparedDefinition kDefGen__TZ3000_uim07oem;
 extern const PreparedDefinition kDefGen__TZ3000_xfs39dbf;
-extern const PreparedDefinition kDefGen__TZ3040_6ygjfyll;
-extern const PreparedDefinition kDefGen__TZ3040_fwxuzcf4;
-extern const PreparedDefinition kDefGen__TZ3040_msl6wxk9;
 extern const PreparedDefinition kDefGen__TZ3210_3ulg9kpo;
 extern const PreparedDefinition kDefGen__TZ3210_7vgttna6;
 extern const PreparedDefinition kDefGen__TZ3210_a04acm9s;
 extern const PreparedDefinition kDefGen__TZ3210_bfwvfyx1;
 extern const PreparedDefinition kDefGen__TZ3210_cm9mbpr1;
-extern const PreparedDefinition kDefGen__TZ3210_cwamkvua;
 extern const PreparedDefinition kDefGen__TZ3210_dse8ogfy;
 extern const PreparedDefinition kDefGen__TZ3210_it1u8ahz;
 extern const PreparedDefinition kDefGen__TZ3210_iystcadi;
 extern const PreparedDefinition kDefGen__TZ3210_j4pdtz9v;
 extern const PreparedDefinition kDefGen__TZ3210_jaap6jeb;
-extern const PreparedDefinition kDefGen__TZ3210_jowhpxop;
 extern const PreparedDefinition kDefGen__TZ3210_p68kms0l;
 extern const PreparedDefinition kDefGen__TZ3210_tgvtvdoc;
 extern const PreparedDefinition kDefGen__TZ3218_7fiyo3kv;
@@ -1305,6 +1296,11 @@ extern const PreparedDefinition kDef_TS110E_2gang_1;
 extern const PreparedDefinition kDef_CSP051;
 extern const PreparedDefinition kDef_CSP052;
 extern const PreparedDefinition kDef_ECD_ZB_REPEATER;
+extern const PreparedDefinition kDef_IH012_RT01;
+extern const PreparedDefinition kDef_IH012_RT02;
+extern const PreparedDefinition kDef_ZM_35H_Q;
+extern const PreparedDefinition kDef_TS0202_2;
+extern const PreparedDefinition kDef_TS0203_1;
 
 extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_CK_BL702_AL_01_Z102,
@@ -1387,7 +1383,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_ZG_305Z,
     &kDefGen__TZ3000_1dd0d5yi,
     &kDefGen__TZ3000_402vrq2i,
-    &kDefGen__TZ3000_6ygjfyll,
     &kDefGen__TZ3000_7ysdnebc,
     &kDef_TS004F_knob,
     &kDefGen__TZ3000_etufnltx,
@@ -1395,28 +1390,20 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_WHD02,
     &kDefGen__TZ3000_kkerjand,
     &kDefGen__TZ3000_kz1anoi8,
-    &kDefGen__TZ3000_mcxw5ehu,
-    &kDefGen__TZ3000_msl6wxk9,
-    &kDefGen__TZ3000_o4mkahkc,
     &kDefGen__TZ3000_pjb1ua0m,
     &kDefGen__TZ3000_sosdczdl,
     &kDefGen__TZ3000_uim07oem,
     &kDefGen__TZ3000_xfs39dbf,
-    &kDefGen__TZ3040_6ygjfyll,
-    &kDefGen__TZ3040_fwxuzcf4,
-    &kDefGen__TZ3040_msl6wxk9,
     &kDefGen__TZ3210_3ulg9kpo,
     &kDefGen__TZ3210_7vgttna6,
     &kDefGen__TZ3210_a04acm9s,
     &kDefGen__TZ3210_bfwvfyx1,
     &kDefGen__TZ3210_cm9mbpr1,
-    &kDefGen__TZ3210_cwamkvua,
     &kDefGen__TZ3210_dse8ogfy,
     &kDefGen__TZ3210_it1u8ahz,
     &kDefGen__TZ3210_iystcadi,
     &kDefGen__TZ3210_j4pdtz9v,
     &kDefGen__TZ3210_jaap6jeb,
-    &kDefGen__TZ3210_jowhpxop,
     &kDefGen__TZ3210_p68kms0l,
     &kDefGen__TZ3210_tgvtvdoc,
     &kDefGen__TZ3218_7fiyo3kv,
@@ -2594,6 +2581,11 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_CSP051,
     &kDef_CSP052,
     &kDef_ECD_ZB_REPEATER,
+    &kDef_IH012_RT01,
+    &kDef_IH012_RT02,
+    &kDef_ZM_35H_Q,
+    &kDef_TS0202_2,
+    &kDef_TS0203_1,
 };
 
 extern const std::size_t kTuyaRegistryCount =

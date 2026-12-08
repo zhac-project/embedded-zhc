@@ -4037,6 +4037,60 @@ void w5_t5_batch_d1() {
           "ECD-ZB-REPEATER do_not_disturb write");
     check(r_float(dispatch(ecd, 0x0008, 1, Report().u16(0xF000, 0x21, 500).span()), "brightness") == 128, "ECD-ZB-REPEATER tuya brightness");
 }
+// Batch E — PIR / door sensors with Tuya extras; ids added to existing definitions.
+const Row kRowsT5E[] = {
+    {"TS0202", "_TZ3000_mcxw5ehu", "IH012-RT01", {{"battery", S}, {"voltage", S}, {"sensitivity", SS}, {"keep_time", SS}, {"occupancy", S}, {"battery_low", S}}},
+    {"TS0202", "_TZ3000_6ygjfyll", "IH012-RT01", {{"battery", S}, {"voltage", S}, {"sensitivity", SS}, {"keep_time", SS}, {"occupancy", S}, {"battery_low", S}}},
+    {"TS0202", "_TZ3040_6ygjfyll", "IH012-RT01", {{"battery", S}, {"voltage", S}, {"sensitivity", SS}, {"keep_time", SS}, {"occupancy", S}, {"battery_low", S}}},
+    {"TS0202", "_TZ3000_msl6wxk9", "IH012-RT01", {{"battery", S}, {"voltage", S}, {"sensitivity", SS}, {"keep_time", SS}, {"occupancy", S}, {"battery_low", S}}},
+    {"TS0202", "_TZ3000_o4mkahkc", "IH012-RT02", {{"occupancy", S}, {"battery_low", S}, {"tamper", S}, {"battery", S}, {"voltage", S}, {"sensitivity", SS}, {"keep_time", SS}}},
+    {"TS0202", "_TZ3040_fwxuzcf4", "ZM-35H-Q", {{"occupancy", S}, {"battery_low", S}, {"battery", S}, {"sensitivity", SS}, {"keep_time", SS}}},
+    {"TS0202", "_TZ3040_msl6wxk9", "ZM-35H-Q", {{"occupancy", S}, {"battery_low", S}, {"battery", S}, {"sensitivity", SS}, {"keep_time", SS}}},
+    {"TS0202", "_TZ3210_cwamkvua", "TS0202_2", {{"battery", S}, {"voltage", S}, {"occupancy", S}, {"light", S}, {"action", S}}},
+    {"TS0203", "_TZ3210_jowhpxop", "TS0203_1", {{"contact", S}, {"battery_low", S}, {"tamper", S}, {"battery", S}, {"voltage", S}, {"action", S}}},
+};
+const Row kRowsT5EAdded[] = {
+
+    {"TS1201", "_TZ3290_lidgqyzu", "ZS05", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+    {"TS030F", "_TZ3210_rundhkxp", "ADCBZI01", {{"position", SS}}},
+};
+
+void w5_t5_batch_e() {
+    std::printf("W5-T5 batch E\n");
+    check_rows(kRowsT5E);
+    check_rows_present(kRowsT5EAdded);
+    // ZC-W1 brought to z2m while its TS0202 id moves onto it: exactly z2m's exposes + m.temperature / humidity / battery.
+    const Row zc[] = {{"TS0202", "Zbeacon", "ZC-W1", {{"temperature", S}, {"humidity", S}, {"battery", S}}},
+                      {"TS0203", "Zbeacon", "ZC-W1", {{"temperature", S}, {"humidity", S}, {"battery", S}}}};
+    check_rows(zc);
+    const PreparedDefinition& zcw = def_for("TS0202", "Zbeacon");
+    check(configure_is(zcw, {{1, 0x0402}, {1, 0x0405}, {1, 0x0001}}, {{1, 0x0402, 0x0000, 0x29, 10, 3600, 100},
+        {1, 0x0405, 0x0000, 0x21, 10, 3600, 100}, {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}), "ZC-W1 configure");
+    check(approx(r_float(dispatch(zcw, 0x0402, 1, Report().u16(0x0000, 0x29, 2150).span()), "temperature"), 21.5f), "ZC-W1 temperature");
+    const PreparedDefinition& r1 = def_for("TS0202", "_TZ3000_mcxw5ehu");
+    check(!has_magic_packet(r1) && configure_is(r1, {{1, 0x0001}},
+        {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 0}, {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0}}), "IH012-RT01 configure");
+    const DispatchResult z = dispatch(r1, 0x0500, 1, Report().u8(0x0013, 0x20, 2).u8(0xF001, 0x20, 1).span());
+    check(r_str(z, "sensitivity", "high") && r_str(z, "keep_time", "60"), "IH012-RT01 sensitivity / keep_time");
+    check(is_write(encode(r1, "keep_time", str("120")), 0x0500, 0xF001, 0x20, 2), "IH012-RT01 keep_time write");
+    check(is_write(encode(r1, "sensitivity", str("low")), 0x0500, 0x0013, 0x20, 0), "IH012-RT01 sensitivity write");
+    check(r_bool(dispatch(r1, 0x0500, 1, {0x09, 0x51, 0x00, 0x09, 0x00, 0x00, 0x00, 0x00, 0x00}), "occupancy", true),
+          "IH012-RT01 occupancy (zone status change)");
+    const PreparedDefinition& r2 = def_for("TS0202", "_TZ3000_o4mkahkc");
+    check(!has_magic_packet(r2) && r2.bindings_count == 1 && r2.reports_count == 2, "IH012-RT02 configure");
+    const PreparedDefinition& zm = def_for("TS0202", "_TZ3040_fwxuzcf4");
+    check(has_magic_packet(zm) && configure_is(zm, {}, {}), "ZM-35H-Q configure: magic packet");
+    const PreparedDefinition& t2 = def_for("TS0202", "_TZ3210_cwamkvua");
+    check(has_magic_packet(t2) && configure_is(t2, {}, {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 0}, {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0}}),
+          "TS0202_2 configure: magic packet + battery reports, no bind");
+    const DispatchResult d = dispatch_dp(t2, {dp_bool(102, true), dp_enum(101, 1)});
+    check(r_str(d, "light", "bright") && r_str(d, "action", "double"), "TS0202_2 light / action DPs");
+    check(r_str(dispatch_dp(t2, {dp_bool(102, false)}), "light", "dark"), "TS0202_2 light dark");
+    const PreparedDefinition& t3 = def_for("TS0203", "_TZ3210_jowhpxop");
+    check(r_str(dispatch_dp(t3, {dp_enum(101, 2)}), "action", "hold"), "TS0203_1 action hold");
+    check(r_bool(dispatch(t3, 0x0500, 1, {0x09, 0x52, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00}), "contact", false),
+          "TS0203_1 contact open");
+}
 // ── C10 phase B: definition polls, JSON text values, object values in a set, state-only writes ──
 // The first converter that claims `key`: its result and frame (a state-only write is true with no frame).
 struct TzOut { bool ok = false; std::vector<std::uint8_t> frame; std::uint16_t cluster = 0; std::uint8_t endpoint = 0; };
@@ -4342,6 +4396,7 @@ int main() {
     w5_t5_batch_c();
     w5_t5_batch_c2();
     w5_t5_batch_d1();
+    w5_t5_batch_e();
     // C10 phase B.
     c10b_json_reader();
     c10b_polls();

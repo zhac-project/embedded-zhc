@@ -39,7 +39,7 @@ const TzConverter* const kTz_ZS05[] = {
 };
 
 constexpr const char* kModels_ZS05[] = { "TS1201" };
-constexpr const char* kManus_ZS05[] = { "_TZ3290_u9xac5rv" };
+constexpr const char* kManus_ZS05[] = { "_TZ3290_u9xac5rv", "_TZ3290_lidgqyzu" };
 
 }  // namespace
 

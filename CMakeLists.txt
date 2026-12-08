@@ -732,6 +732,11 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/CSP051.cpp
     definitions/tuya/CSP052.cpp
     definitions/tuya/ECD_ZB_REPEATER.cpp
+    definitions/tuya/IH012_RT01.cpp
+    definitions/tuya/IH012_RT02.cpp
+    definitions/tuya/ZM_35H_Q.cpp
+    definitions/tuya/TS0202_2.cpp
+    definitions/tuya/TS0203_1.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp
