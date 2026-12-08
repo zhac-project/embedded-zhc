@@ -1670,6 +1670,16 @@ void w5_t2_batch_b() {
     {"schedule_mode_" ep, S}, {"schedule_start_time_" ep, S}, {"schedule_expected_end_time_" ep, S}, \
     {"schedule_actual_end_time_" ep, S}, {"schedule_amount_unit_" ep, S}, {"schedule_expected_amount_" ep, S}, \
     {"schedule_actual_amount_" ep, S}, {"actual_irrigation_amount_" ep, S}
+// SWV-ZF2 irrigation_plan_settings_<ep> + irrigation_plan_report_<ep>, one flat state + set set per outlet.
+#define PLAN(ep) {"irrigation_plan_index_" ep, SS}, {"irrigation_plan_enable_state_" ep, SS}, \
+    {"irrigation_plan_loop_type_mode_" ep, SS}, {"irrigation_plan_loop_type_interval_days_" ep, SS}, \
+    {"irrigation_plan_sunday_" ep, SS}, {"irrigation_plan_monday_" ep, SS}, {"irrigation_plan_tuesday_" ep, SS}, \
+    {"irrigation_plan_wednesday_" ep, SS}, {"irrigation_plan_thursday_" ep, SS}, {"irrigation_plan_friday_" ep, SS}, \
+    {"irrigation_plan_saturday_" ep, SS}, {"irrigation_plan_enable_date_" ep, SS}, {"irrigation_plan_start_time_" ep, SS}, \
+    {"irrigation_plan_mode_" ep, SS}, {"irrigation_plan_total_duration_" ep, SS}, {"irrigation_plan_duration_" ep, SS}, \
+    {"irrigation_plan_interval_duration_" ep, SS}, {"irrigation_plan_amount_unit_" ep, S}, \
+    {"irrigation_plan_amount_" ep, SS}, {"irrigation_plan_fail_safe_" ep, SS}, {"irrigation_plan_create_datetime_" ep, SS}, \
+    {"irrigation_plan_remove_" ep, W}, {"irrigation_plan_removed_report_" ep, S}
 const Row kRowsT2C[] = {
     {"TRV-ZBL", "SONOFF", "TRV-ZBL", {TRV_ZBL}},
     {"BASIC-ZB1GSP", "SONOFF", "BASIC-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
@@ -1718,9 +1728,10 @@ const Row kRowsT2C[] = {
         {"august", SS}, {"september", SS}, {"october", SS}, {"november", SS}, {"december", SS},
         {"enable_alarm_water_shortage", SS}, {"enable_alarm_water_leak", SS}, {"enable_water_shortage_auto_close", SS},
         {"alarm_water_shortage_duration", SS}, {"alarm_water_leak_duration", SS}, SCHED_STATUS("1"), SCHED_STATUS("2"),
-        {"rain_delay", W}, {"rain_delay_end_datetime", S}}},
+        {"rain_delay", W}, {"rain_delay_end_datetime", S}, PLAN("1"), PLAN("2")}},
 };
 #undef SCHED_STATUS
+#undef PLAN
 #undef TRV_ZBL
 #undef INCHING
 #undef PROTECTOR
@@ -2031,9 +2042,11 @@ bool sent_report(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint16_t
 }
 RuntimeStore<4> g_fix_store;
 WallClockFn g_wall_clock = nullptr;   // the host clock a test sets (test_ctx() hands out a fresh context per call)
+std::uint8_t g_tz_endpoint = 0;       // the endpoint the hub's sender names for a labelled key
 RuntimeContext& fix_ctx() {
     RuntimeContext& ctx = test_ctx();
     ctx.wall_clock = g_wall_clock;
+    ctx.tz_endpoint = g_tz_endpoint;
     ctx.state_text = kept_text;
     ctx.configure_cmd = sent_cmd;
     ctx.configure_read = sent_read;
@@ -2614,6 +2627,59 @@ void w5_t2c_valve_status() {
           !encode_kept(swv, "rain_delay", str("2026-12-10T07:00:00Z")).ok &&
           encode_kept(swv, "rain_delay", str("0")).ok, "SWV-ZF2 no wall clock: no times, no dated rain delay");
 }
+
+// W5-T2c batch 4: SWV-ZF2 irrigation plans — irrigationPlanReport 0x09 / irrigationPlanSettings 0x06 as one flat
+// state + set set per outlet, irrigationPlanRemove 0x07, irrigationPlanRemovedReport 0x0A.
+void w5_t2c_valve_plans() {
+    std::printf("W5-T2c SWV-ZF2 irrigation plans\n");
+    const PreparedDefinition& swv = def_for("SWV-ZF2", "SONOFF");
+    g_wall_clock = clock_utc1;
+    const DispatchResult pr = dispatch_kept(swv, 0xFC11, 1, {0x19, 0x01, 0x09, 0x02, 0x01, 0x03, 0x41, 0x32, 0xAA, 0x05,
+        0x00, 0x01, 0x00, 0x00, 0x5B, 0x68, 0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17,
+        0xD5, 0x20});
+    check(approx(r_float(pr, "irrigation_plan_index_1"), 2) && r_bool(pr, "irrigation_plan_enable_state_1", true) &&
+          r_str(pr, "irrigation_plan_loop_type_mode_1", "weekdays") &&
+          approx(r_float(pr, "irrigation_plan_loop_type_interval_days_1"), 0) &&
+          r_bool(pr, "irrigation_plan_sunday_1", true) && r_bool(pr, "irrigation_plan_saturday_1", true) &&
+          r_bool(pr, "irrigation_plan_monday_1", false) && r_str(pr, "irrigation_plan_enable_date_1", "2026-12-08") &&
+          r_str(pr, "irrigation_plan_start_time_1", "06:30") && r_str(pr, "irrigation_plan_mode_1", "capacity") &&
+          approx(r_float(pr, "irrigation_plan_total_duration_1"), 30) &&
+          approx(r_float(pr, "irrigation_plan_duration_1"), 5) &&
+          approx(r_float(pr, "irrigation_plan_interval_duration_1"), 10) &&
+          r_str(pr, "irrigation_plan_amount_unit_1", "liter") && approx(r_float(pr, "irrigation_plan_amount_1"), 100) &&
+          approx(r_float(pr, "irrigation_plan_fail_safe_1"), 15) &&
+          r_str(pr, "irrigation_plan_create_datetime_1", "2026-12-08T11:00:00+01:00"), "SWV-ZF2 irrigation plan report");
+    g_tz_endpoint = 2;
+    g_kept = {{"irrigation_plan_index_2", "1"}, {"irrigation_plan_enable_state_2", "1"},
+              {"irrigation_plan_loop_type_mode_2", "day_interval"}, {"irrigation_plan_loop_type_interval_days_2", "3"},
+              {"irrigation_plan_enable_date_2", "2026-12-08"}, {"irrigation_plan_start_time_2", "06:30"},
+              {"irrigation_plan_mode_2", "duration"}, {"irrigation_plan_total_duration_2", "30"},
+              {"irrigation_plan_duration_2", "5"}, {"irrigation_plan_interval_duration_2", "10"},
+              {"irrigation_plan_amount_2", "100"}, {"irrigation_plan_fail_safe_2", "15"},
+              {"irrigation_plan_create_datetime_2", "2026-12-08T11:00:00+01:00"}};
+    check(frame_is(encode_kept(swv, "irrigation_plan_start_time", str("07:00")), 0xFC11,
+                   {0x01, 0x00, 0x06, 0x01, 0x01, 0x02, 0x03, 0x32, 0xAA, 0x05, 0x00, 0x00, 0x00, 0x00, 0x62, 0x70,
+                    0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17, 0xD5, 0x20}) &&
+          !encode_kept(swv, "irrigation_plan_start_time", str("24:00")).ok &&
+          !encode_kept(swv, "irrigation_plan_loop_type_interval_days", num(31)).ok &&
+          !encode_kept(swv, "irrigation_plan_enable_date", str("2026-02-30")).ok, "SWV-ZF2 irrigation plan write (kept)");
+    g_kept = {};
+    g_tz_endpoint = 1;
+    check(frame_is(encode_kept(swv, "irrigation_plan_start_time", str("06:00")), 0xFC11,
+                   {0x01, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x32, 0xAA, 0x05, 0x00, 0x00, 0x00, 0x00, 0x54, 0x60,
+                    0x00, 0x0A, 0x00, 0x02, 0x00, 0x03, 0x01, 0x00, 0x1E, 0x00, 0x0A, 0x6B, 0x17, 0xA3, 0xE8}) &&
+          !encode_kept(swv, "irrigation_plan_enable_state", flag(true)).ok,
+          "SWV-ZF2 irrigation plan write (z2m defaults; today / now; start time required)");
+    g_wall_clock = nullptr;
+    check(!encode_kept(swv, "irrigation_plan_start_time", str("06:00")).ok, "SWV-ZF2 plan write needs the clock");
+    g_tz_endpoint = 0;
+    check(!encode_kept(swv, "irrigation_plan_index", num(1)).ok, "SWV-ZF2 plan write needs the outlet");
+    g_tz_endpoint = 2;
+    check(frame_is(encode_kept(swv, "irrigation_plan_remove", num(3)), 0xFC11, {0x11, 0x00, 0x07, 0x03}) &&
+          approx(r_float(dispatch_kept(swv, 0xFC11, 2, {0x19, 0x02, 0x0A, 0x04}), "irrigation_plan_removed_report_2"), 4),
+          "SWV-ZF2 irrigation plan remove / removed report");
+    g_tz_endpoint = 0;
+}
 }  // namespace
 
 int main() {
@@ -2641,6 +2707,7 @@ int main() {
     w5_t2c_panel();
     w5_t2c_valve_settings();
     w5_t2c_valve_status();
+    w5_t2c_valve_plans();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;
