@@ -36,7 +36,8 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"device_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"pilot_wire_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior3,   // z2m e.power_on_behavior(): off / previous / on
+    ::zhc::generic::kExposePowerOnBehavior3,   // z2m e.power_on_behavior(): off / previous / on,
+    {"power_apparent", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

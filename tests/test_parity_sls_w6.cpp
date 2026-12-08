@@ -932,6 +932,43 @@ void w6_t3_zyct202() {
     check(is(resolve("ZLL-NonColorController", nullptr), "ZYCT-202"), "w6_t3: ZLL-NonColorController still ZYCT-202");
 }
 
+// Electrical extras the D2 decoders already publish, now exposed as z2m (ac_frequency, power_factor, apparent
+// power, phases B/C, produced energy, tiers).
+void w6_t3_meter_extras() {
+    struct Row { const char* model; std::initializer_list<const char*> keys; };
+    const Row rows[] = {
+        {"064882", {"power_apparent"}}, {"067775/741811", {"power_apparent"}}, {"412015", {"power_apparent"}},
+        {"412175", {"power_phase_b", "power_phase_c", "power_apparent", "power_apparent_phase_b", "power_apparent_phase_c"}},
+        {"PMM-300Z2", {"produced_energy"}}, {"PMM-300Z3", {"produced_energy"}},
+        {"3RSP02028BZ", {"ac_frequency", "power_factor"}}, {"3RSPE01044BZ", {"ac_frequency", "power_factor"}},
+        {"TS0001_power-SlD", {"ac_frequency"}}, {"TS011F_plug-SlD", {"ac_frequency"}},
+        {"ElectricityMeter-ABC-DIY", {"power_phase_b", "voltage_phase_c", "current_phase_b", "energy_tier_4"}},
+        {"Electricity Meter TLSR8258", {"energy_tier_1", "energy_tier_2", "energy_tier_3", "energy_tier_4"}},
+        {"SMRZB-143", {"ac_frequency"}}, {"SPLZB-131", {"ac_frequency"}}, {"SPLZB-132", {"ac_frequency"}},
+        {"SPLZB-134", {"ac_frequency"}}, {"SPLZB-137", {"ac_frequency"}}, {"SPLZB-141", {"ac_frequency"}},
+        {"ZHEMI101", {"produced_energy"}},
+        {"Mercury_3ph_Counter", {"power_phase_b", "power_phase_c", "voltage_phase_b", "current_phase_c"}},
+        {"EMIZB-151", {"produced_energy", "energy_tier_1", "energy_tier_2", "power_phase_b", "voltage_phase_c"}},
+        {"SEM-4-1-00", {"ac_frequency", "power_factor", "power_apparent", "produced_energy"}},
+    };
+    for (const Row& r : rows) {
+        const PreparedDefinition* d = named(r.model);
+        if (!d) { std::printf("  %s not registered\n", r.model); check(false, "w6_t3: meter extras def"); continue; }
+        exposes_all(*d, r.keys, "w6_t3: meter extras exposed");
+    }
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* spl = named("SPLZB-131");
+    const PreparedDefinition* emi = named("EMIZB-151");
+    const PreparedDefinition* sem = named("SEM-4-1-00");
+    if (!spl || !emi || !sem) return;
+    auto r = dispatch_zcl(*spl, 0x0B04, 2, report(0x0300, 0x21, {50, 0}), ctx);
+    check(r_num(r, "ac_frequency", 50), "w6_t3: SPLZB-131 acFrequency 50 Hz");
+    r = dispatch_zcl(*emi, 0x0B04, 2, report(0x090B, 0x29, {100, 0}), ctx);
+    check(r_num(r, "power_phase_b", 100), "w6_t3: EMIZB-151 activePowerPhB 100 W");
+    r = dispatch_zcl(*sem, 0x0B04, 1, report(0x0510, 0x28, {90}), ctx);
+    check(r_num(r, "power_factor", 0.9), "w6_t3: SEM-4-1-00 powerFactor 90 → 0.9");
+}
+
 }  // namespace
 
 int main() {
@@ -955,6 +992,7 @@ int main() {
     w6_t3_inching();
     w6_t3_gated();
     w6_t3_zyct202();
+    w6_t3_meter_extras();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

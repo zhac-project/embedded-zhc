@@ -28,6 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_factor", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -20,6 +20,7 @@ constexpr const char* kModels_ZHEMI101[] = { "ZHEMI101" };
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

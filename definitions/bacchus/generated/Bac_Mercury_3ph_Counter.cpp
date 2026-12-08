@@ -35,6 +35,12 @@ constexpr Expose kExp_Mercury_3ph_Counter[] = {
     { "device_address",     ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, "Device Address",    nullptr, 0,
       ::zhc::ExposeCategory::Config },
     { "temperature",        ExposeType::Numeric, ::zhc::Access::State,    "\xC2\xB0""C", nullptr, nullptr, 0 },
+    {"power_phase_b", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"power_phase_c", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"voltage_phase_b", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
+    {"voltage_phase_c", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
+    {"current_phase_b", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"current_phase_c", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kBind_Mercury_3ph_Counter[] = {

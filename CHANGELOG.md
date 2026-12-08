@@ -10,6 +10,13 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Energy meters: the extra readings now listed** (W6-T3 batch B2). Values the meter decoders already published
+  are exposed as z2m names them: AC frequency (Develco SPLZB-131/132/134/137/141, SMRZB-143, Third Reality
+  3RSP02028BZ / 3RSPE01044BZ, NodOn SEM-4-1-00, SlackyDiy plugs), power factor, apparent power (Legrand 064882,
+  067775/741811, 412015, 412175), phases B / C (Legrand 412175, Frient EMIZB-151, Bacchus Mercury, SlackyDiy
+  3-phase meter), produced energy (Shinasystem PMM-300Z2/Z3, Develco ZHEMI101, EMIZB-151, SEM-4-1-00) and tariff
+  tiers (EMIZB-151, SlackyDiy meters).
+
 - **Trust ZYCT-202 remotes with a blank model id are recognised** (W6-T3 batch F). z2m matches this remote by its
   17-NUL model id; the hub shows those bytes as `?`, and the definition now lists that id.
 

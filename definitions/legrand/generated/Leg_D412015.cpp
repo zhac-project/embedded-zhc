@@ -23,6 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"power_apparent", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

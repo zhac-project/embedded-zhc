@@ -41,6 +41,15 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"energy_tier_1", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"energy_tier_2", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"power_phase_b", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"power_phase_c", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"voltage_phase_b", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
+    {"voltage_phase_c", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
+    {"current_phase_b", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"current_phase_c", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
 };
 
 // z2m endpoint:()=>({default:2}) — the meter clusters report on EP2, so
