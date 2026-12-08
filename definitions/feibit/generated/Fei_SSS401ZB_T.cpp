@@ -3,16 +3,20 @@
 // Tier 1: Feibit SSS401ZB-T — auto-generated.
 // Temperature control panel
 // z2m-source: feibit.ts #SSS401ZB-T.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: feibit.ts #SSS401ZB-T).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
 const FzConverter* const kFz_SSS401ZB_T[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_SSS401ZB_T[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzThermostat,
 };
@@ -25,9 +29,10 @@ constexpr const char* kModels_SSS401ZB_T[] = { "FB56+TMT01ZY1.6" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"fan_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

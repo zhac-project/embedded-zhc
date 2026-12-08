@@ -10,18 +10,22 @@
 // from Binary to Enum (z2m withSystemMode / withFanMode), which the prior
 // auto-port mistyped.
 // z2m-source: airzone_aidoo.ts #AZAI6ZBEMHI + fromZigbee.ts fz.thermostat / fz.fan / fz.on_off.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: airzone_aidoo.ts #AZAI6ZBEMHI).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/airzone_aidoo/_shared.hpp"
 
 namespace zhc::devices::airzone_aidoo {
 namespace {
 const FzConverter* const kFz_AZAI6ZBEMHI[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::airzone_aidoo::kFzAirzoneThermostatExtras,
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_AZAI6ZBEMHI[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzThermostat,
 };
@@ -38,10 +42,11 @@ constexpr const char* kModels_AZAI6ZBEMHI[] = { "Aidoo Zigbee" };
 constexpr Expose kAutoExposes[] = {
     {"state",                    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C",    nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C",    nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C",    nullptr, nullptr, 0},
     {"current_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C",    nullptr, nullptr, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"fan_mode",                 ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

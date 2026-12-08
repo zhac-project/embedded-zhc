@@ -40,7 +40,9 @@
 //   0x0029 runningState              "41" → running_state (bit0 heat, else idle)
 // local_temperature, current_heating_setpoint and system_mode flow through
 // the generic decoder; the rest are added by kFzPurmoThermostatExtras.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: purmo.ts #Yali Parada Plus).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::purmo {
 namespace {
@@ -177,9 +179,11 @@ constexpr ::zhc::TzConverter kTzOccupancy{
 
 const FzConverter* const kFz_Yali_Parada_Plus[] = {
     &kFzPurmoThermostatExtras,
-    &::zhc::generic::kFzHvacUserInterface,     // keypad_lockout (z2m v26.112.0, #13247)
+    &::zhc::generic::kFzHvacUserInterface,     // keypad_lockout (z2m v26.112.0, #13247),
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_Yali_Parada_Plus[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,            // occupied_heating_setpoint + system_mode
     &kTzUnoccupiedHeatingSetpoint,
     &::zhc::generic::kTzMaxHeatSetpointLimit,  // max_heat_setpoint_limit (0x0016)
@@ -205,6 +209,7 @@ constexpr Expose kExp_Yali_Parada_Plus[] = {
     { "max_heat_setpoint_limit",        ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
     { "keypad_lockout",                 ExposeType::Enum,    ::zhc::Access::StateSet, nullptr,
         "Enables/disables physical input on the device", kKeypadLockoutOpts, 3 },
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
 };
 
 // z2m v26.112.0 white labels.

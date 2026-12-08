@@ -14,7 +14,9 @@
 // Not ported: identify; the reads behind STATE_GET (running_state,
 // pi_heating_demand, connected_load, device_temperature).
 // z2m-source: atlantic.ts #100040070400.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: atlantic.ts #100040070400).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::atlantic {
@@ -54,12 +56,13 @@ constexpr ::zhc::generic::ZclAttrMap kMeterMap{ kMeterRows, sizeof(kMeterRows)/s
 constexpr FzConverter kFzEnergyWh = ::zhc::generic::zcl_attr_fz("seMetering", &kMeterMap);
 
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &kFzRunningState,
     &kFzManu,
     &kFzEnergyWh,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &kTzWindowDetection,
 };
@@ -67,7 +70,7 @@ constexpr const char* kSystemModes[] = { "off", "heat" };
 constexpr const char* kRunningStates[] = { "idle", "heat" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 7, 28, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningStates, 2},

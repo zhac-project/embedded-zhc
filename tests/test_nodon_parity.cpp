@@ -98,7 +98,7 @@ void check_trv() {
     assert(def_exposes(def, "trv_mode"));
     assert(def_exposes(def, "valve_position"));
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
 
     // attr 0x4000 trv_mode, enum8 (type 0x30):
@@ -163,7 +163,7 @@ void check_trv() {
     auto rs = dispatch_zcl(def, 0x0201, "hvacThermostat",
                            attr_report(0x001C, 0x30, sm));
     const Value* sv = rs.merged.find("system_mode");
-    assert(sv && sv->type == ValueType::Uint && sv->u == 4);
+    assert(sv && sv->type == ValueType::StringRef && std::strcmp(sv->str, "heat") == 0);   // W6-T4: z2m word
 }
 
 // ── SIN-4-RS-20: position (0x0008) + tilt (0x0009), 0xFF unknown skip. ─

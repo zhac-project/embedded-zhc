@@ -228,12 +228,12 @@ void check_d170_01() {
     auto rm = dispatch_zcl(def, 0x0201, "hvacThermostat",
                            attr_report(0x001C, 0x30, sm));
     const Value* mv = rm.merged.find("system_mode");
-    assert(mv && mv->type == ValueType::Uint && mv->u == 4);
+    assert(mv && mv->type == ValueType::StringRef && std::strcmp(mv->str, "heat") == 0);   // W6-T4: z2m word
 
     const std::uint8_t sp[] = {0xD0, 0x07};   // 0x07D0 = 2000
     auto rsp = dispatch_zcl(def, 0x0201, "hvacThermostat",
                             attr_report(0x0012, 0x29, sp));
-    const Value* sv = rsp.merged.find("current_heating_setpoint");
+    const Value* sv = rsp.merged.find("occupied_heating_setpoint");   // W6-T4: z2m name
     assert(sv && sv->type == ValueType::Float && sv->f == 20.0f);
 
     // ── Regression: manuSpec boiler_water_temperature (0xF002 INT16). ──

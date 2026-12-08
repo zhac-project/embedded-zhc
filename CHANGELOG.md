@@ -10,6 +10,20 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Thermostats: z2m's names, settings and states** (W6-T4 batch D). The 59 thermostats z2m decodes with its generic
+  fz.thermostat now use z2m's names and full decoder: **`current_heating_setpoint` is renamed
+  `occupied_heating_setpoint`** and **`system_mode` is published as z2m's word (`heat`, `cool`, …) instead of a
+  number** on Hive SLR1 / SLR1b / SLR1c / SLR1d / OTR1, Atlantic ×7, Owon AC201 / AC221 / PCT504 / PCT512, Airzone
+  AZAI6ZBEMHI, Centralite 3157100, CTM mTouch_One, Imhotep E-Ctrl, Imou TRV602WZ, Leviton RC-2000WH, Lux KN-Z-WH1-B04,
+  Mill MFTWIFI / gen 4, NodOn IRB-4-1-00 / TRV-4-1-00, Plugwise 170-01, Salus FC600, Sikom 300-9715V10, Ubisys H1,
+  Vimar 02973.B, Yandex YNDX-00518, Zen-01-W, Ariston Rem4 Heater (rules or dashboards on the old key or number need
+  updating; already the z2m names on the Schneider, Sunricher, Namron, Shinasystem, Hive and other definitions that had
+  them). New on these: `running_state`, `running_mode`, `pi_heating_demand` / `pi_cooling_demand` (0–255 mapped to %,
+  as sent where z2m's dontMapPIHeatingDemand applies), unoccupied / cooling setpoints, setpoint limits,
+  `control_sequence_of_operation`, `programming_operation_mode`, `setpoint_change_source`, `outdoor_temperature`,
+  `keypad_lockout`, `temperature_display_mode`, `local_temperature_calibration` where z2m exposes them, with z2m's
+  writers (setpoints rounded to half a degree; z2m's full system_mode list).
+
 - **Dimmers: ballast minimum / maximum / power-on level** (W6-T4 batch C). New shared lightingBallastCfg map
   (`definitions/_generic/ballast.hpp`, z2m fz.lighting_ballast_configuration + tz.ballast_config): readable and
   writable `ballast_minimum_level` / `ballast_maximum_level` on Schneider CCT5010-0001 / -0003, MEG5116 / MEG5126,

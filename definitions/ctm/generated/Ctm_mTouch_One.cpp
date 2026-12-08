@@ -3,7 +3,9 @@
 // Tier 1: Ctm mTouch_One — auto-generated.
 // mTouch One OP, touch thermostat
 // z2m-source: ctm.ts #mTouch_One.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: ctm.ts #mTouch_One).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/ctm/_shared.hpp"
 
 namespace zhc::devices::ctm {
@@ -15,9 +17,10 @@ namespace {
 // decoder. Setpoint writes (load, display_text, child_lock, frost_guard,
 // preset) wire through the canonical ZclWriteSpec converters.
 const FzConverter* const kFz_mTouch_One[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_mTouch_One[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::ctm::kTzCtmLoad,
     &::zhc::ctm::kTzCtmDisplayText,
@@ -36,15 +39,17 @@ constexpr const char* kModels_mTouch_One[] = { "mTouch One" };
 // floor_sensor_error, air_sensor_error, weekly_timer, sensor,
 // regulator_mode, night_switching, power_status) need a vendor fz
 // decoder — TODO.
+constexpr const char* kW6V_mTouch_One_running_state[] = {"idle", "heat"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"load", ExposeType::Numeric, Access::StateSet, "W", nullptr, nullptr, 0},
     {"display_text", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"frost_guard", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_mTouch_One_running_state, sizeof(kW6V_mTouch_One_running_state) / sizeof(kW6V_mTouch_One_running_state[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

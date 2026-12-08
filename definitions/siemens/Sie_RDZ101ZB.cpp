@@ -11,7 +11,9 @@
 // two-value enum. Setpoint writes go through the generic thermostat encoder
 // (s16 x100); the 0.5 degree step is upstream UI metadata.
 // z2m-source: siemens.ts #RDZ101ZB.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: siemens.ts #RDZ101ZB).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::siemens {
 namespace {
@@ -58,8 +60,10 @@ constexpr ::zhc::FzConverter kFzSiemensThermostat{
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzBattery,
     &kFzSiemensThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 
@@ -69,7 +73,7 @@ constexpr Expose kExposes[] = {
     {"battery",                  ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
     {"voltage",                  ExposeType::Numeric, Access::State,    "mV", nullptr, nullptr, 0},
     {"local_temperature",        ExposeType::Numeric, Access::State,    "\xC2\xB0""C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "\xC2\xB0""C", "Occupied heating setpoint (5..35, 0.5 steps)", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "\xC2\xB0""C", "Occupied heating setpoint (5..35, 0.5 steps)", nullptr, 0, ExposeCategory::State, 5, 35, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSystemModeOpts, 2},
     {"running_state",            ExposeType::Enum,    Access::State,    nullptr, nullptr, kRunningStateOpts, 2},
 };

@@ -5318,15 +5318,57 @@ bool put_label(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const 
 }
 }  // namespace
 
-bool fz_thermostat_z2m(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+constexpr ZclWriteLookup kZ2mControlSequences[] = {   // constants.thermostatControlSequenceOfOperations
+    {"cooling_only", 0}, {"cooling_with_reheat", 1}, {"heating_only", 2}, {"heating_with_reheat", 3},
+    {"cooling_and_heating_4-pipes", 4}, {"cooling_and_heating_4-pipes_with_reheat", 5}};
+constexpr ZclWriteLookup kZ2mProgrammingModes[] = {   // constants.thermostatProgrammingOperationModes
+    {"setpoint", 0}, {"schedule", 1}, {"schedule_with_preheat", 3}, {"eco", 4}, {"schedule_with_eco", 5}};
+constexpr ZclWriteLookup kZ2mRunningModes[] = {{"off", 0}, {"cool", 3}, {"heat", 4}};   // thermostatRunningMode
+constexpr ZclWriteLookup kZ2mSetpointSources[] = {{"manual", 0}, {"schedule", 1}, {"externally", 2}};
+
+// mapNumberRange(v, 0, 255 | 100, 0, 100), rounded to an integer.
+bool put_demand(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const Value* v, bool unmapped) {
+    if (!v || v->type != ValueType::Uint) return false;
+    Value o{}; o.type = ValueType::Uint;
+    o.u = unmapped ? v->u : static_cast<std::uint64_t>(std::lround(static_cast<double>(v->u) * 100.0 / 255.0));
+    return out.put(key, o);
+}
+
+bool fz_thermostat_z2m(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext&,
                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    // Attribute ids in decimal (msg.payload keys). z2m fz.thermostat, in its order.
     bool any = put_thermostat_celsius(out, "local_temperature", msg.payload.find("0"), 100, true);
     any |= put_thermostat_celsius(out, "local_temperature_calibration", msg.payload.find("16"), 10, false);
+    any |= put_thermostat_celsius(out, "outdoor_temperature", msg.payload.find("1"), 100, true);
+    if (const Value* v = msg.payload.find("2"); v && v->type == ValueType::Uint) {   // occupancy bit 0
+        Value o{}; o.type = ValueType::Bool; o.b = (v->u % 2) > 0;
+        any |= out.put("occupancy", o);
+    }
     any |= put_thermostat_celsius(out, "occupied_heating_setpoint", msg.payload.find("18"), 100, true);
+    any |= put_thermostat_celsius(out, "unoccupied_heating_setpoint", msg.payload.find("20"), 100, false);
+    any |= put_thermostat_celsius(out, "occupied_cooling_setpoint", msg.payload.find("17"), 100, false);
+    any |= put_thermostat_celsius(out, "unoccupied_cooling_setpoint", msg.payload.find("19"), 100, false);
+    any |= put_thermostat_celsius(out, "setpoint_change_amount", msg.payload.find("49"), 100, false);
+    any |= put_label(out, "setpoint_change_source", msg.payload.find("48"), kZ2mSetpointSources,
+                     std::size(kZ2mSetpointSources));
+    any |= put_label(out, "control_sequence_of_operation", msg.payload.find("27"), kZ2mControlSequences,
+                     std::size(kZ2mControlSequences));
+    any |= put_label(out, "programming_operation_mode", msg.payload.find("37"), kZ2mProgrammingModes,
+                     std::size(kZ2mProgrammingModes));
+    any |= put_label(out, "system_mode", msg.payload.find("28"), kZ2mSystemModes, std::size(kZ2mSystemModes));
+    any |= put_label(out, "running_mode", msg.payload.find("30"), kZ2mRunningModes, std::size(kZ2mRunningModes));
+    any |= put_label(out, "running_state", msg.payload.find("41"), kZ2mRunningStates, std::size(kZ2mRunningStates));
+    const bool unmapped = self.user_config != nullptr;   // meta.thermostat.dontMapPIHeatingDemand
+    any |= put_demand(out, "pi_heating_demand", msg.payload.find("8"), unmapped);
+    any |= put_demand(out, "pi_cooling_demand", msg.payload.find("7"), unmapped);
     any |= put_thermostat_celsius(out, "min_heat_setpoint_limit", msg.payload.find("21"), 100, true);
     any |= put_thermostat_celsius(out, "max_heat_setpoint_limit", msg.payload.find("22"), 100, true);
-    any |= put_label(out, "system_mode", msg.payload.find("28"), kZ2mSystemModes, std::size(kZ2mSystemModes));
-    any |= put_label(out, "running_state", msg.payload.find("41"), kZ2mRunningStates, std::size(kZ2mRunningStates));
+    any |= put_thermostat_celsius(out, "min_cool_setpoint_limit", msg.payload.find("23"), 100, true);
+    any |= put_thermostat_celsius(out, "max_cool_setpoint_limit", msg.payload.find("24"), 100, true);
+    any |= put_thermostat_celsius(out, "abs_min_heat_setpoint_limit", msg.payload.find("3"), 100, true);
+    any |= put_thermostat_celsius(out, "abs_max_heat_setpoint_limit", msg.payload.find("4"), 100, true);
+    any |= put_thermostat_celsius(out, "abs_min_cool_setpoint_limit", msg.payload.find("5"), 100, true);
+    any |= put_thermostat_celsius(out, "abs_max_cool_setpoint_limit", msg.payload.find("6"), 100, true);
     if (const Value* v = msg.payload.find("35"); v && v->type == ValueType::Uint) {   // tempSetpointHold
         Value o{}; o.type = ValueType::Bool; o.b = v->u == 1;
         any |= out.put("temperature_setpoint_hold", o);
@@ -5350,6 +5392,13 @@ extern const FzConverter kFzThermostatZ2m{
     .fn                = { .zcl_fn = fz_thermostat_z2m },
     .user_config       = nullptr,
 };
+constexpr bool kDontMapDemand = true;
+extern const FzConverter kFzThermostatZ2mUnmapped{
+    .family = FrameFamily::Zcl, .cluster = "hvacThermostat",
+    .type_mask = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = {.zcl_fn = fz_thermostat_z2m}, .user_config = &kDontMapDemand};
 
 namespace {
 // z2m tz.thermostat_occupied_heating_setpoint (°C): rounded to half a degree,
@@ -5357,6 +5406,11 @@ namespace {
 constexpr ZclWriteSpec kSpecOccupiedHeatingSetpoint = thermostat_celsius_spec("occupied_heating_setpoint", 0x0012);
 // tz.thermostat_unoccupied_heating_setpoint: the same half-degree rounding on 0x0014.
 constexpr ZclWriteSpec kSpecUnoccupiedHeatingSetpoint = thermostat_celsius_spec("unoccupied_heating_setpoint", 0x0014);
+constexpr ZclWriteSpec kSpecOccupiedCoolingSetpoint = thermostat_celsius_spec("occupied_cooling_setpoint", 0x0011);
+constexpr ZclWriteSpec kSpecUnoccupiedCoolingSetpoint = thermostat_celsius_spec("unoccupied_cooling_setpoint", 0x0013);
+constexpr ZclWriteSpec kSpecSystemModeZ2m{"system_mode", 0x001C, 0x30, 0, kZ2mSystemModes, std::size(kZ2mSystemModes)};
+constexpr ZclWriteSpec kSpecProgrammingMode{"programming_operation_mode", 0x0025, 0x18, 0, kZ2mProgrammingModes,
+                                            std::size(kZ2mProgrammingModes)};
 bool tz_thermostat_half_degree(std::string_view key, const Value& input, const TzConverter& self,
                                const PreparedDefinition& def, RuntimeContext& ctx,
                                std::span<std::uint8_t> out_frame, std::size_t& out_size) {
@@ -5384,6 +5438,15 @@ extern const TzConverter kTzThermostatOccupiedHeatingSetpoint{
 extern const TzConverter kTzThermostatUnoccupiedHeatingSetpoint{
     .key = "unoccupied_heating_setpoint", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
     .fn = tz_thermostat_half_degree, .user_config = &kSpecUnoccupiedHeatingSetpoint};
+extern const TzConverter kTzThermostatOccupiedCoolingSetpoint{
+    .key = "occupied_cooling_setpoint", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
+    .fn = tz_thermostat_half_degree, .user_config = &kSpecOccupiedCoolingSetpoint};
+extern const TzConverter kTzThermostatUnoccupiedCoolingSetpoint{
+    .key = "unoccupied_cooling_setpoint", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
+    .fn = tz_thermostat_half_degree, .user_config = &kSpecUnoccupiedCoolingSetpoint};
+extern const TzConverter kTzThermostatSystemModeZ2m = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSystemModeZ2m);
+extern const TzConverter kTzThermostatProgrammingOperationMode =
+    zcl_write_tz("hvacThermostat", 0x0201, &kSpecProgrammingMode);
 extern const TzConverter kTzThermostatLocalTemperatureCalibration =
     zcl_write_tz("hvacThermostat", 0x0201, &kSpecLocalTempCalibration);
 extern const TzConverter kTzThermostatTemperatureSetpointHold = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSetpointHold);

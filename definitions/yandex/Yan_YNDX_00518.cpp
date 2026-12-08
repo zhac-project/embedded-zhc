@@ -16,17 +16,21 @@
 // (hvacUserInterfaceCfg) and the manuSpecific `calibrated` flag still need
 // generic helpers that do not exist yet → deferred (INFRA).
 // z2m-source: yandex.ts #YNDX-00518 (m.thermostat() + m.onOff()).
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: yandex.ts #YNDX-00518).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/yandex/_shared.hpp"  // kTzYxDisplayFlip
 
 namespace zhc::devices::yandex {
 namespace {
 const FzConverter* const kFz_YNDX_00518[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzBattery,
 };
 const TzConverter* const kTz_YNDX_00518[] = {
+    &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzThermostat,
     &::zhc::yandex::kTzYxDisplayFlip,
@@ -40,11 +44,12 @@ constexpr const char* kModels_YNDX_00518[] = { "YNDX-00518" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"display_flip", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -2, 2},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

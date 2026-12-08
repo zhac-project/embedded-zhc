@@ -89,7 +89,7 @@ constexpr std::uint8_t kLocalTemp_2362[] = {
 static void test_exposes_climate_keys_present() {
     const auto& def = devices::atlantic::kDef_GW003_AS_IN_TE_FC;
     assert(has_expose(def, "local_temperature"));
-    assert(has_expose(def, "current_heating_setpoint"));
+    assert(has_expose(def, "occupied_heating_setpoint"));
     assert(has_expose(def, "occupied_cooling_setpoint"));    // gap fixed (read)
     assert(has_expose(def, "system_mode"));
     assert(has_expose(def, "fan_mode"));

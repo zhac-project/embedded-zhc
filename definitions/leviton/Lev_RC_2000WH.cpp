@@ -9,17 +9,20 @@
 // (0x0010) and occupied_cooling_setpoint (0x0011) exposes dead. The
 // vendor `kFzLevitonThermostat` decodes those alongside the generic one.
 // z2m-source: leviton.ts #RC-2000WH.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: leviton.ts #RC-2000WH).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/leviton/_shared.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
 const FzConverter* const kFz_RC_2000WH[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &kFzLevitonThermostat,
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_RC_2000WH[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_RC_2000WH[] = { "65A01-1" };
@@ -29,7 +32,7 @@ constexpr const char* kModels_RC_2000WH[] = { "65A01-1" };
 
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},

@@ -9,18 +9,22 @@
 // ac_louver_position was dead too (nothing coded 0x0045); now on the shared
 // kFz/kTzAcLouverPosition (z2m v26.125.0 writes 1 for fully_closed).
 // z2m-source: owon.ts #AC221 + fromZigbee.ts fz.thermostat.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: owon.ts #AC221).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/owon/_shared.hpp"
 
 namespace zhc::devices::owon {
 namespace {
 const FzConverter* const kFz_AC221[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::owon::kFzOwonThermostatExtras,
     &::zhc::generic::kFzFanMode,
     &::zhc::generic::kFzAcLouverPosition,
 };
 const TzConverter* const kTz_AC221[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzAcLouverPosition,
 };
@@ -35,11 +39,12 @@ constexpr const char* kModels_AC221[] = { "AC221", "AC221_019E" };
 // TODO(zhc): wire manuSpec OWON cluster 0xffac when vendor command framework lands.
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"current_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"fan_mode",                 ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"ac_louver_position",       ExposeType::Enum,    Access::StateSet, nullptr, nullptr, ::zhc::generic::kAcLouverPositions, 5},
+    {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 8, 30},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

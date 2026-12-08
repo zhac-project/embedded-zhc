@@ -14,7 +14,9 @@
 // lookup {unlocked 0, partial 1, settings_locked 2, full 5} (enum8).
 // Not ported: identify; the running_state read behind STATE_GET.
 // z2m-source: atlantic.ts #100050072300.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: atlantic.ts #100050072300).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::atlantic {
@@ -69,7 +71,7 @@ constexpr ::zhc::generic::ZclAttrMap kPowerMap{ kPowerRows, sizeof(kPowerRows)/s
 constexpr FzConverter kFzPower = ::zhc::generic::zcl_attr_fz("haElectricalMeasurement", &kPowerMap);
 
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzOccupancy,
     &kFzRunningState,
     &kFzManu,
@@ -78,6 +80,7 @@ const FzConverter* const kFz[] = {
     &kFzEnergyWh,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &kTzWindowDetection,
     &kTzKeypad,
@@ -87,7 +90,7 @@ constexpr const char* kRunningStates[] = { "idle", "heat" };
 constexpr const char* kKeypadLabels[] = { "unlocked", "partial", "settings_locked", "full" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 7, 28, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningStates, 2},

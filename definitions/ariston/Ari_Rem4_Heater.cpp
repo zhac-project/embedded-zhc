@@ -11,7 +11,9 @@
 // there (m.onOff onOff 0..MAX/1, m.thermostat localTemp and setpoint
 // 0..1 h/10, systemMode 0..1 h/0); converters accept any endpoint.
 // z2m-source: ariston.ts #Rem4 Heater.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: ariston.ts #Rem4 Heater).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::ariston {
 namespace {
@@ -24,25 +26,28 @@ constexpr FzConverter kFzOutdoorTemperature = ::zhc::generic::zcl_attr_fz("hvacT
 
 const FzConverter* const kFz_Rem4_Heater[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &kFzOutdoorTemperature,
 };
 const TzConverter* const kTz_Rem4_Heater[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_Rem4_Heater[] = { "Rem4 Heater" };
 
 constexpr const char* kSystemModes[] = { "off", "heat" };
+constexpr const char* kW6V_Rem4_Heater_control_sequence_of_operation[] = {"heating_only"};
 constexpr Expose kExp_Rem4_Heater[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C",
      "Room temperature measured by the boiler room unit", nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 8, 30, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
     {"outdoor_temperature", ExposeType::Numeric, Access::State, "°C",
      "Outdoor temperature known by the boiler", nullptr, 0},
+    {"control_sequence_of_operation", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_Rem4_Heater_control_sequence_of_operation, sizeof(kW6V_Rem4_Heater_control_sequence_of_operation) / sizeof(kW6V_Rem4_Heater_control_sequence_of_operation[0])},
 };
 
 constexpr BindingSpec kBindings_Rem4_Heater[] = {

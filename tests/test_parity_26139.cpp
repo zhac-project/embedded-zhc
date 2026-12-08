@@ -1367,7 +1367,7 @@ void w4_atlantic() {
               w4_has(dispatch(d, 0x0006, 233, on.span()), "state_233") &&
               approx(r_float(dispatch(d, 0x0008, 233, lvl.span()), "brightness_233"), 128.0f),
           "100050768800: thermostat bare, light state_233 / brightness_233");
-    check(w4_exposes(d, {"local_temperature", "current_heating_setpoint", "system_mode", "occupancy", "energy",
+    check(w4_exposes(d, {"local_temperature", "occupied_heating_setpoint", "system_mode", "occupancy", "energy",
                          "state_233", "brightness_233", "power_on_behavior_233"}) &&
               encode(d, "brightness", num(100)).cluster == 0x0008 && encode(d, "state", str("ON")).ok,
           "100050768800: exposes, light writes");

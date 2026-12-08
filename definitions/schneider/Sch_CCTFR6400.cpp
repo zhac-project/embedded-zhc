@@ -23,7 +23,11 @@
 // and its emulation of the thermostat's attribute READS of the coordinator
 // (occupiedHeatingSetpoint / systemMode / ctrlSeqeOfOper / pIHeatingDemand).
 // Both belong to the coordinator firmware, not a definition — follow-up ticket.
+// W6-T4: pi_heating_demand not ported: z2m only stores it host-side for the device to read back
+// (tzLocal.cctfr6400_thermostat_pi_heating_demand, saveClusterAttributeKeyValue).
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: schneider_electric.ts #CCTFR6400).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/schneider/_shared.hpp"
 
 namespace zhc::devices::schneider {
@@ -67,11 +71,14 @@ const FzConverter* const kFz_CCTFR6400[] = {
     &kFzCctfr6400Boost,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzHumidity,
     &::zhc::schneider::kFzSchneiderThermostat,
+    &::zhc::generic::kFzHvacUserInterface,
 };
 const TzConverter* const kTz_CCTFR6400[] = {
+    &::zhc::generic::kTzKeypadLockout,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzThermostat,
     &::zhc::schneider::kTzSchneiderWiserZoneMode,
@@ -85,12 +92,13 @@ constexpr const char* kActionOpts[] = { "boost_set", "boost_cancel" };
 
 // exposes + bindings (originally emit_expose_bindings.py; hand-extended with
 // the humidity row/binding to match the wired kFzHumidity converter above).
+constexpr const char* kW6V_CCTFR6400_keypad_lockout[] = {"unlock", "lock1", "lock2"};
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::Set, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts, 2},
@@ -98,6 +106,7 @@ constexpr Expose kAutoExposes[] = {
      "Duration in minutes of the last boost committed on the device (0 when cancelled)", nullptr, 0},
     {"boost_temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C",
      "Target temperature of the last boost committed on the device", nullptr, 0},
+    {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_CCTFR6400_keypad_lockout, sizeof(kW6V_CCTFR6400_keypad_lockout) / sizeof(kW6V_CCTFR6400_keypad_lockout[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

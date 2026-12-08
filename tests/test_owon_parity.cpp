@@ -103,7 +103,7 @@ void check_pct504() {
     const auto& def = devices::owon::kDef_PCT504;
 
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "current_cooling_setpoint"));
     assert(def_exposes(def, "system_mode"));
     assert(def_exposes(def, "running_state"));
@@ -157,7 +157,7 @@ void check_pct504() {
     auto rm = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                            attr_report(0x001C, 0x30, sm));
     const Value* mv = rm.merged.find("system_mode");
-    assert(mv && mv->type == ValueType::Uint && mv->u == 4);
+    assert(mv && mv->type == ValueType::StringRef && std::strcmp(mv->str, "heat") == 0);   // W6-T4: z2m word
 }
 
 // ── PCT512 thermostat: running_state + occupancy (no cooling expose) ──
@@ -189,7 +189,7 @@ void check_pct512() {
     const std::uint8_t sp[] = {0xD0, 0x07};   // 0x07D0 = 2000
     auto rs = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                            attr_report(0x0012, 0x29, sp));
-    const Value* sv = rs.merged.find("current_heating_setpoint");
+    const Value* sv = rs.merged.find("occupied_heating_setpoint");
     assert(sv && sv->type == ValueType::Float && sv->f == 20.0f);
 }
 
@@ -199,7 +199,7 @@ void check_ac_controllers() {
          {&devices::owon::kDef_AC201, &devices::owon::kDef_AC221}) {
         const auto& def = *defp;
         assert(def_exposes(def, "current_cooling_setpoint"));
-        assert(def_exposes(def, "current_heating_setpoint"));
+        assert(def_exposes(def, "occupied_heating_setpoint"));
         assert(def_exposes(def, "system_mode"));
 
         // attr 0x0011 OccupiedCoolingSetpoint, s16 = 0x0708 = 1800 → 18 °C.
@@ -215,7 +215,7 @@ void check_ac_controllers() {
         auto rm = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                                attr_report(0x001C, 0x30, sm));
         const Value* mv = rm.merged.find("system_mode");
-        assert(mv && mv->type == ValueType::Uint && mv->u == 3);
+        assert(mv && mv->type == ValueType::StringRef && std::strcmp(mv->str, "cool") == 0);   // W6-T4: z2m word
     }
 }
 

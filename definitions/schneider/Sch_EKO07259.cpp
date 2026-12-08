@@ -22,7 +22,9 @@
 // msTemperatureMeasurement decode, suffixed by the endpoint map. z2m v26.138.0
 // configures them (reporting 10 s .. 1 h, change 10; v26.133.0 had
 // reporting: false), so both endpoints are bound and reported here too.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: schneider_electric.ts #EKO07259).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::schneider {
@@ -39,11 +41,16 @@ constexpr ::zhc::generic::MeterPins kMeterPins_EKO07259{kMeterPinRows_EKO07259, 
 constexpr FzConverter kFzMeteringPinned_EKO07259 = ::zhc::generic::metering_fz(&kMeterPins_EKO07259);
 const FzConverter* const kFz_EKO07259[] = {
     &kFzMeteringPinned_EKO07259,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2mUnmapped,
     &kFzRegulator,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzHvacUserInterface,
 };
 const TzConverter* const kTz_EKO07259[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzMaxHeatSetpointLimit,
+    &::zhc::generic::kTzMinHeatSetpointLimit,
+    &::zhc::generic::kTzTemperatureDisplayMode,
     &::zhc::generic::kTzThermostat,
     &kTzRegulator,
 };
@@ -59,17 +66,26 @@ constexpr ConfigStep kMeterSteps_Def_EKO07259[] = {
 
 // exposes + bindings (originally emit_expose_bindings.py; hand-extended to
 // match the wired thermostat converters above — mirrors WDE011680).
+constexpr const char* kW6V_EKO07259_running_state[] = {"idle", "heat"};
+constexpr const char* kW6V_EKO07259_control_sequence_of_operation[] = {"cooling_only", "heating_only"};
+constexpr const char* kW6V_EKO07259_temperature_display_mode[] = {"celsius"};
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"regulator_level", ExposeType::Numeric, Access::StateSet, "%",
      "Heating output percentage when the thermostat is configured in regulator mode (P9 / NoControl)",
      nullptr, 0, ExposeCategory::State, 0, 100, 10},
     {"temperature_ambient", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0},
     {"temperature_floor", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_EKO07259_running_state, sizeof(kW6V_EKO07259_running_state) / sizeof(kW6V_EKO07259_running_state[0])},
+    {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100},
+    {"control_sequence_of_operation", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_EKO07259_control_sequence_of_operation, sizeof(kW6V_EKO07259_control_sequence_of_operation) / sizeof(kW6V_EKO07259_control_sequence_of_operation[0])},
+    {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 4, 40},
+    {"min_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 4, 40},
+    {"temperature_display_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_EKO07259_temperature_display_mode, sizeof(kW6V_EKO07259_temperature_display_mode) / sizeof(kW6V_EKO07259_temperature_display_mode[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

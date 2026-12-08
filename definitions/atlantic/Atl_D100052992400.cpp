@@ -9,7 +9,9 @@
 // occupancy, power (haElectricalMeasurement, W) and energy (Wh), and the
 // user-interface cluster (keypad lockout, display unit) on endpoint 230.
 // z2m-source: atlantic.ts #100052992400.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: atlantic.ts #100052992400).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::atlantic {
@@ -24,13 +26,14 @@ constexpr FzConverter kFzPower = ::zhc::generic::zcl_attr_fz("haElectricalMeasur
 constexpr TzConverter kTzKeypad230 = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &::zhc::generic::kKeypadLockoutSpec, 230);
 constexpr TzConverter kTzDisplay230 = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &::zhc::generic::kTemperatureDisplayModeSpec, 230);
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzOccupancy,
     &::zhc::generic::kFzHvacUserInterface,
     &kFzPower,
     &kFzEnergyWh,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &kTzKeypad230,
     &kTzDisplay230,
@@ -40,7 +43,7 @@ constexpr const char* kOpts4[] = { "unlock", "lock1", "lock2", "lock3", "lock4",
 constexpr const char* kOpts5[] = { "celsius", "fahrenheit" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kOpts2, 2},
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kOpts4, 6, ExposeCategory::Config},

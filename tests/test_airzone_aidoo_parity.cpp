@@ -95,7 +95,7 @@ void check_azai6zbemhi() {
     // Expose surface: cooling setpoint present, modes are enums.
     assert(def_exposes(def, "state"));
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "current_cooling_setpoint"));
     assert(def_exposes(def, "system_mode"));
     assert(def_exposes(def, "fan_mode"));
@@ -121,14 +121,14 @@ void check_azai6zbemhi() {
     const std::uint8_t hsp[] = {0xD0, 0x07};  // 0x07D0 = 2000 heating setpoint
     auto rh = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                            attr_report(0x0012, 0x29, hsp));
-    const Value* hv = rh.merged.find("current_heating_setpoint");
+    const Value* hv = rh.merged.find("occupied_heating_setpoint");
     assert(hv && hv->type == ValueType::Float && hv->f == 20.0f);
 
     const std::uint8_t sm[] = {0x03};         // system_mode = 3 (cool)
     auto rm = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                            attr_report(0x001C, 0x30, sm));
     const Value* mv = rm.merged.find("system_mode");
-    assert(mv && mv->type == ValueType::Uint && mv->u == 3);
+    assert(mv && mv->type == ValueType::StringRef && std::strcmp(mv->str, "cool") == 0);   // W6-T4: z2m word
 
     // ── Regression: fan_mode via generic kFzFanMode (hvacFanCtrl 0x0202,
     //    attr 0x0000 FanMode = 5 (auto)). z2m expose key is fan_mode. ──

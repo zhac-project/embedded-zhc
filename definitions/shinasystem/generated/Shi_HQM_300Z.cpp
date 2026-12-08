@@ -3,17 +3,20 @@
 // Tier 1: Shinasystem HQM-300Z — auto-generated.
 // SiHAS Zigbee Wireless Round Thermostat
 // z2m-source: shinasystem.ts #HQM-300Z.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: shinasystem.ts #HQM-300Z).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/shinasystem/_shared.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
 const FzConverter* const kFz_HQM_300Z[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzHumidity,
 };
 const TzConverter* const kTz_HQM_300Z[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::shinasystem::kTzSihasScheduleTime,
 };
@@ -28,7 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"valve_status", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},

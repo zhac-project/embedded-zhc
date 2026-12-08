@@ -13,7 +13,9 @@
 // forced to 0 while the heating demand is 0) and `power` (voltage x current)
 // from attribute values cached across two clusters.
 // z2m-source: sinope.ts #OTH3600-GA-ZB.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: sinope.ts #OTH3600-GA-ZB).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
 
@@ -51,7 +53,7 @@ constexpr ::zhc::generic::ZclAttrMap kVoltageMap{ kVoltageRows, 1 };
 constexpr FzConverter kFzVoltage = ::zhc::generic::zcl_attr_fz("haElectricalMeasurement", &kVoltageMap);
 
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2mUnmapped,
     &kFzHeatingDemand,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHvacUserInterface,
@@ -60,6 +62,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzKeypadLockout,
     &::zhc::generic::kTzTemperatureDisplayMode,
@@ -74,7 +77,7 @@ constexpr const char* kDisplayUnits[] = { "celsius", "fahrenheit" };
 constexpr const char* kSecondDisplay[] = { "auto", "setpoint", "outdoor temp" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "\u00b0C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "\u00b0C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", "Position of the valve (= demanded heat) where 0% is fully closed and 100% is fully open", nullptr, 0},
     {"running_state", ExposeType::Enum, Access::State, nullptr, "Heating state calculated from PI heating demand", kRunningStates, 2},

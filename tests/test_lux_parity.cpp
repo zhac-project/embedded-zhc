@@ -9,7 +9,7 @@
 //
 // Real gap: the auto-port wired the generic `kFzThermostat`, which
 // decodes hvacThermostat (0x0201) attrs 0x0000 (local_temperature),
-// 0x0012 (current_heating_setpoint) and 0x001C (system_mode) only. The
+// 0x0012 (occupied_heating_setpoint) and 0x001C (system_mode) only. The
 // device's `occupied_cooling_setpoint` (attr 0x0011) and `running_state`
 // (attr 0x0029) — both decoded by z2m's `fz.thermostat` — were dead
 // exposes. z2m's fz.thermostat also decodes 0x001E (running_mode). Fixed
@@ -86,7 +86,7 @@ void check_thermostat_extras() {
 
     // Exposes declared (fixed: cooling setpoint + running state/mode).
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
     assert(def_exposes(def, "fan_mode"));
     assert(def_exposes(def, "occupied_cooling_setpoint"));
@@ -161,11 +161,11 @@ void check_thermostat_extras() {
     const Value* tv = rt.merged.find("local_temperature");
     assert(tv && tv->type == ValueType::Float && tv->f == 21.0f);
 
-    // attr 0x0012 OccupiedHeatingSetpoint, s16 = 2000 → current_heating_setpoint.
+    // attr 0x0012 OccupiedHeatingSetpoint, s16 = 2000 → occupied_heating_setpoint.
     const std::uint8_t hsp[] = {0xD0, 0x07};
     auto rhs = dispatch_zcl(def, 0x0201, "hvacThermostat",
                             attr_report(0x0012, 0x29, hsp));
-    const Value* hsv = rhs.merged.find("current_heating_setpoint");
+    const Value* hsv = rhs.merged.find("occupied_heating_setpoint");
     assert(hsv && hsv->type == ValueType::Float && hsv->f == 20.0f);
 
     // attr 0x001C SystemMode, u8 enum = 4 (heat) → raw u8.

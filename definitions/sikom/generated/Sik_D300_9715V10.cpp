@@ -3,15 +3,18 @@
 // Tier 1: Sikom 300-9715V10 — auto-generated.
 // Thermostat
 // z2m-source: sikom.ts #300-9715V10.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: sikom.ts #300-9715V10).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::sikom {
 namespace {
 const FzConverter* const kFz_D300_9715V10[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_D300_9715V10[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzThermostat,
 };
@@ -24,7 +27,7 @@ constexpr const char* kModels_D300_9715V10[] = { "300-9715 Z3 Thermostat EP" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 

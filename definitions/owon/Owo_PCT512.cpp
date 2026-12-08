@@ -9,18 +9,21 @@
 // running_state and occupancy were dead exposes. Wired kFzOwonThermostatExtras
 // + kFzOccupancy.
 // z2m-source: owon.ts #PCT512 + fromZigbee.ts fz.thermostat / fz.occupancy.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: owon.ts #PCT512).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/owon/_shared.hpp"
 
 namespace zhc::devices::owon {
 namespace {
 const FzConverter* const kFz_PCT512[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::owon::kFzOwonThermostatExtras,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzOccupancy,
 };
 const TzConverter* const kTz_PCT512[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_PCT512[] = { "PCT512" };
@@ -33,7 +36,7 @@ constexpr const char* kModels_PCT512[] = { "PCT512" };
 // (attr 0x0029); occupancy decodes via kFzOccupancy (msOccupancySensing).
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"running_state",            ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
     {"humidity",                 ExposeType::Numeric, Access::State,    "%", nullptr, nullptr, 0},

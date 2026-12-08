@@ -18,7 +18,7 @@
 //     (manuSpec 0x4002) now read back. They were write-only / dead
 //     STATE_GET before.
 //
-// The standard surface (local_temperature, current_heating_setpoint,
+// The standard surface (local_temperature, occupied_heating_setpoint,
 // system_mode) still flows through the generic thermostat decoder.
 //
 // z2m-source: zigbee-herdsman-converters/src/devices/netica.ts #FRZ1.
@@ -94,7 +94,7 @@ int main() {
 
     // ── Exposes surface ──────────────────────────────────────────────
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
     assert(def_exposes(def, "running_state"));
     assert(def_exposes(def, "control_sequence_of_operation"));

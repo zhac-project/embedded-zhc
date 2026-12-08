@@ -3,16 +3,19 @@
 // Tier 1: Schneider CCTFR6700 — auto-generated.
 // Heating thermostat
 // z2m-source: schneider.ts #CCTFR6700.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: schneider_electric.ts #CCTFR6700).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
 const FzConverter* const kFz_CCTFR6700[] = {
     &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_CCTFR6700[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 
@@ -28,8 +31,9 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

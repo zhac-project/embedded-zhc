@@ -16,13 +16,15 @@
 //   composite expose `hysteresis.{low,high}`). Single device, so no
 //   bitron/_shared.{hpp,cpp} module is created (5+ port threshold not met).
 //   Tracked in docs/BITRON_PARITY.md.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: bitron.ts #AV2010/32).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
 const FzConverter* const kFz_AV2010_32[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_AV2010_32[] = {
     &::zhc::generic::kTzThermostat,

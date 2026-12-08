@@ -8,7 +8,9 @@
 // def wired no occupancy decoder, so running_state, current_cooling_setpoint
 // and occupancy were dead exposes. Wired kFzOwonThermostatExtras + kFzOccupancy.
 // z2m-source: owon.ts #PCT504 + fromZigbee.ts fz.thermostat / fz.occupancy.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: owon.ts #PCT504).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/owon/_shared.hpp"
 
 namespace zhc::devices::owon {
@@ -16,13 +18,22 @@ namespace {
 // HVAC fan coil unit. Endpoint 1 = thermostat + fan + ui; endpoint 2 = msOccupancy.
 // z2m fz: fan, thermostat, humidity, occupancy, hvac_user_interface — IAS is *not* in z2m's bundle.
 const FzConverter* const kFz_PCT504[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::owon::kFzOwonThermostatExtras,
     &::zhc::generic::kFzFanMode,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzOccupancy,
 };
 const TzConverter* const kTz_PCT504[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostatUnoccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
+    &::zhc::generic::kTzThermostatUnoccupiedCoolingSetpoint,
+    &::zhc::generic::kTzThermostatProgrammingOperationMode,
+    &::zhc::generic::kTzMaxHeatSetpointLimit,
+    &::zhc::generic::kTzMinHeatSetpointLimit,
+    &::zhc::generic::kTzMaxCoolSetpointLimit,
+    &::zhc::generic::kTzMinCoolSetpointLimit,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_PCT504[] = { "PCT504", "PCT504-E" };
@@ -36,9 +47,11 @@ constexpr const char* kModels_PCT504[] = { "PCT504", "PCT504-E" };
 // running_state + current_cooling_setpoint decode via kFzOwonThermostatExtras.
 // keypad_lockout (hvacUserInterface 0x0204) has no generic decoder yet — its
 // binding is registered but the value will not decode (tracked as PARTIAL).
+constexpr const char* kW6V_PCT504_running_mode[] = {"off", "heat", "cool"};
+constexpr const char* kW6V_PCT504_programming_operation_mode[] = {"setpoint", "eco"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",          ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint",   ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint",   ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"current_cooling_setpoint",   ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode",                ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"running_state",              ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
@@ -46,6 +59,15 @@ constexpr Expose kAutoExposes[] = {
     {"humidity",                   ExposeType::Numeric, Access::State,    "%", nullptr, nullptr, 0},
     {"occupancy",                  ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},
     {"keypad_lockout",             ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"running_mode", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_PCT504_running_mode, sizeof(kW6V_PCT504_running_mode) / sizeof(kW6V_PCT504_running_mode[0])},
+    {"unoccupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
+    {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 7, 35},
+    {"unoccupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 7, 35},
+    {"programming_operation_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_PCT504_programming_operation_mode, sizeof(kW6V_PCT504_programming_operation_mode) / sizeof(kW6V_PCT504_programming_operation_mode[0])},
+    {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
+    {"min_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
+    {"max_cool_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 7, 35},
+    {"min_cool_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 7, 35},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

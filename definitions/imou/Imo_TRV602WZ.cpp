@@ -6,7 +6,9 @@
 // Upstream's deviceEndpoints {1, 2} skips every key the def publishes, so all
 // keys stay unsuffixed and no endpoint map is needed here.
 // z2m-source: imou.ts #TRV602WZ.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: imou.ts #TRV602WZ).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::imou {
@@ -20,13 +22,14 @@ constexpr ::zhc::generic::ZclAttrMap kMapThermostat{ kRowsThermostat, sizeof(kRo
 constexpr FzConverter kFzRunningState = ::zhc::generic::zcl_attr_fz("hvacThermostat", &kMapThermostat);
 
 const FzConverter* const kFz_TRV602WZ[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &kFzRunningState,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_TRV602WZ[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzPowerOnBehavior1,
@@ -38,7 +41,7 @@ constexpr const char* kRunningStateOpts[] = { "idle", "heat" };
 constexpr Expose kExp_TRV602WZ[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 7, 30, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningStateOpts, 2},

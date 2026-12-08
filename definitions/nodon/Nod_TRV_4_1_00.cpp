@@ -26,17 +26,22 @@
 // `kTzThermostat` only covers occupied_heating_setpoint + system_mode.
 //
 // z2m-source: nodon.ts #TRV-4-1-00.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: nodon.ts #TRV-4-1-00).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/nodon/_shared.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
 const FzConverter* const kFz_TRV_4_1_00[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2mUnmapped,
     &kFzNodonTrvExtras,
 };
 const TzConverter* const kTz_TRV_4_1_00[] = {
+    &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostatUnoccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &kTzNodonTrvMode,
     &kTzNodonValvePosition,
@@ -55,7 +60,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage",                  ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0,
         ExposeCategory::Diagnostic},
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr,
         "off / auto / heat", nullptr, 0},
     {"trv_mode",                 ExposeType::Enum,    Access::StateSet, nullptr,
@@ -74,6 +79,8 @@ constexpr Expose kAutoExposes[] = {
     {"mirror_display",           ExposeType::Binary,  Access::State,    nullptr,
         "Mirror display of the thermostat. Useful when it is mounted in a way where the display is presented upside down.",
         nullptr, 0},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -2, 2},
+    {"unoccupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 8, 28},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

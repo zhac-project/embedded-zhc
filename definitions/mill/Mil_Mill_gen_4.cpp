@@ -13,7 +13,9 @@
 // occupied/current_heating_setpoint (0x0012) + system_mode (0x001C). Wired the
 // generic kFzThermostat read + kTzThermostat write and bound 0x0201. No battery
 // cluster on this mains heater (z2m exposes none).
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: mill.ts #Mill-gen-4).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::mill {
 namespace {
@@ -22,14 +24,15 @@ namespace {
 constexpr const char* kModels_Mill_gen_4[] = { "Panel gen4", "Mill Wi-Fi Panel Heater Gen4" };
 
 const FzConverter* const kFz_Mill_gen_4[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_Mill_gen_4[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 constexpr Expose kExp_Mill_gen_4[] = {
     { "local_temperature",        ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
-    { "current_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
+    { "occupied_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
     { "system_mode",              ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
 constexpr BindingSpec kBind_Mill_gen_4[] = {

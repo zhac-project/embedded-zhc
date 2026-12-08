@@ -12,5 +12,17 @@ namespace zhc::generic {
 // z2m tz.thermostat_unoccupied_heating_setpoint (°C): attr 0x0014, rounded to half a degree like
 // kTzThermostatOccupiedHeatingSetpoint, sent in 0.01 °C.
 extern const TzConverter kTzThermostatUnoccupiedHeatingSetpoint;
+// tz.thermostat_occupied_cooling_setpoint / _unoccupied_cooling_setpoint: 0x0011 / 0x0013, the same half degree.
+extern const TzConverter kTzThermostatOccupiedCoolingSetpoint;
+extern const TzConverter kTzThermostatUnoccupiedCoolingSetpoint;
+// tz.thermostat_system_mode: 0x001C enum8 by constants.thermostatSystemModes (off, auto, cool, heat,
+// emergency_heating, precooling, fan_only, dry, sleep). kTzThermostat knows off / auto / cool / heat only.
+extern const TzConverter kTzThermostatSystemModeZ2m;
+// tz.thermostat_programming_operation_mode: 0x0025 bitmap8 by constants.thermostatProgrammingOperationModes.
+extern const TzConverter kTzThermostatProgrammingOperationMode;
+
+// kFzThermostatZ2m with meta.thermostat.dontMapPIHeatingDemand: pi_heating_demand / pi_cooling_demand published
+// as sent (0–100) instead of mapped from 0–255.
+extern const FzConverter kFzThermostatZ2mUnmapped;
 
 }  // namespace zhc::generic

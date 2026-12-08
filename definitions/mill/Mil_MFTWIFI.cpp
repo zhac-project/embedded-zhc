@@ -13,7 +13,9 @@
 // generic kFzThermostat read + kTzThermostat write and bound 0x0201.
 // Models: z2m's null-form "Mill International\0Threa" truncates to
 // "Mill International" on the wire; the concatenated form is kept verbatim.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: mill.ts #MFTWIFI).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::mill {
 namespace {
@@ -22,14 +24,15 @@ namespace {
 constexpr const char* kModels_MFTWIFI[] = { "Mill International", "Mill InternationalThrea" };
 
 const FzConverter* const kFz_MFTWIFI[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_MFTWIFI[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 constexpr Expose kExp_MFTWIFI[] = {
     { "local_temperature",        ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
-    { "current_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
+    { "occupied_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
     { "system_mode",              ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
 constexpr BindingSpec kBind_MFTWIFI[] = {

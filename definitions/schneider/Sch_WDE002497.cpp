@@ -15,7 +15,9 @@
 // emitter/output mode, local-temperature source select, floor sensor
 // correction/type) + running_state (runningStateFromPower) — all ride Schneider
 // manuSpecific / custom clusters with no generic converter in tree.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: schneider_electric.ts #WDE002497).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::schneider {
@@ -25,9 +27,14 @@ constexpr ::zhc::generic::MeterPins kMeterPins_WDE002497{kMeterPinRows_WDE002497
 constexpr FzConverter kFzMeteringPinned_WDE002497 = ::zhc::generic::metering_fz(&kMeterPins_WDE002497);
 const FzConverter* const kFz_WDE002497[] = {
     &kFzMeteringPinned_WDE002497,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
+    &::zhc::generic::kFzHvacUserInterface,
 };
 const TzConverter* const kTz_WDE002497[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzMaxHeatSetpointLimit,
+    &::zhc::generic::kTzMinHeatSetpointLimit,
+    &::zhc::generic::kTzTemperatureDisplayMode,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_WDE002497[] = { "WDE002497" };
@@ -46,12 +53,21 @@ constexpr ConfigStep kMeterSteps_Def_WDE002497[] = {
 
 // exposes + bindings (originally emit_expose_bindings.py; hand-extended to
 // match the wired thermostat converters above — mirrors WDE011680).
+constexpr const char* kW6V_WDE002497_running_state[] = {"idle", "heat"};
+constexpr const char* kW6V_WDE002497_control_sequence_of_operation[] = {"cooling_only", "heating_only"};
+constexpr const char* kW6V_WDE002497_temperature_display_mode[] = {"celsius"};
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_WDE002497_running_state, sizeof(kW6V_WDE002497_running_state) / sizeof(kW6V_WDE002497_running_state[0])},
+    {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100},
+    {"control_sequence_of_operation", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_WDE002497_control_sequence_of_operation, sizeof(kW6V_WDE002497_control_sequence_of_operation) / sizeof(kW6V_WDE002497_control_sequence_of_operation[0])},
+    {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 4, 40},
+    {"min_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 4, 40},
+    {"temperature_display_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_WDE002497_temperature_display_mode, sizeof(kW6V_WDE002497_temperature_display_mode) / sizeof(kW6V_WDE002497_temperature_display_mode[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

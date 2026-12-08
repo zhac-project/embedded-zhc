@@ -17,7 +17,7 @@
 //   - YNDX-00518 (TRV) decoded only genOnOff + battery and bound no
 //     hvacThermostat (0x0201) decoder — the entire thermostat surface was
 //     missing. Wired generic kFzThermostat (read) + kTzThermostat (write)
-//     and a flat local_temperature / current_heating_setpoint / system_mode
+//     and a flat local_temperature / occupied_heating_setpoint / system_mode
 //     surface (project rule: no ExposeType::Climate).
 //
 // These tests pin, on real wire shapes, that each device now decodes its
@@ -181,7 +181,7 @@ static void test_trv_thermostat() {
 
     // Flat exposes (project rule: no ExposeType::Climate).
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
     assert(def_exposes(def, "state"));        // genOnOff retained
     assert(def_binds(def, 0x0201));           // hvacThermostat
@@ -207,10 +207,10 @@ static void test_trv_thermostat() {
 
     const Value* lt = r.merged.find("local_temperature");
     assert(lt && lt->type == ValueType::Float && lt->f == 21.5f);
-    const Value* sp = r.merged.find("current_heating_setpoint");
+    const Value* sp = r.merged.find("occupied_heating_setpoint");
     assert(sp && sp->type == ValueType::Float && sp->f == 22.0f);
     const Value* sm = r.merged.find("system_mode");
-    assert(sm && sm->type == ValueType::Uint && sm->u == 4);
+    assert(sm && sm->type == ValueType::StringRef && std::strcmp(sm->str, "heat") == 0);   // W6-T4: z2m word
 }
 
 int main() {

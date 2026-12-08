@@ -13,17 +13,20 @@
 // wired kFzImhotepThermostatExtras alongside the generic decoder.
 // z2m-source: imhotepcreation.ts #E-Ctrl + fromZigbee.ts fz.thermostat
 //             (min/maxHeatSetpointLimit branches).
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: imhotepcreation.ts #E-Ctrl).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/imhotepcreation/_shared.hpp"
 
 namespace zhc::devices::imhotepcreation {
 namespace {
 const FzConverter* const kFz_E_Ctrl[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::imhotepcreation::kFzImhotepThermostatExtras,
     &::zhc::generic::kFzOccupancy,
 };
 const TzConverter* const kTz_E_Ctrl[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzMinHeatSetpointLimit,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
@@ -37,7 +40,7 @@ constexpr const char* kModels_E_Ctrl[] = { "E-Ctrl", "RPH E-Ctrl", "RSS E-Ctrl" 
 // --- exposes match z2m climate + occupancy + min/max setpoint limits ---
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"min_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},

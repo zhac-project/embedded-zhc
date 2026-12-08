@@ -13,7 +13,7 @@
 //     0x0015 / 0x0016 — but no decoder was wired, so both were dead.
 //
 //   * BRI4P (16-channel underfloor-heating bridge) carried only
-//     local_temperature / current_heating_setpoint / system_mode, while
+//     local_temperature / occupied_heating_setpoint / system_mode, while
 //     z2m exposes per endpoint a cooling setpoint (0x0011) plus min/max
 //     heat and cool setpoint limits. The cooling setpoint + heat limits
 //     (0x0011/0x0015/0x0016) are decoded by fz.thermostat; the cool limits
@@ -25,7 +25,7 @@
 // s16 / 100) alongside the generic
 // kFzThermostat, and by adding the missing BRI4P exposes (the cool-limit
 // exposes are settable, driven by the tz write/get path as in z2m). The core surface (local_temperature
-// / current_heating_setpoint / system_mode) is still decoded by the
+// / occupied_heating_setpoint / system_mode) is still decoded by the
 // generic converter and regression-checked here.
 //
 // BRI4P opts into per-endpoint dispatch via its endpoint_map (l1..l16),
@@ -104,7 +104,7 @@ void check_e_ctrl() {
 
     // Exposes the climate surface + the two limits + occupancy.
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
     assert(def_exposes(def, "min_heat_setpoint_limit"));
     assert(def_exposes(def, "max_heat_setpoint_limit"));
@@ -137,14 +137,14 @@ void check_e_ctrl() {
     const std::uint8_t sp[] = {0xD0, 0x07};   // 0x07D0 = 2000
     auto rs = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                            attr_report(0x0012, 0x29, sp));
-    const Value* sv = rs.merged.find("current_heating_setpoint");
+    const Value* sv = rs.merged.find("occupied_heating_setpoint");
     assert(sv && sv->type == ValueType::Float && sv->f == 20.0f);
 
     const std::uint8_t sm[] = {0x04};         // system_mode = 4 (heat)
     auto rm = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                            attr_report(0x001C, 0x30, sm));
     const Value* mv = rm.merged.find("system_mode");
-    assert(mv && mv->type == ValueType::Uint && mv->u == 4);
+    assert(mv && mv->type == ValueType::StringRef && std::strcmp(mv->str, "heat") == 0);   // W6-T4: z2m word
 
     // ── Regression: occupancy via generic kFzOccupancy (attr 0x0000 bit0). ──
     const std::uint8_t occ_on[] = {0x01};

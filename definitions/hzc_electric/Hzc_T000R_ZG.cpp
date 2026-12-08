@@ -20,7 +20,9 @@
 // seconds since 1970: needs a configure step that reads the hub clock); meta
 // timeout; the battery percentage reporting row (genPowerCfg bound only).
 // z2m-source: hzc_electric.ts #T000R_ZG.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: hzc_electric.ts #T000R_ZG).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::hzc_electric {
 namespace {
@@ -129,8 +131,10 @@ const FzConverter* const kFz[] = {
     &kFzUi,
     &kFzValue,
     &kFzWindow,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &g::kTzThermostat,
     &kTzCalibration, &kTzFrost, &kTzFrostTemp,
     &kTzKeypad, &kTzDisplayMode, &kTzHolidayTime, &kTzAutoTime,
@@ -145,7 +149,7 @@ constexpr const char* kControlTypeLabels[] = { "PDPID", "NF" };
 constexpr const char* kDisplayModeLabels[] = { "forward", "reverse" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 5, 40, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,

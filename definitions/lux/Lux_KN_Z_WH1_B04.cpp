@@ -13,18 +13,21 @@
 // (ThermostatRunningMode). Now wired to `kFzLuxThermostatExtras`.
 // (fan_mode was already correctly decoded by the generic kFzFanMode.)
 // z2m-source: lux.ts #KN-Z-WH1-B04.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: lux.ts #KN-Z-WH1-B04).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/lux/_shared.hpp"
 
 namespace zhc::devices::lux {
 namespace {
 const FzConverter* const kFz_KN_Z_WH1_B04[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::lux::kFzLuxThermostatExtras,
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_KN_Z_WH1_B04[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_KN_Z_WH1_B04[] = { "KONOZ" };
@@ -37,7 +40,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"fan_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     // Parity fix: decoded by kFzLuxThermostatExtras (attrs 0x0011/0x0029/0x001E).

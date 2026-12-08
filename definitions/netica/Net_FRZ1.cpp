@@ -28,7 +28,9 @@
 //   0x4000 INT16 remoteTemperature      (×100 °C)  — read + write
 //   0x4001 BOOL  useRemoteTemperature                — write
 //   0x4002 INT16 targetWaterTemperature (×100 °C)  — read only (STATE_GET)
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: netica.ts #FRZ1).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::netica {
 namespace {
@@ -146,8 +148,10 @@ const FzConverter* const kFz_FRZ1[] = {
     &kFzNeticaThermostatExtras,   // thermostat + running_state + ctrlSeq + manuSpec read-back
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_FRZ1[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzMinHeatSetpointLimit,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
@@ -158,7 +162,7 @@ const TzConverter* const kTz_FRZ1[] = {
 
 constexpr Expose kExp_FRZ1[] = {
     { "local_temperature",                ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
-    { "current_heating_setpoint",         ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
+    { "occupied_heating_setpoint",         ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
     { "system_mode",                      ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "running_state",                    ExposeType::Enum,    ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
     { "control_sequence_of_operation",    ExposeType::Enum,    ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },

@@ -29,7 +29,9 @@
 // NOTE: z2m also binds hvacUserInterfaceCfg (0x0204) in configure(), but it
 // wires NO fromZigbee for keypadLockout and exposes none — so keypad_lockout
 // is NOT a decode gap here (z2m does not decode it either). Not added.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: ecozy.ts #1TST-EU).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::ecozy {
 namespace {
@@ -120,9 +122,11 @@ constexpr ::zhc::FzConverter kFzEcozyThermostatExtras{
 
 const FzConverter* const kFz_D1TST_EU[] = {
     &::zhc::generic::kFzBattery,
-    &kFzEcozyThermostatExtras,   // thermostat + pi_heating_demand + lt_cal + running_state
+    &kFzEcozyThermostatExtras,   // thermostat + pi_heating_demand + lt_cal + running_state,
+    &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_D1TST_EU[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 
@@ -134,7 +138,7 @@ constexpr Expose kExp_D1TST_EU[] = {
     { "battery",                       ExposeType::Numeric, ::zhc::Access::State,    "%", nullptr, nullptr, 0 },
     { "voltage",                       ExposeType::Numeric, ::zhc::Access::State,    "mV", nullptr, nullptr, 0 },
     { "local_temperature",             ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
-    { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
+    { "occupied_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
     { "system_mode",                   ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "running_state",                 ExposeType::Enum,    ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
     { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },

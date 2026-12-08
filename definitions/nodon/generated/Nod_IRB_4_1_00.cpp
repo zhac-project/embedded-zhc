@@ -11,17 +11,22 @@
 // ac_louver_position uses the shared kFz/kTzAcLouverPosition (z2m v26.125.0).
 //
 // z2m-source: nodon.ts #IRB-4-1-00.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: nodon.ts #IRB-4-1-00).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
 const FzConverter* const kFz_IRB_4_1_00[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzFanMode,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzAcLouverPosition,
 };
 const TzConverter* const kTz_IRB_4_1_00[] = {
+    &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzAcLouverPosition,
 };
@@ -33,7 +38,7 @@ constexpr const char* kModels_IRB_4_1_00[] = { "IRB-4-1-00" };
 // Hand-aligned to z2m exposes (cooling/min/max setpoints still TODO).
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr,
         "off / heat / cool / auto / dry / fan_only", nullptr, 0},
     {"fan_mode",                 ExposeType::Enum,    Access::StateSet, nullptr,
@@ -41,6 +46,8 @@ constexpr Expose kAutoExposes[] = {
     {"humidity",                 ExposeType::Numeric, Access::State,    "%", nullptr, nullptr, 0},
     {"ac_louver_position",       ExposeType::Enum,    Access::StateSet, nullptr, nullptr,
         ::zhc::generic::kAcLouverPositions, 5},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -2, 2},
+    {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 18, 30},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -8,7 +8,7 @@
 //   * EER53000  — Wiser radiator thermostat (VACT), zigbeeModel "EH-ZB-VACT".
 //       The auto-emit produced a bare on/off switch (state/battery only);
 //       z2m decodes a full climate. The override wires the generic thermostat
-//       converters so local_temperature / current_heating_setpoint /
+//       converters so local_temperature / occupied_heating_setpoint /
 //       system_mode surface (climate ships FLAT — project rule).
 //   * 550B1024  — Temperature & humidity sensor, zigbeeModel "CCT593011_AS".
 //       The auto-emit produced a battery-only port; z2m fromZigbee is
@@ -203,7 +203,7 @@ static void test_cctfr6400_keeps_thermostat_and_gains_humidity() {
     const auto& def = devices::schneider::kDef_CCTFR6400;
     assert(has_expose(def, "humidity"));            // ← gap fixed
     assert(has_expose(def, "local_temperature"));   // retained
-    assert(has_expose(def, "current_heating_setpoint"));
+    assert(has_expose(def, "occupied_heating_setpoint"));
     assert(has_fz_cluster(def, "msRelativeHumidity"));
     assert(has_fz_cluster(def, "hvacThermostat"));
     assert(has_binding(def, 0x0405));

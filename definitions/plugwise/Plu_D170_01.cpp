@@ -50,7 +50,9 @@
 // "tz_thermostat_full" or dedicated ZclWriteSpec instances would be needed.
 // These are manuSpec-free standard writes w/o an existing converter = INFRA,
 // deferred. Reads of both attrs now decode (above).
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: plugwise.ts #170-01).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/plugwise/_shared.hpp"
 
 namespace zhc::devices::plugwise {
@@ -152,12 +154,18 @@ static_assert(sizeof(kTzEmma) / sizeof(kTzEmma[0]) == sizeof(kEmmaSpecs) / sizeo
 const FzConverter* const kFz_D170_01[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &kFzPlugwiseThermostat,
     &kFzD170BoilerSetpoint,
     &kFzEmma,
+    &::zhc::generic::kFzHvacUserInterface,
 };
 const TzConverter* const kTz_D170_01[] = {
+    &::zhc::generic::kTzMinCoolSetpointLimit,
+    &::zhc::generic::kTzMaxCoolSetpointLimit,
+    &::zhc::generic::kTzMinHeatSetpointLimit,
+    &::zhc::generic::kTzMaxHeatSetpointLimit,
+    &::zhc::generic::kTzKeypadLockout,
     &::zhc::generic::kTzThermostat,
     &kTzPlugwiseMaxDhwSetpoint,
     &kTzPlugwiseMaxBoilerSetpoint,
@@ -183,6 +191,7 @@ constexpr const char* kPresetOpts[] = { "home", "asleep", "away", "vacation", "n
     Expose{preset "_" mode "_setpoint", ExposeType::Numeric, Access::StateSet, "°C",                            \
            Mode " setpoint of the " preset " preset. A change takes effect the next time this preset is selected.", \
            nullptr, 0, ExposeCategory::Config, 5, 30}
+constexpr const char* kW6V_170_01_keypad_lockout[] = {"no_lockout", "level_1", "level_2"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",          ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"humidity",                   ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
@@ -222,6 +231,11 @@ constexpr Expose kAutoExposes[] = {
     {"external_heat_demand_timeout", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"application_fault_code",     ExposeType::Numeric, Access::State,    nullptr, nullptr, nullptr, 0},
     {"oem_fault_code",             ExposeType::Numeric, Access::State,    nullptr, nullptr, nullptr, 0},
+    {"min_cool_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 30},
+    {"max_cool_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 30},
+    {"min_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 30},
+    {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 30},
+    {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_170_01_keypad_lockout, sizeof(kW6V_170_01_keypad_lockout) / sizeof(kW6V_170_01_keypad_lockout[0])},
 };
 #undef ZHC_EMMA_SETPOINT
 

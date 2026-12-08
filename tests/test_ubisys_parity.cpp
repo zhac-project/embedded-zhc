@@ -100,7 +100,7 @@ void check_h1() {
     assert(def_exposes(def, "pi_heating_demand"));
     assert(def_exposes(def, "running_mode"));
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
 
     // attr 0x0008 PIHeatingDemand, u8 (type 0x20). Ubisys does NOT set
@@ -163,7 +163,7 @@ void check_h1() {
     auto rs = dispatch_zcl(def, 0x0201, "hvacThermostat",
                            attr_report(0x001C, 0x30, sm));
     const Value* sv = rs.merged.find("system_mode");
-    assert(sv && sv->type == ValueType::Uint && sv->u == 4);
+    assert(sv && sv->type == ValueType::StringRef && std::strcmp(sv->str, "heat") == 0);   // W6-T4: z2m word
 }
 
 // ── H10: pi_heating_demand / running_mode per thermostat endpoint. ──

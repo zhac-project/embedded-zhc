@@ -10,18 +10,21 @@
 // The vendor `kFzZenThermostat` (definitions/zen/_shared.cpp) decodes those
 // alongside the generic decoder; fan_mode stays on the generic kFzFanMode.
 // z2m-source: zen.ts #Zen-01-W.
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: zen.ts #Zen-01-W).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/zen/_shared.hpp"
 
 namespace zhc::devices::zen {
 namespace {
 const FzConverter* const kFz_Zen_01_W[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &kFzZenThermostat,
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_Zen_01_W[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_Zen_01_W[] = { "Zen-01" };
@@ -39,7 +42,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},

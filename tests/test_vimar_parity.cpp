@@ -114,18 +114,18 @@ void test_thermostat() {
     // Exposes: heating + cooling setpoints, local_temperature, system_mode
     // as an Enum (not the old phantom Binary).
     check(def_exposes(def, "local_temperature"),         "02973.B exposes local_temperature");
-    check(def_exposes(def, "current_heating_setpoint"),  "02973.B exposes heating setpoint");
+    check(def_exposes(def, "occupied_heating_setpoint"),  "02973.B exposes heating setpoint");
     check(def_exposes(def, "occupied_cooling_setpoint"), "02973.B exposes cooling setpoint");
     const Expose* sm = find_expose(def, "system_mode");
     check(sm != nullptr, "02973.B exposes system_mode");
     check(sm && sm->type == ExposeType::Enum, "02973.B system_mode is Enum (not phantom Binary)");
 
     // attr 0x0012 OccupiedHeatingSetpoint (int16, 2150 = 21.50 °C) → the
-    // generic kFzThermostat still emits current_heating_setpoint, in °C.
+    // generic kFzThermostat still emits occupied_heating_setpoint, in °C.
     const std::array<std::uint8_t, 2> hsp{0x66, 0x08};  // 2150 LE
     auto h = attr_report(0x0012, 0x29, std::span<const std::uint8_t>(hsp.data(), hsp.size()));
     auto rh = dispatch_zcl(def, 0x0201, 1, std::span<const std::uint8_t>(h.data(), h.size()));
-    check(celsius_is(rh, "current_heating_setpoint", 21.5f), "02973.B decodes heating setpoint (0x0012) as 21.5 °C");
+    check(celsius_is(rh, "occupied_heating_setpoint", 21.5f), "02973.B decodes heating setpoint (0x0012) as 21.5 °C");
 
     // attr 0x0011 OccupiedCoolingSetpoint (int16, 2400 = 24.00 °C) → the
     // previously-DEAD channel the vendor extras converter now wires.

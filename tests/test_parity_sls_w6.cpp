@@ -1439,6 +1439,144 @@ void w6_t4_ballast() {
     }
 }
 
+// Thermostats on z2m's generic fz.thermostat (62 definitions — z2m's own fromZigbee carries fz.thermostat): z2m
+// names / access per the oracle, a writer for every settable one, decoder = kFzThermostatZ2m(Unmapped).
+// Table generated from the oracle (z2m expose access & 3) for the class props each definition lacked. Deviations:
+// CCTFR6400 pi_heating_demand (z2m stores it host-side) left out; MEG5779 pi_heating_demand state-only (z2m exposes
+// it settable with no writer); Bosch BTH-RA / RM / RM230Z (own Bosch bundle) deferred.
+Value therm_sample(const char* p) {
+    if (!std::strcmp(p, "system_mode")) return str("heat");
+    if (!std::strcmp(p, "control_sequence_of_operation")) return str("heating_only");
+    if (!std::strcmp(p, "programming_operation_mode")) return str("setpoint");
+    if (!std::strcmp(p, "keypad_lockout")) return str("unlock");
+    if (!std::strcmp(p, "temperature_display_mode")) return str("celsius");
+    if (!std::strcmp(p, "local_temperature_calibration")) return real(1.5f);
+    return real(21.5f);
+}
+void w6_t4_thermostats() {
+    RuntimeContext& ctx = test_ctx();
+    struct Row { const char* model; const char* props; };
+    const Row rows[] = {
+        {"U86KWF-ZPSJ", "occupied_heating_setpoint:3 running_state:1 local_temperature_calibration:3 pi_heating_demand:1"},
+        {"CCTFR6100Z3", "occupied_heating_setpoint:3 running_state:1 pi_heating_demand:1"},
+        {"CCTFR6400", "keypad_lockout:3 occupied_heating_setpoint:2"},
+        {"CCTFR6700", "occupied_heating_setpoint:3 pi_heating_demand:1"},
+        {"MEG5779", "occupied_heating_setpoint:3 unoccupied_heating_setpoint:3 occupied_cooling_setpoint:3 unoccupied_cooling_setpoint:3 running_state:1 pi_heating_demand:1 max_heat_setpoint_limit:3 min_heat_setpoint_limit:3 max_cool_setpoint_limit:3 min_cool_setpoint_limit:3 temperature_display_mode:3"},
+        {"WV704R0A0902", "occupied_heating_setpoint:3 running_state:1"},
+        {"EKO07259", "occupied_heating_setpoint:3 running_state:1 pi_heating_demand:1 control_sequence_of_operation:1 max_heat_setpoint_limit:3 min_heat_setpoint_limit:3 temperature_display_mode:3"},
+        {"WDE002497", "occupied_heating_setpoint:3 running_state:1 pi_heating_demand:1 control_sequence_of_operation:1 max_heat_setpoint_limit:3 min_heat_setpoint_limit:3 temperature_display_mode:3"},
+        {"SR-ZG9092A", "outdoor_temperature:1 occupied_heating_setpoint:3 unoccupied_heating_setpoint:3 local_temperature_calibration:3 running_state:1"},
+        {"SR-ZG9093TRV", "local_temperature_calibration:3 running_state:1 temperature_display_mode:3"},
+        {"SR-ZG9095B", "outdoor_temperature:1 occupied_heating_setpoint:3 unoccupied_heating_setpoint:3 occupied_cooling_setpoint:3 unoccupied_cooling_setpoint:3 local_temperature_calibration:3 running_state:1 control_sequence_of_operation:1"},
+        {"4512737/4512738", "outdoor_temperature:1 occupied_heating_setpoint:3 local_temperature_calibration:3 running_state:1"},
+        {"4512776/4512777", "occupied_heating_setpoint:3 local_temperature_calibration:3 running_state:1"},
+        {"540139X", "occupied_heating_setpoint:3 local_temperature_calibration:3 running_state:1"},
+        {"HQM-300Z", "occupied_heating_setpoint:3"},
+        {"TCM-300Z", "occupied_heating_setpoint:3 occupied_cooling_setpoint:3 keypad_lockout:3"},
+        {"OTR1", "occupied_heating_setpoint:3"},
+        {"SLR1", "occupied_heating_setpoint:3"},
+        {"SLR1b", "occupied_heating_setpoint:3"},
+        {"SLR1c", "occupied_heating_setpoint:3"},
+        {"SLR1d", "occupied_heating_setpoint:3"},
+        {"SSS401ZB-T", "occupied_heating_setpoint:3 occupied_cooling_setpoint:3"},
+        {"OTH3600-GA-ZB", "occupied_heating_setpoint:3"},
+        {"AV2010/32", ""},
+        {"AC201", "occupied_heating_setpoint:3 occupied_cooling_setpoint:3"},
+        {"AC221", "occupied_heating_setpoint:3 occupied_cooling_setpoint:3"},
+        {"PCT504", "running_mode:1 occupied_heating_setpoint:3 unoccupied_heating_setpoint:3 occupied_cooling_setpoint:3 unoccupied_cooling_setpoint:3 programming_operation_mode:3 max_heat_setpoint_limit:3 min_heat_setpoint_limit:3 max_cool_setpoint_limit:3 min_cool_setpoint_limit:3"},
+        {"PCT512", "occupied_heating_setpoint:3"},
+        {"AZAI6ZBEMHI", "occupied_heating_setpoint:3 occupied_cooling_setpoint:3"},
+        {"GW003-AS-IN-TE-FC", "occupied_heating_setpoint:3"},
+        {"100042838900", "occupied_heating_setpoint:3"},
+        {"100052992400", "occupied_heating_setpoint:3"},
+        {"100052994200", "occupied_heating_setpoint:3"},
+        {"100040070400", "occupied_heating_setpoint:3"},
+        {"100050072300", "occupied_heating_setpoint:3"},
+        {"100050768800", "occupied_heating_setpoint:3"},
+        {"3157100", "occupied_heating_setpoint:3 running_state:1 occupied_cooling_setpoint:3 local_temperature_calibration:3"},
+        {"mTouch_One", "occupied_heating_setpoint:3 running_state:1"},
+        {"1TST-EU", "occupied_heating_setpoint:3"},
+        {"T000R_ZG", "occupied_heating_setpoint:3"},
+        {"E-Ctrl", "occupied_heating_setpoint:3"},
+        {"TRV602WZ", "occupied_heating_setpoint:3"},
+        {"RC-2000WH", "occupied_heating_setpoint:3"},
+        {"KN-Z-WH1-B04", "occupied_heating_setpoint:3"},
+        {"MFTWIFI", "occupied_heating_setpoint:3"},
+        {"Mill-gen-4", "occupied_heating_setpoint:3"},
+        {"FRZ1", "occupied_heating_setpoint:3"},
+        {"IRB-4-1-00", "local_temperature_calibration:3 occupied_heating_setpoint:3 occupied_cooling_setpoint:3"},
+        {"TRV-4-1-00", "local_temperature_calibration:3 occupied_heating_setpoint:3 unoccupied_heating_setpoint:3"},
+        {"170-01", "min_cool_setpoint_limit:3 max_cool_setpoint_limit:3 min_heat_setpoint_limit:3 max_heat_setpoint_limit:3 keypad_lockout:3"},
+        {"Yali Parada Plus", "occupied_heating_setpoint:3"},
+        {"FC600", "occupied_heating_setpoint:3 running_mode:1 running_state:1 local_temperature_calibration:3 keypad_lockout:3"},
+        {"RDZ101ZB", "occupied_heating_setpoint:3"},
+        {"300-9715V10", "occupied_heating_setpoint:3"},
+        {"H1", "occupied_heating_setpoint:3 unoccupied_heating_setpoint:3"},
+        {"02973.B", "occupied_heating_setpoint:3"},
+        {"YNDX-00518", "local_temperature_calibration:3 occupied_heating_setpoint:3"},
+        {"Zen-01-W", "occupied_heating_setpoint:3"},
+        {"Rem4 Heater", "occupied_heating_setpoint:3 control_sequence_of_operation:1"},
+    };
+    for (const Row& t : rows) {
+        const PreparedDefinition* d = named(t.model);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t4: thermostat %s resolves", t.model);
+        if (!d) { check(false, what); continue; }
+        std::string list = t.props;
+        for (std::size_t pos = 0; pos < list.size();) {
+            std::size_t sp = list.find(' ', pos);
+            if (sp == std::string::npos) sp = list.size();
+            const std::string item = list.substr(pos, sp - pos);
+            pos = sp + 1;
+            if (item.empty()) continue;
+            const std::string prop = item.substr(0, item.find(':'));
+            const int a = item.back() - '0';
+            const Access want = a == 3 ? Access::StateSet : a == 2 ? Access::Set : Access::State;
+            std::snprintf(what, sizeof what, "w6_t4: %s %s access %d", t.model, prop.c_str(), a);
+            check(access_is(*d, prop.c_str(), want), what);
+            if (a & 2) {
+                std::snprintf(what, sizeof what, "w6_t4: %s writes %s", t.model, prop.c_str());
+                check(encode(*d, prop.c_str(), therm_sample(prop.c_str()), ctx).r.ok, what);
+            }
+        }
+        if (list.find("occupied_heating_setpoint") != std::string::npos) {
+            std::snprintf(what, sizeof what, "w6_t4: %s occupiedHeatingSetpoint 2150 → 21.5", t.model);
+            auto r = dispatch_zcl(*d, 0x0201, 1, report(0x0012, 0x29, {0x66, 0x08}), ctx);
+            check(r_float(r, "occupied_heating_setpoint", 21.5), what);
+        }
+        if (list.find("running_state") != std::string::npos) {
+            std::snprintf(what, sizeof what, "w6_t4: %s runningState 1 → heat", t.model);
+            auto r = dispatch_zcl(*d, 0x0201, 1, report(0x0029, 0x19, {0x01, 0x00}), ctx);
+            check(r_str(r, "running_state", "heat"), what);
+        }
+    }
+    // Frames (z2m convertSet via probe_tz.js): cooling setpoint 22.3 → 2250, control sequence, programming mode,
+    // system mode fan_only (z2m's full lookup).
+    const PreparedDefinition* meg = named("MEG5779");
+    if (meg) {
+        bytes_are(encode(*meg, "occupied_cooling_setpoint", real(22.3f), ctx),
+                  {0x10, 0x00, 0x02, 0x11, 0x00, 0x29, 0xCA, 0x08}, "w6_t4: occupied_cooling_setpoint 22.3 → 2250");
+        bytes_are(encode(*meg, "unoccupied_cooling_setpoint", real(26.26f), ctx),
+                  {0x10, 0x00, 0x02, 0x13, 0x00, 0x29, 0x5A, 0x0A}, "w6_t4: unoccupied_cooling_setpoint 26.26 → 2650");
+        auto r = dispatch_zcl(*meg, 0x0201, 1, report(0x0008, 0x20, {0xFF}), ctx);
+        check(r_uint(r, "pi_heating_demand", 100), "w6_t4: piHeatingDemand 255 → 100 (mapped)");
+    }
+    const PreparedDefinition* eko = named("EKO07259");
+    if (eko) {
+        auto c = dispatch_zcl(*eko, 0x0201, 1, report(0x001B, 0x30, {0x02}), ctx);
+        check(r_str(c, "control_sequence_of_operation", "heating_only"), "w6_t4: ctrlSeqeOfOper 2 → heating_only");
+        auto r = dispatch_zcl(*eko, 0x0201, 1, report(0x0008, 0x20, {50}), ctx);
+        check(r_uint(r, "pi_heating_demand", 50), "w6_t4: EKO07259 dontMapPIHeatingDemand 50 → 50");
+    }
+    const PreparedDefinition* pct = named("PCT504");
+    if (pct) {
+        bytes_are(encode(*pct, "programming_operation_mode", str("schedule"), ctx),
+                  {0x10, 0x00, 0x02, 0x25, 0x00, 0x18, 0x01}, "w6_t4: programming_operation_mode schedule → 0x0025 1");
+        auto r = dispatch_zcl(*pct, 0x0201, 1, report(0x001E, 0x30, {0x03}), ctx);
+        check(r_str(r, "running_mode", "cool"), "w6_t4: runningMode 3 → cool");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -1468,6 +1606,7 @@ int main() {
     w6_t4_locks();
     w6_t4_ias_wd();
     w6_t4_ballast();
+    w6_t4_thermostats();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

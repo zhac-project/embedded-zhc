@@ -15,7 +15,7 @@
 //     real climate-flat surface z2m declares (Enum system_mode + the three
 //     extra keys).
 //
-// The standard surface (local_temperature, current_heating_setpoint,
+// The standard surface (local_temperature, occupied_heating_setpoint,
 // system_mode) still flows through the generic thermostat decoder, and
 // battery still decodes via the generic battery converter.
 //
@@ -100,7 +100,7 @@ int main() {
     // ── Exposes surface ──────────────────────────────────────────────
     assert(def_exposes(def, "battery"));
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
     assert(def_exposes(def, "running_state"));
     assert(def_exposes(def, "local_temperature_calibration"));
@@ -119,13 +119,13 @@ int main() {
         const Value* v = r.merged.find("local_temperature");
         assert(v && v->type == ValueType::Float && v->f == 21.0f);
     }
-    // OccupiedHeatingSetpoint (0x0012 s16) = 2200 → current_heating_setpoint.
+    // OccupiedHeatingSetpoint (0x0012 s16) = 2200 → occupied_heating_setpoint.
     {
         const std::uint8_t sp[] = {0x98, 0x08};  // 2200
         auto r = dispatch_zcl(def, 0x0201, "hvacThermostat",
                               attr_report(0x0012, 0x29, sp));
         assert(r.any_matched);
-        const Value* v = r.merged.find("current_heating_setpoint");
+        const Value* v = r.merged.find("occupied_heating_setpoint");
         assert(v && v->type == ValueType::Float && v->f == 22.0f);
     }
     // SystemMode (0x001C u8 enum) raw passthrough.

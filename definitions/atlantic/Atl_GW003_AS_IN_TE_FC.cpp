@@ -31,7 +31,9 @@
 //     (activity attr 0x4275, programingOperMode std attr, boost attr
 //     0x4270). Only the boost leg is wired here — see PARITY doc.
 
+// W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: atlantic.ts #GW003-AS-IN-TE-FC).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::atlantic {
 
@@ -227,13 +229,14 @@ constexpr const char* kProgOperModeValues[] = {
 // ── converter tables ────────────────────────────────────────────────
 
 const FzConverter* const kFz_GW003_AS_IN_TE_FC[] = {
-    &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzFanMode,
     // Adds occupied_cooling_setpoint (attr 0x0011) +
     // programming_operation_mode (attr 0x0025) that kFzThermostat drops.
     &kFzAtlanticThermostatExtras,
 };
 const TzConverter* const kTz_GW003_AS_IN_TE_FC[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     // kTzThermostat covers occupied_heating_setpoint +
     // current_heating_setpoint + system_mode (off/auto/cool/heat).
     // Cool setpoint, dry/fan_only modes, programming_operation_mode
@@ -254,7 +257,7 @@ constexpr const char* kModels_GW003_AS_IN_TE_FC[] = { "Adapter Zigbee FUJITSU" }
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",          ExposeType::Numeric, Access::State,    "°C",
         nullptr, nullptr, 0},
-    {"current_heating_setpoint",   ExposeType::Numeric, Access::StateSet, "°C",
+    {"occupied_heating_setpoint",   ExposeType::Numeric, Access::StateSet, "°C",
         nullptr, nullptr, 0},
     {"occupied_cooling_setpoint",  ExposeType::Numeric, Access::StateSet, "°C",
         "z2m: setpoint 18..30 step 0.5 — INBOUND read now decoded (attr 0x0011 via "

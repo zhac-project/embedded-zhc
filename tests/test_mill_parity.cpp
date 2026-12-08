@@ -12,7 +12,7 @@
 //   generic kFzThermostat read + kTzThermostat write, bound 0x0201, and dropped
 //   the phantom on/off + battery channels (the device has neither cluster).
 //
-//   Decoders pinned: local_temperature (attr 0x0000), current_heating_setpoint
+//   Decoders pinned: local_temperature (attr 0x0000), occupied_heating_setpoint
 //   (0x0012), system_mode (0x001C). Phantom "state"/"battery"/"voltage" gone.
 
 #include <array>
@@ -85,7 +85,7 @@ std::vector<std::uint8_t> attr_report(std::uint16_t attr_id, std::uint8_t type,
 void check_thermostat_shape(const PreparedDefinition& def) {
     // Real thermostat channels exposed.
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
     // Phantom on/off + battery channels gone.
     assert(!def_exposes(def, "state"));
@@ -109,13 +109,13 @@ void check_thermostat_decode(const PreparedDefinition& def) {
     assert(tr.any_matched);
     assert(tr.merged.find("local_temperature") != nullptr);
 
-    // OccupiedHeatingSetpoint (0x0012, s16) 22.00 °C -> 2200 raw -> current_heating_setpoint.
+    // OccupiedHeatingSetpoint (0x0012, s16) 22.00 °C -> 2200 raw -> occupied_heating_setpoint.
     RuntimeContext c2{};
     const std::array<std::uint8_t, 2> s = {0x98, 0x08};  // 2200 LE
     auto sr = dispatch_zcl_ep(c2, def, 0x0201, 1, "hvacThermostat",
                               attr_report(0x0012, 0x29, std::span<const std::uint8_t>(s.data(), s.size())));
     assert(sr.any_matched);
-    assert(sr.merged.find("current_heating_setpoint") != nullptr);
+    assert(sr.merged.find("occupied_heating_setpoint") != nullptr);
 
     // SystemMode (0x001C, enum8) 4 = heat -> system_mode raw.
     RuntimeContext c3{};

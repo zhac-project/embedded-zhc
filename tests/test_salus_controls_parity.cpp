@@ -15,7 +15,7 @@
 //     contact false, bit clear/closed = contact true).
 //   - WLS600 water sensor: typed `water_leak` decode (IAS bit 0).
 //   - FC600 fan-coil thermostat: flat climate surface (local_temperature
-//     + current_heating_setpoint + system_mode + fan_mode), thermostat
+//     + occupied_heating_setpoint + system_mode + fan_mode), thermostat
 //     0x0201 + fan 0x0202 bound, controllable (toZigbee present).
 //   - SP600 / SPE600 / SX885ZB metering plugs: z2m electricityMeter
 //     {cluster:"metering"} -> energy+power off seMetering(0x0702) ONLY,
@@ -156,7 +156,7 @@ static void test_fc600_thermostat() {
     const auto& def = devices::salus_controls::kDef_FC600;
     // Flat thermostat exposes (no ExposeType::Climate per project rule).
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
     assert(def_exposes(def, "fan_mode"));
     // Controllable + binds thermostat(0x0201) + fan(0x0202).
