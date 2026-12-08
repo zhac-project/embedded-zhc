@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Philips 929003711201 — auto-generated.
 // Hue Twilight sleep and wake-up light white
+// W6-T7a: the switch's hueNotification (dot / hue × press / hold / press_release / hold_release) → action, bind
+// manuSpecificPhilips as z2m (the light binds stay). Not ported: action_duration (press-start memory).
 // z2m-source: philips.ts #929003711201.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
@@ -14,6 +16,9 @@ constexpr const char* kModels_D929003711201[] = { "LGT001", "LGT002", "LGT003" }
 
 constexpr ::zhc::EndpointLabel kEndpoints_D929003711201[] = { {"switch", 1}, {"back", 1}, {"front", 1} };
 
+constexpr const char* kActions[] = {
+    "dot_press", "dot_hold", "dot_press_release", "dot_hold_release", "hue_press", "hue_hold", "hue_press_release",
+    "hue_hold_release" };
 // W3: not the PhilipsColorCTLight bundle's light settings — z2m exposes them per light, not bare:
 // power_on_behavior_front / _back and color_temp_startup_front / _back (two-light gradient lamp; W3-T2 / T3).
 const ::zhc::Expose kExposes_D929003711201[] = {
@@ -24,8 +29,16 @@ const ::zhc::Expose kExposes_D929003711201[] = {
     { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "action",     ::zhc::ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Triggered action (e.g. a button click)",
+      kActions, sizeof(kActions) / sizeof(kActions[0]) },
 };
+constexpr ::zhc::BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0008}, {1, 0x0300}, {1, 0xFC00} };
+constexpr const char* kSwitchLabels[8] = {"dot_press", "dot_hold", "dot_press_release", "dot_hold_release",
+                                          "hue_press", "hue_hold", "hue_press_release", "hue_hold_release"};
+constexpr HueNotifyConfig kNotifyCfg{kSwitchLabels, 2, 1, false};
+constexpr ::zhc::FzConverter kFzNotify = hue_notification_fz(&kNotifyCfg);
 const ::zhc::FzConverter* const kFz_D929003711201[] = {
+    &kFzNotify,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
@@ -58,8 +71,8 @@ extern const PreparedDefinition kDef_D929003711201{
     .to_zigbee_count         = sizeof(kTz_D929003711201) / sizeof(kTz_D929003711201[0]),
     .configure               = nullptr,
     .on_event                = nullptr,
-    .bindings                = kBindingsPhilipsCTLight,
-    .bindings_count          = kBindingsPhilipsCTLightCount,
+    .bindings                = kBind,
+    .bindings_count          = sizeof(kBind) / sizeof(kBind[0]),
     .endpoint_map       = kEndpoints_D929003711201,
     .endpoint_map_count = sizeof(kEndpoints_D929003711201)/sizeof(kEndpoints_D929003711201[0]),
 };

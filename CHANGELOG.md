@@ -15,6 +15,10 @@ across the ZHAC platform.
 - **IKEA SYMFONISK gen 2 (E2123), SOMRIG (E2213) and BILRESA (E2489 / E2490) remotes publish `action` as z2m**
   (W6-T7a): dots buttons (`dots_1_initial_press` … / `1_short_release` …, both firmware variants), volume / track keys,
   on / off / brightness and the `on_double` / `off_double` presses; binds as z2m. Their meaningless `state` switch is gone.
+- **Philips Hue smart button (8718699693985), Tap dial (8719514440937), wall switch module (929003017102) and the
+  Twilight lamp's switch (929003711201) publish `action` as z2m** (W6-T7a): press / hold / release words, the tap dial's
+  `dial_rotate_<left|right>_<step|slow|fast>`; binds as z2m. The three remotes lose their meaningless `state` switch and
+  the `voltage` z2m does not show.
 - **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
   (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
   and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads

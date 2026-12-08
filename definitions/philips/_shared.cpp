@@ -330,4 +330,59 @@ const ::zhc::Expose kExposesPhilipsDimmerSwitch[] = {
 };
 static_assert(kExposesPhilipsDimmerSwitchCount == std::size(kExposesPhilipsDimmerSwitch));
 
+// ── Hue remotes: hueNotification (W6-T7a, see _shared.hpp) ───────────
+namespace {
+void put_s(::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* k, const char* v) {
+    ::zhc::Value x{}; x.type = ::zhc::ValueType::StringRef; x.str = v; out.put(k, x);
+}
+constexpr const char* kTapButtons[4][4] = {
+    {"button_1_press", "button_1_hold", "button_1_press_release", "button_1_hold_release"},
+    {"button_2_press", "button_2_hold", "button_2_press_release", "button_2_hold_release"},
+    {"button_3_press", "button_3_hold", "button_3_press_release", "button_3_hold_release"},
+    {"button_4_press", "button_4_hold", "button_4_press_release", "button_4_hold_release"},
+};
+constexpr const char* kTapDial[2][3] = {
+    {"dial_rotate_left_step", "dial_rotate_left_slow", "dial_rotate_left_fast"},
+    {"dial_rotate_right_step", "dial_rotate_right_slow", "dial_rotate_right_fast"},
+};
+bool fz_hue_tap_dial(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter&, const ::zhc::PreparedDefinition&,
+                     ::zhc::RuntimeContext&, ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto b = msg.raw_body;
+    if (b.size() < 5) return false;
+    if (b[0] == 20) {
+        if (b.size() < 8) return false;
+        const bool right = b[7] < 127;
+        const int t = right ? b[6] : 256 - b[6];
+        put_s(out, "action", kTapDial[right ? 1 : 0][t <= 25 ? 0 : t <= 75 ? 1 : 2]);
+        ::zhc::Value tv{}; tv.type = ::zhc::ValueType::Uint; tv.u = static_cast<std::uint64_t>(t);
+        out.put("action_time", tv);
+        put_s(out, "action_direction", right ? "right" : "left");
+        if (b[4] == 1 || b[4] == 2) put_s(out, "action_type", b[4] == 1 ? "step" : "rotate");
+        return true;
+    }
+    if (b[0] < 1 || b[0] > 4 || b[4] > 3) return false;
+    put_s(out, "action", kTapButtons[b[0] - 1][b[4]]);
+    return true;
+}
+}  // namespace
+bool fz_hue_notify(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter& self, const ::zhc::PreparedDefinition&,
+                   ::zhc::RuntimeContext&, ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* cfg = static_cast<const HueNotifyConfig*>(self.user_config);
+    const auto b = msg.raw_body;
+    if (!cfg || b.size() < 5 || b[4] > 3) return false;
+    int row = 0;
+    if (!cfg->any_button) {
+        row = int(b[0]) - cfg->first_button;
+        if (row < 0 || row >= cfg->buttons) return false;
+    }
+    put_s(out, "action", cfg->labels[row * 4 + b[4]]);
+    return true;
+}
+extern const ::zhc::FzConverter kFzHueTapDial{
+    .family = ::zhc::FrameFamily::Zcl, .cluster = "manuSpecificPhilips",
+    .type_mask = ::zhc::type_bit(::zhc::MessageType::Command), .command_id = 0x00,
+    .attr_id = ::zhc::WILDCARD_ATTR_ID, .endpoint = ::zhc::WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = ::zhc::Direction::ServerToClient, .fn = {.zcl_fn = fz_hue_tap_dial},
+    .user_config = nullptr};
+
 }  // namespace zhc::devices::philips

@@ -10,3 +10,8 @@
 {"E2213", {"1_initial_press", "1_long_press", "1_short_release", "1_long_release", "1_double_press", "2_initial_press", "2_long_press", "2_short_release", "2_long_release", "2_double_press"}},
 {"E2489", {"on", "off", "brightness_move_up", "brightness_move_down", "brightness_stop", "off_double", "on_double"}},
 {"E2490", {"on", "off", "brightness_move_to_level", "off_double", "on_double"}},
+{"8718699693985", {"on", "off", "press", "hold", "release"}},
+{"8719514440937/8719514440999", {"button_1_press", "button_1_press_release", "button_1_hold", "button_1_hold_release", "button_2_press", "button_2_press_release", "button_2_hold", "button_2_hold_release", "button_3_press", "button_3_press_release", "button_3_hold", "button_3_hold_release", "button_4_press", "button_4_press_release", "button_4_hold", "button_4_hold_release", "dial_rotate_left_step", "dial_rotate_left_slow", "dial_rotate_left_fast", "dial_rotate_right_step", "dial_rotate_right_slow", "dial_rotate_right_fast", "brightness_step_up", "brightness_step_down"}},
+{"929003017102", {"left_press", "left_press_release", "right_press", "right_press_release", "left_hold", "left_hold_release", "right_hold", "right_hold_release", "toggle", "brightness_move_up", "brightness_move_down", "brightness_stop"}},
+{"929003711201", {"dot_press", "dot_hold", "dot_press_release", "dot_hold_release", "hue_press", "hue_hold", "hue_press_release", "hue_hold_release"}},
+{"9290042970A", {"left_press", "left_press_release", "right_press", "right_press_release", "left_hold", "left_hold_release", "right_hold", "right_hold_release", "toggle", "brightness_move_up", "brightness_move_down", "brightness_stop"}},

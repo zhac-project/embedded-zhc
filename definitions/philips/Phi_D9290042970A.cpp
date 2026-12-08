@@ -9,35 +9,18 @@
 //   then write device_mode 0 (single_rocker) with the Signify code.
 // Deferred: OTA.
 // z2m-source: philips.ts #9290042970A
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/_shared.hpp"
 
 namespace zhc::devices::philips {
 namespace {
 namespace g = ::zhc::generic;
 constexpr std::uint16_t kSignify = 0x100B;
 
-bool fz_hue_wall_switch(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
-                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    // hueNotification: button u8, 3 bytes, type u8, …
-    const std::size_t off = msg.manufacturer_specific ? 5u : 3u;
-    if (msg.raw_data.size() < off + 5) return false;
-    const std::uint8_t button = msg.raw_data[off];
-    const std::uint8_t type = msg.raw_data[off + 4];
-    if (button < 1 || button > 2 || type > 3) return false;
-    static constexpr const char* kLabels[2][4] = {
-        {"left_press", "left_hold", "left_press_release", "left_hold_release"},
-        {"right_press", "right_hold", "right_press_release", "right_hold_release"},
-    };
-    Value v{}; v.type = ValueType::StringRef; v.str = kLabels[button - 1][type];
-    out.put("action", v);
-    return true;
-}
-constexpr FzConverter kFzHueWallSwitch{
-    .family = FrameFamily::Zcl, .cluster = "manuSpecificPhilips", .type_mask = type_bit(MessageType::Command),
-    .command_id = 0x00, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
-    .frame_flags_value = 0, .direction = Direction::ServerToClient, .fn = { .zcl_fn = fz_hue_wall_switch },
-    .user_config = nullptr,
-};
+// W6-T7a: the shared hueNotification decoder (philips/_shared, also 929003017102).
+constexpr const char* kWallSwitch[8] = {"left_press", "left_hold", "left_press_release", "left_hold_release",
+                                         "right_press", "right_hold", "right_press_release", "right_hold_release"};
+constexpr HueNotifyConfig kNotifyCfg{kWallSwitch, 2, 1, false};
+constexpr FzConverter kFzHueWallSwitch = hue_notification_fz(&kNotifyCfg);
 constexpr g::ZclWriteLookup kModes[] = {
     {"single_rocker", 0}, {"single_push_button", 1}, {"dual_rocker", 2}, {"dual_push_button", 3} };
 constexpr g::ZclAttrRow kModeRows[] = { {0x0034, "device_mode", 1, kModes, sizeof(kModes) / sizeof(kModes[0])} };

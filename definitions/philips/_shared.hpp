@@ -86,4 +86,30 @@ inline constexpr std::uint8_t          kFzPhilipsDimmerSwitchCount = 3;
 extern const ::zhc::Expose             kExposesPhilipsDimmerSwitch[];
 inline constexpr std::uint8_t          kExposesPhilipsDimmerSwitchCount = 2;
 
+// ── Hue remotes: manuSpecificPhilips hueNotification (W6-T7a) ───────
+// z2m-source: philips.ts (hue_smart_button_event, hue_wall_switch, hue_tap_dial, the LGT00x switch).
+// Payload: button u8, unknown u24, type u8 (0 press, 1 hold, 2 press_release, 3 hold_release), unknown u8,
+// time u8, unknown u8. `labels` = buttons × 4 type words (row 0 = button `first_button`); `any_button` maps
+// every button to row 0 (smart button: press / hold / release / release).
+// Not ported: z2m's action_duration (press-start memory) and simulated_brightness (a z2m option).
+struct HueNotifyConfig {
+    const char* const* labels;
+    std::uint8_t       buttons;
+    std::uint8_t       first_button;
+    bool               any_button;
+};
+bool fz_hue_notify(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter& self, const ::zhc::PreparedDefinition&,
+                   ::zhc::RuntimeContext&, ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+constexpr ::zhc::FzConverter hue_notification_fz(const HueNotifyConfig* cfg) {
+    return ::zhc::FzConverter{.family = ::zhc::FrameFamily::Zcl, .cluster = "manuSpecificPhilips",
+                              .type_mask = ::zhc::type_bit(::zhc::MessageType::Command), .command_id = 0x00,
+                              .attr_id = ::zhc::WILDCARD_ATTR_ID, .endpoint = ::zhc::WILDCARD_ENDPOINT,
+                              .frame_flags_mask = 0, .frame_flags_value = 0,
+                              .direction = ::zhc::Direction::ServerToClient, .fn = {.zcl_fn = &fz_hue_notify},
+                              .user_config = cfg};
+}
+// Tap dial (RDM002): buttons 1–4 → button_<n>_<type>; button 20 = the dial → dial_rotate_<left|right>_<step|slow|
+// fast> (+ action_time / action_direction / action_type).
+extern const ::zhc::FzConverter kFzHueTapDial;
+
 }  // namespace zhc::devices::philips
