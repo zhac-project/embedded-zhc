@@ -2648,6 +2648,9 @@ void w5_t2c_valve_status() {
                 "rain_delay_end_datetime", "2026-12-10T08:00:00+01:00") &&
           r_str(dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5014, 0x23, {0, 0, 0, 0}).v), "rain_delay_end_datetime", ""),
           "SWV-ZF2 rain delay end");
+    // A uint64 rainDelayEndDatetime (the attribute is UINT32) is not decoded: no year past the text buffer.
+    check(!r_has(dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5014, 0x27, {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F}).v),
+                 "rain_delay_end_datetime"), "SWV-ZF2 rain delay end: uint64 → not decoded");
     check(frame_is(encode_kept(swv, "rain_delay", str("2026-12-10T07:00:00Z")), 0xFC11,
                    {0x11, 0x00, 0x08, 0x32, 0xAD, 0x18, 0x80}) &&
           frame_is(encode_kept(swv, "rain_delay", str("2026-12-10T09:00:00+02:00")), 0xFC11,

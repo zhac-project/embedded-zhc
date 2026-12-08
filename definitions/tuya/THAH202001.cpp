@@ -21,8 +21,8 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_m5r5nlxc_15[] = { {0,"OPEN"},{1,"CLOS
 
 struct cfg_THAH202001 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-    ::zhc::tuya::dp::enum_lookup(2,"preset",kEnum_m5r5nlxc_2_v2,4),
-    ::zhc::tuya::dp::enum_lookup(2,"system_mode",kEnum_m5r5nlxc_2_v2,2),
+    ::zhc::tuya::dp::enum_lookup(2,"preset",kEnum_m5r5nlxc_2_v1,sizeof(kEnum_m5r5nlxc_2_v1)/sizeof(kEnum_m5r5nlxc_2_v1[0])),
+    ::zhc::tuya::dp::enum_lookup(2,"system_mode",kEnum_m5r5nlxc_2_v2,sizeof(kEnum_m5r5nlxc_2_v2)/sizeof(kEnum_m5r5nlxc_2_v2[0])),
     ::zhc::tuya::dp::enum_lookup(3,"running_state",kEnum_m5r5nlxc_3,2),
     ::zhc::tuya::dp::numeric(4,"current_heating_setpoint",10),
     ::zhc::tuya::dp::numeric(5,"local_temperature",10),

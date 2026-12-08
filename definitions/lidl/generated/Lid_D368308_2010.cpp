@@ -288,7 +288,7 @@ bool zs_tz(std::string_view key, const Value& in, const TzConverter&, const Prep
                           set.kind() != '{'))
             return false;
         const auto& k = kDayKeys[day];
-        std::uint8_t r[17];
+        std::uint8_t r[18];   // day + 9 temperatures + 8 times (zs_thermostat_local_schedule)
         r[0] = static_cast<std::uint8_t>(day + 1);
         std::size_t n = 1;
         for (int i = 1; i <= 9; ++i) {

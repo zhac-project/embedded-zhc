@@ -46,7 +46,7 @@ bool expand_action(const TuyaDpMapEntry& e, const Value&, RuntimeContext&, Fixed
 // Datapoint 112: z2m String(v).
 bool expand_user_id(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    char buf[16];
+    char buf[24];   // any int64: 20 digits + sign
     int n;
     if (raw.type == ValueType::Uint) n = std::snprintf(buf, sizeof(buf), "%llu", static_cast<unsigned long long>(raw.u));
     else if (raw.type == ValueType::Int) n = std::snprintf(buf, sizeof(buf), "%lld", static_cast<long long>(raw.i));

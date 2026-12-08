@@ -2735,6 +2735,12 @@ void w6_t6a_danfoss_ally() {
     ctx.ep_scratch_used = 0;
     check(r_str(dispatch_zcl(*d, 0x0201, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x11, 0x40, 0x21, 0xFF, 0xFF}, ctx), "trigger_time", "undefined"),
           "w6_t6a ally: trigger_time 65535 → undefined");
+    // A uint64 trigger time (wider than the u16 attribute) is printed whole, never read past the text buffer.
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*d, 0x0201, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x11, 0x40, 0x27,
+                                              0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F}, ctx),
+                "trigger_time", "153722867280912930:07"),
+          "w6_t6a ally: trigger_time uint64 max → whole text");
     // schedule_<day>: setWeeklySchedule (day bit, mode 1 heat) / getWeeklyScheduleRsp → text per day.
     bytes_are(encode(*d, "schedule_monday", str("06:00/21 22:00/17.5"), ctx),
               {0x01, 0x00, 0x01, 0x02, 0x02, 0x01, 0x68, 0x01, 0x34, 0x08, 0x28, 0x05, 0xD6, 0x06},
@@ -2836,6 +2842,18 @@ void w6_t6a_bosch() {
     ctx.ep_scratch_used = 0;
     check(r_str(dispatch_zcl(*ra, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x00, 0x50, 0x18, 0x05}, ctx), "error_state", "E01 - E03"),
           "w6_t6a bosch: errorState 5 → E01 - E03");
+    // errorState is BITMAP8 (z2m's cluster): a frame carrying a wider type is read as its 8 bits, never past the text.
+    const char* kAll8 = "E01 - E02 - E03 - E04 - E05 - E06 - E07 - E08";
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*ra, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x00, 0x50, 0x1B, 0xFF, 0xFF, 0xFF, 0xFF}, ctx),
+                "error_state", kAll8), "w6_t6a bosch: errorState bitmap32 0xFFFFFFFF → 8 bits");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*ra, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x00, 0x50, 0x2B, 0xFF, 0xFF, 0xFF, 0xFF}, ctx),
+                "error_state", kAll8), "w6_t6a bosch: errorState int32 -1 → 8 bits");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*ra, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x00, 0x50, 0x27,
+                                               0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, ctx),
+                "error_state", kAll8), "w6_t6a bosch: errorState uint64 all ones → 8 bits");
     ctx.ep_scratch_used = 0;
     check(!dispatch_zcl(*ra, 0x0201, 1, {0x18, 0x01, 0x0A, 0x07, 0x40, 0x30, 0x01}, ctx).merged.find("operating_mode"),
           "w6_t6a bosch: operatingMode without the Bosch code → not decoded");
@@ -3281,7 +3299,16 @@ void w6_fix_t5b() {
     }
 }
 
+// W6-T6a fix 1 audit: THAH202001 DP2 preset read its 2-entry table as 4 (an over-read past the table on 2 / 3).
+void w6_t6a_fix1_audit() {
+    const PreparedDefinition* thah = named("THAH202001");
+    if (!thah) { check(false, "w6_t6a fix1: THAH202001 registered"); return; }
+    test_ctx().ep_scratch_used = 0;
+    check(r_str(tuya_dp(*thah, 2, 0x04, {3}), "preset", "holiday"), "w6_t6a fix1: THAH202001 DP2 3 → preset holiday");
+}
+
 int main() {
+    w6_t6a_fix1_audit();
     w6_t1_overflow();
     w6_t1_registry_tuya_frames();
     w6_t1_registry_arena();

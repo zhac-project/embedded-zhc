@@ -1229,7 +1229,7 @@ const char* iso_local(RuntimeContext& ctx, std::int64_t local_unix, std::int32_t
     const int len = std::snprintf(b, sizeof b, "%04d-%02u-%02uT%02u:%02u:%02u%c%02d:%02d", y, mo, d,
                                   unsigned(sec / 3600), unsigned(sec / 60 % 60), unsigned(sec % 60),
                                   offset >= 0 ? '+' : '-', int(om / 60), int(om % 60));
-    return len > 0 ? ctx.alloc_str(b, std::size_t(len)) : nullptr;
+    return len > 0 && std::size_t(len) < sizeof b ? ctx.alloc_str(b, std::size_t(len)) : nullptr;
 }
 bool put_text(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const char* s) {
     if (!s) return false;
@@ -1281,7 +1281,8 @@ bool fz_valve_status(const DecodedMessage& msg, const FzConverter&, const Prepar
     bool any = false;
     TimeAttrs t{};
     const bool clock = host_clock(ctx, t);
-    if (const Value* v = attr_of(msg, "20500"); v && v->type == ValueType::Uint) {   // 0x5014
+    // 0x5014 is UINT32: a wider value is not a date (and would overflow the seconds-since-2000 sum).
+    if (const Value* v = attr_of(msg, "20500"); v && v->type == ValueType::Uint && v->u <= 0xFFFFFFFFu) {
         if (v->u == 0) any |= put_text(out, "rain_delay_end_datetime", "");
         else if (clock)
             any |= put_text(out, "rain_delay_end_datetime",

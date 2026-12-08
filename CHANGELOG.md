@@ -716,6 +716,12 @@ across the ZHAC platform.
 
 ### Fixed
 
+- **Malformed device reports can no longer overrun a decoder's text buffer** (W6-T6a fix 1). A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
+  wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
+  Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),
+  Daewoo WKE502Z `user_id`, Moes BHT-002 `program`, the Lidl 368308_2010 day schedule write (one byte past its frame
+  buffer on every write) and Tuya THAH202001 `preset` (read a 2-entry table as 4: DP2 2 / 3 now publish away /
+  holiday as z2m).
 - **Settings and colours that belong to one channel now reach that channel** (task C6). Niko 552-721X2 (double connectable switch): `led_state_l1` / `led_state_l2` and `led_sync_mode_l1` / `led_sync_mode_l2` can now be set, as in z2m. Both channels share one setting on the switch, so changing one channel sends it together with the other channel's last known value (unknown: the same value). The hub now reads the LED settings when the switch is paired, as z2m does, so the first change already keeps the other channel (fix round 1); the single 552-721X1 gets the same reads plus z2m's "enable action reporting" write at pairing. Re-interview an already paired 552-721X1 / 552-721X2 once to get them. Philips Hue Dymera (046677585235, two lights): setting only `color_x_top` / `color_y_bottom` (one axis) keeps that light's own other axis instead of the other light's or the centre, and a report of one axis now gives that light's full `color_xy_<light>` / `color_hex_<light>` again, as z2m keeps each light's colour. Needs zhac-components with `route_write` telling the converters the endpoint (`RuntimeContext::tz_endpoint`, C3 fix round 1).
 - Device converters now only see frames of their own cluster. A frame on a manufacturer cluster
   without a fixed name (0xFC04, used by Schneider Wiser, Yokis and Salus) used to reach every

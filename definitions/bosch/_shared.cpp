@@ -10,6 +10,7 @@
 // boschDoorWindowContactCluster 0xFCAD, boschWaterAlarm 0xFCAC,
 // twinguardSmokeDetector 0xE000, …). Mfgcode = 0x1209
 // (ROBERT_BOSCH_GMBH).
+#include <algorithm>
 #include <cstring>
 #include <span>
 #include <string_view>
@@ -249,16 +250,26 @@ bool raw_of(const Value* v, std::int64_t& r) {
     return false;
 }
 
-// errorState (bitmap8): 0 → "ok", else the set bits as "E01 - E03 …".
+// errorState (bitmap8): 0 → "ok", else the set bits as "E01 - E03 …". z2m's cluster types it BITMAP8, so only its
+// 8 bits are read whatever type the frame carries; every append is clamped to the buffer.
 bool fz_bosch_error_state(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                           FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     std::int64_t r = 0;
     if (!coded(msg) || !raw_of(msg.payload.find("20480"), r)) return false;
-    char t[160];
+    const unsigned bits = static_cast<unsigned>(r) & 0xFFu;
+    char t[48];   // "E01 - … - E08" = 45
     std::size_t n = 0;
-    if (r == 0) n = static_cast<std::size_t>(std::snprintf(t, sizeof t, "ok"));
-    for (int b = 0; b < 32 && r; ++b)
-        if ((r >> b) & 1) n += static_cast<std::size_t>(std::snprintf(t + n, sizeof t - n, "%sE%02d", n ? " - " : "", b + 1));
+    auto add = [&](const char* s) {
+        const int w = std::snprintf(t + n, sizeof t - n, "%s%s", n ? " - " : "", s);
+        if (w > 0) n = std::min(n + static_cast<std::size_t>(w), sizeof t - 1);
+    };
+    if (bits == 0) add("ok");
+    for (int b = 0; b < 8; ++b) {
+        if (!((bits >> b) & 1)) continue;
+        char e[4];
+        std::snprintf(e, sizeof e, "E%02d", b + 1);
+        add(e);
+    }
     const char* s = ctx.alloc_str(t, n);
     if (!s) return false;
     Value o{}; o.type = ValueType::StringRef; o.str = s;

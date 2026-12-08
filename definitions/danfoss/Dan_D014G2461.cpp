@@ -116,11 +116,12 @@ bool fz_ally_thermostat(const DecodedMessage& msg, const FzConverter&, const Pre
     const Value* os = msg.payload.find("16656");
     if (raw_int(os ? os : msg.payload.find("16433"), r)) any |= put_word(out, "running_state", r == 1 ? "heat" : "idle");
     if (raw_int(msg.payload.find("16401"), r)) {
-        char t[16];
+        char t[32];   // any int64: "-153722867280912930:-08" = 23
         const int n = r == 65535 ? std::snprintf(t, sizeof t, "undefined")
                                  : std::snprintf(t, sizeof t, "%02lld:%02lld", static_cast<long long>(r / 60),
                                                  static_cast<long long>(r % 60));
-        any |= put_word(out, "trigger_time", ctx.alloc_str(t, static_cast<std::size_t>(n)));
+        if (n > 0 && static_cast<std::size_t>(n) < sizeof t)
+            any |= put_word(out, "trigger_time", ctx.alloc_str(t, static_cast<std::size_t>(n)));
     }
     return any;
 }

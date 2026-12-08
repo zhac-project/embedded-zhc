@@ -737,7 +737,7 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                     if (g != 0) {
                         const int n = std::snprintf(tmp + off,
                             sizeof(tmp) - static_cast<std::size_t>(off), " | ");
-                        if (n <= 0) { ok = false; break; }
+                        if (n <= 0 || static_cast<std::size_t>(off + n) >= sizeof(tmp)) { ok = false; break; }
                         off += n;
                     }
                     for (int p = 0; p < 4 && ok; ++p) {
