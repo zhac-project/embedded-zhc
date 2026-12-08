@@ -36,6 +36,15 @@ constexpr BindingSpec kBindings_D901471[] = {
 };
 }  // namespace
 
+// W3-T2: kTzEgloColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
+const ::zhc::TzConverter* const kTzEgloColorCTLight_D901471[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorEnhancedHue,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+};
 extern const PreparedDefinition kDef_D901471{
     .zigbee_models=kModels_D901471, .zigbee_models_count=sizeof(kModels_D901471)/sizeof(kModels_D901471[0]),
     .manufacturer_name_prefix=nullptr,
@@ -44,7 +53,7 @@ extern const PreparedDefinition kDef_D901471{
     .meta=nullptr, .exposes=kExposes_D901471, .exposes_count=sizeof(kExposes_D901471)/sizeof(kExposes_D901471[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzEgloColorCTLight, .from_zigbee_count=kFzEgloColorCTLightCount,
-    .to_zigbee=kTzEgloColorCTLight, .to_zigbee_count=kTzEgloColorCTLightCount,
+    .to_zigbee=kTzEgloColorCTLight_D901471, .to_zigbee_count=sizeof(kTzEgloColorCTLight_D901471) / sizeof(kTzEgloColorCTLight_D901471[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_D901471, .bindings_count=sizeof(kBindings_D901471)/sizeof(kBindings_D901471[0]),
     .endpoint_map       = kEndpoints_D901471,

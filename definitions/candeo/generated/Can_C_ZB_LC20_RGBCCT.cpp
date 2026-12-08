@@ -18,7 +18,7 @@ const FzConverter* const kFz_C_ZB_LC20_RGBCCT[] = {
 const TzConverter* const kTz_C_ZB_LC20_RGBCCT[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzPowerOnBehavior1
 };

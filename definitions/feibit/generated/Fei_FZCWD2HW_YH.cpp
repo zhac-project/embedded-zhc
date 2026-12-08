@@ -22,7 +22,7 @@ const TzConverter* const kTz_FZCWD2HW_YH[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_FZCWD2HW_YH[] = { "FZT56-ZCW2HYH1.3" };
 

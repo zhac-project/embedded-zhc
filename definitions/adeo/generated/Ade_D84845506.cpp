@@ -4,6 +4,7 @@
 // ENKI LEXMAN Gdansk
 // z2m-source: adeo.ts #84845506.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_D84845506[] = {
 };
 const TzConverter* const kTz_D84845506[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

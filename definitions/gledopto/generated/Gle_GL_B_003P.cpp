@@ -5,12 +5,20 @@
 // z2m-source: gledopto.ts #GL-B-003P.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/gledopto/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::gledopto {
 namespace {
 constexpr const char* kModels_GL_B_003P[] = { "GL-B-003P" };
 }  // namespace
 
+// W3-T2: kTzGledoptoCTLight with this model's z2m m.light() meta / settings (turnsOffAtBrightness1).
+const ::zhc::TzConverter* const kTzGledoptoCTLight_GL_B_003P[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempStartup,
+};
 extern const PreparedDefinition kDef_GL_B_003P{
     .zigbee_models=kModels_GL_B_003P,
     .zigbee_models_count=sizeof(kModels_GL_B_003P)/sizeof(kModels_GL_B_003P[0]),
@@ -21,7 +29,7 @@ extern const PreparedDefinition kDef_GL_B_003P{
     .exposes=kExposesGledoptoCTLight, .exposes_count=kExposesGledoptoCTLightCount,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzGledoptoCTLight, .from_zigbee_count=kFzGledoptoCTLightCount,
-    .to_zigbee=kTzGledoptoCTLight,   .to_zigbee_count=kTzGledoptoCTLightCount,
+    .to_zigbee=kTzGledoptoCTLight_GL_B_003P,   .to_zigbee_count=sizeof(kTzGledoptoCTLight_GL_B_003P) / sizeof(kTzGledoptoCTLight_GL_B_003P[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsGledoptoCTLight, .bindings_count=kBindingsGledoptoCTLightCount,
 };

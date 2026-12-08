@@ -116,7 +116,8 @@ void check_hue_sat(const PreparedDefinition& def) {
     assert(def_exposes(def, "saturation"));
     assert(def_binds(def, 1, 0x0300));
     assert(has_fz(def, &::zhc::generic::kFzColor));
-    assert(has_tz(def, &::zhc::generic::kTzColor));
+    // z2m m.light color {enhancedHue: true} (SCCV2401-4): the enhanced-hue colour writer.
+    assert(has_tz(def, &::zhc::generic::kTzColorEnhancedHue));
 
     RuntimeContext c1{};
     const std::array<std::uint8_t, 1> h = {0x80};  // hue 128

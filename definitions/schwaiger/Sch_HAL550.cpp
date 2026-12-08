@@ -22,7 +22,7 @@ const FzConverter* const kFz_HAL550[] = {
 const TzConverter* const kTz_HAL550[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_HAL550[] = { "ZBT-RGBWLight-GU100114" };

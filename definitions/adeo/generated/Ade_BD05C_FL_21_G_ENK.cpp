@@ -4,6 +4,7 @@
 // ENKI LEXMAN RGBCCT lamp
 // z2m-source: adeo.ts #BD05C-FL-21-G-ENK.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_BD05C_FL_21_G_ENK[] = {
 };
 const TzConverter* const kTz_BD05C_FL_21_G_ENK[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

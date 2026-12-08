@@ -22,7 +22,7 @@ const TzConverter* const kTz_DS_Z_001DE[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_DS_Z_001DE[] = { "DS-Z-001DE" };
 

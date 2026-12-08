@@ -13,6 +13,7 @@
 // z2m-source: philips.ts #929003693901, #929003736801, #9290038538A
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/hue_effects.hpp"
+#include "definitions/_generic/light.hpp"
 
 #include <iterator>
 
@@ -28,9 +29,9 @@ const FzConverter* const kFz[] = {
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzPowerOnBehavior1,
     &kTzHueEffect,
     &::zhc::generic::kTzEffect,
@@ -40,9 +41,9 @@ const TzConverter* const kTz[] = {
 // The Signe (gradient: true): the same and the gradient writers.
 const TzConverter* const kTzGradient153[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzPowerOnBehavior1,
     &kTzHueEffect,
     &::zhc::generic::kTzEffect,

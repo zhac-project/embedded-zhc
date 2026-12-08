@@ -4,6 +4,7 @@
 // Smart Bulb White 800lm B22
 // z2m-source: innr.ts #BB 262.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_BB_262[] = {
 };
 const TzConverter* const kTz_BB_262[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_BB_262[] = { "BB 262" };
 

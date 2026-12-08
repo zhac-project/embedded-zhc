@@ -24,7 +24,7 @@ const TzConverter* const kTz_SCCV2401_4[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_SCCV2401_4[] = { "iStar RGBW Light" };
 

@@ -4,6 +4,7 @@
 // Spot Flex wide
 // z2m-source: innr.ts #SL 110 W.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_SL_110_W[] = {
 };
 const TzConverter* const kTz_SL_110_W[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_SL_110_W[] = { "SL 110 W" };
 

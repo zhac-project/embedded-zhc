@@ -4,6 +4,7 @@
 // ENKI LEXMAN E27 7.2 to 60W LED RGBW
 // z2m-source: adeo.ts #IA-CDZOTAAA007MA-MAN.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_IA_CDZOTAAA007MA_MAN[] = {
 };
 const TzConverter* const kTz_IA_CDZOTAAA007MA_MAN[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

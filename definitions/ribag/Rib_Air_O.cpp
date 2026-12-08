@@ -25,7 +25,7 @@ const FzConverter* const kFz_AirO[] = {
 };
 const TzConverter* const kTz_AirO[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessShort,
     &::zhc::generic::kTzColorTempShort,
 };
 

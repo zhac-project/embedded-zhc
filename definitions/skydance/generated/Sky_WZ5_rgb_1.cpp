@@ -7,6 +7,7 @@
 // a battery+onOff sensor (the auto-generated minimal bundle was wrong).
 // z2m-source: skydance.ts #WZ5_rgb_1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::skydance {
 namespace {
@@ -19,7 +20,7 @@ const FzConverter* const kFz_WZ5_rgb_1[] = {
 const TzConverter* const kTz_WZ5_rgb_1[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
 };
 constexpr const char* kModels_WZ5_rgb_1[] = { "TS0503B" };
 constexpr const char* kManus_WZ5_rgb_1[]  = { "_TZB210_zdvrsts8" };

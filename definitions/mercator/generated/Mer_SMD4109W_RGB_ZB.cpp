@@ -13,6 +13,7 @@
 //
 // z2m-source: mercator.ts #SMD4109W-RGB-ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
@@ -27,7 +28,7 @@ const TzConverter* const kTz_SMD4109W_RGB_ZB[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
 };
 
 constexpr const char* kModels_SMD4109W_RGB_ZB[] = { "TS0505B" };

@@ -4,6 +4,7 @@
 // ENKI Inspire Extraflat D12
 // z2m-source: adeo.ts #ZBEK-32.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_ZBEK_32[] = {
 };
 const TzConverter* const kTz_ZBEK_32[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

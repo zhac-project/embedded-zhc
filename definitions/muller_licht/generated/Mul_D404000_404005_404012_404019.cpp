@@ -14,6 +14,15 @@ constexpr const char* kModels_D404000_404005_404012_404019[] = { "ZBT-ExtendedCo
 
 }  // namespace
 
+// W3-T2: kTzMullerLichtColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
+const ::zhc::TzConverter* const kTzMullerLichtColorCTLight_D404000_404005_404012_404019[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorEnhancedHue,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+};
 extern const PreparedDefinition kDef_D404000_404005_404012_404019{
     .zigbee_models=kModels_D404000_404005_404012_404019, .zigbee_models_count=sizeof(kModels_D404000_404005_404012_404019)/sizeof(kModels_D404000_404005_404012_404019[0]),
     .manufacturer_name_prefix=nullptr,
@@ -22,7 +31,7 @@ extern const PreparedDefinition kDef_D404000_404005_404012_404019{
     .meta=nullptr, .exposes=kExposesMullerLichtColorCTLight, .exposes_count=kExposesMullerLichtColorCTLightCount,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzMullerLichtColorCTLight, .from_zigbee_count=kFzMullerLichtColorCTLightCount,
-    .to_zigbee=kTzMullerLichtColorCTLight, .to_zigbee_count=kTzMullerLichtColorCTLightCount,
+    .to_zigbee=kTzMullerLichtColorCTLight_D404000_404005_404012_404019, .to_zigbee_count=sizeof(kTzMullerLichtColorCTLight_D404000_404005_404012_404019) / sizeof(kTzMullerLichtColorCTLight_D404000_404005_404012_404019[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsMullerLichtColorCTLight,
     .bindings_count           = kBindingsMullerLichtColorCTLightCount,

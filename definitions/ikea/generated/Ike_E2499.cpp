@@ -4,6 +4,7 @@
 // VARMBLIXT table/wall lamp, color/white spectrum, 180 lm
 // z2m-source: ikea.ts #E2499.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_E2499[] = {
 };
 const TzConverter* const kTz_E2499[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_E2499[] = { "VARMBLIXT table/wall lamp" };
 

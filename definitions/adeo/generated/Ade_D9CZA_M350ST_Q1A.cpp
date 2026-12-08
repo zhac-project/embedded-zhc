@@ -4,6 +4,7 @@
 // ENKI LEXMAN GU-10 LED RGBW
 // z2m-source: adeo.ts #9CZA-M350ST-Q1A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_D9CZA_M350ST_Q1A[] = {
 };
 const TzConverter* const kTz_D9CZA_M350ST_Q1A[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

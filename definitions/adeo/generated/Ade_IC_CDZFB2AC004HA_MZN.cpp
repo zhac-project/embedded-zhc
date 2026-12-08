@@ -4,6 +4,7 @@
 // ENKI LEXMAN E14 LED white
 // z2m-source: adeo.ts #IC-CDZFB2AC004HA-MZN.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -14,7 +15,7 @@ const FzConverter* const kFz_IC_CDZFB2AC004HA_MZN[] = {
 };
 const TzConverter* const kTz_IC_CDZFB2AC004HA_MZN[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_IC_CDZFB2AC004HA_MZN[] = { "ZBEK-10" };

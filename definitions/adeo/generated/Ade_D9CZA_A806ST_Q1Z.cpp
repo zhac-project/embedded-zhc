@@ -4,6 +4,7 @@
 // ENKI LEXMAN E27 LED white
 // z2m-source: adeo.ts #9CZA-A806ST-Q1Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -14,7 +15,7 @@ const FzConverter* const kFz_D9CZA_A806ST_Q1Z[] = {
 };
 const TzConverter* const kTz_D9CZA_A806ST_Q1Z[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_D9CZA_A806ST_Q1Z[] = { "LXEK-7" };

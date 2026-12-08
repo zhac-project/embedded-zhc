@@ -4,6 +4,7 @@
 // GU10 spot 350 lm, dimmable, white spectrum
 // z2m-source: innr.ts #RS 228 T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RS_228_T[] = {
 };
 const TzConverter* const kTz_RS_228_T[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RS_228_T[] = { "RS 228 T" };
 

@@ -10,6 +10,7 @@
 // (XY/HS) tz support follows once `kTzColor` is in the canonical
 // generic kit; CT axis is wired today.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::woox {
 namespace {
@@ -24,7 +25,7 @@ const TzConverter* const kTz_R9077[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
 };
 
 constexpr const char* kModels_R9077[] = { "TS0505A" };

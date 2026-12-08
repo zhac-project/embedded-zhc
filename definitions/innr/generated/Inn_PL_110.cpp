@@ -4,6 +4,7 @@
 // Puck Light
 // z2m-source: innr.ts #PL 110.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_PL_110[] = {
 };
 const TzConverter* const kTz_PL_110[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_PL_110[] = { "PL 110" };
 

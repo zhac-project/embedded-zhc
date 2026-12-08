@@ -4,6 +4,7 @@
 // LED 9W RGBW E27
 // z2m-source: namron.ts #3802962.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_D3802962[] = {
 };
 const TzConverter* const kTz_D3802962[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
 };

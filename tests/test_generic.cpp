@@ -300,8 +300,8 @@ static void test_tz_brightness_mid_level() {
     RuntimeContext ctx{};
     assert(generic::tz_brightness("brightness", v, ::zhc::generic::kTzBrightness, def, ctx, buf, n));
 
-    // moveToLevelWithOnOff (0x04) : level=128, transition=0
-    const std::uint8_t want[] = { 0x11, 0x00, 0x04, 0x80, 0x00, 0x00 };
+    // moveToLevelWithOnOff (0x04) : level=128, transition=0, optionsMask / optionsOverride 0 (z2m)
+    const std::uint8_t want[] = { 0x11, 0x00, 0x04, 0x80, 0x00, 0x00, 0x00, 0x00 };
     assert(n == sizeof(want));
     assert(std::memcmp(buf, want, n) == 0);
 }
@@ -326,7 +326,7 @@ static bool brightness_level(const Value& v, std::uint8_t& level) {
         assert(n == 0);
         return false;
     }
-    assert(n == 6 && buf[2] == 0x04 && buf[4] == 0x00 && buf[5] == 0x00);
+    assert(n == 8 && buf[2] == 0x04 && buf[4] == 0x00 && buf[5] == 0x00 && buf[6] == 0x00 && buf[7] == 0x00);
     level = buf[3];
     return true;
 }

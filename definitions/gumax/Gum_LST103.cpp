@@ -22,7 +22,7 @@ const TzConverter* const kTz_LST103[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_LST103[] = { "LST103" };
 

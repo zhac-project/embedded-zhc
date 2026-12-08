@@ -4,6 +4,7 @@
 // GU10 spot 420 lm, dimmable, white spectrum
 // z2m-source: innr.ts #RS 241 T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RS_241_T[] = {
 };
 const TzConverter* const kTz_RS_241_T[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RS_241_T[] = { "RS 241 T" };
 

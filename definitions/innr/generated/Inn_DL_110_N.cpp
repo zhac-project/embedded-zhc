@@ -4,6 +4,7 @@
 // Spot narrow
 // z2m-source: innr.ts #DL 110 N.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_DL_110_N[] = {
 };
 const TzConverter* const kTz_DL_110_N[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_DL_110_N[] = { "DL 110 N" };
 

@@ -19,6 +19,7 @@
 //   colour / color_temp exposes, and genOnOff + genLevelCtrl + colorCtrl
 //   bindings. Dropped the genPowerCfg (0x0001) battery binding.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ajax_online {
 namespace {
@@ -31,7 +32,7 @@ const FzConverter* const kFz_AJ_RGBCCT_CTRL[] = {
 const TzConverter* const kTz_AJ_RGBCCT_CTRL[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_AJ_RGBCCT_CTRL[] = { "TS0505B" };

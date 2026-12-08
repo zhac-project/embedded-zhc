@@ -35,7 +35,7 @@ const ::zhc::TzConverter* const kTz_D929003711201[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 }  // namespace
 

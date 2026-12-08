@@ -4,6 +4,7 @@
 // ENKI LEXMAN E27 14W to 100W LED RGBW v2
 // z2m-source: adeo.ts #IG-CDZOTAAG014RA-MAN.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_IG_CDZOTAAG014RA_MAN[] = {
 };
 const TzConverter* const kTz_IG_CDZOTAAG014RA_MAN[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

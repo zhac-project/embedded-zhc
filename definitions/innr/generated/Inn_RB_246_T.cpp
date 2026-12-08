@@ -4,6 +4,7 @@
 // E14 mini bulb, dimmable with, color temp
 // z2m-source: innr.ts #RB 246 T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RB_246_T[] = {
 };
 const TzConverter* const kTz_RB_246_T[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RB_246_T[] = { "RB 246 T" };
 

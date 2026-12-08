@@ -11,6 +11,12 @@ namespace {
 constexpr const char* kModels_GL_C_003P[] = { "GL-C-003P" };
 }  // namespace
 
+// W3-T2: kTzGledoptoColorLight with this model's z2m m.light() meta / settings (enhancedHue).
+const ::zhc::TzConverter* const kTzGledoptoColorLight_GL_C_003P[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorEnhancedHue,
+};
 extern const PreparedDefinition kDef_GL_C_003P{
     .zigbee_models=kModels_GL_C_003P,
     .zigbee_models_count=sizeof(kModels_GL_C_003P)/sizeof(kModels_GL_C_003P[0]),
@@ -21,7 +27,7 @@ extern const PreparedDefinition kDef_GL_C_003P{
     .exposes=kExposesGledoptoColorLight, .exposes_count=kExposesGledoptoColorLightCount,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzGledoptoColorLight, .from_zigbee_count=kFzGledoptoColorLightCount,
-    .to_zigbee=kTzGledoptoColorLight,   .to_zigbee_count=kTzGledoptoColorLightCount,
+    .to_zigbee=kTzGledoptoColorLight_GL_C_003P,   .to_zigbee_count=sizeof(kTzGledoptoColorLight_GL_C_003P) / sizeof(kTzGledoptoColorLight_GL_C_003P[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsGledoptoColorLight, .bindings_count=kBindingsGledoptoColorLightCount,
 };

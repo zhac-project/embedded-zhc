@@ -24,6 +24,13 @@ constexpr Expose kExposes_RS_242_C[] = {
 };
 }  // namespace
 
+// W3-T2: kTzInnrColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
+const ::zhc::TzConverter* const kTzInnrColorCTLight_RS_242_C[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorEnhancedHue,
+};
 extern const PreparedDefinition kDef_RS_242_C{
     .zigbee_models=kModels_RS_242_C, .zigbee_models_count=sizeof(kModels_RS_242_C)/sizeof(kModels_RS_242_C[0]),
     .manufacturer_name_prefix=nullptr,
@@ -32,7 +39,7 @@ extern const PreparedDefinition kDef_RS_242_C{
     .meta=nullptr, .exposes=kExposes_RS_242_C, .exposes_count=sizeof(kExposes_RS_242_C)/sizeof(kExposes_RS_242_C[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzInnrColorCTLight, .from_zigbee_count=kFzInnrColorCTLightCount,
-    .to_zigbee=kTzInnrColorCTLight, .to_zigbee_count=kTzInnrColorCTLightCount,
+    .to_zigbee=kTzInnrColorCTLight_RS_242_C, .to_zigbee_count=sizeof(kTzInnrColorCTLight_RS_242_C) / sizeof(kTzInnrColorCTLight_RS_242_C[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsInnrColorCTLight, .bindings_count=kBindingsInnrColorCTLightCount,
 };

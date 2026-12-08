@@ -13,6 +13,7 @@
 //   Restored kFzColor / kFzColorTemperature + kTzColor / kTzColorTemp, the
 //   colour + color_temp exposes, and the 0x0300 binding.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ajax_online {
 namespace {
@@ -24,7 +25,7 @@ const FzConverter* const kFz_AJ_ZIGPROA60[] = {
 };
 const TzConverter* const kTz_AJ_ZIGPROA60[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

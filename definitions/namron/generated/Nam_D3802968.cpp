@@ -4,6 +4,7 @@
 // LED Filament Flex 5W CCT E27 Clear
 // z2m-source: namron.ts #3802968.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -14,7 +15,7 @@ const FzConverter* const kFz_D3802968[] = {
 };
 const TzConverter* const kTz_D3802968[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_D3802968[] = { "3802968" };

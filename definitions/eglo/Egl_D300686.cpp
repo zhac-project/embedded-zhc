@@ -16,6 +16,15 @@ namespace {
 constexpr const char* kModels_D300686[] = { "EZMB-RGB-TW-CLB" };
 }  // namespace
 
+// W3-T2: kTzEgloColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
+const ::zhc::TzConverter* const kTzEgloColorCTLight_D300686[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorEnhancedHue,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+};
 extern const PreparedDefinition kDef_D300686{
     .zigbee_models=kModels_D300686, .zigbee_models_count=sizeof(kModels_D300686)/sizeof(kModels_D300686[0]),
     .manufacturer_name_prefix=nullptr,
@@ -24,7 +33,7 @@ extern const PreparedDefinition kDef_D300686{
     .meta=nullptr, .exposes=kExposesEgloColorCTLight, .exposes_count=kExposesEgloColorCTLightCount,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzEgloColorCTLight, .from_zigbee_count=kFzEgloColorCTLightCount,
-    .to_zigbee=kTzEgloColorCTLight, .to_zigbee_count=kTzEgloColorCTLightCount,
+    .to_zigbee=kTzEgloColorCTLight_D300686, .to_zigbee_count=sizeof(kTzEgloColorCTLight_D300686) / sizeof(kTzEgloColorCTLight_D300686[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kBindingsEgloColorCTLight,.bindings_count=kBindingsEgloColorCTLightCount,
 };

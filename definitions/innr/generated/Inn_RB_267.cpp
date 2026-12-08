@@ -4,6 +4,7 @@
 // E27 smart bulb white 1100
 // z2m-source: innr.ts #RB 267.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RB_267[] = {
 };
 const TzConverter* const kTz_RB_267[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RB_267[] = { "RB 267" };
 

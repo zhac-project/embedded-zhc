@@ -13,6 +13,7 @@
 // disturb" toggle is a Tuya-specific extra and not safety-critical for
 // SPA control; tracked under MISSING in docs/MIBOXER_PARITY.md.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::miboxer {
 namespace {
@@ -48,7 +49,7 @@ const TzConverter* const kTz_FUT038Z[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
 };
 
 constexpr BindingSpec kBindings_FUT038Z[] = {

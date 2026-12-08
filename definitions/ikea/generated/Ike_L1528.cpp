@@ -5,6 +5,7 @@
 // z2m-source: ikea.ts #L1528.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ikea/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -14,6 +15,15 @@ constexpr const char* kModels_L1528[] = { "FLOALT panel WS 30x90" };
 
 }  // namespace
 
+// W3-T2: kTzIkeaLight with this model's z2m m.light() meta / settings (turnsOffAtBrightness1).
+const ::zhc::TzConverter* const kTzIkeaLight_L1528[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzLevelConfig,
+};
 extern const PreparedDefinition kDef_L1528{
     .zigbee_models=kModels_L1528, .zigbee_models_count=sizeof(kModels_L1528)/sizeof(kModels_L1528[0]),
     .manufacturer_name_prefix=nullptr,
@@ -22,7 +32,7 @@ extern const PreparedDefinition kDef_L1528{
     .meta=nullptr, .exposes=kExposesIkeaLight, .exposes_count=kExposesIkeaLightCount,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzIkeaLight, .from_zigbee_count=kFzIkeaLightCount,
-    .to_zigbee=kTzIkeaLight, .to_zigbee_count=kTzIkeaLightCount,
+    .to_zigbee=kTzIkeaLight_L1528, .to_zigbee_count=sizeof(kTzIkeaLight_L1528) / sizeof(kTzIkeaLight_L1528[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsIkeaLight,
     .bindings_count           = kBindingsIkeaLightCount,

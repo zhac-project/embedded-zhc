@@ -4,6 +4,7 @@
 // Smart outdoor light string
 // z2m-source: innr.ts #OLS 210.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_OLS_210[] = {
 };
 const TzConverter* const kTz_OLS_210[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_OLS_210[] = { "OLS 210" };
 

@@ -4,6 +4,7 @@
 // B22 bulb RGBW
 // z2m-source: innr.ts #BY 285 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_BY_285_C[] = {
 };
 const TzConverter* const kTz_BY_285_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_BY_285_C[] = { "BY 285 C" };
 

@@ -13,6 +13,7 @@
 // RGBWW surface round-trips.
 // z2m-source: sowilo.ts #L258.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sowilo {
 namespace {
@@ -24,7 +25,7 @@ const FzConverter* const kFz_L258[] = {
 };
 const TzConverter* const kTz_L258[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
 };

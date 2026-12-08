@@ -4,6 +4,7 @@
 // E26 bulb 1100lm, RGBCW
 // z2m-source: innr.ts #AE 287 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_AE_287_C[] = {
 };
 const TzConverter* const kTz_AE_287_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_AE_287_C[] = { "AE 287 C" };
 

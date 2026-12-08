@@ -4,6 +4,7 @@
 // Round ceiling light
 // z2m-source: innr.ts #RCL 110.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RCL_110[] = {
 };
 const TzConverter* const kTz_RCL_110[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RCL_110[] = { "RCL 110" };
 

@@ -17,7 +17,7 @@ const TzConverter* const kTz_D91_943_PRO_RGBCW[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_D91_943_PRO_RGBCW[] = { "91-943-PRO-RGBCW" };
 

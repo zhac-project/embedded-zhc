@@ -26,7 +26,7 @@ const TzConverter* const kTz_FL_290_C[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzEffect,
     &::zhc::generic::kTzEffectColorLoop,

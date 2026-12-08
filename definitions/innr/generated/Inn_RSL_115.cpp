@@ -4,6 +4,7 @@
 // Recessed spot light
 // z2m-source: innr.ts #RSL 115.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RSL_115[] = {
 };
 const TzConverter* const kTz_RSL_115[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RSL_115[] = { "RSL 115" };
 

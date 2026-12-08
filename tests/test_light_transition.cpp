@@ -103,13 +103,13 @@ void brightness_with_transition() {
     Rig g; auto def = def_of(kBriTz);
     g.ctx.transition_ds = 25;
     auto r = g.send(def, "brightness", uns(128));
-    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x80, 0x19, 0x00}));
+    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x80, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void brightness_without_transition_unchanged() {
     Rig g; auto def = def_of(kBriTz);
     auto r = g.send(def, "brightness", uns(128));
-    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x80, 0x00, 0x00}));
+    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x80, 0x00, 0x00, 0x00, 0x00}));
 }
 
 void color_temp_with_transition() {
@@ -182,7 +182,8 @@ void enhanced_hue_other_keys_as_kTzColor() {
     Rig g; auto def = def_of(kEnhTz);
     CHECK(frame_is(g.send(def, "color_xy", str("0.5,0.5")), g.buf, kColorCtrl, 0x07,
                    {0x00, 0x80, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00}));
-    CHECK(frame_is(g.send(def, "hue", uns(100)), g.buf, kColorCtrl, 0x00, {100, 0x00, 0x00, 0x00, 0x00, 0x00}));
+    // z2m supportsEnhancedHue: hue alone is enhancedMoveToHue, round(100 * 65535 / 254) = 25801.
+    CHECK(frame_is(g.send(def, "hue", uns(100)), g.buf, kColorCtrl, 0x40, {0xC9, 0x64, 0x00, 0x00, 0x00, 0x00, 0x00}));
     CHECK(frame_is(g.send(def, "saturation", uns(200)), g.buf, kColorCtrl, 0x03, {200, 0x00, 0x00, 0x00, 0x00}));
     CHECK(!g.send(def, "color_hs", str("400,50")).ok);      // out of range, still refused
     CHECK(!g.send(def, "brightness", uns(100)).ok);
@@ -201,7 +202,7 @@ void onoff_fade_off() {
     shadow("1", "200");
     g.ctx.transition_ds = 25;
     auto r = g.send(def, "state", str("OFF"));
-    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x00, 0x19, 0x00}));
+    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x00, 0x19, 0x00, 0x00, 0x00}));
     CHECK(g.level() == 200);
     CHECK(g.flags() != 0);
     CHECK(g.tag() == 0xB1);
@@ -216,7 +217,7 @@ void onoff_fade_on_restores() {
     shadow("0", "0");                                       // the light is off now
     g.ctx.transition_ds = kTransitionUnset;
     auto r = g.send(def, "state", str("ON"));
-    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0xC8, 0x00, 0x00}));
+    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0xC8, 0x00, 0x00, 0x00, 0x00}));
     CHECK(g.flags() == 0);
 }
 
@@ -243,14 +244,14 @@ void onoff_restore_clears_saved_level() {
     CHECK(g.level() == 200);
     shadow("0", "0");
     g.ctx.transition_ds = kTransitionUnset;
-    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xC8, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xC8, 0x00, 0x00, 0x00, 0x00}));
     CHECK(g.level() == 0);
     CHECK(g.flags() == 0);
     shadow("0", "100");                                     // a plain OFF happened, at brightness 100
     g.ctx.transition_ds = 25;
-    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0x64, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0x64, 0x19, 0x00, 0x00, 0x00}));
     shadow("0", nullptr);                                   // nothing known: 254
-    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xFE, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xFE, 0x19, 0x00, 0x00, 0x00}));
 }
 
 // z2m clears "turned off with transition" on a brightness write (toZigbee.ts
@@ -265,13 +266,13 @@ void brightness_write_clears_fade_memory() {
     CHECK(g.level() == 200 && g.flags() != 0);
     shadow("1", "100");                                     // the light is on again
     g.ctx.transition_ds = kTransitionUnset;
-    CHECK(frame_is(g.send(def, "brightness", uns(100)), g.buf, kLevel, 0x04, {100, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "brightness", uns(100)), g.buf, kLevel, 0x04, {100, 0x00, 0x00, 0x00, 0x00}));
     CHECK(g.level() == 0);
     CHECK(g.flags() == 0);
     CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kOnOff, 0x01, {}));
     // With a transition the next ON falls back to the shadow brightness.
     g.ctx.transition_ds = 25;
-    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {100, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {100, 0x19, 0x00, 0x00, 0x00}));
 }
 
 // Brightness 0 is an off, not a new level: the fade memory stays.
@@ -325,7 +326,7 @@ void plain_off_while_off_keeps_fade_memory() {
     CHECK(g.level() == 200);
     CHECK(g.flags() != 0);
     shadow("0", "0");
-    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xC8, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xC8, 0x00, 0x00, 0x00, 0x00}));
 }
 
 void onoff_plain_without_transition_unchanged() {
@@ -342,7 +343,7 @@ void transition_zero_is_specified() {
     shadow("1", "200");
     g.ctx.transition_ds = 0;
     auto r = g.send(def, "state", str("OFF"));
-    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x00, 0x00, 0x00}));
+    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 void onoff_transition_non_light_stays_genonoff() {
@@ -363,7 +364,7 @@ void onoff_transition_multi_endpoint_stays_genonoff() {
     CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kOnOff, 0x01, {}));
     CHECK(g.flags() == 0);
     // Its brightness still takes the transition.
-    CHECK(frame_is(g.send(def, "brightness", uns(128)), g.buf, kLevel, 0x04, {0x80, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "brightness", uns(128)), g.buf, kLevel, 0x04, {0x80, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void toggle_transition_unknown_state_plain_toggle() {
@@ -379,10 +380,10 @@ void toggle_transition_resolves_from_shadow() {
     Rig g; auto def = def_of(kLightTz);
     shadow("1", "90");
     g.ctx.transition_ds = 25;
-    CHECK(frame_is(g.send(def, "state", str("TOGGLE")), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("TOGGLE")), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00, 0x00, 0x00}));
     CHECK(g.level() == 90);
     shadow("0", "0");
-    CHECK(frame_is(g.send(def, "state", str("TOGGLE")), g.buf, kLevel, 0x04, {90, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("TOGGLE")), g.buf, kLevel, 0x04, {90, 0x19, 0x00, 0x00, 0x00}));
     // After that on, with no transition a toggle of an off light stays a plain toggle.
     g.ctx.transition_ds = kTransitionUnset;
     CHECK(frame_is(g.send(def, "state", str("TOGGLE")), g.buf, kOnOff, 0x02, {}));
@@ -393,7 +394,7 @@ void fade_on_without_saved_uses_254() {
     shadow("0", nullptr);
     g.ctx.transition_ds = 25;
     auto r = g.send(def, "state", str("ON"));
-    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0xFE, 0x19, 0x00}));
+    CHECK(frame_is(r, g.buf, kLevel, 0x04, {0xFE, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void fade_on_without_saved_uses_shadow_brightness() {
@@ -401,7 +402,7 @@ void fade_on_without_saved_uses_shadow_brightness() {
     shadow("0", "100");
     g.ctx.transition_ds = 25;
     auto r = g.send(def, "state", str("ON"));
-    CHECK(frame_is(r, g.buf, kLevel, 0x04, {100, 0x19, 0x00}));
+    CHECK(frame_is(r, g.buf, kLevel, 0x04, {100, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void fade_off_keeps_saved_level_unless_state_on() {
@@ -431,7 +432,7 @@ void fade_reads_text_state() {
     g.send(def, "state", str("OFF"));
     CHECK(g.level() == 77);
     shadow("OFF", "0");
-    CHECK(frame_is(g.send(def, "state", str("TOGGLE")), g.buf, kLevel, 0x04, {77, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("TOGGLE")), g.buf, kLevel, 0x04, {77, 0x19, 0x00, 0x00, 0x00}));
     shadow("garbage", "not-a-number");                      // anything else is unknown
     CHECK(frame_is(g.send(def, "state", str("TOGGLE")), g.buf, kOnOff, 0x02, {}));
 }
@@ -440,19 +441,19 @@ void fade_value_types() {
     Rig g; auto def = def_of(kLightTz);
     shadow("1", "200");
     g.ctx.transition_ds = 25;
-    CHECK(frame_is(g.send(def, "state", boolean(false)), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00}));
-    CHECK(frame_is(g.send(def, "state", uns(1)), g.buf, kLevel, 0x04, {200, 0x19, 0x00}));
-    CHECK(frame_is(g.send(def, "state", uns(2)), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", boolean(false)), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "state", uns(1)), g.buf, kLevel, 0x04, {200, 0x19, 0x00, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "state", uns(2)), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void fade_without_store_still_sends() {
     Rig g(/*with_shadow=*/true, /*with_store=*/false); auto def = def_of(kLightTz);
     shadow("1", "200");
     g.ctx.transition_ds = 25;
-    CHECK(frame_is(g.send(def, "state", str("OFF")), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("OFF")), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00, 0x00, 0x00}));
     // No memory: the restore falls back to the shadow brightness, else 254.
     shadow("0", "120");
-    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {120, 0x19, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {120, 0x19, 0x00, 0x00, 0x00}));
 }
 
 // The fade does not disturb the other scratch users (below byte 20, ColorMem at 24).

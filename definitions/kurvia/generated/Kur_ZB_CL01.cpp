@@ -4,6 +4,7 @@
 // GU10 GRBWC built from AliExpress
 // z2m-source: kurvia.ts #ZB-CL01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::kurvia {
 namespace {
@@ -18,7 +19,7 @@ const TzConverter* const kTz_ZB_CL01[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,   // colour write: color_hex / color_xy / color_hs / color_x / color_y / hue / saturation
+    &::zhc::generic::kTzColorRedFix,   // colour write: color_hex / color_xy / color_hs / color_x / color_y / hue / saturation
 };
 constexpr const char* kModels_ZB_CL01[] = { "ZB-CL01" };
 constexpr const char* kColorMode_ZB_CL01[] = { "hs", "xy", "color_temp" };

@@ -4,6 +4,7 @@
 // LED Strip RGB+W (5m) IP20
 // z2m-source: namron.ts #89665.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_D89665[] = {
 };
 const TzConverter* const kTz_D89665[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_D89665[] = { "89665" };
 

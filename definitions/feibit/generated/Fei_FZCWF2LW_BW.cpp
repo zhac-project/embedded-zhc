@@ -22,7 +22,7 @@ const TzConverter* const kTz_FZCWF2LW_BW[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_FZCWF2LW_BW[] = { "FZT56-ZCW2LBW1.2" };
 

@@ -4,6 +4,7 @@
 // Push button dimmer
 // z2m-source: schneider.ts #WDE002386.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_WDE002386[] = {
 };
 const TzConverter* const kTz_WDE002386[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessShort,
 };
 constexpr const char* kModels_WDE002386[] = { "NHPB/DIMMER/1" };
 

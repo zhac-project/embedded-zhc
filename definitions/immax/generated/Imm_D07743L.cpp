@@ -4,6 +4,7 @@
 // Neo Smart LED E27 11W RGB + CCT, color, dimmable, Zigbee 3.0
 // z2m-source: immax.ts #07743L.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::immax {
 namespace {
@@ -21,7 +22,7 @@ const TzConverter* const kTz_D07743L[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
 };
 constexpr Expose kAutoExposes[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },

@@ -4,6 +4,7 @@
 // E26 bulb RGBW
 // z2m-source: innr.ts #AE 280 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_AE_280_C[] = {
 };
 const TzConverter* const kTz_AE_280_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_AE_280_C[] = { "AE 280 C" };
 

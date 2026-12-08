@@ -71,6 +71,7 @@
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/store.hpp"
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
 
@@ -379,22 +380,22 @@ void w3_turns_off_at_1() {
     std::printf("w3: turnsOffAtBrightness1\n");
     // philips.m.light sets turnsOffAtBrightness1 (philips.ts:315): moveToLevelWithOnOff level 2.
     const PreparedDefinition& hue = def_for("LTB003", nullptr, "046677578138");
-    expect_cmd(encode(hue, "brightness", num(1)), 0x0008, 0x04, {0x02, 0x00, 0x00}, "Hue brightness 1 -> level 2");
-    expect_cmd(encode(hue, "brightness", real(1.0f)), 0x0008, 0x04, {0x02, 0x00, 0x00}, "Hue brightness 1.0 -> level 2");
+    expect_cmd(encode(hue, "brightness", num(1)), 0x0008, 0x04, {0x02, 0x00, 0x00, 0x00, 0x00}, "Hue brightness 1 -> level 2");
+    expect_cmd(encode(hue, "brightness", real(1.0f)), 0x0008, 0x04, {0x02, 0x00, 0x00, 0x00, 0x00}, "Hue brightness 1.0 -> level 2");
     // z2m tests `brightness === 1` before the frame: 1.2 is not 1 and goes out as level 1.
-    expect_cmd(encode(hue, "brightness", real(1.2f)), 0x0008, 0x04, {0x01, 0x00, 0x00}, "Hue brightness 1.2 -> level 1");
+    expect_cmd(encode(hue, "brightness", real(1.2f)), 0x0008, 0x04, {0x01, 0x00, 0x00, 0x00, 0x00}, "Hue brightness 1.2 -> level 1");
     // lumi.ts XDD11LM / XDD12LM / XDD13LM set turnsOffAtBrightness1 too.
     for (const auto& [zm, model] : {std::pair{"lumi.light.cwopcn01", "XDD11LM"}, std::pair{"lumi.light.cwopcn02", "XDD12LM"},
                                     std::pair{"lumi.light.cwopcn03", "XDD13LM"}})
-        expect_cmd(encode(def_for(zm, nullptr, model), "brightness", num(1)), 0x0008, 0x04, {0x02, 0x00, 0x00},
+        expect_cmd(encode(def_for(zm, nullptr, model), "brightness", num(1)), 0x0008, 0x04, {0x02, 0x00, 0x00, 0x00, 0x00},
                    "Aqara XDD brightness 1 -> level 2");
-    expect_cmd(encode(hue, "brightness", num(3)), 0x0008, 0x04, {0x03, 0x00, 0x00}, "Hue brightness 3 as is");
+    expect_cmd(encode(hue, "brightness", num(3)), 0x0008, 0x04, {0x03, 0x00, 0x00, 0x00, 0x00}, "Hue brightness 3 as is");
     // A light without the meta sends 1 (IKEA NYMANE: ikeaLight without turnsOffAtBrightness1).
     expect_cmd(encode(def_for("NYMANE PENDANT", nullptr, "90504044"), "brightness", num(1)), 0x0008, 0x04,
-               {0x01, 0x00, 0x00}, "IKEA brightness 1 as is");
+               {0x01, 0x00, 0x00, 0x00, 0x00}, "IKEA brightness 1 as is");
     // z2m meta.turnsOffAtBrightness1 is off for Xi InterAct (m.light, not philips.m.light).
     expect_cmd(encode(def_for("Xi InterAct", nullptr, "912401483126"), "brightness", num(1)), 0x0008, 0x04,
-               {0x01, 0x00, 0x00}, "Xi InterAct brightness 1 as is");
+               {0x01, 0x00, 0x00, 0x00, 0x00}, "Xi InterAct brightness 1 as is");
 }
 
 // ── Colour commands carry optionsMask = optionsOverride = 0 ─────────
@@ -409,11 +410,13 @@ void w3_color_options() {
     // x 0.5 -> 32768 (0x8000), y 0.25 -> 16384 (0x4000) (round(v * 65535)).
     expect_cmd(encode(hue, "color_xy", str("0.5,0.25")), 0x0300, 0x07,
                {0x00, 0x80, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00}, "moveToColor + options");
-    expect_cmd(encode(hue, "hue", num(100)), 0x0300, 0x00, {100, 0x00, 0x00, 0x00, 0x00, 0x00}, "moveToHue + options");
+    // Paulmann 150257: m.light colour without enhancedHue.
+    const PreparedDefinition& plain = def_for("RGB", "Paulmann Licht GmbH", "150257");
+    expect_cmd(encode(plain, "hue", num(100)), 0x0300, 0x00, {100, 0x00, 0x00, 0x00, 0x00, 0x00}, "moveToHue + options");
     expect_cmd(encode(hue, "saturation", num(200)), 0x0300, 0x03, {200, 0x00, 0x00, 0x00, 0x00},
                "moveToSaturation + options");
     // hs 180,50 -> hue round(180 * 254 / 360) = 127, saturation round(50 * 254 / 100) = 127.
-    expect_cmd(encode(hue, "color_hs", str("180,50")), 0x0300, 0x06, {127, 127, 0x00, 0x00, 0x00, 0x00},
+    expect_cmd(encode(plain, "color_hs", str("180,50")), 0x0300, 0x06, {127, 127, 0x00, 0x00, 0x00, 0x00},
                "moveToHueAndSaturation + options");
     // omitOptionalLevelAndColorParams: the short frames.
     const PreparedDefinition& pn = def_for("JZD60-J4R150", nullptr, "100.001.96");
@@ -432,6 +435,88 @@ void w3_color_options() {
           generic::writes_generic_color_temp(hue), "short and plain colour-temperature writers recognised");
 }
 
+// ── W3-T2 class items ───────────────────────────────────────────────
+// The on/off fade needs a store and the shadow (light_transition's rig, cut down).
+const char* g_state = nullptr;
+const char* g_bri   = nullptr;
+bool shadow_text(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    const char* s = std::strcmp(key, "state") == 0 ? g_state : std::strcmp(key, "brightness") == 0 ? g_bri : nullptr;
+    if (!s || std::strlen(s) + 1 > cap) return false;
+    std::strcpy(out, s);
+    return true;
+}
+struct FadeRig {
+    RuntimeStore<1> store{};
+    RuntimeContext  ctx{};
+    std::uint8_t    buf[32]{};
+    FadeRig() { ctx.store = &store; ctx.store_get = &RuntimeStore<1>::get; ctx.state_text = &shadow_text; }
+    Encoded send(const PreparedDefinition& def, const char* key, const Value& v) {
+        Encoded e{};
+        const TzDispatchResult r = dispatch_to_zigbee(def, key, v, ctx, buf);
+        if (r.ok) { e.ok = true; e.cluster = r.cluster_id; e.frame.assign(buf, buf + r.frame_size); }
+        return e;
+    }
+};
+// OFF with a transition, then ON: the fade restores the remembered level.
+Encoded fade_restore(const PreparedDefinition& def, const char* level) {
+    FadeRig g;
+    g_state = "1"; g_bri = level;
+    g.ctx.transition_ds = 25;
+    g.send(def, "state", str("OFF"));
+    g_state = "0"; g_bri = "0";
+    g.ctx.transition_ds = kTransitionUnset;
+    return g.send(def, "state", str("ON"));
+}
+
+void w3t2_class_items() {
+    std::printf("w3-t2: brightness options bytes, fade, red fix, enhanced hue\n");
+    // tz.light_onoff_brightness: moveToLevelWithOnOff {level, transtime, optionsMask 0, optionsOverride 0}
+    // (toZigbee.ts:1260, 1394-1403) unless meta.omitOptionalLevelAndColorParams.
+    expect_cmd(encode(def_for("NYMANE PENDANT", nullptr, "90504044"), "brightness", num(100)), 0x0008, 0x04,
+               {100, 0x00, 0x00, 0x00, 0x00}, "IKEA moveToLevelWithOnOff + options");
+    for (const auto& [zm, model] : {std::pair{"JZD60-J4R150", "100.001.96"}, std::pair{"JZ-CT-Z01", "100.110.51"},
+                                    std::pair{"Ribag Air O", "Ribag Air O"}, std::pair{"NHPB/DIMMER/1", "WDE002386"}})
+        expect_cmd(encode(def_for(zm, nullptr, model), "brightness", num(100)), 0x0008, 0x04, {100, 0x00, 0x00},
+                   "omitOptionalLevelAndColorParams: short moveToLevelWithOnOff");
+    // The fade (OFF / ON with a transition) is the same command: options bytes; a remembered level 1 goes
+    // out as 2 on a turnsOffAtBrightness1 light (z2m applies it after the restore, toZigbee.ts:1377-1379).
+    const PreparedDefinition& hue = def_for("LTB003", nullptr, "046677578138");
+    expect_cmd(fade_restore(hue, "1"), 0x0008, 0x04, {0x02, 0x00, 0x00, 0x00, 0x00}, "Hue fade restore 1 -> 2 + options");
+    expect_cmd(fade_restore(hue, "120"), 0x0008, 0x04, {120, 0x00, 0x00, 0x00, 0x00}, "Hue fade restore 120");
+    expect_cmd(fade_restore(def_for("NYMANE PENDANT", nullptr, "90504044"), "1"), 0x0008, 0x04,
+               {0x01, 0x00, 0x00, 0x00, 0x00}, "IKEA fade restore 1 as is");
+    expect_cmd(fade_restore(def_for("JZD60-J4R150", nullptr, "100.001.96"), "120"), 0x0008, 0x04, {120, 0x00, 0x00},
+               "Paul Neuhaus fade restore short");
+    // meta.applyRedFix (toZigbee.ts:149): xy 0.701 / 0.299 -> 0.7006 / 0.2993 = round(v * 65535) 45914 / 19615.
+    expect_cmd(encode(def_for("TS0505B", "_TZ3210_mntza0sw", "404062"), "color_xy", str("0.701,0.299")), 0x0300, 0x07,
+               {0x5A, 0xB3, 0x9F, 0x4C, 0x00, 0x00, 0x00, 0x00}, "applyRedFix 0.701/0.299 -> 0.7006/0.2993");
+    expect_cmd(encode(def_for("TS0505B", "_TZ3210_mntza0sw", "404062"), "color_xy", str("0.5,0.25")), 0x0300, 0x07,
+               {0x00, 0x80, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00}, "applyRedFix leaves other colours alone");
+    // Without the meta: 0.701 -> 45940, 0.299 -> 19595.
+    expect_cmd(encode(def_for("LCY002", nullptr, "046677577490"), "color_xy", str("0.701,0.299")), 0x0300, 0x07,
+               {0x74, 0xB3, 0x8B, 0x4C, 0x00, 0x00, 0x00, 0x00}, "no applyRedFix: 0.701/0.299 as is");
+    // meta.supportsEnhancedHue (philips.m.light, Innr, Müller Licht …): hs -> enhancedMoveToHueAndSaturation
+    // {enhancehue round(180 * 65535 / 360) = 32768, saturation 127, transtime, options}; hue alone ->
+    // enhancedMoveToHue {enhancehue, direction 0, transtime, options}; ZHAC's hue 100 (0..254) = 141.7°,
+    // round(100 * 65535 / 254) = 25801.
+    const PreparedDefinition& hue_color = def_for("LCY002", nullptr, "046677577490");
+    expect_cmd(encode(hue_color, "color_hs", str("180,50")), 0x0300, 0x43, {0x00, 0x80, 127, 0x00, 0x00, 0x00, 0x00},
+               "Hue enhancedMoveToHueAndSaturation");
+    expect_cmd(encode(hue_color, "hue", num(100)), 0x0300, 0x40, {0xC9, 0x64, 0x00, 0x00, 0x00, 0x00, 0x00},
+               "Hue enhancedMoveToHue");
+    expect_cmd(encode(def_for("RB 287 C", nullptr, "RB 287 C"), "color_hs", str("180,50")), 0x0300, 0x43,
+               {0x00, 0x80, 127, 0x00, 0x00, 0x00, 0x00}, "Innr RB 287 C enhancedMoveToHueAndSaturation");
+    // Paulmann 500.47: enhancedHue and applyRedFix.
+    const PreparedDefinition& p47 = def_for("500.47", nullptr, "500.47");
+    expect_cmd(encode(p47, "color_hs", str("180,50")), 0x0300, 0x43, {0x00, 0x80, 127, 0x00, 0x00, 0x00, 0x00},
+               "Paulmann 500.47 enhanced hue");
+    expect_cmd(encode(p47, "color_xy", str("0.701,0.299")), 0x0300, 0x07, {0x5A, 0xB3, 0x9F, 0x4C, 0x00, 0x00, 0x00, 0x00},
+               "Paulmann 500.47 red fix");
+    // The variants are still the definitions' colour writers.
+    check(generic::color_hex_support(hue_color).write && generic::color_hex_support(p47).write,
+          "enhanced / red-fix colour writers recognised");
+}
+
 }  // namespace
 
 int main() {
@@ -439,6 +524,7 @@ int main() {
     w3_setting_wire();
     w3_turns_off_at_1();
     w3_color_options();
+    w3t2_class_items();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all w3 checks passed\n");
     return 0;

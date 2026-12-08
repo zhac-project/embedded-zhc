@@ -13,6 +13,7 @@
 // z2m-source: tuya.ts #TS0505B_hs #TS0503B_hs.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFzRgbcw[] = {
@@ -21,7 +22,7 @@ const FzConverter* const kFzRgbcw[] = {
     &::zhc::generic::kFzColorTemperature, &::zhc::generic::kFzColor };
 const TzConverter* const kTzRgbcw[] = {
     &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColorRedFix,
     &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
     &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 const FzConverter* const kFzRgb[] = {
@@ -29,7 +30,7 @@ const FzConverter* const kFzRgb[] = {
     &::zhc::tuya::kFzTuyaBrightness, &::zhc::generic::kFzColor };
 const TzConverter* const kTzRgb[] = {
     &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
     &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
     &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 

@@ -4,6 +4,7 @@
 // Flex light colour LED strip 2m, 1440lm, RGBW
 // z2m-source: innr.ts #FL 122 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_FL_122_C[] = {
 };
 const TzConverter* const kTz_FL_122_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_FL_122_C[] = { "FL 122 C" };
 

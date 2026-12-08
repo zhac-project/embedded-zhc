@@ -4,6 +4,7 @@
 // Outdoor smart spot colour, 230lm/spot, RGBW
 // z2m-source: innr.ts #OSL 130 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_OSL_130_C[] = {
 };
 const TzConverter* const kTz_OSL_130_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_OSL_130_C[] = { "OSL 130 C" };
 

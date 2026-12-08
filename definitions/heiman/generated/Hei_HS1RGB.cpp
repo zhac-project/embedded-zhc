@@ -4,6 +4,7 @@
 // Bulb E26/E27, RGB+WW 2700K, globe, opal, 400lm
 // z2m-source: heiman.ts #HS1RGB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_HS1RGB[] = {
 };
 const TzConverter* const kTz_HS1RGB[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_HS1RGB[] = { "ColorLight" };
 

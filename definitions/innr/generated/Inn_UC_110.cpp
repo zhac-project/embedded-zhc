@@ -4,6 +4,7 @@
 // Under cabinet light
 // z2m-source: innr.ts #UC 110.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_UC_110[] = {
 };
 const TzConverter* const kTz_UC_110[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_UC_110[] = { "UC 110" };
 

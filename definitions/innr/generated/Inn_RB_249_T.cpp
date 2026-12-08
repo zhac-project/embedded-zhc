@@ -4,6 +4,7 @@
 // E14 candle, dimmable with, color temp
 // z2m-source: innr.ts #RB 249 T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RB_249_T[] = {
 };
 const TzConverter* const kTz_RB_249_T[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RB_249_T[] = { "RB 249 T" };
 

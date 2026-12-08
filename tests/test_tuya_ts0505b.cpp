@@ -203,7 +203,7 @@ void check_def(const PreparedDefinition& def, std::uint8_t brightness_cmd) {
 
     // Brightness: moveToLevelWithOnOff, or moveToLevel for the six.
     const Sent b = send(def, "brightness", uint_v(100));
-    assert(b.cluster == 0x0008 && b.frame == (Bytes{0x11, 0x00, brightness_cmd, 100, 0x00, 0x00}));
+    assert(b.cluster == 0x0008 && b.frame == (Bytes{0x11, 0x00, brightness_cmd, 100, 0x00, 0x00, 0x00, 0x00}));
 
     // effect: identify effects on genIdentify triggerEffect …
     const Sent blink = send(def, "effect", str_v("blink"));

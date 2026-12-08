@@ -36,7 +36,7 @@ const ::zhc::TzConverter* const kTz_D404062[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
 };
 }  // namespace
 

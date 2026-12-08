@@ -5,6 +5,7 @@
 // z2m-source: ikea.ts #LED1925G6.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ikea/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -14,6 +15,16 @@ constexpr const char* kModels_LED1925G6[] = { "TRADFRI bulb E14 CWS 470lm", "TRA
 
 }  // namespace
 
+// W3-T2: kTzIkeaColorLight with this model's z2m m.light() meta / settings (turnsOffAtBrightness1).
+const ::zhc::TzConverter* const kTzIkeaColorLight_LED1925G6[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzLevelConfig,
+};
 extern const PreparedDefinition kDef_LED1925G6{
     .zigbee_models=kModels_LED1925G6, .zigbee_models_count=sizeof(kModels_LED1925G6)/sizeof(kModels_LED1925G6[0]),
     .manufacturer_name_prefix=nullptr,
@@ -22,7 +33,7 @@ extern const PreparedDefinition kDef_LED1925G6{
     .meta=nullptr, .exposes=kExposesIkeaColorLight, .exposes_count=kExposesIkeaColorLightCount,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzIkeaColorLight, .from_zigbee_count=kFzIkeaColorLightCount,
-    .to_zigbee=kTzIkeaColorLight, .to_zigbee_count=kTzIkeaColorLightCount,
+    .to_zigbee=kTzIkeaColorLight_LED1925G6, .to_zigbee_count=sizeof(kTzIkeaColorLight_LED1925G6) / sizeof(kTzIkeaColorLight_LED1925G6[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsIkeaLight,
     .bindings_count           = kBindingsIkeaLightCount,

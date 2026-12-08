@@ -119,13 +119,13 @@ void check_writes(const PreparedDefinition& def) {
         const Sent b = send(def, "brightness", uint_v(level));
         assert(b.ok);
         assert(b.cluster == 0x0008 &&
-               b.frame == (Bytes{0x11, 0x00, 0x04, static_cast<std::uint8_t>(level), 0x00, 0x00}));
+               b.frame == (Bytes{0x11, 0x00, 0x04, static_cast<std::uint8_t>(level), 0x00, 0x00, 0x00, 0x00}));
     }
     // z2m: 255 (this light reports 0xF000 brightness on 0-255) goes out as
     // 254, more is refused; a decimal rounds to the nearest level first.
-    assert(send(def, "brightness", uint_v(255)).frame == (Bytes{0x11, 0x00, 0x04, 254, 0x00, 0x00}));
+    assert(send(def, "brightness", uint_v(255)).frame == (Bytes{0x11, 0x00, 0x04, 254, 0x00, 0x00, 0x00, 0x00}));
     assert(!send(def, "brightness", uint_v(256)).ok);
-    assert(send(def, "brightness", float_v(127.6f)).frame == (Bytes{0x11, 0x00, 0x04, 128, 0x00, 0x00}));
+    assert(send(def, "brightness", float_v(127.6f)).frame == (Bytes{0x11, 0x00, 0x04, 128, 0x00, 0x00, 0x00, 0x00}));
 
     const Sent on = send(def, "state", str_v("ON"));
     assert(on.ok && on.cluster == 0x0006 && on.frame == (Bytes{0x11, 0x00, 0x01}));

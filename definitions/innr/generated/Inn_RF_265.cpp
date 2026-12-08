@@ -4,6 +4,7 @@
 // E27 bulb filament clear
 // z2m-source: innr.ts #RF 265.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RF_265[] = {
 };
 const TzConverter* const kTz_RF_265[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RF_265[] = { "RF 265" };
 

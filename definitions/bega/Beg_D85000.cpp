@@ -23,7 +23,7 @@ const TzConverter* const kTz_D85000[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_D85000[] = { "BEGA 85000 Garden Spotlight" };
 

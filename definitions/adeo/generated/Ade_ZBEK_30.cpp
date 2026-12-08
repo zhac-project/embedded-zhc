@@ -4,6 +4,7 @@
 // ENKI LEXMAN Gdansk
 // z2m-source: adeo.ts #ZBEK-30.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,8 +16,8 @@ const FzConverter* const kFz_ZBEK_30[] = {
 };
 const TzConverter* const kTz_ZBEK_30[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_ZBEK_30[] = { "ZBEK-30" };

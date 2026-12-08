@@ -35,6 +35,7 @@
 #include <cstdlib>
 #include <cstring>
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsLightRGBCCT_1ep, tuyaLight extras
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/dispatch.hpp"
@@ -323,7 +324,7 @@ constexpr TzConverter kTzWzColour{
     .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300,
     .command_id = 0xE1, .fn = &tz_wz_colour, .user_config = nullptr };
 const TzConverter* const kTzWz[] = {
-    &::zhc::generic::kTzOnOff, &kTzWzLevel, &kTzWzColour, &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzOnOff, &kTzWzLevel, &kTzWzColour, &::zhc::generic::kTzColorRedFix,
     &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
     &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 constexpr Expose kExposesWz[] = {

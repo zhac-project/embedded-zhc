@@ -4,6 +4,7 @@
 // Outdoor flex light colour LED strip 2m, 550lm, RGBW
 // z2m-source: innr.ts #OFL 120 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_OFL_120_C[] = {
 };
 const TzConverter* const kTz_OFL_120_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_OFL_120_C[] = { "OFL 120 C" };
 

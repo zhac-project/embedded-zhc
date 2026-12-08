@@ -4,6 +4,7 @@
 // GU10 spot, dimmable, RGBW
 // z2m-source: innr.ts #RS 232 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RS_232_C[] = {
 };
 const TzConverter* const kTz_RS_232_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RS_232_C[] = { "RS 232 C" };
 

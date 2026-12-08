@@ -17,7 +17,7 @@ const TzConverter* const kTz_EZMB_RGB_TW_I2C[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_EZMB_RGB_TW_I2C[] = { "EZMB-RGB-TW-I2C" };
 

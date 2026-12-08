@@ -11,6 +11,7 @@
 //   the color_temp expose, and the 0x0300 binding.
 // z2m-source: istar.ts #SCCV2403-2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::istar {
 namespace {
@@ -21,7 +22,7 @@ const FzConverter* const kFz_SCCV2403_2[] = {
 };
 const TzConverter* const kTz_SCCV2403_2[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_SCCV2403_2[] = { "iStar CCT Light" };

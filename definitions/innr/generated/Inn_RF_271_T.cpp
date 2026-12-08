@@ -4,6 +4,7 @@
 // Smart E27 filament LED globe light bulb
 // z2m-source: innr.ts #RF 271 T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RF_271_T[] = {
 };
 const TzConverter* const kTz_RF_271_T[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RF_271_T[] = { "RF 271 T" };
 

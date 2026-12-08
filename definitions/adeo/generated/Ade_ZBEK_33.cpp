@@ -4,6 +4,7 @@
 // ENKI Inspire Extraflat 2400Lumens
 // z2m-source: adeo.ts #ZBEK-33.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_ZBEK_33[] = {
 };
 const TzConverter* const kTz_ZBEK_33[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

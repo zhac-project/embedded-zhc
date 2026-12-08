@@ -2550,7 +2550,7 @@ bool write_header(std::span<std::uint8_t> out, std::uint8_t cmd_id,
 // it had: the level and a "turned off with a transition" flag live in the
 // device's runtime scratch (bytes 20..23, below the ColorMem at 24; nothing
 // else writes there). One slot per device, so a multi-endpoint light would
-// share it; those keep plain genOnOff (see light_fade_def). Without a store
+// share it; those keep plain genOnOff (see light_fade_writer). Without a store
 // the memory is simply absent.
 namespace {
 struct LevelMem {
@@ -2606,13 +2606,14 @@ int shadow_brightness(const RuntimeContext& ctx) {
 }
 // Only a single-endpoint def that writes `brightness` on genLevelCtrl fades: it
 // is the light's own level the fade moves, and the memory is per device.
-bool light_fade_def(const PreparedDefinition& def) {
-    if (def.endpoint_map_count != 0) return false;
+// Returns that brightness writer (its variant says how the fade frame looks), else null.
+const TzConverter* light_fade_writer(const PreparedDefinition& def) {
+    if (def.endpoint_map_count != 0) return nullptr;
     for (std::uint8_t i = 0; def.to_zigbee && i < def.to_zigbee_count; i++) {
         const TzConverter* c = def.to_zigbee[i];
-        if (c && c->key && c->cluster_id == 0x0008 && std::strcmp(c->key, "brightness") == 0) return true;
+        if (c && c->key && c->cluster_id == 0x0008 && std::strcmp(c->key, "brightness") == 0) return c;
     }
-    return false;
+    return nullptr;
 }
 }  // namespace
 
@@ -2656,7 +2657,8 @@ bool tz_on_off(std::string_view key, const Value& input,
     // forget both: the light is no longer where the fade left it.
     // TOGGLE takes its target from the shadow; unknown stays a plain toggle,
     // and so does any case above that does not apply.
-    if (self.cluster_id == 0x0006 && light_fade_def(def)) {
+    const TzConverter* fade = self.cluster_id == 0x0006 ? light_fade_writer(def) : nullptr;
+    if (fade) {
         const int  cur    = shadow_on(ctx);
         const int  target = cmd != 0x02 ? cmd : (cur < 0 ? -1 : !cur);   // -1: toggle of an unknown state
         const bool timed  = transition_specified(ctx);
@@ -2677,12 +2679,17 @@ bool tz_on_off(std::string_view key, const Value& input,
             mem.level = 0;      // used up: the next ON falls back to the shadow, then 254
         }
         if (level >= 0) {
-            // moveToLevelWithOnOff (0x04): level u8, transition u16 LE.
-            if (!write_header(out_frame, 0x04, /*payload_len=*/3, out_size)) return false;
+            // z2m light_onoff_brightness applies turnsOffAtBrightness1 to the restored level too.
+            if (level == 1 && fade == &kTzBrightnessTurnsOffAt1) level = 2;
+            // moveToLevelWithOnOff (0x04): level u8, transition u16 LE, optionsMask / optionsOverride 0
+            // (z2m optionalParams) unless the light's writer is kTzBrightnessShort.
+            const bool options = fade != &kTzBrightnessShort;
+            if (!write_header(out_frame, 0x04, /*payload_len=*/options ? 5 : 3, out_size)) return false;
             const std::uint16_t t = transition_time(ctx);
             out_frame[3] = static_cast<std::uint8_t>(level);
             out_frame[4] = static_cast<std::uint8_t>(t & 0xFF);
             out_frame[5] = static_cast<std::uint8_t>(t >> 8);
+            if (options) { out_frame[6] = 0x00; out_frame[7] = 0x00; }
             ctx.tz_cluster_override = 0x0008;
             if (have) level_mem_store(ctx, mem);
             return true;
@@ -2728,18 +2735,32 @@ bool tz_brightness(std::string_view key, const Value& input,
     if (level > 254) return false;
 
     // moveToLevelWithOnOff (0x04) or moveToLevel (0x00), per the converter —
-    // payload: level u8, transtime u16 LE.
+    // payload: level u8, transtime u16 LE, then optionsMask = optionsOverride = 0 (z2m
+    // light_onoff_brightness optionalParams) unless the converter is kTzBrightnessShort
+    // (meta.omitOptionalLevelAndColorParams).
+    const bool options = &self != &kTzBrightnessShort;
     if (!write_header(out_frame, static_cast<std::uint8_t>(self.command_id),
-                      /*payload_len=*/3, out_size)) {
+                      /*payload_len=*/options ? 5 : 3, out_size)) {
         return false;
     }
     const std::uint16_t t = transition_time(ctx);    // 0 when none was given
     out_frame[3] = static_cast<std::uint8_t>(level);
     out_frame[4] = static_cast<std::uint8_t>(t & 0xFF);
     out_frame[5] = static_cast<std::uint8_t>(t >> 8);
+    if (options) { out_frame[6] = 0x00; out_frame[7] = 0x00; }
     if (level != 0) level_mem_forget(ctx);      // a new level: the fade memory is stale
     return true;
 }
+
+// z2m meta.omitOptionalLevelAndColorParams: moveToLevelWithOnOff without the options bytes.
+extern const TzConverter kTzBrightnessShort{
+    .key          = "brightness",
+    .cluster      = "genLevelCtrl",
+    .cluster_id   = 0x0008,
+    .command_id   = 0x04,
+    .fn           = tz_brightness,
+    .user_config  = nullptr,
+};
 
 extern const TzConverter kTzBrightness{
     .key          = "brightness",
@@ -3025,7 +3046,7 @@ bool has_expose_or_suffixed(const PreparedDefinition& def, const char* name) {
 }
 
 // tz_color's user_config: null = moveToHue/… with the options bytes, kTzColor.
-struct ColorTzFlags { bool enhanced; bool short_form; };
+struct ColorTzFlags { bool enhanced; bool short_form; bool red_fix; };
 
 // Convert a Value-shaped color axis to a u16 ZCL CIE x/y. Accepts
 // Float in [0,1] (z2m's normalised shape) or Uint already in [0,
@@ -3077,10 +3098,12 @@ bool tz_color(std::string_view key, const Value& input,
                std::span<std::uint8_t> out_frame, std::size_t& out_size) {
     out_size = 0;
     // user_config (ColorTzFlags): kTzColorEnhancedHue sends hue/saturation writes as
-    // enhancedMoveToHueAndSaturation (every key keeps its other command); kTzColorShort leaves out the
-    // optionsMask / optionsOverride bytes every other colour command ends with (z2m optionalParams).
+    // enhancedMoveToHueAndSaturation and `hue` as enhancedMoveToHue (z2m supportsEnhancedHue);
+    // kTzColorShort leaves out the optionsMask / optionsOverride bytes every other colour command ends
+    // with (z2m optionalParams); the RedFix variants apply z2m applyRedFix to xy writes.
     const auto* flags = static_cast<const ColorTzFlags*>(self.user_config);
     const bool enhanced = flags && flags->enhanced;
+    const bool red_fix = flags && flags->red_fix;
     const std::size_t opt = (flags && flags->short_form) ? 0 : 2;
     auto options = [&](std::size_t at) { if (opt) { out_frame[at] = 0x00; out_frame[at + 1] = 0x00; } };
     const std::uint16_t t = transition_time(ctx);    // 0 when none was given
@@ -3151,6 +3174,10 @@ bool tz_color(std::string_view key, const Value& input,
         float fx = 0, fy = 0;
         if (input.type != ValueType::StringRef || !parse_pair(input.str, fx, fy)) return false;
         if (fx < 0.0f || fx > 1.0f || fy < 0.0f || fy > 1.0f) return false;
+        // z2m meta.applyRedFix (toZigbee.ts light_color): x 0.701 / y 0.299 (Home Assistant's red) goes
+        // out as 0.7006 / 0.2993, which bulbs like Innr RB 185 C follow.
+        if (red_fix && std::fabs(fx - 0.701f) < 1e-6f && std::fabs(fy - 0.299f) < 1e-6f)
+            return move_to_color(zhc::color::xy_to_wire(0.7006), zhc::color::xy_to_wire(0.2993));
         return move_to_color(static_cast<std::uint16_t>(fx * 65535.0f + 0.5f),
                              static_cast<std::uint16_t>(fy * 65535.0f + 0.5f));
     }
@@ -3179,18 +3206,32 @@ bool tz_color(std::string_view key, const Value& input,
         }
         double x = 0, y = 0;
         if (!zhc::color::rgb_to_xy(rgb, x, y)) return false;
+        if (red_fix && std::fabs(x - 0.701) < 1e-9 && std::fabs(y - 0.299) < 1e-9) { x = 0.7006; y = 0.2993; }
         return move_to_color(zhc::color::xy_to_wire(x), zhc::color::xy_to_wire(y));
     }
     if (key == "hue") {
         std::uint8_t hue = 0;
         if (!color_u8_arg(input, hue)) return false;
-        // moveToHue (0x00): hue u8, direction u8 (0=shortest), transition u16 LE, options.
-        if (!write_header(out_frame, 0x00, /*payload_len=*/4 + opt, out_size)) return false;
-        out_frame[3] = hue;
-        out_frame[4] = 0x00;
-        out_frame[5] = tl;
-        out_frame[6] = th;
-        options(7);
+        if (enhanced) {
+            // z2m supportsEnhancedHue: enhancedMoveToHue (0x40): enhancedHue u16 LE (the 0..254 hue as
+            // degrees, round(deg * 65535 / 360)), direction u8, transition u16 LE, options.
+            if (!write_header(out_frame, 0x40, /*payload_len=*/5 + opt, out_size)) return false;
+            const std::uint16_t eh = static_cast<std::uint16_t>(std::floor(hue * 65535.0 / 254.0 + 0.5));
+            out_frame[3] = static_cast<std::uint8_t>(eh & 0xFF);
+            out_frame[4] = static_cast<std::uint8_t>(eh >> 8);
+            out_frame[5] = 0x00;
+            out_frame[6] = tl;
+            out_frame[7] = th;
+            options(8);
+        } else {
+            // moveToHue (0x00): hue u8, direction u8 (0=shortest), transition u16 LE, options.
+            if (!write_header(out_frame, 0x00, /*payload_len=*/4 + opt, out_size)) return false;
+            out_frame[3] = hue;
+            out_frame[4] = 0x00;
+            out_frame[5] = tl;
+            out_frame[6] = th;
+            options(7);
+        }
         mem.hue = hue; mem.have |= kHaveHue;
         set_mode(mem, kModeHs);
         remember();
@@ -3222,12 +3263,31 @@ extern const TzConverter kTzColor{
     .user_config  = nullptr,
 };
 
-// kTzColor with hue/saturation writes as enhancedMoveToHueAndSaturation (0x43), and kTzColor without
-// the options bytes: the same encoder, switched by user_config (ColorTzFlags).
+// kTzColor with hue/saturation writes as enhancedMoveToHueAndSaturation (0x43) / enhancedMoveToHue
+// (0x40), kTzColor without the options bytes, and with z2m's red fix: the same encoder, switched by
+// user_config (ColorTzFlags).
 namespace {
-constexpr ColorTzFlags kEnhancedHueFlags{.enhanced = true, .short_form = false};
-constexpr ColorTzFlags kShortColorFlags{.enhanced = false, .short_form = true};
+constexpr ColorTzFlags kEnhancedHueFlags{.enhanced = true, .short_form = false, .red_fix = false};
+constexpr ColorTzFlags kShortColorFlags{.enhanced = false, .short_form = true, .red_fix = false};
+constexpr ColorTzFlags kRedFixFlags{.enhanced = false, .short_form = false, .red_fix = true};
+constexpr ColorTzFlags kEnhancedHueRedFixFlags{.enhanced = true, .short_form = false, .red_fix = true};
 }  // namespace
+extern const TzConverter kTzColorRedFix{
+    .key          = nullptr,
+    .cluster      = "lightingColorCtrl",
+    .cluster_id   = 0x0300,
+    .command_id   = 0x07,
+    .fn           = tz_color,
+    .user_config  = &kRedFixFlags,
+};
+extern const TzConverter kTzColorEnhancedHueRedFix{
+    .key          = nullptr,
+    .cluster      = "lightingColorCtrl",
+    .cluster_id   = 0x0300,
+    .command_id   = 0x07,
+    .fn           = tz_color,
+    .user_config  = &kEnhancedHueRedFixFlags,
+};
 extern const TzConverter kTzColorEnhancedHue{
     .key          = nullptr,
     .cluster      = "lightingColorCtrl",

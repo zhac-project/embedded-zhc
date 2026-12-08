@@ -10,6 +10,7 @@
 // z2m-source: innr.ts #RB 287 C.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/innr/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -25,6 +26,13 @@ constexpr Expose kExposes_RB_287_C[] = {
 };
 }  // namespace
 
+// W3-T2: kTzInnrColorCTLight with this model's z2m m.light() meta / settings (enhancedHue, turnsOffAtBrightness1).
+const ::zhc::TzConverter* const kTzInnrColorCTLight_RB_287_C[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorEnhancedHue,
+};
 extern const PreparedDefinition kDef_RB_287_C{
     .zigbee_models=kModels_RB_287_C, .zigbee_models_count=sizeof(kModels_RB_287_C)/sizeof(kModels_RB_287_C[0]),
     .manufacturer_name_prefix=nullptr,
@@ -33,7 +41,7 @@ extern const PreparedDefinition kDef_RB_287_C{
     .meta=nullptr, .exposes=kExposes_RB_287_C, .exposes_count=sizeof(kExposes_RB_287_C)/sizeof(kExposes_RB_287_C[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzInnrColorCTLight, .from_zigbee_count=kFzInnrColorCTLightCount,
-    .to_zigbee=kTzInnrColorCTLight, .to_zigbee_count=kTzInnrColorCTLightCount,
+    .to_zigbee=kTzInnrColorCTLight_RB_287_C, .to_zigbee_count=sizeof(kTzInnrColorCTLight_RB_287_C) / sizeof(kTzInnrColorCTLight_RB_287_C[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsInnrColorCTLight, .bindings_count=kBindingsInnrColorCTLightCount,
 };

@@ -52,6 +52,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "zhc/runtime/definition.hpp"
 #include "zhc/types.hpp"
 
@@ -219,7 +220,7 @@ const TzConverter* const kTz_min_YSR_MINI_01_rgbcct[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,   // colour write: color_hex / color_xy / color_hs / color_x / color_y / hue / saturation
+    &::zhc::generic::kTzColorRedFix,   // colour write: color_hex / color_xy / color_hs / color_x / color_y / hue / saturation
     // Write-only tuyaLight control parity (vendor-local, this file):
     &::zhc::tuya::kTzTuyaColorPowerOnBehavior,   // 0x0300 cmd 0xf9
     &::zhc::tuya::kTzTuyaDoNotDisturb,           // 0x0300 cmd 0xfa

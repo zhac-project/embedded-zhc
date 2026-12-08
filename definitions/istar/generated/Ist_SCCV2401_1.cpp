@@ -4,6 +4,7 @@
 // Zigbee 3.0 LED controller, dimmable white 12-36V DC max. 5A
 // z2m-source: istar.ts #SCCV2401-1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::istar {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_SCCV2401_1[] = {
 };
 const TzConverter* const kTz_SCCV2401_1[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_SCCV2401_1[] = { "iStar DIM Light" };
 

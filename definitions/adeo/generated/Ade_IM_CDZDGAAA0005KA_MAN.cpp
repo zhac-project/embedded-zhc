@@ -4,6 +4,7 @@
 // ENKI LEXMAN RGBTW GU10 Bulb
 // z2m-source: adeo.ts #IM-CDZDGAAA0005KA_MAN.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_IM_CDZDGAAA0005KA_MAN[] = {
 };
 const TzConverter* const kTz_IM_CDZDGAAA0005KA_MAN[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

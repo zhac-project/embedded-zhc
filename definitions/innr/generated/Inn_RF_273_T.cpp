@@ -4,6 +4,7 @@
 // Smart E27 filament LED light bulb
 // z2m-source: innr.ts #RF 273 T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RF_273_T[] = {
 };
 const TzConverter* const kTz_RF_273_T[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RF_273_T[] = { "RF 273 T" };
 

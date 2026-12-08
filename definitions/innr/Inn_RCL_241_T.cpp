@@ -4,6 +4,7 @@
 // z2m-source: innr.ts #RCL 241 T (added v26.86.0)
 // Upstream colorTemp range [153, 500] mireds.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -14,7 +15,7 @@ const FzConverter* const kFz_RCL_241_T[] = {
 };
 const TzConverter* const kTz_RCL_241_T[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_RCL_241_T[] = { "RCL 241 T" };

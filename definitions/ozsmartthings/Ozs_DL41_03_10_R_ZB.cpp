@@ -13,6 +13,7 @@
 // attribute UI extras with no generic converter — INFRA, deferred.)
 // z2m-source: ozsmartthings.ts #DL41-03-10-R-ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ozsmartthings {
 namespace {
@@ -27,7 +28,7 @@ const TzConverter* const kTz_DL41_03_10_R_ZB[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
 };
 
 constexpr const char* kModels_DL41_03_10_R_ZB[] = { "TS0505B" };

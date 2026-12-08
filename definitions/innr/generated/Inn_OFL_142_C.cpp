@@ -4,6 +4,7 @@
 // Outdoor flex light colour LED strip 4m, 1440lm, RGBW
 // z2m-source: innr.ts #OFL 142 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_OFL_142_C[] = {
 };
 const TzConverter* const kTz_OFL_142_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_OFL_142_C[] = { "OFL 142 C" };
 

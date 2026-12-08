@@ -5,6 +5,7 @@
 // Upstream colorTemp range [153, 454] mireds.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/hue_effects.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -16,7 +17,7 @@ const FzConverter* const kFz_D929003812301[] = {
 };
 const TzConverter* const kTz_D929003812301[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &kTzHueEffect,
     &::zhc::generic::kTzEffect,

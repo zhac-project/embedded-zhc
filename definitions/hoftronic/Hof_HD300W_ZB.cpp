@@ -11,6 +11,7 @@
 // and the enum expose. No color/colorTemp axis exists in z2m (m.light called
 // without color/colorTemp args) — none added.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::hoftronic {
 namespace {
@@ -21,7 +22,7 @@ const FzConverter* const kFz_HD300W_ZB[] = {
 };
 const TzConverter* const kTz_HD300W_ZB[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzPowerOnBehavior1,  // genOnOff 0x4003 writeAttributes
 };
 constexpr const char* kModels_HD300W_ZB[] = { "HD300W-ZB" };

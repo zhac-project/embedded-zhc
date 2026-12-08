@@ -18,6 +18,7 @@
 // The generic kFzOnOff/kFzBrightness/kFzColorTemperature +
 // kTzOnOff/kTzBrightness/kTzColorTemp cover the full light surface.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -29,7 +30,7 @@ const FzConverter* const kFz_LDR_GU10_Mod[] = {
 };
 const TzConverter* const kTz_LDR_GU10_Mod[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_LDR_GU10_Mod[] = { "LDR-GU10-Mod" };

@@ -4,6 +4,7 @@
 // E27 bulb
 // z2m-source: innr.ts #RB 162.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RB_162[] = {
 };
 const TzConverter* const kTz_RB_162[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RB_162[] = { "RB 162" };
 

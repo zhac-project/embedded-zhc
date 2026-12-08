@@ -4,6 +4,7 @@
 // Outdoor smart pedestal light colour
 // z2m-source: innr.ts #OPL 130 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_OPL_130_C[] = {
 };
 const TzConverter* const kTz_OPL_130_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_OPL_130_C[] = { "OPL 130 C" };
 

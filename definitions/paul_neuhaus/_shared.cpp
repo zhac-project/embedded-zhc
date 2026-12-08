@@ -47,7 +47,7 @@ static_assert(kFzPaulNeuhausCTLightCount == std::size(kFzPaulNeuhausCTLight));
 
 const ::zhc::TzConverter* const kTzPaulNeuhausCTLight[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessShort,
     &::zhc::generic::kTzColorTempShort,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
@@ -81,7 +81,7 @@ static_assert(kFzPaulNeuhausColorCTLightCount == std::size(kFzPaulNeuhausColorCT
 
 const ::zhc::TzConverter* const kTzPaulNeuhausColorCTLight[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessShort,
     &::zhc::generic::kTzColorTempShort,
     &::zhc::generic::kTzColorShort,
     &::zhc::generic::kTzPowerOnBehavior1,

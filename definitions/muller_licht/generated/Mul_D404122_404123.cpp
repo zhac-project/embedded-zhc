@@ -15,6 +15,15 @@ namespace {
 
 constexpr FingerprintPair kFp_D404122_404123[] = { {"Ceiling light", "MLI"} };
 
+// W3-T2: kTzMullerLichtColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
+const ::zhc::TzConverter* const kTzMullerLichtColorCTLight_D404122_404123[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorEnhancedHue,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+};
 extern const PreparedDefinition kDef_D404122_404123{
     .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
@@ -23,7 +32,7 @@ extern const PreparedDefinition kDef_D404122_404123{
     .meta=nullptr, .exposes=kExposesMullerLichtColorCTLight, .exposes_count=kExposesMullerLichtColorCTLightCount,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzMullerLichtColorCTLight, .from_zigbee_count=kFzMullerLichtColorCTLightCount,
-    .to_zigbee=kTzMullerLichtColorCTLight, .to_zigbee_count=kTzMullerLichtColorCTLightCount,
+    .to_zigbee=kTzMullerLichtColorCTLight_D404122_404123, .to_zigbee_count=sizeof(kTzMullerLichtColorCTLight_D404122_404123) / sizeof(kTzMullerLichtColorCTLight_D404122_404123[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsMullerLichtColorCTLight,
     .bindings_count           = kBindingsMullerLichtColorCTLightCount,

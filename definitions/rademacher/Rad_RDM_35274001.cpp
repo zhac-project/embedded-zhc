@@ -24,7 +24,7 @@ const TzConverter* const kTz_RDM_35274001[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_RDM_35274001[] = { "RDM-35274001" };
 

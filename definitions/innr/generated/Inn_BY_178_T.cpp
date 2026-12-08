@@ -4,6 +4,7 @@
 // Smart bulb tunable white B22
 // z2m-source: innr.ts #BY 178 T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_BY_178_T[] = {
 };
 const TzConverter* const kTz_BY_178_T[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_BY_178_T[] = { "BY 178 T" };
 

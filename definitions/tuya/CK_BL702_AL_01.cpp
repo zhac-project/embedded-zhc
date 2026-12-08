@@ -8,6 +8,7 @@
 // z2m-source: tuya.ts #CK-BL702-AL-01(7008_Z102LG01-1).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -22,7 +23,7 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessMoveToLevel,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorRedFix,
     &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kOpts7[] = { "off", "on", "toggle", "previous" };

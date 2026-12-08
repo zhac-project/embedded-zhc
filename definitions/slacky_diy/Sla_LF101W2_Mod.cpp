@@ -20,6 +20,7 @@
 //
 // z2m-source: slacky_diy.ts #LF101W2-Mod.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -32,7 +33,7 @@ const FzConverter* const kFz_LF101W2_Mod[] = {
 };
 const TzConverter* const kTz_LF101W2_Mod[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
 };

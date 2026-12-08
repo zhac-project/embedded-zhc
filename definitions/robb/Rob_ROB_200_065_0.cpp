@@ -17,7 +17,7 @@ const TzConverter* const kTz_ROB_200_065_0[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
 };
 constexpr const char* kModels_ROB_200_065_0[] = { "ROB_200-065-0" };
 

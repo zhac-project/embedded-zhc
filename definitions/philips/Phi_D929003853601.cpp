@@ -5,6 +5,7 @@
 // z2m-source: philips.ts #929003853601
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/hue_effects.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -17,9 +18,9 @@ const FzConverter* const kFz_D929003853601[] = {
 };
 const TzConverter* const kTz_D929003853601[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorEnhancedHue,
     &kTzHueEffect,
     &::zhc::generic::kTzEffect,
     &kTzEffectSpeed,

@@ -4,6 +4,7 @@
 // ENKI LEXMAN E14 LED RGBW
 // z2m-source: adeo.ts #IP-CDZOTAAP005JA-MAN.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -15,7 +16,7 @@ const FzConverter* const kFz_IP_CDZOTAAP005JA_MAN[] = {
 };
 const TzConverter* const kTz_IP_CDZOTAAP005JA_MAN[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };

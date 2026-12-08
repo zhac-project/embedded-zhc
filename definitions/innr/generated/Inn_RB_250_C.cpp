@@ -4,6 +4,7 @@
 // E14 bulb RGBW
 // z2m-source: innr.ts #RB 250 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RB_250_C[] = {
 };
 const TzConverter* const kTz_RB_250_C[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RB_250_C[] = { "RB 250 C" };
 

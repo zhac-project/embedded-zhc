@@ -4,6 +4,7 @@
 // ENKI LEXMAN E27 LED white
 // z2m-source: adeo.ts #IA-CDZFB2AA007NA-MZN-02.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -14,7 +15,7 @@ const FzConverter* const kFz_IA_CDZFB2AA007NA_MZN_02[] = {
 };
 const TzConverter* const kTz_IA_CDZFB2AA007NA_MZN_02[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_IA_CDZFB2AA007NA_MZN_02[] = { "ZBEK-9" };

@@ -19,6 +19,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/_shared.hpp"
 #include "definitions/philips/hue_effects.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -35,7 +36,7 @@ const FzConverter* const kFz_D046677585235[] = {
 };
 const TzConverter* const kTz_D046677585235[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorTempStartup,
     &::zhc::generic::kTzColorEnhancedHue,

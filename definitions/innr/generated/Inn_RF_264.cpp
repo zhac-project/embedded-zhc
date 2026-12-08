@@ -4,6 +4,7 @@
 // E27 filament bulb dimmable
 // z2m-source: innr.ts #RF 264.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RF_264[] = {
 };
 const TzConverter* const kTz_RF_264[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RF_264[] = { "RF 264" };
 

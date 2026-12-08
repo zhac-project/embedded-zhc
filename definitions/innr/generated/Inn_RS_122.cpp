@@ -4,6 +4,7 @@
 // GU10 spot
 // z2m-source: innr.ts #RS 122.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_RS_122[] = {
 };
 const TzConverter* const kTz_RS_122[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_RS_122[] = { "RS 122" };
 

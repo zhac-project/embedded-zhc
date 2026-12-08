@@ -4,6 +4,7 @@
 // ENKI LEXMAN GU-10 LED white
 // z2m-source: adeo.ts #IM-CDZDGAAG005KA-MZN.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -14,7 +15,7 @@ const FzConverter* const kFz_IM_CDZDGAAG005KA_MZN[] = {
 };
 const TzConverter* const kTz_IM_CDZDGAAG005KA_MZN[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
 };
 constexpr const char* kModels_IM_CDZDGAAG005KA_MZN[] = { "ZBEK-11" };

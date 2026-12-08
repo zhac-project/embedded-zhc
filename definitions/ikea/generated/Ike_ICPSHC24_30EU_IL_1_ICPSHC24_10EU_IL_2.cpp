@@ -5,6 +5,7 @@
 // z2m-source: ikea.ts #ICPSHC24-30EU-IL-1/ICPSHC24-10EU-IL-2.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ikea/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -14,6 +15,13 @@ constexpr const char* kModels_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2[] = { "TRADF
 
 }  // namespace
 
+// W3-T2: kTzIkeaWhiteLight with this model's z2m m.light() meta / settings (turnsOffAtBrightness1).
+const ::zhc::TzConverter* const kTzIkeaWhiteLight_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
+};
 extern const PreparedDefinition kDef_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2{
     .zigbee_models=kModels_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2, .zigbee_models_count=sizeof(kModels_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2)/sizeof(kModels_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2[0]),
     .manufacturer_name_prefix=nullptr,
@@ -22,7 +30,7 @@ extern const PreparedDefinition kDef_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2{
     .meta=nullptr, .exposes=kExposesIkeaWhiteLight, .exposes_count=kExposesIkeaWhiteLightCount,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFzIkeaWhiteLight, .from_zigbee_count=kFzIkeaWhiteLightCount,
-    .to_zigbee=kTzIkeaWhiteLight, .to_zigbee_count=kTzIkeaWhiteLightCount,
+    .to_zigbee=kTzIkeaWhiteLight_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2, .to_zigbee_count=sizeof(kTzIkeaWhiteLight_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2) / sizeof(kTzIkeaWhiteLight_ICPSHC24_30EU_IL_1_ICPSHC24_10EU_IL_2[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsIkeaLight,
     .bindings_count           = kBindingsIkeaLightCount,

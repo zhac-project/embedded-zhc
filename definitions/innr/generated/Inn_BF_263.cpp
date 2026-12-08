@@ -4,6 +4,7 @@
 // B22 filament bulb dimmable
 // z2m-source: innr.ts #BF 263.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -13,7 +14,7 @@ const FzConverter* const kFz_BF_263[] = {
 };
 const TzConverter* const kTz_BF_263[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
 };
 constexpr const char* kModels_BF_263[] = { "BF 263" };
 

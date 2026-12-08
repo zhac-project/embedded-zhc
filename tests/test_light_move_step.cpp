@@ -459,7 +459,7 @@ void abstain_on_other_keys() {
     // The wildcard move converters do not claim keys that are not theirs: state, brightness
     // and the colour keys reach their own converters, or none.
     CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kOnOff, 0x01, {}));
-    CHECK(frame_is(g.send(def, "brightness", uns(100)), g.buf, kLevel, 0x04, {100, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "brightness", uns(100)), g.buf, kLevel, 0x04, {100, 0x00, 0x00, 0x00, 0x00}));
     CHECK(!g.send(def, "color_temp", uns(300)).ok);
     CHECK(!g.send(def, "hue", uns(100)).ok);
     CHECK(!g.send(def, "brightness_step", uns(10)).ok);          // kTzBrightnessStep not in this def
