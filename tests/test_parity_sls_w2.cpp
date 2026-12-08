@@ -3474,6 +3474,86 @@ void w2_t6_misc() {
           "Yandex button actions");
 }
 
+// ── W2-T6 fix round 1: fingerprints z2m lists that rode on the bare TS0002 / TS0004 ──
+// TS0002_basic (15), `_TZ3000_h1ipgkwn` (3) and SA-4W (1) get their own z2m definitions, with z2m's
+// onOff reporting; their generated copies were neutered stubs that never matched.
+constexpr const char* kTs0002Basic[] = {
+    "_TZ3000_01gpyda5", "_TZ3000_bvrlqyj7", "_TZ3000_7ed9cqgi", "_TZ3000_zmy4lslw", "_TZ3000_ruxexjfz",
+    "_TZ3000_4xfqlgqo", "_TZ3000_hojntt34", "_TZ3000_eei0ubpy", "_TZ3000_qaa59zqd", "_TZ3000_lmlsduws",
+    "_TZ3000_fbjdkph9", "_TZ3000_zbfya6h0", "_TZ3000_hznzbl0x", "_TZ3210_6smingw0", "_TZ3210_jqg2a5yn",
+};
+
+void w2_t6_fix1() {
+    std::printf("W2-T6 fix round 1: TS0002_basic / _TZ3000_h1ipgkwn / SA-4W\n");
+    // tuyaOnOff's per-manufacturer predicates: switchType (all but jqg2a5yn), powerOutageMemory (all but the two
+    // _TZ3210_), onOffCountdown (hznzbl0x and the two _TZ3210_), indicator / backlight (the two _TZ3210_).
+    const Row kRows[] = {
+        {"TS0002", "_TZ3000_qaa59zqd", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS},
+            {"power_outage_memory", SS}, {"switch_type", SS}}},
+        {"TS0002", "_TZ3000_hznzbl0x", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS},
+            {"power_outage_memory", SS}, {"switch_type", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}}},
+        {"TS0002", "_TZ3210_6smingw0", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS}, {"switch_type", SS},
+            {"countdown_l1", SS}, {"countdown_l2", SS}, {"indicator_mode", SS}, {"backlight_mode", SS}}},
+        {"TS0002", "_TZ3210_jqg2a5yn", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS},
+            {"countdown_l2", SS}, {"indicator_mode", SS}, {"backlight_mode", SS}}},
+        {"TS0002", "_TZ3000_h1ipgkwn", "_TZ3000_h1ipgkwn", {{"state_l1", SS}, {"state_l2", SS},
+            {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}}},
+        {"TS0002", "_TZ3000_iwtv2jwo", "_TZ3000_h1ipgkwn", {{"state_l1", SS}, {"state_l2", SS},
+            {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}}},
+        {"TS0004", "_TZ3210_iymfxdis", "SA-4W", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
+            {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS},
+            {"power_on_behavior", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    };
+    check_exposes(kRows);
+    const PreparedDefinition& a = def_for("TS0002", "_TZ3000_qaa59zqd");
+    const PreparedDefinition& c = def_for("TS0002", "_TZ3210_6smingw0");
+    const PreparedDefinition& d = def_for("TS0002", "_TZ3210_jqg2a5yn");
+    check(!has_expose(a, "countdown_l1") && !has_expose(a, "backlight_mode") && !has_expose(c, "power_outage_memory") &&
+              !has_expose(d, "switch_type") && !has_expose(d, "power_outage_memory"),
+          "TS0002_basic per-manufacturer settings");
+    // Every TS0002_basic fingerprint: magic packet, genOnOff bind + reporting.onOff {0, 1 h, 0} on 1 and 2.
+    for (const char* manu : kTs0002Basic) {
+        const PreparedDefinition& b = def_for("TS0002", manu);
+        if (!b.model || std::strcmp(b.model, "TS0002_basic") != 0 || !has_magic_packet(b) ||
+            !onoff_configured(b, 1, 3600, 0) || !onoff_configured(b, 2, 3600, 0)) {
+            std::printf("  %s\n", manu);
+            check(false, "TS0002_basic configure");
+        }
+    }
+    // powerOutageMemory: genOnOff 0x8002 {off, on, restore}, bare (z2m exposes it so).
+    const DispatchResult pom = dispatch(a, 0x0006, 2, Report().u8(0x8002, 0x30, 2).u8(0xD030, 0x30, 0).span());
+    check(r_str(pom, "power_outage_memory", "restore") && !pom.merged.find("power_outage_memory_l2") &&
+              is_write(encode(a, "power_outage_memory", str("on")), 0x0006, 0x8002, 0x30, 1),
+          "TS0002_basic power_outage_memory");
+    check(r_str(dispatch(a, 0xE001, 1, Report().u8(0xD030, 0x30, 1).span()), "switch_type", "state") &&
+              r_bool(dispatch(c, 0x0006, 1, Report().u8(0x5000, 0x30, 1).span()), "backlight_mode", true) &&
+              r_float(dispatch(c, 0x0006, 2, Report().u16(0x4001, 0x21, 30).span()), "countdown_l2") == 30,
+          "TS0002_basic switch_type / backlight_mode / countdown");
+    // _TZ3000_h1ipgkwn: m.deviceEndpoints + m.onOff (power_on_behavior per gang on 0x4003), {0, MAX, 1}, no
+    // tuyaBase (no magic packet).
+    for (const char* manu : {"_TZ3000_h1ipgkwn", "_TZ3000_tas0zemd", "_TZ3000_iwtv2jwo"}) {
+        const PreparedDefinition& h = def_for("TS0002", manu);
+        if (!h.model || std::strcmp(h.model, "_TZ3000_h1ipgkwn") != 0 || h.config_steps_count != 0 ||
+            !onoff_configured(h, 1) || !onoff_configured(h, 2)) {
+            std::printf("  %s\n", manu);
+            check(false, "_TZ3000_h1ipgkwn configure");
+        }
+    }
+    const Chan kPob[] = {{"TS0002", "_TZ3000_tas0zemd", 2, "power_on_behavior_l2"}};
+    check_power_on(kPob);
+    // SA-4W: tuyaOnOff({powerOnBehavior, backlightModeOffOn, indicatorMode, onOffCountdown}), {0, 1 h, 0} on 1-4.
+    const PreparedDefinition& sa = def_for("TS0004", "_TZ3210_iymfxdis");
+    bool sa_cfg = has_magic_packet(sa);
+    for (std::uint8_t ep = 1; ep <= 4; ++ep) sa_cfg = sa_cfg && onoff_configured(sa, ep, 3600, 0);
+    check(sa_cfg, "SA-4W configure");
+    const DispatchResult sr = dispatch(sa, 0x0006, 3, Report().u8(0x8002, 0x30, 0).u8(0x5000, 0x30, 0)
+                                                       .u8(0x8001, 0x30, 1).u16(0x4001, 0x21, 10).span());
+    check(r_str(sr, "power_on_behavior", "off") && r_bool(sr, "backlight_mode", false) &&
+              r_str(sr, "indicator_mode", "off/on") && r_float(sr, "countdown_l3") == 10 &&
+              is_write(encode(sa, "power_on_behavior", str("previous")), 0x0006, 0x8002, 0x30, 2),
+          "SA-4W settings");
+}
+
 }  // namespace
 
 int main() {
@@ -3537,6 +3617,7 @@ int main() {
     w2_t6_tuya();
     w2_t6_configure();
     w2_t6_misc();
+    w2_t6_fix1();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

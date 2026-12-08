@@ -644,6 +644,9 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/ZSM_01.cpp
     definitions/tuya/ZG_301Z_MOTO.cpp
     definitions/tuya/ZG_301Z_xCH.cpp
+    definitions/tuya/TS0002_basic.cpp
+    definitions/tuya/TS0002_h1ipgkwn.cpp
+    definitions/tuya/SA_4W.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp
