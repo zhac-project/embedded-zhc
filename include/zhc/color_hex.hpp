@@ -6,8 +6,12 @@
 //  - xy <-> sRGB: CIE 1931 at Y = 1, sRGB (D65) matrix, negative channels
 //    clamped, the brightest channel scaled to full (in linear light), then the
 //    sRGB curve. z2m and Home Assistant use the Philips Hue wide-gamut matrix
-//    instead; do not "fix" this toward them.
+//    instead; do not "fix" this toward them. (rgb_to_xy_z2m is z2m's own
+//    conversion, for the `color` key's rgb() / hex values; it never feeds the
+//    colour read-back.)
 //  - hue (degrees) / saturation (0..1) <-> sRGB at full value (HSV).
+//  - parse_rgb_func / parse_color: the readable `color` values "rgb(r, g, b)" and
+//    "#rrggbb".
 #pragma once
 
 #include <cmath>
@@ -56,6 +60,48 @@ inline bool parse_hex(const char* s, Rgb& out) {
     return true;
 }
 
+// "rgb(r, g, b)": "rgb" in any case, r g b whole numbers 0..255 (up to three
+// digits), spaces allowed after "(", around "," and before ")", nothing else
+// and nothing after the ")". `out` is left untouched when false. "rgb(0,0,0)"
+// parses: refusing black is the caller's job.
+inline bool parse_rgb_func(const char* s, Rgb& out) {
+    if (!s) return false;
+    auto low = [](char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 32) : c; };
+    if (!(low(s[0]) == 'r' && low(s[1]) == 'g' && low(s[2]) == 'b' && s[3] == '(')) return false;
+    const char* p = s + 4;
+    int v[3];
+    for (int i = 0; i < 3; i++) {
+        while (*p == ' ') p++;
+        int digits = 0, n = 0;
+        for (; *p >= '0' && *p <= '9' && digits < 4; p++, digits++) n = n * 10 + (*p - '0');
+        if (digits == 0 || digits > 3 || n > 255) return false;
+        while (*p == ' ') p++;
+        if (*p != (i < 2 ? ',' : ')')) return false;
+        p++;
+        v[i] = n;
+    }
+    if (*p != '\0') return false;
+    out.r = static_cast<std::uint8_t>(v[0]);
+    out.g = static_cast<std::uint8_t>(v[1]);
+    out.b = static_cast<std::uint8_t>(v[2]);
+    return true;
+}
+
+// A `color` value: "rgb(r, g, b)", "#rrggbb" or "rrggbb" (either case); anything
+// else is refused and `out` is left untouched. Black parses (see above).
+inline bool parse_color(const char* s, Rgb& out) {
+    if (!s) return false;
+    if (s[0] == '#') return parse_hex(s, out);
+    if (parse_rgb_func(s, out)) return true;
+    char hex[8] = {'#'};                    // bare "rrggbb": exactly six characters
+    int n = 0;
+    while (n < 7 && s[n]) n++;
+    if (n != 6) return false;
+    for (int i = 0; i < 6; i++) hex[i + 1] = s[i];
+    hex[7] = '\0';
+    return parse_hex(hex, out);
+}
+
 // Lower-case "#rrggbb" and its terminating NUL.
 inline void format_hex(const Rgb& c, char (&out)[8]) {
     static constexpr char kDigits[] = "0123456789abcdef";
@@ -101,6 +147,29 @@ inline bool rgb_to_xy(const Rgb& c, float& x, float& y) {
     if (!(sum > 0.0f)) return false;
     x = X / sum;
     y = Y / sum;
+    return true;
+}
+
+// sRGB -> CIE xy exactly as z2m converts a `color` write (zigbee-herdsman-
+// converters src/lib/color.ts: ColorRGB.gammaCorrected().toXY().rounded(4)):
+// sRGB curve to linear, then the wide-gamut D65 matrix, x and y rounded half up
+// to 4 decimals. This is the `color` key's conversion; `color_hex` keeps
+// rgb_to_xy above, which pairs with xy_to_rgb for the hub's colour read-back.
+// Double, so the rounding lands where z2m's does. False for black (no
+// chromaticity); `x` and `y` are left untouched then.
+inline bool rgb_to_xy_z2m(const Rgb& c, double& x, double& y) {
+    auto lin = [](std::uint8_t b) {
+        const double v = b / 255.0;
+        return v > 0.04045 ? std::pow((v + 0.055) / (1.0 + 0.055), 2.4) : v / 12.92;
+    };
+    const double r = lin(c.r), g = lin(c.g), b = lin(c.b);
+    const double X = r * 0.664511 + g * 0.154324 + b * 0.162028;
+    const double Y = r * 0.283881 + g * 0.668433 + b * 0.047685;
+    const double Z = r * 0.000088 + g * 0.07231 + b * 0.986039;
+    const double sum = X + Y + Z;
+    if (!(sum > 0.0)) return false;
+    x = std::floor(X / sum * 10000.0 + 0.5) / 10000.0;   // JS Math.round: half up
+    y = std::floor(Y / sum * 10000.0 + 0.5) / 10000.0;
     return true;
 }
 

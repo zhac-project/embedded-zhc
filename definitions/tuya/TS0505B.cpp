@@ -29,7 +29,7 @@
 // Gaps: the 0xF0 tuyaRgbMode switch upstream sends before the first command
 // in a new mode (one frame per key here), the device's own reports do not
 // move the remembered mode / colour (z2m reads its state), and upstream's
-// transtime 0.1 is 0 on the wire as here. color_hs and color_hex take the
+// transtime 0.1 is 0 on the wire as here. color_hs, color_hex and color (rgb() / hex) take the
 // colour path; the other colour keys fall to the generic kTzColor, which also
 // gives the hub's colour card its write access.
 #include <cstdlib>
@@ -267,7 +267,7 @@ bool tz_wz_level(std::string_view, const Value& in, const TzConverter&, const Pr
     return true;
 }
 
-// color_temp (-> white), color_hs / color_hex (-> colour), brightness in colour mode.
+// color_temp (-> white), color_hs / color_hex / color (-> colour), brightness in colour mode.
 bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                   RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
@@ -294,9 +294,12 @@ bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, con
     float h = 0, sat = 0;
     if (key == "color_hs") {
         if (in.type != ValueType::StringRef || !wz_parse_hs(in.str, h, sat)) return false;
-    } else if (key == "color_hex") {
+    } else if (key == "color_hex" || key == "color") {
+        // `color` also takes "rgb(r, g, b)" and a bare "rrggbb" (readable colour values).
         ::zhc::color::Rgb rgb{};
-        if (in.type != ValueType::StringRef || !::zhc::color::parse_hex(in.str, rgb)) return false;
+        if (in.type != ValueType::StringRef) return false;
+        if (!(key == "color" ? ::zhc::color::parse_color(in.str, rgb) : ::zhc::color::parse_hex(in.str, rgb)))
+            return false;
         if (rgb.r == 0 && rgb.g == 0 && rgb.b == 0) return false;   // black has no colour
         ::zhc::color::rgb_to_hs(rgb, h, sat);
         sat *= 100.0f;

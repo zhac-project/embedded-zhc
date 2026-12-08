@@ -3413,6 +3413,9 @@ target_link_libraries(zhc_parity_sls_w1_tests PRIVATE zhc_definitions)
 # Wave 2: multi-endpoint devices (per-channel keys).
 add_executable(zhc_parity_sls_w2_tests tests/test_parity_sls_w2.cpp)
 target_link_libraries(zhc_parity_sls_w2_tests PRIVATE zhc_definitions)
+# Readable colour values: `color` = rgb() / hex, `color_temp` = Kelvin / presets (L1-T1).
+add_executable(zhc_light_color_values_tests tests/test_light_color_values.cpp)
+target_link_libraries(zhc_light_color_values_tests PRIVATE zhc_definitions)
 
 # BTicino (Legrand-family): F20T60A DIN power module was ported with the
 # wrong cluster (seMetering 0x0702 + phantom energy) when z2m's
@@ -3906,6 +3909,7 @@ add_test(NAME zhc_parity_26133_tests        COMMAND zhc_parity_26133_tests)
 add_test(NAME zhc_parity_26139_tests        COMMAND zhc_parity_26139_tests)
 add_test(NAME zhc_parity_sls_w1_tests       COMMAND zhc_parity_sls_w1_tests)
 add_test(NAME zhc_parity_sls_w2_tests       COMMAND zhc_parity_sls_w2_tests)
+add_test(NAME zhc_light_color_values_tests   COMMAND zhc_light_color_values_tests)
 
 # Literal `_count` guard. Three consecutive z2m parity windows shipped a
 # definition whose hardcoded count disagreed with its array — once reading past

@@ -2833,6 +2833,36 @@ bool color_temp_range(const PreparedDefinition& def, std::int32_t& lo, std::int3
     return false;
 }
 
+// A `color_temp` text: Kelvin "2700K" / "2700k" (mireds = round(1 000 000 / K),
+// half up) or one of z2m's presets (tz.light_colortemp: cool 250, neutral 370,
+// warm 454, coolest / warmest = the light's own range). False for anything else,
+// and for a Kelvin value whose mireds would not fit the u16 field (K below 16) or
+// round to 0 (K above 2 000 000). The clamp to the light's range is the caller's.
+bool color_temp_text(const PreparedDefinition& def, const char* s, std::int64_t& mireds) {
+    if (!s) return false;
+    static constexpr struct { const char* name; std::int64_t mireds; } kFixed[] = {
+        {"cool", 250}, {"neutral", 370}, {"warm", 454}};
+    for (const auto& p : kFixed) {
+        if (std::strcmp(s, p.name) == 0) { mireds = p.mireds; return true; }
+    }
+    const bool coolest = std::strcmp(s, "coolest") == 0;
+    if (coolest || std::strcmp(s, "warmest") == 0) {
+        std::int32_t lo = 0, hi = 0;
+        if (!color_temp_range(def, lo, hi)) return false;      // no range declared: nothing to name
+        mireds = coolest ? lo : hi;
+        return true;
+    }
+    std::uint64_t kelvin = 0;
+    int digits = 0;
+    for (; s[digits] >= '0' && s[digits] <= '9'; digits++) {
+        if (digits >= 7) return false;                         // keeps the product far from overflow
+        kelvin = kelvin * 10 + static_cast<std::uint64_t>(s[digits] - '0');
+    }
+    if (digits == 0 || kelvin == 0 || (s[digits] != 'K' && s[digits] != 'k') || s[digits + 1] != '\0') return false;
+    mireds = static_cast<std::int64_t>((2000000u + kelvin) / (2u * kelvin));
+    return mireds >= 1 && mireds <= 0xFFFF;
+}
+
 }  // namespace
 
 std::int32_t color_temp_to_send(const PreparedDefinition& def, const Value& input) {
@@ -2843,6 +2873,8 @@ std::int32_t color_temp_to_send(const PreparedDefinition& def, const Value& inpu
     } else if (input.type == ValueType::Float) {
         if (!(input.f >= 0.0f && input.f < 65535.5f)) return -1;
         mireds = static_cast<std::int64_t>(input.f + 0.5f);
+    } else if (input.type == ValueType::StringRef) {
+        if (!color_temp_text(def, input.str, mireds)) return -1;
     } else {
         return -1;
     }
@@ -2855,7 +2887,8 @@ std::int32_t color_temp_to_send(const PreparedDefinition& def, const Value& inpu
     return static_cast<std::int32_t>(mireds);
 }
 
-// Uint or Float mireds; clamped to the definition's color_temp range when declared.
+// Uint or Float mireds, or a Kelvin / preset text (color_temp_text); clamped to
+// the definition's color_temp range when declared.
 bool tz_color_temp(std::string_view key, const Value& input,
                     const TzConverter&,
                     const PreparedDefinition& def, RuntimeContext& ctx,
@@ -2942,12 +2975,13 @@ bool color_u8_arg(const Value& v, std::uint8_t& out) {
 
 // Claims `color_x` / `color_y` (the other axis from memory, centre when
 // unknown), `color_xy` "x,y" in [0,1], `color_hs` "h,s" (0-360, 0-100),
-// `color_hex` "#rrggbb" (moveToColor, or moveToHueAndSaturation on a
-// hue/saturation-only light; malformed and black are refused) and the single
-// `hue` / `saturation`. Every write also updates the memory, so two axis
-// writes in a row land where the caller meant, and records the command's
-// colour mode (moveToColor xy, the hue/saturation moves hs), which z2m's
-// tz.light_color returns as state.
+// `color_hex` "#rrggbb" and `color` "rgb(r, g, b)" / "#rrggbb" / "rrggbb"
+// (moveToColor, or moveToHueAndSaturation on a hue/saturation-only light;
+// malformed and black are refused; `color` gets z2m's rgb -> xy conversion,
+// `color_hex` the sRGB one) and the single `hue` / `saturation`. Every write
+// also updates the memory, so two axis writes in a row land where the caller
+// meant, and records the command's colour mode (moveToColor xy, the
+// hue/saturation moves hs), which z2m's tz.light_color returns as state.
 bool tz_color(std::string_view key, const Value& input,
                const TzConverter& self,
                const PreparedDefinition& def, RuntimeContext& ctx,
@@ -3024,14 +3058,25 @@ bool tz_color(std::string_view key, const Value& input,
         if (h < 0.0f || h > 360.0f || sat < 0.0f || sat > 100.0f) return false;
         return move_to_hs(h, sat);
     }
-    if (key == "color_hex") {
+    if (key == "color_hex" || key == "color") {
+        // `color` also takes "rgb(r, g, b)" and a bare "rrggbb", and converts to xy as
+        // z2m does (rgb_to_xy_z2m); `color_hex` keeps its "#rrggbb" and its sRGB maths.
+        const bool z2m = key == "color";
         zhc::color::Rgb rgb{};
-        if (input.type != ValueType::StringRef || !zhc::color::parse_hex(input.str, rgb)) return false;
+        if (input.type != ValueType::StringRef) return false;
+        if (!(z2m ? zhc::color::parse_color(input.str, rgb) : zhc::color::parse_hex(input.str, rgb))) return false;
         if (rgb.r == 0 && rgb.g == 0 && rgb.b == 0) return false;   // black has no colour
         if (color_hex_support(def).mode == kColorModes[0]) {        // an HS-only light
             float h = 0, sat = 0;
             zhc::color::rgb_to_hs(rgb, h, sat);
             return move_to_hs(h, sat * 100.0f);
+        }
+        if (z2m) {
+            // z2m utils.mapNumberRange(xy, 0, 1, 0, 65535): round(x * 65535) of the 4-decimal xy.
+            double x = 0, y = 0;
+            if (!zhc::color::rgb_to_xy_z2m(rgb, x, y)) return false;
+            return move_to_color(static_cast<std::uint16_t>(std::floor(x * 65535.0 + 0.5)),
+                                 static_cast<std::uint16_t>(std::floor(y * 65535.0 + 0.5)));
         }
         float x = 0, y = 0;
         if (!zhc::color::rgb_to_xy(rgb, x, y)) return false;
