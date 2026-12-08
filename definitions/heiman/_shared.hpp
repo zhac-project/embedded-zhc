@@ -38,7 +38,7 @@ constexpr std::uint16_t kHeimanMfgCode = 0x120B;
 enum class HeimanSpecificType : std::uint8_t {
     Raw,        // pass through as Int / Uint
     Bool,       // coerce to bool (non-zero = true)
-    BitmapText, // BITMAP16 → semicolon-joined active-bit labels
+    BitmapText, // BITMAP16 → " | "-joined active-bit labels (z2m)
 };
 
 struct HeimanBitmapEntry {

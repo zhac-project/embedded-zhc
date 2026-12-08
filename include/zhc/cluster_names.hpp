@@ -242,6 +242,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xE002, "manuSpecificTuya2"},
     {0xE003, "repenicPrivateE003"},
     {0xFC00, "manuSpecificNikoConfig"},
+    {0xFC00, "manuSpecificSalusIt600"},            // Salus iT600 (Computime code 0x1078)
     {0xFC02, "manuSpecificYokisInput"},
     {0xFC03, "manuSpecificYokisEntryConfigurator"},
     {0xFC04, "manuSpecificYokisSubSystem"},

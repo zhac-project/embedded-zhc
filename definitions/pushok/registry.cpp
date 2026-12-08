@@ -24,6 +24,7 @@ extern const PreparedDefinition kDef_POK014;
 extern const PreparedDefinition kDef_POK015;
 extern const PreparedDefinition kDef_POK019;
 extern const PreparedDefinition kDef_POK021;
+extern const PreparedDefinition kDef_POK018;
 
 const PreparedDefinition* const kPushokRegistry[] = {
     &kDef_POK001,
@@ -44,6 +45,7 @@ const PreparedDefinition* const kPushokRegistry[] = {
     &kDef_POK015,
     &kDef_POK019,
     &kDef_POK021,
+    &kDef_POK018,
 };
 const std::size_t kPushokRegistryCount = sizeof(kPushokRegistry) / sizeof(kPushokRegistry[0]);
 

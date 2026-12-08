@@ -21,8 +21,8 @@ namespace zhc::heiman {
 // matching keys into `out`.
 //
 // Bitmap16 attrs (sensorFaultState, deviceMuteState) are translated
-// into a semicolon-joined list of active-bit labels — matching the
-// joinedFaults / joinedMutes string z2m publishes.
+// into a " | "-joined list of active-bit labels — the fault_state /
+// muted string z2m publishes.
 
 namespace {
 
@@ -51,9 +51,10 @@ bool emit_bitmap_text(const HeimanSpecificEntry& e,
         const auto& b = e.bitmap_table[i];
         if (b.bit > 15) continue;
         if ((bits & (1ull << b.bit)) == 0) continue;
-        const std::size_t need = std::strlen(b.label) + (off ? 1 : 0);
+        // z2m joins the active labels with " | " (heimanClusterSensorFaultState / DeviceMuteState).
+        const std::size_t need = std::strlen(b.label) + (off ? 3 : 0);
         if (off + need + 1 >= kScratchLen) break;
-        if (off) scratch[off++] = ';';
+        if (off) { std::memcpy(scratch + off, " | ", 3); off += 3; }
         std::memcpy(scratch + off, b.label, std::strlen(b.label));
         off += std::strlen(b.label);
     }
@@ -133,6 +134,10 @@ constexpr HeimanBitmapEntry kFaultStateBits[] = {
 constexpr HeimanBitmapEntry kMuteStateBits[] = {
     {0, "muted"},
     {1, "alarm_muted"},
+    {2, "fault_muted"},
+    {3, "low_battery_muted"},
+    {4, "endoflife_muted"},
+    {5, "warning_muted"},
 };
 
 constexpr HeimanSpecificEntry kSmokeEntries[] = {

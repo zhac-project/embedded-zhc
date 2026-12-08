@@ -16,6 +16,8 @@ extern const PreparedDefinition kDef_PS600;
 extern const PreparedDefinition kDef_SW600;
 extern const PreparedDefinition kDef_WLS600;
 extern const PreparedDefinition kDef_RE600;
+extern const PreparedDefinition kDef_SQ610RFNH;
+extern const PreparedDefinition kDef_SQ610NH;
 
 const PreparedDefinition* const kSalusControlsRegistry[] = {
     &kDef_FC600,
@@ -28,6 +30,8 @@ const PreparedDefinition* const kSalusControlsRegistry[] = {
     &kDef_SW600,
     &kDef_WLS600,
     &kDef_RE600,
+    &kDef_SQ610RFNH,
+    &kDef_SQ610NH,
 };
 const std::size_t kSalusControlsRegistryCount = sizeof(kSalusControlsRegistry) / sizeof(kSalusControlsRegistry[0]);
 

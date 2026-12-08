@@ -27,8 +27,8 @@ namespace zhc::tuya {
 
 // TuyaDpMapEntry::flags bit for dp::text (encode side in tz_tuya_datapoints).
 inline constexpr std::uint16_t kTuyaDpFlagText = 0x400;
-// Longest text a write sends (ZCL frames stay well inside one APS payload).
-inline constexpr std::uint8_t kTuyaTextMax = 64;
+// Longest text a write sends: the hub builds a write in a 64-byte frame, 9 bytes of it the setData header.
+inline constexpr std::uint8_t kTuyaTextMax = 55;
 
 bool tuya_dp_expand_round_scaled(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);

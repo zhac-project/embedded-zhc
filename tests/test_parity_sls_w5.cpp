@@ -227,7 +227,7 @@ bool is_write(const Encoded& e, std::uint16_t cluster, std::uint16_t attr, std::
     return e.frame[3 + o] == (attr & 0xFF) && e.frame[4 + o] == (attr >> 8) && e.frame[5 + o] == type && got == v;
 }
 // A cluster-specific command frame [fc tsn cmd payload…] from a to_zigbee converter.
-[[maybe_unused]] bool is_cmd(const Encoded& e, std::uint16_t cluster, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload) {
+bool is_cmd(const Encoded& e, std::uint16_t cluster, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload) {
     if (!e.ok || e.cluster != cluster || e.frame.size() != 3 + payload.size() || e.frame[2] != cmd) return false;
     return std::equal(payload.begin(), payload.end(), e.frame.begin() + 3);
 }
@@ -854,6 +854,114 @@ void w5_t1_batch_c() {
     check(em.reports_count == 7 && em.config_steps_count == 5, "S4EM-002CXCEU configure");
 }
 
+// Batch D: MultIR, PushOk, Salus, Heiman.
+#define HEIMAN_COMMON {"fault_state", S}, {"muted", S}, {"trigger_selftest", W}, {"temporary_mute", SS}, \
+    {"heartbeat_indicator", SS}, {"interconnectable", S}
+const Row kRowsT1d[] = {
+    {"MIR-SR100", "x", "MIR-SR100", {{"warning", W}, {"state", SS}, {"alarm", S}, {"tamper", S}}},
+    {"POK018", "x", "POK018", {{"status", S}, {"num_tracks", S}, {"track", W}, {"battery", S}, {"voltage", S}}},
+    {"SQ610RFNH", "x", "SQ610RFNH", {{"current_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", S},
+        {"running_state", S}, {"humidity", S}, {"battery", S}, {"child_lock", SS}}},
+    {"SQ610NH", "x", "SQ610NH", {{"current_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", S},
+        {"running_state", S}, {"humidity", S}, {"child_lock", SS}}},
+    {"S1-M", "HEIMAN", "S1-M", {{"battery", S}, {"temperature", S}, {"humidity", S}, {"smoke", S}, {"battery_low", S},
+        {"test", S}, {"alarm_state", S}, HEIMAN_COMMON, {"smoke_level", S}, {"smoke_unit", S},
+        {"chamber_contamination", S}, {"link_available", S}, {"siren_for_automation_only", SS},
+        {"shielding_sensor_detection", SS}, {"temperature_offset", SS}, {"humidity_offset", SS},
+        {"reported_packages", S}, {"rejoin_count", S}, {"reboot_count", S}}},
+    {"C1-M", "HEIMAN", "C1-M", {{"battery", S}, {"temperature", S}, {"carbon_monoxide", S}, {"battery_low", S},
+        {"test", S}, {"co", S}, {"endoflife", S}, {"alarm_state", S}, {"preheating", S}, HEIMAN_COMMON,
+        {"siren_for_automation_only", SS}, {"temperature_offset", SS}, {"link_available", S},
+        {"reported_packages", S}, {"rejoin_count", S}, {"reboot_count", S}}},
+};
+
+void w5_t1_batch_d() {
+    std::printf("W5-T1 batch D\n");
+    check_rows(kRowsT1d);
+
+    // MultIR MIR-SR100: startWarning with its own defaults, alarm + tamper.
+    const PreparedDefinition& sr = def_for("MIR-SR100", "x");
+    check(is_cmd(encode(sr, "warning", flag(true)), 0x0502, 0x00, {0x31, 10, 0, 0, 2}) &&
+          is_cmd(encode(sr, "warning", str("burglar,high,ON,60,5")), 0x0502, 0x00, {0x16, 60, 0, 50, 2}) &&
+          is_cmd(encode(sr, "warning", flag(false)), 0x0502, 0x00, {0x01, 0, 0, 0, 2}) &&
+          is_cmd(encode(sr, "warning", num(30)), 0x0502, 0x00, {0x31, 30, 0, 0, 2}) &&
+          !encode(sr, "warning", str("loud")).ok, "MIR-SR100 warning");
+    const DispatchResult sa = dispatch(sr, 0x0500, 1, {0x09, 0x01, 0x00, 0x05, 0x00, 0x00, 0x01, 0x00, 0x00});
+    check(r_bool(sa, "alarm", true) && r_bool(sa, "tamper", true), "MIR-SR100 alarm / tamper");
+    check(configure_is(sr, {{0, 0x0006}}, {{0, 0x0006, 0x0000, 0x10, 0, 65000, 1}}), "MIR-SR100 configure");
+
+    // PushOk POK018: status / track count, track write.
+    const PreparedDefinition& mp = def_for("POK018", "x");
+    check(r_str(dispatch(mp, 0x0012, 1, Report().raw(0x0055, 0x21, {2, 0}).span()), "status", "playing") &&
+          r_float(dispatch(mp, 0x0014, 1, Report().raw(0x0055, 0x21, {17, 0}).span()), "num_tracks") == 17,
+          "POK018 status / num_tracks");
+    check(is_cmd(encode(mp, "track", num(5)), 0x0006, 0x42, {0x00, 5, 0, 7, 0}) &&
+          is_cmd(encode(mp, "track", num(300)), 0x0006, 0x42, {0x00, 255, 0, 7, 0}) &&
+          is_cmd(encode(mp, "track", real(2.6f)), 0x0006, 0x42, {0x00, 3, 0, 7, 0}), "POK018 track write");
+    check(configure_is(mp, {}, {}) && mp.config_steps_count == 2, "POK018 configure (reads only)");
+
+    // Salus SQ610RFNH: an iT600 status record.
+    const PreparedDefinition& sq = def_for("SQ610RFNH", "x");
+    std::vector<std::uint8_t> rec(50, 0);
+    rec[0] = 0x71; rec[3] = 2; rec[4] = 0x21; rec[5] = 0x45; rec[9] = 0x20; rec[10] = 0x50; rec[15] = 3; rec[17] = 1;
+    rec[23] = 1; rec[24] = 0x48; rec[49] = 3;
+    std::vector<std::uint8_t> fr{0x1D, 0x78, 0x10, 0x05, 0x31};
+    fr.insert(fr.end(), rec.begin(), rec.end());
+    const DispatchResult sv = dispatch(sq, 0xFC00, 9, std::span<const std::uint8_t>(fr.data(), fr.size()));
+    check(approx(r_float(sv, "local_temperature"), 21.45f) && approx(r_float(sv, "current_heating_setpoint"), 20.5f) &&
+          r_str(sv, "system_mode", "cool") && r_str(sv, "running_state", "heat") && r_bool(sv, "child_lock", true) &&
+          r_float(sv, "humidity") == 48 && r_float(sv, "battery") == 50, "SQ610RFNH status record");
+    fr[5 + 4] = 0x12; fr[5 + 5] = 0x34; fr[5 + 3] = 7; fr[5 + 49] = 9;
+    const DispatchResult sp = dispatch(sq, 0xFC00, 9, std::span<const std::uint8_t>(fr.data(), fr.size()));
+    check(!r_has(sp, "local_temperature") && r_str(sp, "system_mode", "off") && !r_has(sp, "battery"),
+          "SQ610RFNH placeholder 12.34 / off / no battery for index 9");
+    fr[5 + 49] = 3;
+    check(!r_has(dispatch(def_for("SQ610NH", "x"), 0xFC00, 9, std::span<const std::uint8_t>(fr.data(), fr.size())),
+                 "battery"), "SQ610NH publishes no battery");
+    const Encoded wl = encode(sq, "child_lock", str("LOCK"));
+    check(wl.ok && wl.cluster == 0xFC00 && wl.frame.size() == 9 + 13 && wl.frame[0] == 0x1D && wl.frame[1] == 0x78 &&
+          wl.frame[2] == 0x10 && wl.frame[4] == 0x32 && wl.frame[6] == 'B' && wl.frame[7] == '0' && wl.frame[8] == '3' &&
+          wl.frame[11] == 0x41, "SQ610RFNH child_lock write");
+    const Encoded ws = encode(sq, "current_heating_setpoint", real(21.5f));
+    check(ws.ok && ws.frame.size() == 10 && ws.frame[6] == 'B' && ws.frame[7] == '3' && ws.frame[8] == '4' &&
+          ws.frame[9] == 43 + 0x20, "SQ610RFNH setpoint write (heat)");
+    check(!encode(sq, "system_mode", str("off")).ok, "SQ610RFNH system_mode write deferred");
+
+    // Heiman S1-M / C1-M.
+    const PreparedDefinition& s1 = def_for("S1-M", "HEIMAN");
+    const DispatchResult hs = dispatch(s1, 0xFC90, 1, Report(0x120B).u16(0x0002, 0x21, 0x0005).u16(0x0009, 0x19, 0x0022)
+        .u8(0x0016, 0x20, 150).u8(0x0018, 0x20, 1).u8(0x0017, 0x20, 2).u8(0x1007, 0x20, 3).u8(0x0012, 0x30, 1)
+        .u16(0x100D, 0x29, 0xFF9C).u16(0x0019, 0x21, 7).u8(0x0013, 0x30, 2).u8(0x0008, 0x20, 1).span());
+    check(r_str(hs, "fault_state", "fault | short_circuit_fault") && r_str(hs, "muted", "alarm_muted | warning_muted") &&
+          approx(r_float(hs, "smoke_level"), 1.5f) && r_str(hs, "smoke_unit", "%ft OBS") &&
+          r_str(hs, "chamber_contamination", "medium_contamination") && r_str(hs, "link_available", "gas_active") &&
+          r_bool(hs, "interconnectable", true) && r_str(hs, "siren_for_automation_only", "smoke_siren") &&
+          approx(r_float(hs, "temperature_offset"), -1.0f) && r_float(hs, "reboot_count") == 7 &&
+          r_str(hs, "alarm_state", "alarmed") && r_bool(hs, "temporary_mute", true), "S1-M heimanClusterSpecial");
+    const DispatchResult hz = dispatch(s1, 0x0500, 1, {0x09, 0x01, 0x00, 0x09, 0x01, 0x00, 0x01, 0x00, 0x00});
+    check(r_bool(hz, "smoke", true) && r_bool(hz, "battery_low", true) && r_bool(hz, "test", true), "S1-M smoke zone");
+    check(is_write(encode(s1, "temperature_offset", real(1.5f)), 0xFC90, 0x100D, 0x29, 150, 0x120B) &&
+          is_write(encode(s1, "siren_for_automation_only", str("co_siren")), 0xFC90, 0x0012, 0x30, 2, 0x120B) &&
+          is_write(encode(s1, "shielding_sensor_detection", num(10)), 0xFC90, 0x002D, 0x21, 10, 0x120B) &&
+          is_write(encode(s1, "temporary_mute", flag(true)), 0xFC90, 0x0008, 0x20, 1, 0x120B) &&
+          is_cmd(encode(s1, "trigger_selftest", str("test")), 0x0500, 0x02, {0x01, 0x01}), "S1-M writes");
+    check(configure_is(s1, {{1, 0x0001}, {1, 0xFC90}, {0, 0x0402}, {0, 0x0405}},
+                       {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 10}, {0, 0x0402, 0x0000, 0x29, 10, 3600, 200},
+                        {0, 0x0405, 0x0000, 0x21, 10, 3600, 500}}), "S1-M configure");
+    const PreparedDefinition& c1 = def_for("C1-M", "HEIMAN");
+    check(approx(r_float(dispatch(c1, 0x040C, 1, Report().raw(0x0000, 0x39, {0xAC, 0xC5, 0x27, 0x37}).span()), "co"),
+                 10.0f, 0.01f), "C1-M co ppm");
+    const DispatchResult cs = dispatch(c1, 0xFC90, 1, Report(0x120B).u8(0x0006, 0x30, 1).u8(0x0000, 0x30, 1)
+        .u8(0x0013, 0x30, 2).span());
+    check(r_str(cs, "endoflife", "expires_soon") && r_str(cs, "preheating", "preheating") &&
+          r_str(cs, "alarm_state", "warning_alarm"), "C1-M heimanClusterSpecial");
+    check(r_bool(dispatch(c1, 0x0500, 1, {0x09, 0x01, 0x00, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00}), "carbon_monoxide", true),
+          "C1-M carbon_monoxide");
+    check(configure_is(c1, {{1, 0x0001}, {1, 0xFC90}, {0, 0x0402}, {0, 0x040C}},
+                       {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 10}, {0, 0x0402, 0x0000, 0x29, 10, 3600, 100},
+                        {0, 0x040C, 0x0000, 0x39, 1, 14400, 0x3727C5ACu}}), "C1-M configure");
+}
+
 }  // namespace
 
 int main() {
@@ -863,6 +971,7 @@ int main() {
     w5_t1_batch_a();
     w5_t1_batch_b();
     w5_t1_batch_c();
+    w5_t1_batch_d();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;
