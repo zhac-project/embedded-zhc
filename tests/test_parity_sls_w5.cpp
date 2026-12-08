@@ -2972,6 +2972,105 @@ void w5_t3_batch_b() {
           sent("fixed_window_sash", str("Down"), 112, 0x02, {0, 0, 0, 0}),
           "EPJ-ZB writes with sendData, lookups as value datapoints, slow_mode as enum");
 }
+
+// Batch C: Tuya TS0601 ids (old _TYST11_ module ids, legacy prefixes, z2m zigbeeModels of TS0601 definitions) and
+// WHD02, ported here: its 22 TS0001 / TS000F ids sat on the generic TS0001 / TS000F definitions and its own
+// generated stub (Gen__TZ3000_hktqahrq) could never match.
+const Lands kLandsT3c[] = {
+    {"TS0601", "_TZE204_hewlydpz", "TS0601", "_TZE204_7ytnacie"},  // TS0601_4gang_7ytnacie
+    {"TS0601", "_TZE284_ksz749x8", "TS0601", "_TZE204_ksz749x8"},  // TS0601_temperature_humidity_sensor_2
+    {"TS0601", "_TZE28C1000000_chbyv06x", "TS0601", "_TZE284_chbyv06x"},  // = TS0601_gas_sensor_2
+    {"TS0601", "_TZE2841000000_nhgdf6qr", "TS0601", "_TZE284_nhgdf6qr"},  // = TS0601_soil_3
+    {"TS0601", "_TZE2841000000_tgrzpqf4", "TS0601", "_TZE284_tgrzpqf4"},  // = TS0601_soil_3
+    {"TS0601", "_TZE2841000000_nt4pquef", "TS0601", "_TZE284_nt4pquef"},  // = SGS02Z
+    {"TS0601", "_TZE200_itp8dt7f", "TS0601", "_TZE200_ip2akl4w"},  // TS0601_dimmer_1_gang_1
+    {"TS0601", "_TZE28C1000000_68utemio", "TS0601", "_TZE284_68utemio"},  // = TS0601_dimmer_1_gang_1
+    {"isltm67", "_TYST11_pisltm67", "TS0601", "_TZE200_pisltm67"},  // S-LUX-ZB
+    {"qnazj70", nullptr, "TS0601", "_TZE200_js3mgbjb"},  // TS0601_switch
+    {"kjintbl", nullptr, "TS0601", "_TZE200_js3mgbjb"},  // TS0601_switch
+    {"TS0601", "_TZE28C1000000_lbhh5o6z", "TS0601", "_TZE284_lbhh5o6z"},  // = TS0601_switch_4_gang_1
+    {"TS0601", "_TZE28C1000000_gxbdnfrh", "TS0601", "_TZE204_gxbdnfrh"},  // = TS0601_switch_6_gang
+    {"owvfni3", nullptr, "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"u1rkty3", nullptr, "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"aabybja", nullptr, "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"mcdj3aq", nullptr, "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"TS0601", "_TZE28C1000000_vvvtcehj", "TS0601", "_TZE204_vvvtcehj"},  // = TS0601_cover_1
+    {"TS0601", "_TZE200_m6lwazh9", "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"TS0601", "_TZE200_swlgvdlh", "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"TS0601", "_TZE200_2jwrgrro", "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"zo2pocs", "_TYST11_fzo2pocs", "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"dank5zs", "_TYST11_udank5zs", "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"TS0601", "_TZE28C1000000_alh14edn", "TS0601", "_TZE204_r0jdjrvi"},  // TS0601_cover_8
+    {"TS0601", "_TZE28C1000000_twybxdzl", "TS0601", "_TZE284_twybxdzl"},  // = ZF24
+    {"TS0601", "_TZE28C1000000_hgeqeyuv", "TS0601", "_TZE284_hgeqeyuv"},  // = ZF24
+    {"TS0601", "_TZE28C1000000_pzm3wab5", "TS0601", "_TZE284_pzm3wab5"},  // = ZF24
+    {"TS0601", "_TZE2841000000_2gi1hy8s", "TS0601", "_TZE284_2gi1hy8s"},  // = MB60L-ZG-ZT-TY
+    {"kud7u2l", nullptr, "TS0601", "_TZE200_ckud7u2l"},  // TS0601_thermostat
+    {"TS0601", "_TZE284_n73badib", "TS0601", "_TZE200_nw1r9hp6"},  // TS0601_cover_3
+    {"TS0601", "_TZE2841000000_hodyryli", "TS0601", "_TZE284_hodyryli"},  // = ZT08
+    {"v90ladg", "_TYST11_wv90ladg", "TS0601", "_TZE200_wv90ladg"},  // HT-08
+    {"dpplnsn", "_TYST11_2dpplnsn", "TS0601", "_TZE200_2dpplnsn"},  // HT-10
+    {"TS0601", "_TZE2841000000_rccxox8p", "TS0601", "_TZE284_rccxox8p"},  // = PA-44Z
+    {"TS0601", "_TZE284_qvzsq3s2", "TS0601", "_TZE200_m9skfctm"},  // PA-44Z
+    {"5p1vj8r", nullptr, "TS0601", "_TZE200_t5p1vj8r"},  // TS0601_smoke_4
+    {"TS0601", "_TZE284_aoah6bv8", "TS0601", "_TZE284_6ycgarab"},  // TS0601_smoke_co
+    {"TS0601", "_TZE2841000000_6ycgarab", "TS0601", "_TZE284_6ycgarab"},  // = TS0601_smoke_co
+    {"TS0601", "_TZE28C1000000_cjbofhxw", "TS0601", "_TZE284_cjbofhxw"},  // = PJ-MGW1203
+    {"TS0601", "_TZE28C1000000_cvub6xbb", "TS0601", "_TZE284_cvub6xbb"},  // = TGM50-ZB
+    {"TS0601", "_TZE28C1000000_fwondbzy", "TS0601", "_TZE200_ikvncluo"},  // = TS0601_smart_human_presence_sensor_1
+    {"TS0601", "_TZE200_osmxri8y", "TS0601", "_TZE200_zyrdrmno"},  // ZB-Sm
+    {"?B", "_TZE200_f1pvdgoh", "TS0601", "_TZE200_f1pvdgoh"},  // TS0601_pir
+    {"TS0601", "_TZE2841000000_bw4ayyeh", "TS0601", "_TZE284_bw4ayyeh"},  // = ZD24_Presence_Sensor
+    {"TS0601", "_TZE28C1000000_z5jz7wpo", "TS0601", "_TZE200_r32ctezx"},  // TS0601_fan_switch
+    {"TS0601", "_TZE28C1000000_ac0fhfiq", "TS0601", "_TZE284_ac0fhfiq"},  // = TS0601_bidirectional_energy meter
+    {"TS0601", "TZE204_7sjncirf", "TS0601", "_TZE200_7sjncirf"},  // TS0601_switch_10
+    {"TS0601", "_TZE284_nvodulvi", "TS0601", "_TZE200_nvodulvi"},  // M9-zigbee-SL
+    {"TS0601", "_TZE28C1000000_81yrt3lo", "TS0601", "_TZE284_81yrt3lo"},  // = PJ-1203A
+    {"TS0601", "_TZE2841000000_zm8zpwas", "TS0601", "_TZE284_zm8zpwas"},  // = ZPV-01
+    {"TS0601", "_TZE284_kv1nvirl", "TS0601", "_TZE284_q22avxbv"},  // TOQCB2-80
+    {"TS0601", "_TZE2841000000_kyyu8rbj", "TS0601", "_TZE284_kyyu8rbj"},  // = ME201WZ
+    {"TS0601", "_TZE2841000000_8se38w3c", "TS0601", "_TZE284_8se38w3c"},  // = TZ-ZT01_GA4
+    {"TS0601", "_TZE2841000000_hdml1aav", "TS0601", "_TZE284_hdml1aav"},  // = ZS-300TF
+};
+constexpr const char* kWhd02Ts0001[] = {
+    "_TZ3000_hktqahrq", "_TZ3000_q6a3tepg", "_TZ3000_skueekg3", "_TZ3000_npzfdcof", "_TZ3000_5ng23zjs",
+    "_TZ3000_rmjr4ufz", "_TZ3000_v7gnj3ad", "_TZ3000_3a9beq8a", "_TZ3000_ark8nv4y", "_TZ3000_mx3vgyea",
+    "_TZ3000_fdxihpp7", "_TZ3000_qsp2pwtf", "_TZ3000_kycczpw8", "_TZ3000_46t1rvdu", "_TZ3000_bhcpnvud",
+    "_TZ3000_i9oy2rdq" };
+constexpr const char* kWhd02Ts000f[] = {
+    "_TZ3000_hktqahrq", "_TZ3000_m9af2l6g", "_TZ3000_mx3vgyea", "_TZ3000_skueekg3", "_TZ3000_dlhhrhs8",
+    "_TZ3000_fdxihpp7" };
+constexpr std::initializer_list<Ex> kExWhd02 = {{"state", SS}, {"countdown", SS}, {"power_on_behavior", SS},
+                                                {"switch_type", SS}};
+const Row kRowsT3c[] = {
+    {"AY301Z", "AOYAN", "WHD02", kExWhd02},
+    {"AY301Z", "Tuya", "WHD02", kExWhd02},
+};
+void w5_t3_batch_c() {
+    std::printf("W5-T3 batch C\n");
+    check_lands(kLandsT3c);
+    check_rows(kRowsT3c);
+    bool all = true;
+    for (const char* m : kWhd02Ts0001) all &= resolves("TS0001", m, "WHD02");
+    for (const char* m : kWhd02Ts000f) all &= resolves("TS000F", m, "WHD02");
+    check(all, "WHD02: z2m's 22 TS0001 / TS000F ids (moved off the generic TS0001 / TS000F)");
+    check(resolves("TS0001", "_TZ3000_zzzzzzzz", "TS0001") && resolves("TS000F", "_TZ3000_zzzzzzzz", "TS000F"),
+          "the generic TS0001 / TS000F keep the rest");
+    const PreparedDefinition& w = def_for("TS0001", "_TZ3000_hktqahrq");
+    check(has_magic_packet(w) && configure_is(w, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}),
+          "WHD02 configure: magic packet, bind genOnOff, reporting.onOff");
+    check(r_bool(dispatch(w, 0x0006, 1, Report().u8(0x0000, 0x10, 1).span()), "state", true), "WHD02 state");
+    check(approx(r_float(dispatch(w, 0x0006, 1, Report().u16(0x4001, 0x21, 30).span()), "countdown"), 30),
+          "WHD02 countdown (onTime)");
+    check(r_str(dispatch(w, 0x0006, 1, Report().u8(0x8002, 0x30, 2).span()), "power_on_behavior", "previous"),
+          "WHD02 power_on_behavior (0x8002)");
+    check(r_str(dispatch(w, 0xE001, 1, Report().u8(0xD030, 0x30, 2).span()), "switch_type", "momentary"),
+          "WHD02 switch_type (0xE001 0xD030)");
+    const Encoded cd = encode(w, "countdown", num(60));
+    check(cd.ok && cd.cluster == 0x0006 && cd.frame.size() >= 6 && cd.frame[2] == 0x42 && cd.frame[4] == 60 &&
+          cd.frame[5] == 0, "WHD02 countdown -> onWithTimedOff 60");
+    check(is_write(encode(w, "switch_type", str("state")), 0xE001, 0xD030, 0x30, 1), "WHD02 switch_type write");
+}
 }  // namespace
 
 int main() {
@@ -3004,6 +3103,7 @@ int main() {
     // W5-T3: 191 ids of 126 definitions recognised in part.
     w5_t3_batch_a();
     w5_t3_batch_b();
+    w5_t3_batch_c();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

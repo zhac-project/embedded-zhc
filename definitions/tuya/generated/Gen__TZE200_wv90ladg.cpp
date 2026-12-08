@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #HT-08
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_wv90ladg).
 // Placeholder — fill in DP map + swap to factory::TuyaOnOff when porting.
 #include "definitions/_generic/_shared.hpp"
@@ -31,6 +32,7 @@ constexpr Expose kExp_min_TS0601__TZE200_wv90ladg_Gen__TZE200_wv90ladg[] = {
 };
 constexpr BindingSpec kBind_min_TS0601__TZE200_wv90ladg_Gen__TZE200_wv90ladg[] = { { 1, 0x0001 }, { 1, 0x0006 } };
 }  // namespace
+constexpr FingerprintPair kFp_Gen__TZE200_wv90ladg[] = { {"v90ladg", "_TYST11_wv90ladg"} };
 extern const PreparedDefinition kDefGen__TZE200_wv90ladg{
     .zigbee_models=kMGen__TZE200_wv90ladg,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -42,5 +44,6 @@ extern const PreparedDefinition kDefGen__TZE200_wv90ladg{
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_Gen__TZE200_wv90ladg, .fingerprints_count=sizeof(kFp_Gen__TZE200_wv90ladg)/sizeof(kFp_Gen__TZE200_wv90ladg[0]),
 };
 }

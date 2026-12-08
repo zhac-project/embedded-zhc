@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_cover_3
 // Tier 2: _TZE200_nw1r9hp6 curtain motor, Zemismart ZM85EL-2Z (z2m TS0601_cover_3).
 //
 // z2m has listed this fingerprint as TS0601_cover_3 since 2023-06-03
@@ -73,7 +74,7 @@ constexpr TzConverter kTzDp__TZE200_nw1r9hp6{
 };
 const TzConverter* const kTz__TZE200_nw1r9hp6[] = { &kTzDp__TZE200_nw1r9hp6 };
 constexpr const char* kM__TZE200_nw1r9hp6[] = { "TS0601" };
-constexpr const char* kN__TZE200_nw1r9hp6[] = { "_TZE200_nw1r9hp6" };
+constexpr const char* kN__TZE200_nw1r9hp6[] = { "_TZE200_nw1r9hp6", "_TZE284_n73badib" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE200_nw1r9hp6_1[] = {"OPEN", "CLOSE", "STOP"};
 constexpr const char* kAutoOpts__TZE200_nw1r9hp6_3[] = {"forward", "back"};
@@ -97,7 +98,7 @@ constexpr WhiteLabel kWhiteLabels_TZE200_nw1r9hp6[] = {
 extern const PreparedDefinition kDefTZE200_nw1r9hp6{
     .zigbee_models=kM__TZE200_nw1r9hp6,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE200_nw1r9hp6,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE200_nw1r9hp6,.manufacturer_names_count=sizeof(kN__TZE200_nw1r9hp6)/sizeof(kN__TZE200_nw1r9hp6[0]),
     .model="TS0601_cover_3",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_nw1r9hp6,.exposes_count=sizeof(kAutoExposes__TZE200_nw1r9hp6)/sizeof(kAutoExposes__TZE200_nw1r9hp6[0]),
     .white_labels=kWhiteLabels_TZE200_nw1r9hp6, .white_labels_count=sizeof(kWhiteLabels_TZE200_nw1r9hp6)/sizeof(kWhiteLabels_TZE200_nw1r9hp6[0]),

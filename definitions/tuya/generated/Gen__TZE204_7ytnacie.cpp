@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_4gang_7ytnacie
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_7ytnacie).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -88,7 +89,7 @@ constexpr TzConverter kTzDp__TZE204_7ytnacie{
 };
 const TzConverter* const kTz__TZE204_7ytnacie[] = { &kTzDp__TZE204_7ytnacie };
 constexpr const char* kM__TZE204_7ytnacie[] = { "TS0601" };
-constexpr const char* kN__TZE204_7ytnacie[] = { "_TZE204_7ytnacie" };
+constexpr const char* kN__TZE204_7ytnacie[] = { "_TZE204_7ytnacie", "_TZE204_hewlydpz" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE204_7ytnacie_7[] = {"off", "on_off_status", "switch_position"};
 constexpr const char* kAutoOpts__TZE204_7ytnacie_8[] = {"off", "previous", "on"};
@@ -117,7 +118,7 @@ constexpr Expose kAutoExposes__TZE204_7ytnacie[] = {
 extern const PreparedDefinition kDefGen__TZE204_7ytnacie{
     .zigbee_models=kM__TZE204_7ytnacie,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE204_7ytnacie,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE204_7ytnacie,.manufacturer_names_count=sizeof(kN__TZE204_7ytnacie)/sizeof(kN__TZE204_7ytnacie[0]),
     .model="TS0601__TZE204_7ytnacie",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_7ytnacie,.exposes_count=sizeof(kAutoExposes__TZE204_7ytnacie)/sizeof(kAutoExposes__TZE204_7ytnacie[0]),
     .white_labels=nullptr,.white_labels_count=0,

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_temperature_humidity_sensor_2
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_ksz749x8).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -51,7 +52,7 @@ constexpr TzConverter kTzDp__TZE204_ksz749x8{
 };
 const TzConverter* const kTz__TZE204_ksz749x8[] = { &kTzDp__TZE204_ksz749x8 };
 constexpr const char* kM__TZE204_ksz749x8[] = { "TS0601" };
-constexpr const char* kN__TZE204_ksz749x8[] = { "_TZE204_ksz749x8" };
+constexpr const char* kN__TZE204_ksz749x8[] = { "_TZE204_ksz749x8", "_TZE284_ksz749x8" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE204_ksz749x8_2[] = {"low", "medium", "high"};
 constexpr const char* kAutoOpts__TZE204_ksz749x8_3[] = {"celsius", "fahrenheit"};
@@ -75,7 +76,7 @@ constexpr WhiteLabel kWhiteLabels_Gen_TZE204_ksz749x8[] = {
 extern const PreparedDefinition kDefGen__TZE204_ksz749x8{
     .zigbee_models=kM__TZE204_ksz749x8,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE204_ksz749x8,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE204_ksz749x8,.manufacturer_names_count=sizeof(kN__TZE204_ksz749x8)/sizeof(kN__TZE204_ksz749x8[0]),
     .model="TS0601__TZE204_ksz749x8",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_ksz749x8,.exposes_count=sizeof(kAutoExposes__TZE204_ksz749x8)/sizeof(kAutoExposes__TZE204_ksz749x8[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_ksz749x8, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_ksz749x8)/sizeof(kWhiteLabels_Gen_TZE204_ksz749x8[0]),

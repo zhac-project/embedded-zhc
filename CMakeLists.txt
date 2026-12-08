@@ -54,6 +54,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/ZBN_DJ_63.cpp
     definitions/tuya/MG_DIM02Z.cpp
     definitions/tuya/TS0001_bzzgvet0.cpp
+    definitions/tuya/WHD02.cpp
     definitions/tuya/TS0301_cover_1.cpp
     definitions/tuya/TS0601_6gang_switch_2.cpp
     definitions/tuya/TS0601_co2_th.cpp

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_fan_switch
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_r32ctezx).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -53,7 +54,7 @@ constexpr TzConverter kTzDp__TZE200_r32ctezx{
 };
 const TzConverter* const kTz__TZE200_r32ctezx[] = { &kTzDp__TZE200_r32ctezx };
 constexpr const char* kM__TZE200_r32ctezx[] = { "TS0601" };
-constexpr const char* kN__TZE200_r32ctezx[] = { "_TZE200_r32ctezx" };
+constexpr const char* kN__TZE200_r32ctezx[] = { "_TZE200_r32ctezx", "_TZE28C1000000_z5jz7wpo" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE200_r32ctezx_1[] = {"off", "on"};
 constexpr Expose kAutoExposes__TZE200_r32ctezx[] = {
@@ -71,7 +72,7 @@ constexpr WhiteLabel kWhiteLabels_Gen_TZE200_r32ctezx[] = {
 extern const PreparedDefinition kDefGen__TZE200_r32ctezx{
     .zigbee_models=kM__TZE200_r32ctezx,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE200_r32ctezx,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE200_r32ctezx,.manufacturer_names_count=sizeof(kN__TZE200_r32ctezx)/sizeof(kN__TZE200_r32ctezx[0]),
     .model="TS0601__TZE200_r32ctezx",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_r32ctezx,.exposes_count=sizeof(kAutoExposes__TZE200_r32ctezx)/sizeof(kAutoExposes__TZE200_r32ctezx[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_r32ctezx, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_r32ctezx)/sizeof(kWhiteLabels_Gen_TZE200_r32ctezx[0]),

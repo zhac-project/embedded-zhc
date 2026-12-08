@@ -208,7 +208,7 @@ extern const PreparedDefinition kDefGen__TZ3000_hbic3ka3;
 extern const PreparedDefinition kDefGen__TZ3000_hdc8bbha;
 extern const PreparedDefinition kDefGen__TZ3000_helyqdvs;
 extern const PreparedDefinition kDefGen__TZ3000_hexqj6ls;
-extern const PreparedDefinition kDefGen__TZ3000_hktqahrq;
+extern const PreparedDefinition kDef_WHD02;
 extern const PreparedDefinition kDefGen__TZ3000_huvxrx4i;
 extern const PreparedDefinition kDefGen__TZ3000_hy6ncvmw;
 extern const PreparedDefinition kDefGen__TZ3000_hyfvrar3;
@@ -680,6 +680,7 @@ extern const PreparedDefinition kDefGen__TZE200_suxywabt;
 extern const PreparedDefinition kDefGen__TZE200_swaamsoy;
 extern const PreparedDefinition kDefGen__TZE200_t3xd7l44;
 extern const PreparedDefinition kDefGen__TZE200_t5p1vj8r;
+extern const PreparedDefinition kDefGen__TZE200_t5p1vj8r_model;
 extern const PreparedDefinition kDefGen__TZE200_tbgecldg;
 extern const PreparedDefinition kDefGen__TZE200_tgeqdjgk;
 extern const PreparedDefinition kDefGen__TZE200_tsxpl0d0;
@@ -1211,6 +1212,7 @@ extern const PreparedDefinition kDefZG_225Z;
 extern const PreparedDefinition kDefTS0601_switch_1g;
 extern const PreparedDefinition kDefTS0601_switch_2g;
 extern const PreparedDefinition kDefTS0601_switch_4g;
+extern const PreparedDefinition kDefTS0601_switch_4g_model;
 extern const PreparedDefinition kDefTS0601_th_sensor_1;
 extern const PreparedDefinition kDefTS0601_th_sensor_zl;
 extern const PreparedDefinition kDefTS0601_illuminance_xfy;
@@ -1228,7 +1230,9 @@ extern const PreparedDefinition kDef_ZG_205Z_A_CK;
 extern const PreparedDefinition kDef_ZG_205Z_A_zm;
 extern const PreparedDefinition kDefTS0601_switch_3g;
 extern const PreparedDefinition kDefTS0601_thermostat;
+extern const PreparedDefinition kDefTS0601_thermostat_model;
 extern const PreparedDefinition kDefTS0601_cover;
+extern const PreparedDefinition kDefTS0601_cover_model;
 // --- z2m v26.76.0 catch-up (Phase A) new Tuya-DP defs ---
 extern const PreparedDefinition kDef_TS0601_1gang_switch;
 extern const PreparedDefinition kDef_TS0601_2gang_switch;
@@ -1734,7 +1738,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZ3000_hdc8bbha,
     &kDefGen__TZ3000_helyqdvs,
     &kDefGen__TZ3000_hexqj6ls,
-    &kDefGen__TZ3000_hktqahrq,
+    &kDef_WHD02,
     &kDefGen__TZ3000_huvxrx4i,
     &kDefGen__TZ3000_hy6ncvmw,
     &kDefGen__TZ3000_hyfvrar3,
@@ -2206,6 +2210,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_swaamsoy,
     &kDefGen__TZE200_t3xd7l44,
     &kDefGen__TZE200_t5p1vj8r,
+    &kDefGen__TZE200_t5p1vj8r_model,
     &kDefGen__TZE200_tbgecldg,
     &kDefGen__TZE200_tgeqdjgk,
     &kDefGen__TZE200_tsxpl0d0,
@@ -2737,6 +2742,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0601_switch_1g,
     &kDefTS0601_switch_2g,
     &kDefTS0601_switch_4g,
+    &kDefTS0601_switch_4g_model,
     &kDefTS0601_th_sensor_1,
     &kDefTS0601_th_sensor_zl,
     &kDefTS0601_illuminance_xfy,
@@ -2754,7 +2760,9 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_ZG_205Z_A_zm,
     &kDefTS0601_switch_3g,
     &kDefTS0601_thermostat,
+    &kDefTS0601_thermostat_model,
     &kDefTS0601_cover,
+    &kDefTS0601_cover_model,
     &kDef_TS0601_1gang_switch,
     &kDef_TS0601_2gang_switch,
     &kDef_TS0601_3gang_switch,

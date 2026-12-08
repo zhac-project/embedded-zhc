@@ -26,6 +26,7 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_TZE200_body[] = { {"isltm67", "_TYST11_pisltm67"} };
 extern const PreparedDefinition kDefTZE200_body{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_body",
@@ -35,5 +36,6 @@ extern const PreparedDefinition kDefTZE200_body{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_TZE200_body, .fingerprints_count=sizeof(kFp_TZE200_body)/sizeof(kFp_TZE200_body[0]),
 };
 }

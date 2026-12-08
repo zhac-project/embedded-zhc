@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_cover_1
 // Tier 3: Tuya TS0601/TS0105 curtain / roller-blind motor (legacy tuya_cover),
 // NON-inverted-position variants:
 //   DP1 state {open,stop,close} — open/stop/close control (+ best-effort read;
@@ -33,20 +34,36 @@ constexpr const char* kN[]={
     // 1fuxihti: upstream TS0601_cover_1 (z2m v26.103.0 added the _TZE28C1000000_
     // batch). Until this window three generated per-manufacturer stubs claimed
     // these names and decoded the motor as a genOnOff switch — retired.
-    "_TZE200_1fuxihti","_TZE204_1fuxihti","_TZE284_1fuxihti","_TZE28C1000000_1fuxihti"};
+    "_TZE200_1fuxihti","_TZE204_1fuxihti","_TZE284_1fuxihti","_TZE28C1000000_1fuxihti", "_TZE200_m6lwazh9", "_TZE200_swlgvdlh", "_TZE200_2jwrgrro" };
 constexpr const char* kStateOpts[]={"open","stop","close"};
 constexpr Expose kExp[]={
     {"state",    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStateOpts, 3},
     {"position", ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0}};
 }
+constexpr FingerprintPair kFp_TS0601_cover[] = { {"zo2pocs", "_TYST11_fzo2pocs"}, {"dank5zs", "_TYST11_udank5zs"} };
 extern const PreparedDefinition kDefTS0601_cover{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover",
-    .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=2,
+    .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=kFp_TS0601_cover, .fingerprints_count=sizeof(kFp_TS0601_cover)/sizeof(kFp_TS0601_cover[0]),
+};
+
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels_TS0601_cover_model[] = { "owvfni3", "u1rkty3", "aabybja", "mcdj3aq" };
+extern const PreparedDefinition kDefTS0601_cover_model{
+    .zigbee_models=kModels_TS0601_cover_model,.zigbee_models_count=sizeof(kModels_TS0601_cover_model)/sizeof(kModels_TS0601_cover_model[0]),.manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr,.manufacturer_names_count=0,.model="TS0601_cover",
+    .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
+    .white_labels=nullptr,.white_labels_count=0,
+    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
+    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=nullptr, .fingerprints_count=0,
+};
 // RINNconnect WSER40 roller controller (`_TZE200_pk0sfzvr`). z2m v26.113.0
 // (#13302, "fix not controllable") moved it off TS0601_cover_1's legacy
 // tuya_cover onto its own datapoints: DP1 {OPEN: 0, CLOSE: 1, STOP: 2} and the

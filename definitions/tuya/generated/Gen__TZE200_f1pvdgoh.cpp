@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_pir
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_f1pvdgoh).
 // Placeholder — fill in DP map + swap to factory::TuyaOnOff when porting.
 #include "definitions/_generic/_shared.hpp"
@@ -36,6 +37,7 @@ constexpr WhiteLabel kWhiteLabels_Gen_TZE200_f1pvdgoh[] = {
     {"Immax","07527L"},
     {"Conecto","COZIGPMS"},
 };
+constexpr FingerprintPair kFp_Gen__TZE200_f1pvdgoh[] = { {"?B", "_TZE200_f1pvdgoh"} };
 extern const PreparedDefinition kDefGen__TZE200_f1pvdgoh{
     .zigbee_models=kMGen__TZE200_f1pvdgoh,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -47,5 +49,6 @@ extern const PreparedDefinition kDefGen__TZE200_f1pvdgoh{
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_Gen__TZE200_f1pvdgoh, .fingerprints_count=sizeof(kFp_Gen__TZE200_f1pvdgoh)/sizeof(kFp_Gen__TZE200_f1pvdgoh[0]),
 };
 }

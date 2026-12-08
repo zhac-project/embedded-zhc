@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_smoke_4
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_t5p1vj8r).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -59,6 +60,22 @@ extern const PreparedDefinition kDefGen__TZE200_t5p1vj8r{
     .zigbee_models=kM__TZE200_t5p1vj8r,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_t5p1vj8r,.manufacturer_names_count=1,
+    .model="TS0601__TZE200_t5p1vj8r",.vendor="Tuya",
+    .meta=nullptr,.exposes=kAutoExposes__TZE200_t5p1vj8r,.exposes_count=sizeof(kAutoExposes__TZE200_t5p1vj8r)/sizeof(kAutoExposes__TZE200_t5p1vj8r[0]),
+    .white_labels=nullptr,.white_labels_count=0,
+    .from_zigbee=kFz__TZE200_t5p1vj8r,
+    .from_zigbee_count=sizeof(kFz__TZE200_t5p1vj8r)/sizeof(kFz__TZE200_t5p1vj8r[0]),
+    .to_zigbee=kTz__TZE200_t5p1vj8r,
+    .to_zigbee_count=sizeof(kTz__TZE200_t5p1vj8r)/sizeof(kTz__TZE200_t5p1vj8r[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(),
+    .on_event=nullptr };
+
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels_Gen__TZE200_t5p1vj8r_model[] = { "5p1vj8r" };
+extern const PreparedDefinition kDefGen__TZE200_t5p1vj8r_model{
+    .zigbee_models=kModels_Gen__TZE200_t5p1vj8r_model,.zigbee_models_count=sizeof(kModels_Gen__TZE200_t5p1vj8r_model)/sizeof(kModels_Gen__TZE200_t5p1vj8r_model[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS0601__TZE200_t5p1vj8r",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_t5p1vj8r,.exposes_count=sizeof(kAutoExposes__TZE200_t5p1vj8r)/sizeof(kAutoExposes__TZE200_t5p1vj8r[0]),
     .white_labels=nullptr,.white_labels_count=0,

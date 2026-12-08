@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_dimmer_1_gang_1
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_ip2akl4w).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -62,7 +63,7 @@ constexpr TzConverter kTzDp__TZE200_ip2akl4w{
 };
 const TzConverter* const kTz__TZE200_ip2akl4w[] = { &kTzDp__TZE200_ip2akl4w };
 constexpr const char* kM__TZE200_ip2akl4w[] = { "TS0601" };
-constexpr const char* kN__TZE200_ip2akl4w[] = { "_TZE200_ip2akl4w" };
+constexpr const char* kN__TZE200_ip2akl4w[] = { "_TZE200_ip2akl4w", "_TZE200_itp8dt7f" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE200_ip2akl4w_5[] = {"off", "previous", "on"};
 constexpr const char* kAutoOpts__TZE200_ip2akl4w_6[] = {"led", "incandescent", "halogen"};
@@ -103,7 +104,7 @@ constexpr WhiteLabel kWhiteLabels_Gen_TZE200_ip2akl4w[] = {
 extern const PreparedDefinition kDefGen__TZE200_ip2akl4w{
     .zigbee_models=kM__TZE200_ip2akl4w,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE200_ip2akl4w,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE200_ip2akl4w,.manufacturer_names_count=sizeof(kN__TZE200_ip2akl4w)/sizeof(kN__TZE200_ip2akl4w[0]),
     .model="TS0601__TZE200_ip2akl4w",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_ip2akl4w,.exposes_count=sizeof(kAutoExposes__TZE200_ip2akl4w)/sizeof(kAutoExposes__TZE200_ip2akl4w[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_ip2akl4w, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_ip2akl4w)/sizeof(kWhiteLabels_Gen_TZE200_ip2akl4w[0]),

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_smoke_co
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_6ycgarab).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -48,7 +49,7 @@ constexpr TzConverter kTzDp__TZE284_6ycgarab{
 };
 const TzConverter* const kTz__TZE284_6ycgarab[] = { &kTzDp__TZE284_6ycgarab };
 constexpr const char* kM__TZE284_6ycgarab[] = { "TS0601" };
-constexpr const char* kN__TZE284_6ycgarab[] = { "_TZE284_6ycgarab" };
+constexpr const char* kN__TZE284_6ycgarab[] = { "_TZE284_6ycgarab", "_TZE284_aoah6bv8" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE284_6ycgarab_1[] = {"alarm", "none", "detecting", "unknown"};
 constexpr const char* kAutoOpts__TZE284_6ycgarab_2[] = {"mute", "low", "medium", "high"};
@@ -66,7 +67,7 @@ constexpr Expose kAutoExposes__TZE284_6ycgarab[] = {
 extern const PreparedDefinition kDefGen__TZE284_6ycgarab{
     .zigbee_models=kM__TZE284_6ycgarab,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE284_6ycgarab,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE284_6ycgarab,.manufacturer_names_count=sizeof(kN__TZE284_6ycgarab)/sizeof(kN__TZE284_6ycgarab[0]),
     .model="TS0601__TZE284_6ycgarab",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_6ycgarab,.exposes_count=sizeof(kAutoExposes__TZE284_6ycgarab)/sizeof(kAutoExposes__TZE284_6ycgarab[0]),
     .white_labels=nullptr,.white_labels_count=0,

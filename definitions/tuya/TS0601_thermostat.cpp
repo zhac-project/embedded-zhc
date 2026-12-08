@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #TS0601_thermostat
 // Tier 3: Tuya TS0601 thermostats / TRVs (legacy tuya_thermostat — shared DP
 // layout, no per-mfg branching, so one def covers the whole family).
 //   DP2  current_heating_setpoint /10   DP3  local_temperature /10
@@ -49,6 +50,17 @@ constexpr Expose kExp[]={
 extern const PreparedDefinition kDefTS0601_thermostat{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=17,.model="TS0601_thermostat",
+    .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=2,
+    .white_labels=nullptr,.white_labels_count=0,
+    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
+    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels_TS0601_thermostat_model[] = { "kud7u2l" };
+extern const PreparedDefinition kDefTS0601_thermostat_model{
+    .zigbee_models=kModels_TS0601_thermostat_model,.zigbee_models_count=sizeof(kModels_TS0601_thermostat_model)/sizeof(kModels_TS0601_thermostat_model[0]),.manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr,.manufacturer_names_count=0,.model="TS0601_thermostat",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=2,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
