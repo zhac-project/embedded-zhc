@@ -2651,6 +2651,40 @@ void w3t3_xdd() {
         }
 }
 
+void w3t3_dymera() {
+    std::printf("w3-t3: Dymera per-light color_mode\n");
+    // Hue Dymera: each light publishes its own color_mode (z2m syncColorState color_mode_<ep>), from the
+    // frame or from that light's kept mode.
+    static RuntimeStore<1> store{};
+    auto ctx_store = []() -> RuntimeContext& {
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+        return c;
+    };
+    auto dispatch_s = [&](const PreparedDefinition& def, std::uint8_t ep, std::initializer_list<std::uint8_t> bytes) {
+        const std::vector<std::uint8_t> v(bytes);
+        InboundApsFrame raw{};
+        raw.cluster_id = 0x0300; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+        raw.data = std::span<const std::uint8_t>(v.data(), v.size());
+        DecodedMessage msg{};
+        assert(decode_frame(raw, {}, msg));
+        return dispatch_from_zigbee(msg, {}, def, raw, ctx_store());
+    };
+    const PreparedDefinition& dym = def_by_model("046677585235");
+    // Top: colorMode hs (0x0008 = 0), then hue alone -> color_mode_top hs.
+    dispatch_s(dym, 11, {0x18, 0x01, 0x0A, 0x08, 0x00, 0x30, 0x00, 0x01, 0x00, 0x20, 0xFE});
+    check(r_str(dispatch_s(dym, 11, {0x18, 0x02, 0x0A, 0x00, 0x00, 0x20, 0x64}), "color_mode_top", "hs"),
+          "Dymera top color_mode from its kept mode");
+    // Bottom: nothing kept -> no mode; after colorMode xy (1), currentX alone -> color_mode_bottom xy.
+    check(!dispatch_s(dym, 12, {0x18, 0x03, 0x0A, 0x03, 0x00, 0x21, 0x20, 0x4E}).merged.find("color_mode_bottom"),
+          "Dymera bottom: no mode known, none published");
+    dispatch_s(dym, 12, {0x18, 0x04, 0x0A, 0x08, 0x00, 0x30, 0x01});
+    check(r_str(dispatch_s(dym, 12, {0x18, 0x05, 0x0A, 0x03, 0x00, 0x21, 0x20, 0x4E}), "color_mode_bottom", "xy"),
+          "Dymera bottom color_mode from its kept mode");
+    check(r_str(dispatch_s(dym, 11, {0x18, 0x06, 0x0A, 0x00, 0x00, 0x20, 0x10}), "color_mode_top", "hs"),
+          "Dymera top keeps its own mode");
+}
+
 }  // namespace
 
 int main() {
@@ -2663,6 +2697,7 @@ int main() {
     w3t2_batch3();
     w3t3_colour_lights();
     w3t3_xdd();
+    w3t3_dymera();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all w3 checks passed\n");
     return 0;

@@ -505,10 +505,12 @@ bool fz_color(const DecodedMessage& msg,
     // state). z2m guesses a mode from the attributes when its state has none;
     // not here: this memory is lost on a hub restart, and a guess would then
     // overwrite the mode the shadow kept.
-    // ponytail: a multi-endpoint light only gets the mode its frame carries, even where the
-    // memory is the light's own (the Dymera); z2m republishes color_mode_<ep> from that
-    // endpoint's state. Widen the gate to a per-light memory if one needs it (W3).
-    if (emitted && (mode_seen || def.endpoint_map_count == 0)) {
+    // A definition with two colour endpoints (the Dymera) keeps a memory per light, so each light
+    // republishes its own kept mode (z2m color_mode_<ep> from that endpoint's state; W3-T3, C6 M2).
+    // Any other multi-endpoint definition only gets the mode its frame carries (one memory per device).
+    std::uint8_t colour_eps[2]{};
+    const bool own_light_mem = mem_off >= 0 && colour_endpoints(def, colour_eps) == 2;
+    if (emitted && (mode_seen || def.endpoint_map_count == 0 || own_light_mem)) {
         if (const char* mode = mode_name(mem)) {
             Value o{}; o.type = ValueType::StringRef; o.str = mode;
             out.put("color_mode", o);
