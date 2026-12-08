@@ -724,6 +724,14 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/CSP041.cpp
     definitions/tuya/CSP042.cpp
     definitions/tuya/TS0301_dual_rail_2.cpp
+    definitions/tuya/TS110E_1gang_2.cpp
+    definitions/tuya/TS110E_2gang_2.cpp
+    definitions/tuya/QS_Zigbee_D04.cpp
+    definitions/tuya/EKAC_T3095Z.cpp
+    definitions/tuya/TS110E_2gang_1.cpp
+    definitions/tuya/CSP051.cpp
+    definitions/tuya/CSP052.cpp
+    definitions/tuya/ECD_ZB_REPEATER.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp

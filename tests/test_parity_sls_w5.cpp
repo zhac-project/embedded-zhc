@@ -3965,6 +3965,78 @@ void w5_t5_batch_c2() {
     check(frame_is(encode(r, "state", str("CLOSE")), 0x0102, {0x01, 0x00, 0x01}), "TS0301_dual_rail_2 state CLOSE -> downClose");
     check(frame_is(encode(r, "position", num(30)), 0x0102, {0x01, 0x00, 0x05, 30}), "TS0301_dual_rail_2 position 30");
 }
+// Batch D1 — TS110E dimmers, m.light dimmers, the ECODO repeater LED.
+const Row kRowsT5D1[] = {
+    {"TS110E", "_TZ3210_ngqk6jia", "TS110E_1gang_2", {{"state", SS}, {"brightness", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"light_type", SS}, {"power_on_behavior", SS}, {"countdown", SS}}},
+    {"TS110E", "_TZ3210_weaqkhab", "TS110E_1gang_2", {{"state", SS}, {"brightness", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"light_type", SS}, {"power_on_behavior", SS}, {"countdown", SS}}},
+    {"TS110E", "_TZ3210_o235agwx", "TS110E_1gang_2", {{"state", SS}, {"brightness", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"light_type", SS}, {"power_on_behavior", SS}, {"countdown", SS}}},
+    {"TS110E", "_TZ3210_k1msuvg6", "TS110E_1gang_2", {{"state", SS}, {"brightness", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"switch_type", SS}, {"power_on_behavior", SS}, {"countdown", SS}}},
+    {"TS110E", "_TZ3210_pagajpog", "TS110E_2gang_2", {{"power_on_behavior", SS}, {"state_l1", SS}, {"brightness_l1", SS}, {"min_brightness_l1", SS}, {"max_brightness_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}, {"min_brightness_l2", SS}, {"max_brightness_l2", SS}, {"switch_type_l1", SS}, {"switch_type_l2", SS}}},
+    {"TS110E", "_TZ3210_4ubylghk", "TS110E_2gang_2", {{"power_on_behavior", SS}, {"state_l1", SS}, {"brightness_l1", SS}, {"min_brightness_l1", SS}, {"max_brightness_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}, {"min_brightness_l2", SS}, {"max_brightness_l2", SS}, {"switch_type_l1", SS}, {"switch_type_l2", SS}}},
+    {"TS110E", "_TZ3210_vfwhhldz", "TS110E_2gang_2", {{"power_on_behavior", SS}, {"state_l1", SS}, {"brightness_l1", SS}, {"min_brightness_l1", SS}, {"max_brightness_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}, {"min_brightness_l2", SS}, {"max_brightness_l2", SS}, {"switch_type_l1", SS}, {"switch_type_l2", SS}}},
+    {"TS110E", "_TZ3210_3mpwqzuu", "TS110E_2gang_2", {{"power_on_behavior", SS}, {"state_l1", SS}, {"brightness_l1", SS}, {"min_brightness_l1", SS}, {"max_brightness_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}, {"min_brightness_l2", SS}, {"max_brightness_l2", SS}, {"switch_type_l1", SS}, {"switch_type_l2", SS}}},
+    {"TS110E", "_TZ3210_mt5xjoy6", "TS110E_2gang_2", {{"power_on_behavior", SS}, {"state_l1", SS}, {"brightness_l1", SS}, {"min_brightness_l1", SS}, {"max_brightness_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}, {"min_brightness_l2", SS}, {"max_brightness_l2", SS}, {"switch_type_l1", SS}, {"switch_type_l2", SS}}},
+    {"TS110E", "_TZ3210_guijtl8k", "QS-Zigbee-D04", {{"state", SS}, {"brightness", SS}, {"min_brightness", SS}, {"max_brightness", SS}}},
+    {"TS110E", "_TZ3210_hquixjeg", "QS-Zigbee-D04", {{"state", SS}, {"brightness", SS}, {"min_brightness", SS}, {"max_brightness", SS}}},
+    {"TS110E", "_TZ3210_ysfo0wla", "EKAC-T3095Z", {{"state", SS}, {"brightness", SS}, {"min_brightness", SS}, {"max_brightness", SS}, {"power_on_behavior", SS}}},
+    {"TS110E", "_TZ3210_wdexaypg", "TS110E_2gang_1", {{"min_brightness_l1", SS}, {"max_brightness_l1", SS}, {"min_brightness_l2", SS}, {"max_brightness_l2", SS}, {"power_on_behavior", SS}, {"switch_type_l1", SS}, {"switch_type_l2", SS}, {"state_l1", SS}, {"brightness_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}, {"effect_l1", W}, {"effect_l2", W}}},
+    {"TS110F", "_TZ3000_estfrmup", "CSP051", {{"state", SS}, {"brightness", SS}, {"effect", W}, {"power_on_behavior", SS}}},
+    {"TS110F", "_TZ3000_ktuoyvt5", "CSP051", {{"state", SS}, {"brightness", SS}, {"effect", W}, {"power_on_behavior", SS}}},
+    {"TS110F", "_TZ3000_hexqj6ls", "CSP052", {{"state_l1", SS}, {"brightness_l1", SS}, {"state_l2", SS}, {"brightness_l2", SS}, {"effect_l1", W}, {"effect_l2", W}}},
+    {"TS0501B", "_TZ3210_cmnwaylf", "ECD-ZB-REPEATER", {{"state", SS}, {"brightness", SS}, {"effect", W}, {"do_not_disturb", SS}}},
+};
+
+void w5_t5_batch_d1() {
+    std::printf("W5-T5 batch D1\n");
+    check_rows(kRowsT5D1);
+    const PreparedDefinition& d1 = def_for("TS110E", "_TZ3210_ngqk6jia");
+    check(has_magic_packet(d1) && configure_is(d1, {{1, 0x0006}, {1, 0x0008}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}),
+          "TS110E_1gang_2 configure");
+    const DispatchResult lv = dispatch(d1, 0x0008, 1, Report().u16(0xFC03, 0x21, 500).u16(0xF000, 0x21, 1000).u8(0xFC02, 0x20, 2).span());
+    check(r_float(lv, "min_brightness") == 128 && r_float(lv, "brightness") == 255 && r_str(lv, "light_type", "halogen") &&
+          !r_has(lv, "switch_type"), "TS110E_1gang_2 min_brightness / brightness 0-255 / light_type");
+    const DispatchResult sw = dispatch(def_for("TS110E", "_TZ3210_k1msuvg6"), 0x0008, 1, Report().u8(0xFC02, 0x20, 2).span());
+    check(r_str(sw, "switch_type", "state") && !r_has(sw, "light_type"), "TS110E_1gang_2 _TZ3210_k1msuvg6: 0xFC02 = switch_type");
+    check(is_write(encode(d1, "min_brightness", num(128)), 0x0008, 0xFC03, 0x21, 500), "TS110E min_brightness write (1-255 -> 0-1000)");
+    check(is_write(encode(d1, "max_brightness", num(255)), 0x0008, 0xFC04, 0x21, 1000), "TS110E max_brightness write");
+    check(is_write(encode(d1, "light_type", str("incandescent")), 0x0008, 0xFC02, 0x20, 1), "TS110E light_type write");
+    check(frame_is(encode(d1, "brightness", num(127)), 0x0008, {0x01, 0x00, 0xF0, 0xF4, 0x01, 100, 0}),
+          "TS110E brightness -> moveToLevelTuya level 500, transtime 100");
+    g_kept = {{"state", "OFF"}, {"brightness", "127"}};
+    check(frame_is(encode_kept(d1, "brightness", num(127)), 0x0008, {0x01, 0x00, 0x01}),
+          "TS110E brightness unchanged while OFF -> genOnOff on");
+    g_kept.clear();
+    check(frame_is(encode(d1, "countdown", num(60)), 0x0006, {0x01, 0x00, 0xF0, 60, 0, 0, 0}), "TS110E_1gang_2 countdown (tuyaCountdown)");
+    const PreparedDefinition& d2 = def_for("TS110E", "_TZ3210_pagajpog");
+    check(has_magic_packet(d2) && configure_is(d2, {{1, 0x0006}, {1, 0x0008}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}),
+          "TS110E_2gang_2 configure: endpoint 1 only");
+    check(r_float(dispatch(d2, 0x0008, 2, Report().u16(0xF000, 0x21, 500).span()), "brightness_l2") == 128, "TS110E_2gang_2 brightness_l2");
+    check(r_str(dispatch(d2, 0x0008, 1, Report().u8(0xFC02, 0x20, 1).span()), "switch_type_l1", "toggle"), "TS110E_2gang_2 switch_type_l1");
+    check(r_str(dispatch(d2, 0x0006, 2, Report().u8(0x8002, 0x30, 1).span()), "power_on_behavior", "on"), "TS110E_2gang_2 power_on_behavior bare");
+    const PreparedDefinition& g1 = def_for("TS110E", "_TZ3210_wdexaypg");
+    check(has_magic_packet(g1) && configure_is(g1, {{1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {2, 0x0008}},
+        {{1, 0x0006, 0x0000, 0x10, 0, 65000, 1}, {1, 0x0008, 0x0000, 0x20, 5, 65000, 1},
+         {2, 0x0006, 0x0000, 0x10, 0, 65000, 1}, {2, 0x0008, 0x0000, 0x20, 5, 65000, 1}}), "TS110E_2gang_1 configure (m.light)");
+    check(r_float(dispatch(g1, 0x0008, 2, Report().u8(0x0000, 0x20, 100).span()), "brightness_l2") == 100, "TS110E_2gang_1 brightness_l2");
+    check(r_float(dispatch(g1, 0x0008, 1, Report().u16(0xFC04, 0x21, 1000).span()), "max_brightness_l1") == 255,
+          "TS110E_2gang_1 max_brightness_l1");
+    const PreparedDefinition& qs = def_for("TS110E", "_TZ3210_guijtl8k");
+    check(has_magic_packet(qs) && qs.bindings_count == 2, "QS-Zigbee-D04 configure");
+    check(r_str(dispatch(def_for("TS110E", "_TZ3210_ysfo0wla"), 0x0006, 1, Report().u8(0x8002, 0x30, 2).span()),
+                "power_on_behavior", "previous"), "EKAC-T3095Z power_on_behavior");
+    const PreparedDefinition& c51 = def_for("TS110F", "_TZ3000_estfrmup");
+    check(!has_magic_packet(c51) && configure_is(c51, {}, {}), "CSP051 configure: nothing");
+    check(r_str(dispatch(c51, 0x0006, 1, Report().u8(0x4003, 0x30, 2).span()), "power_on_behavior", "toggle"),
+          "CSP051 power_on_behavior (startUpOnOff)");
+    const PreparedDefinition& c52 = def_for("TS110F", "_TZ3000_hexqj6ls");
+    check(!has_magic_packet(c52) && c52.bindings_count == 4 && c52.reports_count == 4, "CSP052 configure (m.light per gang)");
+    check(r_bool(dispatch(c52, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "state_l2", true), "CSP052 state_l2");
+    const PreparedDefinition& ecd = def_for("TS0501B", "_TZ3210_cmnwaylf");
+    check(!has_magic_packet(ecd) && configure_is(ecd, {}, {}), "ECD-ZB-REPEATER configure: nothing");
+    check(encode(ecd, "do_not_disturb", flag(true)).ok && encode(ecd, "do_not_disturb", flag(true)).cluster == 0x0300,
+          "ECD-ZB-REPEATER do_not_disturb write");
+    check(r_float(dispatch(ecd, 0x0008, 1, Report().u16(0xF000, 0x21, 500).span()), "brightness") == 128, "ECD-ZB-REPEATER tuya brightness");
+}
 // ── C10 phase B: definition polls, JSON text values, object values in a set, state-only writes ──
 // The first converter that claims `key`: its result and frame (a state-only write is true with no frame).
 struct TzOut { bool ok = false; std::vector<std::uint8_t> frame; std::uint16_t cluster = 0; std::uint8_t endpoint = 0; };
@@ -4269,6 +4341,7 @@ int main() {
     w5_t5_batch_b();
     w5_t5_batch_c();
     w5_t5_batch_c2();
+    w5_t5_batch_d1();
     // C10 phase B.
     c10b_json_reader();
     c10b_polls();

@@ -104,13 +104,10 @@ extern const PreparedDefinition kDefGen__TZ3000_7ysdnebc;
 // TS004F smart knob (ERS-10TZBVK-AA): manu-specific override, graduated out
 // of generated/Gen__TZ3000_abrsvsou.cpp → definitions/tuya/TS004F_knob.cpp.
 extern const PreparedDefinition kDef_TS004F_knob;
-extern const PreparedDefinition kDefGen__TZ3000_estfrmup;
 extern const PreparedDefinition kDefGen__TZ3000_etufnltx;
 extern const PreparedDefinition kDefGen__TZ3000_gwkzibhs;
-extern const PreparedDefinition kDefGen__TZ3000_hexqj6ls;
 extern const PreparedDefinition kDef_WHD02;
 extern const PreparedDefinition kDefGen__TZ3000_kkerjand;
-extern const PreparedDefinition kDefGen__TZ3000_ktuoyvt5;
 extern const PreparedDefinition kDefGen__TZ3000_kz1anoi8;
 extern const PreparedDefinition kDefGen__TZ3000_mcxw5ehu;
 extern const PreparedDefinition kDefGen__TZ3000_msl6wxk9;
@@ -122,32 +119,20 @@ extern const PreparedDefinition kDefGen__TZ3000_xfs39dbf;
 extern const PreparedDefinition kDefGen__TZ3040_6ygjfyll;
 extern const PreparedDefinition kDefGen__TZ3040_fwxuzcf4;
 extern const PreparedDefinition kDefGen__TZ3040_msl6wxk9;
-extern const PreparedDefinition kDefGen__TZ3210_3mpwqzuu;
 extern const PreparedDefinition kDefGen__TZ3210_3ulg9kpo;
-extern const PreparedDefinition kDefGen__TZ3210_4ubylghk;
 extern const PreparedDefinition kDefGen__TZ3210_7vgttna6;
 extern const PreparedDefinition kDefGen__TZ3210_a04acm9s;
 extern const PreparedDefinition kDefGen__TZ3210_bfwvfyx1;
 extern const PreparedDefinition kDefGen__TZ3210_cm9mbpr1;
 extern const PreparedDefinition kDefGen__TZ3210_cwamkvua;
 extern const PreparedDefinition kDefGen__TZ3210_dse8ogfy;
-extern const PreparedDefinition kDefGen__TZ3210_guijtl8k;
-extern const PreparedDefinition kDefGen__TZ3210_hquixjeg;
 extern const PreparedDefinition kDefGen__TZ3210_it1u8ahz;
 extern const PreparedDefinition kDefGen__TZ3210_iystcadi;
 extern const PreparedDefinition kDefGen__TZ3210_j4pdtz9v;
 extern const PreparedDefinition kDefGen__TZ3210_jaap6jeb;
 extern const PreparedDefinition kDefGen__TZ3210_jowhpxop;
-extern const PreparedDefinition kDefGen__TZ3210_k1msuvg6;
-extern const PreparedDefinition kDefGen__TZ3210_mt5xjoy6;
-extern const PreparedDefinition kDefGen__TZ3210_ngqk6jia;
 extern const PreparedDefinition kDefGen__TZ3210_p68kms0l;
-extern const PreparedDefinition kDefGen__TZ3210_pagajpog;
 extern const PreparedDefinition kDefGen__TZ3210_tgvtvdoc;
-extern const PreparedDefinition kDefGen__TZ3210_vfwhhldz;
-extern const PreparedDefinition kDefGen__TZ3210_wdexaypg;
-extern const PreparedDefinition kDefGen__TZ3210_weaqkhab;
-extern const PreparedDefinition kDefGen__TZ3210_ysfo0wla;
 extern const PreparedDefinition kDefGen__TZ3218_7fiyo3kv;
 extern const PreparedDefinition kDefGen__TZ321C_4slreunp;
 extern const PreparedDefinition kDefGen__TZ321C_fkzihax8;
@@ -1310,6 +1295,16 @@ extern const PreparedDefinition kDef_TYZGTH4CH_D1RF;
 extern const PreparedDefinition kDef_CSP041;
 extern const PreparedDefinition kDef_CSP042;
 extern const PreparedDefinition kDef_TS0301_dual_rail_2;
+extern const PreparedDefinition kDef_TS110E_1gang_2;
+extern const PreparedDefinition kDef_TS110E_1gang_2_v2;
+extern const PreparedDefinition kDef_TS110E_1gang_2_v3;
+extern const PreparedDefinition kDef_TS110E_2gang_2;
+extern const PreparedDefinition kDef_QS_Zigbee_D04;
+extern const PreparedDefinition kDef_EKAC_T3095Z;
+extern const PreparedDefinition kDef_TS110E_2gang_1;
+extern const PreparedDefinition kDef_CSP051;
+extern const PreparedDefinition kDef_CSP052;
+extern const PreparedDefinition kDef_ECD_ZB_REPEATER;
 
 extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_CK_BL702_AL_01_Z102,
@@ -1395,13 +1390,10 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZ3000_6ygjfyll,
     &kDefGen__TZ3000_7ysdnebc,
     &kDef_TS004F_knob,
-    &kDefGen__TZ3000_estfrmup,
     &kDefGen__TZ3000_etufnltx,
     &kDefGen__TZ3000_gwkzibhs,
-    &kDefGen__TZ3000_hexqj6ls,
     &kDef_WHD02,
     &kDefGen__TZ3000_kkerjand,
-    &kDefGen__TZ3000_ktuoyvt5,
     &kDefGen__TZ3000_kz1anoi8,
     &kDefGen__TZ3000_mcxw5ehu,
     &kDefGen__TZ3000_msl6wxk9,
@@ -1413,32 +1405,20 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZ3040_6ygjfyll,
     &kDefGen__TZ3040_fwxuzcf4,
     &kDefGen__TZ3040_msl6wxk9,
-    &kDefGen__TZ3210_3mpwqzuu,
     &kDefGen__TZ3210_3ulg9kpo,
-    &kDefGen__TZ3210_4ubylghk,
     &kDefGen__TZ3210_7vgttna6,
     &kDefGen__TZ3210_a04acm9s,
     &kDefGen__TZ3210_bfwvfyx1,
     &kDefGen__TZ3210_cm9mbpr1,
     &kDefGen__TZ3210_cwamkvua,
     &kDefGen__TZ3210_dse8ogfy,
-    &kDefGen__TZ3210_guijtl8k,
-    &kDefGen__TZ3210_hquixjeg,
     &kDefGen__TZ3210_it1u8ahz,
     &kDefGen__TZ3210_iystcadi,
     &kDefGen__TZ3210_j4pdtz9v,
     &kDefGen__TZ3210_jaap6jeb,
     &kDefGen__TZ3210_jowhpxop,
-    &kDefGen__TZ3210_k1msuvg6,
-    &kDefGen__TZ3210_mt5xjoy6,
-    &kDefGen__TZ3210_ngqk6jia,
     &kDefGen__TZ3210_p68kms0l,
-    &kDefGen__TZ3210_pagajpog,
     &kDefGen__TZ3210_tgvtvdoc,
-    &kDefGen__TZ3210_vfwhhldz,
-    &kDefGen__TZ3210_wdexaypg,
-    &kDefGen__TZ3210_weaqkhab,
-    &kDefGen__TZ3210_ysfo0wla,
     &kDefGen__TZ3218_7fiyo3kv,
     &kDefGen__TZ321C_4slreunp,
     &kDefGen__TZ321C_fkzihax8,
@@ -2604,6 +2584,16 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_CSP041,
     &kDef_CSP042,
     &kDef_TS0301_dual_rail_2,
+    &kDef_TS110E_1gang_2,
+    &kDef_TS110E_1gang_2_v2,
+    &kDef_TS110E_1gang_2_v3,
+    &kDef_TS110E_2gang_2,
+    &kDef_QS_Zigbee_D04,
+    &kDef_EKAC_T3095Z,
+    &kDef_TS110E_2gang_1,
+    &kDef_CSP051,
+    &kDef_CSP052,
+    &kDef_ECD_ZB_REPEATER,
 };
 
 extern const std::size_t kTuyaRegistryCount =
