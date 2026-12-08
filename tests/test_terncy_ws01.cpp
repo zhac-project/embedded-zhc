@@ -154,20 +154,20 @@ void test_hold_release_duration() {
 
 void test_endpoint_bounds() {
     std::printf("endpoint bounds\n");
-    // A 1-gang switch only maps endpoint 1; a frame from endpoint 2 has no
-    // label and must be dropped rather than mislabelled or read out of range.
+    // z2m's WS01_ENDPOINTS is l1..l4 on every gang count: a 1-gang switch
+    // decodes endpoint 2 as `_l2`; endpoint 5 has no label and is dropped
+    // rather than mislabelled or read out of range.
     const auto& d1 = ::zhc::devices::terncy::kDef_TERNCY_WS01_D1;
     check(action_is(dispatch(d1, kAduro, 1, frame(0x00, {0x08, 1})), "single_l1"),
           "D1 endpoint 1 decodes");
-    check(!has_key(dispatch(d1, kAduro, 2, frame(0x00, {0x08, 1})), "action"),
-          "D1 endpoint 2 dropped");
+    check(action_is(dispatch(d1, kAduro, 2, frame(0x00, {0x08, 1})), "single_l2"),
+          "D1 endpoint 2 decodes (z2m)");
 
-    // S3 maps three gangs; endpoint 4 is off the end.
     const auto& s3 = ::zhc::devices::terncy::kDef_TERNCY_WS01_S3;
-    check(action_is(dispatch(s3, kAduro, 3, frame(0x00, {0x08, 1})), "single_l3"),
-          "S3 endpoint 3 decodes");
-    check(!has_key(dispatch(s3, kAduro, 4, frame(0x00, {0x08, 1})), "action"),
-          "S3 endpoint 4 dropped");
+    check(action_is(dispatch(s3, kAduro, 4, frame(0x00, {0x08, 1})), "single_l4"),
+          "S3 endpoint 4 decodes (z2m)");
+    check(!has_key(dispatch(s3, kAduro, 5, frame(0x00, {0x08, 1})), "action"),
+          "S3 endpoint 5 dropped");
 }
 
 void test_relay_and_exposes() {

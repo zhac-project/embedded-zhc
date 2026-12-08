@@ -17,7 +17,8 @@
 //
 // Per gang: state_lN, power_on_behavior_lN (m.onOff), operation_mode_lN, wireless_led_status_lN,
 // led_feedback_mode_lN (decoded; its write is not ported, see terncy/_shared.hpp). Buttons: `action`
-// (single_l1 … release_l4 — z2m lists every endpoint whatever the gang count) and action_duration.
+// (single_l1 … release_l4 — z2m lists and decodes endpoints 1-4 whatever the gang count) and
+// action_duration.
 // Configure: m.onOff binds genOnOff and reports onOff {0, 65000, 1} on every gang.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/terncy/_shared.hpp"

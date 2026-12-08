@@ -2537,17 +2537,16 @@ Value flt(float f) { Value v{}; v.type = ValueType::Float; v.f = f; return v; }
 
 // Every expose of the z2m oracle, per model. Left out: identify (round-level class), Sonoff
 // inching_control_set / programmable_stepper_seqN and Sunricher calibrate (deferred, see the
-// report). detach_relay_outletN: z2m's composite detach_relay_mode, flattened; decoded only (the
-// write needs every outlet in one bitmap), so State here where the oracle says set.
+// report). detach_relay_outletN: z2m's composite detach_relay_mode, flattened (fix round 1: writable).
 #define T5_SM_LIGHT(l) {"state_" l, SS}, {"brightness_" l, SS}, {"effect_" l, W}, {"power_on_behavior_" l, SS}
 #define T5_TERNCY(l) {"state_" l, SS}, {"power_on_behavior_" l, SS}, {"operation_mode_" l, SS}, \
     {"wireless_led_status_" l, SS}, {"led_feedback_mode_" l, S}
 #define T5_METER3 {"power_3", S}, {"voltage_3", S}, {"current_3", S}, {"energy_3", S}
-#define T5_ZBM5_COMMON {"device_work_mode", S}, {"network_indicator", SS}, {"detach_relay_outlet1", S}, \
-    {"detach_relay_outlet2", S}, {"action", S}
+#define T5_ZBM5_COMMON {"device_work_mode", S}, {"network_indicator", SS}, {"detach_relay_outlet1", SS}, \
+    {"detach_relay_outlet2", SS}, {"action", S}
 #define T5_MINI_COMMON {"action", S}, {"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS}, \
     {"power_on_behavior_l2", SS}, {"external_trigger_mode_l1", SS}, {"external_trigger_mode_l2", SS}, \
-    {"detach_relay_outlet1", S}, {"detach_relay_outlet2", S}, {"delayed_power_on_state_channel_1_l1", SS}, \
+    {"detach_relay_outlet1", SS}, {"detach_relay_outlet2", SS}, {"delayed_power_on_state_channel_1_l1", SS}, \
     {"delayed_power_on_state_channel_2_l2", SS}, {"delayed_power_on_time_l1", SS}, {"delayed_power_on_time_l2", SS}
 #define T5_MOTION {"state_1", SS}, {"brightness_1", SS}, {"effect_1", W}, {"power_on_behavior_1", SS}, \
     {"occupancy_2", S}, {"illuminance_3", S}, {"dimming_brightness_curve", SS}, \
@@ -2577,10 +2576,10 @@ const Row kRowsT5[] = {
         {"power_on_behavior_l2", SS}, T5_ZBM5_COMMON}},
     {"ZBM5-3C-120", "x", "ZBM5-3C-120", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
         {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, T5_ZBM5_COMMON,
-        {"detach_relay_outlet3", S}}},
+        {"detach_relay_outlet3", SS}}},
     {"ZBM5-3C-80/86", "x", "ZBM5-3C-80/86", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
         {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, T5_ZBM5_COMMON,
-        {"detach_relay_outlet3", S}}},
+        {"detach_relay_outlet3", SS}}},
     {"1719SP-PS2-02", "x", "SP-PS2-02", {{"state_left", SS}, {"state_right", SS}, {"power_on_behavior_left", SS},
         {"power_on_behavior_right", SS}}},
     {"1719SP-PS3-02", "x", "SP-PS3-02", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS},
@@ -2782,11 +2781,23 @@ void w2_t5_configure() {
         check(has_bind(d, 1, 0x0102) && report_is(d, 1, 0x0102, 0x0008, 0x20, 1, 65000, 1) &&
                   report_is(d, 1, 0x0102, 0x0009, 0x20, 1, 65000, 1), "Sunricher curtain configure");
     }
-    // Meter on endpoint 3: bound there (reporting needs the divisors, task D2); voltage published as
-    // voltage_3 too (z2m), not the bare always-global key.
+    // Meter binds (fix round 1, M4): z2m's electricityMeter binds every endpoint whose descriptor lists
+    // the cluster (getEndpointsWithCluster), endpointNames or not, and binds nothing where none does —
+    // optional endpoint-0 rows, never a fixed endpoint whose refusal would abort the configure.
+    // Reporting needs the divisors (task D2).
+    for (const char* zm : {"S-ZB-1RE1-R251", "ZG9041A-2R", "ZG9098A-Light", "ZG9098A-Win", "ZG9098A-WinOnly",
+                           "ON/OFF(2CH)"}) {
+        const PreparedDefinition& d = def_for(zm, std::strcmp(zm, "ON/OFF(2CH)") == 0 ? "Sunricher" : "x");
+        bool ok = true;
+        for (std::uint16_t cl : {std::uint16_t(0x0B04), std::uint16_t(0x0702)}) {
+            ok = ok && bind_optional(d, find_bind(d, 0, cl));
+            for (std::uint8_t ep = 1; ep <= 3; ++ep) ok = ok && !has_bind(d, ep, cl);
+        }
+        if (!ok) { std::printf("  %s\n", zm); check(false, "meter binds optional on endpoint 0"); }
+    }
+    // Meter on endpoint 3: voltage published as voltage_3 too (z2m), not the bare always-global key.
     for (const char* zm : {"S-ZB-1RE1-R251", "ZG9041A-2R", "ZG9098A-Light", "ZG9098A-Win", "ZG9098A-WinOnly"}) {
         const PreparedDefinition& d = def_for(zm, "x");
-        check(has_bind(d, 3, 0x0B04) && has_bind(d, 3, 0x0702) && !has_bind(d, 1, 0x0702), "meter binds on endpoint 3");
         const DispatchResult m = dispatch(d, 0x0B04, 3, Report().u16(0x0505, 0x21, 230).u16(0x050B, 0x29, 150).span());
         if (!m.merged.find("voltage_3") || m.merged.find("voltage") || !m.merged.find("power_3")) {
             std::printf("  %s\n", zm);
@@ -2949,6 +2960,94 @@ void w2_t5_actions() {
     const std::uint8_t mtl[] = {0x01, 0x0A, 0x00, 0x80, 0x0A, 0x00};
     check(std::strcmp(r_action(dispatch(def_for("HK-DIM-PIR", "x"), 0x0008, 1, mtl)), "brightness_move_to_level_1") == 0,
           "SR-ZG9032A-PIR brightness_move_to_level_1");
+}
+
+// W2-T5 fix round 1 (w2_t5-review.md): I1 detach relay writes, I2 MW action values, M5 Terncy
+// endpoints. M4 (meter binds) is in w2_t5_configure.
+void w2_t5_fix1() {
+    std::printf("W2-T5 fix round 1\n");
+    // I1: z2m detachRelayModeControl writes detachRelayMode2 (0xFC11 0x0019 BITMAP8) whole, with default
+    // responses on (defaultResponseOptions → fc 0x00): [fc tsn 0x02 attr 19 00 type 18 mask]. The outlets
+    // not written keep the last bitmap the device reported (or the hub wrote); before any, 0 — z2m's mask
+    // for an outlet its composite leaves out, it reads nothing first.
+    static RuntimeStore<3> store{};
+    auto ctx_for = [](std::uint16_t idx) -> RuntimeContext& {
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<3>::get; c.device_index = idx;
+        return c;
+    };
+    auto detach = [](const Encoded& e, std::uint8_t mask) {
+        const std::vector<std::uint8_t> want{0x00, 0x00, 0x02, 0x19, 0x00, 0x18, mask};
+        return e.ok && e.cluster == 0xFC11 && e.endpoint == 0 && e.frame == want;
+    };
+    const PreparedDefinition& mini = def_for("MINI-ZB2GS", "x");
+    check(detach(encode(mini, "detach_relay_outlet2", flag(true)), 0x02) &&
+              detach(encode(def_for("MINI-ZB2GS-L", "x"), "detach_relay_outlet1", flag(true)), 0x01),
+          "detach write, no store: the one outlet");
+    check(detach(encode(mini, "detach_relay_outlet2", flag(true), &ctx_for(0)), 0x02) &&
+              detach(encode(mini, "detach_relay_outlet1", str("ENABLE"), &ctx_for(0)), 0x03) &&
+              detach(encode(mini, "detach_relay_outlet2", flag(false), &ctx_for(0)), 0x01) &&
+              detach(encode(mini, "detach_relay_outlet1", str("DISABLE"), &ctx_for(0)), 0x00),
+          "detach writes before any report: from 0, then the hub's own writes");
+    // The device reports 0x06: outlet 2 on (bit 2 is no outlet of a two-channel relay; z2m's two-outlet
+    // composite writes it 0).
+    dispatch_in(ctx_for(1), mini, 0xFC11, 1, Report().u8(0x0019, 0x18, 0x06).span());
+    check(detach(encode(mini, "detach_relay_outlet1", flag(true), &ctx_for(1)), 0x03),
+          "MINI-ZB2GS detach write keeps the reported outlet 2");
+    const PreparedDefinition& z3 = def_for("ZBM5-3C-120", "x");
+    dispatch_in(ctx_for(2), z3, 0xFC11, 1, Report().u8(0x0019, 0x18, 0x05).span());
+    check(detach(encode(z3, "detach_relay_outlet2", flag(true), &ctx_for(2)), 0x07) &&
+              detach(encode(z3, "detach_relay_outlet3", flag(false), &ctx_for(2)), 0x03),
+          "ZBM5-3C detach writes keep the other outlets");
+    check(!encode(def_for("ZBM5-2C-120", "x"), "detach_relay_outlet3", flag(true)).ok &&
+              !encode(mini, "detach_relay_outlet1", str("maybe")).ok &&
+              detach(encode(def_for("ZBM5-2C-80/86", "x"), "detach_relay_outlet2", flag(true)), 0x02),
+          "detach: no outlet 3 on two channels, unknown text refused");
+    // M8: the ZBM5-2C publishes outlets 1-2 only.
+    const DispatchResult z2 = zcl_report("ZBM5-2C-120", "x", 0xFC11, 1, Report().u8(0x0019, 0x18, 0x07));
+    check(r_bool(z2, "detach_relay_outlet2", true) && !z2.merged.find("detach_relay_outlet3"),
+          "ZBM5-2C detach outlets 1-2 only");
+    // M8: external_trigger_mode outside z2m's lookup reads edge; delayed_power_on_state_channel_2 writer.
+    check(r_str(zcl_report("MINI-ZB2GS", "x", 0xFC11, 1, Report().u8(0x0016, 0x20, 7)), "external_trigger_mode_l1",
+                "edge") &&
+              is_write(encode(mini, "delayed_power_on_state_channel_2", flag(false)), 0xFC11, 0x0014, 0x10, 0),
+          "MINI-ZB2GS unknown trigger mode, channel-2 delayed state write");
+
+    // I2 / M8: every action the MW's on/off and level decoders publish from endpoint 1 is in its enum
+    // (HA triggers and rules take the enum). Scene recall / store carry the scene id (class item M2).
+    const PreparedDefinition& mw = def_for("HK-DIM-MW2", "x");
+    const Expose* mwa = find_expose(mw, "action");
+    struct Cmd { std::uint16_t cluster; std::vector<std::uint8_t> frame; };
+    const Cmd kMwCmds[] = {
+        {0x0006, {0x01, 0x0A, 0x00}}, {0x0006, {0x01, 0x0A, 0x01}}, {0x0006, {0x01, 0x0A, 0x02}},
+        {0x0006, {0x01, 0x0A, 0x40, 0x00, 0x00}},
+        {0x0008, {0x01, 0x0A, 0x00, 0x80, 0x0A, 0x00}}, {0x0008, {0x01, 0x0A, 0x04, 0x80, 0x0A, 0x00}},
+        {0x0008, {0x01, 0x0A, 0x01, 0x00, 0x32}}, {0x0008, {0x01, 0x0A, 0x05, 0x01, 0x32}},
+        {0x0008, {0x01, 0x0A, 0x02, 0x00, 0x10, 0x0A, 0x00}}, {0x0008, {0x01, 0x0A, 0x06, 0x01, 0x10, 0x0A, 0x00}},
+        {0x0008, {0x01, 0x0A, 0x03}}, {0x0008, {0x01, 0x0A, 0x07}},
+    };
+    for (const Cmd& c : kMwCmds) {
+        const DispatchResult r = dispatch(mw, c.cluster, 1, std::span<const std::uint8_t>(c.frame.data(), c.frame.size()));
+        if (!*r_action(r) || !has_option(mwa, r_action(r))) {
+            std::printf("  0x%04X cmd 0x%02X -> '%s'\n", c.cluster, c.frame[2], r_action(r));
+            check(false, "SR-ZG9032A-MW published action in its enum");
+        }
+    }
+    check(has_options(mwa, {"recall_1", "store_1", "on_1", "off_1", "toggle_1", "brightness_move_to_level_1", "brightness_move_up_1",
+                            "brightness_move_down_1", "brightness_step_up_1", "brightness_step_down_1",
+                            "brightness_stop_1"}) && !has_option(mwa, "on"),
+          "SR-ZG9032A-MW action values as published");
+
+    // M5: z2m maps l1..l4 (WS01_ENDPOINTS) on every gang count, so a press from any of them decodes.
+    const std::vector<std::uint8_t> press{0x0D, 0x28, 0x12, 0x42, 0x00, 0x08, 0x01};
+    const auto ws01 = [&](const char* zm, std::uint8_t ep) {
+        return std::string(r_action(dispatch(def_for(zm, "x"), 0xFCCC, ep,
+                                             std::span<const std::uint8_t>(press.data(), press.size()))));
+    };
+    check(ws01("TERNCY-WS01-D1", 3) == "single_l3" && ws01("TERNCY-WS01-S1", 4) == "single_l4" &&
+              ws01("TERNCY-WS01-S3", 4) == "single_l4" && ws01("TERNCY-WS01-D2", 1) == "single_l1" &&
+              ws01("TERNCY-WS01-D4", 5).empty(),
+          "TERNCY-WS01 presses from endpoints 1-4 on every gang count, nothing from 5");
 }
 
 // ── W2-T6: multi-endpoint devices, vendors Third Reality … Zemismart; bare Tuya TS000x ──
@@ -3430,6 +3529,7 @@ int main() {
     w2_t5_configure();
     w2_t5_settings();
     w2_t5_actions();
+    w2_t5_fix1();
     // W2-T6: multi-endpoint devices, vendors Third Reality … Zemismart; bare Tuya TS000x.
     w2_t6_exposes();
     w2_t6_states();

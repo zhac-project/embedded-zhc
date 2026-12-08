@@ -14,8 +14,7 @@
 //   and 0xFC11 on endpoint 1, onOff reported {1, 1800 / 1805 / 1810, 0}.
 //
 // state_lN, power_on_behavior_lN; bare device_work_mode, network_indicator, detach_relay_outletN
-// (decoded only, see ewelink.hpp); action toggle_lN. Not ported: writing detach_relay_mode, the
-// configure-time reads.
+// (flat detach_relay_mode, see ewelink.hpp); action toggle_lN. Not ported: the configure-time reads.
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sonoff/ewelink.hpp"
@@ -32,6 +31,9 @@ inline constexpr const TzConverter* kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzPowerOnBehavior1,
     &kTzEwNetworkIndicator,
+    &kTzEwDetach1,
+    &kTzEwDetach2,
+    &kTzEwDetach3,   // refused on the ZBM5-2C (two outlets)
 };
 inline constexpr const char* kSkip[] = { "device_work_mode", "network_indicator", "detach_relay_outlet1",
                                          "detach_relay_outlet2", "detach_relay_outlet3" };
@@ -47,8 +49,8 @@ inline constexpr const char* kActions3[] = { "toggle_l1", "toggle_l2", "toggle_l
      sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), \
      ExposeCategory::Config}
 #define ZBM5_OUTLET(n) \
-    {"detach_relay_outlet" n, ExposeType::Binary, Access::State, nullptr, "Enable/disable detach relay.", nullptr, 0, \
-     ExposeCategory::Config}
+    {"detach_relay_outlet" n, ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable detach relay.", \
+     nullptr, 0, ExposeCategory::Config}
 #define ZBM5_DEVICE(actions) \
     {"device_work_mode", ExposeType::Enum, Access::State, nullptr, \
      "The device runs as a Zigbee End device or Zigbee router.", kEwDeviceWorkModeValues, \

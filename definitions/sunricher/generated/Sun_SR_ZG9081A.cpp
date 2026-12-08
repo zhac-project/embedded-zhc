@@ -7,7 +7,8 @@
 //   m.windowCovering({controls: ["lift", "tilt"], coverInverted: true, configureReporting: true,
 //   endpointNames: ["1"]}), m.electricityMeter({endpointNames: ["3"]}), m.enumLookup curtain_type
 //   (closuresWindowCovering 0x1000 enum8), sunricher.extend.motorControl(), m.identify();
-//   configure binds closuresWindowCovering on 1 and reports lift / tilt {1, MAX, 1}.
+//   configure binds closuresWindowCovering on 1 and reports lift / tilt {1, MAX, 1}; the meter clusters
+//   bound (optional) on every endpoint that lists them.
 //
 // state_1 (OPEN / CLOSE / STOP), position_1 and tilt_1 as the device reports them (coverInverted: 100
 // = open as reported, CLOSE at lift 0); meter power_3 / voltage_3 / current_3 / energy_3;
@@ -53,7 +54,7 @@ constexpr Expose kExposes_SR_ZG9081A[] = {
      sizeof(::zhc::sunricher::kCurtainTypeValues) / sizeof(::zhc::sunricher::kCurtainTypeValues[0]),
      ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_SR_ZG9081A[] = { {1, 0x0102}, {3, 0x0B04}, {3, 0x0702} };
+constexpr BindingSpec kBindings_SR_ZG9081A[] = { {1, 0x0102}, {0, 0x0B04}, {0, 0x0702} };
 constexpr ReportingSpec kReports_SR_ZG9081A[] = {
     {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},
     {1, 0x0102, 0x0009, 0x20, 1, 65000, 1, 0},
@@ -71,6 +72,7 @@ extern const PreparedDefinition kDef_SR_ZG9081A{
     .to_zigbee=kTz_SR_ZG9081A, .to_zigbee_count=sizeof(kTz_SR_ZG9081A)/sizeof(kTz_SR_ZG9081A[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SR_ZG9081A, .bindings_count=sizeof(kBindings_SR_ZG9081A)/sizeof(kBindings_SR_ZG9081A[0]),
+    .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_SR_ZG9081A, .reports_count=sizeof(kReports_SR_ZG9081A)/sizeof(kReports_SR_ZG9081A[0]),
     .endpoint_map=kEndpoints_SR_ZG9081A, .endpoint_map_count=sizeof(kEndpoints_SR_ZG9081A)/sizeof(kEndpoints_SR_ZG9081A[0]),
     .endpoint_skip_keys=kSkip_SR_ZG9081A, .endpoint_skip_keys_count=sizeof(kSkip_SR_ZG9081A)/sizeof(kSkip_SR_ZG9081A[0]),

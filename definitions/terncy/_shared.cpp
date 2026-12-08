@@ -274,27 +274,23 @@ const char* ws01_action(std::uint8_t slot, std::uint8_t idx) { return kTerncyWs0
 constexpr std::uint8_t kWs01Hold    = 7;
 constexpr std::uint8_t kWs01Release = 8;
 
-// Map the frame's source endpoint to a row of the table above. The def
-// declares the real endpoint ids in `endpoint_map`; the row index is the
-// label's position in that map, so a device that ever numbers its gangs
-// other than 1..4 still lines up.
-bool ws01_ep_slot(const PreparedDefinition& def,
-                   std::uint8_t endpoint,
-                   std::uint8_t& slot) {
-    if (!def.endpoint_map) return false;
-    for (std::uint8_t i = 0; i < def.endpoint_map_count && i < kWs01EpSlots; ++i) {
-        if (def.endpoint_map[i].endpoint == endpoint) { slot = i; return true; }
-    }
-    return false;
+// Map the frame's source endpoint to a row of the table above: z2m's
+// WS01_ENDPOINTS {l1: 1 … l4: 4} on every gang count (ws01EndpointName), so
+// a 1-gang switch decodes a press from endpoint 3 as `_l3` like z2m; any
+// other endpoint is dropped.
+bool ws01_ep_slot(std::uint8_t endpoint, std::uint8_t& slot) {
+    if (endpoint < 1 || endpoint > kWs01EpSlots) return false;
+    slot = static_cast<std::uint8_t>(endpoint - 1);
+    return true;
 }
 
 bool fz_terncy_ws01_action(const DecodedMessage& msg,
                             const FzConverter&,
-                            const PreparedDefinition& def,
+                            const PreparedDefinition&,
                             RuntimeContext&,
                             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     std::uint8_t slot = 0;
-    if (!ws01_ep_slot(def, msg.src_endpoint, slot)) return false;
+    if (!ws01_ep_slot(msg.src_endpoint, slot)) return false;
 
     if (msg.command_id == 0x00) {
         // z2m guards `data.length >= 7`, i.e. two body bytes after the

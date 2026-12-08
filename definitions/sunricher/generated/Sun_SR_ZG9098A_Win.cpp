@@ -9,7 +9,7 @@
 //   endpointNames: ["1"]}), m.electricityMeter({endpointNames: ["3"]}), m.enumLookup dev_mode (genBasic
 //   0x0001) and curtain_type (closuresWindowCovering 0x1000), both enum8 with manufacturer code 0x1224,
 //   sunricher.extend.motorControl(), m.identify(); configure binds closuresWindowCovering on 1 and
-//   reports lift / tilt {1, MAX, 1}.
+//   reports lift / tilt {1, MAX, 1}; the meter clusters bound (optional) on every endpoint that lists them.
 //
 // state_1 (OPEN / CLOSE / STOP), position_1 and tilt_1 as reported (coverInverted); meter power_3 /
 // voltage_3 / current_3 / energy_3; dev_mode and curtain_type (bare); scene actions
@@ -67,7 +67,7 @@ constexpr Expose kExposes_SR_ZG9098A_Win[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 constexpr BindingSpec kBindings_SR_ZG9098A_Win[] = {
-    {1, 0x0102}, {1, 0x0005}, {2, 0x0005}, {3, 0x0B04}, {3, 0x0702},
+    {1, 0x0102}, {1, 0x0005}, {2, 0x0005}, {0, 0x0B04}, {0, 0x0702},
 };
 constexpr ReportingSpec kReports_SR_ZG9098A_Win[] = {
     {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},
@@ -86,6 +86,7 @@ extern const PreparedDefinition kDef_SR_ZG9098A_Win{
     .to_zigbee=kTz_SR_ZG9098A_Win, .to_zigbee_count=sizeof(kTz_SR_ZG9098A_Win)/sizeof(kTz_SR_ZG9098A_Win[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SR_ZG9098A_Win, .bindings_count=sizeof(kBindings_SR_ZG9098A_Win)/sizeof(kBindings_SR_ZG9098A_Win[0]),
+    .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_SR_ZG9098A_Win, .reports_count=sizeof(kReports_SR_ZG9098A_Win)/sizeof(kReports_SR_ZG9098A_Win[0]),
     .endpoint_map=kEndpoints_SR_ZG9098A_Win, .endpoint_map_count=sizeof(kEndpoints_SR_ZG9098A_Win)/sizeof(kEndpoints_SR_ZG9098A_Win[0]),
     .endpoint_skip_keys=kSkip_SR_ZG9098A_Win, .endpoint_skip_keys_count=sizeof(kSkip_SR_ZG9098A_Win)/sizeof(kSkip_SR_ZG9098A_Win[0]),

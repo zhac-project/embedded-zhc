@@ -10,8 +10,8 @@
 // (haElectricalMeasurement + seMetering, z2m's "both"). Scene commands publish `action`
 // recall_<scene>_<endpoint> / store_<scene>_<endpoint> (add / remove / remove_all: no decoder yet).
 // Configure: genOnOff bound and onOff {0, 65000, 1} reported on 1 / 2, genScenes bound on 1 / 2,
-// the meter clusters bound on 3. Not ported: the meter reporting and divisor reads (task D2),
-// identify.
+// the meter clusters bound (optional) on every endpoint that lists them, as z2m. Not ported: the
+// meter reporting and divisor reads (task D2), identify.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::smarli {
@@ -41,7 +41,7 @@ constexpr Expose kExposes_S_ZB_1RE1_R251[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 constexpr BindingSpec kBindings_S_ZB_1RE1_R251[] = {
-    {1, 0x0006}, {2, 0x0006}, {1, 0x0005}, {2, 0x0005}, {3, 0x0B04}, {3, 0x0702},
+    {1, 0x0006}, {2, 0x0006}, {1, 0x0005}, {2, 0x0005}, {0, 0x0B04}, {0, 0x0702},
 };
 constexpr ReportingSpec kReports_S_ZB_1RE1_R251[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
@@ -60,6 +60,7 @@ extern const PreparedDefinition kDef_S_ZB_1RE1_R251{
     .to_zigbee=kTz_S_ZB_1RE1_R251, .to_zigbee_count=sizeof(kTz_S_ZB_1RE1_R251)/sizeof(kTz_S_ZB_1RE1_R251[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_S_ZB_1RE1_R251, .bindings_count=sizeof(kBindings_S_ZB_1RE1_R251)/sizeof(kBindings_S_ZB_1RE1_R251[0]),
+    .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_S_ZB_1RE1_R251, .reports_count=sizeof(kReports_S_ZB_1RE1_R251)/sizeof(kReports_S_ZB_1RE1_R251[0]),
     .endpoint_map=kEndpoints_S_ZB_1RE1_R251, .endpoint_map_count=sizeof(kEndpoints_S_ZB_1RE1_R251)/sizeof(kEndpoints_S_ZB_1RE1_R251[0]),
     .endpoint_suffix_globals=kEpSuffixVoltage,   // the meter's voltage_3 (z2m), not a bare voltage

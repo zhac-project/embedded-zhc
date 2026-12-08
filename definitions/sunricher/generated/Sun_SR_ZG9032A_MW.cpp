@@ -11,9 +11,9 @@
 //
 // The light on endpoint 1 (state_1, brightness_1, effect_1, power_on_behavior_1), occupancy_2,
 // illuminance_3, the fixture settings bare (sunricher/_shared.hpp plus the five MW-only rows and
-// start_up_on_off, decoded next to power_on_behavior_1 from the same attribute). Actions as z2m lists
-// them (recall_1, store_1, on, …, brightness_stop); the values carry the endpoint (on_1), as z2m
-// publishes them on a multi-endpoint device. Configure: genOnOff / genLevelCtrl bound with onOff
+// start_up_on_off, decoded next to power_on_behavior_1 from the same attribute). Actions as z2m
+// publishes them on a multi-endpoint device (on_1, …, brightness_stop_1; z2m's list has them bare),
+// plus z2m's recall_1 / store_1. Configure: genOnOff / genLevelCtrl bound with onOff
 // {0, 65000, 1} and currentLevel {5 s, 65000, 1} on 1, genScenes bound on 1, occupancy {0, 3600, 0}
 // on 2, illuminance {10, 3600, 5} on 3. Not ported: identify, scene add / remove actions, configure reads.
 #include "definitions/_generic/_shared.hpp"
@@ -88,9 +88,11 @@ constexpr const char* kSkip_SR_ZG9032A_MW[] = {
 };
 constexpr auto& kPob = g::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kEffects = g::kIdentifyEffectValues;
+// As published (endpoint_action_value_suffix): z2m lists on, off, … but publishes on_1, … on this
+// multi-endpoint device; HA triggers and rules take this list. recall_1 / store_1: z2m's scene values.
 constexpr const char* kActions[] = {
-    "recall_1", "store_1", "on", "off", "toggle", "brightness_move_to_level", "brightness_move_up",
-    "brightness_move_down", "brightness_step_up", "brightness_step_down", "brightness_stop",
+    "recall_1", "store_1", "on_1", "off_1", "toggle_1", "brightness_move_to_level_1", "brightness_move_up_1",
+    "brightness_move_down_1", "brightness_step_up_1", "brightness_step_down_1", "brightness_stop_1",
 };
 constexpr Expose kExposes_SR_ZG9032A_MW[] = {
     {"state_1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

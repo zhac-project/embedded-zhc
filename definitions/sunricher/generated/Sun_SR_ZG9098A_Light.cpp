@@ -11,9 +11,10 @@
 //
 // state_1 / state_2; meter power_3 / voltage_3 / current_3 / energy_3; dev_mode (bare); scene actions
 // recall_<scene>_<endpoint> / store_<scene>_<endpoint>. Configure: genOnOff bound and onOff
-// {0, 65000, 1} reported on 1 / 2, genScenes on 1 / 2, meter clusters on 3 (the port bound seMetering
-// on 1). Not ported: configureReadModelID (re-interview when dev_mode changes the model ID), meter
-// reporting and divisor reads (task D2), identify, scene add / remove actions.
+// {0, 65000, 1} reported on 1 / 2, genScenes on 1 / 2, meter clusters (optional) on every endpoint
+// that lists them, as z2m (the port bound seMetering on 1). Not ported: configureReadModelID
+// (re-interview when dev_mode changes the model ID), meter reporting and divisor reads (task D2),
+// identify, scene add / remove actions.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sunricher/_shared.hpp"
 
@@ -50,7 +51,7 @@ constexpr Expose kExposes_SR_ZG9098A_Light[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 constexpr BindingSpec kBindings_SR_ZG9098A_Light[] = {
-    {1, 0x0006}, {2, 0x0006}, {1, 0x0005}, {2, 0x0005}, {3, 0x0B04}, {3, 0x0702},
+    {1, 0x0006}, {2, 0x0006}, {1, 0x0005}, {2, 0x0005}, {0, 0x0B04}, {0, 0x0702},
 };
 constexpr ReportingSpec kReports_SR_ZG9098A_Light[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
@@ -69,6 +70,7 @@ extern const PreparedDefinition kDef_SR_ZG9098A_Light{
     .to_zigbee=kTz_SR_ZG9098A_Light, .to_zigbee_count=sizeof(kTz_SR_ZG9098A_Light)/sizeof(kTz_SR_ZG9098A_Light[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SR_ZG9098A_Light, .bindings_count=sizeof(kBindings_SR_ZG9098A_Light)/sizeof(kBindings_SR_ZG9098A_Light[0]),
+    .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_SR_ZG9098A_Light, .reports_count=sizeof(kReports_SR_ZG9098A_Light)/sizeof(kReports_SR_ZG9098A_Light[0]),
     .endpoint_map=kEndpoints_SR_ZG9098A_Light, .endpoint_map_count=sizeof(kEndpoints_SR_ZG9098A_Light)/sizeof(kEndpoints_SR_ZG9098A_Light[0]),
     .endpoint_skip_keys=kSkip_SR_ZG9098A_Light, .endpoint_skip_keys_count=sizeof(kSkip_SR_ZG9098A_Light)/sizeof(kSkip_SR_ZG9098A_Light[0]),

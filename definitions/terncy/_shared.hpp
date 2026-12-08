@@ -119,8 +119,8 @@ extern const FzConverter kFzTerncyTempScale10;
 //
 // The endpoint rides in the action VALUE, not the key (`single_l1`) —
 // matching z2m and the `kAlwaysGlobalKeys` policy in dispatch.cpp. The
-// label is resolved from the def's `endpoint_map` via `src_endpoint`;
-// a frame from an endpoint outside the map is dropped.
+// label is z2m's WS01_ENDPOINTS (l1..l4 = endpoints 1..4) on every gang
+// count, not the def's relay map; a frame from any other endpoint is dropped.
 //
 // z2m-source: zigbee-herdsman-converters/src/devices/terncy.ts
 //             fzLocal.ws01_action.
