@@ -80,76 +80,38 @@ inline constexpr std::uint8_t          kExposesBoschPlugCount = 6;
 extern const ::zhc::BindingSpec        kBindingsBoschPlug[];
 inline constexpr std::uint8_t          kBindingsBoschPlugCount = 4;
 
-// ── Bosch radiator-thermostat (BTH-RA) bundle ───────────────────────
-// Generic hvacThermostat + battery report path, plus a minimal expose
-// list. Manu-specific TZ converters below cover the bulk of the
-// special attributes the device understands.
-extern const ::zhc::FzConverter* const kFzBoschTrv[];
-inline constexpr std::uint8_t          kFzBoschTrvCount = 2;
-extern const ::zhc::TzConverter* const kTzBoschTrv[];
-inline constexpr std::uint8_t          kTzBoschTrvCount = 10;
-extern const ::zhc::Expose             kExposesBoschTrv[];
-inline constexpr std::uint8_t          kExposesBoschTrvCount = 16;
-extern const ::zhc::BindingSpec        kBindingsBoschTrv[];
-inline constexpr std::uint8_t          kBindingsBoschTrvCount = 3;
-
-// ── Manu-specific (mfgcode 0x1209 = ROBERT_BOSCH_GMBH) writes ───────
-// All target hvacThermostat (0x0201) or hvacUserInterfaceCfg (0x0204)
-// with fc=0x14. Mapping per `lib/bosch.ts → boschThermostatExtend.*`.
-//
-// hvacThermostat manuSpec attribute IDs:
-//   operatingMode          0x4007 ENUM8
-//   heatingDemand          0x4020 ENUM8 (= pi_heating_demand surrogate)
-//   valveAdaptStatus       0x4022 ENUM8
-//   remoteTemperature      0x4040 INT16  (×100 °C)
-//   windowOpenMode         0x4042 ENUM8
-//   boostHeating           0x4043 ENUM8
-//   cableSensorTemperature 0x4052 INT16
-//   valveType              0x4060 ENUM8
-//   cableSensorMode        0x4062 ENUM8
-//   heaterType             0x4063 ENUM8
-//   errorState             0x5000 BITMAP8
-//   automaticValveAdapt    0x5010 ENUM8
-//
-// hvacUserInterfaceCfg manuSpec attribute IDs:
-//   displayOrientation     0x400B UINT8
-//   activityLed            0x4033 ENUM8
-//   displayedTemperature   0x4039 ENUM8
-//   displaySwitchOnDuration0x403A ENUM8
-//   displayBrightness      0x403B ENUM8
+// ── Bosch thermostats BTH-RA / BTH-RM / BTH-RM230Z (lib/bosch.ts boschThermostatExtend, W6-T6a) ──
+// Custom attributes (code 0x1209) decoded only with the code. kFzBoschThermostat: operating_mode, window_detection,
+// boost_heating, remote_temperature, cable_sensor_temperature, valve_type, cable_sensor_mode, heater_type,
+// valve_adapt_status, automatic_valve_adapt. kFzBoschErrorState: error_state ("ok" / "E01 - E03"). kFzBoschHeatingDemand
+// (BTH-RA): pi_heating_demand + running_state. kFzBoschHumidityAlarmLed (BTH-RM230Z: 0x07 on). kFzBoschUiAttrs:
+// display_switch_on_duration, display_orientation, displayed_temperature, activity_led. kFzBoschUi: child_lock
+// (keypadLockout), display_brightness (raw × 10).
+extern const ::zhc::FzConverter kFzBoschThermostat;
+extern const ::zhc::FzConverter kFzBoschErrorState;
+extern const ::zhc::FzConverter kFzBoschHeatingDemand;
+extern const ::zhc::FzConverter kFzBoschHumidityAlarmLed;
+extern const ::zhc::FzConverter kFzBoschUiAttrs;
+extern const ::zhc::FzConverter kFzBoschUi;
 extern const ::zhc::TzConverter kTzBoschOperatingMode;
-extern const ::zhc::TzConverter kTzBoschBoostHeating;
-extern const ::zhc::TzConverter kTzBoschWindowOpenMode;
+extern const ::zhc::TzConverter kTzBoschWindowDetection;
+extern const ::zhc::TzConverter kTzBoschBoostHeating;          // ON refused unless kept system_mode heat / heater radiator
 extern const ::zhc::TzConverter kTzBoschRemoteTemperature;
-extern const ::zhc::TzConverter kTzBoschValveAdaptStatus;
-extern const ::zhc::TzConverter kTzBoschHeaterType;
 extern const ::zhc::TzConverter kTzBoschValveType;
-extern const ::zhc::TzConverter kTzBoschChildLockUi;       // hvacUserInterfaceCfg keypadLockout
-extern const ::zhc::TzConverter kTzBoschDisplayBrightness;
+extern const ::zhc::TzConverter kTzBoschCableSensorMode;
+extern const ::zhc::TzConverter kTzBoschHeaterType;
+extern const ::zhc::TzConverter kTzBoschHeatingDemand;         // pi_heating_demand (BTH-RA)
+extern const ::zhc::TzConverter kTzBoschHumidityAlarmLed;
+extern const ::zhc::TzConverter kTzBoschChildLock;
+extern const ::zhc::TzConverter kTzBoschDisplaySwitchOnDuration;
 extern const ::zhc::TzConverter kTzBoschDisplayOrientation;
 extern const ::zhc::TzConverter kTzBoschDisplayedTemperature;
-extern const ::zhc::TzConverter kTzBoschDisplaySwitchDur;
 extern const ::zhc::TzConverter kTzBoschActivityLed;
+extern const ::zhc::TzConverter kTzBoschDisplayBrightness;     // value × 0.1 (ENUM8)
+extern const ::zhc::TzConverter kTzBoschValveAdaptProcess;     // calibrateValve 0x41 when ready_to_calibrate / error
 
 // Twinguard sensitivity write — twinguardSmokeDetector (0xE000) attr
 // 0x4003 UINT16 with mfgcode 0x1209.
 extern const ::zhc::TzConverter kTzBoschTwinguardSensitivity;
-
-
-// ── BTH-RM230Z (Room thermostat II 230V) bundle ─────────────────────
-// The shared TRV bundle plus what the mains thermostat has that the TRVs do
-// not: humidity (msRelativeHumidity) and the humidity-alarm LED toggle
-// (0x4023, mfg 0x1209; only 0x07 on / 0x06 off are observed values). No
-// battery row — it is a 230 V device.
-extern const ::zhc::FzConverter kFzBoschHumidityAlarmLed;
-extern const ::zhc::TzConverter kTzBoschHumidityAlarmLed;
-extern const ::zhc::FzConverter* const kFzBoschRm230z[];
-inline constexpr std::uint8_t          kFzBoschRm230zCount = 3;
-extern const ::zhc::TzConverter* const kTzBoschRm230z[];
-inline constexpr std::uint8_t          kTzBoschRm230zCount = 11;
-extern const ::zhc::Expose             kExposesBoschRm230z[];
-inline constexpr std::uint8_t          kExposesBoschRm230zCount = 15;
-extern const ::zhc::BindingSpec        kBindingsBoschRm230z[];
-inline constexpr std::uint8_t          kBindingsBoschRm230zCount = 3;
 
 }  // namespace zhc::devices::bosch

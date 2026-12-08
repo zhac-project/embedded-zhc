@@ -15,6 +15,11 @@
 #include <string_view>
 #include "definitions/bosch/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
+#include "zhc/runtime/dispatch.hpp"
+
+#include <cmath>
+#include <cstdio>
 
 namespace zhc::devices::bosch {
 
@@ -185,324 +190,225 @@ const ::zhc::BindingSpec kBindingsBoschPlug[] = {
 };
 static_assert(kBindingsBoschPlugCount == std::size(kBindingsBoschPlug));
 
-// ── BTH-RA TRV bundle ───────────────────────────────────────────────
-const ::zhc::FzConverter* const kFzBoschTrv[] = {
-    &::zhc::generic::kFzThermostat,
-    &::zhc::generic::kFzBattery,
-};
-static_assert(kFzBoschTrvCount == std::size(kFzBoschTrv));
-
-// `kTzBoschTrv` populated below the manu-spec block so the converters
-// it references already exist at the point of array initialisation.
-
-const ::zhc::Expose kExposesBoschTrv[] = {
-    // Standard thermostat (cluster 0x0201) attributes.
-    { "local_temperature",          ::zhc::ExposeType::Numeric, ::zhc::Access::State,
-      "\xC2\xB0""C", nullptr, nullptr, 0 },
-    { "current_heating_setpoint",   ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      "\xC2\xB0""C", nullptr, nullptr, 0 },
-    { "system_mode",                ::zhc::ExposeType::Enum,    ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "running_state",              ::zhc::ExposeType::Enum,    ::zhc::Access::State,
-      nullptr, nullptr, nullptr, 0 },
-    // Manu-specific extras.
-    { "operating_mode",             ::zhc::ExposeType::Enum,    ::zhc::Access::StateSet,
-      nullptr, "schedule | manual | pause", nullptr, 0 },
-    { "boost_heating",              ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "window_open",                ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "valve_adapt_status",         ::zhc::ExposeType::Enum,    ::zhc::Access::State,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Diagnostic },
-    { "remote_temperature",         ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      "\xC2\xB0""C", nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "child_lock",                 ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "display_orientation",        ::zhc::ExposeType::Enum,    ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "displayed_temperature",      ::zhc::ExposeType::Enum,    ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "display_brightness",         ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "display_ontime",             ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      "s", nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "battery",                    ::zhc::ExposeType::Numeric, ::zhc::Access::State,
-      "%", nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Diagnostic },
-    { "battery_low",                ::zhc::ExposeType::Binary,  ::zhc::Access::State,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Diagnostic },
-};
-static_assert(kExposesBoschTrvCount == std::size(kExposesBoschTrv));
-const ::zhc::BindingSpec kBindingsBoschTrv[] = {
-    { 1, 0x0001 },  // genPowerCfg
-    { 1, 0x0201 },  // hvacThermostat
-    { 1, 0x0204 },  // hvacUserInterfaceCfg
-};
-static_assert(kBindingsBoschTrvCount == std::size(kBindingsBoschTrv));
-
-// ── Manu-specific TZ specs (mfgcode 0x1209 ROBERT_BOSCH_GMBH) ───────
-// Encoded by `tz_zcl_write_attr` which prepends fc=0x14 + mfgcode when
-// `manufacturer_code` is non-zero. ZCL data-type byte values follow the
-// foundation spec: 0x10 BOOL, 0x18 BITMAP8, 0x20 UINT8, 0x21 UINT16,
-// 0x22 UINT24, 0x23 UINT32, 0x29 INT16, 0x30 ENUM8.
+// ── twinguardSmokeDetector 0xE000 sensitivity (attr 0x4003 UINT16, mfg 0x1209) ──
 namespace {
-constexpr std::uint16_t kBoschMfg = 0x1209;
-
-// hvacThermostat (0x0201) manu-specific attributes ─────────────────
-constexpr ::zhc::generic::ZclWriteSpec kSpecOperatingMode{
-    "operating_mode",       0x4007, 0x30, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecValveAdaptStatus{
-    "valve_adapt_status",   0x4022, 0x30, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecRemoteTemperature{
-    "remote_temperature",   0x4040, 0x29, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecWindowOpenMode{
-    "window_open",          0x4042, 0x30, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecBoostHeating{
-    "boost_heating",        0x4043, 0x30, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecValveType{
-    "valve_type",           0x4060, 0x30, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecHeaterType{
-    "heater_type",          0x4063, 0x30, kBoschMfg, nullptr, 0,
-};
-
-// hvacUserInterfaceCfg (0x0204) manu-specific attributes ───────────
-constexpr ::zhc::generic::ZclWriteSpec kSpecDisplayOrientation{
-    "display_orientation",  0x400B, 0x20, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecActivityLed{
-    "activity_led",         0x4033, 0x30, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecDisplayedTemperature{
-    "displayed_temperature", 0x4039, 0x30, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecDisplaySwitchDur{
-    "display_ontime",       0x403A, 0x30, kBoschMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecDisplayBrightness{
-    "display_brightness",   0x403B, 0x30, kBoschMfg, nullptr, 0,
-};
-
-// Standard hvacUserInterfaceCfg keypadLockout (attr 0x0001) — not
-// manu-specific, but we expose it as `child_lock` for parity with
-// z2m's BTH-RA / BTH-RM mapping.
-constexpr ::zhc::generic::ZclWriteSpec kSpecChildLockUi{
-    "child_lock",           0x0001, 0x30, /*mfg=*/0, nullptr, 0,
-};
-
-// Twinguard sensitivity — custom cluster 0xE000 attr 0x4003 UINT16.
-constexpr ::zhc::generic::ZclWriteSpec kSpecTwinguardSensitivity{
-    "sensitivity",          0x4003, 0x21, kBoschMfg, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecTwinguardSensitivity{"sensitivity", 0x4003, 0x21, 0x1209, nullptr, 0};
 }  // namespace
+extern const ::zhc::TzConverter kTzBoschTwinguardSensitivity{
+    .key = "sensitivity", .cluster = "twinguardSmokeDetector", .cluster_id = 0xE000, .command_id = 0x02,
+    .fn = &::zhc::generic::tz_zcl_write_attr, .user_config = &kSpecTwinguardSensitivity};
 
-#define ZHC_BOSCH_TZ(var, spec_ref, key_str, cluster_str, cluster_hex) \
-    extern const ::zhc::TzConverter var{                               \
-        .key         = key_str,                                        \
-        .cluster     = cluster_str,                                    \
-        .cluster_id  = cluster_hex,                                    \
-        .command_id  = 0x02,                                           \
-        .fn          = &::zhc::generic::tz_zcl_write_attr,             \
-        .user_config = &spec_ref,                                      \
-    };
-
-// hvacThermostat 0x0201 ────────────────────────────────────────────
-ZHC_BOSCH_TZ(kTzBoschOperatingMode,    kSpecOperatingMode,
-             "operating_mode",        "hvacThermostat", 0x0201)
-ZHC_BOSCH_TZ(kTzBoschValveAdaptStatus, kSpecValveAdaptStatus,
-             "valve_adapt_status",    "hvacThermostat", 0x0201)
-ZHC_BOSCH_TZ(kTzBoschRemoteTemperature,kSpecRemoteTemperature,
-             "remote_temperature",    "hvacThermostat", 0x0201)
-ZHC_BOSCH_TZ(kTzBoschWindowOpenMode,   kSpecWindowOpenMode,
-             "window_open",           "hvacThermostat", 0x0201)
-ZHC_BOSCH_TZ(kTzBoschBoostHeating,     kSpecBoostHeating,
-             "boost_heating",         "hvacThermostat", 0x0201)
-ZHC_BOSCH_TZ(kTzBoschValveType,        kSpecValveType,
-             "valve_type",            "hvacThermostat", 0x0201)
-ZHC_BOSCH_TZ(kTzBoschHeaterType,       kSpecHeaterType,
-             "heater_type",           "hvacThermostat", 0x0201)
-
-// hvacUserInterfaceCfg 0x0204 ──────────────────────────────────────
-ZHC_BOSCH_TZ(kTzBoschChildLockUi,      kSpecChildLockUi,
-             "child_lock",            "hvacUserInterfaceCfg", 0x0204)
-ZHC_BOSCH_TZ(kTzBoschDisplayOrientation, kSpecDisplayOrientation,
-             "display_orientation",   "hvacUserInterfaceCfg", 0x0204)
-ZHC_BOSCH_TZ(kTzBoschActivityLed,      kSpecActivityLed,
-             "activity_led",          "hvacUserInterfaceCfg", 0x0204)
-ZHC_BOSCH_TZ(kTzBoschDisplayedTemperature, kSpecDisplayedTemperature,
-             "displayed_temperature", "hvacUserInterfaceCfg", 0x0204)
-ZHC_BOSCH_TZ(kTzBoschDisplaySwitchDur, kSpecDisplaySwitchDur,
-             "display_ontime",        "hvacUserInterfaceCfg", 0x0204)
-ZHC_BOSCH_TZ(kTzBoschDisplayBrightness, kSpecDisplayBrightness,
-             "display_brightness",    "hvacUserInterfaceCfg", 0x0204)
-
-// twinguardSmokeDetector 0xE000 ────────────────────────────────────
-ZHC_BOSCH_TZ(kTzBoschTwinguardSensitivity, kSpecTwinguardSensitivity,
-             "sensitivity",           "twinguardSmokeDetector", 0xE000)
-
-#undef ZHC_BOSCH_TZ
-
-// kTzBoschTrv populated after all kTzBosch* converters exist.
-const ::zhc::TzConverter* const kTzBoschTrv[] = {
-    &::zhc::generic::kTzThermostat,
-    &kTzBoschOperatingMode,
-    &kTzBoschBoostHeating,
-    &kTzBoschWindowOpenMode,
-    &kTzBoschRemoteTemperature,
-    &kTzBoschChildLockUi,
-    &kTzBoschDisplayOrientation,
-    &kTzBoschDisplayedTemperature,
-    &kTzBoschDisplaySwitchDur,
-    &kTzBoschDisplayBrightness,
-};
-static_assert(kTzBoschTrvCount == std::size(kTzBoschTrv));
-
-
-// ── BTH-RM230Z bundle ────────────────────────────────────────────────
+// ── Bosch thermostats BTH-RA / BTH-RM / BTH-RM230Z (lib/bosch.ts boschThermostatExtend, W6-T6a) ──
+// The custom hvacThermostat / hvacUserInterfaceCfg attributes carry the 0x1209 code (ROBERT_BOSCH_GMBH) in z2m's
+// custom clusters: decoded only from frames with it, written with it. keypadLockout (child_lock) is standard.
 namespace {
-// 0x4023 humidityAlarmLed (enum8, mfg-specific) → "16419". 0x07 = on, 0x06 = off.
-bool fz_bosch_humidity_alarm_led(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter&,
-                                 const ::zhc::PreparedDefinition&, ::zhc::RuntimeContext&,
-                                 ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const ::zhc::Value* v = msg.payload.find("16419");
+namespace g = ::zhc::generic;
+constexpr std::uint16_t kBoschMfg = 0x1209;
+#define LK(t) t, static_cast<std::uint8_t>(sizeof(t) / sizeof(t[0]))
+constexpr g::ZclWriteLookup kLkOperating[] = { {"schedule", 0}, {"manual", 1}, {"pause", 5} };
+constexpr g::ZclWriteLookup kLkOnOff[] = { {"ON", 1}, {"OFF", 0}, {"true", 1}, {"false", 0} };
+constexpr g::ZclWriteLookup kLkValveType[] = { {"normally_closed", 0}, {"normally_open", 1} };
+constexpr g::ZclWriteLookup kLkCableSensor[] = { {"not_used", 0x00}, {"cable_sensor_without_regulation", 0xB0},
+                                                 {"cable_sensor_with_regulation", 0xB1} };
+constexpr g::ZclWriteLookup kLkHeaterType[] = { {"underfloor_heating", 0}, {"radiator", 2}, {"central_heating", 1},
+                                                {"manual_control", 3} };
+constexpr g::ZclWriteLookup kLkAdapt[] = { {"none", 0}, {"ready_to_calibrate", 1}, {"calibration_in_progress", 2},
+                                           {"error", 3}, {"success", 4} };
+constexpr g::ZclWriteLookup kLkOrientation[] = { {"standard_arrangement", 0}, {"rotated_by_180_degrees", 1} };
+constexpr g::ZclWriteLookup kLkDisplayed[] = { {"set_temperature", 0}, {"measured_temperature", 1} };
+constexpr g::ZclWriteLookup kLkActivityLed[] = { {"off", 0}, {"auto", 1}, {"on", 2} };
+constexpr g::ZclWriteLookup kLkLock[] = { {"LOCK", 1}, {"UNLOCK", 0}, {"true", 1}, {"false", 0} };
+constexpr g::ZclWriteLookup kLkHumidityLed[] = { {"ON", 7}, {"OFF", 6}, {"true", 7}, {"false", 6} };
+
+constexpr g::ZclAttrRow kThermoRows[] = {
+    {0x4007, "operating_mode", 1, LK(kLkOperating)},
+    {0x4042, "window_detection", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x4043, "boost_heating", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x4040, "remote_temperature", 100},
+    {0x4052, "cable_sensor_temperature", 100},
+    {0x4060, "valve_type", 1, LK(kLkValveType)},
+    {0x4062, "cable_sensor_mode", 1, LK(kLkCableSensor)},
+    {0x4063, "heater_type", 1, LK(kLkHeaterType)},
+    {0x4022, "valve_adapt_status", 1, LK(kLkAdapt)},
+    {0x5010, "automatic_valve_adapt", 1, nullptr, 0, g::kZclAttrFlagBool},
+};
+constexpr g::ZclAttrMap kThermoMap{ kThermoRows, sizeof(kThermoRows) / sizeof(kThermoRows[0]), kBoschMfg };
+constexpr g::ZclAttrRow kUiRows[] = {
+    {0x403A, "display_switch_on_duration"},
+    {0x400B, "display_orientation", 1, LK(kLkOrientation)},
+    {0x4039, "displayed_temperature", 1, LK(kLkDisplayed)},
+    {0x4033, "activity_led", 1, LK(kLkActivityLed)},
+};
+constexpr g::ZclAttrMap kUiMap{ kUiRows, sizeof(kUiRows) / sizeof(kUiRows[0]), kBoschMfg };
+
+bool coded(const DecodedMessage& msg) { return msg.manufacturer_specific && msg.manufacturer_code == kBoschMfg; }
+bool raw_of(const Value* v, std::int64_t& r) {
     if (!v) return false;
-    std::uint64_t raw;
-    if      (v->type == ::zhc::ValueType::Uint) raw = v->u;
-    else if (v->type == ::zhc::ValueType::Int)  raw = static_cast<std::uint64_t>(v->i);
+    if (v->type == ValueType::Uint) { r = static_cast<std::int64_t>(v->u); return true; }
+    if (v->type == ValueType::Int) { r = v->i; return true; }
+    return false;
+}
+
+// errorState (bitmap8): 0 → "ok", else the set bits as "E01 - E03 …".
+bool fz_bosch_error_state(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::int64_t r = 0;
+    if (!coded(msg) || !raw_of(msg.payload.find("20480"), r)) return false;
+    char t[160];
+    std::size_t n = 0;
+    if (r == 0) n = static_cast<std::size_t>(std::snprintf(t, sizeof t, "ok"));
+    for (int b = 0; b < 32 && r; ++b)
+        if ((r >> b) & 1) n += static_cast<std::size_t>(std::snprintf(t + n, sizeof t - n, "%sE%02d", n ? " - " : "", b + 1));
+    const char* s = ctx.alloc_str(t, n);
+    if (!s) return false;
+    Value o{}; o.type = ValueType::StringRef; o.str = s;
+    return out.put("error_state", o);
+}
+// customHeatingDemand + customRunningState (BTH-RA): heatingDemand → pi_heating_demand, running_state heat when > 0.
+bool fz_bosch_heating_demand(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::int64_t r = 0;
+    if (!coded(msg) || !raw_of(msg.payload.find("16416"), r)) return false;
+    Value p{}; p.type = ValueType::Uint; p.u = static_cast<std::uint64_t>(r);
+    Value s{}; s.type = ValueType::StringRef; s.str = r > 0 ? "heat" : "idle";
+    return out.put("pi_heating_demand", p) | out.put("running_state", s);
+}
+// humidityAlarmLed (BTH-RM230Z): ON only for 0x07.
+bool fz_bosch_humidity_led(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                           FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::int64_t r = 0;
+    if (!coded(msg) || !raw_of(msg.payload.find("16419"), r)) return false;
+    Value o{}; o.type = ValueType::Bool; o.b = r == 7;
+    return out.put("humidity_alarm_led", o);
+}
+// childLock (keypadLockout, standard: LOCK = 1) and displayBrightness (scale 0.1: raw × 10).
+bool fz_bosch_ui(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    std::int64_t r = 0;
+    if (raw_of(msg.payload.find("1"), r)) {
+        Value o{}; o.type = ValueType::Bool; o.b = r == 1;
+        any |= out.put("child_lock", o);
+    }
+    if (coded(msg) && raw_of(msg.payload.find("16443"), r)) {
+        Value o{}; o.type = ValueType::Uint; o.u = static_cast<std::uint64_t>(r) * 10;
+        any |= out.put("display_brightness", o);
+    }
+    return any;
+}
+
+constexpr FzConverter bosch_fz(const char* cluster, ::zhc::FromZigbeeFn fn) {
+    return FzConverter{
+        .family = FrameFamily::Zcl, .cluster = cluster,
+        .type_mask = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+        .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+        .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+        .fn = {.zcl_fn = fn}, .user_config = nullptr};
+}
+
+bool kept_is(RuntimeContext& ctx, const char* key, const char* want, bool& kept) {
+    char b[48];
+    kept = ctx.state_text && ctx.state_text(ctx.device_index, key, b, sizeof b);
+    return kept && std::strcmp(b, want) == 0;
+}
+
+// boostHeating convertSet: ON refused while the kept system_mode is not heat or the kept heater_type is not
+// radiator (z2m throws); then a plain write.
+bool tz_bosch_boost(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
+                    RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& size) {
+    const bool on = (in.type == ValueType::StringRef && in.str && std::strcmp(in.str, "ON") == 0) ||
+                    (in.type == ValueType::Bool && in.b);
+    if (on) {
+        bool kept = false;
+        if (!kept_is(ctx, "system_mode", "heat", kept) && kept) return false;
+        if (!kept_is(ctx, "heater_type", "radiator", kept) && kept) return false;
+    }
+    return g::tz_zcl_write_attr(key, in, self, def, ctx, out, size);
+}
+// displayBrightness convertSet (scale 0.1): value × 0.1 into an ENUM8 (herdsman keeps the whole part).
+bool tz_bosch_brightness(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
+                         RuntimeContext&, std::span<std::uint8_t> out, std::size_t& size) {
+    double v = 0;
+    if (in.type == ValueType::Float) v = in.f;
+    else if (in.type == ValueType::Uint) v = static_cast<double>(in.u);
+    else if (in.type == ValueType::Int) v = static_cast<double>(in.i);
     else return false;
-    ::zhc::Value o{}; o.type = ::zhc::ValueType::Bool; o.b = (raw == 0x07);
-    out.put("humidity_alarm_led", o);
+    v = std::trunc(v * 0.1 + 1e-9);
+    if (!(v >= 0 && v <= 255) || out.size() < 9) return false;
+    const std::uint8_t f[] = {0x14, kBoschMfg & 0xFF, kBoschMfg >> 8, 0x00, 0x02, 0x3B, 0x40, 0x30, static_cast<std::uint8_t>(v)};
+    std::memcpy(out.data(), f, sizeof f);
+    size = sizeof f;
     return true;
 }
-constexpr ::zhc::generic::ZclWriteSpec kSpecHumidityAlarmLed{
-    "humidity_alarm_led", 0x4023, 0x30, kBoschMfg, nullptr, 0,
+// valveAdaptation convertSet (valve_adapt_process): calibrateValve 0x41 (code 0x1209) when the kept
+// valve_adapt_status is ready_to_calibrate or error, refused otherwise (z2m throws).
+bool tz_bosch_adapt(std::string_view, const Value&, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                    std::span<std::uint8_t> out, std::size_t& size) {
+    bool kept = false;
+    if (!kept_is(ctx, "valve_adapt_status", "ready_to_calibrate", kept) && !kept_is(ctx, "valve_adapt_status", "error", kept))
+        return false;
+    if (out.size() < 5) return false;
+    const std::uint8_t f[] = {0x05, kBoschMfg & 0xFF, kBoschMfg >> 8, 0x00, 0x41};
+    std::memcpy(out.data(), f, sizeof f);
+    size = sizeof f;
+    return true;
+}
+
+constexpr g::ZclWriteSpec kSpecs[] = {
+    {"operating_mode", 0x4007, 0x30, kBoschMfg, LK(kLkOperating)},
+    {"window_detection", 0x4042, 0x30, kBoschMfg, LK(kLkOnOff)},
+    {"boost_heating", 0x4043, 0x30, kBoschMfg, LK(kLkOnOff)},
+    {"remote_temperature", 0x4040, 0x29, kBoschMfg, nullptr, 0, 0, 100, -32768, 32767},
+    {"valve_type", 0x4060, 0x30, kBoschMfg, LK(kLkValveType)},
+    {"cable_sensor_mode", 0x4062, 0x30, kBoschMfg, LK(kLkCableSensor)},
+    {"heater_type", 0x4063, 0x30, kBoschMfg, LK(kLkHeaterType)},
+    {"pi_heating_demand", 0x4020, 0x30, kBoschMfg, nullptr, 0},
+    {"humidity_alarm_led", 0x4023, 0x30, kBoschMfg, LK(kLkHumidityLed)},
+    {"child_lock", 0x0001, 0x30, 0, LK(kLkLock)},
+    {"display_switch_on_duration", 0x403A, 0x30, kBoschMfg, nullptr, 0},
+    {"display_orientation", 0x400B, 0x20, kBoschMfg, LK(kLkOrientation)},
+    {"displayed_temperature", 0x4039, 0x30, kBoschMfg, LK(kLkDisplayed)},
+    {"activity_led", 0x4033, 0x30, kBoschMfg, LK(kLkActivityLed)},
 };
-// Bool / ON / OFF → the two observed raw values, then the generic encoder.
-bool tz_bosch_humidity_alarm_led(std::string_view key, const ::zhc::Value& input,
-                                 const ::zhc::TzConverter& self, const ::zhc::PreparedDefinition& def,
-                                 ::zhc::RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
-                                 std::size_t& out_size) {
-    if (key != "humidity_alarm_led") return false;
-    bool on;
-    switch (input.type) {
-        case ::zhc::ValueType::Bool: on = input.b; break;
-        case ::zhc::ValueType::Uint: on = input.u != 0; break;
-        case ::zhc::ValueType::Int:  on = input.i != 0; break;
-        case ::zhc::ValueType::StringRef:
-            if (!input.str) return false;
-            if      (std::strcmp(input.str, "ON")  == 0) on = true;
-            else if (std::strcmp(input.str, "OFF") == 0) on = false;
-            else return false;
-            break;
-        default: return false;
-    }
-    ::zhc::Value v{}; v.type = ::zhc::ValueType::Uint; v.u = on ? 0x07 : 0x06;
-    const ::zhc::TzConverter tmp{ "humidity_alarm_led", self.cluster, self.cluster_id, self.command_id,
-                                  &::zhc::generic::tz_zcl_write_attr, &kSpecHumidityAlarmLed };
-    return ::zhc::generic::tz_zcl_write_attr(key, v, tmp, def, ctx, out_frame, out_size);
+#undef LK
+constexpr const g::ZclWriteSpec& spec(const char* key) {
+    for (const auto& s : kSpecs)
+        if (std::string_view(s.key) == key) return s;
+    return kSpecs[0];
+}
+constexpr TzConverter w(const char* key, std::uint16_t cl) {
+    return g::type_range_write_tz(cl == 0x0204 ? "hvacUserInterfaceCfg" : "hvacThermostat", cl, &spec(key));
 }
 }  // namespace
 
-extern const ::zhc::FzConverter kFzBoschHumidityAlarmLed{
-    .family            = ::zhc::FrameFamily::Zcl,
-    .cluster           = "hvacThermostat",
-    .type_mask         = ::zhc::type_bit(::zhc::MessageType::AttributeReport) |
-                         ::zhc::type_bit(::zhc::MessageType::ReadResponse),
-    .command_id        = ::zhc::WILDCARD_CMD_ID,
-    .attr_id           = ::zhc::WILDCARD_ATTR_ID,
-    .endpoint          = ::zhc::WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = ::zhc::Direction::ServerToClient,
-    .fn                = { .zcl_fn = fz_bosch_humidity_alarm_led },
-    .user_config       = nullptr,
-};
-extern const ::zhc::TzConverter kTzBoschHumidityAlarmLed{
-    "humidity_alarm_led", "hvacThermostat", 0x0201, 0x02,
-    &tz_bosch_humidity_alarm_led, nullptr };
+extern const FzConverter kFzBoschThermostat = g::zcl_attr_fz("hvacThermostat", &kThermoMap);
+extern const FzConverter kFzBoschErrorState = bosch_fz("hvacThermostat", fz_bosch_error_state);
+extern const FzConverter kFzBoschHeatingDemand = bosch_fz("hvacThermostat", fz_bosch_heating_demand);
+extern const FzConverter kFzBoschHumidityAlarmLed = bosch_fz("hvacThermostat", fz_bosch_humidity_led);
+extern const FzConverter kFzBoschUiAttrs = g::zcl_attr_fz("hvacUserInterfaceCfg", &kUiMap);
+extern const FzConverter kFzBoschUi = bosch_fz("hvacUserInterfaceCfg", fz_bosch_ui);
+extern const TzConverter kTzBoschOperatingMode = w("operating_mode", 0x0201);
+extern const TzConverter kTzBoschWindowDetection = w("window_detection", 0x0201);
+extern const TzConverter kTzBoschBoostHeating{.key = "boost_heating", .cluster = "hvacThermostat", .cluster_id = 0x0201,
+                                              .command_id = 0x02, .fn = tz_bosch_boost, .user_config = &spec("boost_heating")};
+extern const TzConverter kTzBoschRemoteTemperature = w("remote_temperature", 0x0201);
+extern const TzConverter kTzBoschValveType = w("valve_type", 0x0201);
+extern const TzConverter kTzBoschCableSensorMode = w("cable_sensor_mode", 0x0201);
+extern const TzConverter kTzBoschHeaterType = w("heater_type", 0x0201);
+extern const TzConverter kTzBoschHeatingDemand = w("pi_heating_demand", 0x0201);
+extern const TzConverter kTzBoschHumidityAlarmLed = w("humidity_alarm_led", 0x0201);
+extern const TzConverter kTzBoschChildLock = w("child_lock", 0x0204);
+extern const TzConverter kTzBoschDisplaySwitchOnDuration = w("display_switch_on_duration", 0x0204);
+extern const TzConverter kTzBoschDisplayOrientation = w("display_orientation", 0x0204);
+extern const TzConverter kTzBoschDisplayedTemperature = w("displayed_temperature", 0x0204);
+extern const TzConverter kTzBoschActivityLed = w("activity_led", 0x0204);
+extern const TzConverter kTzBoschDisplayBrightness{.key = "display_brightness", .cluster = "hvacUserInterfaceCfg",
+                                                   .cluster_id = 0x0204, .command_id = 0x02, .fn = tz_bosch_brightness,
+                                                   .user_config = nullptr};
+extern const TzConverter kTzBoschValveAdaptProcess{.key = "valve_adapt_process", .cluster = "hvacThermostat",
+                                                   .cluster_id = 0x0201, .command_id = 0x41, .fn = tz_bosch_adapt,
+                                                   .user_config = nullptr};
 
-const ::zhc::FzConverter* const kFzBoschRm230z[] = {
-    &::zhc::generic::kFzThermostat,
-    &::zhc::generic::kFzHumidity,
-    &kFzBoschHumidityAlarmLed,
-};
-static_assert(kFzBoschRm230zCount == std::size(kFzBoschRm230z));
-
-const ::zhc::TzConverter* const kTzBoschRm230z[] = {
-    &::zhc::generic::kTzThermostat,
-    &kTzBoschOperatingMode,
-    &kTzBoschBoostHeating,
-    &kTzBoschWindowOpenMode,
-    &kTzBoschRemoteTemperature,
-    &kTzBoschChildLockUi,
-    &kTzBoschDisplayOrientation,
-    &kTzBoschDisplayedTemperature,
-    &kTzBoschDisplaySwitchDur,
-    &kTzBoschDisplayBrightness,
-    &kTzBoschHumidityAlarmLed,
-};
-static_assert(kTzBoschRm230zCount == std::size(kTzBoschRm230z));
-
-const ::zhc::Expose kExposesBoschRm230z[] = {
-    { "local_temperature",          ::zhc::ExposeType::Numeric, ::zhc::Access::State,
-      "\xC2\xB0""C", nullptr, nullptr, 0 },
-    { "current_heating_setpoint",   ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      "\xC2\xB0""C", nullptr, nullptr, 0 },
-    { "system_mode",                ::zhc::ExposeType::Enum,    ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "running_state",              ::zhc::ExposeType::Enum,    ::zhc::Access::State,
-      nullptr, nullptr, nullptr, 0 },
-    { "humidity",                   ::zhc::ExposeType::Numeric, ::zhc::Access::State,
-      "%", nullptr, nullptr, 0 },
-    { "operating_mode",             ::zhc::ExposeType::Enum,    ::zhc::Access::StateSet,
-      nullptr, "schedule | manual | pause", nullptr, 0 },
-    { "boost_heating",              ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "window_open",                ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "remote_temperature",         ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      "\xC2\xB0""C", nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "child_lock",                 ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "display_orientation",        ::zhc::ExposeType::Enum,    ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "displayed_temperature",      ::zhc::ExposeType::Enum,    ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "display_brightness",         ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "display_ontime",             ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      "s", nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "humidity_alarm_led",         ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
-      nullptr, "LED warning when humidity is outside 30-70 % (raw 0x07 on / 0x06 off)", nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-};
-static_assert(kExposesBoschRm230zCount == std::size(kExposesBoschRm230z));
-
-const ::zhc::BindingSpec kBindingsBoschRm230z[] = {
-    { 1, 0x0201 },  // hvacThermostat
-    { 1, 0x0204 },  // hvacUserInterfaceCfg
-    { 1, 0x0405 },  // msRelativeHumidity
-};
-static_assert(kBindingsBoschRm230zCount == std::size(kBindingsBoschRm230z));
 
 // ── boschEnergyDevice auto-off ──────────────────────────────────────
 // Decoded as a bool (the house binary shape, as 3RDP01072Z

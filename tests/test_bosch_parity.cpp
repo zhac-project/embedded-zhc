@@ -228,7 +228,7 @@ static void test_plug() {
 static void check_thermostat(const PreparedDefinition& def) {
     // Flat thermostat surface (project rule — no ExposeType::Climate).
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));   // z2m name (W6-T6a)
     assert(def_exposes(def, "system_mode"));
     assert(!def_exposes(def, "brightness"));   // no longer a light
     assert(!def_exposes(def, "color_temp"));

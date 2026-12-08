@@ -9,6 +9,16 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Bosch thermostats BTH-RA / BTH-RM / BTH-RM230Z as z2m** (W6-T6a). `occupied_heating_setpoint` replaces
+  `current_heating_setpoint` (RM / RM230Z also `occupied_cooling_setpoint`), `system_mode` words, plus
+  `local_temperature_calibration`, `running_state`, `setpoint_change_source`, `error_state` ("ok" / "E01 - E03"),
+  `window_detection` (was `window_open`), `display_switch_on_duration` (was `display_ontime`), display brightness /
+  orientation / shown temperature, `child_lock`; BTH-RA `pi_heating_demand` (writable), valve adaptation status and
+  `valve_adapt_process` (sends calibrateValve when the status allows it); RM / RM230Z humidity, cable sensor
+  mode / temperature, `activity_led`, `control_sequence_of_operation`; RM230Z relay `state`, heater / valve type,
+  `humidity_alarm_led`; RM battery from voltage. Bosch attributes decode only from frames with Bosch's code (as z2m).
+  Rules on `window_open` / `display_ontime` / `current_heating_setpoint` need the new names; reconfigure to apply
+  z2m's reporting. Not yet: BTH-RA weekly_schedule_<day>, BTH-RM230Z weekly_schedule.
 - **SONOFF TRVZB as z2m** (W6-T6a). `occupied_heating_setpoint` replaces `current_heating_setpoint`, `system_mode` is
   the off / auto / heat word, plus `local_temperature_calibration`, `running_state`, timer / boost mode
   (`temporary_mode_select`, `temporary_mode_duration` in minutes, `timer_mode_target_temp`), `child_lock`,

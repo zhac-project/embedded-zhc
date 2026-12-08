@@ -226,7 +226,8 @@ void test_pok001() {
 void test_bosch_rm230z() {
     std::printf("bosch BTH-RM230Z humidity_alarm_led\n");
     const auto& def = devices::bosch::kDef_BTH_RM230Z;
-    Report led; led.u8(0x4023, 0x30, 0x07);
+    // humidityAlarmLed is a custom attribute with Bosch's code 0x1209 (decoded only with it, W6-T6a).
+    Report led; led.v = {0x1C, 0x09, 0x12, 0x01, 0x0A}; led.u8(0x4023, 0x30, 0x07);
     auto r = dispatch(def, 0x0201, 1, led.v);
     check(bool_is(r, "humidity_alarm_led", true), "0x07 -> on");
     RuntimeContext ctx{};

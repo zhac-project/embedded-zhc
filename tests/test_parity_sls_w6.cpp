@@ -2802,6 +2802,49 @@ void w6_t6a_trvzb() {
     check(answers_read(*d, 0x000A), "w6_t6a trvzb: answers genTime reads itself");
 }
 
+// Bosch BTH-RA / BTH-RM / BTH-RM230Z: m.thermostat + boschThermostatExtend (code 0x1209).
+bool bosch_kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    const char* v = std::strcmp(key, "valve_adapt_status") == 0 ? "ready_to_calibrate"
+                  : std::strcmp(key, "system_mode") == 0 ? "off" : nullptr;
+    if (!v) return false;
+    std::snprintf(out, cap, "%s", v);
+    return true;
+}
+void w6_t6a_bosch() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6a_bosch_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6a_bosch_models.inc"
+    };
+    check_t5_models(models, "w6_t6a bosch");
+    check_t5_rows(rows, "w6_t6a bosch");
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* ra = resolve("RBSH-TRV0-ZB-EU", nullptr);
+    const PreparedDefinition* rm230 = named("BTH-RM230Z");
+    if (!is(ra, "BTH-RA") || !rm230) { check(false, "w6_t6a bosch: resolve"); return; }
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*ra, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x00, 0x50, 0x18, 0x05}, ctx), "error_state", "E01 - E03"),
+          "w6_t6a bosch: errorState 5 → E01 - E03");
+    ctx.ep_scratch_used = 0;
+    check(!dispatch_zcl(*ra, 0x0201, 1, {0x18, 0x01, 0x0A, 0x07, 0x40, 0x30, 0x01}, ctx).merged.find("operating_mode"),
+          "w6_t6a bosch: operatingMode without the Bosch code → not decoded");
+    ctx.ep_scratch_used = 0;
+    const Value* led = dispatch_zcl(*rm230, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x23, 0x40, 0x30, 0x07}, ctx).merged.find("humidity_alarm_led");
+    check(led && led->type == ValueType::Bool && led->b, "w6_t6a bosch: humidityAlarmLed 7 → ON");
+    // valve_adapt_process: calibrateValve only while the kept status allows it; boost ON refused unless system_mode heat.
+    check(!encode(*ra, "valve_adapt_process", str("adapt"), ctx).r.ok, "w6_t6a bosch: valve_adapt_process refused without status");
+    check(encode(*ra, "boost_heating", str("ON"), ctx).r.ok, "w6_t6a bosch: boost ON with no kept system_mode");
+    auto* saved = ctx.state_text;
+    ctx.state_text = bosch_kept;
+    bytes_are(encode(*ra, "valve_adapt_process", str("adapt"), ctx), {0x05, 0x09, 0x12, 0x00, 0x41},
+              "w6_t6a bosch: valve_adapt_process → calibrateValve when ready_to_calibrate");
+    check(!encode(*ra, "boost_heating", str("ON"), ctx).r.ok, "w6_t6a bosch: boost ON refused while system_mode off");
+    check(encode(*ra, "boost_heating", str("OFF"), ctx).r.ok, "w6_t6a bosch: boost OFF always allowed");
+    ctx.state_text = saved;
+    check(encode(*rm230, "state", str("ON"), ctx).r.ok, "w6_t6a bosch: BTH-RM230Z relay state writable");
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -2877,6 +2920,7 @@ int main() {
     w6_t6a_danfoss();
     w6_t6a_danfoss_ally();
     w6_t6a_trvzb();
+    w6_t6a_bosch();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
