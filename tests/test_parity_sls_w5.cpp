@@ -4091,6 +4091,34 @@ void w5_t5_batch_e() {
     check(r_bool(dispatch(t3, 0x0500, 1, {0x09, 0x52, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00}), "contact", false),
           "TS0203_1 contact open");
 }
+// Batch F — Moes MS-108ZR curtain module, Tuya ZS06 IR remote (z2m's TS1201 model).
+const Row kRowsT5F[] = {
+    {"TS130F", "_TZ3000_1dd0d5yi", "MS-108ZR", {{"state", SS}, {"position", SS}, {"calibration_time", SS}, {"moving", S}, {"motor_reversal", SS}, {"switch_type", SS}}},
+    {"TS1201", "_TZ3290_rlkmy85q4pzoxobl", "ZS06", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+    {"TS1201", "_TZ3290_jxvzqatwgsaqzx1u", "ZS06", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+    {"TS1201", "_TZ3290_lypnqvlem5eq1ree", "ZS06", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+    {"TS1201", "_TZ3290_yac64inudpovoaba", "ZS06", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+    {"TS1201", "_TZ3290_uc8lwbi2", "ZS06", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+    {"TS1201", "_TZ3290_8xzb2ghn", "ZS06", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+    {"TS1201", "_TZ3290_s6ezpa3j", "ZS06", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+    {"TS1201", "x", "ZS06", {{"learn_ir_code", W}, {"learned_ir_code", S}, {"ir_code_to_send", W}}},
+};
+
+void w5_t5_batch_f() {
+    std::printf("W5-T5 batch F\n");
+    check_rows(kRowsT5F);
+    const PreparedDefinition& ms = def_for("TS130F", "_TZ3000_1dd0d5yi");
+    check(has_magic_packet(ms) && configure_is(ms, {}, {}) && ms.config_steps_count == 2 && ms.config_steps[1].cluster_id == 0x0102,
+          "MS-108ZR configure: magic packet + switch type read");
+    const DispatchResult c = dispatch(ms, 0x0102, 1, Report().u8(0x0008, 0x20, 30).u16(0xF003, 0x21, 250).span());
+    check(r_float(c, "position") == 30 && approx(r_float(c, "calibration_time"), 25.0f), "MS-108ZR position (coverInverted) + calibration_time");
+    check(is_write(encode(ms, "calibration_time", num(30)), 0x0102, 0xF003, 0x21, 300), "MS-108ZR calibration_time write (x 10)");
+    const PreparedDefinition& ir = def_for("TS1201", "_TZ3290_uc8lwbi2");
+    check(!has_magic_packet(ir) && configure_is(ir, {}, {}), "ZS06 configure: nothing");
+    check(std::strcmp(model_of("TS1201", "_TZ3290_u9xac5rv"), "ZS05") == 0 && std::strcmp(model_of("TS1201", "_TZ3290_lidgqyzu"), "ZS05") == 0,
+          "TS1201: WMUN ZS05 ids keep their definition");
+    check(encode(ir, "learn_ir_code", flag(true)).ok, "ZS06 learn_ir_code write");
+}
 // ── C10 phase B: definition polls, JSON text values, object values in a set, state-only writes ──
 // The first converter that claims `key`: its result and frame (a state-only write is true with no frame).
 struct TzOut { bool ok = false; std::vector<std::uint8_t> frame; std::uint16_t cluster = 0; std::uint8_t endpoint = 0; };
@@ -4397,6 +4425,7 @@ int main() {
     w5_t5_batch_c2();
     w5_t5_batch_d1();
     w5_t5_batch_e();
+    w5_t5_batch_f();
     // C10 phase B.
     c10b_json_reader();
     c10b_polls();
