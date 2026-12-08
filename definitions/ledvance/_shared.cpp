@@ -4,6 +4,7 @@
 // Six shared bundles for Ledvance ports — one per feature combination
 // observed in z2m's ledvance.ts. Modelled after osram/_shared.
 #include "definitions/ledvance/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ledvance {
 
@@ -34,11 +35,13 @@ const ::zhc::FzConverter* const kFzLedvanceOnOffEM[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 static_assert(kFzLedvanceOnOffEMCount == std::size(kFzLedvanceOnOffEM));
 
 const ::zhc::TzConverter* const kTzLedvanceOnOffEM[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 static_assert(kTzLedvanceOnOffEMCount == std::size(kTzLedvanceOnOffEM));
 
@@ -53,6 +56,7 @@ const ::zhc::Expose kExposesLedvanceOnOffEM[] = {
       "V",   nullptr, nullptr, 0 },
     { "current", ::zhc::ExposeType::Numeric, ::zhc::Access::State,
       "A",   nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesLedvanceOnOffEMCount == std::size(kExposesLedvanceOnOffEM));
 

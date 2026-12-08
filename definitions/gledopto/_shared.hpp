@@ -40,13 +40,13 @@ inline constexpr std::uint8_t          kBindingsGledoptoLightCount = 2;
 
 // ── White-ambiance / CCT (gledoptoLight({colorTemp})) ───────────────
 extern const ::zhc::FzConverter* const kFzGledoptoCTLight[];
-inline constexpr std::uint8_t          kFzGledoptoCTLightCount = 3;
+inline constexpr std::uint8_t          kFzGledoptoCTLightCount = 4;
 
 extern const ::zhc::TzConverter* const kTzGledoptoCTLight[];
-inline constexpr std::uint8_t          kTzGledoptoCTLightCount = 3;
+inline constexpr std::uint8_t          kTzGledoptoCTLightCount = 4;
 
 extern const ::zhc::Expose             kExposesGledoptoCTLight[];
-inline constexpr std::uint8_t          kExposesGledoptoCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesGledoptoCTLightCount = 4;
 
 extern const ::zhc::BindingSpec        kBindingsGledoptoCTLight[];
 inline constexpr std::uint8_t          kBindingsGledoptoCTLightCount = 3;
@@ -66,13 +66,13 @@ inline constexpr std::uint8_t          kBindingsGledoptoColorLightCount = 3;
 
 // ── Full RGBW (gledoptoLight({colorTemp, color: true})) ─────────────
 extern const ::zhc::FzConverter* const kFzGledoptoColorCTLight[];
-inline constexpr std::uint8_t          kFzGledoptoColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzGledoptoColorCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzGledoptoColorCTLight[];
-inline constexpr std::uint8_t          kTzGledoptoColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzGledoptoColorCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesGledoptoColorCTLight[];
-inline constexpr std::uint8_t          kExposesGledoptoColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesGledoptoColorCTLightCount = 8;
 
 extern const ::zhc::BindingSpec        kBindingsGledoptoColorCTLight[];
 inline constexpr std::uint8_t          kBindingsGledoptoColorCTLightCount = 3;

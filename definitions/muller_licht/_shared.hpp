@@ -32,52 +32,52 @@ namespace zhc::devices::muller_licht {
 
 // ── On/off only (m.onOff()) — Tint power strips / sockets ───────────
 extern const ::zhc::FzConverter* const kFzMullerLichtOnOff[];
-inline constexpr std::uint8_t          kFzMullerLichtOnOffCount = 1;
+inline constexpr std::uint8_t          kFzMullerLichtOnOffCount = 2;
 
 extern const ::zhc::TzConverter* const kTzMullerLichtOnOff[];
-inline constexpr std::uint8_t          kTzMullerLichtOnOffCount = 1;
+inline constexpr std::uint8_t          kTzMullerLichtOnOffCount = 2;
 
 extern const ::zhc::Expose             kExposesMullerLichtOnOff[];
-inline constexpr std::uint8_t          kExposesMullerLichtOnOffCount = 1;
+inline constexpr std::uint8_t          kExposesMullerLichtOnOffCount = 2;
 
 extern const ::zhc::BindingSpec        kBindingsMullerLichtOnOff[];
 inline constexpr std::uint8_t          kBindingsMullerLichtOnOffCount = 1;
 
 // ── Dimmable (m.light({})) ──────────────────────────────────────────
 extern const ::zhc::FzConverter* const kFzMullerLichtLight[];
-inline constexpr std::uint8_t          kFzMullerLichtLightCount = 2;
+inline constexpr std::uint8_t          kFzMullerLichtLightCount = 3;
 
 extern const ::zhc::TzConverter* const kTzMullerLichtLight[];
-inline constexpr std::uint8_t          kTzMullerLichtLightCount = 2;
+inline constexpr std::uint8_t          kTzMullerLichtLightCount = 3;
 
 extern const ::zhc::Expose             kExposesMullerLichtLight[];
-inline constexpr std::uint8_t          kExposesMullerLichtLightCount = 2;
+inline constexpr std::uint8_t          kExposesMullerLichtLightCount = 3;
 
 extern const ::zhc::BindingSpec        kBindingsMullerLichtLight[];
 inline constexpr std::uint8_t          kBindingsMullerLichtLightCount = 2;
 
 // ── Tunable white (m.light({colorTemp})) ────────────────────────────
 extern const ::zhc::FzConverter* const kFzMullerLichtCTLight[];
-inline constexpr std::uint8_t          kFzMullerLichtCTLightCount = 3;
+inline constexpr std::uint8_t          kFzMullerLichtCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzMullerLichtCTLight[];
-inline constexpr std::uint8_t          kTzMullerLichtCTLightCount = 3;
+inline constexpr std::uint8_t          kTzMullerLichtCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesMullerLichtCTLight[];
-inline constexpr std::uint8_t          kExposesMullerLichtCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesMullerLichtCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsMullerLichtCTLight[];
 inline constexpr std::uint8_t          kBindingsMullerLichtCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color: true})) ───────────────────
 extern const ::zhc::FzConverter* const kFzMullerLichtColorCTLight[];
-inline constexpr std::uint8_t          kFzMullerLichtColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzMullerLichtColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzMullerLichtColorCTLight[];
-inline constexpr std::uint8_t          kTzMullerLichtColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzMullerLichtColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesMullerLichtColorCTLight[];
-inline constexpr std::uint8_t          kExposesMullerLichtColorCTLightCount = 5;
+inline constexpr std::uint8_t          kExposesMullerLichtColorCTLightCount = 7;
 
 extern const ::zhc::BindingSpec        kBindingsMullerLichtColorCTLight[];
 inline constexpr std::uint8_t          kBindingsMullerLichtColorCTLightCount = 3;

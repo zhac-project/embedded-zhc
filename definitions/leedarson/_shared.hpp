@@ -37,13 +37,13 @@ inline constexpr std::uint8_t          kBindingsLeedarsonLightCount = 2;
 
 // ── Tunable white (m.light({colorTemp})) ────────────────────────────
 extern const ::zhc::FzConverter* const kFzLeedarsonCTLight[];
-inline constexpr std::uint8_t          kFzLeedarsonCTLightCount = 3;
+inline constexpr std::uint8_t          kFzLeedarsonCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzLeedarsonCTLight[];
-inline constexpr std::uint8_t          kTzLeedarsonCTLightCount = 3;
+inline constexpr std::uint8_t          kTzLeedarsonCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesLeedarsonCTLight[];
-inline constexpr std::uint8_t          kExposesLeedarsonCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesLeedarsonCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsLeedarsonCTLight[];
 inline constexpr std::uint8_t          kBindingsLeedarsonCTLightCount = 3;

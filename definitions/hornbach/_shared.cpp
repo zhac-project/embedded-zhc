@@ -11,6 +11,7 @@
 // (0x0300) axis entirely. z2m gives every hornbach bulb colorTemp, and
 // six of them (the *_RGBW_* / "RGB" variants) full hue/sat colour as well.
 #include "definitions/hornbach/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::hornbach {
 
@@ -19,6 +20,8 @@ const ::zhc::FzConverter* const kFzHornbachCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzHornbachCTLightCount == std::size(kFzHornbachCTLight));
 
@@ -26,6 +29,8 @@ const ::zhc::TzConverter* const kTzHornbachCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzHornbachCTLightCount == std::size(kTzHornbachCTLight));
 
@@ -33,6 +38,8 @@ const ::zhc::Expose kExposesHornbachCTLight[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired",  nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesHornbachCTLightCount == std::size(kExposesHornbachCTLight));
 
@@ -47,6 +54,8 @@ const ::zhc::FzConverter* const kFzHornbachColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzHornbachColorCTLightCount == std::size(kFzHornbachColorCTLight));
 
@@ -55,6 +64,8 @@ const ::zhc::TzConverter* const kTzHornbachColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzHornbachColorCTLightCount == std::size(kTzHornbachColorCTLight));
 
@@ -64,6 +75,8 @@ const ::zhc::Expose kExposesHornbachColorCTLight[] = {
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired",  nullptr, nullptr, 0 },
     { "color_xy",   ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
     { "color_hs",   ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesHornbachColorCTLightCount == std::size(kExposesHornbachColorCTLight));
 

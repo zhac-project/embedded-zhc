@@ -23,39 +23,39 @@ namespace zhc::devices::awox {
 
 // ── Plain dimmable (m.light({})) ────────────────────────────────────
 extern const ::zhc::FzConverter* const kFzAwoxLight[];
-inline constexpr std::uint8_t          kFzAwoxLightCount = 2;
+inline constexpr std::uint8_t          kFzAwoxLightCount = 3;
 
 extern const ::zhc::TzConverter* const kTzAwoxLight[];
-inline constexpr std::uint8_t          kTzAwoxLightCount = 2;
+inline constexpr std::uint8_t          kTzAwoxLightCount = 3;
 
 extern const ::zhc::Expose             kExposesAwoxLight[];
-inline constexpr std::uint8_t          kExposesAwoxLightCount = 2;
+inline constexpr std::uint8_t          kExposesAwoxLightCount = 3;
 
 extern const ::zhc::BindingSpec        kBindingsAwoxLight[];
 inline constexpr std::uint8_t          kBindingsAwoxLightCount = 2;
 
 // ── Tunable white (m.light({colorTemp})) ────────────────────────────
 extern const ::zhc::FzConverter* const kFzAwoxCTLight[];
-inline constexpr std::uint8_t          kFzAwoxCTLightCount = 3;
+inline constexpr std::uint8_t          kFzAwoxCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzAwoxCTLight[];
-inline constexpr std::uint8_t          kTzAwoxCTLightCount = 3;
+inline constexpr std::uint8_t          kTzAwoxCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesAwoxCTLight[];
-inline constexpr std::uint8_t          kExposesAwoxCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesAwoxCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsAwoxCTLight[];
 inline constexpr std::uint8_t          kBindingsAwoxCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color: {modes:["xy","hs"]}})) ────
 extern const ::zhc::FzConverter* const kFzAwoxColorCTLight[];
-inline constexpr std::uint8_t          kFzAwoxColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzAwoxColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzAwoxColorCTLight[];
-inline constexpr std::uint8_t          kTzAwoxColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzAwoxColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesAwoxColorCTLight[];
-inline constexpr std::uint8_t          kExposesAwoxColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesAwoxColorCTLightCount = 9;
 
 extern const ::zhc::BindingSpec        kBindingsAwoxColorCTLight[];
 inline constexpr std::uint8_t          kBindingsAwoxColorCTLightCount = 3;

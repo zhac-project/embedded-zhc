@@ -81,13 +81,13 @@ inline constexpr std::uint8_t          kBindingsIluColorLightCount = 3;
 
 // ── Full RGBCCT (m.light({colorTemp, color: true})) ─────────────────
 extern const ::zhc::FzConverter* const kFzIluColorCTLight[];
-inline constexpr std::uint8_t          kFzIluColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzIluColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzIluColorCTLight[];
-inline constexpr std::uint8_t          kTzIluColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzIluColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesIluColorCTLight[];
-inline constexpr std::uint8_t          kExposesIluColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesIluColorCTLightCount = 9;
 
 extern const ::zhc::BindingSpec        kBindingsIluColorCTLight[];
 inline constexpr std::uint8_t          kBindingsIluColorCTLightCount = 3;

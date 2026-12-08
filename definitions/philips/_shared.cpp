@@ -5,6 +5,7 @@
 // ~98 % of Hue device coverage; sensors and the dimmer switch use the
 // bespoke arrays below.
 #include "definitions/philips/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::philips {
 
@@ -12,18 +13,21 @@ namespace zhc::devices::philips {
 const ::zhc::FzConverter* const kFzPhilipsLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 static_assert(kFzPhilipsLightCount == std::size(kFzPhilipsLight));
 
 const ::zhc::TzConverter* const kTzPhilipsLight[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 static_assert(kTzPhilipsLightCount == std::size(kTzPhilipsLight));
 
 const ::zhc::Expose kExposesPhilipsLight[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesPhilipsLightCount == std::size(kExposesPhilipsLight));
 
@@ -37,13 +41,17 @@ const ::zhc::FzConverter* const kFzPhilipsCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzPhilipsCTLightCount == std::size(kFzPhilipsCTLight));
 
 const ::zhc::TzConverter* const kTzPhilipsCTLight[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzPhilipsCTLightCount == std::size(kTzPhilipsCTLight));
 
@@ -51,6 +59,8 @@ const ::zhc::Expose kExposesPhilipsCTLight[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesPhilipsCTLightCount == std::size(kExposesPhilipsCTLight));
 
@@ -64,13 +74,15 @@ const ::zhc::FzConverter* const kFzPhilipsColorLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 static_assert(kFzPhilipsColorLightCount == std::size(kFzPhilipsColorLight));
 
 const ::zhc::TzConverter* const kTzPhilipsColorLight[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 static_assert(kTzPhilipsColorLightCount == std::size(kTzPhilipsColorLight));
 
@@ -81,6 +93,7 @@ const ::zhc::Expose kExposesPhilipsColorLight[] = {
     { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesPhilipsColorLightCount == std::size(kExposesPhilipsColorLight));
 
@@ -90,14 +103,18 @@ const ::zhc::FzConverter* const kFzPhilipsColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzPhilipsColorCTLightCount == std::size(kFzPhilipsColorCTLight));
 
 const ::zhc::TzConverter* const kTzPhilipsColorCTLight[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzPhilipsColorCTLightCount == std::size(kTzPhilipsColorCTLight));
 
@@ -109,6 +126,8 @@ const ::zhc::Expose kExposesPhilipsColorCTLight[] = {
     { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesPhilipsColorCTLightCount == std::size(kExposesPhilipsColorCTLight));
 

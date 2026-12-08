@@ -27,52 +27,52 @@ namespace zhc::devices::paulmann {
 
 // ── Plain dimmable (m.light()) ──────────────────────────────────────
 extern const ::zhc::FzConverter* const kFzPaulmannLight[];
-inline constexpr std::uint8_t          kFzPaulmannLightCount = 2;
+inline constexpr std::uint8_t          kFzPaulmannLightCount = 3;
 
 extern const ::zhc::TzConverter* const kTzPaulmannLight[];
-inline constexpr std::uint8_t          kTzPaulmannLightCount = 2;
+inline constexpr std::uint8_t          kTzPaulmannLightCount = 3;
 
 extern const ::zhc::Expose             kExposesPaulmannLight[];
-inline constexpr std::uint8_t          kExposesPaulmannLightCount = 2;
+inline constexpr std::uint8_t          kExposesPaulmannLightCount = 3;
 
 extern const ::zhc::BindingSpec        kBindingsPaulmannLight[];
 inline constexpr std::uint8_t          kBindingsPaulmannLightCount = 2;
 
 // ── White-ambiance / CCT (m.light({colorTemp})) ─────────────────────
 extern const ::zhc::FzConverter* const kFzPaulmannCTLight[];
-inline constexpr std::uint8_t          kFzPaulmannCTLightCount = 3;
+inline constexpr std::uint8_t          kFzPaulmannCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzPaulmannCTLight[];
-inline constexpr std::uint8_t          kTzPaulmannCTLightCount = 3;
+inline constexpr std::uint8_t          kTzPaulmannCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesPaulmannCTLight[];
-inline constexpr std::uint8_t          kExposesPaulmannCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesPaulmannCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsPaulmannCTLight[];
 inline constexpr std::uint8_t          kBindingsPaulmannCTLightCount = 3;
 
 // ── Colour-only (m.light({color})) ──────────────────────────────────
 extern const ::zhc::FzConverter* const kFzPaulmannColorLight[];
-inline constexpr std::uint8_t          kFzPaulmannColorLightCount = 3;
+inline constexpr std::uint8_t          kFzPaulmannColorLightCount = 4;
 
 extern const ::zhc::TzConverter* const kTzPaulmannColorLight[];
-inline constexpr std::uint8_t          kTzPaulmannColorLightCount = 3;
+inline constexpr std::uint8_t          kTzPaulmannColorLightCount = 4;
 
 extern const ::zhc::Expose             kExposesPaulmannColorLight[];
-inline constexpr std::uint8_t          kExposesPaulmannColorLightCount = 4;
+inline constexpr std::uint8_t          kExposesPaulmannColorLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsPaulmannColorLight[];
 inline constexpr std::uint8_t          kBindingsPaulmannColorLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color})) ─────────────────────────
 extern const ::zhc::FzConverter* const kFzPaulmannColorCTLight[];
-inline constexpr std::uint8_t          kFzPaulmannColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzPaulmannColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzPaulmannColorCTLight[];
-inline constexpr std::uint8_t          kTzPaulmannColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzPaulmannColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesPaulmannColorCTLight[];
-inline constexpr std::uint8_t          kExposesPaulmannColorCTLightCount = 5;
+inline constexpr std::uint8_t          kExposesPaulmannColorCTLightCount = 7;
 
 extern const ::zhc::BindingSpec        kBindingsPaulmannColorCTLight[];
 inline constexpr std::uint8_t          kBindingsPaulmannColorCTLightCount = 3;

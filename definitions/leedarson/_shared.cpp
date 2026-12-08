@@ -5,6 +5,7 @@
 // feature combination seen in z2m's leedarson.ts. Modelled after
 // osram/_shared.
 #include "definitions/leedarson/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leedarson {
 
@@ -39,6 +40,8 @@ const ::zhc::FzConverter* const kFzLeedarsonCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzLeedarsonCTLightCount == std::size(kFzLeedarsonCTLight));
 
@@ -46,6 +49,8 @@ const ::zhc::TzConverter* const kTzLeedarsonCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzLeedarsonCTLightCount == std::size(kTzLeedarsonCTLight));
 
@@ -56,6 +61,8 @@ const ::zhc::Expose kExposesLeedarsonCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesLeedarsonCTLightCount == std::size(kExposesLeedarsonCTLight));
 

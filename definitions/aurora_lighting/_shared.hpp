@@ -25,39 +25,39 @@ namespace zhc::devices::aurora_lighting {
 
 // ── Plain dimmable (m.light()) ──────────────────────────────────────
 extern const ::zhc::FzConverter* const kFzAuroraLight[];
-inline constexpr std::uint8_t          kFzAuroraLightCount = 2;
+inline constexpr std::uint8_t          kFzAuroraLightCount = 3;
 
 extern const ::zhc::TzConverter* const kTzAuroraLight[];
-inline constexpr std::uint8_t          kTzAuroraLightCount = 2;
+inline constexpr std::uint8_t          kTzAuroraLightCount = 3;
 
 extern const ::zhc::Expose             kExposesAuroraLight[];
-inline constexpr std::uint8_t          kExposesAuroraLightCount = 2;
+inline constexpr std::uint8_t          kExposesAuroraLightCount = 3;
 
 extern const ::zhc::BindingSpec        kBindingsAuroraLight[];
 inline constexpr std::uint8_t          kBindingsAuroraLightCount = 2;
 
 // ── White-ambiance / CCT (m.light({colorTemp: ...})) ────────────────
 extern const ::zhc::FzConverter* const kFzAuroraCTLight[];
-inline constexpr std::uint8_t          kFzAuroraCTLightCount = 3;
+inline constexpr std::uint8_t          kFzAuroraCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzAuroraCTLight[];
-inline constexpr std::uint8_t          kTzAuroraCTLightCount = 3;
+inline constexpr std::uint8_t          kTzAuroraCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesAuroraCTLight[];
-inline constexpr std::uint8_t          kExposesAuroraCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesAuroraCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsAuroraCTLight[];
 inline constexpr std::uint8_t          kBindingsAuroraCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color: true})) ───────────────────
 extern const ::zhc::FzConverter* const kFzAuroraColorCTLight[];
-inline constexpr std::uint8_t          kFzAuroraColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzAuroraColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzAuroraColorCTLight[];
-inline constexpr std::uint8_t          kTzAuroraColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzAuroraColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesAuroraColorCTLight[];
-inline constexpr std::uint8_t          kExposesAuroraColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesAuroraColorCTLightCount = 9;
 
 extern const ::zhc::BindingSpec        kBindingsAuroraColorCTLight[];
 inline constexpr std::uint8_t          kBindingsAuroraColorCTLightCount = 3;

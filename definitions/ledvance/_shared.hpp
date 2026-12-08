@@ -36,13 +36,13 @@ inline constexpr std::uint8_t          kBindingsLedvanceOnOffCount = 1;
 
 // ── On/off + electricity meter (ledvanceOnOff + m.electricityMeter) ──
 extern const ::zhc::FzConverter* const kFzLedvanceOnOffEM[];
-inline constexpr std::uint8_t          kFzLedvanceOnOffEMCount = 3;
+inline constexpr std::uint8_t          kFzLedvanceOnOffEMCount = 4;
 
 extern const ::zhc::TzConverter* const kTzLedvanceOnOffEM[];
-inline constexpr std::uint8_t          kTzLedvanceOnOffEMCount = 1;
+inline constexpr std::uint8_t          kTzLedvanceOnOffEMCount = 2;
 
 extern const ::zhc::Expose             kExposesLedvanceOnOffEM[];
-inline constexpr std::uint8_t          kExposesLedvanceOnOffEMCount = 5;
+inline constexpr std::uint8_t          kExposesLedvanceOnOffEMCount = 6;
 
 extern const ::zhc::BindingSpec        kBindingsLedvanceOnOffEM[];
 inline constexpr std::uint8_t          kBindingsLedvanceOnOffEMCount = 3;

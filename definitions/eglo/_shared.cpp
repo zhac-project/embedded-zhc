@@ -4,6 +4,7 @@
 // Two shared bundles for EGLO connect bulb ports — one per `m.light()`
 // feature combination seen in z2m's eglo.ts. Modelled after awox/_shared.
 #include "definitions/eglo/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::eglo {
 
@@ -12,6 +13,8 @@ const ::zhc::FzConverter* const kFzEgloCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzEgloCTLightCount == std::size(kFzEgloCTLight));
 
@@ -19,6 +22,8 @@ const ::zhc::TzConverter* const kTzEgloCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzEgloCTLightCount == std::size(kTzEgloCTLight));
 
@@ -29,6 +34,8 @@ const ::zhc::Expose kExposesEgloCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesEgloCTLightCount == std::size(kExposesEgloCTLight));
 
@@ -43,6 +50,8 @@ const ::zhc::FzConverter* const kFzEgloColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzEgloColorCTLightCount == std::size(kFzEgloColorCTLight));
 
@@ -51,6 +60,8 @@ const ::zhc::TzConverter* const kTzEgloColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzEgloColorCTLightCount == std::size(kTzEgloColorCTLight));
 
@@ -69,6 +80,8 @@ const ::zhc::Expose kExposesEgloColorCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesEgloColorCTLightCount == std::size(kExposesEgloColorCTLight));
 

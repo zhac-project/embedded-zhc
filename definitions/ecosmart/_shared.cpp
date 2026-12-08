@@ -5,6 +5,7 @@
 // combination seen in z2m's `ecosmart.ts`. Modelled on
 // definitions/aurora_lighting/_shared.cpp / definitions/gledopto/_shared.cpp.
 #include "definitions/ecosmart/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ecosmart {
 
@@ -13,6 +14,8 @@ const ::zhc::FzConverter* const kFzEcosmartCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzEcosmartCTLightCount == std::size(kFzEcosmartCTLight));
 
@@ -20,6 +23,8 @@ const ::zhc::TzConverter* const kTzEcosmartCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzEcosmartCTLightCount == std::size(kTzEcosmartCTLight));
 
@@ -27,6 +32,8 @@ const ::zhc::Expose kExposesEcosmartCTLight[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesEcosmartCTLightCount == std::size(kExposesEcosmartCTLight));
 

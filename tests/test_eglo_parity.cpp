@@ -117,7 +117,7 @@ void test_ct_light_color_temp() {
     assert(def_exposes(def, "color_temp"));      // restored channel
     assert(!def_exposes(def, "color_x"));        // CT-only, no colour
     assert(def_binds(def, 0x0300));              // lightingColorCtrl bound
-    assert(def.to_zigbee_count == 3);            // on/off + brightness + CT set
+    assert(def.to_zigbee_count == 5);            // on/off + brightness + CT set + power_on_behavior + color_temp_startup (W3)
 
     // Report Attributes on lightingColorCtrl: fc=0x18 | tsn | cmd=0x0A |
     // attr 0x0007 LE | type 0x21 (u16) | value 0x0172 (=370 mireds) LE.
@@ -141,7 +141,7 @@ void test_rgbw_light_color() {
     assert(def_exposes(def, "saturation"));
     assert(def_exposes(def, "color_x"));
     assert(def_binds(def, 0x0300));
-    assert(def.to_zigbee_count == 4);            // on/off + brightness + CT + colour set
+    assert(def.to_zigbee_count == 6);            // on/off + brightness + CT + colour set + power_on_behavior + color_temp_startup (W3)
 
     // Report Attributes on lightingColorCtrl: attr 0x0000 currentHue
     // (type 0x20 u8) value 0x7F (=127).

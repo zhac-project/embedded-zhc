@@ -4,6 +4,7 @@
 // Signify rectangle panel light
 // z2m-source: philips.ts #912401483126.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/philips/_shared.hpp"
 
 namespace zhc::devices::philips {
@@ -11,6 +12,14 @@ namespace {
 
 constexpr const char* kModels_D912401483126[] = { "Xi InterAct" };
 
+// W3: not the PhilipsCTLight bundle's light settings — m.light, not philips.m.light: no turnsOffAtBrightness1.
+const ::zhc::TzConverter* const kTz_D912401483126[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_D912401483126{
@@ -28,8 +37,8 @@ extern const PreparedDefinition kDef_D912401483126{
     .white_labels_count      = 0,
     .from_zigbee             = kFzPhilipsCTLight,
     .from_zigbee_count       = kFzPhilipsCTLightCount,
-    .to_zigbee               = kTzPhilipsCTLight,
-    .to_zigbee_count         = kTzPhilipsCTLightCount,
+    .to_zigbee               = kTz_D912401483126,
+    .to_zigbee_count         = sizeof(kTz_D912401483126) / sizeof(kTz_D912401483126[0]),
     .configure               = nullptr,
     .on_event                = nullptr,
     .bindings                = kBindingsPhilipsCTLight,

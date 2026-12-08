@@ -4,6 +4,7 @@
 // Three shared bundles for AwoX bulb ports — one per `m.light()` feature
 // combination seen in z2m's awox.ts. Modelled after osram/_shared.
 #include "definitions/awox/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::awox {
 
@@ -11,12 +12,14 @@ namespace zhc::devices::awox {
 const ::zhc::FzConverter* const kFzAwoxLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 static_assert(kFzAwoxLightCount == std::size(kFzAwoxLight));
 
 const ::zhc::TzConverter* const kTzAwoxLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 static_assert(kTzAwoxLightCount == std::size(kTzAwoxLight));
 
@@ -25,6 +28,7 @@ const ::zhc::Expose kExposesAwoxLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesAwoxLightCount == std::size(kExposesAwoxLight));
 
@@ -38,6 +42,8 @@ const ::zhc::FzConverter* const kFzAwoxCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzAwoxCTLightCount == std::size(kFzAwoxCTLight));
 
@@ -45,6 +51,8 @@ const ::zhc::TzConverter* const kTzAwoxCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzAwoxCTLightCount == std::size(kTzAwoxCTLight));
 
@@ -55,6 +63,8 @@ const ::zhc::Expose kExposesAwoxCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesAwoxCTLightCount == std::size(kExposesAwoxCTLight));
 
@@ -69,6 +79,8 @@ const ::zhc::FzConverter* const kFzAwoxColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzAwoxColorCTLightCount == std::size(kFzAwoxColorCTLight));
 
@@ -77,6 +89,8 @@ const ::zhc::TzConverter* const kTzAwoxColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzAwoxColorCTLightCount == std::size(kTzAwoxColorCTLight));
 
@@ -95,6 +109,8 @@ const ::zhc::Expose kExposesAwoxColorCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesAwoxColorCTLightCount == std::size(kExposesAwoxColorCTLight));
 

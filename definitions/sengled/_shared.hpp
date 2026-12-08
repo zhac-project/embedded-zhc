@@ -48,21 +48,21 @@ inline constexpr std::uint8_t          kBindingsSengledCTLightCount = 3;
 
 // ── Colour-only (sengledLight({colorTemp: undefined, color: {modes:["xy"]}})) ──
 extern const ::zhc::FzConverter* const kFzSengledColorLight[];
-inline constexpr std::uint8_t          kFzSengledColorLightCount = 3;
+inline constexpr std::uint8_t          kFzSengledColorLightCount = 4;
 extern const ::zhc::TzConverter* const kTzSengledColorLight[];
-inline constexpr std::uint8_t          kTzSengledColorLightCount = 3;
+inline constexpr std::uint8_t          kTzSengledColorLightCount = 4;
 extern const ::zhc::Expose             kExposesSengledColorLight[];
-inline constexpr std::uint8_t          kExposesSengledColorLightCount = 6;
+inline constexpr std::uint8_t          kExposesSengledColorLightCount = 7;
 extern const ::zhc::BindingSpec        kBindingsSengledColorLight[];
 inline constexpr std::uint8_t          kBindingsSengledColorLightCount = 3;
 
 // ── Full RGBW (sengledLight({colorTemp: {...}, color: {modes:["xy"]}})) ──
 extern const ::zhc::FzConverter* const kFzSengledColorCTLight[];
-inline constexpr std::uint8_t          kFzSengledColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzSengledColorCTLightCount = 5;
 extern const ::zhc::TzConverter* const kTzSengledColorCTLight[];
-inline constexpr std::uint8_t          kTzSengledColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzSengledColorCTLightCount = 5;
 extern const ::zhc::Expose             kExposesSengledColorCTLight[];
-inline constexpr std::uint8_t          kExposesSengledColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesSengledColorCTLightCount = 8;
 extern const ::zhc::BindingSpec        kBindingsSengledColorCTLight[];
 inline constexpr std::uint8_t          kBindingsSengledColorCTLightCount = 3;
 

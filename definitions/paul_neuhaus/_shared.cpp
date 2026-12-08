@@ -7,6 +7,7 @@
 // ships no vendor-specific cluster on its lighting line, so every
 // bundle is plain generic ZCL.
 #include "definitions/paul_neuhaus/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::paul_neuhaus {
 
@@ -39,13 +40,17 @@ const ::zhc::FzConverter* const kFzPaulNeuhausCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzPaulNeuhausCTLightCount == std::size(kFzPaulNeuhausCTLight));
 
 const ::zhc::TzConverter* const kTzPaulNeuhausCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempShort,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzPaulNeuhausCTLightCount == std::size(kTzPaulNeuhausCTLight));
 
@@ -53,6 +58,8 @@ const ::zhc::Expose kExposesPaulNeuhausCTLight[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesPaulNeuhausCTLightCount == std::size(kExposesPaulNeuhausCTLight));
 
@@ -67,14 +74,18 @@ const ::zhc::FzConverter* const kFzPaulNeuhausColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzPaulNeuhausColorCTLightCount == std::size(kFzPaulNeuhausColorCTLight));
 
 const ::zhc::TzConverter* const kTzPaulNeuhausColorCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTempShort,
+    &::zhc::generic::kTzColorShort,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzPaulNeuhausColorCTLightCount == std::size(kTzPaulNeuhausColorCTLight));
 
@@ -84,6 +95,8 @@ const ::zhc::Expose kExposesPaulNeuhausColorCTLight[] = {
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
     { "color_xy",   ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "color_hs",   ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesPaulNeuhausColorCTLightCount == std::size(kExposesPaulNeuhausColorCTLight));
 

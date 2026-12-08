@@ -28,13 +28,13 @@ namespace zhc::devices::ecosmart {
 
 // ── White-ambiance / CCT (m.light({colorTemp: ...})) ────────────────
 extern const ::zhc::FzConverter* const kFzEcosmartCTLight[];
-inline constexpr std::uint8_t          kFzEcosmartCTLightCount = 3;
+inline constexpr std::uint8_t          kFzEcosmartCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzEcosmartCTLight[];
-inline constexpr std::uint8_t          kTzEcosmartCTLightCount = 3;
+inline constexpr std::uint8_t          kTzEcosmartCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesEcosmartCTLight[];
-inline constexpr std::uint8_t          kExposesEcosmartCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesEcosmartCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsEcosmartCTLight[];
 inline constexpr std::uint8_t          kBindingsEcosmartCTLightCount = 3;

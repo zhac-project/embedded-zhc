@@ -24,26 +24,26 @@ namespace zhc::devices::linkind {
 
 // ── Plain dimmable (m.light({})) ────────────────────────────────────
 extern const ::zhc::FzConverter* const kFzLinkindLight[];
-inline constexpr std::uint8_t          kFzLinkindLightCount = 2;
+inline constexpr std::uint8_t          kFzLinkindLightCount = 3;
 
 extern const ::zhc::TzConverter* const kTzLinkindLight[];
-inline constexpr std::uint8_t          kTzLinkindLightCount = 2;
+inline constexpr std::uint8_t          kTzLinkindLightCount = 3;
 
 extern const ::zhc::Expose             kExposesLinkindLight[];
-inline constexpr std::uint8_t          kExposesLinkindLightCount = 2;
+inline constexpr std::uint8_t          kExposesLinkindLightCount = 3;
 
 extern const ::zhc::BindingSpec        kBindingsLinkindLight[];
 inline constexpr std::uint8_t          kBindingsLinkindLightCount = 2;
 
 // ── Tunable white (m.light({colorTemp})) ────────────────────────────
 extern const ::zhc::FzConverter* const kFzLinkindCTLight[];
-inline constexpr std::uint8_t          kFzLinkindCTLightCount = 3;
+inline constexpr std::uint8_t          kFzLinkindCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzLinkindCTLight[];
-inline constexpr std::uint8_t          kTzLinkindCTLightCount = 3;
+inline constexpr std::uint8_t          kTzLinkindCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesLinkindCTLight[];
-inline constexpr std::uint8_t          kExposesLinkindCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesLinkindCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsLinkindCTLight[];
 inline constexpr std::uint8_t          kBindingsLinkindCTLightCount = 3;

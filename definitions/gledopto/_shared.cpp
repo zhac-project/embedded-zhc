@@ -5,6 +5,7 @@
 // combination seen in z2m's gledopto.ts. Modelled after Philips' four-tier
 // split (definitions/philips/_shared.cpp).
 #include "definitions/gledopto/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::gledopto {
 
@@ -37,6 +38,7 @@ const ::zhc::FzConverter* const kFzGledoptoCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzGledoptoCTLightCount == std::size(kFzGledoptoCTLight));
 
@@ -44,6 +46,7 @@ const ::zhc::TzConverter* const kTzGledoptoCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzGledoptoCTLightCount == std::size(kTzGledoptoCTLight));
 
@@ -51,6 +54,7 @@ const ::zhc::Expose kExposesGledoptoCTLight[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesGledoptoCTLightCount == std::size(kExposesGledoptoCTLight));
 
@@ -95,6 +99,7 @@ const ::zhc::FzConverter* const kFzGledoptoColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzGledoptoColorCTLightCount == std::size(kFzGledoptoColorCTLight));
 
@@ -103,6 +108,7 @@ const ::zhc::TzConverter* const kTzGledoptoColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzGledoptoColorCTLightCount == std::size(kTzGledoptoColorCTLight));
 
@@ -114,6 +120,7 @@ const ::zhc::Expose kExposesGledoptoColorCTLight[] = {
     { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesGledoptoColorCTLightCount == std::size(kExposesGledoptoColorCTLight));
 

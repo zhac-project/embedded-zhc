@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 #include "definitions/sengled/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sengled {
 
@@ -65,6 +66,7 @@ const ::zhc::FzConverter* const kFzSengledColorLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzSengledColorLightCount == std::size(kFzSengledColorLight));
 
@@ -72,6 +74,7 @@ const ::zhc::TzConverter* const kTzSengledColorLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzSengledColorLightCount == std::size(kTzSengledColorLight));
 
@@ -88,6 +91,7 @@ const ::zhc::Expose kExposesSengledColorLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesSengledColorLightCount == std::size(kExposesSengledColorLight));
 
@@ -102,6 +106,7 @@ const ::zhc::FzConverter* const kFzSengledColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzSengledColorCTLightCount == std::size(kFzSengledColorCTLight));
 
@@ -110,6 +115,7 @@ const ::zhc::TzConverter* const kTzSengledColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzSengledColorCTLightCount == std::size(kTzSengledColorCTLight));
 
@@ -128,6 +134,7 @@ const ::zhc::Expose kExposesSengledColorCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesSengledColorCTLightCount == std::size(kExposesSengledColorCTLight));
 

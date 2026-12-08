@@ -40,26 +40,26 @@ inline constexpr std::uint8_t          kBindingsPaulNeuhausLightCount = 2;
 
 // ── White-ambiance / CCT (m.light({colorTemp})) ─────────────────────
 extern const ::zhc::FzConverter* const kFzPaulNeuhausCTLight[];
-inline constexpr std::uint8_t          kFzPaulNeuhausCTLightCount = 3;
+inline constexpr std::uint8_t          kFzPaulNeuhausCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzPaulNeuhausCTLight[];
-inline constexpr std::uint8_t          kTzPaulNeuhausCTLightCount = 3;
+inline constexpr std::uint8_t          kTzPaulNeuhausCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesPaulNeuhausCTLight[];
-inline constexpr std::uint8_t          kExposesPaulNeuhausCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesPaulNeuhausCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsPaulNeuhausCTLight[];
 inline constexpr std::uint8_t          kBindingsPaulNeuhausCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color})) ─────────────────────────
 extern const ::zhc::FzConverter* const kFzPaulNeuhausColorCTLight[];
-inline constexpr std::uint8_t          kFzPaulNeuhausColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzPaulNeuhausColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzPaulNeuhausColorCTLight[];
-inline constexpr std::uint8_t          kTzPaulNeuhausColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzPaulNeuhausColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesPaulNeuhausColorCTLight[];
-inline constexpr std::uint8_t          kExposesPaulNeuhausColorCTLightCount = 5;
+inline constexpr std::uint8_t          kExposesPaulNeuhausColorCTLightCount = 7;
 
 extern const ::zhc::BindingSpec        kBindingsPaulNeuhausColorCTLight[];
 inline constexpr std::uint8_t          kBindingsPaulNeuhausColorCTLightCount = 3;

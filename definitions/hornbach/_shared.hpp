@@ -24,26 +24,26 @@ namespace zhc::devices::hornbach {
 
 // ── CCT (m.light({colorTemp})) ──────────────────────────────────────
 extern const ::zhc::FzConverter* const kFzHornbachCTLight[];
-inline constexpr std::uint8_t          kFzHornbachCTLightCount = 3;
+inline constexpr std::uint8_t          kFzHornbachCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzHornbachCTLight[];
-inline constexpr std::uint8_t          kTzHornbachCTLightCount = 3;
+inline constexpr std::uint8_t          kTzHornbachCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesHornbachCTLight[];
-inline constexpr std::uint8_t          kExposesHornbachCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesHornbachCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsHornbachCTLight[];
 inline constexpr std::uint8_t          kBindingsHornbachCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color})) ─────────────────────────
 extern const ::zhc::FzConverter* const kFzHornbachColorCTLight[];
-inline constexpr std::uint8_t          kFzHornbachColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzHornbachColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzHornbachColorCTLight[];
-inline constexpr std::uint8_t          kTzHornbachColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzHornbachColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesHornbachColorCTLight[];
-inline constexpr std::uint8_t          kExposesHornbachColorCTLightCount = 5;
+inline constexpr std::uint8_t          kExposesHornbachColorCTLightCount = 7;
 
 extern const ::zhc::BindingSpec        kBindingsHornbachColorCTLight[];
 inline constexpr std::uint8_t          kBindingsHornbachColorCTLightCount = 3;

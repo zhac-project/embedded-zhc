@@ -6,6 +6,7 @@
 // osram/_shared.
 
 #include "definitions/iluminize/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 #include <cstdint>
 #include <cstring>
@@ -136,6 +137,8 @@ const ::zhc::FzConverter* const kFzIluColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzIluColorCTLightCount == std::size(kFzIluColorCTLight));
 
@@ -144,6 +147,8 @@ const ::zhc::TzConverter* const kTzIluColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzIluColorCTLightCount == std::size(kTzIluColorCTLight));
 
@@ -162,6 +167,8 @@ const ::zhc::Expose kExposesIluColorCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesIluColorCTLightCount == std::size(kExposesIluColorCTLight));
 

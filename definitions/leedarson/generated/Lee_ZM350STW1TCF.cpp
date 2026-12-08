@@ -6,11 +6,34 @@
 // Mapping: m.light({colorTemp: {range: undefined, startup: false}})
 //          -> kFz/kTz/kExposes/kBindings LeedarsonCTLight (OnOff+Brightness+ColorTemp).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/leedarson/_shared.hpp"
 
 namespace zhc::devices::leedarson {
 namespace {
 constexpr const char* kModels_ZM350STW1TCF[] = { "LED_GU10_OWDT" };
+// W3: not the LeedarsonCTLight bundle's light settings — z2m exposes power_on_behavior but no color_temp_startup for it.
+const ::zhc::Expose kExposes_ZM350STW1TCF[] = {
+    { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
+      nullptr, nullptr, nullptr, 0 },
+    { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
+      nullptr, nullptr, nullptr, 0 },
+    { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
+      "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
+};
+const ::zhc::FzConverter* const kFz_ZM350STW1TCF[] = {
+    &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+};
+const ::zhc::TzConverter* const kTz_ZM350STW1TCF[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_ZM350STW1TCF{
@@ -19,10 +42,10 @@ extern const PreparedDefinition kDef_ZM350STW1TCF{
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZM350STW1TCF", .vendor="Leedarson",
     .meta=nullptr,
-    .exposes=kExposesLeedarsonCTLight, .exposes_count=kExposesLeedarsonCTLightCount,
+    .exposes=kExposes_ZM350STW1TCF, .exposes_count=sizeof(kExposes_ZM350STW1TCF) / sizeof(kExposes_ZM350STW1TCF[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFzLeedarsonCTLight, .from_zigbee_count=kFzLeedarsonCTLightCount,
-    .to_zigbee=kTzLeedarsonCTLight, .to_zigbee_count=kTzLeedarsonCTLightCount,
+    .from_zigbee=kFz_ZM350STW1TCF, .from_zigbee_count=sizeof(kFz_ZM350STW1TCF) / sizeof(kFz_ZM350STW1TCF[0]),
+    .to_zigbee=kTz_ZM350STW1TCF, .to_zigbee_count=sizeof(kTz_ZM350STW1TCF) / sizeof(kTz_ZM350STW1TCF[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsLeedarsonCTLight, .bindings_count=kBindingsLeedarsonCTLightCount,
 };

@@ -6,6 +6,7 @@
 // Modelled after ledvance/_shared.
 
 #include "definitions/adurosmart/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::adurosmart {
 
@@ -134,6 +135,7 @@ const ::zhc::FzConverter* const kFzAduCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzAduCTLightCount == std::size(kFzAduCTLight));
 
@@ -141,6 +143,7 @@ const ::zhc::TzConverter* const kTzAduCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzAduCTLightCount == std::size(kTzAduCTLight));
 
@@ -151,6 +154,7 @@ const ::zhc::Expose kExposesAduCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesAduCTLightCount == std::size(kExposesAduCTLight));
 
@@ -165,6 +169,7 @@ const ::zhc::FzConverter* const kFzAduColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzAduColorCTLightCount == std::size(kFzAduColorCTLight));
 
@@ -173,6 +178,7 @@ const ::zhc::TzConverter* const kTzAduColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzAduColorCTLightCount == std::size(kTzAduColorCTLight));
 
@@ -191,6 +197,7 @@ const ::zhc::Expose kExposesAduColorCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesAduColorCTLightCount == std::size(kExposesAduColorCTLight));
 

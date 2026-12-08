@@ -88,26 +88,26 @@ inline constexpr std::uint8_t          kBindingsAduLightEMCount = 3;
 
 // ── Tunable white (m.light({colorTemp})) ────────────────────────────
 extern const ::zhc::FzConverter* const kFzAduCTLight[];
-inline constexpr std::uint8_t          kFzAduCTLightCount = 3;
+inline constexpr std::uint8_t          kFzAduCTLightCount = 4;
 
 extern const ::zhc::TzConverter* const kTzAduCTLight[];
-inline constexpr std::uint8_t          kTzAduCTLightCount = 3;
+inline constexpr std::uint8_t          kTzAduCTLightCount = 4;
 
 extern const ::zhc::Expose             kExposesAduCTLight[];
-inline constexpr std::uint8_t          kExposesAduCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesAduCTLightCount = 4;
 
 extern const ::zhc::BindingSpec        kBindingsAduCTLight[];
 inline constexpr std::uint8_t          kBindingsAduCTLightCount = 3;
 
 // ── Full RGBCCT (m.light({colorTemp, color})) ───────────────────────
 extern const ::zhc::FzConverter* const kFzAduColorCTLight[];
-inline constexpr std::uint8_t          kFzAduColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzAduColorCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzAduColorCTLight[];
-inline constexpr std::uint8_t          kTzAduColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzAduColorCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesAduColorCTLight[];
-inline constexpr std::uint8_t          kExposesAduColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesAduColorCTLightCount = 8;
 
 extern const ::zhc::BindingSpec        kBindingsAduColorCTLight[];
 inline constexpr std::uint8_t          kBindingsAduColorCTLightCount = 3;

@@ -4,23 +4,30 @@
 #include "definitions/_generic/_shared.hpp"
 namespace zhc::devices::ikea {
 extern const ::zhc::FzConverter* const kFzIkeaLight[];
-inline constexpr std::uint8_t          kFzIkeaLightCount = 3;
+inline constexpr std::uint8_t          kFzIkeaLightCount = 6;
 extern const ::zhc::TzConverter* const kTzIkeaLight[];
-inline constexpr std::uint8_t          kTzIkeaLightCount = 3;
+inline constexpr std::uint8_t          kTzIkeaLightCount = 6;
 extern const ::zhc::Expose             kExposesIkeaLight[];
-inline constexpr std::uint8_t          kExposesIkeaLightCount = 3;
+inline constexpr std::uint8_t          kExposesIkeaLightCount = 7;
 extern const ::zhc::BindingSpec        kBindingsIkeaLight[];
 inline constexpr std::uint8_t          kBindingsIkeaLightCount = 3;
+// `ikeaLight()` white bulbs / drivers: no colour temperature.
+extern const ::zhc::FzConverter* const kFzIkeaWhiteLight[];
+inline constexpr std::uint8_t          kFzIkeaWhiteLightCount = 4;
+extern const ::zhc::TzConverter* const kTzIkeaWhiteLight[];
+inline constexpr std::uint8_t          kTzIkeaWhiteLightCount = 4;
+extern const ::zhc::Expose             kExposesIkeaWhiteLight[];
+inline constexpr std::uint8_t          kExposesIkeaWhiteLightCount = 5;
 
 // `ikeaLight({color: true})` variants — adds kFzColor + kTzColor +
 // color_x/color_y/hue/saturation exposes. Bindings reuse the OnOff +
 // LevelCtrl + ColorCtrl set declared above.
 extern const ::zhc::FzConverter* const kFzIkeaColorLight[];
-inline constexpr std::uint8_t          kFzIkeaColorLightCount = 4;
+inline constexpr std::uint8_t          kFzIkeaColorLightCount = 7;
 extern const ::zhc::TzConverter* const kTzIkeaColorLight[];
-inline constexpr std::uint8_t          kTzIkeaColorLightCount = 4;
+inline constexpr std::uint8_t          kTzIkeaColorLightCount = 7;
 extern const ::zhc::Expose             kExposesIkeaColorLight[];
-inline constexpr std::uint8_t          kExposesIkeaColorLightCount = 7;
+inline constexpr std::uint8_t          kExposesIkeaColorLightCount = 11;
 
 // ── Default `configureReporting` sets for IKEA bulbs ────────────────
 //

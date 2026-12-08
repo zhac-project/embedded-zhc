@@ -12,39 +12,39 @@ namespace zhc::devices::philips {
 
 // ── philips.m.light()  — OnOff + LevelCtrl, no colour ───────────────
 extern const ::zhc::FzConverter* const kFzPhilipsLight[];
-inline constexpr std::uint8_t          kFzPhilipsLightCount = 2;
+inline constexpr std::uint8_t          kFzPhilipsLightCount = 3;
 extern const ::zhc::TzConverter* const kTzPhilipsLight[];
-inline constexpr std::uint8_t          kTzPhilipsLightCount = 2;
+inline constexpr std::uint8_t          kTzPhilipsLightCount = 3;
 extern const ::zhc::Expose             kExposesPhilipsLight[];
-inline constexpr std::uint8_t          kExposesPhilipsLightCount = 2;
+inline constexpr std::uint8_t          kExposesPhilipsLightCount = 3;
 extern const ::zhc::BindingSpec        kBindingsPhilipsLight[];
 inline constexpr std::uint8_t          kBindingsPhilipsLightCount = 2;
 
 // ── philips.m.light({colorTemp: …})  — adds CT cluster 0x0300 ───────
 extern const ::zhc::FzConverter* const kFzPhilipsCTLight[];
-inline constexpr std::uint8_t          kFzPhilipsCTLightCount = 3;
+inline constexpr std::uint8_t          kFzPhilipsCTLightCount = 5;
 extern const ::zhc::TzConverter* const kTzPhilipsCTLight[];
-inline constexpr std::uint8_t          kTzPhilipsCTLightCount = 3;
+inline constexpr std::uint8_t          kTzPhilipsCTLightCount = 5;
 extern const ::zhc::Expose             kExposesPhilipsCTLight[];
-inline constexpr std::uint8_t          kExposesPhilipsCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesPhilipsCTLightCount = 5;
 extern const ::zhc::BindingSpec        kBindingsPhilipsCTLight[];
 inline constexpr std::uint8_t          kBindingsPhilipsCTLightCount = 3;
 
 // ── philips.m.light({color: …}) — colour-only (no CT) ───────────────
 extern const ::zhc::FzConverter* const kFzPhilipsColorLight[];
-inline constexpr std::uint8_t          kFzPhilipsColorLightCount = 3;
+inline constexpr std::uint8_t          kFzPhilipsColorLightCount = 4;
 extern const ::zhc::TzConverter* const kTzPhilipsColorLight[];
-inline constexpr std::uint8_t          kTzPhilipsColorLightCount = 3;
+inline constexpr std::uint8_t          kTzPhilipsColorLightCount = 4;
 extern const ::zhc::Expose             kExposesPhilipsColorLight[];
-inline constexpr std::uint8_t          kExposesPhilipsColorLightCount = 6;
+inline constexpr std::uint8_t          kExposesPhilipsColorLightCount = 7;
 
 // ── philips.m.light({colorTemp:…, color:…})  — full Hue colour bulb ─
 extern const ::zhc::FzConverter* const kFzPhilipsColorCTLight[];
-inline constexpr std::uint8_t          kFzPhilipsColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzPhilipsColorCTLightCount = 6;
 extern const ::zhc::TzConverter* const kTzPhilipsColorCTLight[];
-inline constexpr std::uint8_t          kTzPhilipsColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzPhilipsColorCTLightCount = 6;
 extern const ::zhc::Expose             kExposesPhilipsColorCTLight[];
-inline constexpr std::uint8_t          kExposesPhilipsColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesPhilipsColorCTLightCount = 9;
 
 // ── Hue motion sensor (SML00x) — occupancy + temperature + lux ──────
 //

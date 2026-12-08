@@ -14,6 +14,7 @@
 #include <span>
 #include <string_view>
 #include "definitions/bosch/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::bosch {
 
@@ -156,12 +157,14 @@ const ::zhc::FzConverter* const kFzBoschPlug[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &kFzBoschAutoOff,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 static_assert(kFzBoschPlugCount == std::size(kFzBoschPlug));
 const ::zhc::TzConverter* const kTzBoschPlug[] = {
     &::zhc::generic::kTzOnOff,
     &kTzBoschAutoOffEnabled,
     &kTzBoschAutoOffTime,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 static_assert(kTzBoschPlugCount == std::size(kTzBoschPlug));
 const ::zhc::Expose kExposesBoschPlug[] = {
@@ -170,6 +173,7 @@ const ::zhc::Expose kExposesBoschPlug[] = {
     { "power",   ::zhc::ExposeType::Numeric, ::zhc::Access::State,    "W",      nullptr, nullptr, 0 },
     kExposeBoschAutoOffEnabled,
     kExposeBoschAutoOffTime,
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesBoschPlugCount == std::size(kExposesBoschPlug));
 const ::zhc::BindingSpec kBindingsBoschPlug[] = {

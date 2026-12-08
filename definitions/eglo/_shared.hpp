@@ -18,21 +18,21 @@ namespace zhc::devices::eglo {
 
 // ── Tunable white (m.light({colorTemp})) ────────────────────────────
 extern const ::zhc::FzConverter* const kFzEgloCTLight[];
-inline constexpr std::uint8_t kFzEgloCTLightCount = 3;
+inline constexpr std::uint8_t kFzEgloCTLightCount = 5;
 extern const ::zhc::TzConverter* const kTzEgloCTLight[];
-inline constexpr std::uint8_t kTzEgloCTLightCount = 3;
+inline constexpr std::uint8_t kTzEgloCTLightCount = 5;
 extern const ::zhc::Expose kExposesEgloCTLight[];
-inline constexpr std::uint8_t kExposesEgloCTLightCount = 3;
+inline constexpr std::uint8_t kExposesEgloCTLightCount = 5;
 extern const ::zhc::BindingSpec kBindingsEgloCTLight[];
 inline constexpr std::uint8_t kBindingsEgloCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color})) ─────────────────────────
 extern const ::zhc::FzConverter* const kFzEgloColorCTLight[];
-inline constexpr std::uint8_t kFzEgloColorCTLightCount = 4;
+inline constexpr std::uint8_t kFzEgloColorCTLightCount = 6;
 extern const ::zhc::TzConverter* const kTzEgloColorCTLight[];
-inline constexpr std::uint8_t kTzEgloColorCTLightCount = 4;
+inline constexpr std::uint8_t kTzEgloColorCTLightCount = 6;
 extern const ::zhc::Expose kExposesEgloColorCTLight[];
-inline constexpr std::uint8_t kExposesEgloColorCTLightCount = 7;
+inline constexpr std::uint8_t kExposesEgloColorCTLightCount = 9;
 extern const ::zhc::BindingSpec kBindingsEgloColorCTLight[];
 inline constexpr std::uint8_t kBindingsEgloColorCTLightCount = 3;
 

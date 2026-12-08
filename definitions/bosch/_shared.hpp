@@ -72,11 +72,11 @@ inline constexpr ::zhc::Expose  kExposeBoschAutoOffTime{
 // ── Smart-plug bundle (BSP-FZ2 / BSP-FD): on/off + electrical meter ─
 // + auto-off.
 extern const ::zhc::FzConverter* const kFzBoschPlug[];
-inline constexpr std::uint8_t          kFzBoschPlugCount = 3;
+inline constexpr std::uint8_t          kFzBoschPlugCount = 4;
 extern const ::zhc::TzConverter* const kTzBoschPlug[];
-inline constexpr std::uint8_t          kTzBoschPlugCount = 3;
+inline constexpr std::uint8_t          kTzBoschPlugCount = 4;
 extern const ::zhc::Expose             kExposesBoschPlug[];
-inline constexpr std::uint8_t          kExposesBoschPlugCount = 5;
+inline constexpr std::uint8_t          kExposesBoschPlugCount = 6;
 extern const ::zhc::BindingSpec        kBindingsBoschPlug[];
 inline constexpr std::uint8_t          kBindingsBoschPlugCount = 4;
 
