@@ -20,7 +20,7 @@
 //   * 404002 — store_1 (genScenes commandStore 0x04). recall_1 already
 //     worked via kFzCommandRecall.
 //
-// Deliberately NOT fixed (pinned as a known gap): scene_<n> for both
+// W6-T7a: fixed — kFzTintScene now walks the Write records in raw_body. Before: scene_<n> for both
 // colour remotes. z2m's fz.tint_scene decodes a genBasic *Write
 // Attributes* of attr 0x4005, but the foundation Write-attribute parser
 // does not populate DecodedMessage::payload (the body stays in raw_data),
@@ -171,9 +171,8 @@ void test_404002_recall_store() {
 
 // ── pinned INFRA gap: tint_scene (genBasic Write attr 0x4005) ─────────
 // The action enum still advertises scene_<n>, but no inbound frame can
-// currently produce it (Write-attr payload is not parsed). Pin that the
-// advertised enum exists yet a Write-Attributes frame yields no action,
-// so a future shared-parser fix flips this test deliberately.
+// produce it since W6-T7a (kFzTintScene walks the Write records in raw_body;
+// the foundation parser still leaves them unparsed).
 void test_scene_gap_pinned() {
     const auto& def = devices::muller_licht::kDef_MLI_404011_MLI_404049;
     // The enum advertises scenes (z2m parity surface kept intact).
@@ -191,8 +190,8 @@ void test_scene_gap_pinned() {
     // Profile-wide, client->server (fc=0x00).
     const std::array<std::uint8_t, 7> wr = {0x00, 0x42, 0x02, 0x05, 0x40, 0x20, 0x03};
     auto rw = dispatch_cmd(def, 0x0000, 1, {wr.data(), wr.size()});
-    // No converter fires today -> no "action" surfaces. Pinned.
-    assert(action_of(rw) == nullptr);
+    // W6-T7a: kFzTintScene walks the Write records in raw_body -> z2m's scene_3.
+    assert(action_of(rw) != nullptr && std::strcmp(action_of(rw), "scene_3") == 0);
 }
 
 }  // namespace

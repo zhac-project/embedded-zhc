@@ -1887,11 +1887,32 @@ bool fz_tint_scene(const DecodedMessage& msg, const FzConverter&,
                      const PreparedDefinition&, RuntimeContext& ctx,
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     // genBasic.write of attr 0x4005 — z2m emits action = "scene_<n>".
-    const Value* v = msg.payload.find("16389");
-    if (!v || v->type != ValueType::Uint) return false;
+    // The foundation Write parser leaves the records in raw_body (W6-T7a): walk them
+    // (attr u16, type u8, 1- or 2-byte integer value) when the payload has no "16389".
+    std::uint64_t scene = 0;
+    bool found = false;
+    if (const Value* v = msg.payload.find("16389"); v && v->type == ValueType::Uint) {
+        scene = v->u;
+        found = true;
+    }
+    const auto b = msg.raw_body;
+    for (std::size_t i = 0; !found && i + 3 <= b.size();) {
+        const std::uint16_t attr = static_cast<std::uint16_t>(b[i] | (b[i + 1] << 8));
+        const std::uint8_t t = b[i + 2];
+        std::size_t len = 0;
+        if (t == 0x08 || t == 0x10 || t == 0x18 || t == 0x20 || t == 0x28 || t == 0x30) len = 1;
+        else if (t == 0x09 || t == 0x19 || t == 0x21 || t == 0x29 || t == 0x31) len = 2;
+        if (len == 0 || i + 3 + len > b.size()) break;
+        if (attr == 0x4005) {
+            scene = len == 1 ? b[i + 3] : static_cast<std::uint64_t>(b[i + 3] | (b[i + 4] << 8));
+            found = true;
+        }
+        i += 3 + len;
+    }
+    if (!found) return false;
     char tmp[24];
     const int n = std::snprintf(tmp, sizeof(tmp), "scene_%u",
-                                  static_cast<unsigned>(v->u));
+                                  static_cast<unsigned>(scene));
     if (n <= 0) return false;
     const std::size_t slen =
         static_cast<std::size_t>(n) >= sizeof(tmp) ? sizeof(tmp) - 1

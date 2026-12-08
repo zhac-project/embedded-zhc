@@ -15,10 +15,7 @@
 // Previously color_move was a dead enum entry with no decoder.
 //
 // scene_1..10 (z2m `fz.tint_scene`, a genBasic *Write Attributes* of attr
-// 0x4005) still degrade silently: the foundation Write-attribute parser
-// does not populate `msg.payload`, so the generic kFzTintScene converter
-// can never fire. Wiring it would be inert — INFRA gap, see
-// docs/MULLER_LICHT_PARITY.md.
+// 0x4005): kFzTintScene walks the Write records in raw_body (W6-T7a) — wired.
 //
 // Both `zigbeeModel: ["tint-Remote-white"]` and the Tuya-rebrand
 // fingerprint `{modelID: "Remote Control", manufacturerName: "MLI"}`
@@ -28,6 +25,7 @@
 namespace zhc::devices::muller_licht {
 namespace {
 const FzConverter* const kFz_D404022_404049C[] = {
+    &::zhc::generic::kFzTintScene,   // fzLocal.tint_scene: genBasic write 0x4005 -> scene_<n> (W6-T7a)
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,

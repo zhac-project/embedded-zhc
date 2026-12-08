@@ -20,11 +20,7 @@
 // Previously both colour-wheel action groups were dead enum entries.
 //
 // scene_1..6 (z2m `fz.tint_scene`, a genBasic *Write Attributes* of attr
-// 0x4005) still degrade silently: the foundation Write-attribute parser
-// does not populate `msg.payload`, so the generic kFzTintScene converter
-// can never fire. Wiring it would be inert — this is an INFRA gap tracked
-// for a shared-decoder fix, not a per-device port. See
-// docs/MULLER_LICHT_PARITY.md.
+// 0x4005): kFzTintScene walks the Write records in raw_body (W6-T7a) — wired.
 //
 // Action enum carries the strings z2m exposes; consumers see a pure
 // `action=<event>` string. Battery-only remote — no to_zigbee, the device
@@ -40,6 +36,7 @@
 namespace zhc::devices::muller_licht {
 namespace {
 const FzConverter* const kFz_MLI_404011_MLI_404049[] = {
+    &::zhc::generic::kFzTintScene,   // fzLocal.tint_scene: genBasic write 0x4005 -> scene_<n> (W6-T7a)
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
