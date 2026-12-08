@@ -48,7 +48,10 @@ constexpr const char* kModels_RM3500ZB[] = { "RM3500ZB" };
 constexpr const char* kKeypadLockout[] = { "unlock", "lock" };
 
 constexpr ReportingSpec kReports_RM3500ZB[] = {
+    {1, 0x0402, 0x0000, 0x29, 60, 60, 0, 0},        // measuredValue (W6-T6a2 fix 1, as z2m's configure)
+    {1, 0x0500, 0x0002, 0x19, 1, 3600, 1, 0},       // zoneStatus
     {1, 0xFF01, 0x0002, 0x30, 1, 3600, 1, 0x119C},  // keypadLockout
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},      // onOff
     ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
     ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
     ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),

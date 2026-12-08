@@ -13,7 +13,8 @@ across the ZHAC platform.
   thermostats with z2m's keys: `occupied_heating_setpoint_heat` / `_water`, `local_temperature_*`, `system_mode_*`
   (water also emergency_heating), `running_state_*`, `temperature_setpoint_hold_*` and `…_hold_duration_*` (were one
   `current_heating_setpoint` / `local_temperature` / `system_mode` switch / `running_state`). Rules need the new names;
-  reconfigure to apply z2m's binds and reporting on both endpoints.
+  reconfigure to apply z2m's binds and reporting on both endpoints. Fix 1: `temperature_setpoint_hold_duration_*`
+  above 1440 minutes is refused, as z2m refuses it (also on Aqara UT-A01E; WT-A03E keeps 0–65535 as z2m).
 - **Onokom AC adapters (AUX / DK / GR / HR / HS / HT / MD / ME / TCL) as z2m** (W6-T6a2). Every z2m setting and
   reading: `ac_connected`, `state`, `current_temperature`, `target_temperature` (were `local_temperature` /
   `current_heating_setpoint`), `system_mode` (off / auto / cool / heat / fan_only / dry, was a switch) and `mode`,
@@ -27,7 +28,10 @@ across the ZHAC platform.
   setpoint (half degrees, 0.5–29.5), local temperature and calibration, comfort / eco temperatures, `system_mode`
   off / heat / auto and `preset` schedule / manual / holiday / boost, open-window temperature and time, child lock,
   battery voltage, away mode and `away_setting`, and the weekly schedule per day (`monday` … `sunday` objects; each
-  `<day>_temp_N` / `_hour_N` / `_minute_N` also settable on its own). Re-pair or reconfigure the valve.
+  `<day>_temp_N` / `_hour_N` / `_minute_N` also settable on its own). Re-pair or reconfigure the valve. Rules on the
+  old keys need the new names: `_TZE200_chyvmhay` users had `state` and `mode` (and a setpoint read /10),
+  `_TZE200_uiyqstza` users had `system_mode` as a switch. Fix 1: `system_mode` heat / `preset` manual restore the
+  last setpoint the valve reported (not boost's 30 °C or off's 0, as z2m), so heat / manual now ends a boost.
 - **Moes BHT-002 / ZHT-002 weekly schedules as z2m** (W6-T6a2). BHT-002 `program` is now z2m's object
   (`weekdays_p1_hour`, `weekdays_p1_minute`, `weekdays_p1_temperature` … `sunday_p4_temperature`) instead of the
   "HH:MM/T.t | …" string; a write is an object merged into the kept program (nothing is sent before the thermostat has
@@ -51,6 +55,8 @@ across the ZHAC platform.
   `backlight_auto_dim` / `eco_mode`) — rules on the old names need the new ones. G2 configure sets the display clock
   from the hub (once the hub clock is set). HP6000ZB: `fan_mode` words, `swing_mode`, `display_led`, setpoint through
   Sinopé's currentSetpoint. RM3500ZB: `low_water_temp_protection`. Reconfigure to apply z2m's reporting.
+  Fix 1: TH1400ZB `aux_connected_load` above 255 is refused (z2m's attribute limit, though its expose says 20000);
+  RM3500ZB also reports temperature, leak / tamper and the relay as z2m's configure (reconfigure to apply).
   Not yet: OTH3600-GA-ZB `current` / `power` (z2m computes them from cached attributes of two clusters).
 - **Thermostat keypad lockout / display unit** (fz.hvac_user_interface, every device using it): a value outside z2m's
   lookup is published as the number, as z2m does (was dropped).

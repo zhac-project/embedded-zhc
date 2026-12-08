@@ -91,7 +91,7 @@ extern const FzConverter kFzSinopeTankLevel;      // cluster genAnalogInput
 // sinope.ts tzLocal writers (writeAttributes, code 0x119C), z2m's checks: a value z2m does not write is refused.
 //
 // manuSpecificSinope (0xFF01):
-extern const TzConverter kTzSinopeKeypadLockout;          // "keypad_lockout" 0x0002 unlock / lock (SW2500ZB, RM3500ZB)
+extern const TzConverter kTzSinopeKeypadLockout;          // "keypad_lockout" 0x0002 unlock / lock (RM3500ZB)
 extern const TzConverter kTzSinopeTimeFormat;             // "time_format" 0x0114
 extern const TzConverter kTzSinopeSecondDisplayMode;      // "second_display_mode" 0x0012
 extern const TzConverter kTzSinopeOutdoorTemperature;     // "thermostat_outdoor_temperature" 0x0010, -99.5..99.5, × 100

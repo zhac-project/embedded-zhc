@@ -246,7 +246,8 @@ constexpr ZclWriteSpec kSpecOutdoorTemperature{"thermostat_outdoor_temperature",
 constexpr ZclWriteSpec kSpecOutdoorTempTimeout{"outdoor_temperature_timeout", 0x0011, 0x21, kSinopeMfgCode, nullptr, 0};
 constexpr ZclWriteSpec kSpecEnableOutdoor{"enable_outdoor_temperature", 0x0011, 0x21, kSinopeMfgCode, nullptr, 0};
 constexpr ZclWriteSpec kSpecConnectedLoad{"connected_load", 0x0119, 0x21, kSinopeMfgCode, nullptr, 0};
-constexpr ZclWriteSpec kSpecAuxConnectedLoad{"aux_connected_load", 0x0118, 0x21, kSinopeMfgCode, nullptr, 0};
+// sinope.ts auxConnectedLoad: UINT16 with max 0xff (herdsman refuses above, although the expose says 0..20000).
+constexpr ZclWriteSpec kSpecAuxConnectedLoad{"aux_connected_load", 0x0118, 0x21, kSinopeMfgCode, nullptr, 0, 0, 1, 0, 0xFF};
 constexpr ZclWriteSpec kSpecEcoMode{"eco_mode", 0x0071, 0x28, kSinopeMfgCode, nullptr, 0};
 constexpr ZclWriteSpec kSpecFloorControlMode{"floor_control_mode", 0x0105, 0x30, kSinopeMfgCode, kLookupFloorControlMode, ZHC_N(kLookupFloorControlMode)};
 constexpr ZclWriteSpec kSpecAmbiantMax{"ambiant_max_heat_setpoint", 0x0108, 0x29, kSinopeMfgCode, nullptr, 0};
@@ -299,6 +300,7 @@ bool write_number(const ZclWriteSpec& s, std::string_view key, double d, const T
     if (!in_type(d, s.attr_type)) return false;
     return write_raw(s, key, static_cast<std::int64_t>(d), self, def, ctx, out, n);
 }
+// Case-insensitive equality for short ASCII words (ON / OFF, open / close / stop).
 bool iequal(std::string_view a, const char* b) {
     std::size_t i = 0;
     for (; i < a.size() && b[i]; ++i) {
@@ -357,6 +359,7 @@ bool tz_plain(std::string_view key, const Value& in, const TzConverter& self, co
     double d = 0;
     const auto* s = static_cast<const ZclWriteSpec*>(self.user_config);
     if (!s || !number(in, d)) return false;
+    if (s->max_value > s->min_value && (std::trunc(d) < s->min_value || std::trunc(d) > s->max_value)) return false;
     return write_number(*s, key, d, self, def, ctx, out, n);
 }
 // ambiant_max / floor_min / floor_max: [lo, hi] → value * 100, or "off" → -32768.
@@ -531,18 +534,6 @@ extern const FzConverter kFzSinopeValveState{
 
 namespace {
 
-// Case-insensitive equality for short ASCII command words.
-bool ieq(std::string_view a, const char* b) {
-    std::size_t i = 0;
-    for (; i < a.size() && b[i]; ++i) {
-        char ca = a[i], cb = b[i];
-        if (ca >= 'A' && ca <= 'Z') ca = static_cast<char>(ca - 'A' + 'a');
-        if (cb >= 'A' && cb <= 'Z') cb = static_cast<char>(cb - 'A' + 'a');
-        if (ca != cb) return false;
-    }
-    return i == a.size() && b[i] == '\0';
-}
-
 // Write valve `position` (0-100) or `state` (open|close|stop) through
 // genLevelCtrl. Mirrors z2m `tz.cover_via_brightness` (key ["position",
 // "state"]): numeric / open / close → moveToLevelWithOnOff (cmd 0x04)
@@ -566,9 +557,9 @@ bool tz_sinope_valve_position(std::string_view key, const Value& input,
     } else if (key == "state") {
         if (input.type != ValueType::StringRef || !input.str) return false;
         const std::string_view s{input.str};
-        if      (ieq(s, "open"))  pct = 100;
-        else if (ieq(s, "close")) pct = 0;
-        else if (ieq(s, "stop"))  is_stop = true;
+        if      (iequal(s, "open"))  pct = 100;
+        else if (iequal(s, "close")) pct = 0;
+        else if (iequal(s, "stop"))  is_stop = true;
         else return false;
     } else {
         return false;

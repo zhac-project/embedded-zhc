@@ -45,6 +45,7 @@
 #include <string_view>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
@@ -306,6 +307,11 @@ constexpr TzConverter kTzPresetTemperatures[] = {
     preset_temperature_tz(kPresetTable[4].key),
 };
 
+// lumi.ts holdDurationConverter: an integer 0..65535 written by attribute ID (herdsman skips the cluster's 1440 max
+// that the generic tz.thermostat_temperature_setpoint_hold_duration enforces).
+constexpr ::zhc::generic::ZclWriteSpec kSpecHoldDuration{"temperature_setpoint_hold_duration", 0x0024, 0x21, 0, nullptr, 0};
+constexpr TzConverter kTzHoldDuration = ::zhc::generic::type_range_write_tz("hvacThermostat", 0x0201, &kSpecHoldDuration);
+
 const FzConverter* const kFz[] = {
     &kFzW600Thermostat,
     &kFzW600Lumi,
@@ -316,7 +322,7 @@ const FzConverter* const kFz[] = {
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
-    &::zhc::generic::kTzThermostatTemperatureSetpointHoldDuration,
+    &kTzHoldDuration,
     &kTzPreset, &kTzCalibrate, &kTzAbnormal, &kTzDisplayFlip, &kTzWindowDetection, &kTzChildLock, &kTzAntiFreeze,
     &kTzPresetTemperatures[0], &kTzPresetTemperatures[1], &kTzPresetTemperatures[2], &kTzPresetTemperatures[3],
     &kTzPresetTemperatures[4],

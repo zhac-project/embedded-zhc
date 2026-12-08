@@ -5501,7 +5501,9 @@ constexpr ZclWriteSpec kSpecLocalTempCalibration{"local_temperature_calibration"
                                                  10, -128, 127};
 // tz.thermostat_temperature_setpoint_hold (enum8) / _hold_duration (u16, minutes).
 constexpr ZclWriteSpec kSpecSetpointHold{"temperature_setpoint_hold", 0x0023, 0x30, 0, nullptr, 0};
-constexpr ZclWriteSpec kSpecSetpointHoldDuration{"temperature_setpoint_hold_duration", 0x0024, 0x21, 0, nullptr, 0};
+// herdsman tempSetpointHoldDuration: UINT16, min 0, max 1440 (z2m refuses above).
+constexpr ZclWriteSpec kSpecSetpointHoldDuration{"temperature_setpoint_hold_duration", 0x0024, 0x21, 0, nullptr, 0, 0, 1, 0,
+                                                 1440};
 }  // namespace
 
 extern const TzConverter kTzThermostatOccupiedHeatingSetpoint{
@@ -5523,7 +5525,7 @@ extern const TzConverter kTzThermostatLocalTemperatureCalibration =
     zcl_write_tz("hvacThermostat", 0x0201, &kSpecLocalTempCalibration);
 extern const TzConverter kTzThermostatTemperatureSetpointHold = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSetpointHold);
 extern const TzConverter kTzThermostatTemperatureSetpointHoldDuration =
-    zcl_write_tz("hvacThermostat", 0x0201, &kSpecSetpointHoldDuration);
+    type_range_write_tz("hvacThermostat", 0x0201, &kSpecSetpointHoldDuration);
 
 // ── Lock programming/operation event decoders + PIN encoder ──────
 //

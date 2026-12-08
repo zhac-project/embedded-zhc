@@ -6,8 +6,9 @@
 // ({forceTimeUpdates, bindBasicOnConfigure, timeStart "1970"}).
 // Not as z2m:
 //   * values z2m publishes as toFixed(1) strings ("20.5") are numbers here;
-//   * system_mode heat / preset manual send the kept current_heating_setpoint (z2m: the last one reported between
-//     0.5 and 29.5, globalStore) — after "off" the kept setpoint is 0, so 21.5 °C (z2m's default 43) goes out;
+//   * system_mode heat / preset manual send the last setpoint the valve reported between 0.5 and 29.5 (z2m's
+//     globalStore, kept here in the device's runtime scratch); after a hub restart, before any such report, the
+//     shadow's current_heating_setpoint when it is in that range, else 21.5 °C (z2m: 43 until a report);
 //   * a mode + setpoint pair goes out in one setData frame (z2m: two frames, same datapoints);
 //   * every datapoint of a frame is decoded (z2m: the first only);
 //   * the 0.5 / 0.1 expose steps (int bounds).
@@ -24,6 +25,8 @@
 
 namespace zhc::devices::lidl {
 namespace {
+// DeviceRuntimeState::scratch byte: the last real setpoint (dp16 1..59) the valve reported (z2m globalStore).
+constexpr std::size_t kSetpointSlot = 1;
 
 constexpr const char* kDayKeys[7][25] = {
     {"monday_temp_1", "monday_temp_2", "monday_temp_3", "monday_temp_4", "monday_temp_5", "monday_temp_6", "monday_temp_7", "monday_temp_8", "monday_temp_9", "monday_hour_1", "monday_hour_2", "monday_hour_3", "monday_hour_4", "monday_hour_5", "monday_hour_6", "monday_hour_7", "monday_hour_8", "monday_minute_1", "monday_minute_2", "monday_minute_3", "monday_minute_4", "monday_minute_5", "monday_minute_6", "monday_minute_7", "monday_minute_8"},
@@ -60,7 +63,7 @@ void put_b(Payload& out, const char* k, bool b) { Value v{}; v.type = ValueType:
 double tenth(double d) { return std::round(d * 10) / 10; }
 
 // legacy.fromZigbee.zs_thermostat, per datapoint.
-bool zs_fz(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Payload& out) {
+bool zs_fz(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, Payload& out) {
     double v = 0;
     if (e.type == ::zhc::TuyaDpType::Raw) {
         if (raw.type != ValueType::BytesRef) return false;
@@ -94,6 +97,8 @@ bool zs_fz(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Payload& 
         case 16:
             if (v == 0) put_s(out, "system_mode", "off");
             if (v == 60) { put_s(out, "system_mode", "heat"); put_s(out, "preset", "boost"); }
+            if (v > 0 && v < 60)   // globalStore current_heating_setpoint: never off (0) or boost (60)
+                if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kSetpointSlot] = static_cast<std::uint8_t>(v);
             put_f(out, "current_heating_setpoint", tenth(v / 2)); return true;
         case 105: put_f(out, "current_heating_setpoint_auto", tenth(v / 2)); return true;
         case 116: put_f(out, "detectwindow_temperature", tenth(v / 2)); return true;
@@ -195,12 +200,15 @@ std::int64_t half_clamped(double v) {
     if (t >= 60) t = 59;
     return static_cast<std::int64_t>(t);
 }
-// globalStore current_heating_setpoint → the kept one here; 43 (21.5 °C) when none / 0.
+// globalStore current_heating_setpoint: the last dp16 in 1..59 the valve reported (scratch); before one (hub restart)
+// the shadow's setpoint when it is in that range; else 43 (21.5 °C) as z2m.
 std::int64_t kept_setpoint(RuntimeContext& ctx) {
+    if (const DeviceRuntimeState* st = ctx.device_state(); st && st->scratch[kSetpointSlot]) return st->scratch[kSetpointSlot];
     char b[48];
     if (!ctx.state_text || !ctx.state_text(ctx.device_index, "current_heating_setpoint", b, sizeof b)) return 43;
-    const double t = std::strtod(b, nullptr);
-    return t ? static_cast<std::int64_t>(std::floor(t * 2 + 0.5)) : 43;
+    b[sizeof b - 1] = '\0';
+    const double t = std::floor(std::strtod(b, nullptr) * 2 + 0.5);
+    return t > 0 && t < 60 ? static_cast<std::int64_t>(t) : 43;
 }
 // A composite member: the set object's, else the kept state's (meta.state[attrName]); false when neither.
 bool member(const ::zhc::JsonSpan* set, const char* key, RuntimeContext& ctx, double& d) {

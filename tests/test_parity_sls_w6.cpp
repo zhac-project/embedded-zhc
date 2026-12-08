@@ -2963,6 +2963,14 @@ void w6_t6a2_sinope() {
     const PreparedDefinition* fl = resolve("TH1400ZB", nullptr);
     const PreparedDefinition* hp = resolve("HP6000ZB-HS", nullptr);
     const PreparedDefinition* rm = resolve("RM3500ZB", nullptr);
+    // Fix 1 (M-2): sinope.ts types auxConnectedLoad UINT16 with max 0xff — z2m refuses above 255, so the hub does too.
+    if (fl) {
+        bytes_are(encode(*fl, "aux_connected_load", num(255), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x18, 0x01, 0x21, 0xFF, 0x00},
+                  "w6_t6a2 fix1 sinope: TH1400ZB aux_connected_load 255 sent");
+        check(!encode(*fl, "aux_connected_load", num(256), ctx).r.ok && !encode(*fl, "aux_connected_load", num(10000), ctx).r.ok &&
+                  !encode(*fl, "aux_connected_load", num(20000), ctx).r.ok,
+              "w6_t6a2 fix1 sinope: TH1400ZB aux_connected_load 256 / 10000 / 20000 refused (herdsman max 0xff)");
+    }
     if (!is(th, "TH1123ZB") || !is(g2, "TH1123ZB-G2") || !is(fl, "TH1400ZB") || !is(hp, "HP6000ZB") || !is(rm, "RM3500ZB")) {
         check(false, "w6_t6a2 sinope: resolve");
         return;
@@ -3045,6 +3053,20 @@ void w6_t6a2_sinope() {
     check(r_str(fan, "fan_mode", "auto") && r_str(fan, "fan_state", "ON"), "w6_t6a2 sinope: HP6000ZB fan 5 → auto / ON");
     bytes_are(encode(*hp, "occupied_heating_setpoint", real(21.5f), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x2B, 0x01, 0x29, 0x66, 0x08},
               "w6_t6a2 sinope: HP6000ZB setpoint 21.5 → currentSetpoint 2150");
+    // Fix 1 (M-10): RM3500ZB reports as z2m's configure — temperature 60/60/0, zoneStatus 1/3600/1, onOff 0/65000/1.
+    {
+        bool t = false, z = false, o = false;
+        for (std::size_t i = 0; i < rm->reports_count; ++i) {
+            const ReportingSpec& r = rm->reports[i];
+            t |= r.cluster_id == 0x0402 && r.attr_id == 0x0000 && r.attr_type == 0x29 && r.min_interval == 60 &&
+                 r.max_interval == 60 && r.reportable_change == 0;
+            z |= r.cluster_id == 0x0500 && r.attr_id == 0x0002 && r.attr_type == 0x19 && r.min_interval == 1 &&
+                 r.max_interval == 3600 && r.reportable_change == 1;
+            o |= r.cluster_id == 0x0006 && r.attr_id == 0x0000 && r.attr_type == 0x10 && r.min_interval == 0 &&
+                 r.max_interval == 65000 && r.reportable_change == 1;
+        }
+        check(t && z && o, "w6_t6a2 fix1 sinope: RM3500ZB reports temperature / zoneStatus / onOff as z2m");
+    }
     // RM3500ZB low_water_temp_protection (tzLocal / fzLocal.sinope drConfigWaterTempMin).
     const Expose* lw = find_expose(*rm, "low_water_temp_protection");
     check(lw && lw->type == ExposeType::Numeric && lw->access == Access::StateSet, "w6_t6a2 sinope: RM3500ZB low_water_temp_protection");
@@ -3067,14 +3089,15 @@ bool moes_kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
     std::snprintf(out, cap, "%s", v);
     return true;
 }
-DispatchResult tuya_dp(const PreparedDefinition& d, std::uint8_t dp, std::uint8_t type, std::vector<std::uint8_t> data) {
+DispatchResult tuya_dp(const PreparedDefinition& d, std::uint8_t dp, std::uint8_t type, std::vector<std::uint8_t> data,
+                       RuntimeContext* c = nullptr) {
     const TuyaDpRecord rec{dp, type, std::span<const std::uint8_t>(data.data(), data.size())};
     DecodedMessage msg{};
     msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya"; msg.type = MessageType::Command;
     msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1;
     InboundApsFrame raw{};
     raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
-    return dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(&rec, 1), d, raw, test_ctx());
+    return dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(&rec, 1), d, raw, c ? *c : test_ctx());
 }
 void w6_t6a2_moes() {
     RuntimeContext& ctx = test_ctx();
@@ -3195,6 +3218,23 @@ void w6_t6a2_lidl() {
     bytes_are(encode(*d, "system_mode", str("heat"), ctx), tuya_frame({2, 0x04, 0x00, 0x01, 1, 16, 0x02, 0x00, 0x04, 0, 0, 0, 41}),
               "w6_t6a2 lidl: system_mode heat with kept setpoint 20.5 → 41");
     ctx.state_text = saved;
+    // Fix 1 (I-1): heat / manual send the last real setpoint the valve reported — z2m's globalStore keeps dp16 only in
+    // 1..59, so boost (60) and off (0) never replace it; with nothing reported, z2m's 43.
+    {
+        RuntimeStore<1> store{};
+        RuntimeContext& kc = test_ctx();
+        kc.store = &store; kc.store_get = &RuntimeStore<1>::get; kc.device_index = 0;
+        const auto heat_with = [](std::uint8_t sp) { return tuya_frame({2, 0x04, 0x00, 0x01, 1, 16, 0x02, 0x00, 0x04, 0, 0, 0, sp}); };
+        bytes_are(encode(*d, "system_mode", str("heat"), kc), heat_with(43), "w6_t6a2 fix1 lidl: fresh device, heat → 43");
+        tuya_dp(*d, 16, 0x02, {0, 0, 0, 40}, &kc);
+        tuya_dp(*d, 16, 0x02, {0, 0, 0, 60}, &kc);
+        bytes_are(encode(*d, "system_mode", str("heat"), kc), heat_with(40), "w6_t6a2 fix1 lidl: 20 °C then boost, heat → 40");
+        bytes_are(encode(*d, "preset", str("manual"), kc), heat_with(40), "w6_t6a2 fix1 lidl: 20 °C then boost, manual → 40");
+        tuya_dp(*d, 16, 0x02, {0, 0, 0, 0}, &kc);
+        bytes_are(encode(*d, "system_mode", str("heat"), kc), heat_with(40), "w6_t6a2 fix1 lidl: 20 °C then off, heat → 40");
+        tuya_dp(*d, 16, 0x02, {0, 0, 0, 37}, &kc);
+        bytes_are(encode(*d, "preset", str("manual"), kc), heat_with(37), "w6_t6a2 fix1 lidl: 18.5 °C reported, manual → 37");
+    }
     // zs_thermostat decode (node): schedule, away, calibration, mode, voltage.
     auto s = tuya_dp(*d, 109, 0x00, {1, 40, 26, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34});
     check(t5_num(s, "monday_temp_1", 20) && r_str(s, "monday_hour_1", "06") && r_str(s, "monday_minute_1", "30") &&
@@ -3242,6 +3282,27 @@ void w6_t6a2_hive() {
     };
     check_t5_models(models, "w6_t6a2 hive");
     check_t5_rows(rows, "w6_t6a2 hive");
+    // Fix 1 (M-2): herdsman's tempSetpointHoldDuration max 1440 — z2m refuses above it, so the hub does too.
+    RuntimeContext& ctx = test_ctx();
+    for (const char* m : {"SLR2", "SLR2b", "SLR2c"}) {
+        const PreparedDefinition* d = named(m);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t6a2 fix1 hive: %s hold_duration 1440 sent, 1441 / 32768 / 65535 refused", m);
+        if (!d) { check(false, what); continue; }
+        check(encode(*d, "temperature_setpoint_hold_duration", num(1440), ctx).bytes ==
+                      std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x24, 0x00, 0x21, 0xA0, 0x05} &&
+                  !encode(*d, "temperature_setpoint_hold_duration", num(1441), ctx).r.ok &&
+                  !encode(*d, "temperature_setpoint_hold_duration", num(32768), ctx).r.ok &&
+                  !encode(*d, "temperature_setpoint_hold_duration", num(65535), ctx).r.ok, what);
+    }
+    // UT-A01E: m.thermostat's hold duration (herdsman max 1440); WT-A03E writes by attribute ID (0..65535, lumi.ts).
+    const PreparedDefinition* ut = named("UT-A01E");
+    const PreparedDefinition* wt = named("WT-A03E");
+    check(ut && wt && !encode(*ut, "temperature_setpoint_hold_duration", num(1441), ctx).r.ok &&
+              encode(*ut, "temperature_setpoint_hold_duration", num(1440), ctx).r.ok &&
+              encode(*wt, "temperature_setpoint_hold_duration", num(65535), ctx).r.ok &&
+              !encode(*wt, "temperature_setpoint_hold_duration", num(65536), ctx).r.ok,
+          "w6_t6a2 fix1: UT-A01E hold_duration max 1440, WT-A03E 0..65535 (z2m)");
 }
 
 }  // namespace

@@ -114,6 +114,8 @@ inline bool tz_type_range_write(std::string_view key, const Value& input, const 
     else if (t == 0x31)              hi = 65535;
     else return tz_zcl_write_attr(key, input, self, def, ctx, out_frame, out_size);
     if (!(d >= lo && d <= hi)) return false;
+    // The attribute's own min / max in herdsman's cluster (e.g. tempSetpointHoldDuration 0..1440), when the spec sets one.
+    if (s->max_value > s->min_value && (d < s->min_value || d > s->max_value)) return false;
     return tz_zcl_write_attr(key, input, self, def, ctx, out_frame, out_size);
 }
 constexpr TzConverter type_range_write_tz(const char* cluster, std::uint16_t cluster_id, const ZclWriteSpec* spec) {
