@@ -3491,12 +3491,12 @@ void w2_t6_fix1() {
     const Row kRows[] = {
         {"TS0002", "_TZ3000_qaa59zqd", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS},
             {"power_outage_memory", SS}, {"switch_type", SS}}},
+        // W6-T4 (ledger 245): z2m exposes one bare `countdown` on these three manufacturers.
         {"TS0002", "_TZ3000_hznzbl0x", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS},
-            {"power_outage_memory", SS}, {"switch_type", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}}},
+            {"power_outage_memory", SS}, {"switch_type", SS}, {"countdown", SS}}},
         {"TS0002", "_TZ3210_6smingw0", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS}, {"switch_type", SS},
-            {"countdown_l1", SS}, {"countdown_l2", SS}, {"indicator_mode", SS}, {"backlight_mode", SS}}},
-        {"TS0002", "_TZ3210_jqg2a5yn", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS},
-            {"countdown_l2", SS}, {"indicator_mode", SS}, {"backlight_mode", SS}}},
+            {"countdown", SS}, {"indicator_mode", SS}, {"backlight_mode", SS}}},
+        {"TS0002", "_TZ3210_jqg2a5yn", "TS0002_basic", {{"state_l1", SS}, {"state_l2", SS}, {"countdown", SS}, {"indicator_mode", SS}, {"backlight_mode", SS}}},
         {"TS0002", "_TZ3000_h1ipgkwn", "_TZ3000_h1ipgkwn", {{"state_l1", SS}, {"state_l2", SS},
             {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}}},
         {"TS0002", "_TZ3000_iwtv2jwo", "_TZ3000_h1ipgkwn", {{"state_l1", SS}, {"state_l2", SS},

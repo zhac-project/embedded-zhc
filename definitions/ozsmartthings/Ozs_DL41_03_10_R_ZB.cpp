@@ -13,6 +13,7 @@
 // attribute UI extras with no generic converter — INFRA, deferred.)
 // z2m-source: ozsmartthings.ts #DL41-03-10-R-ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ozsmartthings {
@@ -29,11 +30,14 @@ const TzConverter* const kTz_DL41_03_10_R_ZB[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorRedFix,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
+    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
 };
 
 constexpr const char* kModels_DL41_03_10_R_ZB[] = { "TS0505B" };
 constexpr const char* kManus_DL41_03_10_R_ZB[] = { "_TZ3210_mcm6m1ma", "_TZ3210_klsm24op", "_TZ3210_pdqu9pot" };
 
+constexpr const char* kW6CpobValues[] = {"initial", "previous", "customized"};
 constexpr Expose kExposes_DL41_03_10_R_ZB[] = {
     {"state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -42,6 +46,8 @@ constexpr Expose kExposes_DL41_03_10_R_ZB[] = {
     {"color_y",    ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue",        ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kBind_DL41_03_10_R_ZB[] = {

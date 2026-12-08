@@ -4,6 +4,7 @@
 // Kea RGB+CCT
 // z2m-source: muller_licht.ts #404062.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/muller_licht/_shared.hpp"
 
@@ -14,6 +15,7 @@ namespace {
 constexpr const char* kModels_D404062[] = { "TS0505B" };
 constexpr const char* kManus_D404062[] = { "_TZ3210_mntza0sw", "_TZ3210_r0vzq1oj" };
 // W3: not the MullerLichtColorCTLight bundle's light settings — z2m exposes neither power_on_behavior nor color_temp_startup for it.
+constexpr const char* kW6CpobValues[] = {"initial", "previous", "customized"};
 const ::zhc::Expose kExposes_D404062[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
@@ -25,6 +27,8 @@ const ::zhc::Expose kExposes_D404062[] = {
       nullptr, nullptr, nullptr, 0 },
     { "color_hs",   ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 const ::zhc::FzConverter* const kFz_D404062[] = {
     &::zhc::generic::kFzOnOff,
@@ -37,6 +41,8 @@ const ::zhc::TzConverter* const kTz_D404062[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorRedFix,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
+    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
 };
 }  // namespace
 

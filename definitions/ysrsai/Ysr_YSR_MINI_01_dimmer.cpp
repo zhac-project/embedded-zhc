@@ -12,6 +12,7 @@
 // The auto-port mis-classified it as a battery sensor (kFzBattery + bare
 // onOff) and dropped brightness entirely — fixed here to a real light.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::ysrsai {
 namespace {
@@ -30,10 +31,12 @@ const FzConverter* const kFz_min_YSR_MINI_01_dimmer[] = {
 const TzConverter* const kTz_min_YSR_MINI_01_dimmer[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
 };
 constexpr Expose kExp_min_YSR_MINI_01_dimmer[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
 constexpr BindingSpec kBind_min_YSR_MINI_01_dimmer[] = {
     { 1, 0x0006 },   // genOnOff

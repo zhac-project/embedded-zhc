@@ -23,6 +23,7 @@ constexpr Expose kExp_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[] = {
     { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
     { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
 constexpr BindingSpec kBind_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[] = { { 1, 0x0001 }, { 1, 0x0006 } };
 }  // namespace
@@ -43,6 +44,10 @@ constexpr ConfigStep kZ2mReads[] = {
     {ConfigStepOp::Read, 1, 0x0006, 0, 0, kZ2mRead0, sizeof(kZ2mRead0), 0},
 };
 
+const TzConverter* const kTzW6_TS0501B_dimmer[] = {
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
+};
+
 extern const PreparedDefinition kDef_TS0501B_dimmer{
     .zigbee_models=kModels_TS0501B_dimmer, .zigbee_models_count=sizeof(kModels_TS0501B_dimmer)/sizeof(kModels_TS0501B_dimmer[0]),
     .manufacturer_name_prefix=nullptr,
@@ -51,7 +56,7 @@ extern const PreparedDefinition kDef_TS0501B_dimmer{
     .meta=nullptr, .exposes=kExp_min_TS0501B_dimmer_Tuy_TS0501B_dimmer, .exposes_count=sizeof(kExp_min_TS0501B_dimmer_Tuy_TS0501B_dimmer)/sizeof(kExp_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[0]),
     .white_labels=kWhiteLabels_TS0501B_dimmer, .white_labels_count=sizeof(kWhiteLabels_TS0501B_dimmer)/sizeof(kWhiteLabels_TS0501B_dimmer[0]),
     .from_zigbee=kFz_min_TS0501B_dimmer_Tuy_TS0501B_dimmer, .from_zigbee_count=sizeof(kFz_min_TS0501B_dimmer_Tuy_TS0501B_dimmer)/sizeof(kFz_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTzW6_TS0501B_dimmer, .to_zigbee_count=sizeof(kTzW6_TS0501B_dimmer)/sizeof(kTzW6_TS0501B_dimmer[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kZ2mBinds,
     .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),

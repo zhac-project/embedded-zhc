@@ -8,6 +8,7 @@
 // extend: tuya.modernExtend.tuyaLight() — bare brightness dimmer, no
 // CT, no color. Minimal-port previously dropped brightness; restored.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
@@ -18,6 +19,7 @@ const FzConverter* const kFz_ED_10042[] = {
 const TzConverter* const kTz_ED_10042[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
 };
 constexpr const char* kModels_ED_10042[] = { "TS0501B" };
 constexpr const char* kManus_ED_10042[]  = { "_TZ3210_yluvwhjc" };
@@ -25,6 +27,7 @@ constexpr const char* kManus_ED_10042[]  = { "_TZ3210_yluvwhjc" };
 constexpr Expose kExposes_ED_10042[] = {
     {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kBindings_ED_10042[] = {

@@ -14,6 +14,7 @@
 // onOff) and dropped brightness + color_temp — fixed here to a real CCT
 // light. z2m configure also seeds colorCapabilities=0x10 (CT only).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::ysrsai {
 namespace {
@@ -34,11 +35,13 @@ const TzConverter* const kTz_min_YSR_MINI_01_wwcw[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
 };
 constexpr Expose kExp_min_YSR_MINI_01_wwcw[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,   nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr,   nullptr, nullptr, 0 },
     { "color_temp", ExposeType::Numeric, ::zhc::Access::StateSet, "mired",   nullptr, nullptr, 0 },
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
 constexpr BindingSpec kBind_min_YSR_MINI_01_wwcw[] = {
     { 1, 0x0006 },   // genOnOff

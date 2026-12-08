@@ -25,8 +25,11 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorRedFix,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
+    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
 };
 constexpr const char* kOpts7[] = { "off", "on", "toggle", "previous" };
+constexpr const char* kW6CpobValues[] = {"initial", "previous", "customized"};
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -36,6 +39,8 @@ constexpr Expose kExp[] = {
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kOpts7, 4, ExposeCategory::Config},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 constexpr const char* kM[] = { "CK-BL702-AL-01(7008_Z102LG01-1)", "CK-BL702-AL-02(7008)-1" };
 constexpr BindingSpec kBind[] = {

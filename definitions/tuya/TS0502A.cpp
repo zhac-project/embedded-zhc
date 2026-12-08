@@ -10,7 +10,9 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzColorTemperature };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp };
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
+};
 constexpr const char* kModels[] = { "TS0502A" };
 }
 
@@ -19,6 +21,7 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

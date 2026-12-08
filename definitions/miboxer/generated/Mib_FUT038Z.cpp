@@ -13,6 +13,7 @@
 // disturb" toggle is a Tuya-specific extra and not safety-critical for
 // SPA control; tracked under MISSING in docs/MIBOXER_PARITY.md.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::miboxer {
@@ -21,6 +22,7 @@ namespace {
 constexpr const char* kModels_FUT038Z[] = { "TS0504B" };
 constexpr const char* kManus_FUT038Z[]  = { "_TZ3210_ttkgurpb" };
 
+constexpr const char* kW6CpobValues[] = {"initial", "previous", "customized"};
 constexpr Expose kExposes_FUT038Z[] = {
     { "state",      ExposeType::Binary,  Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
@@ -36,6 +38,8 @@ constexpr Expose kExposes_FUT038Z[] = {
       nullptr, nullptr, nullptr, 0 },
     { "saturation", ExposeType::Numeric, Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 
 const FzConverter* const kFz_FUT038Z[] = {
@@ -50,6 +54,8 @@ const TzConverter* const kTz_FUT038Z[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorRedFix,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
+    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
 };
 
 constexpr BindingSpec kBindings_FUT038Z[] = {

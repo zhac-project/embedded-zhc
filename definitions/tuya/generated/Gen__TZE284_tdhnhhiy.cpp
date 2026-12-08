@@ -9,6 +9,7 @@
 // Upstream dropped DP15 indicator_mode; kept, it only decodes what the device
 // sends.
 // z2m-source: nova_digital.ts #SYZB-6W.
+// W6-T4: countdown_l1–l6 = z2m DPs 7–12 (valueConverter.raw, 0–43200 s).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -33,6 +34,12 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_tdhnhhiy[] = {
     { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 5, "state_l5", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 6, "state_l6", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 7, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 8, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 9, "countdown_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 10, "countdown_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 11, "countdown_l5", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 12, "countdown_l6", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tdhnhhiy_power_on_behavior_dp14, sizeof(kEnum__TZE284_tdhnhhiy_power_on_behavior_dp14)/sizeof(kEnum__TZE284_tdhnhhiy_power_on_behavior_dp14[0]) },
     { 16, "backlight_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 15, "indicator_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tdhnhhiy_indicator_mode_dp15, sizeof(kEnum__TZE284_tdhnhhiy_indicator_mode_dp15)/sizeof(kEnum__TZE284_tdhnhhiy_indicator_mode_dp15[0]) },
@@ -76,6 +83,12 @@ constexpr Expose kAutoExposes__TZE284_tdhnhhiy[] = {
     {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_l5", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_l6", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"countdown_l1", ExposeType::Numeric, Access::StateSet, "s", "Toggle l1 after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
+    {"countdown_l2", ExposeType::Numeric, Access::StateSet, "s", "Toggle l2 after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
+    {"countdown_l3", ExposeType::Numeric, Access::StateSet, "s", "Toggle l3 after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
+    {"countdown_l4", ExposeType::Numeric, Access::StateSet, "s", "Toggle l4 after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
+    {"countdown_l5", ExposeType::Numeric, Access::StateSet, "s", "Toggle l5 after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
+    {"countdown_l6", ExposeType::Numeric, Access::StateSet, "s", "Toggle l6 after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_tdhnhhiy_6, 3, ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_tdhnhhiy_7, 3, ExposeCategory::Config},
     {"backlight_switch", ExposeType::Binary, Access::StateSet, nullptr, "Backlight switch", nullptr, 0},

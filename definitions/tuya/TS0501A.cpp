@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Tuya TS0501A dimmable white light. z2m-source: tuya.ts.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = { &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness };
+const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
+};
 constexpr const char* kModels[] = { "TS0501A" };
 }
 
@@ -13,6 +16,7 @@ constexpr const char* kModels[] = { "TS0501A" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

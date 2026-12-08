@@ -2397,8 +2397,9 @@ bool tz_cover_state(std::string_view key, const Value& input,
             }
             return *s == 0 && *target == 0;
         };
-        if      (ieq(input.str, "OPEN"))  cmd = 0x00;
-        else if (ieq(input.str, "CLOSE")) cmd = 0x01;
+        // z2m tz.cover_state lookup: open / close / stop, and on → upOpen, off → downClose (C3 m-1).
+        if      (ieq(input.str, "OPEN") || ieq(input.str, "ON"))   cmd = 0x00;
+        else if (ieq(input.str, "CLOSE") || ieq(input.str, "OFF")) cmd = 0x01;
         else if (ieq(input.str, "STOP"))  cmd = 0x02;
         else return false;
     } else if (input.type == ValueType::Uint) {

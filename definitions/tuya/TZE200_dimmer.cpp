@@ -12,7 +12,9 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::numeric(2,"brightness",1),
     ::zhc::tuya::dp::numeric(3,"min_brightness",1)};
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,3}; };
-using FX=::zhc::tuya::factory::TuyaLight<cfg>;
+// W6-T4 (ruling: no-writer re-graded Important): the DP map writes too (TuyaRw); z2m v26.139.0 has no definition
+// for this manufacturer, so the map stays as ported. color_temp dropped: no datapoint behind it.
+using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kM[]={"TS0601"}; constexpr const char* kN[]={"_TZE200_yinkbgft"};
 }
 
@@ -20,7 +22,6 @@ constexpr const char* kM[]={"TS0601"}; constexpr const char* kN[]={"_TZE200_yink
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

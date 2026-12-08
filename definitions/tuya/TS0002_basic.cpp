@@ -63,11 +63,11 @@ constexpr const char* kIndicatorModes[] = { "off", "off/on", "on/off", "on" };
 #define SWITCH_TYPE \
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kSwitchTypes, \
      sizeof(kSwitchTypes) / sizeof(kSwitchTypes[0]), ExposeCategory::Config}
-// tuyaExposes.countdown(): 0 … 43200 s, step 1.
+// tuyaExposes.countdown(): 0 … 43200 s, step 1. z2m's onOffCountdown predicate exposes ONE bare `countdown`
+// (written to the default endpoint, l1); the decoder still publishes countdown_l1 / countdown_l2 as z2m's
+// postfixWithEndpointName does (ledger 245).
 #define COUNTDOWN \
-    {"countdown_l1", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, \
-     0, 43200, 1}, \
-    {"countdown_l2", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, \
+    {"countdown", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, \
      0, 43200, 1}
 #define LEDS \
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kIndicatorModes, \

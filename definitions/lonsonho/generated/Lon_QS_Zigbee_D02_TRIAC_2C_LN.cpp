@@ -4,6 +4,7 @@
 // 2 gang smart dimmer switch module with neutral
 // z2m-source: lonsonho.ts #QS-Zigbee-D02-TRIAC-2C-LN.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
@@ -14,6 +15,7 @@ const FzConverter* const kFz_QS_Zigbee_D02_TRIAC_2C_LN[] = {
 const TzConverter* const kTz_QS_Zigbee_D02_TRIAC_2C_LN[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
 };
 constexpr const char* kModels_QS_Zigbee_D02_TRIAC_2C_LN[] = { "TS110F" };
 constexpr const char* kManus_QS_Zigbee_D02_TRIAC_2C_LN[] = { "_TYZB01_v8gtiaed" };
@@ -27,6 +29,7 @@ constexpr Expose kExposes_QS_Zigbee_D02_TRIAC_2C_LN[] = {
     { "state_l2",          ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness_l2",     ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "min_brightness_l2", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
 constexpr BindingSpec kBindings_QS_Zigbee_D02_TRIAC_2C_LN[] = {
     { 1, 0x0006 }, { 1, 0x0008 }, { 2, 0x0006 }, { 2, 0x0008 },

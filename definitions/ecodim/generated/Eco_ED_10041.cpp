@@ -12,6 +12,7 @@
 // manufacturer_names array disambiguates from ajax_online's
 // ZB-CCT_Filament def (also "CCT Light", manuName "ZB/Ajax Online").
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
@@ -24,6 +25,7 @@ const TzConverter* const kTz_ED_10041[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
 };
 constexpr const char* kModels_ED_10041[] = { "CCT Light" };
 constexpr const char* kManus_ED_10041[]  = { "ZigBee/CCT", "Astuta/ZB-CCT" };
@@ -32,6 +34,7 @@ constexpr Expose kExposes_ED_10041[] = {
     {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kBindings_ED_10041[] = {

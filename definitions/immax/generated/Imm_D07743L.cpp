@@ -4,6 +4,7 @@
 // Neo Smart LED E27 11W RGB + CCT, color, dimmable, Zigbee 3.0
 // z2m-source: immax.ts #07743L.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::immax {
@@ -23,12 +24,17 @@ const TzConverter* const kTz_D07743L[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorRedFix,
+    &::zhc::tuya::kTzTuyaDoNotDisturb,
+    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
 };
+constexpr const char* kW6CpobValues[] = {"initial", "previous", "customized"};
 constexpr Expose kAutoExposes[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
     { "color_temp", ExposeType::Numeric, ::zhc::Access::StateSet, "mired",  nullptr, nullptr, 0 },
     { "color",      ExposeType::String,  ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 constexpr BindingSpec kAutoBindings[] = {
     { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },

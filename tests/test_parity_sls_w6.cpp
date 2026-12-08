@@ -1577,6 +1577,80 @@ void w6_t4_thermostats() {
     }
 }
 
+// Listed items: TS0601_dimmer _TZE200_yinkbgft writers (ruling), TS0002_basic bare countdown (ledger 245),
+// TS0601_switch_6_gang countdown_l1–l6 (DPs 7–12), cover state ON/OFF (C3 m-1), Tuya light extras.
+void w6_t4_listed() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* dim = resolve("TS0601", "_TZE200_yinkbgft");
+    check(is(dim, "TS0601_dimmer"), "w6_t4: _TZE200_yinkbgft resolves");
+    if (dim) {
+        auto e = encode(*dim, "state", str("ON"), ctx);
+        check(e.r.ok && e.r.cluster_id == 0xEF00 && e.bytes.size() > 9 && e.bytes[5] == 1 && e.bytes[9] == 1,
+              "w6_t4: yinkbgft state ON → DP 1 true");
+        e = encode(*dim, "brightness", num(128), ctx);
+        check(e.r.ok && e.r.cluster_id == 0xEF00 && e.bytes.size() > 5 && e.bytes[5] == 2, "w6_t4: yinkbgft brightness → DP 2");
+        check(!find_expose(*dim, "color_temp"), "w6_t4: yinkbgft no color_temp (no datapoint)");
+    }
+    for (const char* manu : {"_TZ3000_hznzbl0x", "_TZ3210_6smingw0", "_TZ3210_jqg2a5yn"}) {
+        const PreparedDefinition* d = resolve("TS0002", manu);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: TS0002_basic %s bare countdown", manu);
+        check(d && find_expose(*d, "countdown") && !find_expose(*d, "countdown_l1") && !find_expose(*d, "countdown_l2"), what);
+        if (d) {
+            auto e = encode(*d, "countdown", num(60), ctx);
+            check(e.r.ok && e.r.cluster_id == 0x0006 && e.bytes.size() > 2 && e.bytes[2] == 0x42, "w6_t4: countdown → onWithTimedOff");
+        }
+    }
+    for (const char* m : {"TS0601_switch_6_gang", "SYZB-6W"}) {
+        const PreparedDefinition* d = named(m);
+        check(d && exposes_all(*d, {"countdown_l1", "countdown_l2", "countdown_l3", "countdown_l4", "countdown_l5",
+                                    "countdown_l6"}, "w6_t4: 6-gang countdown exposes"), "w6_t4: 6-gang countdown_l1–l6");
+        if (d) {
+            auto e = encode(*d, "countdown_l3", num(100), ctx);
+            check(e.r.ok && e.bytes.size() > 6 && e.bytes[5] == 9 && e.bytes[6] == 0x02, "w6_t4: countdown_l3 → DP 9 value");
+        }
+    }
+    {
+        const PreparedDefinition* cov = nullptr;
+        for (const PreparedDefinition* d : registries()) {
+            for (std::size_t i = 0; d && i < d->to_zigbee_count; ++i)
+                if (d->to_zigbee[i] == &generic::kTzCoverState) cov = d;
+            if (cov) break;
+        }
+        check(cov != nullptr, "w6_t4: a definition with kTzCoverState");
+        if (cov) {
+            auto e = encode(*cov, "state", str("ON"), ctx);
+            check(e.r.ok && e.bytes.size() == 3 && e.bytes[2] == 0x00, "w6_t4: cover state ON → upOpen");
+            e = encode(*cov, "state", str("off"), ctx);
+            check(e.r.ok && e.bytes.size() == 3 && e.bytes[2] == 0x01, "w6_t4: cover state off → downClose");
+        }
+    }
+    struct L { const char* model; bool cpob; };
+    const L lights[] = {
+        {"TS0501A", false}, {"TS0501B", false}, {"TS0502A", false}, {"TS0502B", false}, {"TS0503A", true},
+        {"TS0503B", true}, {"TS0504A", true}, {"TS0504B", true}, {"CK-BL702-AL-01", true}, {"TS0501B_dimmer", false},
+        {"TS0501B_dimmer_2", false}, {"07743L", true}, {"AJ_RGBCCT_CTRL", true}, {"ED-10041", false},
+        {"ED-10042", false}, {"QS-Zigbee-D02-TRIAC-2C-LN", false}, {"QS-Zigbee-D02-TRIAC-LN", false},
+        {"SMD4109W-RGB-ZB", true}, {"FUT038Z", true}, {"DL41-03-10-R-ZB", true}, {"WZ5_rgb_1", true},
+        {"YSR-MINI-01_dimmer", false}, {"YSR-MINI-01_wwcw", false}, {"404062", true},
+    };
+    for (const L& l : lights) {
+        const PreparedDefinition* d = named(l.model);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: %s do_not_disturb", l.model);
+        if (!d) { check(false, what); continue; }
+        check(access_is(*d, "do_not_disturb", Access::StateSet), what);
+        bytes_are(encode(*d, "do_not_disturb", yes(), ctx), {0x11, 0x00, 0xFA, 0x01}, what);
+        if (l.cpob) {
+            std::snprintf(what, sizeof what, "w6_t4: %s color_power_on_behavior", l.model);
+            check(access_is(*d, "color_power_on_behavior", Access::StateSet), what);
+            auto e = encode(*d, "color_power_on_behavior", str("previous"), ctx);
+            check(e.r.ok && e.r.cluster_id == 0x0300 && e.bytes.size() > 4 && e.bytes[2] == 0xF9 && e.bytes[3] == 0x00 &&
+                  e.bytes[4] == 0x01, what);
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -1607,6 +1681,7 @@ int main() {
     w6_t4_ias_wd();
     w6_t4_ballast();
     w6_t4_thermostats();
+    w6_t4_listed();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

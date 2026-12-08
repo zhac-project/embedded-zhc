@@ -10,6 +10,16 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Tuya lights, switches, covers: listed fixes** (W6-T4 batch E). `do_not_disturb` (and `color_power_on_behavior`
+  on colour lights) writable on Tuya TS0501A / TS0501B / TS0502A / TS0502B / TS0503A / TS0503B / TS0504A / TS0504B,
+  TS0501B_dimmer / _2, CK-BL702-AL-01 ×2, Immax 07743L, Ajax AJ_RGBCCT_CTRL, Ecodim ED-10041 / ED-10042, Lonsonho
+  QS-Zigbee-D02-TRIAC(-2C)-LN, Mercator SMD4109W-RGB-ZB, MiBoxer FUT038Z, OZ Smart DL41-03-10-R-ZB, Skydance
+  WZ5_rgb_1, YSRSAI YSR-MINI-01 dimmer / wwcw, Müller Licht 404062. TS0601_dimmer `_TZE200_yinkbgft` can now be
+  switched and dimmed (its datapoints had no writer; the stray `color_temp` expose is gone). TS0002_basic
+  `_TZ3000_hznzbl0x` / `_TZ3210_6smingw0` / `_TZ3210_jqg2a5yn` expose one `countdown`, as z2m (was countdown_l1 /
+  countdown_l2). TS0601_switch_6_gang (and its SYZB-6W copy) gain `countdown_l1`–`countdown_l6`. Cover `state` accepts
+  ON / OFF again (open / close, z2m's lookup) on every cover using the generic state writer.
+
 - **Thermostats: z2m's names, settings and states** (W6-T4 batch D). The 59 thermostats z2m decodes with its generic
   fz.thermostat now use z2m's names and full decoder: **`current_heating_setpoint` is renamed
   `occupied_heating_setpoint`** and **`system_mode` is published as z2m's word (`heat`, `cool`, …) instead of a
