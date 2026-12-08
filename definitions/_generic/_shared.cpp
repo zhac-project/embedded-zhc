@@ -267,7 +267,7 @@ extern const FzConverter kFzColorTemperature{
 //   Lumi: action-dedup ring 2..15, hold / opple / sensor state from byte 0;
 //   Ensystec leak protect: 0..29;
 //   from byte 0 (0..5 at most): SONOFF detach, Tuya temperature unit / floor
-//                  thermostat / TS0505B / ZG-IR01, DEVI 140F1170, Gluon,
+//                  thermostat / TS0505B / Tuya led_control lights / ZG-IR01, DEVI 140F1170, Gluon,
 //                  HomyCloud, Shelly WS90, Sygonix, Develco.
 // So a two-colour-endpoint def may wire only the generic light converters
 // (today: Hue Dymera 046677585235).

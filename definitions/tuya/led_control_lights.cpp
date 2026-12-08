@@ -14,9 +14,16 @@
 //   brightness   in color_temp mode (state color_mode): moveToLevel {level, 0, options 0}; otherwise the colour
 //                command above
 // One frame per key here (the hub sends one frame per write): the colour-temperature and colour commands go
-// out without the tuyaRgbMode switch before them and without the trailing moveToLevel; the kept hue /
-// saturation / brightness / color_mode are the hub's shadow (ctx.state_text = z2m meta.state). A brightness
-// write in colour mode carries the new level (z2m resends the kept one: it reads `value` only from an object).
+// out without the tuyaRgbMode switch before them and without the trailing moveToLevel.
+// Kept state (z2m globalStore brightness + meta.state color_mode / color, which led_control returns after each
+// write): the mode, hue, saturation and brightness this converter last sent, or the device last reported
+// (tuyaRgbMode, colorMode, currentHue / currentSaturation, tuyaBrightness), live in DeviceRuntimeState::scratch
+// [0..4] (as the Skydance WZ5_dim_2 port, TS0505B.cpp); what scratch lacks (after a hub restart) comes from the
+// hub shadow (ctx.state_text), else hue / saturation / brightness 100 as z2m.
+// Deviations from z2m (W3-T3 rulings): a brightness write in colour mode carries the new level (z2m re-sends the
+// kept one: it reads `value` only from an object); an unknown mode (fresh pairing, nothing kept) counts as white,
+// so a first dim is moveToLevel and never the colour command (z2m falls to the colour command with hue /
+// saturation 100).
 // The keys the converter does not take (color_xy, color_x / color_y) fall to the generic colour writer, which
 // also makes the hub's colour card writable, as on Skydance WZ5_dim_2.
 // fromZigbee [fz.on_off, tuya.fz.led_controller, fz.brightness, …tuyaLight]: led_controller decodes
@@ -65,8 +72,40 @@ std::uint8_t kept_u8(const RuntimeContext& ctx, const char* key, std::uint8_t fa
     if (end == b || v <= 0) return fallback;
     return to_u8(v);
 }
-bool color_temp_mode(const RuntimeContext& ctx) {
-    return ctx.state_index("color_mode", kColorModes, sizeof(kColorModes) / sizeof(kColorModes[0])) == 2;
+// scratch[0..4]: mode, hue, saturation, brightness, have-bits.
+constexpr std::uint8_t kModeUnknown = 0, kModeWhite = 1, kModeColour = 2;
+constexpr std::uint8_t kHaveHue = 1, kHaveSat = 2, kHaveBri = 4;
+struct LedMem { std::uint8_t mode = kModeUnknown, hue = 100, sat = 100, bri = 100; };
+LedMem led_load(RuntimeContext& ctx) {
+    LedMem m{};
+    std::uint8_t have = 0;
+    if (const auto* st = ctx.device_state()) {
+        const auto& b = st->scratch;
+        m.mode = b[0] <= kModeColour ? b[0] : kModeUnknown;
+        have = b[4];
+        if (have & kHaveHue) m.hue = b[1];
+        if (have & kHaveSat) m.sat = b[2];
+        if (have & kHaveBri) m.bri = b[3];
+    }
+    if (m.mode == kModeUnknown) {
+        const int i = ctx.state_index("color_mode", kColorModes, sizeof(kColorModes) / sizeof(kColorModes[0]));
+        m.mode = i == 2 ? kModeWhite : i >= 0 ? kModeColour : kModeUnknown;
+    }
+    if (!(have & kHaveHue)) m.hue = kept_u8(ctx, "hue", 100);
+    if (!(have & kHaveSat)) m.sat = kept_u8(ctx, "saturation", 100);
+    if (!(have & kHaveBri)) m.bri = kept_u8(ctx, "brightness", 100);
+    return m;
+}
+// Keep `m` (mode always; hue / saturation / brightness by `bits`).
+void led_store(RuntimeContext& ctx, const LedMem& m, std::uint8_t bits) {
+    auto* st = ctx.device_state();
+    if (!st) return;
+    auto& b = st->scratch;
+    if (m.mode != kModeUnknown) b[0] = m.mode;
+    if (bits & kHaveHue) b[1] = m.hue;
+    if (bits & kHaveSat) b[2] = m.sat;
+    if (bits & kHaveBri) b[3] = m.bri;
+    b[4] = static_cast<std::uint8_t>(b[4] | bits);
 }
 // 0x06 tuyaMoveToHueAndSaturationBrightness: hue u8, saturation u8, transtime u16, brightness u8.
 bool hs_brightness(std::span<std::uint8_t> out, std::size_t& out_size, std::uint8_t hue, std::uint8_t sat,
@@ -76,16 +115,19 @@ bool hs_brightness(std::span<std::uint8_t> out, std::size_t& out_size, std::uint
     return true;
 }
 
-// brightness in color_temp mode: genLevelCtrl moveToLevel {level, transtime 0, optionsMask 0, optionsOverride 0}.
-// Any other mode: not claimed (the colour converter below sends it).
+// brightness in white (color_temp) or unknown mode: genLevelCtrl moveToLevel {level, transtime 0, optionsMask 0,
+// optionsOverride 0}. Colour mode: not claimed (the colour converter below sends it).
 bool tz_led_level(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
                   RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
     double v = 0;
-    if (!color_temp_mode(ctx) || !number_of(in, v)) return false;
+    LedMem m = led_load(ctx);
+    if (m.mode == kModeColour || !number_of(in, v)) return false;
     if (!led_header(out, 0x00, 5, out_size)) return false;
-    out[3] = to_u8(v);
+    m.bri = to_u8(v);
+    out[3] = m.bri;
     out[4] = 0x00; out[5] = 0x00; out[6] = 0x00; out[7] = 0x00;
+    led_store(ctx, m, kHaveBri);
     return true;
 }
 
@@ -103,10 +145,13 @@ bool tz_led_colour(std::string_view key, const Value& in, const TzConverter& sel
         if (!led_header(out, 0x0A, 6, out_size)) return false;   // moveToColorTemp
         out[3] = static_cast<std::uint8_t>(ct & 0xFF); out[4] = static_cast<std::uint8_t>(ct >> 8);
         out[5] = 0x00; out[6] = 0x00; out[7] = 0x00; out[8] = 0x00;
+        LedMem m = led_load(ctx);
+        m.mode = kModeWhite;
+        led_store(ctx, m, 0);
         return true;
     }
-    std::uint8_t hue = kept_u8(ctx, "hue", 100), sat = kept_u8(ctx, "saturation", 100);
-    std::uint8_t bri = kept_u8(ctx, "brightness", 100);
+    LedMem m = led_load(ctx);
+    std::uint8_t hue = m.hue, sat = m.sat, bri = m.bri;
     double v = 0;
     float h = 0, s = 0;
     if (key == "brightness") {
@@ -136,7 +181,10 @@ bool tz_led_colour(std::string_view key, const Value& in, const TzConverter& sel
     } else {
         return false;
     }
-    return hs_brightness(out, out_size, hue, sat, bri);
+    if (!hs_brightness(out, out_size, hue, sat, bri)) return false;
+    m.mode = kModeColour; m.hue = hue; m.sat = sat; m.bri = bri;
+    led_store(ctx, m, kHaveHue | kHaveSat | kHaveBri);
+    return true;
 }
 
 constexpr TzConverter kTzLedLevel{
@@ -149,20 +197,37 @@ constexpr TzConverter kTzLedColourMapped{
     .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300,
     .command_id = 0x06, .fn = &tz_led_colour, .user_config = &kMapped };
 
-// tuya.fz.led_controller: tuyaRgbMode 0xF000 (1 → hs, else color_temp), tuyaBrightness 0xF001.
-bool fz_led_controller(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+// tuya.fz.led_controller: tuyaRgbMode 0xF000 (1 → hs, else color_temp), tuyaBrightness 0xF001. The reported
+// mode / colour / brightness (also colorMode, currentHue, currentSaturation, which kFzColor publishes) are kept
+// for the writers (z2m meta.state).
+bool fz_led_controller(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool any = false;
-    if (const Value* v = msg.payload.find("61440"); v && v->type == ValueType::Uint) {
-        Value o{}; o.type = ValueType::StringRef; o.str = v->u == 1 ? kColorModes[0] : kColorModes[2];
+    LedMem m{};
+    std::uint8_t bits = 0;
+    auto u8 = [&](const char* attr, std::uint64_t& to) {
+        const Value* v = msg.payload.find(attr);
+        if (!v || v->type != ValueType::Uint) return false;
+        to = v->u;
+        return true;
+    };
+    std::uint64_t x = 0;
+    if (u8("8", x) && x <= 2) m.mode = x == 2 ? kModeWhite : kModeColour;   // colorMode
+    if (u8("0", x) && x <= 254) { m.hue = static_cast<std::uint8_t>(x); bits |= kHaveHue; }
+    if (u8("1", x) && x <= 254) { m.sat = static_cast<std::uint8_t>(x); bits |= kHaveSat; }
+    if (u8("61440", x)) {
+        m.mode = x == 1 ? kModeColour : kModeWhite;
+        Value o{}; o.type = ValueType::StringRef; o.str = x == 1 ? kColorModes[0] : kColorModes[2];
         out.put("color_mode", o);
         any = true;
     }
-    if (const Value* v = msg.payload.find("61441"); v && v->type == ValueType::Uint) {
-        Value o{}; o.type = ValueType::Uint; o.u = v->u;
+    if (u8("61441", x)) {
+        Value o{}; o.type = ValueType::Uint; o.u = x;
         out.put("brightness", o);
+        if (x <= 254) { m.bri = static_cast<std::uint8_t>(x); bits |= kHaveBri; }
         any = true;
     }
+    led_store(ctx, m, bits);
     return any;
 }
 constexpr FzConverter kFzLedController{

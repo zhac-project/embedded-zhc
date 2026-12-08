@@ -2649,6 +2649,66 @@ void w3t3_colour_lights() {
           "tuyaRgbMode 0 -> color_temp");
     check(r_uint(dispatch(lidl, 0x0300, {0x18, 0x01, 0x0A, 0x01, 0xF0, 0x20, 0x96}), "brightness", 150),
           "tuyaBrightness 150");
+    // Deviation (ruling "W3: brightness in colour mode"): the hs-mode check above expects the new level 200;
+    // z2m's led_control re-sends the kept brightness (100) there (it reads `value` only from an object).
+}
+
+// W3-T3 fix round 1 (review I1 / I2): led_control keeps what it sent (z2m globalStore / meta.state) in the
+// device's scratch, so the next brightness write uses that mode and colour; an unknown mode is white.
+void w3t3_led_control_memory() {
+    std::printf("w3-t3 fix 1: led_control keeps mode / colour\n");
+    static RuntimeStore<1> store{};
+    auto fresh = []() -> RuntimeContext& {
+        store = RuntimeStore<1>{};
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<1>::get; c.device_index = 0; c.state_text = &shadow_mode;
+        return c;
+    };
+    auto again = []() -> RuntimeContext& {   // the same device, a later write
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<1>::get; c.device_index = 0; c.state_text = &shadow_mode;
+        return c;
+    };
+    const PreparedDefinition& lidl = def_for("TS0505B", "_TZ3210_iystcadi", "14149505L/14149506L_2");
+    const PreparedDefinition& led  = def_for("TS0505A", "_TZ3000_sosdczdl", "TS0505A_led");
+    g_mode = nullptr;
+    // I2: nothing known (fresh pairing, no shadow mode) = white: moveToLevel, never the colour command.
+    expect_cmd(encode_in(fresh(), led, "brightness", num(120)), 0x0008, 0x00, {120, 0x00, 0x00, 0x00, 0x00},
+               "TS0505A_led first dim, mode unknown -> moveToLevel");
+    expect_cmd(encode_in(fresh(), lidl, "brightness", num(120)), 0x0008, 0x00, {120, 0x00, 0x00, 0x00, 0x00},
+               "Lidl first dim, mode unknown -> moveToLevel");
+    // I1: colour, then brightness -> the colour command with that colour and the new level.
+    g_mode = "color_temp";   // a stale shadow: the write wins over it
+    fresh();
+    expect_cmd(encode_in(again(), lidl, "color_hs", str("180,50")), 0x0300, 0x06, {127, 127, 0x00, 0x00, 100},
+               "colour write");
+    expect_cmd(encode_in(again(), lidl, "brightness", num(200)), 0x0300, 0x06, {127, 127, 0x00, 0x00, 200},
+               "colour -> brightness keeps the colour");
+    expect_cmd(encode_in(again(), lidl, "hue", num(50)), 0x0300, 0x06, {50, 127, 0x00, 0x00, 200},
+               "hue alone keeps saturation and brightness");
+    // A text colour-temperature pick, then brightness -> white: moveToLevel.
+    g_mode = "hs";
+    expect_cmd(encode_in(again(), lidl, "color_temp", str("warmest")), 0x0300, 0x0A, {0xF4, 0x01, 0x00, 0x00, 0x00, 0x00},
+               "text CT pick");
+    expect_cmd(encode_in(again(), lidl, "brightness", num(90)), 0x0008, 0x00, {90, 0x00, 0x00, 0x00, 0x00},
+               "CT text -> brightness = moveToLevel");
+    // Back to colour: the kept colour and the kept level 90.
+    expect_cmd(encode_in(again(), lidl, "saturation", num(254)), 0x0300, 0x06, {50, 254, 0x00, 0x00, 90},
+               "saturation alone keeps hue and the level");
+    // A report of tuyaRgbMode 1 (the device in colour mode) is kept too.
+    g_mode = nullptr;
+    RuntimeContext& rc = fresh();
+    {
+        const std::vector<std::uint8_t> v{0x18, 0x01, 0x0A, 0x00, 0xF0, 0x20, 0x01};
+        InboundApsFrame raw{};
+        raw.cluster_id = 0x0300; raw.src_endpoint = 1; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+        raw.data = std::span<const std::uint8_t>(v.data(), v.size());
+        DecodedMessage msg{};
+        assert(decode_frame(raw, {}, msg));
+        dispatch_from_zigbee(msg, {}, led, raw, rc);
+    }
+    expect_cmd(encode_in(again(), led, "brightness", num(60)), 0x0300, 0x06, {100, 100, 0x00, 0x00, 60},
+               "reported colour mode -> colour command");
 }
 
 void w3t3_xdd() {
@@ -3467,6 +3527,7 @@ int main() {
     w3t2_batch3();
     w3t2_fix1();
     w3t3_colour_lights();
+    w3t3_led_control_memory();
     w3t3_xdd();
     w3t3_dymera();
     w3t3_545d6102();
