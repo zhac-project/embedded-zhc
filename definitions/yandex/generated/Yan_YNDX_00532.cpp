@@ -11,7 +11,7 @@
 // Settings decode from manuSpecificYandex (0xFC03, code 0x140A) reports; per-relay ones come out with the
 // relay's endpoint name, the device-wide ones bare (skip keys). Not ported: z2m's read-back after a set
 // command, reinterview() (re-interview on deviceAnnounce). The generated manuSpecificYandex bind on 1 is
-// kept (W6 cleanup pass).
+// gone (W6-T3, z2m binds no manuSpecificYandex).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/yandex/_shared.hpp"
 
@@ -64,7 +64,6 @@ constexpr BindingSpec kBindings_YNDX_00532[] = {
     {4, 0x0006},
     {5, 0x0006},
     {6, 0x0006},
-    {1, 0xFC03},  // manuSpecificYandex
 };
 constexpr ReportingSpec kReports_YNDX_00532[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},

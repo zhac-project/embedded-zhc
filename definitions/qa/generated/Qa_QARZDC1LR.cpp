@@ -10,7 +10,7 @@
 // One relay, named as z2m names it: state_l1 (the port decoded state_l1 already but exposed a
 // bare `state`). power_on_behavior (genOnOff 0x8002, off / on / previous) and switch_type (manuSpecificTuya3
 // 0xD030, toggle / state / momentary) are bare, as z2m exposes them.
-// configure: tuyaBase's magic packet; z2m binds nothing, the port's genOnOff bind on 1 stays.
+// configure: tuyaBase's magic packet; z2m binds nothing, nor does ZHAC (W6-T3).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 
@@ -42,9 +42,6 @@ constexpr Expose kAutoExposes[] = {
      sizeof(kSwitchType) / sizeof(kSwitchType[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
 
 extern const PreparedDefinition kDef_QARZDC1LR{
     .zigbee_models=kModels_QARZDC1LR, .zigbee_models_count=sizeof(kModels_QARZDC1LR)/sizeof(kModels_QARZDC1LR[0]),
@@ -56,8 +53,7 @@ extern const PreparedDefinition kDef_QARZDC1LR{
     .from_zigbee=kFz_QARZDC1LR, .from_zigbee_count=sizeof(kFz_QARZDC1LR)/sizeof(kFz_QARZDC1LR[0]),
     .to_zigbee=kTz_QARZDC1LR, .to_zigbee_count=sizeof(kTz_QARZDC1LR)/sizeof(kTz_QARZDC1LR[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+        .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map       = kEndpoints_ARZDC1LR,
     .endpoint_map_count = sizeof(kEndpoints_ARZDC1LR)/sizeof(kEndpoints_ARZDC1LR[0]),

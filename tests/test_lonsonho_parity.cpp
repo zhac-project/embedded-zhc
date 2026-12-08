@@ -135,13 +135,8 @@ static void test_dual_cover_per_endpoint() {
     assert(def_exposes(def, "position_left"));
     assert(def_exposes(def, "position_right"));
     assert(!def_exposes(def, "position") && "dual cover must not carry bare position");
-    // Both endpoints bind the cover cluster.
-    bool ep1 = false, ep2 = false;
-    for (std::size_t i = 0; i < def.bindings_count; ++i) {
-        if (def.bindings[i].cluster_id == 0x0102 && def.bindings[i].endpoint == 1) ep1 = true;
-        if (def.bindings[i].cluster_id == 0x0102 && def.bindings[i].endpoint == 2) ep2 = true;
-    }
-    assert(ep1 && ep2);
+    // z2m binds nothing (its configure reads switch_type only); W6-T3 removed the port's cover binds.
+    assert(def.bindings_count == 0);
 }
 
 // ── 2-gang switch on real endpoints {l1:1, l2:2} ─────────────────────

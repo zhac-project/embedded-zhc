@@ -6,7 +6,7 @@
 //   m.deviceEndpoints({endpoints: {1: 1, 2: 2}}), m.light({endpointNames: ["1", "2"]}), meta {multiEndpoint}
 //
 // Per channel: state_N, brightness_N, effect_N and power_on_behavior_N. m.light without
-// configureReporting reports nothing; the port's genOnOff / genLevelCtrl binds on 1 stay.
+// configureReporting reports nothing; no bind (W6-T3 removed the port's genOnOff / genLevelCtrl binds).
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::samotech {
@@ -42,7 +42,6 @@ constexpr Expose kExposes_SM309_S_2CH[] = {
     {"power_on_behavior_2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_SM309_S_2CH[] = { {1, 0x0006}, {1, 0x0008} };
 }  // namespace
 
 extern const PreparedDefinition kDef_SM309_S_2CH{
@@ -55,8 +54,7 @@ extern const PreparedDefinition kDef_SM309_S_2CH{
     .from_zigbee=kFz_SM309_S_2CH, .from_zigbee_count=sizeof(kFz_SM309_S_2CH)/sizeof(kFz_SM309_S_2CH[0]),
     .to_zigbee=kTz_SM309_S_2CH, .to_zigbee_count=sizeof(kTz_SM309_S_2CH)/sizeof(kTz_SM309_S_2CH[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_SM309_S_2CH, .bindings_count=sizeof(kBindings_SM309_S_2CH)/sizeof(kBindings_SM309_S_2CH[0]),
-    .endpoint_map=kEndpoints_SM309_S_2CH, .endpoint_map_count=sizeof(kEndpoints_SM309_S_2CH)/sizeof(kEndpoints_SM309_S_2CH[0]),
+        .endpoint_map=kEndpoints_SM309_S_2CH, .endpoint_map_count=sizeof(kEndpoints_SM309_S_2CH)/sizeof(kEndpoints_SM309_S_2CH[0]),
 };
 
 }  // namespace zhc::devices::samotech

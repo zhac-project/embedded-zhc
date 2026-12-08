@@ -9,7 +9,7 @@
 // Per outlet: state_lN, countdown_lN (genOnOff onTime / offWaitTime, set by onWithTimedOff). Bare, as z2m
 // exposes them: power_on_behavior (genOnOff moesStartUpOnOff 0x8002, ruling W2-T1), indicator_mode
 // (0x8001), child_lock (0x8000, LOCK / UNLOCK). identify deferred (round-level class). The generated
-// genOnOff bind on 1 is kept (W6 cleanup pass).
+// genOnOff bind on 1 is gone (W6-T3, z2m binds none).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 
@@ -50,9 +50,6 @@ constexpr Expose kExposes_ZMO_606_P2[] = {
      nullptr, 0},
 };
 #undef OUTLET
-constexpr BindingSpec kBindings_ZMO_606_P2[] = {
-    {1, 0x0006},
-};
 }  // namespace
 
 extern const PreparedDefinition kDef_ZMO_606_P2{
@@ -65,8 +62,7 @@ extern const PreparedDefinition kDef_ZMO_606_P2{
     .from_zigbee=kFz_ZMO_606_P2, .from_zigbee_count=sizeof(kFz_ZMO_606_P2)/sizeof(kFz_ZMO_606_P2[0]),
     .to_zigbee=kTz_ZMO_606_P2, .to_zigbee_count=sizeof(kTz_ZMO_606_P2)/sizeof(kTz_ZMO_606_P2[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_ZMO_606_P2, .bindings_count=sizeof(kBindings_ZMO_606_P2)/sizeof(kBindings_ZMO_606_P2[0]),
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+        .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map       = kEndpoints_ZMO_606_P2,
     .endpoint_map_count = sizeof(kEndpoints_ZMO_606_P2)/sizeof(kEndpoints_ZMO_606_P2[0]),

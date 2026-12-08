@@ -10,6 +10,16 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Configure reads and binds as z2m** (W6-T3 batch C). 25 battery sensors, remotes and switches (Tuya AY-204Z,
+  RB-SRAIN01, LYAI-14, HZ-WT02, ERS-10TZBVB-AA, TS0501B dimmer; SONOFF SNZB-01-KF / -03 / -04 / -04P; Shelly
+  BLU buttons; Namron 4512793; Dresden BN-600087; NodOn IRB-4-1-00) read their battery / on-off / thermostat values
+  at configure, as z2m does, so the first value shows right after pairing instead of with the first report.
+  Binds z2m never makes are gone (ruling after the hub supplement fix C5): eWeLink ZB-SW05, Hej GLSK3ZB-1713,
+  Halemeier HA-ZM12/24-4K and mw2-4K, Lonsonho TS130F_dual, Orvibo RL804QZB / R30W3Z, QA relays and QAT42Z1/Z2, Hue
+  Dymera, Pulsar LPC-V1 (ssIasZone), Samotech SM309-S-2CH, HOBEIAN ZG-305Z, Zemismart KES-606US-L4 / ZMO-606-P2,
+  Ubisys S2 (genOnOff on 1), xyzroe ZigUSB_C6 (ssIasZone), Yandex relays (manuSpecificYandex). Each definition
+  still decodes those clusters, so the hub adds nothing back. Re-interview to drop the old binds on the device.
+
 - **Tuya smart plugs that do not report: polled and scaled as z2m** (W6-T3 batch B1). Tuya TS0121_plug (BlitzWolf
   BW-SHP13, Connecte 4500990–3) is read every 60 s (z2m electricityMeasurementPoll) and now scales as z2m's
   configure saves it: power in W as reported (was ÷10) and energy ÷100 (was ÷1000), so both read 10× higher than

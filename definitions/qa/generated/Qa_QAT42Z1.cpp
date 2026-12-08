@@ -12,7 +12,7 @@
 // state_lN and power_on_behavior_lN (manuSpecificTuya3 0xD010, per endpoint as z2m) per gang;
 // backlight_mode (genOnOff 0x5000, binary) device-wide and bare; action button_<n>_<up|down>
 // from the endpoint the button reports on (scene_button.hpp).
-// configure: tuyaBase's magic packet; z2m binds nothing, the port's genOnOff bind on 1 stays.
+// configure: tuyaBase's magic packet; z2m binds nothing, nor does ZHAC (W6-T3).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_button.hpp"
@@ -47,9 +47,6 @@ constexpr Expose kAutoExposes[] = {
      sizeof(::zhc::tuya::kSceneButtonActions) / sizeof(::zhc::tuya::kSceneButtonActions[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
 
 extern const PreparedDefinition kDef_QAT42Z1{
     .zigbee_models=kModels_QAT42Z1, .zigbee_models_count=sizeof(kModels_QAT42Z1)/sizeof(kModels_QAT42Z1[0]),
@@ -61,8 +58,7 @@ extern const PreparedDefinition kDef_QAT42Z1{
     .from_zigbee=kFz_QAT42Z1, .from_zigbee_count=sizeof(kFz_QAT42Z1)/sizeof(kFz_QAT42Z1[0]),
     .to_zigbee=kTz_QAT42Z1, .to_zigbee_count=sizeof(kTz_QAT42Z1)/sizeof(kTz_QAT42Z1[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+        .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map       = kEndpoints_QAT42Z1,
     .endpoint_map_count = sizeof(kEndpoints_QAT42Z1)/sizeof(kEndpoints_QAT42Z1[0]),

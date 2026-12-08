@@ -12,7 +12,7 @@
 // state_lN and power_on_behavior_lN (manuSpecificTuya3 0xD010, per endpoint as z2m) per gang;
 // backlight_mode (genOnOff 0x5000, binary) device-wide and bare; action button_<n>_<up|down>
 // from the endpoint the button reports on (scene_button.hpp).
-// configure: tuyaBase's magic packet; z2m binds nothing, the port's genOnOff bind on 1 stays.
+// configure: tuyaBase's magic packet; z2m binds nothing, nor does ZHAC (W6-T3).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_button.hpp"

@@ -10,7 +10,7 @@
 // state_<gang> per gang. power_on_behavior (genOnOff 0x8002, off / on / previous) and
 // backlight_mode (genOnOff 0x5000, binary) are device-wide and bare, as z2m exposes them
 // (ruling W2-T1: z2m's fz postfixes the endpoint, a name it never exposes).
-// configure: tuyaBase's magic packet; z2m binds nothing, the port's genOnOff bind on 1 stays.
+// configure: tuyaBase's magic packet; z2m binds nothing, nor does ZHAC (W6-T3).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 

@@ -37,6 +37,12 @@ constexpr ReportingSpec kZ2mReports[] = {
 constexpr WhiteLabel kWhiteLabels_TS0501B_dimmer[] = {
     {"Tuya","L1(ZW)"},
 };
+// z2m configure reads (W6-T3; the hub supplement did these before C5D).
+constexpr std::uint8_t kZ2mRead0[] = {0x00, 0x00};
+constexpr ConfigStep kZ2mReads[] = {
+    {ConfigStepOp::Read, 1, 0x0006, 0, 0, kZ2mRead0, sizeof(kZ2mRead0), 0},
+};
+
 extern const PreparedDefinition kDef_TS0501B_dimmer{
     .zigbee_models=kModels_TS0501B_dimmer, .zigbee_models_count=sizeof(kModels_TS0501B_dimmer)/sizeof(kModels_TS0501B_dimmer[0]),
     .manufacturer_name_prefix=nullptr,
@@ -51,6 +57,7 @@ extern const PreparedDefinition kDef_TS0501B_dimmer{
     .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
     .reports=kZ2mReports,
     .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
+    .config_steps=kZ2mReads, .config_steps_count=sizeof(kZ2mReads)/sizeof(kZ2mReads[0]),
 };
 
 }  // namespace zhc::devices::tuya

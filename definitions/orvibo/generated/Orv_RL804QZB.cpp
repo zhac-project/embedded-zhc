@@ -7,7 +7,7 @@
 //   m.onOff({endpointNames: ["l1", "l2", "l3"], configureReporting: false})
 //
 // Each channel is its own key, as z2m names it: state_<label> and power_on_behavior_<label>.
-// configureReporting false: z2m configures nothing; the port's genOnOff binds stay.
+// configureReporting false: z2m configures nothing; no bind (W6-T3 removed the port's).
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::orvibo {
@@ -35,7 +35,6 @@ constexpr Expose kExposes_RL804QZB[] = {
     {"power_on_behavior_l3", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_RL804QZB[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
 }  // namespace
 
 extern const PreparedDefinition kDef_RL804QZB{
@@ -48,8 +47,7 @@ extern const PreparedDefinition kDef_RL804QZB{
     .from_zigbee=kFz_RL804QZB, .from_zigbee_count=sizeof(kFz_RL804QZB)/sizeof(kFz_RL804QZB[0]),
     .to_zigbee=kTz_RL804QZB, .to_zigbee_count=sizeof(kTz_RL804QZB)/sizeof(kTz_RL804QZB[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_RL804QZB, .bindings_count=sizeof(kBindings_RL804QZB)/sizeof(kBindings_RL804QZB[0]),
-    .endpoint_map=kEndpoints_RL804QZB, .endpoint_map_count=sizeof(kEndpoints_RL804QZB)/sizeof(kEndpoints_RL804QZB[0]),
+        .endpoint_map=kEndpoints_RL804QZB, .endpoint_map_count=sizeof(kEndpoints_RL804QZB)/sizeof(kEndpoints_RL804QZB[0]),
 };
 
 }  // namespace zhc::devices::orvibo

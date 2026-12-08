@@ -7,7 +7,7 @@
 //   m.onOff({endpointNames: ["l1" … "l5"], configureReporting: false}), m.skipDefaultResponse()
 //
 // Each channel is its own key, as z2m names it: state_<label> and power_on_behavior_<label>.
-// configureReporting: false — z2m configures nothing; the genOnOff bind is kept from the port.
+// configureReporting: false — z2m configures nothing; no bind (W6-T3 removed the port's).
 // m.skipDefaultResponse has no hub equivalent.
 #include "definitions/_generic/_shared.hpp"
 
@@ -33,7 +33,6 @@ constexpr Expose kExposes_ZB_SW05[] = {
     SW05_CHANNEL(1), SW05_CHANNEL(2), SW05_CHANNEL(3), SW05_CHANNEL(4), SW05_CHANNEL(5),
 };
 #undef SW05_CHANNEL
-constexpr BindingSpec kBindings_ZB_SW05[] = { {1, 0x0006} };
 }  // namespace
 
 extern const PreparedDefinition kDef_ZB_SW05{
@@ -46,8 +45,7 @@ extern const PreparedDefinition kDef_ZB_SW05{
     .from_zigbee=kFz_ZB_SW05, .from_zigbee_count=sizeof(kFz_ZB_SW05)/sizeof(kFz_ZB_SW05[0]),
     .to_zigbee=kTz_ZB_SW05, .to_zigbee_count=sizeof(kTz_ZB_SW05)/sizeof(kTz_ZB_SW05[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_ZB_SW05, .bindings_count=sizeof(kBindings_ZB_SW05)/sizeof(kBindings_ZB_SW05[0]),
-    .endpoint_map=kEndpoints_ZB_SW05, .endpoint_map_count=sizeof(kEndpoints_ZB_SW05)/sizeof(kEndpoints_ZB_SW05[0]),
+        .endpoint_map=kEndpoints_ZB_SW05, .endpoint_map_count=sizeof(kEndpoints_ZB_SW05)/sizeof(kEndpoints_ZB_SW05[0]),
 };
 
 }  // namespace zhc::devices::ewelink

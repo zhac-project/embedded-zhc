@@ -8,7 +8,7 @@
 //
 // Per gang: state_lN, power_on_behavior_lN (manuSpecificTuya3 0xD010, postfixed). Bare: backlight_mode
 // (genOnOff 0x5000, binary ON / OFF) and indicator_mode (genOnOff 0x8001). _TZ3000_a37eix1s was missing
-// (it fell to the bare TS0004 definition). The generated genOnOff bind on 1 is kept (W6 cleanup pass).
+// (it fell to the bare TS0004 definition). The generated genOnOff bind on 1 is gone (W6-T3, z2m binds none).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 
@@ -44,9 +44,6 @@ constexpr Expose kExposes_KES_606US_L4[] = {
      sizeof(kIndicatorModes) / sizeof(kIndicatorModes[0]), ExposeCategory::Config},
 };
 #undef GANG
-constexpr BindingSpec kBindings_KES_606US_L4[] = {
-    {1, 0x0006},
-};
 }  // namespace
 
 extern const PreparedDefinition kDef_KES_606US_L4{
@@ -59,8 +56,7 @@ extern const PreparedDefinition kDef_KES_606US_L4{
     .from_zigbee=kFz_KES_606US_L4, .from_zigbee_count=sizeof(kFz_KES_606US_L4)/sizeof(kFz_KES_606US_L4[0]),
     .to_zigbee=kTz_KES_606US_L4, .to_zigbee_count=sizeof(kTz_KES_606US_L4)/sizeof(kTz_KES_606US_L4[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_KES_606US_L4, .bindings_count=sizeof(kBindings_KES_606US_L4)/sizeof(kBindings_KES_606US_L4[0]),
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+        .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map       = kEndpoints_KES_606US_L4,
     .endpoint_map_count = sizeof(kEndpoints_KES_606US_L4)/sizeof(kEndpoints_KES_606US_L4[0]),

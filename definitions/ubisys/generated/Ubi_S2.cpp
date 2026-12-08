@@ -14,7 +14,7 @@
 // the multiplier / divisor configure reads there (metering.hpp); pollCurrentSummDelivered(5): the hub reads
 // currentSummDelivered every 60 s on the endpoint that has seMetering (meter_poll). Deferred: identify_l1 /
 // _l2 (round-level class), the input configuration (ubisys.tz.configure_device_setup, not exposed). The
-// generated genOnOff bind on 1 is kept (W6 cleanup pass); its seMetering bind on 1 moved to 5, where z2m
+// generated genOnOff bind on 1 is gone (W6-T3, z2m binds none); its seMetering bind on 1 moved to 5, where z2m
 // binds it (endpoint 1 has no meter).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ubisys/_shared.hpp"
@@ -54,7 +54,6 @@ constexpr Expose kExposes_S2[] = {
 };
 
 constexpr BindingSpec kBindings_S2[] = {
-    {1, 0x0006},
     {5, 0x0702},
 };
 // reporting.instantaneousDemand {5 s, 1 h, 1} (int24).

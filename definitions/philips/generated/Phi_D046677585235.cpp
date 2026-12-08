@@ -11,8 +11,8 @@
 // Two lights on endpoints 11 / 12 (the port mapped 1 / 2 and bound endpoint 1, which the lamp has
 // not got). Per light, as z2m names them: state, brightness, color_temp (153-500 mired),
 // color_temp_startup, the colour (color_<label> flattened as ZHAC does: color_x / color_y / hue /
-// saturation) and power_on_behavior. m.light configures no reporting; the port's light binds
-// (genOnOff / genLevelCtrl / lightingColorCtrl, as every ZHAC Hue light) move to 11 and 12.
+// saturation) and power_on_behavior. m.light configures no reporting and binds nothing;
+// the port's light binds on 11 / 12 are gone (W6-T3 non-z2m bind cleanup).
 // Per light also z2m's Hue effects (W4, hue_effects.hpp): effect_<label> (colour list), effect_speed_<label>,
 // effect_color_<label> over manuSpecificPhilips2 on that light's endpoint. DEFERRED: identify_<label> —
 // round-level class.
@@ -68,10 +68,6 @@ constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / t
     {"effect_color_" l, ExposeType::String, Access::Set, nullptr, kExposeEffectColor.description, nullptr, 0}
 constexpr Expose kExposes_D046677585235[] = { LIGHT("top"), LIGHT("bottom") };
 #undef LIGHT
-constexpr BindingSpec kBindings_D046677585235[] = {
-    {11, 0x0006}, {11, 0x0008}, {11, 0x0300},
-    {12, 0x0006}, {12, 0x0008}, {12, 0x0300},
-};
 }  // namespace
 
 extern const PreparedDefinition kDef_D046677585235{
@@ -93,9 +89,7 @@ extern const PreparedDefinition kDef_D046677585235{
     .to_zigbee_count         = sizeof(kTz_D046677585235)/sizeof(kTz_D046677585235[0]),
     .configure               = nullptr,
     .on_event                = nullptr,
-    .bindings                = kBindings_D046677585235,
-    .bindings_count          = sizeof(kBindings_D046677585235)/sizeof(kBindings_D046677585235[0]),
-    .endpoint_map       = kEndpoints_D046677585235,
+        .endpoint_map       = kEndpoints_D046677585235,
     .endpoint_map_count = sizeof(kEndpoints_D046677585235)/sizeof(kEndpoints_D046677585235[0]),
     .default_endpoint   = 11,   // a bare key goes to the top light, z2m's first endpoint (no endpoint 1)
 };

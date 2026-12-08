@@ -42,6 +42,14 @@ constexpr WhiteLabel kWhiteLabels_SNZB_04[] = {
     {"eWeLink","SNZB-04_eWeLink"},
     {"eWeLink","CK-TLSR8656-SS5-01(7003)"},
 };
+// z2m configure reads (W6-T3; the hub supplement did these before C5D).
+constexpr std::uint8_t kZ2mRead0[] = {0x21, 0x00};
+constexpr std::uint8_t kZ2mRead1[] = {0x20, 0x00};
+constexpr ConfigStep kZ2mReads[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0, 0, kZ2mRead0, sizeof(kZ2mRead0), 0},
+    {ConfigStepOp::Read, 1, 0x0001, 0, 0, kZ2mRead1, sizeof(kZ2mRead1), 0},
+};
+
 extern const PreparedDefinition kDef_SNZB_04{
     .zigbee_models=kModels_SNZB_04, .zigbee_models_count=sizeof(kModels_SNZB_04)/sizeof(kModels_SNZB_04[0]),
     .manufacturer_name_prefix=nullptr,
@@ -55,6 +63,7 @@ extern const PreparedDefinition kDef_SNZB_04{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kZ2mReports,
     .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
+    .config_steps=kZ2mReads, .config_steps_count=sizeof(kZ2mReads)/sizeof(kZ2mReads[0]),
 };
 
 }  // namespace zhc::devices::sonoff

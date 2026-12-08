@@ -7,7 +7,7 @@
 //   m.onOff({configureReporting: false, endpointNames: ["top", "center", "bottom"], powerOnBehavior: false})
 //
 // Each channel is its own key, as z2m names it: state_<label>.
-// configureReporting: false — z2m configures nothing; the port's genOnOff bind is kept.
+// configureReporting: false — z2m configures nothing; no bind (W6-T3 removed the port's).
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::hej {
@@ -26,7 +26,6 @@ constexpr Expose kExposes_GLSK3ZB_1713[] = {
     {"state_center", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_bottom", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_GLSK3ZB_1713[] = { {1, 0x0006} };
 }  // namespace
 
 extern const PreparedDefinition kDef_GLSK3ZB_1713{
@@ -39,8 +38,7 @@ extern const PreparedDefinition kDef_GLSK3ZB_1713{
     .from_zigbee=kFz_GLSK3ZB_1713, .from_zigbee_count=sizeof(kFz_GLSK3ZB_1713)/sizeof(kFz_GLSK3ZB_1713[0]),
     .to_zigbee=kTz_GLSK3ZB_1713, .to_zigbee_count=sizeof(kTz_GLSK3ZB_1713)/sizeof(kTz_GLSK3ZB_1713[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_GLSK3ZB_1713, .bindings_count=sizeof(kBindings_GLSK3ZB_1713)/sizeof(kBindings_GLSK3ZB_1713[0]),
-    .endpoint_map=kEndpoints_GLSK3ZB_1713, .endpoint_map_count=sizeof(kEndpoints_GLSK3ZB_1713)/sizeof(kEndpoints_GLSK3ZB_1713[0]),
+        .endpoint_map=kEndpoints_GLSK3ZB_1713, .endpoint_map_count=sizeof(kEndpoints_GLSK3ZB_1713)/sizeof(kEndpoints_GLSK3ZB_1713[0]),
 };
 
 }  // namespace zhc::devices::hej

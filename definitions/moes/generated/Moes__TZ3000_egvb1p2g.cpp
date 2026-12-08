@@ -50,6 +50,16 @@ constexpr ReportingSpec kZ2mReports[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0},
 };
 
+// z2m configure reads (W6-T3; the hub supplement did these before C5D).
+constexpr std::uint8_t kZ2mRead0[] = {0x04, 0x80};
+constexpr std::uint8_t kZ2mRead1[] = {0x20, 0x00, 0x21, 0x00};
+constexpr std::uint8_t kZ2mRead2[] = {0x21, 0x00};
+constexpr ConfigStep kZ2mReads[] = {
+    {ConfigStepOp::Read, 1, 0x0006, 0, 0, kZ2mRead0, sizeof(kZ2mRead0), 0},
+    {ConfigStepOp::Read, 1, 0x0001, 0, 0, kZ2mRead1, sizeof(kZ2mRead1), 0},
+    {ConfigStepOp::Read, 1, 0x0001, 0, 0, kZ2mRead2, sizeof(kZ2mRead2), 0},
+};
+
 extern const PreparedDefinition kDefMoes__TZ3000_egvb1p2g{
     .zigbee_models=kMMoes__TZ3000_egvb1p2g,.zigbee_models_count=sizeof(kMMoes__TZ3000_egvb1p2g)/sizeof(kMMoes__TZ3000_egvb1p2g[0]),
     .manufacturer_name_prefix=nullptr,
@@ -63,5 +73,6 @@ extern const PreparedDefinition kDefMoes__TZ3000_egvb1p2g{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kZ2mReports,
     .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
+    .config_steps=kZ2mReads, .config_steps_count=sizeof(kZ2mReads)/sizeof(kZ2mReads[0]),
 };
 }

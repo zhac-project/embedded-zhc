@@ -41,6 +41,12 @@ constexpr BindingSpec kAutoBindings[] = {
 
 constexpr FingerprintPair kFp_SBBT_102C[] = { {"BLU Button Tough 1 ZB", "Shelly"} };
 
+// z2m configure reads (W6-T3; the hub supplement did these before C5D).
+constexpr std::uint8_t kZ2mRead0[] = {0x21, 0x00};
+constexpr ConfigStep kZ2mReads[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0, 0, kZ2mRead0, sizeof(kZ2mRead0), 0},
+};
+
 extern const PreparedDefinition kDef_SBBT_102C{
     .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
@@ -52,6 +58,7 @@ extern const PreparedDefinition kDef_SBBT_102C{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .config_steps=kZ2mReads, .config_steps_count=sizeof(kZ2mReads)/sizeof(kZ2mReads[0]),
     .fingerprints=kFp_SBBT_102C, .fingerprints_count=sizeof(kFp_SBBT_102C)/sizeof(kFp_SBBT_102C[0]),
 };
 

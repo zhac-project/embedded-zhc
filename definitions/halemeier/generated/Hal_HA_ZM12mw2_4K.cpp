@@ -8,7 +8,7 @@
 //
 // Per channel, as z2m names them: state_<label>, brightness_<label>, color_temp_<label>, color_temp_startup_<label>,
 // effect_<label> (genIdentify triggerEffect) and power_on_behavior_<label>.
-// m.light without configureReporting configures nothing; the port's binds are kept.
+// m.light without configureReporting configures nothing; no bind (W6-T3 removed the port's).
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::halemeier {
@@ -52,7 +52,6 @@ constexpr Expose kExposes_HA_ZM12mw2_4K[] = {
 };
 #undef CHANNEL
 #undef SETTINGS
-constexpr BindingSpec kBindings_HA_ZM12mw2_4K[] = { {1, 0x0006}, {1, 0x0008} };
 }  // namespace
 
 extern const PreparedDefinition kDef_HA_ZM12mw2_4K{
@@ -65,8 +64,7 @@ extern const PreparedDefinition kDef_HA_ZM12mw2_4K{
     .from_zigbee=kFz_HA_ZM12mw2_4K, .from_zigbee_count=sizeof(kFz_HA_ZM12mw2_4K)/sizeof(kFz_HA_ZM12mw2_4K[0]),
     .to_zigbee=kTz_HA_ZM12mw2_4K, .to_zigbee_count=sizeof(kTz_HA_ZM12mw2_4K)/sizeof(kTz_HA_ZM12mw2_4K[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_HA_ZM12mw2_4K, .bindings_count=sizeof(kBindings_HA_ZM12mw2_4K)/sizeof(kBindings_HA_ZM12mw2_4K[0]),
-    .endpoint_map=kEndpoints_HA_ZM12mw2_4K, .endpoint_map_count=sizeof(kEndpoints_HA_ZM12mw2_4K)/sizeof(kEndpoints_HA_ZM12mw2_4K[0]),
+        .endpoint_map=kEndpoints_HA_ZM12mw2_4K, .endpoint_map_count=sizeof(kEndpoints_HA_ZM12mw2_4K)/sizeof(kEndpoints_HA_ZM12mw2_4K[0]),
 };
 
 }  // namespace zhc::devices::halemeier

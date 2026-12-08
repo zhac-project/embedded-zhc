@@ -9,7 +9,7 @@
 //
 // state_l1 / state_l2; bare: power_on_behavior (genOnOff moesStartUpOnOff 0x8002, multiEndpointSkip) and
 // child_lock (genOnOff 0x8000, LOCK / UNLOCK; z2m's fz returns it bare). The generic genOnOff bind on 1
-// is kept (non-z2m binds go in the W6 cleanup pass); the manuSpecificTuya bind is gone (not a DP device).
+// is gone (W6-T3 non-z2m bind cleanup); the manuSpecificTuya bind is gone (not a DP device).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
@@ -36,9 +36,6 @@ constexpr Expose kExposesGen_ZG_305Z[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables physical input on the device",
      nullptr, 0},
 };
-constexpr BindingSpec kBindingsGen_ZG_305Z[] = {
-    {1, 0x0006},
-};
 }  // namespace
 
 extern const PreparedDefinition kDefGen_ZG_305Z{
@@ -51,8 +48,7 @@ extern const PreparedDefinition kDefGen_ZG_305Z{
     .from_zigbee=kFzGen_ZG_305Z,.from_zigbee_count=sizeof(kFzGen_ZG_305Z)/sizeof(kFzGen_ZG_305Z[0]),
     .to_zigbee=kTzGen_ZG_305Z,.to_zigbee_count=sizeof(kTzGen_ZG_305Z)/sizeof(kTzGen_ZG_305Z[0]),
     .configure=nullptr,.on_event=nullptr,
-    .bindings=kBindingsGen_ZG_305Z,.bindings_count=sizeof(kBindingsGen_ZG_305Z)/sizeof(kBindingsGen_ZG_305Z[0]),
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+        .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map=kEndpointsGen_ZG_305Z,.endpoint_map_count=sizeof(kEndpointsGen_ZG_305Z)/sizeof(kEndpointsGen_ZG_305Z[0]),
     .endpoint_skip_keys=kSkipGen_ZG_305Z,.endpoint_skip_keys_count=sizeof(kSkipGen_ZG_305Z)/sizeof(kSkipGen_ZG_305Z[0]),

@@ -12,7 +12,7 @@
 // position_<label> (lift % as reported and sent), moving_<label>, calibration_<label>,
 // motor_reversal_<label>, calibration_time_<label>. switch_type (closuresWindowCovering 0x8000,
 // momentary / toggle) is published bare as z2m's enumLookup does. tuyaCoverSwitchType reads
-// switch_type at configure (GET access): not ported. The port's closuresWindowCovering binds are kept.
+// switch_type at configure (GET access): not ported. No bind (z2m makes none; W6-T3 removed the port's closuresWindowCovering binds).
 // Graduated 2026-09-02 (z2m v26.103.0, #13052) to add `_TZ3000_wvedmwyp`.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
@@ -54,7 +54,6 @@ constexpr Expose kExposes_TS130F_dual[] = {
      sizeof(kSwitchTypes) / sizeof(kSwitchTypes[0]), ExposeCategory::Config},
 };
 #undef CURTAIN
-constexpr BindingSpec kBindings_TS130F_dual[] = { {1, 0x0102}, {2, 0x0102} };
 constexpr WhiteLabel kWhiteLabels_TS130F_dual[] = {
     {"Girier","TS130F_GIRIER_DUAL"},
 };
@@ -70,8 +69,7 @@ extern const PreparedDefinition kDef_TS130F_dual{
     .from_zigbee=kFz_TS130F_dual, .from_zigbee_count=sizeof(kFz_TS130F_dual)/sizeof(kFz_TS130F_dual[0]),
     .to_zigbee=kTz_TS130F_dual, .to_zigbee_count=sizeof(kTz_TS130F_dual)/sizeof(kTz_TS130F_dual[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_TS130F_dual, .bindings_count=sizeof(kBindings_TS130F_dual)/sizeof(kBindings_TS130F_dual[0]),
-    .endpoint_map=kEndpoints_TS130F_dual, .endpoint_map_count=sizeof(kEndpoints_TS130F_dual)/sizeof(kEndpoints_TS130F_dual[0]),
+        .endpoint_map=kEndpoints_TS130F_dual, .endpoint_map_count=sizeof(kEndpoints_TS130F_dual)/sizeof(kEndpoints_TS130F_dual[0]),
     .endpoint_skip_keys=kSkip_TS130F_dual, .endpoint_skip_keys_count=sizeof(kSkip_TS130F_dual)/sizeof(kSkip_TS130F_dual[0]),
 };
 

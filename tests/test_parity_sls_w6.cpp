@@ -789,6 +789,88 @@ void w6_t3_meter_polls() {
     check(!binds_meter, "w6_t3: TS011F_plug_3 binds no meter cluster (z2m: poll only)");
 }
 
+// z2m configure reads (the hub supplement did them before C5D): a Read step on the cluster naming the attribute.
+bool reads(const PreparedDefinition& d, std::uint16_t cluster, std::uint16_t attr) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op != ConfigStepOp::Read || s.cluster_id != cluster || !s.payload) continue;
+        for (std::size_t k = 0; k + 1 < s.payload_len; k += 2)
+            if ((s.payload[k] | (s.payload[k + 1] << 8)) == attr) return true;
+    }
+    return false;
+}
+bool binds(const PreparedDefinition& d, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].cluster_id == cluster) return true;
+    return false;
+}
+void w6_t3_configure_reads() {
+    struct Row { const char* model; std::uint16_t cluster; std::uint16_t attr; };
+    static constexpr Row kRows[] = {
+        {"AY-204Z", 0x0001, 0x0021}, {"TS1101__TZ3000_7ysdnebc", 0x0006, 0x0000},
+        {"TS1002__TZ3000_etufnltx", 0x0001, 0x0021}, {"TS0601__TZ3000_kkerjand", 0x0001, 0x0021},
+        {"TS0049__TZ3000_kz1anoi8", 0x0001, 0x0021}, {"TS0049__TZ3000_kz1anoi8", 0x0006, 0x0000},
+        {"TS0207__TZ3210_p68kms0l", 0x0001, 0x0021}, {"TS0207__TZ3210_tgvtvdoc", 0x0001, 0x0021},
+        {"TS0049__TZ3290_ixd9mvv4", 0x0001, 0x0021}, {"TS0049__TZ3290_ixd9mvv4", 0x0006, 0x0000},
+        {"TS0601__TZE200_juzago6i", 0x0001, 0x0021}, {"TS0501B_dimmer", 0x0006, 0x0000},
+        {"TS004F__TZ3000_egvb1p2g", 0x0006, 0x8004}, {"TS004F__TZ3000_egvb1p2g", 0x0001, 0x0020},
+        {"TS004F__TZ3000_ja5osu5g", 0x0001, 0x0021}, {"TS004F__TZ3000_kaflzta4", 0x0001, 0x0021},
+        {"TS004F__TZ3000_kjfzuycl", 0x0001, 0x0021}, {"TS004F__TZ3000_lrfvzq1e", 0x0001, 0x0021},
+        {"SNZB-01-KF", 0x0001, 0x0020}, {"SNZB-03", 0x0001, 0x0021}, {"SNZB-04", 0x0001, 0x0020},
+        {"SNZB-04P", 0x0001, 0x0021}, {"4512793", 0x0001, 0x0021}, {"SBBT-102C", 0x0001, 0x0021},
+        {"SBBT-104CUS", 0x0001, 0x0021}, {"SBRC-005B-B", 0x0001, 0x0021}, {"BN-600087", 0x0001, 0x0021},
+        {"IRB-4-1-00", 0x0405, 0x0000}, {"IRB-4-1-00", 0x0201, 0x001C}, {"IRB-4-1-00", 0x0202, 0x0000},
+    };
+    for (const Row& r : kRows) {
+        const PreparedDefinition* d = named(r.model);
+        if (!d || !reads(*d, r.cluster, r.attr)) {
+            std::printf("  %s: no configure read %04X/%04X\n", r.model, r.cluster, r.attr);
+            check(false, "w6_t3: z2m configure read");
+        }
+    }
+}
+
+// Binds z2m does not make are gone (ruling ledger 113); the hub's supplement still stays off each cluster
+// because the definition decodes it or exposes its key (zhac_adapter_fallback.cpp base_handles_cluster).
+void w6_t3_bind_cleanup() {
+    struct Row { const char* model; std::uint16_t cluster; const char* key; };
+    static constexpr Row kRows[] = {
+        {"ZB-SW05", 0x0006, "state"}, {"GLSK3ZB-1713", 0x0006, "state"},
+        {"HA-ZM12/24-4K", 0x0006, "state"}, {"HA-ZM12/24-4K", 0x0008, "brightness"},
+        {"HA-ZM12mw2-4K", 0x0006, "state"}, {"HA-ZM12mw2-4K", 0x0008, "brightness"},
+        {"TS130F_dual", 0x0102, nullptr}, {"RL804QZB", 0x0006, "state"}, {"R30W3Z", 0x0006, "state"},
+        {"QARZ1DC", 0x0006, "state"}, {"QARZDC1LR", 0x0006, "state"}, {"QARZ2LR", 0x0006, "state"},
+        {"QARZ3LR", 0x0006, "state"}, {"QARZ4LR", 0x0006, "state"}, {"QAT42Z1", 0x0006, "state"},
+        {"QAT42Z2", 0x0006, "state"}, {"046677585235", 0x0006, "state"}, {"046677585235", 0x0008, "brightness"},
+        {"046677585235", 0x0300, "color_x"}, {"LPC-V1", 0x0500, nullptr}, {"SM309-S-2CH", 0x0006, "state"},
+        {"SM309-S-2CH", 0x0008, "brightness"}, {"ZG-305Z", 0x0006, "state"}, {"KES-606US-L4", 0x0006, "state"},
+        {"ZMO-606-P2", 0x0006, "state"}, {"ZigUSB_C6", 0x0500, nullptr}, {"YNDX_00537", 0xFC03, nullptr},
+        {"YNDX_00530", 0xFC03, nullptr}, {"YNDX_00531", 0xFC03, nullptr}, {"YNDX_00538", 0xFC03, nullptr},
+        {"YNDX_00532", 0xFC03, nullptr},
+    };
+    for (const Row& r : kRows) {
+        const PreparedDefinition* d = named(r.model);
+        if (!d) { std::printf("  %s: not registered\n", r.model); check(false, "w6_t3: bind cleanup def"); continue; }
+        if (binds(*d, r.cluster)) {
+            std::printf("  %s still binds %04X\n", r.model, r.cluster);
+            check(false, "w6_t3: non-z2m bind removed");
+        }
+        if (!r.key) continue;
+        bool handled = false;
+        const char* name = cluster_id_to_name(r.cluster);
+        for (std::size_t i = 0; i < d->from_zigbee_count; ++i)
+            handled |= d->from_zigbee[i]->cluster && name && std::strcmp(d->from_zigbee[i]->cluster, name) == 0;
+        for (std::size_t i = 0; i < d->exposes_count; ++i)
+            handled |= d->exposes[i].name && std::strncmp(d->exposes[i].name, r.key, std::strlen(r.key)) == 0;
+        if (!handled) std::printf("  %s: hub would supplement %04X\n", r.model, r.cluster);
+        check(handled, "w6_t3: cluster still handled by the definition (no hub supplement)");
+    }
+    const PreparedDefinition* s2 = named("S2");
+    check(s2 && binds(*s2, 0x0702) && !binds(*s2, 0x0006), "w6_t3: Ubisys S2 keeps seMetering on 5 only");
+    const PreparedDefinition* lpc = named("LPC-V1");
+    check(lpc && lpc->bindings_count == 4 && lpc->bindings_optional_count == 0, "w6_t3: LPC-V1 genOnOff 2-5, none optional");
+}
+
 }  // namespace
 
 int main() {
@@ -807,6 +889,8 @@ int main() {
     w6_t3_level_commands();
     w6_t3_battery();
     w6_t3_meter_polls();
+    w6_t3_configure_reads();
+    w6_t3_bind_cleanup();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

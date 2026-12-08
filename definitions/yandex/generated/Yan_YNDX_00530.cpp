@@ -40,7 +40,6 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},  // genOnOff
     {1, 0x0008},  // genLevelCtrl
-    {1, 0xFC03},  // manuSpecificYandex
 };
 // --- end ---
 

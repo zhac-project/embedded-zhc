@@ -1455,9 +1455,9 @@ void w2_t3_configure() {
     // HGZB-42: configureReporting false, configure binds genOnOff on 11 and 12 only.
     const PreparedDefinition& h42 = def_for("FNB56-ZSW02LX2.0", "x");
     check(has_bind(h42, 11, 0x0006) && has_bind(h42, 12, 0x0006) && h42.reports_count == 0, "HGZB-42 binds 11 / 12");
-    // Dymera: the port's light binds on the lights' endpoints 11 / 12.
+    // Dymera: z2m's m.light binds nothing; the port's light binds went in the W6-T3 non-z2m bind cleanup.
     const PreparedDefinition& dym = def_for("LCW004", "x");
-    check(has_bind(dym, 11, 0x0300) && has_bind(dym, 12, 0x0008), "046677585235 binds on 11 / 12");
+    check(dym.bindings_count == 0, "046677585235 binds nothing (z2m)");
     // R30W3Z: z2m binds nothing on manuSpecificOrvibo2.
     check(!has_bind(def_for("bbfed49c738948b989911f9f9f73d759", "x"), 1, 0xFF00), "R30W3Z no 0xFF00 bind");
     // SLC631: ssIasZone bound on endpoint 2 only if the device has it.
