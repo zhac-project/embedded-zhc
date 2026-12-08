@@ -8,10 +8,11 @@
 namespace zhc::devices::somfy {
 namespace {
 const FzConverter* const kFz_D9028412A[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_D9028412A[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_D9028412A[] = { "Glydea Ultra Curtain" };
 

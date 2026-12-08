@@ -8,7 +8,7 @@
 namespace zhc::devices::robb {
 namespace {
 const FzConverter* const kFz_ROB_200_010_0[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_ROB_200_010_0[] = {
     &::zhc::generic::kTzCoverPosition,

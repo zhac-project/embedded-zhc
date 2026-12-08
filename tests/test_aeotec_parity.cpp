@@ -233,7 +233,7 @@ void test_zga004_tilt_and_actions() {
     assert(!def_exposes(def, "state"));         // phantom on/off removed
     assert(!def_binds(def, 1, 0x0006));         // phantom genOnOff bind removed
     assert(def_binds(def, 1, 0x0102));          // window-covering kept
-    assert(def_uses_fz(def, &::zhc::generic::kFzCoverTilt));
+    assert(def_uses_fz(def, &::zhc::generic::kFzCoverPositionTiltZ2m));   // lift + tilt, z2m direction (C3)
     assert(def.endpoint_action_suffix);
 
     // currentPositionTiltPercentage (0x0009, u8) on closuresWindowCovering
@@ -243,15 +243,17 @@ void test_zga004_tilt_and_actions() {
     auto tr = dispatch_zcl_ep(c1, def, 0x0102, 1, "closuresWindowCovering",
                               attr_report(0x0009, 0x20, std::span<const std::uint8_t>(t.data(), t.size())));
     assert(tr.any_matched);
-    assert(tr.merged.find("tilt") != nullptr);
+    const Value* tv = tr.merged.find("tilt");
+    assert(tv && tv->type == ValueType::Uint && tv->u == 50);   // z2m: 100 - 50
 
-    // currentPositionLiftPercentage (0x0008, u8) -> "position" still works.
+    // currentPositionLiftPercentage (0x0008, u8) -> "position" = 100 - lift (z2m, C3).
     RuntimeContext c2{};
     const std::array<std::uint8_t, 1> p = {0x14};   // 20 %
     auto pr = dispatch_zcl_ep(c2, def, 0x0102, 1, "closuresWindowCovering",
                               attr_report(0x0008, 0x20, std::span<const std::uint8_t>(p.data(), p.size())));
     assert(pr.any_matched);
-    assert(pr.merged.find("position") != nullptr);
+    const Value* pv = pr.merged.find("position");
+    assert(pv && pv->type == ValueType::Uint && pv->u == 80);
 
     // commandsWindowCovering: upOpen (cmd 0x00) on ep3 -> action_3 = "open".
     RuntimeContext c3{};

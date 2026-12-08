@@ -51,7 +51,7 @@ const FzConverter* const kFz_ZFP_1A_CH[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 
 // z2m-source: toZigbee=[tz.light_color, tz.ignore_transition, tz.ignore_rate,
@@ -70,7 +70,8 @@ const TzConverter* const kTz_ZFP_1A_CH[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 
 constexpr const char* kModels_ZFP_1A_CH[] = { "zigfred plus" };

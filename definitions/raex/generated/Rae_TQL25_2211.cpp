@@ -9,10 +9,11 @@ namespace zhc::devices::raex {
 namespace {
 const FzConverter* const kFz_TQL25_2211[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_TQL25_2211[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_TQL25_2211[] = { "TQL25-2211" };
 

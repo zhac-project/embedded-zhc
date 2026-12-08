@@ -86,30 +86,30 @@ void test_mono_id4_cover() {
     using namespace zhc::devices::bubendorff;
     const auto& def = kDef_MONO_iD4;
 
-    // Both halves exposed; lift + tilt write converters both wired
-    // (kTzCoverPosition claims position/state, kTzCoverPositionTilt the tilt).
+    // Both halves exposed; lift, state and tilt write converters wired
+    // (kTzCoverPositionZ2m, kTzCoverState, kTzCoverTiltZ2m — z2m direction, C3).
     assert(def_exposes(def, "position"));
     assert(def_exposes(def, "tilt"));
-    assert(def.to_zigbee_count == 2);
+    assert(def.to_zigbee_count == 3);
     assert(def_binds(def, 1, 0x0102));
 
-    // currentPositionLiftPercentage (0x0008, u8) -> position.
+    // currentPositionLiftPercentage (0x0008, u8) -> position = 100 - lift (z2m).
     RuntimeContext c1{};
     const std::array<std::uint8_t, 1> p = {40};
     auto pr = dispatch_zcl_ep(c1, def, 0x0102, 1, "closuresWindowCovering",
                               attr_report(0x0008, 0x20, std::span<const std::uint8_t>(p.data(), p.size())));
     assert(pr.any_matched);
     const Value* pv = pr.merged.find("position");
-    assert(pv && pv->type == ValueType::Uint && pv->u == 40);
+    assert(pv && pv->type == ValueType::Uint && pv->u == 60);
 
-    // currentPositionTiltPercentage (0x0009, u8) -> tilt.
+    // currentPositionTiltPercentage (0x0009, u8) -> tilt = 100 - tilt % (z2m).
     RuntimeContext c2{};
     const std::array<std::uint8_t, 1> t = {70};
     auto tr = dispatch_zcl_ep(c2, def, 0x0102, 1, "closuresWindowCovering",
                               attr_report(0x0009, 0x20, std::span<const std::uint8_t>(t.data(), t.size())));
     assert(tr.any_matched);
     const Value* tv = tr.merged.find("tilt");
-    assert(tv && tv->type == ValueType::Uint && tv->u == 70);
+    assert(tv && tv->type == ValueType::Uint && tv->u == 30);
 }
 
 }  // namespace

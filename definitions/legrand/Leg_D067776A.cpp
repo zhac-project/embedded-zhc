@@ -29,13 +29,14 @@ namespace zhc::devices::legrand {
 namespace {
 const FzConverter* const kFz_D067776A[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::legrand::kFzClusterFc01,
     &::zhc::legrand::kFzCoverMovingState,
 };
 const TzConverter* const kTz_D067776A[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
     &::zhc::legrand::kTzLedInDark,
     &::zhc::legrand::kTzLedIfOn,
 };

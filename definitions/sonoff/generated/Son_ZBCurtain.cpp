@@ -10,10 +10,11 @@ namespace zhc::devices::sonoff {
 namespace {
 const FzConverter* const kFz_ZBCurtain[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_ZBCurtain[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_ZBCurtain[] = { "ZBCurtain" };
 

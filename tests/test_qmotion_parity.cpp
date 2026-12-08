@@ -113,7 +113,8 @@ void test_qzr_zig2400() {
 
     // fz.cover_position_tilt (lift half): closuresWindowCovering (0x0102)
     // attr 0x0008 currentPositionLiftPercentage = 42 (u8, type 0x20) →
-    // position = 42. The remote must NOT emit a phantom on/off `state`.
+    // position = 100 - 42 (z2m, C3). The remote must NOT emit a phantom
+    // on/off `state`; z2m's converter publishes the cover's own OPEN / CLOSE.
     {
         const std::array<std::uint8_t, 7> rep = {0x18, 0x02, 0x0A, 0x08, 0x00,
                                                  0x20, 0x2A};
@@ -121,9 +122,10 @@ void test_qzr_zig2400() {
                      std::span<const std::uint8_t>(rep.data(), rep.size()));
         assert(r.any_matched);
         const Value* p = r.merged.find("position");
-        assert(p && p->type == ValueType::Uint && p->u == 42);
-        // No on/off decode path → no boolean `state`.
-        assert(r.merged.find("state") == nullptr);
+        assert(p && p->type == ValueType::Uint && p->u == 58);
+        // No on/off decode path → no boolean `state`, only the cover's OPEN.
+        const Value* st = r.merged.find("state");
+        assert(st && st->type == ValueType::StringRef && std::strcmp(st->str, "OPEN") == 0);
     }
 
     // genOnOff (0x0006) must NOT decode anything (kFzOnOff was removed).
@@ -143,16 +145,16 @@ void test_hdm40pv620() {
 
     // A controllable cover: keeps its write path (position + state).
     assert(kDef_HDM40PV620.to_zigbee != nullptr);
-    assert(kDef_HDM40PV620.to_zigbee_count == 1);
-    // The single tz converter claims both "position" and "state" (its key is
-    // nullptr → matches both), covering z2m's [tz.cover_state,
-    // tz.cover_position_tilt].
-    assert(kDef_HDM40PV620.to_zigbee[0]->key == nullptr);
+    // z2m's [tz.cover_state, tz.cover_position_tilt]: kTzCoverPositionZ2m
+    // (goToLiftPercentage 100 - position, C3) + kTzCoverState.
+    assert(kDef_HDM40PV620.to_zigbee_count == 2);
+    assert(std::strcmp(kDef_HDM40PV620.to_zigbee[0]->key, "position") == 0);
+    assert(std::strcmp(kDef_HDM40PV620.to_zigbee[1]->key, "state") == 0);
 
     assert(has_expose(kDef_HDM40PV620, "position"));
     assert(has_expose(kDef_HDM40PV620, "battery"));
 
-    // fz.cover_position_tilt: attr 0x0008 = 75 (u8) → position = 75.
+    // fz.cover_position_tilt: attr 0x0008 = 75 (u8) → position = 100 - 75.
     {
         const std::array<std::uint8_t, 7> rep = {0x18, 0x01, 0x0A, 0x08, 0x00,
                                                  0x20, 0x4B};
@@ -160,7 +162,7 @@ void test_hdm40pv620() {
                      std::span<const std::uint8_t>(rep.data(), rep.size()));
         assert(r.any_matched);
         const Value* p = r.merged.find("position");
-        assert(p && p->type == ValueType::Uint && p->u == 75);
+        assert(p && p->type == ValueType::Uint && p->u == 25);
     }
 
     // fz.battery: genPowerCfg (0x0001) batteryPercentageRemaining

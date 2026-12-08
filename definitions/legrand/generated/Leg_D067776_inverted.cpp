@@ -8,7 +8,7 @@
 namespace zhc::devices::legrand {
 namespace {
 const FzConverter* const kFz_D067776_inverted[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_D067776_inverted[] = {
     &::zhc::generic::kTzCoverPosition,

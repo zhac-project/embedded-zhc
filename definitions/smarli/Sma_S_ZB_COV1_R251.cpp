@@ -25,8 +25,7 @@
 namespace zhc::devices::smarli {
 namespace {
 const FzConverter* const kFz_S_ZB_COV1_R251[] = {
-    &::zhc::generic::kFzCoverPosition,
-    &::zhc::generic::kFzCoverTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzMetering,
 };

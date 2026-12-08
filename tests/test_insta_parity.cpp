@@ -99,13 +99,13 @@ bool def_exposes(const PreparedDefinition& def, const char* name) {
 void test_57008000_lift_tilt() {
     const auto& def = devices::insta::kDef_D57008000;
 
-    // currentPositionLiftPercentage (attr 0x0008, u8) → position.
+    // currentPositionLiftPercentage (attr 0x0008, u8) → position = 100 - lift (z2m, C3).
     auto liftbytes = attr_report(0x0008, 0x20,
                                  std::span<const std::uint8_t>(
                                      std::array<std::uint8_t, 1>{0x2A}.data(), 1));  // 42 %
     auto rp = dispatch_zcl(def, 0x0102, 6,
                            std::span<const std::uint8_t>(liftbytes.data(), liftbytes.size()));
-    check(uint_is(rp, "position", 42), "57008000 decodes position 42 (attr 0x0008)");
+    check(uint_is(rp, "position", 58), "57008000 decodes position 100 - 42 (attr 0x0008)");
 
     // currentPositionTiltPercentage (attr 0x0009, u8) → tilt. THIS is the
     // previously-dead channel the follow-up fix wires up.
@@ -114,7 +114,7 @@ void test_57008000_lift_tilt() {
                                      std::array<std::uint8_t, 1>{0x4B}.data(), 1));  // 75 %
     auto rt = dispatch_zcl(def, 0x0102, 6,
                            std::span<const std::uint8_t>(tiltbytes.data(), tiltbytes.size()));
-    check(uint_is(rt, "tilt", 75), "57008000 decodes tilt 75 (attr 0x0009)");
+    check(uint_is(rt, "tilt", 25), "57008000 decodes tilt 100 - 75 (attr 0x0009)");
 
     // Exposes: position + tilt, no phantom on/off `state`.
     check(def_exposes(def, "position"), "57008000 exposes position");

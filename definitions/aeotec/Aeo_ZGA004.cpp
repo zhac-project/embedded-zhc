@@ -31,8 +31,7 @@
 namespace zhc::devices::aeotec {
 namespace {
 const FzConverter* const kFz_ZGA004[] = {
-    &::zhc::generic::kFzCoverPosition,
-    &::zhc::generic::kFzCoverTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzDeviceTemperature,
     &::zhc::generic::kFzCommandCoverOpen,
     &::zhc::generic::kFzCommandCoverClose,
@@ -44,8 +43,9 @@ const FzConverter* const kFz_ZGA004[] = {
     &::zhc::generic::kFzCommandStop,
 };
 const TzConverter* const kTz_ZGA004[] = {
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
+    &::zhc::generic::kTzCoverTiltZ2m,
 };
 constexpr const char* kModels_ZGA004[] = { "ZGA004" };
 

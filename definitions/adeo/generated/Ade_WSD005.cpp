@@ -8,10 +8,11 @@
 namespace zhc::devices::adeo {
 namespace {
 const FzConverter* const kFz_WSD005[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_WSD005[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_WSD005[] = { "WSD005" };
 

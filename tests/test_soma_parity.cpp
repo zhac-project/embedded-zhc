@@ -106,12 +106,12 @@ void test_smartshades3_tilt_and_battery() {
     assert(def_exposes(def, "battery"));    // battery half kept
     assert(def_exposes(def, "voltage"));
 
-    // Converters: both cover decoders + both setters present.
-    assert(def_uses_fz(def, &::zhc::generic::kFzCoverPosition));
-    assert(def_uses_fz(def, &::zhc::generic::kFzCoverTilt));
+    // Converters: the z2m-direction lift + tilt decoder and setters (C3).
+    assert(def_uses_fz(def, &::zhc::generic::kFzCoverPositionTiltZ2m));
     assert(def_uses_fz(def, &::zhc::generic::kFzBattery));
-    assert(def_uses_tz(def, &::zhc::generic::kTzCoverPosition));
-    assert(def_uses_tz(def, &::zhc::generic::kTzCoverPositionTilt));
+    assert(def_uses_tz(def, &::zhc::generic::kTzCoverPositionZ2m));
+    assert(def_uses_tz(def, &::zhc::generic::kTzCoverState));
+    assert(def_uses_tz(def, &::zhc::generic::kTzCoverTiltZ2m));
 
     // Binds: window-covering (covers both lift+tilt) and power-config (battery).
     assert(def_binds(def, 1, 0x0102));      // closuresWindowCovering

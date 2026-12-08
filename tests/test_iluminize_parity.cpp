@@ -165,14 +165,16 @@ void check_cover() {
     assert(stc.any_matched);
     assert(str_is(stc, "state", "CLOSE"));
 
-    // Lift fallback via closuresWindowCovering attr 0x0008 (u8) = 42.
+    // Lift fallback via closuresWindowCovering attr 0x0008 (u8) = 42 → z2m
+    // fz.cover_position_tilt: position 100 - 42, state OPEN (C3).
     RuntimeContext ctx5{};
     const std::array<std::uint8_t, 1> lift = {42};
     auto lf = dispatch_zcl_ep(ctx5, def, 0x0102, 1, "closuresWindowCovering",
                               attr_report(0x0008, 0x20,
                                           std::span<const std::uint8_t>(lift.data(), lift.size())));
     assert(lf.any_matched);
-    assert(uint_is(lf, "position", 42));
+    assert(uint_is(lf, "position", 58));
+    assert(str_is(lf, "state", "OPEN"));
 
     // Binds: genOnOff + genLevelCtrl + closuresWindowCovering.
     assert(def_binds(def, 1, 0x0006));

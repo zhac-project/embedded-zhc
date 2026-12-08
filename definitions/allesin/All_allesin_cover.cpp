@@ -9,11 +9,12 @@
 namespace zhc::devices::allesin {
 namespace {
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzBatteryNoDivide,
 };
 const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kOpts0[] = { "OPEN", "CLOSE", "STOP" };
 constexpr Expose kExp[] = {

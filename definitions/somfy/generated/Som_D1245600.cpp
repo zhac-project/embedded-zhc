@@ -9,11 +9,12 @@ namespace zhc::devices::somfy {
 namespace {
 const FzConverter* const kFz_D1245600[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_D1245600[] = {
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
+    &::zhc::generic::kTzCoverTiltZ2m,
 };
 constexpr const char* kModels_D1245600[] = { "Tilt Only 50 WF TiltOnly" };
 

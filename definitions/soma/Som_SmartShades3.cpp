@@ -21,12 +21,12 @@ namespace zhc::devices::soma {
 namespace {
 const FzConverter* const kFz_SmartShades3[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
-    &::zhc::generic::kFzCoverTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_SmartShades3[] = {
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
+    &::zhc::generic::kTzCoverTiltZ2m,
 };
 constexpr const char* kModels_SmartShades3[] = { "SmartShades3" };
 

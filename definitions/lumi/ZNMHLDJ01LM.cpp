@@ -45,8 +45,7 @@ constexpr TzConverter kTzBeep = ::zhc::generic::zcl_write_tz("manuSpecificLumi",
 
 const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiBasic,
-    &::zhc::generic::kFzCoverPosition,
-    &::zhc::generic::kFzCoverTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
     &kFzCurtain,
 };
 const TzConverter* const kTz[] = {

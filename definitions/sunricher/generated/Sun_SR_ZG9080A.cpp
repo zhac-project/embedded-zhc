@@ -8,7 +8,7 @@
 namespace zhc::devices::sunricher {
 namespace {
 const FzConverter* const kFz_SR_ZG9080A[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_SR_ZG9080A[] = {
     &::zhc::generic::kTzCoverPosition,

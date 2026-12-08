@@ -8,7 +8,7 @@
 namespace zhc::devices::gewiss {
 namespace {
 const FzConverter* const kFz_GWA1531[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_GWA1531[] = {
     &::zhc::generic::kTzCoverPosition,

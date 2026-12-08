@@ -9,7 +9,7 @@ namespace zhc::devices::niko {
 namespace {
 const FzConverter* const kFz_D552_72301[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_D552_72301[] = {
     &::zhc::generic::kTzCoverPosition,

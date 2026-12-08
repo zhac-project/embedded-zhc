@@ -4306,9 +4306,12 @@ extern const FzConverter kFzFanMode{
 // ── fz_cover_position ───────────────────────────────────────────────
 //
 // closuresWindowCovering (0x0102). Emits "position" from attribute
-// 0x0008 (CurrentPositionLiftPercentage, u8). No tilt variant yet.
-//
-// z2m-source: fromZigbee.ts `cover_position_tilt` (lift half).
+// 0x0008 (CurrentPositionLiftPercentage, u8) as is: the raw ZCL direction
+// (0 = open), NOT z2m's (100 - value unless meta.coverInverted). Since C3 only
+// the exclusions keep kFzCoverPosition / kFzCoverTilt (generated definitions
+// whose z2m position comes from a Tuya datapoint or genLevelCtrl); every
+// windowCovering cover uses kFzCoverPositionTiltZ2m[Inverted] above, and
+// zhc_cover_direction_tests walks the registry for it.
 
 bool fz_cover_position(const DecodedMessage& msg,
                         const FzConverter&,
@@ -4338,9 +4341,7 @@ extern const FzConverter kFzCoverPosition{
 };
 
 // ── fz_cover_tilt (closuresWindowCovering attr 0x0009) ──────────────
-// currentPositionTiltPercentage (u8) → "tilt". Mirrors fz_cover_position;
-// the lift/tilt halves coexist on a tilt-capable cover.
-// z2m-source: fromZigbee.ts `cover_position_tilt` (tilt half).
+// currentPositionTiltPercentage (u8) → "tilt", raw like fz_cover_position (C3 exclusions only).
 bool fz_cover_tilt(const DecodedMessage& msg,
                     const FzConverter&,
                     const PreparedDefinition&,

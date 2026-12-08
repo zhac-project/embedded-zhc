@@ -102,18 +102,4 @@ extern const FzConverter kFzUbisysDimmerSetup;
 //             fz.thermostat (pi_heating_demand + running_mode branches).
 extern const FzConverter kFzUbisysThermostatExtras;
 
-// ── fz: cover lift + tilt ─────────────────────────────────────────
-//
-// The generic `kFzCoverPosition` decodes only closuresWindowCovering
-// (0x0102) attr 0x0008 (CurrentPositionLiftPercentage → "position").
-// The J1 shutter controller also reports attr 0x0009
-// (CurrentPositionTiltPercentage), which z2m's `fz.cover_position_tilt`
-// publishes as "tilt". This converter emits both (raw 0-100; the J1
-// reports 0xFF / 255 when a position is unknown — those are skipped,
-// matching the z2m `<= 100` guard).
-//
-// z2m-source: zigbee-herdsman-converters/src/converters/fromZigbee.ts
-//             fz.cover_position_tilt.
-extern const FzConverter kFzUbisysCoverPositionTilt;
-
 }  // namespace zhc::ubisys

@@ -12,7 +12,7 @@
 namespace zhc::devices::vesternet {
 namespace {
 const FzConverter* const kFz_VES_ZB_MOT_019[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_VES_ZB_MOT_019[] = {
     &::zhc::generic::kTzCoverPosition,

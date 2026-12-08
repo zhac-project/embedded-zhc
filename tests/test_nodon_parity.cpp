@@ -171,21 +171,21 @@ void check_rs(const PreparedDefinition& def) {
     assert(def_exposes(def, "position"));
     assert(def_exposes(def, "tilt"));
 
-    // attr 0x0008 CurrentPositionLiftPercentage, u8 = 40 → position 40.
+    // attr 0x0008 CurrentPositionLiftPercentage, u8 = 40 → position 60 (z2m 100 - value, C3).
     const std::uint8_t lift[] = {0x28};
     auto rp = dispatch_zcl(def, 0x0102, "closuresWindowCovering",
                            attr_report(0x0008, 0x20, lift));
     assert(rp.any_matched);
     const Value* pv = rp.merged.find("position");
-    assert(pv && pv->type == ValueType::Uint && pv->u == 40);
+    assert(pv && pv->type == ValueType::Uint && pv->u == 60);
 
-    // attr 0x0009 CurrentPositionTiltPercentage, u8 = 75 → tilt 75.
+    // attr 0x0009 CurrentPositionTiltPercentage, u8 = 75 → tilt 25 (z2m 100 - value).
     const std::uint8_t tilt[] = {0x4B};
     auto rt = dispatch_zcl(def, 0x0102, "closuresWindowCovering",
                            attr_report(0x0009, 0x20, tilt));
     assert(rt.any_matched);
     const Value* tv = rt.merged.find("tilt");
-    assert(tv && tv->type == ValueType::Uint && tv->u == 75);
+    assert(tv && tv->type == ValueType::Uint && tv->u == 25);
 
     // 0xFF (255) = unknown → must be skipped (pct > 100).
     const std::uint8_t unknown[] = {0xFF};

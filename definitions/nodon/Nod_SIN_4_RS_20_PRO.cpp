@@ -6,10 +6,10 @@
 //
 // z2m wires `m.windowCovering({controls:['tilt','lift']})`, which
 // exposes both `position` and `tilt` and decodes lift (0x0008) + tilt
-// (0x0009) via `fz.cover_position_tilt`. The graduated def now wires
-// kFzNodonCoverPositionTilt (both halves) instead of the lift-only
-// generic kFzCoverPosition, adds the generic kTzCoverPositionTilt
-// writer, and carries a `tilt` expose. (cover_mode + state still TODO.)
+// (0x0009) via `fz.cover_position_tilt`. The graduated def wires the
+// z2m-direction kFzCoverPositionTiltZ2m (both halves, 100 - value) with
+// kTzCoverPositionZ2m / kTzCoverTiltZ2m / kTzCoverState (C3), and carries
+// a `tilt` expose. (cover_mode still TODO.)
 //
 // z2m-source: nodon.ts #SIN-4-RS-20_PRO + fromZigbee.ts cover_position_tilt.
 #include "definitions/_generic/_shared.hpp"
@@ -18,11 +18,12 @@
 namespace zhc::devices::nodon {
 namespace {
 const FzConverter* const kFz_SIN_4_RS_20_PRO[] = {
-    &kFzNodonCoverPositionTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_SIN_4_RS_20_PRO[] = {
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
+    &::zhc::generic::kTzCoverTiltZ2m,
     &kTzNodonCalibVertUp,
     &kTzNodonCalibVertDown,
     &kTzNodonCalibRotUp,

@@ -22,7 +22,7 @@ namespace zhc::devices::qmotion {
 namespace {
 const FzConverter* const kFz_QZR_ZIG2400[] = {
     &::zhc::qmotion::kFzIdentifyAction,   // fz.identify → action = "identify"
-    &::zhc::generic::kFzCoverPosition,    // fz.cover_position_tilt (lift) → position
+    &::zhc::generic::kFzCoverPositionTiltZ2m,    // fz.cover_position_tilt (lift) → position
 };
 constexpr const char* kModels_QZR_ZIG2400[] = { "Rollershade QdR" };
 

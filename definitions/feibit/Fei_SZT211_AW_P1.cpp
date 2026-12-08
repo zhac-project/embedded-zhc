@@ -12,12 +12,12 @@
 namespace zhc::devices::feibit {
 namespace {
 const FzConverter* const kFz_SZT211_AW_P1[] = {
-    &::zhc::generic::kFzCoverPosition,
-    &::zhc::generic::kFzCoverTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_SZT211_AW_P1[] = {
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
+    &::zhc::generic::kTzCoverTiltZ2m,
 };
 constexpr const char* kModels_SZT211_AW_P1[] = { "FEB56-ZT21AAK1.6" };
 

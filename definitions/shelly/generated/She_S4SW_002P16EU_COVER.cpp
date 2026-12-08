@@ -8,10 +8,11 @@
 namespace zhc::devices::shelly {
 namespace {
 const FzConverter* const kFz_S4SW_002P16EU_COVER[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_S4SW_002P16EU_COVER[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 
 }  // namespace

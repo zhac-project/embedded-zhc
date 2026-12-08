@@ -9,10 +9,11 @@ namespace zhc::devices::third_reality {
 namespace {
 const FzConverter* const kFz_D3RSB02015Z[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_D3RSB02015Z[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_D3RSB02015Z[] = { "3RSB02015Z" };
 

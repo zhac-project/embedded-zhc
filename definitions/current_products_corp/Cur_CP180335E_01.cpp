@@ -27,11 +27,11 @@ namespace zhc::devices::current_products_corp {
 namespace {
 const FzConverter* const kFz_CP180335E_01[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_CP180335E_01[] = {
     &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverTiltZ2m,
 };
 constexpr const char* kModels_CP180335E_01[] = { "E-Wand" };
 

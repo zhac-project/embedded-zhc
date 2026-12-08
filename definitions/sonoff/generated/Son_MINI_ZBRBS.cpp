@@ -8,10 +8,11 @@
 namespace zhc::devices::sonoff {
 namespace {
 const FzConverter* const kFz_MINI_ZBRBS[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_MINI_ZBRBS[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_MINI_ZBRBS[] = { "MINI-ZBRBS" };
 

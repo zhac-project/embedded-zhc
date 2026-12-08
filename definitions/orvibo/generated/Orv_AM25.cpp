@@ -10,11 +10,11 @@ namespace {
 const FzConverter* const kFz_AM25[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_AM25[] = {
     &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
 };
 constexpr const char* kModels_AM25[] = { "2a103244da0b406fa51410c692f79ead" };
 

@@ -56,16 +56,15 @@
 namespace zhc::devices::insta {
 namespace {
 const FzConverter* const kFz_D57008000[] = {
-    &::zhc::generic::kFzCoverPosition,   // attr 0x0008 → position
-    &::zhc::generic::kFzCoverTilt,       // attr 0x0009 → tilt
+    &::zhc::generic::kFzCoverPositionTiltZ2m,   // attr 0x0008 → position
     &::zhc::generic::kFzCommandCoverOpen,
     &::zhc::generic::kFzCommandCoverClose,
     &::zhc::generic::kFzCommandCoverStop,
 };
 const TzConverter* const kTz_D57008000[] = {
     &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionLift,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverTiltZ2m,
 };
 constexpr const char* kModels_D57008000[] = { "NEXENTRO Blinds Actuator", "Generic UP Device" };
 

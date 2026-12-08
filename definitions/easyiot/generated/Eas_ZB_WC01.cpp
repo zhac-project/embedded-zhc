@@ -8,10 +8,11 @@
 namespace zhc::devices::easyiot {
 namespace {
 const FzConverter* const kFz_ZB_WC01[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_ZB_WC01[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 
 }  // namespace

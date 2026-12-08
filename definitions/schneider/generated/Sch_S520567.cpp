@@ -8,7 +8,7 @@
 namespace zhc::devices::schneider {
 namespace {
 const FzConverter* const kFz_S520567[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_S520567[] = {
     &::zhc::generic::kTzCoverPosition,

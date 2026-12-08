@@ -20,10 +20,11 @@ constexpr TzConverter kTzWrite_YNDX_00591_min_position{
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_YNDX_00591_min_position };
 const FzConverter* const kFz_YNDX_00591[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_YNDX_00591[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
     &kTzWrite_YNDX_00591_max_position,
     &kTzWrite_YNDX_00591_min_position,
 };

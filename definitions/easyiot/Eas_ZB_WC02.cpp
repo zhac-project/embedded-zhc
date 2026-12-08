@@ -10,8 +10,8 @@
 
 namespace zhc::devices::easyiot {
 namespace {
-const FzConverter* const kFz[] = { &::zhc::generic::kFzCoverPosition };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzCoverPosition, &::zhc::generic::kTzCoverState };
+const FzConverter* const kFz[] = { &::zhc::generic::kFzCoverPositionTiltZ2m };
+const TzConverter* const kTz[] = { &::zhc::generic::kTzCoverPositionZ2m, &::zhc::generic::kTzCoverState };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Enum, Access::Set, nullptr, nullptr, kCoverStates,

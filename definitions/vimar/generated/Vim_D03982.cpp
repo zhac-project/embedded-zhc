@@ -8,10 +8,11 @@
 namespace zhc::devices::vimar {
 namespace {
 const FzConverter* const kFz_D03982[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_D03982[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_D03982[] = { "Window_Cov_Module_v1.0" };
 

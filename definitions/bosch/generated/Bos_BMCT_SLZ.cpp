@@ -9,12 +9,13 @@ namespace zhc::devices::bosch {
 namespace {
 const FzConverter* const kFz_BMCT_SLZ[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz_BMCT_SLZ[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_BMCT_SLZ[] = { "RBSH-MMS-ZB-EU" };
 

@@ -29,7 +29,7 @@
 namespace zhc::devices::chacon {
 namespace {
 const FzConverter* const kFz_ZB_ERSM_01[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
     &::zhc::generic::kFzCommandCoverOpen,
     &::zhc::generic::kFzCommandCoverClose,
     &::zhc::generic::kFzCommandCoverStop,

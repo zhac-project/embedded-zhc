@@ -8,10 +8,11 @@
 namespace zhc::devices::somfy {
 namespace {
 const FzConverter* const kFz_D1241970[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_D1241970[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_D1241970[] = { "Sonesse 30 DC 24V Roller" };
 

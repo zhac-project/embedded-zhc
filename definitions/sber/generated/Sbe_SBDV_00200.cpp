@@ -23,11 +23,11 @@ namespace {
 const FzConverter* const kFz_SBDV_00200[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzPowerOnBehavior,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_SBDV_00200[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
     &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_SBDV_00200[] = { "SBDV-00200" };

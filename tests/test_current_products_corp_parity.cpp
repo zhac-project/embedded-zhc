@@ -131,7 +131,7 @@ void test_ewand_exposes_and_bindings() {
 
     // tz: cover_state (open/close/stop) + tilt set (goToTiltPercentage).
     assert(has_tz_key(def, "state"));     // ← kTzCoverState
-    assert(has_tz_key(def, "tilt"));      // ← kTzCoverPositionTilt (gap fixed)
+    assert(has_tz_key(def, "tilt"));      // ← kTzCoverTiltZ2m (gap fixed; z2m direction, C3)
 
     // bindings: genPowerCfg 0x0001 + closuresWindowCovering 0x0102.
     assert(has_binding(def, 0x0001));
@@ -146,8 +146,8 @@ void test_ewand_decodes_tilt() {
     auto r = dispatch_report(def, 0x0102, "closuresWindowCovering", 1,
                              {kTiltReport, sizeof(kTiltReport)});
     assert(r.any_matched);
-    const Value* tilt = r.merged.find("tilt");   // ← gap fixed
-    assert(tilt && tilt->type == ValueType::Uint && tilt->u == 25);
+    const Value* tilt = r.merged.find("tilt");   // ← gap fixed; z2m tilt = 100 - 25 (C3)
+    assert(tilt && tilt->type == ValueType::Uint && tilt->u == 75);
     // The (wrong) lift channel must NOT produce a phantom position key.
     assert(r.merged.find("position") == nullptr);
 }

@@ -14,10 +14,11 @@
 namespace zhc::devices::yokis {
 namespace {
 const FzConverter* const kFz_MVR500E_UP[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_MVR500E_UP[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_MVR500E_UP[] = { "MVR500E-UP" };
 

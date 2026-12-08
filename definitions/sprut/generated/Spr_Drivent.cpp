@@ -31,7 +31,8 @@ const FzConverter* const kFz_Drivent[] = {
 
 const TzConverter* const kTz_Drivent[] = {
     // Standard cover up/down/stop/position via the generic combined Tz.
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
     // manuSpec writes
     &::zhc::sprut::kTzSprutSpeed,
     &::zhc::sprut::kTzSprutCalibrate,

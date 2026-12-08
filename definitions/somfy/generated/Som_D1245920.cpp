@@ -8,10 +8,11 @@
 namespace zhc::devices::somfy {
 namespace {
 const FzConverter* const kFz_D1245920[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_D1245920[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_D1245920[] = { "Sonesse2 40 Zigbee Roller" };
 

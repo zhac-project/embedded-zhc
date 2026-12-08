@@ -9,11 +9,12 @@ namespace zhc::devices::legrand {
 namespace {
 const FzConverter* const kFz_D067776[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_D067776[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_D067776[] = { " Shutter switch with neutral" };
 

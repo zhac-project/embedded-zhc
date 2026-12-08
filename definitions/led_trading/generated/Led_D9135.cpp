@@ -8,7 +8,7 @@
 namespace zhc::devices::led_trading {
 namespace {
 const FzConverter* const kFz_D9135[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_D9135[] = {
     &::zhc::generic::kTzCoverPosition,

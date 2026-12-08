@@ -13,11 +13,12 @@
 namespace zhc::devices::ikea {
 namespace {
 const FzConverter* const kFz_E1926[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzBattery,
 };
 const TzConverter* const kTz_E1926[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_E1926[] = { "KADRILJ roller blind" };
 

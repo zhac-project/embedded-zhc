@@ -132,7 +132,7 @@ void test_mot_position_tilt() {
                                      std::array<std::uint8_t, 1>{0x2A}.data(), 1));  // 42 %
     auto rp = dispatch_zcl(def, 0x0102, 2,
                            std::span<const std::uint8_t>(liftbytes.data(), liftbytes.size()));
-    check(uint_is(rp, "position", 42), "MOT decodes position 42");
+    check(uint_is(rp, "position", 58), "MOT decodes position 100 - 42 (z2m, C3)");
 
     // currentPositionTiltPercentage (attr 0x0009, u8) → tilt.
     auto tiltbytes = attr_report(0x0009, 0x20,
@@ -140,7 +140,7 @@ void test_mot_position_tilt() {
                                      std::array<std::uint8_t, 1>{0x4B}.data(), 1));
     auto rt = dispatch_zcl(def, 0x0102, 2,
                            std::span<const std::uint8_t>(tiltbytes.data(), tiltbytes.size()));
-    check(uint_is(rt, "tilt", 75), "MOT decodes tilt 75");
+    check(uint_is(rt, "tilt", 25), "MOT decodes tilt 100 - 75 (z2m, C3)");
 
     // Exposes: position + tilt, no phantom on/off `state`.
     check(def_exposes(def, "position"), "MOT exposes position");

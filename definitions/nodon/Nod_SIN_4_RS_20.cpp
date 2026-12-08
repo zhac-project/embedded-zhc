@@ -12,9 +12,10 @@
 //
 // Tilt support: z2m's `controls:['tilt','lift']` exposes both
 // `position` and `tilt` and `fz.cover_position_tilt` decodes lift
-// (0x0008) + tilt (0x0009). This def wires kFzNodonCoverPositionTilt
-// (both halves) plus the generic kTzCoverPositionTilt writer and a
-// `tilt` expose. (cover_mode + state still TODO.)
+// (0x0008) + tilt (0x0009). This def wires the z2m-direction
+// kFzCoverPositionTiltZ2m (both halves, 100 - value) with
+// kTzCoverPositionZ2m / kTzCoverTiltZ2m / kTzCoverState (C3) and a
+// `tilt` expose. (cover_mode still TODO.)
 //
 // calibration_auto_adjust (z2m v26.133.0, R080): closuresWindowCovering attr
 // 0x1002 BOOLEAN, mfg 0x128B; ON (default) lets the device refine the run times
@@ -40,12 +41,13 @@ constexpr ::zhc::generic::ZclWriteSpec kAutoAdjustSpec{ "calibration_auto_adjust
 constexpr TzConverter kTzAutoAdjust = ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kAutoAdjustSpec);
 
 const FzConverter* const kFz_SIN_4_RS_20[] = {
-    &kFzNodonCoverPositionTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &kFzAutoAdjust,
 };
 const TzConverter* const kTz_SIN_4_RS_20[] = {
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
+    &::zhc::generic::kTzCoverTiltZ2m,
     &kTzNodonCalibVertUp,
     &kTzNodonCalibVertDown,
     &kTzNodonCalibRotUp,

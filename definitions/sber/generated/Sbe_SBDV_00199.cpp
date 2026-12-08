@@ -22,12 +22,12 @@ namespace {
 const FzConverter* const kFz_SBDV_00199[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzPowerOnBehavior,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &kFzSberManuSpecific,
 };
 const TzConverter* const kTz_SBDV_00199[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
     &::zhc::generic::kTzCoverState,
     &kTzSberChildLock,
     &kTzSberMultiClick,

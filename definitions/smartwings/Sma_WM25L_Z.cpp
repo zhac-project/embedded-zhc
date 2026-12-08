@@ -15,7 +15,7 @@ namespace zhc::devices::smartwings {
 namespace {
 const FzConverter* const kFz_WM25L_Z[] = {
     &::zhc::generic::kFzBatteryNoDivide,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_WM25L_Z[] = {
     &::zhc::generic::kTzCoverPosition,

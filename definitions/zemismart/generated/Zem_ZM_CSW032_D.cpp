@@ -8,7 +8,7 @@
 namespace zhc::devices::zemismart {
 namespace {
 const FzConverter* const kFz_ZM_CSW032_D[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_ZM_CSW032_D[] = {
     &::zhc::generic::kTzCoverPosition,

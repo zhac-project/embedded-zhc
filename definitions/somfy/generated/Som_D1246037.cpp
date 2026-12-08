@@ -9,10 +9,11 @@ namespace zhc::devices::somfy {
 namespace {
 const FzConverter* const kFz_D1246037[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_D1246037[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_D1246037[] = { "Roll Up 24 WF Li-ion Roller" };
 

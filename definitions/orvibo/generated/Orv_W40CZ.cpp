@@ -11,11 +11,11 @@
 namespace zhc::devices::orvibo {
 namespace {
 const FzConverter* const kFz_W40CZ[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_W40CZ[] = {
     &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
 };
 constexpr const char* kModels_W40CZ[] = { "093199ff04984948b4c78167c8e7f47e", "c8daea86aa9c415aa524365775b1218c", "c8daea86aa9c415aa524365775b1218" };
 

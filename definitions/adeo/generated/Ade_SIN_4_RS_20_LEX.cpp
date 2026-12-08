@@ -8,10 +8,11 @@
 namespace zhc::devices::adeo {
 namespace {
 const FzConverter* const kFz_SIN_4_RS_20_LEX[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_SIN_4_RS_20_LEX[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_SIN_4_RS_20_LEX[] = { "SIN-4-RS-20_LEX" };
 

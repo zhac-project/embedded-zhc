@@ -39,14 +39,13 @@
 namespace zhc::devices::profalux {
 namespace {
 const FzConverter* const kFz_MOT_C1ZxxC_F[] = {
-    &::zhc::generic::kFzCoverPosition,
-    &::zhc::generic::kFzCoverTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzDeviceTemperature,
 };
 const TzConverter* const kTz_MOT_C1ZxxC_F[] = {
     &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverTiltZ2m,
 };
 // z2m v26.xx added the MOT-C2Z10 variant (bare + null-padded zigbeeModel);
 // ez strips trailing nulls at match time, so the bare form covers both.

@@ -8,7 +8,7 @@
 namespace zhc::devices::lonsonho {
 namespace {
 const FzConverter* const kFz_D11830304[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_D11830304[] = {
     &::zhc::generic::kTzCoverPosition,

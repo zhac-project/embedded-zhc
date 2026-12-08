@@ -9,10 +9,11 @@ namespace zhc::devices::axis {
 namespace {
 const FzConverter* const kFz_GR_ZB01_W[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_GR_ZB01_W[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_GR_ZB01_W[] = { "Gear" };
 

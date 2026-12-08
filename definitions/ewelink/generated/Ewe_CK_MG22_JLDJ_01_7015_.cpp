@@ -8,7 +8,7 @@
 namespace zhc::devices::ewelink {
 namespace {
 const FzConverter* const kFz_CK_MG22_JLDJ_01_7015_[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_CK_MG22_JLDJ_01_7015_[] = {
     &::zhc::generic::kTzCoverPosition,

@@ -20,13 +20,13 @@
 namespace zhc::devices::pushok {
 namespace {
 const FzConverter* const kFz_POK019[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasContactAlarm1,
 };
 const TzConverter* const kTz_POK019[] = {
     &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionLift,
+    &::zhc::generic::kTzCoverPositionZ2m,
 };
 constexpr const char* kModels_POK019[] = { "POK019" };
 

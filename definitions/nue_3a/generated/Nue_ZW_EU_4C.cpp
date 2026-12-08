@@ -8,10 +8,11 @@
 namespace zhc::devices::nue_3a {
 namespace {
 const FzConverter* const kFz_ZW_EU_4C[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_ZW_EU_4C[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_ZW_EU_4C[] = { "LXN59-CS27LX1.0" };
 

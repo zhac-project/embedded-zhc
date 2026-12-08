@@ -12,12 +12,12 @@
 namespace zhc::devices::bubendorff {
 namespace {
 const FzConverter* const kFz_MONO_iD4[] = {
-    &::zhc::generic::kFzCoverPosition,
-    &::zhc::generic::kFzCoverTilt,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_MONO_iD4[] = {
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::generic::kTzCoverPositionTilt,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
+    &::zhc::generic::kTzCoverTiltZ2m,
 };
 constexpr const char* kModels_MONO_iD4[] = { "Roller Shutter with RU motor" };
 

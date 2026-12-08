@@ -9,7 +9,7 @@ namespace zhc::devices::schneider {
 namespace {
 const FzConverter* const kFz_MEG5113_0300_MEG5165_0000[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
 const TzConverter* const kTz_MEG5113_0300_MEG5165_0000[] = {
     &::zhc::generic::kTzOnOff,

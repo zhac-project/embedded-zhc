@@ -151,10 +151,10 @@ void assert_contact(const PreparedDefinition& def) {
 
 // --- cover position decode (POK016 + POK017) -----------------------------
 void assert_cover_position(const PreparedDefinition& def) {
-    auto r = report_cover_position(def, 60);
+    auto r = report_cover_position(def, 60);   // lift 60 % → z2m position 100 - 60 (C3)
     assert(r.any_matched);
     const Value* p = r.merged.find("position");
-    assert(p && p->type == ValueType::Uint && p->u == 60);
+    assert(p && p->type == ValueType::Uint && p->u == 40);
 }
 
 }  // namespace

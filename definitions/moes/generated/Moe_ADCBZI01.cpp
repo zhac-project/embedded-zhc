@@ -8,10 +8,11 @@
 namespace zhc::devices::moes {
 namespace {
 const FzConverter* const kFz_ADCBZI01[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_ADCBZI01[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_ADCBZI01[] = { "TS030F" };
 constexpr const char* kManus_ADCBZI01[] = { "_TZ3210_sxtfesc6" };

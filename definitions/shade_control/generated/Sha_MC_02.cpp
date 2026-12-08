@@ -9,10 +9,11 @@ namespace zhc::devices::shade_control {
 namespace {
 const FzConverter* const kFz_MC_02[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
 const TzConverter* const kTz_MC_02[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_MC_02[] = { "SC-02" };
 

@@ -17,7 +17,6 @@
 //   - closuresWindowCovering 0x1001 switch_type (enum8)
 //   - genBinaryInput 0x0055 dry_contact (presentValue) — fz only via kFzNodonDryContact
 //   - hvacThermostat 0x4000/0x4001 read path — kFzNodonTrvExtras
-//   - closuresWindowCovering 0x0008/0x0009 read path — kFzNodonCoverPositionTilt
 //
 // Custom 0xFC00 PilotWire cluster (setMode command, `pilot_wire_mode`)
 // is NOT wired and is deferred as infra: `cluster_names.hpp` already
@@ -73,10 +72,5 @@ extern const FzConverter kFzNodonDryContact;
 // to kTzNodonTrvMode / kTzNodonValvePosition, which the generic
 // kFzThermostat does not decode. TRV-4-1-00.
 extern const FzConverter kFzNodonTrvExtras;
-
-// kFzNodonCoverPositionTilt reads closuresWindowCovering attrs 0x0008
-// (position) and 0x0009 (tilt). Replaces the generic lift-only
-// kFzCoverPosition on the tilt-capable roller shutters (SIN-4-RS-20[_PRO]).
-extern const FzConverter kFzNodonCoverPositionTilt;
 
 }  // namespace zhc::devices::nodon

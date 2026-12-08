@@ -27,7 +27,7 @@ namespace {
 const FzConverter* const kFz_D5128_10[] = {
     &::zhc::devices::iluminize::kFzIluCoverViaBrightness,   // genLevelCtrl → position + state
     &::zhc::devices::iluminize::kFzIluCoverStateViaOnOff,   // genOnOff     → state
-    &::zhc::generic::kFzCoverPosition,                      // windowCovering lift fallback
+    &::zhc::generic::kFzCoverPositionTiltZ2m,               // windowCovering lift fallback (z2m direction)
 };
 const TzConverter* const kTz_D5128_10[] = {
     &::zhc::generic::kTzCoverState,                         // state → windowCovering up/down/stop
