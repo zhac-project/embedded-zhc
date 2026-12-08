@@ -15,7 +15,7 @@ const TzConverter* const kTz_T40W3Z_v2[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::orvibo::kTzOrviboPowerOnBehavior,
 };
-constexpr const char* kModels_T40W3Z_v2[] = { "f3be30b8c43c44da85aac622e5b56111", "f58591161f344ccea242688854b27c6e" };
+constexpr const char* kModels_T40W3Z_v2[] = { "f3be30b8c43c44da85aac622e5b56111", "f58591161f344ccea242688854b27c6e", "f58591161f344ccea242688a6de7d25d" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_T40W3Z_v2[] = { {"right", 1}, {"center", 2}, {"left", 3} };
 

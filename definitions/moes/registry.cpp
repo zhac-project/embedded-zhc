@@ -77,7 +77,6 @@ extern const PreparedDefinition kDef_SH4_ZB;
 extern const PreparedDefinition kDef_ZTS_EUR_C;
 extern const PreparedDefinition kDef_ZTS_EU_4gang;
 extern const PreparedDefinition kDef_ZHT_PT01_M_MS;
-extern const PreparedDefinition kDef_ZSS_HM_SSD01;
 extern const PreparedDefinition kDef_SFL02_Z_2_dp;
 extern const PreparedDefinition kDef_SFL02_Z_3;
 extern const PreparedDefinition kDef_ZT_B_EU1;
@@ -179,7 +178,6 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDef_ZTS_EUR_C,
     &kDef_ZTS_EU_4gang,
     &kDef_ZHT_PT01_M_MS,
-    &kDef_ZSS_HM_SSD01,
     &kDef_SFL02_Z_2_dp,
     &kDef_SFL02_Z_3,
     &kDef_ZT_B_EU1,

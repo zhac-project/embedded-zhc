@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: avatto.ts #ZWT100
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_aaeaifez).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -68,7 +69,7 @@ constexpr TzConverter kTzDp__TZE284_aaeaifez{
 };
 const TzConverter* const kTz__TZE284_aaeaifez[] = { &kTzDp__TZE284_aaeaifez };
 constexpr const char* kM__TZE284_aaeaifez[] = { "TS0601" };
-constexpr const char* kN__TZE284_aaeaifez[] = { "_TZE284_aaeaifez" };
+constexpr const char* kN__TZE284_aaeaifez[] = { "_TZE284_aaeaifez", "_TZE204_aaeaifez" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE284_aaeaifez_4[] = {"idle", "heat"};
 constexpr const char* kAutoOpts__TZE284_aaeaifez_5[] = {"manual", "program", "temporary"};
@@ -103,7 +104,7 @@ constexpr WhiteLabel kWhiteLabels_Gen_TZE284_aaeaifez[] = {
 extern const PreparedDefinition kDefGen__TZE284_aaeaifez{
     .zigbee_models=kM__TZE284_aaeaifez,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE284_aaeaifez,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE284_aaeaifez,.manufacturer_names_count=sizeof(kN__TZE284_aaeaifez)/sizeof(kN__TZE284_aaeaifez[0]),
     .model="TS0601__TZE284_aaeaifez",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_aaeaifez,.exposes_count=sizeof(kAutoExposes__TZE284_aaeaifez)/sizeof(kAutoExposes__TZE284_aaeaifez[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_aaeaifez, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_aaeaifez)/sizeof(kWhiteLabels_Gen_TZE284_aaeaifez[0]),

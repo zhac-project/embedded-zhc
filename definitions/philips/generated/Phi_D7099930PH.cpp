@@ -9,7 +9,7 @@
 namespace zhc::devices::philips {
 namespace {
 
-constexpr const char* kModels_D7099930PH[] = { "LLC006" };
+constexpr const char* kModels_D7099930PH[] = { "LLC006", "7099930PH" };
 
 }  // namespace
 

@@ -10,6 +10,7 @@ extern const PreparedDefinition kDef_D404002;
 extern const PreparedDefinition kDef_D404017;
 extern const PreparedDefinition kDef_D404021;
 extern const PreparedDefinition kDef_D404022_404049C;
+extern const PreparedDefinition kDef_D404022_404049C_model;
 extern const PreparedDefinition kDef_D404078;
 extern const PreparedDefinition kDef_D404114;
 extern const PreparedDefinition kDef_D45391;
@@ -41,6 +42,7 @@ const PreparedDefinition* const kMullerLichtRegistry[] = {
     &kDef_D404017,
     &kDef_D404021,
     &kDef_D404022_404049C,
+    &kDef_D404022_404049C_model,
     &kDef_D404078,
     &kDef_D404114,
     &kDef_D45391,

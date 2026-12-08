@@ -157,4 +157,21 @@ extern const PreparedDefinition kDef_NAS_AB02B0{
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels_NAS_AB02B0_model[] = { "0yu2xgi" };
+extern const PreparedDefinition kDef_NAS_AB02B0_model{
+    .zigbee_models=kModels_NAS_AB02B0_model, .zigbee_models_count=sizeof(kModels_NAS_AB02B0_model)/sizeof(kModels_NAS_AB02B0_model[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="NAS-AB02B0", .vendor="Neo",
+    .meta=nullptr, .exposes=kExposes_NAS_AB02B0, .exposes_count=sizeof(kExposes_NAS_AB02B0)/sizeof(kExposes_NAS_AB02B0[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=kFz_NAS_AB02B0, .from_zigbee_count=sizeof(kFz_NAS_AB02B0)/sizeof(kFz_NAS_AB02B0[0]),
+    .to_zigbee=kTz_NAS_AB02B0, .to_zigbee_count=sizeof(kTz_NAS_AB02B0)/sizeof(kTz_NAS_AB02B0[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .bindings=kBindings_NAS_AB02B0, .bindings_count=sizeof(kBindings_NAS_AB02B0)/sizeof(kBindings_NAS_AB02B0[0]),
+    .tuya_time_start=1,   // z2m: tuyaBase({forceTimeUpdates}) -- answer mcuSyncTime, 1970 epoch
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+};
+
 }  // namespace zhc::devices::neo

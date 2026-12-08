@@ -34,6 +34,7 @@ extern const PreparedDefinition kDef_AD_DL6RGBW3001;
 extern const PreparedDefinition kDef_Extended_Color_WS_Strip_V1_0;
 extern const PreparedDefinition kDef_AD_GU10RGB3001;
 extern const PreparedDefinition kDef_D81910;
+extern const PreparedDefinition kDef_D81860;
 
 const PreparedDefinition* const kAdurosmartRegistry[] = {
     &kDef_AD_CTW123001,
@@ -64,6 +65,7 @@ const PreparedDefinition* const kAdurosmartRegistry[] = {
     &kDef_Extended_Color_WS_Strip_V1_0,
     &kDef_AD_GU10RGB3001,
     &kDef_D81910,
+    &kDef_D81860,
 };
 const std::size_t kAdurosmartRegistryCount = sizeof(kAdurosmartRegistry) / sizeof(kAdurosmartRegistry[0]);
 

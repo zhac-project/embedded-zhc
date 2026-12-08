@@ -10,7 +10,7 @@ namespace zhc::devices::ikea {
 namespace {
 
 
-constexpr const char* kModels_LED1545G12[] = { "TRADFRI bulb E27 WS opal 980lm", "TRADFRI bulb E26 WS opal 980lm", "TRADFRI bulb E27 WS\\uFFFDopal 980lm" };
+constexpr const char* kModels_LED1545G12[] = { "TRADFRI bulb E27 WS opal 980lm", "TRADFRI bulb E26 WS opal 980lm", "TRADFRI bulb E27 WS\\uFFFDopal 980lm", "TRADFRI bulb E27 WS?opal 980lm" };
 
 }  // namespace
 

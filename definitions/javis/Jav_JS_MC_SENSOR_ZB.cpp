@@ -91,4 +91,18 @@ extern const PreparedDefinition kDef_JS_MC_SENSOR_ZB{
     .configure=nullptr, .on_event=nullptr,
 };
 
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels_JS_MC_SENSOR_ZB_model[] = { "JAVISSENSOR" };
+extern const PreparedDefinition kDef_JS_MC_SENSOR_ZB_model{
+    .zigbee_models=kModels_JS_MC_SENSOR_ZB_model, .zigbee_models_count=sizeof(kModels_JS_MC_SENSOR_ZB_model)/sizeof(kModels_JS_MC_SENSOR_ZB_model[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="JS-MC-SENSOR-ZB", .vendor="Javis",
+    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
+    .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
+    .configure=nullptr, .on_event=nullptr,
+};
+
 }  // namespace zhc::devices::javis

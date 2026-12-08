@@ -36,4 +36,19 @@ extern const PreparedDefinition kDef_CK_BL702_ROUTER_01_7018_{
     .bindings=nullptr, .bindings_count=0,
 };
 
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels_CK_BL702_ROUTER_01_7018__model[] = { "CK-BL702-ROUTER-01(7018)", "HS807Z" };
+extern const PreparedDefinition kDef_CK_BL702_ROUTER_01_7018__model{
+    .zigbee_models=kModels_CK_BL702_ROUTER_01_7018__model, .zigbee_models_count=sizeof(kModels_CK_BL702_ROUTER_01_7018__model)/sizeof(kModels_CK_BL702_ROUTER_01_7018__model[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="CK-BL702-ROUTER-01(7018)", .vendor="Ewelink",
+    .meta=nullptr, .exposes=nullptr, .exposes_count=0,
+    .white_labels=kWhiteLabels_CK_BL702_ROUTER_01_7018, .white_labels_count=sizeof(kWhiteLabels_CK_BL702_ROUTER_01_7018)/sizeof(kWhiteLabels_CK_BL702_ROUTER_01_7018[0]),
+    .from_zigbee=nullptr, .from_zigbee_count=0,
+    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .configure=nullptr, .on_event=nullptr,
+    .bindings=nullptr, .bindings_count=0,
+};
+
 }  // namespace zhc::devices::ewelink

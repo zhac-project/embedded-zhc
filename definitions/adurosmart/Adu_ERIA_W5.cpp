@@ -16,7 +16,7 @@
 //     100}; m.iasZoneAlarm contact (alarm_1); binds accelerometerMeasurement (endpoint 1) and ssIasZone.
 // Deferred: the light configure read of the colour capabilities; OTA.
 // z2m-source: adurosmart.ts #AD-DL4CT3001 #AD-DL6CT3001 #AD-FLMCT3001 #AD-DL4RGBW3001 #AD-DL6RGBW3001
-//   #Extended Color WS Strip V1.0 #AD-GU10RGB3001 #81910
+//   #Extended Color WS Strip V1.0 #AD-GU10RGB3001 #81910 #81860
 #include <cmath>
 
 #include "definitions/_generic/_shared.hpp"
@@ -114,6 +114,22 @@ constexpr ReportingSpec kRep81910[] = {
     {0, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
     {0, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},
 };
+
+// ── 81860 ERIA Dimmable Plug (US) ───────────────────────────────────
+// dimmableLight() = m.light({powerOnBehavior: false}) + adurosmart.extend.onOffReporting() (bind genOnOff on
+// endpoint 1, report onOff {0, 300, 1}). z2m gives 81855 the "AduroSmart ERIA" / "AduroSmart Eria" ids only.
+const FzConverter* const kFz81860[] = { &g::kFzOnOff, &g::kFzBrightness };
+const TzConverter* const kTz81860[] = {
+    &g::kTzOnOff, &g::kTzBrightness, &g::kTzEffect, &g::kTzBrightnessMove, &g::kTzBrightnessStep };
+constexpr Expose kExp81860[] = {
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State,
+     0, 254, 0},
+    {"effect", ExposeType::Enum, Access::Set, nullptr, nullptr, g::kIdentifyEffectValues,
+     sizeof(g::kIdentifyEffectValues) / sizeof(g::kIdentifyEffectValues[0])} };
+constexpr FingerprintPair kFp81860[] = { {"BDP3001", "ERIA"}, {"BDP3", "ERIA"} };
+constexpr BindingSpec kBind81860[] = { {1, 0x0006} };
+constexpr ReportingSpec kRep81860[] = { {1, 0x0006, 0x0000, 0x10, 0, 300, 1, 0} };
 }  // namespace
 
 #define CNT(a) sizeof(a) / sizeof(a[0])
@@ -142,6 +158,16 @@ extern const PreparedDefinition kDef_D81910{
     .to_zigbee = nullptr, .to_zigbee_count = 0, .configure = nullptr, .on_event = nullptr,
     .bindings = kBind81910, .bindings_count = CNT(kBind81910), .reports = kRep81910, .reports_count = CNT(kRep81910),
     .fingerprints = kFp81910, .fingerprints_count = CNT(kFp81910),
+};
+
+extern const PreparedDefinition kDef_D81860{
+    .zigbee_models = nullptr, .zigbee_models_count = 0, .manufacturer_name_prefix = nullptr,
+    .manufacturer_names = nullptr, .manufacturer_names_count = 0, .model = "81860", .vendor = "AduroSmart",
+    .meta = nullptr, .exposes = kExp81860, .exposes_count = CNT(kExp81860), .white_labels = nullptr,
+    .white_labels_count = 0, .from_zigbee = kFz81860, .from_zigbee_count = CNT(kFz81860),
+    .to_zigbee = kTz81860, .to_zigbee_count = CNT(kTz81860), .configure = nullptr, .on_event = nullptr,
+    .bindings = kBind81860, .bindings_count = CNT(kBind81860), .reports = kRep81860, .reports_count = CNT(kRep81860),
+    .fingerprints = kFp81860, .fingerprints_count = CNT(kFp81860),
 };
 #undef CNT
 

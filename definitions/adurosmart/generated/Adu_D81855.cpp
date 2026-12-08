@@ -18,7 +18,6 @@ constexpr FingerprintPair kFp_D81855[] = {
     {"BDP3001", "AduroSmart Eria"},
     {"BDP3", "AduroSmart ERIA"},
     {"BDP3", "AduroSmart Eria"},
-    {"BDP3001", "ERIA"},  // upstream adurosmart/81860 not ported
 };
 
 extern const PreparedDefinition kDef_D81855{

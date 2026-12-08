@@ -2732,6 +2732,171 @@ void w5_t2c_fix1() {
     check(ok, "TP-WGZBA asks for the schedule once, also when 0x601D does not answer");
     g_sent.clear();
 }
+
+// ── W5-T3: 191 ids of 126 z2m definitions ZHAC recognised only in part ─
+//
+// Each id lands on the definition ZHAC uses for the z2m model's other ids (its "sibling" id): that very
+// definition, or the ungated model twin next to it (a z2m zigbeeModel matches whatever the manufacturer; the twin
+// carries the same behaviour). Ids are in the hub's form (zigbee_copy_text / zigbee_copy_model_id: cut at the
+// first NUL, a control byte or an invalid UTF-8 byte -> '?', a NUL-led model id keeps its bytes). A null
+// manufacturer = a z2m zigbeeModel id. Rows marked "=" resolved before W5-T3 (worklist false alarms) and stay
+// pinned. Deferred, not in the tables: the Gledopto endpoint-layout fingerprints (W5-T1 ruling I-B, W6 class
+// item) and Trust ZYCT-202's all-NUL model id (the hub keeps it as "", which matches nothing).
+struct Lands { const char* zm; const char* manu; const char* sib_zm; const char* sib_manu; };
+bool same_behaviour(const PreparedDefinition& a, const PreparedDefinition& b) {
+    return std::strcmp(a.model, b.model) == 0 && std::strcmp(a.vendor, b.vendor) == 0 && a.meta == b.meta &&
+           a.exposes == b.exposes && a.exposes_count == b.exposes_count && a.white_labels == b.white_labels &&
+           a.white_labels_count == b.white_labels_count && a.from_zigbee == b.from_zigbee &&
+           a.from_zigbee_count == b.from_zigbee_count && a.to_zigbee == b.to_zigbee &&
+           a.to_zigbee_count == b.to_zigbee_count && a.configure == b.configure && a.on_event == b.on_event &&
+           a.bindings == b.bindings && a.bindings_count == b.bindings_count &&
+           a.bindings_optional_count == b.bindings_optional_count && a.reports == b.reports &&
+           a.reports_count == b.reports_count && a.config_steps == b.config_steps &&
+           a.config_steps_count == b.config_steps_count && a.config_callbacks == b.config_callbacks &&
+           a.config_callbacks_count == b.config_callbacks_count && a.endpoint_map == b.endpoint_map &&
+           a.endpoint_map_count == b.endpoint_map_count && a.endpoint_action_suffix == b.endpoint_action_suffix &&
+           a.endpoint_skip_keys == b.endpoint_skip_keys && a.endpoint_skip_keys_count == b.endpoint_skip_keys_count &&
+           a.endpoint_suffix_globals == b.endpoint_suffix_globals &&
+           a.endpoint_action_value_suffix == b.endpoint_action_value_suffix &&
+           a.default_endpoint == b.default_endpoint && a.power_source_override == b.power_source_override &&
+           a.tuya_time_start == b.tuya_time_start && a.tuya_query_on_configure == b.tuya_query_on_configure &&
+           a.meter_poll == b.meter_poll && a.occupancy_timeout == b.occupancy_timeout &&
+           a.vibration_timeout == b.vibration_timeout;
+}
+void check_lands(std::span<const Lands> rows) {
+    for (const Lands& r : rows) {
+        const PreparedDefinition* d = find_definition(r.zm, r.manu, all());
+        const PreparedDefinition* s = find_definition(r.sib_zm, r.sib_manu, all());
+        if (d && s && (d == s || same_behaviour(*d, *s))) continue;
+        std::printf("  %s/%s -> %s, its z2m sibling %s/%s -> %s\n", r.zm, r.manu ? r.manu : "-", d ? d->model : "-",
+                    r.sib_zm, r.sib_manu ? r.sib_manu : "-", s ? s->model : "-");
+        check(false, "id lands on the z2m model's definition");
+    }
+}
+constexpr std::initializer_list<Ex> kExDimmablePlug = {{"state", SS}, {"brightness", SS}, {"effect", W}};
+
+// Batch A: eWeLink, Heiman, IKEA, Immax, JAVIS, Lincukoo, Lonsonho, Moes, Müller Licht, Namron, NEO, ORVIBO,
+// Philips, RTX, Siterwell, Skydance, Slacky-DIY, Trust, AduroSmart, YSRSAI (+ the rows of other vendors whose
+// ids sit in these registries).
+const Lands kLandsT3a[] = {
+    {"CK-BL702-ROUTER-01(7018)", nullptr, "TS0207", "_TZ3000_hgm6k8ku"},  // CK-BL702-ROUTER-01(7018)
+    {"HS807Z", nullptr, "TS0207", "_TZ3000_hgm6k8ku"},  // CK-BL702-ROUTER-01(7018)
+    {"TS0601", "_TZE28C1000000_gt5al3bl", "TS0601", "_TZE284_gt5al3bl"},  // = GL-SPI-206P
+    {"CO_V15", nullptr, "TS0212", "_TYZB01_wpmo3ja3"},  // HS1CA-M
+    {"CO_YDLV10", nullptr, "TS0212", "_TYZB01_wpmo3ja3"},  // HS1CA-M
+    {"CO_V16", nullptr, "TS0212", "_TYZB01_wpmo3ja3"},  // HS1CA-M
+    {"1ccaa94c49a84abaa9e38687913947ba", nullptr, "TS0212", "_TYZB01_wpmo3ja3"},  // HS1CA-M
+    {"CO_CTPG", nullptr, "TS0212", "_TYZB01_wpmo3ja3"},  // HS1CA-M
+    {"WarningDevice", nullptr, "TS0216", "_TYZB01_8scntis1"},  // HS2WD-E
+    {"WarningDevice-EF-3.0", nullptr, "TS0216", "_TYZB01_8scntis1"},  // HS2WD-E
+    {"TRADFRI bulb E27 WS?opal 980lm", nullptr, "TRADFRI bulb E27 WS opal 980lm", nullptr},  // LED1545G12
+    {"TRADFRI bulb E27 WS?clear 950lm", nullptr, "TRADFRI bulb E27 WS clear 950lm", nullptr},  // LED1546G12
+    {"?TRADFRI bulb GU10 WW 345lm", nullptr, "TRADFRI bulb GU10 WW 345lm", nullptr},  // = LED2104R3
+    {"\\u001TRADFRI bulb GU10 WW 345lm", nullptr, "TRADFRI bulb GU10 WW 345lm", nullptr},  // = LED2104R3
+    {"?TRADFRI bulb GU10 WW 345lm8", nullptr, "TRADFRI bulb GU10 WW 345lm", nullptr},  // = LED2104R3
+    {"losfena", nullptr, "TS0601", "_TZE200_wlosfena"},  // 07703L
+    {"TS0601", "_TZE28C1000000_v5xjyphj", "TS0601", "_TZE200_vrjkcam9"},  // = PF-PM02D-TYZ
+    {"JAVISSENSOR", nullptr, "TS0601", "_TZE200_lgstepha"},  // JS-MC-SENSOR-ZB
+    {"JZ-ZB-005", nullptr, "TS011F", "_TZ3000_air9m6af"},  // = WP33-EU/WP34-EU
+    {"E220-KR5N0Z0-HA", nullptr, "TS011F", "_TZ3000_air9m6af"},  // = WP33-EU/WP34-EU
+    {"TS0601", "_TZE2841000000_ajhu0zqb", "TS0601", "_TZE284_ajhu0zqb"},  // = SZW08
+    {"TS0601", "_TZE28C1000000_lw5ny7tp", "TS0601", "_TZE204_lw5ny7tp"},  // = SZLR08
+    {"TS0601", "_TZE2841000000_9ovska9w", "TS0601", "_TZE284_9ovska9w"},  // = SZLM04U
+    {"TS0601", "_TZE2841000000_bquwrqh1", "TS0601", "_TZE284_bquwrqh1"},  // = SZLM04U
+    {"TS0601", "_TZE28C1000000_sndkanfr", "TS0601", "_TZE284_sndkanfr"},  // = SZLMR10
+    {"TS0601", "_TZE28C1000000_bjf8qum1", "TS0601", "_TZE204_bjf8qum1"},  // = SZLMR10
+    {"TS0601", "_TZE284_pislt0wa", "TS0601", "_TZE284_gw05grph"},  // CZF02
+    {"TS0601", "_TZE2841000000_gw05grph", "TS0601", "_TZE284_gw05grph"},  // = CZF02
+    {"TS0601", "_TZE2841000000_chcnj5st", "TS0601", "_TZE284_chcnj5st"},  // = CZF02
+    {"TS0601", "_TZE2841000000_pislt0wa", "TS0601", "_TZE284_gw05grph"},  // CZF02
+    {"TS0601", "_TZE2841000000_rs62zxk8", "TS0601", "_TZE284_rs62zxk8"},  // = SZT04
+    {"TS0601", "_TZE2841000000_4dosadbh", "TS0601", "_TZE284_4dosadbh"},  // = SZT04
+    {"TS0601", "_TZE2841000000_mpzuabwk", "TS0601", "_TZE284_mpzuabwk"},  // = SZT04
+    {"TS0601", "_TZE28C1000000_khoqss0a", "TS0601", "_TZE204_khoqss0a"},  // = SZR07
+    {"TS0601", "_TZE28C1000000_b8vxct9l", "TS0601", "_TZE204_b8vxct9l"},  // = SZLR08T
+    {"TS0601", "_TZE2841000000_vbgmewta", "TS0601", "_TZE284_vbgmewta"},  // = W04-Z10T
+    {"TS0601", "_TZE2841000000_iunyuzwe", "TS0601", "_TZE284_iunyuzwe"},  // = W04-Z10T
+    {"TS0601", "_TZE284_7trh4ihp", "TS0601", "_TZE284_aghfucwi"},  // TS0601_vibration_alarm_sensor
+    {"TS0601", "_TZE2841000000_aghfucwi", "TS0601", "_TZE284_aghfucwi"},  // = TS0601_vibration_alarm_sensor
+    {"TS0601", "_TZE2841000000_2qx7sivb", "TS0601", "_TZE284_2qx7sivb"},  // = TS0601_vibration_alarm_sensor
+    {"TS0601", "_TZE2841000000_8sejxcue", "TS0601", "_TZE284_8sejxcue"},  // = TS0601_vibration_alarm_sensor
+    {"TS0601", "_TZE2841000000_7trh4ihp", "TS0601", "_TZE284_aghfucwi"},  // TS0601_vibration_alarm_sensor
+    {"TS0601", "_TZE2841000000_hqys6frs", "TS0601", "_TZE284_hqys6frs"},  // = R12LM-Z10T
+    {"TS0601", "_TZE28C1000000_hyt4iucb", "TS0601", "_TZE204_hyt4iucb"},  // = E02C-Z10T
+    {"TS0601", "_TZE28C1000000_isvlaage", "TS0601", "_TZE204_isvlaage"},  // = EZC04
+    {"TS0601", "_TZE28C1000000_fpwtjlfh", "TS0601", "_TZE204_fpwtjlfh"},  // = EZCP04
+    {"TS0601", "_TZE28C1000000_ra9zfiwr", "TS0601", "_TZE204_ra9zfiwr"},  // = E04CF-Z10T
+    {"TS0601", "_TZE28C1000000_l4daccga", "TS0601", "_TZE204_l4daccga"},  // = A08-Z10T
+    {"TS0601", "_TZE2841000000_zzm83zpz", "TS0601", "_TZE284_zzm83zpz"},  // = R12LM-Z11T
+    {"ZB-RGBCW", nullptr, "ZB-CL01", "eWeLight"},  // ZB-RGBCW
+    {"lumi.sensor_86sw2.es1", nullptr, "lumi.sensor_86sw2", nullptr},  // = WXKG02LM_rev1
+    {"TS0601", "_TZE28C1000000_goecjd1t", "TS0601", "_TZE204_goecjd1t"},  // = ZWPM16
+    {"TS0601", "_TZE28C1000000_jtbgusdc", "TS0601", "_TZE204_o9gyszw2"},  // = ZDMS16-2
+    {"TS0601", "_TZE204_aaeaifez", "TS0601", "_TZE284_aaeaifez"},  // ZWT100
+    {"TS0601", "_TZE28C1000000_aaeaifez", "TS0601", "_TZE284_aaeaifez"},  // = ZWT100
+    {"Mill Wi-Fi Panel Heater Gen4", nullptr, "Panel gen4", nullptr},  // = Mill-gen-4
+    {"Mill International", nullptr, "Mill InternationalThrea", nullptr},  // = MFTWIFI
+    {"TS0601", "_TZE200_vawy74yh", "TS0601", "_TZE204_vawy74yh"},  // ZSS-HM-SSD01
+    {"TS0601", "_TZE28C1000000_2fnssffc", "TS0601", "_TZE284_2fnssffc"},  // = ZM6LT1
+    {"switch01", "MLI", "tint Smart Switch", "MLI"},  // = 404021
+    {"tint-Remote-white", nullptr, "Remote Control", "MLI"},  // 404022/404049C
+    {"4566700", nullptr, "4512782", nullptr},  // 4566700
+    {"4566701", nullptr, "4512782", nullptr},  // 4566700
+    {"0yu2xgi", nullptr, "TS0601", "_TZE200_d0yu2xgi"},  // NAS-AB02B0
+    {"1blo2bj", nullptr, "TS0601", "_TZE204_t1blo2bj"},  // NAS-AB02B2
+    {"lrfgpny", nullptr, "TS0601", "_TZE204_t1blo2bj"},  // NAS-AB02B2
+    {"q76rtoa9", nullptr, "TS0601", "_TZE204_t1blo2bj"},  // NAS-AB02B2
+    {"TS0601", "_TZE2841000000_nlrfgpny", "TS0601", "_TZE284_nlrfgpny"},  // = NAS-AB06B2
+    {"TS0601", "_TZE204_4fblxpma", "TS0601", "_TZE204_rzrrjkz2"},  // NAS-WV03B
+    {"TS0601", "_TZE284_4fblxpma", "TS0601", "_TZE204_rzrrjkz2"},  // NAS-WV03B
+    {"TS0601", "_TZE28C1000000_1youk3hj", "TS0601", "_TZE284_1youk3hj"},  // = NAS-PS10B2
+    {"TS0601", "_TZE2841000000_sonkaxrd", "TS0601", "_TZE284_sonkaxrd"},  // = E12
+    {"TS0601", "_TZE2841000000_n4ttsck2", "TS0601", "_TZE284_n4ttsck2"},  // = 288WZ
+    {"f58591161f344ccea242688a6de7d25d", nullptr, "f3be30b8c43c44da85aac622e5b56111", nullptr},  // T40W3Z_v2
+    {"7099930PH", nullptr, "LLC006", nullptr},  // 7099930PH
+    {"TS0601", "_TZE284_qtnjuoae", "TS0601", "_TZE200_akjefhj5"},  // ZVG1
+    {"TS0601", "_TZE204_qtnjuoae", "TS0601", "_TZE200_akjefhj5"},  // ZVG1
+    {"ivfvd7h", nullptr, "TS0601", "_TZE200_zivfvd7h"},  // GS361A-H04
+    {"eaxp72v", nullptr, "TS0601", "_TZE200_zivfvd7h"},  // GS361A-H04
+    {"kfvq6avy", nullptr, "TS0601", "_TZE200_zivfvd7h"},  // GS361A-H04
+    {"fvq6avy", nullptr, "TS0601", "_TZE200_zivfvd7h"},  // GS361A-H04
+    {"zk78ptr", nullptr, "TS0601", "_TZE200_zivfvd7h"},  // GS361A-H04
+    {"4yfvweb", nullptr, "TS0601", "_TZE200_zivfvd7h"},  // GS361A-H04
+    {"TS0601", "_TZE204_zhiqbr7l", "TS0601", "_TZE200_mde0utnv"},  // WZ5_rgbcct
+    {"TSM1-SlD", nullptr, "TSM1-0025-SlD", nullptr},  // TSM1-SlD
+    {"VMS_ADUROLIGHT", "Trust International B.V.", "VMS_ADUROLIGHT", "Trust International B.V."},  // = ZPIR-8000
+    {"CSW_ADUROLIGHT", "Trust International B.V.", "CSW_ADUROLIGHT", "Trust International B.V."},  // = ZCTS-808
+    {"TS0601", "_TZE28C1000000_6fk3gewc", "TS0601", "_TZE204_6fk3gewc"},  // = PCI E
+    {"ONOFF_METER_RELAY", "ERIA", "ONOFF_METER_RELAY", "AduroSmart ERIA"},  // 83839
+    {"ONOFF_METER_RELAY", "AduroSmart Eria", "ONOFF_METER_RELAY", "AduroSmart ERIA"},  // 83839
+    {"ZB-CL03", nullptr, "ZB-CL01", "YSRSAI"},  // YSR-MINI-01_rgbcct
+    {"FB56-ZCW20FB1.2", nullptr, "ZB-CL01", "YSRSAI"},  // YSR-MINI-01_rgbcct
+    {"TS0601", "_TZE28C1000000_e4pf6l87", "TS0601", "_TZE284_e4pf6l87"},  // = ZMS-206EU-3
+    {"TS0601", "_TZE28C1000000_a2teqi5u", "TS0601", "_TZE284_a2teqi5u"},  // = ZMS-208US-2
+    {"TS0601", "_TZE28C1000000_xvywzhmi", "TS0601", "_TZE284_xvywzhmi"},  // = ZMS-208US-3
+    {"TS0601", "_TZE2841000000_3mzb0sdz", "TS0601", "_TZE284_3mzb0sdz"},  // = ZM16B
+    // = z2m lists eWeLi\x01\x00\x10 (the hub keeps "eWeLi?"): ZB-RGBCW, not Kurvia's ZB-CL01.
+    {"ZB-CL01", "eWeLi?", "ZB-CL01", "eWeLight"},
+};
+const Row kRowsT3a[] = {
+    // 81860 (ERIA Dimmable Plug US) ported: BDP3001 / ERIA moves off 81855 (z2m gives 81855 only the
+    // "AduroSmart ERIA" / "AduroSmart Eria" ids).
+    {"BDP3001", "ERIA", "81860", kExDimmablePlug},
+    {"BDP3", "ERIA", "81860", kExDimmablePlug},
+};
+void w5_t3_batch_a() {
+    std::printf("W5-T3 batch A\n");
+    check_lands(kLandsT3a);
+    check_rows(kRowsT3a);
+    check(resolves("BDP3001", "AduroSmart ERIA", "81855"), "81855 keeps its own ids");
+    const PreparedDefinition& plug = def_for("BDP3", "ERIA");
+    check(configure_is(plug, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 300, 1}}),
+          "81860 binds genOnOff and reports onOff {0, 300, 1} (adurosmart.extend.onOffReporting)");
+    check(r_bool(dispatch(plug, 0x0006, 1, Report().u8(0x0000, 0x10, 1).span()), "state", true), "81860 state");
+    check(approx(r_float(dispatch(plug, 0x0008, 1, Report().u8(0x0000, 0x20, 200).span()), "brightness"), 200),
+          "81860 brightness");
+    check(is_cmd(encode(plug, "effect", str("blink")), 0x0003, 0x40, {0x00, 0x00}), "81860 effect = identify blink");
+}
 }  // namespace
 
 int main() {
@@ -2761,6 +2926,8 @@ int main() {
     w5_t2c_valve_status();
     w5_t2c_valve_plans();
     w5_t2c_fix1();
+    // W5-T3: 191 ids of 126 definitions recognised in part.
+    w5_t3_batch_a();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

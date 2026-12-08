@@ -13,7 +13,7 @@ const FzConverter* const kFz_TSM1_SlD[] = {
 const TzConverter* const kTz_TSM1_SlD[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_TSM1_SlD[] = { "TSM1-0025-SlD" };
+constexpr const char* kModels_TSM1_SlD[] = { "TSM1-0025-SlD", "TSM1-SlD" };
 
 }  // namespace
 

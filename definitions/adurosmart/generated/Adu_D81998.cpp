@@ -12,7 +12,7 @@ namespace zhc::devices::adurosmart {
 namespace {
 
 constexpr const char* kModels_D81998[] = { "ONOFF_METER_RELAY" };
-constexpr const char* kMfgNames_D81998[] = { "AduroSmart ERIA" };
+constexpr const char* kMfgNames_D81998[] = { "AduroSmart ERIA", "ERIA", "AduroSmart Eria" };
 
 }  // namespace
 

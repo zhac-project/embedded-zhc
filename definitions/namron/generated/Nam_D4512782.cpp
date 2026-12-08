@@ -16,7 +16,7 @@ const TzConverter* const kTz_D4512782[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_D4512782[] = { "4512782", "4512781" };
+constexpr const char* kModels_D4512782[] = { "4512782", "4512781", "4566700", "4566701" };
 
 }  // namespace
 

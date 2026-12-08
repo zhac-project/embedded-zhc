@@ -13,7 +13,7 @@ namespace zhc::devices::skydance {
 namespace {
 
 constexpr const char* kModels_WZ5_rgbcct[] = { "TS0601" };
-constexpr const char* kManus_WZ5_rgbcct[]  = { "_TZE200_mde0utnv", "_TZE200_aa9awrng" };
+constexpr const char* kManus_WZ5_rgbcct[]  = { "_TZE200_mde0utnv", "_TZE200_aa9awrng", "_TZE204_zhiqbr7l" };
 
 constexpr Expose kExp_WZ5_rgbcct[] = {
     {"state",            ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},

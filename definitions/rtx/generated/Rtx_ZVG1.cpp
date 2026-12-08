@@ -72,7 +72,7 @@ const TzConverter* const kTz_ZVG1[] = {
 constexpr const char* kModels_ZVG1[] = { "TS0601" };
 constexpr const char* kManus_ZVG1[] = {
     "_TZE200_akjefhj5", "_TZE200_2wg5qrjy",
-    "_TZE200_81isopgh", "_TZE284_xuflgcnz",
+    "_TZE200_81isopgh", "_TZE284_xuflgcnz", "_TZE284_qtnjuoae", "_TZE204_qtnjuoae",
 };
 }  // namespace
 
