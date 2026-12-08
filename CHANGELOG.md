@@ -35,13 +35,25 @@ across the ZHAC platform.
   Water level meter (alarm thresholds, battery), Pushok POK002/POK007 max_moisture, SlackyDiy CO2 sensors R01 / R02
   (co2, formaldehyde, voc) and TS0201-z-SlD (offsets, read interval, temperature / humidity control): z2m's exposes,
   decoders, writers and configure. Exposes z2m does not have (voltage, state, tamper on these models) are gone.
+  Renamed / removed keys (update rules and dashboards): Bacchus Water level meter `min_threshold` / `max_threshold` →
+  `alarm_min_threshold` / `alarm_max_threshold`, `pump_relay` removed; Pushok POK002_POK007 `soil_moisture_max` →
+  `max_moisture`. Reconfigure to get z2m's reporting; TP1 Z and TS0201-z-SlD also need a re-interview if their
+  configure fails (it reads on every endpoint the device lists). Fix round 1: Bacchus `tank_height` goes out as z2m
+  rounds it (whole tenths of a cm).
 
 - **EFEKTA sensors: every z2m setting and reading** (W6-T5 batch A, 85 definitions). Each EFEKTA / DIYRuZ AirSense
   Reloaded / MODKAM / Netuya / Egony / zFlora definition now carries z2m's exposes, decoders (scale and precision as z2m,
   pressure in psi too), writers (lux_factor and the other float32 settings included) and configure (binds, reporting,
   reads). Two-sensor models (TH_DUO, PST_DUO, T2_v3, TH_Combo, T8_POW) publish per-probe keys (`temperature_1`,
   `pressure_2`, …) as z2m — rules on the old bare keys need updating. Formaldehyde (0x042B) and ozone (0x0415) reports
-  now decode.
+  now decode. Renamed / removed keys (update rules and dashboards): PST_DUO* `overheating` → `overheating_1` /
+  `overheating_2`; `voltage` removed on 25 EFEKTA definitions; `state` / `battery` / `voltage` removed on the 9 AQ / CO2
+  monitors (AQ_Smart_Monitor, Air_Quality_Station, CO2_Smart_Monitor, Pixel_Open_Air / II, Smart_AQ_Box_R3, iAQ, iAQ3,
+  iAQ_S_II / III); `tx_radio_power` removed on TH_Combo and TH_DUO_Max — all as z2m. The new reporting and reads apply
+  after a reconfigure; EFEKTA_iAQ / iAQ3 / iAQ_S_II need a re-interview first if their configure fails (it reads on
+  every endpoint the device lists). Fix round 1: MODKAM_Flower `tx_radio_power` -4 dBm decodes (was dropped);
+  EFEKTA_PST_V1 `reading_interval` above 127 s is refused (one signed byte on the wire, as z2m) instead of sending a
+  wrapped value.
 
 - **Device settings: child lock, calibration, LED / occupancy, switch type** (W6-T4b batches A–B). z2m's
   single-attribute settings with their writers and decoders, frames from z2m's own converters: child lock on Namron
@@ -59,8 +71,10 @@ across the ZHAC platform.
   display LED decodes the code-less frames Sinope sends; floor sensor calibration refuses values outside z2m's range
   instead of wrapping. The Aqara curtain `automatic_calibration` added in batch A is withdrawn: alone it only erased the
   curtain's end positions (z2m runs a multi-step procedure). External switch type, Legrand / BTicino LED settings and
-  the TS110E / QADZ1 switch type use the library's shared converters; the Legrand LED settings report "ON" / "OFF" as
-  the rest of the family.
+  the TS110E / QADZ1 switch type use the library's shared converters.
+  Fix round 2: Legrand / BTicino `led_in_dark` / `led_if_on` (all 11 models with the setting, 067772 / 067776A / WNP10
+  included) publish true / false like every other binary, so the hub page toggle, Home Assistant switch and rules
+  read them right; writes still take true / false and z2m's "ON" / "OFF".
 
 - **Sirens, thermostats, locks: W6-T4 fixes** (fix round 1). Squawk goes out as ssIasWd command 0x01 (was 0x02,
   which sirens rejected: arm / disarm chirps on Bitron AV2010/29A, Climax SRAC-23B-ZBSR, Develco SIRZB-110 / 111,

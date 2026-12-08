@@ -8,6 +8,7 @@
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_generic/zcl_extend.hpp"   // precision_round
 
 #include <algorithm>
 #include <charconv>
@@ -4330,16 +4331,18 @@ std::size_t zcl_type_len(std::uint8_t t) {
     }
 }
 
-// A single-float attribute (0x39) takes the number itself, times the spec's
-// multiplier, as its IEEE 754 bits (z2m writes the value as given); anything
-// that is not a finite number is refused.
+// A single-float attribute (0x39) takes the number itself as its IEEE 754 bits
+// (z2m writes the value as given); with a multiplier, the number times it
+// rounded half up (z2m m.numeric `scale`: Math.round(value * scale), Bacchus
+// tank_height). Anything that is not a finite number is refused.
 bool zcl_coerce_float(const Value& in, const ZclWriteSpec& s, std::uint32_t& out) {
     double d = 0.0;
     if (in.type == ValueType::Float)     d = static_cast<double>(in.f);
     else if (in.type == ValueType::Int)  d = static_cast<double>(in.i);
     else if (in.type == ValueType::Uint) d = static_cast<double>(in.u);
     else return false;
-    const float f = static_cast<float>(d * static_cast<double>(s.multiplier));
+    if (s.multiplier != 1) d = precision_round(d * static_cast<double>(s.multiplier), 0);
+    const float f = static_cast<float>(d);
     if (!std::isfinite(f)) return false;
     std::memcpy(&out, &f, sizeof(out));
     return true;
@@ -4526,9 +4529,14 @@ bool fz_zcl_attr_map(const DecodedMessage& msg,
             else if (v->type == ValueType::Int)  raw = v->i;
             else if (v->type == ValueType::Bool) raw = v->b ? 1 : 0;
             else continue;
+            // A signed attribute's lookup holds a negative value as its uint32 bit pattern (MODKAM "-4dbm" =
+            // 0xFFFFFFFC), so a signed raw compares against the value read back as int32.
             const char* label = nullptr;
             for (std::uint8_t k = 0; k < r.lookup_count; ++k) {
-                if (static_cast<std::int64_t>(r.lookup[k].value) == raw) { label = r.lookup[k].label; break; }
+                const std::int64_t want = v->type == ValueType::Int
+                    ? static_cast<std::int64_t>(static_cast<std::int32_t>(r.lookup[k].value))
+                    : static_cast<std::int64_t>(r.lookup[k].value);
+                if (want == raw) { label = r.lookup[k].label; break; }
             }
             if (!label) continue;
             Value o{}; o.type = ValueType::StringRef; o.str = label;
@@ -4556,8 +4564,7 @@ bool fz_zcl_attr_map(const DecodedMessage& msg,
                 o.f = static_cast<float>(f) / static_cast<float>(r.divisor);   // as before precision existed
             } else {   // z2m: value / scale, then precisionRound = Math.round(v * 10^p) / 10^p
                 if (r.divisor > 1) f /= r.divisor;
-                const double k = std::pow(10.0, r.precision);
-                o.f = static_cast<float>(std::floor(f * k + 0.5) / k);
+                o.f = static_cast<float>(precision_round(f, r.precision));
             }
             any |= out.put(r.key, o);
             continue;

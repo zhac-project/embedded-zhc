@@ -2163,8 +2163,8 @@ void w3_h4_wnrr15() {
         check(r_float(r, "power") == 100.0f, "WNRR15 activePower still -> power 100 next to power_apparent"); }
     check(r_str(dispatch(d, 0x0006, 1, Report().u8(0x4003, 0x30, 0xFF).span()), "power_on_behavior", "previous"),
           "WNRR15 startUpOnOff 0xFF -> power_on_behavior previous (fz.power_on_behavior)");
-    check(r_str(dispatch(d, 0xFC01, 1, Report(0x1021).u8(0x0001, 0x10, 1).span()), "led_in_dark", "ON"),
-          "WNRR15 0xFC01 ledInDark 1 -> led_in_dark ON (fzLegrand.cluster_fc01)");
+    check(r_bool(dispatch(d, 0xFC01, 1, Report(0x1021).u8(0x0001, 0x10, 1).span()), "led_in_dark", true),
+          "WNRR15 0xFC01 ledInDark 1 -> led_in_dark true (fzLegrand.cluster_fc01; ZHAC Binary = Bool)");
     check(is_write(encode(d, "power_on_behavior", str("toggle")), 0x0006, 0x4003, 0x30, 2),
           "WNRR15 power_on_behavior toggle -> genOnOff 0x4003 enum8 2 (tz.power_on_behavior)");
     check(is_write(encode(d, "led_if_on", str("ON")), 0xFC01, 0x0002, 0x10, 1, 0x1021),

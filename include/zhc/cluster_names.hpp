@@ -252,8 +252,8 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0x0017, "manuSpecificOrvibo"},
     {0x0080, "aqaraFp400Sensitivity"},             // Aqara FP400 (no manufacturer code)
     {0x0415, "sprutLeakController"},               // Sprut.device Neptun.Smart (z2m teploluxe.ts custom
-    {0x0416, "sprutLeakLine"},                     //   clusters, code 0x6666; herdsman's msOzone /
-    {0x6600, "sprutDevice"},                       //   msSulfurDioxide ids, unlabelled here)
+    {0x0416, "sprutLeakLine"},                     //   clusters, code 0x6666, on herdsman's msOzone /
+    {0x6600, "sprutDevice"},                       //   msSulfurDioxide ids; 0x0415 also msOzone below)
     {0x0415, "msOzone"},                           // herdsman msOzone (EFEKTA Air Quality Station 2o)
     {0x001B, "haApplianceControl"},                // Futurehome Charge (code 0x133D attributes)
     {0xE003, "repenicPrivateE003"},

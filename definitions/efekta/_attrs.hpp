@@ -1052,7 +1052,7 @@ inline constexpr ZclAttrRow kFz_TemperatureMeasurement_1726f2_rows[] = {
 inline constexpr ZclAttrMap kFz_TemperatureMeasurement_1726f2_map{ kFz_TemperatureMeasurement_1726f2_rows, sizeof(kFz_TemperatureMeasurement_1726f2_rows) / sizeof(kFz_TemperatureMeasurement_1726f2_rows[0]) };
 inline constexpr FzConverter kFz_TemperatureMeasurement_1726f2 = zcl_attr_fz("msTemperatureMeasurement", &kFz_TemperatureMeasurement_1726f2_map);
 inline constexpr ZclWriteSpec kTz_reading_interval_d56460_spec{ "reading_interval", 0x0201, 0x28, 0x0000, nullptr, 0, 0, 1, 0, 0 };
-inline constexpr TzConverter kTz_reading_interval_d56460 = zcl_write_tz("genPowerCfg", 0x0001, &kTz_reading_interval_d56460_spec);
+inline constexpr TzConverter kTz_reading_interval_d56460 = type_range_write_tz("genPowerCfg", 0x0001, &kTz_reading_interval_d56460_spec);   // INT8 under a 10..300 expose: refused outside -128..127 as herdsman
 inline constexpr ZclAttrRow kFz_pm25Measurement_abc328_rows[] = {
     { 0x0601, "pm1", 1, nullptr, 0, 0, 1 },
     { 0x0000, "pm25", 1, nullptr, 0, 0, 1 },

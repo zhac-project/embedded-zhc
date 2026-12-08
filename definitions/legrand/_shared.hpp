@@ -32,8 +32,8 @@ constexpr std::uint16_t kMfgLegrand = 0x1021;
 // ── fz_legrand_cluster_fc01 ──────────────────────────────────────────
 //
 // Decode `manuSpecificLegrandDevices` (0xFC01) attribute reports.
-// Emits `led_in_dark` and `led_if_on` as canonical "ON"/"OFF" strings
-// to match z2m's `fzLegrand.cluster_fc01` output shape. `deviceMode`
+// Emits `led_in_dark` and `led_if_on` as Bool (ZHAC's Binary value type;
+// z2m's `fzLegrand.cluster_fc01` publishes the words "ON"/"OFF"). `deviceMode`
 // is intentionally not decoded here because z2m uses a separate
 // per-device converter to coerce the DATA16 into named labels.
 //

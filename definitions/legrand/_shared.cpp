@@ -30,7 +30,9 @@ using ::zhc::type_bit;
 //
 // Payload shape matches the generic ZCL fz path: attribute IDs are
 // the decimal-string keys of `msg.payload`. We decode 0x0001 and
-// 0x0002 — both BOOLEAN — and emit them as "ON"/"OFF" strings.
+// 0x0002 — both BOOLEAN — and emit them as Bool: ZHAC's value type for a
+// Binary expose (the SPA toggle, ha_bridge state_on/off and rules read a
+// bool); z2m's "ON"/"OFF" words are its presentation of the same binary.
 
 bool fz_cluster_fc01(const DecodedMessage& msg,
                       const FzConverter&,
@@ -39,24 +41,21 @@ bool fz_cluster_fc01(const DecodedMessage& msg,
                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool emitted = false;
 
-    auto emit_bool_as_onoff = [&](const char* dec_attr,
-                                   const char* out_key) {
+    auto emit_bool = [&](const char* dec_attr, const char* out_key) {
         const Value* v = msg.payload.find(dec_attr);
         if (!v) return;
-        bool on = false;
-        if (v->type == ValueType::Bool)      on = v->b;
-        else if (v->type == ValueType::Uint) on = v->u != 0;
-        else if (v->type == ValueType::Int)  on = v->i != 0;
+        Value b{};
+        b.type = ValueType::Bool;
+        if (v->type == ValueType::Bool)      b.b = v->b;
+        else if (v->type == ValueType::Uint) b.b = v->u != 0;
+        else if (v->type == ValueType::Int)  b.b = v->i != 0;
         else return;
-        Value s{};
-        s.type = ValueType::StringRef;
-        s.str  = on ? "ON" : "OFF";
-        out.put(out_key, s);
+        out.put(out_key, b);
         emitted = true;
     };
 
-    emit_bool_as_onoff("1", "led_in_dark");  // attr 0x0001
-    emit_bool_as_onoff("2", "led_if_on");    // attr 0x0002
+    emit_bool("1", "led_in_dark");  // attr 0x0001
+    emit_bool("2", "led_if_on");    // attr 0x0002
     return emitted;
 }
 

@@ -4,7 +4,8 @@
 
 // Helpers for definitions written from z2m modernExtend extends (m.numeric / m.binary / m.enumLookup), W6-T5:
 // an endpoint-bound decoder (z2m endpointNames), a decoder for a scale that is not a whole number, and a float32
-// write rounded to z2m's precision first. Used by the vendors' generated _attrs.hpp.
+// write rounded to z2m's precision first, and an integer write refused outside its wire type. Used by the vendors'
+// generated _attrs.hpp.
 #include <cmath>
 #include <cstdio>
 #include <span>
@@ -88,6 +89,36 @@ constexpr TzConverter precision_write_tz(const char* cluster, std::uint16_t clus
     TzConverter c = zcl_write_tz(cluster, cluster_id, &p->spec);
     c.fn = tz_precision_write;
     c.user_config = p;
+    return c;
+}
+
+// z2m m.numeric on an integer attribute whose expose range is wider than the wire type (EFEKTA_PST_V1
+// reading_interval: INT8, 10..300): herdsman's writeInt8 / writeUInt8 … throws outside the type, so the write is
+// refused here instead of wrapping (200 -> 0xC8 = -56). The number is rounded as tz_zcl_write_attr rounds it.
+inline bool tz_type_range_write(std::string_view key, const Value& input, const TzConverter& self,
+                                const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
+                                std::size_t& out_size) {
+    out_size = 0;
+    const auto* s = static_cast<const ZclWriteSpec*>(self.user_config);
+    double d = 0.0;
+    if (input.type == ValueType::Float)     d = input.f;
+    else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);
+    else if (input.type == ValueType::Uint) d = static_cast<double>(input.u);
+    else return tz_zcl_write_attr(key, input, self, def, ctx, out_frame, out_size);
+    d = std::round(d * s->multiplier);
+    const std::uint8_t t = s->attr_type;
+    double lo = 0.0, hi = 0.0;
+    if (t >= 0x20 && t <= 0x23)      hi = std::ldexp(1.0, 8 * (t - 0x1F)) - 1;                     // uint8..32
+    else if (t >= 0x28 && t <= 0x2B) { hi = std::ldexp(1.0, 8 * (t - 0x27) - 1) - 1; lo = -hi - 1; }   // int8..32
+    else if (t == 0x30)              hi = 255;
+    else if (t == 0x31)              hi = 65535;
+    else return tz_zcl_write_attr(key, input, self, def, ctx, out_frame, out_size);
+    if (!(d >= lo && d <= hi)) return false;
+    return tz_zcl_write_attr(key, input, self, def, ctx, out_frame, out_size);
+}
+constexpr TzConverter type_range_write_tz(const char* cluster, std::uint16_t cluster_id, const ZclWriteSpec* spec) {
+    TzConverter c = zcl_write_tz(cluster, cluster_id, spec);
+    c.fn = tz_type_range_write;
     return c;
 }
 
