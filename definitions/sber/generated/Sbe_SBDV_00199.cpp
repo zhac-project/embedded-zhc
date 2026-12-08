@@ -175,7 +175,10 @@ constexpr Expose kExp[] = {
     {"relay_switches_count_1", ExposeType::Numeric, Access::State, nullptr, "(telemetry) Total toggle count of relay 1", nullptr, 0, ExposeCategory::Diagnostic},
     {"relay_switches_count_2", ExposeType::Numeric, Access::State, nullptr, "(telemetry) Total toggle count of relay 2", nullptr, 0, ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0012}, {2, 0x0006}, {2, 0x0012}, {1, 0xFCCF}, {1, 0x0B05} };
+constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0012}, {2, 0x0006}, {2, 0x0012}, {1, 0xFCCF}, {1, 0x0B05},
+    // Cover mode (endpoint 3): z2m binds these after a genBasic deviceEnabled read; the hub cannot branch on
+    // the read, so they stay unconditionally (as before W6-T6b; harmless in switch mode).
+    {3, 0x0102}, {3, 0xFCCF} };
 constexpr std::uint8_t kRead0[] = { 0x12, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x0D, 0x00 };
 constexpr std::uint8_t kRead2[] = { 0x00, 0x00, 0x03, 0x40 };

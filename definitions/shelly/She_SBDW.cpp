@@ -183,7 +183,7 @@ constexpr ReportingSpec kReports_SBDW_203C[] = {
     {1, 0xFC21, 0x0000, 0x20, 60, 900, 0, kShellyManufacturerCode},
 };
 
-// z2m configure: battery read, the IAS zone type read, the light level (code 0x1490).
+// z2m configure: battery read, the IAS zoneStatus read (0x0002), the light level (code 0x1490).
 constexpr std::uint8_t kReadBat_SBDW_203C[] = { 0x21, 0x00 };
 constexpr std::uint8_t kReadZone_SBDW_203C[] = { 0x02, 0x00 };
 constexpr std::uint8_t kReadLevel_SBDW_203C[] = { 0x00, 0x00 };

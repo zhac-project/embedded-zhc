@@ -312,4 +312,19 @@ extern const FzConverter kFzHeimanIasTest{
     .frame_flags_value = 0, .direction = Direction::ServerToClient, .fn = { .zcl_fn = fz_heiman_ias_test },
     .user_config = nullptr };
 
+// Fix round 1 M-2: z2m's ias_smoke_alarm_1 also reads zoneStatus (0x0002) from attributeReport / readResponse.
+bool fz_heiman_ias_test_attr(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* zs = msg.payload.find("2");
+    if (!zs || zs->type != ValueType::Uint) return false;
+    Value v{}; v.type = ValueType::Bool; v.b = (zs->u & 0x0100) != 0;
+    return out.put("test", v);
+}
+extern const FzConverter kFzHeimanIasTestAttr{
+    .family = FrameFamily::Zcl, .cluster = "ssIasZone",
+    .type_mask = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = Direction::ServerToClient, .fn = { .zcl_fn = fz_heiman_ias_test_attr },
+    .user_config = nullptr };
+
 }  // namespace zhc::heiman

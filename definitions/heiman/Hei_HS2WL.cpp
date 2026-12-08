@@ -30,13 +30,14 @@ constexpr const char* kModels_HS2WL[] = { "WaterSensor2-EF-3.0" };
 
 constexpr Expose kExposes_HS2WL[] = {
     {"water_leak", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected a water leak", nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "Â°C", "Measured temperature value", nullptr, 0},
+    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates if the battery of this device is almost empty", nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
+    {1, 0x0500},   // ssIasZone: kept until the hub's IAS enrolment is HW-verified (W6-T3 I-1 ruling; z2m binds genPowerCfg only)
     {1, 0x0402},
 };
 // z2m's order: the definition's battery reporting, m.temperature's, m.battery's (change 10).

@@ -4078,6 +4078,54 @@ void w6_t6b_lixee() {
           "w6_t6b lixee: ZiPulses unitOfMeasure decode / write (indexOf), energy via fz.metering");
 }
 
+// W6-T6b fix round 1: what the regeneration dropped comes back (C-1 MVR500E-UP cover, C-2 MTV300E-UP brightness,
+// I-2 Sber cover-mode binds, I-3 Heiman IAS binds) + M-1 / M-2 / M-6.
+bool binds_on(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].endpoint == ep && d.bindings[i].cluster_id == cluster) return true;
+    return false;
+}
+void w6_t6b_fix1() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* mvr = named("MVR500E-UP");
+    const PreparedDefinition* mtv = named("MTV300E-UP");
+    if (!mvr || !mtv) { check(false, "w6_t6b fix1: Yokis defs"); return; }
+    const auto pos = encode(*mvr, "position", num(30), ctx);
+    const auto open = encode(*mvr, "state", str("OPEN"), ctx);
+    check(exposes_all(mvr, {{"state", Access::StateSet}, {"position", Access::StateSet}}, "MVR500E-UP") &&
+          pos.r.ok && pos.r.cluster_id == 0x0102 && pos.bytes == std::vector<std::uint8_t>{0x11, 0x00, 0x05, 70} &&
+          open.r.ok && open.bytes == std::vector<std::uint8_t>{0x11, 0x00, 0x00} &&
+          t5_num(dispatch_zcl(*mvr, 0x0102, 1, report(0x0008, 0x20, {20}), ctx), "position", 80),
+          "w6_t6b fix1: MVR500E-UP cover position / state as z2m (C-1)");
+    const auto br = encode(*mtv, "brightness", num(128), ctx);
+    check(exposes_all(mtv, {{"state", Access::StateSet}, {"brightness", Access::StateSet}}, "MTV300E-UP") &&
+          br.r.ok && br.r.cluster_id == 0x0008 && br.bytes.size() >= 4 && br.bytes[2] == 0x04 && br.bytes[3] == 128 &&
+          t5_num(dispatch_zcl(*mtv, 0x0008, 1, report(0x0000, 0x20, {0x40}), ctx), "brightness", 64),
+          "w6_t6b fix1: MTV300E-UP brightness moveToLevelWithOnOff + decode (C-2)");
+    for (const char* m : {"SBDV-00199", "SBDV-00200"}) {
+        const PreparedDefinition* d = named(m);
+        check(d && binds_on(*d, 3, 0x0102) && binds_on(*d, 3, 0xFCCF), "w6_t6b fix1: Sber cover endpoint 3 binds (I-2)");
+    }
+    for (const char* m : {"HS1SA-E", "HS3SA/HS1SA", "HS2SA-EF-3.0", "HS2WL", "HS15A-M"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t6b fix1: %s keeps the ssIasZone bind (I-3)", m);
+        check(d && binds_on(*d, 1, 0x0500), what);
+    }
+    const PreparedDefinition* rc = named("HM1RC-2-E");
+    const Expose* a = rc ? find_expose(*rc, "action") : nullptr;
+    bool day = false;
+    for (std::size_t i = 0; a && i < a->enum_count; ++i) day = day || std::strcmp(a->enum_values[i], "arm_day_zones") == 0;
+    check(day, "w6_t6b fix1: HM1RC-2-E action lists arm_day_zones (M-1)");
+    const PreparedDefinition* sa = named("HS1SA-E");
+    check(sa && r_bool6(dispatch_zcl(*sa, 0x0500, 1, report(0x0002, 0x19, {0x01, 0x01}), ctx), "test", true),
+          "w6_t6b fix1: HS1SA-E test from the zoneStatus attribute report (M-2)");
+    const PreparedDefinition* fan = named("41ECSFWMZ-VW");
+    check(fan && encode(*fan, "fan_state", str("medium"), ctx).bytes ==
+                     std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x00, 0x00, 0x30, 0x02},
+          "w6_t6b fix1: 41ECSFWMZ-VW fan_state takes a mode word (M-6)");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4143,6 +4191,7 @@ int main() {
     w6_t6b_gl_spi_206p();
     w6_t6b_awox_eglo();
     w6_t6b_lixee();
+    w6_t6b_fix1();
     w6_t7a_actions();
     w6_t7a_binary_audit();
     if (g_failures) {

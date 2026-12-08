@@ -27,9 +27,12 @@ constexpr ZclWriteLookup kFanModeRead[] = {
 constexpr ZclWriteLookup kFanModeWrite[] = {
     {"off", 0}, {"low", 1}, {"medium", 2}, {"high", 3}, {"on", 1}, {"auto", 5}, {"smart", 6},
     {"OFF", 0}, {"LOW", 1}, {"MEDIUM", 2}, {"HIGH", 3}, {"ON", 1}, {"AUTO", 5}, {"SMART", 6} };
-// fan_state: ON -> "on" -> low, OFF -> off (the binary publishes / takes Bool too).
+// fan_state: tz.fan_mode takes any mode word under either key (ON -> "on" -> low, OFF -> off, "medium" -> 2); the
+// binary publishes / takes Bool too. ponytail: lower / upper case only; z2m lower-cases any mix ("On").
 constexpr ZclWriteLookup kFanStateWrite[] = {
-    {"ON", 1}, {"OFF", 0}, {"on", 1}, {"off", 0}, {"true", 1}, {"false", 0} };
+    {"ON", 1}, {"OFF", 0}, {"true", 1}, {"false", 0},
+    {"off", 0}, {"low", 1}, {"medium", 2}, {"high", 3}, {"on", 1}, {"auto", 5}, {"smart", 6},
+    {"LOW", 1}, {"MEDIUM", 2}, {"HIGH", 3}, {"AUTO", 5}, {"SMART", 6} };
 constexpr ZclAttrRow kFanRows[] = {
     {0x0000, "fan_mode", 1, kFanModeRead, sizeof(kFanModeRead) / sizeof(kFanModeRead[0])},
     {0x0000, "fan_state", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool},

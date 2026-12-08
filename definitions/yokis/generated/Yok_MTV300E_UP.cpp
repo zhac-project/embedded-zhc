@@ -6,6 +6,7 @@
 // z2m's own fromZigbee (raw sweep), written with the frame z2m's convertSet sends per value; configure = z2m's
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: yokis.ts #MTV300E-UP.
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::yokis {
@@ -161,6 +162,7 @@ constexpr const char* kV_input_mode[] = { "unknown", "push_button", "switch", "r
 constexpr const char* kV_contact_mode[] = { "nc", "no" };
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzBrightness,   // m.light brightness — kept from before W6-T6b
     &kFzA0,
     &kFzA1,
     &kFzA2,
@@ -172,6 +174,7 @@ const FzConverter* const kFz[] = {
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
     &kTzA0,
     &kTzA1,
     &kTzA2,
@@ -225,6 +228,7 @@ const TzConverter* const kTz[] = {
 };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of this light", nullptr, 0, ExposeCategory::State},
+    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Brightness of this light", nullptr, 0, ExposeCategory::State, 0, 254, 0},
     {"prev_state", ExposeType::Binary, Access::State, nullptr, "Indicate the previous state before action", nullptr, 0, ExposeCategory::Diagnostic},
     {"on_timer", ExposeType::Numeric, Access::StateSet, "s", "Define the ON embedded timer duration in seconds. A `0` value will deactivate the timer", nullptr, 0, ExposeCategory::Config, 0, 3600, 1},
     {"enable_pre_on_delay", ExposeType::Binary, Access::StateSet, nullptr, "Enable (`0x01`) / Disable (`0x00`) PreOn delay", nullptr, 0, ExposeCategory::Config},

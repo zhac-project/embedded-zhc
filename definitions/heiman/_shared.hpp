@@ -110,5 +110,6 @@ extern const TzConverter kTzHeimanInitiateTestMode;
 // W6-T6b: z2m fz.ias_smoke_alarm_1's `test` = zoneStatus bit 8 (the zone-status change notification), next to the
 // library's smoke / tamper / battery_low decoder (HS1SA-E, HS3SA / HS1SA, HS2SA-EF-3.0).
 extern const FzConverter kFzHeimanIasTest;
+extern const FzConverter kFzHeimanIasTestAttr;   // the same bit from zoneStatus attribute reports
 
 }  // namespace zhc::heiman

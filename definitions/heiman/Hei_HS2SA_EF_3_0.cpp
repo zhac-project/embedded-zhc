@@ -23,6 +23,7 @@ const FzConverter* const kFz_HS2SA_EF_3_0[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasSmokeAlarm,
     &::zhc::heiman::kFzHeimanIasTest,
+    &::zhc::heiman::kFzHeimanIasTestAttr,
 };
 
 constexpr const char* kModels_HS2SA_EF_3_0[] = { "HS2SA-EF-3.0" };
@@ -39,6 +40,7 @@ constexpr Expose kExposes_HS2SA_EF_3_0[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
+    {1, 0x0500},   // ssIasZone: kept until the hub's IAS enrolment is HW-verified (W6-T3 I-1 ruling; z2m binds genPowerCfg only)
 };
 constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
 constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };

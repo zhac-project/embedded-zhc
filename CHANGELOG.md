@@ -9,6 +9,12 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **W6-T6b fix round 1.** Yokis MVR500E-UP keeps its shutter `state` / `position` and MTV300E-UP its `brightness`
+  (the z2m-parity rewrite had dropped them). Heiman HS1SA-E / HS3SA / HS2SA-EF-3.0 / HS2WL / HS15A-M keep the IAS
+  zone bind; the smoke detectors also report `test` from zone-status reports; HS2WL's temperature unit reads "°C"
+  (was garbled). HM1RC-2-E lists `arm_day_zones` as z2m. Sber SBDV-00199 / 00200 keep the cover-mode binds on endpoint
+  3. Five Tuya pilot-wire thermostats (_TZE204_3regm3h6 family) show "°C" instead of z2m's "  C". Heiman HS2SW2A /
+  HS2SW2A-N: `state` became `state_left` / `state_right` in the rewrite above (rules need the new names).
 - **Yokis TLC1-UP / TLM1-UP / TLM2-UP / TLM4-UP / GALET4-UP remotes publish `action` again** (W6-T7a): button presses
   (on / off / toggle, brightness moves / steps, open / close / stop) were lost in the W6-T6b settings rewrite; restored
   with z2m's values. The multi-button TLM2 / TLM4 / GALET4 add the button number as z2m does (`on_1`, `stop_3`).

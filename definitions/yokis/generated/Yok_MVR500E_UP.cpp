@@ -6,6 +6,7 @@
 // z2m's own fromZigbee (raw sweep), written with the frame z2m's convertSet sends per value; configure = z2m's
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: yokis.ts #MVR500E-UP.
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::yokis {
@@ -60,12 +61,15 @@ constexpr const char* kV_power_failure_mode[] = { "last_state", "off", "on", "bl
 constexpr const char* kV_input_mode[] = { "unknown", "push_button", "switch", "relay", "fp_in" };
 constexpr const char* kV_contact_mode[] = { "nc", "no" };
 const FzConverter* const kFz[] = {
+    &::zhc::generic::kFzCoverPositionTiltZ2m,   // m.windowCovering({controls: ["lift"]}) — kept from before W6-T6b
     &kFzA0,
     &kFzA1,
     &kFzA2,
     &kFzA3,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
     &kTzA0,
     &kTzA1,
     &kTzA2,
@@ -76,7 +80,10 @@ const TzConverter* const kTz[] = {
     &kTzA7,
     &kTzA8,
 };
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state
 constexpr Expose kExp[] = {
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates, sizeof(kCoverStates) / sizeof(kCoverStates[0])},
+    {"position", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100, 0},
     {"power_failure_mode", ExposeType::Enum, Access::StateSet, nullptr, "Define the device behavior after power failure", kV_power_failure_mode, sizeof(kV_power_failure_mode) / sizeof(kV_power_failure_mode[0]), ExposeCategory::Config},
     {"input_mode", ExposeType::Enum, Access::StateSet, nullptr, "Indicate how the input should be handled", kV_input_mode, sizeof(kV_input_mode) / sizeof(kV_input_mode[0]), ExposeCategory::Config},
     {"contact_mode", ExposeType::Enum, Access::StateSet, nullptr, "Indicate the contact nature of the entry", kV_contact_mode, sizeof(kV_contact_mode) / sizeof(kV_contact_mode[0]), ExposeCategory::Config},
