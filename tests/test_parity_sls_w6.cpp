@@ -73,6 +73,7 @@
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/zcl/decoder.hpp"
+#include "zhc/zcl/foundation.hpp"
 #include "test_ctx.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
@@ -2039,19 +2040,11 @@ void w6_t4_fix2() {
     // The 53 remotes whose W6-T4 batch F `action` expose was reverted in fix round 1 (no decoder behind it) stay
     // without one until W6-T7 wires their decoders.
     const char* const reverted[] = {
-        "83633204",
+        // W6-T7a: the other 48 decode action now (w6_t7a_actions checks them); left: Green Power (no hub sink)
+        // and BHI-US (needs the confirmButtonPressed answer).
         "BHI-US",
         "600087L",
-        "SE21",
         "8718696743133",
-        "E8332RWMZB",
-        "E8334RWMZB",
-        "SW2500ZB",
-        // W6-T7a: models with a real decoder now leave this list (w6_t7a_actions checks them).
-        // W6-T6b: 3RSB01085Z / 3RSB22BZ decode action now (genMultistateInput from z2m's run): off this list.
-        "TLSR82xx_2btn_remote",
-        "ZG-101K",
-        "ZM-RM02"
     };
     for (const char* m : reverted) {
         const PreparedDefinition* d = named(m);
@@ -3895,7 +3888,21 @@ void w6_t7a_actions() {
                       f.zcl.size() > 2 ? f.zcl[(f.zcl[0] & 0x04) ? 4 : 2] : 0, f.want);
         if (!d) { check(false, what); continue; }
         RuntimeContext& ctx = test_ctx();
-        const auto r = dispatch_zcl(*d, f.cluster, f.ep, f.zcl, ctx);
+        DispatchResult r{};
+        if (f.cluster == 0xEF00) {   // a Tuya DP frame: the records after the 2-byte sequence, as the hub parses them
+            InboundApsFrame raw{};
+            raw.cluster_id = f.cluster; raw.src_endpoint = f.ep; raw.dst_endpoint = 1;
+            raw.data = std::span<const std::uint8_t>(f.zcl.data(), f.zcl.size());
+            DecodedMessage msg{};
+            check(decode_frame(raw, {}, msg) && msg.family == FrameFamily::TuyaDp, "w6_t7a: Tuya frame decodes");
+            TuyaDpRecord recs[16];
+            std::size_t n = 0;
+            if (msg.raw_body.size() >= 2)
+                parse_tuya_dp_stream(msg.raw_body.subspan(2), std::span<TuyaDpRecord>(recs, 16), n);
+            r = dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(recs, n), *d, raw, ctx);
+        } else {
+            r = dispatch_zcl(*d, f.cluster, f.ep, f.zcl, ctx);
+        }
         const bool ok = r_str(r, "action", f.want);
         check(ok, what);
     }

@@ -45,6 +45,11 @@ across the ZHAC platform.
 - **Candeo C-ZB-SR5BR rotary remote and C-ZB-RD1Pv2-DIM knob publish `action` as z2m** (W6-T7a): button_<n>_click …,
   started / continued / stopped_rotating_<left|right>; double_pressed / held / released / pressed. One action per
   frame: a fast multi-click ring frame publishes its first word only.
+- **More remotes publish `action` as z2m** (W6-T7a): ADEO 83633204 (single / double / hold), Orvibo SE21 (off /
+  single / double / hold), Schneider Wiser AvatarOn E8332RWMZB / E8334RWMZB (`scene_<n>`, as z2m publishes them),
+  Sinope SW2500ZB (up / down × single / double / hold), Tuya TLSR82xx 2-button (`on_1` …), Tuya ZG-101K (single /
+  double / hold / rotate + dimming commands, plus `operation_mode`) and Zemismart ZM-RM02 (`button_<n>_<single|double|
+  hold>`, battery). The remotes lose their meaningless `state` switch; binds are z2m's.
 - **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
   (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
   and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads
