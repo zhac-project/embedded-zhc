@@ -819,7 +819,7 @@ void test_vendor_fixes() {
       check(d && expose_of(*d, "demand_percentage_1") && expose_of(*d, "cycle_time_8"),   // per channel (SLS W2-T4)
             "CCTFR6000 resolves with demand / cycle time"); }
     { const auto* d = resolved("3RDP01072Z");
-      check(d && expose_of(*d, "metering_only_mode"), "3RDP01072Z resolves with metering_only_mode"); }
+      check(d && expose_of(*d, "metering_only_mode_1"), "3RDP01072Z resolves with metering_only_mode_1"); }   // per outlet (SLS W2-T6)
     { const auto* d = resolved("SPLZB-137");
       check(d && binds(*d, 2, 0x0006) && !binds(*d, 1, 0x0006), "SPLZB-137 resolves to the endpoint-2 binds"); }
     // CCTFR6000: demand per channel on 0xFF16.

@@ -172,6 +172,7 @@ inline const char* cluster_name(std::uint16_t cluster_id,
             case 0xFC03:  // Develco / Yandex share this id
                 if (manufacturer_code == 0x1015) return "manuSpecificDevelcoAirQuality";
                 if (manufacturer_code == 0x132F) return "manuSpecificYandex";
+                if (manufacturer_code == 0x140A) return "manuSpecificYandex";   // Yandex "old" code (relays, switches)
                 break;
             case 0xFF16:  // Schneider cycle time (CCTFR6000, EKO07259)
                 if (manufacturer_code == 0x105E) return "schneiderCycleTime";

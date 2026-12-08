@@ -1251,6 +1251,8 @@ extern const PreparedDefinition kDef_TS0601_cover_14;
 extern const PreparedDefinition kDef_TS0601_cover_switch_2;
 extern const PreparedDefinition kDef_ZSM_01;
 extern const PreparedDefinition kDef_ZG_301Z_MOTO;
+extern const PreparedDefinition kDef_ZG_301Z_2CH;
+extern const PreparedDefinition kDef_ZG_301Z_3CH;
 extern const PreparedDefinition kDef_TS0601_TZE284_gnpflcoq;
 extern const PreparedDefinition kDef_TZE284_aaeasoll;
 extern const PreparedDefinition kDef_ZG_210Z;
@@ -2775,6 +2777,8 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0601_cover_switch_2,
     &kDef_ZSM_01,
     &kDef_ZG_301Z_MOTO,
+    &kDef_ZG_301Z_2CH,
+    &kDef_ZG_301Z_3CH,
     &kDef_TS0601_TZE284_gnpflcoq,
     &kDef_TZE284_aaeasoll,
     &kDef_ZG_210Z,

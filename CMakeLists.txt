@@ -643,6 +643,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_cover_switch_2.cpp
     definitions/tuya/ZSM_01.cpp
     definitions/tuya/ZG_301Z_MOTO.cpp
+    definitions/tuya/ZG_301Z_xCH.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp

@@ -1,85 +1,97 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Xyzroe ZigUSB_C6 — graduated from generated/ for parity fix.
-// Zigbee USB switch with monitoring (4 endpoints).
-// z2m-source: xyzroe.ts #ZigUSB_C6.
+// Tier 2: Xyzroe ZigUSB_C6 — Zigbee USB switch with monitoring (endpoints 1-4).
+// z2m-source: xyzroe.ts #ZigUSB_C6
+//   m.deviceEndpoints({1: 1, 2: 2, 3: 3, 4: 4}), meta {multiEndpoint}
+//   m.electricityMeter({cluster: "electrical", endpointNames: ["1"], …}) → power_1 / voltage_1 / current_1
+//   m.temperature() → temperature (no endpoint name)
+//   m.onOff({endpointNames: ["1"]}) (+ power_on_behavior_1), m.onOff({powerOnBehavior: false}) on "2" / "3"
+//   m.iasZoneAlarm({zoneType: "generic", zoneAttributes: ["alarm_1"]}) → alarm_1 (over-current)
+//   restart_4: tzLocal.zigusb_restart_interval — genOnOff onWithTimedOff {ctrlbits 0, ontime value × 10,
+//   offwaittime 0} on endpoint 4, 1-30 s.
+//   configure: m.onOff / m.temperature bind and report on every endpoint that has the cluster
+//   (setupAttributes): onOff {0, MAX, 1}, temperature {10 s, 1 h, 100}; the meter binds
+//   haElectricalMeasurement (its reporting needs the divisors: task D2, raw meanwhile).
 //
-// z2m builds this device entirely from modernExtend:
-//   m.electricityMeter({cluster:"electrical", electricalMeasurementType:"both", ...})
-//   m.temperature(), m.onOff() x3, m.iasZoneAlarm({zoneType:"generic", zoneAttributes:["alarm_1"]})
-//
-// Parity notes (vs the prior hand-rewrite that wired kFzMetering + an
-// `energy` expose):
-//   * m.electricityMeter with cluster:"electrical" maps ONLY to
-//     fz.electrical_measurement (haElectricalMeasurement 0x0B04) and
-//     exposes power/voltage/current — NO seMetering, NO `energy`. The
-//     earlier kFzMetering + `energy` + {1,0x0702} binding were phantom
-//     and are removed here.
-//   * m.iasZoneAlarm (over-current alarm) was dropped in the prior
-//     rewrite; it is a real ssIasZone (0x0500) alarm_1 channel and is
-//     restored via kFzIasZoneStatusChange (bit0 -> alarm_1, non-inverted
-//     for zoneType "generic"). IAS enrollment is handled globally.
-//
-// Endpoints (from m.deviceEndpoints {1,2,3,4}, endpoint_map labels 1/2/3):
-//   1: USB-port switch (state_1) + electrical metering (power/voltage/current)
-//      + over-current alarm
-//   2: Zigbee-status LED switch (state_2)
-//   3: USB-state LED switch (state_3) + device temperature
-//   4: restart timer (SET-only, custom tz)
-//
-// Runtime key shape: with endpoint_map present the dispatch layer suffixes
-// emitted keys `<key>_<label>`, EXCEPT keys in dispatch.cpp kAlwaysGlobalKeys
-// (voltage, tamper, …) which stay bare. So the standard converters here
-// surface as: power_1 / current_1 / voltage (forced-global) / temperature_3 /
-// state_1 / state_2 / state_3 / alarm_1_1 (IAS fired on ep1). The exposes
-// below are named to match that runtime output so every channel surfaces.
-// (z2m names voltage `voltage_1`, temperature bare, alarm `alarm_1`; the
-// suffix divergences are framework invariants, not modelling choices.)
-//
-// INFRA / deferred: the SET-only `restart` (z2m tzLocal.zigusb_restart_interval,
-// a vendor genOnOff OffWaitTime-style command on ep4) has no generic tz
-// converter — kept as a placeholder SET expose, non-functional until a
-// vendor tz is added.
+// temperature and alarm_1 are published bare, as z2m names them (skip keys); voltage per endpoint
+// (voltage_1). Deferred: identify (round-level class). The generated ssIasZone bind on 1 is kept (W6
+// cleanup pass: z2m's iasZoneAlarm binds nothing).
+#include <cmath>
+
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::xyzroe {
 namespace {
+// tzLocal.zigusb_restart_interval, key "restart".
+bool tz_zigusb_restart(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                       RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    double s = 0;
+    if (in.type == ValueType::Uint) s = static_cast<double>(in.u);
+    else if (in.type == ValueType::Int) s = static_cast<double>(in.i);
+    else if (in.type == ValueType::Float) s = in.f;
+    else return false;
+    if (key != "restart" || !(s >= 1 && s <= 30) || out.size() < 8) return false;
+    const auto ontime = static_cast<std::uint16_t>(std::lround(s * 10));
+    out[0] = 0x01;   // cluster-specific, client to server
+    out[1] = 0x00;   // tsn
+    out[2] = 0x42;   // onWithTimedOff
+    out[3] = 0x00;   // ctrlbits
+    out[4] = static_cast<std::uint8_t>(ontime & 0xFF);
+    out[5] = static_cast<std::uint8_t>(ontime >> 8);
+    out[6] = 0x00;   // offwaittime
+    out[7] = 0x00;
+    n = 8;
+    return true;
+}
+constexpr TzConverter kTzRestart{
+    .key = "restart", .cluster = "genOnOff", .cluster_id = 0x0006, .command_id = 0x42,
+    .fn = tz_zigusb_restart, .user_config = nullptr, .endpoint = 4,
+};
+
 const FzConverter* const kFz_ZigUSB_C6[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzIasZoneStatusChange,  // over-current alarm -> alarm_1
 };
 const TzConverter* const kTz_ZigUSB_C6[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzRestart,
 };
 constexpr const char* kModels_ZigUSB_C6[] = { "ZigUSB_C6" };
 
+constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExp_ZigUSB_C6[] = {
-    // ep1 — USB-port switch + electrical metering + over-current alarm
-    {"state_1",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,       nullptr, nullptr, 0},
-    {"power_1",       ExposeType::Numeric, ::zhc::Access::State,    "W",           nullptr, nullptr, 0},
-    {"voltage",       ExposeType::Numeric, ::zhc::Access::State,    "V",           nullptr, nullptr, 0},  // forced-global key
-    {"current_1",     ExposeType::Numeric, ::zhc::Access::State,    "A",           nullptr, nullptr, 0},
-    {"alarm_1_1",     ExposeType::Binary,  ::zhc::Access::State,    nullptr,       nullptr, nullptr, 0},  // over-current (ssIasZone ep1)
-    // ep2 / ep3 — indicator-LED switches
-    {"state_2",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,       nullptr, nullptr, 0},
-    {"state_3",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,       nullptr, nullptr, 0},
-    // ep3 — device temperature
-    {"temperature_3", ExposeType::Numeric, ::zhc::Access::State,    "\xc2\xb0""C", nullptr, nullptr, 0},
-    // ep4 — restart timer (SET-only, custom vendor tz; non-functional placeholder)
-    {"restart",       ExposeType::Numeric, ::zhc::Access::Set,      "s",           nullptr, nullptr, 0},
+    {"restart_4",           ExposeType::Numeric, Access::Set,      "seconds", "Restart USB device - OFF time",
+     nullptr, 0, ExposeCategory::State, 1, 30, 1},
+    {"power_1",             ExposeType::Numeric, Access::State,    "W",       nullptr, nullptr, 0},
+    {"voltage_1",           ExposeType::Numeric, Access::State,    "V",       nullptr, nullptr, 0},
+    {"current_1",           ExposeType::Numeric, Access::State,    "A",       nullptr, nullptr, 0},
+    {"temperature",         ExposeType::Numeric, Access::State,    "°C",      nullptr, nullptr, 0},
+    {"state_1",             ExposeType::Binary,  Access::StateSet, nullptr,   "Controls the USB port", nullptr, 0},
+    {"power_on_behavior_1", ExposeType::Enum,    Access::StateSet, nullptr,   nullptr, kPob,
+     sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
+    {"state_2",             ExposeType::Binary,  Access::StateSet, nullptr,   "LED indicates the Zigbee status", nullptr, 0},
+    {"state_3",             ExposeType::Binary,  Access::StateSet, nullptr,   "LED indicates the USB state", nullptr, 0},
+    {"alarm_1",             ExposeType::Binary,  Access::State,    nullptr,   "Over current alarm", nullptr, 0},
 };
 
+// Endpoint 0: every endpoint whose simple descriptor lists the cluster (z2m setupAttributes).
 constexpr BindingSpec kBind_ZigUSB_C6[] = {
-    {1, 0x0006},  // genOnOff (ep1 USB-port switch)  — m.onOff endpointNames ["1"]
-    {2, 0x0006},  // genOnOff (ep2 Zigbee-status LED) — m.onOff endpointNames ["2"]
-    {3, 0x0006},  // genOnOff (ep3 USB-state LED)     — m.onOff endpointNames ["3"]
-    {1, 0x0B04},  // haElectricalMeasurement (power/voltage/current)
+    {0, 0x0006},
+    {0, 0x0402},
+    {1, 0x0B04},  // haElectricalMeasurement (power / voltage / current)
     {1, 0x0500},  // ssIasZone (over-current alarm)
-    {3, 0x0402},  // msTemperatureMeasurement (device temperature)
 };
-constexpr ::zhc::EndpointLabel kEndpoints_ZigUSB_C6[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+constexpr ReportingSpec kReports_ZigUSB_C6[] = {
+    {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {0, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
+};
+constexpr ::zhc::EndpointLabel kEndpoints_ZigUSB_C6[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+constexpr const char* kSkip_ZigUSB_C6[] = { "temperature", "alarm_1" };
 
 }  // namespace
 
@@ -94,8 +106,11 @@ extern const PreparedDefinition kDef_ZigUSB_C6{
     .to_zigbee=kTz_ZigUSB_C6, .to_zigbee_count=sizeof(kTz_ZigUSB_C6)/sizeof(kTz_ZigUSB_C6[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_ZigUSB_C6, .bindings_count=sizeof(kBind_ZigUSB_C6)/sizeof(kBind_ZigUSB_C6[0]),
+    .reports=kReports_ZigUSB_C6, .reports_count=sizeof(kReports_ZigUSB_C6)/sizeof(kReports_ZigUSB_C6[0]),
     .endpoint_map       = kEndpoints_ZigUSB_C6,
     .endpoint_map_count = sizeof(kEndpoints_ZigUSB_C6)/sizeof(kEndpoints_ZigUSB_C6[0]),
+    .endpoint_skip_keys=kSkip_ZigUSB_C6, .endpoint_skip_keys_count=sizeof(kSkip_ZigUSB_C6)/sizeof(kSkip_ZigUSB_C6[0]),
+    .endpoint_suffix_globals=::zhc::kEpSuffixVoltage,
 };
 
 }  // namespace zhc::devices::xyzroe

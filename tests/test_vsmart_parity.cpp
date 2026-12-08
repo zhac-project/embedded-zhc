@@ -169,7 +169,8 @@ void check_switches() {
     const auto& sw2 = devices::vsmart::kDef_HS_SW200ZB_VNM;
 
     assert(def_exposes(sw1, "state"));
-    assert(def_exposes(sw2, "state"));
+    // Multi-gang: z2m's state_1 / state_2, no bare state (SLS W2-T6).
+    assert(def_exposes(sw2, "state_1") && def_exposes(sw2, "state_2") && !def_exposes(sw2, "state"));
 
     // Single-gang carries NO endpoint_map; multi-gang DOES (project rule:
     // 1-channel devices are unsuffixed, multi-gang get <key>_<label>).

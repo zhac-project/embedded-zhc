@@ -166,22 +166,22 @@ void check_h1() {
     assert(sv && sv->type == ValueType::Uint && sv->u == 4);
 }
 
-// ── H10: same pi_heating_demand / running_mode decode wired here too. ──
-// H10 carries an endpoint_map (th1..th10 / l1..l10), so per the project
-// multi-endpoint convention the runtime keys are suffixed `<key>_<label>`
-// for the source endpoint while the EXPOSE names stay bare. Endpoint 1
-// maps to label "th1".
+// ── H10: pi_heating_demand / running_mode per thermostat endpoint. ──
+// H10 carries an endpoint_map (th1..th10 / l1..l10): the runtime keys and
+// the exposes are both `<key>_<label>`, as z2m names them (SLS W2-T6).
+// Endpoint 1 maps to label "th1". meta.thermostat.dontMapPIHeatingDemand:
+// the demand is published as reported (0-100), not mapped from 0-255.
 void check_h10() {
     const auto& def = devices::ubisys::kDef_H10;
-    assert(def_exposes(def, "pi_heating_demand"));   // bare expose name
-    assert(def_exposes(def, "running_mode"));
+    assert(def_exposes(def, "pi_heating_demand_th1"));
+    assert(def_exposes(def, "running_mode_th10"));
 
-    const std::uint8_t demand[] = {0xFF};  // 255 → 100 %, key suffixed _th1
+    const std::uint8_t demand[] = {0x32};  // 50 → 50 %, key suffixed _th1
     auto rd = dispatch_zcl(def, 0x0201, "hvacThermostat",
                            attr_report(0x0008, 0x20, demand));
     assert(rd.any_matched);
     const Value* pd = rd.merged.find("pi_heating_demand_th1");
-    assert(pd && pd->type == ValueType::Uint && pd->u == 100);
+    assert(pd && pd->type == ValueType::Uint && pd->u == 50);
 
     const std::uint8_t cool[] = {0x03};    // 3 → "cool", key suffixed _th1
     auto rc = dispatch_zcl(def, 0x0201, "hvacThermostat",

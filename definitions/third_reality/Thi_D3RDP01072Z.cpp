@@ -6,8 +6,15 @@
 // (0xFF03, manufacturer code 0x1407) surface the generated copy lacked:
 // reset_total_energy, countdown_time_on_to_off / off_to_on, per endpoint, and
 // red_led_brightness (genBasic 0xFF01).
-// z2m-source: third_reality.ts #3RDP01072Z.
+// z2m-source: third_reality.ts #3RDP01072Z
+//   m.deviceEndpoints({1: 1, 2: 2}); per outlet "1" / "2": m.onOff (state_N, power_on_behavior_N on
+//   startUpOnOff 0x4003), m.electricityMeter({acFrequency, powerFactor, energy: {divisor: 1000}}),
+//   reset_total_energy_N / metering_only_mode_N / countdown_time_*_N; red_led_brightness device-wide.
+//   configure: m.onOff binds genOnOff and reports onOff {0, MAX, 1} on both outlets; the meter binds
+//   haElectricalMeasurement + seMetering on both (its reporting needs the divisors: task D2, raw meanwhile
+//   except energy, whose divisor z2m fixes at 1000, and power_factor / 100).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -35,15 +42,25 @@ constexpr TzConverter kTzMeteringOnly = ::zhc::generic::zcl_write_tz("3rDualPlug
 constexpr TzConverter kTzCountdownOff = ::zhc::generic::zcl_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kOffSpec);
 constexpr TzConverter kTzCountdownOn = ::zhc::generic::zcl_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kOnSpec);
 constexpr TzConverter kTzLed = ::zhc::generic::zcl_write_tz("genBasic", 0x0000, &kLedSpec);
+// m.electricityMeter energy {divisor: 1000, multiplier: 1}.
+constexpr ::zhc::generic::MeteringDivisor kEnergyDivisor{1000};
+constexpr FzConverter kFzEnergy = ::zhc::generic::metering_divisor_fz(&kEnergyDivisor);
+// fz.electrical_measurement acFrequency (as reported until D2) and powerFactor / 100.
+constexpr ::zhc::generic::ZclAttrRow kAcRows[] = { { 0x0300, "ac_frequency" }, { 0x0510, "power_factor", 100 } };
+constexpr ::zhc::generic::ZclAttrMap kAcMap{ kAcRows, 2 };
+constexpr FzConverter kFzAc = ::zhc::generic::zcl_attr_fz("haElectricalMeasurement", &kAcMap);
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzEnergy,
     &::zhc::generic::kFzElectricalMeasurement,
+    &kFzAc,
     &kFzPlug,
     &kFzLed,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
     &kTzReset,
     &kTzMeteringOnly,
     &kTzCountdownOff,
@@ -51,20 +68,31 @@ const TzConverter* const kTz[] = {
     &kTzLed,
 };
 constexpr const char* kOpts7[] = { "Reset" };
+constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
+#define OUTLET(n) \
+    {"state_" n, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
+    {"power_on_behavior_" n, ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob, \
+     sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config}, \
+    {"power_" n, ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0}, \
+    {"voltage_" n, ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0}, \
+    {"ac_frequency_" n, ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0}, \
+    {"power_factor_" n, ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0}, \
+    {"current_" n, ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0}, \
+    {"energy_" n, ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0}, \
+    {"reset_total_energy_" n, ExposeType::Enum, Access::StateSet, nullptr, "Reset the sum of consumed energy", \
+     kOpts7, 1}, \
+    {"metering_only_mode_" n, ExposeType::Binary, Access::StateSet, nullptr, \
+     "When enabled, the device enters metering-only mode and the relay is forced to stay ON", nullptr, 0}, \
+    {"countdown_time_on_to_off_" n, ExposeType::Numeric, Access::StateSet, "s", "(ON-OFF)", nullptr, 0, \
+     ExposeCategory::State, 0, 60000, 1}, \
+    {"countdown_time_off_to_on_" n, ExposeType::Numeric, Access::StateSet, "s", "(OFF-ON)", nullptr, 0, \
+     ExposeCategory::State, 0, 60000, 1}
 constexpr Expose kExp[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"power_factor", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"reset_total_energy", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kOpts7, 1},
-    {"metering_only_mode", ExposeType::Binary, Access::StateSet, nullptr, "When enabled, the device enters metering-only mode and the relay is forced to stay ON", nullptr, 0},
-    {"countdown_time_on_to_off", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 60000, 1},
-    {"countdown_time_off_to_on", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 60000, 1},
-    {"red_led_brightness", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1},
+    OUTLET("1"), OUTLET("2"),
+    {"red_led_brightness", ExposeType::Numeric, Access::StateSet, "%", "Set red led brightness", nullptr, 0,
+     ExposeCategory::State, 0, 100, 1},
 };
+#undef OUTLET
 constexpr const char* kM[] = { "3RDP01072Z", "3RWP01073Z" };
 constexpr WhiteLabel kWL[] = { {"Third Reality", "3RWP01073Z"} };
 constexpr BindingSpec kBind[] = {
@@ -72,8 +100,15 @@ constexpr BindingSpec kBind[] = {
     {2, 0x0006},
     {1, 0x0702},
     {1, 0x0B04},
+    {2, 0x0702},
+    {2, 0x0B04},
+};
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
 };
 constexpr EndpointLabel kEp[] = { {"1", 1}, {"2", 2} };
+constexpr const char* kSkip[] = { "red_led_brightness" };
 }  // namespace
 
 extern const PreparedDefinition kDefThirdReality_3RDP01072Z{
@@ -87,7 +122,10 @@ extern const PreparedDefinition kDefThirdReality_3RDP01072Z{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .endpoint_map=kEp, .endpoint_map_count=sizeof(kEp)/sizeof(kEp[0]),
+    .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
+    .endpoint_suffix_globals=::zhc::kEpSuffixVoltage,
 };
 
 }  // namespace zhc::devices::third_reality

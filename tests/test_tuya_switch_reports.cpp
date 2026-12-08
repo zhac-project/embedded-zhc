@@ -95,6 +95,15 @@ void check_switch(const PreparedDefinition& def, std::uint8_t gang) {
 
 }  // namespace
 
+// SLS W2-T6 (z2m v26.139.0): the bare TS0002 / TS0004 / TS0013 / TS0014 definitions bind genOnOff on
+// every gang but configure no reporting (z2m's configure is the magic packet + binds); TS0003's
+// m.onOff reports onOff {0, MAX, 1} on each gang.
+void check_binds_only(const PreparedDefinition& def, std::uint8_t gang) {
+    assert(def.reports_count == 0);
+    for (std::uint8_t ep = 1; ep <= gang; ++ep) assert(has_onoff_binding_on(def, ep));
+    assert(!has_onoff_binding_on(def, static_cast<std::uint8_t>(gang + 1)));
+}
+
 int main() {
     using namespace zhc::devices::tuya;
 
@@ -104,16 +113,22 @@ int main() {
     check_switch(kDefTS000F, 1);
 
     // 2-gang → EP1+EP2.
-    check_switch(kDefTS0002, 2);
+    check_binds_only(kDefTS0002, 2);
     check_switch(kDefTS0012, 2);
 
     // 3-gang → EP1..EP3.
-    check_switch(kDefTS0003, 3);
-    check_switch(kDefTS0013, 3);
+    assert(kDefTS0003.reports_count == 3);
+    for (std::uint8_t ep = 1; ep <= 3; ++ep) {
+        assert(has_onoff_binding_on(kDefTS0003, ep));
+        const ReportingSpec& r = kDefTS0003.reports[ep - 1];
+        assert(r.endpoint == ep && r.cluster_id == 0x0006 && r.attr_id == 0x0000 && r.min_interval == 0 &&
+               r.max_interval == 65000 && r.reportable_change == 1);
+    }
+    check_binds_only(kDefTS0013, 3);
 
     // 4-gang → EP1..EP4.
-    check_switch(kDefTS0004, 4);
-    check_switch(kDefTS0014, 4);
+    check_binds_only(kDefTS0004, 4);
+    check_binds_only(kDefTS0014, 4);
 
     return 0;
 }

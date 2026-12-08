@@ -134,9 +134,10 @@ DispatchResult dispatch_ias(const PreparedDefinition& def, std::uint16_t zone_st
 
 // ── ZigUSB_C6 — the def that carried the real parity gaps. ──────────
 //
-// endpoint_map labels {1,2,3} drive the dispatch suffix rewrite, so the
-// generic converters surface as: power_1 / current_1 / voltage (forced
-// global) / temperature_3 / state_1 / state_2 / state_3 / alarm_1_1.
+// endpoint_map labels {1,2,3,4} drive the dispatch suffix rewrite, so the
+// generic converters surface as z2m names them (SLS W2-T6): power_1 /
+// current_1 / voltage_1 / state_1 / state_2 / state_3, with temperature and
+// alarm_1 bare (skip keys).
 void check_zigusb_c6() {
     const auto& def = zhc::devices::xyzroe::kDef_ZigUSB_C6;
 
@@ -145,10 +146,10 @@ void check_zigusb_c6() {
     assert(def_exposes(def, "state_2"));         // status-LED switch (was missing)
     assert(def_exposes(def, "state_3"));         // USB-state-LED switch (was missing)
     assert(def_exposes(def, "power_1"));
-    assert(def_exposes(def, "voltage"));         // forced-global key
+    assert(def_exposes(def, "voltage_1"));       // endpoint_suffix_globals
     assert(def_exposes(def, "current_1"));
-    assert(def_exposes(def, "temperature_3"));
-    assert(def_exposes(def, "alarm_1_1"));       // over-current alarm (restored)
+    assert(def_exposes(def, "temperature"));
+    assert(def_exposes(def, "alarm_1"));         // over-current alarm (restored)
 
     // Phantom-removal regression guards: cluster:"electrical" has NO energy.
     assert(!def_exposes(def, "energy"));
@@ -168,12 +169,12 @@ void check_zigusb_c6() {
     const Value* pv = rp.merged.find("power_1");
     assert(pv && pv->type == ValueType::Int && pv->i == 10);
 
-    // attr 0x0505 RMSVoltage uint16 = 0x1388 = 5000 (key stays bare "voltage").
+    // attr 0x0505 RMSVoltage uint16 = 0x1388 = 5000 → voltage_1.
     const std::uint8_t volt_b[] = {0x88, 0x13};
     auto rv = dispatch_zcl(def, 0x0B04, "haElectricalMeasurement", 1,
                            attr_report(0x0505, 0x21, volt_b));
     assert(rv.any_matched);
-    const Value* vv = rv.merged.find("voltage");
+    const Value* vv = rv.merged.find("voltage_1");
     assert(vv && vv->type == ValueType::Uint && vv->u == 5000);
 
     // attr 0x0508 RMSCurrent uint16 = 0x01F4 = 500 → current_1.
@@ -184,12 +185,12 @@ void check_zigusb_c6() {
     const Value* cv = rc.merged.find("current_1");
     assert(cv && cv->type == ValueType::Uint && cv->u == 500);
 
-    // m.temperature() — msTemperatureMeasurement (0x0402) on ep3 → temperature_3.
+    // m.temperature() — msTemperatureMeasurement (0x0402) on ep3 → temperature (bare).
     const std::uint8_t temp_b[] = {0x34, 0x08};   // 2100 raw
     auto rt = dispatch_zcl(def, 0x0402, "msTemperatureMeasurement", 3,
                            attr_report(0x0000, 0x29, temp_b));
     assert(rt.any_matched);
-    assert(rt.merged.find("temperature_3") != nullptr);
+    assert(rt.merged.find("temperature") != nullptr && rt.merged.find("temperature_3") == nullptr);
 
     // m.onOff() x3 — each switch endpoint yields its own state_<n>.
     const std::uint8_t on_b[] = {0x01};
@@ -203,11 +204,11 @@ void check_zigusb_c6() {
                              attr_report(0x0000, 0x10, on_b));
     assert(ron3.any_matched && b_true(ron3.merged.find("state_3")));
 
-    // m.iasZoneAlarm — over-current on ep1 → alarm_1_1. bit0 set → true; clear → false.
+    // m.iasZoneAlarm — over-current on ep1 → alarm_1 (bare). bit0 set → true; clear → false.
     auto ion = dispatch_ias(def, 0x0001, 1);
-    assert(ion.any_matched && b_true(ion.merged.find("alarm_1_1")));
+    assert(ion.any_matched && b_true(ion.merged.find("alarm_1")));
     auto ioff = dispatch_ias(def, 0x0000, 1);
-    assert(ioff.any_matched && b_false(ioff.merged.find("alarm_1_1")));
+    assert(ioff.any_matched && b_false(ioff.merged.find("alarm_1")));
 }
 
 // ── ZigUSB — only the standard-cluster temperature channel is portable. ─

@@ -36,4 +36,18 @@ extern const ::zhc::TzConverter kTzYxFrostProtection;  // frost_protection (BOOL
 extern const ::zhc::TzConverter kTzYxScaleProtection;  // scale_protection (BOOL)
 extern const ::zhc::TzConverter kTzYxAutoCalibration;  // auto_calibration (BOOL)
 
+// Relays and wired switches (YNDX-00531 / 00532 / 00537 / 00538), z2m yandex.ts:
+// kFzYxSwitchConfig decodes manuSpecificYandex (code 0x140A) switchMode 0x0001 → operation_mode,
+// switchType 0x0002 → switch_type, powerType 0x0003 → power_type, ledIndicator 0x0005 → led_indicator,
+// interlock 0x0007 → interlock (Bool). The settings z2m writes with enumLookupWithSetCommand /
+// binaryWithSetCommand go out as the cluster's set command {value: uint8} (switchMode 0x01, switchType 0x02,
+// powerType 0x03, interlock 0x07); power_type has a "full" step on the wall switches (…Full) only.
+// led_indicator (m.binary) stays an attribute write: kTzYxLedIndicator.
+extern const ::zhc::FzConverter kFzYxSwitchConfig;
+extern const ::zhc::TzConverter kTzYxSetSwitchMode;     // operation_mode
+extern const ::zhc::TzConverter kTzYxSetSwitchType;     // switch_type
+extern const ::zhc::TzConverter kTzYxSetPowerTypeFull;  // power_type full / low / medium / high
+extern const ::zhc::TzConverter kTzYxSetPowerType;      // power_type low / medium / high
+extern const ::zhc::TzConverter kTzYxSetInterlock;      // interlock ON / OFF
+
 }  // namespace zhc::yandex

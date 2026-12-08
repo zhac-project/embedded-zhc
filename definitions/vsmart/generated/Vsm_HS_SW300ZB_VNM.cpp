@@ -3,6 +3,10 @@
 // Tier 2: VSmart HS-SW300ZB-VNM — uses shared vsmart converters.
 // Wall switch 3 gang. PARTIAL coverage — see docs/VSMART_PARITY.md.
 // z2m-source: vsmart.ts #HS-SW300ZB-VNM.
+//   m.deviceEndpoints({1: 1 … 3: 3}), m.onOff({powerOnBehavior: false, endpointNames}) → state_1 … state_3,
+//   genOnOff bound + onOff {0, MAX, 1} per gang. Not ported (set-only composites — one command carries all
+//   three values, the device never reports them, a flat key arrives alone): time_periods
+//   (morning / evening / night_start_hour) and led_brightness_levels (low / medium / high_brightness_percent).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/vsmart/_shared.hpp"
 
@@ -23,7 +27,9 @@ const TzConverter* const kTz_HS_SW300ZB_VNM[] = {
 constexpr const char* kModels_HS_SW300ZB_VNM[] = { "HS-SWL300ZB-VNM" };
 
 constexpr Expose kAutoExposes[] = {
-    {"state",                   ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_1",                 ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_2",                 ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_3",                 ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_indicator_color_on",  ExposeType::String,  Access::Set,      nullptr, "LED indicator colour when ON (#RRGGBB).", nullptr, 0,
         ExposeCategory::Config},
     {"led_indicator_color_off", ExposeType::String,  Access::Set,      nullptr, "LED indicator colour when OFF (#RRGGBB).", nullptr, 0,
@@ -43,6 +49,12 @@ constexpr BindingSpec kAutoBindings[] = {
     {2, 0x0006},
     {3, 0x0006},
 };
+// m.onOff configureReporting: onOff {0, MAX, 1} on every gang.
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+};
 
 constexpr ::zhc::EndpointLabel kEndpoints_HS_SW300ZB_VNM[] = { {"1", 1}, {"2", 2}, {"3", 3} };
 
@@ -59,6 +71,7 @@ extern const PreparedDefinition kDef_HS_SW300ZB_VNM{
     .to_zigbee=kTz_HS_SW300ZB_VNM, .to_zigbee_count=sizeof(kTz_HS_SW300ZB_VNM)/sizeof(kTz_HS_SW300ZB_VNM[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .endpoint_map       = kEndpoints_HS_SW300ZB_VNM,
     .endpoint_map_count = sizeof(kEndpoints_HS_SW300ZB_VNM)/sizeof(kEndpoints_HS_SW300ZB_VNM[0]),
 };
