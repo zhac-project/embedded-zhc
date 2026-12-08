@@ -79,6 +79,8 @@ constexpr Expose kAutoExposes__TZE200_wqashyqo[] = {
 };
 // --- end auto-generated exposes ---
 }  // namespace
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDefGen__TZE200_wqashyqo[] = { {"HS303Z", nullptr} };
 extern const PreparedDefinition kDefGen__TZE200_wqashyqo{
     .zigbee_models=kM__TZE200_wqashyqo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -91,21 +93,8 @@ extern const PreparedDefinition kDefGen__TZE200_wqashyqo{
     .to_zigbee=kTz__TZE200_wqashyqo,
     .to_zigbee_count=sizeof(kTz__TZE200_wqashyqo)/sizeof(kTz__TZE200_wqashyqo[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .fingerprints=kAnyManu_kDefGen__TZE200_wqashyqo, .fingerprints_count=sizeof(kAnyManu_kDefGen__TZE200_wqashyqo)/sizeof(kAnyManu_kDefGen__TZE200_wqashyqo[0]),
+};
 
-// Upstream zigbeeModel fingerprints match whatever the manufacturer name (R10 R013).
-constexpr const char* kM__TZE200_wqashyqo_model[] = { "HS303Z" };
-extern const PreparedDefinition kDefGen__TZE200_wqashyqo_model{
-    .zigbee_models=kM__TZE200_wqashyqo_model,.zigbee_models_count=sizeof(kM__TZE200_wqashyqo_model)/sizeof(kM__TZE200_wqashyqo_model[0]),
-    .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="ZG-303Z",.vendor="HOBEIAN",
-    .meta=nullptr,.exposes=kAutoExposes__TZE200_wqashyqo,.exposes_count=sizeof(kAutoExposes__TZE200_wqashyqo)/sizeof(kAutoExposes__TZE200_wqashyqo[0]),
-    .white_labels=kWL__TZE200_wqashyqo,.white_labels_count=1,
-    .from_zigbee=kFz__TZE200_wqashyqo,
-    .from_zigbee_count=sizeof(kFz__TZE200_wqashyqo)/sizeof(kFz__TZE200_wqashyqo[0]),
-    .to_zigbee=kTz__TZE200_wqashyqo,
-    .to_zigbee_count=sizeof(kTz__TZE200_wqashyqo)/sizeof(kTz__TZE200_wqashyqo[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
 }  // namespace zhc::devices::tuya

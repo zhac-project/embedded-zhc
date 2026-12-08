@@ -28,14 +28,12 @@ extern const PreparedDefinition kDef_HS2WDS;
 extern const PreparedDefinition kDef_HS2WDSC_E;
 extern const PreparedDefinition kDef_HS2WDSR_E;
 extern const PreparedDefinition kDef_HS2WD_E;
-extern const PreparedDefinition kDef_HS2WD_E_model;
 extern const PreparedDefinition kDef_HS2WD_EF;
 extern const PreparedDefinition kDef_HS8MLS_EF1_3_0;
 extern const PreparedDefinition kDef_D1_EFA;
 extern const PreparedDefinition kDef_HS15A_M;
 extern const PreparedDefinition kDef_HS1CA_E;
 extern const PreparedDefinition kDef_HS1CA_M;
-extern const PreparedDefinition kDef_HS1CA_M_model;
 extern const PreparedDefinition kDef_HS1CG;
 extern const PreparedDefinition kDef_HS1CG_E;
 extern const PreparedDefinition kDef_HS1CG_E_3_0;
@@ -115,14 +113,12 @@ const PreparedDefinition* const kHeimanRegistry[] = {
     &kDef_HS2WDSC_E,
     &kDef_HS2WDSR_E,
     &kDef_HS2WD_E,
-    &kDef_HS2WD_E_model,
     &kDef_HS2WD_EF,
     &kDef_HS8MLS_EF1_3_0,
     &kDef_D1_EFA,
     &kDef_HS15A_M,
     &kDef_HS1CA_E,
     &kDef_HS1CA_M,
-    &kDef_HS1CA_M_model,
     &kDef_HS1CG,
     &kDef_HS1CG_E,
     &kDef_HS1CG_E_3_0,

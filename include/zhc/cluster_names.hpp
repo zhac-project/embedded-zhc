@@ -100,13 +100,12 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
         case 0x6604: return "ensystecLeakProtect";
 
         // Vendor-specific
-        // 0xE001 is upstream herdsman's "manuSpecificTuya3"
-        // (attributes: powerOnBehavior 0xD010, switchMode 0xD020,
-        //  switchType 0xD030). The "Tuya2" string is a historical
-        // misnomer in ZHC kept for binary-compat with the linptech
-        // port. Upstream "Tuya2" sits at 0xE002 and is not currently
-        // mapped here.
-        case 0xE001: return "manuSpecificTuya2";  // (upstream: manuSpecificTuya3)
+        // Herdsman's names: 0xE001 manuSpecificTuya3 (powerOnBehavior 0xD010,
+        // switchMode 0xD020, switchType 0xD030, TS011F threshold commands),
+        // 0xE002 manuSpecificTuya2 (z2m tuyaBase custom cluster: Linptech
+        // TS0225 settings, Ekaza alarm attributes).
+        case 0xE001: return "manuSpecificTuya3";
+        case 0xE002: return "manuSpecificTuya2";
         case 0xE004: return "zosungIRControl";    // Tuya/Moes UFO-R11 — IR learn/control
         case 0xED00: return "zosungIRTransmit";   // Tuya/Moes UFO-R11 — chunked IR file transfer
         case 0xEF00: return "manuSpecificTuya";
@@ -255,12 +254,6 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0x0416, "sprutLeakLine"},                     //   clusters, code 0x6666; herdsman's msOzone /
     {0x6600, "sprutDevice"},                       //   msSulfurDioxide ids, unlabelled here)
     {0x001B, "haApplianceControl"},                // Futurehome Charge (code 0x133D attributes)
-    // z2m's manuSpecificTuya2 is 0xE002 (tuya.ts tuyaBase custom cluster); ZHAC's label for
-    // that name is 0xE001 (z2m's Tuya3) for historical reasons. The Linptech TS0225 converter
-    // reads 0xE002. ponytail: the 0xE001 converters bound to the same name (switch type 0xD030,
-    // power-on 0xD010) also take 0xE002 frames, as before D1; renaming the 0xE001 label to
-    // manuSpecificTuya3 would separate them.
-    {0xE002, "manuSpecificTuya2"},
     {0xE003, "repenicPrivateE003"},
     {0xFC00, "manuSpecificNikoConfig"},
     {0xFC01, "aircubeAirQuality"},                 // StuckAtPrototype AirCube (no manufacturer code)

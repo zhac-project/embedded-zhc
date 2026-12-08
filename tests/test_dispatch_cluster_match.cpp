@@ -248,7 +248,7 @@ void lumi_manufacturer_frames() {
 }
 
 // Linptech ES1ZZ(TY) (TS0225): z2m's tuyaBase adds manuSpecificTuya2 as a custom cluster
-// with ID 0xE002 (ZHAC's own "manuSpecificTuya2" label sits on 0xE001, z2m's Tuya3), and
+// with ID 0xE002 (the library's label for 0xE002 since W6-T1; 0xE001 is manuSpecificTuya3), and
 // fzLocal.TS0225 / tzLocal.TS0225 (linptech.ts) read and write attributes 57345..57355 there.
 // Writes carry no manufacturer code (the custom cluster has none) and disable the default
 // response (herdsman's write default).

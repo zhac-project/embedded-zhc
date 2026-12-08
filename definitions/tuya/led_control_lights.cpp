@@ -13,8 +13,11 @@
 //                (state), else 100
 //   brightness   in color_temp mode (state color_mode): moveToLevel {level, 0, options 0}; otherwise the colour
 //                command above
-// One frame per key here (the hub sends one frame per write): the colour-temperature and colour commands go
-// out without the tuyaRgbMode switch before them and without the trailing moveToLevel.
+//   brightness   with color_temp in the same message: the color_temp branch with the message's color_temp and
+//                this level (one frame set for both keys)
+// Several frames per write (W6-T1, RuntimeContext::tz_frame): the main frame is the colour-temperature / colour
+// command, the tuyaRgbMode switch goes before it and the color_temp branch's moveToLevel after it. A sender that
+// sends one frame per write sends the main command alone.
 // Kept state (z2m globalStore brightness + meta.state color_mode / color, which led_control returns after each
 // write): the mode, hue, saturation and brightness this converter last sent, or the device last reported
 // (tuyaRgbMode, colorMode, currentHue / currentSaturation, tuyaBrightness), live in DeviceRuntimeState::scratch
@@ -122,7 +125,8 @@ bool tz_led_level(std::string_view, const Value& in, const TzConverter&, const P
     out_size = 0;
     double v = 0;
     LedMem m = led_load(ctx);
-    if (m.mode == kModeColour || !number_of(in, v)) return false;
+    // With color_temp in the message the colour converter sends the color_temp set (z2m's second branch).
+    if (m.mode == kModeColour || !number_of(in, v) || tz_take(ctx, "color_temp")) return false;
     if (!led_header(out, 0x00, 5, out_size)) return false;
     m.bri = to_u8(v);
     out[3] = m.bri;
@@ -131,25 +135,54 @@ bool tz_led_level(std::string_view, const Value& in, const TzConverter&, const P
     return true;
 }
 
+// lightingColorCtrl tuyaRgbMode (0xF0) {enable}: 1 colour, 0 white.
+bool rgb_mode(std::span<std::uint8_t> out, std::size_t& out_size, std::uint8_t enable) {
+    if (!led_header(out, 0xF0, 1, out_size)) return false;
+    out[3] = enable;
+    return true;
+}
+// genLevelCtrl moveToLevel {level, transtime 0, optionsMask 0, optionsOverride 0}.
+bool move_to_level(std::span<std::uint8_t> out, std::size_t& out_size, std::uint8_t level) {
+    if (!led_header(out, 0x00, 5, out_size)) return false;
+    out[3] = level;
+    out[4] = 0x00; out[5] = 0x00; out[6] = 0x00; out[7] = 0x00;
+    return true;
+}
+
 bool tz_led_colour(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
                    RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
     const auto* cfg = static_cast<const LedControlCfg*>(self.user_config);
-    if (key == "color_temp") {
-        const std::int32_t mireds = color_temp_to_send(def, in);
+    // color_temp, or brightness with color_temp in the message: tuyaRgbMode {0}, moveToColorTemp, moveToLevel
+    // {the brightness given, else the kept one}.
+    const Value* ct_in = key == "color_temp" ? &in : key == "brightness" ? tz_take(ctx, "color_temp") : nullptr;
+    if (ct_in) {
+        double level = 0;
+        if (key == "brightness" && !number_of(in, level)) return false;
+        const std::int32_t mireds = color_temp_to_send(def, *ct_in);
         if (mireds < 0) return false;
         // utils.mapNumberRange(value, 500, 154, 0, 254), rounded.
         const double sent = cfg->mireds ? mireds : std::floor((500.0 - mireds) * 254.0 / 346.0 + 0.5);
         if (sent < 0 || sent > 0xFFFF) return false;
+        LedMem m = led_load(ctx);
+        const std::uint8_t bri = key == "brightness" ? to_u8(level) : m.bri;
+        if (ctx.tz_frame == 1) return rgb_mode(out, out_size, 0);
+        if (ctx.tz_frame == 2) {
+            ctx.tz_cluster_override = 0x0008;
+            return move_to_level(out, out_size, bri);
+        }
         const auto ct = static_cast<std::uint16_t>(sent);
         if (!led_header(out, 0x0A, 6, out_size)) return false;   // moveToColorTemp
         out[3] = static_cast<std::uint8_t>(ct & 0xFF); out[4] = static_cast<std::uint8_t>(ct >> 8);
         out[5] = 0x00; out[6] = 0x00; out[7] = 0x00; out[8] = 0x00;
-        LedMem m = led_load(ctx);
+        ctx.tz_frames_before = 1;
+        ctx.tz_frames_after  = 1;
         m.mode = kModeWhite;
-        led_store(ctx, m, 0);
+        m.bri  = bri;
+        led_store(ctx, m, key == "brightness" ? kHaveBri : 0);
         return true;
     }
+    if (ctx.tz_frame == 1) return rgb_mode(out, out_size, 1);
     LedMem m = led_load(ctx);
     std::uint8_t hue = m.hue, sat = m.sat, bri = m.bri;
     double v = 0;
@@ -182,6 +215,7 @@ bool tz_led_colour(std::string_view key, const Value& in, const TzConverter& sel
         return false;
     }
     if (!hs_brightness(out, out_size, hue, sat, bri)) return false;
+    ctx.tz_frames_before = 1;   // tuyaRgbMode {1} first
     m.mode = kModeColour; m.hue = hue; m.sat = sat; m.bri = bri;
     led_store(ctx, m, kHaveHue | kHaveSat | kHaveBri);
     return true;

@@ -234,7 +234,7 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},   // ssIasZone
     {1, 0xEF00},   // manuSpecificTuya (DP fading_time)
-    {1, 0xE001},   // manuSpecificTuya2 (sensitivity / distance / led)
+    {1, 0xE001},   // manuSpecificTuya3 (z2m binds nothing here; the settings ride 0xE002 manuSpecificTuya2)
     {1, 0x0400},   // msIlluminanceMeasurement (raw lux register)
 };
 }  // namespace

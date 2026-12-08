@@ -62,6 +62,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_ZG_102ZM[] = { {"ZG-102ZM", nullptr}, {"AY02SZ", nullptr} };
 extern const PreparedDefinition kDef_ZG_102ZM{
     .zigbee_models=kModelsGen_ZG_102ZM,.zigbee_models_count=sizeof(kModelsGen_ZG_102ZM)/sizeof(kModelsGen_ZG_102ZM[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_102ZM,
@@ -73,20 +75,7 @@ extern const PreparedDefinition kDef_ZG_102ZM{
     .to_zigbee=kTz_Gen_ZG_102ZM,.to_zigbee_count=sizeof(kTz_Gen_ZG_102ZM)/sizeof(kTz_Gen_ZG_102ZM[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kAnyManu_kDef_ZG_102ZM, .fingerprints_count=sizeof(kAnyManu_kDef_ZG_102ZM)/sizeof(kAnyManu_kDef_ZG_102ZM[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels__ZG_102ZM_model[] = { "ZG-102ZM", "AY02SZ" };
-extern const PreparedDefinition kDef_ZG_102ZM_model{
-    .zigbee_models=kModels__ZG_102ZM_model,.zigbee_models_count=sizeof(kModels__ZG_102ZM_model)/sizeof(kModels__ZG_102ZM_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
-    .manufacturer_names_count=0,
-    .model="ZG-102ZM",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=kFzGen_ZG_102ZM,.from_zigbee_count=sizeof(kFzGen_ZG_102ZM)/sizeof(kFzGen_ZG_102ZM[0]),
-    .to_zigbee=kTz_Gen_ZG_102ZM,.to_zigbee_count=sizeof(kTz_Gen_ZG_102ZM)/sizeof(kTz_Gen_ZG_102ZM[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-};
 }

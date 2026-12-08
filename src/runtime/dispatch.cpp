@@ -19,9 +19,21 @@ namespace {
 // with the vendor's manufacturer code) goes to the converters whose cluster
 // name stands for the frame's id — never to every converter of the definition,
 // where genOnOff's decoder read Schneider 0xFC04 attribute 0 as `state`.
+//
+// A frame without a manufacturer code on a manufacturer-range id (>= 0xFC00) that the id table labels as one
+// vendor's (0xFF01 Lumi, 0xFC00 Philips) also reaches a converter bound to another vendor's cluster of that id
+// (kVendorClusters: Sinope 0xFF01, Niko / Salus 0xFC00): herdsman resolves a device's custom cluster by id, and
+// those devices drop the code. Standard-range ids keep their label strictly.
+bool vendor_alias(const FzConverter& c, const DecodedMessage& m, std::uint16_t cluster_id) {
+    if (m.manufacturer_specific || cluster_id < 0xFC00) return false;
+    for (const VendorCluster& v : kVendorClusters)
+        if (v.id == cluster_id && std::strcmp(v.name, c.cluster) == 0) return true;
+    return false;
+}
+
 bool cluster_match(const FzConverter& c, const DecodedMessage& m, std::uint16_t cluster_id) {
     if (c.cluster == nullptr) return true;            // any
-    if (m.cluster != nullptr) return std::strcmp(c.cluster, m.cluster) == 0;
+    if (m.cluster != nullptr) return std::strcmp(c.cluster, m.cluster) == 0 || vendor_alias(c, m, cluster_id);
     return cluster_name_denotes(cluster_id, c.cluster);
 }
 
@@ -48,8 +60,10 @@ bool selector_match(const FzConverter& c,
 }
 
 // Merge each KeyValue from `src` into `dst`. On key collision the later
-// value wins, mirroring z2m converter output precedence.
-bool merge_payload(const FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& src,
+// value wins, mirroring z2m converter output precedence. A key that does not
+// fit is counted in dst.dropped and the rest still merge (a later key may
+// replace one already there).
+void merge_payload(const FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& src,
                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& dst) {
     for (std::uint8_t i = 0; i < src.count; ++i) {
         const auto& kv = src.items[i];
@@ -64,11 +78,8 @@ bool merge_payload(const FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& src,
                 break;
             }
         }
-        if (!replaced) {
-            if (!dst.put(kv.key, kv.value)) return false;  // dst full
-        }
+        if (!replaced) dst.put(kv.key, kv.value);
     }
-    return true;
 }
 
 // ── Multi-endpoint suffix rewrite ────────────────────────────────────
@@ -164,10 +175,12 @@ const char* alloc_suffixed_key(RuntimeContext& ctx,
     return p;
 }
 
-void rewrite_keys_with_endpoint(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& merged,
-                                 const EndpointLabel& lbl,
-                                 const PreparedDefinition& def,
-                                 RuntimeContext& ctx) {
+// Returns how many keys stayed unsuffixed because the arena was full.
+std::uint8_t rewrite_keys_with_endpoint(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& merged,
+                                        const EndpointLabel& lbl,
+                                        const PreparedDefinition& def,
+                                        RuntimeContext& ctx) {
+    std::uint8_t unsuffixed = 0;
     for (std::uint8_t i = 0; i < merged.count; ++i) {
         const char* key = merged.items[i].key;
         Value& val = merged.items[i].value;
@@ -179,15 +192,13 @@ void rewrite_keys_with_endpoint(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& merged,
         if (is_always_global_key(key, def)) continue;
         const char* new_key = alloc_suffixed_key(ctx, key, lbl.label);
         if (new_key) merged.items[i].key = new_key;
-        // Otherwise the arena was full — preserve original key, drop
-        // the suffix this once. Operator-visible: a key like `state`
-        // appears unsuffixed instead of vanishing. Safer than the
-        // alternative. F41 (FINDINGS.md) KNOWN LIMIT: two endpoints can then
-        // collide on the same unsuffixed key (last-writer-wins in the merge).
-        // Proper fix = size ep_scratch to ZHC_FIXED_PAYLOAD_CAP × worst-case
-        // key length, but RuntimeContext is stack-allocated (zhc_adapter.cpp),
-        // so the dispatch task's stack budget must be checked on HW first.
+        // Otherwise the arena was full: the key stays unsuffixed (it shows
+        // instead of vanishing) and is counted, so the dispatcher reports it.
+        // The registry's per-endpoint key sets fit ZHC_EP_SCRATCH_CAP
+        // (tests/test_parity_sls_w6.cpp).
+        else if (unsuffixed < 0xFF) ++unsuffixed;
     }
+    return unsuffixed;
 }
 
 // Fallback: surface unmapped Tuya datapoints as `dp_<id>` so a device whose
@@ -250,6 +261,7 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
                                      const InboundApsFrame& raw_frame,
                                      RuntimeContext& ctx) {
     DispatchResult result{};
+    unsigned dropped = 0;   // keys converters could not fit in their own output
 
     for (std::uint8_t i = 0; i < def.from_zigbee_count; ++i) {
         const FzConverter* cvt = def.from_zigbee[i];
@@ -270,10 +282,11 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
 
         if (emitted) {
             result.any_matched = true;
-            if (!merge_payload(scratch, result.merged)) {
-                // merged full — bail early but don't drop what we have.
-                break;
-            }
+            // A full `merged` no longer stops the walk: later converters still
+            // run (their keys may replace ones already there), and every key
+            // that does not fit is counted below.
+            merge_payload(scratch, result.merged);
+            dropped += scratch.dropped;
         }
     }
 
@@ -300,8 +313,18 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     if (def.endpoint_map && def.endpoint_map_count > 0) {
         if (const EndpointLabel* lbl =
                 lookup_endpoint_label(def, msg.src_endpoint)) {
-            rewrite_keys_with_endpoint(result.merged, *lbl, def, ctx);
+            result.unsuffixed_keys = rewrite_keys_with_endpoint(result.merged, *lbl, def, ctx);
         }
+    }
+    dropped += result.merged.dropped;
+    result.dropped_keys = static_cast<std::uint8_t>(dropped < 0xFF ? dropped : 0xFF);
+    if ((result.dropped_keys || result.unsuffixed_keys) && ctx.log) {
+        char line[112];
+        std::snprintf(line, sizeof line, "zhc: %s cluster 0x%04X ep %u: %u keys dropped (cap %u), %u unsuffixed",
+                      def.model ? def.model : "?", static_cast<unsigned>(raw_frame.cluster_id),
+                      static_cast<unsigned>(msg.src_endpoint), static_cast<unsigned>(result.dropped_keys),
+                      static_cast<unsigned>(ZHC_FIXED_PAYLOAD_CAP), static_cast<unsigned>(result.unsuffixed_keys));
+        ctx.log(line);
     }
     // Sleep-aware hook: fire `Checkin` after every inbound message so
     // per-device on_event handlers can push pending writes (time
@@ -553,10 +576,16 @@ TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
         // decides which keys to honour. Used by meta-driven encoders
         // like the Tuya DP writer which claims any key in its DP map.
         if (cvt->key && key != cvt->key) continue;
+        // An extra frame comes from the converter that made the main one: another converter may claim the key now
+        // that the main frame changed kept state.
+        if (ctx.tz_frame != 0 && cvt != ctx.tz_converter) continue;
         // A converter that declined must not leak its override or read-back
         // into the next one that claims the key.
         ctx.tz_cluster_override = 0xFFFF;
         ctx.read_back           = TzReadBack{};
+        ctx.tz_consumed         = 0;
+        ctx.tz_frames_before    = 0;
+        ctx.tz_frames_after     = 0;
         std::size_t n = 0;
         if (!cvt->fn(key, input, *cvt, def, ctx, out_frame, n)) continue;
         r.ok         = true;
@@ -566,6 +595,16 @@ TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
         r.command_id = cvt->command_id;
         r.frame_size = n;
         r.endpoint   = cvt->endpoint;
+        r.consumed   = ctx.tz_consumed;
+        // The extra-frame counts are the main frame's (tz_frame 0) answer; a converter asking for more than the
+        // sender may send gets none (its main frame still goes).
+        if (ctx.tz_frame == 0) {
+            ctx.tz_converter = cvt;
+            if (ctx.tz_frames_before + ctx.tz_frames_after < kTzMaxFrames) {
+                r.frames_before = ctx.tz_frames_before;
+                r.frames_after  = ctx.tz_frames_after;
+            }
+        }
         return r;
     }
     return r;

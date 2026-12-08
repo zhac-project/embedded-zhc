@@ -65,6 +65,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDefGen_ZG_225Z[] = { {"ZG-225Z", nullptr} };
 extern const PreparedDefinition kDefGen_ZG_225Z{
     .zigbee_models=kModelsGen_ZG_225Z,.zigbee_models_count=sizeof(kModelsGen_ZG_225Z)/sizeof(kModelsGen_ZG_225Z[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_225Z,
@@ -76,20 +78,7 @@ extern const PreparedDefinition kDefGen_ZG_225Z{
     .to_zigbee=kTz_Gen_ZG_225Z,.to_zigbee_count=sizeof(kTz_Gen_ZG_225Z)/sizeof(kTz_Gen_ZG_225Z[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kAnyManu_kDefGen_ZG_225Z, .fingerprints_count=sizeof(kAnyManu_kDefGen_ZG_225Z)/sizeof(kAnyManu_kDefGen_ZG_225Z[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_Gen_ZG_225Z_model[] = { "ZG-225Z" };
-extern const PreparedDefinition kDefGen_ZG_225Z_model{
-    .zigbee_models=kModels_Gen_ZG_225Z_model,.zigbee_models_count=sizeof(kModels_Gen_ZG_225Z_model)/sizeof(kModels_Gen_ZG_225Z_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
-    .manufacturer_names_count=0,
-    .model="ZG-225Z",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=kFzGen_ZG_225Z,.from_zigbee_count=sizeof(kFzGen_ZG_225Z)/sizeof(kFzGen_ZG_225Z[0]),
-    .to_zigbee=kTz_Gen_ZG_225Z,.to_zigbee_count=sizeof(kTz_Gen_ZG_225Z)/sizeof(kTz_Gen_ZG_225Z[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-};
 }

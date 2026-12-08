@@ -3,7 +3,7 @@
 // Tier 3: HYSYIOT HS300TF solar soil moisture / temperature / humidity /
 // illuminance / fertility sensor (z2m v26.133.0). Upstream fingerprints TS0601
 // with `{_TZD200_,_TZE200_}7sa1ogeny` and `{_TZD200_,_TZE200_}sa1ogeny`; the bare
-// zigbeeModel HS300TF is the second definition, kDef_HS300TF_model.
+// zigbeeModel HS300TF is an any-manufacturer row.
 // DPs: 3 soil_moisture, 5 temperature /10, 9 temperature_unit, 15 battery,
 // 101 humidity, 102 illuminance, 103 report_period, 104 soil_calibration,
 // 105 humidity_calibration, 106 illuminance_calibration,
@@ -71,9 +71,10 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "TS0601" };
 constexpr const char* kN[] = { "_TZD200_7sa1ogeny", "_TZE200_7sa1ogeny", "_TZD200_sa1ogeny", "_TZE200_sa1ogeny" };
-constexpr const char* kM_model[] = { "HS300TF" };
 }  // namespace
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_HS300TF[] = { {"HS300TF", nullptr} };
 extern const PreparedDefinition kDef_HS300TF{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),
@@ -82,17 +83,8 @@ extern const PreparedDefinition kDef_HS300TF{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
-
-// Upstream's zigbeeModel fingerprint: "HS300TF" with any manufacturer.
-extern const PreparedDefinition kDef_HS300TF_model{
-    .zigbee_models=kM_model,.zigbee_models_count=sizeof(kM_model)/sizeof(kM_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="HS300TF",.vendor="HYSYIOT",.meta=nullptr,
-    .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=kAnyManu_kDef_HS300TF, .fingerprints_count=sizeof(kAnyManu_kDef_HS300TF)/sizeof(kAnyManu_kDef_HS300TF[0]),
+};
 
 }  // namespace zhc::devices::tuya

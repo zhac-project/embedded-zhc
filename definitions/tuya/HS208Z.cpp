@@ -3,7 +3,7 @@
 // Tier 3: HYSYIOT HS208Z PIR + 24 GHz presence sensor (z2m v26.113.0, #13269).
 // Upstream matches TS0202 + `_TZD200_sjjp9bti`, or the zigbeeModel HS208Z alone; the
 // matcher's manufacturer list applies to every listed model, so the bare-model
-// fingerprint is the second definition, kDef_HS208Z_model, in this file.
+// fingerprint is an any-manufacturer row (W6-T1).
 // z2m v26.125.0: occupancy and battery moved off DP1/DP4 onto ZCL
 // (iasZoneAlarm occupancy alarm_1 + m.battery: genPowerCfg bind and
 // percentage reporting 1 h / max / 10); the DP rows are gone upstream.
@@ -88,6 +88,8 @@ constexpr const char* kM[] = { "TS0202" };
 constexpr const char* kN[] = { "_TZD200_sjjp9bti" };
 }  // namespace
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_HS208Z[] = { {"HS208Z", nullptr} };
 extern const PreparedDefinition kDef_HS208Z{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),
@@ -98,26 +100,14 @@ extern const PreparedDefinition kDef_HS208Z{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .bindings=kBindings,.bindings_count=1,
-    .reports=kReports,.reports_count=1 };
+    .reports=kReports,.reports_count=1,
+    .fingerprints=kAnyManu_kDef_HS208Z, .fingerprints_count=sizeof(kAnyManu_kDef_HS208Z)/sizeof(kAnyManu_kDef_HS208Z[0]),
+};
 
 }  // namespace zhc::devices::tuya
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr const char* kM_HS208Z_model[] = { "HS208Z" };
 }  // namespace
-
-// Upstream's second fingerprint: zigbeeModel "HS208Z" with any manufacturer.
-extern const PreparedDefinition kDef_HS208Z_model{
-    .zigbee_models=kM_HS208Z_model,.zigbee_models_count=sizeof(kM_HS208Z_model)/sizeof(kM_HS208Z_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="HS208Z",.vendor="HYSYIOT",.meta=nullptr,
-    .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .bindings=kBindings,.bindings_count=1,
-    .reports=kReports,.reports_count=1 };
 
 }  // namespace zhc::devices::tuya

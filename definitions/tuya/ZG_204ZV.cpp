@@ -75,6 +75,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_ZG_204ZV[] = { {"ZG-204ZV", nullptr}, {"HS204ZV", nullptr}, {"AY204T", nullptr} };
 extern const PreparedDefinition kDef_ZG_204ZV{
     .zigbee_models=kModelsGen_ZG_204ZV,.zigbee_models_count=sizeof(kModelsGen_ZG_204ZV)/sizeof(kModelsGen_ZG_204ZV[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_204ZV,
@@ -86,19 +88,7 @@ extern const PreparedDefinition kDef_ZG_204ZV{
     .to_zigbee=kTz_Gen_ZG_204ZV,.to_zigbee_count=sizeof(kTz_Gen_ZG_204ZV)/sizeof(kTz_Gen_ZG_204ZV[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kAnyManu_kDef_ZG_204ZV, .fingerprints_count=sizeof(kAnyManu_kDef_ZG_204ZV)/sizeof(kAnyManu_kDef_ZG_204ZV[0]),
 };
 
-// Upstream zigbeeModel fingerprints match whatever the manufacturer name (R10 R013).
-constexpr const char* kModels_ZG_204ZV_model[] = { "ZG-204ZV", "HS204ZV", "AY204T" };
-extern const PreparedDefinition kDef_ZG_204ZV_model{
-    .zigbee_models=kModels_ZG_204ZV_model,.zigbee_models_count=sizeof(kModels_ZG_204ZV_model)/sizeof(kModels_ZG_204ZV_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="ZG-204ZV",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=kWL_ZG_204ZV,.white_labels_count=1,
-    .from_zigbee=kFzGen_ZG_204ZV,.from_zigbee_count=sizeof(kFzGen_ZG_204ZV)/sizeof(kFzGen_ZG_204ZV[0]),
-    .to_zigbee=kTz_Gen_ZG_204ZV,.to_zigbee_count=sizeof(kTz_Gen_ZG_204ZV)/sizeof(kTz_Gen_ZG_204ZV[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-};
 }

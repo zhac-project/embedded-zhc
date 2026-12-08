@@ -56,6 +56,8 @@ constexpr Expose kAutoExposes__TZE200_t5p1vj8r[] = {
 };
 // --- end auto-generated exposes ---
 }  // namespace
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDefGen__TZE200_t5p1vj8r[] = { {"5p1vj8r", nullptr} };
 extern const PreparedDefinition kDefGen__TZE200_t5p1vj8r{
     .zigbee_models=kM__TZE200_t5p1vj8r,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -68,21 +70,8 @@ extern const PreparedDefinition kDefGen__TZE200_t5p1vj8r{
     .to_zigbee=kTz__TZE200_t5p1vj8r,
     .to_zigbee_count=sizeof(kTz__TZE200_t5p1vj8r)/sizeof(kTz__TZE200_t5p1vj8r[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .fingerprints=kAnyManu_kDefGen__TZE200_t5p1vj8r, .fingerprints_count=sizeof(kAnyManu_kDefGen__TZE200_t5p1vj8r)/sizeof(kAnyManu_kDefGen__TZE200_t5p1vj8r[0]),
+};
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_Gen__TZE200_t5p1vj8r_model[] = { "5p1vj8r" };
-extern const PreparedDefinition kDefGen__TZE200_t5p1vj8r_model{
-    .zigbee_models=kModels_Gen__TZE200_t5p1vj8r_model,.zigbee_models_count=sizeof(kModels_Gen__TZE200_t5p1vj8r_model)/sizeof(kModels_Gen__TZE200_t5p1vj8r_model[0]),
-    .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="TS0601__TZE200_t5p1vj8r",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes__TZE200_t5p1vj8r,.exposes_count=sizeof(kAutoExposes__TZE200_t5p1vj8r)/sizeof(kAutoExposes__TZE200_t5p1vj8r[0]),
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=kFz__TZE200_t5p1vj8r,
-    .from_zigbee_count=sizeof(kFz__TZE200_t5p1vj8r)/sizeof(kFz__TZE200_t5p1vj8r[0]),
-    .to_zigbee=kTz__TZE200_t5p1vj8r,
-    .to_zigbee_count=sizeof(kTz__TZE200_t5p1vj8r)/sizeof(kTz__TZE200_t5p1vj8r[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
 }  // namespace zhc::devices::tuya

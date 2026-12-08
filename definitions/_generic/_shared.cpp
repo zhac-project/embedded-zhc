@@ -2840,6 +2840,26 @@ extern const TzConverter kTzEffect{
     .user_config  = nullptr,
 };
 
+// z2m m.identify(): genIdentify identify {identifytime: identify_timeout ?? 3}; the value is not looked at.
+namespace {
+bool tz_identify(std::string_view key, const Value&, const TzConverter&, const PreparedDefinition&,
+                 RuntimeContext&, std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "identify" || !write_header(out_frame, 0x00, /*payload_len=*/2, out_size)) return false;
+    out_frame[3] = 3;   // identifytime u16 LE, seconds
+    out_frame[4] = 0;
+    return true;
+}
+}  // namespace
+extern const TzConverter kTzIdentify{
+    .key          = "identify",
+    .cluster      = "genIdentify",
+    .cluster_id   = 0x0003,
+    .command_id   = 0x00,     // identify
+    .fn           = tz_identify,
+    .user_config  = nullptr,
+};
+
 // colorloop = moveHue up at 255 / 15 s = 17 (z2m's default transition),
 // stop_colorloop = moveHue stop, rate 1. Payload: mode, rate, optionsMask,
 // optionsOverride.
@@ -4261,13 +4281,20 @@ bool fz_zcl_attr_map(const DecodedMessage& msg,
             any |= out.put(r.key, o);
             continue;
         }
-        if (r.divisor > 1) {
-            float f = 0.0f;
-            if (v->type == ValueType::Uint)       f = static_cast<float>(v->u);
-            else if (v->type == ValueType::Int)   f = static_cast<float>(v->i);
+        if (r.divisor > 1 || r.precision >= 0) {
+            double f = 0.0;
+            if (v->type == ValueType::Uint)       f = static_cast<double>(v->u);
+            else if (v->type == ValueType::Int)   f = static_cast<double>(v->i);
             else if (v->type == ValueType::Float) f = v->f;
             else continue;
-            Value o{}; o.type = ValueType::Float; o.f = f / static_cast<float>(r.divisor);
+            Value o{}; o.type = ValueType::Float;
+            if (r.precision < 0) {
+                o.f = static_cast<float>(f) / static_cast<float>(r.divisor);   // as before precision existed
+            } else {   // z2m: value / scale, then precisionRound = Math.round(v * 10^p) / 10^p
+                if (r.divisor > 1) f /= r.divisor;
+                const double k = std::pow(10.0, r.precision);
+                o.f = static_cast<float>(std::floor(f * k + 0.5) / k);
+            }
             any |= out.put(r.key, o);
             continue;
         }

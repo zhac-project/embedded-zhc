@@ -71,12 +71,14 @@ constexpr const char* kMTs0225[] = { "TS0225" };
 constexpr const char* kNTs0225[] = { "_TZE200_2aaelwxk", "_TZE200_crq3r3la", "_TZD200_sjq0qok6", "_TZD200_1a9lu9iy" };
 constexpr const char* kMCk[]     = { "CK-BL702-MWS-01(7016)" };
 constexpr const char* kNCk[]     = { "HOBEIAN", "_TZE200_crq3r3la" };
-constexpr const char* kMZm[]     = { "ZG-205Z/A", "HS205Z/A", "HS205Z" };
 }  // namespace
 
-// Shared by the three defs below: the gated twins (TS0225 / CK-BL702 under their manufacturer gate) and the
-// ungated zigbeeModel def all answer to the HYSYIOT white-label pairs; Pass 0 picks the first in registry order.
+// Both defs below answer to the HYSYIOT white-label pairs; Pass 0 picks the first in registry order. The
+// CK-BL702 one also carries the zigbeeModels ZG-205Z/A / HS205Z/A / HS205Z with any manufacturer (W6-T1: was an
+// ungated third definition with the same behaviour).
 constexpr FingerprintPair kFp_ZG_205Z_A[] = { {"HS205Z/A", "HYSYIOT"}, {"HS205Z", "HYSYIOT"} };
+constexpr FingerprintPair kFp_ZG_205Z_A_CK[] = { {"HS205Z/A", "HYSYIOT"}, {"HS205Z", "HYSYIOT"},
+    {"ZG-205Z/A", nullptr}, {"HS205Z/A", nullptr}, {"HS205Z", nullptr} };
 
 extern const PreparedDefinition kDef_ZG_205Z_A_TS0225{
     .zigbee_models=kMTs0225,.zigbee_models_count=sizeof(kMTs0225)/sizeof(kMTs0225[0]),.manufacturer_name_prefix=nullptr,
@@ -103,21 +105,7 @@ extern const PreparedDefinition kDef_ZG_205Z_A_CK{
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
-    .fingerprints=kFp_ZG_205Z_A, .fingerprints_count=sizeof(kFp_ZG_205Z_A)/sizeof(kFp_ZG_205Z_A[0]),
-};
-
-extern const PreparedDefinition kDef_ZG_205Z_A_zm{
-    .zigbee_models=kMZm,.zigbee_models_count=sizeof(kMZm)/sizeof(kMZm[0]),.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="ZG-205Z/A",.vendor="HOBEIAN",.meta=nullptr,
-    .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=kWL,.white_labels_count=sizeof(kWL)/sizeof(kWL[0]),
-    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
-    .fingerprints=kFp_ZG_205Z_A, .fingerprints_count=sizeof(kFp_ZG_205Z_A)/sizeof(kFp_ZG_205Z_A[0]),
+    .fingerprints=kFp_ZG_205Z_A_CK, .fingerprints_count=sizeof(kFp_ZG_205Z_A_CK)/sizeof(kFp_ZG_205Z_A_CK[0]),
 };
 
 }  // namespace zhc::devices::tuya

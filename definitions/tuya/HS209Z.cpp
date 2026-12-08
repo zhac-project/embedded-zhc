@@ -3,7 +3,7 @@
 // Tier 3: HYSYIOT HS209Z PIR + mmWave radar presence sensor (z2m v26.133.0).
 // Upstream fingerprints TS0601 and TS0202, each with both `_TZD200_bgjlfsuy` and
 // `_TZE200_bgjlfsuy`, so the manu x model cross product is exact; the bare
-// zigbeeModel HS209Z is the second definition, kDef_HS209Z_model.
+// zigbeeModel HS209Z is an any-manufacturer row.
 // ZCL like HS208Z: iasZoneAlarm occupancy {alarm_1, battery_low} + m.battery
 // (genPowerCfg bind, percentage reporting 1 h / max / 10). dp* extends:
 // 3 battery_state (dpBatteryState, enum low/medium/high), 12 pir_delay,
@@ -56,9 +56,10 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "TS0601", "TS0202" };
 constexpr const char* kN[] = { "_TZD200_bgjlfsuy", "_TZE200_bgjlfsuy" };
-constexpr const char* kM_model[] = { "HS209Z" };
 }  // namespace
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_HS209Z[] = { {"HS209Z", nullptr} };
 extern const PreparedDefinition kDef_HS209Z{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),
@@ -69,19 +70,8 @@ extern const PreparedDefinition kDef_HS209Z{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .bindings=kBindings,.bindings_count=1,
-    .reports=kReports,.reports_count=1 };
-
-// Upstream's zigbeeModel fingerprint: "HS209Z" with any manufacturer.
-extern const PreparedDefinition kDef_HS209Z_model{
-    .zigbee_models=kM_model,.zigbee_models_count=sizeof(kM_model)/sizeof(kM_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="HS209Z",.vendor="HYSYIOT",.meta=nullptr,
-    .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .bindings=kBindings,.bindings_count=1,
-    .reports=kReports,.reports_count=1 };
+    .reports=kReports,.reports_count=1,
+    .fingerprints=kAnyManu_kDef_HS209Z, .fingerprints_count=sizeof(kAnyManu_kDef_HS209Z)/sizeof(kAnyManu_kDef_HS209Z[0]),
+};
 
 }  // namespace zhc::devices::tuya

@@ -3519,6 +3519,9 @@ target_link_libraries(zhc_parity_sls_w3_tests PRIVATE zhc_definitions)
 # SLS round wave 4: Philips Hue effects and gradients (W4).
 add_executable(zhc_parity_sls_w4_tests tests/test_parity_sls_w4.cpp)
 target_link_libraries(zhc_parity_sls_w4_tests PRIVATE zhc_definitions)
+# SLS round wave 6: library mechanisms (W6-T1) and the tail tasks' checks (w6_t1_* ... w6_t7_*).
+add_executable(zhc_parity_sls_w6_tests tests/test_parity_sls_w6.cpp)
+target_link_libraries(zhc_parity_sls_w6_tests PRIVATE zhc_definitions)
 add_executable(zhc_reply_path_tests tests/test_reply_path.cpp)
 target_link_libraries(zhc_reply_path_tests PRIVATE zhc_definitions)
 # Dispatch: a converter sees only frames of its own cluster (unlabelled ids by id, D1).
@@ -4032,6 +4035,7 @@ add_test(NAME zhc_parity_sls_w2_tests       COMMAND zhc_parity_sls_w2_tests)
 add_test(NAME zhc_parity_sls_w5_tests       COMMAND zhc_parity_sls_w5_tests)
 add_test(NAME zhc_parity_sls_w3_tests       COMMAND zhc_parity_sls_w3_tests)
 add_test(NAME zhc_parity_sls_w4_tests       COMMAND zhc_parity_sls_w4_tests)
+add_test(NAME zhc_parity_sls_w6_tests       COMMAND zhc_parity_sls_w6_tests)
 add_test(NAME zhc_reply_path_tests          COMMAND zhc_reply_path_tests)
 add_test(NAME zhc_dispatch_cluster_match_tests COMMAND zhc_dispatch_cluster_match_tests)
 add_test(NAME zhc_light_color_values_tests   COMMAND zhc_light_color_values_tests)

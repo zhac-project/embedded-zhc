@@ -116,29 +116,59 @@ const HueFx* running_hue_fx(const PreparedDefinition& def, const RuntimeContext&
     return kept("effect");
 }
 
+// The state read z2m makes 1 s after a Hue effect starts (the effect sets its own brightness):
+// manuSpecificPhilips2 state (0x0002), a custom cluster with Signify's code.
+void read_state_after_effect(RuntimeContext& ctx) {
+    if (ctx.tz_frame != 0) return;
+    ctx.read_back = TzReadBack{};
+    ctx.read_back.cluster[0] = kClusterPhilips2;
+    ctx.read_back.attr[0]    = 0x0002;
+    ctx.read_back.count      = 1;
+    ctx.read_back.delay_ms   = 1000;
+    ctx.read_back.manu_code  = kSignifyCode;
+}
+
+// The Hue stop: {effectType: 0}.
+bool put_hue_stop(std::span<std::uint8_t> out, std::size_t& n) {
+    Blob bl;
+    bl.flags(kFlagEffectType);
+    bl.u8(0x00);
+    return put_blob(out, bl, n);
+}
+
 // ── effect ──────────────────────────────────────────────────────────
-// philipsTz.effect: none / stop_hue_effect = the Hue stop (200000); a Hue effect = {onOff: true, effectType}.
+// philipsTz.effect: none / stop_hue_effect = the Hue stop (200000); a Hue effect = {onOff: true, effectType}
+// (+ effectSpeed when the message carries effect_speed), then a read of the state 1 s later.
 // finish_effect / stop_effect: z2m sends the Hue stop and then the identify stop, so either kind of effect
-// ends. The write path sends one frame, so the one that stops what runs: the Hue stop while a Hue effect runs,
-// else (an identify effect, or nothing kept) generic::kTzEffect's identify stop — this converter declines.
-// The plain identify effects are kTzEffect's as well.
+// ends. Two frames: the main one (what a one-frame sender sends) is the one that stops what runs — the Hue stop
+// while a Hue effect runs, else (an identify effect, or nothing kept) generic::kTzEffect's identify stop on
+// genIdentify —, the other goes before / after it so the order stays z2m's.
+// The plain identify effects are kTzEffect's (this converter declines them).
 bool tz_hue_effect(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def,
                    RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     if (key != "effect" || in.type != ValueType::StringRef || !in.str) return false;
     const bool zcl_stop = std::strcmp(in.str, "finish_effect") == 0 || std::strcmp(in.str, "stop_effect") == 0;
-    Blob bl;
-    if (std::strcmp(in.str, "none") == 0 || std::strcmp(in.str, "stop_hue_effect") == 0 ||
-        (zcl_stop && running_hue_fx(def, ctx))) {
-        bl.flags(kFlagEffectType);
-        bl.u8(0x00);
-    } else if (const HueFx* f = hue_fx(in.str)) {
-        bl.flags(kFlagOnOff | kFlagEffectType);
-        bl.u8(0x01);
-        bl.u8(f->type);
-    } else {
-        return false;
+    if (zcl_stop) {
+        const bool hue_runs = running_hue_fx(def, ctx) != nullptr;
+        if (ctx.tz_frame == 0) (hue_runs ? ctx.tz_frames_after : ctx.tz_frames_before) = 1;
+        const bool hue_frame = (ctx.tz_frame == 0) == hue_runs;
+        if (hue_frame) return put_hue_stop(out, n);
+        ctx.tz_cluster_override = 0x0003;
+        return generic::kTzEffect.fn(key, in, generic::kTzEffect, def, ctx, out, n);
     }
+    if (std::strcmp(in.str, "none") == 0 || std::strcmp(in.str, "stop_hue_effect") == 0) return put_hue_stop(out, n);
+    const HueFx* f = hue_fx(in.str);
+    if (!f) return false;
+    Blob bl;
+    double speed = 0;
+    const Value* sp = tz_take(ctx, "effect_speed");
+    const bool with_speed = sp && number(*sp, speed);
+    bl.flags(with_speed ? kFlagOnOff | kFlagEffectType | kFlagEffectSpeed : kFlagOnOff | kFlagEffectType);
+    bl.u8(0x01);
+    bl.u8(f->type);
+    if (with_speed) bl.u8(static_cast<std::uint8_t>(scale_pow2(speed, 8)));
+    read_state_after_effect(ctx);
     return put_blob(out, bl, n);
 }
 
@@ -200,7 +230,10 @@ bool tz_effect_color(std::string_view key, const Value& in, const TzConverter&, 
     bl.flags(f ? kFlagColorXY | kFlagEffectType : kFlagColorXY);
     bl.u16(scale_pow2(x, 16));
     bl.u16(scale_pow2(y, 16));
-    if (f) bl.u8(f->type);
+    if (f) {
+        bl.u8(f->type);
+        read_state_after_effect(ctx);   // z2m: an effect re-sent → state read 1 s later
+    }
     return put_blob(out, bl, n);
 }
 
@@ -345,24 +378,36 @@ bool encode_gradient(const char* list, int style, const RuntimeContext& ctx, std
     return put_blob(out, bl, n);
 }
 
+int style_of(const char* s) {
+    return !s                                ? -1
+         : std::strcmp(s, "linear") == 0     ? kStyleLinear
+         : std::strcmp(s, "scattered") == 0  ? kStyleScattered
+         : std::strcmp(s, "mirrored") == 0   ? kStyleMirrored
+                                             : -1;
+}
+
+// philipsTz.gradient (key gradient, gradient_style): the message's gradient_style with it (z2m reads
+// message.gradient_style; an unknown style keeps linear), one frame for both keys.
 bool tz_gradient(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                  RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     if (key != "gradient" || in.type != ValueType::StringRef || !in.str) return false;
-    return encode_gradient(in.str, kStyleLinear, ctx, out, n);
+    const Value* st = tz_take(ctx, "gradient_style");
+    const int style = st && st->type == ValueType::StringRef ? style_of(st->str) : -1;
+    return encode_gradient(in.str, style < 0 ? kStyleLinear : style, ctx, out, n);
 }
 
-// philipsTz.gradient for gradient_style alone: the light's current gradient (meta.state.gradient — the hub's kept
-// value) again with the new style; nothing to send without one.
+// philipsTz.gradient for gradient_style without gradient in the message: the light's current gradient
+// (meta.state.gradient — the hub's kept value) again with the new style; nothing to send without one.
+// With gradient in the message, the gradient key's frame carries the style (tz_gradient).
 bool tz_gradient_style(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                        RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     if (key != "gradient_style" || in.type != ValueType::StringRef || !in.str) return false;
-    const int style = std::strcmp(in.str, "linear") == 0      ? kStyleLinear
-                    : std::strcmp(in.str, "scattered") == 0   ? kStyleScattered
-                    : std::strcmp(in.str, "mirrored") == 0    ? kStyleMirrored
-                                                              : -1;
+    const int style = style_of(in.str);
     if (style < 0) return false;
+    if (const Value* g = tz_take(ctx, "gradient"); g && g->type == ValueType::StringRef && g->str)
+        return encode_gradient(g->str, style, ctx, out, n);
     char kept[160];
     if (!ctx.state_text || !ctx.state_text(ctx.device_index, "gradient", kept, sizeof kept)) return false;
     kept[sizeof kept - 1] = '\0';
@@ -370,8 +415,8 @@ bool tz_gradient_style(std::string_view key, const Value& in, const TzConverter&
 }
 
 // ── gradient_scale / gradient_offset ────────────────────────────────
-// philipsLightTz: {gradientParams: {scale, offset}} with the other field at its default (offset 0 / scale 1),
-// each byte round(clamp(v * 8, 0, 255)).
+// philipsLightTz: {gradientParams: {scale, offset}} from the message — both keys in one frame when the message
+// carries both, else the other field at its default (offset 0 / scale 1) — each byte round(clamp(v * 8, 0, 255)).
 bool gradient_params(double scale, double offset, std::span<std::uint8_t> out, std::size_t& n) {
     Blob bl;
     bl.flags(kFlagGradientParams);
@@ -379,17 +424,23 @@ bool gradient_params(double scale, double offset, std::span<std::uint8_t> out, s
     bl.u8(static_cast<std::uint8_t>(round_half_up(clamp(offset * 8, 0, 255))));
     return put_blob(out, bl, n);
 }
+// The message's `key` as a number, else `fallback` (absent or not a number).
+double sibling(RuntimeContext& ctx, const char* key, double fallback) {
+    double v = 0;
+    const Value* s = tz_take(ctx, key);
+    return s && number(*s, v) ? v : fallback;
+}
 bool tz_gradient_scale(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
-                       RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+                       RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     double v = 0;
-    return key == "gradient_scale" && number(in, v) && gradient_params(v, 0.0, out, n);
+    return key == "gradient_scale" && number(in, v) && gradient_params(v, sibling(ctx, "gradient_offset", 0.0), out, n);
 }
 bool tz_gradient_offset(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
-                        RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+                        RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     double v = 0;
-    return key == "gradient_offset" && number(in, v) && gradient_params(1.0, v, out, n);
+    return key == "gradient_offset" && number(in, v) && gradient_params(sibling(ctx, "gradient_scale", 1.0), v, out, n);
 }
 
 // ── 0xFC03 state (attribute 0x0002, octet string) ───────────────────

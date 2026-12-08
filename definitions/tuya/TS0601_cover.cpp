@@ -40,7 +40,7 @@ constexpr Expose kExp[]={
     {"state",    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStateOpts, 3},
     {"position", ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0}};
 }
-constexpr FingerprintPair kFp_TS0601_cover[] = { {"zo2pocs", "_TYST11_fzo2pocs"}, {"dank5zs", "_TYST11_udank5zs"} };
+constexpr FingerprintPair kFp_TS0601_cover[] = { {"zo2pocs", "_TYST11_fzo2pocs"}, {"dank5zs", "_TYST11_udank5zs"}, {"owvfni3", nullptr}, {"u1rkty3", nullptr}, {"aabybja", nullptr}, {"mcdj3aq", nullptr} };
 extern const PreparedDefinition kDefTS0601_cover{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover",
@@ -52,18 +52,6 @@ extern const PreparedDefinition kDefTS0601_cover{
     .fingerprints=kFp_TS0601_cover, .fingerprints_count=sizeof(kFp_TS0601_cover)/sizeof(kFp_TS0601_cover[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_TS0601_cover_model[] = { "owvfni3", "u1rkty3", "aabybja", "mcdj3aq" };
-extern const PreparedDefinition kDefTS0601_cover_model{
-    .zigbee_models=kModels_TS0601_cover_model,.zigbee_models_count=sizeof(kModels_TS0601_cover_model)/sizeof(kModels_TS0601_cover_model[0]),.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr,.manufacturer_names_count=0,.model="TS0601_cover",
-    .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .fingerprints=nullptr, .fingerprints_count=0,
-};
 // RINNconnect WSER40 roller controller (`_TZE200_pk0sfzvr`). z2m v26.113.0
 // (#13302, "fix not controllable") moved it off TS0601_cover_1's legacy
 // tuya_cover onto its own datapoints: DP1 {OPEN: 0, CLOSE: 1, STOP: 2} and the

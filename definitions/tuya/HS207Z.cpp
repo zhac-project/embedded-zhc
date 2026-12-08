@@ -3,7 +3,7 @@
 // Tier 3: HYSYIOT HS207Z 5-in-1 PIR / illuminance / vibration / T+H sensor
 // (z2m v26.133.0). Upstream fingerprints TS0601 and TS0202, each with all three
 // `{_TZD200_,_TZE200_,_TZE204_}8sql5jcj`, so the manu x model cross product is
-// exact; the bare zigbeeModel HS207Z is the second definition, kDef_HS207Z_model.
+// exact; the bare zigbeeModel HS207Z is an any-manufacturer row.
 // ZCL: fz.ias_occupancy_alarm_1 (+ _report, attribute path not expressible,
 // see tuya/TS0202.cpp) and fz.battery. DPs: 1 occupancy (trueFalse0),
 // 3 battery_state, 4 battery, 9 pir_sensitivity, 11 illuminance, 12 pir_delay,
@@ -73,9 +73,10 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "TS0601", "TS0202" };
 constexpr const char* kN[] = { "_TZD200_8sql5jcj", "_TZE200_8sql5jcj", "_TZE204_8sql5jcj" };
-constexpr const char* kM_model[] = { "HS207Z" };
 }  // namespace
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_HS207Z[] = { {"HS207Z", nullptr} };
 extern const PreparedDefinition kDef_HS207Z{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),
@@ -84,17 +85,8 @@ extern const PreparedDefinition kDef_HS207Z{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
-
-// Upstream's zigbeeModel fingerprint: "HS207Z" with any manufacturer.
-extern const PreparedDefinition kDef_HS207Z_model{
-    .zigbee_models=kM_model,.zigbee_models_count=sizeof(kM_model)/sizeof(kM_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="HS207Z",.vendor="HYSYIOT",.meta=nullptr,
-    .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=kAnyManu_kDef_HS207Z, .fingerprints_count=sizeof(kAnyManu_kDef_HS207Z)/sizeof(kAnyManu_kDef_HS207Z[0]),
+};
 
 }  // namespace zhc::devices::tuya

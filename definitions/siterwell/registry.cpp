@@ -7,11 +7,9 @@
 namespace zhc::devices::siterwell {
 
 extern const PreparedDefinition kDef_GS361A_H04;
-extern const PreparedDefinition kDef_GS361A_H04_model;
 
 const PreparedDefinition* const kSiterwellRegistry[] = {
     &kDef_GS361A_H04,
-    &kDef_GS361A_H04_model,
 };
 const std::size_t kSiterwellRegistryCount = sizeof(kSiterwellRegistry) / sizeof(kSiterwellRegistry[0]);
 

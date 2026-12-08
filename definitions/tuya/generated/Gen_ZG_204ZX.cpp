@@ -92,6 +92,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDefGen_ZG_204ZX[] = { {"ZG-204ZX", nullptr}, {"HS204ZX", nullptr} };
 extern const PreparedDefinition kDefGen_ZG_204ZX{
     .zigbee_models=kModelsGen_ZG_204ZX,.zigbee_models_count=sizeof(kModelsGen_ZG_204ZX)/sizeof(kModelsGen_ZG_204ZX[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_204ZX,
@@ -103,19 +105,7 @@ extern const PreparedDefinition kDefGen_ZG_204ZX{
     .to_zigbee=kTz_Gen_ZG_204ZX,.to_zigbee_count=sizeof(kTz_Gen_ZG_204ZX)/sizeof(kTz_Gen_ZG_204ZX[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kAnyManu_kDefGen_ZG_204ZX, .fingerprints_count=sizeof(kAnyManu_kDefGen_ZG_204ZX)/sizeof(kAnyManu_kDefGen_ZG_204ZX[0]),
 };
 
-// Upstream zigbeeModel fingerprints match whatever the manufacturer name (R10 R013).
-constexpr const char* kModelsGen_ZG_204ZX_model[] = { "ZG-204ZX", "HS204ZX" };
-extern const PreparedDefinition kDefGen_ZG_204ZX_model{
-    .zigbee_models=kModelsGen_ZG_204ZX_model,.zigbee_models_count=sizeof(kModelsGen_ZG_204ZX_model)/sizeof(kModelsGen_ZG_204ZX_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="ZG-204ZX",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=kWLGen_ZG_204ZX,.white_labels_count=1,
-    .from_zigbee=kFzGen_ZG_204ZX,.from_zigbee_count=sizeof(kFzGen_ZG_204ZX)/sizeof(kFzGen_ZG_204ZX[0]),
-    .to_zigbee=kTz_Gen_ZG_204ZX,.to_zigbee_count=sizeof(kTz_Gen_ZG_204ZX)/sizeof(kTz_Gen_ZG_204ZX[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-};
 }

@@ -127,12 +127,20 @@ inline constexpr std::uint16_t kTransitionUnset = 0xFFFF;
 // (z2m's `readAfterWriteTime` / state read-backs): read i is attribute
 // `attr[i]` of `cluster[i]`; the adapter batches same-cluster reads into one
 // frame and sends them `delay_ms` after the command. `count` 0 = none.
+// `manu_code` != 0: the reads are manufacturer-specific frames with that code
+// (z2m reads a custom cluster defined with a manufacturerCode, e.g. Hue
+// manuSpecificPhilips2 0xFC03 with 0x100B). One code for both reads.
 struct TzReadBack {
     std::uint16_t cluster[2]{};
     std::uint16_t attr[2]{};
     std::uint8_t  count{0};
     std::uint16_t delay_ms{0};
+    std::uint16_t manu_code{0};
 };
+
+// Most frames one write may send (the main frame and the extra ones before and
+// after it, see RuntimeContext::tz_frame).
+inline constexpr std::uint8_t kTzMaxFrames = 4;
 
 struct RuntimeContext {
     NowMsFn              now_ms;
@@ -162,14 +170,12 @@ struct RuntimeContext {
     // strings alive for the lifetime of the returned `DispatchResult`.
     // `ep_scratch_used` is reset implicitly because RuntimeContext is
     // constructed fresh per inbound dispatch.
-    // F41 (FINDINGS.md): 256 → 512. The per-endpoint suffixed keys + any
-    // alloc_str() StringRefs share this arena; 256 B could exhaust on a
-    // multi-endpoint device (24-key cap × ~15 B ≈ 360 B), forcing the
-    // unsuffixed-key collision in rewrite_keys_with_endpoint(). 512 B covers
-    // the realistic worst case. RuntimeContext is stack-allocated, so this
-    // adds 256 B to the decode task's frame — fits the 6–8 KB decode tasks;
-    // a larger bump (or moving the arena off-stack) needs HW stack profiling.
-    char                  ep_scratch[512]{};
+    // Size: ZHC_EP_SCRATCH_CAP (config.hpp, 512). z2m's largest per-endpoint
+    // key set is 373 B (Danfoss Icon); the registry's is checked against the
+    // arena by tests/test_parity_sls_w6.cpp. A key that does not fit stays
+    // unsuffixed and is counted (DispatchResult::unsuffixed_keys). The arena
+    // is on the caller's stack (RuntimeContext is), so a bump is stack.
+    char                  ep_scratch[ZHC_EP_SCRATCH_CAP]{};
     std::uint16_t         ep_scratch_used = 0;
 
     // Tz path inputs/outputs (see dispatch_to_zigbee).
@@ -188,6 +194,36 @@ struct RuntimeContext {
     // A converter fills this to request a read-back after the command. Reset
     // before every converter call; copied into TzDispatchResult on success.
     TzReadBack            read_back{};
+
+    // ── One message, several keys (z2m meta.message) ──
+    // The sender sets `tz_message` to every key/value of the message that goes
+    // to the same endpoint (endpoint suffix removed, as the converter sees its
+    // own key), in message order; null / 0 = only the key at hand (a host
+    // that sends one key per call). A converter reads a sibling key with
+    // tz_take(), which also marks it consumed: bit i of `tz_consumed` = entry
+    // i. The sender then sends no frame of its own for a consumed key (z2m
+    // runs a converter once per message: gradient + gradient_style is one
+    // frame). Reset before every converter call; copied into
+    // TzDispatchResult::consumed on success.
+    const KeyValue*       tz_message       = nullptr;
+    std::uint8_t          tz_message_count = 0;    // at most 32 (bits of tz_consumed)
+    std::uint32_t         tz_consumed      = 0;
+
+    // ── One write, several frames (z2m convertSet awaiting several commands) ──
+    // `tz_frame` (set by the sender) = which frame to encode: 0 the main one —
+    // the frame a host that sends one frame per write sends, so a write still
+    // works there —, 1..before the extra frames sent BEFORE it in that order,
+    // before+1..before+after those sent AFTER it. On the tz_frame 0 call the
+    // converter sets `tz_frames_before` / `tz_frames_after` (sum < kTzMaxFrames)
+    // and the sender calls again with the same ctx, key, value and message for
+    // each extra index; dispatch_to_zigbee then asks the converter that made
+    // the main frame (`tz_converter`, which it keeps) and no other. A converter
+    // changes kept state on frame 0 only. The counts are reset before every
+    // converter call and count on frame 0 only.
+    std::uint8_t          tz_frame         = 0;
+    std::uint8_t          tz_frames_before = 0;
+    std::uint8_t          tz_frames_after  = 0;
+    const TzConverter*    tz_converter     = nullptr;   // dispatch_to_zigbee's own: the main frame's converter
 
     // Copy `len` bytes from `src` into the per-dispatch arena and NUL-
     // terminate. Returns a stable C-string pointer valid until the
@@ -236,8 +272,28 @@ inline std::uint16_t transition_time(const RuntimeContext& ctx) {
     return transition_specified(ctx) ? ctx.transition_ds : std::uint16_t{0};
 }
 
+// The value of sibling key `key` in the message being written (z2m
+// meta.message[key]), nullptr when the message does not carry it. Marks it
+// consumed, so the sender does not send it on its own as well.
+inline const Value* tz_take(RuntimeContext& ctx, const char* key) {
+    for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count && i < 32; ++i) {
+        const KeyValue& kv = ctx.tz_message[i];
+        if (kv.key && std::strcmp(kv.key, key) == 0) {
+            ctx.tz_consumed |= std::uint32_t{1} << i;
+            return &kv.value;
+        }
+    }
+    return nullptr;
+}
+
+// `dropped_keys`: keys converters produced that did not fit `merged`
+// (ZHC_FIXED_PAYLOAD_CAP); `unsuffixed_keys`: keys published without their
+// endpoint suffix because the arena was full. Both 0 normally; the dispatcher
+// also logs them through ctx.log. A host should log a non-zero count.
 struct DispatchResult {
     bool any_matched{false};
+    std::uint8_t dropped_keys{0};
+    std::uint8_t unsuffixed_keys{0};
     FixedPayload<ZHC_FIXED_PAYLOAD_CAP> merged{};
 };
 
@@ -262,6 +318,9 @@ struct TzDispatchResult {
     std::size_t   frame_size{0};
     std::uint8_t  endpoint{0};   // the converter's TzConverter::endpoint; 0 = caller's
     TzReadBack    read_back{};   // the converter's read-back request; count 0 = none
+    std::uint32_t consumed{0};       // RuntimeContext::tz_consumed: message keys this frame carries too
+    std::uint8_t  frames_before{0};  // extra frames to send before this one (tz_frame 0 call only)
+    std::uint8_t  frames_after{0};   // extra frames to send after it
 };
 
 // Walk `def.to_zigbee` looking for a TzConverter that claims `key`.
@@ -269,6 +328,19 @@ struct TzDispatchResult {
 // payload into `out_frame`. Returns the cluster/command ids caller uses
 // to build the APS wrapper. Returns `ok=false` if no converter claims
 // the key or the encoder fails.
+//
+// Sender contract (several keys, several frames):
+//   1. For one message, set ctx.tz_message / tz_message_count to its keys for
+//      this endpoint and walk them in order, skipping a key whose bit is set
+//      in an earlier result's `consumed`.
+//   2. Per key: ctx.tz_frame = 0 → the main frame and frames_before / _after.
+//      Then ctx.tz_frame = 1..frames_before → send each, then the main frame,
+//      then tz_frame = frames_before+1 .. +frames_after → send each. Same key,
+//      value and message on every call. An extra frame may name another
+//      cluster (r.cluster_id); the endpoint is the main frame's.
+//   3. Read-back (r.read_back, with manu_code) after the main frame.
+// A host that ignores all this sends the main frame of each key: what it did
+// before the hooks existed.
 TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
                                      std::string_view key,
                                      const Value& input,

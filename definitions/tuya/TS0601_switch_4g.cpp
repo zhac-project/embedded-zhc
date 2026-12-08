@@ -27,6 +27,8 @@ constexpr Expose kExp[]={
     {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}};
 }
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDefTS0601_switch_4g[] = { {"qnazj70", nullptr}, {"kjintbl", nullptr} };
 extern const PreparedDefinition kDefTS0601_switch_4g{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=2,.model="TS0601_switch",
@@ -34,16 +36,8 @@ extern const PreparedDefinition kDefTS0601_switch_4g{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=kAnyManu_kDefTS0601_switch_4g, .fingerprints_count=sizeof(kAnyManu_kDefTS0601_switch_4g)/sizeof(kAnyManu_kDefTS0601_switch_4g[0]),
+};
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_TS0601_switch_4g_model[] = { "qnazj70", "kjintbl" };
-extern const PreparedDefinition kDefTS0601_switch_4g_model{
-    .zigbee_models=kModels_TS0601_switch_4g_model,.zigbee_models_count=sizeof(kModels_TS0601_switch_4g_model)/sizeof(kModels_TS0601_switch_4g_model[0]),.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr,.manufacturer_names_count=0,.model="TS0601_switch",
-    .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=4,
-    .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
 }  // namespace zhc::devices::tuya

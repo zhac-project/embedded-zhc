@@ -6,9 +6,8 @@
 // MI struct, energy / voltage / current from the MI struct (lumi_basic: tags 149,
 // 150 x 0.1, 151 as is, 152); interlock written to genBinaryOutput 0xFF06
 // (lumi_interlock, no read-back in z2m either).
-// Not ported: power_outage_memory (z2m writes two genBasic 0xFFF0 frames, a ZHAC
-// converter one), lumi_basic_raw (genBasic "raw" frames), the relay state from MI
-// tags 100 / 101.
+// power_outage_memory: z2m's two genBasic 0xFFF0 writes (kTzLumiPowerOutageMemoryBasic2, W6-T1).
+// Not ported: lumi_basic_raw (genBasic "raw" frames), the relay state from MI tags 100 / 101.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -31,6 +30,10 @@ struct X : ::zhc::lumi::factory::NoExtras {
     }};
 };
 using FX = ::zhc::lumi::factory::LumiOnOff<E, X>;
+// The factory's list with z2m's power-outage writer (two genBasic 0xFFF0 writes) in place of its 0xFCC0 one,
+// which would claim the key first.
+const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::lumi::kTzLumiPowerOutageMemoryBasic2,
+    &::zhc::lumi::kTzLumiLedDisabledNight, &::zhc::lumi::kTzLumiStateL1, &::zhc::lumi::kTzLumiStateL2, &kTzInterlock };
 constexpr const char* kModels[] = { "lumi.relay.c2acn01" };
 }
 
@@ -43,6 +46,7 @@ constexpr Expose kExposes[] = {
     ::zhc::lumi::kLumiExposePower,
     ::zhc::lumi::kLumiExposeEnergy,
     ::zhc::lumi::kLumiExposeCurrent,
+    {"power_outage_memory", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable the power outage memory, this recovers the on/off mode after power failure", nullptr, 0, ExposeCategory::Config},
     {"interlock", ExposeType::Binary, Access::StateSet, nullptr,
      "Enabling prevents both relais being on at the same time", nullptr, 0},
 };
@@ -54,7 +58,7 @@ extern const PreparedDefinition kDefLLKZMK11LM{
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
+    .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
     // z2m m.forcePowerSource({powerSource: "Mains (single phase)"}).
     .power_source_override=0x01,

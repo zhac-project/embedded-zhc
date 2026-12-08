@@ -257,13 +257,46 @@ struct TzConverter {
 inline constexpr std::uint8_t kMeterPollElectrical = 0x01;
 inline constexpr std::uint8_t kMeterPollMetering   = 0x02;
 
+// One endpoint of a z2m fingerprint's `endpoints: [{ID, profileID, deviceID,
+// inputClusters, outputClusters}]`. A null cluster list = not checked (z2m:
+// field absent); an empty list that must be empty = a non-null pointer with
+// count 0 (kNoClusters). Lists compare as sets of the same size.
+struct EndpointFingerprint {
+    std::uint8_t         id;
+    std::uint16_t        profile_id;
+    std::uint16_t        device_id;
+    const std::uint16_t* in_clusters  = nullptr;
+    std::uint8_t         in_count     = 0;
+    const std::uint16_t* out_clusters = nullptr;
+    std::uint8_t         out_count    = 0;
+};
+inline constexpr std::uint16_t kNoClusters[1] = {0};
+
+// The whole endpoint list a fingerprint requires: the device has exactly these
+// endpoint ids, each as described (z2m isFingerprintMatch).
+struct EndpointLayout {
+    const EndpointFingerprint* endpoints;
+    std::uint8_t               count;
+};
+
 // One z2m `fingerprint: [{modelID, manufacturerName}]` entry. Matched
 // exactly (strcmp on both strings, case-sensitive) by find_definition Pass 0.
 // Strings are stored the way the hub keeps Basic text (control bytes as '?',
 // at most 33 bytes).
+//   manufacturer == nullptr: the model id with ANY manufacturer — z2m's plain
+//     `zigbeeModel` on a definition that is otherwise gated by manufacturer
+//     names (matched in the plain-model passes, after the gated ones, as an
+//     ungated sibling right after this definition would be).
+//   layout != nullptr: z2m's `endpoints` too. Matches only when the host
+//     passes the device's endpoints (find_definition's endpoint overload) and
+//     they fit; with endpoints known and no layout fitting, this definition
+//     cannot take the model id in any later pass either.
+// The third member sits in a third pointer slot: +4 B per row on the 32-bit
+// targets, flash only.
 struct FingerprintPair {
     const char* model;
     const char* manufacturer;
+    const EndpointLayout* layout = nullptr;
 };
 
 struct PreparedDefinition {
@@ -392,9 +425,12 @@ struct PreparedDefinition {
 
     // Hub-side meter polling for devices that never report their meter
     // (z2m `electricityMeasurementPoll`). OR of kMeterPoll* bits; 0 = no
-    // polling. The hub owns the interval (z2m default 60 s) and reads EP1
-    // of mains-powered devices only. Replies arrive as ReadResponse, so the
-    // def's Fz converters must accept that message type.
+    // polling. The hub owns the interval (z2m default 60 s), polls devices
+    // that stay awake only, and reads each polled cluster on the first
+    // endpoint the device's descriptors list it on (Ubisys S2: endpoint 5).
+    // Other periodic reads are definition polls (config steps, poll.hpp).
+    // Replies arrive as ReadResponse, so the def's Fz converters must accept
+    // that message type.
     std::uint8_t         meter_poll = 0;
 
     // Hub-side "no motion" interval in seconds: z2m's per-device option

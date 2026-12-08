@@ -21,7 +21,6 @@ extern const PreparedDefinition kDef_D07089L;
 extern const PreparedDefinition kDef_D07115L;
 extern const PreparedDefinition kDef_D07505L;
 extern const PreparedDefinition kDef_D07703L;
-extern const PreparedDefinition kDef_D07703L_model;
 extern const PreparedDefinition kDef_D07752L;
 extern const PreparedDefinition kDef_D07767L;
 extern const PreparedDefinition kDef_TS0502C;
@@ -49,7 +48,6 @@ const PreparedDefinition* const kImmaxRegistry[] = {
     &kDef_D07115L,
     &kDef_D07505L,
     &kDef_D07703L,
-    &kDef_D07703L_model,
     &kDef_D07752L,
     &kDef_D07767L,
     &kDef_TS0502C,

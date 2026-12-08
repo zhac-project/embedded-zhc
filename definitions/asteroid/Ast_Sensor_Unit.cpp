@@ -35,9 +35,10 @@ constexpr ZclAttrRow kStatusRows[] = {
 constexpr ZclAttrMap kStatusMap{ kStatusRows, sizeof(kStatusRows) / sizeof(kStatusRows[0]) };
 constexpr FzConverter kFzStatus = zcl_attr_fz("genBinaryInput", &kStatusMap);
 
-constexpr ZclAttrRow kTempOffsetRows[] = { { 0x0055, "temperature_offset" } };
+// z2m precision: 1 (temperature) / 2 (pressure) decimals (W6-T1).
+constexpr ZclAttrRow kTempOffsetRows[] = { { 0x0055, "temperature_offset", 1, nullptr, 0, 0, 1 } };
 constexpr ZclAttrMap kTempOffsetMap{ kTempOffsetRows, sizeof(kTempOffsetRows) / sizeof(kTempOffsetRows[0]) };
-constexpr ZclAttrRow kPressOffsetRows[] = { { 0x0055, "pressure_offset" } };
+constexpr ZclAttrRow kPressOffsetRows[] = { { 0x0055, "pressure_offset", 1, nullptr, 0, 0, 2 } };
 constexpr ZclAttrMap kPressOffsetMap{ kPressOffsetRows, sizeof(kPressOffsetRows) / sizeof(kPressOffsetRows[0]) };
 constexpr FzConverter kFzTempOffset = zcl_attr_fz("genAnalogOutput", &kTempOffsetMap);
 constexpr FzConverter kFzTempOffsetEp1 = on_endpoint(zcl_attr_fz("genAnalogOutput", &kTempOffsetMap), 1);

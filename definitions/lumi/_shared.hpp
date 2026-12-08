@@ -656,6 +656,9 @@ constexpr Expose lumi_expose_overload_protection(std::int32_t min, std::int32_t 
 extern const TzConverter kTzLumiPowerOutageMemoryBasic;
 extern const TzConverter kTzLumiLedDisabledNightBasic;
 extern const TzConverter kTzLumiAutoOffBasic;
+// ZNCZ02LM / QBCZ11LM / LLKZMK11LM / QBKG11LM lumi_switch_power_outage_memory: TWO genBasic 0xFFF0 writes
+// (the second an extra frame after the main one, RuntimeContext::tz_frame), code 0x115F.
+extern const TzConverter kTzLumiPowerOutageMemoryBasic2;
 // lumi_light_power_outage_memory (lumiLight powerOutageMemory "light"): genBasic 0xFF19 bool, code 0x115F.
 extern const TzConverter kTzLumiLightPowerOutageMemory;
 // The relay and USB of the USB outlets (QBCZ15LM, ZNQBCZ11LM): state_relay @1, state_usb @2.

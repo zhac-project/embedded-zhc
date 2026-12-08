@@ -10,6 +10,37 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Library mechanisms for the z2m tail, and the devices that need them** (W6-T1; tests `zhc_parity_sls_w6_tests`).
+  A frame may now publish 32 keys (was 24); keys that still do not fit, and keys the endpoint-suffix arena cannot
+  hold, are counted and logged instead of vanishing (and a full result no longer stops the later decoders).
+  Several keys of one command reach one converter (gradient + gradient_style, gradient_scale + gradient_offset,
+  effect + effect_speed on Hue lights go out as one frame, as z2m), one write may send several frames, and a
+  read-back can carry a manufacturer code. The hub's half (sending the extra frames and keys) follows in
+  zhac-components; until then each key sends its main frame as before. Devices: Hue `stop_effect` /
+  `finish_effect` send Hue's stop and the identify stop (z2m's order) and a Hue effect reads the light's state
+  1 s later; Tuya led_control lights (Lidl 14149505L/14149506L_2, TS0505A_led) switch tuyaRgbMode before the
+  colour / colour-temperature command and send moveToLevel after a colour-temperature write; Aqara ZNCZ02LM,
+  QBCZ11LM, LLKZMK11LM and QBKG11LM get `power_outage_memory` (z2m's two genBasic writes; ZNCZ02LM also gets
+  its on/off writer). New generic `identify` writer and expose (the hub attaches it to devices with
+  genIdentify). z2m `precision` rounding on decoded attributes: Ariston Rem4 Heater outdoor_temperature, AirCube
+  brightness, AsteroID Sensor Unit offsets. Gledopto GL-C-007-1ID / GL-C-007-2ID / GL-C-008-2ID and Tuya ZC-W1
+  carry z2m's endpoint-layout fingerprints: once the hub passes a device's endpoints at interview, the
+  GL-C-007 / GL-C-009 / GLEDOPTO controllers are recognised (2ID with rgb / white or rgb / cct lights), and a
+  Zbeacon TS0202 / TS0203 that is not a ZC-W1 gets the plain definition. Cluster 0xE001 is now named
+  manuSpecificTuya3 and 0xE002 manuSpecificTuya2, as in herdsman; Sinopé 0xFF01 / Niko 0xFC00 frames without
+  a manufacturer code reach their decoders.
+- **Moved — re-interview not needed (same behaviour):** the 40 ungated "model twin" definitions are gone; a
+  definition now carries z2m's plain zigbeeModel ids as any-manufacturer fingerprint rows. The 79 probe ids that
+  resolved to a twin (HS1CA-M CO_V15 / CO_YDLV10 / CO_V16 / CO_CTPG / 1ccaa94c…, HS2WD-E WarningDevice*,
+  07703L losfena, JS-MC-SENSOR-ZB JAVISSENSOR, ZB-RGBCW, 404022/404049C tint-Remote-white, NAS-AB02B0 0yu2xgi,
+  NAS-AB02B2 1blo2bj / lrfgpny / q76rtoa9, GS361A-H04 ivfvd7h / eaxp72v / kfvq6avy / fvq6avy / zk78ptr / 4yfvweb,
+  HYSYIOT HS206Z / HS207Z / HS208Z / HS209Z / HS300TF, TS0601_cover owvfni3 / u1rkty3 / aabybja / mcdj3aq,
+  TS0601_switch qnazj70 / kjintbl, TS0601_thermostat kud7u2l, HOBEIAN ZG-101Z / ZG-102ZL / ZG-102ZM / ZG-103Z /
+  ZG-204ZH / ZG-204ZK / ZG-204ZL / ZG-204ZM / ZG-204ZQ / ZG-204ZV / ZG-204ZX / ZG-223Z / ZG-225Z / ZG-227Z(L) /
+  ZG-302ZL / ZG-302ZM / ZG-303Z and their AY / HS ids, ZS-304Z, CK-BL702-ROUTER-01(7018) / HS807Z,
+  YSR-MINI-01_rgbcct ZB-CL03 / FB56-ZCW20FB1.2, ZG-205Z/A / HS205Z/A / HS205Z) land on the original definition with the same model and
+  behaviour.
+
 - **Light settings follow z2m more closely (W3-T2 fix round 1).** Müller Licht 404000/404005/404012/404019 sends the plain hue/saturation commands again (z2m decides enhanced hue per bulb and the GU10 has none; the plain commands work on every variant). power_on_behavior offers exactly z2m's values: no "toggle" on Legrand 064882 / 067775 / WNRR15, Schneider 545D6115 / EKO09716 / EKO09738, Namron 4512749 / 4512749-N / 4512761, Perenio PEHWE20, Lonsonho VM-Zigbee-S02; and 59 more lights and switches (Sunricher, Candeo, Third Reality, Avatto ZDMS16, Weten PCI E, Tuya ZTS-EU, …) whose row had no value list at all now list z2m's. Tuya TS0503A / TS0503B / TS0504A / TS0504B and Innr OPL 130 C carry their colour themselves with z2m's red fix (Home Assistant's red 0.701 / 0.299 goes out as 0.7006 / 0.2993). The 39 tunable-white bulbs that took over their colour temperature from the hub in batch 2 keep `color_mode`. Re-interview to see the new value lists.
 - **Light configure and settings fixes** (task W3-T3; tests `zhc_parity_sls_w3_tests`). Aqara XDD11LM / XDD12LM / XDD13LM read colorCapabilities and colorTempPhysicalMin / Max at configure, as z2m's lumiLight (= m.light) does. Philips Hue Dymera: each light now publishes its own `color_mode_top` / `color_mode_bottom` from its kept mode when a colour report does not carry colorMode (z2m publishes color_mode_<endpoint> from that light's state; before, only a frame with colorMode set it). Schneider 545D6102 (LK FUGA dimmer): the level_config rows carry z2m's presets — `on_level_l1` previous, `current_level_startup_l1` minimum / previous, `on_transition_time_l1` / `off_transition_time_l1` disabled — so a UI that bounds writes by the row can still pick them.
 - **Tuya colour lights: eight ids get z2m's own definition, TS0505A gets colour** (task W3-T3; tests `zhc_parity_sls_w3_tests` `w3t3_colour_lights`). New definitions with z2m's exposes, writers, decoders and configure: Tuya TS0505B_2 (hue / saturation, red fix, do_not_disturb, color_power_on_behavior; MiBoxer FUTC04ZR), Tuya TS0505B_3 (hue / saturation, red fix, power_on_behavior, color_temp_startup; QA QADZC5, LEDEPLY SG45-E26), eWeLink CK-BL702-AL-01_1 (colour temperature 25–1000 mired, hue / saturation and xy, power_on_behavior, color_temp_startup, do_not_disturb, brightness as moveToLevel), Hejhome GKZ-LB431RGBCW-E26 (xy with red fix; the hub reads genBasic appVersion every 120 s, the keep-alive this bulb needs to stay on the network), Lidl 14149505L/14149506L_2 and Tuya TS0505A_led (z2m's Tuya `led_control`: colour as Tuya's moveToHueAndSaturationBrightness, colour temperature as moveToColorTemp, brightness as moveToLevel in white mode; tuyaRgbMode / tuyaBrightness reports decoded). One frame per write: the tuyaRgbMode switch z2m sends first and its trailing moveToLevel are not sent. led_control keeps the mode, hue, saturation and brightness it last sent or the light reported (as z2m's state), so dimming after a colour pick keeps that colour and dimming after a white pick stays white (fix round 1). Two deliberate differences from z2m: a brightness change in colour mode sends the new level (z2m re-sends the old one), and with no mode known yet (fresh pairing) a dim is a plain moveToLevel, never a colour command (z2m would turn the light to hue / saturation 100). Tuya TS0505A (Lidl / Livarno strips, L1 review M6) gains color_x / color_y with the red-fix colour writer, colour temperature 150–500 mired (so `coolest` / `warmest` / Kelvin work and values are clamped), effect, do_not_disturb and color_power_on_behavior. Configure as z2m on all seven: no binds and no reporting (z2m's tuyaLight / m.light configure none), read of colorCapabilities and colorTempPhysicalMin / Max — TS0505A loses the onOff / level / colour reporting it had. Removed 5 never-matching generated stubs. **Moved — re-interview:** TS0505B `_TZ3210_it1u8ahz` / `_TZB210_azjhlyvy` → TS0505B_2, `_TZB210_gj0ccsar` / `_TZ3210_jaap6jeb` → TS0505B_3, `_TZ3210_bfwvfyx1` → CK-BL702-AL-01_1, `_TZ3210_iystcadi` → 14149505L/14149506L_2, `_TZ3210_cnicaghm` → GKZ-LB431RGBCW-E26 (all were the bare TS0505B), TS0505A `_TZ3000_sosdczdl` → TS0505A_led (was the bare TS0505A).

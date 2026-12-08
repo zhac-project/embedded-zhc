@@ -1852,7 +1852,7 @@ ZHC_TUYA_TZ(kTzTuyaChildLock,       kSpecChildLock,       "child_lock")
 // manuSpecificTuya3 (cluster 0xE001) switchType write.
 extern const TzConverter kTzTuyaSwitchType{
     .key         = "switch_type",
-    .cluster     = "manuSpecificTuya2",     // ZHC name; upstream Tuya3
+    .cluster     = "manuSpecificTuya3",
     .cluster_id  = 0xE001,
     .command_id  = 0x02,                    // Write Attributes
     .fn          = &::zhc::generic::tz_zcl_write_attr,
@@ -1861,7 +1861,7 @@ extern const TzConverter kTzTuyaSwitchType{
 
 extern const FzConverter kFzTuyaSwitchType{
     .family            = FrameFamily::Zcl,
-    .cluster           = "manuSpecificTuya2",
+    .cluster           = "manuSpecificTuya3",
     .type_mask         = type_bit(MessageType::AttributeReport) |
                          type_bit(MessageType::ReadResponse),
     .command_id        = WILDCARD_CMD_ID,
@@ -1875,9 +1875,9 @@ extern const FzConverter kFzTuyaSwitchType{
 };
 
 extern const TzConverter kTzTuyaPowerOnBehavior2 =
-    ::zhc::generic::zcl_write_tz("manuSpecificTuya2", 0xE001, &kSpecTuyaPowerOnBehavior2);
+    ::zhc::generic::zcl_write_tz("manuSpecificTuya3", 0xE001, &kSpecTuyaPowerOnBehavior2);
 extern const FzConverter kFzTuyaPowerOnBehavior2 =
-    ::zhc::generic::zcl_attr_fz("manuSpecificTuya2", &kMapTuyaPowerOnBehavior2);
+    ::zhc::generic::zcl_attr_fz("manuSpecificTuya3", &kMapTuyaPowerOnBehavior2);
 
 // ── tuyaLight extras (see _shared.hpp) ────────────────────────────────
 
@@ -2524,9 +2524,9 @@ extern const FzConverter kFzTuyaBacklightSwitch = ::zhc::generic::zcl_attr_fz("g
 extern const TzConverter kTzTuyaBacklightSwitch =
     ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kBacklightSwitchSpec);
 extern const FzConverter kFzTuyaSwitchTypeButton =
-    ::zhc::generic::zcl_attr_fz("manuSpecificTuya2", &kSwitchTypeButtonMap);
+    ::zhc::generic::zcl_attr_fz("manuSpecificTuya3", &kSwitchTypeButtonMap);
 extern const TzConverter kTzTuyaSwitchTypeButton =
-    ::zhc::generic::zcl_write_tz("manuSpecificTuya2", 0xE001, &kSwitchTypeButtonSpec);
+    ::zhc::generic::zcl_write_tz("manuSpecificTuya3", 0xE001, &kSwitchTypeButtonSpec);
 extern const FzConverter kFzTuyaTs110eSwitchType = ::zhc::generic::zcl_attr_fz("genLevelCtrl", &kTs110eSwitchTypeMap);
 extern const TzConverter kTzTuyaTs110eSwitchType =
     ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kTs110eSwitchTypeSpec);

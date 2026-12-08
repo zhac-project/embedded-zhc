@@ -25,7 +25,7 @@ namespace {
 const FzConverter* const kFz_JR_ZDS01[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::tuya::kFzTuyaPowerOnBehavior,   // genOnOff 0x8002 moesStartUpOnOff
-    &::zhc::tuya::kFzTuyaSwitchType,        // manuSpecificTuya2 (0xE001) 0xD030 switchType
+    &::zhc::tuya::kFzTuyaSwitchType,        // manuSpecificTuya3 (0xE001) 0xD030 switchType
 };
 const TzConverter* const kTz_JR_ZDS01[] = {
     &::zhc::generic::kTzOnOff,

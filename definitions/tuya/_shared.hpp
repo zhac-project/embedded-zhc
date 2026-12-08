@@ -391,7 +391,7 @@ extern const TzConverter kTzTuyaIndicatorMode;     // attr 0x8001 enum
 extern const TzConverter kTzTuyaBacklightMode;     // attr 0x8001 enum off/normal/inverted
 extern const TzConverter kTzTuyaChildLock;         // attr 0x8000 bool
 
-// ── manuSpecificTuya3 cluster (ID 0xE001, ZHC name "manuSpecificTuya2") ──
+// ── manuSpecificTuya3 cluster (ID 0xE001) ──
 //
 // Used by Tuya `tuyaOnOff({switchType: true})` and friends. Attributes:
 //   0xD010 powerOnBehavior  (ENUM8)

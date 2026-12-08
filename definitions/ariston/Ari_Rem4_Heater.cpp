@@ -17,7 +17,7 @@ namespace zhc::devices::ariston {
 namespace {
 
 constexpr ::zhc::generic::ZclAttrRow kRowsThermostat[] = {
-    {0x0001, "outdoor_temperature", 100},
+    {0x0001, "outdoor_temperature", 100, nullptr, 0, 0, 1},   // z2m scale 100, precision 1
 };
 constexpr ::zhc::generic::ZclAttrMap kMapThermostat{ kRowsThermostat, sizeof(kRowsThermostat)/sizeof(kRowsThermostat[0]) };
 constexpr FzConverter kFzOutdoorTemperature = ::zhc::generic::zcl_attr_fz("hvacThermostat", &kMapThermostat);

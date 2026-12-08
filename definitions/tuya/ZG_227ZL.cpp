@@ -80,6 +80,8 @@ constexpr WhiteLabel kWhiteLabelsGen_ZG_227ZL[] = {
     {"HOBEIAN","ZG-227Z"},
     {"KOJIMA","KOJIMA-THS-ZG-LCD"},
 };
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_ZG_227ZL[] = { {"ZG-227Z", nullptr}, {"ZG-227ZL", nullptr}, {"AY201Z", nullptr} };
 extern const PreparedDefinition kDef_ZG_227ZL{
     .zigbee_models=kModelsGen_ZG_227ZL,.zigbee_models_count=sizeof(kModelsGen_ZG_227ZL)/sizeof(kModelsGen_ZG_227ZL[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_227ZL,
@@ -91,20 +93,7 @@ extern const PreparedDefinition kDef_ZG_227ZL{
     .to_zigbee=kTz_Gen_ZG_227ZL,.to_zigbee_count=sizeof(kTz_Gen_ZG_227ZL)/sizeof(kTz_Gen_ZG_227ZL[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kAnyManu_kDef_ZG_227ZL, .fingerprints_count=sizeof(kAnyManu_kDef_ZG_227ZL)/sizeof(kAnyManu_kDef_ZG_227ZL[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels__ZG_227ZL_model[] = { "ZG-227Z", "ZG-227ZL", "AY201Z" };
-extern const PreparedDefinition kDef_ZG_227ZL_model{
-    .zigbee_models=kModels__ZG_227ZL_model,.zigbee_models_count=sizeof(kModels__ZG_227ZL_model)/sizeof(kModels__ZG_227ZL_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
-    .manufacturer_names_count=0,
-    .model="ZG-227ZL",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=kWhiteLabelsGen_ZG_227ZL,.white_labels_count=sizeof(kWhiteLabelsGen_ZG_227ZL)/sizeof(kWhiteLabelsGen_ZG_227ZL[0]),
-    .from_zigbee=kFzGen_ZG_227ZL,.from_zigbee_count=sizeof(kFzGen_ZG_227ZL)/sizeof(kFzGen_ZG_227ZL[0]),
-    .to_zigbee=kTz_Gen_ZG_227ZL,.to_zigbee_count=sizeof(kTz_Gen_ZG_227ZL)/sizeof(kTz_Gen_ZG_227ZL[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-};
 }

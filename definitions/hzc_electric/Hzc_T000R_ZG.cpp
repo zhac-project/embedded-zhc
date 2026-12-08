@@ -13,7 +13,7 @@
 //   hvacUserInterface  0x0001 keypad_lockout (Bool on keypadLockout),
 //                      0x8000 display_mode {forward, reverse}, 0x8002
 //                      holiday_time (d), 0x8004 auto_time (Bool)
-// 0xE001 is labelled "manuSpecificTuya2" in zhc/cluster_names.hpp (cosmetic).
+// 0xE001 is labelled "manuSpecificTuya3" in zhc/cluster_names.hpp (herdsman's name).
 // 0xE000 has no name there, so its frames reach every converter of the def
 // ("fail open"): window_status (attr 1) would also land in keypad_lockout and
 // value_switch. gated() keeps the named maps off those frames and the hzcWindow
@@ -71,7 +71,7 @@ constexpr g::ZclAttrMap kUiMap{ kUiRows, sizeof(kUiRows)/sizeof(kUiRows[0]) };
 constexpr FzConverter kFzUiRaw = g::zcl_attr_fz("hvacUserInterfaceCfg", &kUiMap);
 constexpr FzConverter kFzUi = gated("hvacUserInterfaceCfg", &kFzUiRaw);
 
-// hzcValue 0xE001 (named "manuSpecificTuya2" here).
+// hzcValue 0xE001 (named "manuSpecificTuya3" here).
 constexpr g::ZclWriteLookup kControlTypes[] = { {"PDPID", 0}, {"NF", 1} };
 constexpr g::ZclWriteLookup kWorkModes[] = {
     {"manual", 0}, {"program", 1}, {"holiday", 2}, {"comfortable", 3}, {"eco", 4}, {"off", 5} };
@@ -85,8 +85,8 @@ constexpr g::ZclAttrRow kValueRows[] = {
     { 0x0007, "work_mode", 1, kWorkModes, sizeof(kWorkModes)/sizeof(kWorkModes[0]) },
 };
 constexpr g::ZclAttrMap kValueMap{ kValueRows, sizeof(kValueRows)/sizeof(kValueRows[0]) };
-constexpr FzConverter kFzValueRaw = g::zcl_attr_fz("manuSpecificTuya2", &kValueMap);
-constexpr FzConverter kFzValue = gated("manuSpecificTuya2", &kFzValueRaw);
+constexpr FzConverter kFzValueRaw = g::zcl_attr_fz("manuSpecificTuya3", &kValueMap);
+constexpr FzConverter kFzValue = gated("manuSpecificTuya3", &kFzValueRaw);
 
 // hzcWindow 0xE000 (unnamed).
 constexpr g::ZclAttrRow kWindowRows[] = {

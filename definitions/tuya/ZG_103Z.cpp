@@ -4,7 +4,7 @@
 // z2m v26.115.1 moves `_TZE200_yjryxpot` from here to ZG-102ZM. Datapoints:
 // 1 vibration / 7 tilt (trueFalseEnum1), 101-103 x / y / z (signed 8-bit since
 // v26.125.0, twosComplement8Bit), 104 sensitivity,
-// 105 battery. zigbeeModel ZG-103Z is kDef_ZG_103Z_model.
+// 105 battery. zigbeeModel ZG-103Z: an any-manufacturer row.
 // z2m-source: hobeian.ts #ZG-103Z.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
@@ -43,6 +43,8 @@ constexpr const char* kN[] = { "_TZE200_iba1ckek", "_TZE200_hggxgsjj", "_TZE200_
 constexpr WhiteLabel kWL[] = { {"HOBEIAN", "ZG-103Z"} };
 }  // namespace
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_ZG_103Z[] = { {"ZG-103Z", nullptr} };
 extern const PreparedDefinition kDef_ZG_103Z{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),
@@ -51,21 +53,11 @@ extern const PreparedDefinition kDef_ZG_103Z{
     .white_labels=kWL,.white_labels_count=sizeof(kWL)/sizeof(kWL[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=kAnyManu_kDef_ZG_103Z, .fingerprints_count=sizeof(kAnyManu_kDef_ZG_103Z)/sizeof(kAnyManu_kDef_ZG_103Z[0]),
+};
 
 namespace {
-constexpr const char* kM_model[] = { "ZG-103Z" };
 }  // namespace
-
-// Upstream's zigbeeModel fingerprints match whatever the manufacturer name.
-extern const PreparedDefinition kDef_ZG_103Z_model{
-    .zigbee_models=kM_model,.zigbee_models_count=sizeof(kM_model)/sizeof(kM_model[0]),
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="ZG-103Z",.vendor="Tuya",.meta=nullptr,
-    .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=kWL,.white_labels_count=sizeof(kWL)/sizeof(kWL[0]),
-    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
 
 }  // namespace zhc::devices::tuya

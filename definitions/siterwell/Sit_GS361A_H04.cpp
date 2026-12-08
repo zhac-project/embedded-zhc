@@ -73,6 +73,8 @@ constexpr Expose kAutoExposes[] = {
 constexpr WhiteLabel kWhiteLabels_GS361A_H04[] = {
     {"Brennenstuhl","HT CZ 01"},
 };
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_GS361A_H04[] = { {"ivfvd7h", nullptr}, {"eaxp72v", nullptr}, {"kfvq6avy", nullptr}, {"fvq6avy", nullptr}, {"zk78ptr", nullptr}, {"4yfvweb", nullptr} };
 extern const PreparedDefinition kDef_GS361A_H04{
     .zigbee_models=kModels_GS361A_H04, .zigbee_models_count=sizeof(kModels_GS361A_H04)/sizeof(kModels_GS361A_H04[0]),
     .manufacturer_name_prefix=nullptr,
@@ -84,21 +86,8 @@ extern const PreparedDefinition kDef_GS361A_H04{
     .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=nullptr, .bindings_count=0,
+    .fingerprints=kAnyManu_kDef_GS361A_H04, .fingerprints_count=sizeof(kAnyManu_kDef_GS361A_H04)/sizeof(kAnyManu_kDef_GS361A_H04[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_GS361A_H04_model[] = { "ivfvd7h", "eaxp72v", "kfvq6avy", "fvq6avy", "zk78ptr", "4yfvweb" };
-extern const PreparedDefinition kDef_GS361A_H04_model{
-    .zigbee_models=kModels_GS361A_H04_model, .zigbee_models_count=sizeof(kModels_GS361A_H04_model)/sizeof(kModels_GS361A_H04_model[0]),
-    .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="GS361A-H04", .vendor="Siterwell",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=kWhiteLabels_GS361A_H04, .white_labels_count=sizeof(kWhiteLabels_GS361A_H04)/sizeof(kWhiteLabels_GS361A_H04[0]),
-    .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
-    .bindings=nullptr, .bindings_count=0,
-};
 
 }  // namespace zhc::devices::siterwell

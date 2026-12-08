@@ -19,7 +19,6 @@ extern const PreparedDefinition kDef_X711A;
 extern const PreparedDefinition kDef_X712A;
 extern const PreparedDefinition kDef_X713A;
 extern const PreparedDefinition kDef_ZB_RGBCW;
-extern const PreparedDefinition kDef_ZB_RGBCW_model;
 extern const PreparedDefinition kDef_QS_Zigbee_D02_TRIAC_2C_LN;
 extern const PreparedDefinition kDef_QS_Zigbee_D02_TRIAC_LN;
 extern const PreparedDefinition kDef_VM_Zigbee_S02_0_10V;
@@ -38,7 +37,6 @@ const PreparedDefinition* const kLonsonhoRegistry[] = {
     &kDef_X712A,
     &kDef_X713A,
     &kDef_ZB_RGBCW,
-    &kDef_ZB_RGBCW_model,
     &kDef_QS_Zigbee_D02_TRIAC_2C_LN,
     &kDef_QS_Zigbee_D02_TRIAC_LN,
     &kDef_VM_Zigbee_S02_0_10V,

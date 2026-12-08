@@ -86,14 +86,21 @@ struct KeyValue {
 };
 
 // Fixed-capacity key/value store. `put` returns false when the backing
-// array is full; callers must not assume the operation succeeded.
+// array is full; callers must not assume the operation succeeded. Every
+// refused put is counted in `dropped` (saturating), so the dispatcher can
+// report a frame that lost keys instead of losing them silently. `dropped`
+// sits in the padding after `count`: no size change.
 template <std::size_t N>
 struct FixedPayload {
     std::array<KeyValue, N> items{};
     std::uint8_t count{0};
+    std::uint8_t dropped{0};
 
     bool put(const char* key, Value value) {
-        if (count >= N) return false;
+        if (count >= N) {
+            if (dropped < 0xFF) ++dropped;
+            return false;
+        }
         items[count++] = KeyValue{key, value};
         return true;
     }
@@ -151,7 +158,10 @@ struct Expose {
     const char*  unit;
     const char*  description;
     const char* const* enum_values;
-    std::uint8_t enum_count;
+    // 16-bit: a 20-button remote's action list passes 255 values (FreePad).
+    // Same struct size as the old 8-bit field (it takes the padding before
+    // `category`). Loop over it with a std::size_t / uint16_t index.
+    std::uint16_t enum_count;
     // Default-initialised trailing field: existing positional
     // aggregate initialisers without this member stay valid and
     // default to State.

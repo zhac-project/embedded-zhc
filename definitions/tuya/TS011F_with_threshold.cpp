@@ -62,7 +62,7 @@ bool fz_threshold(const DecodedMessage& msg, const FzConverter&, const PreparedD
 }
 // z2m registers the converter for the raw frame in either direction.
 constexpr FzConverter threshold_fz(Direction d) {
-    return FzConverter{ .family = FrameFamily::Zcl, .cluster = "manuSpecificTuya2",
+    return FzConverter{ .family = FrameFamily::Zcl, .cluster = "manuSpecificTuya3",
         .type_mask = type_bit(MessageType::Command), .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID,
         .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0, .frame_flags_value = 0, .direction = d,
         .fn = { .zcl_fn = &fz_threshold }, .user_config = nullptr };
@@ -112,7 +112,7 @@ bool tz_threshold(std::string_view, const Value& input, const TzConverter& self,
     return true;
 }
 constexpr TzConverter threshold_tz(const ThresholdKey* k) {
-    return TzConverter{ .key = k->key, .cluster = "manuSpecificTuya2", .cluster_id = 0xE001, .command_id = k->cmd,
+    return TzConverter{ .key = k->key, .cluster = "manuSpecificTuya3", .cluster_id = 0xE001, .command_id = k->cmd,
                         .fn = &tz_threshold, .user_config = k };
 }
 constexpr TzConverter kTzThreshold[] = {

@@ -51,10 +51,10 @@ inline constexpr ::zhc::generic::ZclWriteLookup kSwitchModeLut[] = { {"switch", 
 inline constexpr ::zhc::generic::ZclAttrRow kSwitchModeRows[] = { {0xD020, "switch_mode", 1, kSwitchModeLut, 2} };
 inline constexpr ::zhc::generic::ZclAttrMap kSwitchModeMap{kSwitchModeRows, 1};
 inline constexpr ::zhc::generic::ZclWriteSpec kSwitchModeSpec{"switch_mode", 0xD020, 0x30, 0, kSwitchModeLut, 2};
-// 0xE001 is "manuSpecificTuya2" in the library's cluster names (upstream manuSpecificTuya3).
-inline constexpr FzConverter kFzTuyaSwitchMode = ::zhc::generic::zcl_attr_fz("manuSpecificTuya2", &kSwitchModeMap);
+// 0xE001 = manuSpecificTuya3.
+inline constexpr FzConverter kFzTuyaSwitchMode = ::zhc::generic::zcl_attr_fz("manuSpecificTuya3", &kSwitchModeMap);
 inline constexpr TzConverter kTzTuyaSwitchMode =
-    ::zhc::generic::zcl_write_tz("manuSpecificTuya2", 0xE001, &kSwitchModeSpec);
+    ::zhc::generic::zcl_write_tz("manuSpecificTuya3", 0xE001, &kSwitchModeSpec);
 
 inline constexpr ::zhc::generic::ZclWriteLookup kIndicatorNrpLut[] = { {"none", 0}, {"relay", 1}, {"pos", 2} };
 inline constexpr ::zhc::generic::ZclAttrRow kIndicatorNrpRows[] = { {0x8001, "indicator_mode", 1, kIndicatorNrpLut, 3} };

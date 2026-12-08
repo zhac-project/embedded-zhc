@@ -54,4 +54,24 @@ const PreparedDefinition* find_definition(
     const char* manufacturer_name,
     std::span<const PreparedDefinition* const> registry);
 
+// One endpoint of the device as its Simple Descriptor gives it.
+struct DeviceEndpoint {
+    std::uint8_t                   id;
+    std::uint16_t                  profile_id;
+    std::uint16_t                  device_id;
+    std::span<const std::uint16_t> in_clusters;
+    std::span<const std::uint16_t> out_clusters;
+};
+
+// The same, with the device's endpoints known (the host's interview):
+// fingerprint rows carrying an EndpointLayout can match, and a definition
+// whose layout rows for the model id all miss is out of every later pass
+// (z2m: a fingerprint with `endpoints` that does not fit falls through to
+// another definition). An empty `endpoints` = the overload above.
+const PreparedDefinition* find_definition(
+    const char* model_id,
+    const char* manufacturer_name,
+    std::span<const PreparedDefinition* const> registry,
+    std::span<const DeviceEndpoint> endpoints);
+
 }  // namespace zhc

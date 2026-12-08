@@ -79,6 +79,8 @@ constexpr Expose kAutoExposes[] = {
     {"illuminance_calibration", ExposeType::Numeric, Access::StateSet, nullptr, "Illuminance calibration", nullptr, 0},
 };
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_JS_MC_SENSOR_ZB[] = { {"JAVISSENSOR", nullptr} };
 extern const PreparedDefinition kDef_JS_MC_SENSOR_ZB{
     .zigbee_models=kModels_JS_MC_SENSOR_ZB, .zigbee_models_count=sizeof(kModels_JS_MC_SENSOR_ZB)/sizeof(kModels_JS_MC_SENSOR_ZB[0]),
     .manufacturer_name_prefix=nullptr,
@@ -89,20 +91,8 @@ extern const PreparedDefinition kDef_JS_MC_SENSOR_ZB{
     .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
     .configure=nullptr, .on_event=nullptr,
+    .fingerprints=kAnyManu_kDef_JS_MC_SENSOR_ZB, .fingerprints_count=sizeof(kAnyManu_kDef_JS_MC_SENSOR_ZB)/sizeof(kAnyManu_kDef_JS_MC_SENSOR_ZB[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_JS_MC_SENSOR_ZB_model[] = { "JAVISSENSOR" };
-extern const PreparedDefinition kDef_JS_MC_SENSOR_ZB_model{
-    .zigbee_models=kModels_JS_MC_SENSOR_ZB_model, .zigbee_models_count=sizeof(kModels_JS_MC_SENSOR_ZB_model)/sizeof(kModels_JS_MC_SENSOR_ZB_model[0]),
-    .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="JS-MC-SENSOR-ZB", .vendor="Javis",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
-    .configure=nullptr, .on_event=nullptr,
-};
 
 }  // namespace zhc::devices::javis

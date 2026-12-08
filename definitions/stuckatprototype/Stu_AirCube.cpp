@@ -6,8 +6,8 @@
 //   {10 s, 1 min, 50 / 100}; brightness = genAnalogOutput presentValue (single float, %, read / write), reporting
 //   {10 s, 1 min, 5}; whenClusterPresent msCO2 -> m.co2(), msIlluminanceMeasurement -> m.illuminance() (their
 //   binds / reports optional here: the hub cannot tell at definition time whether the device has the cluster).
-// Deferred: identify (round class); configure reads of reported attributes; z2m's `precision: 0` on brightness
-//   (a fractional presentValue is published as reported).
+// brightness rounded to z2m's `precision: 0` (W6-T1). Deferred: identify (round class; the hub adds
+//   generic::kTzIdentify from the descriptors); configure reads of reported attributes.
 // z2m-source: stuckatprototype.ts #AirCube
 #include "definitions/_generic/_shared.hpp"
 
@@ -17,7 +17,7 @@ namespace g = ::zhc::generic;
 constexpr g::ZclAttrRow kAirRows[] = { {0x0000, "eco2"}, {0x0001, "voc"}, {0x0002, "aqi"} };
 constexpr g::ZclAttrMap kAirMap{ kAirRows, sizeof(kAirRows) / sizeof(kAirRows[0]) };
 constexpr FzConverter kFzAir = g::zcl_attr_fz("aircubeAirQuality", &kAirMap);
-constexpr g::ZclAttrRow kBrightRows[] = { {0x0055, "brightness"} };
+constexpr g::ZclAttrRow kBrightRows[] = { {0x0055, "brightness", 1, nullptr, 0, 0, 0} };   // z2m precision: 0
 constexpr g::ZclAttrMap kBrightMap{ kBrightRows, 1 };
 constexpr FzConverter kFzBright = g::zcl_attr_fz("genAnalogOutput", &kBrightMap);
 constexpr g::ZclWriteSpec kBrightSpec{"brightness", 0x0055, 0x39, 0, nullptr, 0};

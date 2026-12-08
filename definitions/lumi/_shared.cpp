@@ -1811,7 +1811,36 @@ constexpr TzConverter lumi_basic_fff0_tz(const char* key, const LumiBasicFff0* c
     return TzConverter{.key = key, .cluster = "genBasic", .cluster_id = 0x0000, .command_id = 0x02,
                        .fn = &tz_lumi_basic_fff0, .user_config = c};
 }
+
+// lumi_switch_power_outage_memory on ZNCZ02LM / QBCZ11LM / LLKZMK11LM / QBKG11LM: two genBasic 0xFFF0 writes
+// (code 0x115F, no default response), z2m's order:
+//   aa 80 05 d1 47 {07 true, 09 false} 01 10 {01, 00}, then aa 80 03 d3 07 {08 true, 0a false} 01.
+// The first is the main frame, the second goes after it (RuntimeContext::tz_frame).
+bool tz_lumi_pom_two_writes(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&,
+                            RuntimeContext& ctx, std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    bool b = false;
+    if (input.type == ValueType::Bool) b = input.b;
+    else if (input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "ON") == 0) b = true;
+    else if (!(input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "OFF") == 0)) return false;
+    const std::uint8_t first[]  = {0xAA, 0x80, 0x05, 0xD1, 0x47, static_cast<std::uint8_t>(b ? 0x07 : 0x09), 0x01, 0x10,
+                                   static_cast<std::uint8_t>(b ? 0x01 : 0x00)};
+    const std::uint8_t second[] = {0xAA, 0x80, 0x03, 0xD3, 0x07, static_cast<std::uint8_t>(b ? 0x08 : 0x0A), 0x01};
+    const bool main = ctx.tz_frame == 0;
+    const std::uint8_t* v = main ? first : second;
+    const std::uint8_t len = main ? sizeof(first) : sizeof(second);
+    if (out_frame.size() < 9u + len) return false;
+    const std::uint8_t hdr[] = {0x14, 0x5F, 0x11, 0x00, 0x02, 0xF0, 0xFF, 0x41, len};
+    std::memcpy(out_frame.data(), hdr, sizeof(hdr));
+    std::memcpy(out_frame.data() + sizeof(hdr), v, len);
+    out_size = sizeof(hdr) + len;
+    if (main) ctx.tz_frames_after = 1;
+    return true;
+}
 }  // namespace
+extern const TzConverter kTzLumiPowerOutageMemoryBasic2{
+    .key = "power_outage_memory", .cluster = "genBasic", .cluster_id = 0x0000, .command_id = 0x02,
+    .fn = &tz_lumi_pom_two_writes, .user_config = nullptr};
 extern const TzConverter kTzLumiAutoOff             = lumi_setting_tz("auto_off", &kBool0202);
 extern const TzConverter kTzLumiChargingProtection  = lumi_setting_tz("charging_protection", &kBool0202);
 extern const TzConverter kTzLumiOverloadProtection  = lumi_setting_tz("overload_protection", &kOverloadProtection);

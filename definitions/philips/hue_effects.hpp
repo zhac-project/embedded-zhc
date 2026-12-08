@@ -9,22 +9,26 @@
 // then the flagged fields in wire order onOff, brightness, mirek, xy, fadeSpeed, effectType, gradientColors,
 // effectSpeed, gradientParams (philips.ts HUE_DATA_TYPES).
 //
-// Converters (one key each; the hub writes one key per command):
-//   effect          kTzHueEffect: the Hue effects ({onOff, effectType}), none / stop_hue_effect = the Hue stop,
-//                   finish_effect / stop_effect = the Hue stop while a Hue effect runs (kept `effect`); it
-//                   declines the identify effects (blink, breathe, okay, channel_change, and finish_effect /
-//                   stop_effect otherwise), which generic::kTzEffect after it sends as genIdentify triggerEffect.
+// Converters (one key each; sibling keys of the same message come through tz_take, W6-T1):
+//   effect          kTzHueEffect: the Hue effects ({onOff, effectType} + effectSpeed from the message's
+//                   effect_speed), then a state read 1 s later with code 0x100B; none / stop_hue_effect = the Hue
+//                   stop; finish_effect / stop_effect = the Hue stop and the identify stop (two frames, z2m's
+//                   order; the main frame is the one that stops what runs: the Hue stop while a Hue effect runs
+//                   (kept `effect`), else the identify stop). It declines the identify effects (blink, breathe,
+//                   okay, channel_change), which generic::kTzEffect after it sends as genIdentify triggerEffect.
 //   effect_speed    kTzEffectSpeed ({effectSpeed}).
 //   effect_color    kTzEffectColor ({colorXY}, + the running effect from the kept `effect` — `effect_<label>`
-//                   first on a multi-light definition — as z2m re-sends it).
+//                   first on a multi-light definition — as z2m re-sends it, then the state read).
 //   gradient_scene  kTzGradientScene (z2m's fixed scene blobs).
-//   gradient        kTzGradient (a JSON list of 1..9 "#rrggbb", sent in reverse order as z2m's gradient({reverse})).
-//   gradient_style  kTzGradientStyle (re-sends the kept gradient with the style, as z2m's gradient converter;
-//                   z2m's own routing sends nothing for this key alone). A kept gradient that came from a 0xFC03
-//                   report (wire order, as z2m publishes it) is re-sent reversed; long texts are not kept over a
-//                   hub restart, so until the next `gradient` write the key sends nothing.
-//   gradient_scale  kTzGradientScale / gradient_offset kTzGradientOffset ({gradientParams}, the other field at
-//                   z2m's default: offset 0 / scale 1).
+//   gradient        kTzGradient (a JSON list of 1..9 "#rrggbb", sent in reverse order as z2m's gradient({reverse});
+//                   the message's gradient_style rides in the same frame).
+//   gradient_style  kTzGradientStyle (with gradient in the message: that frame; alone: re-sends the kept gradient
+//                   with the style, as z2m's gradient converter; z2m's own routing sends nothing for this key
+//                   alone). A kept gradient that came from a 0xFC03 report (wire order, as z2m publishes it) is
+//                   re-sent reversed; long texts are not kept over a hub restart, so until the next `gradient`
+//                   write the key sends nothing.
+//   gradient_scale  kTzGradientScale / gradient_offset kTzGradientOffset ({gradientParams}: both from the message,
+//                   else the other field at z2m's default: offset 0 / scale 1).
 //   0xFC03 state    kFzPhilips2State (z2m manuSpecificPhilips2Fz): effect, effect_speed, gradient, gradient_style,
 //                   gradient_scale, gradient_offset.
 // Kept out of _shared.hpp so an edit here does not rebuild every definition.

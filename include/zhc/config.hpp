@@ -6,8 +6,22 @@
 // outside build (e.g. `-DZHC_FIXED_PAYLOAD_CAP=32`). These are defaults,
 // not ABI promises — bumping a cap doesn't change the public API.
 
+// Keys one inbound frame may publish (dispatch's merged result, each
+// converter's own output, the decoder's attribute list). 32 = the hub's
+// shadow report batch (zhc_shadow_bridge kReportMax) and room for a 16-DP
+// Tuya frame whose datapoints fan out (tests/test_parity_sls_w6.cpp checks the
+// registry against it). Cost per step of 1: sizeof(KeyValue) (24 B on the
+// 32-bit targets) per FixedPayload; a decode holds three of them on its stack.
 #ifndef ZHC_FIXED_PAYLOAD_CAP
-#define ZHC_FIXED_PAYLOAD_CAP 24
+#define ZHC_FIXED_PAYLOAD_CAP 32
+#endif
+
+// Bytes of RuntimeContext's per-dispatch arena: endpoint-suffixed keys
+// (`state_l2`) plus converters' alloc_str() texts. The registry's largest
+// per-endpoint key set is checked against it (tests/test_parity_sls_w6.cpp).
+// RuntimeContext lives on the caller's stack, so every byte here is stack.
+#ifndef ZHC_EP_SCRATCH_CAP
+#define ZHC_EP_SCRATCH_CAP 512
 #endif
 
 #ifndef ZHC_MAX_DEVICES

@@ -299,6 +299,8 @@ constexpr ConfigStep kConfig_Ysr[] = {
       sizeof(kReadColor_Ysr), 1500 },
 };
 }
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_YSR_MINI_01_rgbcct[] = { {"ZB-CL03", nullptr}, {"FB56-ZCW20FB1.2", nullptr} };
 extern const PreparedDefinition kDef_YSR_MINI_01_rgbcct{
     .zigbee_models=kModels_YSR_MINI_01_rgbcct, .zigbee_models_count=sizeof(kModels_YSR_MINI_01_rgbcct)/sizeof(kModels_YSR_MINI_01_rgbcct[0]),
     .manufacturer_name_prefix=nullptr,
@@ -316,27 +318,8 @@ extern const PreparedDefinition kDef_YSR_MINI_01_rgbcct{
     .reports_count            = sizeof(kReports_Ysr)/sizeof(kReports_Ysr[0]),
     .config_steps             = kConfig_Ysr,
     .config_steps_count       = sizeof(kConfig_Ysr)/sizeof(kConfig_Ysr[0]),
+    .fingerprints=kAnyManu_kDef_YSR_MINI_01_rgbcct, .fingerprints_count=sizeof(kAnyManu_kDef_YSR_MINI_01_rgbcct)/sizeof(kAnyManu_kDef_YSR_MINI_01_rgbcct[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_YSR_MINI_01_rgbcct_model[] = { "ZB-CL03", "FB56-ZCW20FB1.2" };
-extern const PreparedDefinition kDef_YSR_MINI_01_rgbcct_model{
-    .zigbee_models=kModels_YSR_MINI_01_rgbcct_model, .zigbee_models_count=sizeof(kModels_YSR_MINI_01_rgbcct_model)/sizeof(kModels_YSR_MINI_01_rgbcct_model[0]),
-    .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr,
-    .manufacturer_names_count=0,
-    .model="YSR-MINI-01_rgbcct", .vendor="Ysrsai",
-    .meta=nullptr, .exposes=kExp_min_YSR_MINI_01_rgbcct, .exposes_count=sizeof(kExp_min_YSR_MINI_01_rgbcct)/sizeof(kExp_min_YSR_MINI_01_rgbcct[0]),
-    .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_min_YSR_MINI_01_rgbcct, .from_zigbee_count=sizeof(kFz_min_YSR_MINI_01_rgbcct)/sizeof(kFz_min_YSR_MINI_01_rgbcct[0]),
-    .to_zigbee=kTz_min_YSR_MINI_01_rgbcct, .to_zigbee_count=sizeof(kTz_min_YSR_MINI_01_rgbcct)/sizeof(kTz_min_YSR_MINI_01_rgbcct[0]),
-    .configure=nullptr, .on_event=nullptr,
-    .bindings                 = kBind_min_YSR_MINI_01_rgbcct,
-    .bindings_count           = sizeof(kBind_min_YSR_MINI_01_rgbcct)/sizeof(kBind_min_YSR_MINI_01_rgbcct[0]),
-    .reports                  = kReports_Ysr,
-    .reports_count            = sizeof(kReports_Ysr)/sizeof(kReports_Ysr[0]),
-    .config_steps             = kConfig_Ysr,
-    .config_steps_count       = sizeof(kConfig_Ysr)/sizeof(kConfig_Ysr[0]),
-};
 
 }  // namespace zhc::devices::ysrsai

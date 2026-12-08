@@ -1,0 +1,685 @@
+// SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
+// SPDX-License-Identifier: Apache-2.0
+//
+// SLS-driven z2m parity round (2026-12-07), wave 6. One section per task (w6_t1_* … w6_t7_*).
+// W6-T1, the library mechanisms: 32 keys per frame with a loud overflow, the suffix arena checked against the
+// registry, one message with several keys (RuntimeContext::tz_message / tz_take), one write with several frames
+// (tz_frame), read-back with a manufacturer code, endpoint-layout fingerprints, any-manufacturer model ids,
+// zcl_attr_fz precision, generic identify, store slot reset, cluster labels — and the definitions that use them.
+// Wire bytes from z2m v26.139.0 (lib/philips.ts, lib/tuya.ts led_control, lib/lumi.ts
+// lumi_switch_power_outage_memory, lib/modernExtend.ts identify / numeric precision, src/index.ts
+// isFingerprintMatch, devices/gledopto.ts / tuya.ts ZC-W1 fingerprints).
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <initializer_list>
+#include <span>
+#include <string>
+#include <vector>
+#include "zhc/devices/adeo_registry.hpp"
+#include "zhc/devices/adurosmart_registry.hpp"
+#include "zhc/devices/aurora_lighting_registry.hpp"
+#include "zhc/devices/bitron_registry.hpp"
+#include "zhc/devices/bosch_registry.hpp"
+#include "zhc/devices/candeo_registry.hpp"
+#include "zhc/devices/develco_registry.hpp"
+#include "zhc/devices/efekta_registry.hpp"
+#include "zhc/devices/ewelink_registry.hpp"
+#include "zhc/devices/feibit_registry.hpp"
+#include "zhc/devices/gledopto_registry.hpp"
+#include "zhc/devices/heiman_registry.hpp"
+#include "zhc/devices/hive_registry.hpp"
+#include "zhc/devices/ikea_registry.hpp"
+#include "zhc/devices/iluminize_registry.hpp"
+#include "zhc/devices/immax_registry.hpp"
+#include "zhc/devices/innr_registry.hpp"
+#include "zhc/devices/ledvance_registry.hpp"
+#include "zhc/devices/legrand_registry.hpp"
+#include "zhc/devices/lincukoo_registry.hpp"
+#include "zhc/devices/lumi_registry.hpp"
+#include "zhc/devices/moes_registry.hpp"
+#include "zhc/devices/muller_licht_registry.hpp"
+#include "zhc/devices/namron_registry.hpp"
+#include "zhc/devices/nue_3a_registry.hpp"
+#include "zhc/devices/orvibo_registry.hpp"
+#include "zhc/devices/osram_registry.hpp"
+#include "zhc/devices/owon_registry.hpp"
+#include "zhc/devices/paulmann_registry.hpp"
+#include "zhc/devices/philips_registry.hpp"
+#include "zhc/devices/qa_registry.hpp"
+#include "zhc/devices/robb_registry.hpp"
+#include "zhc/devices/saswell_registry.hpp"
+#include "zhc/devices/schneider_registry.hpp"
+#include "zhc/devices/sengled_registry.hpp"
+#include "zhc/devices/shelly_registry.hpp"
+#include "zhc/devices/shinasystem_registry.hpp"
+#include "zhc/devices/sinope_registry.hpp"
+#include "zhc/devices/slacky_diy_registry.hpp"
+#include "zhc/devices/smartthings_registry.hpp"
+#include "zhc/devices/sonoff_registry.hpp"
+#include "zhc/devices/sunricher_registry.hpp"
+#include "zhc/devices/sylvania_registry.hpp"
+#include "zhc/devices/third_reality_registry.hpp"
+#include "zhc/devices/tier_e_registries.hpp"
+#include "zhc/devices/tuya_registry.hpp"
+#include "zhc/devices/yale_registry.hpp"
+#include "zhc/devices/yokis_registry.hpp"
+#include "zhc/devices/zemismart_registry.hpp"
+#include "definitions/philips/hue_effects.hpp"
+#include "zhc/cluster_names.hpp"
+#include "zhc/runtime/definition.hpp"
+#include "zhc/runtime/definition_runtime.hpp"
+#include "zhc/runtime/dispatch.hpp"
+#include "zhc/zcl/decoder.hpp"
+#include "test_ctx.hpp"
+#include "definitions/_generic/_shared.hpp"
+#include "definitions/lumi/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
+#include "zhc/runtime/store.hpp"
+#include "zhc/zcl/tuya_dp.hpp"
+
+using namespace zhc;
+
+namespace {
+
+int g_failures = 0;
+void check(bool cond, const char* what) {
+    if (!cond) { std::printf("  FAIL: %s\n", what); ++g_failures; }
+}
+
+// The registries in zhc_adapter.cpp's order: vendor registries, tier E last (as test_parity_sls_w4.cpp).
+const std::vector<const PreparedDefinition*>& registries() {
+    static std::vector<const PreparedDefinition*> reg;
+    if (!reg.empty()) return reg;
+    auto add = [&](const PreparedDefinition* const* r, std::size_t n) { reg.insert(reg.end(), r, r + n); };
+    add(devices::lumi::kLumiRegistry, devices::lumi::kLumiRegistryCount);
+    add(devices::tuya::kTuyaRegistry, devices::tuya::kTuyaRegistryCount);
+    add(devices::moes::kMoesRegistry, devices::moes::kMoesRegistryCount);
+    add(devices::philips::kPhilipsRegistry, devices::philips::kPhilipsRegistryCount);
+    add(devices::sonoff::kSonoffRegistry, devices::sonoff::kSonoffRegistryCount);
+    add(devices::heiman::kHeimanRegistry, devices::heiman::kHeimanRegistryCount);
+    add(devices::saswell::kSaswellRegistry, devices::saswell::kSaswellRegistryCount);
+    add(devices::efekta::kEfektaRegistry, devices::efekta::kEfektaRegistryCount);
+    add(devices::schneider::kSchneiderRegistry, devices::schneider::kSchneiderRegistryCount);
+    add(devices::ikea::kIkeaRegistry, devices::ikea::kIkeaRegistryCount);
+    add(devices::innr::kInnrRegistry, devices::innr::kInnrRegistryCount);
+    add(devices::gledopto::kGledoptoRegistry, devices::gledopto::kGledoptoRegistryCount);
+    add(devices::sunricher::kSunricherRegistry, devices::sunricher::kSunricherRegistryCount);
+    add(devices::namron::kNamronRegistry, devices::namron::kNamronRegistryCount);
+    add(devices::ledvance::kLedvanceRegistry, devices::ledvance::kLedvanceRegistryCount);
+    add(devices::osram::kOsramRegistry, devices::osram::kOsramRegistryCount);
+    add(devices::adeo::kAdeoRegistry, devices::adeo::kAdeoRegistryCount);
+    add(devices::legrand::kLegrandRegistry, devices::legrand::kLegrandRegistryCount);
+    add(devices::shinasystem::kShinasystemRegistry, devices::shinasystem::kShinasystemRegistryCount);
+    add(devices::third_reality::kThirdRealityRegistry, devices::third_reality::kThirdRealityRegistryCount);
+    add(devices::robb::kRobbRegistry, devices::robb::kRobbRegistryCount);
+    add(devices::paulmann::kPaulmannRegistry, devices::paulmann::kPaulmannRegistryCount);
+    add(devices::orvibo::kOrviboRegistry, devices::orvibo::kOrviboRegistryCount);
+    add(devices::slacky_diy::kSlackyDiyRegistry, devices::slacky_diy::kSlackyDiyRegistryCount);
+    add(devices::nue_3a::kNue3aRegistry, devices::nue_3a::kNue3aRegistryCount);
+    add(devices::muller_licht::kMullerLichtRegistry, devices::muller_licht::kMullerLichtRegistryCount);
+    add(devices::develco::kDevelcoRegistry, devices::develco::kDevelcoRegistryCount);
+    add(devices::iluminize::kIluminizeRegistry, devices::iluminize::kIluminizeRegistryCount);
+    add(devices::hive::kHiveRegistry, devices::hive::kHiveRegistryCount);
+    add(devices::feibit::kFeibitRegistry, devices::feibit::kFeibitRegistryCount);
+    add(devices::yale::kYaleRegistry, devices::yale::kYaleRegistryCount);
+    add(devices::sengled::kSengledRegistry, devices::sengled::kSengledRegistryCount);
+    add(devices::smartthings::kSmartthingsRegistry, devices::smartthings::kSmartthingsRegistryCount);
+    add(devices::yokis::kYokisRegistry, devices::yokis::kYokisRegistryCount);
+    add(devices::zemismart::kZemismartRegistry, devices::zemismart::kZemismartRegistryCount);
+    add(devices::ewelink::kEwelinkRegistry, devices::ewelink::kEwelinkRegistryCount);
+    add(devices::candeo::kCandeoRegistry, devices::candeo::kCandeoRegistryCount);
+    add(devices::sylvania::kSylvaniaRegistry, devices::sylvania::kSylvaniaRegistryCount);
+    add(devices::sinope::kSinopeRegistry, devices::sinope::kSinopeRegistryCount);
+    add(devices::qa::kQaRegistry, devices::qa::kQaRegistryCount);
+    add(devices::lincukoo::kLincukooRegistry, devices::lincukoo::kLincukooRegistryCount);
+    add(devices::bitron::kBitronRegistry, devices::bitron::kBitronRegistryCount);
+    add(devices::aurora_lighting::kAuroraLightingRegistry, devices::aurora_lighting::kAuroraLightingRegistryCount);
+    add(devices::immax::kImmaxRegistry, devices::immax::kImmaxRegistryCount);
+    add(devices::bosch::kBoschRegistry, devices::bosch::kBoschRegistryCount);
+    add(devices::shelly::kShellyRegistry, devices::shelly::kShellyRegistryCount);
+    add(devices::owon::kOwonRegistry, devices::owon::kOwonRegistryCount);
+    add(devices::adurosmart::kAdurosmartRegistry, devices::adurosmart::kAdurosmartRegistryCount);
+    for (std::size_t i = 0; i < devices::tier_e::kTierERegistriesCount; ++i)
+        add(devices::tier_e::kTierERegistries[i].reg, devices::tier_e::kTierERegistries[i].count);
+    return reg;
+}
+std::span<const PreparedDefinition* const> all() { return {registries().data(), registries().size()}; }
+
+const PreparedDefinition* resolve(const char* zm, const char* manu, std::span<const DeviceEndpoint> eps = {}) {
+    return find_definition(zm, manu, all(), eps);
+}
+bool is(const PreparedDefinition* d, const char* model) { return d && d->model && std::strcmp(d->model, model) == 0; }
+const PreparedDefinition* named(const char* model) {
+    for (const PreparedDefinition* d : registries())
+        if (is(d, model)) return d;
+    return nullptr;
+}
+const Expose* find_expose(const PreparedDefinition& d, const char* name) {
+    for (std::size_t i = 0; i < d.exposes_count; ++i)
+        if (d.exposes[i].name && std::strcmp(d.exposes[i].name, name) == 0) return &d.exposes[i];
+    return nullptr;
+}
+
+Value str(const char* s)   { Value v{}; v.type = ValueType::StringRef; v.str = s; return v; }
+Value num(std::uint64_t n) { Value v{}; v.type = ValueType::Uint; v.u = n; return v; }
+Value real(float f)        { Value v{}; v.type = ValueType::Float; v.f = f; return v; }
+Value yes()                { Value v{}; v.type = ValueType::Bool; v.b = true; return v; }
+
+// One write frame: tz_frame `frame` of `key`, with the message `msg` (the hub's per-endpoint key list).
+struct Encoded { TzDispatchResult r{}; std::vector<std::uint8_t> bytes; };
+Encoded encode(const PreparedDefinition& def, const char* key, const Value& v, RuntimeContext& ctx,
+               std::uint8_t frame = 0) {
+    Encoded e{};
+    std::uint8_t buf[64] = {};
+    ctx.tz_frame = frame;
+    e.r = dispatch_to_zigbee(def, key, v, ctx, std::span<std::uint8_t>(buf, sizeof buf));
+    if (e.r.ok) e.bytes.assign(buf, buf + e.r.frame_size);
+    return e;
+}
+bool bytes_are(const Encoded& e, std::initializer_list<std::uint8_t> want, const char* what) {
+    // byte 1 (or 3 with a manufacturer code) is the TSN the sender patches: compared as written (0).
+    const bool ok = e.r.ok && e.bytes.size() == want.size() && std::equal(want.begin(), want.end(), e.bytes.begin());
+    if (!ok) {
+        std::printf("  %s: got ok=%d cluster %04X:", what, int(e.r.ok), e.r.cluster_id);
+        for (auto b : e.bytes) std::printf(" %02X", b);
+        std::printf("\n");
+    }
+    check(ok, what);
+    return ok;
+}
+
+// A ZCL frame through decode + dispatch.
+DispatchResult dispatch_zcl(const PreparedDefinition& def, std::uint16_t cluster, std::uint8_t ep,
+                            const std::vector<std::uint8_t>& zcl, RuntimeContext& ctx) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 200;
+    raw.data = std::span<const std::uint8_t>(zcl.data(), zcl.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) { check(false, "frame decodes"); return {}; }
+    return dispatch_from_zigbee(msg, {}, def, raw, ctx);
+}
+std::vector<std::uint8_t> report(std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> v) {
+    std::vector<std::uint8_t> f = {0x18, 0x01, 0x0A, static_cast<std::uint8_t>(attr), static_cast<std::uint8_t>(attr >> 8), type};
+    f.insert(f.end(), v.begin(), v.end());
+    return f;
+}
+std::vector<std::uint8_t> report_float(std::uint16_t attr, float x) {
+    std::uint8_t b[4];
+    std::memcpy(b, &x, 4);
+    return report(attr, 0x39, {b[0], b[1], b[2], b[3]});
+}
+bool r_float(const DispatchResult& r, const char* key, double want) {
+    const Value* v = r.merged.find(key);
+    const bool ok = v && v->type == ValueType::Float && std::fabs(v->f - want) < 1e-4;
+    if (!ok) std::printf("  %s: got %s %f\n", key, v ? "value" : "nothing", v && v->type == ValueType::Float ? v->f : 0.0);
+    return ok;
+}
+
+// ── 24-key cap → 32, loud overflow ──────────────────────────────────
+// Synthetic converters: one emits `n_keys` distinct keys, one emits "late" (and records that it ran).
+constexpr const char* kManyKeys[] = {
+    "k00", "k01", "k02", "k03", "k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k13",
+    "k14", "k15", "k16", "k17", "k18", "k19", "k20", "k21", "k22", "k23", "k24", "k25", "k26", "k27",
+    "k28", "k29", "k30", "k31", "k32", "k33", "k34", "k35", "k36", "k37", "k38", "k39"};
+bool g_late_ran = false;
+bool fz_many(const DecodedMessage&, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    for (const char* k : kManyKeys) out.put(k, num(1));
+    return true;
+}
+bool fz_late(const DecodedMessage&, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    g_late_ran = true;
+    out.put("late", num(2));
+    return true;
+}
+// 32 keys of 20 characters for the arena check.
+constexpr const char* kLongKeys[] = {
+    "aaaaaaaaaaaaaaaaaa00", "aaaaaaaaaaaaaaaaaa01", "aaaaaaaaaaaaaaaaaa02", "aaaaaaaaaaaaaaaaaa03",
+    "aaaaaaaaaaaaaaaaaa04", "aaaaaaaaaaaaaaaaaa05", "aaaaaaaaaaaaaaaaaa06", "aaaaaaaaaaaaaaaaaa07",
+    "aaaaaaaaaaaaaaaaaa08", "aaaaaaaaaaaaaaaaaa09", "aaaaaaaaaaaaaaaaaa10", "aaaaaaaaaaaaaaaaaa11",
+    "aaaaaaaaaaaaaaaaaa12", "aaaaaaaaaaaaaaaaaa13", "aaaaaaaaaaaaaaaaaa14", "aaaaaaaaaaaaaaaaaa15",
+    "aaaaaaaaaaaaaaaaaa16", "aaaaaaaaaaaaaaaaaa17", "aaaaaaaaaaaaaaaaaa18", "aaaaaaaaaaaaaaaaaa19",
+    "aaaaaaaaaaaaaaaaaa20", "aaaaaaaaaaaaaaaaaa21", "aaaaaaaaaaaaaaaaaa22", "aaaaaaaaaaaaaaaaaa23",
+    "aaaaaaaaaaaaaaaaaa24", "aaaaaaaaaaaaaaaaaa25", "aaaaaaaaaaaaaaaaaa26", "aaaaaaaaaaaaaaaaaa27",
+    "aaaaaaaaaaaaaaaaaa28", "aaaaaaaaaaaaaaaaaa29", "aaaaaaaaaaaaaaaaaa30", "aaaaaaaaaaaaaaaaaa31"};
+bool fz_long(const DecodedMessage&, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    for (const char* k : kLongKeys) out.put(k, num(1));
+    return true;
+}
+constexpr FzConverter any_fz(FromZigbeeFn fn) {
+    return FzConverter{.family = FrameFamily::Zcl, .cluster = nullptr,
+                       .type_mask = type_bit(MessageType::AttributeReport), .command_id = WILDCARD_CMD_ID,
+                       .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+                       .frame_flags_value = 0, .direction = Direction::ServerToClient, .fn = {.zcl_fn = fn},
+                       .user_config = nullptr};
+}
+constexpr FzConverter kFzMany = any_fz(&fz_many);
+constexpr FzConverter kFzLate = any_fz(&fz_late);
+constexpr FzConverter kFzLong = any_fz(&fz_long);
+const FzConverter* const kFzOverflow[] = {&kFzMany, &kFzLate};
+const FzConverter* const kFzArena[] = {&kFzLong};
+constexpr EndpointLabel kLongLabel[] = {{"labellabellabellabel1234", 1}};   // 24 characters
+std::string g_log;
+void log_to(const char* m) { g_log = m; }
+
+void w6_t1_overflow() {
+    static_assert(ZHC_FIXED_PAYLOAD_CAP == 32, "W6-T1: 32 keys per frame");
+    FixedPayload<ZHC_FIXED_PAYLOAD_CAP> p{};
+    for (const char* k : kManyKeys) p.put(k, num(1));
+    check(p.count == 32 && p.dropped == 8, "w6_t1: a full FixedPayload counts the keys it refused");
+
+    PreparedDefinition def{};
+    def.model = "overflow"; def.vendor = "test";
+    def.from_zigbee = kFzOverflow; def.from_zigbee_count = 2;
+    RuntimeContext& ctx = test_ctx();
+    ctx.log = &log_to;
+    g_late_ran = false; g_log.clear();
+    const DispatchResult r = dispatch_zcl(def, 0x0006, 1, report(0x0000, 0x10, {1}), ctx);
+    check(r.any_matched && r.merged.count == 32, "w6_t1: 32 keys kept");
+    check(g_late_ran, "w6_t1: a full result does not stop the later converters (no silent break)");
+    check(r.dropped_keys == 9, "w6_t1: the 8 keys the converter could not hold + the late one are counted");
+    check(g_log.find("9 keys dropped") != std::string::npos, "w6_t1: the overflow is logged through ctx.log");
+
+    PreparedDefinition lab{};
+    lab.model = "arena"; lab.vendor = "test";
+    lab.from_zigbee = kFzArena; lab.from_zigbee_count = 1;
+    lab.endpoint_map = kLongLabel; lab.endpoint_map_count = 1;
+    RuntimeContext& c2 = test_ctx();
+    const DispatchResult a = dispatch_zcl(lab, 0x0006, 1, report(0x0000, 0x10, {1}), c2);
+    // 20 + 1 + 24 + 1 = 46 bytes per key: 11 fit the 512-byte arena, 21 stay unsuffixed.
+    check(a.unsuffixed_keys == 21, "w6_t1: keys the suffix arena could not hold are counted");
+}
+
+// Registry: a Tuya frame of up to 16 datapoints (the hub's parse limit) of any datapoint map fits 32 keys.
+void w6_t1_registry_tuya_frames() {
+    std::size_t worst = 0, defs = 0;
+    const char* worst_model = "-";
+    std::uint8_t scratch[16][32];
+    for (const PreparedDefinition* d : registries()) {
+        if (!d) continue;
+        std::vector<std::uint8_t> ids;
+        std::vector<std::uint8_t> types;
+        for (std::uint8_t i = 0; i < d->from_zigbee_count; ++i) {
+            const FzConverter* c = d->from_zigbee[i];
+            if (!c || c->family != FrameFamily::TuyaDp || c->fn.tuya_fn != &tuya::fz_tuya_datapoints) continue;
+            const auto* map = static_cast<const tuya::TuyaDatapointMap*>(c->user_config);
+            for (std::uint8_t j = 0; map && j < map->count; ++j) {
+                const auto& e = map->entries[j];
+                if (std::find(ids.begin(), ids.end(), e.dp_id) != ids.end()) continue;
+                ids.push_back(e.dp_id);
+                types.push_back(static_cast<std::uint8_t>(e.type));
+            }
+        }
+        if (ids.empty()) continue;
+        ++defs;
+        for (std::size_t from = 0; from < ids.size(); from += 16) {
+            TuyaDpRecord recs[16];
+            std::size_t n = 0;
+            for (std::size_t k = from; k < ids.size() && n < 16; ++k, ++n) {
+                std::uint8_t* b = scratch[n];
+                std::size_t len = 1;
+                std::memset(b, 0, sizeof scratch[n]);
+                switch (types[k]) {
+                    case 0x01: b[0] = 1; break;                       // bool
+                    case 0x02: len = 4; b[3] = 1; break;              // value
+                    case 0x04: case 0x05: b[0] = 1; break;            // enum / bitmap
+                    case 0x03: len = 3; b[0] = 'a'; b[1] = 'b'; b[2] = 'c'; break;
+                    default: len = 32; break;                         // raw: room for packed records
+                }
+                recs[n] = TuyaDpRecord{ids[k], types[k], std::span<const std::uint8_t>(b, len)};
+            }
+            DecodedMessage msg{};
+            msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya"; msg.type = MessageType::Command;
+            msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1;
+            InboundApsFrame raw{};
+            raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
+            const DispatchResult r = dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(recs, n), *d, raw, test_ctx());
+            if (r.dropped_keys) {
+                std::printf("  %s: %u keys dropped from a %zu-datapoint frame\n", d->model, unsigned(r.dropped_keys), n);
+                check(false, "w6_t1: a 16-datapoint frame fits the key cap");
+            }
+            if (r.merged.count > worst) { worst = r.merged.count; worst_model = d->model; }
+        }
+    }
+    std::printf("  w6_t1: %zu datapoint-map definitions, most keys from one 16-datapoint frame: %zu (%s)\n", defs,
+                worst, worst_model);
+}
+
+// Registry: every per-endpoint key set (the exposes a label suffixes) fits the arena with room to spare.
+void w6_t1_registry_arena() {
+    constexpr std::size_t kReserve = 64;   // alloc_str texts of the same frame
+    std::size_t worst = 0;
+    const char* worst_model = "-";
+    for (const PreparedDefinition* d : registries()) {
+        if (!d || !d->endpoint_map) continue;
+        for (std::uint8_t l = 0; l < d->endpoint_map_count; ++l) {
+            const char* label = d->endpoint_map[l].label;
+            if (!label) continue;
+            const std::size_t ll = std::strlen(label);
+            std::vector<std::size_t> lens;
+            for (std::size_t i = 0; i < d->exposes_count; ++i) {
+                const char* n = d->exposes[i].name;
+                if (!n) continue;
+                const std::size_t nl = std::strlen(n);
+                if (nl <= ll + 1 || n[nl - ll - 1] != '_' || std::strcmp(n + nl - ll, label) != 0) continue;
+                bool skip = false;   // published as named, never suffixed
+                for (std::uint8_t s = 0; s < d->endpoint_skip_keys_count; ++s)
+                    skip = skip || std::strcmp(d->endpoint_skip_keys[s], n) == 0;
+                if (!skip) lens.push_back(nl + 1);
+            }
+            std::sort(lens.rbegin(), lens.rend());
+            std::size_t sum = 0;
+            for (std::size_t i = 0; i < lens.size() && i < ZHC_FIXED_PAYLOAD_CAP; ++i) sum += lens[i];
+            if (sum > worst) { worst = sum; worst_model = d->model; }
+        }
+    }
+    std::printf("  w6_t1: largest per-endpoint key set %zu bytes (%s), arena %d\n", worst, worst_model,
+                ZHC_EP_SCRATCH_CAP);
+    check(worst + kReserve <= ZHC_EP_SCRATCH_CAP, "w6_t1: the registry's per-endpoint keys fit the suffix arena");
+}
+
+void w6_t1_store_and_types() {
+    RuntimeStore<4> store{};
+    store.devices[2].scratch[0] = 7;
+    store.devices[2].counter = 9;
+    store.devices[1].scratch[0] = 5;
+    store.reset(2);
+    store.reset(99);   // out of range: nothing
+    check(store.devices[2].scratch[0] == 0 && store.devices[2].counter == 0, "w6_t1: a reused slot starts zeroed");
+    check(store.devices[1].scratch[0] == 5, "w6_t1: reset touches its slot only");
+
+    Expose e{};
+    e.enum_count = 300;
+    check(e.enum_count == 300, "w6_t1: Expose::enum_count holds more than 255 values");
+    static_assert(sizeof(void*) != 8 || sizeof(Expose) == 56, "enum_count 16-bit takes padding: no growth");
+    static_assert(sizeof(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>) == sizeof(std::array<KeyValue, 32>) + alignof(KeyValue),
+                  "FixedPayload::dropped sits in padding");
+
+    TzReadBack rb{};
+    rb.manu_code = 0x100B;
+    check(rb.manu_code == 0x100B, "w6_t1: a read-back carries a manufacturer code");
+}
+
+// ── generic identify ────────────────────────────────────────────────
+void w6_t1_identify() {
+    PreparedDefinition def{};
+    const TzConverter* const tz[] = {&generic::kTzIdentify, &generic::kTzEffect};
+    def.to_zigbee = tz; def.to_zigbee_count = 2;
+    RuntimeContext& ctx = test_ctx();
+    const Encoded e = encode(def, "identify", str("identify"), ctx);
+    check(e.r.cluster_id == 0x0003, "w6_t1: identify goes to genIdentify");
+    bytes_are(e, {0x11, 0x00, 0x00, 0x03, 0x00}, "w6_t1: identify {identifytime 3} (z2m identify_timeout default)");
+    check(std::strcmp(generic::kExposeIdentify.name, "identify") == 0 &&
+              generic::kExposeIdentify.type == ExposeType::Enum && generic::kExposeIdentify.access == Access::Set &&
+              generic::kExposeIdentify.enum_count == 1 &&
+              std::strcmp(generic::kExposeIdentify.enum_values[0], "identify") == 0 &&
+              generic::kExposeIdentify.category == ExposeCategory::Config,
+          "w6_t1: identify expose = z2m e.enum('identify', SET, ['identify']) config");
+}
+
+// ── zcl_attr_fz precision ───────────────────────────────────────────
+void w6_t1_precision() {
+    if (const PreparedDefinition* d = named("Rem4 Heater")) {   // scale 100, precision 1: 21.55 → 21.6
+        const DispatchResult r = dispatch_zcl(*d, 0x0201, 1, report(0x0001, 0x29, {0x6B, 0x08}), test_ctx());
+        check(r_float(r, "outdoor_temperature", 21.6), "w6_t1: Rem4 Heater outdoor_temperature precision 1");
+    } else check(false, "Rem4 Heater registered");
+    if (const PreparedDefinition* d = named("AirCube")) {        // precision 0: 42.7 → 43
+        const DispatchResult r = dispatch_zcl(*d, 0x000D, 1, report_float(0x0055, 42.7f), test_ctx());
+        check(r_float(r, "brightness", 43.0), "w6_t1: AirCube brightness precision 0");
+    } else check(false, "AirCube registered");
+    if (const PreparedDefinition* d = named("Sensor Unit T1 Z")) {   // precision 1: 1.25 → Math.round(12.5) = 13
+        const DispatchResult r = dispatch_zcl(*d, 0x000D, 1, report_float(0x0055, 1.25f), test_ctx());
+        check(r_float(r, "temperature_offset", 1.3), "w6_t1: Sensor Unit T1 Z temperature_offset precision 1");
+    } else check(false, "Sensor Unit T1 Z registered");
+}
+
+// ── cluster labels ──────────────────────────────────────────────────
+void w6_t1_labels() {
+    check(std::strcmp(cluster_id_to_name(0xE001), "manuSpecificTuya3") == 0, "w6_t1: 0xE001 = manuSpecificTuya3");
+    check(std::strcmp(cluster_id_to_name(0xE002), "manuSpecificTuya2") == 0, "w6_t1: 0xE002 = manuSpecificTuya2");
+    check(tuya::kFzTuyaSwitchType.cluster && std::strcmp(tuya::kFzTuyaSwitchType.cluster, "manuSpecificTuya3") == 0,
+          "w6_t1: the 0xE001 switch_type decoder is bound to manuSpecificTuya3");
+    // Sinopé 0xFF01 without a manufacturer code: the id table says Lumi's, the Sinopé decoder still takes it.
+    if (const PreparedDefinition* d = resolve("OTH3600-GA-ZB", nullptr)) {
+        const DispatchResult r = dispatch_zcl(*d, 0xFF01, 1, report(0x0002, 0x30, {0x01}), test_ctx());
+        check(r.merged.find("keypad_lockout") != nullptr, "w6_t1: Sinopé 0xFF01 frame without maker code decodes");
+    } else check(false, "OTH3600-GA-ZB registered");
+}
+
+// ── Hue: read-back with manufacturer code, several keys, several frames ──
+const char* g_kept_effect = nullptr;
+bool kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (std::strcmp(key, "effect") != 0 || !g_kept_effect || std::strlen(g_kept_effect) + 1 > cap) return false;
+    std::strcpy(out, g_kept_effect);
+    return true;
+}
+const PreparedDefinition* hue_light() {
+    for (const PreparedDefinition* d : registries())
+        for (std::uint8_t i = 0; d && i < d->to_zigbee_count; ++i)
+            if (d->to_zigbee[i] == &devices::philips::kTzGradient) return d;
+    return nullptr;
+}
+void w6_t1_hue() {
+    const PreparedDefinition* hue = hue_light();
+    check(hue != nullptr, "a Hue gradient light");
+    if (!hue) return;
+    // effect + effect_speed in one message: one frame {onOff, effectType candle, effectSpeed 0.5 → 127}, then
+    // the state read 1 s later with Signify's code.
+    {
+        RuntimeContext& ctx = test_ctx();
+        const KeyValue msg[] = {{"effect", str("candle")}, {"effect_speed", real(0.5f)}};
+        ctx.tz_message = msg; ctx.tz_message_count = 2;
+        const Encoded e = encode(*hue, "effect", str("candle"), ctx);
+        bytes_are(e, {0x05, 0x0B, 0x10, 0x00, 0x00, 0xA1, 0x00, 0x01, 0x01, 0x7F},
+                  "w6_t1: Hue effect + effect_speed in one multiColor frame");
+        check(e.r.consumed == 0x2, "w6_t1: effect_speed consumed by the effect frame");
+        check(e.r.read_back.count == 1 && e.r.read_back.cluster[0] == 0xFC03 && e.r.read_back.attr[0] == 0x0002 &&
+                  e.r.read_back.delay_ms == 1000 && e.r.read_back.manu_code == 0x100B,
+              "w6_t1: Hue effect asks for the 0xFC03 state read 1 s later with code 0x100B");
+    }
+    // gradient + gradient_style: one frame with the style (mirrored = 0x04), whichever key comes first.
+    {
+        const char* grad = "[\"#ff0000\",\"#0000ff\"]";
+        const KeyValue msg[] = {{"gradient", str(grad)}, {"gradient_style", str("mirrored")}};
+        RuntimeContext& c1 = test_ctx();
+        c1.tz_message = msg; c1.tz_message_count = 2;
+        const Encoded a = encode(*hue, "gradient", str(grad), c1);
+        RuntimeContext& c2 = test_ctx();
+        c2.tz_message = msg; c2.tz_message_count = 2;
+        const Encoded b = encode(*hue, "gradient_style", str("mirrored"), c2);
+        check(a.r.ok && a.bytes.size() > 11 && a.bytes[11] == 0x04, "w6_t1: gradient frame carries the message's style");
+        check(a.r.consumed == 0x2 && b.r.consumed == 0x1, "w6_t1: the sibling key is consumed");
+        check(a.bytes == b.bytes, "w6_t1: gradient_style with gradient in the message sends the same frame");
+    }
+    // gradient_scale + gradient_offset: {gradientParams: {scale 2, offset 1}} = 40 00 10 08.
+    {
+        const KeyValue msg[] = {{"gradient_scale", num(2)}, {"gradient_offset", num(1)}};
+        RuntimeContext& ctx = test_ctx();
+        ctx.tz_message = msg; ctx.tz_message_count = 2;
+        bytes_are(encode(*hue, "gradient_scale", num(2), ctx), {0x05, 0x0B, 0x10, 0x00, 0x00, 0x40, 0x00, 0x10, 0x08},
+                  "w6_t1: gradient_scale + gradient_offset in one frame");
+    }
+    // stop_effect while a Hue effect runs: main = Hue stop, after = identify stop (z2m: Hue stop, then identify).
+    {
+        g_kept_effect = "candle";
+        RuntimeContext& ctx = test_ctx();
+        ctx.state_text = &kept;
+        const Encoded m = encode(*hue, "effect", str("stop_effect"), ctx, 0);
+        bytes_are(m, {0x05, 0x0B, 0x10, 0x00, 0x00, 0x20, 0x00, 0x00}, "w6_t1: stop_effect main frame = Hue stop");
+        check(m.r.frames_before == 0 && m.r.frames_after == 1, "w6_t1: identify stop goes after the Hue stop");
+        const Encoded x = encode(*hue, "effect", str("stop_effect"), ctx, 1);
+        check(x.r.cluster_id == 0x0003, "w6_t1: the extra frame goes to genIdentify");
+        bytes_are(x, {0x11, 0x00, 0x40, 0xFF, 0x00}, "w6_t1: extra frame = identify stop_effect");
+    }
+    // finish_effect with nothing kept: main = identify finish, before = Hue stop.
+    {
+        g_kept_effect = nullptr;
+        RuntimeContext& ctx = test_ctx();
+        ctx.state_text = &kept;
+        const Encoded m = encode(*hue, "effect", str("finish_effect"), ctx, 0);
+        check(m.r.cluster_id == 0x0003, "w6_t1: finish_effect main frame on genIdentify");
+        bytes_are(m, {0x11, 0x00, 0x40, 0xFE, 0x00}, "w6_t1: finish_effect main frame = identify finish");
+        check(m.r.frames_before == 1 && m.r.frames_after == 0, "w6_t1: the Hue stop goes before it");
+        bytes_are(encode(*hue, "effect", str("finish_effect"), ctx, 1), {0x05, 0x0B, 0x10, 0x00, 0x00, 0x20, 0x00, 0x00},
+                  "w6_t1: extra frame = Hue stop");
+    }
+}
+
+// ── Tuya led_control: tuyaRgbMode before, moveToLevel after ─────────
+void w6_t1_led_control() {
+    const PreparedDefinition* d = resolve("TS0505B", "_TZ3210_iystcadi");
+    check(is(d, "14149505L/14149506L_2"), "Lidl light bar resolves");
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    const Encoded m = encode(*d, "color_temp", num(300), ctx, 0);
+    bytes_are(m, {0x11, 0x00, 0x0A, 0x2C, 0x01, 0x00, 0x00, 0x00, 0x00}, "w6_t1: led_control color_temp main = moveToColorTemp");
+    check(m.r.frames_before == 1 && m.r.frames_after == 1, "w6_t1: color_temp: one frame before, one after");
+    bytes_are(encode(*d, "color_temp", num(300), ctx, 1), {0x11, 0x00, 0xF0, 0x00}, "w6_t1: tuyaRgbMode {enable 0} first");
+    const Encoded a = encode(*d, "color_temp", num(300), ctx, 2);
+    check(a.r.cluster_id == 0x0008, "w6_t1: trailing moveToLevel on genLevelCtrl");
+    bytes_are(a, {0x11, 0x00, 0x00, 0x64, 0x00, 0x00, 0x00, 0x00}, "w6_t1: trailing moveToLevel {kept brightness, else 100}");
+
+    RuntimeContext& c2 = test_ctx();
+    const Encoded hs = encode(*d, "color_hs", str("0,100"), c2, 0);
+    check(hs.r.ok && hs.r.frames_before == 1 && hs.r.frames_after == 0, "w6_t1: colour: tuyaRgbMode before");
+    bytes_are(encode(*d, "color_hs", str("0,100"), c2, 1), {0x11, 0x00, 0xF0, 0x01}, "w6_t1: tuyaRgbMode {enable 1}");
+
+    // brightness with color_temp in the message: z2m's second branch, one set for both keys.
+    RuntimeContext& c3 = test_ctx();
+    const KeyValue msg[] = {{"brightness", num(50)}, {"color_temp", num(300)}};
+    c3.tz_message = msg; c3.tz_message_count = 2;
+    const Encoded b = encode(*d, "brightness", num(50), c3, 0);
+    bytes_are(b, {0x11, 0x00, 0x0A, 0x2C, 0x01, 0x00, 0x00, 0x00, 0x00}, "w6_t1: brightness + color_temp main = moveToColorTemp");
+    check(b.r.consumed == 0x2 && b.r.frames_after == 1, "w6_t1: color_temp consumed, moveToLevel after");
+    bytes_are(encode(*d, "brightness", num(50), c3, 2), {0x11, 0x00, 0x00, 0x32, 0x00, 0x00, 0x00, 0x00},
+              "w6_t1: trailing moveToLevel carries the brightness given");
+}
+
+// ── Lumi power_outage_memory: two genBasic 0xFFF0 writes ────────────
+void w6_t1_lumi_pom() {
+    const char* const models[] = {"QBCZ11LM", "QBKG11LM", "LLKZMK11LM", "ZNCZ02LM"};
+    for (const char* m : models) {
+        const PreparedDefinition* d = named(m);
+        check(d && find_expose(*d, "power_outage_memory"), "w6_t1: power_outage_memory exposed");
+        if (!d) continue;
+        RuntimeContext& ctx = test_ctx();
+        const Encoded a = encode(*d, "power_outage_memory", yes(), ctx, 0);
+        bytes_are(a, {0x14, 0x5F, 0x11, 0x00, 0x02, 0xF0, 0xFF, 0x41, 0x09, 0xAA, 0x80, 0x05, 0xD1, 0x47, 0x07, 0x01,
+                      0x10, 0x01}, "w6_t1: POM first write");
+        check(a.r.frames_after == 1, "w6_t1: POM second write after");
+        bytes_are(encode(*d, "power_outage_memory", yes(), ctx, 1),
+                  {0x14, 0x5F, 0x11, 0x00, 0x02, 0xF0, 0xFF, 0x41, 0x07, 0xAA, 0x80, 0x03, 0xD3, 0x07, 0x08, 0x01},
+                  "w6_t1: POM second write");
+        RuntimeContext& c2 = test_ctx();
+        const Value off = str("OFF");
+        encode(*d, "power_outage_memory", off, c2, 0);   // the main frame first: the extra one comes from its converter
+        const Encoded f = encode(*d, "power_outage_memory", off, c2, 1);
+        check(f.bytes.size() == 16 && f.bytes[14] == 0x0A, "w6_t1: POM off second write 0a");
+    }
+}
+
+// ── endpoint-layout fingerprints ────────────────────────────────────
+constexpr std::uint16_t kIn6[] = {0, 3, 4, 5, 6, 8};
+constexpr std::uint16_t kIn7[] = {0, 3, 4, 5, 6, 8, 768};
+constexpr std::uint16_t kIn8[] = {0, 3, 4, 5, 6, 8, 768, 4096};
+constexpr std::uint16_t kTl[]  = {4096};
+constexpr std::uint16_t kOta[] = {25};
+constexpr std::uint16_t kGp[]  = {33};
+constexpr std::uint16_t kZcw[] = {1029, 1026, 32, 1, 3, 0};   // ZC-W1's, in another order
+DeviceEndpoint ep(std::uint8_t id, std::uint16_t prof, std::uint16_t dev, std::span<const std::uint16_t> in,
+                  std::span<const std::uint16_t> out = {}) {
+    return DeviceEndpoint{id, prof, dev, in, out};
+}
+void w6_t1_layouts() {
+    const DeviceEndpoint a[] = {ep(11, 49246, 528, kIn7), ep(13, 49246, 528, kTl, kTl)};
+    const DeviceEndpoint b[] = {ep(11, 49246, 528, kIn7), ep(12, 260, 258, kIn7), ep(13, 49246, 57694, kTl, kTl)};
+    const DeviceEndpoint c[] = {ep(11, 260, 269, kIn8, kOta), ep(242, 41440, 97, {}, kGp)};
+    const DeviceEndpoint w15[] = {ep(11, 49246, 528, kIn7), ep(13, 49246, 57694, kTl, kTl), ep(15, 49246, 256, kIn7)};
+    const DeviceEndpoint w10[] = {ep(10, 260, 256, kIn6), ep(11, 260, 528, kIn7), ep(13, 49246, 57694, kTl, kTl)};
+    const DeviceEndpoint c15[] = {ep(11, 49246, 528, kIn7), ep(13, 49246, 57694, kTl, kTl), ep(15, 49246, 544, kIn7)};
+    const DeviceEndpoint c4[] = {ep(11, 49246, 528, kIn7), ep(12, 260, 258, kIn7), ep(13, 49246, 57694, kTl, kTl),
+                                 ep(15, 49246, 256, kIn7)};
+    const DeviceEndpoint odd[] = {ep(11, 49246, 528, kIn7)};
+    check(is(resolve("GL-C-007", "GLEDOPTO", a), "GL-C-007-1ID"), "w6_t1: GL-C-007 layout 11+13 → GL-C-007-1ID");
+    check(is(resolve("GL-C-007", "GLEDOPTO", b), "GL-C-007-1ID"), "w6_t1: GL-C-007 layout 11+12+13 → GL-C-007-1ID");
+    check(is(resolve("GL-C-007", "GLEDOPTO", c), "GL-C-007-1ID"), "w6_t1: GL-C-007 layout 11+242 → GL-C-007-1ID");
+    check(is(resolve("GL-C-007", "GLEDOPTO", w15), "GL-C-007-2ID"), "w6_t1: GL-C-007 layout 11+13+15 → GL-C-007-2ID");
+    check(is(resolve("GL-C-009", "GLEDOPTO", w15), "GL-C-007-2ID"), "w6_t1: GL-C-009 layout 11+13+15 → GL-C-007-2ID");
+    check(is(resolve("GLEDOPTO", "GLEDOPTO", w10), "GL-C-007-2ID"), "w6_t1: GLEDOPTO layout 10+11+13 → GL-C-007-2ID");
+    check(is(resolve("GL-C-007", "GLEDOPTO", c15), "GL-C-008-2ID"), "w6_t1: GL-C-007 EP15 dev 544 → GL-C-008-2ID");
+    check(is(resolve("GL-C-007", "GLEDOPTO", c4), "GL-C-008-2ID"), "w6_t1: GL-C-007 11+12+13+15 → GL-C-008-2ID");
+    check(resolve("GL-C-007", "GLEDOPTO") == nullptr, "w6_t1: GL-C-007 without endpoints: nothing (R14 kept)");
+    check(resolve("GL-C-007", "GLEDOPTO", odd) == nullptr, "w6_t1: GL-C-007 with another layout: nothing");
+    check(is(resolve("GL-C-009", "GLEDOPTO", odd), "GL-C-009"), "w6_t1: GL-C-009 of another layout → GL-C-009");
+    check(is(resolve("GL-C-009", "GLEDOPTO"), "GL-C-009"), "w6_t1: GL-C-009 without endpoints → GL-C-009 (as before)");
+
+    const DeviceEndpoint zc[] = {ep(1, 260, 770, kZcw, kOta)};
+    const DeviceEndpoint motion[] = {ep(1, 260, 1026, kIn6, kOta)};
+    check(is(resolve("TS0202", "Zbeacon", zc), "ZC-W1"), "w6_t1: Zbeacon TS0202 of ZC-W1's layout → ZC-W1");
+    check(is(resolve("TS0203", "Zbeacon", zc), "ZC-W1"), "w6_t1: Zbeacon TS0203 of ZC-W1's layout → ZC-W1");
+    check(is(resolve("TS0202", "Zbeacon"), "ZC-W1"), "w6_t1: Zbeacon TS0202 without endpoints → ZC-W1 (as before)");
+    const PreparedDefinition* m = resolve("TS0202", "Zbeacon", motion);
+    check(m && !is(m, "ZC-W1"), "w6_t1: Zbeacon TS0202 of another layout falls through (z2m: TS0202)");
+    if (m) std::printf("  w6_t1: Zbeacon TS0202 motion layout → %s\n", m->model);
+
+    // GL-C-008-2ID endpoint map: a report from endpoint 15 is the cct light.
+    if (const PreparedDefinition* d = named("GL-C-008-2ID")) {
+        const DispatchResult r = dispatch_zcl(*d, 0x0006, 15, report(0x0000, 0x10, {1}), test_ctx());
+        check(r.merged.find("state_cct") != nullptr, "w6_t1: GL-C-008-2ID endpoint 15 = cct");
+        check(find_expose(*d, "color_temp_cct") && find_expose(*d, "state_rgb"), "w6_t1: GL-C-008-2ID rgb / cct exposes");
+    }
+    if (const PreparedDefinition* d = named("GL-C-007-2ID")) {
+        const DispatchResult r = dispatch_zcl(*d, 0x0006, 11, report(0x0000, 0x10, {1}), test_ctx());
+        check(r.merged.find("state_rgb") != nullptr, "w6_t1: GL-C-007-2ID endpoint 11 = rgb");
+        check(find_expose(*d, "brightness_white") != nullptr, "w6_t1: GL-C-007-2ID white light exposed");
+    }
+}
+
+// ── any-manufacturer model ids (the 39 twin definitions are gone) ──
+void w6_t1_any_manufacturer() {
+    check(is(resolve("HS206Z", "SomeOtherCo"), "HS206Z"), "w6_t1: HS206Z with any manufacturer");
+    check(is(resolve("CO_V15", nullptr), "HS1CA-M"), "w6_t1: CO_V15 without a manufacturer → HS1CA-M");
+    check(is(resolve("ZG-204ZK", "HOBEIAN"), "ZG-204ZK"), "w6_t1: ZG-204ZK + HOBEIAN");
+    check(is(resolve("owvfni3", "_TZE200_zzzzzzzz"), "TS0601_cover"), "w6_t1: owvfni3 any manufacturer → TS0601_cover");
+    // No twin left: a manufacturer-gated definition followed by an ungated one with the same model and converters
+    // (fingerprint-split siblings, both gated, are fine).
+    const auto gated = [](const PreparedDefinition* d) { return d->manufacturer_name_prefix || d->manufacturer_names_count; };
+    const auto& reg = registries();
+    for (std::size_t i = 1; i < reg.size(); ++i) {
+        const PreparedDefinition* x = reg[i - 1];
+        const PreparedDefinition* y = reg[i];
+        if (x && y && x->model && y->model && std::strcmp(x->model, y->model) == 0 && x->from_zigbee == y->from_zigbee &&
+            x->exposes == y->exposes && x->to_zigbee == y->to_zigbee && gated(x) && !gated(y)) {
+            std::printf("  twin left: %s\n", y->model);
+            check(false, "w6_t1: no ungated twin definitions");
+        }
+    }
+}
+
+}  // namespace
+
+int main() {
+    w6_t1_overflow();
+    w6_t1_registry_tuya_frames();
+    w6_t1_registry_arena();
+    w6_t1_store_and_types();
+    w6_t1_identify();
+    w6_t1_precision();
+    w6_t1_labels();
+    w6_t1_hue();
+    w6_t1_led_control();
+    w6_t1_lumi_pom();
+    w6_t1_layouts();
+    w6_t1_any_manufacturer();
+    if (g_failures) {
+        std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
+        return 1;
+    }
+    std::printf("zhc_parity_sls_w6_tests: all passed\n");
+    return 0;
+}

@@ -698,7 +698,7 @@ void wave3_zcl() {
               "TRV602WZ 0x0029 1 -> heat");
         Report out; out.u16(0x0001, 0x29, 1234);
         check(approx(r_float(dispatch(def_for("Rem4 Heater", "Ariston"), 0x0201, 1, out.span()), "outdoor_temperature"),
-                     12.34f), "Rem4 outdoor_temperature /100");
+                     12.3f), "Rem4 outdoor_temperature /100, z2m precision 1 (W6-T1)");
         Report sp; sp.u8(0x0001, 0x20, 25);
         check(approx(r_float(dispatch(def_for("teelicht-c6", "Teelicht"), 0xFC00, 1, sp.span()), "flicker_speed"), 2.5f),
               "teelicht flicker_speed /10");

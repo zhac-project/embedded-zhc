@@ -77,6 +77,8 @@ constexpr BindingSpec kBindings_NAS_AB02B2[] = {
 };
 }  // namespace
 
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_NAS_AB02B2[] = { {"1blo2bj", nullptr}, {"lrfgpny", nullptr}, {"q76rtoa9", nullptr} };
 extern const PreparedDefinition kDef_NAS_AB02B2{
     .zigbee_models=kModels_NAS_AB02B2, .zigbee_models_count=sizeof(kModels_NAS_AB02B2)/sizeof(kModels_NAS_AB02B2[0]),
     .manufacturer_name_prefix=nullptr,
@@ -88,23 +90,9 @@ extern const PreparedDefinition kDef_NAS_AB02B2{
     .to_zigbee=kTz_NAS_AB02B2, .to_zigbee_count=sizeof(kTz_NAS_AB02B2)/sizeof(kTz_NAS_AB02B2[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBindings_NAS_AB02B2, .bindings_count=sizeof(kBindings_NAS_AB02B2)/sizeof(kBindings_NAS_AB02B2[0]),
-    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
+    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true}),
+    .fingerprints=kAnyManu_kDef_NAS_AB02B2, .fingerprints_count=sizeof(kAnyManu_kDef_NAS_AB02B2)/sizeof(kAnyManu_kDef_NAS_AB02B2[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_NAS_AB02B2_model[] = { "1blo2bj", "lrfgpny", "q76rtoa9" };
-extern const PreparedDefinition kDef_NAS_AB02B2_model{
-    .zigbee_models=kModels_NAS_AB02B2_model, .zigbee_models_count=sizeof(kModels_NAS_AB02B2_model)/sizeof(kModels_NAS_AB02B2_model[0]),
-    .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="NAS-AB02B2", .vendor="Neo",
-    .meta=nullptr, .exposes=kExposes_NAS_AB02B2, .exposes_count=sizeof(kExposes_NAS_AB02B2)/sizeof(kExposes_NAS_AB02B2[0]),
-    .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_NAS_AB02B2, .from_zigbee_count=sizeof(kFz_NAS_AB02B2)/sizeof(kFz_NAS_AB02B2[0]),
-    .to_zigbee=kTz_NAS_AB02B2, .to_zigbee_count=sizeof(kTz_NAS_AB02B2)/sizeof(kTz_NAS_AB02B2[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
-    .bindings=kBindings_NAS_AB02B2, .bindings_count=sizeof(kBindings_NAS_AB02B2)/sizeof(kBindings_NAS_AB02B2[0]),
-    .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
-};
 
 }  // namespace zhc::devices::neo

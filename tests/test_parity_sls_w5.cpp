@@ -2816,40 +2816,18 @@ void w5_t2c_fix2() {
 // ── W5-T3: 191 ids of 126 z2m definitions ZHAC recognised only in part ─
 //
 // Each id lands on the definition ZHAC uses for the z2m model's other ids (its "sibling" id): that very
-// definition, or the ungated model twin next to it (a z2m zigbeeModel matches whatever the manufacturer; the twin
-// carries the same behaviour). Ids are in the hub's form (zigbee_copy_text / zigbee_copy_model_id: cut at the
+// definition (a z2m zigbeeModel matches whatever the manufacturer: an any-manufacturer fingerprint row on the
+// gated definition, W6-T1 — before, an ungated twin definition with the same behaviour). Ids are in the hub's form (zigbee_copy_text / zigbee_copy_model_id: cut at the
 // first NUL, a control byte or an invalid UTF-8 byte -> '?', a NUL-led model id keeps its bytes). A null
 // manufacturer = a z2m zigbeeModel id. Rows marked "=" resolved before W5-T3 (worklist false alarms) and stay
 // pinned. Deferred, not in the tables: the Gledopto endpoint-layout fingerprints (W5-T1 ruling I-B, W6 class
 // item) and Trust ZYCT-202's all-NUL model id (the hub keeps it as "", which matches nothing).
 struct Lands { const char* zm; const char* manu; const char* sib_zm; const char* sib_manu; };
-// Every PreparedDefinition field is compared below: a new field changes the size (64-bit host) — add it here too.
-static_assert(sizeof(void*) != 8 || sizeof(PreparedDefinition) == 264, "PreparedDefinition changed: update same_behaviour");
-bool same_behaviour(const PreparedDefinition& a, const PreparedDefinition& b) {
-    return std::strcmp(a.model, b.model) == 0 && std::strcmp(a.vendor, b.vendor) == 0 && a.meta == b.meta &&
-           a.exposes == b.exposes && a.exposes_count == b.exposes_count && a.white_labels == b.white_labels &&
-           a.white_labels_count == b.white_labels_count && a.from_zigbee == b.from_zigbee &&
-           a.from_zigbee_count == b.from_zigbee_count && a.to_zigbee == b.to_zigbee &&
-           a.to_zigbee_count == b.to_zigbee_count && a.configure == b.configure && a.on_event == b.on_event &&
-           a.bindings == b.bindings && a.bindings_count == b.bindings_count &&
-           a.bindings_optional_count == b.bindings_optional_count && a.reports == b.reports &&
-           a.reports_count == b.reports_count && a.config_steps == b.config_steps &&
-           a.config_steps_count == b.config_steps_count && a.config_callbacks == b.config_callbacks &&
-           a.config_callbacks_count == b.config_callbacks_count && a.endpoint_map == b.endpoint_map &&
-           a.endpoint_map_count == b.endpoint_map_count && a.endpoint_action_suffix == b.endpoint_action_suffix &&
-           a.endpoint_skip_keys == b.endpoint_skip_keys && a.endpoint_skip_keys_count == b.endpoint_skip_keys_count &&
-           a.endpoint_suffix_globals == b.endpoint_suffix_globals &&
-           a.endpoint_action_value_suffix == b.endpoint_action_value_suffix &&
-           a.default_endpoint == b.default_endpoint && a.power_source_override == b.power_source_override &&
-           a.tuya_time_start == b.tuya_time_start && a.tuya_query_on_configure == b.tuya_query_on_configure &&
-           a.meter_poll == b.meter_poll && a.occupancy_timeout == b.occupancy_timeout &&
-           a.vibration_timeout == b.vibration_timeout;
-}
 void check_lands(std::span<const Lands> rows) {
     for (const Lands& r : rows) {
         const PreparedDefinition* d = find_definition(r.zm, r.manu, all());
         const PreparedDefinition* s = find_definition(r.sib_zm, r.sib_manu, all());
-        if (d && s && (d == s || same_behaviour(*d, *s))) continue;
+        if (d && s && d == s) continue;
         std::printf("  %s/%s -> %s, its z2m sibling %s/%s -> %s\n", r.zm, r.manu ? r.manu : "-", d ? d->model : "-",
                     r.sib_zm, r.sib_manu ? r.sib_manu : "-", s ? s->model : "-");
         check(false, "id lands on the z2m model's definition");

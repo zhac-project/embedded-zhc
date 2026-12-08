@@ -43,6 +43,14 @@ struct RuntimeStore {
         auto* s = static_cast<RuntimeStore<MaxDevices>*>(self);
         return idx < MaxDevices ? &s->devices[idx] : nullptr;
     }
+
+    // Zero slot `idx`. The host calls it when it hands the slot to another
+    // device (a device left, a new one joined into its index): `scratch` is
+    // untagged, so a converter would otherwise read the previous device's
+    // bytes as its own kept state. Out-of-range idx is a no-op.
+    void reset(std::uint16_t idx) {
+        if (idx < MaxDevices) devices[idx] = DeviceRuntimeState{};
+    }
 };
 
 using StoreGetFn = DeviceRuntimeState* (*)(void* store, std::uint16_t idx);

@@ -4,8 +4,8 @@
 // z2m-source: lumi.ts #QBCZ11LM (lumi.plug.maeu04).
 // z2m: fz.on_off, lumi_power (genAnalogInput presentValue), lumi_basic (the 0xFF01
 // struct: energy 149, voltage 150, current 151, power 152, the relay at tag 100).
-// Not ported: power_outage_memory (two genBasic 0xFFF0 writes; the factory's 0xFCC0
-// writer stays unexposed), power `get`.
+// power_outage_memory: z2m's two genBasic 0xFFF0 writes (kTzLumiPowerOutageMemoryBasic2, W6-T1).
+// Not ported: power `get`.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -20,6 +20,9 @@ struct X : ::zhc::lumi::factory::NoExtras {
     }};
 };
 using FX = ::zhc::lumi::factory::LumiPower<C, X>;
+// z2m toZigbee [tz.on_off, lumi_switch_power_outage_memory, lumi_power]: the factory's 0xFCC0 power-outage writer
+// would claim the key first, so this plug lists its own.
+const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::lumi::kTzLumiPowerOutageMemoryBasic2 };
 constexpr const char* kModels[] = { "lumi.ctrl_86plug", "lumi.ctrl_86plug.aq1", "lumi.plug.maeu04" };
 }
 
@@ -32,6 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"power_outage_memory", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable the power outage memory, this recovers the on/off mode after power failure", nullptr, 0, ExposeCategory::Config},
 };
 // --- end auto-generated block ---
 
@@ -39,7 +43,7 @@ extern const PreparedDefinition kDefQBCZ11LM{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),.model="QBCZ11LM",.vendor="Xiaomi",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),.white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
+    .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
 };
 }

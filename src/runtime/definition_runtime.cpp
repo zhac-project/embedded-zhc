@@ -128,17 +128,79 @@ bool has_manufacturer_match(const PreparedDefinition& def,
     return false;
 }
 
-// Pass 0: an exact (modelID, manufacturerName) fingerprint pair.
+// `list` (n ids) and `dev` hold the same clusters: same size, each id found.
+bool same_clusters(const std::uint16_t* list, std::uint8_t n, std::span<const std::uint16_t> dev) {
+    if (dev.size() != n) return false;
+    for (std::uint8_t i = 0; i < n; ++i) {
+        bool found = false;
+        for (const std::uint16_t c : dev) found = found || c == list[i];
+        if (!found) return false;
+    }
+    return true;
+}
+
+// z2m isFingerprintMatch's `endpoints` part: the device has exactly the layout's endpoint ids, each with the
+// layout's profile, device id and (when given) cluster lists. Lists compare as sets (z2m: arrays in order; the
+// descriptors list them ascending, as z2m's fingerprints do). z2m's `type: "Router"` is not checked.
+bool layout_fits(const EndpointLayout& l, std::span<const DeviceEndpoint> eps) {
+    if (eps.empty() || eps.size() != l.count) return false;
+    for (std::uint8_t i = 0; i < l.count; ++i) {
+        const EndpointFingerprint& f = l.endpoints[i];
+        const DeviceEndpoint* d = nullptr;
+        for (const DeviceEndpoint& e : eps)
+            if (e.id == f.id) d = &e;
+        if (!d || d->profile_id != f.profile_id || d->device_id != f.device_id) return false;
+        if (f.in_clusters && !same_clusters(f.in_clusters, f.in_count, d->in_clusters)) return false;
+        if (f.out_clusters && !same_clusters(f.out_clusters, f.out_count, d->out_clusters)) return false;
+    }
+    return true;
+}
+
+// A row for `model` whose manufacturer is `manu` (or any, for a layout row).
+bool row_names(const FingerprintPair& fp, const char* model, const char* manu) {
+    if (!fp.model || std::strcmp(fp.model, model) != 0) return false;
+    if (!fp.manufacturer) return fp.layout != nullptr;
+    return manu && std::strcmp(fp.manufacturer, manu) == 0;
+}
+
+// Pass 0: an exact (modelID, manufacturerName) fingerprint pair; a pair with a layout only when the device's
+// endpoints fit it.
 bool has_fingerprint_pair(const PreparedDefinition& def, const char* model,
-                          const char* manu) {
-    if (!def.fingerprints || !manu) return false;
+                          const char* manu, std::span<const DeviceEndpoint> eps) {
+    if (!def.fingerprints) return false;
     for (std::uint8_t i = 0; i < def.fingerprints_count; ++i) {
         const FingerprintPair& fp = def.fingerprints[i];
-        if (fp.model && fp.manufacturer &&
-            std::strcmp(fp.model, model) == 0 &&
-            std::strcmp(fp.manufacturer, manu) == 0) {
-            return true;
+        if (row_names(fp, model, manu) && (!fp.layout || layout_fits(*fp.layout, eps))) return true;
+    }
+    return false;
+}
+
+// With the endpoints known, a def whose layout rows name this device (and missed, or Pass 0 would have taken
+// it) takes it in no later pass: z2m moves on to another definition.
+bool vetoed(const PreparedDefinition& def, const char* model, const char* manu,
+            std::span<const DeviceEndpoint> eps) {
+    if (eps.empty() || !def.fingerprints) return false;
+    for (std::uint8_t i = 0; i < def.fingerprints_count; ++i) {
+        const FingerprintPair& fp = def.fingerprints[i];
+        if (fp.layout && row_names(fp, model, manu)) return true;
+    }
+    return false;
+}
+
+// A `{model, nullptr}` row: the model id with any manufacturer (z2m zigbeeModel on a gated definition).
+bool has_any_manu_model(const PreparedDefinition& def, const char* model, bool ci) {
+    if (!def.fingerprints) return false;
+    auto lo = [](char c) { return (c >= 'A' && c <= 'Z') ? char(c + 32) : c; };
+    for (std::uint8_t i = 0; i < def.fingerprints_count; ++i) {
+        const FingerprintPair& fp = def.fingerprints[i];
+        if (!fp.model || fp.manufacturer || fp.layout) continue;
+        if (!ci) {
+            if (std::strcmp(fp.model, model) == 0) return true;
+            continue;
         }
+        std::size_t k = 0;
+        while (fp.model[k] && lo(fp.model[k]) == lo(model[k])) ++k;
+        if (!fp.model[k] && !model[k]) return true;
     }
     return false;
 }
@@ -193,18 +255,31 @@ const PreparedDefinition* find_definition(
     const char* model_id,
     const char* manufacturer_name,
     std::span<const PreparedDefinition* const> registry) {
+    return find_definition(model_id, manufacturer_name, registry, {});
+}
+
+const PreparedDefinition* find_definition(
+    const char* model_id,
+    const char* manufacturer_name,
+    std::span<const PreparedDefinition* const> full,
+    std::span<const DeviceEndpoint> eps) {
     if (!model_id || !*model_id) return nullptr;
 
     // Pass 0: exact (modelID, manufacturerName) pair, first def in registry
     // order. Ahead of every model pass so a plain-model sibling listed
     // earlier cannot take a device whose pair another def lists.
-    for (const auto* def : registry) {
-        if (def && has_fingerprint_pair(*def, model_id, manufacturer_name)) return def;
+    for (const auto* def : full) {
+        if (def && has_fingerprint_pair(*def, model_id, manufacturer_name, eps)) return def;
     }
+
+    // Every later pass skips the defs the device's endpoints ruled out.
+    auto out = [&](const PreparedDefinition* d) { return !d || vetoed(*d, model_id, manufacturer_name, eps); };
+    const auto registry = full;
 
     // Pass 1: Tuya-style candidates (manu-discriminated). Walk first so
     // a matching TS0601 + _TZE200_xxx wins over a bare TS0601 fallback.
     for (const auto* def : registry) {
+        if (out(def)) continue;
         if (!def || !is_tuya_styled(*def)) continue;
         if (!has_exact_model(*def, model_id)) continue;
         if (has_manufacturer_match(*def, manufacturer_name)) return def;
@@ -218,6 +293,7 @@ const PreparedDefinition* find_definition(
         const std::size_t n = manufacturer_aliases(manufacturer_name, alias);
         for (std::size_t a = 0; a < n; ++a) {
             for (const auto* def : registry) {
+                if (out(def)) continue;
                 if (!def || !is_tuya_styled(*def)) continue;
                 if (!has_exact_model(*def, model_id)) continue;
                 if (has_manufacturer_match(*def, alias[a])) return def;
@@ -225,10 +301,14 @@ const PreparedDefinition* find_definition(
         }
     }
 
-    // Pass 2: non-Tuya candidates by exact model.
+    // Pass 2: non-Tuya candidates by exact model, and any def's any-manufacturer
+    // model rows (at the def's own registry position: where an ungated sibling
+    // listed right after it would match).
     for (const auto* def : registry) {
-        if (!def || is_tuya_styled(*def)) continue;
-        if (has_exact_model(*def, model_id)) return def;
+        if (out(def)) continue;
+        if (!def) continue;
+        if (!is_tuya_styled(*def) && has_exact_model(*def, model_id)) return def;
+        if (has_any_manu_model(*def, model_id, false)) return def;
     }
 
     // Pass 2b: a Tuya-style def may also declare a plain zigbeeModel
@@ -239,6 +319,7 @@ const PreparedDefinition* find_definition(
     // Manufacturer check still enforced so two defs sharing the same
     // non-TS0601 model with different mfgs don't collide.
     for (const auto* def : registry) {
+        if (out(def)) continue;
         if (!def || !is_tuya_styled(*def)) continue;
         if (!has_exact_model(*def, model_id)) continue;
         if (std::strcmp(model_id, "TS0601") == 0) continue;
@@ -249,19 +330,30 @@ const PreparedDefinition* find_definition(
     // Pass 2c: case-insensitive exact model, after every exact-case pass
     // (z2m lowercases both sides). Non-Tuya first, then manu-gated.
     for (const auto* def : registry) {
-        if (def && !is_tuya_styled(*def) && has_model_ci(*def, model_id)) return def;
+        if (out(def)) continue;
+        if (def && ((!is_tuya_styled(*def) && has_model_ci(*def, model_id)) ||
+                    has_any_manu_model(*def, model_id, true))) return def;
     }
     for (const auto* def : registry) {
+        if (out(def)) continue;
         if (!def || !is_tuya_styled(*def) || !has_model_ci(*def, model_id)) continue;
         if (has_manufacturer_match(*def, manufacturer_name)) return def;
     }
 
-    // Pass 3: substring fallback (lumi-style).
+    // Pass 3: substring fallback (lumi-style); any-manufacturer rows count as plain models here too.
     const PreparedDefinition* best_def = nullptr;
     std::size_t best_score = 0;
     for (const auto* def : registry) {
-        if (!def || is_tuya_styled(*def)) continue;
-        const std::size_t score = longest_substr_score(*def, model_id);
+        if (out(def)) continue;
+        std::size_t score = is_tuya_styled(*def) ? 0 : longest_substr_score(*def, model_id);
+        for (std::uint8_t i = 0; def->fingerprints && i < def->fingerprints_count; ++i) {
+            const FingerprintPair& fp = def->fingerprints[i];
+            if (fp.manufacturer || fp.layout || !fp.model) continue;
+            const std::size_t len = std::strlen(fp.model);
+            if (len >= kMinSubstrModelLen && len > score && !has_replacement_char(fp.model) &&
+                std::strstr(model_id, fp.model))
+                score = len;
+        }
         if (score > best_score) {
             best_score = score;
             best_def   = def;

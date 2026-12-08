@@ -69,6 +69,7 @@ const FzConverter* const kFz[] = {
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::lumi::kTzLumiOperationModeBasic,
+    &::zhc::lumi::kTzLumiPowerOutageMemoryBasic2,   // z2m's two genBasic 0xFFF0 writes (W6-T1)
 };
 
 constexpr const char* kZigbeeModels[] = { "lumi.ctrl_ln1", "lumi.ctrl_ln1.aq1" };
@@ -86,6 +87,7 @@ constexpr Expose kExposes[] = {
     {"operation_mode", ExposeType::Enum, Access::StateSet, nullptr, "Decoupled mode",
      ::zhc::lumi::kLumiOperationModeValues, std::size(::zhc::lumi::kLumiOperationModeValues),
      ExposeCategory::Config},
+    {"power_outage_memory", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable the power outage memory, this recovers the on/off mode after power failure", nullptr, 0, ExposeCategory::Config},
 };
 
 extern const PreparedDefinition kDefQBKG11LM{

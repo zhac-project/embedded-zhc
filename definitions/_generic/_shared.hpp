@@ -683,9 +683,22 @@ extern const TzConverter kTzBrightnessMoveToLevel;
 extern const TzConverter kTzEffect;
 extern const TzConverter kTzEffectColorLoop;
 
+// z2m m.identify(): `identify` (enum, set only, the one value "identify") sends
+// genIdentify identify {identifytime 3} — z2m's identify_timeout option
+// default; any value is taken, as z2m ignores it. kExposeIdentify is its
+// expose (category config). The hub adds both to a device whose descriptors
+// list genIdentify 0x0003 (z2m: 991 definitions); a definition need not.
+extern const TzConverter kTzIdentify;
+inline constexpr const char* kIdentifyValues[] = { "identify" };
+inline constexpr Expose kExposeIdentify{"identify", ExposeType::Enum, Access::Set, nullptr,
+    "Initiate device identification", kIdentifyValues, sizeof(kIdentifyValues) / sizeof(kIdentifyValues[0]),
+    ExposeCategory::Config};
+
 // lightingColorCtrl (0x0300) "color_temp" setter. Emits the
 // `moveToColorTemp` (0x0A) command with the mireds color_temp_to_send gives
-// (refused when it gives -1).
+// (refused when it gives -1): a number of mireds, the presets "coolest" /
+// "warmest" (the definition's range ends; case-sensitive, as z2m), or a
+// Kelvin text "2700K" (a ZHAC extension: z2m refuses it).
 // Remembers colour mode "color_temp" for kFzColor.
 bool tz_color_temp(std::string_view key,
                     const Value& input,
@@ -707,7 +720,9 @@ std::int32_t color_temp_to_send(const PreparedDefinition& def, const Value& inpu
 
 // lightingColorCtrl (0x0300) wildcard color setter. Single TzConverter
 // claiming any of `color_x` / `color_y` / `color_xy` / `color_hs` /
-// `color_hex` / `hue` / `saturation`, emitting the matching ZCL command:
+// `color_hex` / `color` / `hue` / `saturation`, emitting the matching ZCL
+// command (`color` as `color_hex`, also taking "rgb(r, g, b)" and a bare
+// "rrggbb", zhc/color_hex.hpp parse_color):
 //
 //   key="color_x" or "color_y"   → moveToColor (0x07)
 //        payload: x u16 LE, y u16 LE, transition u16 LE
@@ -913,10 +928,13 @@ constexpr ZclWriteSpec thermostat_celsius_spec(const char* key, std::uint16_t at
 //   * kZclAttrFlagBool -> nonzero raw publishes Bool true (kZclAttrFlagInvert:
 //                       false).
 //   * `divisor` > 1  -> Float raw / divisor (z2m `scale: N` on the read).
+//   * `precision` >= 0 -> then rounded to that many decimals, Float (z2m
+//                       `precision: N`: precisionRound, Math.round half up).
 //   * otherwise      -> the decoded Value as-is (Uint/Int/Float/Bool).
-// `manufacturer_code` != 0 restricts the map to frames carrying that code,
-// which matters on unnamed custom clusters: an unlabelled cluster fails open
-// in dispatch, so every converter of the def sees it.
+// `manufacturer_code` != 0 restricts the map to frames carrying that code: on
+// a cluster id several vendors share, an unlabelled frame reaches every
+// converter whose cluster name stands for the id (cluster_name_denotes), so
+// the code is what tells the vendors apart.
 inline constexpr std::uint8_t kZclAttrFlagBool = 0x01;
 // With kZclAttrFlagBool: publish the opposite (z2m valueOn: ["ON", 0]).
 inline constexpr std::uint8_t kZclAttrFlagInvert = 0x02;
@@ -928,6 +946,7 @@ struct ZclAttrRow {
     const ZclWriteLookup* lookup = nullptr;
     std::uint8_t  lookup_count = 0;
     std::uint8_t  flags = 0;
+    std::int8_t   precision = -1;   // decimals (z2m `precision`); -1 = none. In padding: no size change.
 };
 
 struct ZclAttrMap {

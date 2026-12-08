@@ -12,8 +12,8 @@
 //
 // z2m-source: lumi.ts #ZNCZ02LM
 // z2m: fz.on_off, lumi_power (genAnalogInput presentValue → power), lumi_basic in
-// full (energy 149, the meter tags, the relay at tag 100). Not ported:
-// power_outage_memory (two genBasic 0xFFF0 writes), power `get`.
+// full (energy 149, the meter tags, the relay at tag 100). tz: tz.on_off, power_outage_memory as z2m's two
+// genBasic 0xFFF0 writes (kTzLumiPowerOutageMemoryBasic2, W6-T1). Not ported: power `get`.
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
@@ -82,7 +82,9 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     ::zhc::lumi::kLumiExposePower,
     ::zhc::lumi::kLumiExposeEnergy,
+    {"power_outage_memory", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable the power outage memory, this recovers the on/off mode after power failure", nullptr, 0, ExposeCategory::Config},
 };
+const TzConverter* const kTzList[] = { &::zhc::generic::kTzOnOff, &::zhc::lumi::kTzLumiPowerOutageMemoryBasic2 };
 
 // genOnOff stays bound for the onOff reporting below, though z2m 26.115.1
 // no longer binds or reports anything on this plug.
@@ -103,8 +105,8 @@ extern const PreparedDefinition kDefZNCZ02LM{
     .white_labels_count  = 0,
     .from_zigbee         = kFzList,
     .from_zigbee_count   = sizeof(kFzList) / sizeof(kFzList[0]),
-    .to_zigbee           = nullptr,
-    .to_zigbee_count     = 0,
+    .to_zigbee           = kTzList,
+    .to_zigbee_count     = sizeof(kTzList) / sizeof(kTzList[0]),
     .configure           = nullptr,
     .on_event            = nullptr,
     .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),

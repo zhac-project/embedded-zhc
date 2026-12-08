@@ -65,6 +65,8 @@ constexpr BindingSpec kAutoBindings[] = {
 constexpr WhiteLabel kWhiteLabels_D404022_404049C[] = {
     {"Müller Licht","404049D"},
 };
+// z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
+constexpr FingerprintPair kAnyManu_kDef_D404022_404049C[] = { {"tint-Remote-white", nullptr} };
 extern const PreparedDefinition kDef_D404022_404049C{
     .zigbee_models=kModels_D404022_404049C, .zigbee_models_count=sizeof(kModels_D404022_404049C)/sizeof(kModels_D404022_404049C[0]),
     .manufacturer_name_prefix=nullptr,
@@ -76,21 +78,8 @@ extern const PreparedDefinition kDef_D404022_404049C{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kAnyManu_kDef_D404022_404049C, .fingerprints_count=sizeof(kAnyManu_kDef_D404022_404049C)/sizeof(kAnyManu_kDef_D404022_404049C[0]),
 };
 
-// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
-constexpr const char* kModels_D404022_404049C_model[] = { "tint-Remote-white" };
-extern const PreparedDefinition kDef_D404022_404049C_model{
-    .zigbee_models=kModels_D404022_404049C_model, .zigbee_models_count=sizeof(kModels_D404022_404049C_model)/sizeof(kModels_D404022_404049C_model[0]),
-    .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="404022/404049C", .vendor="MullerLicht",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=kWhiteLabels_D404022_404049C, .white_labels_count=sizeof(kWhiteLabels_D404022_404049C)/sizeof(kWhiteLabels_D404022_404049C[0]),
-    .from_zigbee=kFz_D404022_404049C, .from_zigbee_count=sizeof(kFz_D404022_404049C)/sizeof(kFz_D404022_404049C[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
-    .configure=nullptr, .on_event=nullptr,
-    .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-};
 
 }  // namespace zhc::devices::muller_licht

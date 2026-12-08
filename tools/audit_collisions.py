@@ -57,8 +57,10 @@ ELEM_RE = re.compile(rf"(?:{STR_LIT}\s*)+")   # adjacent literals = one element
 PAIR_ARR_RE = re.compile(
     r"(?:constexpr\s+)?(?:const\s+)?FingerprintPair\s+(\w+)\s*\[\s*\]\s*=\s*"
     r"\{(.*?)\}\s*;", re.DOTALL)
+# A FingerprintPair row: {"model", "manufacturer"}, {"model", nullptr} (any manufacturer) or either with a third
+# member `&layout` (endpoint layout: matches only with the device's endpoints, which probes never carry).
 PAIR_RE = re.compile(
-    rf'\{{\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\}}')
+    rf'\{{\s*"((?:[^"\\]|\\.)*)"\s*,\s*(?:"((?:[^"\\]|\\.)*)"|(nullptr))\s*(,\s*&\s*\w+\s*)?\}}')
 FIELD_PTR_RE = re.compile(r"\.(\w+)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)")
 MODEL_RE     = re.compile(r'\.model\s*=\s*"([^"]+)"')
 VENDOR_RE    = re.compile(r'\.vendor\s*=\s*"([^"]*)"')
@@ -81,13 +83,19 @@ def extract_cpp(cpp: Path) -> list[dict]:
 
     pair_arrays = {m.group(1): PAIR_RE.findall(m.group(2))
                    for m in PAIR_ARR_RE.finditer(t)}
+    # Plain pairs (Pass 0) and any-manufacturer model rows (the plain-model passes); layout rows dropped.
+    any_manu_arrays = {k: [r[0] for r in v if r[2] and not r[3]] for k, v in pair_arrays.items()}
+    pair_arrays = {k: [(r[0], r[1]) for r in v if not r[2] and not r[3]] for k, v in pair_arrays.items()}
 
     starts = list(DEF_RE.finditer(t))
     out = []
     for i, dm in enumerate(starts):
         seg = t[dm.start(): starts[i + 1].start() if i + 1 < len(starts)
                 else len(t)]
-        out.append(_extract_def(cpp, dm.group(1), seg, arrays, pair_arrays))
+        info = _extract_def(cpp, dm.group(1), seg, arrays, pair_arrays)
+        m = re.search(r"\.fingerprints\s*=\s*([A-Za-z_]\w*)", seg)
+        info["any_manu"] = any_manu_arrays.get(m.group(1), []) if m else []
+        out.append(info)
     return out
 
 
@@ -191,7 +199,7 @@ def scan() -> tuple[list[dict], dict[str, str]]:
         if name.startswith("_"): continue
         for info in extract_cpp(cpp):
             if not (info["zigbee_models"] or info["manufacturer_names"]
-                    or info["fingerprints"]):
+                    or info["fingerprints"] or info["any_manu"]):
                 continue
             sym_to_info[info["sym"]] = info
             sym_to_vendor[info["sym"]] = cpp.relative_to(ROOT).parts[0]
@@ -285,6 +293,7 @@ def scan_registry(root: Path) -> list[dict]:
             info["zigbee_models"] = [_unescape(z) for z in info["zigbee_models"]]
             info["manufacturer_names"] = [_unescape(z) for z in info["manufacturer_names"]]
             info["fingerprints"] = [(_unescape(a), _unescape(b)) for a, b in info["fingerprints"]]
+            info["any_manu"] = [_unescape(z) for z in info["any_manu"]]
             by_key[(ns, info["sym"])] = info
     global ROOT
     saved, ROOT = ROOT, root
@@ -330,18 +339,17 @@ def resolve(defs: list[dict], model: str, manu: str | None) -> dict | None:
                         if tuya(d) and exact(d) and manu_ok(d, lp + sfx): return d
                 break
     for d in defs:
-        if not tuya(d) and exact(d): return d
+        if (not tuya(d) and exact(d)) or model in d["any_manu"]: return d
     if model != "TS0601":
         for d in defs:
             if tuya(d) and exact(d) and manu_ok(d, manu): return d
     for d in defs:
-        if not tuya(d) and ci(d): return d
+        if (not tuya(d) and ci(d)) or model.lower() in (z.lower() for z in d["any_manu"]): return d
     for d in defs:
         if tuya(d) and ci(d) and manu_ok(d, manu): return d
     best, score = None, 0
     for d in defs:
-        if tuya(d): continue
-        for z in d["zigbee_models"]:
+        for z in ([] if tuya(d) else d["zigbee_models"]) + d["any_manu"]:
             if len(z.encode()) < 5 or "�" in z or z not in model: continue
             if len(z.encode()) > score: best, score = d, len(z.encode())
     return best
@@ -438,6 +446,8 @@ def main(argv=None):
         elif not d["gated"]:   # prefix-only defs are gated, not plain
             for zm in d["zigbee_models"]:
                 plain_buckets[zm].append(d)
+        for zm in d.get("any_manu", []):   # any-manufacturer rows match like plain models
+            plain_buckets[zm].append(d)
 
     hard = []   # real collisions — same matcher key, no disambiguator
     weak_hard = []   # first-found has fewer axes, same vendor (bug)

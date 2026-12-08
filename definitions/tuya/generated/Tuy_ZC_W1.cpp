@@ -5,6 +5,10 @@
 // z2m-source: tuya.ts #ZC-W1
 // W5-T5: brought to z2m (iHseno ZC-W1, m.temperature() + m.humidity() + m.battery()) while its TS0202 fingerprint
 // moved here: temperature / humidity / battery decoded, exposed and reported as z2m (was battery + voltage only).
+// W6-T1: z2m's fingerprints also carry the endpoint layout (one endpoint 1, HA profile, device 770, in
+// [0, 3, 1, 32, 1026, 1029], out [25]). With the device's endpoints known, a Zbeacon TS0202 / TS0203 of another
+// layout falls through to the plain TS0202 / TS0203 definitions as in z2m; without them the manufacturer-gated
+// models still take it (as before).
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::tuya {
@@ -17,6 +21,11 @@ const FzConverter* const kFz_ZC_W1[] = {
 
 constexpr const char* kModels_ZC_W1[] = { "TS0203", "TS0202" };   // z2m fingerprints TS0203 / TS0202 + Zbeacon
 constexpr const char* kManus_ZC_W1[] = { "Zbeacon" };
+constexpr std::uint16_t kIn[]  = {0, 3, 1, 32, 1026, 1029};
+constexpr std::uint16_t kOut[] = {25};
+constexpr EndpointFingerprint kEp[] = { {1, 260, 770, kIn, 6, kOut, 1} };
+constexpr EndpointLayout kLayout{kEp, 1};
+constexpr FingerprintPair kFingerprints[] = { {"TS0203", "Zbeacon", &kLayout}, {"TS0202", "Zbeacon", &kLayout} };
 
 }  // namespace
 
@@ -54,6 +63,7 @@ extern const PreparedDefinition kDef_ZC_W1{
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports_ZC_W1, .reports_count=sizeof(kReports_ZC_W1)/sizeof(kReports_ZC_W1[0]),
+    .fingerprints=kFingerprints, .fingerprints_count=sizeof(kFingerprints)/sizeof(kFingerprints[0]),
 };
 
 }  // namespace zhc::devices::tuya
