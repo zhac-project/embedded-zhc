@@ -16,13 +16,13 @@ const FzConverter* const kFz_SPZB0001[] = {
 
 const TzConverter* const kTz_SPZB0001[] = {
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,   // W6-T6a: tz.thermostat_local_temperature_calibration
-    // Generic ZCL writes (occupied_heating_setpoint, system_mode are
-    // covered by `kTzThermostat`; the manu-specific writers below
-    // claim the same key set the device emits via the SPA).
-    &::zhc::generic::kTzThermostat,
+    // W6-T6a fix 1: z2m's writers — system_mode via hostFlags and current_heating_setpoint via 0x4003 (both code
+    // 0x1037) ahead of the half-degree occupied_heating_setpoint; no generic 0x001C system_mode write.
+    &::zhc::eurotronic::kTzEurotronicSystemMode,
+    &::zhc::eurotronic::kTzEurotronicCurrentSetpoint,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::eurotronic::kTzEurotronicTrvMode,
     &::zhc::eurotronic::kTzEurotronicValvePosition,
-    &::zhc::eurotronic::kTzEurotronicCurrentSetpoint,
     &::zhc::eurotronic::kTzEurotronicHostFlags,
     &::zhc::eurotronic::kTzEurotronicMirrorDisplay,
     &::zhc::eurotronic::kTzEurotronicChildLock,

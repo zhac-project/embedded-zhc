@@ -185,17 +185,16 @@ void test_eurotronic() {
     check(is_celsius(r, "local_temperature", 21.5f), "local_temperature 21.5 °C");
     r = report(def, 0x4003, 0x29, 2050, 0x1037);   // currentHeatingSetpoint, manu
     check(is_celsius(r, "current_heating_setpoint", 20.5f), "0x4003 setpoint 2050 -> 20.5 °C");
-    // Its 0x4003 writer: z2m rounds to 0.5 °C, then x100; raw values refused.
-    const TzConverter& tz = eurotronic::kTzEurotronicCurrentSetpoint;
-    std::uint8_t f[16]{};
-    const std::span<std::uint8_t> fs(f);
-    std::size_t n = 0;
-    check(tz.fn("current_heating_setpoint", f32(21.3f), tz, def, test_ctx(), fs, n) && n == 10 &&
-              f[0] == 0x14 && f[5] == 0x03 && f[6] == 0x40 && f[8] == 0x66 && f[9] == 0x08,
+    // Through the definition (the dispatch picks the writer): 0x4003 with code 0x1037, z2m rounds to 0.5 °C, then
+    // x100; raw values refused.
+    std::uint8_t f[32]{};
+    auto w = dispatch_to_zigbee(def, "current_heating_setpoint", f32(21.3f), test_ctx(), f);
+    check(w.ok && w.frame_size == 10 && f[0] == 0x14 && f[1] == 0x37 && f[2] == 0x10 && f[5] == 0x03 && f[6] == 0x40 &&
+              f[7] == 0x29 && f[8] == 0x66 && f[9] == 0x08,
           "21.3 °C -> 0x4003 = 2150 (0.5 °C grid)");
-    check(!tz.fn("current_heating_setpoint", i64(2150), tz, def, test_ctx(), fs, n), "2150 °C refused");
-    check(!tz.fn("current_heating_setpoint", f32(std::numeric_limits<float>::quiet_NaN()), tz, def,
-                 test_ctx(), fs, n), "NaN refused");
+    check(!dispatch_to_zigbee(def, "current_heating_setpoint", i64(2150), test_ctx(), f).ok, "2150 °C refused");
+    check(!dispatch_to_zigbee(def, "current_heating_setpoint", f32(std::numeric_limits<float>::quiet_NaN()),
+                              test_ctx(), f).ok, "NaN refused");
 }
 
 void test_elko() {

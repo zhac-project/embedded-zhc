@@ -2875,13 +2875,58 @@ void w6_t6a_bosch() {
 
 // Eurotronic SPZB0001 / COZB0001 / CoZB_dha: z2m's local_temperature_calibration (tz.thermostat_local_temperature_
 // calibration, int8 0.1 °C) and fz.thermostat's system_mode word.
+// Fix 1: the writes z2m sends (rows from z2m v26.139.0 through the w6t6arev checker, herdsman frames): system_mode /
+// child_lock / mirror_display through hostFlags 0x4008 UINT24 (code 0x1037) with the other two bits from the kept
+// state, current_heating_setpoint to 0x4003 (code 0x1037) and occupied_heating_setpoint to 0x0012, both half-degree.
+struct EurRow { const char* key; const char* s; float f; const char* mirror; const char* lock; const char* mode;
+                std::vector<std::uint8_t> bytes; };
+const EurRow* g_eur_row = nullptr;
+bool eur_kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    const char* v = !g_eur_row ? nullptr
+                  : std::strcmp(key, "mirror_display") == 0 ? g_eur_row->mirror
+                  : std::strcmp(key, "child_lock") == 0 ? g_eur_row->lock
+                  : std::strcmp(key, "system_mode") == 0 ? g_eur_row->mode : nullptr;
+    if (!v) return false;
+    std::snprintf(out, cap, "%s", v);
+    return true;
+}
 void w6_t6a_eurotronic() {
     RuntimeContext& ctx = test_ctx();
+    static const EurRow kRows[] = {
+        {"system_mode", "off", 0, nullptr, nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x21, 0x00, 0x00}},
+        {"system_mode", "auto", 0, nullptr, nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x11, 0x00, 0x00}},
+        {"system_mode", "heat", 0, nullptr, nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x05, 0x00, 0x00}},
+        {"system_mode", "off", 0, "ON", "LOCK", nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0xA3, 0x00, 0x00}},
+        {"system_mode", "heat", 0, "ON", nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x07, 0x00, 0x00}},
+        {"child_lock", "LOCK", 0, "ON", nullptr, "heat", {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x87, 0x00, 0x00}},
+        {"child_lock", "UNLOCK", 0, nullptr, nullptr, "off", {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x21, 0x00, 0x00}},
+        {"mirror_display", "ON", 0, nullptr, "LOCK", "off", {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0xA3, 0x00, 0x00}},
+        {"mirror_display", "OFF", 0, nullptr, nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x11, 0x00, 0x00}},
+        {"current_heating_setpoint", nullptr, 21.3f, nullptr, nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x03, 0x40, 0x29, 0x66, 0x08}},
+        {"current_heating_setpoint", nullptr, 21.26f, nullptr, nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x03, 0x40, 0x29, 0x66, 0x08}},
+        {"current_heating_setpoint", nullptr, 5.0f, nullptr, nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x03, 0x40, 0x29, 0xF4, 0x01}},
+        {"current_heating_setpoint", nullptr, 21.249f, nullptr, nullptr, nullptr, {0x14, 0x37, 0x10, 0x00, 0x02, 0x03, 0x40, 0x29, 0x66, 0x08}},
+        {"occupied_heating_setpoint", nullptr, 21.3f, nullptr, nullptr, nullptr, {0x10, 0x00, 0x02, 0x12, 0x00, 0x29, 0x66, 0x08}},
+        {"occupied_heating_setpoint", nullptr, 21.26f, nullptr, nullptr, nullptr, {0x10, 0x00, 0x02, 0x12, 0x00, 0x29, 0x66, 0x08}},
+        {"occupied_heating_setpoint", nullptr, 21.75f, nullptr, nullptr, nullptr, {0x10, 0x00, 0x02, 0x12, 0x00, 0x29, 0x98, 0x08}},
+    };
     for (const char* m : {"SPZB0001", "COZB0001", "CoZB_dha"}) {
         const PreparedDefinition* d = named(m);
-        char what[128];
+        char what[160];
         std::snprintf(what, sizeof what, "w6_t6a eurotronic: %s registered", m);
         if (!d) { check(false, what); continue; }
+        auto* saved = ctx.state_text;
+        ctx.state_text = eur_kept;
+        for (const EurRow& r : kRows) {
+            g_eur_row = &r;
+            std::snprintf(what, sizeof what, "w6_t6a eurotronic fix1: %s %s %s%g (kept %s/%s/%s)", m, r.key, r.s ? r.s : "",
+                          r.s ? 0.0 : double(r.f), r.mirror ? r.mirror : "-", r.lock ? r.lock : "-", r.mode ? r.mode : "-");
+            bytes_are(encode(*d, r.key, r.s ? str(r.s) : real(r.f), ctx), r.bytes, what);
+        }
+        g_eur_row = nullptr;
+        ctx.state_text = saved;
+        std::snprintf(what, sizeof what, "w6_t6a eurotronic fix1: %s child_lock 1 (rule =1) → LOCK bit", m);
+        bytes_are(encode(*d, "child_lock", num(1), ctx), {0x14, 0x37, 0x10, 0x00, 0x02, 0x08, 0x40, 0x22, 0x91, 0x00, 0x00}, what);
         const Expose* e = find_expose(*d, "local_temperature_calibration");
         std::snprintf(what, sizeof what, "w6_t6a eurotronic: %s local_temperature_calibration exposed (n, 3)", m);
         check(e && e->type == ExposeType::Numeric && e->access == Access::StateSet, what);

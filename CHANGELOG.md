@@ -56,6 +56,11 @@ across the ZHAC platform.
   lookup is published as the number, as z2m does (was dropped).
 - **Eurotronic Spirit SPZB0001 / COZB0001 / CoZB_dha** (W6-T6a): `local_temperature_calibration` exposed, decoded and
   writable (z2m's int8 0.1 °C write); `system_mode` now publishes z2m's word (off / auto / heat) instead of the number.
+  Fix 1: writes go where z2m sends them — `system_mode` (and `child_lock` / `mirror_display`) through the
+  Eurotronic host flags (0x4008, code 0x1037) keeping the other two settings as last reported, so `off` really stops
+  heating (it went to the standard mode attribute the valve may ignore); `current_heating_setpoint` to the valve's
+  immediate setpoint 0x4003 (it landed on the schedule setpoint); `occupied_heating_setpoint` rounded to half a
+  degree (21.3 → 21.5).
 - **Bosch thermostats BTH-RA / BTH-RM / BTH-RM230Z as z2m** (W6-T6a). `occupied_heating_setpoint` replaces
   `current_heating_setpoint` (RM / RM230Z also `occupied_cooling_setpoint`), `system_mode` words, plus
   `local_temperature_calibration`, `running_state`, `setpoint_change_source`, `error_state` ("ok" / "E01 - E03"),

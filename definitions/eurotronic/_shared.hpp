@@ -71,5 +71,7 @@ extern const TzConverter kTzEurotronicCurrentSetpoint;  // attr 0x4003
 extern const TzConverter kTzEurotronicHostFlags;
 extern const TzConverter kTzEurotronicMirrorDisplay;
 extern const TzConverter kTzEurotronicChildLock;
+// system_mode through hostFlags (tzLocal.eurotronic_host_flags), with the kept mirror_display / child_lock bits.
+extern const TzConverter kTzEurotronicSystemMode;
 
 }  // namespace zhc::eurotronic

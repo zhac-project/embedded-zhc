@@ -88,42 +88,33 @@ bool emit_write(std::uint16_t attr_id,
     return true;
 }
 
-// Compose the 24-bit host_flags value from a single proposed input.
-//
-// LIMITATION: z2m does a real read-modify-write — it reads attr 0x4008
-// first, then ORs in the requested change. We don't have shadow access
-// from the encoder so we emit the nominal bitfield that matches the
-// scalar in isolation. Other axes default to "auto + lights up" until
-// the next attribute report refreshes the cache. This is good enough
-// for one-axis-at-a-time UI control (which is how the SPA writes).
-std::uint32_t compose_host_flags(const char* key,
-                                  std::uint32_t scalar,
-                                  bool is_str,
-                                  const char* str) {
-    std::uint32_t v = kHostBit_Base | kHostBit_Auto;  // default: auto, no mirror
-    if (std::strcmp(key, "system_mode") == 0 && is_str && str) {
-        v = kHostBit_Base;
-        if      (std::strcmp(str, "off")  == 0) v |= kHostBit_Off;
-        else if (std::strcmp(str, "heat") == 0) v |= kHostBit_Heat;
-        else                                    v |= kHostBit_Auto;
-    } else if (std::strcmp(key, "mirror_display") == 0) {
-        if (is_str && str) {
-            if (std::strcmp(str, "ON") == 0) v |= kHostBit_MirrorOn;
-        } else if (scalar) {
-            v |= kHostBit_MirrorOn;
-        }
-    } else if (std::strcmp(key, "child_lock") == 0) {
-        if (is_str && str) {
-            if (std::strcmp(str, "LOCK") == 0) v |= kHostBit_ChildLock;
-        } else if (scalar) {
-            v |= kHostBit_ChildLock;
-        }
-    } else if (std::strcmp(key, "eurotronic_host_flags") == 0) {
-        // Caller has already composed the bitfield — pass straight through
-        // but force bit 0 high to match the device contract.
-        v = scalar | kHostBit_Base;
+// Compose the 24-bit host_flags value as tzLocal.eurotronic_host_flags / _child_lock / _mirror_display do: bit 0,
+// then mirror_display ON, system_mode off / heat / else auto, child_lock LOCK — the written key from its value, the
+// other two from the kept state (z2m meta.state; none kept = OFF / auto / UNLOCK). z2m's read of 0x4008 before the
+// write only refreshes the state and is not sent. A number for mirror_display / child_lock (rule `=1` / `=0`) counts
+// as ON / LOCK when non-zero.
+std::uint32_t compose_host_flags(RuntimeContext& ctx, const char* key, const Value& in) {
+    if (std::strcmp(key, "eurotronic_host_flags") == 0) {   // already composed: pass through with bit 0 high
+        std::uint32_t scalar = 0;
+        (void)to_uint(in, scalar);
+        return (scalar | kHostBit_Base) & 0x00FFFFFFu;
     }
-    return v & 0x00FFFFFFu;  // map24
+    auto is = [&](const char* k, const char* want) {
+        if (std::strcmp(key, k) != 0) {
+            const char* const labels[] = {want};
+            return ctx.state_index(k, labels, sizeof(labels) / sizeof(labels[0])) == 0;
+        }
+        if (in.type == ValueType::StringRef) return in.str && std::strcmp(in.str, want) == 0;
+        std::uint32_t scalar = 0;
+        return std::strcmp(k, "system_mode") != 0 && to_uint(in, scalar) && scalar != 0;
+    };
+    std::uint32_t v = kHostBit_Base;
+    if (is("mirror_display", "ON")) v |= kHostBit_MirrorOn;
+    if (is("system_mode", "off")) v |= kHostBit_Off;
+    else if (is("system_mode", "heat")) v |= kHostBit_Heat;
+    else v |= kHostBit_Auto;
+    if (is("child_lock", "LOCK")) v |= kHostBit_ChildLock;
+    return v;
 }
 
 // ── tz_eurotronic_trv_mode (attr 0x4000, enum8) ────────────────────
@@ -167,8 +158,8 @@ bool tz_current_setpoint(std::string_view key, const Value& input,
     else if (input.type == ValueType::Int)   f = static_cast<double>(input.i);
     else if (input.type == ValueType::Uint)  f = static_cast<double>(input.u);
     else return false;
-    // Round to 0.5 °C — match z2m's `Math.round(value * 2) / 2`.
-    const double raw = std::round(f * 2.0) * 50.0;  // (halves / 2) * 100
+    // Round to 0.5 °C — z2m's `Math.round(Number((value * 2).toFixed(1))) / 2`, as tz_thermostat_half_degree.
+    const double raw = std::floor(std::round(f * 20.0) / 10.0 + 0.5) * 50.0;  // (halves / 2) * 100
     if (!(raw >= ::zhc::generic::kThermostatTempMin &&
           raw <= ::zhc::generic::kThermostatTempMax)) return false;
     return emit_write(0x4003, 0x29,
@@ -183,7 +174,7 @@ bool tz_current_setpoint(std::string_view key, const Value& input,
 // for the read-modify-write caveat.
 bool tz_host_flags(std::string_view key, const Value& input,
                     const TzConverter& self, const PreparedDefinition&,
-                    RuntimeContext&,
+                    RuntimeContext& ctx,
                     std::span<std::uint8_t> out_frame, std::size_t& out_size) {
     out_size = 0;
     // The TzConverter wires `user_config` to one of the static keys
@@ -192,13 +183,7 @@ bool tz_host_flags(std::string_view key, const Value& input,
     const char* expected = static_cast<const char*>(self.user_config);
     if (!expected) return false;
     if (key != expected) return false;
-
-    std::uint32_t scalar = 0;
-    const bool is_str = (input.type == ValueType::StringRef);
-    if (!is_str) (void)to_uint(input, scalar);
-    const std::uint32_t composed =
-        compose_host_flags(expected, scalar, is_str, is_str ? input.str : nullptr);
-    return emit_write(0x4008, 0x22, composed, 3, out_frame, out_size);
+    return emit_write(0x4008, 0x22, compose_host_flags(ctx, expected, input), 3, out_frame, out_size);
 }
 
 // Static keys handed to tz_host_flags via `user_config`.
@@ -370,6 +355,16 @@ extern const TzConverter kTzEurotronicHostFlags{
     .command_id  = 0x02,
     .fn          = tz_host_flags,
     .user_config = kKeyHostFlags,
+};
+
+// tzLocal.eurotronic_host_flags for system_mode: the mode goes to hostFlags (0x4008, code 0x1037), never 0x001C.
+extern const TzConverter kTzEurotronicSystemMode{
+    .key         = "system_mode",
+    .cluster     = "hvacThermostat",
+    .cluster_id  = 0x0201,
+    .command_id  = 0x02,
+    .fn          = tz_host_flags,
+    .user_config = kKeySystemMode,
 };
 
 extern const TzConverter kTzEurotronicMirrorDisplay{
