@@ -37,6 +37,7 @@
 #include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/sonoff/ewelink_cmd.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::sonoff {
@@ -255,10 +256,9 @@ constexpr FzConverter kFzTemporaryMode{
 // as three records of one Write Attributes frame in that order. A duration or temperature changed while the
 // mode is disabled, which z2m only keeps in its state, is written alone: the hub keeps a value only when a frame
 // goes out, and the device keeps the attribute until the mode is next started.
-bool tz_temporary_mode(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
-                       RuntimeContext& ctx, std::span<std::uint8_t> f, std::size_t& n) {
-    n = 0;
-    TmpState s = tmp_state(ctx, -1, 0, false);
+// The set value over the kept state (resolveSonoffTemporaryModeSet), shared with TP-WGZBA.
+bool tmp_apply(std::string_view key, const Value& in, RuntimeContext& ctx, TmpState& s) {
+    s = tmp_state(ctx, -1, 0, false);
     double kd = 0;
     const bool kept_d = kept_number(ctx, "temporary_mode_duration", kd) && tmp_duration_ok(kd);
     double v = 0;
@@ -275,6 +275,13 @@ bool tz_temporary_mode(std::string_view key, const Value& in, const TzConverter&
         return false;
     }
     tmp_boost(s);
+    return true;
+}
+bool tz_temporary_mode(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                       RuntimeContext& ctx, std::span<std::uint8_t> f, std::size_t& n) {
+    n = 0;
+    TmpState s{};
+    if (!tmp_apply(key, in, ctx, s)) return false;
     if (f.size() < 19) return false;
     std::size_t p = head(f, 0x10, 0x02);
     const auto rec = [&](std::uint16_t attr, std::uint8_t type) { put16(f, p, attr); f[p++] = type; };
@@ -290,6 +297,108 @@ bool tz_temporary_mode(std::string_view key, const Value& in, const TzConverter&
         rec(0x6014, 0x20); f[p++] = kTmpModeRaw[s.mode];
     }
     n = p;
+    return true;
+}
+
+// TP-WGZBA (z2m tpWgzbaTemporaryMode): the same state rules; a set sends setTemporaryMode 0x11 [mode (disabled 0,
+// boost 1, timer 2), seconds u32, °C x 100 int16] (disabled: mode and four zero bytes), default response off. A
+// duration / temperature changed while disabled z2m keeps in its state only and sends nothing: refused (the hub
+// has no state-only write). The device answers 0x11 [status, mode, ...]; status 0 sets the mode.
+constexpr std::uint8_t kTpCmdMode[] = { 0, 2, 1 };   // by kTmpModes index
+bool tz_tp_temporary_mode(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                          RuntimeContext& ctx, std::span<std::uint8_t> f, std::size_t& n) {
+    n = 0;
+    TmpState s{};
+    if (!tmp_apply(key, in, ctx, s)) return false;
+    if (s.mode == 0 && key != "temporary_mode_mode") return false;
+    std::uint8_t body[7] = { kTpCmdMode[s.mode], 0, 0, 0, 0, 0, 0 };
+    std::size_t len = 5;
+    if (s.mode != 0) {
+        const std::uint32_t secs = static_cast<std::uint32_t>(std::lround(s.duration * 60));
+        const std::int16_t temp = static_cast<std::int16_t>(std::lround(s.target * 100));
+        for (int i = 0; i < 4; ++i) body[1 + i] = static_cast<std::uint8_t>(secs >> (8 * i));
+        body[5] = static_cast<std::uint8_t>(temp & 0xFF);
+        body[6] = static_cast<std::uint8_t>((static_cast<std::uint16_t>(temp) >> 8) & 0xFF);
+        len = 7;
+    }
+    return ::zhc::sonoff::ewelink_cmd_frame(f, n, 0x11, body, len, false);
+}
+bool fz_tp_temporary_answer(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+                            RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto p = msg.raw_body;
+    if (p.size() < 6 || p[0] != 0x00 || p[1] > 2) return false;
+    static constexpr int kIndex[] = { 0, 2, 1 };   // command mode -> kTmpModes index
+    TmpState s = tmp_state(ctx, kIndex[p[1]], 0, false);
+    return put_tmp(s, ctx, out);
+}
+
+// TP-WGZBA remote temperature source (remoteTemperatureSource): remoteAttributeLinkage 0x601E, an array of
+// uint8 [count, 0, 0, then records type, length, data]; a type-1 record holds the sensor status (0 local, 1 / 3
+// remote, 2 remote offline) and the external temperature (int16 °C x 100). All zero (or no record) = local. A set
+// writes [01 01 00 01 03 status temp_lo temp_hi], the other value from the kept state: the select defaults to
+// remote_temperature, and a non-local select needs a kept external_temperature_input (z2m refuses otherwise).
+std::span<const std::uint8_t> array_elements(const Value* v);   // below, with the TRV-ZBT linkage
+constexpr const char* kTpSensorValues[] = { "local_temperature", "remote_temperature", "remote_source_offline" };
+bool fz_tp_remote_source(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto b = array_elements(msg.payload.find("24606"));
+    if (b.empty()) return false;
+    bool rest_zero = true;
+    for (std::size_t i = 3; i < b.size(); ++i) rest_zero = rest_zero && b[i] == 0;
+    bool all_zero = rest_zero;
+    for (std::size_t i = 0; i < b.size() && i < 3; ++i) all_zero = all_zero && b[i] == 0;
+    Value sel{}; sel.type = ValueType::StringRef;
+    if (all_zero || (b.size() >= 3 && b[0] == 0 && rest_zero)) {
+        sel.str = kTpSensorValues[0];
+        return out.put("temperature_sensor_select", sel);
+    }
+    if (b.size() < 3) return false;
+    std::size_t off = 3;
+    for (unsigned parsed = 0; off + 1 < b.size() && parsed < b[0]; ++parsed) {
+        const std::uint8_t type = b[off], len = b[off + 1];
+        off += 2;
+        if (off + len > b.size()) break;
+        const std::size_t at = off;
+        off += len;
+        if (type != 0x01 || len != 0x03 || b[at] > 3) continue;
+        sel.str = kTpSensorValues[b[at] == 3 ? 1 : b[at]];
+        Value t{}; t.type = ValueType::Float;
+        t.f = std::round(static_cast<float>(static_cast<std::int16_t>(b[at + 1] | (b[at + 2] << 8))) / 10.0f) / 10.0f;
+        return out.put("temperature_sensor_select", sel) && out.put("external_temperature_input", t);
+    }
+    return false;
+}
+bool tz_tp_remote_source(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                         RuntimeContext& ctx, std::span<std::uint8_t> f, std::size_t& n) {
+    n = 0;
+    char b[96];
+    int sel = 1;
+    if (kept_text(ctx, "temperature_sensor_select", b)) {
+        sel = -1;
+        for (int i = 0; i < 3; ++i) if (std::strcmp(b, kTpSensorValues[i]) == 0) sel = i;
+        if (sel < 0) return false;
+    }
+    double ext = 0;
+    bool have_ext = kept_number(ctx, "external_temperature_input", ext) && ext >= 0 && ext <= 99.9;
+    if (key == "external_temperature_input") {
+        if (!as_number(in, ext) || ext < 0 || ext > 99.9 + 1e-9) return false;
+    } else {
+        if (in.type != ValueType::StringRef || !in.str) return false;
+        sel = -1;
+        for (int i = 0; i < 3; ++i) if (std::strcmp(in.str, kTpSensorValues[i]) == 0) sel = i;
+        if (sel < 0) return false;
+        if (!have_ext) {
+            if (sel != 0) return false;
+            ext = 0;
+        }
+    }
+    const std::int16_t raw = static_cast<std::int16_t>(std::lround(ext * 100));
+    const std::uint8_t frame[] = { 0x10, 0x00, 0x02, 0x1E, 0x60, 0x48, 0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x01, 0x03,
+                                   std::uint8_t(sel), std::uint8_t(raw & 0xFF),
+                                   std::uint8_t((static_cast<std::uint16_t>(raw) >> 8) & 0xFF) };
+    if (f.size() < sizeof(frame)) return false;
+    std::memcpy(f.data(), frame, sizeof(frame));
+    n = sizeof(frame);
     return true;
 }
 
@@ -850,6 +959,24 @@ extern const PreparedDefinition kDef_TRV_ZBT{
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
     .config_callbacks=kCallbacks, .config_callbacks_count=sizeof(kCallbacks)/sizeof(kCallbacks[0]),
 };
+
+// Shared with TP-WGZBA (Son_W5_T2.cpp): the temporary-mode report, its command and answer, the remote source.
+extern const FzConverter kFzSonoffTemporaryModeReport = kFzTemporaryMode;
+#define TP_FZ(name, F, cmd, dir) extern const FzConverter name{ .family = FrameFamily::Zcl, \
+    .cluster = "manuSpecificWoolley", .type_mask = type_bit(cmd == WILDCARD_CMD_ID ? MessageType::AttributeReport \
+    : MessageType::Command) | (cmd == WILDCARD_CMD_ID ? type_bit(MessageType::ReadResponse) : 0), .command_id = cmd, \
+    .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0, .frame_flags_value = 0, \
+    .direction = Direction::dir, .fn = { .zcl_fn = F }, .user_config = nullptr };
+TP_FZ(kFzTpWgzbaTemporaryAnswer, fz_tp_temporary_answer, 0x11, ServerToClient)
+TP_FZ(kFzTpWgzbaTemporaryAnswerC, fz_tp_temporary_answer, 0x11, ClientToServer)
+TP_FZ(kFzTpWgzbaRemoteSource, fz_tp_remote_source, WILDCARD_CMD_ID, ServerToClient)
+#undef TP_FZ
+extern const TzConverter kTzTpWgzbaTemporaryMode[] = {
+    {"temporary_mode_mode", "manuSpecificWoolley", 0xFC11, 0x11, tz_tp_temporary_mode, nullptr},
+    {"temporary_mode_duration", "manuSpecificWoolley", 0xFC11, 0x11, tz_tp_temporary_mode, nullptr},
+    {"temporary_mode_target_temperature", "manuSpecificWoolley", 0xFC11, 0x11, tz_tp_temporary_mode, nullptr},
+    {"temperature_sensor_select", "manuSpecificWoolley", 0xFC11, 0x02, tz_tp_remote_source, nullptr},
+    {"external_temperature_input", "manuSpecificWoolley", 0xFC11, 0x02, tz_tp_remote_source, nullptr} };
 
 extern const PreparedDefinition kDef_TRV_ZBL{
     .zigbee_models=kModelsZbl, .zigbee_models_count=sizeof(kModelsZbl)/sizeof(kModelsZbl[0]),

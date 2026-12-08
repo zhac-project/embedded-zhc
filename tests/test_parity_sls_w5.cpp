@@ -1696,7 +1696,9 @@ const Row kRowsT2C[] = {
         {"radar_sensitivity", SS}, {"radar_do_not_disturb", SS}, {"standby_brightness", SS},
         {"active_brightness", SS}, {"night_mode", SS}, {"night_brightness", SS}, {"bluetooth_pairing", SS},
         {"hysteresis_low", SS}, {"hysteresis_high", SS}, {"radar_do_not_disturb_period", SS},
-        {"night_mode_period", SS}, {"open_window_detected", S}, {"factory_reset", W}}},
+        {"night_mode_period", SS}, {"open_window_detected", S}, {"factory_reset", W}, {"temporary_mode_mode", SS},
+        {"temporary_mode_duration", SS}, {"temporary_mode_target_temperature", SS},
+        {"temperature_sensor_select", SS}, {"external_temperature_input", SS}}},
     {"SWV-ZF2", "SONOFF", "SWV-ZF2", {{"flow", S}, {"battery", S}, {"state_1", SS}, {"state_2", SS},
         {"child_lock", SS}, {"valve_abnormal_state", S}, {"real_time_irrigation_duration_1", S},
         {"real_time_irrigation_duration_2", S}, {"real_time_irrigation_volume", S}, {"hour_irrigation_duration_1", S},
@@ -2393,6 +2395,36 @@ void w5_t2_fix2() {
     check(r_str(k1, "action", "on_2") && r_float(k1, "action_group") == 354 && !r_has(k2, "action") &&
           !r_has(k3, "action") && r_str(k4, "action", "off_1"), "KR12-Z4 on / off: first group copy of a burst");
     fix_ctx().now_ms = nullptr;
+    // TP-WGZBA temporary mode (setTemporaryMode 0x11) and remote temperature source (0x601E array).
+    const PreparedDefinition& panel = def_for("TP-WGZBA", "SONOFF");
+    g_kept = {};
+    check(frame_is(encode_kept(panel, "temporary_mode_mode", str("timer")), 0xFC11,
+                   {0x11, 0x00, 0x11, 0x02, 0x2C, 0x01, 0x00, 0x00, 0xB8, 0x0B}) &&
+          frame_is(encode_kept(panel, "temporary_mode_mode", str("disabled")), 0xFC11,
+                   {0x11, 0x00, 0x11, 0x00, 0x00, 0x00, 0x00, 0x00}), "TP-WGZBA temporary mode command");
+    g_kept = {{"temporary_mode_mode", "boost"}, {"temporary_mode_duration", "600"}};
+    check(frame_is(encode_kept(panel, "temporary_mode_target_temperature", real(22)), 0xFC11,
+                   {0x11, 0x00, 0x11, 0x01, 0x30, 0x2A, 0x00, 0x00, 0xB8, 0x0B}), "TP-WGZBA boost: 180 min, 30 °C");
+    g_kept = {{"temporary_mode_mode", "disabled"}};
+    check(!encode_kept(panel, "temporary_mode_duration", num(30)).ok, "TP-WGZBA: duration while disabled is state only");
+    g_kept = {};
+    check(r_str(dispatch_kept(panel, 0xFC11, 1, {0x09, 0x01, 0x11, 0x00, 0x02, 0, 0, 0, 0}), "temporary_mode_mode",
+                "timer") &&
+          !r_has(dispatch_kept(panel, 0xFC11, 1, {0x09, 0x01, 0x11, 0x01, 0x02, 0, 0, 0, 0}), "temporary_mode_mode") &&
+          r_str(dispatch_kept(panel, 0xFC11, 1, Report().u8(0x6014, 0x20, 0).v), "temporary_mode_mode", "boost"),
+          "TP-WGZBA temporary mode answer / report");
+    const DispatchResult rs = dispatch_kept(panel, 0xFC11, 1, Report().raw(0x601E, 0x48,
+        {0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x01, 0x03, 0x01, 0xD0, 0x07}).v);
+    check(r_str(rs, "temperature_sensor_select", "remote_temperature") &&
+          approx(r_float(rs, "external_temperature_input"), 20.0f) &&
+          r_str(dispatch_kept(panel, 0xFC11, 1, Report().raw(0x601E, 0x48, {0x20, 0x03, 0x00, 0x00, 0x00, 0x00}).v),
+                "temperature_sensor_select", "local_temperature"), "TP-WGZBA remote source report");
+    check(frame_is(encode_kept(panel, "external_temperature_input", real(21.5f)), 0xFC11,
+                   {0x10, 0, 0x02, 0x1E, 0x60, 0x48, 0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x01, 0x03, 0x01, 0x66, 0x08}) &&
+          !encode_kept(panel, "temperature_sensor_select", str("remote_temperature")).ok &&
+          frame_is(encode_kept(panel, "temperature_sensor_select", str("local_temperature")), 0xFC11,
+                   {0x10, 0, 0x02, 0x1E, 0x60, 0x48, 0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00}),
+          "TP-WGZBA remote source writes");
 }
 }  // namespace
 

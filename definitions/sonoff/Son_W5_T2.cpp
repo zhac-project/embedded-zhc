@@ -55,8 +55,10 @@
 //   - NOT PORTED YET, library work left open after fix round 1 (see the W5-T2 report): MINI power_protector and
 //     local fast scenes, SWV-ZF2 irrigation plans / schedule status / rain delay / seasonal adjustment / valve
 //     alarm settings / manual defaults (composites, flattened like the others, built as ARRAY writes from the
-//     kept state), TP-WGZBA weekly schedule, temporary mode (setTemporaryMode and its answer) and remote
-//     temperature source (0x601E array write);
+//     kept state), TP-WGZBA weekly schedule;
+//   - (fix round 2) TP-WGZBA temporary mode (setTemporaryMode 0x11 and its answer) and remote temperature source
+//     (0x601E) are ported in Son_TRV_ZBT.cpp, sharing TRV-ZBT's state rules; a duration / temperature changed while
+//     the mode is disabled is refused (z2m keeps it in state only: C10 state-only write);
 //   - SNZB-09P chime sound types and SWV-ZF2 water_flow_unit (firmware-gated); BASIC-ZB1GSP's firmware-gated
 //     legacy onOff reporting and output-energy reads; SNZB-09P's battery = null when external power comes with a
 //     kept battery other than 100 (the library publishes no null);
@@ -73,6 +75,12 @@
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::sonoff {
+// TP-WGZBA temporary mode and remote temperature source: shared with TRV-ZBT's resolution (Son_TRV_ZBT.cpp).
+extern const FzConverter kFzSonoffTemporaryModeReport;
+extern const FzConverter kFzTpWgzbaTemporaryAnswer;
+extern const FzConverter kFzTpWgzbaTemporaryAnswerC;
+extern const FzConverter kFzTpWgzbaRemoteSource;
+extern const TzConverter kTzTpWgzbaTemporaryMode[5];
 namespace {
 namespace g = ::zhc::generic;
 namespace s = ::zhc::sonoff;
@@ -763,12 +771,17 @@ constexpr TzConverter kTzPanelStruct[] = {
     ew_tz("radar_do_not_disturb_period", tz_period), ew_tz("night_mode_period", tz_period),
     ew_cmd_tz("factory_reset", tz_factory_reset, 0x00, nullptr, 0x0000, "genBasic") };
 constexpr const char* kResetValues[] = { "reset" };
-const FzConverter* const kFzPanelList[] = { &g::kFzThermostatZ2m, &kFzPanel, &kFzPanelSpecial, &kFzPanelStruct };
+constexpr const char* kTmpModeValues[] = { "disabled", "timer", "boost" };
+constexpr const char* kSensorSelectValues[] = { "local_temperature", "remote_temperature", "remote_source_offline" };
+const FzConverter* const kFzPanelList[] = { &g::kFzThermostatZ2m, &kFzPanel, &kFzPanelSpecial, &kFzPanelStruct,
+    &kFzSonoffTemporaryModeReport, &kFzTpWgzbaTemporaryAnswer, &kFzTpWgzbaTemporaryAnswerC, &kFzTpWgzbaRemoteSource };
 const TzConverter* const kTzPanelList[] = {
     &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
     &kTzPanel[0], &kTzPanel[1], &kTzPanel[2], &kTzPanel[3], &kTzPanel[4], &kTzPanel[5], &kTzPanel[6], &kTzPanel[7],
     &kTzPanel[8], &kTzPanel[9], &kTzPanel[10], &kTzPanel[11], &kTzPanel[12], &kTzPanel[13], &kTzPanel[14],
-    &kTzPanelStruct[0], &kTzPanelStruct[1], &kTzPanelStruct[2], &kTzPanelStruct[3], &kTzPanelStruct[4] };
+    &kTzPanelStruct[0], &kTzPanelStruct[1], &kTzPanelStruct[2], &kTzPanelStruct[3], &kTzPanelStruct[4],
+    &kTzTpWgzbaTemporaryMode[0], &kTzTpWgzbaTemporaryMode[1], &kTzTpWgzbaTemporaryMode[2],
+    &kTzTpWgzbaTemporaryMode[3], &kTzTpWgzbaTemporaryMode[4] };
 constexpr const char* kPanelModes[] = { "off", "auto", "heat" };
 constexpr const char* kPanelRunning[] = { "idle", "heat" };
 constexpr const char* kRadarLevelValues[] = { "low", "medium", "high" };
@@ -803,6 +816,17 @@ constexpr Expose kExpPanel[] = {
     {"open_window_detected", ExposeType::Binary, Access::State, nullptr,
      "Indicates whether open window detection was triggered.", nullptr, 0},
     {"factory_reset", ExposeType::Enum, Access::Set, nullptr, nullptr, N(kResetValues), ExposeCategory::Config},
+    {"temporary_mode_mode", ExposeType::Enum, Access::StateSet, nullptr,
+     "Disabled exits temporary mode. Boost runs the heating at 30°C. Timer runs the heating at a custom temperature "
+     "and duration.", N(kTmpModeValues)},
+    {"temporary_mode_duration", ExposeType::Numeric, Access::StateSet, "minutes", nullptr, nullptr, 0,
+     ExposeCategory::State, 1, 1440, 1},
+    {"temporary_mode_target_temperature", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0,
+     ExposeCategory::State, 5, 30, 0},
+    {"temperature_sensor_select", ExposeType::Enum, Access::StateSet, nullptr,
+     "Temperature source used for control", N(kSensorSelectValues)},
+    {"external_temperature_input", ExposeType::Numeric, Access::StateSet, DEG,
+     "The value of an external temperature sensor", nullptr, 0, ExposeCategory::Config, 0, 100, 0},
 };
 #undef BRIGHT
 #undef DEG
