@@ -67,7 +67,9 @@
 //   - TP-WGZBA ntc_temperature null on a sensor fault (the library publishes no null: left out, status set); OTA.
 // z2m-source: sonoff.ts #BASIC-ZB1GSP #S61SZBTPB #MINI-ZB1GSP #MINI-ZB1GP #SNZB-09P #SNZB-06P24 #TP-WGZBA #SWV-ZF2
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -1158,6 +1160,150 @@ constexpr TzConverter kTzValveSettings[] = {
     ew_tz("december", tz_valve_settings), ew_tz("enable_alarm_water_shortage", tz_valve_settings),
     ew_tz("enable_alarm_water_leak", tz_valve_settings), ew_tz("enable_water_shortage_auto_close", tz_valve_settings),
     ew_tz("alarm_water_shortage_duration", tz_valve_settings), ew_tz("alarm_water_leak_duration", tz_valve_settings) };
+// ── SWV-ZF2 times (W5-T2c). The valve counts local seconds since 2000-01-01; z2m converts with its host's UTC offset
+// (lib/sonoff.ts) and prints ISO 8601 with that offset. The host's offset comes from ctx.wall_clock (time zone +
+// the DST shift inside this year's DST window); without it no time is published and no dated command is sent.
+constexpr std::int64_t kUnix2000 = 946684800;
+bool host_clock(const RuntimeContext& ctx, TimeAttrs& t) { return ctx.wall_clock && ctx.wall_clock(t); }
+std::int32_t offset_at(const TimeAttrs& t, std::int64_t at2000) {   // getRuntimeLocalOffsetSeconds
+    const bool dst = t.dst_start != 0xFFFFFFFFu && t.dst_end != 0xFFFFFFFFu && at2000 >= t.dst_start &&
+                     at2000 <= t.dst_end;
+    return t.time_zone + (dst ? t.dst_shift : 0);
+}
+std::int64_t days_from_civil(std::int64_t y, unsigned m, unsigned d) {   // H. Hinnant; days since 1970-01-01
+    y -= m <= 2;
+    const std::int64_t era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned yoe = static_cast<unsigned>(y - era * 400);
+    const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + static_cast<std::int64_t>(doe) - 719468;
+}
+void civil_from_days(std::int64_t z, int& y, unsigned& m, unsigned& d) {
+    z += 719468;
+    const std::int64_t era = (z >= 0 ? z : z - 146096) / 146097;
+    const unsigned doe = static_cast<unsigned>(z - era * 146097);
+    const unsigned yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    const unsigned doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    const unsigned mp = (5 * doy + 2) / 153;
+    d = doy - (153 * mp + 2) / 5 + 1;
+    m = mp < 10 ? mp + 3 : mp - 9;
+    y = static_cast<int>(static_cast<std::int64_t>(yoe) + era * 400 + (m <= 2));
+}
+// formatUtcSecondsToIsoWithOffset: local wall time `local_unix` (UTC + offset) printed with the offset.
+const char* iso_local(RuntimeContext& ctx, std::int64_t local_unix, std::int32_t offset) {
+    int y; unsigned mo, d;
+    const std::int64_t days = (local_unix >= 0 ? local_unix : local_unix - 86399) / 86400;
+    const std::int64_t sec = local_unix - days * 86400;
+    civil_from_days(days, y, mo, d);
+    const std::int32_t om = (offset >= 0 ? offset : -offset) / 60;
+    char b[32];
+    const int len = std::snprintf(b, sizeof b, "%04d-%02u-%02uT%02u:%02u:%02u%c%02d:%02d", y, mo, d,
+                                  unsigned(sec / 3600), unsigned(sec / 60 % 60), unsigned(sec % 60),
+                                  offset >= 0 ? '+' : '-', int(om / 60), int(om % 60));
+    return len > 0 ? ctx.alloc_str(b, std::size_t(len)) : nullptr;
+}
+bool put_text(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const char* s) {
+    if (!s) return false;
+    Value o{}; o.type = ValueType::StringRef; o.str = s;
+    return out.put(key, o);
+}
+// parseIsoWithOffsetToUtcSeconds: YYYY-MM-DDTHH:mm[:ss[.fff]] with Z or ±HH:mm; false when invalid or before 1970.
+bool parse_iso_utc(const char* s, std::int64_t& utc) {
+    int y, mo, d, h, mi, sec = 0, n = 0;
+    if (!s || std::sscanf(s, "%4d-%2d-%2dT%2d:%2d%n", &y, &mo, &d, &h, &mi, &n) != 5 || n != 16) return false;
+    const char* p = s + n;
+    if (*p == ':') {
+        if (!std::isdigit(static_cast<unsigned char>(p[1])) || !std::isdigit(static_cast<unsigned char>(p[2])))
+            return false;
+        sec = (p[1] - '0') * 10 + (p[2] - '0');
+        p += 3;
+        if (*p == '.') do ++p; while (std::isdigit(static_cast<unsigned char>(*p)));
+    }
+    int off = 0;
+    if (*p == 'Z') ++p;
+    else if ((*p == '+' || *p == '-') && std::isdigit(static_cast<unsigned char>(p[1])) &&
+             std::isdigit(static_cast<unsigned char>(p[2])) && p[3] == ':' &&
+             std::isdigit(static_cast<unsigned char>(p[4])) && std::isdigit(static_cast<unsigned char>(p[5]))) {
+        off = ((p[1] - '0') * 10 + (p[2] - '0')) * 3600 + ((p[4] - '0') * 10 + (p[5] - '0')) * 60;
+        if (*p == '-') off = -off;
+        p += 6;
+    } else {
+        return false;
+    }
+    if (*p || mo < 1 || mo > 12 || d < 1 || h > 23 || mi > 59 || sec > 59) return false;
+    const std::int64_t days = days_from_civil(y, unsigned(mo), unsigned(d));
+    int cy; unsigned cm, cd;
+    civil_from_days(days, cy, cm, cd);
+    if (cy != y || int(cm) != mo || int(cd) != d) return false;   // 2026-02-30
+    utc = days * 86400 + h * 3600 + mi * 60 + sec - off;
+    return utc >= 0;
+}
+std::uint32_t be32(std::span<const std::uint8_t> b, std::size_t at) {
+    return std::uint32_t(b[at]) << 24 | std::uint32_t(b[at + 1]) << 16 | std::uint32_t(b[at + 2]) << 8 | b[at + 3];
+}
+constexpr const char* kScheduleStatus[] = { "start", "end", "running", "standby" };
+constexpr const char* kScheduleTypes[] = { "automatic", "manual" };
+constexpr const char* kIrrigationModes[] = { "duration", "capacity", "duration_with_interval" };
+constexpr const char* kAmountUnits[] = { "us_gallon", "liter", "imperial_gallon" };   // by amount-unit code
+// irrigationScheduleStatus (0x501F, per endpoint, flattened as schedule_*; the dispatch adds _<ep>) and
+// rainDelayEndDatetime (0x5014: 0 = ended, "").
+bool fz_valve_status(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    TimeAttrs t{};
+    const bool clock = host_clock(ctx, t);
+    if (const Value* v = attr_of(msg, "20500"); v && v->type == ValueType::Uint) {   // 0x5014
+        if (v->u == 0) any |= put_text(out, "rain_delay_end_datetime", "");
+        else if (clock)
+            any |= put_text(out, "rain_delay_end_datetime",
+                            iso_local(ctx, std::int64_t(v->u) + kUnix2000, offset_at(t, std::int64_t(v->u))));
+    }
+    const Value* v = attr_of(msg, "20511");   // 0x501F
+    if (!v || v->type != ValueType::BytesRef || v->bytes.size() < 3 || (msg.src_endpoint != 1 && msg.src_endpoint != 2))
+        return any;
+    const auto a = v->bytes.subspan(3);
+    if (a.empty() || a[0] > 3) return any;
+    const bool ended = a[0] == 1 || a[0] == 2;   // end / running carry the actual end and amount
+    if (a.size() < (ended ? 21u : 15u)) return any;
+    any |= put_text(out, "schedule_status", kScheduleStatus[a[0]]);
+    any |= put_float(out, "schedule_index", a[1]);
+    if (a[2] < 2) any |= put_text(out, "schedule_type", kScheduleTypes[a[2]]);
+    any |= put_text(out, "schedule_mode", kIrrigationModes[a[3] < 3 ? a[3] : 0]);
+    if (clock) {   // the offset now (z2m), applied to the device's local times
+        const std::int32_t off = offset_at(t, std::int64_t(t.time));
+        any |= put_text(out, "schedule_start_time", iso_local(ctx, std::int64_t(be32(a, 4)) + kUnix2000, off));
+        any |= put_text(out, "schedule_expected_end_time", iso_local(ctx, std::int64_t(be32(a, 8)) + kUnix2000, off));
+        if (ended)
+            any |= put_text(out, "schedule_actual_end_time", iso_local(ctx, std::int64_t(be32(a, 12)) + kUnix2000, off));
+    }
+    const std::size_t u = ended ? 16 : 12;
+    const int unit = amount_unit_of(ctx, a[u]);
+    if (unit >= 0) any |= put_text(out, "schedule_amount_unit", kFlowUnits[unit]);
+    any |= put_float(out, "schedule_expected_amount", be16(a, u + 1));
+    if (ended) {
+        any |= put_float(out, "schedule_actual_amount", be16(a, u + 3));
+        if (unit >= 0) any |= put_float(out, "actual_irrigation_amount", float(be16(a, u + 3) * kLitersPer[unit]));
+    }
+    return any;
+}
+constexpr FzConverter kFzValveStatus = ew_fz(fz_valve_status);
+// rainDelay (command 0x08, disableDefaultResponse): the end time as device seconds, "0" disables.
+bool tz_rain_delay(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                   std::span<std::uint8_t> out, std::size_t& n) {
+    if (v.type != ValueType::StringRef || !v.str) return false;
+    std::int64_t device = 0;
+    if (std::strcmp(v.str, "0") != 0) {
+        TimeAttrs t{};
+        std::int64_t utc = 0;
+        if (!parse_iso_utc(v.str, utc) || !host_clock(ctx, t)) return false;
+        device = utc + offset_at(t, std::int64_t(t.time)) - kUnix2000;
+        if (device < 0 || device > 0xFFFFFFFFll) return false;
+    }
+    const std::uint8_t body[4] = { std::uint8_t(device >> 24), std::uint8_t(device >> 16), std::uint8_t(device >> 8),
+                                   std::uint8_t(device) };
+    return s::ewelink_cmd_frame(out, n, 0x08, body, sizeof(body), false);
+}
+constexpr TzConverter kTzRainDelay = ew_cmd_tz("rain_delay", tz_rain_delay, 0x08);
 // swvznGenTimeCompatResponse: the valve's genTime read is answered with time, timeZone, localTime, dstStart, dstEnd
 // and dstShift whatever it asked for, in that order, with its TSN (readResponse: server to client, default
 // response off).
@@ -1185,13 +1331,13 @@ constexpr FzConverter kFzGenTime{
     .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ClientToServer,
     .fn = { .zcl_fn = fz_gen_time }, .user_config = nullptr };
 const FzConverter* const kFzValveList[] = { &g::kFzOnOff, &kFzFlow, &g::kFzBattery, &kFzValve, &kFzValveAttrs,
-                                            &kFzGenTime, &kFzValveSettings };
+                                            &kFzGenTime, &kFzValveSettings, &kFzValveStatus };
 const TzConverter* const kTzValveList[] = { &g::kTzOnOff, &kTzValveLock, &kTzValveSettings[0], &kTzValveSettings[1],
     &kTzValveSettings[2], &kTzValveSettings[3], &kTzValveSettings[4], &kTzValveSettings[5], &kTzValveSettings[6],
     &kTzValveSettings[7], &kTzValveSettings[8], &kTzValveSettings[9], &kTzValveSettings[10], &kTzValveSettings[11],
     &kTzValveSettings[12], &kTzValveSettings[13], &kTzValveSettings[14], &kTzValveSettings[15], &kTzValveSettings[16],
     &kTzValveSettings[17], &kTzValveSettings[18], &kTzValveSettings[19], &kTzValveSettings[20],
-    &kTzValveSettings[21] };
+    &kTzValveSettings[21], &kTzRainDelay };
 constexpr const char* kAbnormalValues[] = {
     "normal",
     "water_shortage_channel_1",
@@ -1229,6 +1375,21 @@ constexpr const char* kAbnormalValues[] = {
 // Adjustment multiplier 0.1-2 (step 0.1; the library's bounds are whole numbers: 0-2, the write clamps to 0.1).
 #define MONTH(k) {k, ExposeType::Numeric, Access::StateSet, nullptr, "Adjustment multiplier (1.0 = 100%)", nullptr, 0, \
     ExposeCategory::State, 0, 2, 0}
+// irrigation_schedule_status_<ep> flattened (schedule_*_<ep>) and z2m's actual_irrigation_amount_<ep> (L).
+#define SCHED_STATUS(ep) \
+    {"schedule_status_" ep, ExposeType::Enum, Access::State, nullptr, "Schedule status", N(kScheduleStatus)}, \
+    {"schedule_index_" ep, ExposeType::Numeric, Access::State, nullptr, "Schedule index", nullptr, 0}, \
+    {"schedule_type_" ep, ExposeType::Enum, Access::State, nullptr, "Schedule type", N(kScheduleTypes)}, \
+    {"schedule_mode_" ep, ExposeType::Enum, Access::State, nullptr, "Irrigation mode", N(kIrrigationModes)}, \
+    {"schedule_start_time_" ep, ExposeType::String, Access::State, nullptr, "Schedule start time", nullptr, 0}, \
+    {"schedule_expected_end_time_" ep, ExposeType::String, Access::State, nullptr, "Expected end time", nullptr, 0}, \
+    {"schedule_actual_end_time_" ep, ExposeType::String, Access::State, nullptr, "Actual end time", nullptr, 0}, \
+    {"schedule_amount_unit_" ep, ExposeType::Enum, Access::State, nullptr, "Irrigation amount unit", N(kAmountUnits)}, \
+    {"schedule_expected_amount_" ep, ExposeType::Numeric, Access::State, nullptr, "Expected irrigation amount", \
+     nullptr, 0}, \
+    {"schedule_actual_amount_" ep, ExposeType::Numeric, Access::State, nullptr, "Actual irrigation amount", nullptr, 0}, \
+    {"actual_irrigation_amount_" ep, ExposeType::Numeric, Access::State, "L", \
+     "Water volume reported for the current irrigation session; resets at session start", nullptr, 0}
 constexpr Expose kExpValve[] = {
     {"flow", ExposeType::Numeric, Access::State, "m\xC2\xB3/h", "Current water flow", nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
@@ -1257,7 +1418,14 @@ constexpr Expose kExpValve[] = {
      "Water shortage trigger alarm duration", nullptr, 0, ExposeCategory::State, 1, 10, 0},
     {"alarm_water_leak_duration", ExposeType::Numeric, Access::StateSet, "min", "Water leak trigger alarm duration",
      nullptr, 0, ExposeCategory::State, 1, 3, 0},
+    SCHED_STATUS("1"), SCHED_STATUS("2"),
+    {"rain_delay", ExposeType::String, Access::Set, nullptr,
+     "Schedule delay end time in ISO format with timezone (e.g. YYYY-MM-DDTHH:mm:ss+08:00), or \"0\" to disable",
+     nullptr, 0},
+    {"rain_delay_end_datetime", ExposeType::String, Access::State, nullptr, "User triggered delay end time.", nullptr,
+     0},
 };
+#undef SCHED_STATUS
 #undef MONTH
 constexpr EndpointLabel kEpValve[] = { {"1", 1}, {"2", 2} };
 constexpr const char* kSkipValve[] = {
@@ -1265,7 +1433,7 @@ constexpr const char* kSkipValve[] = {
     "hour_irrigation_volume", "water_flow_unit", "irrigation_duration", "irrigation_mode", "irrigation_amount",
     "fail_safe", "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
     "november", "december", "enable_alarm_water_shortage", "enable_alarm_water_leak", "enable_water_shortage_auto_close",
-    "alarm_water_shortage_duration", "alarm_water_leak_duration" };
+    "alarm_water_shortage_duration", "alarm_water_leak_duration", "rain_delay_end_datetime" };
 constexpr BindingSpec kBindValve[] = { {1, 0x0006}, {2, 0x0006}, {0, 0x0020}, {0, 0x0404}, {0, 0x0001} };
 constexpr ReportingSpec kRepValve[] = {
     {0, 0x0404, 0x0000, 0x21, 10, 3600, 1, 0}, {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };

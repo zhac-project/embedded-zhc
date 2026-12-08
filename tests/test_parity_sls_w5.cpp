@@ -1665,6 +1665,11 @@ void w5_t2_batch_b() {
     {"ac_power_max_overload_enable", SS}, {"ac_power_max_overload", SS}
 #define METER {"power", S}, {"current", S}, {"voltage", S}
 #define OUTPUT {"output_energy_today", S}, {"output_energy_month", S}, {"total_output_energy", S}
+// SWV-ZF2 irrigation_schedule_status_<ep>, flattened (W5-T2c), and z2m's actual_irrigation_amount_<ep>.
+#define SCHED_STATUS(ep) {"schedule_status_" ep, S}, {"schedule_index_" ep, S}, {"schedule_type_" ep, S}, \
+    {"schedule_mode_" ep, S}, {"schedule_start_time_" ep, S}, {"schedule_expected_end_time_" ep, S}, \
+    {"schedule_actual_end_time_" ep, S}, {"schedule_amount_unit_" ep, S}, {"schedule_expected_amount_" ep, S}, \
+    {"schedule_actual_amount_" ep, S}, {"actual_irrigation_amount_" ep, S}
 const Row kRowsT2C[] = {
     {"TRV-ZBL", "SONOFF", "TRV-ZBL", {TRV_ZBL}},
     {"BASIC-ZB1GSP", "SONOFF", "BASIC-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
@@ -1712,8 +1717,10 @@ const Row kRowsT2C[] = {
         {"january", SS}, {"february", SS}, {"march", SS}, {"april", SS}, {"may", SS}, {"june", SS}, {"july", SS},
         {"august", SS}, {"september", SS}, {"october", SS}, {"november", SS}, {"december", SS},
         {"enable_alarm_water_shortage", SS}, {"enable_alarm_water_leak", SS}, {"enable_water_shortage_auto_close", SS},
-        {"alarm_water_shortage_duration", SS}, {"alarm_water_leak_duration", SS}}},
+        {"alarm_water_shortage_duration", SS}, {"alarm_water_leak_duration", SS}, SCHED_STATUS("1"), SCHED_STATUS("2"),
+        {"rain_delay", W}, {"rain_delay_end_datetime", S}}},
 };
+#undef SCHED_STATUS
 #undef TRV_ZBL
 #undef INCHING
 #undef PROTECTOR
@@ -2023,8 +2030,10 @@ bool sent_report(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint16_t
     return true;
 }
 RuntimeStore<4> g_fix_store;
+WallClockFn g_wall_clock = nullptr;   // the host clock a test sets (test_ctx() hands out a fresh context per call)
 RuntimeContext& fix_ctx() {
     RuntimeContext& ctx = test_ctx();
+    ctx.wall_clock = g_wall_clock;
     ctx.state_text = kept_text;
     ctx.configure_cmd = sent_cmd;
     ctx.configure_read = sent_read;
@@ -2556,6 +2565,55 @@ void w5_t2c_valve_settings() {
                    {0x10, 0x00, 0x02, 0x20, 0x50, 0x48, 0x20, 0x04, 0x00, 0x09, 5, 2, 0}), "SWV-ZF2 valve alarm write");
     g_kept = {};
 }
+
+// W5-T2c batch 3: SWV-ZF2 irrigation schedule status (0x501F per endpoint), rain delay (command 0x08) and its end
+// time (0x5014). Device times are seconds since 2000-01-01 local; the host here is UTC+1 without DST.
+bool clock_utc1(TimeAttrs& t) {
+    t = TimeAttrs{};
+    t.time = 850030200 - 3600;   // 2026-12-08 07:30 local
+    t.time_zone = 3600;
+    t.local_time = 850030200;
+    return true;
+}
+void w5_t2c_valve_status() {
+    std::printf("W5-T2c SWV-ZF2 schedule status / rain delay\n");
+    const PreparedDefinition& swv = def_for("SWV-ZF2", "SONOFF");
+    g_wall_clock = clock_utc1;
+    const DispatchResult rn = dispatch_kept(swv, 0xFC11, 2, Report().raw(0x501F, 0x48, {0x20, 0x15, 0x00, 0x02, 0x03,
+        0x00, 0x01, 0x32, 0xAA, 0x59, 0x60, 0x32, 0xAA, 0x6E, 0x78, 0x32, 0xAA, 0x6C, 0x20, 0x01, 0x00, 0x64, 0x00,
+        0x32}).v);
+    check(r_str(rn, "schedule_status_2", "running") && approx(r_float(rn, "schedule_index_2"), 3) &&
+          r_str(rn, "schedule_type_2", "automatic") && r_str(rn, "schedule_mode_2", "capacity") &&
+          r_str(rn, "schedule_start_time_2", "2026-12-08T06:00:00+01:00") &&
+          r_str(rn, "schedule_expected_end_time_2", "2026-12-08T07:30:00+01:00") &&
+          r_str(rn, "schedule_actual_end_time_2", "2026-12-08T07:20:00+01:00") &&
+          r_str(rn, "schedule_amount_unit_2", "liter") && approx(r_float(rn, "schedule_expected_amount_2"), 100) &&
+          approx(r_float(rn, "schedule_actual_amount_2"), 50) && approx(r_float(rn, "actual_irrigation_amount_2"), 50),
+          "SWV-ZF2 schedule status (running)");
+    const DispatchResult sb = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x501F, 0x48, {0x20, 0x0F, 0x00, 0x00, 0x01,
+        0x01, 0x07, 0x32, 0xAA, 0x59, 0x60, 0x32, 0xAA, 0x6E, 0x78, 0x00, 0x00, 0x0A}).v);
+    check(r_str(sb, "schedule_status_1", "start") && r_str(sb, "schedule_type_1", "manual") &&
+          r_str(sb, "schedule_mode_1", "duration") && r_str(sb, "schedule_amount_unit_1", "us_gallon") &&
+          approx(r_float(sb, "schedule_expected_amount_1"), 10) && !r_has(sb, "actual_irrigation_amount_1") &&
+          !r_has(sb, "schedule_actual_end_time_1"), "SWV-ZF2 schedule status (start)");
+    check(r_str(dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5014, 0x23, {0x80, 0x18, 0xAD, 0x32}).v),
+                "rain_delay_end_datetime", "2026-12-10T08:00:00+01:00") &&
+          r_str(dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5014, 0x23, {0, 0, 0, 0}).v), "rain_delay_end_datetime", ""),
+          "SWV-ZF2 rain delay end");
+    check(frame_is(encode_kept(swv, "rain_delay", str("2026-12-10T07:00:00Z")), 0xFC11,
+                   {0x11, 0x00, 0x08, 0x32, 0xAD, 0x18, 0x80}) &&
+          frame_is(encode_kept(swv, "rain_delay", str("2026-12-10T09:00:00+02:00")), 0xFC11,
+                   {0x11, 0x00, 0x08, 0x32, 0xAD, 0x18, 0x80}) &&
+          frame_is(encode_kept(swv, "rain_delay", str("0")), 0xFC11, {0x11, 0x00, 0x08, 0, 0, 0, 0}) &&
+          !encode_kept(swv, "rain_delay", str("2026-12-10T07:00:00")).ok, "SWV-ZF2 rain delay command");
+    g_wall_clock = nullptr;
+    const DispatchResult nc = dispatch_kept(swv, 0xFC11, 2, Report().raw(0x501F, 0x48, {0x20, 0x15, 0x00, 0x02, 0x03,
+        0x00, 0x01, 0x32, 0xAA, 0x59, 0x60, 0x32, 0xAA, 0x6E, 0x78, 0x32, 0xAA, 0x6C, 0x20, 0x01, 0x00, 0x64, 0x00,
+        0x32}).v);
+    check(r_str(nc, "schedule_status_2", "running") && !r_has(nc, "schedule_start_time_2") &&
+          !encode_kept(swv, "rain_delay", str("2026-12-10T07:00:00Z")).ok &&
+          encode_kept(swv, "rain_delay", str("0")).ok, "SWV-ZF2 no wall clock: no times, no dated rain delay");
+}
 }  // namespace
 
 int main() {
@@ -2582,6 +2640,7 @@ int main() {
     w5_t2b();
     w5_t2c_panel();
     w5_t2c_valve_settings();
+    w5_t2c_valve_status();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;
