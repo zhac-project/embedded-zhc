@@ -27,13 +27,15 @@ const FzConverter* const kFz_MFTWIFI[] = {
     &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_MFTWIFI[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
+constexpr const char* kW6V_MFTWIFI_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp_MFTWIFI[] = {
     { "local_temperature",        ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
     { "occupied_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
-    { "system_mode",              ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_MFTWIFI_sm_system_mode, sizeof(kW6V_MFTWIFI_sm_system_mode) / sizeof(kW6V_MFTWIFI_sm_system_mode[0])},
 };
 constexpr BindingSpec kBind_MFTWIFI[] = {
     { 1, 0x0201 },

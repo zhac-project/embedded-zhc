@@ -34,7 +34,8 @@ bool fz_lux_thermostat_extras(const ::zhc::DecodedMessage& msg,
                               const ::zhc::PreparedDefinition& def,
                               ::zhc::RuntimeContext& ctx,
                               ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool emitted = ::zhc::generic::kFzThermostat.fn.zcl_fn(msg, self, def, ctx, out);
+    bool emitted = false;   // W6-T4 fix M-2: kFzThermostatZ2m (listed first) decodes the standard attributes under z2m's names
+    (void)self; (void)def; (void)ctx;
 
     // 0x0011 OccupiedCoolingSetpoint (s16 / 100, °C).
     if (::zhc::generic::put_thermostat_celsius(out, "occupied_cooling_setpoint",

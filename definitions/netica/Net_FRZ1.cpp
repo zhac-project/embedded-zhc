@@ -56,7 +56,8 @@ bool fz_netica_thermostat_extras(const ::zhc::DecodedMessage& msg,
                                   const ::zhc::PreparedDefinition& def,
                                   ::zhc::RuntimeContext& ctx,
                                   ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool emitted = ::zhc::generic::kFzThermostat.fn.zcl_fn(msg, self, def, ctx, out);
+    bool emitted = false;   // W6-T4 fix M-2: kFzThermostatZ2m (listed first) decodes the standard attributes under z2m's names
+    (void)self; (void)def; (void)ctx;
 
     // 0x0029 runningState — z2m thermostatRunningStates: 0=idle, 1=heat
     // (this device exposes only {idle, heat}).
@@ -151,6 +152,7 @@ const FzConverter* const kFz_FRZ1[] = {
     &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_FRZ1[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzMinHeatSetpointLimit,
@@ -160,10 +162,11 @@ const TzConverter* const kTz_FRZ1[] = {
     &kTzUseRemoteTemperature,
 };
 
+constexpr const char* kW6V_FRZ1_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp_FRZ1[] = {
     { "local_temperature",                ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
     { "occupied_heating_setpoint",         ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
-    { "system_mode",                      ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_FRZ1_sm_system_mode, sizeof(kW6V_FRZ1_sm_system_mode) / sizeof(kW6V_FRZ1_sm_system_mode[0])},
     { "running_state",                    ExposeType::Enum,    ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
     { "control_sequence_of_operation",    ExposeType::Enum,    ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
     { "min_heat_setpoint_limit",          ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },

@@ -10,6 +10,10 @@ namespace {
 const FzConverter* const kFz_D3RTHS0324Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzCommandOff,
+    &::zhc::generic::kFzCommandOffWithEffect,
+    &::zhc::generic::kFzCommandToggle,
 };
 const TzConverter* const kTz_D3RTHS0324Z[] = {
     &::zhc::generic::kTzOnOff,

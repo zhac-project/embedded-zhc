@@ -24,6 +24,7 @@ const FzConverter* const kFz_Zen_01_W[] = {
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_Zen_01_W[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
@@ -38,6 +39,7 @@ constexpr const char* kModels_Zen_01_W[] = { "Zen-01" };
 // fan_mode are enums (off/auto/heat/cool/emergency_heating and auto/on); the
 // auto-port wrongly typed them Binary and omitted the cooling setpoint,
 // running_state and calibration exposes — all now restored.
+constexpr const char* kW6V_Zen_01_W_sm_system_mode[] = {"off", "auto", "heat", "cool", "emergency_heating"};
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
@@ -46,7 +48,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_Zen_01_W_sm_system_mode, sizeof(kW6V_Zen_01_W_sm_system_mode) / sizeof(kW6V_Zen_01_W_sm_system_mode[0])},
     {"fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 

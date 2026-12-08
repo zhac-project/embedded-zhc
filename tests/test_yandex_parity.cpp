@@ -182,7 +182,7 @@ static void test_trv_thermostat() {
     // Flat exposes (project rule: no ExposeType::Climate).
     assert(def_exposes(def, "local_temperature"));
     assert(def_exposes(def, "occupied_heating_setpoint"));
-    assert(def_exposes(def, "system_mode"));
+    assert(!def_exposes(def, "system_mode"));   // W6-T4 fix I-5: z2m exposes no system_mode on YNDX-00518 (still decoded)
     assert(def_exposes(def, "state"));        // genOnOff retained
     assert(def_binds(def, 0x0201));           // hvacThermostat
     // NOTE: surface is flat (project rule). There is no ExposeType::Climate in

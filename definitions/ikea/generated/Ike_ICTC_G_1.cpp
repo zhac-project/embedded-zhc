@@ -10,6 +10,14 @@ namespace {
 const FzConverter* const kFz_ICTC_G_1[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
+    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStopWithOnOff,
 };
 const TzConverter* const kTz_ICTC_G_1[] = {
     &::zhc::generic::kTzOnOff,

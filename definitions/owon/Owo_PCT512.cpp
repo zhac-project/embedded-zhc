@@ -23,6 +23,7 @@ const FzConverter* const kFz_PCT512[] = {
     &::zhc::generic::kFzOccupancy,
 };
 const TzConverter* const kTz_PCT512[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
@@ -34,10 +35,11 @@ constexpr const char* kModels_PCT512[] = { "PCT512" };
 // z2m: climate (off/heat) + running_state (heat/idle) + occupied_heating_setpoint(5..30,0.5)
 // + humidity + occupancy (extend). running_state decodes via kFzOwonThermostatExtras
 // (attr 0x0029); occupancy decodes via kFzOccupancy (msOccupancySensing).
+constexpr const char* kW6V_PCT512_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_PCT512_sm_system_mode, sizeof(kW6V_PCT512_sm_system_mode) / sizeof(kW6V_PCT512_sm_system_mode[0])},
     {"running_state",            ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
     {"humidity",                 ExposeType::Numeric, Access::State,    "%", nullptr, nullptr, 0},
     {"occupancy",                ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},

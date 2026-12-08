@@ -28,6 +28,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -36,10 +37,11 @@ const TzConverter* const kTz[] = {
 };
 constexpr const char* kModes[] = { "off", "heat" };
 constexpr const char* kPob[] = { "off", "on", "toggle", "previous" };
+constexpr const char* kW6V_100050768800_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kModes, sizeof(kModes) / sizeof(kModes[0])},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_100050768800_sm_system_mode, sizeof(kW6V_100050768800_sm_system_mode) / sizeof(kW6V_100050768800_sm_system_mode[0])},
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"state_233", ExposeType::Binary, Access::StateSet, nullptr, "Light", nullptr, 0},

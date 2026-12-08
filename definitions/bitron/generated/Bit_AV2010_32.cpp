@@ -27,6 +27,7 @@ const FzConverter* const kFz_AV2010_32[] = {
     &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_AV2010_32[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,   // W6-T4 fix I-2: z2m's name and writer
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_AV2010_32[] = { "AV2010/32", "902010/32" };
@@ -39,8 +40,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

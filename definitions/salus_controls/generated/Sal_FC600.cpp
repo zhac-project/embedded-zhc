@@ -20,6 +20,7 @@ const FzConverter* const kFz_FC600[] = {
     &::zhc::generic::kFzHvacUserInterface,
 };
 const TzConverter* const kTz_FC600[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzKeypadLockout,
@@ -35,10 +36,11 @@ constexpr const char* kModels_FC600[] = { "FC600", "FC600NH" };
 constexpr const char* kW6V_FC600_running_mode[] = {"off", "cool", "heat"};
 constexpr const char* kW6V_FC600_running_state[] = {"idle", "heat", "cool"};
 constexpr const char* kW6V_FC600_keypad_lockout[] = {"unlock", "lock1", "lock2"};
+constexpr const char* kW6V_FC600_sm_system_mode[] = {"off", "heat", "cool", "auto"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_FC600_sm_system_mode, sizeof(kW6V_FC600_sm_system_mode) / sizeof(kW6V_FC600_sm_system_mode[0])},
     {"fan_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"running_mode", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_FC600_running_mode, sizeof(kW6V_FC600_running_mode) / sizeof(kW6V_FC600_running_mode[0])},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_FC600_running_state, sizeof(kW6V_FC600_running_state) / sizeof(kW6V_FC600_running_state[0])},

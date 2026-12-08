@@ -23,6 +23,7 @@ const FzConverter* const kFz_AC201[] = {
     &::zhc::generic::kFzAcLouverPosition,
 };
 const TzConverter* const kTz_AC201[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
     &::zhc::generic::kTzThermostat,
@@ -34,11 +35,12 @@ constexpr const char* kModels_AC201[] = { "AC201", "AC201P_019E" };
 
 
 // z2m: climate(off/heat/cool/auto) + heating + cooling + ac_louver + fan_mode + local_temperature.
+constexpr const char* kW6V_AC201_sm_system_mode[] = {"off", "heat", "cool", "auto", "dry", "fan_only"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"current_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_AC201_sm_system_mode, sizeof(kW6V_AC201_sm_system_mode) / sizeof(kW6V_AC201_sm_system_mode[0])},
     {"fan_mode",                 ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"ac_louver_position",       ExposeType::Enum,    Access::StateSet, nullptr, nullptr, ::zhc::generic::kAcLouverPositions, 5},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 8, 30},

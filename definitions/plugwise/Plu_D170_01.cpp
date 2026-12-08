@@ -161,6 +161,7 @@ const FzConverter* const kFz_D170_01[] = {
     &::zhc::generic::kFzHvacUserInterface,
 };
 const TzConverter* const kTz_D170_01[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzMinCoolSetpointLimit,
     &::zhc::generic::kTzMaxCoolSetpointLimit,
     &::zhc::generic::kTzMinHeatSetpointLimit,
@@ -192,6 +193,7 @@ constexpr const char* kPresetOpts[] = { "home", "asleep", "away", "vacation", "n
            Mode " setpoint of the " preset " preset. A change takes effect the next time this preset is selected.", \
            nullptr, 0, ExposeCategory::Config, 5, 30}
 constexpr const char* kW6V_170_01_keypad_lockout[] = {"no_lockout", "level_1", "level_2"};
+constexpr const char* kW6V_170_01_sm_system_mode[] = {"off", "heat", "cool", "auto"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",          ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"humidity",                   ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
@@ -219,7 +221,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupied_heating_setpoint",  ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"occupied_cooling_setpoint",  ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"system_mode",                ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_170_01_sm_system_mode, sizeof(kW6V_170_01_sm_system_mode) / sizeof(kW6V_170_01_sm_system_mode[0])},
     {"running_state",              ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
     {"boiler_setpoint",            ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"boiler_water_temperature",   ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},

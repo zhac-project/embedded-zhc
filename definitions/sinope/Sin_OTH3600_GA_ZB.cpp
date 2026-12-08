@@ -62,6 +62,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzKeypadLockout,
@@ -75,10 +76,11 @@ constexpr const char* kRunningStates[] = { "idle", "heat" };
 constexpr const char* kKeypadModes[] = { "unlock", "lock1", "lock2", "lock3", "lock4", "lock5" };
 constexpr const char* kDisplayUnits[] = { "celsius", "fahrenheit" };
 constexpr const char* kSecondDisplay[] = { "auto", "setpoint", "outdoor temp" };
+constexpr const char* kW6V_OTH3600_GA_ZB_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "\u00b0C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_OTH3600_GA_ZB_sm_system_mode, sizeof(kW6V_OTH3600_GA_ZB_sm_system_mode) / sizeof(kW6V_OTH3600_GA_ZB_sm_system_mode[0])},
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", "Position of the valve (= demanded heat) where 0% is fully closed and 100% is fully open", nullptr, 0},
     {"running_state", ExposeType::Enum, Access::State, nullptr, "Heating state calculated from PI heating demand", kRunningStates, 2},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},

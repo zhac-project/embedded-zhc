@@ -77,6 +77,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "zhc/runtime/attr_store.hpp"
 #include "zhc/runtime/poll.hpp"
 #include "definitions/lumi/_shared.hpp"
@@ -1413,7 +1414,7 @@ void w6_t4_ias_wd() {
         if (!d) { check(false, what); continue; }
         check(find_expose(*d, "squawk") != nullptr, what);
         bytes_are(encode(*d, "squawk", str("{\"state\":\"system_is_disarmed\",\"level\":\"low\",\"strobe\":true}"), ctx),
-                  {0x01, 0x00, 0x02, 17}, what);
+                  {0x01, 0x00, 0x01, 17}, what);   // herdsman cluster.ts ssIasWd: startWarning 0x00, squawk 0x01
     }
     for (const char* m : {"PSE03-V1.1.0", "HS2WD-E", "HS2WD-EF", "TS0224", "SRAC-23B-ZBSR", "SMSZB-120", "HESZB-120",
                           "SIRZB-110", "SIRZB-111"}) {
@@ -1633,7 +1634,9 @@ void w6_t4_listed() {
             check(e.r.ok && e.r.cluster_id == 0x0006 && e.bytes.size() > 2 && e.bytes[2] == 0x42, "w6_t4: countdown → onWithTimedOff");
         }
     }
-    for (const char* m : {"TS0601_switch_6_gang", "SYZB-6W"}) {
+    // Fix round 1 M-1: SYZB-6W (_TZE284_tdhnhhiy) is z2m nova_digital.ts SYZB-6W (DPs 1–6, 14, 16): no countdowns.
+    check(named("SYZB-6W") && !find_expose(*named("SYZB-6W"), "countdown_l1"), "w6_t4: SYZB-6W has no countdown_l1 (z2m)");
+    for (const char* m : {"TS0601_switch_6_gang"}) {
         const PreparedDefinition* d = named(m);
         check(d && exposes_all(*d, {"countdown_l1", "countdown_l2", "countdown_l3", "countdown_l4", "countdown_l5",
                                     "countdown_l6"}, "w6_t4: 6-gang countdown exposes"), "w6_t4: 6-gang countdown_l1–l6");
@@ -1690,80 +1693,27 @@ void w6_t4_actions() {
     struct A { const char* model; std::size_t values; };
     const A rows[] = {
         {"WXKG04LM", 15},
-        {"TLSR82xx_2btn_remote", 4},
-        {"ZG-101K", 9},
-        {"929003711201", 8},
-        {"8718699693985", 5},
-        {"8719514440937/8719514440999", 24},
-        {"929003017102", 12},
         {"RDM005", 9},
-        {"8718696743133", 8},
-        {"550D6001", 12},
-        {"E8332RWMZB", 2},
-        {"E8334RWMZB", 4},
-        {"MEG5116-0300_MEG5151-0000", 3},
-        {"MEG5116-0300_MEG5162-0000", 3},
-        {"MEG5126-0300_MEG5152-0000", 6},
         {"S520530W", 3},
         {"W564100", 9},
-        {"WDE002906/MEG5001-0300", 18},
         {"E1841", 2},
-        {"E2123", 17},
         {"E2201", 5},
-        {"E2489", 7},
-        {"E2490", 5},
         {"ICTC-G-1", 4},
-        {"E2213", 10},
-        {"SR-ZG2835RAC-NK4", 5},
-        {"SR-ZG2836D5", 36},
         {"SR-ZG9030A-MW", 9},
         {"SR-ZG9030F-PS", 3},
-        {"ZG2858A", 18},
-        {"SR-ZG2836D5-Pro", 7},
-        {"SR-ZG2856-Pro", 4},
-        {"SR-ZG9002K16-Pro", 4},
-        {"SR-ZG9002KR12-Pro", 6},
         {"4512701", 5},
         {"4512702", 7},
-        {"4512703", 20},
-        {"4512705", 21},
-        {"4512706", 12},
-        {"4512719", 10},
-        {"4512721", 20},
-        {"4512726", 5},
         {"4512728", 5},
-        {"4512729", 10},
-        {"4512773", 20},
-        {"83633204", 3},
         {"SIN-4-1-20_EQU", 3},
-        {"064873", 5},
         {"067766", 1},
-        {"067775/741811", 1},
-        {"600087L", 3},
-        {"752189", 5},
         {"WNRR15/WNRR20", 1},
         {"DLM-300Z", 16},
         {"3RSB02015Z", 3},
-        {"3RSB22BZ", 4},
         {"3RTHS0324Z", 3},
-        {"3RSB01085Z", 12},
-        {"SE21", 4},
         {"T40W4Z", 5},
-        {"KEYZB-110", 6},
-        {"KEYPAD001", 6},
-        {"STS-PRS-251", 1},
-        {"ZM-RM02", 18},
-        {"C-ZB-SR5BR", 26},
-        {"C-ZB-RD1Pv2-DIM", 3},
-        {"SW2500ZB", 6},
         {"CZB01", 3},
-        {"BHI-US", 12},
         {"EPIR_Zm", 9},
-        {"L4531C", 1},
-        {"3400-D", 6},
         {"901471", 28},
-        {"S1", 28},
-        {"S1-R", 56},
     };
     for (const A& a : rows) {
         const PreparedDefinition* d = named(a.model);
@@ -1771,6 +1721,45 @@ void w6_t4_actions() {
         std::snprintf(what, sizeof what, "w6_t4: %s action expose (%zu values)", a.model, a.values);
         const Expose* e = d ? find_expose(*d, "action") : nullptr;
         check(e && e->type == ExposeType::Enum && e->access == Access::State && e->enum_count == a.values, what);
+    }
+    // Fix round 1 (I-1): each kept remote decodes a command frame z2m turns into `action`, and the word is one of the
+    // exposed values. The library's generic command decoders = z2m's command_* converters (cluster/command per
+    // model from z2m's own fromZigbee). Definitions whose z2m action comes from vendor converters: expose reverted.
+    struct F { const char* model; std::uint16_t cluster; std::uint8_t cmd; std::vector<std::uint8_t> payload; };
+    const F frames[] = {
+        {"RDM005", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"S520530W", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"W564100", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"E1841", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"E2201", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"ICTC-G-1", 0x0008, 0x00, {0x80, 0x0A, 0x00}},  // kFzCommandMoveToLevel
+        {"SR-ZG9030A-MW", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"SR-ZG9030F-PS", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"4512701", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"4512702", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"4512728", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"SIN-4-1-20_EQU", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"3RSB02015Z", 0x0102, 0x00, {}},  // kFzCommandCoverOpen
+        {"3RTHS0324Z", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"CZB01", 0x0006, 0x01, {}},  // kFzCommandOn
+        {"EPIR_Zm", 0x0006, 0x01, {}},  // kFzCommandOn
+    };
+    RuntimeContext& ctx = test_ctx();
+    for (const F& f : frames) {
+        const PreparedDefinition* d = named(f.model);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: %s decodes action (cluster %04X cmd %02X)", f.model, f.cluster, f.cmd);
+        if (!d) { check(false, what); continue; }
+        std::vector<std::uint8_t> frame = {0x01, 0x07, f.cmd};
+        frame.insert(frame.end(), f.payload.begin(), f.payload.end());
+        auto r = dispatch_zcl(*d, f.cluster, 1, frame, ctx);
+        const Value* a = r.merged.find("action");
+        const Expose* e = find_expose(*d, "action");
+        bool in = false;
+        for (std::size_t i = 0; a && a->type == ValueType::StringRef && e && i < e->enum_count; ++i)
+            in = in || std::strcmp(e->enum_values[i], a->str) == 0;
+        if (!in) std::printf("  %s: action %s\n", f.model, a && a->type == ValueType::StringRef ? a->str : "none");
+        check(in, what);
     }
 }
 
@@ -1870,6 +1859,136 @@ void w6_t2b_fix1() {
     } else check(false, "w6_t2b: a multi-endpoint generic light");
 }
 
+// W6-T4 fix round 1: I-2 setpoint keys decode, I-4 Develco default endpoints, I-5 system_mode enums, M-2 Lux word,
+// M-4 lock frames with the empty PIN, M-5 strobe duty cycle 0–10.
+void w6_t4_fix1() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* av = named("AV2010/32");
+    check(av && find_expose(*av, "occupied_heating_setpoint") && !find_expose(*av, "current_heating_setpoint"),
+          "w6_t4 fix: AV2010/32 exposes occupied_heating_setpoint (z2m)");
+    if (av) {
+        auto r = dispatch_zcl(*av, 0x0201, 1, report(0x0012, 0x29, {0x66, 0x08}), ctx);
+        check(r_float(r, "occupied_heating_setpoint", 21.5), "w6_t4 fix: AV2010/32 0x0012 → occupied_heating_setpoint");
+        bytes_are(encode(*av, "occupied_heating_setpoint", real(21.3f), ctx), {0x10, 0x00, 0x02, 0x12, 0x00, 0x29, 0x66, 0x08},
+                  "w6_t4 fix: AV2010/32 occupied_heating_setpoint 21.3 → 2150");
+    }
+    const PreparedDefinition* sr = named("SR-ZG9093TRV");
+    check(sr && find_expose(*sr, "current_heating_setpoint"), "w6_t4 fix: SR-ZG9093TRV exposes current_heating_setpoint (z2m)");
+    if (sr) {
+        auto r = dispatch_zcl(*sr, 0x0201, 1, report(0x0012, 0x29, {0x66, 0x08}), ctx);
+        check(r_float(r, "current_heating_setpoint", 21.5), "w6_t4 fix: SR-ZG9093TRV 0x0012 → current_heating_setpoint");
+    }
+    for (const char* m : {"SIRZB-110", "SIRZB-111"})
+        check(named(m) && named(m)->default_endpoint == 43, "w6_t4 fix: SIRZB-110/111 default endpoint 43 (z2m)");
+    for (const char* m : {"SMSZB-120", "HESZB-120"})
+        check(named(m) && named(m)->default_endpoint == 35, "w6_t4 fix: SMSZB-120/HESZB-120 default endpoint 35 (z2m)");
+    // system_mode: Enum with z2m's values (count) and access, decoded as a word.
+    struct M { const char* model; std::size_t values; int a; };
+    const M modes[] = {
+        {"U86KWF-ZPSJ", 3, 3},
+        {"CCTFR6700", 3, 3},
+        {"MEG5779", 3, 3},
+        {"EKO07259", 2, 3},
+        {"WDE002497", 2, 3},
+        {"SR-ZG9092A", 3, 3},
+        {"SR-ZG9093TRV", 4, 3},
+        {"SR-ZG9095B", 5, 3},
+        {"4512737/4512738", 4, 3},
+        {"4512776/4512777", 3, 3},
+        {"540139X", 2, 3},
+        {"HQM-300Z", 3, 3},
+        {"TCM-300Z", 3, 3},
+        {"OTR1", 3, 3},
+        {"SLR1", 3, 3},
+        {"SLR1b", 3, 3},
+        {"SLR1c", 3, 3},
+        {"SLR1d", 3, 3},
+        {"SSS401ZB-T", 6, 3},
+        {"OTH3600-GA-ZB", 2, 3},
+        {"AC201", 6, 3},
+        {"AC221", 6, 3},
+        {"PCT504", 5, 3},
+        {"PCT512", 2, 3},
+        {"AZAI6ZBEMHI", 6, 3},
+        {"GW003-AS-IN-TE-FC", 6, 3},
+        {"100042838900", 2, 3},
+        {"100052992400", 2, 3},
+        {"100052994200", 2, 3},
+        {"100040070400", 2, 3},
+        {"100050072300", 2, 3},
+        {"100050768800", 2, 3},
+        {"3157100", 4, 3},
+        {"mTouch_One", 2, 3},
+        {"1TST-EU", 3, 3},
+        {"T000R_ZG", 2, 3},
+        {"E-Ctrl", 2, 3},
+        {"TRV602WZ", 2, 3},
+        {"RC-2000WH", 4, 3},
+        {"KN-Z-WH1-B04", 3, 3},
+        {"MFTWIFI", 2, 3},
+        {"Mill-gen-4", 2, 3},
+        {"FRZ1", 2, 3},
+        {"IRB-4-1-00", 6, 3},
+        {"TRV-4-1-00", 3, 3},
+        {"170-01", 4, 3},
+        {"Yali Parada Plus", 2, 3},
+        {"FC600", 4, 3},
+        {"RDZ101ZB", 2, 3},
+        {"300-9715V10", 3, 3},
+        {"H1", 2, 3},
+        {"02973.B", 3, 3},
+        {"Zen-01-W", 5, 3},
+        {"Rem4 Heater", 2, 3},
+    };
+    for (const M& m : modes) {
+        const PreparedDefinition* d = named(m.model);
+        const Expose* e = d ? find_expose(*d, "system_mode") : nullptr;
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4 fix: %s system_mode enum %zu values", m.model, m.values);
+        check(e && e->type == ExposeType::Enum && e->enum_count == m.values &&
+                  e->access == (m.a == 3 ? Access::StateSet : Access::State), what);
+        if (d) {
+            auto r = dispatch_zcl(*d, 0x0201, 1, report(0x001C, 0x30, {0x04}), ctx);
+            std::snprintf(what, sizeof what, "w6_t4 fix: %s systemMode 4 → heat", m.model);
+            check(r_str(r, "system_mode", "heat"), what);
+            if (m.a == 3) {
+                std::snprintf(what, sizeof what, "w6_t4 fix: %s writes system_mode heat", m.model);
+                bytes_are(encode(*d, "system_mode", str("heat"), ctx), {0x10, 0x00, 0x02, 0x1C, 0x00, 0x30, 0x04}, what);
+            }
+        }
+    }
+    for (const char* m : {"1TST-EU", "FRZ1", "Yali Parada Plus", "T000R_ZG"}) {
+        const PreparedDefinition* d = named(m);
+        if (!d) { check(false, "w6_t4 fix: old-decoder defs resolve"); continue; }
+        auto r = dispatch_zcl(*d, 0x0201, 1, report(0x0012, 0x29, {0x66, 0x08}), ctx);
+        check(r.merged.find("current_heating_setpoint") == nullptr && r_float(r, "occupied_heating_setpoint", 21.5),
+              "w6_t4 fix: no unexposed current_heating_setpoint beside occupied_heating_setpoint");
+    }
+    // Every already-exposed thermostat key of the batch-D definitions still decodes (I-2 class of bug).
+    for (const PreparedDefinition* d : registries()) {
+        if (!d || (!find_expose(*d, "occupied_heating_setpoint") && !find_expose(*d, "current_heating_setpoint"))) continue;
+        bool z2m = false;
+        for (std::size_t i = 0; i < d->from_zigbee_count; ++i)
+            z2m = z2m || d->from_zigbee[i] == &generic::kFzThermostatZ2m || d->from_zigbee[i] == &generic::kFzThermostatZ2mUnmapped;
+        if (!z2m) continue;
+        auto r = dispatch_zcl(*d, 0x0201, 1, report(0x0012, 0x29, {0x66, 0x08}), ctx);
+        const char* key = find_expose(*d, "occupied_heating_setpoint") ? "occupied_heating_setpoint" : "current_heating_setpoint";
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t4 fix: %s exposed %s decodes", d->model, key);
+        check(r_float(r, key, 21.5), what);
+    }
+    const PreparedDefinition* lux = named("KN-Z-WH1-B04");
+    if (lux) {
+        auto r = dispatch_zcl(*lux, 0x0201, 1, report(0x001C, 0x30, {0x04}), ctx);
+        check(r_str(r, "system_mode", "heat"), "w6_t4 fix: Lux system_mode stays z2m's word");
+    }
+    const PreparedDefinition* y = named("YRD226/246 TSDB");
+    if (y) bytes_are(encode(*y, "state", str("LOCK"), ctx), {0x11, 0x00, 0x00, 0x00}, "w6_t4 fix: lockDoor with z2m's empty PIN");
+    const PreparedDefinition* sir = named("SIRZB-110");
+    if (sir) check(!encode(*sir, "warning", str("{\"mode\":\"fire\",\"strobe_duty_cycle\":11}"), ctx).r.ok,
+                   "w6_t4 fix: strobe_duty_cycle above 10 refused");
+}
+
 }  // namespace
 
 int main() {
@@ -1904,6 +2023,7 @@ int main() {
     w6_t4_thermostats();
     w6_t4_listed();
     w6_t4_actions();
+    w6_t4_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

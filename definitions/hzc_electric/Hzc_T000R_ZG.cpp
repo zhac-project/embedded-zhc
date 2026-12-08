@@ -125,7 +125,7 @@ constexpr TzConverter kTzWorkMode       = g::zcl_write_tz("hzcValue", 0xE001, &k
 constexpr TzConverter kTzWindowCheck    = g::zcl_write_tz("hzcWindow", 0xE000, &kWindowCheckSpec);
 
 const FzConverter* const kFz[] = {
-    &g::kFzThermostat,
+
     &g::kFzBattery,
     &kFzTherm,
     &kFzUi,
@@ -134,6 +134,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &g::kTzThermostat,
     &kTzCalibration, &kTzFrost, &kTzFrostTemp,
@@ -147,11 +148,12 @@ constexpr const char* kSystemModes[] = { "heat", "off" };
 constexpr const char* kWorkModeLabels[] = { "manual", "program", "holiday", "comfortable", "eco", "off" };
 constexpr const char* kControlTypeLabels[] = { "PDPID", "NF" };
 constexpr const char* kDisplayModeLabels[] = { "forward", "reverse" };
+constexpr const char* kW6V_T000R_ZG_sm_system_mode[] = {"heat", "off"};
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 5, 40, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_T000R_ZG_sm_system_mode, sizeof(kW6V_T000R_ZG_sm_system_mode) / sizeof(kW6V_T000R_ZG_sm_system_mode[0])},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::Config, -9, 9, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic},

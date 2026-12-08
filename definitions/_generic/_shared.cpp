@@ -1749,7 +1749,7 @@ bool tz_ias_wd_squawk(std::string_view key, const Value& input,
         bool strobe = false;
         if (json_member(obj, "strobe", f) && !json_is_null(f) && !json_bool(f, strobe)) return false;
         if (out.size() < 4) return false;
-        out[0] = 0x01; out[1] = 0x00; out[2] = 0x02;
+        out[0] = 0x01; out[1] = 0x00; out[2] = 0x01;   // squawk (herdsman ssIasWd 0x01)
         out[3] = static_cast<std::uint8_t>(st | (strobe ? 1u << 4 : 0u) | (lv << 6));
         n = 4;
         return true;
@@ -1769,7 +1769,7 @@ bool tz_ias_wd_squawk(std::string_view key, const Value& input,
     if (out.size() < 4) return false;
     out[0] = 0x01;                          // fc cluster-specific
     out[1] = 0x00;                          // tsn
-    out[2] = 0x02;                          // cmd squawk
+    out[2] = 0x01;                          // cmd squawk (herdsman ssIasWd 0x01)
     // info: state | (strobe=1)<<4 | (level=very_high=3)<<6
     out[3] = state | (1u << 4) | (3u << 6);
     n = 4;
@@ -1790,7 +1790,7 @@ extern const TzConverter kTzIasWdSquawk{
     .key         = "squawk",
     .cluster     = "ssIasWd",
     .cluster_id  = 0x0502,
-    .command_id  = 0x02,
+    .command_id  = 0x01,   // squawk
     .fn          = tz_ias_wd_squawk,
     .user_config = nullptr,
 };
@@ -4027,7 +4027,10 @@ bool tz_lock(std::string_view key, const Value& input,
     } else {
         return false;
     }
-    return write_header(out_frame, cmd, /*payload_len=*/0, out_size);
+    // z2m tz.lock sends lockDoor / unlockDoor {pincodevalue: ""}: one 0x00 length byte (W6-T4 fix M-4).
+    if (!write_header(out_frame, cmd, /*payload_len=*/1, out_size)) return false;
+    out_frame[3] = 0x00;
+    return true;
 }
 
 extern const TzConverter kTzLock{
@@ -4171,7 +4174,7 @@ bool warning_object(const char* text, const WarningStyle& st, unsigned& mode, un
     dur = static_cast<std::uint16_t>(d);
     d = 0;
     if (json_member(obj, "strobe_duty_cycle", f) && !json_is_null(f) &&
-        (!json_number(f, d) || d < 0 || d * 10 > 0xFF))
+        (!json_number(f, d) || d < 0 || d > 10))   // z2m expose 0–10
         return false;
     duty = static_cast<unsigned>(d * 10 + 0.5);
     slevel = 1;

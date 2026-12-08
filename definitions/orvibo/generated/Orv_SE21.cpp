@@ -16,10 +16,8 @@ constexpr const char* kModels_SE21[] = { "72bd56c539ca4c7fba73a9be0ae0d19f" };
 }  // namespace
 
 
-constexpr const char* kW6V_SE21_action[] = {"off", "single", "double", "hold"};
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_SE21_action, sizeof(kW6V_SE21_action) / sizeof(kW6V_SE21_action[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

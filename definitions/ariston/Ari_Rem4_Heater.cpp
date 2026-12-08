@@ -30,6 +30,7 @@ const FzConverter* const kFz_Rem4_Heater[] = {
     &kFzOutdoorTemperature,
 };
 const TzConverter* const kTz_Rem4_Heater[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzThermostat,
@@ -38,13 +39,14 @@ constexpr const char* kModels_Rem4_Heater[] = { "Rem4 Heater" };
 
 constexpr const char* kSystemModes[] = { "off", "heat" };
 constexpr const char* kW6V_Rem4_Heater_control_sequence_of_operation[] = {"heating_only"};
+constexpr const char* kW6V_Rem4_Heater_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp_Rem4_Heater[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C",
      "Room temperature measured by the boiler room unit", nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 8, 30, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_Rem4_Heater_sm_system_mode, sizeof(kW6V_Rem4_Heater_sm_system_mode) / sizeof(kW6V_Rem4_Heater_sm_system_mode[0])},
     {"outdoor_temperature", ExposeType::Numeric, Access::State, "°C",
      "Outdoor temperature known by the boiler", nullptr, 0},
     {"control_sequence_of_operation", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_Rem4_Heater_control_sequence_of_operation, sizeof(kW6V_Rem4_Heater_control_sequence_of_operation) / sizeof(kW6V_Rem4_Heater_control_sequence_of_operation[0])},

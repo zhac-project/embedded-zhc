@@ -236,6 +236,7 @@ const FzConverter* const kFz_GW003_AS_IN_TE_FC[] = {
     &kFzAtlanticThermostatExtras,
 };
 const TzConverter* const kTz_GW003_AS_IN_TE_FC[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     // kTzThermostat covers occupied_heating_setpoint +
     // current_heating_setpoint + system_mode (off/auto/cool/heat).
@@ -254,6 +255,7 @@ constexpr const char* kModels_GW003_AS_IN_TE_FC[] = { "Adapter Zigbee FUJITSU" }
 
 // ── exposes — hand-aligned to z2m ──────────────────────────────────
 
+constexpr const char* kW6V_GW003_AS_IN_TE_FC_sm_system_mode[] = {"off", "heat", "cool", "auto", "dry", "fan_only"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",          ExposeType::Numeric, Access::State,    "°C",
         nullptr, nullptr, 0},

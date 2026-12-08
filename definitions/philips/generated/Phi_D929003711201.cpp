@@ -16,7 +16,6 @@ constexpr ::zhc::EndpointLabel kEndpoints_D929003711201[] = { {"switch", 1}, {"b
 
 // W3: not the PhilipsColorCTLight bundle's light settings — z2m exposes them per light, not bare:
 // power_on_behavior_front / _back and color_temp_startup_front / _back (two-light gradient lamp; W3-T2 / T3).
-constexpr const char* kW6V_929003711201_action[] = {"dot_press", "dot_hold", "dot_press_release", "dot_hold_release", "hue_press", "hue_hold", "hue_press_release", "hue_hold_release"};
 const ::zhc::Expose kExposes_D929003711201[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
@@ -25,7 +24,6 @@ const ::zhc::Expose kExposes_D929003711201[] = {
     { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_929003711201_action, sizeof(kW6V_929003711201_action) / sizeof(kW6V_929003711201_action[0])},
 };
 const ::zhc::FzConverter* const kFz_D929003711201[] = {
     &::zhc::generic::kFzOnOff,

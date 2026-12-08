@@ -24,6 +24,10 @@ namespace {
 const FzConverter* const kFz_SR_ZG9030F_PS[] = {
     &::zhc::generic::kFzOccupancy,
     &::zhc::generic::kFzIlluminanceRaw,
+    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzCommandOff,
+    &::zhc::generic::kFzCommandOffWithEffect,
+    &::zhc::generic::kFzCommandToggle,
 };
 constexpr const char* kModels_SR_ZG9030F_PS[] = { "HK-SENSOR-PRE" };
 

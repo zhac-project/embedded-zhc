@@ -10,6 +10,18 @@ namespace {
 const FzConverter* const kFz_W564100[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzIasMotionAlarm,
+    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzCommandOff,
+    &::zhc::generic::kFzCommandOffWithEffect,
+    &::zhc::generic::kFzCommandToggle,
+    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
+    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStopWithOnOff,
 };
 const TzConverter* const kTz_W564100[] = {
     &::zhc::generic::kTzOnOff,

@@ -39,6 +39,7 @@ const FzConverter* const kFz_TRV_4_1_00[] = {
     &kFzNodonTrvExtras,
 };
 const TzConverter* const kTz_TRV_4_1_00[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatUnoccupiedHeatingSetpoint,
@@ -54,6 +55,7 @@ constexpr const char* kModels_TRV_4_1_00[] = { "TRV-4-1-00" };
 constexpr const char* kErrorStatusOpts[] = { "valve_blocked", "valve_too_slow", "adaptation_failed", "battery_low", "ok" };
 
 // Hand-aligned to z2m exposes (subset — see header TODO list).
+constexpr const char* kW6V_TRV_4_1_00_sm_system_mode[] = {"off", "auto", "heat"};
 constexpr Expose kAutoExposes[] = {
     {"battery",                  ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0,
         ExposeCategory::Diagnostic},
@@ -62,7 +64,7 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr,
-        "off / auto / heat", nullptr, 0},
+        "off / auto / heat", kW6V_TRV_4_1_00_sm_system_mode, sizeof(kW6V_TRV_4_1_00_sm_system_mode) / sizeof(kW6V_TRV_4_1_00_sm_system_mode[0])},
     {"trv_mode",                 ExposeType::Enum,    Access::StateSet, nullptr,
         "auto / valve_position_mode / manual", nullptr, 0, ExposeCategory::Config},
     {"valve_position",           ExposeType::Numeric, Access::StateSet, "%",

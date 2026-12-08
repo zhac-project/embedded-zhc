@@ -10,6 +10,9 @@ namespace {
 const FzConverter* const kFz_D3RSB02015Z[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCoverPositionTiltZ2m,
+    &::zhc::generic::kFzCommandCoverOpen,
+    &::zhc::generic::kFzCommandCoverClose,
+    &::zhc::generic::kFzCommandCoverStop,
 };
 const TzConverter* const kTz_D3RSB02015Z[] = {
     &::zhc::generic::kTzCoverPositionZ2m,

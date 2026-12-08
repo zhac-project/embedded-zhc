@@ -98,6 +98,7 @@ extern const PreparedDefinition kDef_SMSZB_120{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .default_endpoint=35,   // z2m develco.ts endpoint: {default: 35}
 };
 
 }  // namespace zhc::devices::develco

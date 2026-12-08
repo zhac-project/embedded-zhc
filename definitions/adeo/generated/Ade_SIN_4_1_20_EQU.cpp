@@ -11,6 +11,10 @@ namespace {
 const FzConverter* const kFz_SIN_4_1_20_EQU[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzCommandOff,
+    &::zhc::generic::kFzCommandOffWithEffect,
+    &::zhc::generic::kFzCommandToggle,
 };
 const TzConverter* const kTz_SIN_4_1_20_EQU[] = {
     &::zhc::generic::kTzOnOff,

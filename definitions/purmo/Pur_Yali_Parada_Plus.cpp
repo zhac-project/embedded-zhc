@@ -61,7 +61,8 @@ bool fz_purmo_thermostat_extras(const ::zhc::DecodedMessage& msg,
                                  const ::zhc::PreparedDefinition& def,
                                  ::zhc::RuntimeContext& ctx,
                                  ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool emitted = ::zhc::generic::kFzThermostat.fn.zcl_fn(msg, self, def, ctx, out);
+    bool emitted = false;   // W6-T4 fix M-2: kFzThermostatZ2m (listed first) decodes the standard attributes under z2m's names
+    (void)self; (void)def; (void)ctx;
 
     // 0x0002 occupancy (bitmap8) — z2m: occupancy % 2 > 0.
     if (const ::zhc::Value* v = msg.payload.find("2")) {
@@ -183,6 +184,7 @@ const FzConverter* const kFz_Yali_Parada_Plus[] = {
     &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_Yali_Parada_Plus[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,            // occupied_heating_setpoint + system_mode
     &kTzUnoccupiedHeatingSetpoint,
@@ -197,11 +199,11 @@ constexpr const char* kKeypadLockoutOpts[] = { "unlock", "lock1", "lock2" };
 // Thermostats ship FLAT exposes (no ExposeType::Climate). Setpoint
 // ranges 5–30 °C step 0.5 per z2m; system_mode/running_mode/running_state
 // are enums.
+constexpr const char* kW6V_Yali_Parada_Plus_sm_system_mode[] = {"heat", "off"};
 constexpr Expose kExp_Yali_Parada_Plus[] = {
     { "local_temperature",              ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
-    { "current_heating_setpoint",       ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
     { "unoccupied_heating_setpoint",    ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
-    { "system_mode",                    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_Yali_Parada_Plus_sm_system_mode, sizeof(kW6V_Yali_Parada_Plus_sm_system_mode) / sizeof(kW6V_Yali_Parada_Plus_sm_system_mode[0])},
     { "local_temperature_calibration",  ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0,
         ExposeCategory::Config },
     { "running_state",                  ExposeType::Enum,    ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },

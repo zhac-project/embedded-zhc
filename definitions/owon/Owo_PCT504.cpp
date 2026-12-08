@@ -25,6 +25,7 @@ const FzConverter* const kFz_PCT504[] = {
     &::zhc::generic::kFzOccupancy,
 };
 const TzConverter* const kTz_PCT504[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatUnoccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
@@ -49,11 +50,12 @@ constexpr const char* kModels_PCT504[] = { "PCT504", "PCT504-E" };
 // binding is registered but the value will not decode (tracked as PARTIAL).
 constexpr const char* kW6V_PCT504_running_mode[] = {"off", "heat", "cool"};
 constexpr const char* kW6V_PCT504_programming_operation_mode[] = {"setpoint", "eco"};
+constexpr const char* kW6V_PCT504_sm_system_mode[] = {"off", "heat", "cool", "fan_only", "sleep"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",          ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint",   ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"current_cooling_setpoint",   ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode",                ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_PCT504_sm_system_mode, sizeof(kW6V_PCT504_sm_system_mode) / sizeof(kW6V_PCT504_sm_system_mode[0])},
     {"running_state",              ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
     {"fan_mode",                   ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"humidity",                   ExposeType::Numeric, Access::State,    "%", nullptr, nullptr, 0},

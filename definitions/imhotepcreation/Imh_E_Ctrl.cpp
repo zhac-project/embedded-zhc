@@ -26,6 +26,7 @@ const FzConverter* const kFz_E_Ctrl[] = {
     &::zhc::generic::kFzOccupancy,
 };
 const TzConverter* const kTz_E_Ctrl[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzMinHeatSetpointLimit,
@@ -38,10 +39,11 @@ constexpr const char* kModels_E_Ctrl[] = { "E-Ctrl", "RPH E-Ctrl", "RSS E-Ctrl" 
 
 
 // --- exposes match z2m climate + occupancy + min/max setpoint limits ---
+constexpr const char* kW6V_E_Ctrl_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_E_Ctrl_sm_system_mode, sizeof(kW6V_E_Ctrl_sm_system_mode) / sizeof(kW6V_E_Ctrl_sm_system_mode[0])},
     {"min_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"setpoint_raise_lower", ExposeType::Numeric, Access::Set, nullptr, nullptr, nullptr, 0},

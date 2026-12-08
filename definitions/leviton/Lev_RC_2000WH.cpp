@@ -22,6 +22,7 @@ const FzConverter* const kFz_RC_2000WH[] = {
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_RC_2000WH[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
@@ -30,13 +31,14 @@ constexpr const char* kModels_RC_2000WH[] = { "65A01-1" };
 }  // namespace
 
 
+constexpr const char* kW6V_RC_2000WH_sm_system_mode[] = {"off", "auto", "heat", "cool"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_RC_2000WH_sm_system_mode, sizeof(kW6V_RC_2000WH_sm_system_mode) / sizeof(kW6V_RC_2000WH_sm_system_mode[0])},
     {"fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 

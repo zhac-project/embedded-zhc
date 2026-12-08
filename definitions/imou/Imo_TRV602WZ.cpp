@@ -29,6 +29,7 @@ const FzConverter* const kFz_TRV602WZ[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_TRV602WZ[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzOnOff,
@@ -38,12 +39,13 @@ constexpr const char* kModels_TRV602WZ[] = { "TRV602WZ" };
 
 constexpr const char* kSystemModes[] = { "off", "heat" };
 constexpr const char* kRunningStateOpts[] = { "idle", "heat" };
+constexpr const char* kW6V_TRV602WZ_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp_TRV602WZ[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 7, 30, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_TRV602WZ_sm_system_mode, sizeof(kW6V_TRV602WZ_sm_system_mode) / sizeof(kW6V_TRV602WZ_sm_system_mode[0])},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningStateOpts, 2},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,

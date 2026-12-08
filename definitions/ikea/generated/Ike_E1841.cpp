@@ -9,6 +9,10 @@ namespace zhc::devices::ikea {
 namespace {
 const FzConverter* const kFz_E1841[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzCommandOff,
+    &::zhc::generic::kFzCommandOffWithEffect,
+    &::zhc::generic::kFzCommandToggle,
 };
 const TzConverter* const kTz_E1841[] = {
     &::zhc::generic::kTzOnOff,

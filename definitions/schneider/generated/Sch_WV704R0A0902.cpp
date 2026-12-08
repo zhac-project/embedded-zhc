@@ -42,7 +42,6 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", "Position of the valve (= demanded heat)", nullptr, 0},
     {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, "Enables/disables physical input on the device",
      kKeypadLockoutOpts, 6},

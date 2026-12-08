@@ -80,6 +80,7 @@ const FzConverter* const kFz[] = {
     &kFzEnergyWh,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &kTzWindowDetection,
@@ -88,11 +89,12 @@ const TzConverter* const kTz[] = {
 constexpr const char* kSystemModes[] = { "off", "heat" };
 constexpr const char* kRunningStates[] = { "idle", "heat" };
 constexpr const char* kKeypadLabels[] = { "unlocked", "partial", "settings_locked", "full" };
+constexpr const char* kW6V_100050072300_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
      ExposeCategory::State, 7, 28, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_100050072300_sm_system_mode, sizeof(kW6V_100050072300_sm_system_mode) / sizeof(kW6V_100050072300_sm_system_mode[0])},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningStates, 2},
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},

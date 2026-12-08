@@ -10,10 +10,29 @@ across the ZHAC platform.
 
 ### Changed
 
-- **Remotes and buttons: `action` listed** (W6-T4 batch F). 73 definitions whose converters already published button
-  presses as `action` now expose it with z2m's list of actions (Adeo, Bosch, Bticino, Candeo, Centralite, Develco,
-  Hive, IKEA, Legrand, Lincukoo, Aqara, Namron, Orvibo, Philips, Schneider, Shinasystem, Sinopé, SmartThings,
-  Sunricher, Third Reality, Tuya, Ubisys, Zemismart, …), so the hub, automations and Home Assistant offer them.
+- **Sirens, thermostats, locks: W6-T4 fixes** (fix round 1). Squawk goes out as ssIasWd command 0x01 (was 0x02,
+  which sirens rejected: arm / disarm chirps on Bitron AV2010/29A, Climax SRAC-23B-ZBSR, Develco SIRZB-110 / 111,
+  Cleverio SA100, Woox R7051 now sound). Develco SIRZB-110 / 111 send to endpoint 43 and SMSZB-120 / HESZB-120 to 35,
+  as z2m (the siren endpoint). `strobe_duty_cycle` is 0–10 (z2m). Thermostat `system_mode` is an enum with each
+  model's z2m modes on 54 thermostats (was a toggle or a list without values; a Binary system_mode sent 1 = auto),
+  and dropped where z2m has none (Schneider CCTFR6100Z3 / CCTFR6400 / WV704R0A0902, Bitron AV2010/32, Yandex
+  YNDX-00518 — still decoded). Bitron AV2010/32 exposes `occupied_heating_setpoint` (z2m); Sunricher SR-ZG9093TRV keeps
+  z2m's `current_heating_setpoint` (occupied, or unoccupied in away / boost mode). Lux KN-Z-WH1-B04 no longer
+  overwrites the system_mode word with a number; Ecozy 1TST-EU, Netica FRZ1, Purmo Yali Parada Plus and HZC T000R_ZG
+  no longer publish a stray `current_heating_setpoint` (Yali's extra expose removed). Lock / unlock commands carry z2m's
+  empty PIN byte. Nova Digital SYZB-6W loses the countdown_l1–l6 added in batch E (not in z2m). Note: a hub that
+  already stored the old `current_heating_setpoint` / numeric `system_mode` keeps showing that stale key until the
+  device is removed and re-added.
+
+- **Remotes and buttons: `action`** (W6-T4 batch F, corrected in fix round 1). 16 remotes now decode their button
+  commands (z2m's generic on / off / toggle, level move / step / stop / move-to-level, scene recall, colour-temperature
+  and colour commands) into `action` and expose it with z2m's list: Philips RDM005, Schneider S520530W, Legrand
+  W564100, IKEA E1841 / E2201, iCasa ICTC-G-1, Sunricher SR-ZG9030A-MW / SR-ZG9030F-PS, Namron 4512701 / 4512702 /
+  4512728, NodOn SIN-4-1-20_EQU, Third Reality 3RSB02015Z / 3RTHS0324Z, CZB01, AwoX EPIR_Zm. Aqara WXKG04LM,
+  Shinasystem DLM-300Z, Orvibo T40W4Z, Legrand 067766 / WNRR15, Eglo 901471 already decoded it and now expose it.
+  Remotes whose z2m action comes from vendor converters (IKEA dots / arrows, Philips Hue notifications, Sunricher /
+  Namron multi-endpoint button names, Candeo rotary, Tuya scene buttons, Ubisys S1, keypads, …) keep no `action`
+  until those decoders are ported.
 
 - **Tuya lights, switches, covers: listed fixes** (W6-T4 batch E). `do_not_disturb` (and `color_power_on_behavior`
   on colour lights) writable on Tuya TS0501A / TS0501B / TS0502A / TS0502B / TS0503A / TS0503B / TS0504A / TS0504B,
@@ -22,7 +41,7 @@ across the ZHAC platform.
   WZ5_rgb_1, YSRSAI YSR-MINI-01 dimmer / wwcw, Müller Licht 404062. TS0601_dimmer `_TZE200_yinkbgft` can now be
   switched and dimmed (its datapoints had no writer; the stray `color_temp` expose is gone). TS0002_basic
   `_TZ3000_hznzbl0x` / `_TZ3210_6smingw0` / `_TZ3210_jqg2a5yn` expose one `countdown`, as z2m (was countdown_l1 /
-  countdown_l2). TS0601_switch_6_gang (and its SYZB-6W copy) gain `countdown_l1`–`countdown_l6`. Cover `state` accepts
+  countdown_l2). TS0601_switch_6_gang gains `countdown_l1`–`countdown_l6`. Cover `state` accepts
   ON / OFF again (open / close, z2m's lookup) on every cover using the generic state writer.
 
 - **Thermostats: z2m's names, settings and states** (W6-T4 batch D). The 59 thermostats z2m decodes with its generic

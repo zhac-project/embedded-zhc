@@ -24,6 +24,7 @@ const FzConverter* const kFz_IRB_4_1_00[] = {
     &::zhc::generic::kFzAcLouverPosition,
 };
 const TzConverter* const kTz_IRB_4_1_00[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
@@ -36,11 +37,12 @@ constexpr const char* kModels_IRB_4_1_00[] = { "IRB-4-1-00" };
 
 
 // Hand-aligned to z2m exposes (cooling/min/max setpoints still TODO).
+constexpr const char* kW6V_IRB_4_1_00_sm_system_mode[] = {"off", "heat", "cool", "auto", "dry", "fan_only"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr,
-        "off / heat / cool / auto / dry / fan_only", nullptr, 0},
+        "off / heat / cool / auto / dry / fan_only", kW6V_IRB_4_1_00_sm_system_mode, sizeof(kW6V_IRB_4_1_00_sm_system_mode) / sizeof(kW6V_IRB_4_1_00_sm_system_mode[0])},
     {"fan_mode",                 ExposeType::Enum,    Access::StateSet, nullptr,
         "off / low / medium / high / auto", nullptr, 0},
     {"humidity",                 ExposeType::Numeric, Access::State,    "%", nullptr, nullptr, 0},

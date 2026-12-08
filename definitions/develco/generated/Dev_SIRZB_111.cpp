@@ -52,6 +52,7 @@ extern const PreparedDefinition kDef_SIRZB_111{
     .to_zigbee=kTz_SIRZB_111, .to_zigbee_count=sizeof(kTz_SIRZB_111)/sizeof(kTz_SIRZB_111[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .default_endpoint=43,   // z2m develco.ts endpoint: {default: 43} (ssIasWd on EP 43)
 };
 
 }  // namespace zhc::devices::develco

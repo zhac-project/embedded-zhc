@@ -47,6 +47,7 @@ const FzConverter* const kFz_EKO07259[] = {
     &::zhc::generic::kFzHvacUserInterface,
 };
 const TzConverter* const kTz_EKO07259[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
     &::zhc::generic::kTzMinHeatSetpointLimit,
@@ -69,12 +70,13 @@ constexpr ConfigStep kMeterSteps_Def_EKO07259[] = {
 constexpr const char* kW6V_EKO07259_running_state[] = {"idle", "heat"};
 constexpr const char* kW6V_EKO07259_control_sequence_of_operation[] = {"cooling_only", "heating_only"};
 constexpr const char* kW6V_EKO07259_temperature_display_mode[] = {"celsius"};
+constexpr const char* kW6V_EKO07259_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_EKO07259_sm_system_mode, sizeof(kW6V_EKO07259_sm_system_mode) / sizeof(kW6V_EKO07259_sm_system_mode[0])},
     {"regulator_level", ExposeType::Numeric, Access::StateSet, "%",
      "Heating output percentage when the thermostat is configured in regulator mode (P9 / NoControl)",
      nullptr, 0, ExposeCategory::State, 0, 100, 10},

@@ -12,6 +12,18 @@ const FzConverter* const kFz_SR_ZG9030A_MW[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzCommandOff,
+    &::zhc::generic::kFzCommandOffWithEffect,
+    &::zhc::generic::kFzCommandToggle,
+    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
+    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStopWithOnOff,
 };
 const TzConverter* const kTz_SR_ZG9030A_MW[] = {
     &::zhc::generic::kTzOnOff,

@@ -33,14 +33,12 @@ const FzConverter* const kFz_D3400_D[] = {
 
 constexpr const char* kModels_D3400_D[] = { "3400-D", "3400" };
 
-constexpr const char* kW6V_3400_D_action[] = {"disarm", "arm_day_zones", "arm_night_zones", "arm_all_zones", "exit_delay", "emergency"};
 constexpr Expose kAutoExposes[] = {
     {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", nullptr, nullptr, 0},
     {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
     {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     // occupancy / action / action_code / action_zone / action_transaction —
-    // pending ssIasAce (0x0501) command + arm-mode wiring.,
-    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_3400_D_action, sizeof(kW6V_3400_D_action) / sizeof(kW6V_3400_D_action[0])},
+    // pending ssIasAce (0x0501) command + arm-mode wiring.
 };
 
 constexpr BindingSpec kAutoBindings[] = {

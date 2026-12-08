@@ -20,6 +20,7 @@ const FzConverter* const kFz_mTouch_One[] = {
     &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_mTouch_One[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::ctm::kTzCtmLoad,
@@ -40,10 +41,11 @@ constexpr const char* kModels_mTouch_One[] = { "mTouch One" };
 // regulator_mode, night_switching, power_status) need a vendor fz
 // decoder — TODO.
 constexpr const char* kW6V_mTouch_One_running_state[] = {"idle", "heat"};
+constexpr const char* kW6V_mTouch_One_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_mTouch_One_sm_system_mode, sizeof(kW6V_mTouch_One_sm_system_mode) / sizeof(kW6V_mTouch_One_sm_system_mode[0])},
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"load", ExposeType::Numeric, Access::StateSet, "W", nullptr, nullptr, 0},

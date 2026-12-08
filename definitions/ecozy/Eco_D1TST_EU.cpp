@@ -47,7 +47,8 @@ bool fz_ecozy_thermostat_extras(const ::zhc::DecodedMessage& msg,
                                 const ::zhc::PreparedDefinition& def,
                                 ::zhc::RuntimeContext& ctx,
                                 ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool emitted = ::zhc::generic::kFzThermostat.fn.zcl_fn(msg, self, def, ctx, out);
+    bool emitted = false;   // W6-T4 fix M-2: kFzThermostatZ2m (listed first) decodes the standard attributes under z2m's names
+    (void)self; (void)def; (void)ctx;
 
     // 0x0008 PIHeatingDemand (u8). z2m mapNumberRange(raw, 0, 255, 0, 100);
     // half-up integer rounding to mirror the integer `%` expose.
@@ -126,6 +127,7 @@ const FzConverter* const kFz_D1TST_EU[] = {
     &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_D1TST_EU[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
 };
@@ -134,12 +136,13 @@ const TzConverter* const kTz_D1TST_EU[] = {
 //   battery, occupied_heating_setpoint (key current_heating_setpoint),
 //   local_temperature, system_mode {off,auto,heat}, running_state {idle,heat},
 //   local_temperature_calibration, pi_heating_demand (STATE_GET).
+constexpr const char* kW6V_1TST_EU_sm_system_mode[] = {"off", "auto", "heat"};
 constexpr Expose kExp_D1TST_EU[] = {
     { "battery",                       ExposeType::Numeric, ::zhc::Access::State,    "%", nullptr, nullptr, 0 },
     { "voltage",                       ExposeType::Numeric, ::zhc::Access::State,    "mV", nullptr, nullptr, 0 },
     { "local_temperature",             ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
     { "occupied_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
-    { "system_mode",                   ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_1TST_EU_sm_system_mode, sizeof(kW6V_1TST_EU_sm_system_mode) / sizeof(kW6V_1TST_EU_sm_system_mode[0])},
     { "running_state",                 ExposeType::Enum,    ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
     { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
     { "pi_heating_demand",             ExposeType::Numeric, ::zhc::Access::State,    "%", nullptr, nullptr, 0 },

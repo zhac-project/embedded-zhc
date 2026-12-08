@@ -24,6 +24,7 @@ const FzConverter* const kFz_AZAI6ZBEMHI[] = {
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_AZAI6ZBEMHI[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
     &::zhc::generic::kTzOnOff,
@@ -39,12 +40,13 @@ constexpr const char* kModels_AZAI6ZBEMHI[] = { "Aidoo Zigbee" };
 // occupied_cooling_setpoint) + switch(). The generic thermostat decoder emits
 // current_heating_setpoint for the heating setpoint; the cooling setpoint comes
 // from the airzone extras converter as current_cooling_setpoint.
+constexpr const char* kW6V_AZAI6ZBEMHI_sm_system_mode[] = {"off", "auto", "cool", "heat", "fan_only", "dry"};
 constexpr Expose kAutoExposes[] = {
     {"state",                    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C",    nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C",    nullptr, nullptr, 0},
     {"current_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C",    nullptr, nullptr, 0},
-    {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_AZAI6ZBEMHI_sm_system_mode, sizeof(kW6V_AZAI6ZBEMHI_sm_system_mode) / sizeof(kW6V_AZAI6ZBEMHI_sm_system_mode[0])},
     {"fan_mode",                 ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
 };

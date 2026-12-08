@@ -32,6 +32,7 @@ const FzConverter* const kFz_SR_ZG9095B[] = {
     &kFzFan,
 };
 const TzConverter* const kTz_SR_ZG9095B[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatUnoccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
@@ -49,6 +50,7 @@ constexpr const char* kModels_SR_ZG9095B[] = { "ZG9095B" };
 constexpr const char* kFanModeOpts[] = { "off", "low", "medium", "high", "auto" };
 constexpr const char* kW6V_SR_ZG9095B_running_state[] = {"idle", "heat", "cool", "fan_only"};
 constexpr const char* kW6V_SR_ZG9095B_control_sequence_of_operation[] = {"cooling_only", "heating_only", "cooling_and_heating_4-pipes"};
+constexpr const char* kW6V_SR_ZG9095B_sm_system_mode[] = {"off", "auto", "cool", "heat", "fan_only"};
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
@@ -56,7 +58,7 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_SR_ZG9095B_sm_system_mode, sizeof(kW6V_SR_ZG9095B_sm_system_mode) / sizeof(kW6V_SR_ZG9095B_sm_system_mode[0])},
     {"fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kFanModeOpts, 5},
     {"fan_state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"outdoor_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},

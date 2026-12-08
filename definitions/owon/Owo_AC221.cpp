@@ -23,6 +23,7 @@ const FzConverter* const kFz_AC221[] = {
     &::zhc::generic::kFzAcLouverPosition,
 };
 const TzConverter* const kTz_AC221[] = {
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
     &::zhc::generic::kTzThermostat,
@@ -37,11 +38,12 @@ constexpr const char* kModels_AC221[] = { "AC221", "AC221_019E" };
 // writePairingCode, readPairingCode commands. Manufacturer-specific cluster handlers
 // (mfgcode OWON_TECHNOLOGY_INC) are runtime-blocked: no ZHC infra to register them.
 // TODO(zhc): wire manuSpec OWON cluster 0xffac when vendor command framework lands.
+constexpr const char* kW6V_AC221_sm_system_mode[] = {"off", "heat", "cool", "auto", "dry", "fan_only"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"current_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_AC221_sm_system_mode, sizeof(kW6V_AC221_sm_system_mode) / sizeof(kW6V_AC221_sm_system_mode[0])},
     {"fan_mode",                 ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"ac_louver_position",       ExposeType::Enum,    Access::StateSet, nullptr, nullptr, ::zhc::generic::kAcLouverPositions, 5},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 8, 30},

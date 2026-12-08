@@ -9,6 +9,10 @@ namespace zhc::devices::schneider {
 namespace {
 const FzConverter* const kFz_S520530W[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzCommandOff,
+    &::zhc::generic::kFzCommandOffWithEffect,
+    &::zhc::generic::kFzCommandToggle,
 };
 const TzConverter* const kTz_S520530W[] = {
     &::zhc::generic::kTzOnOff,

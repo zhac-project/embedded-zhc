@@ -8,7 +8,7 @@
 // lock_action_source_name, lock_action_user, auto_relock_time, sound_volume.
 //
 // `state` is an enum LOCK / UNLOCK (z2m: a binary with value_on LOCK / value_off UNLOCK) — the hub's lock card
-// (ha_bridge lock_worded) and the SPA pick a lock by that enum, as on every other ZHAC lock.
+// (ha_bridge lock_worded) builds the HA lock from that enum + enum lock_state, as on every other ZHAC lock.
 // z2m's `pin_code` composite is exposed by its four features (user, user_type, user_enabled, pin_code); the writer
 // takes the composite as an object value (JSON text) or the flat features of one message (W6-T1 tz_take).
 
