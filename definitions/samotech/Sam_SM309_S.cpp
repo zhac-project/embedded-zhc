@@ -13,29 +13,24 @@
 // voltage/current exposes, and the 0x0B04 binding.
 // z2m-source: samotech.ts #SM309-S.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/sunricher/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::samotech {
 namespace {
 // W6-T4b: z2m settings (external_switch_type) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteLookup kW6b_SM309_S_0_lut[] = {{"push_button", 0}, {"normal_on_off", 1}, {"three_way", 2}};
-constexpr ::zhc::generic::ZclWriteSpec kW6b_SM309_S_0_spec{"external_switch_type", 0x8803, 0x20, 0x1224, kW6b_SM309_S_0_lut, sizeof(kW6b_SM309_S_0_lut) / sizeof(kW6b_SM309_S_0_lut[0]), 0, 1};
-constexpr TzConverter kW6b_SM309_S_0_tz = ::zhc::generic::zcl_write_tz("genBasic", 0x0000, &kW6b_SM309_S_0_spec);
 constexpr const char* kW6b_SM309_S_0_v[] = {"push_button", "normal_on_off", "three_way"};
-constexpr ::zhc::generic::ZclAttrRow kW6b_SM309_S_m0_rows[] = {{0x8803, "external_switch_type", 1, kW6b_SM309_S_0_lut, static_cast<std::uint8_t>(sizeof(kW6b_SM309_S_0_lut) / sizeof(kW6b_SM309_S_0_lut[0])), 0}};
-constexpr ::zhc::generic::ZclAttrMap kW6b_SM309_S_m0{kW6b_SM309_S_m0_rows, sizeof(kW6b_SM309_S_m0_rows) / sizeof(kW6b_SM309_S_m0_rows[0]), 0x1224};
-constexpr FzConverter kW6b_SM309_S_m0_fz = ::zhc::generic::zcl_attr_fz("genBasic", &kW6b_SM309_S_m0);
 const FzConverter* const kFz_SM309_S[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzPowerOnBehavior1,
-    &kW6b_SM309_S_m0_fz,
+    &::zhc::sunricher::kFzExternalSwitchType,
 };
 const TzConverter* const kTz_SM309_S[] = {
-    &kW6b_SM309_S_0_tz,
+    &::zhc::sunricher::kTzExternalSwitchType,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzPowerOnBehavior1,

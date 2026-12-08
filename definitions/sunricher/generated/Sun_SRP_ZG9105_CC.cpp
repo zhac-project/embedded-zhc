@@ -4,26 +4,21 @@
 // Constant Current Zigbee LED dimmable driver
 // z2m-source: sunricher.ts #SRP-ZG9105-CC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/sunricher/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
 // W6-T4b: z2m settings (external_switch_type) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteLookup kW6b_SRP_ZG9105_CC_0_lut[] = {{"push_button", 0}, {"normal_on_off", 1}, {"three_way", 2}};
-constexpr ::zhc::generic::ZclWriteSpec kW6b_SRP_ZG9105_CC_0_spec{"external_switch_type", 0x8803, 0x20, 0x1224, kW6b_SRP_ZG9105_CC_0_lut, sizeof(kW6b_SRP_ZG9105_CC_0_lut) / sizeof(kW6b_SRP_ZG9105_CC_0_lut[0]), 0, 1};
-constexpr TzConverter kW6b_SRP_ZG9105_CC_0_tz = ::zhc::generic::zcl_write_tz("genBasic", 0x0000, &kW6b_SRP_ZG9105_CC_0_spec);
 constexpr const char* kW6b_SRP_ZG9105_CC_0_v[] = {"push_button", "normal_on_off", "three_way"};
-constexpr ::zhc::generic::ZclAttrRow kW6b_SRP_ZG9105_CC_m0_rows[] = {{0x8803, "external_switch_type", 1, kW6b_SRP_ZG9105_CC_0_lut, static_cast<std::uint8_t>(sizeof(kW6b_SRP_ZG9105_CC_0_lut) / sizeof(kW6b_SRP_ZG9105_CC_0_lut[0])), 0}};
-constexpr ::zhc::generic::ZclAttrMap kW6b_SRP_ZG9105_CC_m0{kW6b_SRP_ZG9105_CC_m0_rows, sizeof(kW6b_SRP_ZG9105_CC_m0_rows) / sizeof(kW6b_SRP_ZG9105_CC_m0_rows[0]), 0x1224};
-constexpr FzConverter kW6b_SRP_ZG9105_CC_m0_fz = ::zhc::generic::zcl_attr_fz("genBasic", &kW6b_SRP_ZG9105_CC_m0);
 const FzConverter* const kFz_SRP_ZG9105_CC[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzPowerOnBehavior1,
-    &kW6b_SRP_ZG9105_CC_m0_fz,
+    &::zhc::sunricher::kFzExternalSwitchType,
 };
 const TzConverter* const kTz_SRP_ZG9105_CC[] = {
-    &kW6b_SRP_ZG9105_CC_0_tz,
+    &::zhc::sunricher::kTzExternalSwitchType,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzPowerOnBehavior1,

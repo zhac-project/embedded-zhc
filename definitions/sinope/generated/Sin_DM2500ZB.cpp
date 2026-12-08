@@ -4,15 +4,12 @@
 // Zigbee smart dimmer
 // z2m-source: sinope.ts #DM2500ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/sinope/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
 // W6-T4b: z2m settings (led_intensity_on, led_intensity_off) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_DM2500ZB_0_spec{"led_intensity_on", 0x0052, 0x20, 0x0000, nullptr, 0, 0, 1};
-constexpr TzConverter kW6b_DM2500ZB_0_tz = ::zhc::generic::zcl_write_tz("manuSpecificSinope", 0xFF01, &kW6b_DM2500ZB_0_spec);
-constexpr ::zhc::generic::ZclWriteSpec kW6b_DM2500ZB_1_spec{"led_intensity_off", 0x0053, 0x20, 0x0000, nullptr, 0, 0, 1};
-constexpr TzConverter kW6b_DM2500ZB_1_tz = ::zhc::generic::zcl_write_tz("manuSpecificSinope", 0xFF01, &kW6b_DM2500ZB_1_spec);
 constexpr ::zhc::generic::ZclAttrRow kW6b_DM2500ZB_m0_rows[] = {{0x0052, "led_intensity_on", 1, nullptr, static_cast<std::uint8_t>(0), 0}, {0x0053, "led_intensity_off", 1, nullptr, static_cast<std::uint8_t>(0), 0}};
 constexpr ::zhc::generic::ZclAttrMap kW6b_DM2500ZB_m0{kW6b_DM2500ZB_m0_rows, sizeof(kW6b_DM2500ZB_m0_rows) / sizeof(kW6b_DM2500ZB_m0_rows[0]), 0x0000};
 constexpr FzConverter kW6b_DM2500ZB_m0_fz = ::zhc::generic::zcl_attr_fz("manuSpecificSinope", &kW6b_DM2500ZB_m0);
@@ -23,8 +20,8 @@ const FzConverter* const kFz_DM2500ZB[] = {
     &kW6b_DM2500ZB_m0_fz,
 };
 const TzConverter* const kTz_DM2500ZB[] = {
-    &kW6b_DM2500ZB_0_tz,
-    &kW6b_DM2500ZB_1_tz,
+    &::zhc::sinope::kTzSinopeLedIntensityOn,
+    &::zhc::sinope::kTzSinopeLedIntensityOff,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzPowerOnBehavior1,

@@ -10,21 +10,15 @@
 namespace zhc::devices::qa {
 namespace {
 // W6-T4b: z2m settings (switch_type) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteLookup kW6b_QADZ1_0_lut[] = {{"toggle", 1}, {"state", 2}, {"momentary", 0}};
-constexpr ::zhc::generic::ZclWriteSpec kW6b_QADZ1_0_spec{"switch_type", 0xFC02, 0x20, 0x0000, kW6b_QADZ1_0_lut, sizeof(kW6b_QADZ1_0_lut) / sizeof(kW6b_QADZ1_0_lut[0]), 0, 1};
-constexpr TzConverter kW6b_QADZ1_0_tz = ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kW6b_QADZ1_0_spec);
 constexpr const char* kW6b_QADZ1_0_v[] = {"toggle", "state", "momentary"};
-constexpr ::zhc::generic::ZclAttrRow kW6b_QADZ1_m0_rows[] = {{0xFC02, "switch_type", 1, kW6b_QADZ1_0_lut, static_cast<std::uint8_t>(sizeof(kW6b_QADZ1_0_lut) / sizeof(kW6b_QADZ1_0_lut[0])), 0}};
-constexpr ::zhc::generic::ZclAttrMap kW6b_QADZ1_m0{kW6b_QADZ1_m0_rows, sizeof(kW6b_QADZ1_m0_rows) / sizeof(kW6b_QADZ1_m0_rows[0]), 0x0000};
-constexpr FzConverter kW6b_QADZ1_m0_fz = ::zhc::generic::zcl_attr_fz("genLevelCtrl", &kW6b_QADZ1_m0);
 const FzConverter* const kFz_QADZ1[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &kW6b_QADZ1_m0_fz,
+    &::zhc::tuya::kFzTuyaTs110eSwitchType,
 };
 const TzConverter* const kTz_QADZ1[] = {
-    &kW6b_QADZ1_0_tz,
+    &::zhc::tuya::kTzTuyaTs110eSwitchType,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::tuya::kTzTuyaPowerOnBehavior,

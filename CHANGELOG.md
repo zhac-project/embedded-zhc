@@ -28,13 +28,20 @@ across the ZHAC platform.
   single-attribute settings with their writers and decoders, frames from z2m's own converters: child lock on Namron
   4512737 / 4512758 / 4512776 / 540139X, Sunricher SR-ZG9092A / SR-ZG9093TRV / SR-ZG9095B, Schneider EKO07259 /
   WDE002497, Yandex YNDX-00518, Tuya TS011F_plug_3, Zemismart ZMO-606-20A; floor sensor calibration (Namron, Sunricher),
-  Aqara curtain automatic calibration (ZNCLDJ01LM, C200), Yandex auto calibration; Philips Hue motion sensors
+  Yandex auto calibration; Philips Hue motion sensors
   (SML001–004: motion sensitivity, LED indication, occupancy timeout); Legrand / BTicino LED in dark / LED if on; Sinope
   LED intensities and HP6000ZB display LED; Schneider indicator mode / switch actions and NH3526 / NH3527A / NHMOTION occupancy
   timeout / sensitivity; ShinaSystem DMS-300ZB occupancy timeout; external switch type on Sunricher, iLuminize, Samotech,
   Nordtronic, Smarli; switch type on QA QADZ1, Tuya TS110E and ZG-301Z, Lonsonho QS-Zigbee-C01 / C03; Tuya
   power-outage memory, indicator / backlight mode and operation mode on 15 plugs / switches / buttons (Lellki, Mercator,
   Lonsonho, Moes, Tuya). Mercator SPP0x report power_outage_memory per endpoint (`_left`), as z2m.
+  Fix round 1: Schneider 0xFF17 indicator mode / switch actions and Sinope LED intensities go out with the vendor's
+  manufacturer code (0x105E / 0x119C; the devices ignored the plain write), Sinope intensities 0–100 only, HP6000ZB
+  display LED decodes the code-less frames Sinope sends; floor sensor calibration refuses values outside z2m's range
+  instead of wrapping. The Aqara curtain `automatic_calibration` added in batch A is withdrawn: alone it only erased the
+  curtain's end positions (z2m runs a multi-step procedure). External switch type, Legrand / BTicino LED settings and
+  the TS110E / QADZ1 switch type use the library's shared converters; the Legrand LED settings report "ON" / "OFF" as
+  the rest of the family.
 
 - **Sirens, thermostats, locks: W6-T4 fixes** (fix round 1). Squawk goes out as ssIasWd command 0x01 (was 0x02,
   which sirens rejected: arm / disarm chirps on Bitron AV2010/29A, Climax SRAC-23B-ZBSR, Develco SIRZB-110 / 111,

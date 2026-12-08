@@ -552,4 +552,26 @@ extern const FzConverter kFzSinopeTankLevel{
     .user_config       = nullptr,
 };
 
+// ── led_intensity_on / _off (W6-T4b fix round 1) ──────────────────────
+namespace {
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedIntensityOn{"led_intensity_on", 0x0052, 0x20, 0x119C};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedIntensityOff{"led_intensity_off", 0x0053, 0x20, 0x119C};
+// z2m: `if (value >= 0 && value <= 100)` before the write; anything else is not sent.
+bool tz_led_intensity(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
+                      RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    double v = 0;
+    if (in.type == ValueType::Uint) v = static_cast<double>(in.u);
+    else if (in.type == ValueType::Int) v = static_cast<double>(in.i);
+    else if (in.type == ValueType::Float) v = in.f;
+    else return false;
+    if (!(v >= 0.0 && v <= 100.0)) return false;
+    return ::zhc::generic::tz_zcl_write_attr(key, in, self, def, ctx, out, n);
+}
+}  // namespace
+extern const TzConverter kTzSinopeLedIntensityOn{.key = "led_intensity_on", .cluster = "manuSpecificSinope",
+    .cluster_id = 0xFF01, .command_id = 0x02, .fn = tz_led_intensity, .user_config = &kSpecLedIntensityOn};
+extern const TzConverter kTzSinopeLedIntensityOff{.key = "led_intensity_off", .cluster = "manuSpecificSinope",
+    .cluster_id = 0xFF01, .command_id = 0x02, .fn = tz_led_intensity, .user_config = &kSpecLedIntensityOff};
+
 }  // namespace zhc::sinope

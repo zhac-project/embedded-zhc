@@ -114,6 +114,10 @@ extern const TzConverter kTzSinopeConnectedLoad;          // "connected_load"
 extern const TzConverter kTzSinopeAuxConnectedLoad;       // "aux_connected_load"
 extern const TzConverter kTzSinopeEcoMode;                // "eco_mode"
 extern const TzConverter kTzSinopeFloorControlMode;       // "floor_control_mode"
+// sinope.ts SW2500ZB / DM2500ZB / DM2550ZB tz led_intensity: 0x0052 / 0x0053 UINT8, 0..100 only (z2m refuses the
+// rest). Decoders stay per definition (frames arrive without the code, see dispatch.cpp vendor_alias).
+extern const TzConverter kTzSinopeLedIntensityOn;         // "led_intensity_on"
+extern const TzConverter kTzSinopeLedIntensityOff;        // "led_intensity_off"
 //
 // hvacThermostat (0x0201) manuSpec:
 extern const TzConverter kTzSinopeOccupancy;              // "thermostat_occupancy"
