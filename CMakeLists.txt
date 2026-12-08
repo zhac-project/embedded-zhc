@@ -693,6 +693,20 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/IH_K663.cpp
     definitions/tuya/TS004F_6_button.cpp
     definitions/tuya/YSR_MINI_Z.cpp
+    definitions/tuya/TS0726_1_gang.cpp
+    definitions/tuya/TS0726_2_gang.cpp
+    definitions/tuya/TS0726_3_gang.cpp
+    definitions/tuya/TS0726_4_gang.cpp
+    definitions/tuya/TS0726_4_gang_switch_and_4_scene.cpp
+    definitions/tuya/TS0726_multi_1_gang.cpp
+    definitions/tuya/TS0726_multi_3_gang.cpp
+    definitions/tuya/TS0726_multi_4_gang.cpp
+    definitions/tuya/TS0726_4_gang_switch_and_2_scene.cpp
+    definitions/tuya/TS0726_switch_4g_2s.cpp
+    definitions/tuya/TS0726_1_gang_scene_switch.cpp
+    definitions/tuya/TS0726_2_gang_scene_switch.cpp
+    definitions/tuya/TS0726_3_gang_scene_switch.cpp
+    definitions/tuya/TS0726_4_gang_scene_switch.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp
