@@ -4,18 +4,27 @@
 // Peanut Smart Plug
 // z2m-source: securifi.ts #PP-WHT-US.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::securifi {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_PP_WHT_US[] = { {0x0601, 180, 39321, 1}, {0x0603, 72, 39321, 1}, {0x0605, 10255, 39321, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_PP_WHT_US{kMeterPinRows_PP_WHT_US, sizeof(kMeterPinRows_PP_WHT_US) / sizeof(kMeterPinRows_PP_WHT_US[0])};
+constexpr FzConverter kFzElectricalPinned_PP_WHT_US = ::zhc::generic::electrical_measurement_fz(&kMeterPins_PP_WHT_US);
 const FzConverter* const kFz_PP_WHT_US[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzElectricalPinned_PP_WHT_US,
 };
 const TzConverter* const kTz_PP_WHT_US[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_PP_WHT_US[] = { "PP-WHT-US" };
 
+constexpr ReportingSpec kMeterReports_Def_PP_WHT_US[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 110, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 55, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 2, 0},
+};
 }  // namespace
 
 
@@ -44,6 +53,8 @@ extern const PreparedDefinition kDef_PP_WHT_US{
     .to_zigbee=kTz_PP_WHT_US, .to_zigbee_count=sizeof(kTz_PP_WHT_US)/sizeof(kTz_PP_WHT_US[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_PP_WHT_US,
+.reports_count=sizeof(kMeterReports_Def_PP_WHT_US)/sizeof(kMeterReports_Def_PP_WHT_US[0]),
 };
 
 }  // namespace zhc::devices::securifi

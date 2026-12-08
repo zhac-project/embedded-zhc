@@ -21,13 +21,17 @@
 //   * Per-EP metering: z2m tags electricityMeter to main_switch, so power +
 //     energy land under `power_main_switch` / `energy_main_switch`.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::brun_holding {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_Fire_Fence[] = { {0x0605, 1, 1, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_Fire_Fence{kMeterPinRows_Fire_Fence, sizeof(kMeterPinRows_Fire_Fence) / sizeof(kMeterPinRows_Fire_Fence[0])};
+constexpr FzConverter kFzMeteringPinned_Fire_Fence = ::zhc::generic::metering_fz(&kMeterPins_Fire_Fence);
 const FzConverter* const kFz_Fire_Fence[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_Fire_Fence,
     &::zhc::generic::kFzTemperature,
 };
 const TzConverter* const kTz_Fire_Fence[] = {
@@ -40,6 +44,13 @@ constexpr ::zhc::EndpointLabel kEndpoints_Fire_Fence[] = {
     {"main_switch", 1}, {"short_override", 2},
 };
 
+constexpr ReportingSpec kMeterReports_Def_Fire_Fence[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_Fire_Fence[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -59,7 +70,7 @@ constexpr BindingSpec kAutoBindings[] = {
     {2, 0x0006},   // genOnOff    — short_override
     {1, 0x0001},   // genPowerCfg — battery
     {1, 0x0402},   // msTemperatureMeasurement
-    {1, 0x0702},   // seMetering  — energy/power on main_switch
+    ZHC_METER_BIND,
 };
 
 extern const PreparedDefinition kDef_Fire_Fence{
@@ -73,6 +84,11 @@ extern const PreparedDefinition kDef_Fire_Fence{
     .to_zigbee=kTz_Fire_Fence, .to_zigbee_count=sizeof(kTz_Fire_Fence)/sizeof(kTz_Fire_Fence[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_Fire_Fence,
+.reports_count=sizeof(kMeterReports_Def_Fire_Fence)/sizeof(kMeterReports_Def_Fire_Fence[0]),
+.config_steps=kMeterSteps_Def_Fire_Fence,
+.config_steps_count=sizeof(kMeterSteps_Def_Fire_Fence)/sizeof(kMeterSteps_Def_Fire_Fence[0]),
     .endpoint_map       = kEndpoints_Fire_Fence,
     .endpoint_map_count = sizeof(kEndpoints_Fire_Fence)/sizeof(kEndpoints_Fire_Fence[0]),
 };

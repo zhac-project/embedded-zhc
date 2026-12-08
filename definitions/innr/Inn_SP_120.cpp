@@ -17,19 +17,30 @@
 // power-plug override.
 // z2m-source: innr.ts #SP 120.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::innr {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SP_120[] = { {0x0605, 1, 1, 0}, {0x0603, 1, 1000, 0}, {0x0601, 1, 1, 0}, {0x0302, 1, 100, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SP_120{kMeterPinRows_SP_120, sizeof(kMeterPinRows_SP_120) / sizeof(kMeterPinRows_SP_120[0])};
+constexpr FzConverter kFzMeteringPinned_SP_120 = ::zhc::generic::metering_fz(&kMeterPins_SP_120);
+constexpr FzConverter kFzElectricalPinned_SP_120 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SP_120);
 const FzConverter* const kFz_SP_120[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzMetering,
+    &kFzElectricalPinned_SP_120,
+    &kFzMeteringPinned_SP_120,
 };
 const TzConverter* const kTz_SP_120[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_SP_120[] = { "SP 120" };
 
+constexpr ReportingSpec kMeterReports_Def_SP_120[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 10),
+};
 }  // namespace
 
 
@@ -43,8 +54,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},  // genOnOff
-    {1, 0x0B04},  // haElectricalMeasurement
-    {1, 0x0702},  // seMetering
+    ZHC_METER_BIND,
 };
 
 extern const PreparedDefinition kDef_SP_120{
@@ -58,6 +68,9 @@ extern const PreparedDefinition kDef_SP_120{
     .to_zigbee=kTz_SP_120, .to_zigbee_count=sizeof(kTz_SP_120)/sizeof(kTz_SP_120[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SP_120,
+.reports_count=sizeof(kMeterReports_Def_SP_120)/sizeof(kMeterReports_Def_SP_120[0]),
 };
 
 }  // namespace zhc::devices::innr

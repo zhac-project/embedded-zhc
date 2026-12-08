@@ -4,14 +4,18 @@
 // Zigbee AC phase-cut dimmer
 // z2m-source: robb.ts #ROB_200-011-0.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::robb {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_ROB_200_011_0[] = { {0x0605, 1, 10, 0}, {0x0603, 1, 1000, 0}, {0x0601, 1, 10, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_ROB_200_011_0{kMeterPinRows_ROB_200_011_0, sizeof(kMeterPinRows_ROB_200_011_0) / sizeof(kMeterPinRows_ROB_200_011_0[0])};
+constexpr FzConverter kFzMeteringPinned_ROB_200_011_0 = ::zhc::generic::metering_fz(&kMeterPins_ROB_200_011_0);
 const FzConverter* const kFz_ROB_200_011_0[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_ROB_200_011_0,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ROB_200_011_0[] = {
@@ -21,6 +25,15 @@ const TzConverter* const kTz_ROB_200_011_0[] = {
 };
 constexpr const char* kModels_ROB_200_011_0[] = { "ROB_200-011-0" };
 
+constexpr ReportingSpec kMeterReports_Def_ROB_200_011_0[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_ROB_200_011_0[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -31,12 +44,14 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -51,6 +66,11 @@ extern const PreparedDefinition kDef_ROB_200_011_0{
     .to_zigbee=kTz_ROB_200_011_0, .to_zigbee_count=sizeof(kTz_ROB_200_011_0)/sizeof(kTz_ROB_200_011_0[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_ROB_200_011_0,
+.reports_count=sizeof(kMeterReports_Def_ROB_200_011_0)/sizeof(kMeterReports_Def_ROB_200_011_0[0]),
+.config_steps=kMeterSteps_Def_ROB_200_011_0,
+.config_steps_count=sizeof(kMeterSteps_Def_ROB_200_011_0)/sizeof(kMeterSteps_Def_ROB_200_011_0[0]),
 };
 
 }  // namespace zhc::devices::robb

@@ -16,19 +16,29 @@
 // The on/off control path is genuine for this plug and is preserved.
 // z2m-source: lidl.ts #HG08673.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_HG08673[] = { {0x0603, 1, 1000, 1}, {0x0302, 1, 100, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_HG08673{kMeterPinRows_HG08673, sizeof(kMeterPinRows_HG08673) / sizeof(kMeterPinRows_HG08673[0])};
+constexpr FzConverter kFzMeteringPinned_HG08673 = ::zhc::generic::metering_fz(&kMeterPins_HG08673);
+constexpr FzConverter kFzElectricalPinned_HG08673 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_HG08673);
 const FzConverter* const kFz_HG08673[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzMetering,
+    &kFzElectricalPinned_HG08673,
+    &kFzMeteringPinned_HG08673,
 };
 const TzConverter* const kTz_HG08673[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_HG08673[] = { "TS011F" };
 constexpr const char* kManus_HG08673[] = { "_TZ3000_j1v25l17", "_TZ3000_ynmowqk2", "_TZ3000_3uimvkn6" };
+constexpr ReportingSpec kMeterReports_Def_HG08673[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},
+};
 }  // namespace
 
 
@@ -42,8 +52,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},  // genOnOff
-    {1, 0x0B04},  // haElectricalMeasurement
-    {1, 0x0702},  // seMetering
+    {1, 0x0B04},
 };
 
 
@@ -61,6 +70,8 @@ extern const PreparedDefinition kDef_HG08673{
     .to_zigbee=kTz_HG08673, .to_zigbee_count=sizeof(kTz_HG08673)/sizeof(kTz_HG08673[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_HG08673,
+.reports_count=sizeof(kMeterReports_Def_HG08673)/sizeof(kMeterReports_Def_HG08673[0]),
 };
 
 }  // namespace zhc::devices::lidl

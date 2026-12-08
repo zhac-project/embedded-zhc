@@ -4,12 +4,16 @@
 // Zigbee line volt thermostat
 // z2m-source: sinope.ts #TH1123ZB-G2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_TH1123ZB_G2[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_TH1123ZB_G2{kMeterPinRows_TH1123ZB_G2, sizeof(kMeterPinRows_TH1123ZB_G2) / sizeof(kMeterPinRows_TH1123ZB_G2[0])};
+constexpr FzConverter kFzMeteringPinned_TH1123ZB_G2 = ::zhc::generic::metering_fz(&kMeterPins_TH1123ZB_G2);
 const FzConverter* const kFz_TH1123ZB_G2[] = {
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_TH1123ZB_G2,
     &::zhc::generic::kFzThermostat,
     &::zhc::sinope::kFzSinopeManu,
     &::zhc::sinope::kFzSinopeHvacManu,
@@ -28,6 +32,21 @@ const TzConverter* const kTz_TH1123ZB_G2[] = {
 };
 constexpr const char* kModels_TH1123ZB_G2[] = { "TH1123ZB-G2" };
 
+constexpr ReportingSpec kMeterReports_Def_TH1123ZB_G2[] = {
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+};
+constexpr ConfigStep kMeterSteps_Def_TH1123ZB_G2[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -44,11 +63,13 @@ constexpr Expose kAutoExposes[] = {
     {"second_display_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"thermostat_outdoor_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"eco_mode", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
     {1, 0x0201},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -63,6 +84,11 @@ extern const PreparedDefinition kDef_TH1123ZB_G2{
     .to_zigbee=kTz_TH1123ZB_G2, .to_zigbee_count=sizeof(kTz_TH1123ZB_G2)/sizeof(kTz_TH1123ZB_G2[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_TH1123ZB_G2,
+.reports_count=sizeof(kMeterReports_Def_TH1123ZB_G2)/sizeof(kMeterReports_Def_TH1123ZB_G2[0]),
+.config_steps=kMeterSteps_Def_TH1123ZB_G2,
+.config_steps_count=sizeof(kMeterSteps_Def_TH1123ZB_G2)/sizeof(kMeterSteps_Def_TH1123ZB_G2[0]),
 };
 
 }  // namespace zhc::devices::sinope

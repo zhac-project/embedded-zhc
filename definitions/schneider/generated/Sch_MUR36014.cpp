@@ -4,13 +4,17 @@
 // Mureva EVlink Smart socket outlet
 // z2m-source: schneider.ts #MUR36014.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_MUR36014[] = { {0x0601, 1, 1, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_MUR36014{kMeterPinRows_MUR36014, sizeof(kMeterPinRows_MUR36014) / sizeof(kMeterPinRows_MUR36014[0])};
+constexpr FzConverter kFzMeteringPinned_MUR36014 = ::zhc::generic::metering_fz(&kMeterPins_MUR36014);
 const FzConverter* const kFz_MUR36014[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_MUR36014,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_MUR36014[] = {
@@ -19,6 +23,16 @@ const TzConverter* const kTz_MUR36014[] = {
 };
 constexpr const char* kModels_MUR36014[] = { "EVSCKT/OUTLET/1" };
 
+constexpr ReportingSpec kMeterReports_Def_MUR36014[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_MUR36014[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -28,11 +42,13 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -47,6 +63,11 @@ extern const PreparedDefinition kDef_MUR36014{
     .to_zigbee=kTz_MUR36014, .to_zigbee_count=sizeof(kTz_MUR36014)/sizeof(kTz_MUR36014[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_MUR36014,
+.reports_count=sizeof(kMeterReports_Def_MUR36014)/sizeof(kMeterReports_Def_MUR36014[0]),
+.config_steps=kMeterSteps_Def_MUR36014,
+.config_steps_count=sizeof(kMeterSteps_Def_MUR36014)/sizeof(kMeterSteps_Def_MUR36014[0]),
 };
 
 }  // namespace zhc::devices::schneider

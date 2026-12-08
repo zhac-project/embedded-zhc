@@ -20,14 +20,19 @@
 // z2m-source: mercator.ts #SPP04G.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
 
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SPP04G[] = { {0x0603, 1, 1000, 1}, {0x0302, 1, 100, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SPP04G{kMeterPinRows_SPP04G, sizeof(kMeterPinRows_SPP04G) / sizeof(kMeterPinRows_SPP04G[0])};
+constexpr FzConverter kFzMeteringPinned_SPP04G = ::zhc::generic::metering_fz(&kMeterPins_SPP04G);
+constexpr FzConverter kFzElectricalPinned_SPP04G = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SPP04G);
 const FzConverter* const kFz_SPP04G[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_SPP04G,
+    &kFzElectricalPinned_SPP04G,
 };
 const TzConverter* const kTz_SPP04G[] = {
     &::zhc::generic::kTzOnOff,
@@ -45,7 +50,8 @@ constexpr Expose kExposes_SPP04G[] = {
 
 constexpr BindingSpec kBindings_SPP04G[] = {
     { 1, 0x0006 }, { 2, 0x0006 },
-    { 1, 0x0702 }, { 1, 0x0B04 },
+    {1, 0x0702},
+    {1, 0x0B04},
 };
 
 constexpr ConfigStep kSteps_SPP04G[] = {
@@ -55,9 +61,9 @@ constexpr ConfigStep kSteps_SPP04G[] = {
 constexpr ReportingSpec kReports_SPP04G[] = {
     { 1, 0x0006, 0x0000, 0x10, 0, 3600, 0,  0 },   // onOff
     { 2, 0x0006, 0x0000, 0x10, 0, 3600, 0,  0 },
-    { 1, 0x0B04, 0x0505, 0x21, 5, 3600, 5,  0 },   // rmsVoltage
-    { 1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0 },   // rmsCurrent
-    { 1, 0x0B04, 0x050B, 0x29, 5, 3600, 1,  0 },   // activePower
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
 };
 
 constexpr ::zhc::EndpointLabel kEndpoints_SPP04G[] = {

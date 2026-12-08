@@ -10,6 +10,7 @@
 // for the clear command. These manuSpec attrs (mfgcode OWON_TECHNOLOGY_INC) need
 // a proprietary FzConverter + ZclWriteSpec wiring — currently runtime-blocked.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::owon {
 namespace {
@@ -19,6 +20,9 @@ const FzConverter* const kFz_PC321[] = {
 
 constexpr const char* kModels_PC321[] = { "PC321" };
 
+constexpr ConfigStep kMeterSteps_Def_PC321[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -26,6 +30,8 @@ constexpr const char* kModels_PC321[] = { "PC321" };
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"power_reactive", ExposeType::Numeric, Access::State, "VAR", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -44,6 +50,8 @@ extern const PreparedDefinition kDef_PC321{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.config_steps=kMeterSteps_Def_PC321,
+.config_steps_count=sizeof(kMeterSteps_Def_PC321)/sizeof(kMeterSteps_Def_PC321[0]),
 };
 
 }  // namespace zhc::devices::owon

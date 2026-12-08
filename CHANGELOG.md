@@ -10,6 +10,25 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Energy meters report like z2m: 66 more, 46 of them with z2m's fixed divisors** (W6-T3b batch 2). The meter
+  reporting / reads / binds are z2m's as in batch 1 (incl. Legrand 412015 / 412175, Develco SPLZB / SMRZB, Owon PC321,
+  Schneider EKO09738 / EKO09716 / 545D6115, Salus SP600, SlackyDiy / Bacchus / ZiPulses DIY counters). Where z2m's
+  `m.electricityMeter` fixes a multiplier / divisor (`{energy: {divisor: 100}}`, …) instead of reading it, ZHAC now
+  pins the same pair, so the value no longer depends on what the device answers.
+  **Owner-visible value changes (now = z2m):** energy ÷10000 on SMaBiT AV2010/25 and GE 45856GE; ÷1000000 on Sercomm
+  SZ-ESW01 / -AU / SZ-ESW02; ÷1000 on Inovelli VZM30-SN / VZM32-SN, Sinopé TH1123ZB-G2 / TH1124ZB-G2 / DM2550ZB /
+  SP2600ZB / SP2610ZB / RM3500ZB, Frient EMIZB-141, Schneider EKO07259 / WDE002497, EDP PLUG RE:DY; Frient SMRZB-342
+  (energy and current ÷1000, voltage ÷100); energy ÷100 and current ÷1000 on Innr SP 120 / SP 234, Lidl HG08673,
+  LELLKI XF-EU-S100-1-M / WK34-EU, Mercator Ikuü SPP02G / SPP02GIP / SPP04G / SPPUSB02, Namron 4512785 / 4512792
+  (+ voltage ÷10); Namron 4512791 (power ÷10, current ÷100, voltage ÷10, energy ÷100) and 4512776/4512777 (energy
+  ÷10); OWON SLC611 and ROBB ROB_200-011-0 (current ÷1000, voltage ÷10, ROBB power ÷10); Third Reality 3RSP02028BZ /
+  3RSPE01044BZ (energy ÷3600000, voltage ÷10, current ÷1000, power ÷10); SlackyDiy TS011F_plug-SlD /
+  TS0001_power-SlD / RCS-ST16-z-SlD (current / voltage / AC frequency ÷100, energy ÷100 or ÷1000000); ShinaSystem
+  PMM-300Z2/Z3 AC frequency ÷10; Securifi PP-WHT-US (z2m's 180 / 72 / 10255 ÷ 39321 for voltage / current /
+  power); ptvo.switch (DC current ÷1000, DC power ÷10, DC voltage ÷100, voltage ÷100, current ÷1000, energy ÷1000).
+  LELLKI plugs lose the meter binds z2m does not make. Namron 1402790, Schneider MUR36014, Brun Holding Fire Fence
+  and GammaTroniques TICMeter pin 1/1 (raw values, as z2m).
+
 - **Energy meters report like z2m: 187 plugs, relays, dimmers and thermostats** (W6-T3b batch 1). Every definition
   z2m builds with `m.electricityMeter` or its reporting.ts meter helpers and that ZHAC decodes with the generic meter
   decoders now gets z2m's own configure: reporting of power / current / voltage / energy (and the extra readings

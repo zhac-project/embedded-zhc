@@ -129,7 +129,7 @@ static void test_shape() {
     assert(def_binds(def, 2, 0x0006));   // short_override onOff
     assert(def_binds(def, 1, 0x0001));   // battery
     assert(def_binds(def, 1, 0x0402));   // temperature
-    assert(def_binds(def, 1, 0x0702));   // metering
+    assert(def_binds(def, 0, 0x0702));   // metering: every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
 }
 
 // ── Dual relay: EP1 onOff -> state_main_switch, EP2 -> state_short_override. ─

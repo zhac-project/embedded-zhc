@@ -114,8 +114,9 @@ void check_metering_socket(const PreparedDefinition& def) {
     assert(def_exposes(def, "voltage"));
     assert(def_exposes(def, "energy"));
     assert(def_binds(def, 0x0006));   // genOnOff
-    assert(def_binds(def, 0x0702));   // seMetering
-    assert(def_binds(def, 0x0B04));   // haElectricalMeasurement
+    // z2m's configure binds no meter cluster here (electricityMeter without reporting; the pairs are saved).
+    assert(!def_binds(def, 0x0702));   // seMetering
+    assert(!def_binds(def, 0x0B04));   // haElectricalMeasurement
     // Single-gang: NO endpoint_map.
     assert(def.endpoint_map_count == 0);
 

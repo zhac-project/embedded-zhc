@@ -21,13 +21,17 @@
 // drConfigWaterTempMin. NOT ported (pre-existing): low_water_temp_protection
 // (0xFF01 attr 0x0076), so the 0x0076 read has no decoder yet.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_RM3500ZB[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_RM3500ZB{kMeterPinRows_RM3500ZB, sizeof(kMeterPinRows_RM3500ZB) / sizeof(kMeterPinRows_RM3500ZB[0])};
+constexpr FzConverter kFzMeteringPinned_RM3500ZB = ::zhc::generic::metering_fz(&kMeterPins_RM3500ZB);
 const FzConverter* const kFz_RM3500ZB[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_RM3500ZB,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzIasWaterLeakAlarm,
     &::zhc::sinope::kFzSinopeManu,
@@ -41,10 +45,17 @@ constexpr const char* kKeypadLockout[] = { "unlock", "lock" };
 
 constexpr ReportingSpec kReports_RM3500ZB[] = {
     {1, 0xFF01, 0x0002, 0x30, 1, 3600, 1, 0x119C},  // keypadLockout
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
 constexpr std::uint8_t kReadSinope_RM3500ZB[] = { 0x02, 0x00, 0x76, 0x00 };  // keypadLockout, drConfigWaterTempMin
 constexpr ConfigStep kSteps_RM3500ZB[] = {
     { ConfigStepOp::Read, 1, 0xFF01, 0x00, 0, kReadSinope_RM3500ZB, sizeof(kReadSinope_RM3500ZB), 0, 0x119C },
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
 };
 
 }  // namespace
@@ -58,14 +69,16 @@ constexpr Expose kAutoExposes[] = {
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, "Enables or disables the physical button",
      kKeypadLockout, sizeof(kKeypadLockout)/sizeof(kKeypadLockout[0])},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},  // genOnOff
-    {1, 0x0702},  // seMetering
     {1, 0x0402},  // msTemperatureMeasurement
     {1, 0x0500},  // ssIasZone
     {1, 0xFF01},  // manuSpecificSinope (z2m binds it for the keypadLockout report)
+    ZHC_METER_BIND,
 };
 
 extern const PreparedDefinition kDef_RM3500ZB{
@@ -79,6 +92,7 @@ extern const PreparedDefinition kDef_RM3500ZB{
     .to_zigbee=kTz_RM3500ZB, .to_zigbee_count=sizeof(kTz_RM3500ZB)/sizeof(kTz_RM3500ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
     .reports=kReports_RM3500ZB, .reports_count=sizeof(kReports_RM3500ZB)/sizeof(kReports_RM3500ZB[0]),
     .config_steps=kSteps_RM3500ZB, .config_steps_count=sizeof(kSteps_RM3500ZB)/sizeof(kSteps_RM3500ZB[0]),
 };

@@ -4,19 +4,35 @@
 // Telstra smart plug
 // z2m-source: sercomm.ts #SZ-ESW01-AU.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::sercomm {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SZ_ESW01_AU[] = { {0x0302, 1, 1000000, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SZ_ESW01_AU{kMeterPinRows_SZ_ESW01_AU, sizeof(kMeterPinRows_SZ_ESW01_AU) / sizeof(kMeterPinRows_SZ_ESW01_AU[0])};
+constexpr FzConverter kFzMeteringPinned_SZ_ESW01_AU = ::zhc::generic::metering_fz(&kMeterPins_SZ_ESW01_AU);
+constexpr FzConverter kFzElectricalPinned_SZ_ESW01_AU = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SZ_ESW01_AU);
 const FzConverter* const kFz_SZ_ESW01_AU[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_SZ_ESW01_AU,
+    &kFzElectricalPinned_SZ_ESW01_AU,
 };
 const TzConverter* const kTz_SZ_ESW01_AU[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_SZ_ESW01_AU[] = { "SZ-ESW01-AU" };
 
+constexpr ReportingSpec kMeterReports_Def_SZ_ESW01_AU[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_SZ_ESW01_AU[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -47,6 +63,10 @@ extern const PreparedDefinition kDef_SZ_ESW01_AU{
     .to_zigbee=kTz_SZ_ESW01_AU, .to_zigbee_count=sizeof(kTz_SZ_ESW01_AU)/sizeof(kTz_SZ_ESW01_AU[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_SZ_ESW01_AU,
+.reports_count=sizeof(kMeterReports_Def_SZ_ESW01_AU)/sizeof(kMeterReports_Def_SZ_ESW01_AU[0]),
+.config_steps=kMeterSteps_Def_SZ_ESW01_AU,
+.config_steps_count=sizeof(kMeterSteps_Def_SZ_ESW01_AU)/sizeof(kMeterSteps_Def_SZ_ESW01_AU[0]),
 };
 
 }  // namespace zhc::devices::sercomm

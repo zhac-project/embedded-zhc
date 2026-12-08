@@ -10,6 +10,7 @@
 // rmsCurrent, activePower); the per-phase set is listed in exposes for parity
 // but won't be pushed by the generic decoder until per-phase support lands.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::bacchus {
 namespace {
@@ -44,11 +45,31 @@ constexpr Expose kExp_Mercury_3ph_Counter[] = {
 };
 
 constexpr BindingSpec kBind_Mercury_3ph_Counter[] = {
-    { 2, 0x0702 },
-    { 2, 0x0B04 },
     { 2, 0x0402 },
+    ZHC_METER_BIND,
 };
 
+constexpr ReportingSpec kMeterReports_Def_Mercury_3ph_Counter[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 0, 30, 1),
+    ZHC_METER_REPORT(0x0B04, 0x090B, 0x29, 0, 30, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0A0B, 0x29, 0, 30, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 0, 30, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0908, 0x21, 0, 30, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0A08, 0x21, 0, 30, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 0, 30, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0905, 0x21, 0, 30, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0A05, 0x21, 0, 30, 1),
+    ZHC_METER_REPORT(0x0702, 0x0100, 0x25, 0, 30, 1),
+    ZHC_METER_REPORT(0x0702, 0x0102, 0x25, 0, 30, 1),
+    ZHC_METER_REPORT(0x0702, 0x0104, 0x25, 0, 30, 1),
+    ZHC_METER_REPORT(0x0702, 0x0106, 0x25, 0, 30, 1),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 0, 30, 1),
+};
+constexpr ConfigStep kMeterSteps_Def_Mercury_3ph_Counter[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_Mercury_3ph_Counter{
@@ -62,6 +83,11 @@ extern const PreparedDefinition kDef_Mercury_3ph_Counter{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_Mercury_3ph_Counter, .bindings_count=sizeof(kBind_Mercury_3ph_Counter)/sizeof(kBind_Mercury_3ph_Counter[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_Mercury_3ph_Counter,
+    .reports_count=sizeof(kMeterReports_Def_Mercury_3ph_Counter)/sizeof(kMeterReports_Def_Mercury_3ph_Counter[0]),
+    .config_steps=kMeterSteps_Def_Mercury_3ph_Counter,
+    .config_steps_count=sizeof(kMeterSteps_Def_Mercury_3ph_Counter)/sizeof(kMeterSteps_Def_Mercury_3ph_Counter[0]),
 };
 
 }  // namespace zhc::devices::bacchus

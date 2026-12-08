@@ -11,13 +11,18 @@
 //
 // z2m-source: lellki.ts #WK34-EU; lib/tuya.ts tuyaOnOff(electricalMeasurements).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::lellki {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_WK34_EU[] = { {0x0603, 1, 1000, 0}, {0x0302, 1, 100, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_WK34_EU{kMeterPinRows_WK34_EU, sizeof(kMeterPinRows_WK34_EU) / sizeof(kMeterPinRows_WK34_EU[0])};
+constexpr FzConverter kFzMeteringPinned_WK34_EU = ::zhc::generic::metering_fz(&kMeterPins_WK34_EU);
+constexpr FzConverter kFzElectricalPinned_WK34_EU = ::zhc::generic::electrical_measurement_fz(&kMeterPins_WK34_EU);
 const FzConverter* const kFz_WK34_EU[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_WK34_EU,
+    &kFzElectricalPinned_WK34_EU,
 };
 const TzConverter* const kTz_WK34_EU[] = {
     &::zhc::generic::kTzOnOff,
@@ -38,8 +43,6 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
 };
 // --- end block ---
 

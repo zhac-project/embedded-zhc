@@ -4,6 +4,7 @@
 // Power plug
 // z2m-source: develco.ts #SPLZB-131.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::develco {
 namespace {
@@ -17,6 +18,17 @@ const TzConverter* const kTz_SPLZB_131[] = {
 };
 constexpr const char* kModels_SPLZB_131[] = { "SPLZB-131" };
 
+constexpr ReportingSpec kMeterReports_Def_SPLZB_131[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
+};
+constexpr ConfigStep kMeterSteps_Def_SPLZB_131[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -32,8 +44,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -48,6 +59,11 @@ extern const PreparedDefinition kDef_SPLZB_131{
     .to_zigbee=kTz_SPLZB_131, .to_zigbee_count=sizeof(kTz_SPLZB_131)/sizeof(kTz_SPLZB_131[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SPLZB_131,
+.reports_count=sizeof(kMeterReports_Def_SPLZB_131)/sizeof(kMeterReports_Def_SPLZB_131[0]),
+.config_steps=kMeterSteps_Def_SPLZB_131,
+.config_steps_count=sizeof(kMeterSteps_Def_SPLZB_131)/sizeof(kMeterSteps_Def_SPLZB_131[0]),
 };
 
 }  // namespace zhc::devices::develco

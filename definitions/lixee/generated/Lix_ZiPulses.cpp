@@ -4,6 +4,7 @@
 // Lixee ZiPulses
 // z2m-source: lixee.ts #ZiPulses.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::lixee {
 namespace {
@@ -14,6 +15,9 @@ const FzConverter* const kFz_ZiPulses[] = {
 
 constexpr const char* kModels_ZiPulses[] = { "ZiPulses" };
 
+constexpr ConfigStep kMeterSteps_Def_ZiPulses[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -42,6 +46,8 @@ extern const PreparedDefinition kDef_ZiPulses{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.config_steps=kMeterSteps_Def_ZiPulses,
+.config_steps_count=sizeof(kMeterSteps_Def_ZiPulses)/sizeof(kMeterSteps_Def_ZiPulses[0]),
 };
 
 }  // namespace zhc::devices::lixee

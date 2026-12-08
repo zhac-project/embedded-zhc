@@ -4,6 +4,7 @@
 // Multi-functional device
 // z2m-source: custom_devices_diy.ts #ptvo.switch
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/custom_devices_diy/_shared.hpp"
 
 namespace zhc::devices::custom_devices_diy {
@@ -18,11 +19,15 @@ namespace {
 // are not exposed: which ones a unit has is in its config. ptvo_multistate_action gives
 // `single_l1` and the like. Not ported: the config-driven exposes, ptvo_switch_uart text,
 // trigger / interval, light brightness and colour, the description-named analog keys.
+constexpr ::zhc::generic::MeterPin kMeterPinRows_ptvo_switch[] = { {0x0203, 1, 1000, 0}, {0x0205, 1, 10, 0}, {0x0201, 1, 100, 0}, {0x0601, 1, 100, 0}, {0x0603, 1, 1000, 0}, {0x0605, 1, 1, 0}, {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_ptvo_switch{kMeterPinRows_ptvo_switch, sizeof(kMeterPinRows_ptvo_switch) / sizeof(kMeterPinRows_ptvo_switch[0])};
+constexpr FzConverter kFzMeteringPinned_ptvo_switch = ::zhc::generic::metering_fz(&kMeterPins_ptvo_switch);
+constexpr FzConverter kFzElectricalPinned_ptvo_switch = ::zhc::generic::electrical_measurement_fz(&kMeterPins_ptvo_switch);
 const FzConverter* const kFz_ptvo_switch[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_ptvo_switch,
+    &kFzElectricalPinned_ptvo_switch,
     &::zhc::generic::kFzIasZone,
     &::zhc::custom_devices_diy::kFzPtvoAnalogInput,
     &::zhc::custom_devices_diy::kFzPtvoMultistateAction,
@@ -66,8 +71,6 @@ constexpr Expose kExposes_ptvo_switch[] = {
 constexpr BindingSpec kBindings_ptvo_switch[] = {
     {1, 0x0006},
     {1, 0x0001},
-    {1, 0x0702},
-    {1, 0x0B04},
     {1, 0x0500},
 };
 
@@ -82,7 +85,7 @@ extern const PreparedDefinition kDef_ptvo_switch{
     .to_zigbee=kTz_ptvo_switch, .to_zigbee_count=sizeof(kTz_ptvo_switch)/sizeof(kTz_ptvo_switch[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ptvo_switch, .bindings_count=sizeof(kBindings_ptvo_switch)/sizeof(kBindings_ptvo_switch[0]),
-    .bindings_optional_count=sizeof(kBindings_ptvo_switch)/sizeof(kBindings_ptvo_switch[0]),   // all of them
+    .bindings_optional_count=3,   // all of them
     .endpoint_map=kEndpoints_ptvo_switch, .endpoint_map_count=sizeof(kEndpoints_ptvo_switch)/sizeof(kEndpoints_ptvo_switch[0]),
     .endpoint_skip_keys=kSkipKeys_ptvo_switch,
     .endpoint_skip_keys_count=sizeof(kSkipKeys_ptvo_switch)/sizeof(kSkipKeys_ptvo_switch[0]),

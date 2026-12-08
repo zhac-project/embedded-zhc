@@ -4,18 +4,25 @@
 // Telstra smart plug 2
 // z2m-source: sercomm.ts #SZ-ESW02.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::sercomm {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SZ_ESW02[] = { {0x0302, 1, 1000000, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SZ_ESW02{kMeterPinRows_SZ_ESW02, sizeof(kMeterPinRows_SZ_ESW02) / sizeof(kMeterPinRows_SZ_ESW02[0])};
+constexpr FzConverter kFzMeteringPinned_SZ_ESW02 = ::zhc::generic::metering_fz(&kMeterPins_SZ_ESW02);
 const FzConverter* const kFz_SZ_ESW02[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_SZ_ESW02,
 };
 const TzConverter* const kTz_SZ_ESW02[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_SZ_ESW02[] = { "SZ-ESW02" };
 
+constexpr ReportingSpec kMeterReports_Def_SZ_ESW02[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+};
 }  // namespace
 
 
@@ -43,6 +50,8 @@ extern const PreparedDefinition kDef_SZ_ESW02{
     .to_zigbee=kTz_SZ_ESW02, .to_zigbee_count=sizeof(kTz_SZ_ESW02)/sizeof(kTz_SZ_ESW02[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_SZ_ESW02,
+.reports_count=sizeof(kMeterReports_Def_SZ_ESW02)/sizeof(kMeterReports_Def_SZ_ESW02[0]),
 };
 
 }  // namespace zhc::devices::sercomm

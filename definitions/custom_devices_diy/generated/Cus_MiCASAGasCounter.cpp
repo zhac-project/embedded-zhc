@@ -4,6 +4,7 @@
 // Zigbee Gas counter
 // z2m-source: custom_devices_diy.ts #MiCASAGasCounter.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -21,6 +22,14 @@ const FzConverter* const kFz_MiCASAGasCounter[] = {
 
 constexpr const char* kModels_MiCASAGasCounter[] = { "MiCASAGasCounter" };
 
+constexpr ReportingSpec kMeterReports_Def_MiCASAGasCounter[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT(0x0702, 0x0200, 0x18, 10, 65000, 1),
+    ZHC_METER_REPORT(0x0702, 0x0204, 0x1F, 10, 65000, 1),
+};
+constexpr ConfigStep kMeterSteps_Def_MiCASAGasCounter[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -32,6 +41,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -46,6 +56,11 @@ extern const PreparedDefinition kDef_MiCASAGasCounter{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_MiCASAGasCounter,
+.reports_count=sizeof(kMeterReports_Def_MiCASAGasCounter)/sizeof(kMeterReports_Def_MiCASAGasCounter[0]),
+.config_steps=kMeterSteps_Def_MiCASAGasCounter,
+.config_steps_count=sizeof(kMeterSteps_Def_MiCASAGasCounter)/sizeof(kMeterSteps_Def_MiCASAGasCounter[0]),
 };
 
 }  // namespace zhc::devices::custom_devices_diy

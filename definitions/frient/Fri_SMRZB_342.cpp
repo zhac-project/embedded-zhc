@@ -10,13 +10,18 @@
 // kFzElectricalMeasurement read, so no per-device scaling is baked here.
 // Upstream sets powerOnBehavior:false, so no such expose.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::frient {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SMRZB_342[] = { {0x0605, 1, 1, 0}, {0x0603, 1, 1000, 0}, {0x0601, 1, 100, 0}, {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SMRZB_342{kMeterPinRows_SMRZB_342, sizeof(kMeterPinRows_SMRZB_342) / sizeof(kMeterPinRows_SMRZB_342[0])};
+constexpr FzConverter kFzMeteringPinned_SMRZB_342 = ::zhc::generic::metering_fz(&kMeterPins_SMRZB_342);
+constexpr FzConverter kFzElectricalPinned_SMRZB_342 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SMRZB_342);
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_SMRZB_342,
+    &kFzElectricalPinned_SMRZB_342,
     &::zhc::generic::kFzDeviceTemperature,
 };
 const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff };
@@ -33,9 +38,14 @@ constexpr Expose kExposes[] = {
 
 constexpr BindingSpec kBindings[] = {
     {2, 0x0006},
-    {2, 0x0702},
-    {2, 0x0B04},
     {2, 0x0002},
+    ZHC_METER_BIND,
+};
+constexpr ReportingSpec kMeterReports_Def_SMRZB_342[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 500),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
 }  // namespace
 
@@ -50,6 +60,9 @@ extern const PreparedDefinition kDef_SMRZB_342{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_SMRZB_342,
+    .reports_count=sizeof(kMeterReports_Def_SMRZB_342)/sizeof(kMeterReports_Def_SMRZB_342[0]),
 };
 
 }  // namespace zhc::devices::frient

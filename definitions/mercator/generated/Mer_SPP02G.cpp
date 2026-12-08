@@ -14,14 +14,19 @@
 //
 // z2m-source: mercator.ts #SPP02G.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
 
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SPP02G[] = { {0x0603, 1, 1000, 1}, {0x0302, 1, 100, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SPP02G{kMeterPinRows_SPP02G, sizeof(kMeterPinRows_SPP02G) / sizeof(kMeterPinRows_SPP02G[0])};
+constexpr FzConverter kFzMeteringPinned_SPP02G = ::zhc::generic::metering_fz(&kMeterPins_SPP02G);
+constexpr FzConverter kFzElectricalPinned_SPP02G = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SPP02G);
 const FzConverter* const kFz_SPP02G[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_SPP02G,
+    &kFzElectricalPinned_SPP02G,
 };
 const TzConverter* const kTz_SPP02G[] = {
     &::zhc::generic::kTzOnOff,
@@ -39,7 +44,8 @@ constexpr Expose kExposes_SPP02G[] = {
 
 constexpr BindingSpec kBindings_SPP02G[] = {
     { 1, 0x0006 }, { 2, 0x0006 },
-    { 1, 0x0702 }, { 1, 0x0B04 },  // metering+electrical only on EP1 per z2m configure()
+    {1, 0x0702},
+    {1, 0x0B04},
 };
 
 constexpr ::zhc::EndpointLabel kEndpoints_SPP02G[] = {
@@ -47,6 +53,11 @@ constexpr ::zhc::EndpointLabel kEndpoints_SPP02G[] = {
     { "right", 2 },
 };
 
+constexpr ReportingSpec kMeterReports_Def_SPP02G[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_SPP02G{
@@ -61,6 +72,8 @@ extern const PreparedDefinition kDef_SPP02G{
     .to_zigbee=kTz_SPP02G, .to_zigbee_count=sizeof(kTz_SPP02G)/sizeof(kTz_SPP02G[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SPP02G, .bindings_count=sizeof(kBindings_SPP02G)/sizeof(kBindings_SPP02G[0]),
+    .reports=kMeterReports_Def_SPP02G,
+    .reports_count=sizeof(kMeterReports_Def_SPP02G)/sizeof(kMeterReports_Def_SPP02G[0]),
     .endpoint_map       = kEndpoints_SPP02G,
     .endpoint_map_count = sizeof(kEndpoints_SPP02G)/sizeof(kEndpoints_SPP02G[0]),
 };

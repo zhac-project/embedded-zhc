@@ -4,14 +4,18 @@
 // Zigbee Adaptive phase smart dimmer
 // z2m-source: sinope.ts #DM2550ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_DM2550ZB[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_DM2550ZB{kMeterPinRows_DM2550ZB, sizeof(kMeterPinRows_DM2550ZB) / sizeof(kMeterPinRows_DM2550ZB[0])};
+constexpr FzConverter kFzMeteringPinned_DM2550ZB = ::zhc::generic::metering_fz(&kMeterPins_DM2550ZB);
 const FzConverter* const kFz_DM2550ZB[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_DM2550ZB,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_DM2550ZB[] = {
@@ -21,6 +25,17 @@ const TzConverter* const kTz_DM2550ZB[] = {
 };
 constexpr const char* kModels_DM2550ZB[] = { "DM2550ZB" };
 
+constexpr ReportingSpec kMeterReports_Def_DM2550ZB[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_DM2550ZB[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -31,12 +46,14 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -51,6 +68,11 @@ extern const PreparedDefinition kDef_DM2550ZB{
     .to_zigbee=kTz_DM2550ZB, .to_zigbee_count=sizeof(kTz_DM2550ZB)/sizeof(kTz_DM2550ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_DM2550ZB,
+.reports_count=sizeof(kMeterReports_Def_DM2550ZB)/sizeof(kMeterReports_Def_DM2550ZB[0]),
+.config_steps=kMeterSteps_Def_DM2550ZB,
+.config_steps_count=sizeof(kMeterSteps_Def_DM2550ZB)/sizeof(kMeterSteps_Def_DM2550ZB[0]),
 };
 
 }  // namespace zhc::devices::sinope

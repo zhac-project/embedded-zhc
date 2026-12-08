@@ -4,6 +4,7 @@
 // LK FUGA wiser wireless socket outlet
 // z2m-source: schneider.ts #545D6115.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
@@ -20,6 +21,13 @@ const TzConverter* const kTz_D545D6115[] = {
 };
 constexpr const char* kModels_D545D6115[] = { "LK/OUTLET/1" };
 
+constexpr ReportingSpec kMeterReports_Def_D545D6115[] = {
+    {6, 0x0702, 0x0000, 0x25, 60, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D545D6115[] = {
+    ZHC_METER_READ_EP(6, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(6, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -35,8 +43,8 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    {6, 0x0702},
+    {6, 0x0B04},
 };
 // --- end auto-generated block ---
 
@@ -51,6 +59,10 @@ extern const PreparedDefinition kDef_D545D6115{
     .to_zigbee=kTz_D545D6115, .to_zigbee_count=sizeof(kTz_D545D6115)/sizeof(kTz_D545D6115[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D545D6115,
+.reports_count=sizeof(kMeterReports_Def_D545D6115)/sizeof(kMeterReports_Def_D545D6115[0]),
+.config_steps=kMeterSteps_Def_D545D6115,
+.config_steps_count=sizeof(kMeterSteps_Def_D545D6115)/sizeof(kMeterSteps_Def_D545D6115[0]),
 };
 
 }  // namespace zhc::devices::schneider

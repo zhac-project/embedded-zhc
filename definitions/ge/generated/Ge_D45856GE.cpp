@@ -4,18 +4,26 @@
 // In-wall smart switch
 // z2m-source: ge.ts #45856GE.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::ge {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_D45856GE[] = { {0x0302, 1, 10000, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_D45856GE{kMeterPinRows_D45856GE, sizeof(kMeterPinRows_D45856GE) / sizeof(kMeterPinRows_D45856GE[0])};
+constexpr FzConverter kFzMeteringPinned_D45856GE = ::zhc::generic::metering_fz(&kMeterPins_D45856GE);
 const FzConverter* const kFz_D45856GE[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_D45856GE,
 };
 const TzConverter* const kTz_D45856GE[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_D45856GE[] = { "45856" };
 
+constexpr ReportingSpec kMeterReports_Def_D45856GE[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+};
 }  // namespace
 
 
@@ -43,6 +51,8 @@ extern const PreparedDefinition kDef_D45856GE{
     .to_zigbee=kTz_D45856GE, .to_zigbee_count=sizeof(kTz_D45856GE)/sizeof(kTz_D45856GE[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D45856GE,
+.reports_count=sizeof(kMeterReports_Def_D45856GE)/sizeof(kMeterReports_Def_D45856GE[0]),
 };
 
 }  // namespace zhc::devices::ge

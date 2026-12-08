@@ -4,18 +4,27 @@
 // Wireless socket with metering
 // z2m-source: bitron.ts #AV2010/25.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_AV2010_25[] = { {0x0302, 1, 10000, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_AV2010_25{kMeterPinRows_AV2010_25, sizeof(kMeterPinRows_AV2010_25) / sizeof(kMeterPinRows_AV2010_25[0])};
+constexpr FzConverter kFzMeteringPinned_AV2010_25 = ::zhc::generic::metering_fz(&kMeterPins_AV2010_25);
 const FzConverter* const kFz_AV2010_25[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_AV2010_25,
 };
 const TzConverter* const kTz_AV2010_25[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_AV2010_25[] = { "AV2010/25", "902010/25" };
 
+constexpr ReportingSpec kMeterReports_Def_AV2010_25[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+    {1, 0x0702, 0x0001, 0x25, 5, 3600, 257, 0},
+};
 }  // namespace
 
 
@@ -43,6 +52,8 @@ extern const PreparedDefinition kDef_AV2010_25{
     .to_zigbee=kTz_AV2010_25, .to_zigbee_count=sizeof(kTz_AV2010_25)/sizeof(kTz_AV2010_25[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_AV2010_25,
+.reports_count=sizeof(kMeterReports_Def_AV2010_25)/sizeof(kMeterReports_Def_AV2010_25[0]),
 };
 
 }  // namespace zhc::devices::bitron

@@ -4,16 +4,24 @@
 // Electricity meter interface 2 LED
 // z2m-source: frient.ts #EMIZB-141.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::frient {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_EMIZB_141[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_EMIZB_141{kMeterPinRows_EMIZB_141, sizeof(kMeterPinRows_EMIZB_141) / sizeof(kMeterPinRows_EMIZB_141[0])};
+constexpr FzConverter kFzMeteringPinned_EMIZB_141 = ::zhc::generic::metering_fz(&kMeterPins_EMIZB_141);
 const FzConverter* const kFz_EMIZB_141[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_EMIZB_141,
 };
 
 constexpr const char* kModels_EMIZB_141[] = { "EMIZB-141" };
 
+constexpr ReportingSpec kMeterReports_Def_EMIZB_141[] = {
+    ZHC_METER_REPORT(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
 }  // namespace
 
 
@@ -27,7 +35,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
-    {1, 0x0702},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -42,6 +50,9 @@ extern const PreparedDefinition kDef_EMIZB_141{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_EMIZB_141,
+.reports_count=sizeof(kMeterReports_Def_EMIZB_141)/sizeof(kMeterReports_Def_EMIZB_141[0]),
 };
 
 }  // namespace zhc::devices::frient

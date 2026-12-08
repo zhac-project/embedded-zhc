@@ -11,14 +11,19 @@
 //
 // z2m-source: mercator.ts #SPPUSB02.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
 
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SPPUSB02[] = { {0x0603, 1, 1000, 1}, {0x0302, 1, 100, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SPPUSB02{kMeterPinRows_SPPUSB02, sizeof(kMeterPinRows_SPPUSB02) / sizeof(kMeterPinRows_SPPUSB02[0])};
+constexpr FzConverter kFzMeteringPinned_SPPUSB02 = ::zhc::generic::metering_fz(&kMeterPins_SPPUSB02);
+constexpr FzConverter kFzElectricalPinned_SPPUSB02 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SPPUSB02);
 const FzConverter* const kFz_SPPUSB02[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_SPPUSB02,
+    &kFzElectricalPinned_SPPUSB02,
 };
 const TzConverter* const kTz_SPPUSB02[] = {
     &::zhc::generic::kTzOnOff,
@@ -36,7 +41,8 @@ constexpr Expose kExposes_SPPUSB02[] = {
 
 constexpr BindingSpec kBindings_SPPUSB02[] = {
     { 1, 0x0006 }, { 2, 0x0006 },
-    { 1, 0x0702 }, { 1, 0x0B04 },
+    {1, 0x0702},
+    {1, 0x0B04},
 };
 
 constexpr ::zhc::EndpointLabel kEndpoints_SPPUSB02[] = {
@@ -44,6 +50,11 @@ constexpr ::zhc::EndpointLabel kEndpoints_SPPUSB02[] = {
     { "right", 2 },
 };
 
+constexpr ReportingSpec kMeterReports_Def_SPPUSB02[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_SPPUSB02{
@@ -58,6 +69,8 @@ extern const PreparedDefinition kDef_SPPUSB02{
     .to_zigbee=kTz_SPPUSB02, .to_zigbee_count=sizeof(kTz_SPPUSB02)/sizeof(kTz_SPPUSB02[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SPPUSB02, .bindings_count=sizeof(kBindings_SPPUSB02)/sizeof(kBindings_SPPUSB02[0]),
+    .reports=kMeterReports_Def_SPPUSB02,
+    .reports_count=sizeof(kMeterReports_Def_SPPUSB02)/sizeof(kMeterReports_Def_SPPUSB02[0]),
     .endpoint_map       = kEndpoints_SPPUSB02,
     .endpoint_map_count = sizeof(kEndpoints_SPPUSB02)/sizeof(kEndpoints_SPPUSB02[0]),
 };

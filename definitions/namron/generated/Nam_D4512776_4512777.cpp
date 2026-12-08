@@ -4,12 +4,17 @@
 // Zigbee thermostat for panel heater PRO (white 4512776 / black 4512777)
 // z2m-source: namron.ts #4512776/4512777.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::namron {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_D4512776_4512777[] = { {0x0302, 1, 10, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_D4512776_4512777{kMeterPinRows_D4512776_4512777, sizeof(kMeterPinRows_D4512776_4512777) / sizeof(kMeterPinRows_D4512776_4512777[0])};
+constexpr FzConverter kFzMeteringPinned_D4512776_4512777 = ::zhc::generic::metering_fz(&kMeterPins_D4512776_4512777);
+constexpr FzConverter kFzElectricalPinned_D4512776_4512777 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_D4512776_4512777);
 const FzConverter* const kFz_D4512776_4512777[] = {
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_D4512776_4512777,
+    &kFzElectricalPinned_D4512776_4512777,
     &::zhc::generic::kFzThermostat,
 };
 const TzConverter* const kTz_D4512776_4512777[] = {
@@ -32,9 +37,9 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
+    {1, 0x0201},
     {1, 0x0702},
     {1, 0x0B04},
-    {1, 0x0201},
 };
 // --- end auto-generated block ---
 

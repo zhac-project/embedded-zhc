@@ -14,18 +14,25 @@
 // endpoint_map). Metering stays 0x0702-only — z2m uses fz.metering, NOT
 // fz.electrical_measurement, so there is no 0x0B04 channel to add.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::edp {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_PLUG_EDP_RE_DY[] = { {0x0302, 1, 1000, 85} };
+constexpr ::zhc::generic::MeterPins kMeterPins_PLUG_EDP_RE_DY{kMeterPinRows_PLUG_EDP_RE_DY, sizeof(kMeterPinRows_PLUG_EDP_RE_DY) / sizeof(kMeterPinRows_PLUG_EDP_RE_DY[0])};
+constexpr FzConverter kFzMeteringPinned_PLUG_EDP_RE_DY = ::zhc::generic::metering_fz(&kMeterPins_PLUG_EDP_RE_DY);
 const FzConverter* const kFz_PLUG_EDP_RE_DY[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_PLUG_EDP_RE_DY,
 };
 const TzConverter* const kTz_PLUG_EDP_RE_DY[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_PLUG_EDP_RE_DY[] = { "ZB-SmartPlug-1.0.0", "ZB-SmartPlugIR-1.0.0" };
 
+constexpr ReportingSpec kMeterReports_Def_PLUG_EDP_RE_DY[] = {
+    {85, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+};
 }  // namespace
 
 
@@ -38,7 +45,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {85, 0x0006},  // genOnOff   — re:dy relay endpoint (z2m getEndpoint(85))
-    {85, 0x0702},  // seMetering — re:dy relay endpoint (z2m getEndpoint(85))
+    {85, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -53,6 +60,8 @@ extern const PreparedDefinition kDef_PLUG_EDP_RE_DY{
     .to_zigbee=kTz_PLUG_EDP_RE_DY, .to_zigbee_count=sizeof(kTz_PLUG_EDP_RE_DY)/sizeof(kTz_PLUG_EDP_RE_DY[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_PLUG_EDP_RE_DY,
+.reports_count=sizeof(kMeterReports_Def_PLUG_EDP_RE_DY)/sizeof(kMeterReports_Def_PLUG_EDP_RE_DY[0]),
 };
 
 }  // namespace zhc::devices::edp

@@ -7,14 +7,18 @@
 // decoder (z2m `supportsButtonTaps: true`): manuSpec raw frame on
 // endpoint 2 → action `<button>_<click>`.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/inovelli/_shared.hpp"
 
 namespace zhc::devices::inovelli {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_VZM30_SN[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_VZM30_SN{kMeterPinRows_VZM30_SN, sizeof(kMeterPinRows_VZM30_SN) / sizeof(kMeterPinRows_VZM30_SN[0])};
+constexpr FzConverter kFzMeteringPinned_VZM30_SN = ::zhc::generic::metering_fz(&kMeterPins_VZM30_SN);
 const FzConverter* const kFz_VZM30_SN[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_VZM30_SN,
     &kFzInovelliSceneAction,  // z2m supportsButtonTaps → action <button>_<click>
 };
 const TzConverter* const kTz_VZM30_SN[] = {
@@ -38,6 +42,17 @@ const TzConverter* const kTz_VZM30_SN[] = {
 };
 constexpr const char* kModels_VZM30_SN[] = { "VZM30-SN" };
 
+constexpr ReportingSpec kMeterReports_Def_VZM30_SN[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_VZM30_SN[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -63,13 +78,15 @@ constexpr Expose kAutoExposes[] = {
     {"defaultLevelRemote",      ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"stateAfterPowerRestored", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"outputMode",              ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
     {1, 0xFC31},  // manuSpecificInovelli — for parameter writes/reports.
+    ZHC_METER_BIND,
 };
 
 extern const PreparedDefinition kDef_VZM30_SN{
@@ -83,6 +100,11 @@ extern const PreparedDefinition kDef_VZM30_SN{
     .to_zigbee=kTz_VZM30_SN, .to_zigbee_count=sizeof(kTz_VZM30_SN)/sizeof(kTz_VZM30_SN[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_VZM30_SN,
+.reports_count=sizeof(kMeterReports_Def_VZM30_SN)/sizeof(kMeterReports_Def_VZM30_SN[0]),
+.config_steps=kMeterSteps_Def_VZM30_SN,
+.config_steps_count=sizeof(kMeterSteps_Def_VZM30_SN)/sizeof(kMeterSteps_Def_VZM30_SN[0]),
 };
 
 }  // namespace zhc::devices::inovelli

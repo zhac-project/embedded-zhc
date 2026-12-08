@@ -20,15 +20,20 @@
 //
 // z2m-source: owon.ts #SLC611.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::owon {
 namespace {
 
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SLC611[] = { {0x0603, 1, 1000, 0}, {0x0601, 1, 10, 0}, {0x0302, 1, 1, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SLC611{kMeterPinRows_SLC611, sizeof(kMeterPinRows_SLC611) / sizeof(kMeterPinRows_SLC611[0])};
+constexpr FzConverter kFzMeteringPinned_SLC611 = ::zhc::generic::metering_fz(&kMeterPins_SLC611);
+constexpr FzConverter kFzElectricalPinned_SLC611 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SLC611);
 const FzConverter* const kFz_SLC611[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_SLC611,
+    &kFzElectricalPinned_SLC611,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SLC611[] = {
@@ -50,10 +55,19 @@ constexpr Expose kExposes_SLC611[] = {
 
 constexpr BindingSpec kBindings_SLC611[] = {
     {1, 0x0006},   // genOnOff
-    {1, 0x0702},   // seMetering — power + energy
-    {1, 0x0B04},   // haElectricalMeasurement — voltage, current, power factor
+    ZHC_METER_BIND,
 };
 
+constexpr ReportingSpec kMeterReports_Def_SLC611[] = {
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0510, 0x28, 10, 65000, 10),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0702, 0x0400, 0x2A, 10, 65000, 0),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 0),
+};
+constexpr ConfigStep kMeterSteps_Def_SLC611[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_SLC611{
@@ -68,6 +82,11 @@ extern const PreparedDefinition kDef_SLC611{
     .to_zigbee=kTz_SLC611, .to_zigbee_count=sizeof(kTz_SLC611)/sizeof(kTz_SLC611[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SLC611, .bindings_count=sizeof(kBindings_SLC611)/sizeof(kBindings_SLC611[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_SLC611,
+    .reports_count=sizeof(kMeterReports_Def_SLC611)/sizeof(kMeterReports_Def_SLC611[0]),
+    .config_steps=kMeterSteps_Def_SLC611,
+    .config_steps_count=sizeof(kMeterSteps_Def_SLC611)/sizeof(kMeterSteps_Def_SLC611[0]),
     .power_source_override = 0x01,   // ZCL Basic 0x0007 = Mains (single phase)
 };
 

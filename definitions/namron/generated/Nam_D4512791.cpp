@@ -4,14 +4,19 @@
 // Namron Simplify Zigbee dimmer (1/2-polet / Zigbee / BT)
 // z2m-source: namron.ts #4512791.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::namron {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_D4512791[] = { {0x0605, 1, 10, 0}, {0x0603, 1, 100, 0}, {0x0601, 1, 10, 0}, {0x0302, 1, 100, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_D4512791{kMeterPinRows_D4512791, sizeof(kMeterPinRows_D4512791) / sizeof(kMeterPinRows_D4512791[0])};
+constexpr FzConverter kFzMeteringPinned_D4512791 = ::zhc::generic::metering_fz(&kMeterPins_D4512791);
+constexpr FzConverter kFzElectricalPinned_D4512791 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_D4512791);
 const FzConverter* const kFz_D4512791[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_D4512791,
+    &kFzElectricalPinned_D4512791,
 };
 const TzConverter* const kTz_D4512791[] = {
     &::zhc::generic::kTzOnOff,
@@ -19,6 +24,12 @@ const TzConverter* const kTz_D4512791[] = {
 };
 constexpr const char* kModels_D4512791[] = { "4512791" };
 
+constexpr ReportingSpec kMeterReports_Def_D4512791[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 10),
+};
 }  // namespace
 
 
@@ -35,8 +46,7 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -51,6 +61,9 @@ extern const PreparedDefinition kDef_D4512791{
     .to_zigbee=kTz_D4512791, .to_zigbee_count=sizeof(kTz_D4512791)/sizeof(kTz_D4512791[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_D4512791,
+.reports_count=sizeof(kMeterReports_Def_D4512791)/sizeof(kMeterReports_Def_D4512791[0]),
 };
 
 }  // namespace zhc::devices::namron

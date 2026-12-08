@@ -4,6 +4,7 @@
 // Smart cable
 // z2m-source: develco.ts #SMRZB-143.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::develco {
@@ -20,6 +21,17 @@ const TzConverter* const kTz_SMRZB_143[] = {
 };
 constexpr const char* kModels_SMRZB_143[] = { "SMRZB-143" };
 
+constexpr ReportingSpec kMeterReports_Def_SMRZB_143[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
+};
+constexpr ConfigStep kMeterSteps_Def_SMRZB_143[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -36,8 +48,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -52,6 +63,11 @@ extern const PreparedDefinition kDef_SMRZB_143{
     .to_zigbee=kTz_SMRZB_143, .to_zigbee_count=sizeof(kTz_SMRZB_143)/sizeof(kTz_SMRZB_143[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SMRZB_143,
+.reports_count=sizeof(kMeterReports_Def_SMRZB_143)/sizeof(kMeterReports_Def_SMRZB_143[0]),
+.config_steps=kMeterSteps_Def_SMRZB_143,
+.config_steps_count=sizeof(kMeterSteps_Def_SMRZB_143)/sizeof(kMeterSteps_Def_SMRZB_143[0]),
 };
 
 }  // namespace zhc::devices::develco

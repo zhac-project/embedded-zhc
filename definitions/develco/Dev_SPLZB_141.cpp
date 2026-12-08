@@ -8,6 +8,7 @@
 // Power plug
 // z2m-source: develco.ts #SPLZB-141.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::develco {
 namespace {
@@ -21,6 +22,13 @@ const TzConverter* const kTz_SPLZB_141[] = {
 };
 constexpr const char* kModels_SPLZB_141[] = { "SPLZB-141" };
 
+constexpr ConfigStep kMeterSteps_DefDevelco_SPLZB_141[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -36,15 +44,12 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {2, 0x0006},
-    {2, 0x0702},
-    {2, 0x0B04},
+    ZHC_METER_BIND,
 };
 constexpr ReportingSpec kReports[] = {
     {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},     // onOff
-    {2, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},     // activePower
-    {2, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},     // rmsCurrent
-    {2, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},     // rmsVoltage
-    {2, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},   // currentSummDelivered
+    ZHC_METER_REPORTS_DEFAULT,
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
 };
 // --- end auto-generated block ---
 
@@ -59,7 +64,10 @@ extern const PreparedDefinition kDefDevelco_SPLZB_141{
     .to_zigbee=kTz_SPLZB_141, .to_zigbee_count=sizeof(kTz_SPLZB_141)/sizeof(kTz_SPLZB_141[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=kMeterSteps_DefDevelco_SPLZB_141,
+    .config_steps_count=sizeof(kMeterSteps_DefDevelco_SPLZB_141)/sizeof(kMeterSteps_DefDevelco_SPLZB_141[0]),
 };
 
 }  // namespace zhc::devices::develco

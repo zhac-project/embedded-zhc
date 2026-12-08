@@ -4,18 +4,36 @@
 // SiHAS 3phase energy monitor
 // z2m-source: shinasystem.ts #PMM-300Z3.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/shinasystem/_shared.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_PMM_300Z3[] = { {0x0401, 1, 10, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_PMM_300Z3{kMeterPinRows_PMM_300Z3, sizeof(kMeterPinRows_PMM_300Z3) / sizeof(kMeterPinRows_PMM_300Z3[0])};
+constexpr FzConverter kFzMeteringPinned_PMM_300Z3 = ::zhc::generic::metering_fz(&kMeterPins_PMM_300Z3);
+constexpr FzConverter kFzElectricalPinned_PMM_300Z3 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_PMM_300Z3);
 const FzConverter* const kFz_PMM_300Z3[] = {
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_PMM_300Z3,
+    &kFzElectricalPinned_PMM_300Z3,
     &::zhc::generic::kFzTemperature,
 };
 
 constexpr const char* kModels_PMM_300Z3[] = { "PMM-300Z3" };
 
+constexpr ReportingSpec kMeterReports_Def_PMM_300Z3[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0300, 0x21, 10, 65000, 10),
+    ZHC_METER_REPORT(0x0B04, 0x0510, 0x28, 10, 65000, 10),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_PMM_300Z3[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -32,9 +50,8 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
-    {1, 0x0B04},
     {1, 0x0402},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -49,6 +66,11 @@ extern const PreparedDefinition kDef_PMM_300Z3{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_PMM_300Z3,
+.reports_count=sizeof(kMeterReports_Def_PMM_300Z3)/sizeof(kMeterReports_Def_PMM_300Z3[0]),
+.config_steps=kMeterSteps_Def_PMM_300Z3,
+.config_steps_count=sizeof(kMeterSteps_Def_PMM_300Z3)/sizeof(kMeterSteps_Def_PMM_300Z3[0]),
 };
 
 }  // namespace zhc::devices::shinasystem

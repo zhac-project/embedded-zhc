@@ -4,6 +4,7 @@
 // Zigbee smart socket with power meter
 // z2m-source: schneider.ts #EKO09738.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
@@ -20,6 +21,10 @@ const TzConverter* const kTz_EKO09738[] = {
 };
 constexpr const char* kModels_EKO09738[] = { "SOCKET/OUTLET/2" };
 
+constexpr ConfigStep kMeterSteps_Def_EKO09738[] = {
+    ZHC_METER_READ_EP(6, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(6, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -35,8 +40,8 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    {6, 0x0702},
+    {6, 0x0B04},
 };
 // --- end auto-generated block ---
 
@@ -55,6 +60,8 @@ extern const PreparedDefinition kDef_EKO09738{
     .to_zigbee=kTz_EKO09738, .to_zigbee_count=sizeof(kTz_EKO09738)/sizeof(kTz_EKO09738[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.config_steps=kMeterSteps_Def_EKO09738,
+.config_steps_count=sizeof(kMeterSteps_Def_EKO09738)/sizeof(kMeterSteps_Def_EKO09738[0]),
 };
 
 }  // namespace zhc::devices::schneider

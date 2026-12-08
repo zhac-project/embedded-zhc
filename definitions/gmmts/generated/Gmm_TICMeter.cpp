@@ -19,15 +19,20 @@
 //     elec_mode / producer / translation user options).
 //   * fz.meter_identification (cluster 0x0B01) — no shared converter.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::gmmts {
 namespace {
 
 constexpr const char* kModels_TICMeter[] = { "TICMeter" };
 
+constexpr ::zhc::generic::MeterPin kMeterPinRows_TICMeter[] = { {0x0603, 1, 1, 1}, {0x0302, 1, 1, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_TICMeter{kMeterPinRows_TICMeter, sizeof(kMeterPinRows_TICMeter) / sizeof(kMeterPinRows_TICMeter[0])};
+constexpr FzConverter kFzMeteringPinned_TICMeter = ::zhc::generic::metering_fz(&kMeterPins_TICMeter);
+constexpr FzConverter kFzElectricalPinned_TICMeter = ::zhc::generic::electrical_measurement_fz(&kMeterPins_TICMeter);
 const FzConverter* const kFz_TICMeter[] = {
-    &::zhc::generic::kFzMetering,              // seMetering 0x0702 — covers ~19 attrs
-    &::zhc::generic::kFzElectricalMeasurement, // haElectricalMeasurement 0x0B04 — covers ~31 attrs
+    &kFzMeteringPinned_TICMeter,              // seMetering 0x0702 — covers ~19 attrs
+    &kFzElectricalPinned_TICMeter, // haElectricalMeasurement 0x0B04 — covers ~31 attrs
 };
 
 // to_zigbee left empty: every writeable attribute lives in the custom
@@ -46,12 +51,16 @@ constexpr Expose kExp_TICMeter[] = {
 
 // z2m configure() (line 2330) binds these four clusters to coordinator.
 constexpr BindingSpec kBind_TICMeter[] = {
-    { 1, 0x0702 },  // seMetering
-    { 1, 0x0B04 },  // haElectricalMeasurement
     { 1, 0x0B01 },  // seMeterIdentification
     { 1, 0xFF42 },  // manuSpecificGmmts (custom)
+    {1, 0x0702},
+    {1, 0x0B04},
 };
 
+constexpr ReportingSpec kMeterReports_Def_TICMeter[] = {
+    {1, 0x0702, 0x0000, 0x25, 10, 600, 1, 0},
+    {1, 0x0B04, 0x050F, 0x21, 10, 600, 1, 0},
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_TICMeter{
@@ -70,6 +79,8 @@ extern const PreparedDefinition kDef_TICMeter{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_TICMeter,
     .bindings_count=sizeof(kBind_TICMeter)/sizeof(kBind_TICMeter[0]),
+    .reports=kMeterReports_Def_TICMeter,
+    .reports_count=sizeof(kMeterReports_Def_TICMeter)/sizeof(kMeterReports_Def_TICMeter[0]),
 };
 
 }  // namespace zhc::devices::gmmts

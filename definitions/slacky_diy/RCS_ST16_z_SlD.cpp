@@ -23,15 +23,20 @@
 // generic electrical/metering readers honour the device-reported divisor
 // attributes, matching the sibling plug — verify scaling on hardware.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
 
+constexpr ::zhc::generic::MeterPin kMeterPinRows_RCS_ST16_z_SlD[] = { {0x0605, 1, 1, 0}, {0x0603, 1, 100, 0}, {0x0601, 1, 100, 0}, {0x0302, 1, 1000000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_RCS_ST16_z_SlD{kMeterPinRows_RCS_ST16_z_SlD, sizeof(kMeterPinRows_RCS_ST16_z_SlD) / sizeof(kMeterPinRows_RCS_ST16_z_SlD[0])};
+constexpr FzConverter kFzMeteringPinned_RCS_ST16_z_SlD = ::zhc::generic::metering_fz(&kMeterPins_RCS_ST16_z_SlD);
+constexpr FzConverter kFzElectricalPinned_RCS_ST16_z_SlD = ::zhc::generic::electrical_measurement_fz(&kMeterPins_RCS_ST16_z_SlD);
 const FzConverter* const kFz_RCS_ST16_z_SlD[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_RCS_ST16_z_SlD,
+    &kFzElectricalPinned_RCS_ST16_z_SlD,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_RCS_ST16_z_SlD[] = {
@@ -51,10 +56,15 @@ constexpr Expose kExposes_RCS_ST16_z_SlD[] = {
 
 constexpr BindingSpec kBindings_RCS_ST16_z_SlD[] = {
     {1, 0x0006},   // genOnOff
-    {1, 0x0702},   // seMetering
-    {1, 0x0B04},   // haElectricalMeasurement
+    ZHC_METER_BIND,
 };
 
+constexpr ReportingSpec kMeterReports_Def_RCS_ST16_z_SlD[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 500),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100000),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_RCS_ST16_z_SlD{
@@ -68,6 +78,9 @@ extern const PreparedDefinition kDef_RCS_ST16_z_SlD{
     .to_zigbee=kTz_RCS_ST16_z_SlD, .to_zigbee_count=sizeof(kTz_RCS_ST16_z_SlD)/sizeof(kTz_RCS_ST16_z_SlD[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_RCS_ST16_z_SlD, .bindings_count=sizeof(kBindings_RCS_ST16_z_SlD)/sizeof(kBindings_RCS_ST16_z_SlD[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_RCS_ST16_z_SlD,
+    .reports_count=sizeof(kMeterReports_Def_RCS_ST16_z_SlD)/sizeof(kMeterReports_Def_RCS_ST16_z_SlD[0]),
 };
 
 }  // namespace zhc::devices::slacky_diy

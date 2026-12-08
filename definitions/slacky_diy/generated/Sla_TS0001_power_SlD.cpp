@@ -4,14 +4,19 @@
 // Switch with power monitoring
 // z2m-source: slacky_diy.ts #TS0001_power-SlD.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_TS0001_power_SlD[] = { {0x0605, 1, 1, 0}, {0x0603, 1, 100, 0}, {0x0401, 1, 100, 0}, {0x0601, 1, 100, 0}, {0x0302, 1, 100, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_TS0001_power_SlD{kMeterPinRows_TS0001_power_SlD, sizeof(kMeterPinRows_TS0001_power_SlD) / sizeof(kMeterPinRows_TS0001_power_SlD[0])};
+constexpr FzConverter kFzMeteringPinned_TS0001_power_SlD = ::zhc::generic::metering_fz(&kMeterPins_TS0001_power_SlD);
+constexpr FzConverter kFzElectricalPinned_TS0001_power_SlD = ::zhc::generic::electrical_measurement_fz(&kMeterPins_TS0001_power_SlD);
 const FzConverter* const kFz_TS0001_power_SlD[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_TS0001_power_SlD,
+    &kFzElectricalPinned_TS0001_power_SlD,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_TS0001_power_SlD[] = {
@@ -20,6 +25,13 @@ const TzConverter* const kTz_TS0001_power_SlD[] = {
 };
 constexpr const char* kModels_TS0001_power_SlD[] = { "TS0001_power-SlD" };
 
+constexpr ReportingSpec kMeterReports_Def_TS0001_power_SlD[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0B04, 0x0300, 0x21, 10, 65000, 100),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 500),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 10),
+};
 }  // namespace
 
 
@@ -38,8 +50,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -54,6 +65,9 @@ extern const PreparedDefinition kDef_TS0001_power_SlD{
     .to_zigbee=kTz_TS0001_power_SlD, .to_zigbee_count=sizeof(kTz_TS0001_power_SlD)/sizeof(kTz_TS0001_power_SlD[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_TS0001_power_SlD,
+.reports_count=sizeof(kMeterReports_Def_TS0001_power_SlD)/sizeof(kMeterReports_Def_TS0001_power_SlD[0]),
 };
 
 }  // namespace zhc::devices::slacky_diy

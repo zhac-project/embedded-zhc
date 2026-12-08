@@ -23,6 +23,7 @@
 // configures them (reporting 10 s .. 1 h, change 10; v26.133.0 had
 // reporting: false), so both endpoints are bound and reported here too.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -33,8 +34,11 @@ constexpr FzConverter kFzRegulator = ::zhc::generic::zcl_attr_fz("schneiderCycle
 constexpr ::zhc::generic::ZclWriteSpec kRegulatorSpec{ "regulator_level", 0x0000, 0x20, kSchneiderManu, nullptr, 0 };
 constexpr TzConverter kTzRegulator = ::zhc::generic::zcl_write_tz("schneiderCycleTime", 0xFF16, &kRegulatorSpec);
 
+constexpr ::zhc::generic::MeterPin kMeterPinRows_EKO07259[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_EKO07259{kMeterPinRows_EKO07259, sizeof(kMeterPinRows_EKO07259) / sizeof(kMeterPinRows_EKO07259[0])};
+constexpr FzConverter kFzMeteringPinned_EKO07259 = ::zhc::generic::metering_fz(&kMeterPins_EKO07259);
 const FzConverter* const kFz_EKO07259[] = {
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_EKO07259,
     &::zhc::generic::kFzThermostat,
     &kFzRegulator,
     &::zhc::generic::kFzTemperature,
@@ -47,6 +51,9 @@ constexpr const char* kModels_EKO07259[] = { "EKO07259" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_EKO07259[] = { {"ambient", 2}, {"floor", 3} };
 
+constexpr ConfigStep kMeterSteps_Def_EKO07259[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -66,15 +73,17 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
     {1, 0x0201},
     {2, 0x0402},
     {3, 0x0402},
+    {0, 0x0702},
 };
 
 constexpr ReportingSpec kReports[] = {
     {2, 0x0402, 0x0000, 0x29, 10, 3600, 10, 0},
     {3, 0x0402, 0x0000, 0x29, 10, 3600, 10, 0},
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
 
 extern const PreparedDefinition kDef_EKO07259{
@@ -88,7 +97,10 @@ extern const PreparedDefinition kDef_EKO07259{
     .to_zigbee=kTz_EKO07259, .to_zigbee_count=sizeof(kTz_EKO07259)/sizeof(kTz_EKO07259[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=kMeterSteps_Def_EKO07259,
+    .config_steps_count=sizeof(kMeterSteps_Def_EKO07259)/sizeof(kMeterSteps_Def_EKO07259[0]),
     .endpoint_map       = kEndpoints_EKO07259,
     .endpoint_map_count = sizeof(kEndpoints_EKO07259)/sizeof(kEndpoints_EKO07259[0]),
 };

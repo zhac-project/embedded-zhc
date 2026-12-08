@@ -4,6 +4,7 @@
 // Water Meter
 // z2m-source: slacky_diy.ts #Watermeter_TLSR8258.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -17,6 +18,10 @@ constexpr const char* kModels_Watermeter_TLSR8258[] = { "Watermeter_TLSR8258" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_Watermeter_TLSR8258[] = { {"1", 1}, {"2", 2} };
 
+constexpr ReportingSpec kMeterReports_Def_Watermeter_TLSR8258[] = {
+    {1, 0x0702, 0x0000, 0x25, 0, 300, 0, 0},
+    {2, 0x0702, 0x0000, 0x25, 0, 300, 0, 0},
+};
 }  // namespace
 
 
@@ -53,6 +58,8 @@ extern const PreparedDefinition kDef_Watermeter_TLSR8258{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_Watermeter_TLSR8258,
+.reports_count=sizeof(kMeterReports_Def_Watermeter_TLSR8258)/sizeof(kMeterReports_Def_Watermeter_TLSR8258[0]),
     .endpoint_map       = kEndpoints_Watermeter_TLSR8258,
     .endpoint_map_count = sizeof(kEndpoints_Watermeter_TLSR8258)/sizeof(kEndpoints_Watermeter_TLSR8258[0]),
 };

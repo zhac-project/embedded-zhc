@@ -34,6 +34,7 @@
 
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -250,7 +251,8 @@ void check_metering_plug(const PreparedDefinition& def) {
                                                                      eng.size()));
     assert(re.any_matched);
     const Value* e = re.merged.find("energy");
-    assert(e && e->type == ValueType::Uint && e->u == 1234);
+    // z2m electricityMeter({energy: {divisor: 100}}) saves the pair: 1234 / 100 = 12.34 kWh (W6-T3b).
+    assert(e && e->type == ValueType::Float && std::fabs(e->f - 12.34f) < 1e-4f);
 }
 
 // PSBZS-A1 duplicate-fingerprint guard: the registry must hold exactly one

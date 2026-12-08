@@ -4,14 +4,19 @@
 // Zigbee / BLE smart plug with power
 // z2m-source: third_reality.ts #3RSPE01044BZ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_D3RSPE01044BZ[] = { {0x0302, 1, 3600000, 1}, {0x0601, 1, 10, 1}, {0x0603, 1, 1000, 1}, {0x0605, 1, 10, 1} };
+constexpr ::zhc::generic::MeterPins kMeterPins_D3RSPE01044BZ{kMeterPinRows_D3RSPE01044BZ, sizeof(kMeterPinRows_D3RSPE01044BZ) / sizeof(kMeterPinRows_D3RSPE01044BZ[0])};
+constexpr FzConverter kFzMeteringPinned_D3RSPE01044BZ = ::zhc::generic::metering_fz(&kMeterPins_D3RSPE01044BZ);
+constexpr FzConverter kFzElectricalPinned_D3RSPE01044BZ = ::zhc::generic::electrical_measurement_fz(&kMeterPins_D3RSPE01044BZ);
 const FzConverter* const kFz_D3RSPE01044BZ[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzMeteringPinned_D3RSPE01044BZ,
+    &kFzElectricalPinned_D3RSPE01044BZ,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D3RSPE01044BZ[] = {
@@ -20,6 +25,15 @@ const TzConverter* const kTz_D3RSPE01044BZ[] = {
 };
 constexpr const char* kModels_D3RSPE01044BZ[] = { "3RSPE01044BZ" };
 
+constexpr ReportingSpec kMeterReports_Def_D3RSPE01044BZ[] = {
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D3RSPE01044BZ[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -53,6 +67,10 @@ extern const PreparedDefinition kDef_D3RSPE01044BZ{
     .to_zigbee=kTz_D3RSPE01044BZ, .to_zigbee_count=sizeof(kTz_D3RSPE01044BZ)/sizeof(kTz_D3RSPE01044BZ[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D3RSPE01044BZ,
+.reports_count=sizeof(kMeterReports_Def_D3RSPE01044BZ)/sizeof(kMeterReports_Def_D3RSPE01044BZ[0]),
+.config_steps=kMeterSteps_Def_D3RSPE01044BZ,
+.config_steps_count=sizeof(kMeterSteps_Def_D3RSPE01044BZ)/sizeof(kMeterSteps_Def_D3RSPE01044BZ[0]),
 };
 
 }  // namespace zhc::devices::third_reality

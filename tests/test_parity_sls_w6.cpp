@@ -1086,6 +1086,17 @@ void w6_t3b_meter_configure() {
     check(r_num(r, "voltage", 240), "w6_t3b: TH1123ZB rmsVoltage 240 → voltage 240 (no pair: factor 1)");
     r = dispatch_zcl(*bsp, 0x0B04, 1, report(0x050B, 0x29, {0x2C, 0x01}), ctx);
     check(r_num(r, "power", 300), "w6_t3b: BSP-FZ2 activePower 300 → power 300 W");
+    // Pinned pairs (z2m electricityMeter({current: {divisor: 1000}, energy: {divisor: 100}, …}) saves them): the
+    // decoders scale by the pin whatever the device answers.
+    const PreparedDefinition* innr = named("SP 120");
+    const PreparedDefinition* esw = named("SZ-ESW01");
+    if (!innr || !esw) { check(false, "w6_t3b: SP 120 / SZ-ESW01 registered"); return; }
+    r = dispatch_zcl(*innr, 0x0B04, 1, report(0x0508, 0x21, {0xDC, 0x05}), ctx);
+    check(r_num(r, "current", 1.5), "w6_t3b: SP 120 rmsCurrent 1500 / 1000 → 1.5 A");
+    r = dispatch_zcl(*innr, 0x0702, 1, report(0x0000, 0x25, {0x39, 0x30, 0, 0, 0, 0}), ctx);
+    check(r_num(r, "energy", 123.45), "w6_t3b: SP 120 currentSummDelivered 12345 / 100 → 123.45 kWh");
+    r = dispatch_zcl(*esw, 0x0702, 1, report(0x0000, 0x25, {0xA0, 0x25, 0x26, 0, 0, 0}), ctx);
+    check(r_num(r, "energy", 2.5), "w6_t3b: SZ-ESW01 currentSummDelivered 2500000 / 1000000 → 2.5 kWh");
 }
 
 }  // namespace

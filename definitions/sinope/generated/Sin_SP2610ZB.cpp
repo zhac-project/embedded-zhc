@@ -4,13 +4,17 @@
 // Zigbee smart plug
 // z2m-source: sinope.ts #SP2610ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SP2610ZB[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SP2610ZB{kMeterPinRows_SP2610ZB, sizeof(kMeterPinRows_SP2610ZB) / sizeof(kMeterPinRows_SP2610ZB[0])};
+constexpr FzConverter kFzMeteringPinned_SP2610ZB = ::zhc::generic::metering_fz(&kMeterPins_SP2610ZB);
 const FzConverter* const kFz_SP2610ZB[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_SP2610ZB,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SP2610ZB[] = {
@@ -19,6 +23,17 @@ const TzConverter* const kTz_SP2610ZB[] = {
 };
 constexpr const char* kModels_SP2610ZB[] = { "SP2610ZB" };
 
+constexpr ReportingSpec kMeterReports_Def_SP2610ZB[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_SP2610ZB[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -28,11 +43,13 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -47,6 +64,11 @@ extern const PreparedDefinition kDef_SP2610ZB{
     .to_zigbee=kTz_SP2610ZB, .to_zigbee_count=sizeof(kTz_SP2610ZB)/sizeof(kTz_SP2610ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SP2610ZB,
+.reports_count=sizeof(kMeterReports_Def_SP2610ZB)/sizeof(kMeterReports_Def_SP2610ZB[0]),
+.config_steps=kMeterSteps_Def_SP2610ZB,
+.config_steps_count=sizeof(kMeterSteps_Def_SP2610ZB)/sizeof(kMeterSteps_Def_SP2610ZB[0]),
 };
 
 }  // namespace zhc::devices::sinope

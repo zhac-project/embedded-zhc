@@ -35,6 +35,7 @@
 
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <span>
@@ -104,7 +105,7 @@ std::vector<std::uint8_t> attr_report(std::uint16_t attr_id, std::uint8_t type,
     return v;
 }
 
-void check_plug(const PreparedDefinition& def) {
+void check_plug(const PreparedDefinition& def, bool current_pinned) {
     // ── Static shape: full electricityMeter expose + bind surface. ──
     assert(def_exposes(def, "state"));
     assert(def_exposes(def, "power"));
@@ -132,13 +133,15 @@ void check_plug(const PreparedDefinition& def) {
     const Value* vv = rv.merged.find("voltage");
     assert(vv && vv->type == ValueType::Uint && vv->u == 233);
 
-    // attr 0x0508 RMSCurrent, uint16 = 0x03DE = 990 mA.
+    // attr 0x0508 RMSCurrent, uint16 = 0x03DE = 990 mA → 0.99 A: z2m's electricityMeter({current: {divisor: 1000}})
+    // saves the pair on SP 120 / SP 234, so the value is scaled whatever the device reports (W6-T3b).
     const std::uint8_t curr_b[] = {0xDE, 0x03};
     auto rc = dispatch_zcl(def, 0x0B04, "haElectricalMeasurement", 1,
                            attr_report(0x0508, 0x21, curr_b));
     assert(rc.any_matched);
     const Value* cv = rc.merged.find("current");
-    assert(cv && cv->type == ValueType::Uint && cv->u == 990);
+    if (current_pinned) assert(cv && cv->type == ValueType::Float && std::fabs(cv->f - 0.99f) < 1e-4f);
+    else assert(cv && cv->type == ValueType::Uint && cv->u == 990);   // SP 240 / OSP 240: z2m pins nothing
 
     // ── Regression: seMetering (0x0702) still yields energy. ──
     // attr 0x0000 CurrentSummationDelivered, uint48 = 1234.
@@ -153,9 +156,9 @@ void check_plug(const PreparedDefinition& def) {
 
 int main() {
     using namespace zhc::devices::innr;
-    for (const PreparedDefinition* def :
-         {&kDef_SP_120, &kDef_SP_234, &kDef_SP_240, &kDef_OSP_240}) {
-        check_plug(*def);
-    }
+    check_plug(kDef_SP_120, true);
+    check_plug(kDef_SP_234, true);
+    check_plug(kDef_SP_240, false);
+    check_plug(kDef_OSP_240, false);
     return 0;
 }

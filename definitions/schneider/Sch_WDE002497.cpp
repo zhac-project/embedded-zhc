@@ -16,11 +16,15 @@
 // correction/type) + running_state (runningStateFromPower) — all ride Schneider
 // manuSpecific / custom clusters with no generic converter in tree.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPinRows_WDE002497[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_WDE002497{kMeterPinRows_WDE002497, sizeof(kMeterPinRows_WDE002497) / sizeof(kMeterPinRows_WDE002497[0])};
+constexpr FzConverter kFzMeteringPinned_WDE002497 = ::zhc::generic::metering_fz(&kMeterPins_WDE002497);
 const FzConverter* const kFz_WDE002497[] = {
-    &::zhc::generic::kFzMetering,
+    &kFzMeteringPinned_WDE002497,
     &::zhc::generic::kFzThermostat,
 };
 const TzConverter* const kTz_WDE002497[] = {
@@ -30,6 +34,13 @@ constexpr const char* kModels_WDE002497[] = { "WDE002497" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_WDE002497[] = { {"floor", 3} };
 
+constexpr ReportingSpec kMeterReports_Def_WDE002497[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_WDE002497[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -44,8 +55,8 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
     {1, 0x0201},
+    {0, 0x0702},
 };
 
 extern const PreparedDefinition kDef_WDE002497{
@@ -59,6 +70,11 @@ extern const PreparedDefinition kDef_WDE002497{
     .to_zigbee=kTz_WDE002497, .to_zigbee_count=sizeof(kTz_WDE002497)/sizeof(kTz_WDE002497[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_WDE002497,
+.reports_count=sizeof(kMeterReports_Def_WDE002497)/sizeof(kMeterReports_Def_WDE002497[0]),
+.config_steps=kMeterSteps_Def_WDE002497,
+.config_steps_count=sizeof(kMeterSteps_Def_WDE002497)/sizeof(kMeterSteps_Def_WDE002497[0]),
     .endpoint_map       = kEndpoints_WDE002497,
     .endpoint_map_count = sizeof(kEndpoints_WDE002497)/sizeof(kEndpoints_WDE002497[0]),
 };
