@@ -58,7 +58,7 @@
 //   - (W5-T2c) TP-WGZBA weekly schedule: TRV-ZBT's converters (Son_TRV_ZBT.cpp, the same 0x601D / 0x13 protocol);
 //     configure marks the 0x601D read whose answer asks for that group's schedule (tpWgzbaReadScheduleOnConfigure);
 //   - (W5-T2c) SWV-ZF2 water_flow_unit, manual defaults, seasonal adjustment, valve alarm settings, schedule status,
-//     rain delay and irrigation plans are ported below (flat keys; see the comments there); the unified-unit
+//     rain delay and the irrigation plan report are ported below (flat keys, plans read only until C10 phase B); the unified-unit
 //     firmware gate is a kept water_flow_unit; no null is published (z2m's nulls on start / standby, plan removal);
 //     irrigation_schedule_status GET (no get access in the library);
 //   - (fix round 2) TP-WGZBA temporary mode (setTemporaryMode 0x11 and its answer) and remote temperature source
@@ -978,7 +978,9 @@ constexpr ConfigStep kStepsPanel[] = {
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel1, sizeof(kReadPanel1), 0, 0},
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel2, sizeof(kReadPanel2), 0, 0},
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel3, sizeof(kReadPanel3), 0, 0},
-    // Fallback: no 0x601D answer used the mark → ask for the selected group anyway (z2m: read failed → group 1).
+    // z2m awaits the 0x601D read and falls back only when it fails: wait for the answer (it asks for the active
+    // group's schedule and clears the mark), then, if none came, ask for the selected group (else "1").
+    {ConfigStepOp::Wait, 0, 0, 0, 0, nullptr, 0, 3000},
     {ConfigStepOp::Callback, 1, 0, 1, 0, nullptr, 0, 0, 0} };
 
 // ── SWV-ZF2 ─────────────────────────────────────────────────────────
@@ -1043,11 +1045,12 @@ int list_index(const char* s, const char* const* list, int n) {
 int kept_flow_unit(const RuntimeContext& ctx) { return ctx.state_index("water_flow_unit", kFlowUnits, 3); }
 // The amount-unit code (0x501D / 0x501F / commands 0x06 / 0x09: 0 US gallon, 1 liter, 2 imperial gallon from the
 // unified firmware) as a kFlowUnits index; -1 unknown.
-int amount_unit_of(const RuntimeContext& ctx, std::uint8_t code) {
+int amount_unit_of(bool unified, std::uint8_t code) {
     if (code == 0) return 1;
     if (code == 1) return 0;
-    return code == 2 && kept_flow_unit(ctx) >= 0 ? 2 : -1;
+    return code == 2 && unified ? 2 : -1;
 }
+int amount_unit_of(const RuntimeContext& ctx, std::uint8_t code) { return amount_unit_of(kept_flow_unit(ctx) >= 0, code); }
 std::uint8_t amount_unit_code(int unit) { return unit == 1 ? 0 : unit == 0 ? 1 : 2; }
 std::uint16_t be16(std::span<const std::uint8_t> b, std::size_t at) { return std::uint16_t(b[at] << 8 | b[at + 1]); }
 // A ZCL array of uint8 (0x48, element 0x20) written whole (z2m entity.write, herdsman's default fc 0x10).
@@ -1077,8 +1080,11 @@ constexpr const char* kManualModes[] = { "duration", "capacity" };
 bool fz_valve_settings(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool any = false;
+    // The flow unit this frame reports (configure reads 0x5021 and 0x501D together): it, not the one kept before the
+    // frame, is the unit the manual amount is shown in (z2m reads 0x5021 first).
+    int frame_unit = -1;
     if (const Value* v = attr_of(msg, "20513"); v && v->type == ValueType::Uint && v->u < 3) {   // 0x5021
-        const int unit = static_cast<int>(v->u);
+        const int unit = frame_unit = static_cast<int>(v->u);
         Value o{}; o.type = ValueType::StringRef; o.str = kFlowUnits[unit];
         any |= out.put("water_flow_unit", o);
         // The manual amount follows the new unit (z2m converts the kept amount from the kept unit); a 0x501D in the
@@ -1094,7 +1100,7 @@ bool fz_valve_settings(const DecodedMessage& msg, const FzConverter&, const Prep
         any |= put_float(out, "irrigation_duration", duration ? duration : total);
         Value m{}; m.type = ValueType::StringRef; m.str = kManualModes[a[0] == 1 ? 1 : 0];
         any |= out.put("irrigation_mode", m);
-        const int unit = amount_unit_of(ctx, a[7]), shown = kept_flow_unit(ctx);
+        const int shown = frame_unit >= 0 ? frame_unit : kept_flow_unit(ctx), unit = amount_unit_of(shown >= 0, a[7]);
         any |= put_float(out, "irrigation_amount", unit >= 0 && shown >= 0
             ? float(std::round(volume * kLitersPer[unit] / kLitersPer[shown])) : float(volume));
         // Legacy firmware (no unified unit): z2m publishes the frame's unit as irrigation_amount_unit and writes it
@@ -1488,7 +1494,7 @@ constexpr const char* kAbnormalValues[] = {
     {"schedule_actual_amount_" ep, ExposeType::Numeric, Access::State, nullptr, "Actual irrigation amount", nullptr, 0}, \
     {"actual_irrigation_amount_" ep, ExposeType::Numeric, Access::State, "L", \
      "Water volume reported for the current irrigation session; resets at session start", nullptr, 0}
-// irrigation_plan_settings_<ep> / irrigation_plan_report_<ep> as one flat state + set set per outlet, plus
+// irrigation_plan_report_<ep> as flat state-only keys per outlet (the settings object waits for C10 phase B), plus
 // irrigation_plan_remove_<ep> (z2m's {plan_index}) and irrigation_plan_removed_report_<ep>.
 #define PLAN_DAY(k, ep) {"irrigation_plan_" k "_" ep, ExposeType::Binary, Access::State, nullptr, \
     "Only effective when loop_type_mode is weekdays", nullptr, 0}

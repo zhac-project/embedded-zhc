@@ -1670,7 +1670,7 @@ void w5_t2_batch_b() {
     {"schedule_mode_" ep, S}, {"schedule_start_time_" ep, S}, {"schedule_expected_end_time_" ep, S}, \
     {"schedule_actual_end_time_" ep, S}, {"schedule_amount_unit_" ep, S}, {"schedule_expected_amount_" ep, S}, \
     {"schedule_actual_amount_" ep, S}, {"actual_irrigation_amount_" ep, S}
-// SWV-ZF2 irrigation_plan_settings_<ep> + irrigation_plan_report_<ep>, one flat state + set set per outlet.
+// SWV-ZF2 irrigation_plan_report_<ep>, flat state-only keys per outlet (plan writes: C10 phase B).
 #define PLAN(ep) {"irrigation_plan_index_" ep, S}, {"irrigation_plan_enable_state_" ep, S}, \
     {"irrigation_plan_loop_type_mode_" ep, S}, {"irrigation_plan_loop_type_interval_days_" ep, S}, \
     {"irrigation_plan_sunday_" ep, S}, {"irrigation_plan_monday_" ep, S}, {"irrigation_plan_tuesday_" ep, S}, \
@@ -2654,7 +2654,7 @@ void w5_t2c_valve_status() {
 }
 
 // W5-T2c batch 4: SWV-ZF2 irrigation plans — irrigationPlanReport 0x09 / irrigationPlanSettings 0x06 as one flat
-// state + set set per outlet, irrigationPlanRemove 0x07, irrigationPlanRemovedReport 0x0A.
+// state-only set per outlet since fix round 1, irrigationPlanRemove 0x07, irrigationPlanRemovedReport 0x0A.
 void w5_t2c_valve_plans() {
     std::printf("W5-T2c SWV-ZF2 irrigation plans\n");
     const PreparedDefinition& swv = def_for("SWV-ZF2", "SONOFF");
@@ -2731,6 +2731,78 @@ void w5_t2c_fix1() {
     }
     check(ok, "TP-WGZBA asks for the schedule once, also when 0x601D does not answer");
     g_sent.clear();
+}
+
+// W5-T2c fix round 2 (sonoff-fix1-review N1, N2, N4, N8).
+bool g_sleep_answers = false;   // the TP-WGZBA 0x601D answer (group 3) arrives while configure waits
+void sleep_with_answer(std::uint16_t) {
+    if (g_sleep_answers)
+        dispatch_kept(def_for("TP-WGZBA", "SONOFF"), 0xFC11, 1, {0x18, 0x07, 0x01, 0x1D, 0x60, 0x00, 0x20, 0x02});
+}
+std::vector<std::vector<std::uint8_t>> schedule_requests() {
+    std::vector<std::vector<std::uint8_t>> r;
+    for (const Sent& x : g_sent) if (x.kind == 'c' && x.cluster == 0xFC11 && x.cmd == 0x13) r.push_back(x.body);
+    return r;
+}
+// Every 0xFC11 converter's own output for one frame, before the dispatch merges duplicate keys.
+int raw_key_count(const PreparedDefinition& def, const std::vector<std::uint8_t>& bytes, const char* key) {
+    DecodedMessage msg{};
+    if (!decode_only(0xFC11, bytes, msg)) return -1;
+    int n = 0;
+    for (std::size_t i = 0; i < def.from_zigbee_count; ++i) {
+        const FzConverter* c = def.from_zigbee[i];
+        if (!c || c->family != FrameFamily::Zcl || !c->cluster || std::strcmp(c->cluster, "manuSpecificWoolley") != 0 ||
+            !(c->type_mask & type_bit(msg.type))) continue;
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        c->fn.zcl_fn(msg, *c, def, fix_ctx(), out);
+        for (std::uint8_t k = 0; k < out.count; ++k) n += std::strcmp(out.items[k].key, key) == 0;
+    }
+    return n;
+}
+void w5_t2c_fix2() {
+    std::printf("W5-T2c fix round 2\n");
+    // N1: through run_configure, the 0x601D answer arriving after the read steps (during the configure's wait).
+    const PreparedDefinition& panel = def_for("TP-WGZBA", "SONOFF");
+    g_kept = {};
+    g_sent.clear();
+    g_sleep_answers = true;
+    RuntimeContext& c1 = fix_ctx();
+    c1.configure_sleep = sleep_with_answer;
+    const bool ran1 = run_configure(panel, c1);
+    const auto r1 = schedule_requests();
+    g_sent.clear();
+    g_sleep_answers = false;
+    RuntimeContext& c2 = fix_ctx();
+    c2.configure_sleep = sleep_with_answer;
+    const bool ran2 = run_configure(panel, c2);
+    const auto r2 = schedule_requests();
+    check(ran1 && r1.size() == 1 && r1[0] == std::vector<std::uint8_t>{0x01, 0x00, 0x02} && ran2 && r2.size() == 1 &&
+          r2[0] == std::vector<std::uint8_t>{0x01, 0x00, 0x00},
+          "TP-WGZBA configure: the active group's schedule after the answer, group 1 only without one");
+    g_sent.clear();
+    // N2: the configure answer carries 0x5021 and 0x501D; the amount converts to the frame's own flow unit.
+    const PreparedDefinition& swv = def_for("SWV-ZF2", "SONOFF");
+    g_kept = {};
+    const DispatchResult fa = dispatch_kept(swv, 0xFC11, 1, Report().u8(0x5021, 0x20, 0).raw(0x501D, 0x48, {0x20,
+        0x0C, 0x00, 0x01, 0x00, 0x0A, 0x00, 0x05, 0x00, 0x0A, 0x00, 0x00, 0x64, 0x00, 0x1E}).v);
+    check(r_str(fa, "water_flow_unit", "liter") && approx(r_float(fa, "irrigation_amount"), 379) &&
+          !r_has(fa, "irrigation_amount_unit"), "SWV-ZF2 first answer: amount in the frame's flow unit");
+    // N4: one irrigation_amount from the converters (the 0x5021 conversion skips a frame that carries 0x501D).
+    g_kept = {{"water_flow_unit", "us_gallon"}, {"irrigation_amount", "10"}};
+    check(raw_key_count(swv, Report().u8(0x5021, 0x20, 0).raw(0x501D, 0x48, {0x20, 0x0C, 0x00, 0x01, 0x00, 0x0A, 0x00,
+              0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x1E}).v, "irrigation_amount") == 1 &&
+          raw_key_count(swv, Report().u8(0x5021, 0x20, 0).v, "irrigation_amount") == 1,
+          "SWV-ZF2 irrigation_amount once per frame (converted only without 0x501D)");
+    g_kept = {};
+    // N8: MINI power_protector from the configure read's answer (read response, status 0), GSP and GP.
+    const std::vector<std::uint8_t> rsp{0x18, 0x02, 0x01, 0x16, 0x70, 0x00, 0x48, 0x20, 0x19, 0x00, 0x00, 0x01, 0x01,
+        0x02, 0x14, 0x01, 0x10, 0x27, 0x00, 0x00, 0x80, 0x84, 0x1E, 0x00, 0x01, 0x90, 0xD0, 0x03, 0x80, 0xA0, 0x86, 0x01,
+        0x00, 0x00, 0x01};
+    const DispatchResult gsp = dispatch_kept(def_for("MINI-ZB1GSP", "SONOFF"), 0xFC11, 1, rsp);
+    const DispatchResult gp = dispatch_kept(def_for("MINI-ZB1GP", "SONOFF"), 0xFC11, 1, rsp);
+    check(approx(r_float(gsp, "max_current_protect"), 10) && r_bool(gsp, "auto_recovery", false) &&
+          approx(r_float(gp, "max_power_protect"), 2000) && !r_has(gp, "auto_recovery"),
+          "MINI power_protector read response (GSP, GP)");
 }
 
 // ── W5-T3: 191 ids of 126 z2m definitions ZHAC recognised only in part ─
@@ -3100,6 +3172,7 @@ int main() {
     w5_t2c_valve_status();
     w5_t2c_valve_plans();
     w5_t2c_fix1();
+    w5_t2c_fix2();
     // W5-T3: 191 ids of 126 definitions recognised in part.
     w5_t3_batch_a();
     w5_t3_batch_b();
