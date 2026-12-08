@@ -31,6 +31,10 @@ extern const ::zhc::FzConverter kFzLivoloNewSwitchState1Gang;
 extern const ::zhc::FzConverter kFzLivoloNewSwitchState2Gang;
 extern const ::zhc::FzConverter kFzLivoloNewSwitchState4Gang;
 extern const ::zhc::FzConverter kFzLivoloPirState;
+// W5-T4: z2m TI0001's livolo_switch_state (genOnOff onOff bits → state_left / state_right) and
+// livolo_switch_state_raw (old devices' [7C D2 15 D8 00] status frame, data[15] bits 0..1).
+extern const ::zhc::FzConverter kFzLivoloSwitchState;
+extern const ::zhc::FzConverter kFzLivoloSwitchStateRaw;
 
 // 2026-06-10 parity pass — curtain-switch / dimmer / cover decoders that
 // were previously wired to dead generic on/off/cover converters.

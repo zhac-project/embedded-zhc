@@ -3472,6 +3472,39 @@ void w5_t4_batch_d() {
     check(rp.exposes_count == 0 && rp.config_steps_count == 0 && rp.bindings_count == 0,
           "TS0207_repeater: no exposes, no configure");
 }
+
+// ── W5-T4 batch E: Livolo TI0001 (what the library can do of z2m's livolo.ts) ──
+//
+// z2m TI0001: fz livolo_switch_state (genOnOff onOff bits → state_left / state_right), livolo_switch_state_raw
+// (old devices: [7C D2 15 D8 00 …] status in data[15]), livolo_new_switch_state_4gang (data[10] == 7 → data[14],
+// data[10] == 13 → data[13]); no binds. Variant detection, prevent_disconnect and the 300 s poll are deferred
+// (hub capabilities, see the W5-T4 report).
+DispatchResult livolo_raw(const PreparedDefinition& def, std::initializer_list<std::uint8_t> bytes) {
+    const std::vector<std::uint8_t> v(bytes);
+    InboundApsFrame raw{};
+    raw.cluster_id = 0x0001; raw.src_endpoint = 6; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+    raw.data = std::span<const std::uint8_t>(v.data(), v.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) { check(false, "Livolo raw frame decodes"); return DispatchResult{}; }
+    msg.cluster = "genPowerCfg";
+    return dispatch_from_zigbee(msg, {}, def, raw, test_ctx());
+}
+
+void w5_t4_batch_e() {
+    std::printf("W5-T4 batch E\n");
+    const PreparedDefinition& ti = def_for("TI0001          ", "LIVOLO");
+    check(ti.bindings_count == 0 && ti.reports_count == 0, "TI0001: no binds (z2m has no configure besides the poll)");
+    // 4-gang report type 13: status in data[13].
+    const DispatchResult n = livolo_raw(ti, {0x7A, 0xD1, 199, 147, 3, 24, 0, 75, 18, 0, 13, 1, 6, 0x0A, 0, 11});
+    check(r_bool(n, "state_left", false) && r_bool(n, "state_right", true) && r_bool(n, "state_bottom_left", false) &&
+          r_bool(n, "state_bottom_right", true), "TI0001 4-gang status, report type 13 (data[13])");
+    // Old devices: malformed header 7C D2 15 D8 00, status in data[15].
+    const DispatchResult o = livolo_raw(ti, {0x7C, 0xD2, 0x15, 0xD8, 0x00, 199, 147, 3, 24, 0, 75, 18, 0, 19, 7, 0x02});
+    check(r_bool(o, "state_left", false) && r_bool(o, "state_right", true), "TI0001 old-device status (data[15])");
+    // genOnOff onOff as a bit mask.
+    const DispatchResult f = dispatch(ti, 0x0006, 6, Report().u8(0x0000, 0x20, 3).span());
+    check(r_bool(f, "state_left", true) && r_bool(f, "state_right", true), "TI0001 genOnOff onOff bits → left / right");
+}
 }  // namespace
 
 int main() {
@@ -3510,6 +3543,7 @@ int main() {
     w5_t4_batch_a();
     w5_t4_batch_b();
     w5_t4_batch_d();
+    w5_t4_batch_e();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

@@ -12,6 +12,8 @@
 
 #include "zhc/runtime/definition.hpp"
 #include "zhc/types.hpp"
+#include <algorithm>
+#include <iterator>
 
 namespace zhc::devices::livolo {
 
@@ -136,13 +138,15 @@ bool fz_livolo_state_2g(const ::zhc::DecodedMessage& msg,
     return true;
 }
 
+// z2m livolo_new_switch_state_4gang: report type data[10] 7 → status data[14], 13 → status data[13].
 bool fz_livolo_state_4g(const ::zhc::DecodedMessage& msg,
                           const ::zhc::FzConverter&,
                           const ::zhc::PreparedDefinition&,
                           ::zhc::RuntimeContext&,
                           ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (!livolo_header_ok(msg)) return false;
-    const std::uint8_t s = msg.raw_data[14];
+    if (msg.raw_data.size() < 15 || msg.raw_data[0] != 0x7A || msg.raw_data[1] != 0xD1) return false;
+    if (msg.raw_data[10] != 7 && msg.raw_data[10] != 13) return false;
+    const std::uint8_t s = msg.raw_data[msg.raw_data[10] == 7 ? 14 : 13];
     put_bool(out, "state_left",         (s & 0x01) != 0);
     put_bool(out, "state_right",        (s & 0x02) != 0);
     put_bool(out, "state_bottom_left",  (s & 0x04) != 0);
@@ -157,6 +161,42 @@ bool fz_livolo_pir(const ::zhc::DecodedMessage& msg,
                     ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (!livolo_header_ok(msg)) return false;
     put_bool(out, "occupancy", (msg.raw_data[14] & 0x01) != 0);
+    return true;
+}
+
+// z2m livolo_switch_state_raw, the part the library can do: old devices send their status with the malformed
+// header [7C D2 15 D8 00]; status data[15] bit 0 → state_left, bit 1 → state_right. The info frames
+// ([7C D2 15 D8 80 …]) only rewrite the device's modelID in z2m (variant detection) — not ported, the hub has no
+// way to re-identify a device.
+bool fz_livolo_switch_state_raw(const ::zhc::DecodedMessage& msg,
+                                const ::zhc::FzConverter&,
+                                const ::zhc::PreparedDefinition&,
+                                ::zhc::RuntimeContext&,
+                                ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    constexpr std::uint8_t kMalformed[] = {0x7C, 0xD2, 0x15, 0xD8, 0x00};
+    if (msg.raw_data.size() < 16 || !std::equal(std::begin(kMalformed), std::end(kMalformed), msg.raw_data.begin()))
+        return false;
+    const std::uint8_t s = msg.raw_data[15];
+    put_bool(out, "state_left",  (s & 0x01) != 0);
+    put_bool(out, "state_right", (s & 0x02) != 0);
+    return true;
+}
+
+// z2m livolo_switch_state: genOnOff onOff read as a bit mask, bit 0 → state_left, bit 1 → state_right.
+bool fz_livolo_switch_state(const ::zhc::DecodedMessage& msg,
+                            const ::zhc::FzConverter&,
+                            const ::zhc::PreparedDefinition&,
+                            ::zhc::RuntimeContext&,
+                            ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const ::zhc::Value* v = msg.payload.find("0");
+    if (!v) return false;
+    std::uint64_t s = 0;
+    if (v->type == ::zhc::ValueType::Bool) s = v->b ? 1 : 0;
+    else if (v->type == ::zhc::ValueType::Uint) s = v->u;
+    else if (v->type == ::zhc::ValueType::Int) s = static_cast<std::uint64_t>(v->i);
+    else return false;
+    put_bool(out, "state_left",  (s & 0x01) != 0);
+    put_bool(out, "state_right", (s & 0x02) != 0);
     return true;
 }
 
@@ -184,6 +224,38 @@ ZHC_LIVOLO_FZ_RAW(kFzLivoloNewSwitchState4Gang, fz_livolo_state_4g);
 ZHC_LIVOLO_FZ_RAW(kFzLivoloPirState,            fz_livolo_pir);
 
 #undef ZHC_LIVOLO_FZ_RAW
+
+// The malformed-header frame has a valid foundation header (fc 0x7C, cmd 0x00 read) whose body herdsman fails to
+// parse, so z2m sees it as `raw`; the library classifies it as a Read: accept both.
+extern const ::zhc::FzConverter kFzLivoloSwitchStateRaw{
+    .family            = ::zhc::FrameFamily::Zcl,
+    .cluster           = "genPowerCfg",
+    .type_mask         = ::zhc::type_bit(::zhc::MessageType::Raw) | ::zhc::type_bit(::zhc::MessageType::Read) |
+                         ::zhc::type_bit(::zhc::MessageType::Command),
+    .command_id        = ::zhc::WILDCARD_CMD_ID,
+    .attr_id           = ::zhc::WILDCARD_ATTR_ID,
+    .endpoint          = ::zhc::WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = ::zhc::Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_livolo_switch_state_raw },
+    .user_config       = nullptr,
+};
+
+extern const ::zhc::FzConverter kFzLivoloSwitchState{
+    .family            = ::zhc::FrameFamily::Zcl,
+    .cluster           = "genOnOff",
+    .type_mask         = ::zhc::type_bit(::zhc::MessageType::AttributeReport) |
+                         ::zhc::type_bit(::zhc::MessageType::ReadResponse),
+    .command_id        = ::zhc::WILDCARD_CMD_ID,
+    .attr_id           = ::zhc::WILDCARD_ATTR_ID,
+    .endpoint          = ::zhc::WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = ::zhc::Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_livolo_switch_state },
+    .user_config       = nullptr,
+};
 
 // ── Curtain switch / dimmer / cover decoders ────────────────────────
 //
