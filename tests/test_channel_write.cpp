@@ -27,7 +27,10 @@
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
 
-namespace zhc::devices::niko { extern const PreparedDefinition kDef_D552_721X2; }
+namespace zhc::devices::niko {
+extern const PreparedDefinition kDef_D552_721X1;
+extern const PreparedDefinition kDef_D552_721X2;
+}
 namespace zhc::devices::philips { extern const PreparedDefinition kDef_D046677585235; }
 
 using namespace zhc;
@@ -102,17 +105,22 @@ const Expose* find_expose(const PreparedDefinition& d, const char* name) {
     return nullptr;
 }
 
+// One inbound ZCL frame (`bytes` from the frame control on) on `cluster` from `ep`.
+DispatchResult inbound(const PreparedDefinition& def, std::uint16_t cluster, std::uint8_t ep,
+                       const std::vector<std::uint8_t>& bytes) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+    raw.data = std::span<const std::uint8_t>(bytes.data(), bytes.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) return {};
+    return dispatch_from_zigbee(msg, {}, def, raw, ctx());
+}
 // A lightingColorCtrl attribute report from `ep`: `attrs` = attribute records (currentX 0x0003 / currentY 0x0004,
 // u16 0x21, little-endian).
 DispatchResult report(const PreparedDefinition& def, std::uint8_t ep, std::initializer_list<std::uint8_t> attrs) {
     std::vector<std::uint8_t> bytes{0x18, 0x01, 0x0A};
     bytes.insert(bytes.end(), attrs);
-    InboundApsFrame raw{};
-    raw.cluster_id = 0x0300; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
-    raw.data = std::span<const std::uint8_t>(bytes.data(), bytes.size());
-    DecodedMessage msg{};
-    if (!decode_frame(raw, {}, msg)) return {};
-    return dispatch_from_zigbee(msg, {}, def, raw, ctx());
+    return inbound(def, 0x0300, ep, bytes);
 }
 bool r_str(const DispatchResult& r, const char* key, const char* want) {
     const Value* v = r.merged.find(key);
@@ -171,6 +179,79 @@ void niko_no_channel() {
     check(niko_write(s, 0x0107, 0x1B, 0x02, 4), "led_sync_mode Inverted, no channel → 0x02");
 }
 
+// z2m configure (niko.ts 552-721X1 :541-555, 552-721X2 :585-609), after the genOnOff binds / reports: every read and
+// write on the endpoint and in the order z2m sends them, manufacturer code NIKO_NV.
+struct Step { ConfigStepOp op; std::uint8_t ep; std::uint16_t cluster; std::initializer_list<std::uint16_t> attrs; };
+bool steps_are(const PreparedDefinition& d, std::initializer_list<Step> want) {
+    if (d.config_steps_count != want.size()) return false;
+    std::size_t i = 0;
+    for (const Step& w : want) {
+        const ConfigStep& s = d.config_steps[i++];
+        if (s.op != w.op || s.endpoint != w.ep || s.cluster_id != w.cluster || s.manu_code != 0x125F) return false;
+        if (w.op == ConfigStepOp::Write) {
+            if (s.attr_id != *w.attrs.begin()) return false;
+            continue;
+        }
+        if (s.payload_len != 2 * w.attrs.size()) return false;
+        std::size_t k = 0;
+        for (std::uint16_t a : w.attrs) {
+            if ((s.payload[k] | s.payload[k + 1] << 8) != a) return false;
+            k += 2;
+        }
+    }
+    return true;
+}
+// switchActionReporting written as BITMAP8 `v`.
+bool action_reporting_write(const PreparedDefinition& d, std::uint8_t v) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op == ConfigStepOp::Write)
+            return s.attr_type == 0x18 && s.payload_len == 1 && s.payload[0] == v;
+    }
+    return false;
+}
+
+void niko_configure_reads() {
+    std::printf("552-721X1 / 552-721X2 configure reads\n");
+    using Op = ConfigStepOp;
+    const PreparedDefinition& x2 = devices::niko::kDef_D552_721X2;
+    check(steps_are(x2, {{Op::Read, 1, 0xFC00, {0x0000, 0x0104, 0x0105, 0x0100}}, {Op::Write, 1, 0xFC01, {0x0001}},
+                         {Op::Read, 1, 0xFC01, {0x0001}}, {Op::Read, 1, 0xFC00, {0x0107}}, {Op::Read, 2, 0xFC00, {0x0107}},
+                         {Op::Read, 1, 0xFC00, {0x0105}}, {Op::Read, 2, 0xFC00, {0x0105}}}) &&
+              action_reporting_write(x2, 17),
+          "552-721X2 configure = z2m's reads around the switchActionReporting 17 write");
+    const PreparedDefinition& x1 = devices::niko::kDef_D552_721X1;
+    check(steps_are(x1, {{Op::Read, 1, 0xFC00, {0x0000, 0x0104, 0x0105, 0x0100}}, {Op::Write, 1, 0xFC01, {0x0001}},
+                         {Op::Read, 1, 0xFC01, {0x0001}}, {Op::Read, 1, 0xFC00, {0x0107}}, {Op::Read, 1, 0xFC00, {0x0105}}}) &&
+              action_reporting_write(x1, 1),
+          "552-721X1 configure = z2m's reads around the switchActionReporting 1 write");
+
+    // The answers fill both channels from either endpoint: readAttributes response, ledState 0x01 (l1 ON, l2 OFF),
+    // ledSyncMode 0x21 (l1 On, l2 Inverted); ep2's own read asks ledState alone.
+    const std::vector<std::uint8_t> both{0x1C, 0x5F, 0x12, 0x01, 0x01, 0x05, 0x01, 0x00, 0x18, 0x01,
+                                         0x07, 0x01, 0x00, 0x1B, 0x21, 0x00, 0x00, 0x00};
+    const DispatchResult r1 = inbound(x2, 0xFC00, 1, both);
+    const Value* s1 = r1.merged.find("led_state_l1");
+    const Value* s2 = r1.merged.find("led_state_l2");
+    const Value* m1 = r1.merged.find("led_sync_mode_l1");
+    const Value* m2 = r1.merged.find("led_sync_mode_l2");
+    check(s1 && s1->b && s2 && !s2->b && m1 && std::strcmp(m1->str, "On") == 0 && m2 &&
+              std::strcmp(m2->str, "Inverted") == 0,
+          "ep1 read response → both channels' LED state and sync mode");
+    const DispatchResult r2 = inbound(x2, 0xFC00, 2, {0x1C, 0x5F, 0x12, 0x02, 0x01, 0x05, 0x01, 0x00, 0x18, 0x01});
+    check(r2.merged.find("led_state_l1") && r2.merged.find("led_state_l2") && !r2.merged.find("led_state_l1_l2"),
+          "ep2 read response → both channels, unsuffixed");
+    // The hub keeps what was published (a Bool as "1" / "0"); the next write keeps the other channel's value.
+    if (s1 && s2 && m1 && m2) {
+        g_state = {{"led_state_l1", s1->b ? "1" : "0"}, {"led_state_l2", s2->b ? "1" : "0"},
+                   {"led_sync_mode_l1", m1->str}, {"led_sync_mode_l2", m2->str}};
+        check(niko_write(send(x2, "led_state_l2", flag(false)), 0x0105, 0x18, 0x01, 1),
+              "after the read: led_state_l2 OFF keeps l1 ON → 0x01");
+        check(niko_write(send(x2, "led_sync_mode_l1", str("Off")), 0x0107, 0x1B, 0x20, 4),
+              "after the read: led_sync_mode_l1 Off keeps l2 Inverted → 0x20");
+    }
+}
+
 void dymera_colour() {
     std::printf("046677585235 per-light colour\n");
     const PreparedDefinition& dym = devices::philips::kDef_D046677585235;
@@ -205,6 +286,7 @@ int main() {
     niko_led_state();
     niko_led_sync_mode();
     niko_no_channel();
+    niko_configure_reads();
     dymera_colour();
     if (g_failures) { std::printf("%d failed\n", g_failures); return 1; }
     std::printf("all channel-write checks passed\n");

@@ -44,6 +44,15 @@ extern const TzConverter kTzNikoLedState;          // led_state (single-channel 
 extern const TzConverter kTzNikoSwitchLedState;      // led_state
 extern const TzConverter kTzNikoSwitchLedSyncMode;   // led_sync_mode
 
+// ── Configure reads of the switches (niko.ts 552-721X1 / 552-721X2) ─
+// Attribute-id lists (LE) for ConfigStepOp::Read with manufacturer 0x125F:
+// switchOperationMode, ledEnable, ledState, outletLedColor; switchActionReporting
+// (0xFC01); ledSyncMode; ledState. The answers seed the LED writes' other channel.
+inline constexpr std::uint8_t kNikoReadSwitchSettings[] = {0x00, 0x00, 0x04, 0x01, 0x05, 0x01, 0x00, 0x01};
+inline constexpr std::uint8_t kNikoReadActionReporting[] = {0x01, 0x00};
+inline constexpr std::uint8_t kNikoReadLedSyncMode[] = {0x07, 0x01};
+inline constexpr std::uint8_t kNikoReadLedState[] = {0x05, 0x01};
+
 // ── Tz writes (cluster 0xFC01 — NikoState) ─────────────────────────
 extern const TzConverter kTzNikoActionReporting;   // action_reporting
 

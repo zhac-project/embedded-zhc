@@ -3,6 +3,9 @@
 // Tier 1: Niko 552-721X1 — auto-generated.
 // Single connectable switch
 // z2m-source: niko.ts #552-721X1.
+// configure (z2m order, manufacturer NIKO_NV): after the genOnOff bind, read switchOperationMode /
+// ledEnable / ledState / outletLedColor, write switchActionReporting 1 ("enable action reporting by
+// default") and read it back, read ledSyncMode, read ledState. Not ported: reporting.onOff (W6).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/niko/_shared.hpp"
 
@@ -22,6 +25,14 @@ const TzConverter* const kTz_D552_721X1[] = {
     &kTzNikoLedState,
 };
 constexpr const char* kModels_D552_721X1[] = { "Single connectable switch,10A" };
+constexpr std::uint8_t kActionReporting[] = { 1 };
+constexpr ConfigStep kSteps_D552_721X1[] = {
+    { ConfigStepOp::Read, 1, 0xFC00, 0, 0, kNikoReadSwitchSettings, sizeof(kNikoReadSwitchSettings), 0, 0x125F },
+    { ConfigStepOp::Write, 1, 0xFC01, 0, 0, kActionReporting, sizeof(kActionReporting), 0, 0x125F, 0x0001, 0x18 },
+    { ConfigStepOp::Read, 1, 0xFC01, 0, 0, kNikoReadActionReporting, sizeof(kNikoReadActionReporting), 0, 0x125F },
+    { ConfigStepOp::Read, 1, 0xFC00, 0, 0, kNikoReadLedSyncMode, sizeof(kNikoReadLedSyncMode), 0, 0x125F },
+    { ConfigStepOp::Read, 1, 0xFC00, 0, 0, kNikoReadLedState, sizeof(kNikoReadLedState), 0, 0x125F },
+};
 
 }  // namespace
 
@@ -37,7 +48,7 @@ constexpr Expose kAutoExposes[] = {
     {"led_enable", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_color", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    // led_sync_mode (BITMAP32 0xFC00/0x0107): BLOCKED on tz_zcl_write_attr.
+    // led_sync_mode (0xFC00/0x0107) expose + write → W6 (kTzNikoSwitchLedSyncMode, no-channel branch).
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -56,6 +67,7 @@ extern const PreparedDefinition kDef_D552_721X1{
     .to_zigbee=kTz_D552_721X1, .to_zigbee_count=sizeof(kTz_D552_721X1)/sizeof(kTz_D552_721X1[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .config_steps=kSteps_D552_721X1, .config_steps_count=sizeof(kSteps_D552_721X1)/sizeof(kSteps_D552_721X1[0]),
 };
 
 }  // namespace zhc::devices::niko

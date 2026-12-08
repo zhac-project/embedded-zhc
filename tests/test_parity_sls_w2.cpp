@@ -1608,9 +1608,10 @@ void w2_t3_misc() {
     check(is_write(encode(niko, "action_reporting", flag(true)), 0xFC01, 0x0001, 0x18, 0x1F, 0x125F) &&
           is_write(encode(niko, "action_reporting", flag(false)), 0xFC01, 0x0001, 0x18, 0x01, 0x125F),
           "552-721X2 action_reporting write");
-    check(niko.config_steps_count == 1 && niko.config_steps[0].op == ConfigStepOp::Write &&
-          niko.config_steps[0].cluster_id == 0xFC01 && niko.config_steps[0].attr_id == 0x0001 &&
-          niko.config_steps[0].manu_code == 0x125F && niko.config_steps[0].payload[0] == 17,
+    // (C6 fix round 1: z2m's configure reads around it, pinned in test_channel_write.cpp.)
+    check(niko.config_steps_count == 7 && niko.config_steps[1].op == ConfigStepOp::Write &&
+          niko.config_steps[1].cluster_id == 0xFC01 && niko.config_steps[1].attr_id == 0x0001 &&
+          niko.config_steps[1].manu_code == 0x125F && niko.config_steps[1].payload[0] == 17,
           "552-721X2 configure enables action reporting");
     check(!has_expose(niko, "led_state") && !has_expose(niko, "state"), "552-721X2 no bare LED / state keys");
 

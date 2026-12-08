@@ -7,8 +7,9 @@
 //   tz: on_off, switch_operation_mode / action_reporting / led_enable / led_color / led_state /
 //       led_sync_mode
 //   endpoint {l1: 1, l2: 2}, meta {multiEndpointEnforce: {operation_mode: 1}, multiEndpoint}
-//   configure: bind genOnOff + reporting.onOff on 1 and 2; write switchActionReporting 17 on 1
-//              ("enable action reporting by default"); reads of the Niko attributes.
+//   configure: bind genOnOff + reporting.onOff on 1 and 2; on 1 read switchOperationMode / ledEnable /
+//              ledState / outletLedColor, write switchActionReporting 17 ("enable action reporting by
+//              default") and read it back; read ledSyncMode on 1 and 2, then ledState on 1 and 2.
 //
 // state_l1 / state_l2 per relay. The Niko settings (manuSpecificNikoConfig 0xFC00 / NikoState
 // 0xFC01, manufacturer 0x125F) are device-wide and published bare; z2m's status-LED fz names the
@@ -17,8 +18,8 @@
 // single / hold / release per left / left_ext / right / right_ext button.
 // led_state_lN / led_sync_mode_lN writes as z2m: the written channel (the endpoint the send path
 // picked) merged with the other channel's kept value into the one bitmap, sent to that channel's
-// endpoint (kTzNikoSwitchLedState / kTzNikoSwitchLedSyncMode). The configure reads are not ported
-// (the reports carry them).
+// endpoint (kTzNikoSwitchLedState / kTzNikoSwitchLedSyncMode). The configure reads, as z2m's, give
+// the hub both channels' values from pairing on (the switch does not report them by itself).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/niko/_shared.hpp"
 
@@ -74,10 +75,17 @@ constexpr ReportingSpec kReports_D552_721X2[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
 };
-// manuSpecificNikoState switchActionReporting (bitmap8) = 17.
+// z2m configure after the binds / reports, in its order; manuSpecificNikoState switchActionReporting
+// (bitmap8) = 17.
 constexpr std::uint8_t kActionReporting[] = { 17 };
 constexpr ConfigStep kSteps_D552_721X2[] = {
+    { ConfigStepOp::Read, 1, 0xFC00, 0, 0, kNikoReadSwitchSettings, sizeof(kNikoReadSwitchSettings), 0, 0x125F },
     { ConfigStepOp::Write, 1, 0xFC01, 0, 0, kActionReporting, sizeof(kActionReporting), 0, 0x125F, 0x0001, 0x18 },
+    { ConfigStepOp::Read, 1, 0xFC01, 0, 0, kNikoReadActionReporting, sizeof(kNikoReadActionReporting), 0, 0x125F },
+    { ConfigStepOp::Read, 1, 0xFC00, 0, 0, kNikoReadLedSyncMode, sizeof(kNikoReadLedSyncMode), 0, 0x125F },
+    { ConfigStepOp::Read, 2, 0xFC00, 0, 0, kNikoReadLedSyncMode, sizeof(kNikoReadLedSyncMode), 0, 0x125F },
+    { ConfigStepOp::Read, 1, 0xFC00, 0, 0, kNikoReadLedState, sizeof(kNikoReadLedState), 0, 0x125F },
+    { ConfigStepOp::Read, 2, 0xFC00, 0, 0, kNikoReadLedState, sizeof(kNikoReadLedState), 0, 0x125F },
 };
 }  // namespace
 

@@ -252,12 +252,24 @@ extern const FzConverter kFzColorTemperature{
 // ── colour memory ─────────────────────────────────────────────────────
 // A colour bulb reports currentX / currentY / hue / saturation one attribute
 // at a time and moveToColor needs both axes, so the last known values live in
-// the device's runtime scratch (bytes 24..31; the Tuya IR01 uses byte 0),
-// together with the light's colour mode (z2m keeps both in its state).
-// A definition with two colour endpoints (two lights, the Hue Dymera) keeps
-// one per light, as z2m keeps color_<endpoint>: the second light's at bytes
-// 8..15 (the generic light converters use only 20..31). Without a store (host
+// the device's runtime scratch (bytes 24..31), together with the light's
+// colour mode (z2m keeps both in its state). A definition with two colour
+// endpoints (two lights, the Hue Dymera) keeps one per light, as z2m keeps
+// color_<endpoint>: the second light's at bytes 8..15. Without a store (host
 // tests without one) memory is simply absent.
+// Scratch (DeviceRuntimeState::scratch, 32 B per device) owners — a converter
+// family owns its range on the definitions that wire it, so two families that
+// overlap must never share a definition:
+//   generic light: ColorMem 24..31, second light's ColorMem 8..15 (only on a
+//                  def with two colour endpoints), LevelMem 20..23 (fades, only
+//                  on a def without an endpoint map);
+//   Lumi: action-dedup ring 2..15, hold / opple / sensor state from byte 0;
+//   Ensystec leak protect: 0..29;
+//   from byte 0 (0..5 at most): SONOFF detach, Tuya temperature unit / floor
+//                  thermostat / TS0505B / ZG-IR01, DEVI 140F1170, Gluon,
+//                  HomyCloud, Shelly WS90, Sygonix, Develco.
+// So a two-colour-endpoint def may wire only the generic light converters
+// (today: Hue Dymera 046677585235).
 namespace {
 struct ColorMem {
     std::uint16_t x{0}, y{0};
@@ -453,8 +465,8 @@ bool fz_color(const DecodedMessage& msg,
         }
     }
     // color_hex (mem_hex; color_state gives the hub's mirror the same value).
-    // ponytail: per-device memory, so a light with two colour endpoints gets pairs / colour from one
-    // frame only (see have_mem); per-endpoint memory (z2m syncColorState) if one needs more.
+    // The memory is the light's own (color_mem_off): per device, per light on a two-colour-endpoint
+    // def, none on any other endpoint of one (pairs / colour from that frame only).
     if (xy_changed || hs_changed || mode_seen) {
         char hex[8];
         if (mem_hex(mem, hex)) {
@@ -492,8 +504,9 @@ bool fz_color(const DecodedMessage& msg,
     // state). z2m guesses a mode from the attributes when its state has none;
     // not here: this memory is lost on a hub restart, and a guess would then
     // overwrite the mode the shadow kept.
-    // ponytail: one memory per device, so a multi-endpoint light only gets
-    // the mode its frame carries; per-endpoint memory if one needs more.
+    // ponytail: a multi-endpoint light only gets the mode its frame carries, even where the
+    // memory is the light's own (the Dymera); z2m republishes color_mode_<ep> from that
+    // endpoint's state. Widen the gate to a per-light memory if one needs it (W3).
     if (emitted && (mode_seen || def.endpoint_map_count == 0)) {
         if (const char* mode = mode_name(mem)) {
             Value o{}; o.type = ValueType::StringRef; o.str = mode;
@@ -3627,9 +3640,10 @@ ColorHexSupport color_hex_support(const PreparedDefinition& def) {
 }
 
 // ponytail: reads the device's memory (24) — on a two-colour-endpoint def the first colour
-// light's, which is the bare key's on the Dymera (default endpoint 11). The hub mirrors only
-// bare / _lN colour keys, so no Dymera write reads it; pass the endpoint here if a two-colour
-// def with _lN labels arrives.
+// light's, which is the bare key's on the Dymera (default endpoint 11). The hub mirrors bare
+// colour keys and any `_l…` suffix (device_cmd is_channel_suffix: _l1, _left, _lower …), so no
+// Dymera write (top / bottom) reads it; pass the endpoint here if a two-colour def with such
+// labels arrives.
 ColorState color_state(RuntimeContext& ctx) {
     ColorState s{};
     ColorMem mem{};
