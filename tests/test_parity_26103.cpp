@@ -244,7 +244,12 @@ void test_fingerprints() {
           has_manu(devices::tuya::kDefTS0601_cover, "_TZE204_1fuxihti"), "TS0601_cover carries 1fuxihti");
     // R8 (z2m v26.111.0 / v26.113.0): -_TZE200_pk0sfzvr (now WSER40), +_TZE200_fu14oapz,
     // +_TZE204_zuq5xxib / _TZE284_zuq5xxib.
-    check(devices::tuya::kDefTS0601_cover.manufacturer_names_count == 14, "TS0601_cover count is sizeof-derived (14)");
+    // W5-T3 batch C (2de047e7) added z2m v26.139.0's _TZE200_m6lwazh9 / _TZE200_swlgvdlh / _TZE200_2jwrgrro
+    // (tuya.ts TS0601_cover_1): 17.
+    check(devices::tuya::kDefTS0601_cover.manufacturer_names_count == 17, "TS0601_cover count is sizeof-derived (17)");
+    check(has_manu(devices::tuya::kDefTS0601_cover, "_TZE200_m6lwazh9") &&
+          has_manu(devices::tuya::kDefTS0601_cover, "_TZE200_swlgvdlh") &&
+          has_manu(devices::tuya::kDefTS0601_cover, "_TZE200_2jwrgrro"), "TS0601_cover carries z2m's v26.139.0 names");
     check(has_manu(devices::tuya::kDef_ZTH05Z_onenuo, "_TZE284_qf5mzewi") &&
           has_manu(devices::tuya::kDef_ZTH05Z_onenuo, "_TZE2841000000_qf5mzewi"), "ONENUO TH05Z both names");
     check(has_manu(devices::zemismart::kDef_ZMS_206US_4, "_TZE28C1000000_xibaabmu") &&
