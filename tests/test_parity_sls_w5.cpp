@@ -1671,14 +1671,14 @@ void w5_t2_batch_b() {
     {"schedule_actual_end_time_" ep, S}, {"schedule_amount_unit_" ep, S}, {"schedule_expected_amount_" ep, S}, \
     {"schedule_actual_amount_" ep, S}, {"actual_irrigation_amount_" ep, S}
 // SWV-ZF2 irrigation_plan_settings_<ep> + irrigation_plan_report_<ep>, one flat state + set set per outlet.
-#define PLAN(ep) {"irrigation_plan_index_" ep, SS}, {"irrigation_plan_enable_state_" ep, SS}, \
-    {"irrigation_plan_loop_type_mode_" ep, SS}, {"irrigation_plan_loop_type_interval_days_" ep, SS}, \
-    {"irrigation_plan_sunday_" ep, SS}, {"irrigation_plan_monday_" ep, SS}, {"irrigation_plan_tuesday_" ep, SS}, \
-    {"irrigation_plan_wednesday_" ep, SS}, {"irrigation_plan_thursday_" ep, SS}, {"irrigation_plan_friday_" ep, SS}, \
-    {"irrigation_plan_saturday_" ep, SS}, {"irrigation_plan_enable_date_" ep, SS}, {"irrigation_plan_start_time_" ep, SS}, \
-    {"irrigation_plan_mode_" ep, SS}, {"irrigation_plan_total_duration_" ep, SS}, {"irrigation_plan_duration_" ep, SS}, \
-    {"irrigation_plan_interval_duration_" ep, SS}, {"irrigation_plan_amount_unit_" ep, S}, \
-    {"irrigation_plan_amount_" ep, SS}, {"irrigation_plan_fail_safe_" ep, SS}, {"irrigation_plan_create_datetime_" ep, SS}, \
+#define PLAN(ep) {"irrigation_plan_index_" ep, S}, {"irrigation_plan_enable_state_" ep, S}, \
+    {"irrigation_plan_loop_type_mode_" ep, S}, {"irrigation_plan_loop_type_interval_days_" ep, S}, \
+    {"irrigation_plan_sunday_" ep, S}, {"irrigation_plan_monday_" ep, S}, {"irrigation_plan_tuesday_" ep, S}, \
+    {"irrigation_plan_wednesday_" ep, S}, {"irrigation_plan_thursday_" ep, S}, {"irrigation_plan_friday_" ep, S}, \
+    {"irrigation_plan_saturday_" ep, S}, {"irrigation_plan_enable_date_" ep, S}, {"irrigation_plan_start_time_" ep, S}, \
+    {"irrigation_plan_mode_" ep, S}, {"irrigation_plan_total_duration_" ep, S}, {"irrigation_plan_duration_" ep, S}, \
+    {"irrigation_plan_interval_duration_" ep, S}, {"irrigation_plan_amount_unit_" ep, S}, \
+    {"irrigation_plan_amount_" ep, S}, {"irrigation_plan_fail_safe_" ep, S}, {"irrigation_plan_create_datetime_" ep, S}, \
     {"irrigation_plan_remove_" ep, W}, {"irrigation_plan_removed_report_" ep, S}
 const Row kRowsT2C[] = {
     {"TRV-ZBL", "SONOFF", "TRV-ZBL", {TRV_ZBL}},
@@ -1795,7 +1795,7 @@ void w5_t2_batch_c() {
           r_bool(dispatch(mini, 0xFC11, 1, Report().u8(0x0014, 0x10, 1).span()), "delayed_power_on_state", true) &&
           is_write(encode(mini, "detach_relay_outlet1", flag(true)), 0xFC11, 0x0019, 0x18, 1),
           "MINI-ZB1GSP action / current / delayed power-on / detach");
-    check(configure_is(mini, {{1, 0x0006}, {1, 0xFC11}}, {}) && has_read(mini, 0xFC11, {0x0010}), "MINI-ZB1GSP configure");
+    check(configure_is(mini, {{1, 0x0006}, {1, 0xFC11}}, {}) && has_read(mini, 0xFC11, {0x0010, 0x7016}), "MINI-ZB1GSP configure");
     const PreparedDefinition& minigp = def_for("MINI-ZB1GP", "SONOFF");
     const DispatchResult gf = dispatch(minigp, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x07, 0x00, 0x02, 0x07}).span());
     check(!r_has(gf, "device_overheated") && r_bool(gf, "metering_communication_error", true), "MINI-ZB1GP fault code");
@@ -1855,7 +1855,7 @@ void w5_t2_batch_c() {
           is_write(encode(swv, "child_lock", str("LOCK")), 0xFC11, 0x0000, 0x10, 1) &&
           configure_is(swv, {{1, 0x0006}, {2, 0x0006}, {0, 0x0020}, {0, 0x0404}, {0, 0x0001}},
                        {{0, 0x0404, 0x0000, 0x21, 10, 3600, 1}, {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}) &&
-          has_read(swv, 0xFC11, {0x500C, 0x5021}), "SWV-ZF2 irrigation / configure");
+          has_read(swv, 0xFC11, {0x500C, 0x5021, 0x501D, 0x501E, 0x5020}), "SWV-ZF2 irrigation / configure");
 }
 
 // Batch D: Sprut.device Neptun.Smart.
@@ -2531,41 +2531,63 @@ void w5_t2c_valve_settings() {
     std::printf("W5-T2c SWV-ZF2 settings\n");
     const PreparedDefinition& swv = def_for("SWV-ZF2", "SONOFF");
     const Expose* dur = find_expose(swv, "real_time_irrigation_duration_1");
-    check(dur && dur->unit && std::strcmp(dur->unit, "min") == 0 && has_read(swv, 0xFC11, {0x500C, 0x5021}),
-          "SWV-ZF2 durations in min; configure reads unitOfWaterFlow");
+    check(dur && dur->unit && std::strcmp(dur->unit, "min") == 0 && has_read(swv, 0xFC11, {0x500C, 0x5021, 0x501D, 0x501E, 0x5020}),
+          "SWV-ZF2 durations in min; configure reads the abnormal state, flow unit and the three settings arrays");
     g_kept = {{"water_flow_unit", "liter"}, {"irrigation_amount", "10"}};
     const DispatchResult wu = dispatch_kept(swv, 0xFC11, 1, Report().u8(0x5021, 0x20, 2).v);
     check(r_str(wu, "water_flow_unit", "imperial_gallon") && approx(r_float(wu, "irrigation_amount"), 2),
           "SWV-ZF2 water_flow_unit report converts the manual amount");
     check(is_write(encode_kept(swv, "water_flow_unit", str("us_gallon")), 0xFC11, 0x5021, 0x20, 1),
           "SWV-ZF2 water_flow_unit write");
+    g_kept = {};
+    check(!encode_kept(swv, "water_flow_unit", str("liter")).ok, "SWV-ZF2 water_flow_unit refused on legacy firmware");
+    // A frame with both 0x5021 and 0x501D publishes irrigation_amount once (the 0x501D value).
+    g_kept = {{"water_flow_unit", "liter"}, {"irrigation_amount", "10"}};
+    const DispatchResult both = dispatch_kept(swv, 0xFC11, 1, Report().u8(0x5021, 0x20, 0).raw(0x501D, 0x48, {0x20,
+        0x0C, 0x00, 0x01, 0x00, 0x0A, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x1E}).v);
+    int amounts = 0;
+    for (std::uint8_t i = 0; i < both.merged.count; ++i)
+        amounts += both.merged.items[i].key && std::strcmp(both.merged.items[i].key, "irrigation_amount") == 0;
+    check(amounts == 1 && approx(r_float(both, "irrigation_amount"), 100), "SWV-ZF2 irrigation_amount published once");
+    // Legacy firmware: the manual defaults' unit is kept as z2m's irrigation_amount_unit and written back.
+    g_kept = {};
+    const DispatchResult lg = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x501D, 0x48, {0x20, 0x0C, 0x00, 0x00, 0x00,
+        0x0A, 0x00, 0x05, 0x00, 0x0A, 0x00, 0x00, 0x64, 0x00, 0x1E}).v);
+    check(r_str(lg, "irrigation_amount_unit", "us_gallon") && approx(r_float(lg, "irrigation_amount"), 100), "SWV-ZF2 legacy amount unit kept");
+    g_kept = {{"irrigation_amount_unit", "us_gallon"}, {"irrigation_mode", "duration"}, {"irrigation_amount", "100"},
+              {"fail_safe", "30"}};
+    check(frame_is(encode_kept(swv, "irrigation_duration", num(5)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20, 0x0C, 0x00, 0x00, 0x00, 0x05, 0x00, 0x05, 0x00, 0x0A,
+                    0x00, 0x00, 0x64, 0x00, 0x1E}), "SWV-ZF2 manual defaults write keeps the valve's US gallon");
     g_kept = {{"water_flow_unit", "us_gallon"}};
     const DispatchResult md = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x501D, 0x48, {0x20, 0x0C, 0x00, 0x01, 0x00,
         0x0A, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x1E}).v);
     check(approx(r_float(md, "irrigation_duration"), 5) && r_str(md, "irrigation_mode", "capacity") &&
-          approx(r_float(md, "irrigation_amount"), 26) && approx(r_float(md, "fail_safe"), 30),
+          approx(r_float(md, "irrigation_amount"), 26) && approx(r_float(md, "fail_safe"), 30) &&
+          !r_has(md, "irrigation_amount_unit"),
           "SWV-ZF2 manual defaults report (amount in the flow unit)");
     g_kept = {{"water_flow_unit", "liter"}, {"irrigation_mode", "capacity"}, {"irrigation_amount", "50"},
-              {"fail_safe", "15"}};
+              {"fail_safe", "15"}, {"irrigation_duration", "10"}};
     check(frame_is(encode_kept(swv, "irrigation_duration", num(20)), 0xFC11,
                    {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20, 0x0C, 0x00, 0x01, 0x00, 0x14, 0x00, 0x14, 0x00, 0x0A,
                     0x01, 0x00, 0x32, 0x00, 0x0F}) &&
           !encode_kept(swv, "irrigation_mode", str("bogus")).ok && !encode_kept(swv, "irrigation_duration", real(2.5f)).ok,
           "SWV-ZF2 manual defaults write");
-    g_kept = {};
-    check(frame_is(encode_kept(swv, "fail_safe", num(5)), 0xFC11,
-                   {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20, 0x0C, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x0A, 0x00, 0x0A,
-                    0x01, 0x00, 0x00, 0x00, 0x05}), "SWV-ZF2 manual defaults write, z2m defaults");
+    g_kept = {{"water_flow_unit", "liter"}, {"irrigation_mode", "capacity"}, {"irrigation_amount", "50"}};
+    check(!encode_kept(swv, "fail_safe", num(5)).ok, "SWV-ZF2 manual defaults write refused while a value is unknown");
     const DispatchResult sw = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x501E, 0x48, {0x20, 0x0C, 0x00, 10, 20, 5,
         10, 10, 10, 10, 10, 10, 10, 10, 12}).v);
     check(approx(r_float(sw, "january"), 1) && approx(r_float(sw, "february"), 2) && approx(r_float(sw, "march"), 0.5f) &&
           approx(r_float(sw, "december"), 1.2f), "SWV-ZF2 seasonal adjustment report");
     g_kept = {{"january", "2"}};
+    check(!encode_kept(swv, "march", real(1.5f)).ok, "SWV-ZF2 seasonal write refused while a month is unknown");
+    g_kept = {{"january", "2"}, {"february", "1"}, {"march", "1"}, {"april", "1"}, {"may", "1"}, {"june", "1"},
+              {"july", "1"}, {"august", "1"}, {"september", "1"}, {"october", "1"}, {"november", "1"}, {"december", "1"}};
     check(frame_is(encode_kept(swv, "march", real(1.5f)), 0xFC11,
                    {0x10, 0x00, 0x02, 0x1E, 0x50, 0x48, 0x20, 0x0C, 0x00, 20, 10, 15, 10, 10, 10, 10, 10, 10, 10, 10, 10}) &&
           frame_is(encode_kept(swv, "april", real(5)), 0xFC11,
                    {0x10, 0x00, 0x02, 0x1E, 0x50, 0x48, 0x20, 0x0C, 0x00, 20, 10, 10, 20, 10, 10, 10, 10, 10, 10, 10, 10}),
-          "SWV-ZF2 seasonal adjustment write (others kept or 1, clamped)");
+          "SWV-ZF2 seasonal adjustment write (others kept, clamped)");
     const DispatchResult al = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5020, 0x48, {0x20, 0x04, 0x00, 0x0B, 5, 2, 0}).v);
     check(r_bool(al, "enable_alarm_water_shortage", true) && r_bool(al, "enable_alarm_water_leak", true) &&
           r_bool(al, "enable_water_shortage_auto_close", true) && approx(r_float(al, "alarm_water_shortage_duration"), 5) &&
@@ -2574,6 +2596,9 @@ void w5_t2c_valve_settings() {
               {"alarm_water_shortage_duration", "5"}, {"alarm_water_leak_duration", "2"}};
     check(frame_is(encode_kept(swv, "enable_alarm_water_leak", flag(false)), 0xFC11,
                    {0x10, 0x00, 0x02, 0x20, 0x50, 0x48, 0x20, 0x04, 0x00, 0x01, 5, 2, 0}) &&
+          !encode_kept(swv, "enable_water_shortage_auto_close", flag(true)).ok, "SWV-ZF2 valve alarm refused while unknown");
+    g_kept.push_back({"enable_alarm_water_leak", "0"});
+    check(
           frame_is(encode_kept(swv, "enable_water_shortage_auto_close", flag(true)), 0xFC11,
                    {0x10, 0x00, 0x02, 0x20, 0x50, 0x48, 0x20, 0x04, 0x00, 0x09, 5, 2, 0}), "SWV-ZF2 valve alarm write");
     g_kept = {};
@@ -2649,6 +2674,7 @@ void w5_t2c_valve_plans() {
           r_str(pr, "irrigation_plan_amount_unit_1", "liter") && approx(r_float(pr, "irrigation_plan_amount_1"), 100) &&
           approx(r_float(pr, "irrigation_plan_fail_safe_1"), 15) &&
           r_str(pr, "irrigation_plan_create_datetime_1", "2026-12-08T11:00:00+01:00"), "SWV-ZF2 irrigation plan report");
+    // W5-T2c fix round 1 (I1): plans are state only until C10 phase B (one object = z2m's atomic composite).
     g_tz_endpoint = 2;
     g_kept = {{"irrigation_plan_index_2", "1"}, {"irrigation_plan_enable_state_2", "1"},
               {"irrigation_plan_loop_type_mode_2", "day_interval"}, {"irrigation_plan_loop_type_interval_days_2", "3"},
@@ -2657,28 +2683,54 @@ void w5_t2c_valve_plans() {
               {"irrigation_plan_duration_2", "5"}, {"irrigation_plan_interval_duration_2", "10"},
               {"irrigation_plan_amount_2", "100"}, {"irrigation_plan_fail_safe_2", "15"},
               {"irrigation_plan_create_datetime_2", "2026-12-08T11:00:00+01:00"}};
-    check(frame_is(encode_kept(swv, "irrigation_plan_start_time", str("07:00")), 0xFC11,
-                   {0x01, 0x00, 0x06, 0x01, 0x01, 0x02, 0x03, 0x32, 0xAA, 0x05, 0x00, 0x00, 0x00, 0x00, 0x62, 0x70,
-                    0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17, 0xD5, 0x20}) &&
-          !encode_kept(swv, "irrigation_plan_start_time", str("24:00")).ok &&
-          !encode_kept(swv, "irrigation_plan_loop_type_interval_days", num(31)).ok &&
-          !encode_kept(swv, "irrigation_plan_enable_date", str("2026-02-30")).ok, "SWV-ZF2 irrigation plan write (kept)");
-    g_kept = {};
-    g_tz_endpoint = 1;
-    check(frame_is(encode_kept(swv, "irrigation_plan_start_time", str("06:00")), 0xFC11,
-                   {0x01, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x32, 0xAA, 0x05, 0x00, 0x00, 0x00, 0x00, 0x54, 0x60,
-                    0x00, 0x0A, 0x00, 0x02, 0x00, 0x03, 0x01, 0x00, 0x1E, 0x00, 0x0A, 0x6B, 0x17, 0xA3, 0xE8}) &&
-          !encode_kept(swv, "irrigation_plan_enable_state", flag(true)).ok,
-          "SWV-ZF2 irrigation plan write (z2m defaults; today / now; start time required)");
+    bool any_plan_writer = false;
+    for (const char* k : {"irrigation_plan_index", "irrigation_plan_enable_state", "irrigation_plan_start_time",
+                          "irrigation_plan_enable_date", "irrigation_plan_amount", "irrigation_plan_create_datetime"})
+        any_plan_writer |= encode_kept(swv, k, str("07:00")).ok || encode_kept(swv, k, num(1)).ok;
+    check(!any_plan_writer, "SWV-ZF2 plan fields are state only (no partial plan is sent)");
     g_wall_clock = nullptr;
-    check(!encode_kept(swv, "irrigation_plan_start_time", str("06:00")).ok, "SWV-ZF2 plan write needs the clock");
-    g_tz_endpoint = 0;
-    check(!encode_kept(swv, "irrigation_plan_index", num(1)).ok, "SWV-ZF2 plan write needs the outlet");
     g_tz_endpoint = 2;
     check(frame_is(encode_kept(swv, "irrigation_plan_remove", num(3)), 0xFC11, {0x11, 0x00, 0x07, 0x03}) &&
           approx(r_float(dispatch_kept(swv, 0xFC11, 2, {0x19, 0x02, 0x0A, 0x04}), "irrigation_plan_removed_report_2"), 4),
           "SWV-ZF2 irrigation plan remove / removed report");
     g_tz_endpoint = 0;
+}
+
+// W5-T2c fix round 1: carried SONOFF items (W5-T2b I1 MINI configure read, TRV-ZBL remote source on 0x601E,
+// TP-WGZBA schedule request without a 0x601D answer).
+void w5_t2c_fix1() {
+    std::printf("W5-T2c fix round 1\n");
+    check(has_read(def_for("MINI-ZB1GSP", "SONOFF"), 0xFC11, {0x0010, 0x7016}) &&
+          has_read(def_for("MINI-ZB1GP", "SONOFF"), 0xFC11, {0x0010, 0x7016}), "MINI configure reads power_protector");
+    const PreparedDefinition& zbl = def_for("TRV-ZBL", "SONOFF");
+    g_kept = {};
+    check(frame_is(encode_kept(zbl, "temperature_sensor_select", str("local_temperature")), 0xFC11,
+                   {0x10, 0, 0x02, 0x1E, 0x60, 0x48, 0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00}),
+          "TRV-ZBL temperature_sensor_select is the 0x601E array write");
+    const DispatchResult rs = dispatch_kept(zbl, 0xFC11, 1, Report().raw(0x601E, 0x48,
+        {0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x01, 0x03, 0x01, 0xD0, 0x07}).v);
+    check(r_str(rs, "temperature_sensor_select", "remote_temperature") &&
+          approx(r_float(rs, "external_temperature_input"), 20.0f), "TRV-ZBL remote source report");
+    const PreparedDefinition& panel = def_for("TP-WGZBA", "SONOFF");
+    const ConfigStep* mark = nullptr;
+    for (std::size_t i = 0; i + 1 < panel.config_steps_count && !mark; ++i)
+        if (panel.config_steps[i].op == ConfigStepOp::Callback) mark = &panel.config_steps[i];
+    const ConfigStep& last = panel.config_steps[panel.config_steps_count - 1];
+    bool ok = mark && last.op == ConfigStepOp::Callback && panel.config_callbacks &&
+              last.cmd_id < panel.config_callbacks_count && mark->cmd_id < panel.config_callbacks_count;
+    if (ok) {
+        g_sent.clear();
+        panel.config_callbacks[mark->cmd_id](0, 1, fix_ctx());
+        panel.config_callbacks[last.cmd_id](0, 1, fix_ctx());
+        ok = g_sent.size() == 1 && g_sent[0].cmd == 0x13 && g_sent[0].body == std::vector<std::uint8_t>{0x01, 0x00, 0x00};
+        g_sent.clear();
+        panel.config_callbacks[mark->cmd_id](0, 1, fix_ctx());
+        dispatch_kept(panel, 0xFC11, 1, {0x18, 0x01, 0x01, 0x1D, 0x60, 0x00, 0x20, 0x01});
+        panel.config_callbacks[last.cmd_id](0, 1, fix_ctx());
+        ok = ok && g_sent.size() == 1 && g_sent[0].body == std::vector<std::uint8_t>{0x01, 0x00, 0x01};
+    }
+    check(ok, "TP-WGZBA asks for the schedule once, also when 0x601D does not answer");
+    g_sent.clear();
 }
 }  // namespace
 
@@ -2708,6 +2760,7 @@ int main() {
     w5_t2c_valve_settings();
     w5_t2c_valve_status();
     w5_t2c_valve_plans();
+    w5_t2c_fix1();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

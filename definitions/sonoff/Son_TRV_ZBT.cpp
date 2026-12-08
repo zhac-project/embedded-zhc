@@ -915,13 +915,24 @@ constexpr TzConverter kTzOrientation = g::zcl_write_tz("manuSpecificWoolley", 0x
 // kFzCustom's screen_direction row stays: a 0 / 2 report also yields screen_direction, which TRV-ZBL does not expose.
 // TRV-ZBL has TRV-ZBT's temporary mode, weekly schedule, remote linkage and open window (the same z2m extends),
 // not its Bluetooth pairing or history.
+// TRV-ZBL's remote temperature source is z2m's remoteTemperatureSource("customSonoffTrvzbt"): TP-WGZBA's 0x601E
+// array, not TRV-ZBT's 0x600E / 0x600D attributes (W5-T2c fix round 1).
+constexpr FzConverter kFzZblRemoteSource{
+    .family = FrameFamily::Zcl, .cluster = "manuSpecificWoolley",
+    .type_mask = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .zcl_fn = fz_tp_remote_source }, .user_config = nullptr };
+constexpr TzConverter kTzZblRemoteSource[] = {
+    {"temperature_sensor_select", "manuSpecificWoolley", 0xFC11, 0x02, tz_tp_remote_source, nullptr},
+    {"external_temperature_input", "manuSpecificWoolley", 0xFC11, 0x02, tz_tp_remote_source, nullptr} };
 const FzConverter* const kFzZbl[] = {
     &g::kFzThermostatZ2m, &g::kFzBattery, &kFzFaultStatus, &kFzCustom, &kFzCustomFlags, &kFzOrientation,
-    &kFzTemporaryMode, &kFzScheduleActive, &kFzScheduleCmd, &kFzScheduleCmdC, &kFzRemoteLinkage };
+    &kFzTemporaryMode, &kFzScheduleActive, &kFzScheduleCmd, &kFzScheduleCmdC, &kFzRemoteLinkage, &kFzZblRemoteSource };
 const TzConverter* const kTzZbl[] = {
     &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
-    &kTzOrientation, &kTzCustom[1], &kTzCustom[2], &kTzCustom[3], &kTzCustom[4], &kTzCustom[5], &kTzCustom[6],
-    &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCustom[11],
+    &kTzOrientation, &kTzCustom[1], &kTzCustom[2], &kTzCustom[3], &kTzZblRemoteSource[0], &kTzZblRemoteSource[1],
+    &kTzCustom[6], &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCustom[11],
     &kTzExtra[0], &kTzExtra[1], &kTzExtra[2], &kTzExtra[3], &kTzExtra[4], &kTzExtra[5], &kTzExtra[6], &kTzExtra[7],
     &kTzExtra[8], &kTzExtra[9], &kTzExtra[10], &kTzExtra[11], &kTzExtra[12], &kTzExtra[13] };
 constexpr BindingSpec kBindZbl[] = { {0, 0x0201} };
@@ -996,6 +1007,16 @@ extern const TzConverter kTzSonoffSchedule[] = {
 #undef TZ
 bool sonoff_schedule_ask(std::uint16_t device_index, std::uint8_t ep, RuntimeContext& ctx) {
     return cb_schedule_ask(device_index, ep, ctx);
+}
+// The last configure step (tpWgzbaReadScheduleOnConfigure's fallback): when no 0x601D answer used the mark, ask for
+// the group being edited (else the active one, else "1") anyway, as z2m does when its read fails (W5-T2c fix round 1).
+bool sonoff_schedule_ask_fallback(std::uint16_t, std::uint8_t ep, RuntimeContext& ctx) {
+    DeviceRuntimeState* st = ctx.device_state();
+    if (!st || !st->scratch[kScheduleAsk] || !ctx.configure_cmd) return true;
+    st->scratch[kScheduleAsk] = 0;
+    const std::uint8_t body[] = { 0x01, 0x00, static_cast<std::uint8_t>(selected_group(ctx)) };
+    ctx.configure_cmd(ctx.device_index, ep, 0xFC11, 0x13, body, sizeof(body), kStepFlagDisableDefaultResponse, 0, 0);
+    return true;
 }
 
 extern const PreparedDefinition kDef_TRV_ZBL{
