@@ -9,6 +9,11 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Hive SLR2 / SLR2b / SLR2c receivers as z2m** (W6-T6a2). Heating (endpoint 5) and hot water (6) are separate
+  thermostats with z2m's keys: `occupied_heating_setpoint_heat` / `_water`, `local_temperature_*`, `system_mode_*`
+  (water also emergency_heating), `running_state_*`, `temperature_setpoint_hold_*` and `…_hold_duration_*` (were one
+  `current_heating_setpoint` / `local_temperature` / `system_mode` switch / `running_state`). Rules need the new names;
+  reconfigure to apply z2m's binds and reporting on both endpoints.
 - **Onokom AC adapters (AUX / DK / GR / HR / HS / HT / MD / ME / TCL) as z2m** (W6-T6a2). Every z2m setting and
   reading: `ac_connected`, `state`, `current_temperature`, `target_temperature` (were `local_temperature` /
   `current_heating_setpoint`), `system_mode` (off / auto / cool / heat / fan_only / dry, was a switch) and `mode`,

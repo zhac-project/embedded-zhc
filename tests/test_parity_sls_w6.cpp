@@ -3161,6 +3161,18 @@ void w6_t6a2_onokom() {
           "w6_t6a2 onokom: the -A twin is its own definition, without the external sensor");
 }
 
+// W6-T6a2 Hive SLR2 / SLR2b / SLR2c: fz.thermostat / tz.thermostat_* on the heat (5) and water (6) endpoints.
+void w6_t6a2_hive() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6a2_hive_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6a2_hive_models.inc"
+    };
+    check_t5_models(models, "w6_t6a2 hive");
+    check_t5_rows(rows, "w6_t6a2 hive");
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -3320,6 +3332,7 @@ int main() {
     w6_t6a2_moes();
     w6_t6a2_lidl();
     w6_t6a2_onokom();
+    w6_t6a2_hive();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
