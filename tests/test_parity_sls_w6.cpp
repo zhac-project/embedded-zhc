@@ -2769,8 +2769,9 @@ void w6_t6a_danfoss_ally() {
     bool cmd = false, cb = false;
     for (std::size_t i = 0; i < d->config_steps_count; ++i) {
         const ConfigStep& s = d->config_steps[i];
+        // z2m's {disableResponse: true} only skips the await: the frame keeps its default response (fix 1).
         cmd |= s.op == ConfigStepOp::Cmd && s.cluster_id == 0x0201 && s.cmd_id == 0x02 && s.payload_len == 2 &&
-               s.payload[0] == 0x7F && s.payload[1] == 0x01;
+               s.payload[0] == 0x7F && s.payload[1] == 0x01 && !(s.flags & ::zhc::kStepFlagDisableDefaultResponse);
         cb |= s.op == ConfigStepOp::Callback;
     }
     check(cmd && cb && d->on_event, "w6_t6a ally: configure getWeeklySchedule + time sync, time sync on announce");
@@ -2854,6 +2855,13 @@ void w6_t6a_bosch() {
     check(r_str(dispatch_zcl(*ra, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x00, 0x50, 0x27,
                                                0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, ctx),
                 "error_state", kAll8), "w6_t6a bosch: errorState uint64 all ones → 8 bits");
+    // display_brightness: m.numeric scale 0.1 is Math.round (z2m: 45 → 5, 54 → 5, 55 → 6, 56 → 6, 95 → 10).
+    for (const auto& b : {std::pair<int, int>{45, 5}, {54, 5}, {55, 6}, {56, 6}, {95, 10}}) {
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t6a fix1 bosch: display_brightness %d → %d", b.first, b.second);
+        bytes_are(encode(*ra, "display_brightness", num(static_cast<std::uint64_t>(b.first)), ctx),
+                  {0x14, 0x09, 0x12, 0x00, 0x02, 0x3B, 0x40, 0x30, static_cast<std::uint8_t>(b.second)}, what);
+    }
     ctx.ep_scratch_used = 0;
     check(!dispatch_zcl(*ra, 0x0201, 1, {0x18, 0x01, 0x0A, 0x07, 0x40, 0x30, 0x01}, ctx).merged.find("operating_mode"),
           "w6_t6a bosch: operatingMode without the Bosch code → not decoded");
@@ -3350,6 +3358,22 @@ void w6_t6a_fix1_audit() {
     if (!thah) { check(false, "w6_t6a fix1: THAH202001 registered"); return; }
     test_ctx().ep_scratch_used = 0;
     check(r_str(tuya_dp(*thah, 2, 0x04, {3}), "preset", "holiday"), "w6_t6a fix1: THAH202001 DP2 3 → preset holiday");
+    // W6-T5b m3: integer writers refuse what herdsman's writeUInt16LE / writeUInt32LE throw on (no wrapped value).
+    RuntimeContext& ctx = test_ctx();
+    struct { const char* model; const char* key; std::uint64_t type_max; } kTypeRange[] = {
+        {"Mercury_Counter", "measurement_period", 0xFFFF}, {"Mercury_3ph_Counter", "measurement_period", 0xFFFF},
+        {"Mercury_Counter", "device_address", 0xFFFFFFFF}, {"Mercury_3ph_Counter", "device_address", 0xFFFFFFFF},
+        {"POK006", "stall_time", 0xFFFF}, {"POK009", "tgt_voltage", 0xFFFF}};
+    for (const auto& w : kTypeRange) {
+        const PreparedDefinition* d = named(w.model);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t6a fix1 (t5b m3): %s %s registered", w.model, w.key);
+        if (!d) { check(false, what); continue; }
+        Value neg{}; neg.type = ValueType::Int; neg.i = -1;
+        std::snprintf(what, sizeof what, "w6_t6a fix1 (t5b m3): %s %s -1 / type max + 1 refused, type max sent", w.model, w.key);
+        check(!encode(*d, w.key, neg, ctx).r.ok && !encode(*d, w.key, num(w.type_max + 1), ctx).r.ok &&
+              encode(*d, w.key, num(w.type_max), ctx).r.ok, what);
+    }
 }
 
 int main() {

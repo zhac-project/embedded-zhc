@@ -70,7 +70,10 @@ across the ZHAC platform.
   mode / temperature, `activity_led`, `control_sequence_of_operation`; RM230Z relay `state`, heater / valve type,
   `humidity_alarm_led`; RM battery from voltage. Bosch attributes decode only from frames with Bosch's code (as z2m).
   Rules on `window_open` / `display_ontime` / `current_heating_setpoint` need the new names; reconfigure to apply
-  z2m's reporting. Not yet: BTH-RA weekly_schedule_<day>, BTH-RM230Z weekly_schedule.
+  z2m's reporting. Removed as in z2m (they came from the old shared bundles): BTH-RM `valve_adapt_status`,
+  `remote_temperature`, `display_orientation`, `displayed_temperature`; BTH-RM230Z `remote_temperature`,
+  `display_orientation`, `displayed_temperature`. Fix 1: `display_brightness` rounds as z2m (55 → 6, was 5).
+  Not yet: BTH-RA weekly_schedule_<day>, BTH-RM230Z weekly_schedule.
 - **SONOFF TRVZB as z2m** (W6-T6a). `occupied_heating_setpoint` replaces `current_heating_setpoint`, `system_mode` is
   the off / auto / heat word, plus `local_temperature_calibration`, `running_state`, timer / boost mode
   (`temporary_mode_select`, `temporary_mode_duration` in minutes, `timer_mode_target_temp`), `child_lock`,
@@ -98,7 +101,9 @@ across the ZHAC platform.
   `current_heating_setpoint`, `system_mode` (Binary), `keypad_lockout`, `viewing_direction`, `output_status` /
   `room_status_code` (numbers) — rules on them need the per-room names. Reporting and reads as z2m's configure
   (reconfigure to apply). Icon2 lists 246 of z2m's 276 exposes (`running_state_N` = `output_status_N` and
-  `icon2_pre_heat_status_N` are decoded but not listed: 255-expose limit, header batch).
+  `icon2_pre_heat_status_N` are decoded but not listed: 255-expose limit, header batch). Known limitation: the hub
+  stores 8 endpoints per device, so on a controller with more than 8 rooms the reporting and reads for rooms 9–15
+  are not configured yet (they publish when the controller reports on its own); the fix comes with the hub.
 - **DIY firmwares rewritten from z2m's own converters** (W6-T5b batch B, 19 models). DIYRuZ FreePad / FreePad_LeTV_8
   (per-button `switch_type_button_N` / `switch_actions_button_N`, `button_N_single` … actions), DIYRuZ_Flower
   (`temperature_bme` / `temperature_ds`; soil / humidity / illuminance bare), DIYRuZ_AirSense (LED, ABC, thresholds,
@@ -129,7 +134,8 @@ across the ZHAC platform.
   (code 0x7777 on the custom attributes); L101Ze-SLM / DLM meters publish `current_3` / `energy_3` (EP1: `_1`).
   Reporting and reads as z2m's configure. Rules on the old bare keys need the new names; reconfigure to apply.
   Also renamed / removed: L101Z-* bare `occupied_setback` removed; L101Ze-SLM bare `current` / `energy` /
-  `power_apparent` → `_3`; L101Ze-DBN `brightness` / `brightness_standby` → `brigness_Active` / `brigness_Standby`.
+  `power_apparent` → `_3`; L101Ze-DBN / L101Ze-SBN `brightness` / `brightness_standby` → `brigness_Active` /
+  `brigness_Standby`.
 
 - **AsteroID, Bacchus, Pushok, SlackyDiy sensors from z2m's extends** (W6-T5 batch B). AsteroID Sensor Unit T1 Z /
   TP1 Z: temperature / pressure offsets are writable (float32, z2m precision); sensor_status is a binary (true = OK)
@@ -180,7 +186,7 @@ across the ZHAC platform.
   Fix round 2: Legrand / BTicino `led_in_dark` / `led_if_on` (all 14 definitions with the setting) publish true / false
   like every other binary, so the hub page toggle, Home Assistant switch and rules read them right; writes still take
   true / false and z2m's "ON" / "OFF". Six of them (067772, 067776A, WNP10, WNRR15 / WNRR20, 067766, 281506) published
-  "ON" / "OFF" in released builds: rules like `#led_in_dark=ON` must change to `true`.
+  "ON" / "OFF" in released builds: rules like `#led_in_dark=ON` must change to `#led_in_dark=1` (`=OFF` to `=0`).
 
 - **Sirens, thermostats, locks: W6-T4 fixes** (fix round 1). Squawk goes out as ssIasWd command 0x01 (was 0x02,
   which sirens rejected: arm / disarm chirps on Bitron AV2010/29A, Climax SRAC-23B-ZBSR, Develco SIRZB-110 / 111,
@@ -727,6 +733,9 @@ across the ZHAC platform.
   Daewoo WKE502Z `user_id`, Moes BHT-002 `program`, the Lidl 368308_2010 day schedule write (one byte past its frame
   buffer on every write) and Tuya THAH202001 `preset` (read a 2-entry table as 4: DP2 2 / 3 now publish away /
   holiday as z2m).
+- Bacchus Mercury counters `measurement_period` / `device_address`, Pushok POK006 `stall_time` and POK009
+  `tgt_voltage` refuse a value outside the attribute's type (-1, 70000 on a 16-bit one) instead of sending it wrapped,
+  as herdsman refuses it. Danfoss Ally's configure asks for the weekly schedule with z2m's frame (default response on).
 - **Settings and colours that belong to one channel now reach that channel** (task C6). Niko 552-721X2 (double connectable switch): `led_state_l1` / `led_state_l2` and `led_sync_mode_l1` / `led_sync_mode_l2` can now be set, as in z2m. Both channels share one setting on the switch, so changing one channel sends it together with the other channel's last known value (unknown: the same value). The hub now reads the LED settings when the switch is paired, as z2m does, so the first change already keeps the other channel (fix round 1); the single 552-721X1 gets the same reads plus z2m's "enable action reporting" write at pairing. Re-interview an already paired 552-721X1 / 552-721X2 once to get them. Philips Hue Dymera (046677585235, two lights): setting only `color_x_top` / `color_y_bottom` (one axis) keeps that light's own other axis instead of the other light's or the centre, and a report of one axis now gives that light's full `color_xy_<light>` / `color_hex_<light>` again, as z2m keeps each light's colour. Needs zhac-components with `route_write` telling the converters the endpoint (`RuntimeContext::tz_endpoint`, C3 fix round 1).
 - Device converters now only see frames of their own cluster. A frame on a manufacturer cluster
   without a fixed name (0xFC04, used by Schneider Wiser, Yokis and Salus) used to reach every

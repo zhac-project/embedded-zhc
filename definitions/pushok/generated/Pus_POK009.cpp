@@ -38,7 +38,7 @@ constexpr ZclAttrRow kRows4[] = { {0x0055, "pulse_frequency"}, {0x0100, "pulse_c
 constexpr ZclAttrMap kMap4{kRows4, sizeof(kRows4) / sizeof(kRows4[0]), 0x0000};
 constexpr FzConverter kFzA4 = zcl_attr_fz("genAnalogOutput", &kMap4);
 constexpr ZclWriteSpec kSpec0{"tgt_voltage", 0x0055, 0x21, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA0 = zcl_write_tz("genMultistateValue", 0x0014, &kSpec0);
+constexpr TzConverter kTzA0 = type_range_write_tz("genMultistateValue", 0x0014, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"voltage_type", 0x0055, 0x21, 0x0000, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
 constexpr TzConverter kTzA1 = zcl_write_tz("genMultistateOutput", 0x0013, &kSpec1);
 constexpr const char* kV_voltage_type[] = { "AC", "DC", "DC_COUNTER" };

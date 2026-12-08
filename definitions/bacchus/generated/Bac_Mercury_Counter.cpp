@@ -27,9 +27,9 @@ constexpr ZclAttrRow kRows1[] = { {0x0100, "energy_t1", 100}, {0x0102, "energy_t
 constexpr ZclAttrMap kMap1{kRows1, sizeof(kRows1) / sizeof(kRows1[0]), 0x0000};
 constexpr FzConverter kFzA1 = zcl_attr_fz("seMetering", &kMap1);
 constexpr ZclWriteSpec kSpec0{"measurement_period", 0xF002, 0x21, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA0 = zcl_write_tz("seMetering", 0x0702, &kSpec0);
+constexpr TzConverter kTzA0 = type_range_write_tz("seMetering", 0x0702, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"device_address", 0xF001, 0x23, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA1 = zcl_write_tz("seMetering", 0x0702, &kSpec1);
+constexpr TzConverter kTzA1 = type_range_write_tz("seMetering", 0x0702, &kSpec1);
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzElectricalMeasurement,

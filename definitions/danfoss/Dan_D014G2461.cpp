@@ -585,7 +585,8 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0201, 0x00, 0, kRead33, sizeof(kRead33), 0, 0x1246},
     {ConfigStepOp::Read, 1, 0x0201, 0x00, 0, kRead34, sizeof(kRead34), 0, 0x1246},
     {ConfigStepOp::Callback, 1, 0, 0, 0, nullptr, 0, 0, 0},
-    {ConfigStepOp::Cmd, 1, 0x0201, 0x02, ::zhc::kStepFlagDisableDefaultResponse, kGetSchedule, sizeof(kGetSchedule), 0, 0},
+    // z2m {disableResponse: true} only skips the await; the frame keeps its default response.
+    {ConfigStepOp::Cmd, 1, 0x0201, 0x02, 0, kGetSchedule, sizeof(kGetSchedule), 0, 0},
 };
 constexpr const char* kModels[] = { "eTRV0100", "eTRV0101", "eTRV0103", "TRV001", "TRV003", "eT093WRO", "eT093WRG" };
 constexpr WhiteLabel kWl[] = { {"Danfoss", "014G2463"}, {"Hive", "UK7004240"}, {"Popp", "701721"} };

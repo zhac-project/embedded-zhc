@@ -29,7 +29,7 @@ constexpr ZclAttrRow kRows1[] = { {0x0055, "stall_time"} };
 constexpr ZclAttrMap kMap1{kRows1, sizeof(kRows1) / sizeof(kRows1[0]), 0x0000};
 constexpr FzConverter kFzA1 = zcl_attr_fz("genMultistateValue", &kMap1);
 constexpr ZclWriteSpec kSpec0{"stall_time", 0x0055, 0x21, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA0 = zcl_write_tz("genMultistateValue", 0x0014, &kSpec0);
+constexpr TzConverter kTzA0 = type_range_write_tz("genMultistateValue", 0x0014, &kSpec0);
 constexpr const char* kV_status[] = { "OFF", "ON", "MOVING", "STUCK" };
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,

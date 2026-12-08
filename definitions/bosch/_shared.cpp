@@ -336,7 +336,7 @@ bool tz_bosch_boost(std::string_view key, const Value& in, const TzConverter& se
     }
     return g::tz_zcl_write_attr(key, in, self, def, ctx, out, size);
 }
-// displayBrightness convertSet (scale 0.1): value × 0.1 into an ENUM8 (herdsman keeps the whole part).
+// displayBrightness convertSet (m.numeric scale 0.1): Math.round(value × 0.1) into an ENUM8 (55 → 6).
 bool tz_bosch_brightness(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
                          RuntimeContext&, std::span<std::uint8_t> out, std::size_t& size) {
     double v = 0;
@@ -344,7 +344,7 @@ bool tz_bosch_brightness(std::string_view, const Value& in, const TzConverter&, 
     else if (in.type == ValueType::Uint) v = static_cast<double>(in.u);
     else if (in.type == ValueType::Int) v = static_cast<double>(in.i);
     else return false;
-    v = std::trunc(v * 0.1 + 1e-9);
+    v = std::floor(v * 0.1 + 0.5);
     if (!(v >= 0 && v <= 255) || out.size() < 9) return false;
     const std::uint8_t f[] = {0x14, kBoschMfg & 0xFF, kBoschMfg >> 8, 0x00, 0x02, 0x3B, 0x40, 0x30, static_cast<std::uint8_t>(v)};
     std::memcpy(out.data(), f, sizeof f);
