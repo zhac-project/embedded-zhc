@@ -2343,6 +2343,7 @@ void w5_t2_fix1() {
 }
 
 // W5-T2 fix round 2.
+std::uint32_t g_now_ms = 0;
 void w5_t2_fix2() {
     std::printf("W5-T2 fix round 2\n");
     // TRV-ZBL asks for its weekly schedule at configure, as TRV-ZBT (trvzbtReadScheduleOnConfigure).
@@ -2369,6 +2370,29 @@ void w5_t2_fix2() {
                  "child_lock", true) &&
           r_bool(dispatch_kept(zbl, 0xFC11, 1, Report().raw(0x6030, 0x48, {0x42, 0x00, 0x00}).u8(0x0000, 0x10, 0).v),
                  "child_lock", false), "empty arrays do not drop the frame");
+    // Sunricher KR12-Z4 on / off: the group copy only, the first frame of a burst (300 ms) publishes on_<ep> /
+    // off_<ep> with action_group; power_on / power_off need the burst's size after the window (a timer: hub limit).
+    const PreparedDefinition& kr = def_for("HK-ZRC-K12&RS-TL", "Sunricher");
+    auto press = [&kr](std::uint8_t ep, std::vector<std::uint8_t> bytes, std::uint16_t group) {
+        InboundApsFrame raw{};
+        raw.cluster_id = 0x0006; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.group_id = group;
+        raw.data = std::span<const std::uint8_t>(bytes.data(), bytes.size());
+        DecodedMessage msg{};
+        if (!decode_frame(raw, {}, msg)) return DispatchResult{};
+        RuntimeContext& ctx = fix_ctx();
+        ctx.now_ms = [] { return g_now_ms; };
+        return dispatch_from_zigbee(msg, {}, kr, raw, ctx);
+    };
+    g_now_ms = 1000;
+    const DispatchResult k1 = press(2, {0x01, 0x20, 0x01}, 354);
+    g_now_ms = 1050;
+    const DispatchResult k2 = press(3, {0x01, 0x21, 0x01}, 354);
+    const DispatchResult k3 = press(2, {0x01, 0x22, 0x01}, 0);
+    g_now_ms = 2000;
+    const DispatchResult k4 = press(1, {0x01, 0x23, 0x00}, 353);
+    check(r_str(k1, "action", "on_2") && r_float(k1, "action_group") == 354 && !r_has(k2, "action") &&
+          !r_has(k3, "action") && r_str(k4, "action", "off_1"), "KR12-Z4 on / off: first group copy of a burst");
+    fix_ctx().now_ms = nullptr;
 }
 }  // namespace
 

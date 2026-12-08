@@ -11,13 +11,17 @@
 // z2m SR-2421-Z2D8C (fingerprint modelID "Light" / "Sunricher", priority 1): sunricherDaliController — light
 //   channels l1..l8 on endpoints 1..8 (state, brightness, color_temp 150-500 mired), binds genOnOff /
 //   genLevelCtrl / lightingColorCtrl and reads the initial state on each enabled endpoint.
-// Deferred: KR12-Z4 genOnOff on / off (z2m aggregates a burst of copies over a debounce timer into power_on /
-//   on_<n>; the library decoders have no timer to publish from); SR-2421 channel layout from the endpoints'
+// KR12-Z4 genOnOff on / off (fix round 2): the group copy only; the first frame of a burst (same command within
+//   z2m's 300 ms debounce, timed by ctx.now(), remembered in scratch[0..4]) publishes <on|off>_<endpoint> with
+//   action_group, later copies are dropped. Deferred: power_on / power_off — z2m decides after the debounce window
+//   from how many endpoints the burst touched (>= 3), a publish fired by a timer the hub does not have.
+// Deferred: SR-2421 channel layout from the endpoints'
 //   device ids (dimmable channels expose no color_temp in z2m) — the static map is z2m's documented layout, all
 //   eight colour-temperature channels; the DALI level_config converters z2m lists without an expose.
 // z2m-source: sunricher.ts #SR-ZG9002KR12-Z4 #SR-2421-Z2D8C
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/attr_store.hpp"
+#include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -42,6 +46,30 @@ bool fz_group_only(const DecodedMessage& msg, const FzConverter& self, const Pre
     out.put("action_group", grp);
     return true;
 }
+constexpr std::uint32_t kBurstMs = 300;
+bool fz_kr12_onoff(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                   FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (!msg.group_id || msg.command_id > 1 || msg.src_endpoint < 1 || msg.src_endpoint > 4) return false;
+    const std::uint32_t now = ctx.now();
+    if (DeviceRuntimeState* st = ctx.device_state()) {
+        auto& sc = st->scratch;
+        const std::uint32_t last = std::uint32_t(sc[1]) | std::uint32_t(sc[2]) << 8 | std::uint32_t(sc[3]) << 16 |
+                                   std::uint32_t(sc[4]) << 24;
+        if (sc[0] == msg.command_id + 1 && now - last < kBurstMs) return false;
+        sc[0] = static_cast<std::uint8_t>(msg.command_id + 1);
+        for (int i = 0; i < 4; ++i) sc[1 + i] = static_cast<std::uint8_t>(now >> (8 * i));
+    }
+    static constexpr const char* kActs[2][4] = { {"off_1", "off_2", "off_3", "off_4"}, {"on_1", "on_2", "on_3", "on_4"} };
+    Value a{}; a.type = ValueType::StringRef; a.str = kActs[msg.command_id][msg.src_endpoint - 1];
+    Value grp{}; grp.type = ValueType::Uint; grp.u = msg.group_id;
+    out.put("action", a);
+    return out.put("action_group", grp);
+}
+constexpr FzConverter kFzKr12OnOff{
+    .family = FrameFamily::Zcl, .cluster = "genOnOff", .type_mask = type_bit(MessageType::Command),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ClientToServer,
+    .fn = { .zcl_fn = fz_kr12_onoff }, .user_config = nullptr };
 // lightingColorCtrl stepColorTemp (0x4C) / stepHue (0x02) and the cover commands, as the device's local converters.
 bool fz_kr12_color(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
@@ -90,7 +118,8 @@ constexpr FzConverter kGroupFz[] = {
 #undef GROUP_ONLY
 const FzConverter* const kFzKr12[] = {
     &g::kFzBattery, &g::kFzCommandRecall, &g::kFzCommandStore, &kGroupFz[0], &kGroupFz[1], &kGroupFz[2],
-    &kGroupFz[3], &kGroupFz[4], &kGroupFz[5], &kGroupFz[6], &kGroupFz[7], &kGroupFz[8], &kGroupFz[9] };
+    &kGroupFz[3], &kGroupFz[4], &kGroupFz[5], &kGroupFz[6], &kGroupFz[7], &kGroupFz[8], &kGroupFz[9],
+    &kFzKr12OnOff };
 constexpr const char* kKr12Actions[] = {
     "power_on", "power_off", "on_1", "off_1", "on_2", "off_2", "on_3", "off_3", "on_4", "off_4",
     "brightness_move_to_level", "brightness_move_up", "brightness_move_down", "brightness_step_up",
