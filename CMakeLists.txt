@@ -653,6 +653,21 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0002_basic.cpp
     definitions/tuya/TS0002_h1ipgkwn.cpp
     definitions/tuya/SA_4W.cpp
+    definitions/tuya/Mercurio_3.cpp
+    definitions/tuya/NFZB_03.cpp
+    definitions/tuya/TS0002_limited.cpp
+    definitions/tuya/TS0002_power.cpp
+    definitions/tuya/TS0003_3_gang_switch.cpp
+    definitions/tuya/TS0003_backlight.cpp
+    definitions/tuya/TS0003_switch_3_gang.cpp
+    definitions/tuya/TS0003_switch_module_1.cpp
+    definitions/tuya/TS0003_switch_module_2.cpp
+    definitions/tuya/TS0003_switch_module_3.cpp
+    definitions/tuya/TS0004_fan_light.cpp
+    definitions/tuya/TS0004_switch_module.cpp
+    definitions/tuya/TS0004_switch_module_2.cpp
+    definitions/tuya/TS0013_switch_module.cpp
+    definitions/tuya/TW_03.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp

@@ -3143,6 +3143,162 @@ void w5_t3_batch_c() {
           cd.frame[5] == 0, "WHD02 countdown -> onWithTimedOff 60");
     check(is_write(encode(w, "switch_type", str("state")), 0xE001, 0xD030, 0x30, 1), "WHD02 switch_type write");
 }
+
+// ── W5-T4 batch A: TS0002 / TS0003 / TS0004 / TS0013 fall-through fingerprints ──
+//
+// 69 z2m fingerprints of 15 z2m definitions fell to the bare TS0002 / TS0003 / TS0004 / TS0013 definitions
+// (their generated copies were neutered stubs). Rows: z2m's exposes evaluated per fingerprint (z2m.cjs with
+// the fingerprint's manufacturer); inching_control_set left out (Tuya inchingSwitch class item, W6).
+const Row kRowsT4A[] = {
+    {"TS0002", "_TZ3000_aaifmpuq", "TS0002_power", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}}},
+    {"TS0002", "_TZ3000_irrmjcgi", "TS0002_power", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}}},
+    {"TS0002", "_TZ3000_huvxrx4i", "TS0002_power", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}}},
+    {"TS0002", "_TZ3000_pxfjrzyj", "TS0002_power", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}}},
+    {"TS0002", "_TZ3000_hopb2kjm", "TS0002_power", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}}},
+    {"TS0002", "_TZ3000_fisb3ajo", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_5gey1ohx", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_mufwv0ry", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_54hjn4vs", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_aa5t61rh", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_in5qxhtt", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_ogpla3lh", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_i9w5mehz", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_mtnpt6ws", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_sjb7pafq", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0002", "_TZ3000_dershnvx", "TS0002_limited", {{"state_l1", SS}, {"state_l2", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_rhkfbfcv", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_empogkya", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_lubfc1t5", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_lsunm46z", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_v4l4b0lp", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_uilitwsy", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_66fekqhh", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_ok0ggpk7", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_aknpkt02", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3210_xfbmf71h", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3210_ok0ggpk7", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_nwidmc4n", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"backlight_mode", SS}}},
+    {"TS0003", "_TZ3000_pfc7i3kt", "TS0003_switch_3_gang_with_backlight", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"switch_type", SS}}},
+    {"TS0003", "_TZ3000_fawk5xjv", "NFZB-03", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_bvij6kod", "NFZB-03", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_aracgljk", "NFZB-03", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3210_fawk5xjv", "NFZB-03", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3210_aracgljk", "NFZB-03", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_outage_memory", SS}, {"backlight_mode", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_dyzkbcip", "Mercurio-3", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_4o16jdca", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_odzoiovu", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_f6pgzqob", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_hbic3ka3", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_lvhy15ix", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_mhhxxjrs", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_iv4eq7eh", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3210_aksyshpw", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_bu47m8pv", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_mzcp0of6", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_pf7swkqp", "TS0003_switch_module_3", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"switch_type", SS}}},
+    {"TS0003", "_TZ3000_ly9apzky", "TS0003_switch_module_3", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"power_outage_memory", SS}, {"switch_type", SS}}},
+    {"TS0003", "_TZ3000_ju82pu2b", "TW-03", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}}},
+    {"TS0003", "_TZ3000_vsasbzkf", "TS0003_switch_module_1", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"backlight_mode", SS}}},
+    {"TS0003", "_TZ3000_nnwehhst", "TS0003_switch_module_1", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"backlight_mode", SS}}},
+    {"TS0004", "_TZ3000_ltt60asa", "TS0004_switch_module", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0004", "_TZ3000_mmkbptmx", "TS0004_switch_module", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0004", "_TZ3000_liygxtcq", "TS0004_switch_module", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0013", "_TZ3000_ypgri8yz", "TS0013_switch_module", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"countdown_left", SS}, {"countdown_center", SS}, {"countdown_right", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0013", "_TZ3000_sznawwyw", "TS0013_switch_module", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"countdown_left", SS}, {"countdown_center", SS}, {"countdown_right", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0013", "_TZ3000_avotanj3", "TS0013_switch_module", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"countdown_left", SS}, {"countdown_center", SS}, {"countdown_right", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0013", "_TZ3000_t7ugva7q", "TS0013_switch_module", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"countdown_left", SS}, {"countdown_center", SS}, {"countdown_right", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS0004", "_TZ3000_ncb6mkx8", "TS0004_fan_light_switch", {{"state_lights", SS}, {"state_low", SS}, {"state_medium", SS}, {"state_high", SS}, {"backlight_mode", SS}}},
+    {"TS0003", "_TZ3000_pv4puuxi", "TS0003_switch_3_gang", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"power_on_behavior_left", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_right", SS}, {"backlight_mode", SS}}},
+    {"TS0003", "_TZ3000_avky2mvc", "TS0003_switch_3_gang", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"power_on_behavior_left", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_right", SS}, {"backlight_mode", SS}}},
+    {"TS0003", "_TZ3000_785olaiq", "TS0003_switch_3_gang", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"power_on_behavior_left", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_right", SS}, {"backlight_mode", SS}}},
+    {"TS0003", "_TZ3000_qxcnwv26", "TS0003_switch_3_gang", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"power_on_behavior_left", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_right", SS}, {"backlight_mode", SS}}},
+    {"TS0003", "_TZ3000_3hjasqun", "TS0003_switch_3_gang", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS}, {"power_on_behavior_left", SS}, {"power_on_behavior_center", SS}, {"power_on_behavior_right", SS}, {"backlight_mode", SS}}},
+    {"TS0004", "_TZ3000_5ajpkyq6", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0004", "_TZ3000_knoj8lpk", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0004", "_TZ3000_3n2minvf", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0004", "_TZ3210_wts1g2oh", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0004", "_TZ3000_tyg4yiat", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    {"TS0003", "_TZ3000_g9chy2ib", "TS0003_3_gang_switch", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}}},
+};
+
+void w5_t4_batch_a() {
+    std::printf("W5-T4 batch A\n");
+    check_rows(kRowsT4A);
+    // Configure = z2m: magic packet + genOnOff binds per gang, no reporting (TS0002_power: meter rows).
+    const PreparedDefinition& pw = def_for("TS0002", "_TZ3000_aaifmpuq");
+    check(has_magic_packet(pw) && configure_is(pw, {{1, 0x0006}, {1, 0x0B04}, {1, 0x0702}, {2, 0x0006}},
+        {{1, 0x0B04, 0x0505, 0x21, 5, 3600, 5}, {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50},
+         {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10}, {1, 0x0702, 0x0000, 0x25, 5, 3600, 257}}), "TS0002_power configure");
+    const PreparedDefinition& li = def_for("TS0002", "_TZ3000_mtnpt6ws");
+    check(has_magic_packet(li) && configure_is(li, {{1, 0x0006}, {2, 0x0006}}, {}), "TS0002_limited configure");
+    const PreparedDefinition& bl = def_for("TS0003", "_TZ3000_nwidmc4n");
+    check(has_magic_packet(bl) && configure_is(bl, {{1, 0x0006}, {2, 0x0006}, {3, 0x0006}}, {}),
+          "TS0003_switch_3_gang_with_backlight configure");
+    const PreparedDefinition& me = def_for("TS0003", "_TZ3000_dyzkbcip");
+    check(has_magic_packet(me) && configure_is(me, {}, {}), "Mercurio-3 configure: magic packet only");
+    const PreparedDefinition& tm = def_for("TS0013", "_TZ3000_ypgri8yz");
+    check(has_magic_packet(tm) && configure_is(tm, {{1, 0x0006}, {2, 0x0006}, {3, 0x0006}}, {}) &&
+          tm.bindings_optional_count == 3 && tm.power_source_override == 0x01,
+          "TS0013_switch_module configure (binds in try / catch) + forcePowerSource mains");
+    const PreparedDefinition& fl = def_for("TS0004", "_TZ3000_ncb6mkx8");
+    check(has_magic_packet(fl) && configure_is(fl, {{1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}}, {}),
+          "TS0004_fan_light_switch configure");
+
+    // TS0002_power: meter keys bare (multiEndpointSkip); acCurrentDivisor 1000 / metering divisor 100 pinned.
+    {
+        const DispatchResult e = dispatch(pw, 0x0B04, 1,
+            Report().u16(0x0505, 0x21, 231).u16(0x0508, 0x21, 1234).u16(0x050B, 0x29, 100).span());
+        check(approx(r_float(e, "voltage"), 231) && approx(r_float(e, "current"), 1.23f) &&
+              approx(r_float(e, "power"), 100), "TS0002_power voltage / current (/ 1000) / power bare");
+        const DispatchResult m = dispatch(pw, 0x0702, 1, Report().raw(0x0000, 0x25, {0x39, 0x30, 0, 0, 0, 0}).span());
+        check(approx(r_float(m, "energy"), 123.45f), "TS0002_power energy (/ 100) bare");
+        check(r_str(dispatch(pw, 0x0006, 1, Report().u8(0x8002, 0x30, 2).span()), "power_on_behavior", "previous"),
+              "TS0002_power power_on_behavior bare (0x8002)");
+        check(r_float(dispatch(pw, 0x0006, 2, Report().u16(0x4001, 0x21, 60).span()), "countdown_l2") == 60,
+              "TS0002_power countdown_l2");
+        check(is_write(encode(pw, "power_on_behavior", str("on")), 0x0006, 0x8002, 0x30, 1),
+              "TS0002_power power_on_behavior write");
+    }
+    // TS0002_limited: power_on_behavior per gang (0xE001 / 0xD010), switch type / indicator / backlight bare.
+    {
+        check(r_str(dispatch(li, 0xE001, 2, Report().u8(0xD010, 0x30, 1).span()), "power_on_behavior_l2", "on"),
+              "TS0002_limited power_on_behavior_l2");
+        check(r_str(dispatch(li, 0xE001, 1, Report().u8(0xD030, 0x30, 2).span()), "switch_type", "momentary"),
+              "TS0002_limited switch_type bare");
+        check(r_str(dispatch(li, 0x0006, 1, Report().u8(0x8001, 0x30, 3).span()), "indicator_mode", "on"),
+              "TS0002_limited indicator_mode bare");
+        check(r_bool(dispatch(li, 0x0006, 1, Report().u8(0x5000, 0x30, 1).span()), "backlight_mode", true),
+              "TS0002_limited backlight_mode bare");
+        check(r_bool(dispatch(li, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "state_l2", true),
+              "TS0002_limited state_l2");
+        check(is_write(encode(li, "power_on_behavior", str("previous")), 0xE001, 0xD010, 0x30, 2),
+              "TS0002_limited power_on_behavior write");
+    }
+    // TS0003_switch_3_gang_with_backlight: z2m exposes one bare countdown (onOffCountdown is a predicate).
+    {
+        const PreparedDefinition& b1 = def_for("TS0003", "_TZ3000_rhkfbfcv");
+        const DispatchResult c = dispatch(b1, 0x0006, 2, Report().u16(0x4001, 0x21, 60).span());
+        check(r_float(c, "countdown") == 60 && !r_has(c, "countdown_l2"), "TS0003 backlight countdown bare");
+        check(is_cmd(encode(b1, "countdown", num(30)), 0x0006, 0x42, {0x00, 30, 0, 30, 0}),
+              "TS0003 backlight countdown write (onWithTimedOff)");
+        check(r_str(dispatch(bl, 0x0006, 1, Report().u8(0x8002, 0x30, 2).span()), "power_outage_memory", "restore"),
+              "TS0003 backlight power_outage_memory bare (_TZ3000_nwidmc4n)");
+        check(is_write(encode(bl, "power_outage_memory", str("off")), 0x0006, 0x8002, 0x30, 0),
+              "TS0003 backlight power_outage_memory write");
+    }
+    // left / center / right gangs (TS0013_switch_module, TS0003_switch_3_gang).
+    check(r_bool(dispatch(tm, 0x0006, 3, Report().u8(0x0000, 0x10, 1).span()), "state_right", true),
+          "TS0013_switch_module state_right");
+    check(r_str(dispatch(def_for("TS0003", "_TZ3000_pv4puuxi"), 0xE001, 2, Report().u8(0xD010, 0x30, 2).span()),
+                "power_on_behavior_center", "previous"), "TS0003_switch_3_gang power_on_behavior_center");
+    // TS0004_fan_light_switch: lights 1, high 2, low 3, medium 4; own backlight_mode labels on 0x8001.
+    check(r_bool(dispatch(fl, 0x0006, 4, Report().u8(0x0000, 0x10, 1).span()), "state_medium", true),
+          "TS0004_fan_light_switch state_medium (endpoint 4)");
+    check(r_str(dispatch(fl, 0x0006, 1, Report().u8(0x8001, 0x30, 2).span()), "backlight_mode", "red_on_blue_off"),
+          "TS0004_fan_light_switch backlight_mode decode");
+    check(is_write(encode(fl, "backlight_mode", str("pink_on_blue_off")), 0x0006, 0x8001, 0x30, 3),
+          "TS0004_fan_light_switch backlight_mode write");
+}
 }  // namespace
 
 int main() {
@@ -3177,6 +3333,8 @@ int main() {
     w5_t3_batch_a();
     w5_t3_batch_b();
     w5_t3_batch_c();
+    // W5-T4: fall-through fingerprints, neutered stubs, named identity fixes.
+    w5_t4_batch_a();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;
