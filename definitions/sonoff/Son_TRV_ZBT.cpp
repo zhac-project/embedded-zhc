@@ -694,7 +694,6 @@ constexpr Expose kExp[] = {
     {"bluetooth_pairing_status", ExposeType::Enum, Access::State, nullptr, "Result of the last Bluetooth pairing",
      N(kBluetoothStatus), ExposeCategory::Diagnostic},
 };
-#undef SCHED
 constexpr const char* kOrientationValues[] = { "standard", "flipped" };
 constexpr Expose kExpZbl[] = {
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, DEG, "Temperature setpoint", nullptr, 0,
@@ -735,7 +734,27 @@ constexpr Expose kExpZbl[] = {
      ExposeCategory::Config},
     {"motor_travel_calibration_status", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0,
      ExposeCategory::Diagnostic},
+    {"temporary_mode_mode", ExposeType::Enum, Access::StateSet, nullptr, "Temporary mode: boost or timer",
+     N(kTmpModes)},
+    {"temporary_mode_duration", ExposeType::Numeric, Access::StateSet, "minutes",
+     "Boost Mode: Sets maximum TRV temperature for up to 180 minutes. Timer Mode: Customizes temperature and "
+     "duration, up to 24 hours.", nullptr, 0, ExposeCategory::State, 1, 1440, 1},
+    {"temporary_mode_target_temperature", ExposeType::Numeric, Access::StateSet, DEG,
+     "Target temperature of the timer mode (boost uses 30)", nullptr, 0, ExposeCategory::State, 5, 30, 0},
+    {"schedule_active_group", ExposeType::Enum, Access::StateSet, nullptr,
+     "Schedule group the valve follows in auto mode", N(kGroups)},
+    {"schedule_group_to_edit", ExposeType::Enum, Access::StateSet, nullptr,
+     "Schedule group the weekly_schedule_* values read and write", N(kGroups)},
+    SCHED("weekly_schedule_sunday"), SCHED("weekly_schedule_monday"), SCHED("weekly_schedule_tuesday"),
+    SCHED("weekly_schedule_wednesday"), SCHED("weekly_schedule_thursday"), SCHED("weekly_schedule_friday"),
+    SCHED("weekly_schedule_saturday"),
+    {"remote_temperature_linkage", ExposeType::Binary, Access::StateSet, nullptr,
+     "Follow a remote setpoint (remote_setpoint_temperature)", nullptr, 0},
+    {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG, "Setpoint of the remote linkage",
+     nullptr, 0, ExposeCategory::State, 5, 30, 0},
+    {"open_window_detected", ExposeType::Binary, Access::State, nullptr, "An open window was detected", nullptr, 0},
 };
+#undef SCHED
 #undef N
 #undef DEG
 #undef DIAG
@@ -771,12 +790,17 @@ constexpr FzConverter kFzOrientation = g::zcl_attr_fz("manuSpecificWoolley", &kM
 constexpr g::ZclWriteSpec kOrientationSpec{"screen_orientation", 0x0021, 0x20, 0, kOrientation, 2};
 constexpr TzConverter kTzOrientation = g::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kOrientationSpec);
 // kFzCustom's screen_direction row stays: a 0 / 2 report also yields screen_direction, which TRV-ZBL does not expose.
+// TRV-ZBL has TRV-ZBT's temporary mode, weekly schedule, remote linkage and open window (the same z2m extends),
+// not its Bluetooth pairing or history.
 const FzConverter* const kFzZbl[] = {
-    &g::kFzThermostatZ2m, &g::kFzBattery, &kFzFaultStatus, &kFzCustom, &kFzCustomFlags, &kFzOrientation };
+    &g::kFzThermostatZ2m, &g::kFzBattery, &kFzFaultStatus, &kFzCustom, &kFzCustomFlags, &kFzOrientation,
+    &kFzTemporaryMode, &kFzScheduleActive, &kFzScheduleCmd, &kFzScheduleCmdC, &kFzRemoteLinkage };
 const TzConverter* const kTzZbl[] = {
     &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
     &kTzOrientation, &kTzCustom[1], &kTzCustom[2], &kTzCustom[3], &kTzCustom[4], &kTzCustom[5], &kTzCustom[6],
-    &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCustom[11] };
+    &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCustom[11],
+    &kTzExtra[0], &kTzExtra[1], &kTzExtra[2], &kTzExtra[3], &kTzExtra[4], &kTzExtra[5], &kTzExtra[6], &kTzExtra[7],
+    &kTzExtra[8], &kTzExtra[9], &kTzExtra[10], &kTzExtra[11], &kTzExtra[12], &kTzExtra[13] };
 constexpr BindingSpec kBindZbl[] = { {0, 0x0201} };
 constexpr ReportingSpec kRepZbl[] = {
     {0, 0x0201, 0x0000, 0x29, 0, 3600, 50, 0},

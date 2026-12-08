@@ -37,23 +37,34 @@
 //   0xFFFF dropped), battery, child_lock 0x0000, valve_abnormal_state (0x500C bits joined ","), real-time and
 //   hourly irrigation duration (per endpoint) / volume (0x5006 / 0x5007 / 0x501C / 0x501B); configure binds
 //   genOnOff on both endpoints, reads onOff and 0x500C, binds genPollCtrl, reports flow {10, 1 h, 1} and battery.
-// Deferred, with the reason:
-//   - inching_control_set, consumption / electricity records, clear_history, power_protector, local fast scenes,
-//     SNZB-06P24 spatial_learning, TP-WGZBA weekly schedule / temporary mode / hysteresis / do-not-disturb and
-//     night-mode periods / remote temperature source / open_window_detected / temperature history /
-//     factory_reset, SWV-ZF2 irrigation plans / schedule status / rain delay / seasonal adjustment / alarm
-//     settings / manual defaults / records: eWeLink protocol commands, multi-write changes or ARRAY / STRUCT
-//     attributes the library cannot build or parse;
-//   - SNZB-09P siren_on (z2m drives it through alarm_type state it keeps in the converter), the chime sound types
-//     and SWV-ZF2 water_flow_unit (firmware-gated), the battery read z2m sends from the power-supply decoder
-//     (hub reply path), BASIC-ZB1GSP's firmware-gated legacy onOff reporting and output-energy reads;
-//   - TP-WGZBA ntc_temperature null on a sensor fault (the library publishes no null: left out, status set);
-//   - SWV-ZF2's genTime read response (hub reply path), OTA.
+// Fix round 1 adds, through the shared eWeLink builder (ewelink_cmd.hpp): inching_control / inching_time /
+//   inching_mode (inchingControlSet flattened; protocolData 0x01 sub 0x17 with z2m's XOR byte, code 0x1286; the
+//   other two values from the kept state), clear_history (clearHistory 0x0C), SNZB-06P24 spatial_learning
+//   (command 0x04; z2m's Date.now() sequence is the hub's uptime in ms: no wall clock) and spatial_learning_state,
+//   SNZB-09P siren_on (alertCommand 0x0F, alarmStatus 0x202E / alert events), TP-WGZBA hysteresis_low / _high
+//   (0x601F structure, the other value kept or z2m's default -2 / 2), radar_do_not_disturb_period /
+//   night_mode_period (0x6022 / 0x6027 structures, "HH:mm-HH:mm"), open_window_detected (0x6030 array) and
+//   factory_reset (genBasic resetFactDefault).
+// Still deferred, with the reason:
+//   - records (consumption / electricity / 24 h / 30 / 180 days, temperature control history): multi-frame answers
+//     z2m publishes as JSON text far over the hub's 95-byte text (C10);
+//   - NOT PORTED YET, library work left open after fix round 1 (see the W5-T2 report): MINI power_protector and
+//     local fast scenes, SWV-ZF2 irrigation plans / schedule status / rain delay / seasonal adjustment / valve
+//     alarm settings / manual defaults (composites, flattened like the others, built as ARRAY writes from the
+//     kept state), TP-WGZBA weekly schedule, temporary mode (setTemporaryMode and its answer) and remote
+//     temperature source (0x601E array write);
+//   - SNZB-09P chime sound types and SWV-ZF2 water_flow_unit (firmware-gated); the battery read z2m sends from the
+//     power-supply decoder and SWV-ZF2's genTime read response (decoder replies, C9); BASIC-ZB1GSP's
+//     firmware-gated legacy onOff reporting and output-energy reads;
+//   - TP-WGZBA ntc_temperature null on a sensor fault (the library publishes no null: left out, status set); OTA.
 // z2m-source: sonoff.ts #BASIC-ZB1GSP #S61SZBTPB #MINI-ZB1GSP #MINI-ZB1GP #SNZB-09P #SNZB-06P24 #TP-WGZBA #SWV-ZF2
+#include <cmath>
+#include <cstdlib>
 #include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sonoff/ewelink.hpp"
+#include "definitions/sonoff/ewelink_cmd.hpp"
 #include "zhc/runtime/attr_store.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
@@ -113,6 +124,86 @@ constexpr TzConverter ew_tz(const char* key, TzFn fn) {
     return TzConverter{ .key = key, .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11, .command_id = 0x02,
                         .fn = fn, .user_config = nullptr };
 }
+
+// A number from a set value (number or numeric text).
+bool num_of(const Value& v, double& d) {
+    if (v.type == ValueType::Float) { d = v.f; return std::isfinite(d); }
+    if (v.type == ValueType::Uint) { d = static_cast<double>(v.u); return true; }
+    if (v.type == ValueType::Int) { d = static_cast<double>(v.i); return true; }
+    if (v.type == ValueType::StringRef && v.str && *v.str) {
+        char* end = nullptr;
+        d = std::strtod(v.str, &end);
+        return end && *end == '\0' && std::isfinite(d);
+    }
+    return false;
+}
+bool kept_num(const RuntimeContext& ctx, const char* key, double& d) {
+    char b[48];
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, b, sizeof b)) return false;
+    b[sizeof b - 1] = '\0';
+    Value v{}; v.type = ValueType::StringRef; v.str = b;
+    return num_of(v, d);
+}
+// A Bool / word from a set value or the kept state: 1 true, 0 false, -1 neither. `on` / `off` are z2m's words.
+int bool_word(const Value& v, const char* on, const char* off) {
+    if (v.type == ValueType::Bool) return v.b ? 1 : 0;
+    if (v.type == ValueType::Uint) return v.u ? 1 : 0;
+    if (v.type == ValueType::StringRef && v.str) {
+        if (!std::strcmp(v.str, on) || !std::strcmp(v.str, "true") || !std::strcmp(v.str, "1")) return 1;
+        if (!std::strcmp(v.str, off) || !std::strcmp(v.str, "false") || !std::strcmp(v.str, "0")) return 0;
+    }
+    return -1;
+}
+int kept_word(const RuntimeContext& ctx, const char* key, const char* on, const char* off) {
+    char b[48];
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, b, sizeof b)) return -1;
+    b[sizeof b - 1] = '\0';
+    Value v{}; v.type = ValueType::StringRef; v.str = b;
+    return bool_word(v, on, off);
+}
+constexpr TzConverter ew_cmd_tz(const char* key, TzFn fn, std::uint8_t cmd, const void* cfg = nullptr,
+                                std::uint16_t cluster_id = 0xFC11, const char* cluster = "manuSpecificWoolley") {
+    return TzConverter{ .key = key, .cluster = cluster, .cluster_id = cluster_id, .command_id = cmd, .fn = fn,
+                        .user_config = cfg };
+}
+
+// ── eWeLink commands (z2m sonoffExtend) ─────────────────────────────
+// inchingControlSet, flattened: inching_control (ENABLE / DISABLE), inching_time (0.5 s steps up to the
+// definition's maximum, user_config), inching_mode (ON / OFF). A write of one sends all three, the other two from
+// the kept state; z2m treats a missing control / mode as enabled / ON and a missing time as 0.
+bool tz_inching(std::string_view key, const Value& v, const TzConverter& self, const PreparedDefinition&,
+                RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    const double max_time = *static_cast<const double*>(self.user_config);
+    int control = kept_word(ctx, "inching_control", "ENABLE", "DISABLE");
+    int mode = kept_word(ctx, "inching_mode", "ON", "OFF");
+    double time = 0;
+    if (!kept_num(ctx, "inching_time", time)) time = 0;
+    if (key == "inching_control") { if ((control = bool_word(v, "ENABLE", "DISABLE")) < 0) return false; }
+    else if (key == "inching_mode") { if ((mode = bool_word(v, "ON", "OFF")) < 0) return false; }
+    else if (!num_of(v, time) || time < 0.5 || time > max_time) return false;
+    const long half = static_cast<long>(time * 2 + 0.5);
+    const std::uint8_t data[] = { std::uint8_t((control != 0 ? 0x80 : 0x00) | (mode != 0 ? 0x01 : 0x00)), 0x00,
+                                  std::uint8_t(half & 0xFF), std::uint8_t((half >> 8) & 0xFF), 0x00, 0x00 };
+    return ::zhc::sonoff::ewelink_protocol_frame(out, n, 0x17, data, sizeof(data));
+}
+constexpr double kInchingMax = 3599.5;
+constexpr double kInchingMaxMini = 86399.5;
+constexpr TzConverter kTzInching[] = {
+    ew_cmd_tz("inching_control", tz_inching, 0x01, &kInchingMax), ew_cmd_tz("inching_time", tz_inching, 0x01, &kInchingMax),
+    ew_cmd_tz("inching_mode", tz_inching, 0x01, &kInchingMax) };
+constexpr TzConverter kTzInchingMini[] = {
+    ew_cmd_tz("inching_control", tz_inching, 0x01, &kInchingMaxMini),
+    ew_cmd_tz("inching_time", tz_inching, 0x01, &kInchingMaxMini),
+    ew_cmd_tz("inching_mode", tz_inching, 0x01, &kInchingMaxMini) };
+// clearConsumptionHistory: clearHistory 0x0C {deviceType 2, deviceLength 1, eventType 0}, default response on.
+bool tz_clear_history(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                      std::span<std::uint8_t> out, std::size_t& n) {
+    if (v.type != ValueType::StringRef || !v.str || std::strcmp(v.str, "clear") != 0) return false;   // z2m lowercases
+    const std::uint8_t body[] = { 0x02, 0x01, 0x00 };
+    return ::zhc::sonoff::ewelink_cmd_frame(out, n, 0x0C, body, sizeof(body), true);
+}
+constexpr TzConverter kTzClearHistory = ew_cmd_tz("clear_history", tz_clear_history, 0x0C);
+constexpr const char* kClearValues[] = { "clear" };
 
 // ── relays and meters ───────────────────────────────────────────────
 // power: signedInt32MilliToValue; current: / 1000, 0 unless the relay is ON (BASIC / S61, user_config set).
@@ -199,10 +290,12 @@ const FzConverter* const kFzMiniGsp[] = {
 const FzConverter* const kFzMiniGp[] = { &kFzEwNetTurbo, &kFzPower, &kFzMeter, &kFzFault };
 const TzConverter* const kTzProtected[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &kTzProt[0], &kTzProt[1], &kTzProt[2],
-    &kTzProt[3], &kTzProt[4], &kTzProt[5], &kTzProt[6] };
+    &kTzProt[3], &kTzProt[4], &kTzProt[5], &kTzProt[6], &kTzInching[0], &kTzInching[1], &kTzInching[2],
+    &kTzClearHistory };
 const TzConverter* const kTzMiniGsp[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProt[7],
-    &s::kTzEwDelayedTime, &s::kTzEwTriggerMode, &s::kTzEwDetach1 };
+    &s::kTzEwDelayedTime, &s::kTzEwTriggerMode, &s::kTzEwDetach1, &kTzInchingMini[0], &kTzInchingMini[1],
+    &kTzInchingMini[2] };
 const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode };
 
 #define N(a) a, sizeof(a) / sizeof(a[0])
@@ -220,13 +313,20 @@ const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTur
     CFG_NUM("ac_power_max_overload", "W", 1, 8000)
 #define METER RO("power", "W"), RO("current", "A"), RO("voltage", "V")
 #define OUTPUT RO("output_energy_today", "kWh"), RO("output_energy_month", "kWh"), RO("total_output_energy", "kWh")
+#define INCHING(max) {"inching_control", ExposeType::Binary, Access::Set, nullptr, "Enable / disable inching", nullptr, \
+     0, ExposeCategory::Config}, \
+    {"inching_time", ExposeType::Numeric, Access::Set, "seconds", "Time after which the switch is toggled back", \
+     nullptr, 0, ExposeCategory::Config, 0, max, 0}, \
+    {"inching_mode", ExposeType::Binary, Access::Set, nullptr, "Inching turns the switch on (ON) or off (OFF)", \
+     nullptr, 0, ExposeCategory::Config}
+#define CLEAR {"clear_history", ExposeType::Enum, Access::Set, nullptr, nullptr, N(kClearValues)}
 constexpr const char* kDetachActionValues[] = { "single_click", "double_click", "long_press", "switch_on", "switch_off" };
 constexpr Expose kExpBasic[] = {
     RELAY, CFG_BOOL("network_indicator"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
-    RO("energy_yesterday", "kWh"), RO("total_energy", "kWh"), OUTPUT, PROTECT };
+    RO("energy_yesterday", "kWh"), RO("total_energy", "kWh"), OUTPUT, PROTECT, INCHING(3600), CLEAR };
 constexpr Expose kExpS61[] = {
     RELAY, CFG_BOOL("network_indicator"), METER, RO("total_energy_consumption", "kWh"), RO("energy_today", "kWh"),
-    RO("energy_month", "kWh"), RO("energy_yesterday", "kWh"), PROTECT };
+    RO("energy_month", "kWh"), RO("energy_yesterday", "kWh"), PROTECT, INCHING(3600), CLEAR };
 constexpr Expose kExpMiniGsp[] = {
     RELAY, CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), CFG_BOOL("delayed_power_on_state"),
     CFG_NUM("delayed_power_on_time", "s", 0, 3600),
@@ -237,11 +337,13 @@ constexpr Expose kExpMiniGsp[] = {
     RO("energy_month", "kWh"), RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("device_overheated"),
     DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection"),
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
-     N(kDetachActionValues)} };
+     N(kDetachActionValues)}, INCHING(86400) };
 constexpr Expose kExpMiniGp[] = {
     CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
     RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection") };
 #undef RELAY
+#undef INCHING
+#undef CLEAR
 #undef PROTECT
 #undef METER
 #undef OUTPUT
@@ -304,8 +406,40 @@ constexpr g::ZclWriteSpec kSirenSpecs[] = {
 #define W(i) g::zcl_write_tz(kEw, 0xFC11, &kSirenSpecs[i])
 constexpr TzConverter kTzSiren[] = { W(0), W(1), W(2), W(3), W(4) };
 #undef W
-const FzConverter* const kFzSirenList[] = { &kFzSirenBattery, &kFzSiren };
-const TzConverter* const kTzSirenList[] = { &kTzSiren[0], &kTzSiren[1], &kTzSiren[2], &kTzSiren[3], &kTzSiren[4] };
+// siren_on (z2m tzLocal / fzLocal snzb_09p_alert, snzb_09p_alarm_status): alertCommand 0x0F with [0] to sound,
+// [1] to stop (default response off); the siren reports alarmStatus 0x202E (0 none, 1 manual, 2 scene) and sends
+// alertCommand [4, type] — on unless the type is none.
+bool tz_siren(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+              std::span<std::uint8_t> out, std::size_t& n) {
+    const int on = bool_word(v, "ON", "OFF");
+    if (on < 0) return false;
+    const std::uint8_t body[] = { std::uint8_t(on ? 0 : 1) };
+    return ::zhc::sonoff::ewelink_cmd_frame(out, n, 0x0F, body, 1, false);
+}
+bool fz_siren_alarm(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::uint64_t type = 3;
+    if (msg.type == MessageType::Command) {
+        if (msg.command_id != 0x0F || msg.raw_body.size() < 2 || msg.raw_body[0] != 4) return false;
+        type = msg.raw_body[1];
+    } else if (const Value* v = attr_of(msg, "8238"); v && v->type == ValueType::Uint) {   // 0x202E
+        type = v->u;
+    }
+    if (type > 2) return false;
+    return put_bool(out, "siren_on", type != 0);
+}
+constexpr FzConverter kFzSirenAlarm = ew_fz(fz_siren_alarm);
+#define ALERT_FZ(name, dir) constexpr FzConverter name{ .family = FrameFamily::Zcl, .cluster = "manuSpecificWoolley", \
+    .type_mask = type_bit(MessageType::Command), .command_id = 0x0F, .attr_id = WILDCARD_ATTR_ID, \
+    .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::dir, \
+    .fn = { .zcl_fn = fz_siren_alarm }, .user_config = nullptr };
+ALERT_FZ(kFzSirenAlert, ServerToClient)
+ALERT_FZ(kFzSirenAlertC, ClientToServer)
+#undef ALERT_FZ
+constexpr TzConverter kTzSirenOn = ew_cmd_tz("siren_on", tz_siren, 0x0F);
+const FzConverter* const kFzSirenList[] = { &kFzSirenBattery, &kFzSiren, &kFzSirenAlarm, &kFzSirenAlert, &kFzSirenAlertC };
+const TzConverter* const kTzSirenList[] = { &kTzSiren[0], &kTzSiren[1], &kTzSiren[2], &kTzSiren[3], &kTzSiren[4],
+                                            &kTzSirenOn };
 constexpr const char* kSupplyValues[] = { "battery", "external" };
 constexpr const char* kSoundValues[] = {
     "siren_classic", "siren_steady", "siren_rising", "siren_warning", "siren_rapid", "siren_emergency", "tone_chirp",
@@ -323,6 +457,8 @@ constexpr Expose kExpSiren[] = {
     {"alarm_volume_level", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kVolumeValues),
      ExposeCategory::Config},
     CFG_NUM("alarm_duration", "s", 1, 900),
+    {"siren_on", ExposeType::Binary, Access::Set, nullptr,
+     "Sound the siren using the configured sound, light, volume, and duration.", nullptr, 0},
 };
 constexpr BindingSpec kBindSiren[] = { {1, 0xFC11}, {0, 0x0001} };
 constexpr ReportingSpec kRepSiren[] = { {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
@@ -372,10 +508,42 @@ constexpr g::ZclWriteSpec kPresenceSpecs[] = {
 constexpr TzConverter kTzPresence[] = {
     g::zcl_write_tz(kEw, 0xFC11, &kPresenceSpecs[0]), g::zcl_write_tz(kEw, 0xFC11, &kPresenceSpecs[1]),
     g::zcl_write_tz("msOccupancySensing", 0x0406, &kPresenceSpecs[2]) };
-const FzConverter* const kFzPresenceList[] = { &g::kFzIlluminance, &g::kFzOccupancy, &kFzDelay, &kFzZones, &kFzPresence };
+// spatialLearning: command 0x04 [0x00, sequence u64 LE], default response on. z2m's sequence is Date.now(); the
+// library has no wall clock and sends the hub's uptime in ms (a unique sequence the sensor echoes). Answers:
+// command 0x04 [0x01, seq, expected end] = Learning, [0x02, seq, state, reason] = Clear (0, 0) or Failed.
+bool tz_spatial(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                std::span<std::uint8_t> out, std::size_t& n) {
+    if (v.type != ValueType::StringRef || !v.str || std::strcmp(v.str, "start_learning") != 0) return false;
+    const std::uint64_t seq = ctx.now();
+    std::uint8_t body[9] = { 0x00 };
+    for (int i = 0; i < 8; ++i) body[1 + i] = static_cast<std::uint8_t>(seq >> (8 * i));
+    return ::zhc::sonoff::ewelink_cmd_frame(out, n, 0x04, body, sizeof(body), true);
+}
+bool fz_spatial(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto b = msg.raw_body;
+    const char* state = nullptr;
+    if (b.size() >= 17 && b[0] == 0x01) state = "Learning";
+    else if (b.size() >= 11 && b[0] == 0x02) state = (b[9] == 0 && b[10] == 0) ? "Clear" : "Failed";
+    if (!state) return false;
+    Value o{}; o.type = ValueType::StringRef; o.str = state;
+    return out.put("spatial_learning_state", o);
+}
+#define SPATIAL_FZ(name, dir) constexpr FzConverter name{ .family = FrameFamily::Zcl, .cluster = "manuSpecificWoolley", \
+    .type_mask = type_bit(MessageType::Command), .command_id = 0x04, .attr_id = WILDCARD_ATTR_ID, \
+    .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::dir, \
+    .fn = { .zcl_fn = fz_spatial }, .user_config = nullptr };
+SPATIAL_FZ(kFzSpatial, ServerToClient)
+SPATIAL_FZ(kFzSpatialC, ClientToServer)
+#undef SPATIAL_FZ
+constexpr TzConverter kTzSpatial = ew_cmd_tz("spatial_learning", tz_spatial, 0x04);
+constexpr const char* kSpatialValues[] = { "start_learning" };
+constexpr const char* kSpatialStates[] = { "Clear", "Learning", "Failed" };
+const FzConverter* const kFzPresenceList[] = {
+    &g::kFzIlluminance, &g::kFzOccupancy, &kFzDelay, &kFzZones, &kFzPresence, &kFzSpatial, &kFzSpatialC };
 const TzConverter* const kTzPresenceList[] = {
     &kTzPresence[2], &kTzZones[0], &kTzZones[1], &kTzZones[2], &kTzZones[3], &kTzZones[4], &kTzZones[5], &kTzZones[6],
-    &kTzPresence[0], &kTzPresence[1] };
+    &kTzPresence[0], &kTzPresence[1], &kTzSpatial };
 constexpr Expose kExpPresence[] = {
     {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance", nullptr, 0},
     {"occupancy", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected occupancy",
@@ -387,6 +555,10 @@ constexpr Expose kExpPresence[] = {
     CFG_NUM("illuminance_calibration", "lx", -1000, 1000),
     {"radar_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config,
      -6, 6, 1},
+    {"spatial_learning", ExposeType::Enum, Access::Set, nullptr, "Start space learning calibration",
+     N(kSpatialValues), ExposeCategory::Config},
+    {"spatial_learning_state", ExposeType::Enum, Access::State, nullptr, "Current state of space learning",
+     N(kSpatialStates)},
 };
 constexpr BindingSpec kBindPresence[] = { {1, 0x0001}, {1, 0x0500} };
 constexpr std::uint8_t kReadDelay[] = { 0x10, 0x00 };
@@ -475,11 +647,113 @@ constexpr g::ZclWriteSpec kPanelSpecs[] = {
 constexpr TzConverter kTzPanel[] = { W(0), W(1), W(2), W(3), W(4), W(5), W(6), W(7), W(8), W(9), W(10), W(11), W(12),
     ew_tz("hydronic_underfloor_heating_relay_output", tz_relay), ew_tz("boiler_dry_contact_output", tz_relay) };
 #undef W
-const FzConverter* const kFzPanelList[] = { &g::kFzThermostatZ2m, &kFzPanel, &kFzPanelSpecial };
+// temperatureControlThreshold 0x601F: ZCL structure of two int16 (low, high) in °C x 100 (z2m
+// tpWgzbaTemperatureHysteresis); a write sends both, the other from the kept state or z2m's default (-2 / 2).
+// radarDoNotDisturbPeriod 0x6022 / screenNightModePeriod 0x6027: two uint16 minutes, text "HH:mm-HH:mm".
+// hvacMessageNotification 0x6030: array of uint8 [0, count >= 1, open window]. factory_reset: genBasic 0x00.
+bool struct_pair(const Value* v, std::uint8_t type, std::int32_t& a, std::int32_t& b) {
+    if (!v || v->type != ValueType::BytesRef) return false;
+    const auto d = v->bytes;
+    if (d.size() < 8 || d[0] < 2 || d[2] != type || d[5] != type) return false;
+    const std::uint16_t ra = std::uint16_t(d[3] | d[4] << 8), rb = std::uint16_t(d[6] | d[7] << 8);
+    a = type == 0x29 ? std::int16_t(ra) : ra;
+    b = type == 0x29 ? std::int16_t(rb) : rb;
+    return true;
+}
+bool write_struct_pair(std::uint16_t attr, std::uint8_t type, std::int32_t a, std::int32_t b,
+                       std::span<std::uint8_t> out, std::size_t& n) {
+    if (out.size() < 14) return false;
+    const std::uint8_t f[] = { 0x10, 0x00, 0x02, std::uint8_t(attr), std::uint8_t(attr >> 8), 0x4C, 0x02, 0x00, type,
+                               std::uint8_t(a), std::uint8_t(a >> 8), type, std::uint8_t(b), std::uint8_t(b >> 8) };
+    std::memcpy(out.data(), f, sizeof(f));
+    n = sizeof(f);
+    return true;
+}
+const char* hhmm(RuntimeContext& ctx, std::int32_t a, std::int32_t b) {
+    auto clamp = [](std::int32_t m) { return m < 0 ? 0 : m > 1439 ? 1439 : m; };
+    a = clamp(a); b = clamp(b);
+    char buf[11];
+    const std::int32_t parts[] = { a / 60, a % 60, b / 60, b % 60 };
+    for (int i = 0; i < 4; ++i) {
+        buf[i * 3] = static_cast<char>('0' + parts[i] / 10);
+        buf[i * 3 + 1] = static_cast<char>('0' + parts[i] % 10);
+        if (i < 3) buf[i * 3 + 2] = i == 1 ? '-' : ':';
+    }
+    return ctx.alloc_str(buf, 11);
+}
+bool fz_panel_struct(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    std::int32_t a, b;
+    if (struct_pair(attr_of(msg, "24607"), 0x29, a, b)) {   // 0x601F
+        any |= put_float(out, "hysteresis_low", a / 100.0f);
+        any |= put_float(out, "hysteresis_high", b / 100.0f);
+    }
+    static constexpr struct { const char* id; const char* key; } kPeriods[] = {
+        {"24610", "radar_do_not_disturb_period"}, {"24615", "night_mode_period"} };   // 0x6022, 0x6027
+    for (const auto& p : kPeriods) {
+        if (!struct_pair(attr_of(msg, p.id), 0x21, a, b)) continue;
+        if (const char* t = hhmm(ctx, a, b)) {
+            Value o{}; o.type = ValueType::StringRef; o.str = t;
+            any |= out.put(p.key, o);
+        }
+    }
+    if (const Value* v = attr_of(msg, "24624"); v && v->type == ValueType::BytesRef && v->bytes.size() >= 6) {   // 0x6030
+        const auto e = v->bytes.subspan(3);
+        if (e[0] == 0x00 && e[1] >= 1) any |= put_bool(out, "open_window_detected", e[2] == 0x01);
+    }
+    return any;
+}
+constexpr FzConverter kFzPanelStruct = ew_fz(fz_panel_struct);
+bool tz_hysteresis(std::string_view key, const Value& v, const TzConverter&, const PreparedDefinition&,
+                   RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    double low = -2, high = 2, x;
+    if (!num_of(v, x)) return false;
+    double kept;
+    if (key == "hysteresis_low") {
+        if (x < -2.6 - 1e-9 || x > -0.2 + 1e-9) return false;
+        low = x;
+        if (kept_num(ctx, "hysteresis_high", kept)) high = kept;
+    } else {
+        if (x < -1e-9 || x > 2.6 + 1e-9) return false;
+        high = x;
+        if (kept_num(ctx, "hysteresis_low", kept)) low = kept;
+    }
+    return write_struct_pair(0x601F, 0x29, std::int32_t(std::lround(low * 100)), std::int32_t(std::lround(high * 100)),
+                             out, n);
+}
+int parse_hhmm(const char* s) {
+    if (!s || std::strlen(s) != 5 || s[2] != ':') return -1;
+    for (int i : {0, 1, 3, 4}) if (s[i] < '0' || s[i] > '9') return -1;
+    const int h = (s[0] - '0') * 10 + (s[1] - '0'), m = (s[3] - '0') * 10 + (s[4] - '0');
+    return h > 23 || m > 59 ? -1 : h * 60 + m;
+}
+bool tz_period(std::string_view key, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+               std::span<std::uint8_t> out, std::size_t& n) {
+    if (v.type != ValueType::StringRef || !v.str || std::strlen(v.str) != 11 || v.str[5] != '-') return false;
+    char a[6], b[6];
+    std::memcpy(a, v.str, 5); a[5] = '\0';
+    std::memcpy(b, v.str + 6, 5); b[5] = '\0';
+    const int start = parse_hhmm(a), end = parse_hhmm(b);
+    if (start < 0 || end < 0) return false;
+    return write_struct_pair(key == "night_mode_period" ? 0x6027 : 0x6022, 0x21, start, end, out, n);
+}
+bool tz_factory_reset(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                      std::span<std::uint8_t> out, std::size_t& n) {
+    if (v.type != ValueType::StringRef || !v.str || std::strcmp(v.str, "reset") != 0) return false;
+    return ::zhc::sonoff::ewelink_cmd_frame(out, n, 0x00, nullptr, 0, false);
+}
+constexpr TzConverter kTzPanelStruct[] = {
+    ew_tz("hysteresis_low", tz_hysteresis), ew_tz("hysteresis_high", tz_hysteresis),
+    ew_tz("radar_do_not_disturb_period", tz_period), ew_tz("night_mode_period", tz_period),
+    ew_cmd_tz("factory_reset", tz_factory_reset, 0x00, nullptr, 0x0000, "genBasic") };
+constexpr const char* kResetValues[] = { "reset" };
+const FzConverter* const kFzPanelList[] = { &g::kFzThermostatZ2m, &kFzPanel, &kFzPanelSpecial, &kFzPanelStruct };
 const TzConverter* const kTzPanelList[] = {
     &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
     &kTzPanel[0], &kTzPanel[1], &kTzPanel[2], &kTzPanel[3], &kTzPanel[4], &kTzPanel[5], &kTzPanel[6], &kTzPanel[7],
-    &kTzPanel[8], &kTzPanel[9], &kTzPanel[10], &kTzPanel[11], &kTzPanel[12], &kTzPanel[13], &kTzPanel[14] };
+    &kTzPanel[8], &kTzPanel[9], &kTzPanel[10], &kTzPanel[11], &kTzPanel[12], &kTzPanel[13], &kTzPanel[14],
+    &kTzPanelStruct[0], &kTzPanelStruct[1], &kTzPanelStruct[2], &kTzPanelStruct[3], &kTzPanelStruct[4] };
 constexpr const char* kPanelModes[] = { "off", "auto", "heat" };
 constexpr const char* kPanelRunning[] = { "idle", "heat" };
 constexpr const char* kRadarLevelValues[] = { "low", "medium", "high" };
@@ -506,6 +780,14 @@ constexpr Expose kExpPanel[] = {
      ExposeCategory::Config},
     CFG_BOOL("radar_do_not_disturb"), BRIGHT("standby_brightness"), BRIGHT("active_brightness"), CFG_BOOL("night_mode"),
     BRIGHT("night_brightness"), CFG_BOOL("bluetooth_pairing"),
+    CFG_NUM("hysteresis_low", DEG, -3, 0), CFG_NUM("hysteresis_high", DEG, 0, 3),
+    {"radar_do_not_disturb_period", ExposeType::String, Access::StateSet, nullptr, "HH:mm-HH:mm", nullptr, 0,
+     ExposeCategory::Config},
+    {"night_mode_period", ExposeType::String, Access::StateSet, nullptr, "HH:mm-HH:mm", nullptr, 0,
+     ExposeCategory::Config},
+    {"open_window_detected", ExposeType::Binary, Access::State, nullptr,
+     "Indicates whether open window detection was triggered.", nullptr, 0},
+    {"factory_reset", ExposeType::Enum, Access::Set, nullptr, nullptr, N(kResetValues), ExposeCategory::Config},
 };
 #undef BRIGHT
 #undef DEG
@@ -649,7 +931,8 @@ constexpr const char* kSkipMini[] = {
     "state", "power_on_behavior", "network_indicator", "turbo_mode", "delayed_power_on_state", "delayed_power_on_time",
     "external_trigger_mode", "detach_relay_outlet1", "power", "current", "voltage", "frequency", "today_runtime",
     "lifetime", "energy_today", "energy_month", "total_energy", "output_energy_today", "output_energy_month",
-    "total_output_energy", "device_overheated", "metering_communication_error", "overload_protection", "action" };
+    "total_output_energy", "device_overheated", "metering_communication_error", "overload_protection", "action",
+    "inching_control", "inching_time", "inching_mode" };
 }  // namespace
 
 #define CNT(a) sizeof(a) / sizeof(a[0])

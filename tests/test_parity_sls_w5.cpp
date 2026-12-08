@@ -1650,7 +1650,13 @@ void w5_t2_batch_b() {
     {"valve_closing_limit_voltage", S}, {"valve_motor_running_voltage", S}, {"heating_valve_position", SS}, \
     {"idle_valve_position", SS}, {"temperature_accuracy", SS}, {"smart_temperature_control", SS}, \
     {"low_battery_valve_state", SS}, {"heat_percentage_hour", S}, {"valve_travel_calibration", SS}, \
-    {"motor_travel_calibration_status", S}
+    {"motor_travel_calibration_status", S}, {"temporary_mode_mode", SS}, {"temporary_mode_duration", SS}, \
+    {"temporary_mode_target_temperature", SS}, {"schedule_active_group", SS}, {"schedule_group_to_edit", SS}, \
+    {"weekly_schedule_sunday", SS}, {"weekly_schedule_monday", SS}, {"weekly_schedule_tuesday", SS}, \
+    {"weekly_schedule_wednesday", SS}, {"weekly_schedule_thursday", SS}, {"weekly_schedule_friday", SS}, \
+    {"weekly_schedule_saturday", SS}, {"remote_temperature_linkage", SS}, {"remote_setpoint_temperature", SS}, \
+    {"open_window_detected", S}
+#define INCHING {"inching_control", W}, {"inching_time", W}, {"inching_mode", W}
 #define PROTECT {"outlet_control_protect", SS}, {"ac_current_max_overload_enable", SS}, \
     {"ac_current_max_overload", SS}, {"ac_voltage_max_overload_enable", SS}, {"ac_voltage_max_overload", SS}, \
     {"ac_power_max_overload_enable", SS}, {"ac_power_max_overload", SS}
@@ -1660,37 +1666,43 @@ const Row kRowsT2C[] = {
     {"TRV-ZBL", "SONOFF", "TRV-ZBL", {TRV_ZBL}},
     {"BASIC-ZB1GSP", "SONOFF", "BASIC-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
         METER, {"energy_today", S}, {"energy_month", S}, {"energy_yesterday", S}, {"total_energy", S}, OUTPUT,
-        PROTECT}},
+        PROTECT, INCHING, {"clear_history", W}}},
     {"S61SZBTPB", "SONOFF", "S61SZBTPB", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS}, METER,
-        {"total_energy_consumption", S}, {"energy_today", S}, {"energy_month", S}, {"energy_yesterday", S}, PROTECT}},
+        {"total_energy_consumption", S}, {"energy_today", S}, {"energy_month", S}, {"energy_yesterday", S}, PROTECT,
+        INCHING, {"clear_history", W}}},
     {"MINI-ZB1GSP", "SONOFF", "MINI-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
         {"turbo_mode", SS}, {"delayed_power_on_state", SS}, {"delayed_power_on_time", SS},
         {"external_trigger_mode", SS}, {"detach_relay_outlet1", SS}, METER, {"frequency", S}, {"today_runtime", S},
         {"lifetime", S}, {"energy_today", S}, {"energy_month", S}, {"total_energy", S}, OUTPUT,
-        {"device_overheated", S}, {"metering_communication_error", S}, {"overload_protection", S}, {"action", S}}},
+        {"device_overheated", S}, {"metering_communication_error", S}, {"overload_protection", S}, {"action", S},
+        INCHING}},
     {"MINI-ZB1GP", "SONOFF", "MINI-ZB1GP", {{"network_indicator", SS}, {"turbo_mode", SS}, METER,
         {"energy_today", S}, {"energy_month", S}, {"total_energy", S}, OUTPUT, {"metering_communication_error", S},
         {"overload_protection", S}}},
     {"SNZB-09P", "SONOFF", "SNZB-09P", {{"power_supply_mode", S}, {"battery", S}, {"alarm_sound_enable", SS},
         {"alarm_light_enable", SS}, {"tamper", S}, {"alarm_sound_type", SS}, {"alarm_volume_level", SS},
-        {"alarm_duration", SS}}},
+        {"alarm_duration", SS}, {"siren_on", W}}},
     {"SNZB-06P24", "SONOFF", "SNZB-06P24", {{"illuminance", S}, {"occupancy", S}, {"pir_o_to_u_delay", SS},
         {"enable_occupancy_zone_1", SS}, {"enable_occupancy_zone_2", SS}, {"enable_occupancy_zone_3", SS},
         {"enable_occupancy_zone_4", SS}, {"enable_occupancy_zone_5", SS}, {"enable_occupancy_zone_6", SS},
-        {"enable_occupancy_zone_7", SS}, {"illuminance_calibration", SS}, {"radar_sensitivity", SS}}},
+        {"enable_occupancy_zone_7", SS}, {"illuminance_calibration", SS}, {"radar_sensitivity", SS},
+        {"spatial_learning", W}, {"spatial_learning_state", S}}},
     {"TP-WGZBA", "SONOFF", "TP-WGZBA", {{"occupied_heating_setpoint", SS}, {"local_temperature", S},
         {"local_temperature_calibration", SS}, {"system_mode", SS}, {"running_state", S}, {"child_lock", SS},
         {"open_window", SS}, {"frost_protection_temperature", SS}, {"hydronic_underfloor_heating_relay_output", SS},
         {"boiler_dry_contact_output", SS}, {"ntc_temperature", S}, {"ntc_sensor_status", S},
         {"ntc_overheat_protection", SS}, {"ntc_overheat_protection_temperature", SS}, {"radar_detection", SS},
         {"radar_sensitivity", SS}, {"radar_do_not_disturb", SS}, {"standby_brightness", SS},
-        {"active_brightness", SS}, {"night_mode", SS}, {"night_brightness", SS}, {"bluetooth_pairing", SS}}},
+        {"active_brightness", SS}, {"night_mode", SS}, {"night_brightness", SS}, {"bluetooth_pairing", SS},
+        {"hysteresis_low", SS}, {"hysteresis_high", SS}, {"radar_do_not_disturb_period", SS},
+        {"night_mode_period", SS}, {"open_window_detected", S}, {"factory_reset", W}}},
     {"SWV-ZF2", "SONOFF", "SWV-ZF2", {{"flow", S}, {"battery", S}, {"state_1", SS}, {"state_2", SS},
         {"child_lock", SS}, {"valve_abnormal_state", S}, {"real_time_irrigation_duration_1", S},
         {"real_time_irrigation_duration_2", S}, {"real_time_irrigation_volume", S}, {"hour_irrigation_duration_1", S},
         {"hour_irrigation_duration_2", S}, {"hour_irrigation_volume", S}}},
 };
 #undef TRV_ZBL
+#undef INCHING
 #undef PROTECT
 #undef METER
 #undef OUTPUT
@@ -2229,6 +2241,78 @@ void w5_t1_fix1_fp400() {
     check(wrote, "FP400 pairing write 0xFCC0/0x00A0");
 }
 
+
+// W5-T2 fix round 1 (I3): eWeLink commands, TP-WGZBA structures, SNZB-09P siren, TRV-ZBL = TRV-ZBT protocol.
+void w5_t2_fix1() {
+    std::printf("W5-T2 fix round 1\n");
+    const PreparedDefinition& basic = def_for("BASIC-ZB1GSP", "SONOFF");
+    // inching_control_set flattened: protocolData 0x01 (code 0x1286) [01 17 07 80 mode ch time_lo time_hi 00 00 xor].
+    g_kept = {};
+    check(frame_is(encode_kept(basic, "inching_time", real(10)), 0xFC11,
+                   {0x15, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, 0x81, 0x00, 0x14, 0x00, 0x00, 0x00, 0x04}),
+          "BASIC-ZB1GSP inching time (enabled, mode ON by default)");
+    g_kept = {{"inching_control", "0"}, {"inching_time", "10"}};
+    check(frame_is(encode_kept(basic, "inching_mode", flag(false)), 0xFC11,
+                   {0x15, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x85}),
+          "BASIC-ZB1GSP inching mode with kept control / time");
+    g_kept = {};
+    check(!encode_kept(basic, "inching_time", real(3600)).ok &&
+          encode_kept(def_for("MINI-ZB1GSP", "SONOFF"), "inching_time", real(3600)).ok &&
+          frame_is(encode_kept(basic, "clear_history", str("clear")), 0xFC11, {0x01, 0x00, 0x0C, 0x02, 0x01, 0x00}) &&
+          !encode_kept(basic, "clear_history", str("x")).ok, "inching ranges / clear_history");
+    // SNZB-06P24 spatial learning.
+    const PreparedDefinition& p24 = def_for("SNZB-06P24", "SONOFF");
+    const Encoded sl = encode_kept(p24, "spatial_learning", str("start_learning"));
+    check(sl.ok && sl.cluster == 0xFC11 && sl.frame.size() == 12 && sl.frame[0] == 0x01 && sl.frame[2] == 0x04 &&
+          sl.frame[3] == 0x00 && !encode_kept(p24, "spatial_learning", str("stop")).ok, "SNZB-06P24 spatial learning");
+    check(r_str(dispatch_kept(p24, 0xFC11, 1, {0x09, 0x01, 0x04, 0x02, 1, 2, 3, 4, 5, 6, 7, 8, 0x00, 0x00}),
+                "spatial_learning_state", "Clear") &&
+          r_str(dispatch_kept(p24, 0xFC11, 1, {0x09, 0x01, 0x04, 0x02, 1, 2, 3, 4, 5, 6, 7, 8, 0x01, 0x03}),
+                "spatial_learning_state", "Failed") &&
+          r_str(dispatch_kept(p24, 0xFC11, 1, {0x09, 0x01, 0x04, 0x01, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 7, 8}),
+                "spatial_learning_state", "Learning"), "SNZB-06P24 spatial learning state");
+    // SNZB-09P siren_on: alertCommand 0x0F [0] = on, [1] = off; alarmStatus / alert events report it.
+    const PreparedDefinition& siren = def_for("SNZB-09P", "SONOFF");
+    check(frame_is(encode_kept(siren, "siren_on", str("ON")), 0xFC11, {0x11, 0x00, 0x0F, 0x00}) &&
+          frame_is(encode_kept(siren, "siren_on", flag(false)), 0xFC11, {0x11, 0x00, 0x0F, 0x01}) &&
+          r_bool(dispatch_kept(siren, 0xFC11, 1, Report().u8(0x202E, 0x20, 2).v), "siren_on", true) &&
+          r_bool(dispatch_kept(siren, 0xFC11, 1, {0x09, 0x01, 0x0F, 0x04, 0x00}), "siren_on", false),
+          "SNZB-09P siren_on");
+    // TP-WGZBA: hysteresis and periods (ZCL structures), open window, factory reset.
+    const PreparedDefinition& panel = def_for("TP-WGZBA", "SONOFF");
+    const DispatchResult hy = dispatch_kept(panel, 0xFC11, 1,
+        Report().raw(0x601F, 0x4C, {0x02, 0x00, 0x29, 0x38, 0xFF, 0x29, 0xC8, 0x00}).v);
+    check(approx(r_float(hy, "hysteresis_low"), -2.0f) && approx(r_float(hy, "hysteresis_high"), 2.0f),
+          "TP-WGZBA hysteresis report");
+    g_kept = {};
+    check(frame_is(encode_kept(panel, "hysteresis_low", real(-1.4f)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x1F, 0x60, 0x4C, 0x02, 0x00, 0x29, 0x74, 0xFF, 0x29, 0xC8, 0x00}) &&
+          !encode_kept(panel, "hysteresis_low", real(0.2f)).ok && !encode_kept(panel, "hysteresis_high", real(3)).ok,
+          "TP-WGZBA hysteresis write (other from default 2)");
+    g_kept = {{"hysteresis_low", "-1"}};
+    check(frame_is(encode_kept(panel, "hysteresis_high", real(1.2f)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x1F, 0x60, 0x4C, 0x02, 0x00, 0x29, 0x9C, 0xFF, 0x29, 0x78, 0x00}),
+          "TP-WGZBA hysteresis write (other kept)");
+    g_kept = {};
+    check(r_str(dispatch_kept(panel, 0xFC11, 1,
+                              Report().raw(0x6022, 0x4C, {0x02, 0x00, 0x21, 0x68, 0x01, 0x21, 0xE0, 0x01}).v),
+                "radar_do_not_disturb_period", "06:00-08:00") &&
+          frame_is(encode_kept(panel, "night_mode_period", str("22:30-07:15")), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x27, 0x60, 0x4C, 0x02, 0x00, 0x21, 0x46, 0x05, 0x21, 0xB3, 0x01}) &&
+          !encode_kept(panel, "night_mode_period", str("25:00-01:00")).ok, "TP-WGZBA periods");
+    check(r_bool(dispatch_kept(panel, 0xFC11, 1, Report().raw(0x6030, 0x48, {0x20, 0x03, 0x00, 0x00, 0x01, 0x01}).v),
+                 "open_window_detected", true) &&
+          frame_is(encode_kept(panel, "factory_reset", str("reset")), 0x0000, {0x11, 0x00, 0x00}),
+          "TP-WGZBA open window / factory reset");
+    // TRV-ZBL runs TRV-ZBT's temporary mode, schedule and linkage converters.
+    const PreparedDefinition& zbl = def_for("TRV-ZBL", "SONOFF");
+    check(frame_is(encode_kept(zbl, "temporary_mode_mode", str("timer")), 0xFC11,
+                   {0x10, 0, 0x02, 0x15, 0x60, 0x23, 0x2C, 0x01, 0, 0, 0x16, 0x60, 0x29, 0xB8, 0x0B, 0x14, 0x60, 0x20, 0x01}) &&
+          is_cmd(encode_kept(zbl, "weekly_schedule_monday", str("06:00/21 00:00/18")), 0xFC11, 0x13,
+                 {0x01, 0x01, 0x00, 0x02, 0x02, 0x01, 0x00, 0x00, 0x08, 0x07, 0x68, 0x01, 0x34, 0x08}) &&
+          r_bool(dispatch_kept(zbl, 0xFC11, 1, Report().raw(0x6030, 0x48, {0x20, 0x03, 0x00, 0x00, 0x01, 0x01}).v),
+                 "open_window_detected", true), "TRV-ZBL temporary mode / schedule / open window");
+}
 }  // namespace
 
 int main() {
@@ -2250,6 +2334,7 @@ int main() {
     w5_t2_batch_b();
     w5_t2_batch_c();
     w5_t2_batch_d();
+    w5_t2_fix1();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;
