@@ -9,6 +9,15 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Danfoss Ally TRV (014G2461; Hive UK7004240, Popp 701721) as z2m** (W6-T6a). `occupied_heating_setpoint` replaces
+  `current_heating_setpoint` and is set through Danfoss' setpoint command like z2m (sent twice), plus
+  `occupied_heating_setpoint_scheduled` (gentle change); new: `running_state`, min / max / absolute setpoint limits,
+  `programming_operation_mode`, `setpoint_change_source`, `heat_available`, `day_of_week`, `trigger_time` ('HH:MM'),
+  `preheat_time`, `system_status_code` (error list or `ok`), weekly schedule per day (`schedule_monday` …,
+  "06:00/21 22:00/17"). `system_mode` is the heat word, `keypad_lockout` unlock / lock, `window_open_internal` /
+  `adaptation_*` / `day_of_week` words, `thermostat_orientation` / `viewing_direction` true / false; `voltage` removed.
+  Danfoss attributes decode only from frames with Danfoss' code (as z2m). The TRV gets the hub's time at configure and
+  on re-announce (once the hub clock is set). Reconfigure to apply z2m's reporting and reads.
 - **Danfoss Icon / Icon2 per-room thermostats** (W6-T6a). Every room endpoint 1..15 is its own thermostat as in
   z2m: `occupied_heating_setpoint_l1` … (Icon2: `_1` …), `local_temperature`, `system_mode`, `running_state`,
   `min_heat_setpoint_limit` / `max_heat_setpoint_limit`, `floor_min_setpoint` / `floor_max_setpoint` (writable,

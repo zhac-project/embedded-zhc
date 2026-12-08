@@ -2693,6 +2693,73 @@ void w6_t6a_danfoss() {
               "w6_t6a danfoss: floor_min_setpoint 19.3 → 1950");
 }
 
+// Danfoss Ally 014G2461 (+ Hive UK7004240, Popp 701721): danfossExtend.* as z2m.
+void w6_t6a_danfoss_ally() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6a_ally_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6a_ally_models.inc"
+    };
+    check_t5_models(models, "w6_t6a ally");
+    check_t5_rows(rows, "w6_t6a ally");
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TRV001", nullptr);
+    if (!is(d, "014G2461")) { check(false, "w6_t6a ally: TRV001 resolves to 014G2461"); return; }
+    // danfossSetpointCommand 0x40 (code 0x1246): aggressive (type 1) sent twice, scheduled (type 0) once;
+    // setpoint Math.round(v * 2) * 50.
+    Encoded a0 = encode(*d, "occupied_heating_setpoint", real(21.3f), ctx, 0);
+    bytes_are(a0, {0x05, 0x46, 0x12, 0x00, 0x40, 0x01, 0x66, 0x08}, "w6_t6a ally: occupied_heating_setpoint 21.3 → 2150, type 1");
+    check(a0.r.frames_after == 1, "w6_t6a ally: occupied_heating_setpoint sends the command a second time");
+    bytes_are(encode(*d, "occupied_heating_setpoint", real(21.3f), ctx, 1), {0x05, 0x46, 0x12, 0x00, 0x40, 0x01, 0x66, 0x08},
+              "w6_t6a ally: occupied_heating_setpoint second frame");
+    Encoded s0 = encode(*d, "occupied_heating_setpoint_scheduled", num(20), ctx, 0);
+    bytes_are(s0, {0x05, 0x46, 0x12, 0x00, 0x40, 0x00, 0xD0, 0x07}, "w6_t6a ally: occupied_heating_setpoint_scheduled 20, type 0");
+    check(s0.r.frames_after == 0, "w6_t6a ally: scheduled setpoint sent once");
+    // trigger_time 'HH:MM' ↔ minutes since midnight, 'undefined' = 65535.
+    bytes_are(encode(*d, "trigger_time", str("14:30"), ctx), {0x14, 0x46, 0x12, 0x00, 0x02, 0x11, 0x40, 0x21, 0x66, 0x03},
+              "w6_t6a ally: trigger_time 14:30 → 870");
+    bytes_are(encode(*d, "trigger_time", str("undefined"), ctx), {0x14, 0x46, 0x12, 0x00, 0x02, 0x11, 0x40, 0x21, 0xFF, 0xFF},
+              "w6_t6a ally: trigger_time undefined → 65535");
+    check(!encode(*d, "trigger_time", str("abc"), ctx).r.ok, "w6_t6a ally: trigger_time abc refused");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*d, 0x0201, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x11, 0x40, 0x21, 0xFF, 0xFF}, ctx), "trigger_time", "undefined"),
+          "w6_t6a ally: trigger_time 65535 → undefined");
+    // schedule_<day>: setWeeklySchedule (day bit, mode 1 heat) / getWeeklyScheduleRsp → text per day.
+    bytes_are(encode(*d, "schedule_monday", str("06:00/21 22:00/17.5"), ctx),
+              {0x01, 0x00, 0x01, 0x02, 0x02, 0x01, 0x68, 0x01, 0x34, 0x08, 0x28, 0x05, 0xD6, 0x06},
+              "w6_t6a ally: schedule_monday setWeeklySchedule");
+    check(!encode(*d, "schedule_monday", str("6/21"), ctx).r.ok, "w6_t6a ally: schedule transition 6/21 refused");
+    ctx.ep_scratch_used = 0;
+    auto sch = dispatch_zcl(*d, 0x0201, 1, {0x19, 0x01, 0x00, 0x02, 0x41, 0x01, 0x68, 0x01, 0x34, 0x08, 0x28, 0x05, 0xD6, 0x06}, ctx);
+    check(r_str(sch, "schedule_sunday", "06:00/21 22:00/17.5") && r_str(sch, "schedule_saturday", "06:00/21 22:00/17.5") &&
+              !sch.merged.find("schedule_monday"),
+          "w6_t6a ally: getWeeklyScheduleRsp sunday + saturday");
+    // system_status_code: danfossAllySystemStatusCode bits joined, 'ok' for none.
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*d, 0x0B05, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x00, 0x40, 0x19, 0x09, 0x20}, ctx), "system_status_code",
+                "top_pcb_sensor_error,unknown_hw_error,low_battery"),
+          "w6_t6a ally: system_status_code bits 0, 3, 13");
+    // running_state from danfossHeatRequired; viewing_direction decodes as z2m (raw === true never holds → normal).
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*d, 0x0201, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x31, 0x40, 0x10, 0x01}, ctx), "running_state", "heat"),
+          "w6_t6a ally: heat_required 1 → running_state heat");
+    ctx.ep_scratch_used = 0;
+    const Value* vd = dispatch_zcl(*d, 0x0204, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x00, 0x40, 0x30, 0x01}, ctx).merged.find("viewing_direction");
+    check(vd && vd->type == ValueType::Bool && !vd->b, "w6_t6a ally: viewing_direction raw 1 → normal (z2m)");
+    bytes_are(encode(*d, "thermostat_orientation", yes(), ctx), {0x14, 0x46, 0x12, 0x00, 0x02, 0x14, 0x40, 0x10, 0x01},
+              "w6_t6a ally: thermostat_orientation true → vertical");
+    // configure: getWeeklySchedule (all days, heat) and the time sync callback.
+    bool cmd = false, cb = false;
+    for (std::size_t i = 0; i < d->config_steps_count; ++i) {
+        const ConfigStep& s = d->config_steps[i];
+        cmd |= s.op == ConfigStepOp::Cmd && s.cluster_id == 0x0201 && s.cmd_id == 0x02 && s.payload_len == 2 &&
+               s.payload[0] == 0x7F && s.payload[1] == 0x01;
+        cb |= s.op == ConfigStepOp::Callback;
+    }
+    check(cmd && cb && d->on_event, "w6_t6a ally: configure getWeeklySchedule + time sync, time sync on announce");
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -2766,6 +2833,7 @@ int main() {
     w6_t5b_batch_b();
     w6_fix_t5();
     w6_t6a_danfoss();
+    w6_t6a_danfoss_ally();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

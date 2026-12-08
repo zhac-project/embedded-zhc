@@ -92,7 +92,7 @@ void check_ally() {
     // never reached it before the converter fix).
     assert(def_exposes(def, "pi_heating_demand"));
     assert(def_exposes(def, "local_temperature"));
-    assert(def_exposes(def, "current_heating_setpoint"));
+    assert(def_exposes(def, "occupied_heating_setpoint"));   // z2m name (W6-T6a)
     assert(def_exposes(def, "system_mode"));
 
     // attr 0x0008 PIHeatingDemand, u8 (type 0x20) = 55 → 55 % (identity,
@@ -127,19 +127,19 @@ void check_ally() {
     const Value* tv = rt.merged.find("local_temperature");
     assert(tv && tv->type == ValueType::Float && tv->f == 21.0f);
 
-    // attr 0x0012 OccupiedHeatingSetpoint, s16 = 0x07D0 = 2000 → current_heating_setpoint.
+    // attr 0x0012 OccupiedHeatingSetpoint, s16 = 0x07D0 = 2000 → occupied_heating_setpoint (z2m, W6-T6a).
     const std::uint8_t sp[] = {0xD0, 0x07};
     auto rs = dispatch_zcl(def, 0x0201, "hvacThermostat",
                            attr_report(0x0012, 0x29, sp));
-    const Value* sv = rs.merged.find("current_heating_setpoint");
+    const Value* sv = rs.merged.find("occupied_heating_setpoint");
     assert(sv && sv->type == ValueType::Float && sv->f == 20.0f);
 
-    // attr 0x001C SystemMode, u8 enum = 4 (heat).
+    // attr 0x001C SystemMode, u8 enum = 4 → "heat" (z2m constants.thermostatSystemModes, W6-T6a).
     const std::uint8_t sm[] = {0x04};
     auto rm = dispatch_zcl(def, 0x0201, "hvacThermostat",
                            attr_report(0x001C, 0x30, sm));
     const Value* mv = rm.merged.find("system_mode");
-    assert(mv && mv->type == ValueType::Uint && mv->u == 4);
+    assert(mv && mv->type == ValueType::StringRef && std::strcmp(mv->str, "heat") == 0);
 }
 
 }  // namespace
