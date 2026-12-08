@@ -16,9 +16,11 @@
 // device-global list). The command actions keep the key `action` and carry the endpoint in
 // the value, as z2m's postfixWithEndpointName does; their companion keys stay bare.
 // identify is a round-level class, not ported here.
-// Configure: onOff binds genOnOff and reports onOff {0, 65000, 1} on endpoints 1 / 2; the
-// meter and device-temperature reporting (divisor-dependent changes) is not ported.
+// Configure: onOff binds genOnOff and reports onOff {0, 65000, 1} on endpoints 1 / 2; the meter
+// (electricityMeter) binds, reads its multiplier / divisor pairs and reports on every endpoint that lists
+// the cluster (metering.hpp), and the decoders scale by those pairs.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::aeotec {
 namespace {
@@ -76,16 +78,17 @@ constexpr Expose kExposes_ZGA003[] = {
 
 constexpr BindingSpec kBindings_ZGA003[] = {
     {1, 0x0006}, {2, 0x0006},
-    {1, 0x0702}, {2, 0x0702},
-    {1, 0x0B04}, {2, 0x0B04},
     {1, 0x0002},
     {3, 0x0006}, {4, 0x0006},
     {3, 0x0008}, {4, 0x0008},
+    ZHC_METER_BIND,   // optional (the last two rows)
 };
 constexpr ReportingSpec kReports_ZGA003[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_ZGA003[] = { ZHC_METER_READS_DEFAULT };
 
 extern const PreparedDefinition kDef_ZGA003{
     .zigbee_models=kModels_ZGA003, .zigbee_models_count=sizeof(kModels_ZGA003)/sizeof(kModels_ZGA003[0]),
@@ -98,7 +101,9 @@ extern const PreparedDefinition kDef_ZGA003{
     .to_zigbee=kTz_ZGA003, .to_zigbee_count=sizeof(kTz_ZGA003)/sizeof(kTz_ZGA003[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ZGA003, .bindings_count=sizeof(kBindings_ZGA003)/sizeof(kBindings_ZGA003[0]),
+    .bindings_optional_count=2,
     .reports=kReports_ZGA003, .reports_count=sizeof(kReports_ZGA003)/sizeof(kReports_ZGA003[0]),
+    .config_steps=kSteps_ZGA003, .config_steps_count=sizeof(kSteps_ZGA003)/sizeof(kSteps_ZGA003[0]),
     .endpoint_map=kEndpoints_ZGA003, .endpoint_map_count=sizeof(kEndpoints_ZGA003)/sizeof(kEndpoints_ZGA003[0]),
     .endpoint_skip_keys=kSkipKeys_ZGA003,
     .endpoint_skip_keys_count=sizeof(kSkipKeys_ZGA003)/sizeof(kSkipKeys_ZGA003[0]),

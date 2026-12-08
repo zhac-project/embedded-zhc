@@ -11,11 +11,11 @@
 // meter (power / voltage / current / energy) per channel, voltage too (endpoint_suffix_globals
 // takes it out of the device-global list).
 // Configure: onOff binds genOnOff and reports onOff {0, 65000, 1} on both channels; the meter
-// clusters are bound on both, their reporting (divisor-dependent changes) is not ported.
-// DEFERRED (D2): z2m reads each endpoint's acVoltage/Current/Power and seMetering divisor /
-// multiplier at configure and scales the readings; until the library reads them the meter
-// keys carry the raw values.
+// (electricityMeter) binds, reads each endpoint's acPower / acCurrent / acVoltage and seMetering
+// multiplier / divisor and reports on every endpoint that lists the cluster, and the decoders scale
+// each channel by its own pairs (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -44,13 +44,14 @@ constexpr Expose kExposes_D4512768[] = { CHANNEL("l1"), CHANNEL("l2") };
 #undef CHANNEL
 constexpr BindingSpec kBindings_D4512768[] = {
     {1, 0x0006}, {2, 0x0006},
-    {1, 0x0B04}, {2, 0x0B04},
-    {1, 0x0702}, {2, 0x0702},
+    ZHC_METER_BIND,   // optional (the last two rows)
 };
 constexpr ReportingSpec kReports_D4512768[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_D4512768[] = { ZHC_METER_READS_DEFAULT };
 }  // namespace
 
 extern const PreparedDefinition kDef_D4512768{
@@ -64,7 +65,9 @@ extern const PreparedDefinition kDef_D4512768{
     .to_zigbee=kTz_D4512768, .to_zigbee_count=sizeof(kTz_D4512768)/sizeof(kTz_D4512768[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_D4512768, .bindings_count=sizeof(kBindings_D4512768)/sizeof(kBindings_D4512768[0]),
+    .bindings_optional_count=2,
     .reports=kReports_D4512768, .reports_count=sizeof(kReports_D4512768)/sizeof(kReports_D4512768[0]),
+    .config_steps=kSteps_D4512768, .config_steps_count=sizeof(kSteps_D4512768)/sizeof(kSteps_D4512768[0]),
     .endpoint_map=kEndpoints_D4512768, .endpoint_map_count=sizeof(kEndpoints_D4512768)/sizeof(kEndpoints_D4512768[0]),
     .endpoint_suffix_globals=::zhc::kEpSuffixVoltage,
 };

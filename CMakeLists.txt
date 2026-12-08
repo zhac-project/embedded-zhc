@@ -3422,6 +3422,9 @@ target_link_libraries(zhc_dispatch_cluster_match_tests PRIVATE zhc_definitions)
 # Readable colour values: `color` = rgb() / hex, `color_temp` = Kelvin / presets (L1-T1).
 add_executable(zhc_light_color_values_tests tests/test_light_color_values.cpp)
 target_link_libraries(zhc_light_color_values_tests PRIVATE zhc_definitions)
+# Meters: one multiplier / divisor mechanism, read at configure, kept across a restart (D2).
+add_executable(zhc_meter_divisor_tests tests/test_meter_divisor.cpp)
+target_link_libraries(zhc_meter_divisor_tests PRIVATE zhc_definitions)
 
 # BTicino (Legrand-family): F20T60A DIN power module was ported with the
 # wrong cluster (seMetering 0x0702 + phantom energy) when z2m's
@@ -3917,6 +3920,7 @@ add_test(NAME zhc_parity_sls_w1_tests       COMMAND zhc_parity_sls_w1_tests)
 add_test(NAME zhc_parity_sls_w2_tests       COMMAND zhc_parity_sls_w2_tests)
 add_test(NAME zhc_dispatch_cluster_match_tests COMMAND zhc_dispatch_cluster_match_tests)
 add_test(NAME zhc_light_color_values_tests   COMMAND zhc_light_color_values_tests)
+add_test(NAME zhc_meter_divisor_tests        COMMAND zhc_meter_divisor_tests)
 
 # Literal `_count` guard. Three consecutive z2m parity windows shipped a
 # definition whose hardcoded count disagreed with its array — once reading past

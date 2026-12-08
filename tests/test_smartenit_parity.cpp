@@ -21,6 +21,7 @@
 
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -159,11 +160,12 @@ void test_4040b() {
         auto r = run(kDef_D4040B, 0x0702, 2,
                      std::span<const std::uint8_t>(rep.data(), rep.size()));
         assert(r.any_matched);
-        // Un-suffixed device-global metering keys.
+        // Un-suffixed device-global metering keys, scaled by the divisor z2m saves on endpoint 2
+        // (100000, D2): energy 1000 / 100000 = 0.01 kWh, power 50 / 100000 * 1000 = 0.5 W.
         const Value* e = r.merged.find("energy");
-        assert(e && e->type == ValueType::Uint && e->u == 1000);
+        assert(e && e->type == ValueType::Float && std::fabs(e->f - 0.01f) < 1e-6f);
         const Value* p = r.merged.find("power");
-        assert(p && p->type == ValueType::Int && p->i == 50);
+        assert(p && p->type == ValueType::Float && std::fabs(p->f - 0.5f) < 1e-6f);
         // Must NOT have been suffixed to the endpoint.
         assert(r.merged.find("energy_l2") == nullptr);
         assert(r.merged.find("power_l2") == nullptr);

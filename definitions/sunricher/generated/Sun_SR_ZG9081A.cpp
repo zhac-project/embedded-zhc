@@ -12,9 +12,11 @@
 //
 // state_1 (OPEN / CLOSE / STOP), position_1 and tilt_1 as the device reports them (coverInverted: 100
 // = open as reported, CLOSE at lift 0); meter power_3 / voltage_3 / current_3 / energy_3;
-// curtain_type (bare). Not ported: calibrate (motorControl reads attribute 0x0017 and writes it
-// back with bit 1 set — a read before the write), meter reporting and divisor reads (task D2), identify.
+// curtain_type (bare). The meter reads its multiplier / divisor pairs and reports on every endpoint that
+// lists the cluster (metering.hpp). Not ported: calibrate (motorControl reads attribute 0x0017 and writes it
+// back with bit 1 set — a read before the write), identify.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sunricher/_shared.hpp"
 
 namespace zhc::devices::sunricher {
@@ -58,7 +60,9 @@ constexpr BindingSpec kBindings_SR_ZG9081A[] = { {1, 0x0102}, {0, 0x0B04}, {0, 0
 constexpr ReportingSpec kReports_SR_ZG9081A[] = {
     {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},
     {1, 0x0102, 0x0009, 0x20, 1, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_SR_ZG9081A[] = { ZHC_METER_READS_DEFAULT };
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG9081A{
@@ -74,6 +78,7 @@ extern const PreparedDefinition kDef_SR_ZG9081A{
     .bindings=kBindings_SR_ZG9081A, .bindings_count=sizeof(kBindings_SR_ZG9081A)/sizeof(kBindings_SR_ZG9081A[0]),
     .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_SR_ZG9081A, .reports_count=sizeof(kReports_SR_ZG9081A)/sizeof(kReports_SR_ZG9081A[0]),
+    .config_steps=kSteps_SR_ZG9081A, .config_steps_count=sizeof(kSteps_SR_ZG9081A)/sizeof(kSteps_SR_ZG9081A[0]),
     .endpoint_map=kEndpoints_SR_ZG9081A, .endpoint_map_count=sizeof(kEndpoints_SR_ZG9081A)/sizeof(kEndpoints_SR_ZG9081A[0]),
     .endpoint_skip_keys=kSkip_SR_ZG9081A, .endpoint_skip_keys_count=sizeof(kSkip_SR_ZG9081A)/sizeof(kSkip_SR_ZG9081A[0]),
     .endpoint_suffix_globals=kEpSuffixVoltage,   // the meter's voltage_3 (z2m), not a bare voltage

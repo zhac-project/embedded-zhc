@@ -1141,8 +1141,9 @@ void w2_t2_tuya() {
                                                           .u16(0x050B, 0x29, 1500).span());
     check(approx(r_float(he, "voltage"), 230.1f) && approx(r_float(he, "current"), 1.234f, 0.0005f) &&
           approx(r_float(he, "power"), 150), "HY0157 voltage / 10, current / 1000, power / 10, bare");
+    // 12345 / 1000 = 12.345, published at z2m's default energy precision (2): 12.35 (D2).
     check(approx(r_float(dispatch(hy, 0x0702, 1, Report().raw(0x0000, 0x25, {0x39, 0x30, 0, 0, 0, 0}).span()),
-                         "energy"), 12.345f, 0.001f), "HY0157 energy / 1000");
+                         "energy"), 12.35f, 0.001f), "HY0157 energy / 1000");
     check(has_magic_packet(hy) && has_bind(hy, 1, 0x0006) && has_bind(hy, 1, 0x0B04) && has_bind(hy, 1, 0x0702) &&
           has_bind(hy, 2, 0x0006) && report_is(hy, 1, 0x0B04, 0x050B, 0x29, 10, 3600, 10) &&
           report_is(hy, 1, 0x0B04, 0x0508, 0x21, 10, 3600, 50) && report_is(hy, 1, 0x0B04, 0x0505, 0x21, 10, 3600, 10) &&
@@ -1224,7 +1225,7 @@ void w2_t2_fix1() {
     // divisor × 1000 with the configure-saved seMetering divisor (07752L / WP30-EU 100, HY0157 1000).
     struct Meter { const char* zm; const char* manu; float power; float energy; };
     for (const Meter& m : {Meter{"TS011F", "_TZ3000_jak16dll", 150, 123.45f}, Meter{"TS011F", "_TZ3000_c7nc9w3c", 150, 123.45f},
-                           Meter{"HY0157", "x", 15, 12.345f}}) {
+                           Meter{"HY0157", "x", 15, 12.35f}}) {   // 12.345 at z2m's precision 2 (D2)
         const DispatchResult r = dispatch(def_for(m.zm, m.manu), 0x0702, 1,
                                           Report().raw(0x0400, 0x2A, {0x0F, 0x00, 0x00})
                                                   .raw(0x0000, 0x25, {0x39, 0x30, 0, 0, 0, 0}).span());
@@ -1566,7 +1567,8 @@ void w2_t3_misc() {
     const DispatchResult ne = dispatch(nam, 0x0B04, 2, Report().u16(0x0505, 0x21, 231).u16(0x050B, 0x29, 50).span());
     check(ne.merged.find("voltage_l2") && ne.merged.find("power_l2") && !ne.merged.find("voltage") &&
           !ne.merged.find("power"), "4512768 voltage_l2 / power_l2 keys");
-    check(has_bind(nam, 2, 0x0B04) && has_bind(nam, 2, 0x0702) && has_bind(nam, 1, 0x0B04), "4512768 meter binds");
+    // D2: the meter binds every endpoint that lists the cluster (endpoint 0), as electricityMeter does.
+    check(has_bind(nam, 0, 0x0B04) && has_bind(nam, 0, 0x0702), "4512768 meter binds");
 
     // OWON SLC631: iasZoneAlarm contact from alarm_2 (inverted), bare, nothing else.
     const PreparedDefinition& slc = def_for("SLC631", "x");
@@ -2002,10 +2004,9 @@ void w2_t4_configure() {
         }
     // m.light without configureReporting (SM309-S-2CH): no reporting.
     check(def_for("SM309-S-2CH", "x").reports_count == 0, "SM309-S-2CH no reports");
-    // Shelly: the meter clusters bound on every channel.
+    // Shelly: the meter clusters bound on every channel (D2: endpoint 0 = every endpoint that lists them).
     const PreparedDefinition& sh = def_for("Power Strip", "Shelly");
-    for (std::uint8_t ep : {1, 2, 3, 4})
-        check(has_bind(sh, ep, 0x0B04) && has_bind(sh, ep, 0x0702), "S4PL-00416EU meter binds");
+    check(has_bind(sh, 0, 0x0B04) && has_bind(sh, 0, 0x0702), "S4PL-00416EU meter binds");
 }
 
 // QA: tuyaOnOff({powerOnBehavior2}) per channel (manuSpecificTuya3 0xD010), backlightModeOffOn (genOnOff
@@ -3383,10 +3384,9 @@ void w2_t6_configure() {
     const PreparedDefinition& s2 = def_for("S2 (5502)", "x");
     check(has_bind(s2, 5, 0x0702) && report_is(s2, 5, 0x0702, 0x0400, 0x2A, 5, 3600, 1) && !has_bind(s2, 1, 0x0702),
           "S2 metering on endpoint 5");
-    // 3RDP01072Z meters bound on both outlets (reporting needs the divisors, task D2).
+    // 3RDP01072Z meters bound on both outlets (D2: endpoint 0 = every endpoint that lists the cluster).
     const PreparedDefinition& tr = def_for("3RDP01072Z", "x");
-    check(has_bind(tr, 1, 0x0B04) && has_bind(tr, 2, 0x0B04) && has_bind(tr, 1, 0x0702) && has_bind(tr, 2, 0x0702),
-          "3RDP01072Z meter binds per outlet");
+    check(has_bind(tr, 0, 0x0B04) && has_bind(tr, 0, 0x0702), "3RDP01072Z meter binds per outlet");
     // ZigUSB_C6: m.onOff / m.temperature configure every endpoint that has the cluster (endpoint-0 rows).
     const PreparedDefinition& zu = def_for("ZigUSB_C6", "x");
     check(has_bind(zu, 0, 0x0006) && report_is(zu, 0, 0x0006, 0x0000, 0x10, 0, 65000, 1) && has_bind(zu, 0, 0x0402) &&

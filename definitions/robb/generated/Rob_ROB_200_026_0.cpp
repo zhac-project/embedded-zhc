@@ -10,9 +10,10 @@
 // postfixes the endpoint, a name z2m never exposes: ruling W2-T1). power / voltage / current, which
 // fz.electrical_measurement also publishes, stay exposed bare as the port had them.
 // Configure as z2m: genOnOff bound + onOff {0, 1 h, 0} on 1 / 2; haElectricalMeasurement + seMetering
-// bound on 1, activePower {5, 1 h, 1}, currentSummDelivered {60, 1 h, 1}. The multiplier / divisor
-// reads are not ported (the generic meter decoders publish the raw values).
+// bound on 1, activePower {5, 1 h, 1}, currentSummDelivered {60, 1 h, 1}; reads [acPowerMultiplier,
+// acPowerDivisor] and [multiplier, divisor] on 1, which the meter decoders scale by (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::robb {
 namespace {
@@ -47,6 +48,12 @@ constexpr ReportingSpec kReports_ROB_200_026_0[] = {
     {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
     {1, 0x0702, 0x0000, 0x25, 60, 3600, 1, 0},
 };
+constexpr std::uint8_t kReadAcPower[] = { 0x04, 0x06, 0x05, 0x06 };    // acPowerMultiplier, acPowerDivisor
+constexpr std::uint8_t kReadMetering[] = { 0x01, 0x03, 0x02, 0x03 };   // multiplier, divisor
+constexpr ConfigStep kSteps_ROB_200_026_0[] = {
+    {ConfigStepOp::Read, 1, 0x0B04, 0, 0, kReadAcPower, sizeof(kReadAcPower), 0, 0},
+    {ConfigStepOp::Read, 1, 0x0702, 0, 0, kReadMetering, sizeof(kReadMetering), 0, 0},
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_ROB_200_026_0{
@@ -61,6 +68,7 @@ extern const PreparedDefinition kDef_ROB_200_026_0{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ROB_200_026_0, .bindings_count=sizeof(kBindings_ROB_200_026_0)/sizeof(kBindings_ROB_200_026_0[0]),
     .reports=kReports_ROB_200_026_0, .reports_count=sizeof(kReports_ROB_200_026_0)/sizeof(kReports_ROB_200_026_0[0]),
+    .config_steps=kSteps_ROB_200_026_0, .config_steps_count=sizeof(kSteps_ROB_200_026_0)/sizeof(kSteps_ROB_200_026_0[0]),
     .endpoint_map=kEndpoints_ROB_200_026_0, .endpoint_map_count=sizeof(kEndpoints_ROB_200_026_0)/sizeof(kEndpoints_ROB_200_026_0[0]),
     .endpoint_skip_keys=kSkip_ROB_200_026_0, .endpoint_skip_keys_count=sizeof(kSkip_ROB_200_026_0)/sizeof(kSkip_ROB_200_026_0[0]),
 };

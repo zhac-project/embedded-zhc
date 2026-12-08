@@ -10,9 +10,11 @@
 //   m.deviceEndpoints({1: 1, 2: 2}); per outlet "1" / "2": m.onOff (state_N, power_on_behavior_N on
 //   startUpOnOff 0x4003), m.electricityMeter({acFrequency, powerFactor, energy: {divisor: 1000}}),
 //   reset_total_energy_N / metering_only_mode_N / countdown_time_*_N; red_led_brightness device-wide.
-//   configure: m.onOff binds genOnOff and reports onOff {0, MAX, 1} on both outlets; the meter binds
-//   haElectricalMeasurement + seMetering on both (its reporting needs the divisors: task D2, raw meanwhile
-//   except energy, whose divisor z2m fixes at 1000, and power_factor / 100).
+//   configure: m.onOff binds genOnOff and reports onOff {0, MAX, 1} on both outlets; electricityMeter binds,
+//   reads the acPower / acCurrent / acFrequency / acVoltage multiplier / divisor pairs (the energy pair is
+//   pinned at 1 / 1000, saved, not read) and reports power, current, ac_frequency, power_factor, voltage and
+//   energy (its change 0.1 kWh x 1000 = 100 from the pinned divisor) on every endpoint that lists the
+//   cluster; the decoders scale each outlet by its pairs (metering.hpp), power_factor / 100.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 
@@ -42,19 +44,15 @@ constexpr TzConverter kTzMeteringOnly = ::zhc::generic::zcl_write_tz("3rDualPlug
 constexpr TzConverter kTzCountdownOff = ::zhc::generic::zcl_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kOffSpec);
 constexpr TzConverter kTzCountdownOn = ::zhc::generic::zcl_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kOnSpec);
 constexpr TzConverter kTzLed = ::zhc::generic::zcl_write_tz("genBasic", 0x0000, &kLedSpec);
-// m.electricityMeter energy {divisor: 1000, multiplier: 1}.
-constexpr ::zhc::generic::MeteringDivisor kEnergyDivisor{1000};
-constexpr FzConverter kFzEnergy = ::zhc::generic::metering_divisor_fz(&kEnergyDivisor);
-// fz.electrical_measurement acFrequency (as reported until D2) and powerFactor / 100.
-constexpr ::zhc::generic::ZclAttrRow kAcRows[] = { { 0x0300, "ac_frequency" }, { 0x0510, "power_factor", 100 } };
-constexpr ::zhc::generic::ZclAttrMap kAcMap{ kAcRows, 2 };
-constexpr FzConverter kFzAc = ::zhc::generic::zcl_attr_fz("haElectricalMeasurement", &kAcMap);
+// m.electricityMeter energy {divisor: 1000, multiplier: 1}: pinned on every endpoint.
+constexpr ::zhc::generic::MeterPin kEnergyPin[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kEnergyPins{kEnergyPin, sizeof(kEnergyPin) / sizeof(kEnergyPin[0])};
+constexpr FzConverter kFzEnergy = ::zhc::generic::metering_fz(&kEnergyPins);
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzPowerOnBehavior1,
     &kFzEnergy,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &kFzAc,
+    &::zhc::generic::kFzElectricalMeasurement,   // ac_frequency and power_factor too
     &kFzPlug,
     &kFzLed,
 };
@@ -98,14 +96,24 @@ constexpr WhiteLabel kWL[] = { {"Third Reality", "3RWP01073Z"} };
 constexpr BindingSpec kBind[] = {
     {1, 0x0006},
     {2, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
-    {2, 0x0702},
-    {2, 0x0B04},
+    ZHC_METER_BIND,   // optional (the last two rows)
 };
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),     // activePower 5 W
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 0),     // rmsCurrent 0.05 A
+    ZHC_METER_REPORT(0x0B04, 0x0300, 0x21, 10, 65000, 1),     // acFrequency 1 Hz
+    ZHC_METER_REPORT(0x0B04, 0x0510, 0x28, 10, 65000, 10),    // powerFactor 10 (no pair)
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 5),     // rmsVoltage 5 V
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),   // currentSummDelivered 0.1 kWh, divisor 1000
+};
+// z2m runs this configure once per electricityMeter (once per outlet name): the same reads twice. Once here.
+constexpr ConfigStep kSteps[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
 };
 constexpr EndpointLabel kEp[] = { {"1", 1}, {"2", 2} };
 constexpr const char* kSkip[] = { "red_led_brightness" };
@@ -122,7 +130,9 @@ extern const PreparedDefinition kDefThirdReality_3RDP01072Z{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
     .endpoint_map=kEp, .endpoint_map_count=sizeof(kEp)/sizeof(kEp[0]),
     .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
     .endpoint_suffix_globals=::zhc::kEpSuffixVoltage,

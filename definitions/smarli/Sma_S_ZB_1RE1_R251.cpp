@@ -10,9 +10,10 @@
 // (haElectricalMeasurement + seMetering, z2m's "both"). Scene commands publish `action`
 // recall_<scene>_<endpoint> / store_<scene>_<endpoint> (add / remove / remove_all: no decoder yet).
 // Configure: genOnOff bound and onOff {0, 65000, 1} reported on 1 / 2, genScenes bound on 1 / 2,
-// the meter clusters bound (optional) on every endpoint that lists them, as z2m. Not ported: the
-// meter reporting and divisor reads (task D2), identify.
+// the meter clusters bound (optional) on every endpoint that lists them, as z2m, with its multiplier /
+// divisor reads and reporting there (metering.hpp: the decoders scale by those pairs). Not ported: identify.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::smarli {
 namespace {
@@ -46,7 +47,9 @@ constexpr BindingSpec kBindings_S_ZB_1RE1_R251[] = {
 constexpr ReportingSpec kReports_S_ZB_1RE1_R251[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_S_ZB_1RE1_R251[] = { ZHC_METER_READS_DEFAULT };
 }  // namespace
 
 extern const PreparedDefinition kDef_S_ZB_1RE1_R251{
@@ -62,6 +65,7 @@ extern const PreparedDefinition kDef_S_ZB_1RE1_R251{
     .bindings=kBindings_S_ZB_1RE1_R251, .bindings_count=sizeof(kBindings_S_ZB_1RE1_R251)/sizeof(kBindings_S_ZB_1RE1_R251[0]),
     .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_S_ZB_1RE1_R251, .reports_count=sizeof(kReports_S_ZB_1RE1_R251)/sizeof(kReports_S_ZB_1RE1_R251[0]),
+    .config_steps=kSteps_S_ZB_1RE1_R251, .config_steps_count=sizeof(kSteps_S_ZB_1RE1_R251)/sizeof(kSteps_S_ZB_1RE1_R251[0]),
     .endpoint_map=kEndpoints_S_ZB_1RE1_R251, .endpoint_map_count=sizeof(kEndpoints_S_ZB_1RE1_R251)/sizeof(kEndpoints_S_ZB_1RE1_R251[0]),
     .endpoint_suffix_globals=kEpSuffixVoltage,   // the meter's voltage_3 (z2m), not a bare voltage
     .endpoint_action_value_suffix=true,

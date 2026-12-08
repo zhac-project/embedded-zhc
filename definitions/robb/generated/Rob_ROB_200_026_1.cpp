@@ -7,9 +7,11 @@
 //   m.electricityMeter(), meta {multiEndpoint}
 //
 // state_N / power_on_behavior_N per gang; the meter is device-wide and bare, as z2m exposes it.
-// Configure: genOnOff bound + onOff {0, 65000, 1} on 1 / 2; the meter clusters bound on 1, their
-// reporting (divisor-dependent changes) is not ported.
+// Configure: genOnOff bound + onOff {0, 65000, 1} on 1 / 2; the meter binds, reads its multiplier /
+// divisor pairs and reports on every endpoint that lists the cluster, and the decoders scale by those
+// pairs (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::robb {
 namespace {
@@ -39,11 +41,13 @@ constexpr Expose kExposes_ROB_200_026_1[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_ROB_200_026_1[] = { {1, 0x0006}, {2, 0x0006}, {1, 0x0B04}, {1, 0x0702} };
+constexpr BindingSpec kBindings_ROB_200_026_1[] = { {1, 0x0006}, {2, 0x0006}, ZHC_METER_BIND };   // meter optional
 constexpr ReportingSpec kReports_ROB_200_026_1[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_ROB_200_026_1[] = { ZHC_METER_READS_DEFAULT };
 }  // namespace
 
 extern const PreparedDefinition kDef_ROB_200_026_1{
@@ -57,7 +61,9 @@ extern const PreparedDefinition kDef_ROB_200_026_1{
     .to_zigbee=kTz_ROB_200_026_1, .to_zigbee_count=sizeof(kTz_ROB_200_026_1)/sizeof(kTz_ROB_200_026_1[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ROB_200_026_1, .bindings_count=sizeof(kBindings_ROB_200_026_1)/sizeof(kBindings_ROB_200_026_1[0]),
+    .bindings_optional_count=2,
     .reports=kReports_ROB_200_026_1, .reports_count=sizeof(kReports_ROB_200_026_1)/sizeof(kReports_ROB_200_026_1[0]),
+    .config_steps=kSteps_ROB_200_026_1, .config_steps_count=sizeof(kSteps_ROB_200_026_1)/sizeof(kSteps_ROB_200_026_1[0]),
     .endpoint_map=kEndpoints_ROB_200_026_1, .endpoint_map_count=sizeof(kEndpoints_ROB_200_026_1)/sizeof(kEndpoints_ROB_200_026_1[0]),
     .endpoint_skip_keys=kSkip_ROB_200_026_1, .endpoint_skip_keys_count=sizeof(kSkip_ROB_200_026_1)/sizeof(kSkip_ROB_200_026_1[0]),
 };

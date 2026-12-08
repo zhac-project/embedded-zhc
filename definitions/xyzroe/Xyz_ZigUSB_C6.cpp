@@ -3,7 +3,8 @@
 // Tier 2: Xyzroe ZigUSB_C6 — Zigbee USB switch with monitoring (endpoints 1-4).
 // z2m-source: xyzroe.ts #ZigUSB_C6
 //   m.deviceEndpoints({1: 1, 2: 2, 3: 3, 4: 4}), meta {multiEndpoint}
-//   m.electricityMeter({cluster: "electrical", endpointNames: ["1"], …}) → power_1 / voltage_1 / current_1
+//   m.electricityMeter({cluster: "electrical", electricalMeasurementType: "both", current / power / voltage
+//   {change: 100}, endpointNames: ["1"]}) → power_1 / voltage_1 / current_1 (AC or DC readings)
 //   m.temperature() → temperature (no endpoint name)
 //   m.onOff({endpointNames: ["1"]}) (+ power_on_behavior_1), m.onOff({powerOnBehavior: false}) on "2" / "3"
 //   m.iasZoneAlarm({zoneType: "generic", zoneAttributes: ["alarm_1"]}) → alarm_1 (over-current)
@@ -11,7 +12,9 @@
 //   offwaittime 0} on endpoint 4, 1-30 s.
 //   configure: m.onOff / m.temperature bind and report on every endpoint that has the cluster
 //   (setupAttributes): onOff {0, MAX, 1}, temperature {10 s, 1 h, 100}; the meter binds
-//   haElectricalMeasurement (its reporting needs the divisors: task D2, raw meanwhile).
+//   haElectricalMeasurement, reads the acPower / acCurrent / acVoltage / dcPower / dcVoltage / dcCurrent
+//   multiplier / divisor pairs and reports those six readings {10 s, MAX, 100} (changes this definition
+//   forces) on every endpoint that lists the cluster; the decoder scales by those pairs (metering.hpp).
 //
 // temperature and alarm_1 are published bare, as z2m names them (skip keys); voltage per endpoint
 // (voltage_1). Deferred: identify (round-level class). The generated ssIasZone bind on 1 is kept (W6
@@ -19,6 +22,7 @@
 #include <cmath>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::xyzroe {
 namespace {
@@ -83,12 +87,26 @@ constexpr Expose kExp_ZigUSB_C6[] = {
 constexpr BindingSpec kBind_ZigUSB_C6[] = {
     {0, 0x0006},
     {0, 0x0402},
-    {1, 0x0B04},  // haElectricalMeasurement (power / voltage / current)
     {1, 0x0500},  // ssIasZone (over-current alarm)
+    {0, 0x0B04},  // haElectricalMeasurement (power / voltage / current), optional like every meter bind
 };
 constexpr ReportingSpec kReports_ZigUSB_C6[] = {
     {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {0, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 100),   // activePower
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 100),   // rmsCurrent
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 100),   // rmsVoltage
+    ZHC_METER_REPORT(0x0B04, 0x0106, 0x29, 10, 65000, 100),   // dcPower
+    ZHC_METER_REPORT(0x0B04, 0x0100, 0x29, 10, 65000, 100),   // dcVoltage
+    ZHC_METER_REPORT(0x0B04, 0x0103, 0x29, 10, 65000, 100),   // dcCurrent
+};
+constexpr ConfigStep kSteps_ZigUSB_C6[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadDcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadDcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadDcCurrentScale),
 };
 constexpr ::zhc::EndpointLabel kEndpoints_ZigUSB_C6[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
 constexpr const char* kSkip_ZigUSB_C6[] = { "temperature", "alarm_1" };
@@ -106,7 +124,9 @@ extern const PreparedDefinition kDef_ZigUSB_C6{
     .to_zigbee=kTz_ZigUSB_C6, .to_zigbee_count=sizeof(kTz_ZigUSB_C6)/sizeof(kTz_ZigUSB_C6[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_ZigUSB_C6, .bindings_count=sizeof(kBind_ZigUSB_C6)/sizeof(kBind_ZigUSB_C6[0]),
+    .bindings_optional_count=1,   // the meter row
     .reports=kReports_ZigUSB_C6, .reports_count=sizeof(kReports_ZigUSB_C6)/sizeof(kReports_ZigUSB_C6[0]),
+    .config_steps=kSteps_ZigUSB_C6, .config_steps_count=sizeof(kSteps_ZigUSB_C6)/sizeof(kSteps_ZigUSB_C6[0]),
     .endpoint_map       = kEndpoints_ZigUSB_C6,
     .endpoint_map_count = sizeof(kEndpoints_ZigUSB_C6)/sizeof(kEndpoints_ZigUSB_C6[0]),
     .endpoint_skip_keys=kSkip_ZigUSB_C6, .endpoint_skip_keys_count=sizeof(kSkip_ZigUSB_C6)/sizeof(kSkip_ZigUSB_C6[0]),

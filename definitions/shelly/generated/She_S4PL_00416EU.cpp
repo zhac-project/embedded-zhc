@@ -10,23 +10,22 @@
 //   shellyWiFiSetup(), m.identify()
 //
 // Per outlet: state_N and the meter (power_N, voltage_N, ac_frequency_N, current_N, energy_N; voltage
-// suffixed too). Configure: genOnOff bound + onOff {0, 65000, 1}, haElectricalMeasurement + seMetering
-// bound on every outlet; the meter reporting (divisor-dependent) is not ported.
+// suffixed too). Configure: genOnOff bound + onOff {0, 65000, 1} on every outlet; electricityMeter binds,
+// reads the acPower / acCurrent / acFrequency / acVoltage and seMetering multiplier / divisor pairs and
+// reports with the changes this definition forces (power 6, current 60, ac_frequency 125, voltage 625,
+// energy 125000) on every endpoint that lists the cluster; the decoders scale each outlet by its own
+// pairs (metering.hpp).
 // Not ported (see the W2-T4 report): the Shelly RPC settings (LED UI, power_on_behavior_N) and the
 // Wi-Fi setup cluster — both talk on endpoint 239 with Shelly's own profile id (RPC as chunked JSON),
 // which the hub cannot send; identify.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
-// fz.electrical_measurement acFrequency (0x0300), published as reported like the generic meter rows.
-constexpr ::zhc::generic::ZclAttrRow kAcFrequencyRows[] = { { 0x0300, "ac_frequency" } };
-constexpr ::zhc::generic::ZclAttrMap kAcFrequencyMap{ kAcFrequencyRows, 1 };
-constexpr FzConverter kFzAcFrequency = ::zhc::generic::zcl_attr_fz("haElectricalMeasurement", &kAcFrequencyMap);
 const FzConverter* const kFz_S4PL_00416EU[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &kFzAcFrequency,
+    &::zhc::generic::kFzElectricalMeasurement,   // ac_frequency too (fz.electrical_measurement)
     &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz_S4PL_00416EU[] = {
@@ -59,12 +58,28 @@ constexpr Expose kExposes_S4PL_00416EU[] = {
     {"energy_3", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"energy_4", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_S4PL_00416EU[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {1, 0x0B04}, {1, 0x0702}, {2, 0x0B04}, {2, 0x0702}, {3, 0x0B04}, {3, 0x0702}, {4, 0x0B04}, {4, 0x0702} };
+constexpr BindingSpec kBindings_S4PL_00416EU[] = {
+    {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006},
+    ZHC_METER_BIND,   // optional (the last two rows)
+};
 constexpr ReportingSpec kReports_S4PL_00416EU[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    // "Reduce reporting to prevent crashes" (z2m issue 31183): the changes are forced.
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 6),        // activePower
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 60),       // rmsCurrent
+    ZHC_METER_REPORT(0x0B04, 0x0300, 0x21, 10, 65000, 125),      // acFrequency
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 625),      // rmsVoltage
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 125000),   // currentSummDelivered
+};
+constexpr ConfigStep kSteps_S4PL_00416EU[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
 };
 constexpr FingerprintPair kFp_S4PL_00416EU[] = { {"Power Strip", "Shelly"} };
 }  // namespace
@@ -80,7 +95,9 @@ extern const PreparedDefinition kDef_S4PL_00416EU{
     .to_zigbee=kTz_S4PL_00416EU, .to_zigbee_count=sizeof(kTz_S4PL_00416EU)/sizeof(kTz_S4PL_00416EU[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_S4PL_00416EU, .bindings_count=sizeof(kBindings_S4PL_00416EU)/sizeof(kBindings_S4PL_00416EU[0]),
+    .bindings_optional_count=2,
     .reports=kReports_S4PL_00416EU, .reports_count=sizeof(kReports_S4PL_00416EU)/sizeof(kReports_S4PL_00416EU[0]),
+    .config_steps=kSteps_S4PL_00416EU, .config_steps_count=sizeof(kSteps_S4PL_00416EU)/sizeof(kSteps_S4PL_00416EU[0]),
     .endpoint_map=kEndpoints_S4PL_00416EU, .endpoint_map_count=sizeof(kEndpoints_S4PL_00416EU)/sizeof(kEndpoints_S4PL_00416EU[0]),
     .endpoint_suffix_globals=::zhc::kEpSuffixVoltage,
     .fingerprints=kFp_S4PL_00416EU, .fingerprints_count=sizeof(kFp_S4PL_00416EU)/sizeof(kFp_S4PL_00416EU[0]),

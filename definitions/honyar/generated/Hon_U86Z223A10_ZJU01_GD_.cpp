@@ -23,14 +23,16 @@
 namespace zhc::devices::honyar {
 namespace {
 constexpr ::zhc::lumi::LumiPowerCalibration kPower{10, 1000, 10};
-constexpr ::zhc::generic::MeteringDivisor kMeter{1000};   // energy / 1000, instantaneousDemand × 1000 / 1000
+// The saved seMetering divisor (pinned): energy / 1000, instantaneousDemand × 1000 / 1000.
+constexpr ::zhc::generic::MeterPin kMeterPin[] = { {0x0302, 1, 1000, 0} };
+constexpr ::zhc::generic::MeterPins kMeter{kMeterPin, sizeof(kMeterPin) / sizeof(kMeterPin[0])};
 constexpr FzConverter kFzPower{
     .family=FrameFamily::Zcl, .cluster="haElectricalMeasurement",
     .type_mask=type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
     .command_id=WILDCARD_CMD_ID, .attr_id=WILDCARD_ATTR_ID, .endpoint=WILDCARD_ENDPOINT,
     .frame_flags_mask=0, .frame_flags_value=0, .direction=Direction::ServerToClient,
     .fn={.zcl_fn=&::zhc::lumi::fz_lumi_power}, .user_config=&kPower };
-constexpr FzConverter kFzMeter = ::zhc::generic::metering_divisor_fz(&kMeter);
+constexpr FzConverter kFzMeter = ::zhc::generic::metering_fz(&kMeter);
 
 const FzConverter* const kFz_U86Z223A10_ZJU01_GD_[] = {
     &::zhc::generic::kFzOnOff,

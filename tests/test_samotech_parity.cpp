@@ -188,11 +188,12 @@ void test_sm308_2ch() {
     assert(def_exposes(def, "state_l1") && def_exposes(def, "state_l2"));
     assert(!def_exposes(def, "state"));
 
-    // genOnOff bound on BOTH relay channels; metering + electrical on EP1.
+    // genOnOff bound on BOTH relay channels; metering + electrical on every endpoint that lists them
+    // (D2: electricityMeter's endpoint-0 rows).
     assert(def_binds(def, 1, 0x0006));
     assert(def_binds(def, 2, 0x0006));     // 2nd channel relay bind (added)
-    assert(def_binds(def, 1, 0x0702));
-    assert(def_binds(def, 1, 0x0B04));     // electrical-measurement bind (added)
+    assert(def_binds(def, 0, 0x0702));
+    assert(def_binds(def, 0, 0x0B04));     // electrical-measurement bind (added)
 
     // Per-channel relay state: genOnOff On (cmd 0x01) on EP2 -> state_l2.
     RuntimeContext c0{};

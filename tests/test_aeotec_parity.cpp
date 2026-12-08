@@ -199,8 +199,8 @@ void test_zga003_electrical_and_actions() {
     assert(def_exposes(def, "device_temperature"));
     assert(def_exposes(def, "action"));
     assert(def.to_zigbee_count == 1);
-    assert(def_binds(def, 1, 0x0B04));          // electrical bind on ep1
-    assert(def_binds(def, 2, 0x0B04));          // and ep2
+    assert(def_binds(def, 0, 0x0B04));          // electrical bind on every endpoint that has it (D2: ep1 + ep2)
+    assert(def_binds(def, 0, 0x0702));
     assert(def_binds(def, 3, 0x0006));          // command endpoints
     assert(def_binds(def, 4, 0x0006));
     assert(def.endpoint_action_value_suffix);   // z2m: action `off_4`, key `action`

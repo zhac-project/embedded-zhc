@@ -4446,35 +4446,178 @@ extern const FzConverter kFzCoverStateViaOnOff{
     .user_config       = nullptr,
 };
 
-// ── fz_metering (seMetering 0x0702) ────────────────────────────────
+// ── Meters: z2m fz.metering / fz.electrical_measurement — metering.hpp ──
 //
-// Emits "energy" (kWh, from CurrentSummDelivered /1000 via Int) and
-// "power" (W, from InstantaneousDemand) as raw Int pass-through.
-// Device-specific divisors live in the meta-aware path.
+// One mechanism for every meter: each reading scaled by its multiplier / divisor pair (pinned by the
+// definition, else carried by the frame or kept by the host from an earlier frame), rounded as z2m rounds.
+namespace {
 
-bool fz_metering(const DecodedMessage& msg,
-                  const FzConverter&,
-                  const PreparedDefinition&,
-                  RuntimeContext&,
-                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool emitted = false;
-    // attr 0x0000 — CurrentSummDelivered (u48).
-    if (const Value* v = msg.payload.find("0")) {
-        if (v->type == ValueType::Uint) {
-            Value e{}; e.type = ValueType::Uint; e.u = v->u;
-            out.put("energy", e); emitted = true;
-        }
+constexpr std::uint8_t kMeterRound = 0x01;   // z2m's default precision 2 (calibrateAndPrecisionRoundOptions)
+constexpr std::uint8_t kMeterSigned = 0x02;  // a signed attribute: the unscaled reading is an Int
+constexpr std::uint8_t kMeterKw = 0x04;      // seMetering instantaneousDemand: kW -> W (x 1000 with a factor)
+
+struct MeterRow {
+    const char*   attr;       // decoded attribute id (decimal)
+    const char*   key;
+    std::uint16_t div_attr;   // the pair's divisor; its multiplier is div_attr - 1
+    std::uint8_t  flags;
+};
+
+// fz.electrical_measurement's lookup, in its order (a later row wins a shared key, as z2m's payload object).
+constexpr MeterRow kElectricalRows[] = {
+    {"1291", "power", 0x0605, kMeterRound | kMeterSigned},                 // activePower 0x050B
+    {"2315", "power_phase_b", 0x0605, kMeterRound | kMeterSigned},         // activePowerPhB 0x090B
+    {"2571", "power_phase_c", 0x0605, kMeterRound | kMeterSigned},         // activePowerPhC 0x0A0B
+    {"1295", "power_apparent", 0x0605, 0},                                 // apparentPower 0x050F
+    {"2319", "power_apparent_phase_b", 0x0605, 0},                         // 0x090F
+    {"2575", "power_apparent_phase_c", 0x0605, 0},                         // 0x0A0F
+    {"1294", "power_reactive", 0x0605, kMeterSigned},                      // reactivePower 0x050E
+    {"2318", "power_reactive_phase_b", 0x0605, kMeterSigned},              // 0x090E
+    {"2574", "power_reactive_phase_c", 0x0605, kMeterSigned},              // 0x0A0E
+    {"1288", "current", 0x0603, kMeterRound},                              // rmsCurrent 0x0508
+    {"2312", "current_phase_b", 0x0603, kMeterRound},                      // 0x0908
+    {"2568", "current_phase_c", 0x0603, kMeterRound},                      // 0x0A08
+    {"771", "current_neutral", 0x0603, kMeterRound},                       // neutralCurrent 0x0303
+    {"1285", "voltage", 0x0601, kMeterRound},                              // rmsVoltage 0x0505
+    {"2309", "voltage_phase_b", 0x0601, kMeterRound},                      // 0x0905
+    {"2565", "voltage_phase_c", 0x0601, kMeterRound},                      // 0x0A05
+    {"768", "ac_frequency", 0x0401, kMeterRound},                          // acFrequency 0x0300
+    {"262", "power", 0x0205, kMeterRound | kMeterSigned},                  // dcPower 0x0106
+    {"259", "current", 0x0203, kMeterRound | kMeterSigned},                // dcCurrent 0x0103
+    {"256", "voltage", 0x0201, kMeterRound | kMeterSigned},                // dcVoltage 0x0100
+};
+// powerFactor / PhB / PhC (0x0510 / 0x0910 / 0x0A10): precisionRound(raw / 100, 2), no pair.
+constexpr MeterRow kPowerFactorRows[] = {
+    {"1296", "power_factor", 0, 0}, {"2320", "power_factor_phase_b", 0, 0}, {"2576", "power_factor_phase_c", 0, 0},
+};
+// fz.metering, in its order.
+constexpr MeterRow kMeteringRows[] = {
+    {"1024", "power", 0x0302, kMeterRound | kMeterSigned | kMeterKw},      // instantaneousDemand 0x0400
+    {"0", "energy", 0x0302, kMeterRound},                                  // currentSummDelivered 0x0000
+    {"1", "produced_energy", 0x0302, 0},                                   // currentSummReceived 0x0001
+    {"256", "energy_tier_1", 0x0302, 0},                                   // currentTier1SummDelivered 0x0100
+    {"258", "energy_tier_2", 0x0302, 0},                                   // 0x0102
+    {"260", "energy_tier_3", 0x0302, 0},                                   // 0x0104
+    {"262", "energy_tier_4", 0x0302, 0},                                   // 0x0106
+    {"257", "produced_energy_tier_1", 0x0302, 0},                          // currentTier1SummReceived 0x0101
+    {"259", "produced_energy_tier_2", 0x0302, 0},                          // 0x0103
+};
+
+// The pairs' attributes a frame may carry: haElectricalMeasurement dc 0x0200-0x0205, acFrequency 0x0400-0x0401,
+// ac 0x0600-0x0605; seMetering 0x0301-0x0302.
+constexpr std::uint16_t kElectricalScaleAttrs[] = {0x0200, 0x0201, 0x0202, 0x0203, 0x0204, 0x0205, 0x0400, 0x0401,
+                                                   0x0600, 0x0601, 0x0602, 0x0603, 0x0604, 0x0605};
+constexpr std::uint16_t kMeteringScaleAttrs[] = {0x0301, 0x0302};
+
+bool meter_num(const Value* v, double& out) {
+    if (!v) return false;
+    if (v->type == ValueType::Uint) { out = static_cast<double>(v->u); return true; }
+    if (v->type == ValueType::Int)  { out = static_cast<double>(v->i); return true; }
+    return false;
+}
+
+const Value* frame_attr(const DecodedMessage& m, std::uint16_t id) {
+    char k[8];
+    std::snprintf(k, sizeof k, "%u", static_cast<unsigned>(id));
+    return m.payload.find(k);
+}
+
+// One value of a pair: the frame's (z2m's herdsman stores what it receives before the converter runs), else the
+// one the host keeps for this endpoint; 0 when neither.
+std::uint32_t scale_value(const DecodedMessage& m, RuntimeContext& ctx, std::uint16_t cluster, std::uint16_t attr) {
+    double v = 0;
+    if (meter_num(frame_attr(m, attr), v)) return v > 0 ? static_cast<std::uint32_t>(v) : 0;
+    std::uint32_t kept = 0;
+    const auto get = g_cluster_attr_store.get;
+    return get && get(ctx.device_index, m.src_endpoint, cluster, attr, &kept) ? kept : 0;
+}
+
+// Keep every pair attribute the frame carries, for the frames after it (and after a restart). True when any.
+bool keep_scale_attrs(const DecodedMessage& m, RuntimeContext& ctx, std::uint16_t cluster,
+                      const std::uint16_t* ids, std::size_t n) {
+    bool any = false;
+    for (std::size_t i = 0; i < n; ++i) {
+        double v = 0;
+        if (!meter_num(frame_attr(m, ids[i]), v)) continue;
+        any = true;
+        if (g_cluster_attr_store.save)
+            g_cluster_attr_store.save(ctx.device_index, m.src_endpoint, cluster, ids[i],
+                                      v > 0 ? static_cast<std::uint32_t>(v) : 0);
     }
-    // attr 0x0400 — InstantaneousDemand (s24).
-    if (const Value* v = msg.payload.find("1024")) {
-        if (v->type == ValueType::Int || v->type == ValueType::Uint) {
-            Value p{}; p.type = ValueType::Int;
-            p.i = v->type == ValueType::Int ? v->i
-                                              : static_cast<std::int64_t>(v->u);
-            out.put("power", p); emitted = true;
+    return any;
+}
+
+// z2m's factor `multiplier / divisor` of the pair named by `div_attr`; 0 = none (either missing or 0). A pair the
+// definition pins for this endpoint wins over the device's.
+double meter_factor(const DecodedMessage& m, RuntimeContext& ctx, std::uint16_t cluster, std::uint16_t div_attr,
+                    const MeterPins* pins) {
+    for (std::uint8_t i = 0; pins && i < pins->count; ++i) {
+        const MeterPin& p = pins->pins[i];
+        if (p.divisor_attr != div_attr || (p.endpoint && p.endpoint != m.src_endpoint)) continue;
+        return p.multiplier && p.divisor ? static_cast<double>(p.multiplier) / static_cast<double>(p.divisor) : 0.0;
+    }
+    const std::uint32_t mul = scale_value(m, ctx, cluster, static_cast<std::uint16_t>(div_attr - 1));
+    const std::uint32_t div = scale_value(m, ctx, cluster, div_attr);
+    return mul && div ? static_cast<double>(mul) / static_cast<double>(div) : 0.0;
+}
+
+// utils.precisionRound(v, 2): JavaScript's Math.round (halves toward +infinity) of v * 100, / 100.
+double meter_round2(double v) {
+    const double y = v * 100.0;
+    double r = std::floor(y);
+    if (y - r >= 0.5) r += 1.0;
+    return r / 100.0;
+}
+
+// Last writer wins, as keys of z2m's payload object.
+void meter_put(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, Value v) {
+    for (std::uint8_t i = 0; i < out.count; ++i)
+        if (std::strcmp(out.items[i].key, key) == 0) { out.items[i].value = v; return; }
+    out.put(key, v);
+}
+
+// Every row the frame carries: no factor (or exactly 1 on a plain reading) = the reading as reported, an Int for a
+// signed attribute; else raw x factor (x 1000 for kW, z2m's order of operations), rounded where z2m rounds.
+bool meter_rows(const DecodedMessage& m, RuntimeContext& ctx, std::uint16_t cluster, const MeterRow* rows,
+                std::size_t n, const MeterPins* pins, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool emitted = false;
+    for (std::size_t i = 0; i < n; ++i) {
+        const MeterRow& row = rows[i];
+        const Value* raw = m.payload.find(row.attr);
+        double v = 0;
+        if (!meter_num(raw, v)) continue;
+        const double factor = meter_factor(m, ctx, cluster, row.div_attr, pins);
+        const bool kw = row.flags & kMeterKw;
+        Value o{};
+        if (factor == 0.0 || (factor == 1.0 && !kw)) {
+            o = *raw;
+            if ((row.flags & kMeterSigned) && o.type == ValueType::Uint) {
+                o.type = ValueType::Int;
+                o.i = static_cast<std::int64_t>(raw->u);
+            }
+        } else {
+            v = v * factor;
+            if (kw) v = v * 1000.0;
+            if (row.flags & kMeterRound) v = meter_round2(v);
+            o.type = ValueType::Float;
+            o.f = static_cast<float>(v);
         }
+        meter_put(out, row.key, o);
+        emitted = true;
     }
     return emitted;
+}
+
+}  // namespace
+
+bool fz_metering(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
+                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const bool scale = keep_scale_attrs(msg, ctx, 0x0702, kMeteringScaleAttrs,
+                                        sizeof(kMeteringScaleAttrs) / sizeof(kMeteringScaleAttrs[0]));
+    const auto* pins = static_cast<const MeterPins*>(self.user_config);
+    const bool rows = meter_rows(msg, ctx, 0x0702, kMeteringRows, sizeof(kMeteringRows) / sizeof(kMeteringRows[0]),
+                                 pins, out);
+    return rows || scale;   // a frame of only multiplier / divisor is this converter's too
 }
 
 extern const FzConverter kFzMetering{
@@ -4492,59 +4635,23 @@ extern const FzConverter kFzMetering{
     .user_config       = nullptr,
 };
 
-// ── fz_metering_divisor (seMetering, configure-saved divisor) — metering.hpp ──
-bool fz_metering_divisor(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
-                         RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const auto* d = static_cast<const MeteringDivisor*>(self.user_config);
-    const double div = d && d->divisor ? static_cast<double>(d->divisor) : 1.0;
-    auto put = [&](const char* attr, const char* key, double scale) {
-        const Value* v = msg.payload.find(attr);
-        if (!v || (v->type != ValueType::Uint && v->type != ValueType::Int)) return false;
-        const double raw = v->type == ValueType::Uint ? static_cast<double>(v->u) : static_cast<double>(v->i);
-        Value o{}; o.type = ValueType::Float; o.f = static_cast<float>(raw * scale / div);
-        out.put(key, o);
-        return true;
-    };
-    const bool power = put("1024", "power", 1000.0);   // instantaneousDemand, kW → W
-    const bool energy = put("0", "energy", 1.0);        // currentSummDelivered, kWh
-    return power || energy;
-}
-
-// ── fz_electrical_measurement (haElectricalMeasurement 0x0B04) ──────
-//
-// Emits "power" (W), "voltage" (V), "current" (A) from their
-// RMS attrs as raw Int pass-through.
-
-bool fz_electrical_measurement(const DecodedMessage& msg,
-                                 const FzConverter&,
-                                 const PreparedDefinition&,
-                                 RuntimeContext&,
-                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool emitted = false;
-    // attr 0x050B — ActivePower (s16).
-    if (const Value* v = msg.payload.find("1291")) {
-        if (v->type == ValueType::Int || v->type == ValueType::Uint) {
-            Value p{}; p.type = ValueType::Int;
-            p.i = v->type == ValueType::Int ? v->i
-                                              : static_cast<std::int64_t>(v->u);
-            out.put("power", p); emitted = true;
-        }
+bool fz_electrical_measurement(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                               RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const bool scale = keep_scale_attrs(msg, ctx, 0x0B04, kElectricalScaleAttrs,
+                                        sizeof(kElectricalScaleAttrs) / sizeof(kElectricalScaleAttrs[0]));
+    const auto* pins = static_cast<const MeterPins*>(self.user_config);
+    bool rows = meter_rows(msg, ctx, 0x0B04, kElectricalRows, sizeof(kElectricalRows) / sizeof(kElectricalRows[0]),
+                           pins, out);
+    for (const MeterRow& row : kPowerFactorRows) {
+        double v = 0;
+        if (!meter_num(msg.payload.find(row.attr), v)) continue;
+        Value o{};
+        o.type = ValueType::Float;
+        o.f = static_cast<float>(meter_round2(v / 100.0));
+        meter_put(out, row.key, o);
+        rows = true;
     }
-    // attr 0x0505 — RMSVoltage (u16).
-    if (const Value* v = msg.payload.find("1285")) {
-        if (v->type == ValueType::Uint) {
-            Value o{}; o.type = ValueType::Uint; o.u = v->u;
-            out.put("voltage", o); emitted = true;
-        }
-    }
-    // attr 0x0508 — RMSCurrent (u16).
-    if (const Value* v = msg.payload.find("1288")) {
-        if (v->type == ValueType::Uint) {
-            Value o{}; o.type = ValueType::Uint; o.u = v->u;
-            out.put("current", o); emitted = true;
-        }
-    }
-    return emitted;
+    return rows || scale;   // a frame of only multiplier / divisor is this converter's too
 }
 
 extern const FzConverter kFzElectricalMeasurement{

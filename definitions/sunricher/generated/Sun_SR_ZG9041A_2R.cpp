@@ -12,8 +12,10 @@
 // store_<scene>_<endpoint>. Configure: genOnOff bound and onOff {0, 65000, 1} reported on 1 / 2,
 // genScenes bound on 1 / 2, the meter clusters bound (optional) on every endpoint that lists them, as
 // z2m (the port bound seMetering on 1).
-// Not ported: meter reporting and divisor reads (task D2), identify, scene add / remove actions.
+// The meter also reads its multiplier / divisor pairs and reports there (metering.hpp).
+// Not ported: identify, scene add / remove actions.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -47,7 +49,9 @@ constexpr BindingSpec kBindings_SR_ZG9041A_2R[] = {
 constexpr ReportingSpec kReports_SR_ZG9041A_2R[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_SR_ZG9041A_2R[] = { ZHC_METER_READS_DEFAULT };
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG9041A_2R{
@@ -63,6 +67,7 @@ extern const PreparedDefinition kDef_SR_ZG9041A_2R{
     .bindings=kBindings_SR_ZG9041A_2R, .bindings_count=sizeof(kBindings_SR_ZG9041A_2R)/sizeof(kBindings_SR_ZG9041A_2R[0]),
     .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_SR_ZG9041A_2R, .reports_count=sizeof(kReports_SR_ZG9041A_2R)/sizeof(kReports_SR_ZG9041A_2R[0]),
+    .config_steps=kSteps_SR_ZG9041A_2R, .config_steps_count=sizeof(kSteps_SR_ZG9041A_2R)/sizeof(kSteps_SR_ZG9041A_2R[0]),
     .endpoint_map=kEndpoints_SR_ZG9041A_2R, .endpoint_map_count=sizeof(kEndpoints_SR_ZG9041A_2R)/sizeof(kEndpoints_SR_ZG9041A_2R[0]),
     .endpoint_suffix_globals=kEpSuffixVoltage,   // the meter's voltage_3 (z2m), not a bare voltage
     .endpoint_action_value_suffix=true,

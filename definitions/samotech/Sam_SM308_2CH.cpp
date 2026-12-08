@@ -8,9 +8,10 @@
 //
 // state_lN / power_on_behavior_lN per relay; the meter (seMetering + haElectricalMeasurement,
 // electricityMeter cluster "both") is device-wide and bare. Configure: genOnOff bound + onOff
-// {0, 65000, 1} on 1 / 2; the meter clusters bound on 1, their reporting (divisor-dependent changes)
-// is not ported.
+// {0, 65000, 1} on 1 / 2; the meter binds, reads its multiplier / divisor pairs and reports on every
+// endpoint that lists the cluster, and the decoders scale by those pairs (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::samotech {
 namespace {
@@ -40,11 +41,13 @@ constexpr Expose kExposes_SM308_2CH[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_SM308_2CH[] = { {1, 0x0006}, {2, 0x0006}, {1, 0x0702}, {1, 0x0B04} };
+constexpr BindingSpec kBindings_SM308_2CH[] = { {1, 0x0006}, {2, 0x0006}, ZHC_METER_BIND };   // meter optional
 constexpr ReportingSpec kReports_SM308_2CH[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_SM308_2CH[] = { ZHC_METER_READS_DEFAULT };
 }  // namespace
 
 extern const PreparedDefinition kDef_SM308_2CH{
@@ -58,7 +61,9 @@ extern const PreparedDefinition kDef_SM308_2CH{
     .to_zigbee=kTz_SM308_2CH, .to_zigbee_count=sizeof(kTz_SM308_2CH)/sizeof(kTz_SM308_2CH[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SM308_2CH, .bindings_count=sizeof(kBindings_SM308_2CH)/sizeof(kBindings_SM308_2CH[0]),
+    .bindings_optional_count=2,
     .reports=kReports_SM308_2CH, .reports_count=sizeof(kReports_SM308_2CH)/sizeof(kReports_SM308_2CH[0]),
+    .config_steps=kSteps_SM308_2CH, .config_steps_count=sizeof(kSteps_SM308_2CH)/sizeof(kSteps_SM308_2CH[0]),
     .endpoint_map=kEndpoints_SM308_2CH, .endpoint_map_count=sizeof(kEndpoints_SM308_2CH)/sizeof(kEndpoints_SM308_2CH[0]),
     .endpoint_skip_keys=kSkip_SM308_2CH, .endpoint_skip_keys_count=sizeof(kSkip_SM308_2CH)/sizeof(kSkip_SM308_2CH[0]),
 };

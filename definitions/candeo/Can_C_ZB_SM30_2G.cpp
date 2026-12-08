@@ -13,8 +13,12 @@
 //
 // Per gang state_lN and power_on_behavior_lN; the meter stays bare (endpoint_skip_keys, z2m's
 // multiEndpointSkip). onOff's configure binds genOnOff and reports onOff {0, 65000, 1} on both
-// gangs; z2m's startUpOnOff read and the meter's reporting are not ported.
+// gangs; electricityMeter binds, reads its multiplier / divisor pairs and reports (the changes this
+// definition forces: power {5, 300, 10}, voltage {5, 600, 500}, current {5, 900, 10}, energy
+// {5, 1800, 50}) on every endpoint that lists the cluster, and the decoders scale by those pairs
+// (metering.hpp). z2m's startUpOnOff read is not ported.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -46,13 +50,17 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {2, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04}
+    ZHC_METER_BIND,   // optional (the last two rows)
 };
 constexpr ReportingSpec kReports_C_ZB_SM30_2G[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 300, 10),     // activePower
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 5, 900, 10),     // rmsCurrent
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 5, 600, 500),    // rmsVoltage
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 5, 1800, 50),    // currentSummDelivered
 };
+constexpr ConfigStep kSteps_C_ZB_SM30_2G[] = { ZHC_METER_READS_DEFAULT };
 constexpr const char* kSkipKeys_C_ZB_SM30_2G[] = { "power", "current", "voltage", "energy" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_C_ZB_SM30_2G[] = { {"l1", 1}, {"l2", 2}, {"e3", 3} };
@@ -72,7 +80,9 @@ extern const PreparedDefinition kDef_C_ZB_SM30_2G{
     .to_zigbee=kTz_C_ZB_SM30_2G, .to_zigbee_count=sizeof(kTz_C_ZB_SM30_2G)/sizeof(kTz_C_ZB_SM30_2G[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=2,
     .reports=kReports_C_ZB_SM30_2G, .reports_count=sizeof(kReports_C_ZB_SM30_2G)/sizeof(kReports_C_ZB_SM30_2G[0]),
+    .config_steps=kSteps_C_ZB_SM30_2G, .config_steps_count=sizeof(kSteps_C_ZB_SM30_2G)/sizeof(kSteps_C_ZB_SM30_2G[0]),
     .endpoint_map       = kEndpoints_C_ZB_SM30_2G,
     .endpoint_map_count = sizeof(kEndpoints_C_ZB_SM30_2G)/sizeof(kEndpoints_C_ZB_SM30_2G[0]),
     .endpoint_skip_keys = kSkipKeys_C_ZB_SM30_2G,

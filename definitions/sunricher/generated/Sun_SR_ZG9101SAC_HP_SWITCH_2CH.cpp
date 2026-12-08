@@ -10,9 +10,11 @@
 // state_l1 / state_l2, power_on_behavior_l1 / _l2; one bare meter (power / voltage / current /
 // energy, multiEndpointSkip) and external_switch_type; action on_l1 … toggle_l2. Configure: genOnOff
 // bound and onOff {0, 65000, 1} reported on both channels; the meter clusters bound (optional) on
-// every endpoint that lists them, as z2m (the port bound seMetering on 1 only). Not ported: meter
-// reporting and divisor reads (task D2), identify, the configure-time external switch type read.
+// every endpoint that lists them, as z2m (the port bound seMetering on 1 only), with the multiplier /
+// divisor reads and the meter reporting there (metering.hpp). Not ported: identify, the configure-time
+// external switch type read.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sunricher/_shared.hpp"
 
 namespace zhc::devices::sunricher {
@@ -60,7 +62,9 @@ constexpr BindingSpec kBindings_SR_ZG9101SAC_HP_SWITCH_2CH[] = {
 constexpr ReportingSpec kReports_SR_ZG9101SAC_HP_SWITCH_2CH[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_SR_ZG9101SAC_HP_SWITCH_2CH[] = { ZHC_METER_READS_DEFAULT };
 constexpr WhiteLabel kWhiteLabels_SR_ZG9101SAC_HP_SWITCH_2CH[] = {
     {"LED-Trading","UP-SA-9127D"},
 };
@@ -80,6 +84,7 @@ extern const PreparedDefinition kDef_SR_ZG9101SAC_HP_SWITCH_2CH{
     .bindings=kBindings_SR_ZG9101SAC_HP_SWITCH_2CH, .bindings_count=sizeof(kBindings_SR_ZG9101SAC_HP_SWITCH_2CH)/sizeof(kBindings_SR_ZG9101SAC_HP_SWITCH_2CH[0]),
     .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_SR_ZG9101SAC_HP_SWITCH_2CH, .reports_count=sizeof(kReports_SR_ZG9101SAC_HP_SWITCH_2CH)/sizeof(kReports_SR_ZG9101SAC_HP_SWITCH_2CH[0]),
+    .config_steps=kSteps_SR_ZG9101SAC_HP_SWITCH_2CH, .config_steps_count=sizeof(kSteps_SR_ZG9101SAC_HP_SWITCH_2CH)/sizeof(kSteps_SR_ZG9101SAC_HP_SWITCH_2CH[0]),
     .endpoint_map=kEndpoints_SR_ZG9101SAC_HP_SWITCH_2CH, .endpoint_map_count=sizeof(kEndpoints_SR_ZG9101SAC_HP_SWITCH_2CH)/sizeof(kEndpoints_SR_ZG9101SAC_HP_SWITCH_2CH[0]),
     .endpoint_skip_keys=kSkip_SR_ZG9101SAC_HP_SWITCH_2CH, .endpoint_skip_keys_count=sizeof(kSkip_SR_ZG9101SAC_HP_SWITCH_2CH)/sizeof(kSkip_SR_ZG9101SAC_HP_SWITCH_2CH[0]),
     .endpoint_action_value_suffix=true,

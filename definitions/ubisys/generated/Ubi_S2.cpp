@@ -10,9 +10,10 @@
 //
 // state_lN and power_on_behavior_lN (startUpOnOff 0x4003; e.power_on_behavior() offers off / previous / on)
 // per relay; the inputs' commands come out as `action` with the input in the value (toggle_s1, off_s2 …).
-// power / energy come from endpoint 5, which has no label, so they stay bare (multiEndpointSkip); raw until
-// task D2 (divisor read). Deferred: identify_l1 / _l2 (round-level class), pollCurrentSummDelivered (the hub
-// polls endpoint 1 only), the input configuration (ubisys.tz.configure_device_setup, not exposed). The
+// power / energy come from endpoint 5, which has no label, so they stay bare (multiEndpointSkip), scaled by
+// the multiplier / divisor configure reads there (metering.hpp); pollCurrentSummDelivered(5): the hub reads
+// currentSummDelivered every 60 s on the endpoint that has seMetering (meter_poll). Deferred: identify_l1 /
+// _l2 (round-level class), the input configuration (ubisys.tz.configure_device_setup, not exposed). The
 // generated genOnOff bind on 1 is kept (W6 cleanup pass); its seMetering bind on 1 moved to 5, where z2m
 // binds it (endpoint 1 has no meter).
 #include "definitions/_generic/_shared.hpp"
@@ -60,6 +61,10 @@ constexpr BindingSpec kBindings_S2[] = {
 constexpr ReportingSpec kReports_S2[] = {
     {5, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
 };
+constexpr std::uint8_t kReadMetering[] = { 0x01, 0x03, 0x02, 0x03 };   // readMeteringMultiplierDivisor
+constexpr ConfigStep kSteps_S2[] = {
+    {ConfigStepOp::Read, 5, 0x0702, 0, 0, kReadMetering, sizeof(kReadMetering), 0, 0},
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_S2{
@@ -74,8 +79,10 @@ extern const PreparedDefinition kDef_S2{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_S2, .bindings_count=sizeof(kBindings_S2)/sizeof(kBindings_S2[0]),
     .reports=kReports_S2, .reports_count=sizeof(kReports_S2)/sizeof(kReports_S2[0]),
+    .config_steps=kSteps_S2, .config_steps_count=sizeof(kSteps_S2)/sizeof(kSteps_S2[0]),
     .endpoint_map=kEndpoints_S2, .endpoint_map_count=sizeof(kEndpoints_S2)/sizeof(kEndpoints_S2[0]),
     .endpoint_action_value_suffix=true,
+    .meter_poll=::zhc::kMeterPollMetering,   // ubisys pollCurrentSummDelivered(5): seMetering's endpoint
 };
 
 }  // namespace zhc::devices::ubisys

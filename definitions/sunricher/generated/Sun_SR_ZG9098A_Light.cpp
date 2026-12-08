@@ -12,10 +12,11 @@
 // state_1 / state_2; meter power_3 / voltage_3 / current_3 / energy_3; dev_mode (bare); scene actions
 // recall_<scene>_<endpoint> / store_<scene>_<endpoint>. Configure: genOnOff bound and onOff
 // {0, 65000, 1} reported on 1 / 2, genScenes on 1 / 2, meter clusters (optional) on every endpoint
-// that lists them, as z2m (the port bound seMetering on 1). Not ported: configureReadModelID
-// (re-interview when dev_mode changes the model ID), meter reporting and divisor reads (task D2),
-// identify, scene add / remove actions.
+// that lists them, as z2m (the port bound seMetering on 1), with the multiplier / divisor reads and the
+// meter reporting there (metering.hpp). Not ported: configureReadModelID (re-interview when dev_mode
+// changes the model ID), identify, scene add / remove actions.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sunricher/_shared.hpp"
 
 namespace zhc::devices::sunricher {
@@ -56,7 +57,9 @@ constexpr BindingSpec kBindings_SR_ZG9098A_Light[] = {
 constexpr ReportingSpec kReports_SR_ZG9098A_Light[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
+constexpr ConfigStep kSteps_SR_ZG9098A_Light[] = { ZHC_METER_READS_DEFAULT };
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG9098A_Light{
@@ -72,6 +75,7 @@ extern const PreparedDefinition kDef_SR_ZG9098A_Light{
     .bindings=kBindings_SR_ZG9098A_Light, .bindings_count=sizeof(kBindings_SR_ZG9098A_Light)/sizeof(kBindings_SR_ZG9098A_Light[0]),
     .bindings_optional_count=2,   // the meter rows (endpoint 0: every endpoint with the cluster)
     .reports=kReports_SR_ZG9098A_Light, .reports_count=sizeof(kReports_SR_ZG9098A_Light)/sizeof(kReports_SR_ZG9098A_Light[0]),
+    .config_steps=kSteps_SR_ZG9098A_Light, .config_steps_count=sizeof(kSteps_SR_ZG9098A_Light)/sizeof(kSteps_SR_ZG9098A_Light[0]),
     .endpoint_map=kEndpoints_SR_ZG9098A_Light, .endpoint_map_count=sizeof(kEndpoints_SR_ZG9098A_Light)/sizeof(kEndpoints_SR_ZG9098A_Light[0]),
     .endpoint_skip_keys=kSkip_SR_ZG9098A_Light, .endpoint_skip_keys_count=sizeof(kSkip_SR_ZG9098A_Light)/sizeof(kSkip_SR_ZG9098A_Light[0]),
     .endpoint_suffix_globals=kEpSuffixVoltage,   // the meter's voltage_3 (z2m), not a bare voltage

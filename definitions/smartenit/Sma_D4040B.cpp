@@ -8,15 +8,20 @@
 // Each load is its own key, as z2m exposes them: state_l1 / state_l2 (z2m's definition has no
 // meta.multiEndpoint, so its fz.on_off publishes a bare `state` that matches neither expose; the
 // keys follow the exposes). power / energy stay bare (endpoint_skip_keys).
-// Not ported: z2m saves seMetering divisor 100000 on endpoint 2 at configure (the device does not
-// answer the read) — meter scaling is task D2; the meter publishes the raw values as before.
+// z2m saves seMetering divisor 100000 / multiplier 1 on endpoint 2 at configure (the device does not
+// answer the read): pinned there, so endpoint 2's energy is / 100000 and its power × 1000 / 100000;
+// endpoint 1 gets no divisor and stays as reported, as in z2m (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::smartenit {
 namespace {
+constexpr ::zhc::generic::MeterPin kMeterPin[] = { {0x0302, 1, 100000, 2} };
+constexpr ::zhc::generic::MeterPins kMeterPins{kMeterPin, sizeof(kMeterPin) / sizeof(kMeterPin[0])};
+constexpr FzConverter kFzMeter = ::zhc::generic::metering_fz(&kMeterPins);
 const FzConverter* const kFz_D4040B[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
+    &kFzMeter,
 };
 const TzConverter* const kTz_D4040B[] = {
     &::zhc::generic::kTzOnOff,

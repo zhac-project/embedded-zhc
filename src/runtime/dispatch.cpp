@@ -7,6 +7,7 @@
 #include <cstring>
 
 #include "zhc/cluster_names.hpp"
+#include "zhc/runtime/attr_store.hpp"   // kStepFlagEveryEndpoint
 
 namespace zhc {
 
@@ -353,7 +354,10 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     if (ok && def.config_steps && def.config_steps_count > 0) {
         for (std::uint8_t i = 0; i < def.config_steps_count; ++i) {
             const ConfigStep& s = def.config_steps[i];
-            const std::uint8_t ep = s.endpoint ? s.endpoint : 1;
+            // A Read for every endpoint with the cluster keeps endpoint 0 for the host, and is optional
+            // (attr_store.hpp kStepFlagEveryEndpoint). Otherwise endpoint 0 means 1.
+            const bool every = s.op == ConfigStepOp::Read && s.endpoint == 0 && (s.flags & kStepFlagEveryEndpoint);
+            const std::uint8_t ep = s.endpoint ? s.endpoint : (every ? 0 : 1);
             // Per-step timeout is NOT implemented in v1. Take a local
             // copy of `wait_ms` so Wait sees the device-supplied value
             // but Read/Cmd/Callback always see zero — keeps the contract
@@ -414,7 +418,7 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
                     break;
             }
 
-            if (!step_ok) { ok = false; break; }
+            if (!step_ok && !every) { ok = false; break; }
         }
     }
 
