@@ -273,6 +273,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC06, "manuSpecificYokisLightControl"},
     {0xFC07, "manuSpecificYokisDimmer"},
     {0xFC09, "manuSpecificYokisChannel"},
+    {0xFC0B, "manuSpecificYokisTemperatureMeasurement"},   // Yokis TLC / TLM / GALET (code 0x132D)
     {0xFC10, "h2ActionEvent"},                     // Coselig
     {0xFCC1, "accelerometerMeasurement"},          // AduroSmart 81910 (code 4653)
     {0xFCCF, "manuSpecificSDevices"},              // Sber

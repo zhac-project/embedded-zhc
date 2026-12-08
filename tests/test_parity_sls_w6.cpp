@@ -3667,6 +3667,19 @@ void w6_t6b_inovelli() {
           "w6_t6b inovelli: VZM31-SN UINT8 parameter 256 refused, 255 sent");
 }
 
+// W6-T6b Yokis: the manuSpecificYokis* settings of 11 definitions from z2m's run (power_failure_mode = z2m's enum,
+// ledger 256); command-only exposes (timers, blink, pulse, long-on, press / release, factory reset) not ported.
+void w6_t6b_yokis() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6b_yokis_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6b_yokis_models.inc"
+    };
+    check_t5_models(models, "w6_t6b yokis");
+    check_t5_rows(rows, "w6_t6b yokis");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3723,6 +3736,7 @@ int main() {
     w6_t6b_sonoff();
     w6_t6b_heiman();
     w6_t6b_inovelli();
+    w6_t6b_yokis();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

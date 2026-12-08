@@ -9,6 +9,13 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Yokis settings as z2m** (W6-T6b). MTR500E / MTR1300E / MTR2000E / MTV300E / MVR500E receivers and the TLC1 / TLM1 /
+  TLM2 / TLM4 / GALET4 thermostats expose and decode z2m's manuSpecificYokis* settings (power_failure_mode with z2m's
+  words last_state / off / on / blink, timers, pre-on / pre-off delays, blink and announce options, input / contact
+  modes, press options, dimmer ramps, temperature offset / sampling / sending periods, current / min / max value …)
+  and read them at configure. The receivers' bare `state` is z2m's; TLC1 / TLM / GALET4 drop `state` / `voltage`.
+  Rules need the new names. Not yet: the command-only keys (send_press, blink / pulse / timer commands, factory
+  reset), remotes' action, MFP-UP pilot wire.
 - **Inovelli VZM30-SN / VZM31-SN / VZM32-SN / VZM35-SN: all z2m parameters** (W6-T6b). Every manuSpecificInovelli
   (and VZM32's mmWave) setting z2m exposes is now readable and writable with z2m's names and value words (about 75–100
   per device: LED bar colours / intensities per LED, double-tap actions, switch type, fan-control mode, local / remote
