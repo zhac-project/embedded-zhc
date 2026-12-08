@@ -20,6 +20,15 @@ bool tuya_dp_expand_round_scaled(const TuyaDpMapEntry& e, const Value& raw, Runt
     return true;
 }
 
+bool tuya_dp_expand_cover_position(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
+                                   FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key) return false;
+    out.put(e.out_key, raw);
+    Value st{}; st.type = ValueType::StringRef; st.str = raw.i == 0 ? "CLOSE" : "OPEN";
+    out.put("state", st);
+    return true;
+}
+
 bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (raw.type != ValueType::BytesRef || !e.out_key) return false;

@@ -291,7 +291,7 @@ Dp dp_num(std::uint8_t dp, std::int32_t v) {
     const std::uint32_t u = static_cast<std::uint32_t>(v);
     return Dp{dp, 0x02, {std::uint8_t(u >> 24), std::uint8_t(u >> 16), std::uint8_t(u >> 8), std::uint8_t(u)}};
 }
-[[maybe_unused]] Dp dp_raw(std::uint8_t dp, std::uint8_t type, std::initializer_list<std::uint8_t> v) { return Dp{dp, type, v}; }
+Dp dp_raw(std::uint8_t dp, std::uint8_t type, std::initializer_list<std::uint8_t> v) { return Dp{dp, type, v}; }
 
 float r_float(const DispatchResult& r, const char* key) {
     const Value* v = r.merged.find(key);
@@ -562,6 +562,183 @@ void w5_t1_batch_a() {
                         {1, 0x0B04, 0x050F, 0x21, 5, 3600, 1}}), "ALCANTARA3 configure");
 }
 
+// Batch B: Tuya datapoint devices — Manhot, Gluon, Intelbras, Moes ZM7LT3.
+#define MH03_COMMON {"child_lock", SS}, {"backlight_switch", SS}, {"backlight_lightness", SS}, \
+    {"displayoff_delay", SS}, {"relay_status", SS}, {"light_mode", SS}, {"on_color", SS}, {"off_color", SS}
+#define MH03_GANG(n) {"state_l" #n, SS}, {"countdown_" #n, SS}, {"sw" #n "_name", SS}
+#define MH03_PRESS {"press_on_fun", SS}, {"press_off_fun", SS}
+#define ZM7LT3_PHASE(n) {"voltage_l" #n, S}, {"current_l" #n, S}, {"power_l" #n, S}, {"power_reactive_l" #n, S}, \
+    {"power_apparent_l" #n, S}, {"power_factor_l" #n, S}
+#define ZM7LT3_EXPOSES {{"energy", S}, {"produced_energy", S}, {"combined_energy", S}, {"power", S}, \
+    {"power_reactive", S}, {"power_apparent", S}, {"ac_frequency", S}, {"power_factor", S}, ZM7LT3_PHASE(1), \
+    ZM7LT3_PHASE(2), ZM7LT3_PHASE(3), {"alarm_status", S}, {"over_current_threshold", SS}, \
+    {"over_voltage_threshold", SS}, {"under_voltage_threshold", SS}, {"clear_energy", W}, {"refresh_measurements", W}}
+#define ST001_EXPOSES {{"local_temperature", S}, {"system_mode", SS}, {"fan_mode", SS}, \
+    {"current_heating_setpoint", SS}, {"preset", SS}, {"local_temperature_calibration", SS}, {"child_lock", SS}, \
+    {"min_temperature", SS}, {"max_temperature", SS}, {"deadzone_temperature", SS}, {"schedule_text", SS}}
+#define BL82_EXPOSES {{"battery", S}, {"state", SS}, {"position", SS}, {"motor_direction", SS}, {"auto_power", SS}}
+const Row kRowsT1b[] = {
+    {"TS0601", "_TZE284_7qc2wlqr", "BL82-TYZ1", BL82_EXPOSES},
+    {"TS0601", "_TZE2841000000_7qc2wlqr", "BL82-TYZ1", BL82_EXPOSES},
+    {"TS0601", "_TZE284_ncc7uahd", "MH03-1Z-OLED", {MH03_GANG(1), MH03_COMMON}},
+    {"TS0601", "_TZE28C1000000_ncc7uahd", "MH03-1Z-OLED", {MH03_GANG(1), MH03_COMMON}},
+    {"TS0601", "_TZE284_dnhhp8ew", "MH03-2Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE28C1000000_dnhhp8ew", "MH03-2Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE284_59dz7ioi", "MH03-3Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE28C1000000_59dz7ioi", "MH03-3Z-OLED",
+        {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE284_esnu2jxv", "MH03-4Z-OLED",
+        {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE28C1000000_esnu2jxv", "MH03-4Z-OLED",
+        {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE284_zykra2yj", "MH03-6Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4),
+        MH03_GANG(5), MH03_GANG(6), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE28C1000000_zykra2yj", "MH03-6Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4),
+        MH03_GANG(5), MH03_GANG(6), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE284_wkvfb2ld", "MH03-6Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4),
+        MH03_GANG(5), MH03_GANG(6), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE28C1000000_wkvfb2ld", "MH03-6Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4),
+        MH03_GANG(5), MH03_GANG(6), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE284_hwv3by9k", "MH03-8Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4),
+        MH03_GANG(5), MH03_GANG(6), MH03_GANG(7), MH03_GANG(8), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE28C1000000_hwv3by9k", "MH03-8Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4),
+        MH03_GANG(5), MH03_GANG(6), MH03_GANG(7), MH03_GANG(8), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE284_4ngwn2pj", "MH03-8Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4),
+        MH03_GANG(5), MH03_GANG(6), MH03_GANG(7), MH03_GANG(8), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE28C1000000_4ngwn2pj", "MH03-8Z-OLED", {MH03_GANG(1), MH03_GANG(2), MH03_GANG(3), MH03_GANG(4),
+        MH03_GANG(5), MH03_GANG(6), MH03_GANG(7), MH03_GANG(8), MH03_COMMON, MH03_PRESS}},
+    {"TS0601", "_TZE200_d2nady2a", "ST001", ST001_EXPOSES},
+    {"TS0601", "_TZE204_d2nady2a", "ST001", ST001_EXPOSES},
+    // Intelbras IFR 7001: identity only, the encrypted session protocol deferred (see the definition).
+    {"TY0A01", "_TYST12_snr3p274", "IFR 7001", {}},
+    {"TS0601", "_TZE284_cf4b5ktf", "ZM7LT3", ZM7LT3_EXPOSES},
+    {"TS0601", "_TZE28C1000000_cf4b5ktf", "ZM7LT3", ZM7LT3_EXPOSES},
+};
+
+bool state_alarm_settings(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (std::strcmp(key, "alarm_settings_raw") != 0) return false;
+    std::snprintf(out, cap, "%s", "010100200301010E040100A0");
+    return true;
+}
+
+void w5_t1_batch_b() {
+    std::printf("W5-T1 batch B\n");
+    check_rows(kRowsT1b);
+
+    // Manhot MH03-2Z-OLED: relays, timers, colours, names, long-press channel.
+    const PreparedDefinition& m2 = def_for("TS0601", "_TZE284_dnhhp8ew");
+    const DispatchResult r2 = dispatch_dp(m2, {dp_bool(2, true), dp_num(8, 120), dp_enum(102, 7),
+        dp_raw(107, 0x03, {'H', 'a', 'l', 'l'}), dp_enum(118, 2), dp_bool(105, true), dp_num(101, 60),
+        dp_enum(14, 2), dp_enum(15, 1)});
+    check(r_bool(r2, "state_l2", true) && r_float(r2, "countdown_2") == 120 && r_str(r2, "on_color", "cold_white") &&
+          r_str(r2, "sw2_name", "Hall") && r_str(r2, "press_on_fun", "press_switch_2") &&
+          r_bool(r2, "child_lock", true) && r_float(r2, "backlight_lightness") == 60 &&
+          r_str(r2, "relay_status", "memory") && r_str(r2, "light_mode", "relay"), "MH03-2Z decode");
+    check(is_dp(encode(m2, "sw1_name", str("Kitchen")), 106, 0x03, {'K', 'i', 't', 'c', 'h', 'e', 'n'}) &&
+          is_dp(encode(m2, "on_color", str("blue")), 102, 0x04, {4}) &&
+          is_dp(encode(m2, "state_l1", str("ON")), 1, 0x01, {1}) &&
+          is_dp(encode(m2, "press_off_fun", str("press_switch_1")), 119, 0x04, {1}), "MH03-2Z writes");
+    check(find_expose(m2, "press_on_fun") && find_expose(m2, "press_on_fun")->enum_count == 3, "MH03-2Z press values");
+    check(has_magic_packet(m2) && configure_is(m2, {}, {}), "MH03-2Z configure");
+    // MH03-8Z-OLED: channels 7 / 8 on their own datapoints.
+    const PreparedDefinition& m8 = def_for("TS0601", "_TZE284_4ngwn2pj");
+    const DispatchResult r8 = dispatch_dp(m8, {dp_bool(114, true), dp_num(117, 30), dp_raw(113, 0x03, {'B'}),
+                                               dp_enum(119, 8)});
+    check(r_bool(r8, "state_l7", true) && r_float(r8, "countdown_8") == 30 && r_str(r8, "sw8_name", "B") &&
+          r_str(r8, "press_off_fun", "press_switch_8"), "MH03-8Z channels 7 / 8");
+    check(is_dp(encode(m8, "state_l8", flag(true)), 115, 0x01, {1}) &&
+          is_dp(encode(m8, "countdown_7", num(5)), 116, 0x02, {0, 0, 0, 5}), "MH03-8Z channel 7 / 8 writes");
+
+    // Manhot BL82-TYZ1: DP2 position also publishes state; DP3 position alone.
+    const PreparedDefinition& bl = def_for("TS0601", "_TZE284_7qc2wlqr");
+    check(r_str(dispatch_dp(bl, {dp_num(2, 0)}), "state", "CLOSE") &&
+          r_str(dispatch_dp(bl, {dp_num(2, 40)}), "state", "OPEN") &&
+          r_float(dispatch_dp(bl, {dp_num(2, 40)}), "position") == 40, "BL82-TYZ1 DP2 position + state");
+    const DispatchResult b3 = dispatch_dp(bl, {dp_num(3, 55), dp_enum(5, 1), dp_num(13, 80), dp_bool(6, true)});
+    check(r_float(b3, "position") == 55 && !r_has(b3, "state") && r_str(b3, "motor_direction", "reversed") &&
+          r_float(b3, "battery") == 80 && r_bool(b3, "auto_power", true), "BL82-TYZ1 decode");
+    check(r_str(dispatch_dp(bl, {dp_enum(1, 1)}), "state", "STOP"), "BL82-TYZ1 state STOP");
+    check(is_dp(encode(bl, "position", num(30)), 2, 0x02, {0, 0, 0, 30}) &&
+          is_dp(encode(bl, "state", str("CLOSE")), 1, 0x04, {2}) &&
+          is_dp(encode(bl, "motor_direction", str("normal")), 5, 0x04, {0}), "BL82-TYZ1 writes");
+
+    // Gluon ST001: power + mode -> system_mode, schedule text both ways.
+    const PreparedDefinition& gl = def_for("TS0601", "_TZE200_d2nady2a");
+    check(r_str(dispatch_dp(gl, {dp_enum(2, 1)}), "system_mode", "heat") &&
+          r_str(dispatch_dp(gl, {dp_bool(1, false)}), "system_mode", "off") &&
+          r_str(dispatch_dp(gl, {dp_bool(1, true)}), "system_mode", "cool"), "ST001 system_mode");
+    const DispatchResult gd = dispatch_dp(gl, {dp_num(24, 235), dp_num(27, -3), dp_bool(103, true),
+        dp_bool(40, true), dp_enum(49, 3), dp_num(16, 22), dp_num(102, 2), dp_num(26, 10), dp_num(19, 35)});
+    check(approx(r_float(gd, "local_temperature"), 23.5f) && r_float(gd, "local_temperature_calibration") == -3 &&
+          r_str(gd, "preset", "manual") && r_bool(gd, "child_lock", true) && r_str(gd, "fan_mode", "auto") &&
+          r_float(gd, "current_heating_setpoint") == 22 && r_float(gd, "deadzone_temperature") == 2 &&
+          r_float(gd, "min_temperature") == 10 && r_float(gd, "max_temperature") == 35, "ST001 decode");
+    const DispatchResult gs = dispatch_dp(gl, {dp_raw(101, 0x00, {6, 0, 40, 11, 30, 41, 13, 30, 44, 17, 30, 46,
+        6, 0, 48, 12, 0, 46, 14, 30, 44, 17, 30, 42, 6, 0, 38, 12, 30, 40, 14, 30, 42, 18, 30, 40})});
+    const char* kSched = "06:00/20 11:30/20.5 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 "
+                         "12:30/20 14:30/21 18:30/20";
+    check(r_str(gs, "schedule_text", kSched) && r_str(gs, "schedule", kSched), "ST001 schedule text");
+    check(is_dp(encode(gl, "schedule_text", str(kSched)), 101, 0x00, {6, 0, 40, 11, 30, 41, 13, 30, 44, 17, 30, 46,
+        6, 0, 48, 12, 0, 46, 14, 30, 44, 17, 30, 42, 6, 0, 38, 12, 30, 40, 14, 30, 42, 18, 30, 40}),
+          "ST001 schedule_text write");
+    check(!encode(gl, "schedule_text", str("06:00/20 11:30/21")).ok, "ST001 schedule_text needs 12 segments");
+    const Encoded heat = encode(gl, "system_mode", str("heat"));
+    check(heat.ok && heat.frame.size() == 15 && heat.frame[5] == 1 && heat.frame[9] == 1 && heat.frame[10] == 2 &&
+          heat.frame[11] == 0x04 && heat.frame[14] == 1, "ST001 system_mode heat = DP1 on + DP2 1");
+    check(is_dp(encode(gl, "system_mode", str("off")), 1, 0x01, {0}), "ST001 system_mode off = DP1 off");
+    check(is_dp(encode(gl, "preset", str("manual")), 103, 0x01, {1}) &&
+          is_dp(encode(gl, "child_lock", str("LOCK")), 40, 0x01, {1}) &&
+          is_dp(encode(gl, "current_heating_setpoint", num(21)), 16, 0x02, {0, 0, 0, 21}), "ST001 writes");
+    check(gl.tuya_time_start == 1 && has_magic_packet(gl), "ST001 time from 1970, magic packet");
+
+    // Intelbras IFR 7001: its encrypted frames are claimed, never published as raw datapoints.
+    const DispatchResult ib = dispatch_dp(def_for("TY0A01", "_TYST12_snr3p274"), {dp_num(5, 7)});
+    check(ib.any_matched && ib.merged.count == 0, "IFR 7001 ciphertext swallowed");
+
+    // Moes ZM7LT3: phase blobs, alarm status, alarm settings, buttons, threshold writes.
+    const PreparedDefinition& zm = def_for("TS0601", "_TZE284_cf4b5ktf");
+    const DispatchResult zp = dispatch_dp(zm, {dp_raw(6, 0x00, {0x02, 0x0F, 0x09, 0x10, 0x00, 0x13, 0x88, 0x00, 0x04,
+        0x4C, 0x00, 0x00, 0xC8, 0x00, 0x04, 0xB0, 0x5C, 0x02})});
+    check(approx(r_float(zp, "voltage_l1"), 232) && approx(r_float(zp, "current_l1"), 5) &&
+          approx(r_float(zp, "power_l1"), -1100) && approx(r_float(zp, "power_reactive_l1"), 200) &&
+          approx(r_float(zp, "power_apparent_l1"), 1200) && approx(r_float(zp, "power_factor_l1"), 0.92f),
+          "ZM7LT3 phase L1");
+    check(!dispatch_dp(zm, {dp_raw(8, 0x00, {0x01, 0x0F})}).merged.find("voltage_l3"), "ZM7LT3 wrong phase shape");
+    check(r_str(dispatch_dp(zm, {dp_raw(10, 0x05, {0x0D})}), "alarm_status",
+                "over_current_alarm, over_voltage_alarm, under_voltage_alarm") &&
+          r_str(dispatch_dp(zm, {dp_raw(10, 0x05, {0x00})}), "alarm_status", "normal") &&
+          r_str(dispatch_dp(zm, {dp_raw(10, 0x05, {0x12})}), "alarm_status", "unknown_fault_bits_0x12"),
+          "ZM7LT3 alarm_status");
+    const DispatchResult za = dispatch_dp(zm, {dp_raw(17, 0x00, {0x01, 0x01, 0x00, 0x20, 0x03, 0x01, 0x01, 0x0E,
+        0x04, 0x01, 0x00, 0xA0})});
+    check(r_float(za, "over_current_threshold") == 32 && r_float(za, "over_voltage_threshold") == 270 &&
+          r_float(za, "under_voltage_threshold") == 160 && r_str(za, "alarm_settings_raw", "010100200301010E040100A0"),
+          "ZM7LT3 alarm settings");
+    const DispatchResult ze = dispatch_dp(zm, {dp_num(1, 12345), dp_num(49, 5002), dp_num(53, 98), dp_num(9, 1500)});
+    check(approx(r_float(ze, "energy"), 123.45f) && approx(r_float(ze, "ac_frequency"), 50.02f) &&
+          approx(r_float(ze, "power_factor"), 0.98f) && r_float(ze, "power") == 1500, "ZM7LT3 totals");
+    check(is_dp(encode(zm, "clear_energy", str("press")), 20, 0x01, {1}) &&
+          is_dp(encode(zm, "refresh_measurements", str("press")), 44, 0x04, {1}) &&
+          !encode(zm, "clear_energy", str("x")).ok, "ZM7LT3 buttons");
+    check(!encode(zm, "over_current_threshold", num(40)).ok, "ZM7LT3 threshold refused before a DP17 report");
+    {
+        RuntimeContext& ctx = test_ctx();
+        ctx.state_text = state_alarm_settings;
+        std::uint8_t buf[64] = {};
+        std::size_t n = 0;
+        const TzConverter* oc = nullptr;
+        for (std::size_t i = 0; i < zm.to_zigbee_count; ++i)
+            if (zm.to_zigbee[i]->key && std::strcmp(zm.to_zigbee[i]->key, "over_voltage_threshold") == 0) oc = zm.to_zigbee[i];
+        const bool ok = oc && oc->fn("over_voltage_threshold", num(250), *oc, zm, ctx, std::span<std::uint8_t>(buf), n);
+        const std::uint8_t want[] = {17, 0x00, 0, 12, 0x01, 0x01, 0x00, 0x20, 0x03, 0x01, 0x00, 0xFA, 0x04, 0x01, 0x00, 0xA0};
+        check(ok && n == 9 + 12 && std::memcmp(buf + 5, want, sizeof(want)) == 0, "ZM7LT3 over_voltage write rewrites its record");
+        n = 0;
+        check(oc && !oc->fn("over_voltage_threshold", num(301), *oc, zm, ctx, std::span<std::uint8_t>(buf), n),
+              "ZM7LT3 threshold out of range refused");
+    }
+    check(zm.tuya_query_on_configure && has_magic_packet(zm), "ZM7LT3 queries on configure");
+}
+
 }  // namespace
 
 int main() {
@@ -569,6 +746,7 @@ int main() {
     // W5-T1: 56 z2m definitions ZHAC did not recognise.
     w5_t1_recognition();
     w5_t1_batch_a();
+    w5_t1_batch_b();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

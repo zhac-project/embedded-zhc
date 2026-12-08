@@ -11,8 +11,12 @@
 //     dataTypes.string datapoint: getDataValue joins the bytes into a string; a string value is sent with
 //     sendDataPointStringBuffer, one byte per character). Decoded from a string or raw datapoint; written
 //     as a string datapoint (type 0x03) of up to kTuyaTextMax bytes.
+//   dp::cover_position(dp, key) — z2m valueConverter.coverPosition: the position as reported and, as
+//     z2m's converter publishes alongside, `state` CLOSE at 0 else OPEN (z2m's invert_cover option is not
+//     offered by the hub: its default, off). Written as the plain number.
 //
-// z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw, getDataValue,
+// z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw / valueConverter.coverPosition,
+// getDataValue,
 // dpValueFromString.
 
 #include <cstdint>
@@ -28,6 +32,8 @@ inline constexpr std::uint8_t kTuyaTextMax = 64;
 
 bool tuya_dp_expand_round_scaled(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_cover_position(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                   FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
@@ -40,6 +46,10 @@ constexpr TuyaDpMapEntry scale_0_254(std::uint8_t dp_id, const char* key) {
 
 constexpr TuyaDpMapEntry text(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::String, 1, nullptr, 0, kTuyaDpFlagText, 0.0f, &tuya_dp_expand_text, nullptr };
+}
+
+constexpr TuyaDpMapEntry cover_position(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_cover_position, nullptr };
 }
 
 }  // namespace dp
