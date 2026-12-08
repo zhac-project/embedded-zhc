@@ -9,6 +9,16 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Lytko thermostats as z2m** (W6-T5b batch A, 13 models). L101Z-* publish per-endpoint keys as z2m
+  (`local_temperature_l3`, `occupied_heating_setpoint_l3`, `system_mode_l3` = off / heat, `running_mode_l3`,
+  `local_temperature_calibration_l3`, `min_setpoint_deadband_l3`, `sensor_type_l3`, `target_temp_first_l3`,
+  `keypad_lockout_l1`, `brightness_l1`, `brightness_standby_l1`, `temperature_l2` / `humidity_l2`; dual models `_l4`
+  too) and decode the display / sensor settings they write. L101Ze-* publish `_3` (dual: `_3` / `_4`) keys:
+  `occupied_heating_setpoint_3` replaces `current_heating_setpoint`, system_mode is the off / heat word, plus
+  `occupied_setback_3`, `remote_sensing_3`, `sensor_type_3` (3.3K … 47.0K), `target_first_3`, child_lock,
+  display brightness (`brigness_Active` / `brigness_Standby`, z2m's spelling) — all writable with z2m's frames
+  (code 0x7777 on the custom attributes); L101Ze-SLM / DLM meters publish `current_3` / `energy_3` (EP1: `_1`).
+  Reporting and reads as z2m's configure. Rules on the old bare keys need the new names; reconfigure to apply.
 
 - **AsteroID, Bacchus, Pushok, SlackyDiy sensors from z2m's extends** (W6-T5 batch B). AsteroID Sensor Unit T1 Z /
   TP1 Z: temperature / pressure offsets are writable (float32, z2m precision); sensor_status is a binary (true = OK)

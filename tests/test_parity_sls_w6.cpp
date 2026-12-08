@@ -1777,11 +1777,12 @@ void w6_t3b_fix1() {
           "w6_t3b fix1: L101Ze-DLM rmsCurrent EP3 → current_3");
     check(r_num(dispatch_zcl(*dlm, 0x0702, 4, report(0x0000, 0x25, {0x10, 0, 0, 0, 0, 0}), ctx), "energy_4", 16),
           "w6_t3b fix1: L101Ze-DLM currentSummDelivered EP4 → energy_4");
-    check(r_num(dispatch_zcl(*slm, 0x0B04, 3, report(0x0508, 0x21, {0x96, 0x00}), ctx), "current", 150),
-          "w6_t3b fix1: L101Ze-SLM rmsCurrent EP3 → current");
+    // W6-T5b: the SLM keys carry _3 as z2m (endpointNames ["3"] under deviceEndpoints).
+    check(r_num(dispatch_zcl(*slm, 0x0B04, 3, report(0x0508, 0x21, {0x96, 0x00}), ctx), "current_3", 150),
+          "w6_t3b fix1: L101Ze-SLM rmsCurrent EP3 → current_3");
     for (const char* k : {"current_3", "current_4", "energy_3", "energy_4", "power_apparent_3", "power_apparent_4"})
         check(find_expose(*dlm, k) != nullptr, "w6_t3b fix1: L101Ze-DLM meter exposes");
-    for (const char* k : {"current", "energy", "power_apparent"})
+    for (const char* k : {"current_3", "energy_3", "power_apparent_3"})
         check(find_expose(*slm, k) != nullptr, "w6_t3b fix1: L101Ze-SLM meter exposes");
     check(r_num(dispatch_zcl(*dpm, 0x0B04, 1, report(0x050B, 0x29, {0x2C, 0x01}), ctx), "power", 300),
           "w6_t3b fix1: C-ZB-RD1P-DPM activePower → power (not power_l1)");
@@ -2549,6 +2550,40 @@ void w6_t5_batch_b() {
     check_t5_rows(rows, "w6_t5 b");
 }
 
+// ── W6-T5b: DIY firmwares the W6-T5 batches did not reach ───────────
+// Tables from z2m v26.139.0 run per model (w6t5b/run.js: the model's own toZigbee convertSet for a sample value of
+// every writable expose, its own fromZigbee for a sample report of every attribute its configure / writes touch, with
+// custom clusters resolved as herdsman does) and the oracle exposes + z2m's configure.
+// Lytko: legacy L101Z-* (fz.thermostat + fzLocal, keys _l1.._l4) and L101Ze-* (lytkoExtend + m.thermostat on 3 / 4).
+void w6_t5b_lytko() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t5b_lytko_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t5b_lytko_models.inc"
+    };
+    check_t5_models(models, "w6_t5b lytko");
+    check_t5_rows(rows, "w6_t5b lytko");
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* slm = named("L101Ze-SLM");
+    const PreparedDefinition* sln = named("L101Ze-SLN");
+    if (!slm || !sln) { check(false, "w6_t5b lytko: defs registered"); return; }
+    // electricityMeter configures (and z2m decodes) endpoint 1 too: its keys carry _1, not the bare names (ledger).
+    ctx.ep_scratch_used = 0;
+    auto r1 = dispatch_zcl(*slm, 0x0B04, 1, report(0x0508, 0x21, {0x96, 0x00}), ctx);
+    check(r1.merged.find("current_1") && !r1.merged.find("current") && !r1.merged.find("current_3"),
+          "w6_t5b lytko: L101Ze-SLM rmsCurrent EP1 → current_1 (z2m postfix), not current / current_3");
+    // lytkoSensor is a custom attribute with code 0x7777: herdsman resolves it only from a frame carrying the code.
+    ctx.ep_scratch_used = 0;
+    check(!dispatch_zcl(*sln, 0x0201, 3, {0x18, 0x01, 0x0A, 0x00, 0xFF, 0x30, 0x01}, ctx).merged.find("sensor_type_3"),
+          "w6_t5b lytko: L101Ze-SLN 0xFF00 without the 0x7777 code → no sensor_type_3");
+    // m.numeric endpointNames ["3"]: occupiedSetback from endpoint 1 is dropped.
+    ctx.ep_scratch_used = 0;
+    auto r2 = dispatch_zcl(*sln, 0x0201, 1, {0x18, 0x01, 0x0A, 0x34, 0x00, 0x20, 0x12}, ctx);
+    check(!r2.merged.find("occupied_setback_1") && !r2.merged.find("occupied_setback"),
+          "w6_t5b lytko: L101Ze-SLN occupiedSetback from EP1 dropped (endpointNames 3)");
+}
+
 // ── W6-T4b fix round 1 ───────────────────────────────────────────────
 void w6_t4b_fix1() {
     RuntimeContext& ctx = test_ctx();
@@ -2628,6 +2663,7 @@ int main() {
     w6_t4b_fix1();
     w6_t5_efekta();
     w6_t5_batch_b();
+    w6_t5b_lytko();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
