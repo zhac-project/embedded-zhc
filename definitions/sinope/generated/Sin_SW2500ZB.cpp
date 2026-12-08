@@ -10,7 +10,13 @@
 namespace zhc::devices::sinope {
 namespace {
 // W6-T4b: z2m settings (led_intensity_on, led_intensity_off) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclAttrRow kW6b_SW2500ZB_m0_rows[] = {{0x0052, "led_intensity_on", 1, nullptr, static_cast<std::uint8_t>(0), 0}, {0x0053, "led_intensity_off", 1, nullptr, static_cast<std::uint8_t>(0), 0}};
+// W6-T7a: z2m actionReport (0x0054) → action (up / down × clickdown / single / hold / double).
+constexpr ::zhc::generic::ZclWriteLookup kActionReport[] = {
+    {"up_clickdown", 1}, {"up_single", 2}, {"up_hold", 3}, {"up_double", 4},
+    {"down_clickdown", 17}, {"down_single", 18}, {"down_hold", 19}, {"down_double", 20} };
+constexpr const char* kActions[] = { "up_single", "up_double", "up_hold", "down_single", "down_double", "down_hold" };
+constexpr ::zhc::generic::ZclAttrRow kW6b_SW2500ZB_m0_rows[] = {{0x0052, "led_intensity_on", 1, nullptr, static_cast<std::uint8_t>(0), 0}, {0x0053, "led_intensity_off", 1, nullptr, static_cast<std::uint8_t>(0), 0},
+    {0x0054, "action", 1, kActionReport, sizeof(kActionReport) / sizeof(kActionReport[0]), 0}};
 constexpr ::zhc::generic::ZclAttrMap kW6b_SW2500ZB_m0{kW6b_SW2500ZB_m0_rows, sizeof(kW6b_SW2500ZB_m0_rows) / sizeof(kW6b_SW2500ZB_m0_rows[0]), 0x0000};
 constexpr FzConverter kW6b_SW2500ZB_m0_fz = ::zhc::generic::zcl_attr_fz("manuSpecificSinope", &kW6b_SW2500ZB_m0);
 const FzConverter* const kFz_SW2500ZB[] = {
@@ -38,9 +44,12 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
     {"led_intensity_on", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config, 0, 100},
     {"led_intensity_off", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config, 0, 100},
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions,
+     sizeof(kActions) / sizeof(kActions[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
+    {1, 0xFF01},
     {1, 0x0006},
     {1, 0x0702},
 };
