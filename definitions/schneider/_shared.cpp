@@ -779,4 +779,40 @@ extern const TzConverter kTzSchneiderWiserCurtainState{
 //                                                  for unidirectional
 //                                                  encrypted GP frames.
 
+// ── Wiser AvatarOn Freelocate keys (W6-T7a, see _shared.hpp) ─────────
+namespace {
+constexpr const char* kVisaScenes[4] = {"scene_1", "scene_2", "scene_3", "scene_4"};
+// Report records: attr u16, type u8, value (fixed-size integer types only here; the key attributes are uint8).
+std::size_t fixed_len(std::uint8_t t) {
+    switch (t) {
+        case 0x08: case 0x10: case 0x18: case 0x20: case 0x28: case 0x30: return 1;
+        case 0x09: case 0x19: case 0x21: case 0x29: case 0x31: return 2;
+        case 0x0B: case 0x1B: case 0x23: case 0x2B: return 4;
+        default: return 0;
+    }
+}
+bool fz_visa_key(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter&, const ::zhc::PreparedDefinition&,
+                 ::zhc::RuntimeContext&, ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto b = msg.raw_body;
+    int found = -1;
+    for (std::size_t i = 0; i + 3 <= b.size();) {
+        const std::uint16_t attr = static_cast<std::uint16_t>(b[i] | (b[i + 1] << 8));
+        const std::size_t len = fixed_len(b[i + 2]);
+        if (attr >= 0x0020 && attr <= 0x0023 && (found < 0 || int(attr - 0x0020) < found)) found = attr - 0x0020;
+        if (len == 0 || i + 3 + len > b.size()) break;
+        i += 3 + len;
+    }
+    if (found < 0) return false;
+    ::zhc::Value v{}; v.type = ::zhc::ValueType::StringRef; v.str = kVisaScenes[found];
+    out.put("action", v);
+    return true;
+}
+}  // namespace
+extern const ::zhc::FzConverter kFzVisaKeyEvent{
+    .family = ::zhc::FrameFamily::Zcl, .cluster = "visaConfiguration",
+    .type_mask = ::zhc::type_bit(::zhc::MessageType::AttributeReport), .command_id = ::zhc::WILDCARD_CMD_ID,
+    .attr_id = ::zhc::WILDCARD_ATTR_ID, .endpoint = ::zhc::WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = ::zhc::Direction::ServerToClient, .fn = {.zcl_fn = fz_visa_key},
+    .user_config = nullptr};
+
 }  // namespace zhc::schneider

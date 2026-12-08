@@ -206,4 +206,9 @@ extern const TzConverter kTzSchneiderWiserCurtainState;
 // (Long tail intentionally deferred — see _shared.cpp comment block at
 // the bottom for the helpers we did NOT port and the reason.)
 
+// ── Wiser AvatarOn Freelocate keys (W6-T7a) ─────────────────────────
+// z2m schneider.ts: a visaConfiguration (0xFC04, code 0x105E) attribute report of key1..key4EventNotification
+// (0x0020..0x0023) → action scene_<n> (z2m's expose lists key1..key4; it publishes scene_<n>).
+extern const ::zhc::FzConverter kFzVisaKeyEvent;
+
 }  // namespace zhc::schneider
