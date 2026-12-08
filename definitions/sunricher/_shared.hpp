@@ -93,6 +93,18 @@ inline constexpr ::zhc::generic::ZclAttrRow kMotionRows[] = {
 inline constexpr ::zhc::generic::ZclAttrMap kMotionMap{ kMotionRows, sizeof(kMotionRows) / sizeof(kMotionRows[0]) };
 inline constexpr FzConverter kFzMotionSettings = ::zhc::generic::zcl_attr_fz("genBasic", &kMotionMap);
 
+// ── Pro remotes on 0xFF03 (W6-T7a, sunricher/_shared.cpp) ────────────
+// z2m sunricher.ts: the raw 65283 frames of SR-ZG2836D5-Pro / SR-ZG9002K16-Pro / SR-ZG9002KR12-Pro (bytes[3] message
+// type 1 press: bytes[6] 1 short_press / 2 double_press / 3 hold / 4 hold_released, button mask → action_buttons;
+// type 3 rotation: clockwise / anti_clockwise (/ stop on the D5-Pro) _rotation + action_speed; anything else
+// "unknown") and SR-ZG2856-Pro's sunricherRemote commandPress (same layout, k<n> buttons). action_buttons is
+// published as JSON text (a list in z2m).
+enum class ProRemote : std::uint8_t { D5Pro, K16Pro, KR12Pro, ZG2856Pro };
+extern const ::zhc::FzConverter kFzProRemoteD5;
+extern const ::zhc::FzConverter kFzProRemoteK16;
+extern const ::zhc::FzConverter kFzProRemoteKR12;
+extern const ::zhc::FzConverter kFzProRemote2856;
+
 }  // namespace zhc::sunricher
 
 // A genBasic writer `var` (numeric, or enum over `lookup`), manufacturer code `manu` (0 = none).
