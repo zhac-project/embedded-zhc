@@ -20,7 +20,8 @@ const FzConverter* const kFz_ZYCT_202[] = {
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
 };
-constexpr const char* kModels_ZYCT_202[] = { "ZLL-NonColorController" };
+// z2m zigbeeModel 17 × NUL: the hub keeps Basic text control bytes as '?' (W6-T2), so 17 × '?' (W6-T3).
+constexpr const char* kModels_ZYCT_202[] = { "?????????????????", "ZLL-NonColorController" };
 
 }  // namespace
 

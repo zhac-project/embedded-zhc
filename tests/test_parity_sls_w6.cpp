@@ -925,6 +925,13 @@ void w6_t3_gated() {
     check(r.merged.find("state") != nullptr, "w6_t3: RS-T03AZG manufacturer-specific genOnOff frame decodes state");
 }
 
+// Trust ZYCT-202: z2m matches its 17-NUL model id; the hub renders the control bytes as '?' (W6-T2).
+void w6_t3_zyct202() {
+    check(is(resolve("?????????????????", nullptr), "ZYCT-202"), "w6_t3: 17 x '?' model id → ZYCT-202");
+    check(is(resolve("?????????????????", "????????????????"), "ZYCT-202"), "w6_t3: with a NUL manufacturer too");
+    check(is(resolve("ZLL-NonColorController", nullptr), "ZYCT-202"), "w6_t3: ZLL-NonColorController still ZYCT-202");
+}
+
 }  // namespace
 
 int main() {
@@ -947,6 +954,7 @@ int main() {
     w6_t3_bind_cleanup();
     w6_t3_inching();
     w6_t3_gated();
+    w6_t3_zyct202();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

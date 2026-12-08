@@ -10,6 +10,9 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Trust ZYCT-202 remotes with a blank model id are recognised** (W6-T3 batch F). z2m matches this remote by its
+  17-NUL model id; the hub shows those bytes as `?`, and the definition now lists that id.
+
 - **Manufacturer-specific reports no longer dropped on four devices** (W6-T3 batch E). EDF Linky ZIGBEE_ERL,
   Heatzy Pilote (micro duo), HZC T000R-ZG and Repenic RS-T03AZG wrapped their standard decoders in a gate that
   threw away reports carrying a manufacturer code; z2m decodes those, and so does ZHAC now (the dispatcher's own
