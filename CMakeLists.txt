@@ -688,6 +688,11 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS011F_3_gang.cpp
     definitions/tuya/TS011F_wall_outlet.cpp
     definitions/tuya/TS011F_socket_module.cpp
+    definitions/tuya/TS0215A_sos.cpp
+    definitions/tuya/TS0215A_remote.cpp
+    definitions/tuya/IH_K663.cpp
+    definitions/tuya/TS004F_6_button.cpp
+    definitions/tuya/YSR_MINI_Z.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp

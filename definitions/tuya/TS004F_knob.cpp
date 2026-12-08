@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Tuya TS004F smart knob (z2m ERS-10TZBVK-AA) — manu-specific override.
 //
-// Covers the 8 `_TZ3000_*` variants z2m groups under `ERS-10TZBVK-AA`.
+// Covers the `_TZ3000_*` variants z2m groups under `ERS-10TZBVK-AA`.
 // Wins over the generic model-only `kDefTS004F` via manu disambiguation
 // (the registry's collision audit treats a model+manu match as the
 // disambiguator for a bare-model fallback).
@@ -58,6 +58,7 @@ constexpr const char* kManus_TS004F_knob[] = {
     "_TZ3000_abrsvsou",
     "_TZ3000_gwkzibhs",
     "_TZ3000_ugi8ky6u",
+    "_TZ3000_1fqpj6qz",   // z2m v26.139.0 (Moes SYT-ZB01)
 };
 
 constexpr const char* kActions_TS004F_knob[] = {
@@ -121,6 +122,7 @@ constexpr WhiteLabel kWhiteLabels_TS004F_knob[] = {
     { "Tuya",  "ZG-101Z_D_1" },
     { "Moes",  "ZG-101ZD"    },
     { "Immax", "07768L"      },
+    { "Moes",  "SYT-ZB01"    },
 };
 
 constexpr BindingSpec kBindings_TS004F_knob[] = {

@@ -24,7 +24,7 @@ const TzConverter* const kTz_ERS_10TZBVB_AA[] = {
     &::zhc::tuya::kTzTuyaOperationMode,
 };
 constexpr const char* kModels_ERS_10TZBVB_AA[] = { "ZG-101ZL", "TS004F" };
-constexpr const char* kManus_ERS_10TZBVB_AA[] = { "_TZ3000_ja5osu5g", "_TZ3000_kjfzuycl", "_TZ3000_egvb1p2g", "_TZ3000_kaflzta4", "_TZ3000_lrfvzq1e" };
+constexpr const char* kManus_ERS_10TZBVB_AA[] = { "_TZ3000_ja5osu5g", "_TZ3000_kjfzuycl", "_TZ3000_egvb1p2g", "_TZ3000_kaflzta4", "_TZ3000_lrfvzq1e", "_TZ3000_wc3gjyp3" };
 }  // namespace
 
 

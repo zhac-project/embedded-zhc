@@ -61,7 +61,7 @@ const TzConverter* const kTz_ZT_B_EU3[] = {
     &kTzDp_ZT_B_EU3,
 };
 constexpr const char* kModels_ZT_B_EU3[] = { "TS0043" };
-constexpr const char* kManus_ZT_B_EU3[] = { "_TZ3000_gbm10jnj" };
+constexpr const char* kManus_ZT_B_EU3[] = { "_TZ3000_gbm10jnj", "_TZ3000_sj7jbgks" };
 }  // namespace
 
 

@@ -3604,6 +3604,96 @@ void w5_t4_batch_f() {
     check(r_float(dispatch(def_for("TS011F", "_TZ3000_dlug3kbc"), 0x0006, 3, Report().u16(0x4001, 0x21, 5).span()),
                   "countdown_l3") == 5, "TS011F_3_gang countdown_l3");
 }
+// ── W5-T5: remaining fall-through families ───────────────────────────
+//
+// Same method as W5-T4: rows are z2m's own per-fingerprint exposes (z2m.cjs, exposes evaluated with each
+// fingerprint's manufacturer name); every id must resolve to z2m's model with exactly those exposes.
+// Ids added to an existing definition: resolution + z2m's exposes present (the count is that definition's own).
+void check_rows_present(std::span<const Row> rows) {
+    for (const Row& r : rows) {
+        if (!resolves(r.zm, r.manu, r.model)) { check(false, "resolves to the z2m model"); continue; }
+        const PreparedDefinition& d = def_for(r.zm, r.manu);
+        for (const Ex& e : r.exposes) {
+            const Expose* x = find_expose(d, e.name);
+            if (!x || x->access != e.access) { std::printf("  %s: %s\n", r.model, e.name); check(false, "expose present"); }
+        }
+    }
+}
+
+// Batch A — IAS / scene remotes.
+const Row kRowsT5A[] = {
+    {"TS0215A", "_TZ3000_4fsgukof", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_wr2ucaj9", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_zsh6uat3", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_tj4pwzzm", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_2izubafb", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_pkfazisv", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_0dumfk2z", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_ssp0maqm", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_p3fph1go", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_9r5jaajv", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_nxdziqzc", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_irwuzilv", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_gjiggmio", "TS0215A_sos", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_p6ju8myv", "TS0215A_remote", {{"battery", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_0zrccfgx", "TS0215A_remote", {{"battery", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_fsiepnrh", "TS0215A_remote", {{"battery", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_ug1vtuzn", "TS0215A_remote", {{"battery", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_eo3dttwe", "TS0215A_remote", {{"battery", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_jwcixnrz", "TS0215A_remote", {{"battery", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_u2bbagu4", "TS0215A_remote", {{"battery", S}, {"action", S}}},
+    {"TS0215A", "_TZ3000_8utxxtzr", "TS0215A_remote", {{"battery", S}, {"action", S}}},
+    {"TS0041", "_TZ3000_fa9mlvja", "IH-K663", {{"battery", S}, {"voltage", S}, {"action", S}}},
+    {"TS004F", "_TZ3000_r0o2dahu", "TS004F_6_button", {{"battery", S}, {"operation_mode", SS}, {"action", S}}},
+    {"TS004F", "_TZ3000_g9g2xnch", "YSR-MINI-Z", {{"battery", S}, {"operation_mode", SS}, {"action", S}}},
+    {"TS004F", "_TZ3000_pcqjmcud", "YSR-MINI-Z", {{"battery", S}, {"operation_mode", SS}, {"action", S}}},
+};
+const Row kRowsT5AAdded[] = {
+    {"TS004F", "_TZ3000_1fqpj6qz", "ERS-10TZBVK-AA", {{"battery", S}, {"operation_mode", SS}, {"action", S}}},
+    {"TS004F", "_TZ3000_wc3gjyp3", "ERS-10TZBVB-AA", {{"battery", S}, {"operation_mode", SS}, {"action", S}}},
+    {"TS0043", "_TZ3000_sj7jbgks", "ZT-B-EU3", {{"battery", S}, {"action", S}}},
+};
+
+void w5_t5_batch_a() {
+    std::printf("W5-T5 batch A\n");
+    check_rows(kRowsT5A);
+    check_rows_present(kRowsT5AAdded);
+    const PreparedDefinition& sos = def_for("TS0215A", "_TZ3000_0dumfk2z");
+    check(!has_magic_packet(sos) && configure_is(sos, {{1, 0x0001}, {1, 0x000A}, {1, 0x0000}, {1, 0x0501}, {1, 0x0500}},
+        {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 0}, {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0}}),
+          "TS0215A_sos configure: 5 binds, battery % + voltage reports");
+    const PreparedDefinition& rem = def_for("TS0215A", "_TZ3000_p6ju8myv");
+    check(!has_magic_packet(rem) && configure_is(rem, {{1, 0x0001}, {1, 0x000A}, {1, 0x0000}, {1, 0x0501}, {1, 0x0500}}, {}),
+          "TS0215A_remote configure: 5 binds, no reports");
+    const PreparedDefinition& ih = def_for("TS0041", "_TZ3000_fa9mlvja");
+    check(has_magic_packet(ih) && configure_is(ih, {}, {}), "IH-K663 configure: magic packet only");
+    const PreparedDefinition& b6 = def_for("TS004F", "_TZ3000_r0o2dahu");
+    check(has_magic_packet(b6) && configure_is(b6, {{1, 0x0001}, {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006},
+        {5, 0x0006}, {6, 0x0006}}, {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 0}}) && b6.bindings_optional_count == 5,
+          "TS004F_6_button configure: genOnOff binds on 2-6 optional");
+    check(b6.config_steps_count >= 2 && b6.config_steps[1].op == ConfigStepOp::Write && b6.config_steps[1].attr_id == 0x8004 &&
+          b6.config_steps[1].payload && b6.config_steps[1].payload[0] == 1, "TS004F_6_button configure writes operation mode event");
+    const PreparedDefinition& ysr = def_for("TS004F", "_TZ3000_g9g2xnch");
+    check(has_magic_packet(ysr) && configure_is(ysr, {{1, 0x0001}, {1, 0x0006}}, {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 0}}) &&
+          ysr.config_steps_count >= 2 && ysr.config_steps[1].op == ConfigStepOp::Write, "YSR-MINI-Z configure");
+    // Decodes (z2m fz.command_emergency / command_arm / tuya on_off_action / operation_mode / command_on).
+    check(r_str(dispatch(sos, 0x0501, 1, {0x01, 0x21, 0x02}), "action", "emergency"), "TS0215A_sos emergency");
+    const DispatchResult arm = dispatch(rem, 0x0501, 1, {0x01, 0x22, 0x00, 0x03, 0x00, 0x00});
+    check(r_str(arm, "action", "arm_all_zones") && r_float(arm, "action_zone") == 0, "TS0215A_remote arm_all_zones");
+    check(r_str(dispatch(rem, 0x0501, 1, {0x01, 0x23, 0x02}), "action", "emergency"), "TS0215A_remote emergency");
+    check(r_float(dispatch(sos, 0x0001, 1, Report().u8(0x0021, 0x20, 200).span()), "battery") == 100, "TS0215A_sos battery");
+    check(r_str(dispatch(ih, 0x0006, 1, {0x01, 0x24, 0xFD, 0x02}), "action", "hold"), "IH-K663 hold, no button prefix");
+    check(r_str(dispatch(b6, 0x0006, 3, {0x01, 0x25, 0xFD, 0x01}), "action", "3_double"), "TS004F_6_button 3_double");
+    check(r_str(dispatch(b6, 0x0006, 1, {0x01, 0x26, 0x01}), "action", "on"), "TS004F_6_button command on: bare on");
+    check(r_str(dispatch(b6, 0x0006, 1, Report().u8(0x8004, 0x30, 1).span()), "operation_mode", "event"),
+          "TS004F_6_button operation_mode");
+    check(is_write(encode(b6, "operation_mode", str("command")), 0x0006, 0x8004, 0x30, 0), "TS004F_6_button operation_mode write");
+    check(r_str(dispatch(ysr, 0x0006, 4, {0x01, 0x27, 0xFD, 0x00}), "action", "4_single"), "YSR-MINI-Z 4_single");
+    check(r_str(dispatch(ysr, 0x0006, 1, {0x01, 0x28, 0x00}), "action", "off"), "YSR-MINI-Z command off: bare off");
+    check(r_str(dispatch(ysr, 0x0300, 1, {0x01, 0x29, 0x4C, 0x01, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}), "action",
+                "color_temperature_step_up"), "YSR-MINI-Z color_temperature_step_up");
+    check(r_str(dispatch(ysr, 0x0008, 1, {0x01, 0x2A, 0x03}), "action", "brightness_stop"), "YSR-MINI-Z brightness_stop");
+}
 // ── C10 phase B: definition polls, JSON text values, object values in a set, state-only writes ──
 // The first converter that claims `key`: its result and frame (a state-only write is true with no frame).
 struct TzOut { bool ok = false; std::vector<std::uint8_t> frame; std::uint16_t cluster = 0; std::uint8_t endpoint = 0; };
@@ -3903,6 +3993,8 @@ int main() {
     w5_t4_batch_d();
     w5_t4_batch_e();
     w5_t4_batch_f();
+    // W5-T5: remaining fall-through families.
+    w5_t5_batch_a();
     // C10 phase B.
     c10b_json_reader();
     c10b_polls();

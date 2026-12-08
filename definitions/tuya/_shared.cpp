@@ -1758,8 +1758,10 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecPowerOnBehavior{
     "power_on_behavior", 0x8002, 0x30, 0, kPowerOnLut, 3,
 };
 
+// z2m tuya.tz.operation_mode (TS004F-class remotes): genOnOff tuyaOperationMode, {command: 0, event: 1} — the
+// values kFzTuyaOperationMode decodes. (Was control_relay / decoupled, which z2m's converter does not accept.)
 constexpr ::zhc::generic::ZclWriteLookup kOpModeLut[] = {
-    {"control_relay", 0}, {"decoupled", 1},
+    {"command", 0}, {"event", 1},
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecOperationMode{
     "operation_mode", 0x8004, 0x30, 0, kOpModeLut, 2,
