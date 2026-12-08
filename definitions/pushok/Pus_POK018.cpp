@@ -7,12 +7,16 @@
 //   onWithTimedOff {ctrlbits 0, ontime track, offwaittime volume index} without a default response;
 //   m.battery({percentage, voltage, lowStatus: false, percentageReporting: false}): battery + voltage, no
 //   reporting.
-// Deferred: `volume` — z2m keeps it in its state only (no frame) for the next track write; the hub writes
-//   state from frames it sends, so a track plays at z2m's default volume ("24", index 7); OTA.
+//   `volume` (one of z2m's ten levels) z2m keeps in its state only, for the next track write: a state-only write
+//   (C10 phase B); the track write takes the kept level, z2m's default "24" (index 7) when none.
+// Deferred: OTA.
 // z2m-source: pushok.ts #POK018
 #include <cmath>
+#include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/state_only.hpp"
 #include "zhc/runtime/attr_store.hpp"   // kStepFlagEveryEndpoint
 
 namespace zhc::devices::pushok {
@@ -29,7 +33,16 @@ constexpr g::ZclAttrMap kTracksMap{ kTracksRows, sizeof(kTracksRows) / sizeof(kT
 constexpr FzConverter kFzTracks = g::zcl_attr_fz("genMultistateValue", &kTracksMap);
 
 constexpr std::uint8_t kDefaultVolumeIndex = 7;   // "24"
-bool tz_track(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+constexpr const char* kVolumes[] = { "3", "6", "9", "12", "15", "18", "21", "24", "27", "30" };
+constexpr std::size_t kVolumeCount = sizeof(kVolumes) / sizeof(kVolumes[0]);
+bool tz_volume(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+               std::span<std::uint8_t>, std::size_t& out_size) {
+    out_size = 0;
+    if (input.type != ValueType::StringRef || !input.str) return false;
+    for (const char* v : kVolumes) if (std::strcmp(v, input.str) == 0) return state_only(out_size);
+    return false;
+}
+bool tz_track(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
               std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
     double v = 0;
@@ -47,7 +60,8 @@ bool tz_track(std::string_view, const Value& input, const TzConverter&, const Pr
     out[3] = 0x00;   // ctrlbits
     out[4] = static_cast<std::uint8_t>(track);
     out[5] = 0x00;
-    out[6] = kDefaultVolumeIndex;
+    const int kept = ctx.state_index("volume", kVolumes, kVolumeCount);
+    out[6] = kept >= 0 ? static_cast<std::uint8_t>(kept) : kDefaultVolumeIndex;
     out[7] = 0x00;
     out_size = 8;
     return true;
@@ -57,7 +71,10 @@ constexpr TzConverter kTzTrack{
     .user_config = nullptr };
 
 const FzConverter* const kFz[] = { &kFzStatus, &kFzTracks, &g::kFzBattery };
-const TzConverter* const kTz[] = { &kTzTrack };
+constexpr TzConverter kTzVolume{
+    .key = "volume", .cluster = "genOnOff", .cluster_id = 0x0006, .command_id = 0x42, .fn = tz_volume,
+    .user_config = nullptr };
+const TzConverter* const kTz[] = { &kTzTrack, &kTzVolume };
 constexpr const char* kStatusValues[] = { "unknown", "idle", "playing", "no_tracks", "no_sd_card", "no_module" };
 constexpr Expose kExp[] = {
     {"status", ExposeType::Enum, Access::State, nullptr, nullptr, kStatusValues,
@@ -66,6 +83,7 @@ constexpr Expose kExp[] = {
     {"track", ExposeType::Numeric, Access::Set, nullptr,
      "Track number to play; writing it starts playback at the current volume", nullptr, 0, ExposeCategory::State, 1,
      255, 1},
+    {"volume", ExposeType::Enum, Access::Set, nullptr, "Playback volume", kVolumes, kVolumeCount},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
      ExposeCategory::Diagnostic, 0, 100, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts", nullptr, 0,

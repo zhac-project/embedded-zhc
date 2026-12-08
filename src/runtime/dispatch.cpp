@@ -8,6 +8,7 @@
 
 #include "zhc/cluster_names.hpp"
 #include "zhc/runtime/attr_store.hpp"   // kStepFlagEveryEndpoint
+#include "zhc/runtime/poll.hpp"         // is_poll_step
 
 namespace zhc {
 
@@ -462,6 +463,7 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     if (ok && def.config_steps && def.config_steps_count > 0) {
         for (std::uint8_t i = 0; i < def.config_steps_count; ++i) {
             const ConfigStep& s = def.config_steps[i];
+            if (is_poll_step(s)) continue;   // a definition poll: the hub runs it on its interval (poll.hpp)
             // A Read for every endpoint with the cluster keeps endpoint 0 for the host, and is optional
             // (attr_store.hpp kStepFlagEveryEndpoint). Otherwise endpoint 0 means 1.
             const bool every = s.op == ConfigStepOp::Read && s.endpoint == 0 && (s.flags & kStepFlagEveryEndpoint);

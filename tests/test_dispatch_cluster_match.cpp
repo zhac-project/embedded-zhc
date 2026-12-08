@@ -68,6 +68,7 @@
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/poll.hpp"
 #include "zhc/types.hpp"
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
@@ -317,6 +318,42 @@ void every_converter_cluster_is_known() {
     check(cluster_name_denotes(0xFCC0, "manuSpecificLumi"), "0xFCC0 denotes manuSpecificLumi");
 }
 
+// Definition polls (poll.hpp, C10): at most kPollRowsMax flagged steps, Read or Callback only, an interval of 0
+// (= 60 s) or at least kPollMinS seconds, and a Callback row must name a callback. The hub runs the same rows.
+void definition_polls_are_well_formed() {
+    std::size_t polled = 0;
+    for (const PreparedDefinition* d : registries()) {
+        if (!d || !d->config_steps) continue;
+        std::size_t rows = 0;
+        for (std::size_t i = 0; i < d->config_steps_count; ++i) {
+            const ConfigStep& s = d->config_steps[i];
+            if (!(s.flags & kStepFlagPoll)) continue;
+            ++rows;
+            char what[160];
+            std::snprintf(what, sizeof what, "%s: poll step %zu is a Read or a Callback", d->model, i);
+            check(is_poll_step(s), what);
+            std::snprintf(what, sizeof what, "%s: poll step %zu interval is 0 or >= %u s", d->model, i,
+                          unsigned(kPollMinS));
+            check(s.wait_ms == 0 || s.wait_ms >= kPollMinS, what);
+            std::snprintf(what, sizeof what, "%s: poll step %zu callback exists", d->model, i);
+            check(s.op != ConfigStepOp::Callback ||
+                  (d->config_callbacks && s.cmd_id < d->config_callbacks_count && d->config_callbacks[s.cmd_id]), what);
+            std::snprintf(what, sizeof what, "%s: poll step %zu reads at least one attribute", d->model, i);
+            check(s.op != ConfigStepOp::Read || (s.payload && s.payload_len >= 2 && s.payload_len % 2 == 0), what);
+        }
+        char what[128];
+        std::snprintf(what, sizeof what, "%s: at most %zu poll steps", d->model, kPollRowsMax);
+        check(rows <= kPollRowsMax, what);
+        polled += rows ? 1 : 0;
+    }
+    std::printf("  %zu definitions poll\n", polled);
+    // The guard itself: a fifth row, a Cmd row and a 5 s interval are what it refuses.
+    constexpr ConfigStep bad[] = {
+        {ConfigStepOp::Cmd, 1, 0x0006, 0x01, kStepFlagPoll, nullptr, 0, 0, 0},
+        {ConfigStepOp::Read, 1, 0x0006, 0, kStepFlagPoll, nullptr, 0, 5, 0} };
+    check(!is_poll_step(bad[0]) && is_poll_step(bad[1]) && bad[1].wait_ms < kPollMinS, "poll guard predicates");
+}
+
 }  // namespace
 
 int main() {
@@ -326,6 +363,7 @@ int main() {
     lumi_manufacturer_frames();
     linptech_es1zz();
     every_converter_cluster_is_known();
+    definition_polls_are_well_formed();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

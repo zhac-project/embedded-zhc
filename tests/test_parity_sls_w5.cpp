@@ -67,6 +67,8 @@
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/json_text.hpp"
+#include "zhc/runtime/poll.hpp"
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
 
@@ -860,7 +862,8 @@ void w5_t1_batch_c() {
     {"heartbeat_indicator", SS}, {"interconnectable", S}
 const Row kRowsT1d[] = {
     {"MIR-SR100", "x", "MIR-SR100", {{"warning", W}, {"state", SS}, {"alarm", S}, {"tamper", S}}},
-    {"POK018", "x", "POK018", {{"status", S}, {"num_tracks", S}, {"track", W}, {"battery", S}, {"voltage", S}}},
+    {"POK018", "x", "POK018", {{"status", S}, {"num_tracks", S}, {"track", W}, {"volume", W}, {"battery", S},
+        {"voltage", S}}},
     {"SQ610RFNH", "x", "SQ610RFNH", {{"current_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", S},
         {"running_state", S}, {"humidity", S}, {"battery", S}, {"child_lock", SS}}},
     {"SQ610NH", "x", "SQ610NH", {{"current_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", S},
@@ -1478,8 +1481,8 @@ const Row kRowsT2B[] = {
         {"action_duration", S}}},
     {"C-RFZB-HUB", "Candeo", "C-RFZB-HUB", {{"action", S}}},
     {"Ramses_esp32c6", "ELECRAM", "Ramses_esp32c6", {}},
-    {"MD-GATE-ZB1", "MakeDIY", "MD-GATE-ZB1", {{"pulse", W}, {"pulse_duration", SS}, {"gate_state", S}, {"closed", S},
-        {"open", S}}},
+    {"MD-GATE-ZB1", "MakeDIY", "MD-GATE-ZB1", {{"pulse", W}, {"pulse_duration", SS}, {"gate_state", S},
+        {"sensor_mode", SS}, {"closed", S}, {"open", S}}},
     {"AirWick_nRF52840", "DiY", "AirWick_nRF52840", {{"spray", W}, {"mode", S}, {"schedule_info", S}, {"battery_v", S},
         {"battery", S}, {"spray_duration_ms", SS}, {"auto_interval_min", SS}, AIRWICK_DAY("mon"), AIRWICK_DAY("tue"),
         AIRWICK_DAY("wed"), AIRWICK_DAY("thu"), AIRWICK_DAY("fri"), AIRWICK_DAY("sat"), AIRWICK_DAY("sun"),
@@ -1670,7 +1673,7 @@ void w5_t2_batch_b() {
     {"schedule_mode_" ep, S}, {"schedule_start_time_" ep, S}, {"schedule_expected_end_time_" ep, S}, \
     {"schedule_actual_end_time_" ep, S}, {"schedule_amount_unit_" ep, S}, {"schedule_expected_amount_" ep, S}, \
     {"schedule_actual_amount_" ep, S}, {"actual_irrigation_amount_" ep, S}
-// SWV-ZF2 irrigation_plan_report_<ep>, flat state-only keys per outlet (plan writes: C10 phase B).
+// SWV-ZF2 irrigation_plan_report_<ep>, flat state-only keys per outlet; the plan write is one object (C10 phase B).
 #define PLAN(ep) {"irrigation_plan_index_" ep, S}, {"irrigation_plan_enable_state_" ep, S}, \
     {"irrigation_plan_loop_type_mode_" ep, S}, {"irrigation_plan_loop_type_interval_days_" ep, S}, \
     {"irrigation_plan_sunday_" ep, S}, {"irrigation_plan_monday_" ep, S}, {"irrigation_plan_tuesday_" ep, S}, \
@@ -1679,7 +1682,7 @@ void w5_t2_batch_b() {
     {"irrigation_plan_mode_" ep, S}, {"irrigation_plan_total_duration_" ep, S}, {"irrigation_plan_duration_" ep, S}, \
     {"irrigation_plan_interval_duration_" ep, S}, {"irrigation_plan_amount_unit_" ep, S}, \
     {"irrigation_plan_amount_" ep, S}, {"irrigation_plan_fail_safe_" ep, S}, {"irrigation_plan_create_datetime_" ep, S}, \
-    {"irrigation_plan_remove_" ep, W}, {"irrigation_plan_removed_report_" ep, S}
+    {"irrigation_plan_settings_" ep, W}, {"irrigation_plan_remove_" ep, W}, {"irrigation_plan_removed_report_" ep, S}
 const Row kRowsT2C[] = {
     {"TRV-ZBL", "SONOFF", "TRV-ZBL", {TRV_ZBL}},
     {"BASIC-ZB1GSP", "SONOFF", "BASIC-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
@@ -2214,9 +2217,9 @@ void w5_t1_fix1_fp400() {
         {"presence_sensitivity", SS}, {"absence_timeout", SS}, {"installation_status", S}, {"installation_angle", S},
         {"installation_height_min", S}, {"installation_height_max", S}, {"human_count", S}, {"activity_state", S},
         {"minimum", S}, {"maximum", S}, {"default", S}, {"entry_exit_mask_hex", SS}, {"interference_mask_hex", SS},
-        {"edge_mask_hex", SS}, {"spatial_learning", W}, {"native_zone", W}, {"native_zone_remove", W},
+        {"edge_mask_hex", SS}, {"spatial_learning", W}, {"native_zones", S}, {"native_zone", W}, {"native_zone_remove", W},
         FPZ("zone_id", S), FPZ("occupancy", S), FPZ("human_count", S), FPZ("presence_sensitivity", SS),
-        FPZ("absence_timeout", SS)}), "FP400 exposes (all but targets / native_zones / identify)");
+        FPZ("absence_timeout", SS)}), "FP400 exposes (all but targets / identify)");
 #undef FPZ
     // Settings (endpoint 1 only).
     std::vector<std::uint8_t> mask{0x41, 40};
@@ -2274,13 +2277,15 @@ void w5_t1_fix1_fp400() {
                  "occupancy_4"), "FP400 sync frame with an unknown record ignored");
     // Zone discovery: childEndpointList shares the reporting entries.
     g_sent.clear();
+    g_fix_store = {};   // the shared / listed zones live in the runtime store (C10 phase B)
     dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x02, 0x00, 0x03, 0x05});
     bool bound3 = false, rep5 = false;
     for (const Sent& s : g_sent) {
         bound3 |= s.kind == 'b' && s.ep == 3 && s.cluster == 0x0406;
         rep5 |= s.kind == 'p' && s.ep == 5 && s.cluster == 0x0406 && s.body[2] == 0x18 && s.body[5] == 0x10 && s.body[6] == 0x0E;
     }
-    check(bound3 && rep5 && g_sent.size() == 4, "FP400 zone endpoints bound and reported");
+    check(bound3 && rep5 && g_sent.size() == 5 && g_sent[4].kind == 'r' && g_sent[4].cluster == 0xFC0A,
+          "FP400 zone endpoints bound and reported, then the zone list read");
     // Native zones: updateZone first, as z2m (the append after a refusal: test_reply_path.cpp, C9).
     const std::string zone = std::string("{\"zone_id\":2,\"mask_hex\":\"") + hex + "\",\"enabled\":false}";
     const Encoded zu = encode_kept(fp, "native_zone", str(zone.c_str()));
@@ -3599,6 +3604,265 @@ void w5_t4_batch_f() {
     check(r_float(dispatch(def_for("TS011F", "_TZ3000_dlug3kbc"), 0x0006, 3, Report().u16(0x4001, 0x21, 5).span()),
                   "countdown_l3") == 5, "TS011F_3_gang countdown_l3");
 }
+// ── C10 phase B: definition polls, JSON text values, object values in a set, state-only writes ──
+// The first converter that claims `key`: its result and frame (a state-only write is true with no frame).
+struct TzOut { bool ok = false; std::vector<std::uint8_t> frame; std::uint16_t cluster = 0; std::uint8_t endpoint = 0; };
+TzOut tz(const PreparedDefinition& def, const char* key, const Value& v) {
+    TzOut o{};
+    RuntimeContext& ctx = fix_ctx();
+    std::uint8_t buf[64] = {};
+    for (std::size_t i = 0; i < def.to_zigbee_count; ++i) {
+        const TzConverter* c = def.to_zigbee[i];
+        if (!c || !c->key || std::strcmp(c->key, key) != 0) continue;
+        std::size_t n = 0;
+        o.ok = c->fn(key, v, *c, def, ctx, std::span<std::uint8_t>(buf, sizeof buf), n);
+        o.frame.assign(buf, buf + n);
+        o.cluster = c->cluster_id;
+        o.endpoint = c->endpoint;
+        return o;
+    }
+    return o;
+}
+bool state_only_ok(const TzOut& o) { return o.ok && o.frame.empty(); }
+const char* r_text(const DispatchResult& r, const char* key) {
+    const Value* v = r.merged.find(key);
+    return v && v->type == ValueType::StringRef ? v->str : nullptr;
+}
+std::size_t count_sent(char kind, std::uint16_t cluster, std::uint8_t ep = 0) {
+    std::size_t n = 0;
+    for (const Sent& x : g_sent) n += x.kind == kind && x.cluster == cluster && (!ep || x.ep == ep);
+    return n;
+}
+
+void c10b_json_reader() {
+    std::printf("C10 phase B: library JSON reader\n");
+    JsonSpan o, v, w;
+    const char* text = " {\"a\": [1, -2.5e1, {\"b\": \"x\\\"y\\u00e9\"}], \"c\": true, \"a2\": null, \"c\": false} ";
+    double d = 0;
+    bool b = true;
+    char buf[16];
+    check(json_parse(text, kTextMax + 1, o) && o.kind() == '{', "json: an object");
+    check(json_member(o, "a", v) && json_count(v) == 3 && json_at(v, 1, w) && json_number(w, d) && d == -25,
+          "json: array element number");
+    check(json_at(v, 2, w) && json_member(w, "b", w) && json_string(w, buf, sizeof buf) &&
+          std::strcmp(buf, "x\"y\xC3\xA9") == 0, "json: string escapes");
+    check(json_member(o, "c", v) && json_bool(v, b) && !b, "json: a repeated key takes the last value");
+    check(json_member(o, "a2", v) && json_is_null(v) && !json_member(o, "zz", v), "json: null / absent");
+    check(!json_parse("{\"a\":1} x", 64, o) && !json_parse("{\"a\":}", 64, o) && !json_parse("[1,]", 64, o) &&
+          !json_parse("\"a\x01\"", 64, o) && !json_parse("01", 64, o) && !json_parse("{\"a\":1}", 4, o),
+          "json: malformed / unbounded text refused");
+    check(json_parse("[[[[[[[[1]]]]]]]]", 64, o) && !json_parse("[[[[[[[[[1]]]]]]]]]", 64, o),
+          "json: nesting bounded at 8");
+    check(json_parse("\"abcdefghijklmnopq\"", 64, o) && !json_string(o, buf, sizeof buf), "json: string past the buffer");
+}
+
+void c10b_polls() {
+    std::printf("C10 phase B: definition polls\n");
+    // run_configure leaves the flagged Read / Callback steps to the hub; a flagged Cmd is no poll and still runs.
+    static constexpr std::uint8_t kIds[] = { 0x00, 0x00 };
+    static constexpr ConfigStep kSteps[] = {
+        {ConfigStepOp::Read, 1, 0x0006, 0, kStepFlagPoll, kIds, 2, 60, 0},
+        {ConfigStepOp::Read, 1, 0x0008, 0, 0, kIds, 2, 0, 0},
+        {ConfigStepOp::Callback, 1, 0, 0, kStepFlagPoll, nullptr, 0, 0, 0},
+        {ConfigStepOp::Cmd, 1, 0x0006, 0x01, kStepFlagPoll, nullptr, 0, 0, 0} };
+    PreparedDefinition d{};
+    d.config_steps = kSteps;
+    d.config_steps_count = sizeof kSteps / sizeof kSteps[0];
+    g_sent.clear();
+    const bool ok = run_configure(d, fix_ctx());
+    check(ok && g_sent.size() == 2 && g_sent[0].kind == 'r' && g_sent[0].cluster == 0x0008 && g_sent[1].kind == 'c',
+          "run_configure skips the poll steps (a null callback slot would have failed configure)");
+
+    // FP400: fp400_room and fp400_zones every 60 s.
+    constexpr std::uint16_t L = 0x115F;
+    const PreparedDefinition& fp = def_for("lumi.models.4447_8295", "Aqara");
+    std::vector<const ConfigStep*> polls;
+    for (std::size_t i = 0; i < fp.config_steps_count; ++i)
+        if (is_poll_step(fp.config_steps[i])) polls.push_back(&fp.config_steps[i]);
+    check(polls.size() == 2 && polls[0]->op == ConfigStepOp::Callback && polls[0]->wait_ms == 60 &&
+          polls[1]->wait_ms == 60, "FP400 two 60 s polls");
+    if (polls.size() != 2) return;
+    const auto run = [&](const ConfigStep* s) {
+        g_sent.clear();
+        return fp.config_callbacks[s->cmd_id](0, s->endpoint, fix_ctx());
+    };
+    check(run(polls[0]) && g_sent.size() == 2 && g_sent[0].cluster == 0xFC0B && g_sent[0].body == std::vector<std::uint8_t>{2, 0} &&
+          g_sent[0].manu == L && g_sent[1].cluster == 0xFC0C && g_sent[1].body == std::vector<std::uint8_t>{7, 0},
+          "FP400 fp400_room reads people and activity");
+    g_fix_store = {};
+    check(run(polls[1]) && g_sent.size() == 17 && g_sent[0].cluster == 0xFC0B && g_sent[0].ep == 1 &&
+          g_sent[0].body == std::vector<std::uint8_t>{0, 0} && count_sent('r', 0xFC0B) == 9 &&
+          count_sent('r', 0x0406) == 8, "FP400 fp400_zones: zone endpoints, then every zone (occupancy: none reported)");
+    const std::vector<std::uint8_t> zones35{0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x02, 0x00, 0x03, 0x05};
+    g_sent.clear();
+    dispatch_kept(fp, 0xFC0B, 1, zones35);
+    check(count_sent('b', 0x0406) == 2 && count_sent('p', 0x0406) == 2 && count_sent('r', 0xFC0A) == 1,
+          "FP400 first answer: zones 3 / 5 shared, zone list read");
+    run(polls[1]);
+    check(count_sent('r', 0x0406) == 6 && count_sent('r', 0x0406, 3) == 0 && count_sent('r', 0x0406, 5) == 0,
+          "FP400 poll reads occupancy only where no reporting entry");
+    g_sent.clear();
+    dispatch_kept(fp, 0xFC0B, 1, zones35);
+    check(g_sent.empty(), "FP400 unchanged zones: nothing shared or listed again");
+    g_sent.clear();
+    dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x01, 0x00, 0x03});
+    bool freed5 = false;
+    for (const Sent& x : g_sent) freed5 |= x.kind == 'p' && x.ep == 5 && x.body[5] == 0xFF && x.body[6] == 0xFF;
+    check(freed5 && count_sent('b', 0x0406, 3) == 1 && count_sent('r', 0xFC0A) == 1 && g_sent.size() == 4,
+          "FP400 zone 5 gone: its entry freed, zone 3 shared again, list read");
+    // run_configure forgets what was shared (fp400ConfigureReporting shares whatever was before).
+    g_sent.clear();
+    run_configure(fp, fix_ctx());
+    check(count_sent('r', 0xFC0B, 3) == 0 && count_sent('r', 0x0406, 4) == 0, "FP400 configure sends no poll reads");
+    g_sent.clear();
+    dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x01, 0x00, 0x03});
+    check(count_sent('b', 0x0406, 3) == 1, "FP400 after configure the same zones are shared again");
+
+    // native_zones: the zone list (0xFC0A 0x0010) as JSON, only whole.
+    std::vector<std::uint8_t> list{0x1C, 0x5F, 0x11, 0x01, 0x01, 0x10, 0x00, 0x00, 0x48, 0x4C, 0x02, 0x00};
+    const auto zone = [&](std::uint8_t id, std::uint8_t first, bool en, std::uint16_t fields = 4) {
+        list.insert(list.end(), {std::uint8_t(fields), 0x00, 0x20, id, 0x30, 0x00, 0x41, 40, first});
+        list.insert(list.end(), 39, 0x00);
+        if (fields >= 4) list.insert(list.end(), {0x10, std::uint8_t(en ? 1 : 0)});
+    };
+    zone(1, 0xAB, true);
+    zone(4, 0x01, false);
+    const std::string z0 = "00000000000000000000000000000000000000000000000000000000000000000000000000";
+    const std::string want = std::string(1, kJsonTextMark) + "[{\"zone_id\":1,\"mask_hex\":\"ab" + z0 +
+        "0000\",\"enabled\":true},{\"zone_id\":4,\"mask_hex\":\"01" + z0 + "0000\",\"enabled\":false}]";
+    const char* got = r_text(dispatch_kept(fp, 0xFC0A, 1, list), "native_zones");
+    check(got && want == got, "FP400 native_zones as JSON text");
+    JsonSpan js;
+    check(got && json_parse(got + 1, kTextMax + 1, js) && json_count(js) == 2, "FP400 native_zones parses");
+    list.resize(12);
+    list[10] = 0x01;
+    zone(2, 0x00, true, 3);
+    check(!r_has(dispatch_kept(fp, 0xFC0A, 1, list), "native_zones"), "FP400 a zone record cut short: nothing published");
+    check(r_text(dispatch_kept(fp, 0xFC0A, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x10, 0x00, 0x00, 0x48, 0x4C, 0x00, 0x00}),
+                 "native_zones") == std::string(1, kJsonTextMark) + "[]", "FP400 no zones: an empty list");
+    check(!r_has(dispatch_kept(fp, 0xFC0A, 3, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x10, 0x00, 0x00, 0x48, 0x4C, 0x00, 0x00}),
+                 "native_zones_3"), "FP400 native_zones from the room only");
+    // Eight full zones fit the 1,023-byte bound.
+    list.assign({0x1C, 0x5F, 0x11, 0x01, 0x01, 0x10, 0x00, 0x00, 0x48, 0x4C, 0x08, 0x00});
+    for (std::uint8_t i = 1; i <= 8; ++i) zone(i, 0xFF, false);
+    got = r_text(dispatch_kept(fp, 0xFC0A, 1, list), "native_zones");
+    check(got && std::strlen(got) <= kTextMax && json_parse(got + 1, kTextMax + 1, js) && json_count(js) == 8,
+          "FP400 eight zones within the text bound");
+}
+
+void c10b_writes() {
+    std::printf("C10 phase B: object values and state-only writes\n");
+    // SONOFF TRV-ZBT / TRV-ZBL / TP-WGZBA: linkage ON, a setpoint while unlinked, and a temporary-mode value while
+    // the mode is disabled are kept, not sent.
+    for (const char* model : {"TRV-ZBT", "TRV-ZBL"}) {
+        const PreparedDefinition& trv = def_for(model, "SONOFF");
+        g_kept = {};
+        check(state_only_ok(tz(trv, "remote_temperature_linkage", str("ON"))) &&
+              !tz(trv, "remote_temperature_linkage", str("maybe")).ok &&
+              tz(trv, "remote_temperature_linkage", str("OFF")).frame.size() == 17, "TRV linkage ON state only, OFF sent");
+        check(state_only_ok(tz(trv, "remote_setpoint_temperature", real(19))) &&
+              !tz(trv, "remote_setpoint_temperature", real(40)).ok, "TRV setpoint while unlinked: state only");
+        g_kept = {{"remote_temperature_linkage", "ON"}};
+        check(tz(trv, "remote_setpoint_temperature", real(19)).frame.size() == 17, "TRV setpoint while linked: sent");
+        g_kept = {{"temporary_mode_mode", "disabled"}};
+        check(state_only_ok(tz(trv, "temporary_mode_duration", num(30))) &&
+              state_only_ok(tz(trv, "temporary_mode_target_temperature", real(22))) &&
+              !tz(trv, "temporary_mode_duration", num(1441)).ok, "TRV temporary mode values while disabled: state only");
+    }
+    const PreparedDefinition& panel = def_for("TP-WGZBA", "SONOFF");
+    g_kept = {{"temporary_mode_mode", "disabled"}};
+    check(state_only_ok(tz(panel, "temporary_mode_duration", num(30))) &&
+          state_only_ok(tz(panel, "temporary_mode_target_temperature", real(22))) &&
+          tz(panel, "temporary_mode_mode", str("disabled")).frame.size() == 8, "TP-WGZBA temporary values while disabled");
+    g_kept = {};
+
+    // SONOFF SWV-ZF2: the irrigation plan as one object.
+    const PreparedDefinition& valve = def_for("SWV-ZF2", "SONOFF");
+    g_tz_endpoint = 2;
+    const char* full = "{\"plan_index\":3,\"enable_state\":true,\"loop_type_mode\":\"weekdays\","
+        "\"loop_type_week_days\":{\"monday\":true,\"friday\":true,\"sunday\":\"yes\"},\"enable_date\":\"2026-12-08\","
+        "\"start_time\":\"06:30\",\"irrigation_mode\":\"capacity\",\"irrigation_total_duration\":20,"
+        "\"irrigation_duration\":5,\"interval_duration\":\"4\",\"irrigation_amount_unit\":\"us_gallon\","
+        "\"irrigation_amount\":300,\"fail_safe\":15,\"create_datetime\":\"2026-12-08T06:00:00+02:00\"}";
+    const TzOut plan = tz(valve, "irrigation_plan_settings", str(full));
+    // 2026-12-08 as device seconds since 2000: 850003200; 2026-12-08T04:00:00Z = 1796702400.
+    const std::vector<std::uint8_t> want{0x01, 0x00, 0x06, 3, 1, 3, 0x22, 0x32, 0xAA, 0x05, 0x00, 1, 0x00, 0x00, 0x5B,
+        0x68, 0x00, 20, 0x00, 5, 0x00, 4, 0, 0x01, 0x2C, 0x00, 15, 0x6B, 0x17, 0x80, 0xC0};
+    check(plan.ok && plan.frame == want, "SWV-ZF2 plan: one irrigationPlanSettings command");
+    const TzOut defaults = tz(valve, "irrigation_plan_settings",
+        str("{\"enable_date\":\"2026-12-08\",\"start_time\":\"00:00\",\"create_datetime\":\"2026-12-08T04:00:00Z\"}"));
+    check(defaults.ok && defaults.frame.size() == 31 && defaults.frame[3] == 0 && defaults.frame[4] == 0 &&
+          defaults.frame[5] == 0 && defaults.frame[17] == 10 && defaults.frame[19] == 2 && defaults.frame[21] == 3 &&
+          defaults.frame[22] == 1 && defaults.frame[24] == 30 && defaults.frame[26] == 10,
+          "SWV-ZF2 plan defaults (odd days, 10 / 2 / 3 min, liter, 30, 10)");
+    for (const char* bad : {
+             "{\"start_time\":\"06:30\",\"create_datetime\":\"2026-12-08T04:00:00Z\"}",
+             "{\"enable_date\":\"2026-02-30\",\"start_time\":\"06:30\",\"create_datetime\":\"2026-12-08T04:00:00Z\"}",
+             "{\"enable_date\":\"2026-12-08\",\"start_time\":\"24:00\",\"create_datetime\":\"2026-12-08T04:00:00Z\"}",
+             "{\"enable_date\":\"2026-12-08\",\"start_time\":\"06:30\",\"create_datetime\":\"2026-12-08T04:00:00\"}",
+             "{\"enable_date\":\"2026-12-08\",\"start_time\":\"06:30\",\"create_datetime\":\"2026-12-08T04:00:00Z\","
+             "\"irrigation_duration\":61}",
+             "{\"enable_date\":\"2026-12-08\",\"start_time\":\"06:30\",\"create_datetime\":\"2026-12-08T04:00:00Z\","
+             "\"plan_index\":2.5}",
+             "{\"enable_date\":\"2026-12-08\",\"start_time\":\"06:30\",\"create_datetime\":\"2026-12-08T04:00:00Z\","
+             "\"irrigation_amount_unit\":\"imperial_gallon\"}",
+             "[1,2]", "not json"})
+        check(!tz(valve, "irrigation_plan_settings", str(bad)).ok, bad);
+    g_kept = {{"water_flow_unit", "imperial_gallon"}};   // the unified firmware
+    const TzOut unified = tz(valve, "irrigation_plan_settings",
+        str("{\"enable_date\":\"2026-12-08\",\"start_time\":\"06:30\",\"create_datetime\":\"2026-12-08T04:00:00Z\"}"));
+    check(unified.ok && unified.frame[22] == 2, "SWV-ZF2 plan amount unit from the unified water_flow_unit");
+    g_kept = {};
+    g_tz_endpoint = 0;
+    check(!tz(valve, "irrigation_plan_settings", str(full)).ok, "SWV-ZF2 plan needs an outlet");
+
+    // MakeDIY MD-GATE-ZB1: sensor_mode is kept, gate_state follows the contacts heard since.
+    const PreparedDefinition& gate = def_for("MD-GATE-ZB1", "MakeDIY");
+    g_fix_store = {};
+    check(state_only_ok(tz(gate, "sensor_mode", str("two"))) && !tz(gate, "sensor_mode", str("three")).ok,
+          "MD-GATE sensor_mode state only");
+    g_kept = {{"sensor_mode", "two"}};
+    DispatchResult r = dispatch_kept(gate, 0x000F, 2, Report().u8(0x0055, 0x10, 1).v);
+    check(r_str(r, "gate_state", "unknown") && r_str(r, "sensor_mode", "two"), "MD-GATE two sensors: one known = unknown");
+    check(r_str(dispatch_kept(gate, 0x000F, 3, Report().u8(0x0055, 0x10, 0).v), "gate_state", "closed") &&
+          r_str(dispatch_kept(gate, 0x000F, 3, Report().u8(0x0055, 0x10, 1).v), "gate_state", "sensor_error") &&
+          r_str(dispatch_kept(gate, 0x000F, 2, Report().u8(0x0055, 0x10, 0).v), "gate_state", "open") &&
+          r_str(dispatch_kept(gate, 0x000F, 3, Report().u8(0x0055, 0x10, 0).v), "gate_state", "intermediate"),
+          "MD-GATE two sensors");
+    tz(gate, "sensor_mode", str("one"));
+    g_kept = {};
+    r = dispatch_kept(gate, 0x000F, 3, Report().u8(0x0055, 0x10, 1).v);
+    check(r_str(r, "gate_state", "unknown") && r_str(r, "sensor_mode", "one") && r_bool(r, "open", true),
+          "MD-GATE mode change forgets the contacts; one sensor needs the closed one");
+    check(r_str(dispatch_kept(gate, 0x000F, 2, Report().u8(0x0055, 0x10, 0).v), "gate_state", "open"),
+          "MD-GATE one sensor: closed limit inactive = open");
+
+    // Ubisys LD6: configure_device_setup as an object.
+    const PreparedDefinition& ld = def_for("LD6", "ubisys");
+    const TzOut cfg = tz(ld, "configure_device_setup", str("{\"input_configurations\":[0,0,128]}"));
+    check(cfg.ok && cfg.cluster == 0xFC00 && cfg.endpoint == 232 &&
+          cfg.frame == std::vector<std::uint8_t>{0x00, 0x00, 0x0F, 0x00, 0x00, 0x00, 0x48, 0x08, 3, 0, 0, 0, 128},
+          "LD6 input_configurations: writeStructured array of data8");
+    const TzOut both = tz(ld, "configure_device_setup",
+        str("{\"input_actions\":[[0,13,1,6,0,2],[1,13,2,6,0,2]],\"input_configurations\":[0]}"));
+    check(both.ok && both.frame == std::vector<std::uint8_t>{0x00, 0x00, 0x0F, 0x00, 0x00, 0x00, 0x48, 0x08, 1, 0, 0,
+          0x01, 0x00, 0x00, 0x48, 0x41, 2, 0, 6, 0, 13, 1, 6, 0, 2, 6, 1, 13, 2, 6, 0, 2},
+          "LD6 input_configurations then input_actions (octet strings)");
+    check(!tz(ld, "configure_device_setup", str("{}")).ok &&
+          !tz(ld, "configure_device_setup", str("{\"input_configurations\":[256]}")).ok &&
+          !tz(ld, "configure_device_setup", str("{\"input_actions\":[1]}")).ok &&
+          !tz(ld, "configure_device_setup", str("{\"input_action_templates\":[{\"type\":\"toggle\"}]}")).ok,
+          "LD6 setup refusals");
+
+    // PushOk POK018: volume kept for the next track.
+    const PreparedDefinition& mp = def_for("POK018", "x");
+    check(state_only_ok(tz(mp, "volume", str("21"))) && !tz(mp, "volume", str("22")).ok, "POK018 volume state only");
+    g_kept = {{"volume", "6"}};
+    const TzOut track = tz(mp, "track", num(4));
+    check(track.ok && track.frame.size() == 8 && track.frame[4] == 4 && track.frame[6] == 1, "POK018 track at the kept volume");
+    g_kept = {};
+}
+
 }  // namespace
 
 int main() {
@@ -3639,6 +3903,10 @@ int main() {
     w5_t4_batch_d();
     w5_t4_batch_e();
     w5_t4_batch_f();
+    // C10 phase B.
+    c10b_json_reader();
+    c10b_polls();
+    c10b_writes();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

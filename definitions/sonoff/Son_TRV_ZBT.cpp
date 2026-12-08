@@ -19,13 +19,13 @@
 //   the active group, whose answer asks for that group's schedule), remote_temperature_linkage /
 //   remote_setpoint_temperature (0x601E) and open_window_detected (0x6030), ZCL arrays the decoder now walks,
 //   bluetooth_pairing (command 0x10) and its status; configure also reads the battery.
+// C10 phase B: the linkage ON and a setpoint while unlinked, and a temporary-mode duration / temperature while the
+//   mode is disabled, are state-only writes (z2m keeps them in its state, no frame); a weekly_schedule_<day> of up to
+//   12 transitions is kept whole (the hub keeps texts up to 1,023 bytes since C10 phase A).
 // Not ported, with the reason (hub capabilities):
-//   - read_temperature_control_history (type, time_range start / end) and temperature_control_history: the
-//     request is a composite (the hub's attr.set takes no object value) and the answer, reassembled from several
-//     frames, is a JSON object of hundreds of bytes (the hub keeps text values of up to 95 bytes,
-//     device_shadow ATTR_STR_MAX); z2m also converts the times with its host's time zone;
-//   - a weekly_schedule_<day> of more than about 8 transitions is over 95 characters: the valve gets it, the hub
-//     keeps it cut;
+//   - read_temperature_control_history (type, time_range start / end) and temperature_control_history: the answer
+//     is a JSON object past the hub's 1,023-byte text bound (a day: 3 series of 24 points of about 75 bytes, about
+//     5.4 KB; even one hour of three series is about 250 bytes, a month 3 x 30 points);
 //   - identify, OTA.
 // TRV-ZBL (z2m sonoff.ts #TRV-ZBL) shares these converters; see its block below kRep.
 // z2m-source: sonoff.ts #TRV-ZBT #TRV-ZBL
@@ -39,6 +39,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sonoff/ewelink_cmd.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/state_only.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -254,8 +255,7 @@ constexpr FzConverter kFzTemporaryMode{
     .fn = { .zcl_fn = fz_temporary_mode }, .user_config = nullptr };
 // resolveSonoffTemporaryModeSet. A timer / boost change is the three writes z2m makes (time, temperature, mode),
 // as three records of one Write Attributes frame in that order. A duration or temperature changed while the
-// mode is disabled, which z2m only keeps in its state, is written alone: the hub keeps a value only when a frame
-// goes out, and the device keeps the attribute until the mode is next started.
+// mode is disabled z2m only keeps in its state: a state-only write (C10), used when the mode is next started.
 // The set value over the kept state (resolveSonoffTemporaryModeSet), shared with TP-WGZBA.
 bool tmp_apply(std::string_view key, const Value& in, RuntimeContext& ctx, TmpState& s) {
     s = tmp_state(ctx, -1, 0, false);
@@ -288,9 +288,8 @@ bool tz_temporary_mode(std::string_view key, const Value& in, const TzConverter&
     const std::uint32_t secs = static_cast<std::uint32_t>(std::lround(s.duration * 60));
     const std::uint32_t temp = static_cast<std::uint32_t>(static_cast<std::int32_t>(std::lround(s.target * 100)));
     if (s.mode == 0) {
-        if (key == "temporary_mode_mode") { rec(0x6014, 0x20); f[p++] = 0xFF; }
-        else if (key == "temporary_mode_duration") { rec(0x6015, 0x23); put16(f, p, secs); put16(f, p, secs >> 16); }
-        else { rec(0x6016, 0x29); put16(f, p, temp); }
+        if (key != "temporary_mode_mode") return state_only(n);
+        rec(0x6014, 0x20); f[p++] = 0xFF;
     } else {
         rec(0x6015, 0x23); put16(f, p, secs); put16(f, p, secs >> 16);
         rec(0x6016, 0x29); put16(f, p, temp);
@@ -302,15 +301,15 @@ bool tz_temporary_mode(std::string_view key, const Value& in, const TzConverter&
 
 // TP-WGZBA (z2m tpWgzbaTemporaryMode): the same state rules; a set sends setTemporaryMode 0x11 [mode (disabled 0,
 // boost 1, timer 2), seconds u32, °C x 100 int16] (disabled: mode and four zero bytes), default response off. A
-// duration / temperature changed while disabled z2m keeps in its state only and sends nothing: refused (the hub
-// has no state-only write). The device answers 0x11 [status, mode, ...]; status 0 sets the mode.
+// duration / temperature changed while disabled z2m keeps in its state only and sends nothing: a state-only write
+// (C10). The device answers 0x11 [status, mode, ...]; status 0 sets the mode.
 constexpr std::uint8_t kTpCmdMode[] = { 0, 2, 1 };   // by kTmpModes index
 bool tz_tp_temporary_mode(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                           RuntimeContext& ctx, std::span<std::uint8_t> f, std::size_t& n) {
     n = 0;
     TmpState s{};
     if (!tmp_apply(key, in, ctx, s)) return false;
-    if (s.mode == 0 && key != "temporary_mode_mode") return false;
+    if (s.mode == 0 && key != "temporary_mode_mode") return state_only(n);
     std::uint8_t body[7] = { kTpCmdMode[s.mode], 0, 0, 0, 0, 0, 0 };
     std::size_t len = 5;
     if (s.mode != 0) {
@@ -655,22 +654,22 @@ int on_off(const Value& v) {
 }
 // buildSonoffTrvzbtRemoteTemperatureLinkage written as the ARRAY attribute 0x601E, exactly where z2m writes: OFF
 // (with the kept setpoint, else 0) and a setpoint while the kept linkage is ON. ON, and a setpoint while not
-// linked, z2m keeps in its state only and sends nothing; the hub has no write that sends no frame, so both are
-// refused (a frame there would switch linkage off, or send a stale setpoint).
+// linked, z2m keeps in its state only and sends nothing: state-only writes (C10). Junk is refused.
 bool tz_remote_linkage(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                        RuntimeContext& ctx, std::span<std::uint8_t> f, std::size_t& n) {
     n = 0;
     double temp = 0;
     int linked = 0;
     if (key == "remote_temperature_linkage") {
-        if ((linked = on_off(in)) != 0) return false;   // ON (or junk): z2m sends nothing
+        if ((linked = on_off(in)) < 0) return false;
+        if (linked) return state_only(n);   // ON: z2m keeps it in its state
         if (!kept_number(ctx, "remote_setpoint_temperature", temp) || temp < 5 || temp > 30) temp = 0;
     } else {
         if (!as_number(in, temp) || temp < 5 || temp > 30) return false;
         char b[96];
         linked = kept_text(ctx, "remote_temperature_linkage", b) &&
                  (std::strcmp(b, "1") == 0 || std::strcmp(b, "ON") == 0 || std::strcmp(b, "true") == 0);
-        if (!linked) return false;   // z2m: state only
+        if (!linked) return state_only(n);   // z2m: state only
     }
     if (f.size() < 17) return false;
     std::size_t p = head(f, 0x10, 0x02);
@@ -796,10 +795,9 @@ constexpr Expose kExp[] = {
     SCHED("weekly_schedule_wednesday"), SCHED("weekly_schedule_thursday"), SCHED("weekly_schedule_friday"),
     SCHED("weekly_schedule_saturday"),
     {"remote_temperature_linkage", ExposeType::Binary, Access::StateSet, nullptr,
-     "Follow a remote setpoint (remote_setpoint_temperature). Linkage can only be switched on in the SONOFF app; "
-     "here it can be switched off", nullptr, 0},
+     "Enables or disables target temperature linkage with the thermostat.", nullptr, 0},
     {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG,
-     "Setpoint of the remote linkage (sent only while linkage is on: switch it on in the SONOFF app)",
+     "Target temperature received from the thermostat while linkage is enabled.",
      nullptr, 0, ExposeCategory::State, 5, 30, 0},
     {"open_window_detected", ExposeType::Binary, Access::State, nullptr, "An open window was detected", nullptr, 0},
     {"heat_percentage_hour", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic,
@@ -868,10 +866,9 @@ constexpr Expose kExpZbl[] = {
     SCHED("weekly_schedule_wednesday"), SCHED("weekly_schedule_thursday"), SCHED("weekly_schedule_friday"),
     SCHED("weekly_schedule_saturday"),
     {"remote_temperature_linkage", ExposeType::Binary, Access::StateSet, nullptr,
-     "Follow a remote setpoint (remote_setpoint_temperature). Linkage can only be switched on in the SONOFF app; "
-     "here it can be switched off", nullptr, 0},
+     "Enables or disables target temperature linkage with the thermostat.", nullptr, 0},
     {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG,
-     "Setpoint of the remote linkage (sent only while linkage is on: switch it on in the SONOFF app)",
+     "Target temperature received from the thermostat while linkage is enabled.",
      nullptr, 0, ExposeCategory::State, 5, 30, 0},
     {"open_window_detected", ExposeType::Binary, Access::State, nullptr, "An open window was detected", nullptr, 0},
 };

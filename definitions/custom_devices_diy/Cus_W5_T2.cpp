@@ -10,17 +10,20 @@
 // MakeDIY MD-GATE-ZB1 gate controller: pulse (genOnOff on to endpoint 1, PRESS only), walk (endpoint 5, the
 //   same; z2m does not list it in the documented exposes), pulse_duration (genAnalogOutput presentValue on
 //   endpoint 4, 0..1000 ms, read back after a write in z2m), closed / open limit contacts (genBinaryInput
-//   presentValue on endpoints 2 / 3), gate_state in z2m's default one-sensor mode (closed / open from the closed
-//   contact). Configure: bind genBinaryInput on 2 / 3, disable the SDK's scheduled reports (max 65535; FAILURE
-//   tolerated: optional rows), read the contacts and the pulse duration.
+//   presentValue on endpoints 2 / 3), sensor_mode (one / two limit sensors: z2m keeps it as coordinator metadata and
+//   sends nothing — a state-only write since C10 phase B, read back through the kept state, default one) and
+//   gate_state from the contacts heard since the start or the last mode change (z2m's process-memory cache: the
+//   runtime store here), published with sensor_mode on every contact report. Configure: bind genBinaryInput on
+//   2 / 3, disable the SDK's scheduled reports (max 65535; FAILURE tolerated: optional rows), read the contacts and
+//   the pulse duration.
 // AirWick_nRF52840 (custom cluster airwickCtrl 0xFC00 on endpoint 10, no manufacturer code; the frames reach
 //   converters under the library's 0xFC00 label manuSpecificPhilips): spray (genOnOff on), mode (+ the fixed
 //   schedule_info text), battery_v (/ 1000) and battery (z2m's Li-ion curve, half-percent steps), spray duration,
 //   AUTO interval, seven program days (enabled, start / end as HH:MM, interval), timezone_hours (minutes / 60),
 //   spray_count, reset_counter, last_spray_reason, last / next spray time (UTC seconds since 2000 formatted
 //   "DD.MM.YYYY HH:MM" in the device's timezone), time_valid. forcePowerSource Battery.
-// Deferred: MD-GATE sensor_mode and two-sensor gate_state (z2m keeps the mode as coordinator device metadata and
-//   the contacts in process memory; the hub has neither for a converter), the pulse_duration read-back; AirWick
+// Deferred: MD-GATE gate_state "unknown" at a mode change (a write publishes only its own key: the next contact
+//   report publishes the new state), the pulse_duration read-back, the gets; AirWick
 //   clock sync (writing syncTime needs a wall clock: at configure, on start / announce, and when time_valid
 //   reports OFF), so last / next spray times use the device's clock as reported.
 // z2m-source: custom_devices_diy.ts #Ramses_esp32c6 #MD-GATE-ZB1 #AirWick_nRF52840
@@ -31,6 +34,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/state_only.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -58,24 +62,53 @@ constexpr TzConverter kTzWalk{ .key = "walk", .cluster = "genOnOff", .cluster_id
     .fn = tz_press, .user_config = nullptr, .endpoint = 5 };
 constexpr g::ZclWriteSpec kDurationSpec{"pulse_duration", 0x0055, 0x39, 0, nullptr, 0};
 constexpr TzConverter kTzDuration = g::zcl_write_tz("genAnalogOutput", 0x000D, &kDurationSpec, 4);
-// Contacts: closed on endpoint 2 (+ gate_state, one-sensor mode), open on endpoint 3; pulse_duration on endpoint 4.
-bool fz_gate(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+// sensor_mode: kept by the hub (state only), contacts heard so far forgotten (mdGateContacts.delete).
+constexpr const char* kSensorModes[] = { "one", "two" };
+enum : std::uint8_t { kGateClosed = 0, kGateOpen = 1 };   // scratch: 0 unknown, 1 inactive, 2 active
+bool tz_sensor_mode(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&,
+                    RuntimeContext& ctx, std::span<std::uint8_t>, std::size_t& n) {
+    if (v.type != ValueType::StringRef || !v.str || (std::strcmp(v.str, "one") != 0 && std::strcmp(v.str, "two") != 0))
+        return false;
+    if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kGateClosed] = st->scratch[kGateOpen] = 0;
+    return state_only(n);
+}
+constexpr TzConverter kTzSensorMode{ .key = "sensor_mode", .cluster = "genBinaryInput", .cluster_id = 0x000F,
+    .command_id = 0, .fn = tz_sensor_mode, .user_config = nullptr };
+// mdGateGateState.
+const char* gate_state(std::uint8_t closed, std::uint8_t open, bool two) {
+    if (!closed) return "unknown";
+    if (!two) return closed == 2 ? "closed" : "open";
+    if (!open) return "unknown";
+    if (closed == 2 && open == 2) return "sensor_error";
+    if (closed == 2) return "closed";
+    if (open == 2) return "open";
+    return "intermediate";
+}
+// Contacts: closed on endpoint 2, open on endpoint 3, each with sensor_mode and gate_state; pulse_duration on 4.
+bool fz_gate(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const Value* v = msg.payload.find("85");   // presentValue
-    if (!v) return false;
+    if (!v || (msg.src_endpoint != 2 && msg.src_endpoint != 3)) return false;
     bool on;
     if (v->type == ValueType::Bool) on = v->b;
     else if (v->type == ValueType::Uint && v->u <= 1) on = v->u == 1;
     else return false;
     Value b{}; b.type = ValueType::Bool; b.b = on;
-    if (msg.src_endpoint == 2) {
-        out.put("closed", b);
-        Value s{}; s.type = ValueType::StringRef; s.str = on ? "closed" : "open";
-        out.put("gate_state", s);
-        return true;
+    out.put(msg.src_endpoint == 2 ? "closed" : "open", b);
+    std::uint8_t contact[2] = { 0, 0 };
+    if (DeviceRuntimeState* st = ctx.device_state()) {
+        st->scratch[msg.src_endpoint == 2 ? kGateClosed : kGateOpen] = on ? 2 : 1;
+        contact[0] = st->scratch[kGateClosed];
+        contact[1] = st->scratch[kGateOpen];
+    } else {
+        contact[msg.src_endpoint == 2 ? 0 : 1] = on ? 2 : 1;
     }
-    if (msg.src_endpoint == 3) return out.put("open", b);
-    return false;
+    const bool two = ctx.state_index("sensor_mode", kSensorModes, 2) == 1;
+    Value m{}; m.type = ValueType::StringRef; m.str = kSensorModes[two ? 1 : 0];
+    out.put("sensor_mode", m);
+    Value g{}; g.type = ValueType::StringRef; g.str = gate_state(contact[0], contact[1], two);
+    out.put("gate_state", g);
+    return true;
 }
 constexpr FzConverter kFzGate{
     .family = FrameFamily::Zcl, .cluster = "genBinaryInput",
@@ -88,7 +121,7 @@ constexpr g::ZclAttrMap kDurationMap{ kDurationRows, 1 };
 constexpr FzConverter kFzDurationAny = g::zcl_attr_fz("genAnalogOutput", &kDurationMap);
 constexpr FzConverter kFzDuration = [] { FzConverter c = kFzDurationAny; c.endpoint = 4; return c; }();
 const FzConverter* const kFzGateList[] = { &kFzGate, &kFzDuration };
-const TzConverter* const kTzGateList[] = { &kTzPulse, &kTzWalk, &kTzDuration };
+const TzConverter* const kTzGateList[] = { &kTzPulse, &kTzWalk, &kTzDuration, &kTzSensorMode };
 constexpr const char* kPress[] = { "PRESS" };
 constexpr Expose kExpGate[] = {
     {"pulse", ExposeType::Enum, Access::Set, nullptr,
@@ -99,6 +132,9 @@ constexpr Expose kExpGate[] = {
     {"gate_state", ExposeType::Enum, Access::State, nullptr,
      "One sensor: open means not at the closed limit. Two sensors: intermediate means neither limit is active; "
      "sensor_error means both are active.", nullptr, 0},
+    {"sensor_mode", ExposeType::Enum, Access::StateSet, nullptr,
+     "Number of limit sensors. One uses only the closed limit; two uses both limits. Stored in the hub, default "
+     "one.", kSensorModes, 2, ExposeCategory::Config},
     {"closed", ExposeType::Binary, Access::State, nullptr,
      "closed limit contact (TX/RX board: GPIO0, dry contact to GND)", nullptr, 0},
     {"open", ExposeType::Binary, Access::State, nullptr,

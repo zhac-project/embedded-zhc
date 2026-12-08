@@ -53,17 +53,19 @@
 //   from the kept state, read at configure); the GP decodes 0x7016 although z2m's GP cluster lacks it (the kept-state
 //   writes need it).
 // Still deferred, with the reason:
-//   - records (consumption / electricity / 24 h / 30 / 180 days, temperature control history): multi-frame answers
-//     z2m publishes as JSON text far over the hub's 95-byte text (C10), asked for with an object (read_swvzf_records);
+//   - records (24 h / 30 days / 6 months, temperature control history): multi-frame answers z2m publishes as JSON
+//     past the hub's 1,023-byte text bound (C10 phase B sizes: 24 h = 24 records of about 100 bytes, 30 days 30, a
+//     temperature-control day 3 x 24 points; only 6 months of a one-channel valve would fit);
 //   - (W5-T2c) TP-WGZBA weekly schedule: TRV-ZBT's converters (Son_TRV_ZBT.cpp, the same 0x601D / 0x13 protocol);
 //     configure marks the 0x601D read whose answer asks for that group's schedule (tpWgzbaReadScheduleOnConfigure);
 //   - (W5-T2c) SWV-ZF2 water_flow_unit, manual defaults, seasonal adjustment, valve alarm settings, schedule status,
-//     rain delay and the irrigation plan report are ported below (flat keys, plans read only until C10 phase B); the unified-unit
+//     rain delay and the irrigation plan report are ported below (the report as flat keys; C10 phase B adds the plan
+//     write irrigation_plan_settings_<ep> as one object value, z2m's atomic composite); the unified-unit
 //     firmware gate is a kept water_flow_unit; no null is published (z2m's nulls on start / standby, plan removal);
 //     irrigation_schedule_status GET (no get access in the library);
 //   - (fix round 2) TP-WGZBA temporary mode (setTemporaryMode 0x11 and its answer) and remote temperature source
 //     (0x601E) are ported in Son_TRV_ZBT.cpp, sharing TRV-ZBT's state rules; a duration / temperature changed while
-//     the mode is disabled is refused (z2m keeps it in state only: C10 state-only write);
+//     the mode is disabled is a state-only write (C10 phase B), as z2m keeps it in its state;
 //   - SNZB-09P chime sound types (firmware-gated); BASIC-ZB1GSP's firmware-gated
 //     legacy onOff reporting and output-energy reads; SNZB-09P's battery = null when external power comes with a
 //     kept battery other than 100 (the library publishes no null);
@@ -81,6 +83,7 @@
 #include "definitions/sonoff/ewelink_cmd.hpp"
 #include "zhc/runtime/attr_store.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/json_text.hpp"
 
 namespace zhc::devices::sonoff {
 // TP-WGZBA temporary mode and remote temperature source: shared with TRV-ZBT's resolution (Son_TRV_ZBT.cpp).
@@ -1328,9 +1331,9 @@ bool tz_rain_delay(std::string_view, const Value& v, const TzConverter&, const P
 constexpr TzConverter kTzRainDelay = ew_cmd_tz("rain_delay", tz_rain_delay, 0x08);
 // ── SWV-ZF2 irrigation plans (W5-T2c). z2m sets a plan with an object (irrigation_plan_settings_<ep>, command 0x06)
 // and publishes the device's plan report (command 0x09) as irrigation_plan_report_<ep>; both are composites with the
-// same fields. The report is published flat, irrigation_plan_<field>_<ep>, state only: the plan write needs one
-// object value (z2m's atomic composite), which the hub's set takes from task C10 phase B (fix round 1, ruling I1:
-// never send a plan the user did not fully specify). Remove is one complete command, as in z2m.
+// same fields. The report is published flat, irrigation_plan_<field>_<ep>, state only; the plan is written as ONE
+// object value (z2m's atomic composite, C10 phase B; ruling I1: never send a plan the user did not fully specify).
+// Remove is one complete command, as in z2m.
 constexpr const char* kLoopModes[] = { "odd_days", "even_days", "day_interval", "weekdays" };
 // The plan keys with their outlet suffix, published as they are (listed in kSkipValve): 21 suffixed keys of ~33
 // bytes would not fit the dispatch's 512-byte suffix arena.
@@ -1407,6 +1410,113 @@ SWV_CMD_FZ(kFzPlanRemoved, fz_plan_removed, 0x0A, ServerToClient)
 SWV_CMD_FZ(kFzPlanRemovedC, fz_plan_removed, 0x0A, ClientToServer)
 #undef SWV_CMD_FZ
 constexpr TzConverter kTzPlanRemove = ew_cmd_tz("irrigation_plan_remove", tz_plan_remove, 0x07);
+// irrigationPlanSettings (0x06, default response on): irrigation_plan_settings_<ep> = the whole plan as one object.
+// z2m's validation: integers in their range (the default when absent or null; numeric text taken as Number()
+// does), enable_date YYYY-MM-DD, start_time HH:mm and create_datetime ISO 8601 with an offset are required; an
+// unknown loop type or irrigation mode falls back to odd_days / duration; anything else invalid refuses the plan.
+bool plan_int(JsonSpan o, const char* key, long def, long lo, long hi, long& out) {
+    JsonSpan v;
+    if (!json_member(o, key, v) || json_is_null(v)) { out = def; return true; }
+    double d = 0;
+    char b[24];
+    if (!json_number(v, d)) {
+        char* end = nullptr;
+        if (!json_string(v, b, sizeof b) || !*b || ((d = std::strtod(b, &end)), *end)) return false;
+    }
+    if (d != std::floor(d) || d < double(lo) || d > double(hi)) return false;
+    out = long(d);
+    return true;
+}
+bool plan_text(JsonSpan o, const char* key, char* b, std::size_t cap) {
+    JsonSpan v;
+    return json_member(o, key, v) && json_string(v, b, cap);
+}
+bool truthy(JsonSpan v) {   // JavaScript truthiness of a JSON value
+    double d = 0;
+    switch (v.kind()) {
+        case 't': case '{': case '[': return true;
+        case 'f': case 'n': case '\0': return false;
+        case '"': return v.n > 2;
+        default: return json_number(v, d) && d != 0;
+    }
+}
+bool digits(const char* s, int n) {
+    for (int i = 0; i < n; ++i) if (!std::isdigit(static_cast<unsigned char>(s[i]))) return false;
+    return true;
+}
+bool tz_plan_settings(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&,
+                      RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    JsonSpan o;
+    if ((ctx.tz_endpoint != 1 && ctx.tz_endpoint != 2) || v.type != ValueType::StringRef ||
+        !json_parse(v.str, kTextMax + 1, o) || o.kind() != '{') return false;
+    std::uint8_t p[28] = {};
+    long index = 0, interval = 1, total = 0, duration = 0, gap = 0, amount = 0, fail_safe = 0;
+    if (!plan_int(o, "plan_index", 0, 0, 5, index)) return false;
+    p[0] = std::uint8_t(index);
+    JsonSpan f;
+    p[1] = json_member(o, "enable_state", f) && truthy(f) ? 1 : 0;
+    char b[40];
+    int loop = 0;
+    if (plan_text(o, "loop_type_mode", b, sizeof b)) loop = std::max(0, list_index(b, kLoopModes, 4));
+    std::uint8_t loop_value = 0;
+    if (loop == 2) {
+        if (!plan_int(o, "loop_type_interval_days", 1, 1, 30, interval)) return false;
+        loop_value = std::uint8_t(interval);
+    } else if (loop == 3 && json_member(o, "loop_type_week_days", f) && f.kind() == '{') {
+        static constexpr const char* kDays[] = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday",
+                                                 "saturday" };
+        for (int d = 0; d < 7; ++d) {
+            JsonSpan day;
+            bool on = false;
+            if (json_member(f, kDays[d], day) && json_bool(day, on) && on) loop_value |= std::uint8_t(1u << d);
+        }
+    }
+    p[2] = std::uint8_t(loop);
+    p[3] = loop_value;
+    // Enable date: the local day's start as device seconds since 2000 (z2m takes the date as UTC midnight).
+    if (!plan_text(o, "enable_date", b, sizeof b) || std::strlen(b) != 10 || b[4] != '-' || b[7] != '-' ||
+        !digits(b, 4) || !digits(b + 5, 2) || !digits(b + 8, 2)) return false;
+    const int y = std::atoi(b), mo = std::atoi(b + 5), d = std::atoi(b + 8);
+    if (mo < 1 || mo > 12 || d < 1) return false;
+    const std::int64_t days = days_from_civil(y, unsigned(mo), unsigned(d));
+    int cy; unsigned cm, cd;
+    civil_from_days(days, cy, cm, cd);
+    const std::int64_t enable = days * 86400 - kUnix2000;
+    if (cy != y || int(cm) != mo || int(cd) != d || enable < 0 || enable > 0xFFFFFFFFll) return false;
+    for (int i = 0; i < 4; ++i) p[4 + i] = std::uint8_t(enable >> (24 - 8 * i));
+    int mode = 0;
+    if (plan_text(o, "irrigation_mode", b, sizeof b)) mode = std::max(0, list_index(b, kIrrigationModes, 3));
+    p[8] = std::uint8_t(mode);
+    if (!plan_text(o, "start_time", b, sizeof b) || std::strlen(b) != 5 || b[2] != ':' || !digits(b, 2) ||
+        !digits(b + 3, 2)) return false;
+    const int hh = std::atoi(b), mm = std::atoi(b + 3);
+    if (hh > 23 || mm > 59) return false;
+    const std::uint32_t start = std::uint32_t(hh * 3600 + mm * 60);
+    for (int i = 0; i < 4; ++i) p[9 + i] = std::uint8_t(start >> (24 - 8 * i));
+    if (!plan_int(o, "irrigation_total_duration", 10, 0, 719, total) ||
+        !plan_int(o, "irrigation_duration", 2, 1, 60, duration) || !plan_int(o, "interval_duration", 3, 1, 60, gap) ||
+        !plan_int(o, "irrigation_amount", 30, 1, 10000, amount) || !plan_int(o, "fail_safe", 10, 0, 719, fail_safe))
+        return false;
+    const auto put16 = [&](std::size_t at, long x) { p[at] = std::uint8_t(x >> 8); p[at + 1] = std::uint8_t(x); };
+    put16(13, total);
+    put16(15, duration);
+    put16(17, gap);
+    // The amount unit: the object's, else the unified water_flow_unit, else liter; imperial only on unified firmware.
+    const bool unified = kept_flow_unit(ctx) >= 0;
+    int unit = 0;
+    if (!json_member(o, "irrigation_amount_unit", f)) unit = unified ? kept_flow_unit(ctx) : 0;
+    else if (!json_is_null(f) && (!json_string(f, b, sizeof b) || (unit = flow_unit_of(b)) < 0)) return false;
+    if (unit == 2 && !unified) return false;
+    p[19] = amount_unit_code(unit);
+    put16(20, amount);
+    put16(22, fail_safe);
+    std::int64_t created = 0;
+    if (!plan_text(o, "create_datetime", b, sizeof b) || !parse_iso_utc(b, created) || created > 0xFFFFFFFFll)
+        return false;
+    for (int i = 0; i < 4; ++i) p[24 + i] = std::uint8_t(created >> (24 - 8 * i));
+    return s::ewelink_cmd_frame(out, n, 0x06, p, sizeof p, true);
+}
+constexpr TzConverter kTzPlanSettings = ew_cmd_tz("irrigation_plan_settings", tz_plan_settings, 0x06);
 // swvznGenTimeCompatResponse: the valve's genTime read is answered with time, timeZone, localTime, dstStart, dstEnd
 // and dstShift whatever it asked for, in that order, with its TSN (readResponse: server to client, default
 // response off).
@@ -1441,7 +1551,7 @@ const TzConverter* const kTzValveList[] = { &g::kTzOnOff, &kTzValveLock, &kTzVal
     &kTzValveSettings[7], &kTzValveSettings[8], &kTzValveSettings[9], &kTzValveSettings[10], &kTzValveSettings[11],
     &kTzValveSettings[12], &kTzValveSettings[13], &kTzValveSettings[14], &kTzValveSettings[15], &kTzValveSettings[16],
     &kTzValveSettings[17], &kTzValveSettings[18], &kTzValveSettings[19], &kTzValveSettings[20],
-    &kTzValveSettings[21], &kTzRainDelay, &kTzPlanRemove };
+    &kTzValveSettings[21], &kTzRainDelay, &kTzPlanRemove, &kTzPlanSettings };
 constexpr const char* kAbnormalValues[] = {
     "normal",
     "water_shortage_channel_1",
@@ -1494,8 +1604,9 @@ constexpr const char* kAbnormalValues[] = {
     {"schedule_actual_amount_" ep, ExposeType::Numeric, Access::State, nullptr, "Actual irrigation amount", nullptr, 0}, \
     {"actual_irrigation_amount_" ep, ExposeType::Numeric, Access::State, "L", \
      "Water volume reported for the current irrigation session; resets at session start", nullptr, 0}
-// irrigation_plan_report_<ep> as flat state-only keys per outlet (the settings object waits for C10 phase B), plus
-// irrigation_plan_remove_<ep> (z2m's {plan_index}) and irrigation_plan_removed_report_<ep>.
+// irrigation_plan_report_<ep> as flat state-only keys per outlet, irrigation_plan_settings_<ep> (one object, set
+// only: the plan comes back as the report), irrigation_plan_remove_<ep> (z2m's {plan_index}) and
+// irrigation_plan_removed_report_<ep>.
 #define PLAN_DAY(k, ep) {"irrigation_plan_" k "_" ep, ExposeType::Binary, Access::State, nullptr, \
     "Only effective when loop_type_mode is weekdays", nullptr, 0}
 #define PLAN_NUM(k, ep, unit, lo, hi, d) {"irrigation_plan_" k "_" ep, ExposeType::Numeric, Access::State, unit, d, \
@@ -1520,6 +1631,12 @@ constexpr const char* kAbnormalValues[] = {
     PLAN_NUM("fail_safe", ep, "min", 0, 719, "Fail-safe timeout"), \
     {"irrigation_plan_create_datetime_" ep, ExposeType::String, Access::State, nullptr, \
      "Create datetime in ISO format with timezone (e.g. YYYY-MM-DDTHH:mm:ss+08:00)", nullptr, 0}, \
+    {"irrigation_plan_settings_" ep, ExposeType::String, Access::Set, nullptr, \
+     "Set irrigation plan: one object {plan_index 0-5, enable_state, loop_type_mode (odd_days / even_days / " \
+     "day_interval / weekdays), loop_type_interval_days 1-30, loop_type_week_days {sunday..saturday}, enable_date " \
+     "YYYY-MM-DD, start_time HH:mm, irrigation_mode (duration / capacity / duration_with_interval), " \
+     "irrigation_total_duration 0-719, irrigation_duration 1-60, interval_duration 1-60, irrigation_amount_unit, " \
+     "irrigation_amount 1-10000, fail_safe 0-719, create_datetime ISO 8601 with offset}", nullptr, 0}, \
     {"irrigation_plan_remove_" ep, ExposeType::Numeric, Access::Set, nullptr, \
      "The index of the irrigation plan to remove", nullptr, 0, ExposeCategory::State, 0, 5, 0}, \
     {"irrigation_plan_removed_report_" ep, ExposeType::Numeric, Access::State, nullptr, \
