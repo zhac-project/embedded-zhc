@@ -143,6 +143,11 @@ DispatchResult decode_value(const PreparedDefinition& def, std::uint8_t dp,
     return dispatch_dp(def, std::span<const TuyaDpRecord>(recs, 1));
 }
 
+DispatchResult decode_enum_wire(const PreparedDefinition& def, std::uint8_t dp, std::uint8_t v) {
+    const std::uint8_t b[] = { v };
+    const TuyaDpRecord recs[] = { { dp, 0x04, std::span<const std::uint8_t>(b, 1) } };
+    return dispatch_dp(def, std::span<const TuyaDpRecord>(recs, 1));
+}
 DispatchResult decode_bool(const PreparedDefinition& def, std::uint8_t dp,
                            std::uint8_t on) {
     const std::uint8_t b[] = { on };
@@ -213,8 +218,14 @@ void test_r7049_smoke() {
                        "check_success") == 0);
 
     // DP20 alarm: z2m maps {0:true, 1:false} (inverted-enum lookup).
-    assert(std::strcmp(decode_enum(d, 20, 0, "alarm"), "true") == 0);
-    assert(std::strcmp(decode_enum(d, 20, 1, "alarm"), "false") == 0);
+    // W6-T7a: a Binary expose publishes Bool.
+    {
+        const DispatchResult r0 = decode_enum_wire(d, 20, 0), r1 = decode_enum_wire(d, 20, 1);
+        const Value* a0 = r0.merged.find("alarm");
+        const Value* a1 = r1.merged.find("alarm");
+        assert(a0 && a0->type == ValueType::Bool && a0->b);
+        assert(a1 && a1->type == ValueType::Bool && !a1->b);
+    }
 }
 
 // ── R7060 — irrigation: Tuya-DP (woox_R7060) ──────────────────────────
@@ -274,8 +285,14 @@ void test_r7067_thermostat() {
     assert(ecv && std::fabs(as_num(ecv) - 17.0) < 0.01);
 
     // DP30 child_lock enum {0:UNLOCK,1:LOCK}.
-    assert(std::strcmp(decode_enum(d, 30, 1, "child_lock"), "LOCK") == 0);
-    assert(std::strcmp(decode_enum(d, 30, 0, "child_lock"), "UNLOCK") == 0);
+    // W6-T7a: a Binary expose publishes Bool (raw 1 = LOCK = true).
+    {
+        const DispatchResult r1 = decode_enum_wire(d, 30, 1), r0 = decode_enum_wire(d, 30, 0);
+        const Value* c1 = r1.merged.find("child_lock");
+        const Value* c0 = r0.merged.find("child_lock");
+        assert(c1 && c1->type == ValueType::Bool && c1->b);
+        assert(c0 && c0->type == ValueType::Bool && !c0->b);
+    }
 }
 
 }  // namespace

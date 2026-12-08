@@ -15,17 +15,17 @@
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaEnumEntry kSt[]={{0,"OPEN"},{1,"STOP"},{2,"CLOSE"},{3,"CONTINUE"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kOnOffOn0[]={{0,"ON"},{1,"OFF"}};
+constexpr ::zhc::tuya::TuyaEnumEntry kOnOffOn0[]={{0,"ON"}};   // W6-T7a: Binary → Bool (raw 0 = ON = true)
 constexpr ::zhc::tuya::TuyaEnumEntry kDir[]={{0,"normal"},{1,"reversed"}};
 constexpr ::zhc::tuya::TuyaEnumEntry kSwitchType[]={{0,"momentary"},{1,"toggle"}};
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,4),
     ::zhc::tuya::dp::numeric(2,"position",1),
-    ::zhc::tuya::dp::enum_lookup(3,"calibration",kOnOffOn0,2),
+    {3,"calibration",::zhc::TuyaDpType::Enum,1,kOnOffOn0,1,::zhc::tuya::kTuyaDpFlagEnumBool},
     ::zhc::tuya::dp::enum_lookup(8,"motor_direction",kDir,2),
     ::zhc::tuya::dp::numeric(10,"calibration_time",10),
     ::zhc::tuya::dp::enum_lookup(12,"switch_type",kSwitchType,2),
-    ::zhc::tuya::dp::enum_lookup(14,"backlight_mode",kOnOffOn0,2)};
+    {14,"backlight_mode",::zhc::TuyaDpType::Enum,1,kOnOffOn0,1,::zhc::tuya::kTuyaDpFlagEnumBool}};
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,sizeof(e)/sizeof(e[0])}; };
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kM[]={"TS130F"};

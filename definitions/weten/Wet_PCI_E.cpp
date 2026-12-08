@@ -28,8 +28,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PCI_E_restart_mode_dp101[] = {
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PCI_E_rf_remote_control_dp102[] = {
-    { 0, "ON" },
-    { 1, "OFF" },
+    { 0, "ON" },   // W6-T7a: Binary → Bool (raw 0 = ON = true; 1 = OFF)
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PCI_E_power_on_behavior_dp105[] = {
@@ -40,7 +39,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PCI_E_power_on_behavior_dp105[] = {
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_PCI_E[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 101, "restart_mode", ::zhc::TuyaDpType::Enum, 1, kEnum_PCI_E_restart_mode_dp101, sizeof(kEnum_PCI_E_restart_mode_dp101)/sizeof(kEnum_PCI_E_restart_mode_dp101[0]) },
-    { 102, "rf_remote_control", ::zhc::TuyaDpType::Enum, 1, kEnum_PCI_E_rf_remote_control_dp102, sizeof(kEnum_PCI_E_rf_remote_control_dp102)/sizeof(kEnum_PCI_E_rf_remote_control_dp102[0]) },
+    { 102, "rf_remote_control", ::zhc::TuyaDpType::Enum, 1, kEnum_PCI_E_rf_remote_control_dp102, sizeof(kEnum_PCI_E_rf_remote_control_dp102)/sizeof(kEnum_PCI_E_rf_remote_control_dp102[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 103, "rf_pairing", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 104, "buzzer_feedback", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 105, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum_PCI_E_power_on_behavior_dp105, sizeof(kEnum_PCI_E_power_on_behavior_dp105)/sizeof(kEnum_PCI_E_power_on_behavior_dp105[0]) },

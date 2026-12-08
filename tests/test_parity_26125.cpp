@@ -802,11 +802,14 @@ void wave4_tuya() {
         const PreparedDefinition& d = def_for("TS130F", "_TZE20C_xbexmf8h");
         RuntimeContext ctx{}; FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
         check(dp_enum(d, 8, 1, ctx, out) && str_is(out, "motor_direction", "reversed"), "xbexmf8h DP8 -> reversed");
-        check(dp_enum(d, 3, 0, ctx, out) && str_is(out, "calibration", "ON"), "xbexmf8h DP3 0 -> ON");
+        check(dp_enum(d, 3, 0, ctx, out) && bool_is(out, "calibration", true), "xbexmf8h DP3 0 -> true (Binary: Bool, W6-T7a)");
         check(dp_num(d, 10, 123, ctx, out) && approx(float_of(out, "calibration_time"), 12.3f), "DP10 /10");
-        check(dp_enum(d, 14, 1, ctx, out) && str_is(out, "backlight_mode", "OFF"), "DP14 1 -> OFF");
-        const Encoded e = encode(d, "calibration", str("OFF"));
-        check(e.ok && e.frame[5] == 3 && tz_value(e) == 1, "calibration OFF -> DP3 1");
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o2{};
+        check(dp_enum(d, 14, 1, ctx, o2) && bool_is(o2, "backlight_mode", false), "DP14 1 -> false");
+        const Encoded e = encode(d, "calibration", boolean(false));
+        check(e.ok && e.frame[5] == 3 && tz_value(e) == 1, "calibration false -> DP3 1");
+        const Encoded e1 = encode(d, "calibration", boolean(true));
+        check(e1.ok && e1.frame[5] == 3 && e1.frame[6] == 0x04 && tz_value(e1) == 0, "calibration true -> DP3 enum 0");
     }
     for (const char* m : {"_TZE204_6a4vxfnv", "_TZE204_0hhou4yj"})
         resolves(registries(), {"TS0601", m, "TS0601_floor_thermostat_006"});

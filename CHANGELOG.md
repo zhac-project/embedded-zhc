@@ -50,6 +50,11 @@ across the ZHAC platform.
   Sinope SW2500ZB (up / down × single / double / hold), Tuya TLSR82xx 2-button (`on_1` …), Tuya ZG-101K (single /
   double / hold / rotate + dimming commands, plus `operation_mode`) and Zemismart ZM-RM02 (`button_<n>_<single|double|
   hold>`, battery). The remotes lose their meaningless `state` switch; binds are z2m's.
+- **On / off settings and states shown as switches now publish true / false** (W6-T7a, house rule for Binary
+  exposes): Ecobuy Well ME173 `window_open`, TS130F `_TZE20C_xbexmf8h` `calibration` / `backlight_mode`, Weten PCI E
+  `rf_remote_control`, Woox R7067 `child_lock` / `window_detection` and R7049 `alarm` published words ("ON", "LOCK",
+  "OPEN", "true") that switch cards and rules read wrongly; their writes from a switch (true / false) work now. Rules
+  comparing these keys to the words need `1` / `0`.
 - **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
   (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
   and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads

@@ -50,12 +50,11 @@ constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode_R7067[] = {
     { 2, "auto" },   // value 2 == away_mode ON; system_mode stays "auto"
     { 3, "off" },
 };
+// W6-T7a: Binary → Bool (kTuyaDpFlagEnumBool: the table lists the raw value that is true).
 constexpr ::zhc::tuya::TuyaEnumEntry kChildLock_R7067[] = {
-    { 0, "UNLOCK" },
     { 1, "LOCK" },
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kWindowStatus_R7067[] = {
-    { 0, "CLOSED" },
     { 1, "OPEN" },
 };
 
@@ -66,7 +65,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kDps_R7067[] = {
     {  16, "current_heating_setpoint",       ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // /2
     {  24, "local_temperature",              ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },    // /10
     {  30, "child_lock",                     ::zhc::TuyaDpType::Enum,    1, kChildLock_R7067,
-        sizeof(kChildLock_R7067)/sizeof(kChildLock_R7067[0]), 0 },
+        sizeof(kChildLock_R7067)/sizeof(kChildLock_R7067[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
     {  34, "battery",                        ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "comfort_temperature",            ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // /2
     { 102, "eco_temperature",                ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // /2
@@ -74,7 +73,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kDps_R7067[] = {
     { 105, "current_heating_setpoint",       ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // auto-mode /2
     { 106, "boost_heating",                  ::zhc::TuyaDpType::Bool,    1, nullptr, 0, 0 },
     { 107, "window_detection",               ::zhc::TuyaDpType::Enum,    1, kWindowStatus_R7067,
-        sizeof(kWindowStatus_R7067)/sizeof(kWindowStatus_R7067[0]), 0 },
+        sizeof(kWindowStatus_R7067)/sizeof(kWindowStatus_R7067[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 116, "window_detection_temperature",   ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // /2
     { 117, "window_detection_time",          ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 118, "boost_heating_countdown",        ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

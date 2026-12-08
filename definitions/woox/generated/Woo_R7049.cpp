@@ -44,9 +44,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTestAlarmResult_R7049[] = {
 // (value 1). The shadow tier coerces these to bool via the StringRef
 // emit path; on the tz side z2m does `value ? 0 : 1` which we mirror
 // with the lookup by label.
+// W6-T7a: Binary → Bool (kTuyaDpFlagEnumBool: raw 0 is true, z2m {0: true, 1: false}).
 constexpr ::zhc::tuya::TuyaEnumEntry kAlarm_R7049[] = {
     { 0, "true" },
-    { 1, "false" },
 };
 
 // --- DP map ----------------------------------------------------------------
@@ -61,7 +61,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kDps_R7049[] = {
         kBatteryLevel_R7049, sizeof(kBatteryLevel_R7049)/sizeof(kBatteryLevel_R7049[0]), 0 },
     { 16, "silence_siren",     ::zhc::TuyaDpType::Bool,    1, nullptr, 0, 0 },
     { 20, "alarm",             ::zhc::TuyaDpType::Enum,    1,
-        kAlarm_R7049, sizeof(kAlarm_R7049)/sizeof(kAlarm_R7049[0]), 0 },
+        kAlarm_R7049, sizeof(kAlarm_R7049)/sizeof(kAlarm_R7049[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kDpMap_R7049{
     kDps_R7049, sizeof(kDps_R7049)/sizeof(kDps_R7049[0])

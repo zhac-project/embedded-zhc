@@ -1391,6 +1391,15 @@ bool encode_numeric(const TuyaDpMapEntry& e, const Value& in,
 
 bool encode_enum(const TuyaDpMapEntry& e, const Value& in,
                   std::uint8_t out_val[1]) {
+    // kTuyaDpFlagEnumBool (W6-T7a): a Binary expose writes Bool; the table lists the true raw value of a 0 / 1
+    // enum, false is the other one. ponytail: 0 / 1 enums only — a wider enum needs the false value in the entry.
+    if (in.type == ValueType::Bool && (e.flags & kTuyaDpFlagEnumBool)) {
+        if (!e.enum_table || e.enum_count != 1 || e.enum_table[0].value > 1) return false;
+        const bool b = (e.flags & kTuyaDpFlagInvertBool) ? !in.b : in.b;
+        const std::uint8_t on = static_cast<std::uint8_t>(e.enum_table[0].value);
+        out_val[0] = b ? on : static_cast<std::uint8_t>(1 - on);
+        return true;
+    }
     if (in.type == ValueType::Uint) {
         out_val[0] = static_cast<std::uint8_t>(in.u);
         return true;

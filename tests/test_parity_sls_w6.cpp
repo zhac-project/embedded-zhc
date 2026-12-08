@@ -3852,6 +3852,92 @@ void w6_t6b_awox_eglo() {
           "w6_t6b awox: EBF_RGB_Zm binds genOnOff only (z2m dump), light exposes kept");
 }
 
+// W6-T7a class audit (ruling W6-T4b N-1): a Binary expose is published as Bool. Table-driven decoders of a
+// registered definition must not map a Binary-exposed key to words: ZCL attribute rows with a lookup and no
+// kZclAttrFlagBool, Tuya datapoints of type Enum.
+void w6_t7a_binary_audit() {
+    int bad = 0;
+    for (const PreparedDefinition* d : registries()) {
+        if (!d) continue;
+        auto binary = [&](const char* key, std::uint8_t ep_hint) {
+            (void)ep_hint;
+            for (std::size_t i = 0; key && i < d->exposes_count; ++i)
+                if (d->exposes[i].name && d->exposes[i].type == ExposeType::Binary && std::strcmp(d->exposes[i].name, key) == 0)
+                    return true;
+            return false;
+        };
+        for (std::uint8_t c = 0; c < d->from_zigbee_count; ++c) {
+            const FzConverter* f = d->from_zigbee[c];
+            if (!f || !f->user_config) continue;
+            if (f->family == FrameFamily::Zcl && f->fn.zcl_fn == &generic::fz_zcl_attr_map) {
+                const auto* map = static_cast<const generic::ZclAttrMap*>(f->user_config);
+                for (std::uint8_t r = 0; r < map->count; ++r) {
+                    const auto& row = map->rows[r];
+                    if (row.lookup && row.lookup_count && !(row.flags & generic::kZclAttrFlagBool) && binary(row.key, 0)) {
+                        std::printf("  binary-string: %s %s (attr 0x%04X lookup)\n", d->model, row.key, row.attr_id);
+                        ++bad;
+                    }
+                }
+            } else if (f->family == FrameFamily::TuyaDp && f->fn.tuya_fn == &tuya::fz_tuya_datapoints) {
+                const auto* map = static_cast<const tuya::TuyaDatapointMap*>(f->user_config);
+                for (std::uint8_t j = 0; j < map->count; ++j) {
+                    const auto& e = map->entries[j];
+                    if (e.type == TuyaDpType::Enum && e.enum_table && !(e.flags & tuya::kTuyaDpFlagEnumBool) && binary(e.out_key, 0)) {
+                        std::printf("  binary-string: %s %s (dp %u enum)\n", d->model, e.out_key, unsigned(e.dp_id));
+                        ++bad;
+                    }
+                }
+            }
+        }
+    }
+    // The 7 whose z2m expose is binary publish Bool now (below). The rest are keys z2m exposes as an enum (or a
+    // per-manufacturer Tuya definition the oracle cannot name) that a generated definition declared Binary: the
+    // words are right, the expose type is not — listed in w6_t7a-report.md for a follow-up; the count must not grow.
+    char what[128];
+    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 348)", bad);
+    check(bad <= 348, what);
+    // Tuya datapoint, raw value, expected Bool; then a write of true → the raw enum value (z2m's binary lookups).
+    struct Row { const char* zm; const char* manu; std::uint8_t dp; const char* key; std::uint8_t raw; bool want; bool settable; };
+    const Row rows[] = {
+        {"TS0601", "_TZE200_nhxzhga5", 15, "window_open", 0, true, false},        // ME173 OPEN = 0
+        {"TS130F", "_TZE20C_xbexmf8h", 3, "calibration", 0, true, true},          // ON = 0
+        {"TS130F", "_TZE20C_xbexmf8h", 14, "backlight_mode", 1, false, true},     // OFF = 1
+        {"TS0601", "_TZE284_6fk3gewc", 102, "rf_remote_control", 0, true, true},  // PCI E ON = 0
+    };
+    for (const Row& r : rows) {
+        const PreparedDefinition* d = resolve(r.zm, r.manu);
+        std::snprintf(what, sizeof what, "w6_t7a: %s dp %u %u -> %s %s (Bool)", r.manu, unsigned(r.dp), unsigned(r.raw), r.key,
+                      r.want ? "true" : "false");
+        if (!d) { check(false, what); continue; }
+        const DispatchResult res = tuya_dp(*d, r.dp, 0x04, {r.raw});
+        const Value* v = res.merged.find(r.key);
+        check(v && v->type == ValueType::Bool && v->b == r.want, what);
+        if (!r.settable) continue;
+        RuntimeContext& c = test_ctx();
+        const Encoded e = encode(*d, r.key, r.want ? yes() : no(), c);
+        std::snprintf(what, sizeof what, "w6_t7a: %s write %s %s -> dp %u enum %u", r.manu, r.key, r.want ? "true" : "false",
+                      unsigned(r.dp), unsigned(r.raw));
+        check(e.r.ok && e.bytes.size() == 10 && e.bytes[5] == r.dp && e.bytes[6] == 0x04 && e.bytes[9] == r.raw, what);
+    }
+    // Woox R7067 / R7049 (registered by model).
+    struct W { const char* model; std::uint8_t dp; const char* key; std::uint8_t raw; bool want; bool settable; };
+    const W ws[] = {{"R7067", 30, "child_lock", 1, true, true}, {"R7067", 107, "window_detection", 1, true, false},
+                    {"R7049", 20, "alarm", 0, true, true}, {"R7049", 20, "alarm", 1, false, true}};
+    for (const W& w : ws) {
+        const PreparedDefinition* d = named(w.model);
+        std::snprintf(what, sizeof what, "w6_t7a: %s dp %u %u -> %s (Bool)", w.model, unsigned(w.dp), unsigned(w.raw), w.key);
+        if (!d) { check(false, what); continue; }
+        const DispatchResult res = tuya_dp(*d, w.dp, 0x04, {w.raw});
+        const Value* v = res.merged.find(w.key);
+        check(v && v->type == ValueType::Bool && v->b == w.want, what);
+        if (!w.settable) continue;
+        RuntimeContext& c = test_ctx();
+        const Encoded e = encode(*d, w.key, w.want ? yes() : no(), c);
+        std::snprintf(what, sizeof what, "w6_t7a: %s write %s -> dp %u enum %u", w.model, w.key, unsigned(w.dp), unsigned(w.raw));
+        check(e.r.ok && e.bytes.size() == 10 && e.bytes[5] == w.dp && e.bytes[9] == w.raw, what);
+    }
+}
+
 // ══ W6-T7a — command actions (remotes) ═════════════════════════════
 // Rows from z2m v26.139.0 itself (zhac-tools parity/sls_2026_12_07/w6t7a/gen.js): the model's `action` values, the
 // word z2m's fromZigbee publishes for each real command frame (herdsman parses the bytes), the configure binds
@@ -4058,6 +4144,7 @@ int main() {
     w6_t6b_awox_eglo();
     w6_t6b_lixee();
     w6_t7a_actions();
+    w6_t7a_binary_audit();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

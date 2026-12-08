@@ -1190,7 +1190,8 @@ void w2_d1_me173() {
     check(approx(float_of(dp_num(d, 47, 253), "local_temperature_calibration"), -3.0f), "ME173 DP47 253 (int8) -> local_temperature_calibration -3");
     check(approx(float_of(dp_num(d, 47, -3), "local_temperature_calibration"), -3.0f), "ME173 DP47 0xFFFFFFFD (int32) -> local_temperature_calibration -3");
     check(str_is(dp_bool(d, 7, true), "child_lock", "LOCK"), "ME173 DP7 true -> child_lock LOCK (lockUnlock)");
-    check(str_is(dp_enum(d, 15, 0), "window_open", "OPEN"), "ME173 DP15 0 -> window_open OPEN");
+    check(bool_is(dp_enum(d, 15, 0), "window_open", true) && bool_is(dp_enum(d, 15, 1), "window_open", false),
+          "ME173 DP15 0 -> window_open true (Binary: Bool, W6-T7a)");
     check(is_dp(encode(d, "system_mode", str("heat")), 2, 0x04, 1), "ME173 system_mode heat -> DP2 enum 1 (toMap)");
     check(is_dp(encode(d, "preset", str("boost")), 2, 0x04, 5), "ME173 preset boost -> DP2 enum 5 (toMap)");
     Value cal{}; cal.type = ValueType::Int; cal.i = -3;

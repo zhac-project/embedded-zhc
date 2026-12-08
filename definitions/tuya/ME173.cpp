@@ -40,7 +40,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kMe173SystemMode[] = {
     {0, "auto"}, {1, "heat"}, {2, "off"}, {3, "heat"}, {4, "heat"}, {5, "heat"},
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kMe173RunningState[] = { {0, "heat"}, {1, "idle"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMe173WindowOpen[]   = { {0, "OPEN"}, {1, "CLOSE"} };
+constexpr ::zhc::tuya::TuyaEnumEntry kMe173WindowOpen[]   = { {0, "OPEN"} };   // W6-T7a: Binary → Bool (raw 0 = OPEN = true)
 constexpr ::zhc::tuya::TuyaEnumEntry kMe173Display[]      = { {0, "left"}, {1, "right"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kMe173OnOff[]        = { {0, "OFF"}, {1, "ON"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kMe173Lock[]         = { {0, "UNLOCK"}, {1, "LOCK"} };
@@ -57,7 +57,7 @@ struct cfg_me173 {
         ::zhc::tuya::dp::numeric(6, "battery", 1),
         { 7,  "child_lock",       ::zhc::TuyaDpType::Bool, 1, kMe173Lock,  2, kMe173BoolEnum },
         { 14, "window_detection", ::zhc::TuyaDpType::Bool, 1, kMe173OnOff, 2, kMe173BoolEnum },
-        ::zhc::tuya::dp::enum_lookup(15, "window_open", kMe173WindowOpen, 2),
+        { 15, "window_open", ::zhc::TuyaDpType::Enum, 1, kMe173WindowOpen, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
         ::zhc::tuya::dp::numeric(35, "error", 1),
         { 36, "frost_protection", ::zhc::TuyaDpType::Bool, 1, kMe173OnOff, 2, kMe173BoolEnum },
         { 39, "scale_protection", ::zhc::TuyaDpType::Bool, 1, kMe173OnOff, 2, kMe173BoolEnum },

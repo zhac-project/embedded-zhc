@@ -148,10 +148,18 @@ static void test_restart_mode_full_enum() {
 static void test_other_enums_unchanged() {
     const auto& d = resolve("_TZE284_6fk3gewc");
 
-    const char* rf0 = decode_enum(d, 102, 0, "rf_remote_control");
-    assert(rf0 && std::strcmp(rf0, "ON") == 0);
-    const char* rf1 = decode_enum(d, 102, 1, "rf_remote_control");
-    assert(rf1 && std::strcmp(rf1, "OFF") == 0);
+    // W6-T7a: a Binary expose publishes Bool (raw 0 = ON = true).
+    {
+        const std::uint8_t b0[] = { 0 }, b1[] = { 1 };
+        const TuyaDpRecord r0[] = { { 102, 0x04, std::span<const std::uint8_t>(b0, 1) } };
+        const TuyaDpRecord r1[] = { { 102, 0x04, std::span<const std::uint8_t>(b1, 1) } };
+        const auto a = dispatch_dp(d, std::span<const TuyaDpRecord>(r0, 1));
+        const auto b = dispatch_dp(d, std::span<const TuyaDpRecord>(r1, 1));
+        const Value* va = a.merged.find("rf_remote_control");
+        const Value* vb = b.merged.find("rf_remote_control");
+        assert(va && va->type == ValueType::Bool && va->b);
+        assert(vb && vb->type == ValueType::Bool && !vb->b);
+    }
 
     const char* po0 = decode_enum(d, 105, 0, "power_on_behavior");
     assert(po0 && std::strcmp(po0, "off") == 0);
