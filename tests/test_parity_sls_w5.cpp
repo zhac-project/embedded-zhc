@@ -398,8 +398,9 @@ void w5_t1_recognition() {
     check(resolves("RGBW light", "Paulmann Licht GmbH", "50049/500.63"), "RGBW light stays 50049/500.63");
     // Profalux: MAI-ZTP20F is its own definition; ZTP20C stays on MAI-ZTP20.
     check(resolves("MAI-ZTP20C", "Profalux", "MAI-ZTP20"), "MAI-ZTP20C stays");
-    // Gledopto GL-C-007 / GLEDOPTO: z2m's first fingerprint candidate (endpoint layouts not told apart).
-    check(resolves("GL-C-007", "GLEDOPTO", "GL-C-007-1ID"), "GL-C-007 GLEDOPTO -> GL-C-007-1ID");
+    // Gledopto GL-C-007 / GLEDOPTO: z2m tells GL-C-007-1ID / -2ID / GL-C-008-2ID apart by endpoint layout, which the
+    // library's matching cannot carry; R14 stands: nothing rather than a wrong definition (fix round 2, I-B).
+    check(!find_definition("GL-C-007", "GLEDOPTO", all()), "GL-C-007 GLEDOPTO resolves to nothing (R14)");
     // Recognised already (no change): Megaman LC201060 after the hub drops the trailing NUL.
     check(resolves("ZLL-DimmableLight", "Megaman", "LC201060"), "Megaman LC201060 (recognised already)");
 }
@@ -1954,6 +1955,25 @@ void w5_t1_fix1() {
         const std::vector<std::uint8_t> cut{0x18, 0x01, 0x0A, 0x00, 0x00, 0x48, 0x20, 0x05, 0x00, 0x01};
         check(!decode_only(0x000A, cut, c) || !c.payload.find("0"), "a truncated array is not decoded");
     }
+    // Fix round 2, I-A: collections from the radio are bounded (nesting depth, empty elements, counts).
+    {
+        std::vector<std::uint8_t> deep{0x18, 0x01, 0x0A, 0x00, 0x00, 0x48};
+        for (int i = 0; i < 80; ++i) deep.insert(deep.end(), {0x48, 0x01, 0x00});
+        deep.insert(deep.end(), {0x20, 0x01, 0x00, 0x07});
+        DecodedMessage a{}, b{}, c{}, d{}, e{}, f{};
+        check(!decode_only(0x000A, deep, a) || !a.payload.find("0"), "decoder refuses an array nested 80 deep");
+        std::vector<std::uint8_t> four{0x18, 0x01, 0x0A, 0x00, 0x00, 0x48, 0x48, 0x01, 0x00, 0x4C, 0x01, 0x00,
+                                       0x01, 0x00, 0x48, 0x20, 0x01, 0x00, 0x07};   // array > array > struct > array
+        check(decode_only(0x000A, four, b) && b.payload.find("0"), "decoder keeps four levels");
+        check(!decode_only(0x000A, {0x18, 0x01, 0x0A, 0x00, 0x00, 0x48, 0x00, 0xFE, 0xFF}, c) || !c.payload.find("0"),
+              "decoder refuses 0xFFFE no-data elements");
+        check(!decode_only(0x000A, {0x18, 0x01, 0x0A, 0x00, 0x00, 0x48, 0x20, 0x10, 0x00, 0x01, 0x02}, d) ||
+              !d.payload.find("0"), "decoder refuses a count past the frame");
+        check(!decode_only(0x000A, {0x18, 0x01, 0x0A, 0x00, 0x00, 0x4C, 0xFF, 0x00, 0x20, 0x01}, e) ||
+              !e.payload.find("0"), "decoder refuses a structure count past the frame");
+        check(!decode_only(0x000A, {0x18, 0x01, 0x0A, 0x00, 0x00, 0x48, 0x41, 0x01, 0x00, 0x05, 0x61}, f) ||
+              !f.payload.find("0"), "decoder refuses an element cut mid-way");
+    }
     // The battery decoder no longer reads batteryAlarmMask (0x0035) as the alarm state.
     const PreparedDefinition& rt = def_for("Router-ZG-807Z-SlD", "Slacky-DIY");
     check(!r_has(dispatch(rt, 0x0001, 1, Report().u8(0x0035, 0x18, 0x01).span()), "battery_low"),
@@ -2095,11 +2115,20 @@ void w5_t1_fix1_trv() {
     check(!r_has(dispatch_kept(trv, 0xFC11, 1, rsp), "weekly_schedule_monday"), "TRV-ZBT other group not mirrored");
     g_kept = {};
     g_sent.clear();
-    const DispatchResult ag = dispatch_kept(trv, 0xFC11, 1,
-        {0x18, 0x01, 0x01, 0x1D, 0x60, 0x00, 0x20, 0x02});   // read response weeklyScheduleActiveNum = 2
-    check(r_str(ag, "schedule_active_group", "3") && r_str(ag, "schedule_group_to_edit", "3") &&
-          g_sent.size() == 1 && g_sent[0].cmd == 0x13 && g_sent[0].body == std::vector<std::uint8_t>{0x01, 0x00, 0x02},
-          "TRV-ZBT active group read asks for its schedule");
+    const std::vector<std::uint8_t> active{0x18, 0x01, 0x01, 0x1D, 0x60, 0x00, 0x20, 0x02};   // read response, group 3
+    const DispatchResult ag = dispatch_kept(trv, 0xFC11, 1, active);
+    check(r_str(ag, "schedule_active_group", "3") && r_str(ag, "schedule_group_to_edit", "3") && g_sent.empty(),
+          "TRV-ZBT active group read outside configure asks for nothing (m5)");
+    // At configure (trvzbtReadScheduleOnConfigure): a Callback step marks the read, its answer asks once.
+    bool marked = false;
+    for (std::size_t i = 0; i < trv.config_steps_count; ++i)
+        if (trv.config_steps[i].op == ConfigStepOp::Callback && trv.config_callbacks &&
+            trv.config_steps[i].cmd_id < trv.config_callbacks_count)
+            marked = trv.config_callbacks[trv.config_steps[i].cmd_id](0, 1, fix_ctx());
+    dispatch_kept(trv, 0xFC11, 1, active);
+    dispatch_kept(trv, 0xFC11, 1, active);
+    check(marked && g_sent.size() == 1 && g_sent[0].cmd == 0x13 &&
+          g_sent[0].body == std::vector<std::uint8_t>{0x01, 0x00, 0x02}, "TRV-ZBT configure asks for the schedule once");
 
     // Remote temperature linkage + open window (ZCL arrays).
     const DispatchResult rl = dispatch_kept(trv, 0xFC11, 1, Report().raw(0x601E, 0x48,
@@ -2118,8 +2147,13 @@ void w5_t1_fix1_trv() {
     check(frame_is(encode_kept(trv, "remote_setpoint_temperature", real(19)), 0xFC11,
                    {0x10, 0, 0x02, 0x1E, 0x60, 0x48, 0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x02, 0x03, 0x01, 0x6C, 0x07}),
           "TRV-ZBT remote setpoint with linkage on");
+    // z2m sends nothing for ON and for a setpoint while unlinked (state only); the hub has no frame-less write.
+    g_kept = {{"remote_setpoint_temperature", "21.5"}};
+    check(!encode_kept(trv, "remote_temperature_linkage", str("ON")).ok, "TRV-ZBT linkage ON sends nothing (m4)");
+    g_kept = {{"remote_temperature_linkage", "0"}};
+    check(!encode_kept(trv, "remote_setpoint_temperature", real(19)).ok, "TRV-ZBT setpoint while unlinked sends nothing");
     g_kept = {};
-    check(!encode_kept(trv, "remote_temperature_linkage", str("ON")).ok, "TRV-ZBT linkage ON needs a setpoint");
+    check(!encode_kept(trv, "remote_setpoint_temperature", real(19)).ok, "TRV-ZBT setpoint, linkage unknown: nothing");
 
     // Bluetooth pairing.
     check(is_cmd(encode_kept(trv, "bluetooth_pairing", str("stop")), 0xFC11, 0x10, {0x03, 0x01, 0x02}) &&
@@ -2176,7 +2210,7 @@ void w5_t1_fix1_fp400() {
           "FP400 mask write");
     check(!encode_kept(fp, "edge_mask_hex", str("ff")).ok, "FP400 short mask refused");
     check(frame_is(encode_kept(fp, "spatial_learning", str("start")), 0xFC0A, {0x05, 0x5F, 0x11, 0, 0x03}) &&
-          frame_is(encode_kept(fp, "native_zone_remove", num(3)), 0xFC0A, {0x05, 0x5F, 0x11, 0, 0x08, 0x03}),
+          frame_is(encode_kept(fp, "native_zone_remove", num(3)), 0xFC0A, {0x15, 0x5F, 0x11, 0, 0x08, 0x03}),
           "FP400 learning / zone remove");
     // Diagnostics, room and zone values.
     const DispatchResult dg = dispatch_kept(fp, 0xFC0B, 1, Report(L).u16(0x0002, 0x21, 2).v);
@@ -2214,7 +2248,7 @@ void w5_t1_fix1_fp400() {
     // Native zones: update a zone the list has, append one it has not.
     const std::string zone = std::string("{\"zone_id\":2,\"mask_hex\":\"") + hex + "\",\"enabled\":false}";
     const Encoded za = encode_kept(fp, "native_zone", str(zone.c_str()));
-    check(za.ok && za.frame.size() == 5 + 50 && za.frame[0] == 0x05 && za.frame[4] == 0x04 && za.frame[5] == 0x04 &&
+    check(za.ok && za.frame.size() == 5 + 50 && za.frame[0] == 0x15 && za.frame[4] == 0x04 && za.frame[5] == 0x04 &&
           za.frame[7] == 0x20 && za.frame[8] == 2 && za.frame[9] == 0x30 && za.frame[11] == 0x41 && za.frame[12] == 40 &&
           za.frame[13] == 0xFF && za.frame[53] == 0x10 && za.frame[54] == 0, "FP400 native_zone appends a new zone");
     std::vector<std::uint8_t> list{0x1C, 0x5F, 0x11, 0x01, 0x01, 0x10, 0x00, 0x00, 0x48, 0x4C, 0x01, 0x00,
@@ -2223,7 +2257,7 @@ void w5_t1_fix1_fp400() {
     list.insert(list.end(), {0x10, 0x01});
     dispatch_kept(fp, 0xFC0A, 1, list);
     const Encoded zu = encode_kept(fp, "native_zone", str(zone.c_str()));
-    check(zu.ok && zu.frame[4] == 0x06, "FP400 native_zone updates a listed zone");
+    check(zu.ok && zu.frame[0] == 0x15 && zu.frame[4] == 0x06, "FP400 native_zone updates a listed zone");
     check(!encode_kept(fp, "native_zone", str("{\"zone_id\":9,\"mask_hex\":\"00\"}")).ok, "FP400 bad zone refused");
     g_sent.clear();
     dispatch_kept(fp, 0xFC0A, 1, {0x1D, 0x5F, 0x11, 0x01, 0x07, 0x00});   // updateZoneResponse success

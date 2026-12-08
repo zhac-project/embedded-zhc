@@ -387,8 +387,14 @@ bool tz_schedule_group(std::string_view key, const Value& in, const TzConverter&
     n = p;
     return true;
 }
-// weeklyScheduleActiveNum: the active group, also as the group to edit while none is chosen. A read response
-// (the configure read, trvzbtReadScheduleOnConfigure) asks for that group's schedule.
+// weeklyScheduleActiveNum: the active group, also as the group to edit while none is chosen. The answer to the
+// configure read asks for that group's schedule (trvzbtReadScheduleOnConfigure): the configure's Callback step
+// marks scratch[kScheduleAsk] just before that read, and the first answer clears it.
+constexpr std::size_t kScheduleAsk = 0;
+bool cb_schedule_ask(std::uint16_t, std::uint8_t, RuntimeContext& ctx) {
+    if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kScheduleAsk] = 1;
+    return true;
+}
 bool fz_schedule_active(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const Value* v = msg.payload.find("24605");   // 0x601D
@@ -398,7 +404,9 @@ bool fz_schedule_active(const DecodedMessage& msg, const FzConverter&, const Pre
     bool any = out.put("schedule_active_group", o);
     char b[96];
     if (!kept_text(ctx, "schedule_group_to_edit", b) || group_index(b) < 0) any |= out.put("schedule_group_to_edit", o);
-    if (msg.type == MessageType::ReadResponse && ctx.configure_cmd) {
+    DeviceRuntimeState* st = ctx.device_state();
+    if (msg.type == MessageType::ReadResponse && st && st->scratch[kScheduleAsk] && ctx.configure_cmd) {
+        st->scratch[kScheduleAsk] = 0;
         const std::uint8_t body[] = { 0x01, 0x00, g };
         ctx.configure_cmd(ctx.device_index, msg.src_endpoint, 0xFC11, 0x13, body, sizeof(body),
                           kStepFlagDisableDefaultResponse);
@@ -536,24 +544,24 @@ int on_off(const Value& v) {
     if (std::strcmp(v.str, "OFF") == 0 || std::strcmp(v.str, "false") == 0) return 0;
     return -1;
 }
-// buildSonoffTrvzbtRemoteTemperatureLinkage written as the ARRAY attribute 0x601E. z2m writes on OFF (with the
-// kept setpoint, else 0) and on a setpoint while linked; ON alone it only keeps until the setpoint comes. The hub
-// keeps a value only when a frame goes out, so ON writes the kept setpoint (refused without one), and a setpoint
-// while not linked writes it unlinked — the frame z2m sends on OFF.
+// buildSonoffTrvzbtRemoteTemperatureLinkage written as the ARRAY attribute 0x601E, exactly where z2m writes: OFF
+// (with the kept setpoint, else 0) and a setpoint while the kept linkage is ON. ON, and a setpoint while not
+// linked, z2m keeps in its state only and sends nothing; the hub has no write that sends no frame, so both are
+// refused (a frame there would switch linkage off, or send a stale setpoint).
 bool tz_remote_linkage(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                        RuntimeContext& ctx, std::span<std::uint8_t> f, std::size_t& n) {
     n = 0;
     double temp = 0;
     int linked = 0;
     if (key == "remote_temperature_linkage") {
-        if ((linked = on_off(in)) < 0) return false;
-        const bool have = kept_number(ctx, "remote_setpoint_temperature", temp) && temp >= 5 && temp <= 30;
-        if (!have) { if (linked) return false; temp = 0; }
+        if ((linked = on_off(in)) != 0) return false;   // ON (or junk): z2m sends nothing
+        if (!kept_number(ctx, "remote_setpoint_temperature", temp) || temp < 5 || temp > 30) temp = 0;
     } else {
         if (!as_number(in, temp) || temp < 5 || temp > 30) return false;
         char b[96];
         linked = kept_text(ctx, "remote_temperature_linkage", b) &&
                  (std::strcmp(b, "1") == 0 || std::strcmp(b, "ON") == 0 || std::strcmp(b, "true") == 0);
+        if (!linked) return false;   // z2m: state only
     }
     if (f.size() < 17) return false;
     std::size_t p = head(f, 0x10, 0x02);
@@ -777,7 +785,9 @@ constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
 #define READ(cl, ids) {ConfigStepOp::Read, 1, cl, 0, 0, ids, sizeof(ids), 0, 0}
 constexpr ConfigStep kSteps[] = {
     READ(0x0201, kReadThermostat), READ(0xFC11, kReadCustomA), READ(0xFC11, kReadCustomB), READ(0xFC11, kReadCustomC),
+    {ConfigStepOp::Callback, 1, 0, 0, 0, nullptr, 0, 0, 0},   // cb_schedule_ask: the next 0x601D answer asks
     READ(0xFC11, kReadCustomD), READ(0x0001, kReadBattery) };
+constexpr ConfigCallbackFn kCallbacks[] = { cb_schedule_ask };
 #undef READ
 // ── TRV-ZBL: the same customSonoffTrvzbt cluster; screen_orientation (standard 0 / flipped 2) replaces
 // screen_direction, temperature_accuracy -1..-0.2. Configure (m.thermostat): bind hvacThermostat, report
@@ -833,6 +843,7 @@ extern const PreparedDefinition kDef_TRV_ZBT{
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .config_callbacks=kCallbacks, .config_callbacks_count=sizeof(kCallbacks)/sizeof(kCallbacks[0]),
 };
 
 extern const PreparedDefinition kDef_TRV_ZBL{

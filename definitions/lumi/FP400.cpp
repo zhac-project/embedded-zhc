@@ -21,6 +21,8 @@
 //     second manufacturer-specific command the hub cannot send from the reply (its configure command hook has no
 //     manufacturer code), so a refused one flips the choice for the next try; native_zone_remove (0x08); a zone
 //     reply with success reads the zone list again (0xFC0A 0x0010).
+//     Configure does not read the zone list: z2m leaves it out of configure and reads it on its first 60 s poll
+//     (not ported), so until a zone change succeeds an edit of an app-made zone goes out as append first.
 // Not ported, with the reason (hub capabilities):
 //   - targets and the tracking option: z2m subscribes every 60 s (subscribeLocationData) while the option is on;
 //     the hub has neither definition options nor a periodic command, and a target list is a list of objects;
@@ -349,9 +351,10 @@ bool tz_mask(std::string_view key, const Value& in, const TzConverter&, const Pr
     n = p;
     return true;
 }
-// A cluster-specific command on 0xFC0A with the manufacturer code (default response on, as z2m sends it).
+// A cluster-specific command on 0xFC0A with the manufacturer code. herdsman turns the default response off for
+// a command that has a response (appendZone / updateZone / removeZone: FC 0x15); startLearning keeps it (0x05).
 std::size_t cmd_head(std::span<std::uint8_t> f, std::uint8_t cmd) {
-    f[0] = 0x05; f[1] = kLumiCode & 0xFF; f[2] = kLumiCode >> 8; f[3] = 0x00; f[4] = cmd;
+    f[0] = cmd == 0x03 ? 0x05 : 0x15; f[1] = kLumiCode & 0xFF; f[2] = kLumiCode >> 8; f[3] = 0x00; f[4] = cmd;
     return 5;
 }
 bool tz_learning(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,

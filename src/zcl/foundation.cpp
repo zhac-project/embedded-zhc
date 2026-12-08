@@ -103,9 +103,14 @@ static float half_to_float(std::uint16_t h) {
 }
 
 // Helper: decode a ZCL value into `Value`. Returns bytes consumed or -1.
+// Collections nest at most this deep: z2m's deepest attribute is an array of structures (Aqara FP400 zone
+// list, 2 levels); 4 leaves room. Radio frames are untrusted, and each level is a recursive call.
+constexpr int kMaxCollectionDepth = 4;
+
 int decode_value(std::span<const std::uint8_t> data,
                  std::uint8_t type,
-                 Value& out) {
+                 Value& out,
+                 int depth = 0) {
     const int fixed = zcl_type_fixed_size(type);
     if (fixed > 0) {
         if (data.size() < static_cast<std::size_t>(fixed)) return -1;
@@ -196,18 +201,23 @@ int decode_value(std::span<const std::uint8_t> data,
     // Array / set / bag (element type, count u16, elements) and structure (count u16, then a type byte and a
     // value per field): BytesRef over the whole encoding, header included, for the converter to walk (SONOFF
     // TRV-ZBT 0x601E / 0x6030, Aqara FP400 zone list and absence-timeout bounds). The length comes from
-    // walking the elements; a nested collection counts as one element.
+    // walking the elements; a nested collection counts as one element. Refused: more than
+    // kMaxCollectionDepth levels, array elements that take no bytes (type 0x00), and a count the bytes left
+    // cannot hold (every element or field takes at least one byte), so a hostile frame neither recurses deep
+    // nor loops long.
     if (type == 0x48 || type == 0x50 || type == 0x51 || type == 0x4C) {
         const bool st = type == 0x4C;
         const std::size_t head = st ? 2 : 3;
-        if (data.size() < head) return -1;
+        if (depth >= kMaxCollectionDepth || data.size() < head) return -1;
+        if (!st && zcl_type_fixed_size(data[0]) == 0) return -1;
         const std::uint16_t n = static_cast<std::uint16_t>(data[head - 2] | (data[head - 1] << 8));
+        if (n != 0xFFFF && n > data.size() - head) return -1;
         std::size_t pos = head;
         for (std::uint16_t i = 0; i < n && n != 0xFFFF; ++i) {
             if (st && pos >= data.size()) return -1;
             const std::uint8_t et = st ? data[pos++] : data[0];
             Value ev{};
-            const int used = decode_value(data.subspan(pos), et, ev);
+            const int used = decode_value(data.subspan(pos), et, ev, depth + 1);
             if (used < 0) return -1;
             pos += static_cast<std::size_t>(used);
         }
