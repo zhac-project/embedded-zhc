@@ -3505,6 +3505,93 @@ void w5_t4_batch_e() {
     const DispatchResult f = dispatch(ti, 0x0006, 6, Report().u8(0x0000, 0x20, 3).span());
     check(r_bool(f, "state_left", true) && r_bool(f, "state_right", true), "TI0001 genOnOff onOff bits → left / right");
 }
+
+// ── W5-T4 batch F: TS011F outlet / plug fall-through fingerprints (neutered-stub class sweep) ──
+const Row kRowsT4F[] = {
+    {"TS011F", "_TZ3000_mvn6jl7x", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_raviyuvk", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TYZB01_hlla45kx", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_92qd4sqa", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_zwaadvus", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_k6fvknrr", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_6s5dc9lx", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_helyqdvs", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_rgpqqmbj", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_8nyaanzb", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_iy2c3n6p", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_46vasa5h", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_qlmnxmac", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_sgb0xhwn", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3210_ph1joc22", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3210_sgb0xhwn", "TS011F_2_gang_wall", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_hyfvrar3", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_v1pdxuqq", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_8a833yls", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_bfn1w0mm", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_nzkqcvvs", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_rtcrrvia", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_ysiog9xi", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_o1jzcxou", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3210_nhqka112", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_uyrhiafs", "TS011F_plug_2", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_3zofvcaa", "TS011F_2_gang_2_usb_wall", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_pvlvoxvt", "TS011F_2_gang_2_usb_wall", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_lqb7lcq9", "TS011F_2_gang_2_usb_wall", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3210_lqb7lcq9", "TS011F_2_gang_2_usb_wall", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3210_urjf5u18", "TS011F_2_gang_2_usb_wall", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3210_8n4dn1ne", "TS011F_2_gang_2_usb_wall", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_8fdayfch", "TS011F_1", {{"state", SS}, {"power_on_behavior", SS}}},
+    {"TS011F", "_TZ3000_1hwjutgo", "TS011F_1", {{"state", SS}, {"power_on_behavior", SS}}},
+    {"TS011F", "_TZ3000_lnggrqqi", "TS011F_1", {{"state", SS}, {"power_on_behavior", SS}}},
+    {"TS011F", "_TZ3000_tvuarksa", "TS011F_1", {{"state", SS}, {"power_on_behavior", SS}}},
+    {"TS011F", "_TZ3000_rqbjepe8", "TS011F_4", {{"state_l1", SS}, {"state_l2", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_uwkja6z1", "TS011F_4", {{"state_l1", SS}, {"state_l2", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_in5s3wn1", "TS011F_switch_5_gang", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"state_l5", SS}, {"power_outage_memory", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_wbloefbf", "TS011F_switch_5_gang", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"state_l5", SS}, {"power_outage_memory", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_dlug3kbc", "TS011F_3_gang", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_outage_memory", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_9tg32trw", "TS011F_3_gang", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_outage_memory", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_wxtp7c5y", "TS011F_wall_outlet", {{"state", SS}, {"power_on_behavior", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TYZB01_mtunwanm", "TS011F_wall_outlet", {{"state", SS}, {"power_on_behavior", SS}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_oiymh3qu", "TS011F_socket_module", {{"state", SS}, {"power_on_behavior", SS}}},
+};
+
+void w5_t4_batch_f() {
+    std::printf("W5-T4 batch F\n");
+    check_rows(kRowsT4F);
+    // Configure: tuyaBase's magic packet everywhere; binds / onOff reports as each z2m configure.
+    const PreparedDefinition& wall = def_for("TS011F", "_TZ3000_mvn6jl7x");
+    check(has_magic_packet(wall) && configure_is(wall, {}, {}), "TS011F_2_gang_wall configure: magic packet only");
+    const PreparedDefinition& usb = def_for("TS011F", "_TZ3000_3zofvcaa");
+    check(has_magic_packet(usb) && configure_is(usb, {{1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}},
+        {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}, {2, 0x0006, 0x0000, 0x10, 0, 3600, 0},
+         {3, 0x0006, 0x0000, 0x10, 0, 3600, 0}, {4, 0x0006, 0x0000, 0x10, 0, 3600, 0}}),
+          "TS011F_2_gang_2_usb_wall configure");
+    const PreparedDefinition& p2 = def_for("TS011F", "_TZ3000_hyfvrar3");
+    check(has_magic_packet(p2) && configure_is(p2, {{1, 0x0006}}, {}), "TS011F_plug_2 configure");
+    const PreparedDefinition& sk = def_for("TS011F", "_TZ3000_oiymh3qu");
+    check(has_magic_packet(sk) && configure_is(sk, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}),
+          "TS011F_socket_module configure");
+    const PreparedDefinition& f4 = def_for("TS011F", "_TZ3000_rqbjepe8");
+    check(has_magic_packet(f4) && configure_is(f4, {}, {}) && f4.meter_poll == kMeterPollElectrical,
+          "TS011F_4: no binds, electrical measurement polled");
+    // Decodes / writes.
+    check(r_str(dispatch(wall, 0x0006, 1, Report().u8(0x8001, 0x30, 2).span()), "backlight_mode", "high"),
+          "TS011F_2_gang_wall backlight_mode high");
+    check(is_write(encode(wall, "backlight_mode", str("medium")), 0x0006, 0x8001, 0x30, 1),
+          "TS011F_2_gang_wall backlight_mode write");
+    check(r_bool(dispatch(wall, 0x0006, 1, Report().u8(0x8000, 0x10, 1).span()), "child_lock", true),
+          "TS011F_2_gang_wall child_lock bare");
+    check(r_str(dispatch(wall, 0x0006, 2, Report().u8(0x8002, 0x30, 2).span()), "power_on_behavior", "previous"),
+          "TS011F_2_gang_wall power_on_behavior bare (multiEndpointSkip)");
+    check(approx(r_float(dispatch(f4, 0x0B04, 1, Report().u16(0x0508, 0x21, 1500).span()), "current"), 1.5f),
+          "TS011F_4 current / 1000 bare");
+    check(r_str(dispatch(f4, 0x0006, 1, Report().u8(0x8002, 0x30, 0).span()), "power_outage_memory", "off"),
+          "TS011F_4 power_outage_memory");
+    check(r_bool(dispatch(def_for("TS011F", "_TZ3000_in5s3wn1"), 0x0006, 5, Report().u8(0x0000, 0x10, 1).span()),
+                 "state_l5", true), "TS011F_switch_5_gang state_l5");
+    check(r_float(dispatch(def_for("TS011F", "_TZ3000_dlug3kbc"), 0x0006, 3, Report().u16(0x4001, 0x21, 5).span()),
+                  "countdown_l3") == 5, "TS011F_3_gang countdown_l3");
+}
 }  // namespace
 
 int main() {
@@ -3544,6 +3631,7 @@ int main() {
     w5_t4_batch_b();
     w5_t4_batch_d();
     w5_t4_batch_e();
+    w5_t4_batch_f();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

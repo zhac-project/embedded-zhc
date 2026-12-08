@@ -679,6 +679,15 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZ3000_pgq7ormg.cpp
     definitions/tuya/CMA30651.cpp
     definitions/tuya/TS0207_repeater.cpp
+    definitions/tuya/TS011F_2_gang_wall.cpp
+    definitions/tuya/TS011F_plug_2.cpp
+    definitions/tuya/TS011F_2_gang_2_usb_wall.cpp
+    definitions/tuya/TS011F_1.cpp
+    definitions/tuya/TS011F_4.cpp
+    definitions/tuya/TS011F_switch_5_gang.cpp
+    definitions/tuya/TS011F_3_gang.cpp
+    definitions/tuya/TS011F_wall_outlet.cpp
+    definitions/tuya/TS011F_socket_module.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp
