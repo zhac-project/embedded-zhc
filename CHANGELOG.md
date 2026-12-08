@@ -9,6 +9,8 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Lixee ZiPulses as z2m** (W6-T6b): temperature, the writable `multiplier` / `divisor` / `unitOfMeasure` pulse
+  settings, energy scaled as z2m; the `power` expose z2m does not have is gone. ZLinky_TIC unchanged.
 - **AwoX EBF_RGB_Zm and EGLO 300686 publish `action` as z2m** (W6-T6b): commands the light sends from its own remote
   (on / off / toggle; on 300686 also brightness and colour moves / steps) arrive as `action`. EBF_RGB_Zm binds only
   genOnOff at set-up, as z2m.

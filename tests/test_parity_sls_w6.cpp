@@ -3821,6 +3821,28 @@ void w6_t6b_awox_eglo() {
           "w6_t6b awox: EBF_RGB_Zm binds genOnOff only (z2m dump), light exposes kept");
 }
 
+// W6-T6b Lixee ZiPulses: fzZiPulses (multiplier / divisor / unitOfMeasure) + tzSeMetering, energy from fz.metering.
+void w6_t6b_lixee() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6b_lixee_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6b_lixee_models.inc"
+    };
+    check_t5_models(models, "w6_t6b lixee");
+    check_t5_rows(rows, "w6_t6b lixee");
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = named("ZiPulses");
+    if (!d) { check(false, "w6_t6b lixee: ZiPulses resolves"); return; }
+    check(r_str(dispatch_zcl(*d, 0x0702, 1, report(0x0300, 0x30, {0x0A}), ctx), "unitOfMeasure", "kPA (absolu)") &&
+          encode(*d, "unitOfMeasure", str("kPA (absolu)"), ctx).bytes ==
+              std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x00, 0x03, 0x30, 0x09} &&
+          encode(*d, "unitOfMeasure", str("m3"), ctx).bytes == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x00, 0x03, 0x30, 0x01} &&
+          find_expose(*d, "energy") && !find_expose(*d, "power") &&
+          dispatch_zcl(*d, 0x0702, 1, report(0x0000, 0x25, {0x10, 0, 0, 0, 0, 0}), ctx).merged.find("energy") != nullptr,
+          "w6_t6b lixee: ZiPulses unitOfMeasure decode / write (indexOf), energy via fz.metering");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3885,6 +3907,7 @@ int main() {
     w6_t6b_schneider_fan();
     w6_t6b_gl_spi_206p();
     w6_t6b_awox_eglo();
+    w6_t6b_lixee();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
