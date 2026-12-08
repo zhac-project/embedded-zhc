@@ -57,6 +57,8 @@ inline constexpr std::uint8_t          kTzAduOnOffEMCount = 1;
 extern const ::zhc::Expose             kExposesAduOnOffEM[];
 inline constexpr std::uint8_t          kExposesAduOnOffEMCount = 4;
 
+extern const ::zhc::ReportingSpec      kReportsAduEM[];   // adurosmart.extend.electricityMeter() reporting
+inline constexpr std::uint8_t          kReportsAduEMCount = 3;
 extern const ::zhc::BindingSpec        kBindingsAduOnOffEM[];
 inline constexpr std::uint8_t          kBindingsAduOnOffEMCount = 2;
 

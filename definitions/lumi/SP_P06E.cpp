@@ -42,9 +42,13 @@ constexpr TzConverter kTzChildLock = ::zhc::generic::zcl_write_tz("manuSpecificL
 constexpr TzConverter kTzCharging = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kChargingSpec);
 constexpr TzConverter kTzPowerOn = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kPowerOnSpec);
 
+// z2m lumi plugs: m.electricityMeter({power: {divisor: 1, multiplier: 1}, …}) saves acPower 1/1 (W6-T3b).
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SP_P06E[] = { {0x0605, 1, 1, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SP_P06E{kMeterPinRows_SP_P06E, sizeof(kMeterPinRows_SP_P06E) / sizeof(kMeterPinRows_SP_P06E[0])};
+constexpr FzConverter kFzElectricalPinned_SP_P06E = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SP_P06E);
 const FzConverter* const kFz_SP_P06E[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzElectricalPinned_SP_P06E,
     &::zhc::lumi::kFzLumiElectricityMeter,
     &::zhc::lumi::kFzLumiHeartbeat,
     &::zhc::lumi::kFzLumiSettings,

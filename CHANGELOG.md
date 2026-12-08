@@ -10,6 +10,13 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Energy meters: shared bundles and hand ports** (W6-T3b batch 4). AduroSmart 81848 / 81853, 81883 (ZHAC 81949)
+  and 83839 (ZHAC 81998) plugs / dimmers: z2m's pinned pairs and reporting (min 0 s, max 300 s, change 0) on every
+  endpoint with haElectricalMeasurement — **power ÷10, voltage ÷100, current ÷1000 now (= z2m; raw counts before)**.
+  SONOFF BASIC-ZB1GSP / S61SZBTPB: energy reporting {5 s, 1 h, 257} + metering pair read. Aqara SP-EUC01: the
+  acPower / metering pair reads, energy reporting change 0 (z2m) and the meter binds optional (z2m try/catch);
+  SP-P05D / SP-P06D: power reporting and bind on every endpoint; SP-P05D / SP-P06D / SP-P06E pin acPower 1/1 as z2m.
+
 - **Energy meters report like z2m: 39 meters with their own decoders, Sengled bulbs measure power** (W6-T3b
   batch 3). z2m's meter reporting / multiplier-divisor reads / binds on meters ZHAC decodes with vendor converters:
   Atlantic water heaters / heat pumps (100040070400, 100042838900, 100050072300, 100050768800, 100052992400,

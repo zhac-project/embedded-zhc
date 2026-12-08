@@ -18,6 +18,7 @@
 
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -180,9 +181,13 @@ constexpr TzConverter kTzLedColor{
     .fn = &tz_led_color, .user_config = nullptr, .endpoint = 1,
 };
 
+// z2m lumi plugs: m.electricityMeter({power: {divisor: 1, multiplier: 1}, …}) saves acPower 1/1 (W6-T3b).
+constexpr ::zhc::generic::MeterPin kMeterPinRows_SP_P05D[] = { {0x0605, 1, 1, 0} };
+constexpr ::zhc::generic::MeterPins kMeterPins_SP_P05D{kMeterPinRows_SP_P05D, sizeof(kMeterPinRows_SP_P05D) / sizeof(kMeterPinRows_SP_P05D[0])};
+constexpr FzConverter kFzElectricalPinned_SP_P05D = ::zhc::generic::electrical_measurement_fz(&kMeterPins_SP_P05D);
 const FzConverter* const kFz_SP_P05D[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzElectricalPinned_SP_P05D,
     &::zhc::lumi::kFzLumiElectricityMeter,
     &::zhc::lumi::kFzLumiHeartbeat,
     &::zhc::lumi::kFzLumiSettings,
@@ -247,13 +252,13 @@ constexpr Expose kExposes_SP_P05D[] = {
 
 constexpr BindingSpec kBindings_SP_P05D[] = {
     {1, 0x0006},
-    {1, 0x0B04},
+    {0, 0x0B04},   // m.electricityMeter: every endpoint with the cluster (optional, W6-T3b)
 };
 // lumiOnOff -> modernExtend.onOff setupAttributes (onOff {MIN 0, MAX 65000, change 1})
-// and m.electricityMeter power defaults (min 10 s, max MAX, change 5).
+// and m.electricityMeter power defaults (min 10 s, max MAX, change 5 x the pinned 1/1).
 constexpr ReportingSpec kReports_SP_P05D[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0B04, 0x050B, 0x29, 10, 65000, 5, 0},
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
 };
 
 }  // namespace
@@ -271,6 +276,7 @@ extern const PreparedDefinition kDefSP_P05D{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SP_P05D,
     .bindings_count=sizeof(kBindings_SP_P05D)/sizeof(kBindings_SP_P05D[0]),
+    .bindings_optional_count=1,
     .reports=kReports_SP_P05D,
     .reports_count=sizeof(kReports_SP_P05D)/sizeof(kReports_SP_P05D[0]),
     .power_source_override = 0x01,   // ZCL Basic 0x0007 = Mains (single phase)
@@ -289,6 +295,7 @@ extern const PreparedDefinition kDefSP_P06D{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SP_P05D,
     .bindings_count=sizeof(kBindings_SP_P05D)/sizeof(kBindings_SP_P05D[0]),
+    .bindings_optional_count=1,
     .reports=kReports_SP_P05D,
     .reports_count=sizeof(kReports_SP_P05D)/sizeof(kReports_SP_P05D[0]),
     .power_source_override = 0x01,   // ZCL Basic 0x0007 = Mains (single phase)

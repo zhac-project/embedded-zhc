@@ -114,7 +114,7 @@ void assert_energy(const PreparedDefinition& def) {
     assert(r->attr_type == 0x25);          // u48
     assert(r->min_interval == 5);
     assert(r->max_interval == 3600);
-    assert(r->reportable_change == 257);
+    assert(r->reportable_change == 0);    // z2m reporting.currentSummDelivered(endpoint, {change: 0}) (W6-T3b)
     assert(r->manufacturer_code == 0);
     assert(has_binding(def, 1, 0x0702));
 }

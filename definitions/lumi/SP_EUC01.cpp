@@ -8,6 +8,7 @@
 // led_disabled_night (0x0203), overload_protection (0x020B float), auto_off (0x0202),
 // button_lock. Not ported: m.poll of genDeviceTempCfg every 30 min (no poll timer).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 namespace zhc::devices::lumi {
@@ -57,10 +58,16 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0B04},
+    {1, 0x0B04},   // z2m binds both meter clusters inside a try/catch: optional rows
     {1, 0x0702},
 };
 // --- end auto-generated block ---
+// z2m: the event-mode write, then (each in a try/catch) the acPower pair and the metering pair reads (W6-T3b).
+constexpr ConfigStep kSteps[] = {
+    ::zhc::lumi::kConfigStepsLumiEventMode[0],
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 
 extern const PreparedDefinition kDefSPEUC01{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),.model="SP-EUC01",.vendor="Xiaomi",
@@ -69,6 +76,7 @@ extern const PreparedDefinition kDefSPEUC01{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
     .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=2,
     // z2m SP-EUC01 configure: reporting.bind(genOnOff) +
     // reporting.onOff(endpoint), plus a metering branch
     // reporting.bind(seMetering) + reporting.currentSummDelivered.
@@ -76,7 +84,7 @@ extern const PreparedDefinition kDefSPEUC01{
     .reports=::zhc::lumi::kReportsLumiOnOffEnergy,
     .reports_count=::zhc::lumi::kReportsLumiOnOffEnergyCount,
     // z2m: manuSpecificLumi mode (0x0009) = 1, "event", at configure.
-    .config_steps = ::zhc::lumi::kConfigStepsLumiEventMode,
-    .config_steps_count = std::size(::zhc::lumi::kConfigStepsLumiEventMode),
+    .config_steps = kSteps,
+    .config_steps_count = std::size(kSteps),
 };
 }

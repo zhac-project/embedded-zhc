@@ -39,6 +39,7 @@
 
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <span>
@@ -115,8 +116,9 @@ void check_electrical(const PreparedDefinition& def) {
                              attr_report(0x050B, 0x29,
                                          std::span<const std::uint8_t>(pw.data(), pw.size())));
     assert(p.any_matched);
+    // adurosmart.extend.electricityMeter() pins the pairs: power / 10, voltage / 100, current / 1000 (W6-T3b).
     const Value* pv = p.merged.find("power");
-    assert(pv && (pv->type == ValueType::Int || pv->type == ValueType::Uint));
+    assert(pv && pv->type == ValueType::Float && std::fabs(pv->f - 23.0f) < 1e-4f);
 
     // RMSVoltage 0x0505 (u16) = 2300 → voltage.
     RuntimeContext c2{};
@@ -126,7 +128,7 @@ void check_electrical(const PreparedDefinition& def) {
                                           std::span<const std::uint8_t>(vo.data(), vo.size())));
     assert(vr.any_matched);
     const Value* vv = vr.merged.find("voltage");
-    assert(vv && vv->type == ValueType::Uint && vv->u == 2300);
+    assert(vv && vv->type == ValueType::Float && std::fabs(vv->f - 23.0f) < 1e-4f);
 
     // RMSCurrent 0x0508 (u16) = 150 → current.
     RuntimeContext c3{};
@@ -136,7 +138,7 @@ void check_electrical(const PreparedDefinition& def) {
                                           std::span<const std::uint8_t>(cu.data(), cu.size())));
     assert(cr.any_matched);
     const Value* cv = cr.merged.find("current");
-    assert(cv && cv->type == ValueType::Uint && cv->u == 150);
+    assert(cv && cv->type == ValueType::Float && std::fabs(cv->f - 0.15f) < 1e-4f);
 }
 
 // Shared invariants for every electrical-only EM device: power/voltage/
@@ -146,7 +148,7 @@ void check_em_shape(const PreparedDefinition& def) {
     assert(def_exposes(def, "voltage"));
     assert(def_exposes(def, "current"));
     assert(!def_exposes(def, "energy"));    // electrical-only → no energy
-    assert(def_binds(def, 1, 0x0B04));      // haElectricalMeasurement
+    assert(def_binds(def, 0, 0x0B04));      // haElectricalMeasurement, every endpoint (z2m m.electricityMeter, W6-T3b)
     assert(!def_binds(def, 1, 0x0702));     // NOT seMetering
     check_electrical(def);
 }

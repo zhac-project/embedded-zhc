@@ -7,6 +7,7 @@
 
 #include "definitions/adurosmart/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::adurosmart {
 
@@ -40,9 +41,24 @@ static_assert(kBindingsAduOnOffCount == std::size(kBindingsAduOnOff));
 // modernExtend.ts L2296-2322). 81848 additionally uses the legacy
 // fz.electrical_measurement (same 0x0B04 surface). So no kFzMetering,
 // no `energy` expose, no 0x0702 binding.
+// adurosmart.extend.electricityMeter(): m.electricityMeter({cluster: "electrical", power {divisor 10}, current
+// {divisor 1000}, voltage {divisor 100}, min 0 / max 300 / change 0}) — z2m saves those pairs, so they are pinned
+// (W6-T3b), and reports on every endpoint with haElectricalMeasurement (kReportsAduEM, optional endpoint-0 bind).
+namespace {
+constexpr ::zhc::generic::MeterPin kAduMeterPinRows[] = { {0x0605, 1, 10, 0}, {0x0603, 1, 1000, 0}, {0x0601, 1, 100, 0} };
+constexpr ::zhc::generic::MeterPins kAduMeterPins{kAduMeterPinRows, sizeof(kAduMeterPinRows) / sizeof(kAduMeterPinRows[0])};
+constexpr ::zhc::FzConverter kFzAduElectrical = ::zhc::generic::electrical_measurement_fz(&kAduMeterPins);
+}  // namespace
+const ::zhc::ReportingSpec kReportsAduEM[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 0, 300, 0),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 0, 300, 0),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 0, 300, 0),
+};
+static_assert(kReportsAduEMCount == std::size(kReportsAduEM));
+
 const ::zhc::FzConverter* const kFzAduOnOffEM[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzAduElectrical,
 };
 static_assert(kFzAduOnOffEMCount == std::size(kFzAduOnOffEM));
 
@@ -64,7 +80,7 @@ const ::zhc::Expose kExposesAduOnOffEM[] = {
 static_assert(kExposesAduOnOffEMCount == std::size(kExposesAduOnOffEM));
 
 const ::zhc::BindingSpec kBindingsAduOnOffEM[] = {
-    { 1, 0x0006 }, { 1, 0x0B04 },
+    { 1, 0x0006 }, { 0, 0x0B04 },   // the meter: every endpoint with the cluster (optional, W6-T3b)
 };
 static_assert(kBindingsAduOnOffEMCount == std::size(kBindingsAduOnOffEM));
 
@@ -101,7 +117,7 @@ static_assert(kBindingsAduLightCount == std::size(kBindingsAduLight));
 const ::zhc::FzConverter* const kFzAduLightEM[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzElectricalMeasurement,
+    &kFzAduElectrical,
 };
 static_assert(kFzAduLightEMCount == std::size(kFzAduLightEM));
 
@@ -126,7 +142,7 @@ const ::zhc::Expose kExposesAduLightEM[] = {
 static_assert(kExposesAduLightEMCount == std::size(kExposesAduLightEM));
 
 const ::zhc::BindingSpec kBindingsAduLightEM[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0B04 },
+    { 1, 0x0006 }, { 1, 0x0008 }, { 0, 0x0B04 },   // the meter: every endpoint with the cluster (optional, W6-T3b)
 };
 static_assert(kBindingsAduLightEMCount == std::size(kBindingsAduLightEM));
 

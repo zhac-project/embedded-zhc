@@ -33,6 +33,8 @@ extern const PreparedDefinition kDef_D81949{
     .to_zigbee=kTzAduLightEM, .to_zigbee_count=kTzAduLightEMCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsAduLightEM, .bindings_count=kBindingsAduLightEMCount,
+    .bindings_optional_count=1,   // the meter bind (endpoint 0)
+    .reports=kReportsAduEM, .reports_count=kReportsAduEMCount,
     .fingerprints=kFp_D81949, .fingerprints_count=sizeof(kFp_D81949)/sizeof(kFp_D81949[0]),
 };
 

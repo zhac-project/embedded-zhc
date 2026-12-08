@@ -79,6 +79,7 @@
 #include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sonoff/ewelink.hpp"
 #include "definitions/sonoff/ewelink_cmd.hpp"
 #include "zhc/runtime/attr_store.hpp"
@@ -481,18 +482,21 @@ constexpr BindingSpec kBindMini[] = { {1, 0x0006}, {1, 0xFC11} };
 #define EW_REP(attr, min, max, ch) {1, 0xFC11, attr, 0x23, min, max, ch, 0}
 constexpr ReportingSpec kRepBasic[] = {
     EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50),
-    EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2) };
+    EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2),
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0} };   // reporting.currentSummDelivered (W6-T3b)
 constexpr ReportingSpec kRepS61[] = {
     {1, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
     EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50),
-    EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2) };
+    EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2),
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0} };   // reporting.currentSummDelivered (W6-T3b)
 #undef EW_REP
 // BASIC (basicZB1GSPConfigureReadAttributes) / S61: the meter values and settings no report brings.
 constexpr std::uint8_t kReadMeter[] = { 0x04, 0x70, 0x05, 0x70, 0x06, 0x70, 0x03, 0x70, 0x07, 0x70, 0x1E, 0x70 };
 constexpr std::uint8_t kReadProtect[] = { 0x0C, 0x70, 0x0D, 0x70, 0x0E, 0x70, 0x0F, 0x70, 0x10, 0x70, 0x11, 0x70 };
 constexpr ConfigStep kStepsMeter[] = {
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadMeter, sizeof(kReadMeter), 0, 0},
-    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadProtect, sizeof(kReadProtect), 0, 0} };
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadProtect, sizeof(kReadProtect), 0, 0},
+    ZHC_METER_READ_EP(1, 0x0702, g::kReadMeteringScale) };   // reporting.readMeteringMultiplierDivisor (W6-T3b)
 // faultCode; localFastSceneConfiguration 0x7016 so power_protector can be written after pairing (W5-T2b review I1;
 // z2m's MINI-ZB1GP cluster lacks 0x7016, the GP may answer unsupported).
 constexpr std::uint8_t kReadFault[] = { 0x10, 0x00, 0x16, 0x70 };

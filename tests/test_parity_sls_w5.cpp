@@ -1776,7 +1776,8 @@ void w5_t2_batch_c() {
     check(configure_is(basic, {{1, 0x0006}, {1, 0xFC11}, {1, 0x0702}},
                        {{1, 0xFC11, 0x700A, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x700B, 0x23, 60, 3600, 50},
                         {1, 0xFC11, 0x7009, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x701E, 0x23, 60, 3600, 50},
-                        {1, 0xFC11, 0x7006, 0x23, 10, 65000, 0}, {1, 0xFC11, 0x7004, 0x23, 10, 65000, 2}}) &&
+                        {1, 0xFC11, 0x7006, 0x23, 10, 65000, 0}, {1, 0xFC11, 0x7004, 0x23, 10, 65000, 2},
+                        {1, 0x0702, 0x0000, 0x25, 5, 3600, 257}}) &&   // reporting.currentSummDelivered (W6-T3b)
           has_read(basic, 0xFC11, {0x7004, 0x7005, 0x7006, 0x7003, 0x7007, 0x701E}), "BASIC-ZB1GSP configure");
     const PreparedDefinition& s61 = def_for("S61SZBTPB", "SONOFF");
     check(r_float(dispatch(s61, 0x0702, 1, Report().raw(0x0000, 0x25, {100, 0, 0, 0, 0, 0}).span()),
@@ -1785,7 +1786,8 @@ void w5_t2_batch_c() {
                        {{1, 0x0006, 0x0000, 0x10, 1, 1800, 0}, {1, 0xFC11, 0x700A, 0x23, 60, 3600, 50},
                         {1, 0xFC11, 0x700B, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x7009, 0x23, 60, 3600, 50},
                         {1, 0xFC11, 0x701E, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x7006, 0x23, 10, 65000, 0},
-                        {1, 0xFC11, 0x7004, 0x23, 10, 65000, 2}}), "S61SZBTPB metering / configure");
+                        {1, 0xFC11, 0x7004, 0x23, 10, 65000, 2},
+                        {1, 0x0702, 0x0000, 0x25, 5, 3600, 257}}), "S61SZBTPB metering / configure");
     // MINI-ZB1GSP / MINI-ZB1GP: fault code TLV, detach event action, current without gating.
     const PreparedDefinition& mini = def_for("MINI-ZB1GSP", "SONOFF");
     const DispatchResult mf = dispatch(mini, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x05, 0x00, 0x02, 0x07}).span());

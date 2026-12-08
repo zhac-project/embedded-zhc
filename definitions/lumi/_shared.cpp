@@ -3486,12 +3486,12 @@ const ReportingSpec kReportsLumiOnOffDevTemp[] = {
 };
 static_assert(kReportsLumiOnOffDevTempCount == std::size(kReportsLumiOnOffDevTemp));
 
-// reporting.onOff + reporting.currentSummDelivered (energy only — no V/I/P).
+// reporting.onOff + reporting.currentSummDelivered(endpoint, {change: 0}) (SP-EUC01; energy only — no V/I/P).
 //   genOnOff   0x0006 / 0x0000  bool  0..3600s  rc 0
-//   seMetering 0x0702 / 0x0000  u48   5..3600s  rc 257
+//   seMetering 0x0702 / 0x0000  u48   5..3600s  rc 0, optional: z2m's try/catch (W6-T3b)
 const ReportingSpec kReportsLumiOnOffEnergy[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600,   0, 0},
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 0, 0, kReportFlagOptional},
 };
 static_assert(kReportsLumiOnOffEnergyCount == std::size(kReportsLumiOnOffEnergy));
 
