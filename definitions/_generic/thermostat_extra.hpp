@@ -25,4 +25,11 @@ extern const TzConverter kTzThermostatProgrammingOperationMode;
 // as sent (0–100) instead of mapped from 0–255.
 extern const FzConverter kFzThermostatZ2mUnmapped;
 
+// The half-degree rounding of the setpoint writers (z2m round((value * 2).toFixed(1)) / 2), then written by the
+// TzConverter's ZclWriteSpec (thermostat_celsius_spec: × 100, INT16, refused outside the ZCL range). For vendor
+// setpoints written the same way (Danfoss floor_min_setpoint / floor_max_setpoint).
+bool tz_thermostat_half_degree(std::string_view key, const Value& input, const TzConverter& self,
+                               const PreparedDefinition& def, RuntimeContext& ctx,
+                               std::span<std::uint8_t> out_frame, std::size_t& out_size);
+
 }  // namespace zhc::generic

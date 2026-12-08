@@ -1,85 +1,354 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Danfoss Icon2 — multi-room TRV, up to 16 rooms.
-// Endpoint labels l1..l15 → endpoints 1..15; l16 → endpoint 232 (firmware
-// quirk: the 16th "room" is a system-wide endpoint, not 16). Per-room
-// thermostat exposes (`local_temperature_l1`, `current_heating_setpoint_l1`,
-// `system_mode_l1`, ...) flow through the runtime's multi-endpoint suffix
-// path (landed 2026-04-28k):
-//   * Inbound: `dispatch_from_zigbee` rewrites every emitted Fz key with
-//     `_<label>` based on the source endpoint (e.g. EP 3 → `state_l3`)
-//     for keys not in the global blocklist (battery / linkquality / etc.).
-//   * Outbound: `zhac_adapter::dispatch_and_send` strips `_<label>`
-//     from the SPA-supplied key and routes the frame to the matching
-//     endpoint instead of EP 1.
-//
-// Icon2 Main Controller (0x0210/0x0211), Room Thermostat (0x8040/0x8041),
-// Sensor (0x0042). The 13 Icon-only manuSpec attrs (floor_sensor_mode,
-// floor_min/max setpoint, schedule_type_used, icon2_pre_heat[_status],
-// system_status_code, heat_supply_request, multimaster_role,
-// icon_application, icon_forced_heating_cooling) + `haDiagnostic`
-// (0x0B05) cluster still need a `danfoss_icon2/_shared` runtime — left
-// as TODO. Per-room standard hvacThermostat works today.
-//
-// z2m-source: danfoss.ts #Icon2 (lines 1346-1365 declare the same
-// l1..l15 + l16=232 endpoint map).
+// Tier 1: Danfoss Icon2 — Icon2 Main Controller, Room Thermostat or Sensor.
+// W6-T6a: written from z2m v26.139.0 run on this model (w6t5b/run.js): one thermostat per room endpoint
+// (1..15, keys _1.._15) and the main controller on endpoint 232 (_232).
+// fz.thermostat (dontMapPIHeatingDemand) + fzLocal danfoss_thermostat / icon_floor_sensor / icon_regulator /
+// icon_battery; custom attributes with the 0x1246 code. configure = z2m's (endpoint 0 = every room endpoint:
+// z2m configures the rooms the device has). Exposes = z2m's full room set (z2m drops rooms the device lacks).
+// Not ported: preheat_command (no expose; Icon2 tz only), step 0.5 of the setpoint exposes (int bounds).
+// exposes_count is uint8_t (protected header, header batch): running_state_N (= output_status_N) and
+// icon2_pre_heat_status_N are decoded and published but not in the expose list (276 > 255).
+// z2m-source: danfoss.ts #Icon2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/danfoss/_shared.hpp"
+#include "zhc/runtime/attr_store.hpp"
 
 namespace zhc::devices::danfoss {
 namespace {
-const FzConverter* const kFz_Icon2[] = {
-    &::zhc::generic::kFzThermostat,
-};
-const TzConverter* const kTz_Icon2[] = {
-    &::zhc::generic::kTzThermostat,
-};
 
-// Multi-endpoint label → endpoint map. Mirrors z2m's `endpoint()`
-// for Icon2: l1..l15 are sequential 1..15; l16 = 232 (firmware quirk).
-constexpr ::zhc::EndpointLabel kEndpoints_Icon2[] = {
-    {"l1",   1}, {"l2",   2}, {"l3",   3}, {"l4",   4},
-    {"l5",   5}, {"l6",   6}, {"l7",   7}, {"l8",   8},
-    {"l9",   9}, {"l10", 10}, {"l11", 11}, {"l12", 12},
-    {"l13", 13}, {"l14", 14}, {"l15", 15}, {"l16", 232},
+constexpr const char* kV_system_mode[] = { "heat" };
+constexpr const char* kV_setpoint_change_source[] = { "manual", "schedule", "externally" };
+constexpr const char* kV_output_status[] = { "inactive", "active" };
+constexpr const char* kV_room_status_code[] = { "no_error", "missing_rt", "rt_touch_error", "floor_sensor_short_circuit", "floor_sensor_disconnected" };
+constexpr const char* kV_room_floor_sensor_mode[] = { "comfort", "floor_only", "dual_mode" };
+constexpr const char* kV_schedule_type_used[] = { "regular_schedule_selected", "vacation_schedule_selected" };
+constexpr const char* kV_icon2_pre_heat[] = { "disable", "enable" };
+constexpr const char* kV_system_status_code[] = { "no_error", "missing_expansion_board", "missing_radio_module", "missing_command_module", "missing_master_rail", "missing_slave_rail_no_1", "missing_slave_rail_no_2", "pt1000_input_short_circuit", "pt1000_input_open_circuit", "error_on_one_or_more_output" };
+constexpr const char* kV_heat_supply_request[] = { "none", "heat_supply_request" };
+constexpr const char* kV_system_status_water[] = { "hot_water_flow_in_pipes", "cool_water_flow_in_pipes" };
+constexpr const char* kV_multimaster_role[] = { "invalid_unused", "master", "slave_1", "slave_2" };
+constexpr const char* kV_icon_application[] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20" };
+constexpr const char* kV_icon_forced_heating_cooling[] = { "force_heating", "force_cooling", "none" };
+const FzConverter* const kFz[] = {
+    &kFzDanfossIcon2Battery,
+    &::zhc::generic::kFzThermostatZ2mUnmapped,
+    &kFzDanfossIconThermostat,
+    &kFzDanfossIconRegulator,
+    &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzHumidity,
+    &::zhc::generic::kFzHvacUserInterface,
 };
+const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzMinHeatSetpointLimit,
+    &::zhc::generic::kTzMaxHeatSetpointLimit,
+    &::zhc::generic::kTzThermostatSystemModeZ2m,
+    &kTzDanfossFloorMinSetpoint,
+    &kTzDanfossFloorMaxSetpoint,
+};
+constexpr Expose kExp[] = {
+    {"battery_1", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_1", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_1", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_1", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_1", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_1", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_1", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_1", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_1", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_1", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_1", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_1", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_1", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_1", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_1", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_1", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_2", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_2", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_2", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_2", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_2", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_2", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_2", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_2", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_2", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_2", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_2", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_2", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_2", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_2", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_2", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_2", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_3", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_3", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_3", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_3", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_3", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_3", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_3", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_3", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_3", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_3", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_3", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_3", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_3", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_3", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_3", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_3", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_4", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_4", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_4", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_4", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_4", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_4", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_4", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_4", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_4", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_4", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_4", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_4", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_4", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_4", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_4", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_4", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_5", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_5", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_5", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_5", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_5", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_5", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_5", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_5", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_5", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_5", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_5", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_5", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_5", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_5", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_5", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_5", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_6", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_6", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_6", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_6", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_6", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_6", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_6", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_6", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_6", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_6", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_6", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_6", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_6", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_6", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_6", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_6", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_7", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_7", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_7", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_7", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_7", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_7", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_7", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_7", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_7", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_7", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_7", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_7", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_7", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_7", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_7", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_7", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_8", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_8", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_8", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_8", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_8", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_8", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_8", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_8", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_8", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_8", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_8", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_8", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_8", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_8", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_8", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_8", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_9", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_9", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_9", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_9", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_9", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_9", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_9", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_9", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_9", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_9", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_9", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_9", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_9", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_9", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_9", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_9", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_10", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_10", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_10", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_10", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_10", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_10", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_10", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_10", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_10", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_10", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_10", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_10", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_10", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_10", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_10", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_10", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_11", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_11", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_11", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_11", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_11", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_11", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_11", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_11", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_11", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_11", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_11", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_11", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_11", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_11", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_11", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_11", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_12", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_12", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_12", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_12", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_12", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_12", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_12", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_12", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_12", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_12", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_12", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_12", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_12", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_12", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_12", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_12", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_13", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_13", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_13", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_13", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_13", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_13", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_13", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_13", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_13", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_13", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_13", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_13", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_13", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_13", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_13", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_13", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_14", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_14", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_14", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_14", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_14", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_14", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_14", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_14", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_14", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_14", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_14", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_14", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_14", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_14", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_14", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_14", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"battery_15", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"occupied_heating_setpoint_15", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"local_temperature_15", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
+    {"system_mode_15", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
+    {"min_heat_setpoint_limit_15", ExposeType::Numeric, Access::StateSet, "°C", "Min temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"max_heat_setpoint_limit_15", ExposeType::Numeric, Access::StateSet, "°C", "Max temperature limit set on the device", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"setpoint_change_source_15", ExposeType::Enum, Access::State, nullptr, nullptr, kV_setpoint_change_source, sizeof(kV_setpoint_change_source) / sizeof(kV_setpoint_change_source[0]), ExposeCategory::State},
+    {"output_status_15", ExposeType::Enum, Access::State, nullptr, "Actuator status", kV_output_status, sizeof(kV_output_status) / sizeof(kV_output_status[0]), ExposeCategory::State},
+    {"room_status_code_15", ExposeType::Enum, Access::State, nullptr, "Thermostat status", kV_room_status_code, sizeof(kV_room_status_code) / sizeof(kV_room_status_code[0]), ExposeCategory::State},
+    {"room_floor_sensor_mode_15", ExposeType::Enum, Access::State, nullptr, "Floor sensor mode", kV_room_floor_sensor_mode, sizeof(kV_room_floor_sensor_mode) / sizeof(kV_room_floor_sensor_mode[0]), ExposeCategory::State},
+    {"floor_min_setpoint_15", ExposeType::Numeric, Access::StateSet, "°C", "Min floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"floor_max_setpoint_15", ExposeType::Numeric, Access::StateSet, "°C", "Max floor temperature", nullptr, 0, ExposeCategory::State, 18, 35, 0},
+    {"schedule_type_used_15", ExposeType::Enum, Access::State, nullptr, "Danfoss schedule mode", kV_schedule_type_used, sizeof(kV_schedule_type_used) / sizeof(kV_schedule_type_used[0]), ExposeCategory::State},
+    {"icon2_pre_heat_15", ExposeType::Enum, Access::State, nullptr, "Danfoss pre heat control", kV_icon2_pre_heat, sizeof(kV_icon2_pre_heat) / sizeof(kV_icon2_pre_heat[0]), ExposeCategory::State},
+    {"temperature_15", ExposeType::Numeric, Access::State, "°C", "Floor temperature", nullptr, 0, ExposeCategory::State},
+    {"humidity_15", ExposeType::Numeric, Access::State, "%", "Humidity", nullptr, 0, ExposeCategory::State},
+    {"system_status_code_232", ExposeType::Enum, Access::State, nullptr, "Main Controller Status", kV_system_status_code, sizeof(kV_system_status_code) / sizeof(kV_system_status_code[0]), ExposeCategory::State},
+    {"heat_supply_request_232", ExposeType::Enum, Access::State, nullptr, "Danfoss heat supply request", kV_heat_supply_request, sizeof(kV_heat_supply_request) / sizeof(kV_heat_supply_request[0]), ExposeCategory::State},
+    {"system_status_water_232", ExposeType::Enum, Access::State, nullptr, "Main Controller Water Status", kV_system_status_water, sizeof(kV_system_status_water) / sizeof(kV_system_status_water[0]), ExposeCategory::State},
+    {"multimaster_role_232", ExposeType::Enum, Access::State, nullptr, "Main Controller Role", kV_multimaster_role, sizeof(kV_multimaster_role) / sizeof(kV_multimaster_role[0]), ExposeCategory::State},
+    {"icon_application_232", ExposeType::Enum, Access::State, nullptr, "Main Controller application", kV_icon_application, sizeof(kV_icon_application) / sizeof(kV_icon_application[0]), ExposeCategory::State},
+    {"icon_forced_heating_cooling_232", ExposeType::Enum, Access::State, nullptr, "Main Controller application", kV_icon_forced_heating_cooling, sizeof(kV_icon_forced_heating_cooling) / sizeof(kV_icon_forced_heating_cooling[0]), ExposeCategory::State},
+};
+constexpr BindingSpec kBind[] = { {0, 0x0001}, {0, 0x0201}, {0, 0x0204}, {0, 0x0402}, {0, 0x0405}, {232, 0x0000}, {232, 0x0B05} };
+constexpr ReportingSpec kRep[] = {
+    {0, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0x0000},
+    {0, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
+    {0, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0x0000},
+    {0, 0x0402, 0x0000, 0x29, 10, 3600, 10, 0x0000},
+    {0, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0x0000},
+    {0, 0x0201, 0x4110, 0x30, 0, 3600, 1, 0x1246},
+};
+constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x00, 0x00, 0x12, 0x00, 0x15, 0x00, 0x16, 0x00, 0x1C, 0x00 };
+constexpr std::uint8_t kRead2[] = { 0x20, 0x41, 0x21, 0x41, 0x22, 0x41 };
+constexpr std::uint8_t kRead3[] = { 0x01, 0x00 };
+constexpr std::uint8_t kRead4[] = { 0x00, 0x00 };
+constexpr std::uint8_t kRead5[] = { 0x00, 0x00 };
+constexpr std::uint8_t kRead6[] = { 0x30, 0x00 };
+constexpr std::uint8_t kRead7[] = { 0x00, 0x41, 0x10, 0x41 };
+constexpr std::uint8_t kRead8[] = { 0x05, 0x00, 0x07, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x06, 0x00 };
+constexpr std::uint8_t kRead9[] = { 0x00, 0x40, 0x31, 0x40, 0x00, 0x42, 0x01, 0x42, 0x10, 0x42, 0x20, 0x42 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 0, 0x0201, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead1, sizeof(kRead1), 0, 0x0000},
+    {ConfigStepOp::Read, 0, 0x0201, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead2, sizeof(kRead2), 0, 0x1246},
+    {ConfigStepOp::Read, 0, 0x0204, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead3, sizeof(kRead3), 0, 0x0000},
+    {ConfigStepOp::Read, 0, 0x0402, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead4, sizeof(kRead4), 0, 0x0000},
+    {ConfigStepOp::Read, 0, 0x0405, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead5, sizeof(kRead5), 0, 0x0000},
+    {ConfigStepOp::Read, 0, 0x0201, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead6, sizeof(kRead6), 0, 0x0000},
+    {ConfigStepOp::Read, 0, 0x0201, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead7, sizeof(kRead7), 0, 0x1246},
+    {ConfigStepOp::Read, 232, 0x0000, 0x00, 0, kRead8, sizeof(kRead8), 0, 0x0000},
+    {ConfigStepOp::Read, 232, 0x0B05, 0x00, 0, kRead9, sizeof(kRead9), 0, 0x1246},
+};
+constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6}, {"7", 7}, {"8", 8}, {"9", 9}, {"10", 10}, {"11", 11}, {"12", 12}, {"13", 13}, {"14", 14}, {"15", 15}, {"232", 232} };
+constexpr const char* kSkip[] = { "battery_1", "battery_2", "battery_3", "battery_4", "battery_5", "battery_6", "battery_7", "battery_8", "battery_9", "battery_10", "battery_11", "battery_12", "battery_13", "battery_14", "battery_15" };
+constexpr FingerprintPair kFp[] = { {"0x0210", "Danfoss"}, {"0x0211", "Danfoss"}, {"0x8040", "Danfoss"}, {"0x8041", "Danfoss"}, {"0x0042", "Danfoss"} };
 
 }  // namespace
-
-
-// --- auto-generated by emit_expose_bindings.py ---
-constexpr Expose kAutoExposes[] = {
-    {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-};
-// --- end auto-generated block ---
-
-constexpr FingerprintPair kFp_Icon2[] = {
-    {"0x0210", "Danfoss"},
-    {"0x0211", "Danfoss"},
-    {"0x8040", "Danfoss"},
-    {"0x8041", "Danfoss"},
-    {"0x0042", "Danfoss"},
-};
 
 extern const PreparedDefinition kDef_Icon2{
     .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="Icon2", .vendor="Danfoss",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_Icon2, .from_zigbee_count=sizeof(kFz_Icon2)/sizeof(kFz_Icon2[0]),
-    .to_zigbee=kTz_Icon2, .to_zigbee_count=sizeof(kTz_Icon2)/sizeof(kTz_Icon2[0]),
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
+    .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-    .endpoint_map       = kEndpoints_Icon2,
-    .endpoint_map_count = sizeof(kEndpoints_Icon2)/sizeof(kEndpoints_Icon2[0]),
-    .fingerprints=kFp_Icon2, .fingerprints_count=sizeof(kFp_Icon2)/sizeof(kFp_Icon2[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
+    .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
+    .fingerprints=kFp, .fingerprints_count=sizeof(kFp)/sizeof(kFp[0]),
 };
 
 }  // namespace zhc::devices::danfoss

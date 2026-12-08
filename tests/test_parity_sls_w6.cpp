@@ -2458,10 +2458,18 @@ bool t5_num(const DispatchResult& r, const char* key, double want) {
     return ok;
 }
 
+// "modelID|manufacturer" for a definition matched by fingerprint (W6-T6a: Danfoss Icon "0x0200|Danfoss").
+const PreparedDefinition* resolve_zm(const char* zm) {
+    const char* bar = std::strchr(zm, '|');
+    if (!bar) return resolve(zm, nullptr);
+    const std::string id(zm, bar);
+    return resolve(id.c_str(), bar[1] ? bar + 1 : nullptr);
+}
+
 void check_t5_rows(const std::vector<T5Row>& rows, const char* tag) {
     RuntimeContext& ctx = test_ctx();
     for (const T5Row& s : rows) {
-        const PreparedDefinition* d = resolve(s.zm, nullptr);
+        const PreparedDefinition* d = resolve_zm(s.zm);
         char what[200];
         std::snprintf(what, sizeof what, "%s: %s resolves to its own definition", tag, s.model);
         if (!is(d, s.model)) { check(false, what); continue; }
@@ -2489,7 +2497,7 @@ void check_t5_rows(const std::vector<T5Row>& rows, const char* tag) {
 // configure: each cluster z2m binds, each attribute it reports (min / max) or reads at configure.
 void check_t5_models(const std::vector<T5Model>& models, const char* tag) {
     for (const T5Model& m : models) {
-        const PreparedDefinition* d = resolve(m.zm, nullptr);
+        const PreparedDefinition* d = resolve_zm(m.zm);
         char what[200];
         std::snprintf(what, sizeof what, "%s: %s resolves to its own definition", tag, m.model);
         if (!is(d, m.model)) { check(false, what); continue; }
@@ -2644,6 +2652,47 @@ void w6_t4b_fix1() {
     }
 }
 
+// ── W6-T6a: commercial HVAC vendors ─────────────────────────────────
+// Tables from z2m v26.139.0 run per model (w6t5b/run.js; t6a/gen_tests.py): every single-frame convertSet sample of
+// every writable expose, one word and one number sample of every decoded attribute from the endpoint z2m names, the
+// oracle exposes and z2m's configure.
+// Danfoss Icon / Icon2: fz.thermostat + fzLocal danfoss_thermostat / icon_floor_sensor / icon_regulator /
+// icon_battery per room endpoint (keys _l1.._l16 / _1.._232), custom attributes only with the 0x1246 code.
+void w6_t6a_danfoss() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6a_danfoss_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6a_danfoss_models.inc"
+    };
+    check_t5_models(models, "w6_t6a danfoss");
+    check_t5_rows(rows, "w6_t6a danfoss");
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* icon = resolve_zm("0x8020|Danfoss");
+    const PreparedDefinition* icon2 = resolve_zm("0x8040|Danfoss");
+    if (!is(icon, "Icon") || !is(icon2, "Icon2")) { check(false, "w6_t6a danfoss: Icon / Icon2 resolve"); return; }
+    // danfoss_icon_battery: z2m postfixes battery with the room endpoint (the generic battery key is device-wide).
+    ctx.ep_scratch_used = 0;
+    auto b = dispatch_zcl(*icon, 0x0001, 3, report(0x0021, 0x20, {0x97}), ctx);
+    check(t5_num(b, "battery_l3", 75.5) && !b.merged.find("battery") && !b.merged.find("battery_l3_l3"),
+          "w6_t6a danfoss: Icon battery from ep 3 → battery_l3 = 75.5 (z2m pct / 2)");
+    ctx.ep_scratch_used = 0;
+    check(t5_num(dispatch_zcl(*icon2, 0x0001, 15, report(0x0021, 0x20, {0xC8}), ctx), "battery_15", 100),
+          "w6_t6a danfoss: Icon2 battery from ep 15 → battery_15");
+    // Custom attributes need the 0x1246 code (herdsman names danfossRoomStatusCode only then).
+    ctx.ep_scratch_used = 0;
+    check(!dispatch_zcl(*icon, 0x0201, 1, report(0x4100, 0x19, {0x00, 0x00}), ctx).merged.find("room_status_code_l1"),
+          "w6_t6a danfoss: room_status_code without the Danfoss code → not decoded");
+    // danfossOutputStatus: 1 active / heat, anything else inactive / idle.
+    ctx.ep_scratch_used = 0;
+    auto o = dispatch_zcl(*icon2, 0x0201, 4, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x10, 0x41, 0x30, 0x02}, ctx);
+    check(r_str(o, "output_status_4", "inactive") && r_str(o, "running_state_4", "idle"),
+          "w6_t6a danfoss: output_status 2 → inactive / idle");
+    // floor setpoints: z2m rounds to half a degree (19.3 → 1950) with the Danfoss code.
+    bytes_are(encode(*icon, "floor_min_setpoint", real(19.3f), ctx), {0x14, 0x46, 0x12, 0x00, 0x02, 0x21, 0x41, 0x29, 0x9E, 0x07},
+              "w6_t6a danfoss: floor_min_setpoint 19.3 → 1950");
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -2716,6 +2765,7 @@ int main() {
     w6_t5b_lytko();
     w6_t5b_batch_b();
     w6_fix_t5();
+    w6_t6a_danfoss();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

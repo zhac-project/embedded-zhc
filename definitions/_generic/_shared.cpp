@@ -5466,6 +5466,7 @@ constexpr ZclWriteSpec kSpecUnoccupiedCoolingSetpoint = thermostat_celsius_spec(
 constexpr ZclWriteSpec kSpecSystemModeZ2m{"system_mode", 0x001C, 0x30, 0, kZ2mSystemModes, std::size(kZ2mSystemModes)};
 constexpr ZclWriteSpec kSpecProgrammingMode{"programming_operation_mode", 0x0025, 0x18, 0, kZ2mProgrammingModes,
                                             std::size(kZ2mProgrammingModes)};
+}  // namespace
 bool tz_thermostat_half_degree(std::string_view key, const Value& input, const TzConverter& self,
                                const PreparedDefinition& def, RuntimeContext& ctx,
                                std::span<std::uint8_t> out_frame, std::size_t& out_size) {
@@ -5479,6 +5480,7 @@ bool tz_thermostat_half_degree(std::string_view key, const Value& input, const T
     r.f = static_cast<float>(std::floor(std::round(d * 2 * 10) / 10 + 0.5) / 2);
     return tz_zcl_write_attr(key, r, self, def, ctx, out_frame, out_size);
 }
+namespace {
 // tz.thermostat_local_temperature_calibration: round(value * 10) as int8.
 constexpr ZclWriteSpec kSpecLocalTempCalibration{"local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0,
                                                  10, -128, 127};

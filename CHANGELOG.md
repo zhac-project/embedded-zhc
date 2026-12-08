@@ -9,6 +9,17 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Danfoss Icon / Icon2 per-room thermostats** (W6-T6a). Every room endpoint 1..15 is its own thermostat as in
+  z2m: `occupied_heating_setpoint_l1` … (Icon2: `_1` …), `local_temperature`, `system_mode`, `running_state`,
+  `min_heat_setpoint_limit` / `max_heat_setpoint_limit`, `floor_min_setpoint` / `floor_max_setpoint` (writable,
+  half degree, Danfoss code), `setpoint_change_source`, `output_status`, `room_status_code`, `room_floor_sensor_mode`,
+  `temperature` (Icon2 also `humidity`, `schedule_type_used`, `icon2_pre_heat`), `battery_l1` … per room; the main
+  controller (endpoint 232) publishes `system_status_code_l16` / `_232`, `system_status_water`, `multimaster_role`,
+  `icon_application` (Icon2 also `heat_supply_request`, `icon_forced_heating_cooling`). Removed: the old bare
+  `current_heating_setpoint`, `system_mode` (Binary), `keypad_lockout`, `viewing_direction`, `output_status` /
+  `room_status_code` (numbers) — rules on them need the per-room names. Reporting and reads as z2m's configure
+  (reconfigure to apply). Icon2 lists 246 of z2m's 276 exposes (`running_state_N` = `output_status_N` and
+  `icon2_pre_heat_status_N` are decoded but not listed: 255-expose limit, header batch).
 - **DIY firmwares rewritten from z2m's own converters** (W6-T5b batch B, 19 models). DIYRuZ FreePad / FreePad_LeTV_8
   (per-button `switch_type_button_N` / `switch_actions_button_N`, `button_N_single` … actions), DIYRuZ_Flower
   (`temperature_bme` / `temperature_ds`; soil / humidity / illuminance bare), DIYRuZ_AirSense (LED, ABC, thresholds,
