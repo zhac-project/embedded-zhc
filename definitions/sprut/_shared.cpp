@@ -23,7 +23,6 @@ namespace {
 // Decimal-string keys for the attribute IDs the sprut Fz decoders care
 // about (the foundation parser stores attr ids as decimal strings).
 constexpr const char* kKey_PresentValue = "85";    // 0x0055
-constexpr const char* kKey_LiftPosition = "8";     // 0x0008
 constexpr const char* kKey_DriveState   = "26121"; // 0x6609 enum8
 constexpr const char* kKey_BlockedJam   = "26122"; // 0x660A bool
 constexpr const char* kKey_BlockedMany  = "26123"; // 0x660B bool
@@ -111,9 +110,9 @@ extern const FzConverter kFzSprutMultistateOutput{
 
 // ── fz_sprut_drivent_covering ──────────────────────────────────────
 //
-// One decoder for every closuresWindowCovering attr report from
-// Drivent. Emits "position" for the standard 0x0008, plus the manuSpec
-// readouts: "drive_state" enum (0/closing 1/opening 2/stopped),
+// One decoder for Drivent's closuresWindowCovering manuSpec attr
+// reports (the lift position is kFzCoverPositionTiltZ2m's, in z2m's
+// direction): "drive_state" enum (0/closing 1/opening 2/stopped),
 // "blocked_jam" bool, "blocked_many" bool, "speed" u8, "calibrate"
 // bool. The drive_state enum is mapped to a string here so the SPA
 // gets the same labels z2m exposes.
@@ -126,12 +125,6 @@ bool fz_drivent_covering(const DecodedMessage& msg,
                           FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool emitted = false;
 
-    if (const Value* v = msg.payload.find(kKey_LiftPosition)) {
-        if (v->type == ValueType::Uint) {
-            Value o{}; o.type = ValueType::Uint; o.u = v->u;
-            out.put("position", o); emitted = true;
-        }
-    }
     if (const Value* v = msg.payload.find(kKey_DriveState)) {
         std::uint32_t raw = 0;
         if (to_uint(*v, raw)) {

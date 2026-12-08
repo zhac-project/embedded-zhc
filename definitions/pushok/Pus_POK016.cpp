@@ -30,8 +30,10 @@ constexpr const char* kModels_POK016[] = { "POK016" };
 // z2m: m.windowCovering -> e.cover().withPosition() (state + position) +
 // battery; force_level/status are vendor enums on genMultistateOutput /
 // genMultistateInput, exposed for UI (no generic decoder).
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
-    {"state",    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
     {"force_level", ExposeType::Enum, Access::StateSet, nullptr,
         "Force level at which the window stops", nullptr, 0,

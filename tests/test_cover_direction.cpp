@@ -151,40 +151,63 @@ const PreparedDefinition& by_model(const char* model) {
     return kNone;
 }
 
+// A write through the library's own selection (dispatch_to_zigbee), sent to endpoint `ep` (0 = not known).
 struct Encoded { bool ok = false; std::uint16_t cluster = 0; std::vector<std::uint8_t> frame; };
-Encoded encode(const PreparedDefinition& def, const char* key, const Value& v) {
+Encoded encode(const PreparedDefinition& def, const char* key, const Value& v, std::uint8_t ep = 0) {
     Encoded e{};
     std::uint8_t buf[64] = {};
-    for (std::size_t i = 0; i < def.to_zigbee_count; ++i) {
-        const TzConverter* c = def.to_zigbee[i];
-        if (!c || (c->key && std::strcmp(c->key, key) != 0)) continue;   // null key = wildcard
-        std::size_t n = 0;
-        if (c->fn(key, v, *c, def, test_ctx(), std::span<std::uint8_t>(buf, sizeof(buf)), n) && n) {
-            e.ok = true; e.cluster = c->cluster_id; e.frame.assign(buf, buf + n);
-            return e;
-        }
-    }
+    RuntimeContext& ctx = test_ctx();
+    ctx.tz_endpoint = ep;
+    const TzDispatchResult r = dispatch_to_zigbee(def, key, v, ctx, std::span<std::uint8_t>(buf, sizeof(buf)));
+    ctx.tz_endpoint = 0;
+    if (r.ok) { e.ok = true; e.cluster = r.cluster_id; e.frame.assign(buf, buf + r.frame_size); }
     return e;
 }
 Value num(std::uint64_t n) { Value v{}; v.type = ValueType::Uint; v.u = n; return v; }
 Value str(const char* s)   { Value v{}; v.type = ValueType::StringRef; v.str = s; return v; }
-// Cluster-specific command frame [fc tsn cmd payload…].
-bool is_cmd(const Encoded& e, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload) {
-    if (!e.ok || e.cluster != 0x0102 || e.frame.size() != 3 + payload.size() || e.frame[2] != cmd) return false;
+Value flag(bool b)         { Value v{}; v.type = ValueType::Bool; v.b = b; return v; }
+// Cluster-specific command frame [fc tsn cmd payload…], closuresWindowCovering unless told.
+bool is_cmd(const Encoded& e, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload,
+            std::uint16_t cluster = 0x0102) {
+    if (!e.ok || e.cluster != cluster || e.frame.size() != 3 + payload.size() || e.frame[2] != cmd) return false;
     return std::equal(payload.begin(), payload.end(), e.frame.begin() + 3);
 }
 
+DispatchResult frame_in(const PreparedDefinition& def, std::uint16_t cluster, std::uint8_t ep, std::vector<std::uint8_t> f) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+    raw.data = std::span<const std::uint8_t>(f.data(), f.size());
+    DecodedMessage msg{};
+    assert(decode_frame(raw, {}, msg));
+    return dispatch_from_zigbee(msg, {}, def, raw, test_ctx());
+}
 // closuresWindowCovering attribute report: lift 0x0008 and / or tilt 0x0009 (uint8), 0xFF-free unless asked.
 DispatchResult report(const PreparedDefinition& def, std::uint8_t ep, int lift, int tilt = -1) {
     std::vector<std::uint8_t> f{0x18, 0x01, 0x0A};
     if (lift >= 0) f.insert(f.end(), {0x08, 0x00, 0x20, std::uint8_t(lift)});
     if (tilt >= 0) f.insert(f.end(), {0x09, 0x00, 0x20, std::uint8_t(tilt)});
-    InboundApsFrame raw{};
-    raw.cluster_id = 0x0102; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
-    raw.data = std::span<const std::uint8_t>(f.data(), f.size());
-    DecodedMessage msg{};
-    assert(decode_frame(raw, {}, msg));
-    return dispatch_from_zigbee(msg, {}, def, raw, test_ctx());
+    return frame_in(def, 0x0102, ep, f);
+}
+const Expose* find_expose(const PreparedDefinition& d, const char* name) {
+    for (std::size_t i = 0; i < d.exposes_count; ++i)
+        if (d.exposes[i].name && std::strcmp(d.exposes[i].name, name) == 0) return &d.exposes[i];
+    return nullptr;
+}
+// z2m's cover state: e.cover_position() / windowCovering's enum OPEN / CLOSE / STOP, state + set.
+bool is_cover_state(const Expose* e) {
+    if (!e || e->type != ExposeType::Enum || e->access != Access::StateSet || e->enum_count != 3) return false;
+    return std::strcmp(e->enum_values[0], "OPEN") == 0 && std::strcmp(e->enum_values[1], "CLOSE") == 0 &&
+           std::strcmp(e->enum_values[2], "STOP") == 0;
+}
+bool binds(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].endpoint == ep && d.bindings[i].cluster_id == cluster) return true;
+    return false;
+}
+bool binds_cluster(const PreparedDefinition& d, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].cluster_id == cluster) return true;
+    return false;
 }
 long num_of(const DispatchResult& r, const char* key) {
     const Value* v = r.merged.find(key);
@@ -321,6 +344,138 @@ void registry_direction() {
     check(checked > 90, "the registry walk reaches the covers");
 }
 
+// Fix round 1, I-1: Sprut Drivent, m.windowCovering({controls: ["lift"]}) — decode and write both 100 - value.
+void drivent() {
+    std::printf("Sprut Drivent (vendor decoder next to the cover)\n");
+    const PreparedDefinition& d = by_model("Drivent");
+    const DispatchResult r = report(d, 1, 30);
+    check(num_of(r, "position") == 70 && str_is(r, "state", "OPEN"), "Drivent lift 30 -> position 70, OPEN");
+    check(num_of(report(d, 1, 100), "position") == 0, "Drivent lift 100 -> position 0");
+    check(is_cmd(encode(d, "position", num(30)), 0x05, {70}), "Drivent position 30 -> goToLiftPercentage 70");
+}
+
+// Fix round 1, I-2: a cover's `state` is z2m's enum OPEN / CLOSE / STOP, never an on/off Binary.
+void cover_state_exposes() {
+    std::printf("cover state enum (BMCT-SLZ, Legrand 067776 / 067776A, Pushok, MEG5113, 5128.10)\n");
+    for (const char* m : {"BMCT-SLZ", "067776", "067776A", "POK016", "POK017", "POK019", "MEG5113-0300/MEG5165-0000",
+                          "5128.10"}) {
+        const PreparedDefinition& d = by_model(m);
+        if (!is_cover_state(find_expose(d, "state"))) { std::printf("  %s: ", m); check(false, "state is the cover enum"); }
+    }
+    // z2m has no on_off on these: no genOnOff decoder, writer or bind (a SPA enum write reaches the cover).
+    for (const char* m : {"067776", "067776A", "POK016", "POK017", "POK019", "MEG5113-0300/MEG5165-0000"}) {
+        const PreparedDefinition& d = by_model(m);
+        const bool onoff = uses(d.from_zigbee, d.from_zigbee_count, ::zhc::generic::kFzOnOff) ||
+                           uses(d.to_zigbee, d.to_zigbee_count, ::zhc::generic::kTzOnOff) || binds_cluster(d, 0x0006);
+        if (onoff) { std::printf("  %s: ", m); check(false, "no genOnOff decoder / writer / bind"); }
+    }
+    const PreparedDefinition& m = by_model("MEG5113-0300/MEG5165-0000");
+    check(is_cmd(encode(m, "state", str("CLOSE")), 0x01, {}), "MEG5113 state CLOSE -> downClose");
+    const PreparedDefinition& l = by_model("067776");
+    check(is_cmd(encode(l, "state", str("STOP")), 0x02, {}), "067776 state STOP -> stop");
+
+    // Sber: the cover is the `cover` endpoint's (position_cover / state_cover).
+    for (const char* sm : {"SBDV-00199", "SBDV-00200"}) {
+        const PreparedDefinition& s = by_model(sm);
+        const Expose* p = find_expose(s, "position_cover");
+        check(is_cover_state(find_expose(s, "state_cover")) && p && p->access == Access::StateSet &&
+              !find_expose(s, "position"), "Sber state_cover enum + position_cover");
+    }
+}
+
+// Fix round 1, I-2: Bosch BMCT-SLZ (z2m slzExtends): the shutter on endpoint 1 (`state` = tz.cover_state, fz
+// cover_position_tilt), the relays on 2 / 3 (state_left / state_right = tz.on_off / fz.on_off).
+void bmct_slz() {
+    std::printf("Bosch BMCT-SLZ state by endpoint\n");
+    const PreparedDefinition& d = by_model("BMCT-SLZ");
+    for (const char* k : {"state_left", "state_right"}) {
+        const Expose* e = find_expose(d, k);
+        check(e && e->type == ExposeType::Binary && e->access == Access::StateSet, "BMCT-SLZ relay state Binary");
+    }
+    check(binds(d, 2, 0x0006) && binds(d, 3, 0x0006) && !binds(d, 1, 0x0006) && binds(d, 1, 0x0102),
+          "BMCT-SLZ binds genOnOff on 2 / 3, windowCovering on 1");
+    check(is_cmd(encode(d, "state", str("OPEN"), 1), 0x00, {}), "BMCT-SLZ ep1 OPEN -> upOpen");
+    check(is_cmd(encode(d, "state", str("CLOSE"), 1), 0x01, {}), "BMCT-SLZ ep1 CLOSE -> downClose");
+    check(is_cmd(encode(d, "state", str("STOP"), 1), 0x02, {}), "BMCT-SLZ ep1 STOP -> stop");
+    check(is_cmd(encode(d, "state", str("ON"), 1), 0x00, {}), "BMCT-SLZ ep1 ON -> upOpen (tz.cover_state)");
+    check(is_cmd(encode(d, "state", str("ON"), 2), 0x01, {}, 0x0006), "BMCT-SLZ ep2 ON -> genOnOff on");
+    check(is_cmd(encode(d, "state", flag(false), 3), 0x00, {}, 0x0006), "BMCT-SLZ ep3 false -> genOnOff off");
+    check(!encode(d, "state", str("OPEN"), 2).ok, "BMCT-SLZ ep2 OPEN refused (tz.on_off)");
+    check(is_cmd(encode(d, "state", str("OPEN")), 0x00, {}) &&
+          is_cmd(encode(d, "state", str("OFF")), 0x00, {}, 0x0006), "BMCT-SLZ endpoint not known: by value");
+    const DispatchResult c = report(d, 1, 0);
+    check(str_is(c, "state", "OPEN") && num_of(c, "position") == 100, "BMCT-SLZ ep1 lift 0 -> state OPEN, position 100");
+    const DispatchResult on = frame_in(d, 0x0006, 2, {0x18, 0x01, 0x0A, 0x00, 0x00, 0x10, 0x01});
+    const Value* sl = on.merged.find("state_left");
+    check(sl && sl->type == ValueType::Bool && sl->b && !on.merged.find("state"), "BMCT-SLZ ep2 onOff -> state_left");
+}
+
+// Fix round 1 (I-1 / I-2): every registered definition with a windowCovering decoder or writer, whatever the
+// converter (vendor ones too), is driven like the device: a lift 30 / tilt 20 report on each endpoint it binds
+// windowCovering on (else its default endpoint or 1) must publish z2m's position / tilt, every cover state it
+// publishes must be exposed as z2m's enum, and position 30 / tilt 25 must go out as z2m sends them.
+// Besides meta.coverInverted, z2m publishes as is for the Aqara curtains on lumi's own converters.
+constexpr const char* kAsIsOwn[] = {"ZNCLDJ11LM", "ZNCLDJ12LM", "ZNCLDJ14LM", "ZNGZDJ11LM", "ZNGZDJ16LM",
+                                    "ZNJLBL01LM", "ZNCLBL01LM"};
+// z2m publishes the cover state of this remote but exposes position only.
+constexpr const char* kStateUnexposed[] = {"QZR-ZIG2400"};
+
+bool starts_key(const char* k, const char* base) {
+    const std::size_t n = std::strlen(base);
+    return std::strncmp(k, base, n) == 0 && (k[n] == '\0' || k[n] == '_');
+}
+
+void registry_probe() {
+    std::printf("registry probe: decode + write of every windowCovering cover\n");
+    int probed = 0;
+    for (const PreparedDefinition* d : all()) {
+        if (!d || listed(kExcluded, d->model)) continue;
+        bool cover = false;
+        for (std::size_t i = 0; i < d->from_zigbee_count && !cover; ++i)
+            cover = d->from_zigbee[i] && d->from_zigbee[i]->cluster &&
+                    std::strcmp(d->from_zigbee[i]->cluster, "closuresWindowCovering") == 0;
+        for (std::size_t i = 0; i < d->to_zigbee_count && !cover; ++i)
+            cover = d->to_zigbee[i] && d->to_zigbee[i]->cluster_id == 0x0102;
+        if (!cover) continue;
+        const bool as_is = listed(kInverted, d->model) || listed(kAsIsOwn, d->model);
+        const long want_p = as_is ? 30 : 70, want_t = as_is ? 20 : 80;
+        std::vector<std::uint8_t> eps;
+        for (std::size_t i = 0; i < d->bindings_count; ++i)
+            if (d->bindings[i].cluster_id == 0x0102 && std::find(eps.begin(), eps.end(), d->bindings[i].endpoint) == eps.end())
+                eps.push_back(d->bindings[i].endpoint);
+        if (eps.empty()) eps.push_back(d->default_endpoint ? d->default_endpoint : 1);
+        const char* why = nullptr;
+        bool decoded = false;
+        for (std::uint8_t ep : eps) {
+            const DispatchResult r = report(*d, ep, 30, 20);
+            for (std::size_t i = 0; i < r.merged.count; ++i) {
+                const char* k = r.merged.items[i].key;
+                const Value& v = r.merged.items[i].value;
+                if (!k) continue;
+                const long n = v.type == ValueType::Uint ? static_cast<long>(v.u)
+                             : v.type == ValueType::Float ? static_cast<long>(v.f) : -1;
+                if (starts_key(k, "position")) { decoded = true; if (n != want_p) why = "position direction"; }
+                if (starts_key(k, "tilt") && n != want_t) why = "tilt direction";
+                if (starts_key(k, "state") && v.type == ValueType::StringRef && !listed(kStateUnexposed, d->model) &&
+                    !is_cover_state(find_expose(*d, k))) why = "cover state not exposed as z2m's enum";
+            }
+        }
+        const Encoded p = encode(*d, "position", num(30), eps[0]);
+        if (p.ok && p.cluster == 0x0102 && p.frame.size() == 4 && p.frame[2] == 0x05 && p.frame[3] != (as_is ? 30 : 70))
+            why = "position write direction";
+        const Encoded t = encode(*d, "tilt", num(25), eps[0]);
+        if (t.ok && t.cluster == 0x0102 && t.frame.size() == 4 && t.frame[2] == 0x08 && t.frame[3] != (as_is ? 25 : 75))
+            why = "tilt write direction";
+        if (decoded || p.ok) ++probed;
+        if (why) {
+            std::printf("  FAIL: %s/%s: %s\n", d->vendor ? d->vendor : "?", d->model ? d->model : "?", why);
+            ++g_failures;
+        }
+    }
+    std::printf("  %d covers probed\n", probed);
+    check(probed > 90, "the probe reaches the covers");
+}
+
 }  // namespace
 
 int main() {
@@ -330,6 +485,11 @@ int main() {
     tilt_cover();
     tuya_zcl_cover();
     registry_direction();
+    // Fix round 1.
+    drivent();
+    cover_state_exposes();
+    bmct_slz();
+    registry_probe();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;

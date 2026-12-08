@@ -23,7 +23,10 @@ const TzConverter* const kTz_E1757[] = {
 };
 constexpr const char* kModels_E1757[] = { "FYRTUR block-out roller blind" };
 
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kExposes_E1757[] = {
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
     {"battery",  ExposeType::Numeric, Access::State,    "%", nullptr, nullptr, 0},
     {"voltage",  ExposeType::Numeric, Access::State,    "mV", nullptr, nullptr, 0},

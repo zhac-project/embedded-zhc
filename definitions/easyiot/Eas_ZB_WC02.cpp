@@ -14,7 +14,7 @@ const FzConverter* const kFz[] = { &::zhc::generic::kFzCoverPositionTiltZ2m };
 const TzConverter* const kTz[] = { &::zhc::generic::kTzCoverPositionZ2m, &::zhc::generic::kTzCoverState };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };
 constexpr Expose kExp[] = {
-    {"state", ExposeType::Enum, Access::Set, nullptr, nullptr, kCoverStates,
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,   // z2m e.cover_position(): state + set
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 0},
 };

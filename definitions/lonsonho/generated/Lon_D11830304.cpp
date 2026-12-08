@@ -22,7 +22,10 @@ constexpr const char* kManus_D11830304[] = { "_TZ3000_egq7y6pr" };
 // z2m: cover_position + moving/calibration/motor_reversal/backlight_mode/calibration_time
 constexpr const char* kEnumMoving[]   = { "UP", "STOP", "DOWN" };
 constexpr const char* kEnumBacklight[] = { "LOW", "MEDIUM", "HIGH" };
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
     {"moving",   ExposeType::Enum,    Access::State,    nullptr, nullptr, kEnumMoving, 3},
     {"calibration",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},

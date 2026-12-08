@@ -32,8 +32,10 @@ constexpr const char* kModels_POK017[] = { "POK017" };
 // battery + heat_sensitivity enum + status enum. The two vendor enums sit on
 // genMultistateOutput and genMultistateInput respectively; exposed for UI
 // (no generic decoder).
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
-    {"state",    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
     {"heat_sensitivity", ExposeType::Enum, Access::StateSet, nullptr,
         "Heat sensitivity level for automatic vent opening", nullptr, 0,

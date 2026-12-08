@@ -86,6 +86,7 @@ constexpr ::zhc::EndpointLabel kEndpoints_ZFP_1A_CH[] = { {"l1", 5}, {"l2", 7}, 
 // Hand-curated exposes — multiEndpoint expanded.
 // Same caveat as ZFU-1D-CH: ZHC has no per-device option toggles, so we
 // publish the union of all possible exposes (4 dimmers + 2 covers + LED).
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
     // Buttons (12 actions on l1 / EP5).
     {"action", ExposeType::Enum, Access::State, nullptr, "button_<n>_<event>", nullptr, 0},
@@ -106,10 +107,12 @@ constexpr Expose kAutoExposes[] = {
     {"state_l5", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness_l5", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     // l6 = EP11 — cover 1 (position; tilt is TODO).
-    {"state_l6", ExposeType::Enum, Access::StateSet, nullptr, "OPEN/CLOSE/STOP", nullptr, 0},
+    {"state_l6", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position_l6", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
     // l7 = EP12 — cover 2.
-    {"state_l7", ExposeType::Enum, Access::StateSet, nullptr, "OPEN/CLOSE/STOP", nullptr, 0},
+    {"state_l7", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position_l7", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 

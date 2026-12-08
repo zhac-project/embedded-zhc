@@ -36,7 +36,10 @@ constexpr const char* kModels_SIN_4_RS_20_PRO[] = { "SIN-4-RS-20_PRO" };
 
 
 // Hand-aligned to z2m exposes (cover_mode + state still TODO).
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position",                          ExposeType::Numeric, Access::StateSet, "%",
         nullptr, nullptr, 0},
     {"tilt",                              ExposeType::Numeric, Access::StateSet, "%",

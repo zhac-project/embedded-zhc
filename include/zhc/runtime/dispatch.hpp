@@ -159,6 +159,11 @@ struct RuntimeContext {
     // TzConverter::cluster_id (an on/off fade goes through genLevelCtrl).
     // 0xFFFF = keep the converter's. Reset before every converter call.
     std::uint16_t         tz_cluster_override = 0xFFFF;
+    // The endpoint the sender sends the write to (an endpoint_map label's, the
+    // default_endpoint or its own pick), set by the sender; 0 = not known. For
+    // a key z2m routes by endpoint (Bosch BMCT-SLZ `state`: the shutter on 1,
+    // the relays on 2 / 3).
+    std::uint8_t          tz_endpoint = 0;
     // A converter fills this to request a read-back after the command. Reset
     // before every converter call; copied into TzDispatchResult on success.
     TzReadBack            read_back{};

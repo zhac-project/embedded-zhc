@@ -95,6 +95,13 @@ bool def_exposes(const PreparedDefinition& def, const char* name) {
     return false;
 }
 
+// z2m's cover state (e.cover_position(): enum OPEN / CLOSE / STOP), never an on/off Binary (C3 fix round 1).
+bool cover_state_enum(const zhc::PreparedDefinition& d) {
+    for (std::size_t i = 0; i < d.exposes_count; ++i)
+        if (std::strcmp(d.exposes[i].name, "state") == 0) return d.exposes[i].type == zhc::ExposeType::Enum;
+    return false;
+}
+
 // ── 57008000 — lift + tilt cover (cover-tilt follow-up) ──────────────
 void test_57008000_lift_tilt() {
     const auto& def = devices::insta::kDef_D57008000;
@@ -119,7 +126,7 @@ void test_57008000_lift_tilt() {
     // Exposes: position + tilt, no phantom on/off `state`.
     check(def_exposes(def, "position"), "57008000 exposes position");
     check(def_exposes(def, "tilt"),     "57008000 exposes tilt");
-    check(!def_exposes(def, "state"),   "57008000 has no phantom state expose");
+    check(cover_state_enum(def),        "57008000 state is the cover enum, no phantom on/off");
 
     // Cover routing: default_endpoint==6 (z2m endpoint:{default:6}).
     check(def.default_endpoint == 6, "57008000 default_endpoint == 6");

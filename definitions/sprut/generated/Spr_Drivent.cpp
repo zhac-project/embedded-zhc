@@ -25,12 +25,14 @@ namespace zhc::devices::sprut {
 namespace {
 
 const FzConverter* const kFz_Drivent[] = {
-    &::zhc::sprut::kFzSprutDriventCovering,   // position + manuSpec readouts
+    // m.windowCovering({controls: ["lift"]}): position = 100 - lift, state (C3 fix round 1).
+    &::zhc::generic::kFzCoverPositionTiltZ2m,
+    &::zhc::sprut::kFzSprutDriventCovering,   // manuSpec readouts
     &::zhc::sprut::kFzSprutWifi,              // cluster 0x6600 attr 0x6600
 };
 
 const TzConverter* const kTz_Drivent[] = {
-    // Standard cover up/down/stop/position via the generic combined Tz.
+    // m.windowCovering: goToLiftPercentage(100 - position), up / down / stop.
     &::zhc::generic::kTzCoverPositionZ2m,
     &::zhc::generic::kTzCoverState,
     // manuSpec writes
@@ -46,7 +48,10 @@ const TzConverter* const kTz_Drivent[] = {
 
 constexpr const char* kModels_Drivent[] = { "Drivent" };
 
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position",     ExposeType::Numeric, Access::StateSet, "%",   nullptr, nullptr, 0},
     {"speed",        ExposeType::Numeric, Access::StateSet, "%",   nullptr, nullptr, 0},
     {"drive_state",  ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},

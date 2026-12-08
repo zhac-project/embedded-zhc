@@ -62,7 +62,8 @@ constexpr const char* kBeepOpts[] = { "off", "short", "long" };
 constexpr const char* kModels[] = { "lumi.curtain.acn011" };
 constexpr const char* kStateOpts[] = { "OPEN", "CLOSE", "STOP" };
 constexpr Expose kExposes[] = {
-    {"state",    ExposeType::Enum,    Access::Set,      nullptr, "Open, close or stop the blinds", kStateOpts, 3},
+    {"state",    ExposeType::Enum,    Access::StateSet, nullptr, "Open, close or stop the blinds", kStateOpts,
+     sizeof(kStateOpts) / sizeof(kStateOpts[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", "Lift position", nullptr, 0},
     {"tilt",     ExposeType::Numeric, Access::StateSet, "%", "Tilt position", nullptr, 0},
     {"manual_open_close", ExposeType::Binary, Access::StateSet, nullptr, "Open or close by hand", nullptr, 0, ExposeCategory::Config},

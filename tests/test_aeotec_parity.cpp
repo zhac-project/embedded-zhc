@@ -230,7 +230,11 @@ void test_zga004_tilt_and_actions() {
     assert(def_exposes(def, "tilt"));           // tilt added
     assert(def_exposes(def, "device_temperature"));
     assert(def_exposes(def, "action"));
-    assert(!def_exposes(def, "state"));         // phantom on/off removed
+    // z2m's cover state (enum OPEN / CLOSE / STOP); the phantom on/off is gone (no genOnOff bind below).
+    const Expose* st = nullptr;
+    for (std::size_t i = 0; i < def.exposes_count; ++i)
+        if (std::strcmp(def.exposes[i].name, "state") == 0) st = &def.exposes[i];
+    assert(st && st->type == ExposeType::Enum);
     assert(!def_binds(def, 1, 0x0006));         // phantom genOnOff bind removed
     assert(def_binds(def, 1, 0x0102));          // window-covering kept
     assert(def_uses_fz(def, &::zhc::generic::kFzCoverPositionTiltZ2m));   // lift + tilt, z2m direction (C3)
@@ -239,12 +243,12 @@ void test_zga004_tilt_and_actions() {
     // currentPositionTiltPercentage (0x0009, u8) on closuresWindowCovering
     // ep1 -> "tilt" (ep1 not in the {3,4,5} map, so bare).
     RuntimeContext c1{};
-    const std::array<std::uint8_t, 1> t = {0x32};   // 50 %
+    const std::array<std::uint8_t, 1> t = {0x14};   // 20 %
     auto tr = dispatch_zcl_ep(c1, def, 0x0102, 1, "closuresWindowCovering",
                               attr_report(0x0009, 0x20, std::span<const std::uint8_t>(t.data(), t.size())));
     assert(tr.any_matched);
     const Value* tv = tr.merged.find("tilt");
-    assert(tv && tv->type == ValueType::Uint && tv->u == 50);   // z2m: 100 - 50
+    assert(tv && tv->type == ValueType::Uint && tv->u == 80);   // z2m: 100 - 20
 
     // currentPositionLiftPercentage (0x0008, u8) -> "position" = 100 - lift (z2m, C3).
     RuntimeContext c2{};

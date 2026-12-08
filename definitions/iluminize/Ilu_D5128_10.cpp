@@ -36,8 +36,10 @@ const TzConverter* const kTz_D5128_10[] = {
 constexpr const char* kModels_D5128_10[] = { "5128.10" };
 
 // e.cover_position() ⇒ state (OPEN/CLOSE) + position (%).
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kExposes_D5128_10[] = {
-    {"state",    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
+     sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr, 0},
 };
 

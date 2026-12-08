@@ -117,12 +117,19 @@ void test_9134_multigang() {
     assert(def.to_zigbee_count > 0);         // controllable relay bank
 }
 
+// z2m's cover state (e.cover_position(): enum OPEN / CLOSE / STOP), never an on/off Binary (C3 fix round 1).
+bool cover_state_enum(const zhc::PreparedDefinition& d) {
+    for (std::size_t i = 0; i < d.exposes_count; ++i)
+        if (std::strcmp(d.exposes[i].name, "state") == 0) return d.exposes[i].type == zhc::ExposeType::Enum;
+    return false;
+}
+
 // ── 9135 — curtain controller, position cover ──────────────────────
 void test_9135_cover() {
     const auto& def = devices::led_trading::kDef_D9135;
     assert(def_exposes(def, "position"));    // z2m e.cover_position()
     assert(!def_exposes(def, "tilt"));       // z2m exposes position only
-    assert(!def_exposes(def, "state"));      // not an on/off device
+    assert(cover_state_enum(def));          // z2m cover state enum, not an on/off device
     assert(def.from_zigbee_count > 0);       // cover position decoder wired
 }
 
