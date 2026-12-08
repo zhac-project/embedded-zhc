@@ -196,6 +196,16 @@ bool bytes_are(const Encoded& e, std::initializer_list<std::uint8_t> want, const
     check(ok, what);
     return ok;
 }
+bool bytes_are(const Encoded& e, const std::vector<std::uint8_t>& want, const char* what) {
+    const bool ok = e.r.ok && e.bytes == want;
+    if (!ok) {
+        std::printf("  %s: got ok=%d cluster %04X:", what, int(e.r.ok), e.r.cluster_id);
+        for (auto b : e.bytes) std::printf(" %02X", b);
+        std::printf("\n");
+    }
+    check(ok, what);
+    return ok;
+}
 
 // A ZCL frame through decode + dispatch.
 DispatchResult dispatch_zcl(const PreparedDefinition& def, std::uint16_t cluster, std::uint8_t ep,
@@ -3040,6 +3050,101 @@ void w6_t6a2_moes() {
           "w6_t6a2 moes: ZHT-002 calibration 4093 → -3");
 }
 
+// W6-T6a2 Lidl 368308_2010: legacy zs_thermostat (frames from z2m's own convertSet / convert, node).
+bool lidl_kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    const char* v = std::strcmp(key, "tuesday_temp_1") == 0 ? "19" : std::strcmp(key, "tuesday_hour_1") == 0 ? "07"
+                  : std::strcmp(key, "tuesday_minute_1") == 0 ? "15" : std::strcmp(key, "away_preset_month") == 0 ? "5"
+                  : std::strcmp(key, "away_preset_day") == 0 ? "31" : std::strcmp(key, "current_heating_setpoint") == 0 ? "20.5"
+                  : nullptr;
+    if (!v) return false;
+    std::snprintf(out, cap, "%s", v);
+    return true;
+}
+std::vector<std::uint8_t> tuya_frame(std::initializer_list<std::uint8_t> dps) {
+    std::vector<std::uint8_t> f = {0x01, 0x00, 0x00, 0x00, 0x01};
+    f.insert(f.end(), dps.begin(), dps.end());
+    return f;
+}
+void w6_t6a2_lidl() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_chyvmhay");
+    const PreparedDefinition* d2 = resolve("TS0601", "_TZE200_uiyqstza");
+    if (!is(d, "368308_2010") || !is(d2, "368308_2010")) { check(false, "w6_t6a2 lidl: both fingerprints resolve to 368308_2010"); return; }
+    check(d->exposes_count == 219, "w6_t6a2 lidl: 219 exposes (oracle)");
+    for (const char* k : {"monday", "sunday", "away_setting"}) {
+        const Expose* e = find_expose(*d, k);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t6a2 lidl: %s composite (object, set)", k);
+        check(e && e->type == ExposeType::String && e->access == Access::StateSet, what);
+    }
+    const Expose* h = find_expose(*d, "friday_hour_8");
+    check(h && h->type == ExposeType::Enum && h->access == Access::StateSet && h->enum_count == 25, "w6_t6a2 lidl: friday_hour_8 enum 00..24");
+    bytes_are(encode(*d, "child_lock", str("LOCK"), ctx), tuya_frame({40, 0x01, 0x00, 0x01, 0x01}), "w6_t6a2 lidl: child_lock LOCK → DP40 true");
+    bytes_are(encode(*d, "current_heating_setpoint", real(15.0f), ctx), tuya_frame({16, 0x02, 0x00, 0x04, 0, 0, 0, 30}),
+              "w6_t6a2 lidl: setpoint 15 → DP16 30");
+    bytes_are(encode(*d, "current_heating_setpoint", real(0.2f), ctx), tuya_frame({16, 0x02, 0x00, 0x04, 0, 0, 0, 1}),
+              "w6_t6a2 lidl: setpoint 0.2 → 1 (clamped)");
+    bytes_are(encode(*d, "current_heating_setpoint", real(31.0f), ctx), tuya_frame({16, 0x02, 0x00, 0x04, 0, 0, 0, 59}),
+              "w6_t6a2 lidl: setpoint 31 → 59 (clamped)");
+    bytes_are(encode(*d, "current_heating_setpoint_auto", real(29.5f), ctx), tuya_frame({105, 0x02, 0x00, 0x04, 0, 0, 0, 59}),
+              "w6_t6a2 lidl: auto setpoint 29.5 → DP105 59");
+    bytes_are(encode(*d, "comfort_temperature", num(15), ctx), tuya_frame({101, 0x02, 0x00, 0x04, 0, 0, 0, 30}), "w6_t6a2 lidl: comfort 15 → 30");
+    bytes_are(encode(*d, "eco_temperature", num(35), ctx), tuya_frame({102, 0x02, 0x00, 0x04, 0, 0, 0, 70}), "w6_t6a2 lidl: eco 35 → 70");
+    bytes_are(encode(*d, "detectwindow_temperature", real(-10.0f), ctx), tuya_frame({116, 0x02, 0x00, 0x04, 0, 0, 0, 1}),
+              "w6_t6a2 lidl: window temperature -10 → 1");
+    bytes_are(encode(*d, "detectwindow_timeminute", num(500), ctx), tuya_frame({117, 0x02, 0x00, 0x04, 0, 0, 1, 244}),
+              "w6_t6a2 lidl: window time 500");
+    bytes_are(encode(*d, "local_temperature_calibration", real(-12.5f), ctx), tuya_frame({104, 0x02, 0x00, 0x04, 0xFF, 0xFF, 0xFF, 0x83}),
+              "w6_t6a2 lidl: calibration -12.5 → -125 + 2^32");
+    bytes_are(encode(*d, "binary_two", str("ON"), ctx), tuya_frame({107, 0x01, 0x00, 0x01, 0x01}), "w6_t6a2 lidl: binary_two ON");
+    bytes_are(encode(*d, "system_mode", str("off"), ctx), tuya_frame({2, 0x04, 0x00, 0x01, 1, 16, 0x02, 0x00, 0x04, 0, 0, 0, 0}),
+              "w6_t6a2 lidl: system_mode off → mode manual + setpoint 0");
+    bytes_are(encode(*d, "system_mode", str("auto"), ctx), tuya_frame({2, 0x04, 0x00, 0x01, 0}), "w6_t6a2 lidl: system_mode auto → mode 0");
+    bytes_are(encode(*d, "system_mode", str("heat"), ctx), tuya_frame({2, 0x04, 0x00, 0x01, 1, 16, 0x02, 0x00, 0x04, 0, 0, 0, 43}),
+              "w6_t6a2 lidl: system_mode heat, no kept setpoint → 43");
+    bytes_are(encode(*d, "preset", str("boost"), ctx), tuya_frame({2, 0x04, 0x00, 0x01, 1, 16, 0x02, 0x00, 0x04, 0, 0, 0, 60}),
+              "w6_t6a2 lidl: preset boost → manual + 60");
+    bytes_are(encode(*d, "preset", str("holiday"), ctx), tuya_frame({2, 0x04, 0x00, 0x01, 2}), "w6_t6a2 lidl: preset holiday → 2");
+    check(!encode(*d, "preset", str("party"), ctx).r.ok, "w6_t6a2 lidl: unknown preset refused");
+    bytes_are(encode(*d, "monday", str("{\"monday_temp_1\":20,\"monday_hour_1\":\"06\",\"monday_minute_1\":\"30\"}"), ctx),
+              tuya_frame({109, 0x00, 0x00, 18, 1, 40, 26, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34}),
+              "w6_t6a2 lidl: monday schedule (node: [1,40,26,34,1,…])");
+    bytes_are(encode(*d, "away_setting", str("{\"away_preset_year\":24,\"away_preset_days\":300}"), ctx),
+              tuya_frame({103, 0x00, 0x00, 8, 24, 1, 1, 0, 0, 34, 1, 44}), "w6_t6a2 lidl: away_setting (node: [24,1,1,0,0,34,1,44])");
+    auto* saved = ctx.state_text;
+    ctx.state_text = lidl_kept;
+    bytes_are(encode(*d, "tuesday", str("{\"tuesday_temp_2\":21.5}"), ctx),
+              tuya_frame({110, 0x00, 0x00, 18, 2, 38, 29, 43, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34}),
+              "w6_t6a2 lidl: tuesday merged with kept state (node: [2,38,29,43,1,…])");
+    bytes_are(encode(*d, "tuesday_temp_2", real(21.5f), ctx),
+              tuya_frame({110, 0x00, 0x00, 18, 2, 38, 29, 43, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34}),
+              "w6_t6a2 lidl: a composite feature set = the day's composite with that member");
+    bytes_are(encode(*d, "away_setting", str("{\"away_preset_temperature\":30}"), ctx),
+              tuya_frame({103, 0x00, 0x00, 8, 17, 5, 31, 0, 0, 34, 0, 1}), "w6_t6a2 lidl: away_setting with kept month / day (node)");
+    bytes_are(encode(*d, "system_mode", str("heat"), ctx), tuya_frame({2, 0x04, 0x00, 0x01, 1, 16, 0x02, 0x00, 0x04, 0, 0, 0, 41}),
+              "w6_t6a2 lidl: system_mode heat with kept setpoint 20.5 → 41");
+    ctx.state_text = saved;
+    // zs_thermostat decode (node): schedule, away, calibration, mode, voltage.
+    auto s = tuya_dp(*d, 109, 0x00, {1, 40, 26, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34, 1, 34});
+    check(t5_num(s, "monday_temp_1", 20) && r_str(s, "monday_hour_1", "06") && r_str(s, "monday_minute_1", "30") &&
+              r_str(s, "monday_minute_8", "15") && t5_num(s, "monday_temp_9", 17),
+          "w6_t6a2 lidl: DP109 → monday_* flat keys");
+    auto a = tuya_dp(*d, 103, 0x00, {24, 5, 31, 8, 15, 35, 1, 44});
+    check(t5_num(a, "away_preset_year", 24) && t5_num(a, "away_preset_day", 31) && t5_num(a, "away_preset_temperature", 17.5) &&
+              t5_num(a, "away_preset_days", 300),
+          "w6_t6a2 lidl: DP103 → away_preset_*");
+    check(t5_num(tuya_dp(*d, 104, 0x02, {0xFF, 0xFF, 0xFF, 0xDD}), "local_temperature_calibration", -3.5),
+          "w6_t6a2 lidl: calibration 0xFFFFFFDD → -3.5");
+    auto m = tuya_dp(*d, 2, 0x04, {2});
+    const Value* am = m.merged.find("away_mode");
+    check(r_str(m, "system_mode", "auto") && r_str(m, "preset", "holiday") && am && am->type == ValueType::Bool && am->b,
+          "w6_t6a2 lidl: mode 2 → auto / holiday / away");
+    check(t5_num(tuya_dp(*d, 35, 0x02, {0, 0, 1, 44}), "voltage", 3000), "w6_t6a2 lidl: battery 300 → 3000 mV");
+    auto sp = tuya_dp(*d, 16, 0x02, {0, 0, 0, 60});
+    check(t5_num(sp, "current_heating_setpoint", 30) && r_str(sp, "preset", "boost") && r_str(sp, "system_mode", "heat"),
+          "w6_t6a2 lidl: setpoint 60 → boost");
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -3197,6 +3302,7 @@ int main() {
     w6_t6a_eurotronic();
     w6_t6a2_sinope();
     w6_t6a2_moes();
+    w6_t6a2_lidl();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

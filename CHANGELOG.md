@@ -9,6 +9,12 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Lidl / Silvercrest 368308_2010 radiator valve as z2m** (W6-T6a2). `_TZE200_chyvmhay` was taken by a stray Tuya
+  "TS0601_thermostat" definition (switch-only); both fingerprints now get the Lidl definition: setpoint / auto
+  setpoint (half degrees, 0.5–29.5), local temperature and calibration, comfort / eco temperatures, `system_mode`
+  off / heat / auto and `preset` schedule / manual / holiday / boost, open-window temperature and time, child lock,
+  battery voltage, away mode and `away_setting`, and the weekly schedule per day (`monday` … `sunday` objects; each
+  `<day>_temp_N` / `_hour_N` / `_minute_N` also settable on its own). Re-pair or reconfigure the valve.
 - **Moes BHT-002 / ZHT-002 weekly schedules as z2m** (W6-T6a2). BHT-002 `program` is now z2m's object
   (`weekdays_p1_hour`, `weekdays_p1_minute`, `weekdays_p1_temperature` … `sunday_p4_temperature`) instead of the
   "HH:MM/T.t | …" string; a write is an object merged into the kept program (nothing is sent before the thermostat has

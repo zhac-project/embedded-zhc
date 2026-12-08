@@ -2335,7 +2335,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_tank,
     &kDefTZE200_tds,
     &kDefTZE200_temp,
-    &kDefTZE200_thermostat,
+    // kDefTZE200_thermostat: not registered (W6-T6a2) — it only took _TZE200_chyvmhay, which z2m gives Lidl 368308_2010.
     &kDefTZE200_thermostat_v3,
     &kDefTZE200_tilt_blinds,
     &kDefTZE200_timer_switch,
