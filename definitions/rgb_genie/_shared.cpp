@@ -68,7 +68,7 @@ const ::zhc::FzConverter* const kFzActionRGBNoBattery[] = {
     &::zhc::generic::kFzCommandRecall,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStep,
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,

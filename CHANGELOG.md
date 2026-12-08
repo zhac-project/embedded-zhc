@@ -86,7 +86,9 @@ across the ZHAC platform.
   itself off that long after each turn-on. A single feature write needs its partner in the same message or a value
   set before (nothing is guessed). TS0003/TS0004 switch modules and the TS0726 scene switches take the same writes
   (z2m sends them for every manufacturer of those definitions); their exposes, which z2m shows for one
-  manufacturer each, are not listed yet.
+  manufacturer each, are not listed yet. Deviation: on FZB-1, TS0003_switch_3_gang_with_backlight and the
+  TS0001 / TS0003 / TS0004 switch modules z2m's own inching write fails (the definition lacks Tuya's private
+  cluster), so z2m sends nothing; ZHAC sends the frame z2m's encoder builds.
 
 - **Configure reads and binds as z2m** (W6-T3 batch C). 25 battery sensors, remotes and switches (Tuya AY-204Z,
   RB-SRAIN01, LYAI-14, HZ-WT02, ERS-10TZBVB-AA, TS0501B dimmer; SONOFF SNZB-01-KF / -03 / -04 / -04P; Shelly
@@ -94,19 +96,26 @@ across the ZHAC platform.
   at configure, as z2m does, so the first value shows right after pairing instead of with the first report.
   Binds z2m never makes are gone (ruling after the hub supplement fix C5): eWeLink ZB-SW05, Hej GLSK3ZB-1713,
   Halemeier HA-ZM12/24-4K and mw2-4K, Lonsonho TS130F_dual, Orvibo RL804QZB / R30W3Z, QA relays and QAT42Z1/Z2, Hue
-  Dymera, Pulsar LPC-V1 (ssIasZone), Samotech SM309-S-2CH, HOBEIAN ZG-305Z, Zemismart KES-606US-L4 / ZMO-606-P2,
-  Ubisys S2 (genOnOff on 1), xyzroe ZigUSB_C6 (ssIasZone), Yandex relays (manuSpecificYandex). Each definition
-  still decodes those clusters, so the hub adds nothing back. Re-interview to drop the old binds on the device.
+  Dymera, Samotech SM309-S-2CH, HOBEIAN ZG-305Z, Zemismart KES-606US-L4 / ZMO-606-P2, Ubisys S2 (genOnOff on 1),
+  Yandex relays (manuSpecificYandex), Tuya TS011F_plug_3 (genOnOff). Each definition still decodes those
+  clusters, so the hub adds nothing back. Re-interview to drop the old binds on the device. As in z2m, a relay or
+  light left without a bind may no longer push its local (wall-button) state changes after the re-interview; the
+  hub then sees them on its next read or report.
+  **Safety:** the ssIasZone binds of Pulsar LPC-V1 (water-leak controller) and xyzroe ZigUSB_C6 stay (fix round 1):
+  z2m binds none but herdsman enrols the zone at interview; until the hub does the same (C11) and it is checked
+  on hardware, removing the bind could silence the leak alarm.
 
 - **Tuya smart plugs that do not report: polled and scaled as z2m** (W6-T3 batch B1). Tuya TS0121_plug (BlitzWolf
   BW-SHP13, Connecte 4500990–3) is read every 60 s (z2m electricityMeasurementPoll) and now scales as z2m's
   configure saves it: power in W as reported (was ÷10) and energy ÷100 (was ÷1000), so both read 10× higher than
   before — the old values were wrong; it exposes power/current/voltage/energy and reads its on/off settings at
   configure. Tuya TS011F_plug_3 (Nous A6Z_polling, BSEED, BlitzWolf BW-SHP15, …) decodes power/current/voltage/energy
-  with z2m's pairs (current ÷1000, energy ÷100) and is polled every 60 s (electrical + energy; z2m polls energy on
-  three firmware versions only — the hub cannot tell them apart, so it reads energy on all).
+  with z2m's pairs (current ÷1000, energy ÷100) and is polled every 60 s (electrical + energy, as z2m: both
+  manufacturers this definition matches are on the firmware z2m polls energy for).
 
-- **Remotes and dimmers: level commands and battery as z2m** (W6-T3 batch A; tests `zhc_parity_sls_w6_tests`).
+- **Remotes and dimmers: level commands and battery as z2m** (W6-T3 batch A; tests `zhc_parity_sls_w6_tests`;
+  fix round 1: no "with on/off" twin where z2m decodes only the plain command — Eglo 99099 move / stop, Insta
+  InstaRemote move, Shelly SBBT-104CUS step, RGB Genie ZB-3008 / ZB-3009 step).
   158 remote / switch definitions (Sunricher, Yokis, Robb, iluminize, Moes, ecodim, Paulmann, Legrand, …) now also
   decode the genLevelCtrl "with on/off" commands (0x04–0x07) their buttons may send; before, those presses were
   lost. Breaking key: a moveToLevel press publishes `action_level` (was `level`) plus `action_transition_time`, as

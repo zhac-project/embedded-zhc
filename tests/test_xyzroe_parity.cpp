@@ -157,7 +157,7 @@ void check_zigusb_c6() {
 
     assert(def_binds(def, 0x0006));              // genOnOff
     assert(def_binds(def, 0x0B04));              // haElectricalMeasurement
-    assert(!def_binds(def, 0x0500));             // ssIasZone: z2m iasZoneAlarm binds nothing (W6-T3)
+    assert(def_binds(def, 0x0500));              // ssIasZone: kept until the hub enrols IAS at interview (C11)
     assert(def_binds(def, 0x0402));              // msTemperatureMeasurement
 
     // haElectricalMeasurement (0x0B04) on ep1 → power_1 / voltage / current_1.

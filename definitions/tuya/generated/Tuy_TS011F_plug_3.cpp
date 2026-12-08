@@ -41,9 +41,6 @@ constexpr Expose kAutoExposes[] = {
     {"energy",  ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
 // --- end auto-generated block ---
 
 
@@ -65,9 +62,10 @@ extern const PreparedDefinition kDef_TS011F_plug_3{
     .from_zigbee=kFz_TS011F_plug_3, .from_zigbee_count=sizeof(kFz_TS011F_plug_3)/sizeof(kFz_TS011F_plug_3[0]),
     .to_zigbee=kTz_TS011F_plug_3, .to_zigbee_count=sizeof(kTz_TS011F_plug_3)/sizeof(kTz_TS011F_plug_3[0]),
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-    // z2m electricityMeasurementPoll({metering: appVersion 100/160/192 or swBuild "1.0.5"}): the hub has no
-    // application version here, so energy is polled on every firmware (a superset of z2m's reads; no freeze).
+// No binds: z2m makes none (configure = magic packet only; W6-T3 fix round 1).
+    // z2m electricityMeasurementPoll({metering: appVersion 100/160/192 or swBuildId "1.0.5"}): both
+    // manufacturers this definition matches (_TZ3000_2uollq9d appVersion 192, _TZ3000_cehuw1lw "1.0.5") are in
+    // that predicate, so polling energy too is z2m's behaviour, not a deviation.
     .meter_poll=::zhc::kMeterPollElectrical | ::zhc::kMeterPollMetering,
 };
 

@@ -14,6 +14,9 @@
 //                         frame only when both its fields are present, as z2m's `to`.
 //   inching_control_<i> / inching_time_<i> — the flat features; the sibling comes from the same message
 //                         (tz_take) or the kept state, else the write is refused.
+// Deviation (W6-T3 ruling M-2): on FZB-1, TS0003_switch_3_gang_with_backlight, TS0003_switch_module_2,
+// TS0001_switch_module and TS0004_switch_module_2 z2m omits addTuyaCommonPrivateCluster, so its write fails
+// (UNSUPPORTED_CLUSTER) and sends nothing; ZHAC sends the frame z2m's encoder builds.
 // The device's inching attribute (0xE000 / 0xD003, base64 text) is not decoded: 0xE000 has no cluster label in
 // the library (cluster_names.hpp, a wide header) and z2m never reads it.
 #include "zhc/runtime/definition.hpp"

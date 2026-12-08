@@ -26,6 +26,8 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaPowerOnBehavior,
     &::zhc::tuya::kTzTuyaSwitchType,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    // Deviation (W6-T3 ruling M-2): this z2m definition lacks addTuyaCommonPrivateCluster, so z2m's own
+    // inching write throws UNSUPPORTED_CLUSTER and sends nothing; ZHAC sends z2m's frame (feature as intended).
     ZHC_TUYA_INCHING_TZ_3,
 };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };

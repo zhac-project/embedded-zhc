@@ -699,12 +699,31 @@ void w6_t3_level_commands() {
                                         &g::kFzCommandStop};
     const FzConverter* const with[] = {&g::kFzCommandMoveToLevelWithOnOff, &g::kFzCommandMoveWithOnOff,
                                        &g::kFzCommandStepWithOnOff, &g::kFzCommandStopWithOnOff};
+    // Models whose z2m definition takes only the plain command (a vendor-local converter, or a ZHAC extra kept
+    // from the port): no twin there (W6-T3 review M-1). Index into plain[] / with[].
+    struct Exempt { const char* model; std::size_t idx; };
+    static constexpr Exempt kExempt[] = {
+        {"99099", 1}, {"99099", 3}, {"InstaRemote", 1}, {"SBBT-104CUS", 2}, {"ZB-3008", 2}, {"ZB-3009", 2},
+    };
+    auto exempt = [&](const PreparedDefinition* d, std::size_t i) {
+        for (const Exempt& e : kExempt)
+            if (e.idx == i && is(d, e.model)) return true;
+        return false;
+    };
     int missing = 0;
     for (const PreparedDefinition* d : registries())
-        for (std::size_t i = 0; d && i < 4; ++i)
+        for (std::size_t i = 0; d && i < 4; ++i) {
+            if (exempt(d, i)) {
+                if (has_fz(*d, with[i])) {
+                    std::printf("  WithOnOff twin z2m does not decode: %s #%zu\n", d->model, i);
+                    check(false, "w6_t3: no WithOnOff twin where z2m has none");
+                }
+                continue;
+            }
             if (has_fz(*d, plain[i]) && !has_fz(*d, with[i])) {
                 if (missing++ < 10) std::printf("  no WithOnOff twin: %s #%zu\n", d->model, i);
             }
+        }
     if (missing) std::printf("  %d definitions miss a WithOnOff level decoder\n", missing);
     check(missing == 0, "w6_t3: every plain level-command decoder has its WithOnOff twin");
 
@@ -845,9 +864,9 @@ void w6_t3_bind_cleanup() {
         {"QARZ1DC", 0x0006, "state"}, {"QARZDC1LR", 0x0006, "state"}, {"QARZ2LR", 0x0006, "state"},
         {"QARZ3LR", 0x0006, "state"}, {"QARZ4LR", 0x0006, "state"}, {"QAT42Z1", 0x0006, "state"},
         {"QAT42Z2", 0x0006, "state"}, {"046677585235", 0x0006, "state"}, {"046677585235", 0x0008, "brightness"},
-        {"046677585235", 0x0300, "color_x"}, {"LPC-V1", 0x0500, nullptr}, {"SM309-S-2CH", 0x0006, "state"},
+        {"046677585235", 0x0300, "color_x"}, {"SM309-S-2CH", 0x0006, "state"},
         {"SM309-S-2CH", 0x0008, "brightness"}, {"ZG-305Z", 0x0006, "state"}, {"KES-606US-L4", 0x0006, "state"},
-        {"ZMO-606-P2", 0x0006, "state"}, {"ZigUSB_C6", 0x0500, nullptr}, {"YNDX_00537", 0xFC03, nullptr},
+        {"ZMO-606-P2", 0x0006, "state"}, {"YNDX_00537", 0xFC03, nullptr},
         {"YNDX_00530", 0xFC03, nullptr}, {"YNDX_00531", 0xFC03, nullptr}, {"YNDX_00538", 0xFC03, nullptr},
         {"YNDX_00532", 0xFC03, nullptr},
     };
@@ -870,8 +889,14 @@ void w6_t3_bind_cleanup() {
     }
     const PreparedDefinition* s2 = named("S2");
     check(s2 && binds(*s2, 0x0702) && !binds(*s2, 0x0006), "w6_t3: Ubisys S2 keeps seMetering on 5 only");
+    // Fix round 1 I-1: the ssIasZone binds stay until the hub enrols IAS zones at interview as herdsman does (C11).
     const PreparedDefinition* lpc = named("LPC-V1");
-    check(lpc && lpc->bindings_count == 4 && lpc->bindings_optional_count == 0, "w6_t3: LPC-V1 genOnOff 2-5, none optional");
+    check(lpc && binds(*lpc, 0x0500) && lpc->bindings_count == 5 && lpc->bindings_optional_count == 1,
+          "w6_t3: LPC-V1 keeps its optional ssIasZone bind (Safety)");
+    const PreparedDefinition* usb = named("ZigUSB_C6");
+    check(usb && binds(*usb, 0x0500), "w6_t3: ZigUSB_C6 keeps its ssIasZone bind");
+    const PreparedDefinition* p3 = resolve("TS011F", "_TZ3000_2uollq9d");
+    check(is(p3, "TS011F_plug_3") && p3->bindings_count == 0, "w6_t3: TS011F_plug_3 binds nothing (z2m)");
 }
 
 // Tuya inchingSwitch: manuSpecificTuya4 (0xE000) setInchingSwitch 0xFB, payload = ASCII of base64([state, hi, lo])

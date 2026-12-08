@@ -11,8 +11,9 @@
 // the shut-off valves. With both alarm bits in zoneAttributes z2m splits the alarm into
 // water_leak_alarm_1 (zoneStatus bit 0) and water_leak_alarm_2 (bit 1), next to tamper /
 // battery_low. Each output is state_<endpoint>. Configure: onOff binds genOnOff and reports onOff
-// {0, 65000, 1} on 2-5; z2m binds no ssIasZone (W6-T3 removed the port's bind; the hub's IAS
-// enrolment does not need it).
+// {0, 65000, 1} on 2-5. z2m binds no ssIasZone: herdsman enrols the zone at interview (CIE address
+// write + enroll response). The port's optional ssIasZone bind stays until the hub's interview
+// enrolment (C11) is HW-verified — Safety device, W6-T3 fix round 1.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::pulsar {
@@ -41,6 +42,7 @@ constexpr BindingSpec kBindings[] = {
     {3, 0x0006},
     {4, 0x0006},
     {5, 0x0006},
+    {1, 0x0500},  // ssIasZone — optional; kept until the hub enrols IAS zones at interview (C11), W6-T3 fix 1
 };
 constexpr ReportingSpec kReports[] = {
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
@@ -61,6 +63,7 @@ extern const PreparedDefinition kDef_LPC_V1{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .bindings_optional_count=1,
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
     .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),

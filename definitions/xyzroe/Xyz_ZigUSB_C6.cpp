@@ -17,8 +17,8 @@
 //   forces) on every endpoint that lists the cluster; the decoder scales by those pairs (metering.hpp).
 //
 // temperature and alarm_1 are published bare, as z2m names them (skip keys); voltage per endpoint
-// (voltage_1). Deferred: identify (round-level class). The generated ssIasZone bind on 1 is gone (W6-T3
-// non-z2m bind cleanup: z2m's iasZoneAlarm binds nothing).
+// (voltage_1). Deferred: identify (round-level class). The generated ssIasZone bind on 1 stays (z2m binds
+// none; herdsman enrols IAS at interview) until the hub's interview enrolment (C11) is HW-verified — W6-T3 fix 1.
 #include <cmath>
 
 #include "definitions/_generic/_shared.hpp"
@@ -87,6 +87,7 @@ constexpr Expose kExp_ZigUSB_C6[] = {
 constexpr BindingSpec kBind_ZigUSB_C6[] = {
     {0, 0x0006},
     {0, 0x0402},
+    {1, 0x0500},  // ssIasZone (over-current alarm): kept until the hub enrols IAS zones at interview (C11)
     {0, 0x0B04},  // haElectricalMeasurement (power / voltage / current), optional like every meter bind
 };
 constexpr ReportingSpec kReports_ZigUSB_C6[] = {

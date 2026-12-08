@@ -62,7 +62,7 @@ extern const ::zhc::FzConverter* const kFzActionBatteryRGB[];
 inline constexpr std::uint8_t          kFzActionBatteryRGBCount = 16;
 
 extern const ::zhc::FzConverter* const kFzActionRGBNoBattery[];
-inline constexpr std::uint8_t          kFzActionRGBNoBatteryCount = 15;
+inline constexpr std::uint8_t          kFzActionRGBNoBatteryCount = 14;
 
 extern const ::zhc::BindingSpec        kBindingsActionBatteryRGB[];
 inline constexpr std::uint8_t          kBindingsActionBatteryRGBCount = 4;

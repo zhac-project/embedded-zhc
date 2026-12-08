@@ -35,7 +35,7 @@ const FzConverter* const kFz_InstaRemote[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOffWithEffect,
     &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandMove,
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
 constexpr const char* kModels_InstaRemote[] = { " Remote" };
