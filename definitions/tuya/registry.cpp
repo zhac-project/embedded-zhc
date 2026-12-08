@@ -98,49 +98,31 @@ extern const PreparedDefinition kDefGen_ZG_302ZM;
 extern const PreparedDefinition kDefGen_ZG_302ZM_model;
 extern const PreparedDefinition kDefGen_ZG_305Z;
 extern const PreparedDefinition kDefGen__TZ3000_1dd0d5yi;
-extern const PreparedDefinition kDefGen__TZ3000_2iiimqs9;
-extern const PreparedDefinition kDefGen__TZ3000_303avxxt;
 extern const PreparedDefinition kDefGen__TZ3000_402vrq2i;
-extern const PreparedDefinition kDefGen__TZ3000_6l1pjfqe;
 extern const PreparedDefinition kDefGen__TZ3000_6ygjfyll;
-extern const PreparedDefinition kDefGen__TZ3000_7issjl2q;
 extern const PreparedDefinition kDefGen__TZ3000_7ysdnebc;
-extern const PreparedDefinition kDefGen__TZ3000_8bxrzyxz;
 // TS004F smart knob (ERS-10TZBVK-AA): manu-specific override, graduated out
 // of generated/Gen__TZ3000_abrsvsou.cpp → definitions/tuya/TS004F_knob.cpp.
 extern const PreparedDefinition kDef_TS004F_knob;
-extern const PreparedDefinition kDefGen__TZ3000_bep7ccew;
 extern const PreparedDefinition kDefGen__TZ3000_biakwrag;
-extern const PreparedDefinition kDefGen__TZ3000_cayepv1a;
 extern const PreparedDefinition kDefGen__TZ3000_estfrmup;
 extern const PreparedDefinition kDefGen__TZ3000_etufnltx;
 extern const PreparedDefinition kDefGen__TZ3000_gwkzibhs;
-extern const PreparedDefinition kDefGen__TZ3000_gzvniqjb;
 extern const PreparedDefinition kDefGen__TZ3000_hdc8bbha;
 extern const PreparedDefinition kDefGen__TZ3000_hexqj6ls;
 extern const PreparedDefinition kDef_WHD02;
-extern const PreparedDefinition kDefGen__TZ3000_ibefeicf;
 extern const PreparedDefinition kDefGen__TZ3000_kkerjand;
 extern const PreparedDefinition kDefGen__TZ3000_ktuoyvt5;
-extern const PreparedDefinition kDefGen__TZ3000_ky0fq4ho;
 extern const PreparedDefinition kDefGen__TZ3000_kz1anoi8;
-extern const PreparedDefinition kDefGen__TZ3000_lepzuhto;
 extern const PreparedDefinition kDefGen__TZ3000_m8f3z8ju;
 extern const PreparedDefinition kDefGen__TZ3000_mcxw5ehu;
 extern const PreparedDefinition kDefGen__TZ3000_msl6wxk9;
 extern const PreparedDefinition kDefGen__TZ3000_o4mkahkc;
 extern const PreparedDefinition kDefGen__TZ3000_pjb1ua0m;
-extern const PreparedDefinition kDefGen__TZ3000_qeuvnohg;
-extern const PreparedDefinition kDefGen__TZ3000_qiutut5y;
-extern const PreparedDefinition kDefGen__TZ3000_qystbcjg;
-extern const PreparedDefinition kDefGen__TZ3000_rul9yxcc;
 extern const PreparedDefinition kDefGen__TZ3000_sosdczdl;
 extern const PreparedDefinition kDefGen__TZ3000_uaa34g7v;
 extern const PreparedDefinition kDefGen__TZ3000_uim07oem;
 extern const PreparedDefinition kDefGen__TZ3000_xfs39dbf;
-extern const PreparedDefinition kDefGen__TZ3000_zjchz7pd;
-extern const PreparedDefinition kDefGen__TZ3000_zrm3oxsh;
-extern const PreparedDefinition kDefGen__TZ3000_zv6x8bt2;
 extern const PreparedDefinition kDefGen__TZ3040_6ygjfyll;
 extern const PreparedDefinition kDefGen__TZ3040_fwxuzcf4;
 extern const PreparedDefinition kDefGen__TZ3040_msl6wxk9;
@@ -166,7 +148,6 @@ extern const PreparedDefinition kDefGen__TZ3210_ngqk6jia;
 extern const PreparedDefinition kDefGen__TZ3210_p68kms0l;
 extern const PreparedDefinition kDefGen__TZ3210_pagajpog;
 extern const PreparedDefinition kDefGen__TZ3210_tgvtvdoc;
-extern const PreparedDefinition kDefGen__TZ3210_vbfp8eyv;
 extern const PreparedDefinition kDefGen__TZ3210_vfwhhldz;
 extern const PreparedDefinition kDefGen__TZ3210_wdexaypg;
 extern const PreparedDefinition kDefGen__TZ3210_weaqkhab;
@@ -1315,6 +1296,16 @@ extern const PreparedDefinition kDef_TS0726_2_gang_scene_switch;
 extern const PreparedDefinition kDef_TS0726_3_gang_scene_switch;
 extern const PreparedDefinition kDef_TS0726_4_gang_scene_switch;
 extern const PreparedDefinition kDef_TS0726_4_gang_scene_switch_v2;
+extern const PreparedDefinition kDef_TS0001_power_v3;
+extern const PreparedDefinition kDef_TS011F_with_threshold;
+extern const PreparedDefinition kDef_TS011F_with_threshold_v2;
+extern const PreparedDefinition kDef_TS011F_din_smart_relay;
+extern const PreparedDefinition kDef_TS011F_din_smart_relay_polling;
+extern const PreparedDefinition kDef_ATMS1601Z;
+extern const PreparedDefinition kDef_ATMS1601Z_v2;
+extern const PreparedDefinition kDef_TS011F_2_gang_power;
+extern const PreparedDefinition kDef_TS011F_quad_power1;
+extern const PreparedDefinition kDef_SM_PW801EZ;
 
 extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_CK_BL702_AL_01_Z102,
@@ -1396,47 +1387,29 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_ZG_302ZM_model,
     &kDefGen_ZG_305Z,
     &kDefGen__TZ3000_1dd0d5yi,
-    &kDefGen__TZ3000_2iiimqs9,
-    &kDefGen__TZ3000_303avxxt,
     &kDefGen__TZ3000_402vrq2i,
-    &kDefGen__TZ3000_6l1pjfqe,
     &kDefGen__TZ3000_6ygjfyll,
-    &kDefGen__TZ3000_7issjl2q,
     &kDefGen__TZ3000_7ysdnebc,
-    &kDefGen__TZ3000_8bxrzyxz,
     &kDef_TS004F_knob,
-    &kDefGen__TZ3000_bep7ccew,
     &kDefGen__TZ3000_biakwrag,
-    &kDefGen__TZ3000_cayepv1a,
     &kDefGen__TZ3000_estfrmup,
     &kDefGen__TZ3000_etufnltx,
     &kDefGen__TZ3000_gwkzibhs,
-    &kDefGen__TZ3000_gzvniqjb,
     &kDefGen__TZ3000_hdc8bbha,
     &kDefGen__TZ3000_hexqj6ls,
     &kDef_WHD02,
-    &kDefGen__TZ3000_ibefeicf,
     &kDefGen__TZ3000_kkerjand,
     &kDefGen__TZ3000_ktuoyvt5,
-    &kDefGen__TZ3000_ky0fq4ho,
     &kDefGen__TZ3000_kz1anoi8,
-    &kDefGen__TZ3000_lepzuhto,
     &kDefGen__TZ3000_m8f3z8ju,
     &kDefGen__TZ3000_mcxw5ehu,
     &kDefGen__TZ3000_msl6wxk9,
     &kDefGen__TZ3000_o4mkahkc,
     &kDefGen__TZ3000_pjb1ua0m,
-    &kDefGen__TZ3000_qeuvnohg,
-    &kDefGen__TZ3000_qiutut5y,
-    &kDefGen__TZ3000_qystbcjg,
-    &kDefGen__TZ3000_rul9yxcc,
     &kDefGen__TZ3000_sosdczdl,
     &kDefGen__TZ3000_uaa34g7v,
     &kDefGen__TZ3000_uim07oem,
     &kDefGen__TZ3000_xfs39dbf,
-    &kDefGen__TZ3000_zjchz7pd,
-    &kDefGen__TZ3000_zrm3oxsh,
-    &kDefGen__TZ3000_zv6x8bt2,
     &kDefGen__TZ3040_6ygjfyll,
     &kDefGen__TZ3040_fwxuzcf4,
     &kDefGen__TZ3040_msl6wxk9,
@@ -1462,7 +1435,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZ3210_p68kms0l,
     &kDefGen__TZ3210_pagajpog,
     &kDefGen__TZ3210_tgvtvdoc,
-    &kDefGen__TZ3210_vbfp8eyv,
     &kDefGen__TZ3210_vfwhhldz,
     &kDefGen__TZ3210_wdexaypg,
     &kDefGen__TZ3210_weaqkhab,
@@ -2614,6 +2586,16 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0726_3_gang_scene_switch,
     &kDef_TS0726_4_gang_scene_switch,
     &kDef_TS0726_4_gang_scene_switch_v2,
+    &kDef_TS0001_power_v3,
+    &kDef_TS011F_with_threshold,
+    &kDef_TS011F_with_threshold_v2,
+    &kDef_TS011F_din_smart_relay,
+    &kDef_TS011F_din_smart_relay_polling,
+    &kDef_ATMS1601Z,
+    &kDef_ATMS1601Z_v2,
+    &kDef_TS011F_2_gang_power,
+    &kDef_TS011F_quad_power1,
+    &kDef_SM_PW801EZ,
 };
 
 extern const std::size_t kTuyaRegistryCount =

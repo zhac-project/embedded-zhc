@@ -3792,6 +3792,110 @@ void w5_t5_batch_b() {
     check(r_bool(dispatch(def_for("TS0726", "_TZ3000_kfkqkjqe"), 0x0006, 3, Report().u8(0x0000, 0x10, 1).span()),
                  "state_l3", true), "TS0726_3_gang state_l3");
 }
+// Batch C — metering / protection relays (TS011F family) + TS0001_power's firmware-dependent four.
+const Row kRowsT5C[] = {
+    {"TS011F", "_TZ3000_cayepv1a", "TS011F_with_threshold", {{"temperature", S}, {"temperature_threshold", SS}, {"temperature_breaker", SS}, {"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_lepzuhto", "TS011F_with_threshold", {{"temperature", S}, {"temperature_threshold", SS}, {"temperature_breaker", SS}, {"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_qystbcjg", "TS011F_with_threshold", {{"temperature", S}, {"temperature_threshold", SS}, {"temperature_breaker", SS}, {"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_zrm3oxsh", "TS011F_with_threshold", {{"temperature", S}, {"temperature_threshold", SS}, {"temperature_breaker", SS}, {"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_zv6x8bt2", "TS011F_with_threshold", {{"temperature", S}, {"temperature_threshold", SS}, {"temperature_breaker", SS}, {"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_yi0n4xfd", "TS011F_with_threshold", {{"temperature", S}, {"temperature_threshold", SS}, {"temperature_breaker", SS}, {"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_3o7r0mno", "TS011F_with_threshold", {{"temperature", S}, {"temperature_threshold", SS}, {"temperature_breaker", SS}, {"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_303avxxt", "TS011F_with_threshold", {{"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_ibefeicf", "TS011F_with_threshold", {{"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_zjchz7pd", "TS011F_with_threshold", {{"power_threshold", SS}, {"power_breaker", SS}, {"over_current_threshold", SS}, {"over_current_breaker", SS}, {"over_voltage_threshold", SS}, {"over_voltage_breaker", SS}, {"under_voltage_threshold", SS}, {"under_voltage_breaker", SS}, {"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"child_lock", SS}}},
+    {"TS011F", "_TZ3000_8bxrzyxz", "TS011F_din_smart_relay", {{"state", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS011F", "_TZ3210_vbfp8eyv", "TS011F_din_smart_relay", {{"state", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS011F", "_TZ3000_qeuvnohg", "TS011F_din_smart_relay_polling", {{"state", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS011F", "_TZ3000_6l1pjfqe", "TS011F_din_smart_relay_polling", {{"state", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS011F", "_TZ3000_2iiimqs9", "TS011F_din_smart_relay_polling", {{"state", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS011F", "_TZ3000_viqwamhn", "TS011F_din_smart_relay_polling", {{"state", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS011F", "_TZ3000_ky0fq4ho", "TS011F_din_smart_relay_polling", {{"state", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS011F", "_TZ3000_7issjl2q", "ATMS1601Z", {{"state", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS0011", "_TZ3000_gzvniqjb", "ATMS1601Z", {{"state", SS}, {"power_outage_memory", SS}, {"indicator_mode", SS}}},
+    {"TS011F", "_TZ3000_bep7ccew", "TS011F_2_gang_power", {{"state_left", SS}, {"state_right", SS}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}}},
+    {"TS011F", "_TZ3000_qiutut5y", "TS011F_quad_power1", {{"state_1", SS}, {"state_2", SS}, {"state_3", SS}, {"state_4", SS}}},
+    {"TS011F", "_TZ3000_rul9yxcc", "SM-PW801EZ", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"child_lock", SS}}},
+};
+
+void w5_t5_batch_c() {
+    std::printf("W5-T5 batch C\n");
+    check_rows(kRowsT5C);
+    // TS0001_power: the four manufacturers whose firmware z2m polls get the reporting branch (optional) + poll steps.
+    for (const char* m : {"_TZ3000_xkap8wtb", "_TZ3000_x3ewpzyr", "_TZ3000_mkhkxx1p", "_TZ3000_kqvb5akv"}) {
+        const PreparedDefinition& p = def_for("TS0001", m);
+        bool polls = p.config_steps_count == 3 && is_poll_step(p.config_steps[1]) && is_poll_step(p.config_steps[2]) &&
+                     p.config_steps[1].cluster_id == 0x0B04 && p.config_steps[1].payload_len == 6 &&
+                     p.config_steps[2].cluster_id == 0x0702 && p.config_steps[1].wait_ms == 60;
+        bool optional = p.reports_count == 4;
+        for (std::size_t i = 0; i < p.reports_count; ++i) optional &= (p.reports[i].flags & kReportFlagOptional) != 0;
+        check(has_magic_packet(p) && polls && optional && p.meter_poll == 0 &&
+              configure_is(p, {{1, 0x0006}, {1, 0x0B04}, {1, 0x0702}},
+                  {{1, 0x0B04, 0x0505, 0x21, 5, 3600, 5}, {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50},
+                   {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10}, {1, 0x0702, 0x0000, 0x25, 5, 3600, 257}}),
+              "TS0001_power firmware-dependent manufacturer: reports (optional) + 60 s polls");
+    }
+    const PreparedDefinition& base = def_for("TS0001", "_TZ3000_qnejhcsu");
+    check(base.config_steps_count == 1 && base.reports_count == 4 && (base.reports[0].flags & kReportFlagOptional) == 0,
+          "TS0001_power other manufacturers unchanged");
+    // TS011F_with_threshold.
+    const PreparedDefinition& th = def_for("TS011F", "_TZ3000_cayepv1a");
+    check(has_magic_packet(th) && th.config_steps_count == 2 && th.config_steps[1].op == ConfigStepOp::Cmd &&
+          th.config_steps[1].cluster_id == 0x0000 && th.config_steps[1].cmd_id == 0xF0 &&
+          configure_is(th, {{1, 0x0402}, {1, 0x0006}, {1, 0x0B04}, {1, 0x0702}},
+              {{1, 0x0B04, 0x0505, 0x21, 5, 3600, 5}, {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50},
+               {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10}, {1, 0x0702, 0x0000, 0x25, 5, 3600, 257}}),
+          "TS011F_with_threshold configure: magic packet, tuyaSetup, binds, meter reports");
+    const DispatchResult e6 = dispatch(th, 0xE001, 1, {0x09, 0x41, 0xE6, 0x05, 0x01, 0x00, 0x50, 0x07, 0x00, 0x00, 0x0A});
+    check(r_float(e6, "temperature_threshold") == 80 && r_bool(e6, "temperature_breaker", true) &&
+          r_float(e6, "power_threshold") == 10 && r_bool(e6, "power_breaker", false), "TS011F_with_threshold setOptions2 decode");
+    const DispatchResult e7 = dispatch(th, 0xE001, 1, {0x01, 0x42, 0xE7, 0x01, 0x01, 0x00, 0x3F, 0x03, 0x00, 0x01, 0x09,
+                                                       0x04, 0x01, 0x00, 0xAA});
+    check(r_float(e7, "over_current_threshold") == 63 && r_bool(e7, "over_current_breaker", true) &&
+          r_float(e7, "over_voltage_threshold") == 265 && r_bool(e7, "over_voltage_breaker", false) &&
+          r_float(e7, "under_voltage_threshold") == 170 && r_bool(e7, "under_voltage_breaker", true),
+          "TS011F_with_threshold setOptions3 decode");
+    g_kept = {{"over_voltage_breaker", "true"}, {"over_voltage_threshold", "250"}, {"power_threshold", "20"}};
+    check(frame_is(encode_kept(th, "over_voltage_threshold", num(265)), 0xE001, {0x01, 0x00, 0xE7, 0x03, 0x01, 0x01, 0x09}),
+          "TS011F_with_threshold over_voltage_threshold write (u16 BE)");
+    check(frame_is(encode_kept(th, "over_voltage_breaker", str("OFF")), 0xE001, {0x01, 0x00, 0xE7, 0x03, 0x00, 0x00, 0xFA}),
+          "TS011F_with_threshold over_voltage_breaker write (threshold low byte)");
+    check(frame_is(encode_kept(th, "power_breaker", flag(true)), 0xE001, {0x01, 0x00, 0xE6, 0x07, 0x01, 0x00, 0x14}),
+          "TS011F_with_threshold power_breaker write");
+    check(!encode_kept(th, "temperature_threshold", num(70)).ok, "TS011F_with_threshold: threshold refused while its breaker is unknown");
+    g_kept.clear();
+    check(approx(r_float(dispatch(th, 0x0402, 1, Report().u16(0x0000, 0x29, 3550).span()), "temperature"), 35.5f),
+          "TS011F_with_threshold temperature");
+    check(approx(r_float(dispatch(th, 0x0B04, 1, Report().u16(0x0508, 0x21, 2500).span()), "current"), 2.5f),
+          "TS011F_with_threshold current / 1000");
+    // DIN relays.
+    const PreparedDefinition& din = def_for("TS011F", "_TZ3000_8bxrzyxz");
+    check(has_magic_packet(din) && din.meter_poll == 0 && configure_is(din, {{1, 0x0006}, {1, 0x0B04}, {1, 0x0702}},
+        {{1, 0x0B04, 0x0505, 0x21, 5, 3600, 5}, {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50},
+         {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10}, {1, 0x0702, 0x0000, 0x25, 5, 3600, 257}}), "TS011F_din_smart_relay configure");
+    const PreparedDefinition& dinp = def_for("TS011F", "_TZ3000_qeuvnohg");
+    check(dinp.meter_poll == kMeterPollElectrical && dinp.reports_count == 4, "TS011F_din_smart_relay_polling: reports + electrical poll");
+    check(r_str(dispatch(din, 0x0006, 1, Report().u8(0x8001, 0x30, 2).span()), "indicator_mode", "off_on"),
+          "TS011F_din_smart_relay indicator_mode off_on");
+    check(is_write(encode(din, "indicator_mode", str("on_off")), 0x0006, 0x8001, 0x30, 1), "TS011F_din_smart_relay indicator_mode write");
+    const PreparedDefinition& atms = def_for("TS0011", "_TZ3000_gzvniqjb");
+    check(has_magic_packet(atms) && configure_is(atms, {{1, 0x0006}}, {}), "ATMS1601Z configure");
+    check(r_str(dispatch(atms, 0x0006, 1, Report().u8(0x8002, 0x30, 2).span()), "power_outage_memory", "restore"),
+          "ATMS1601Z power_outage_memory");
+    // m.onOff / m.electricityMeter devices.
+    const PreparedDefinition& g2 = def_for("TS011F", "_TZ3000_bep7ccew");
+    check(has_magic_packet(g2) && g2.bindings_count == 4 && g2.bindings_optional_count == 2 && g2.reports_count == 6 &&
+          g2.reports[0].attr_id == 0x0000 && g2.config_steps_count == 5, "TS011F_2_gang_power configure: onOff + electricityMeter");
+    check(r_bool(dispatch(g2, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "state_right", true), "TS011F_2_gang_power state_right");
+    const PreparedDefinition& q = def_for("TS011F", "_TZ3000_qiutut5y");
+    check(!has_magic_packet(q) && configure_is(q, {{1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}},
+        {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}, {2, 0x0006, 0x0000, 0x10, 0, 3600, 0}, {3, 0x0006, 0x0000, 0x10, 0, 3600, 0},
+         {4, 0x0006, 0x0000, 0x10, 0, 3600, 0}}), "TS011F_quad_power1 configure");
+    check(r_bool(dispatch(q, 0x0006, 3, Report().u8(0x0000, 0x10, 1).span()), "state_3", true), "TS011F_quad_power1 state_3");
+    const PreparedDefinition& sm = def_for("TS011F", "_TZ3000_rul9yxcc");
+    check(has_magic_packet(sm) && configure_is(sm, {}, {}), "SM-PW801EZ configure: magic packet only");
+    check(r_bool(dispatch(sm, 0x0006, 2, Report().u8(0x8000, 0x10, 1).span()), "child_lock", true), "SM-PW801EZ child_lock bare");
+}
 // ── C10 phase B: definition polls, JSON text values, object values in a set, state-only writes ──
 // The first converter that claims `key`: its result and frame (a state-only write is true with no frame).
 struct TzOut { bool ok = false; std::vector<std::uint8_t> frame; std::uint16_t cluster = 0; std::uint8_t endpoint = 0; };
@@ -4094,6 +4198,7 @@ int main() {
     // W5-T5: remaining fall-through families.
     w5_t5_batch_a();
     w5_t5_batch_b();
+    w5_t5_batch_c();
     // C10 phase B.
     c10b_json_reader();
     c10b_polls();

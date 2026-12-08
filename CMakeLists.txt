@@ -707,6 +707,13 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0726_2_gang_scene_switch.cpp
     definitions/tuya/TS0726_3_gang_scene_switch.cpp
     definitions/tuya/TS0726_4_gang_scene_switch.cpp
+    definitions/tuya/TS011F_with_threshold.cpp
+    definitions/tuya/TS011F_din_smart_relay.cpp
+    definitions/tuya/TS011F_din_smart_relay_polling.cpp
+    definitions/tuya/ATMS1601Z.cpp
+    definitions/tuya/TS011F_2_gang_power.cpp
+    definitions/tuya/TS011F_quad_power1.cpp
+    definitions/tuya/SM_PW801EZ.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp
