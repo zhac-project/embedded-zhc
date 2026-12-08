@@ -21,8 +21,8 @@
 //      color_xy exposes + the lightingColorCtrl (0x0300) binding.
 //
 //   3. The 5KEY exposes battery_low (z2m e.battery_low()), populated by
-//      z2m fz.battery from genPowerCfg batteryAlarmState (0x0035). The
-//      generic kFzBattery did not decode 0x0035; extended it (reusable).
+//      z2m fz.battery from genPowerCfg batteryAlarmState (0x003E). The
+//      generic kFzBattery did not decode 0x003E; extended it (reusable).
 //
 // The metering plug (LA-PLUG-10Amp) was already CLEAN — z2m
 // electricityMeter cluster "both" = seMetering 0x0702 + haElectricalMeasurement
@@ -187,18 +187,18 @@ void check_5key(const PreparedDefinition& def) {
                            attr_report(0x0021, 0x20, std::span<const std::uint8_t>(bv.data(), bv.size())));
     assert(br.any_matched && uint_is(br, "battery", 100));
 
-    // genPowerCfg batteryAlarmState (attr 0x0035 bitmap32, bit0 set) → battery_low=true.
+    // genPowerCfg batteryAlarmState (attr 0x003E bitmap32, bit0 set) → battery_low=true.
     RuntimeContext c7{};
     const std::array<std::uint8_t, 4> as = {0x01, 0x00, 0x00, 0x00};
     auto ar = dispatch_zcl(c7, def, 0x0001, 1, "genPowerCfg",
-                           attr_report(0x0035, 0x1B, std::span<const std::uint8_t>(as.data(), as.size())));
+                           attr_report(0x003E, 0x1B, std::span<const std::uint8_t>(as.data(), as.size())));
     assert(ar.any_matched && bool_is(ar, "battery_low", true));
 
     // batteryAlarmState all-clear → battery_low=false.
     RuntimeContext c8{};
     const std::array<std::uint8_t, 4> as0 = {0x00, 0x00, 0x00, 0x00};
     auto ar0 = dispatch_zcl(c8, def, 0x0001, 1, "genPowerCfg",
-                            attr_report(0x0035, 0x1B, std::span<const std::uint8_t>(as0.data(), as0.size())));
+                            attr_report(0x003E, 0x1B, std::span<const std::uint8_t>(as0.data(), as0.size())));
     assert(ar0.any_matched && bool_is(ar0, "battery_low", false));
 
     assert(def_binds(def, 1, 0x0001));   // genPowerCfg bound

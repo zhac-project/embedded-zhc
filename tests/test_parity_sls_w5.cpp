@@ -962,6 +962,99 @@ void w5_t1_batch_d() {
                         {0, 0x040C, 0x0000, 0x39, 1, 14400, 0x3727C5ACu}}), "C1-M configure");
 }
 
+// Batch E: Slacky-DIY + Svetomaniya.
+const Row kRowsT1e[] = {
+    {"TS0201-z2C-SlD", "Slacky-DIY", "TS0201-LCD-SlD", {{"battery", S}, {"voltage", S}, {"temperature", S},
+        {"humidity", S}, {"temperature_offset", SS}, {"humidity_offset", SS}, {"read_interval", SS},
+        {"enabling_repeat_command", SS}, {"enabling_temperature_control", SS}, {"low_temperature", SS},
+        {"high_temperature", SS}, {"temperature_actions_1", SS}, {"enabling_humidity_control", SS},
+        {"low_humidity", SS}, {"high_humidity", SS}, {"humidity_actions_2", SS}}},
+    {"Router-ZG-807Z-SlD", "Slacky-DIY", "Router-ZG-807Z-SlD", {{"battery", S}, {"voltage", S}, {"battery_low", S},
+        {"uptime_time", S}, {"tx_power", SS}, {"switch_actions", SS}}},
+};
+
+// FreePad / Ledron: every per-button expose, checked by pattern (z2m lists 141 for the 20-button pad).
+bool keypad_ok(const char* zm, const char* model, unsigned buttons, bool freepad) {
+    const PreparedDefinition& d = def_for(zm, "Slacky-DIY");
+    if (!d.model || std::strcmp(d.model, model) != 0) { std::printf("  %s -> %s\n", zm, d.model ? d.model : "-"); return false; }
+    bool ok = find_expose(d, "battery") && find_expose(d, "battery")->access == S &&
+              find_expose(d, "action") && find_expose(d, "action")->access == S;
+    const char* const fp[] = { "switch_actions_", "switch_type_", "scene_id_", "group_id_", "min_level_", "max_level_" };
+    const char* const ld[] = { "min_level_", "max_level_", "night_level_" };
+    const char* const* names = freepad ? fp : ld;
+    const unsigned n_names = freepad ? sizeof(fp) / sizeof(fp[0]) : sizeof(ld) / sizeof(ld[0]);
+    for (unsigned i = 0; i < n_names; ++i)
+        for (unsigned b = 1; b <= buttons; ++b) {
+            char k[32];
+            std::snprintf(k, sizeof(k), "%s%u", names[i], b);
+            const Expose* e = find_expose(d, k);
+            if (!e || e->access != SS) { std::printf("  %s: %s missing / access\n", model, k); ok = false; }
+        }
+    ok &= d.exposes_count == 2 + n_names * buttons;
+    return ok;
+}
+
+void w5_t1_batch_e() {
+    std::printf("W5-T1 batch E\n");
+    check_rows(kRowsT1e);
+    check(keypad_ok("FreePad-08K-SlD", "FreePad-08K-SlD", 8, true) && keypad_ok("FreePad-12K-SlD", "FreePad-12K-SlD", 12, true) &&
+          keypad_ok("FreePad-20K-SlD", "FreePad-20K-SlD", 20, true) &&
+          keypad_ok("Ledron-YK-16-Mod", "Ledron-YK-16-Mod", 8, false), "FreePad / Ledron exposes");
+
+    // TS0201-LCD-SlD: custom settings on the measurement clusters, actions per endpoint.
+    const PreparedDefinition& lcd = def_for("TS0201-z2C-SlD", "Slacky-DIY");
+    const DispatchResult lt = dispatch(lcd, 0x0402, 1, Report().u16(0x0000, 0x29, 2150).u16(0xF001, 0x29, 0xFFCE)
+        .u16(0xF000, 0x21, 30).u8(0xF002, 0x10, 1).u16(0xF004, 0x29, 2500).span());
+    check(approx(r_float(lt, "temperature"), 21.5f) && approx(r_float(lt, "temperature_offset"), -0.5f) &&
+          r_float(lt, "read_interval") == 30 && r_bool(lt, "enabling_temperature_control", true) &&
+          approx(r_float(lt, "high_temperature"), 25.0f) && !r_has(lt, "temperature_1"), "TS0201-LCD-SlD temperature side");
+    check(approx(r_float(dispatch(lcd, 0x0405, 1, Report().u16(0xF007, 0x29, 4000).span()), "low_humidity"), 40.0f),
+          "TS0201-LCD-SlD low_humidity");
+    check(r_str(dispatch(lcd, 0x0007, 1, Report().u8(0x0010, 0x30, 1).span()), "temperature_actions_1", "cool") &&
+          r_str(dispatch(lcd, 0x0007, 2, Report().u8(0x0010, 0x30, 1).span()), "humidity_actions_2", "dry") &&
+          !r_has(dispatch(lcd, 0x0007, 2, Report().u8(0x0010, 0x30, 1).span()), "temperature_actions_2"),
+          "TS0201-LCD-SlD actions per endpoint");
+    check(is_write(encode(lcd, "temperature_offset", real(-1.5f)), 0x0402, 0xF001, 0x29, 0xFF6A) &&
+          is_write(encode(lcd, "humidity_actions", str("wet")), 0x0007, 0x0010, 0x30, 0) &&
+          is_write(encode(lcd, "enabling_repeat_command", flag(true)), 0x0402, 0xF009, 0x10, 1), "TS0201-LCD-SlD writes");
+    check(configure_is(lcd, {{0, 0x0001}, {0, 0x0402}, {0, 0x0405}},
+                       {{0, 0x0001, 0x0021, 0x20, 3600, 21600, 0}, {0, 0x0001, 0x0020, 0x20, 3600, 21600, 0},
+                        {0, 0x0402, 0x0000, 0x29, 10, 3600, 10}, {0, 0x0405, 0x0000, 0x21, 10, 3600, 10}}),
+          "TS0201-LCD-SlD configure");
+
+    // Router-ZG-807Z-SlD.
+    const PreparedDefinition& rt = def_for("Router-ZG-807Z-SlD", "Slacky-DIY");
+    check(r_str(dispatch(rt, 0xFF65, 1, Report(0x6565).u8(0x0000, 0x30, 2).span()), "tx_power", "10 dBm") &&
+          r_float(dispatch(rt, 0x000A, 1, Report().raw(0x0000, 0xE2, {0x10, 0x0E, 0, 0}).span()), "uptime_time") == 3600 &&
+          r_bool(dispatch(rt, 0x0001, 1, Report().raw(0x003E, 0x1B, {0x01, 0, 0, 0}).span()), "battery_low", true),
+          "Router-ZG-807Z-SlD decode");
+    check(is_write(encode(rt, "tx_power", str("5 dBm")), 0xFF65, 0x0000, 0x30, 1, 0x6565) &&
+          is_write(encode(rt, "switch_actions", str("off_on")), 0x0007, 0x0010, 0x30, 1), "Router-ZG-807Z-SlD writes");
+    check(configure_is(rt, {{0, 0x0001}, {0, 0x000A}},
+                       {{0, 0x0001, 0x0021, 0x20, 5, 3600, 0}, {0, 0x0001, 0x0020, 0x20, 5, 3600, 0},
+                        {0, 0x0001, 0x003E, 0x1B, 0, 3600, 0}, {0, 0x000A, 0x0000, 0xE2, 60, 3600, 15}}),
+          "Router-ZG-807Z-SlD configure");
+
+    // FreePad-12K-SlD: local action, settings per button, writes.
+    const PreparedDefinition& fp = def_for("FreePad-12K-SlD", "Slacky-DIY");
+    check(r_str(dispatch(fp, 0x0012, 11, Report().raw(0x0055, 0x21, {2, 0}).span()), "action", "double_11") &&
+          r_str(dispatch(fp, 0x0012, 3, Report().raw(0x0055, 0x21, {255, 0}).span()), "action", "release_3") &&
+          r_str(dispatch(fp, 0x0006, 4, {0x01, 0x07, 0x02}), "action", "toggle_4"), "FreePad-12K-SlD actions");
+    check(r_str(dispatch(fp, 0x0007, 5, Report().u8(0xF000, 0x30, 9).span()), "switch_type_5", "scene") &&
+          r_float(dispatch(fp, 0x0005, 12, Report().u16(0xF001, 0x21, 300).span()), "group_id_12") == 300 &&
+          r_float(dispatch(fp, 0x0008, 2, Report().u8(0x0003, 0x20, 200).span()), "max_level_2") == 200,
+          "FreePad-12K-SlD settings");
+    check(is_write(encode(fp, "switch_type", str("brightness_level_up")), 0x0007, 0xF000, 0x30, 4) &&
+          is_write(encode(fp, "group_id", num(1234)), 0x0005, 0xF001, 0x21, 1234), "FreePad-12K-SlD writes");
+    check(fp.bindings_count == 1 + 5 * 12 && fp.bindings_optional_count == 5 * 12 && fp.reports_count == 1 &&
+          fp.reports[0].max_interval == 14400, "FreePad-12K-SlD configure");
+    const PreparedDefinition& ld = def_for("Ledron-YK-16-Mod", "x");
+    check(r_float(dispatch(ld, 0x0008, 6, Report().u8(0xF000, 0x20, 15).span()), "night_level_6") == 15 &&
+          is_write(encode(ld, "night_level", num(5)), 0x0008, 0xF000, 0x20, 5) &&
+          r_str(dispatch(ld, 0x0008, 2, {0x01, 0x07, 0x01, 0x00, 0x20}), "action", "brightness_move_up_2") &&
+          ld.bindings_count == 1 + 3 * 8, "Ledron-YK-16-Mod");
+}
+
 }  // namespace
 
 int main() {
@@ -972,6 +1065,7 @@ int main() {
     w5_t1_batch_b();
     w5_t1_batch_c();
     w5_t1_batch_d();
+    w5_t1_batch_e();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

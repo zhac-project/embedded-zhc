@@ -11,7 +11,7 @@
 // probe (the whole point of the device) was dropped on decode and the
 // battery_low alarm expose was missing. The graduated Tier-2 override adds
 // kFzTemperature + the temperature & battery_low exposes (kFzBattery already
-// emits battery_low from batteryAlarmState attr 0x0035).
+// emits battery_low from batteryAlarmState attr 0x003E).
 //
 // These tests pin (a) the expose list surfaces temperature + battery +
 // battery_low, (b) a real msTemperatureMeasurement report decodes to
@@ -78,11 +78,11 @@ constexpr std::uint8_t kBatteryPct_100[] = {
     0xC8,              // raw 200 -> 100 %
 };
 
-// genPowerCfg (0x0001) BatteryAlarmState attr 0x0035, bitmap32.
+// genPowerCfg (0x0001) BatteryAlarmState attr 0x003E, bitmap32.
 //   bit 0 set -> battery_low true.
 constexpr std::uint8_t kBatteryAlarm_low[] = {
     0x08, 0x12, 0x0A,
-    0x35, 0x00,        // attr id 0x0035
+    0x3E, 0x00,        // attr id 0x003E
     0x1B,              // type bitmap32
     0x01, 0x00, 0x00, 0x00,  // LE 0x00000001 -> bit0 set
 };

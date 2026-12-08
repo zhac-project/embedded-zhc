@@ -254,6 +254,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFCCF, "manuSpecificSDevices"},              // Sber
     {0xFF00, "manuSpecificOrvibo2"},
     {0xFF01, "manuSpecificSinope"},
+    {0xFF65, "SlackyDiyCustomCluster"},            // Slacky-DIY router tx power (code 0x6565)
     {0xFF66, "liXeePrivate"},
 };
 

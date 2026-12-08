@@ -30,7 +30,16 @@ int zcl_type_fixed_size(std::uint8_t type) {
         case 0x0E: case 0x1E: case 0x26: case 0x2E: return 7;
         case 0x0F: case 0x1F: case 0x27: case 0x2F:
         case 0x3A:
+        case 0xF0:  // IEEE address (iasCieAddr …)
             return 8;
+        // Time of day, date, UTCTime (genTime time), BACnet OID: 4 bytes; cluster / attribute id: 2;
+        // 128-bit security key: 16 — kept as their raw integer (the key's first 8 bytes).
+        case 0xE0: case 0xE1: case 0xE2: case 0xEA:
+            return 4;
+        case 0xE8: case 0xE9:
+            return 2;
+        case 0xF1:
+            return 16;
         case 0x00:  // no data
             return 0;
         default:
@@ -102,7 +111,7 @@ int decode_value(std::span<const std::uint8_t> data,
         if (data.size() < static_cast<std::size_t>(fixed)) return -1;
         out.type = ValueType::Uint;  // default; refine for signed/float
         std::uint64_t u = 0;
-        for (int i = 0; i < fixed; ++i) {
+        for (int i = 0; i < fixed && i < 8; ++i) {   // a 16-byte key keeps its first 8 bytes
             u |= static_cast<std::uint64_t>(data[i]) <<
                  (8 * static_cast<unsigned>(i));
         }
