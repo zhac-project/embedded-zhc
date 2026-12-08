@@ -32,10 +32,10 @@ extern const PreparedDefinition kDef_ICPSHC24_30_IL44_1{
     .from_zigbee=kFzIkeaWhiteLight, .from_zigbee_count=kFzIkeaWhiteLightCount,
     .to_zigbee=kTzIkeaWhiteLight_ICPSHC24_30_IL44_1, .to_zigbee_count=sizeof(kTzIkeaWhiteLight_ICPSHC24_30_IL44_1) / sizeof(kTzIkeaWhiteLight_ICPSHC24_30_IL44_1[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings                 = kBindingsIkeaLight,
-    .bindings_count           = kBindingsIkeaLightCount,
-    .reports                  = kReportsIkeaLight,
-    .reports_count            = kReportsIkeaLightCount,
+    .bindings                 = kBindingsIkeaWhiteLight,
+    .bindings_count           = kBindingsIkeaWhiteLightCount,
+    .reports                  = kReportsIkeaWhiteLight,
+    .reports_count            = kReportsIkeaWhiteLightCount,
 };
 
 }  // namespace zhc::devices::ikea

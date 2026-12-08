@@ -29,6 +29,7 @@ const TzConverter* const kTz_SBDV_00200[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzCoverPositionZ2m,
     &::zhc::generic::kTzCoverState,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_SBDV_00200[] = { "SBDV-00200" };
 constexpr const char* kManus_SBDV_00200[] = { "SDevices" };
@@ -41,11 +42,12 @@ constexpr ::zhc::EndpointLabel kEndpoints_SBDV_00200[] = { {"switch_1", 1}, {"sw
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     // The cover is the `cover` endpoint's (sdevices.fz.cover_position_tilt): position_cover, state_cover (C3 fix round 1).
     {"state_cover", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position_cover", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
+    {"power_on_behavior_switch_1", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
+    {"power_on_behavior_switch_2", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

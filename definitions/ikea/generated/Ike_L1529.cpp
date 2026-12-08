@@ -23,6 +23,7 @@ const ::zhc::TzConverter* const kTzIkeaLight_L1529[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzColorOptionsExecuteIfOff,
 };
 extern const PreparedDefinition kDef_L1529{
     .zigbee_models=kModels_L1529, .zigbee_models_count=sizeof(kModels_L1529)/sizeof(kModels_L1529[0]),

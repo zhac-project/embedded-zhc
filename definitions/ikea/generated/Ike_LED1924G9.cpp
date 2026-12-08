@@ -24,6 +24,7 @@ const ::zhc::TzConverter* const kTzIkeaColorLight_LED1924G9[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzColorOptionsExecuteIfOff,
 };
 extern const PreparedDefinition kDef_LED1924G9{
     .zigbee_models=kModels_LED1924G9, .zigbee_models_count=sizeof(kModels_LED1924G9)/sizeof(kModels_LED1924G9[0]),

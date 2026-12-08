@@ -85,6 +85,30 @@ extern const TzConverter kTzColorTempShort;
 extern const TzConverter kTzColorRedFix;
 extern const TzConverter kTzColorEnhancedHueRedFix;
 
+// presets.light_color_options() (ikeaLight with colour or colour temperature): the composite's one feature
+// flat, prefixed so it stays apart from level_config's execute_if_off (ruling W3 "color_options_execute_if_off").
+// lightingColorCtrl options (0x000F, bitmap8) bit 0: z2m tz.light_color_options writes 1 / 0,
+// fz.color_colortemp publishes (options & 1) > 0.
+inline constexpr Expose kExposeColorOptionsExecuteIfOff{
+    "color_options_execute_if_off", ExposeType::Binary, Access::StateSet, nullptr,
+    "Controls whether color and color temperature can be set while light is off", nullptr, 0,
+    ExposeCategory::Config};
+inline constexpr ZclWriteSpec kColorOptionsExecuteIfOffSpec{"color_options_execute_if_off", 0x000F, 0x18, 0, nullptr, 0};
+inline constexpr TzConverter kTzColorOptionsExecuteIfOff =
+    zcl_write_tz("lightingColorCtrl", 0x0300, &kColorOptionsExecuteIfOffSpec);
+inline constexpr ZclAttrRow kColorOptionsRows[] = {
+    {0x000F, "color_options_execute_if_off", 1, nullptr, 0, kZclAttrFlagBool},
+};
+inline constexpr ZclAttrMap kColorOptionsMap{kColorOptionsRows, sizeof(kColorOptionsRows) / sizeof(kColorOptionsRows[0])};
+inline constexpr FzConverter kFzColorOptions = zcl_attr_fz("lightingColorCtrl", &kColorOptionsMap);
+
+// m.onOff({powerOnBehavior, configureReporting}) reads startUpOnOff (genOnOff 0x4003) at configure
+// (modernExtend.ts onOff: setupAttributes(..., false) = read only; unsupported is not an error there).
+inline constexpr std::uint8_t kReadStartUpOnOffAttr[] = {0x03, 0x40};
+inline constexpr ConfigStep kConfigReadStartUpOnOff[] = {
+    {ConfigStepOp::Read, 1, 0x0006, 0, 0, kReadStartUpOnOffAttr, sizeof(kReadStartUpOnOffAttr), 0, 0},
+};
+
 // True when the definition writes `color_temp` through the generic colour-temperature writer
 // (kTzColorTemp, kTzColorTempShort: any converter on that encoder), so color_temp_to_send gives what
 // it sends. The hub asks this before mirroring a colour-temperature write into its shadow.

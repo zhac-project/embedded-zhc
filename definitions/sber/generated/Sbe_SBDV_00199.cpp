@@ -34,6 +34,7 @@ const TzConverter* const kTz_SBDV_00199[] = {
     &kTzSberLedOnEnable,
     &kTzSberLedOffEnable,
     &kTzSberLedIndicationType,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_SBDV_00199[] = { "SBDV-00199" };
 constexpr const char* kManus_SBDV_00199[] = { "SDevices" };
@@ -47,7 +48,6 @@ constexpr const char* kLedIndicationTypeOpts[] = { "continuous", "flashes" };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     // The cover is the `cover` endpoint's (sdevices.fz.cover_position_tilt): position_cover, state_cover (C3 fix round 1).
     {"state_cover", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
@@ -58,6 +58,8 @@ constexpr Expose kAutoExposes[] = {
     {"led_indication_type", ExposeType::Enum, Access::StateSet, nullptr,
      "Type of LED indication (continuous light or short flashes)", kLedIndicationTypeOpts, 2},
     {"multi_click", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"power_on_behavior_switch_1", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
+    {"power_on_behavior_switch_2", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

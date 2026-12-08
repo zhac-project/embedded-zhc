@@ -6,6 +6,7 @@
 // z2m-source: ledvance.ts #4099854293276.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ledvance/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ledvance {
 namespace {
@@ -26,6 +27,9 @@ extern const PreparedDefinition kDef_D4099854293276{
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsLedvanceOnOffEM,
     .bindings_count           = kBindingsLedvanceOnOffEMCount,
+    // z2m m.onOff({powerOnBehavior, configureReporting}): reads startUpOnOff at configure (W3-T2).
+    .config_steps             = ::zhc::generic::kConfigReadStartUpOnOff,
+    .config_steps_count       = sizeof(::zhc::generic::kConfigReadStartUpOnOff) / sizeof(::zhc::generic::kConfigReadStartUpOnOff[0]),
 };
 
 }  // namespace zhc::devices::ledvance

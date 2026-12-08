@@ -4,11 +4,11 @@
 #include "definitions/_generic/_shared.hpp"
 namespace zhc::devices::ikea {
 extern const ::zhc::FzConverter* const kFzIkeaLight[];
-inline constexpr std::uint8_t          kFzIkeaLightCount = 6;
+inline constexpr std::uint8_t          kFzIkeaLightCount = 7;
 extern const ::zhc::TzConverter* const kTzIkeaLight[];
-inline constexpr std::uint8_t          kTzIkeaLightCount = 6;
+inline constexpr std::uint8_t          kTzIkeaLightCount = 7;
 extern const ::zhc::Expose             kExposesIkeaLight[];
-inline constexpr std::uint8_t          kExposesIkeaLightCount = 7;
+inline constexpr std::uint8_t          kExposesIkeaLightCount = 8;
 extern const ::zhc::BindingSpec        kBindingsIkeaLight[];
 inline constexpr std::uint8_t          kBindingsIkeaLightCount = 3;
 // `ikeaLight()` white bulbs / drivers: no colour temperature.
@@ -18,16 +18,18 @@ extern const ::zhc::TzConverter* const kTzIkeaWhiteLight[];
 inline constexpr std::uint8_t          kTzIkeaWhiteLightCount = 4;
 extern const ::zhc::Expose             kExposesIkeaWhiteLight[];
 inline constexpr std::uint8_t          kExposesIkeaWhiteLightCount = 5;
+extern const ::zhc::BindingSpec        kBindingsIkeaWhiteLight[];
+inline constexpr std::uint8_t          kBindingsIkeaWhiteLightCount = 2;
 
 // `ikeaLight({color: true})` variants — adds kFzColor + kTzColor +
 // color_x/color_y/hue/saturation exposes. Bindings reuse the OnOff +
 // LevelCtrl + ColorCtrl set declared above.
 extern const ::zhc::FzConverter* const kFzIkeaColorLight[];
-inline constexpr std::uint8_t          kFzIkeaColorLightCount = 7;
+inline constexpr std::uint8_t          kFzIkeaColorLightCount = 8;
 extern const ::zhc::TzConverter* const kTzIkeaColorLight[];
-inline constexpr std::uint8_t          kTzIkeaColorLightCount = 7;
+inline constexpr std::uint8_t          kTzIkeaColorLightCount = 8;
 extern const ::zhc::Expose             kExposesIkeaColorLight[];
-inline constexpr std::uint8_t          kExposesIkeaColorLightCount = 11;
+inline constexpr std::uint8_t          kExposesIkeaColorLightCount = 12;
 
 // ── Default `configureReporting` sets for IKEA bulbs ────────────────
 //
@@ -39,4 +41,6 @@ extern const ::zhc::ReportingSpec      kReportsIkeaLight[];
 inline constexpr std::uint8_t          kReportsIkeaLightCount = 4;
 extern const ::zhc::ReportingSpec      kReportsIkeaColorLight[];
 inline constexpr std::uint8_t          kReportsIkeaColorLightCount = 6;
+extern const ::zhc::ReportingSpec      kReportsIkeaWhiteLight[];
+inline constexpr std::uint8_t          kReportsIkeaWhiteLightCount = 2;
 }

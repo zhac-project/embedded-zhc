@@ -2344,6 +2344,111 @@ void w3t2_class_items() {
           "enhanced / red-fix colour writers recognised");
 }
 
+// ── W3-T2 batch 3: configure, IKEA colour options, per-endpoint settings ──
+DispatchResult dispatch_ep(const PreparedDefinition& def, std::uint8_t ep, std::uint16_t cluster_id,
+                           std::initializer_list<std::uint8_t> bytes) {
+    const std::vector<std::uint8_t> v(bytes);
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster_id; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+    raw.data = std::span<const std::uint8_t>(v.data(), v.size());
+    DecodedMessage msg{};
+    assert(decode_frame(raw, {}, msg));
+    return dispatch_from_zigbee(msg, {}, def, raw, test_ctx());
+}
+// The registered definition of that model (several share a fingerprint: NUE-AUWZO2 / HGZB-42,
+// HOMA1001_RGBW / HOMA1001_CT resolve by device data the test has not got).
+const PreparedDefinition& def_by_model(const char* model) {
+    static const PreparedDefinition kNone{};
+    for (const PreparedDefinition* d : registries())
+        if (d->model && std::strcmp(d->model, model) == 0) return *d;
+    std::printf("  %s not registered\n", model);
+    check(false, "registered");
+    return kNone;
+}
+bool binds(const PreparedDefinition& d, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i) if (d.bindings[i].cluster_id == cluster) return true;
+    return false;
+}
+bool reports(const PreparedDefinition& d, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.reports_count; ++i) if (d.reports[i].cluster_id == cluster) return true;
+    return false;
+}
+
+void w3t2_batch3() {
+    std::printf("w3-t2: configure reads, IKEA colour options, per-endpoint settings\n");
+    // m.onOff({powerOnBehavior, configureReporting}): read startUpOnOff (genOnOff 0x4003) at configure.
+    for (const auto& [zm, model] : {std::pair{"PLUG COMPACT OUTDOOR EU EM T", "4099854293276"},
+                                    std::pair{"PLUG EU EM T", "4099854295232"}, std::pair{"RBSH-SP2-ZB-EU", "BSP-FD"}}) {
+        const PreparedDefinition& d = def_for(zm, nullptr, model);
+        bool read = false;
+        for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+            const ConfigStep& s = d.config_steps[i];
+            read |= s.op == ConfigStepOp::Read && s.cluster_id == 0x0006 && s.payload_len == 2 && s.payload[0] == 0x03 &&
+                    s.payload[1] == 0x40;
+        }
+        if (!read) { std::printf("  %s: no startUpOnOff read\n", model); check(false, "configure reads startUpOnOff"); }
+    }
+    // IKEA white bulbs: z2m sets up nothing on lightingColorCtrl; the CT bulbs keep it.
+    const PreparedDefinition& white = def_for("TRADFRI bulb E26 opal 1000lm", nullptr, "LED1622G12");
+    check(!binds(white, 0x0300) && !reports(white, 0x0300) && binds(white, 0x0008) && reports(white, 0x0008),
+          "IKEA white bulb: no 0x0300 bind / colour report");
+    const PreparedDefinition& ct = def_for("NYMANE PENDANT", nullptr, "90504044");
+    check(binds(ct, 0x0300) && reports(ct, 0x0300), "IKEA CT bulb keeps lightingColorCtrl");
+    // presets.light_color_options() on IKEA colour / CT lights, flat as color_options_execute_if_off:
+    // tz.light_color_options writes lightingColorCtrl options (0x000F, bitmap8) 1 / 0; fz.color_colortemp
+    // publishes (options & 1) > 0. The level_config execute_if_off stays genLevelCtrl's.
+    for (const PreparedDefinition* d : {&ct, &def_for("TRADFRI bulb E27 CWS 806lm", nullptr, "LED1924G9")}) {
+        const Expose* x = find_expose(*d, "color_options_execute_if_off");
+        check(x && x->type == ExposeType::Binary && x->access == Access::StateSet, "color_options_execute_if_off row");
+        check(is_write(encode(*d, "color_options_execute_if_off", flag(true)), 0x0300, 0x000F, 0x18, 1),
+              "color_options_execute_if_off true -> 0x0300 options = 1");
+        check(is_write(encode(*d, "color_options_execute_if_off", flag(false)), 0x0300, 0x000F, 0x18, 0),
+              "color_options_execute_if_off false -> 0");
+        check(is_write(encode(*d, "execute_if_off", flag(true)), 0x0008, 0x000F, 0x18, 1), "execute_if_off stays genLevelCtrl");
+        check(r_bool(dispatch(*d, 0x0300, {0x18, 0x01, 0x0A, 0x0F, 0x00, 0x18, 0x01}), "color_options_execute_if_off", true),
+              "0x0300 options 1 -> color_options_execute_if_off true");
+    }
+    check(!find_expose(white, "color_options_execute_if_off"), "white bulb has no colour options (z2m)");
+    // Per-endpoint power_on_behavior / color_temp_startup (oracle keys) on multi-endpoint lights and switches.
+    struct EpRow { const char* zm; const char* manu; const char* model; std::initializer_list<const char*> keys; };
+    const EpRow rows[] = {
+        {"FB56+ZSW1JKJ2.7", nullptr, "HGZB-44", {"power_on_behavior_top_left", "power_on_behavior_top_right",
+                                                  "power_on_behavior_bottom_right", "power_on_behavior_bottom_left"}},
+        {"LXN-2S27LX1.0", "3A Smart Home DE", "NUE-AUWZO2", {"power_on_behavior_left", "power_on_behavior_right"}},
+        {"LXN56-1S27LX1.2", nullptr, "NUE-ZBFLB", {"power_on_behavior_button_light", "power_on_behavior_button_fan_high",
+                                                   "power_on_behavior_button_fan_med", "power_on_behavior_button_fan_low"}},
+        {"DNCKAT_S004", nullptr, "DNCKATSW004", {"power_on_behavior_bottom_left", "power_on_behavior_bottom_right",
+                                                 "power_on_behavior_top_left", "power_on_behavior_top_right"}},
+        {"EBF-RGB-ZMB-CLB", nullptr, "901471", {"color_temp_startup_white", "power_on_behavior_white", "power_on_behavior_rgb"}},
+        {"HOMA1001", nullptr, "HOMA1001_RGBW", {"power_on_behavior_white", "power_on_behavior_rgb"}},
+        {"SBDV-00199", "SDevices", "SBDV-00199", {"power_on_behavior_switch_1", "power_on_behavior_switch_2"}},
+        {"SBDV-00200", "SDevices", "SBDV-00200", {"power_on_behavior_switch_1", "power_on_behavior_switch_2"}},
+    };
+    for (const EpRow& r : rows) {
+        const PreparedDefinition& d = def_by_model(r.model);
+        for (const char* k : r.keys) {
+            const Expose* x = find_expose(d, k);
+            if (!x || x->access != Access::StateSet) { std::printf("  %s: no %s\n", r.model, k); check(false, "per-endpoint setting"); continue; }
+            // The hub strips the endpoint label and sends the bare key to that endpoint (definition.hpp
+            // endpoint_map): the label must be the definition's, the bare key must have a writer.
+            const bool pob = std::strncmp(k, "power_on_behavior", 17) == 0;
+            const char* label = k + (pob ? 18 : 19);
+            bool mapped = false;
+            for (std::size_t i = 0; i < d.endpoint_map_count; ++i)
+                mapped |= d.endpoint_map[i].label && std::strcmp(d.endpoint_map[i].label, label) == 0;
+            if (!mapped) { std::printf("  %s: %s not an endpoint label\n", r.model, label); check(false, "endpoint label"); }
+            const Encoded e = encode(d, pob ? "power_on_behavior" : "color_temp_startup", pob ? str("previous") : num(300));
+            const bool ok = pob ? is_write(e, 0x0006, 0x4003, 0x30, 0xFF) : is_write(e, 0x0300, 0x4010, 0x21, 300);
+            if (!ok) { std::printf("  %s: %s write\n", r.model, k); check(false, "per-endpoint setting writer"); }
+        }
+        check(!find_expose(d, "power_on_behavior"), "no bare power_on_behavior next to the per-endpoint ones");
+    }
+    // HGZB-44 top_right = endpoint 2: startUpOnOff 2 -> power_on_behavior_top_right toggle.
+    check(r_str(dispatch_ep(def_for("FB56+ZSW1JKJ2.7", nullptr, "HGZB-44"), 2, 0x0006,
+                            {0x18, 0x01, 0x0A, 0x03, 0x40, 0x30, 0x02}), "power_on_behavior_top_right", "toggle"),
+          "endpoint 2 startUpOnOff -> power_on_behavior_top_right");
+}
+
 }  // namespace
 
 int main() {
@@ -2353,6 +2458,7 @@ int main() {
     w3_color_options();
     w3t2_class_items();
     w3t2_oracle_rows();
+    w3t2_batch3();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all w3 checks passed\n");
     return 0;

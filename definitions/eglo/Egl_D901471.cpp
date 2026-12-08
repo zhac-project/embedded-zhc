@@ -28,6 +28,9 @@ constexpr Expose kExposes_D901471[] = {
     {"color_y_rgb",      ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue_rgb",          ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation_rgb",   ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_temp_startup_white", ExposeType::Numeric, Access::StateSet, "mired", "Color temperature after cold power on of this light", nullptr, 0},
+    {"power_on_behavior_white", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
+    {"power_on_behavior_rgb", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kBindings_D901471[] = {

@@ -13,6 +13,7 @@
 // z2m-source: bosch.ts #BSP-FZ2.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/bosch/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::bosch {
 namespace {
@@ -42,6 +43,9 @@ extern const PreparedDefinition kDef_BSP_FZ2{
     .on_event                = nullptr,
     .bindings                = kBindingsBoschPlug,
     .bindings_count          = kBindingsBoschPlugCount,
+    // z2m m.onOff({powerOnBehavior, configureReporting}): reads startUpOnOff at configure (W3-T2).
+    .config_steps             = ::zhc::generic::kConfigReadStartUpOnOff,
+    .config_steps_count       = sizeof(::zhc::generic::kConfigReadStartUpOnOff) / sizeof(::zhc::generic::kConfigReadStartUpOnOff[0]),
 };
 
 }  // namespace zhc::devices::bosch

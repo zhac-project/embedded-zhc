@@ -5,6 +5,7 @@
 // z2m-source: ikea.ts #G2015.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ikea/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -24,10 +25,10 @@ extern const PreparedDefinition kDef_G2015{
     .from_zigbee=kFzIkeaWhiteLight, .from_zigbee_count=kFzIkeaWhiteLightCount,
     .to_zigbee=kTzIkeaWhiteLight, .to_zigbee_count=kTzIkeaWhiteLightCount,
     .configure=nullptr, .on_event=nullptr,
-    .bindings                 = kBindingsIkeaLight,
-    .bindings_count           = kBindingsIkeaLightCount,
-    .reports                  = kReportsIkeaLight,
-    .reports_count            = kReportsIkeaLightCount,
+    .bindings                 = kBindingsIkeaWhiteLight,
+    .bindings_count           = kBindingsIkeaWhiteLightCount,
+    .reports                  = kReportsIkeaWhiteLight,
+    .reports_count            = kReportsIkeaWhiteLightCount,
 };
 
 }  // namespace zhc::devices::ikea

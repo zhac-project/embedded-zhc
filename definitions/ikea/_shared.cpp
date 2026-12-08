@@ -10,6 +10,7 @@ const ::zhc::FzConverter* const kFzIkeaLight[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzColorTempStartup,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::generic::kFzColorOptions,
 };
 static_assert(kFzIkeaLightCount == std::size(kFzIkeaLight));
 const ::zhc::TzConverter* const kTzIkeaLight[] = {
@@ -19,6 +20,7 @@ const ::zhc::TzConverter* const kTzIkeaLight[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzColorOptionsExecuteIfOff,
 };
 static_assert(kTzIkeaLightCount == std::size(kTzIkeaLight));
 const ::zhc::Expose kExposesIkeaLight[] = {
@@ -29,6 +31,7 @@ const ::zhc::Expose kExposesIkeaLight[] = {
     ::zhc::generic::kExposeExecuteIfOff,
     ::zhc::generic::kExposeCurrentLevelStartup,
     ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorOptionsExecuteIfOff,
 };
 static_assert(kExposesIkeaLightCount == std::size(kExposesIkeaLight));
 
@@ -61,6 +64,11 @@ const ::zhc::BindingSpec kBindingsIkeaLight[] = {
     { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
 };
 static_assert(kBindingsIkeaLightCount == std::size(kBindingsIkeaLight));
+// White bulbs / drivers: no lightingColorCtrl (z2m's white ikeaLight sets up nothing on it; W3-T2).
+const ::zhc::BindingSpec kBindingsIkeaWhiteLight[] = {
+    { 1, 0x0006 }, { 1, 0x0008 },
+};
+static_assert(kBindingsIkeaWhiteLightCount == std::size(kBindingsIkeaWhiteLight));
 
 // ── Color/CT bulbs (`ikeaLight({color: true})`) ─────────────────────
 //
@@ -77,6 +85,7 @@ const ::zhc::FzConverter* const kFzIkeaColorLight[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzColorTempStartup,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::generic::kFzColorOptions,
 };
 static_assert(kFzIkeaColorLightCount == std::size(kFzIkeaColorLight));
 const ::zhc::TzConverter* const kTzIkeaColorLight[] = {
@@ -87,6 +96,7 @@ const ::zhc::TzConverter* const kTzIkeaColorLight[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzColorOptionsExecuteIfOff,
 };
 static_assert(kTzIkeaColorLightCount == std::size(kTzIkeaColorLight));
 const ::zhc::Expose kExposesIkeaColorLight[] = {
@@ -101,6 +111,7 @@ const ::zhc::Expose kExposesIkeaColorLight[] = {
     ::zhc::generic::kExposeExecuteIfOff,
     ::zhc::generic::kExposeCurrentLevelStartup,
     ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorOptionsExecuteIfOff,
 };
 static_assert(kExposesIkeaColorLightCount == std::size(kExposesIkeaColorLight));
 
@@ -120,6 +131,13 @@ const ::zhc::ReportingSpec kReportsIkeaLight[] = {
     { 1, 0x0300, 0x0008, 0x30, 0,    3600, 1, 0 },
 };
 static_assert(kReportsIkeaLightCount == std::size(kReportsIkeaLight));
+
+// ── kReportsIkeaWhiteLight — white bulbs / drivers: on/off and level only (no colour temperature) ──
+const ::zhc::ReportingSpec kReportsIkeaWhiteLight[] = {
+    { 1, 0x0006, 0x0000, 0x10, 0,    3600, 1, 0 },
+    { 1, 0x0008, 0x0000, 0x20, 5,    3600, 1, 0 },
+};
+static_assert(kReportsIkeaWhiteLightCount == std::size(kReportsIkeaWhiteLight));
 
 // ── kReportsIkeaColorLight — full-colour IKEA bulbs ────────────────
 //

@@ -32,6 +32,7 @@ const FzConverter* const kFz_LF101W2_Mod[] = {
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::generic::kFzColorOptions,
 };
 const TzConverter* const kTz_LF101W2_Mod[] = {
     &::zhc::generic::kTzOnOff,
@@ -40,6 +41,7 @@ const TzConverter* const kTz_LF101W2_Mod[] = {
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzColorOptionsExecuteIfOff,
 };
 
 constexpr const char* kModels_LF101W2_Mod[] = { "LF101W2-Mod" };
@@ -56,6 +58,7 @@ constexpr Expose kExposes_LF101W2_Mod[] = {
     ::zhc::generic::kExposeExecuteIfOff,
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
+    ::zhc::generic::kExposeColorOptionsExecuteIfOff,
 };
 
 constexpr BindingSpec kBindings_LF101W2_Mod[] = {
