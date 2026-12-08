@@ -1707,7 +1707,12 @@ const Row kRowsT2C[] = {
     {"SWV-ZF2", "SONOFF", "SWV-ZF2", {{"flow", S}, {"battery", S}, {"state_1", SS}, {"state_2", SS},
         {"child_lock", SS}, {"valve_abnormal_state", S}, {"real_time_irrigation_duration_1", S},
         {"real_time_irrigation_duration_2", S}, {"real_time_irrigation_volume", S}, {"hour_irrigation_duration_1", S},
-        {"hour_irrigation_duration_2", S}, {"hour_irrigation_volume", S}}},
+        {"hour_irrigation_duration_2", S}, {"hour_irrigation_volume", S}, {"water_flow_unit", SS},
+        {"irrigation_duration", SS}, {"irrigation_mode", SS}, {"irrigation_amount", SS}, {"fail_safe", SS},
+        {"january", SS}, {"february", SS}, {"march", SS}, {"april", SS}, {"may", SS}, {"june", SS}, {"july", SS},
+        {"august", SS}, {"september", SS}, {"october", SS}, {"november", SS}, {"december", SS},
+        {"enable_alarm_water_shortage", SS}, {"enable_alarm_water_leak", SS}, {"enable_water_shortage_auto_close", SS},
+        {"alarm_water_shortage_duration", SS}, {"alarm_water_leak_duration", SS}}},
 };
 #undef TRV_ZBL
 #undef INCHING
@@ -1832,7 +1837,7 @@ void w5_t2_batch_c() {
           is_write(encode(swv, "child_lock", str("LOCK")), 0xFC11, 0x0000, 0x10, 1) &&
           configure_is(swv, {{1, 0x0006}, {2, 0x0006}, {0, 0x0020}, {0, 0x0404}, {0, 0x0001}},
                        {{0, 0x0404, 0x0000, 0x21, 10, 3600, 1}, {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}) &&
-          has_read(swv, 0xFC11, {0x500C}), "SWV-ZF2 irrigation / configure");
+          has_read(swv, 0xFC11, {0x500C, 0x5021}), "SWV-ZF2 irrigation / configure");
 }
 
 // Batch D: Sprut.device Neptun.Smart.
@@ -2497,6 +2502,60 @@ void w5_t2c_panel() {
           g_sent.size() == 1 && g_sent[0].cmd == 0x13 && g_sent[0].body == std::vector<std::uint8_t>{0x01, 0x00, 0x01},
           "TP-WGZBA configure reads the active group and asks for its schedule once");
 }
+
+// W5-T2c batch 2: SWV-ZF2 settings attributes (water_flow_unit 0x5021, manual defaults 0x501D, seasonal
+// adjustment 0x501E, valve alarm settings 0x5020); arrays of uint8 written whole, the other fields kept.
+void w5_t2c_valve_settings() {
+    std::printf("W5-T2c SWV-ZF2 settings\n");
+    const PreparedDefinition& swv = def_for("SWV-ZF2", "SONOFF");
+    const Expose* dur = find_expose(swv, "real_time_irrigation_duration_1");
+    check(dur && dur->unit && std::strcmp(dur->unit, "min") == 0 && has_read(swv, 0xFC11, {0x500C, 0x5021}),
+          "SWV-ZF2 durations in min; configure reads unitOfWaterFlow");
+    g_kept = {{"water_flow_unit", "liter"}, {"irrigation_amount", "10"}};
+    const DispatchResult wu = dispatch_kept(swv, 0xFC11, 1, Report().u8(0x5021, 0x20, 2).v);
+    check(r_str(wu, "water_flow_unit", "imperial_gallon") && approx(r_float(wu, "irrigation_amount"), 2),
+          "SWV-ZF2 water_flow_unit report converts the manual amount");
+    check(is_write(encode_kept(swv, "water_flow_unit", str("us_gallon")), 0xFC11, 0x5021, 0x20, 1),
+          "SWV-ZF2 water_flow_unit write");
+    g_kept = {{"water_flow_unit", "us_gallon"}};
+    const DispatchResult md = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x501D, 0x48, {0x20, 0x0C, 0x00, 0x01, 0x00,
+        0x0A, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x1E}).v);
+    check(approx(r_float(md, "irrigation_duration"), 5) && r_str(md, "irrigation_mode", "capacity") &&
+          approx(r_float(md, "irrigation_amount"), 26) && approx(r_float(md, "fail_safe"), 30),
+          "SWV-ZF2 manual defaults report (amount in the flow unit)");
+    g_kept = {{"water_flow_unit", "liter"}, {"irrigation_mode", "capacity"}, {"irrigation_amount", "50"},
+              {"fail_safe", "15"}};
+    check(frame_is(encode_kept(swv, "irrigation_duration", num(20)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20, 0x0C, 0x00, 0x01, 0x00, 0x14, 0x00, 0x14, 0x00, 0x0A,
+                    0x01, 0x00, 0x32, 0x00, 0x0F}) &&
+          !encode_kept(swv, "irrigation_mode", str("bogus")).ok && !encode_kept(swv, "irrigation_duration", real(2.5f)).ok,
+          "SWV-ZF2 manual defaults write");
+    g_kept = {};
+    check(frame_is(encode_kept(swv, "fail_safe", num(5)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20, 0x0C, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x0A, 0x00, 0x0A,
+                    0x01, 0x00, 0x00, 0x00, 0x05}), "SWV-ZF2 manual defaults write, z2m defaults");
+    const DispatchResult sw = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x501E, 0x48, {0x20, 0x0C, 0x00, 10, 20, 5,
+        10, 10, 10, 10, 10, 10, 10, 10, 12}).v);
+    check(approx(r_float(sw, "january"), 1) && approx(r_float(sw, "february"), 2) && approx(r_float(sw, "march"), 0.5f) &&
+          approx(r_float(sw, "december"), 1.2f), "SWV-ZF2 seasonal adjustment report");
+    g_kept = {{"january", "2"}};
+    check(frame_is(encode_kept(swv, "march", real(1.5f)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x1E, 0x50, 0x48, 0x20, 0x0C, 0x00, 20, 10, 15, 10, 10, 10, 10, 10, 10, 10, 10, 10}) &&
+          frame_is(encode_kept(swv, "april", real(5)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x1E, 0x50, 0x48, 0x20, 0x0C, 0x00, 20, 10, 10, 20, 10, 10, 10, 10, 10, 10, 10, 10}),
+          "SWV-ZF2 seasonal adjustment write (others kept or 1, clamped)");
+    const DispatchResult al = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5020, 0x48, {0x20, 0x04, 0x00, 0x0B, 5, 2, 0}).v);
+    check(r_bool(al, "enable_alarm_water_shortage", true) && r_bool(al, "enable_alarm_water_leak", true) &&
+          r_bool(al, "enable_water_shortage_auto_close", true) && approx(r_float(al, "alarm_water_shortage_duration"), 5) &&
+          approx(r_float(al, "alarm_water_leak_duration"), 2), "SWV-ZF2 valve alarm report");
+    g_kept = {{"enable_alarm_water_shortage", "1"}, {"enable_water_shortage_auto_close", "0"},
+              {"alarm_water_shortage_duration", "5"}, {"alarm_water_leak_duration", "2"}};
+    check(frame_is(encode_kept(swv, "enable_alarm_water_leak", flag(false)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x20, 0x50, 0x48, 0x20, 0x04, 0x00, 0x01, 5, 2, 0}) &&
+          frame_is(encode_kept(swv, "enable_water_shortage_auto_close", flag(true)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x20, 0x50, 0x48, 0x20, 0x04, 0x00, 0x09, 5, 2, 0}), "SWV-ZF2 valve alarm write");
+    g_kept = {};
+}
 }  // namespace
 
 int main() {
@@ -2522,6 +2581,7 @@ int main() {
     w5_t2_fix2();
     w5_t2b();
     w5_t2c_panel();
+    w5_t2c_valve_settings();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;
