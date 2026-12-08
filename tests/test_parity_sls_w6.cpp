@@ -2057,19 +2057,14 @@ void w6_t4_fix2() {
         "E8334RWMZB",
         "SW2500ZB",
         "STS-PRS-251",
-        "SR-ZG2835RAC-NK4",
-        "SR-ZG2836D5",
         "SR-ZG2836D5-Pro",
         "SR-ZG2856-Pro",
         "SR-ZG9002K16-Pro",
         "SR-ZG9002KR12-Pro",
-        "ZG2858A",
         // W6-T7a: models with a real decoder now leave this list (w6_t7a_actions checks them).
         // W6-T6b: 3RSB01085Z / 3RSB22BZ decode action now (genMultistateInput from z2m's run): off this list.
         "TLSR82xx_2btn_remote",
         "ZG-101K",
-        "S1",
-        "S1-R",
         "ZM-RM02"
     };
     for (const char* m : reverted) {

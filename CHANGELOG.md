@@ -26,6 +26,12 @@ across the ZHAC platform.
 - **Schneider / Elko 550D6001, Merten MEG5116 / MEG5126 inserts and Wiser WDE002906 publish `action` as z2m**
   (W6-T7a): `on_top`, `on_left_sw`, `brightness_move_up_right` …; the Merten inserts' switch inputs are endpoints
   21 / 22 as z2m. The remotes lose their meaningless `state` switch.
+- **Scene buttons that write genBasic 0x4005 publish `scene_<n>` as z2m** (W6-T7a): Müller Licht tint remotes
+  (404011 / 404022), Paul Neuhaus 100.462.31 and Sunricher ZG2858A — the frame was never decoded before.
+- **Sunricher SR-ZG2836D5, ZG2858A remotes and the SR-ZG2835RAC-NK4 dimmer publish `action` as z2m** (W6-T7a): on /
+  off / brightness / colour / cover / scene words (ZG2858A names the channel: `on_1`, `recall_3_2`, `scene_3_2`); the
+  remotes lose their meaningless `state` switch and binds are z2m's.
+- **Ubisys S1 / S1-R publish `action` for their switch inputs as z2m** (W6-T7a): on / off / brightness / colour words.
 - **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
   (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
   and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads
