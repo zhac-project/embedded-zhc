@@ -3776,6 +3776,20 @@ void w6_t6b_schneider_fan() {
           reads(*d, 0xFC04, 0x0060) && d->default_endpoint == 7, "w6_t6b schneider fan: configure on endpoint 7");
 }
 
+// W6-T6b GL-SPI-206P (TS0601 _TZE204_8fffc3kb): do_not_disturb = DP103 onOff, decode + write (z2m gledopto.ts).
+void w6_t6b_gl_spi_206p() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_8fffc3kb");
+    if (!d) { check(false, "w6_t6b GL-SPI-206P resolves"); return; }
+    RuntimeContext& ctx = test_ctx();
+    const auto on = encode(*d, "do_not_disturb", yes(), ctx);
+    const auto off = encode(*d, "do_not_disturb", no(), ctx);
+    check(r_bool6(tuya_dp(*d, 103, 0x01, {0x01}), "do_not_disturb", true) &&
+          r_bool6(tuya_dp(*d, 103, 0x01, {0x00}), "do_not_disturb", false) &&
+          on.r.ok && on.r.cluster_id == 0xEF00 && on.bytes.size() == 10 && on.bytes[5] == 103 && on.bytes[6] == 0x01 &&
+          on.bytes[9] == 1 && off.r.ok && off.bytes.size() == 10 && off.bytes[9] == 0,
+          "w6_t6b GL-SPI-206P do_not_disturb DP103");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3838,6 +3852,7 @@ int main() {
     w6_t6b_gewiss();
     w6_t6b_sber();
     w6_t6b_schneider_fan();
+    w6_t6b_gl_spi_206p();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
