@@ -16,6 +16,7 @@
 // genScenes on 23 / 24 where the device has them (optional rows). The onEvent factory-binding
 // records (z2m bookkeeping only) are not ported.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/schneider/_shared.hpp"
 
 namespace zhc::devices::schneider {
@@ -58,6 +59,12 @@ constexpr ::zhc::EndpointLabel kEndpoints_D545D6102[] = { {"l1", 3}, {"s1", 21},
 constexpr const char* kSkip_D545D6102[] = { "action_rate" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
+// withLevelConfig presets on the numeric features (light.hpp, W3-T2 ruling): the row's enum_values, which the
+// level_config writer takes as words — on_level previous = 255, current_level_startup minimum = 0 /
+// previous = 255, on / off_transition_time disabled = 65535 (W2-T4 review M6, W3-T3).
+constexpr auto& kPresetDisabled = ::zhc::generic::kLevelPresetDisabled;
+constexpr auto& kPresetPrevious = ::zhc::generic::kLevelPresetPrevious;
+constexpr auto& kPresetsStartup = ::zhc::generic::kLevelPresetsStartup;
 constexpr Expose kExposes_D545D6102[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0,
@@ -76,15 +83,15 @@ constexpr Expose kExposes_D545D6102[] = {
      sizeof(::zhc::schneider::kLkDimmerModeValues) / sizeof(::zhc::schneider::kLkDimmerModeValues[0])},
     {"on_off_transition_time_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0,
      ExposeCategory::Config},
-    {"on_transition_time_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0,
-     ExposeCategory::Config},
-    {"off_transition_time_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0,
-     ExposeCategory::Config},
+    {"on_transition_time_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, kPresetDisabled,
+     sizeof(kPresetDisabled) / sizeof(kPresetDisabled[0]), ExposeCategory::Config},
+    {"off_transition_time_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, kPresetDisabled,
+     sizeof(kPresetDisabled) / sizeof(kPresetDisabled[0]), ExposeCategory::Config},
     {"execute_if_off_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
-    {"on_level_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0,
-     ExposeCategory::Config, 1, 254, 1},
-    {"current_level_startup_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0,
-     ExposeCategory::Config, 1, 254, 1},
+    {"on_level_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, kPresetPrevious,
+     sizeof(kPresetPrevious) / sizeof(kPresetPrevious[0]), ExposeCategory::Config, 1, 254, 1},
+    {"current_level_startup_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, kPresetsStartup,
+     sizeof(kPresetsStartup) / sizeof(kPresetsStartup[0]), ExposeCategory::Config, 1, 254, 1},
     {"indicator_mode_s1", ExposeType::Enum, Access::StateSet, nullptr,
      "Set Indicator Mode for s1 switch.",
      ::zhc::schneider::kLsIndicatorModeValues,

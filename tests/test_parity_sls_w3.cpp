@@ -2685,6 +2685,25 @@ void w3t3_dymera() {
           "Dymera top keeps its own mode");
 }
 
+bool has_value(const Expose* x, const char* v) {
+    for (std::size_t i = 0; x && i < x->enum_count; ++i)
+        if (x->enum_values[i] && std::strcmp(x->enum_values[i], v) == 0) return true;
+    return false;
+}
+void w3t3_545d6102() {
+    std::printf("w3-t3: 545D6102 level_config presets\n");
+    // 545D6102 level_config presets (withLevelConfig): on_level previous, current_level_startup minimum /
+    // previous, on / off_transition_time disabled; the writer takes the words.
+    const PreparedDefinition& lk = def_for("LK Dimmer", nullptr, "545D6102");
+    check(has_value(find_expose(lk, "on_level_l1"), "previous"), "545D6102 on_level_l1 previous");
+    check(has_value(find_expose(lk, "current_level_startup_l1"), "minimum") &&
+          has_value(find_expose(lk, "current_level_startup_l1"), "previous"), "545D6102 current_level_startup_l1 presets");
+    check(has_value(find_expose(lk, "on_transition_time_l1"), "disabled") &&
+          has_value(find_expose(lk, "off_transition_time_l1"), "disabled"), "545D6102 transition time disabled");
+    check(is_write(encode(lk, "on_level", str("previous")), 0x0008, 0x0011, 0x20, 255), "on_level previous -> 255");
+    check(is_write(encode(lk, "current_level_startup", str("minimum")), 0x0008, 0x4000, 0x20, 0), "minimum -> 0");
+}
+
 }  // namespace
 
 int main() {
@@ -2698,6 +2717,7 @@ int main() {
     w3t3_colour_lights();
     w3t3_xdd();
     w3t3_dymera();
+    w3t3_545d6102();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all w3 checks passed\n");
     return 0;
