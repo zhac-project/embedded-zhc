@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Third Reality buttons and sensors as z2m** (W6-T6b). 3RSB22BZ / 3RSB01085Z buttons publish `action` (hold / single /
+  double / release, the 3-gang with `_1` … suffixes as z2m) instead of a fake `state`; 3RTHS24BZ / 3RTHS0224Z / 3RSM0147Z
+  / 3RSM0347Z expose temperature / humidity / soil moisture (3RSM0347Z with its three calibrations); 3RAP0149BZ
+  `dirty_level`. `voltage` exposes are gone. Rules need the new names.
 - **Shelly BLU H&T Display (SBHT-103C) and BLU Door/Window Mini (SBDW-203C) light level as z2m** (W6-T6b):
   `light_level` (dark / twilight / bright) with z2m's reporting, and the writable `dark_threshold` /
   `bright_threshold` (lx). SBHT-103C no longer exposes `voltage`. Shelly Wi-Fi settings stay out (owner decision).

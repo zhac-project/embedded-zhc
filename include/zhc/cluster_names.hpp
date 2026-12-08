@@ -283,6 +283,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF00, "manuSpecificOrvibo2"},
     {0xFF01, "manuSpecificSinope"},
     {0xFF01, "3rMotionV2SpecialCluster"},          // Third Reality 3RMS26Z (code 0x1407)
+    {0xFF01, "3rSoilGen2SpecialCluster"},          // Third Reality 3RSM0347Z (code 0x1407)
     {0xFF65, "SlackyDiyCustomCluster"},            // Slacky-DIY router tx power (code 0x6565)
     {0xFF66, "liXeePrivate"},
     {0xFC21, "shellyLightLevel"},                  // Shelly BLU H&T / door-window light level

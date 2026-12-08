@@ -2085,8 +2085,7 @@ void w6_t4_fix2() {
         "SR-ZG9002K16-Pro",
         "SR-ZG9002KR12-Pro",
         "ZG2858A",
-        "3RSB01085Z",
-        "3RSB22BZ",
+        // W6-T6b: 3RSB01085Z / 3RSB22BZ decode action now (genMultistateInput from z2m's run): off this list.
         "TLSR82xx_2btn_remote",
         "ZG-101K",
         "S1",
@@ -3709,6 +3708,19 @@ void w6_t6b_shelly() {
     }
 }
 
+// W6-T6b Third Reality: 7 definitions from z2m's run (buttons' multistate action, temperature / humidity / soil,
+// 3RSM0347Z calibrations on 3rSoilGen2SpecialCluster, 3RAP0149BZ dirty level).
+void w6_t6b_third_reality() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6b_3r_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6b_3r_models.inc"
+    };
+    check_t5_models(models, "w6_t6b third_reality");
+    check_t5_rows(rows, "w6_t6b third_reality");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3767,6 +3779,7 @@ int main() {
     w6_t6b_inovelli();
     w6_t6b_yokis();
     w6_t6b_shelly();
+    w6_t6b_third_reality();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
