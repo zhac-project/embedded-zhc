@@ -1813,6 +1813,62 @@ void w5_t2_batch_c() {
                        {{0, 0x0404, 0x0000, 0x21, 10, 3600, 1}, {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}) &&
           has_read(swv, 0xFC11, {0x500C}), "SWV-ZF2 irrigation / configure");
 }
+
+// Batch D: Sprut.device Neptun.Smart.
+#define WIRE(n) {"type_wire_" #n, SS}, {"zone_assignment_wire_" #n, SS}, {"status_wire_" #n, S}, \
+    {"wired_sensor_count_wire_" #n, S}
+#define METER(n) {"summation_delivered_meter_" #n, S}, {"multiplier_meter_" #n, S}, {"divisor_meter_" #n, S}
+const Row kRowsT2D[] = {
+    {"Neptun.Smart", "Sprut.device", "Neptun.Smart", {{"modbus_address", SS}, {"uart_baud_rate", SS},
+        {"wireless_sensor_pairing", SS}, {"child_lock", SS}, {"zone_count", SS}, {"close_valves_if_sensor_lost", SS},
+        {"switch_relay_on_alarm", SS}, {"switch_relay_on_valve_closing", SS}, {"rf_sensor_count", S},
+        {"wired_sensor_feedback", SS}, {"count_wired_sensors", SS}, {"alarm_duration", SS}, {"error_code", S},
+        {"valve_1_status", S}, {"valve_2_status", S}, {"valve_3_status", S}, {"valve_4_status", S},
+        {"floor_washing_mode", SS}, {"state_valve_group_1", SS}, {"state_valve_group_2", SS}, WIRE(1), WIRE(2),
+        WIRE(3), WIRE(4), {"water_leak_both_zones", S}, {"water_leak_zone_1", S}, {"water_leak_zone_2", S},
+        {"water_leak_wire_1", S}, {"water_leak_wire_2", S}, {"water_leak_wire_3", S}, {"water_leak_wire_4", S},
+        {"water_leak", S}, METER(1), METER(2), METER(3), METER(4)}},
+};
+#undef WIRE
+#undef METER
+
+void w5_t2_batch_d() {
+    std::printf("W5-T2 batch D\n");
+    check_rows(kRowsT2D);
+    const PreparedDefinition& nep = def_for("Neptun.Smart", "Sprut.device");
+    check(r_bool(dispatch(nep, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "state_valve_group_1", true) &&
+          r_bool(dispatch(nep, 0x0006, 1, Report().u8(0x0000, 0x10, 1).span()), "floor_washing_mode", true) &&
+          !r_has(dispatch(nep, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "floor_washing_mode"),
+          "Neptun.Smart valve groups / floor washing");
+    check(r_str(dispatch(nep, 0x0416, 8, Report().u8(0x6600, 0x20, 1).span()), "type_wire_2",
+                "Button (falling edge trigger)") &&
+          r_str(dispatch(nep, 0x0416, 8, Report().u8(0x6602, 0x20, 3).span()), "status_wire_2", "Short circuit") &&
+          r_bool(dispatch(nep, 0x6604, 5, Report().u8(0x6602, 0x10, 1).span()), "water_leak_zone_1", true) &&
+          r_bool(dispatch(nep, 0x0500, 1, {0x09, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00}),
+                 "water_leak", true), "Neptun.Smart wires / leaks");
+    check(r_str(dispatch(nep, 0x0415, 1, Report().u8(0x6610, 0x20, 3).span()), "valve_1_status", "Valve stuck") &&
+          r_str(dispatch(nep, 0x0415, 1, Report().u8(0x6604, 0x20, 2).span()), "switch_relay_on_alarm",
+                "On second zone alarm") &&
+          r_str(dispatch(nep, 0x6600, 1, Report().raw(0x6601, 0x2B, {0x80, 0x25, 0, 0}).span()), "uart_baud_rate", "9600") &&
+          r_float(dispatch(nep, 0x0702, 12, Report().raw(0x0000, 0x25, {7, 0, 0, 0, 0, 0}).span()),
+                  "summation_delivered_meter_2") == 7, "Neptun.Smart controller / meters");
+    check(is_write(encode(nep, "zone_count", str("Dual-zone")), 0x0415, 0x6601, 0x20, 2, 0x6666) &&
+          is_write(encode(nep, "uart_baud_rate", str("19200")), 0x6600, 0x6601, 0x2B, 19200, 0x6666),
+          "Neptun.Smart controller writes");
+    check(is_write(encode(nep, "type", str("Water leak sensor")), 0x0416, 0x6600, 0x20, 0, 0x6666),
+          "Neptun.Smart wire type write");
+    check(is_write(encode(nep, "floor_washing_mode", flag(true)), 0x0006, 0x0000, 0x10, 1) &&
+          is_write(encode(nep, "alarm_duration", num(30)), 0x0415, 0x6609, 0x21, 30, 0x6666), "Neptun.Smart writes");
+    check(configure_is(nep, {{2, 0x0006}, {3, 0x0006}, {11, 0x0702}, {12, 0x0702}, {13, 0x0702}, {14, 0x0702}},
+                       {{2, 0x0006, 0x0000, 0x10, 0, 3600, 0}, {3, 0x0006, 0x0000, 0x10, 0, 3600, 0},
+                        {11, 0x0702, 0x0000, 0x25, 5, 3600, 1}, {11, 0x0702, 0x0301, 0x22, 5, 3600, 1},
+                        {11, 0x0702, 0x0302, 0x22, 5, 3600, 1}, {12, 0x0702, 0x0000, 0x25, 5, 3600, 1},
+                        {12, 0x0702, 0x0301, 0x22, 5, 3600, 1}, {12, 0x0702, 0x0302, 0x22, 5, 3600, 1},
+                        {13, 0x0702, 0x0000, 0x25, 5, 3600, 1}, {13, 0x0702, 0x0301, 0x22, 5, 3600, 1},
+                        {13, 0x0702, 0x0302, 0x22, 5, 3600, 1}, {14, 0x0702, 0x0000, 0x25, 5, 3600, 1},
+                        {14, 0x0702, 0x0301, 0x22, 5, 3600, 1}, {14, 0x0702, 0x0302, 0x22, 5, 3600, 1}}),
+          "Neptun.Smart configure");
+}
 }  // namespace
 
 int main() {
@@ -1830,6 +1886,7 @@ int main() {
     w5_t2_batch_a();
     w5_t2_batch_b();
     w5_t2_batch_c();
+    w5_t2_batch_d();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

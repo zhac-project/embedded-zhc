@@ -8,10 +8,12 @@ namespace zhc::devices::sprut {
 
 extern const PreparedDefinition kDef_Bed_box;
 extern const PreparedDefinition kDef_Drivent;
+extern const PreparedDefinition kDef_Neptun_Smart;
 
 const PreparedDefinition* const kSprutRegistry[] = {
     &kDef_Bed_box,
     &kDef_Drivent,
+    &kDef_Neptun_Smart,
 };
 const std::size_t kSprutRegistryCount = sizeof(kSprutRegistry) / sizeof(kSprutRegistry[0]);
 

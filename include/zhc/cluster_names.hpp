@@ -217,6 +217,10 @@ struct VendorCluster {
     const char*   name;
 };
 inline constexpr VendorCluster kVendorClusters[] = {
+    // Sprut.device Neptun.Smart (z2m teploluxe.ts deviceAddCustomCluster, manufacturerCode 0x6666).
+    {0x0415, "sprutLeakController"},
+    {0x0416, "sprutLeakLine"},
+    {0x6600, "sprutDevice"},
     // Labelled above with the vendor's manufacturer code only.
     {0x0000, "vsmartSwitchControl"},
     {0xFC01, "manuSpecificNikoState"},
