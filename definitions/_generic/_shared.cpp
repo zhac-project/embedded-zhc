@@ -309,7 +309,8 @@ bool mem_hex(const ColorMem& mem, char (&hex)[8]) {
     const bool hs_mode = ((mem.have >> 4) & 0x03) == kModeHs + 1;
     zhc::color::Rgb rgb{};
     if (have_xy && !(hs_mode && have_hs)) {
-        if (!zhc::color::xy_to_rgb(mem.x / 65535.0f, mem.y / 65535.0f, rgb)) return false;
+        // xy as z2m reads it off the wire (4 decimals), through z2m's inverse of the write.
+        if (!zhc::color::xy_to_rgb(zhc::color::xy_from_wire(mem.x), zhc::color::xy_from_wire(mem.y), rgb)) return false;
     } else if (have_hs) {
         rgb = zhc::color::hs_to_rgb(mem.hue * 360.0f / 254.0f, mem.sat / 254.0f);
     } else {
@@ -2977,8 +2978,8 @@ bool color_u8_arg(const Value& v, std::uint8_t& out) {
 // unknown), `color_xy` "x,y" in [0,1], `color_hs` "h,s" (0-360, 0-100),
 // `color_hex` "#rrggbb" and `color` "rgb(r, g, b)" / "#rrggbb" / "rrggbb"
 // (moveToColor, or moveToHueAndSaturation on a hue/saturation-only light;
-// malformed and black are refused; `color` gets z2m's rgb -> xy conversion,
-// `color_hex` the sRGB one) and the single `hue` / `saturation`. Every write
+// malformed and black are refused; both convert as z2m does, color_hex.hpp)
+// and the single `hue` / `saturation`. Every write
 // also updates the memory, so two axis writes in a row land where the caller
 // meant, and records the command's colour mode (moveToColor xy, the
 // hue/saturation moves hs), which z2m's tz.light_color returns as state.
@@ -3010,9 +3011,9 @@ bool tz_color(std::string_view key, const Value& input,
         remember();
         return true;
     };
-    auto move_to_hs = [&](float h, float sat) {
-        const std::uint8_t hue8 = static_cast<std::uint8_t>(h * 254.0f / 360.0f + 0.5f);
-        const std::uint8_t sat8 = static_cast<std::uint8_t>(sat * 254.0f / 100.0f + 0.5f);
+    // The hue/saturation frame for hue8 / sat8 (0..254); `h` (degrees) feeds the
+    // enhanced hue.
+    auto send_hs = [&](std::uint8_t hue8, std::uint8_t sat8, float h) {
         if (enhanced) {
             // enhancedMoveToHueAndSaturation (0x43): enhancedHue u16 LE
             // (round(h * 65535 / 360), as z2m's mapNumberRange), saturation u8,
@@ -3037,6 +3038,10 @@ bool tz_color(std::string_view key, const Value& input,
         remember();
         return true;
     };
+    auto move_to_hs = [&](float h, float sat) {
+        return send_hs(static_cast<std::uint8_t>(h * 254.0f / 360.0f + 0.5f),
+                       static_cast<std::uint8_t>(sat * 254.0f / 100.0f + 0.5f), h);
+    };
     if (key == "color_x" || key == "color_y") {
         std::uint16_t axis = 0;
         if (!color_axis_to_u16(input, axis)) return false;
@@ -3059,29 +3064,25 @@ bool tz_color(std::string_view key, const Value& input,
         return move_to_hs(h, sat);
     }
     if (key == "color_hex" || key == "color") {
-        // `color` also takes "rgb(r, g, b)" and a bare "rrggbb", and converts to xy as
-        // z2m does (rgb_to_xy_z2m); `color_hex` keeps its "#rrggbb" and its sRGB maths.
-        const bool z2m = key == "color";
+        // `color` also takes "rgb(r, g, b)" and a bare "rrggbb"; `color_hex` only "#rrggbb".
+        // Both convert as z2m does (color_hex.hpp), so the same colour is the same frame.
         zhc::color::Rgb rgb{};
         if (input.type != ValueType::StringRef) return false;
-        if (!(z2m ? zhc::color::parse_color(input.str, rgb) : zhc::color::parse_hex(input.str, rgb))) return false;
+        if (!(key == "color" ? zhc::color::parse_color(input.str, rgb) : zhc::color::parse_hex(input.str, rgb)))
+            return false;
         if (rgb.r == 0 && rgb.g == 0 && rgb.b == 0) return false;   // black has no colour
         if (color_hex_support(def).mode == kColorModes[0]) {        // an HS-only light
-            float h = 0, sat = 0;
-            zhc::color::rgb_to_hs(rgb, h, sat);
-            return move_to_hs(h, sat * 100.0f);
+            // z2m's ColorRGB.toHSV() through utils.mapNumberRange(hue, 0, 360, 0, 254) and
+            // (saturation 0..100, 0, 254).
+            double hue = 0, sat01 = 0;
+            zhc::color::rgb_to_hs(rgb, hue, sat01);
+            return send_hs(static_cast<std::uint8_t>(std::floor(hue * 254.0 / 360.0 + 0.5)),
+                           static_cast<std::uint8_t>(std::floor(sat01 * 100.0 * 254.0 / 100.0 + 0.5)),
+                           static_cast<float>(hue));
         }
-        if (z2m) {
-            // z2m utils.mapNumberRange(xy, 0, 1, 0, 65535): round(x * 65535) of the 4-decimal xy.
-            double x = 0, y = 0;
-            if (!zhc::color::rgb_to_xy_z2m(rgb, x, y)) return false;
-            return move_to_color(static_cast<std::uint16_t>(std::floor(x * 65535.0 + 0.5)),
-                                 static_cast<std::uint16_t>(std::floor(y * 65535.0 + 0.5)));
-        }
-        float x = 0, y = 0;
+        double x = 0, y = 0;
         if (!zhc::color::rgb_to_xy(rgb, x, y)) return false;
-        return move_to_color(static_cast<std::uint16_t>(x * 65535.0f + 0.5f),
-                             static_cast<std::uint16_t>(y * 65535.0f + 0.5f));
+        return move_to_color(zhc::color::xy_to_wire(x), zhc::color::xy_to_wire(y));
     }
     if (key == "hue") {
         std::uint8_t hue = 0;

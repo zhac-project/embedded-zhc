@@ -301,8 +301,10 @@ bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, con
         if (!(key == "color" ? ::zhc::color::parse_color(in.str, rgb) : ::zhc::color::parse_hex(in.str, rgb)))
             return false;
         if (rgb.r == 0 && rgb.g == 0 && rgb.b == 0) return false;   // black has no colour
-        ::zhc::color::rgb_to_hs(rgb, h, sat);
-        sat *= 100.0f;
+        double hue = 0, sat01 = 0;
+        ::zhc::color::rgb_to_hs(rgb, hue, sat01);
+        h = static_cast<float>(hue);
+        sat = static_cast<float>(sat01 * 100.0);
     } else {
         return false;
     }

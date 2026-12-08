@@ -218,7 +218,7 @@ void test_power_on_behavior_removed() {
 // ZB-CL01 (m.light colour) the standard light_color converter. color_hex is
 // the hub's write path (Home Assistant's is color_xy). "#ff0000"
 // goes out as moveToColor (0x0300 cmd 0x07, 9 bytes) at the chromaticity
-// test_tz_color.cpp pins for red (x 41942, y 21627, each within 70 counts),
+// test_tz_color.cpp pins for red (z2m's x 45914, y 19615),
 // byte for byte what the generic converter sends.
 void check_takes_color_hex(const PreparedDefinition& def) {
     const generic::ColorHexSupport s = generic::color_hex_support(def);
@@ -232,7 +232,7 @@ void check_takes_color_hex(const PreparedDefinition& def) {
     assert(r.frame_size == 9 && frame[0] == 0x11 && frame[2] == 0x07);
     const int x = frame[3] | (frame[4] << 8);
     const int y = frame[5] | (frame[6] << 8);
-    assert(std::abs(x - 41942) < 70 && std::abs(y - 21627) < 70);
+    assert(x == 45914 && y == 19615);   // z2m: gammaCorrected().toXY().rounded(4) * 65535 for #ff0000
     assert(frame[7] == 0x00 && frame[8] == 0x00);       // no transition
 
     std::uint8_t want[32]{};

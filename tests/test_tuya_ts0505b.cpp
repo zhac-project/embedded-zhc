@@ -157,10 +157,8 @@ void check_color_hex(const PreparedDefinition& def) {
     // x = 0x5333, y = 0x6666: color_hex is the xy colour at full brightness
     DispatchResult r = report(def, 0x0300, {0x03, 0x00, 0x21, 0x33, 0x53,
                                             0x04, 0x00, 0x21, 0x66, 0x66});
-    zhc::color::Rgb rgb{};
-    assert(zhc::color::xy_to_rgb(0x5333 / 65535.0f, 0x6666 / 65535.0f, rgb));
-    char want[8]; zhc::color::format_hex(rgb, want);
-    assert(is_str(r.merged.find("color_hex"), want));
+    // z2m: ColorXY(0.325, 0.4).toRGB().gammaUncorrected().toHEX() (xy as z2m reads it: 4 decimals)
+    assert(is_str(r.merged.find("color_hex"), "#dfffc5"));
     // Tuya brightness 0xF000 = 1000 is full brightness: 254, never 255
     DispatchResult b = report(def, 0x0008, {0x00, 0xF0, 0x21, 0xE8, 0x03});
     const Value* br = b.merged.find("brightness");

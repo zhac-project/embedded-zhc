@@ -21,6 +21,7 @@
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/store.hpp"
 #include "zhc/types.hpp"
 
 namespace zhc::devices::philips { extern const PreparedDefinition kDef_D929003693901; }
@@ -112,8 +113,8 @@ void parsers() {
 // The z2m conversion on its own: values from z2m (see the file header).
 void z2m_xy_function() {
     double x = 0, y = 0;
-    CHECK(color::rgb_to_xy_z2m(Rgb{255, 180, 0}, x, y) && x == 0.5416 && y == 0.434);
-    CHECK(!color::rgb_to_xy_z2m(Rgb{0, 0, 0}, x, y));
+    CHECK(color::rgb_to_xy(Rgb{255, 180, 0}, x, y) && x == 0.5416 && y == 0.434);
+    CHECK(!color::rgb_to_xy(Rgb{0, 0, 0}, x, y));
 }
 
 void color_on_xy_light() {
@@ -150,12 +151,17 @@ void color_on_xy_light() {
     CHECK(!send(d, "color", uns(0xFFB400)).ok);
     CHECK(!send(d, "color", flt(1.0f)).ok);
 
-    // color_hex keeps its own (sRGB) conversion; only `color` follows z2m.
-    float fx = 0, fy = 0;
-    CHECK(color::rgb_to_xy(Rgb{255, 180, 0}, fx, fy));
-    CHECK(is_xy(send(d, "color_hex", str("#FFB400")), static_cast<std::uint16_t>(fx * 65535.0f + 0.5f),
-                static_cast<std::uint16_t>(fy * 65535.0f + 0.5f)));
-    CHECK(!is_xy(send(d, "color_hex", str("#FFB400")), 35494, 28442));
+    // color_hex is the same conversion (one RGB <-> xy everywhere, z2m's): the same hex, the same frame.
+    CHECK(same_frame(a, send(d, "color_hex", str("#FFB400"))));
+    for (const auto& e : z2m) {
+        char hex[8];
+        const Rgb want_rgb = [&] { Rgb r{}; color::parse_rgb_func(e.v, r); return r; }();
+        color::format_hex(want_rgb, hex);
+        if (!same_frame(send(d, "color", str(e.v)), send(d, "color_hex", str(hex)))) {
+            std::printf("  color vs color_hex: %s\n", e.v);
+            CHECK(false);
+        }
+    }
     CHECK(!send(d, "color_hex", str("rgb(255,180,0)")).ok);   // the old key stays hex-only
     // The other forms, unchanged.
     CHECK(is_xy(send(d, "color_xy", str("0.5,0.5")), 0x8000, 0x8000));
@@ -180,9 +186,52 @@ void color_on_hs_only_light() {
     const Sent amber = send(d, "color", str("RGB( 255 , 180 , 0 )"));
     CHECK(same_frame(amber, send(d, "color_hex", str("#FFB400"))));
     CHECK(amber.ok && amber.b[3] == 30 && amber.b[4] == 254);   // hue 42.4 deg -> 30 of 254, saturation 100 %
+    // The numbers are z2m's own RGB -> HSV (ColorRGB.toHSV(), then utils.mapNumberRange(hue, 0, 360, 0, 254)
+    // and (saturation, 0, 100, 0, 254)), as z2m sends for an HSV colour on a light that takes hue/saturation.
+    // #0011FE, #0017FE and #0065FE sit on a rounding tie that float arithmetic lands on the wrong side of.
+    struct { const char* hex; std::uint8_t hue, sat; } const z2m_hs[] = {
+        {"#FF0000", 0, 254},   {"#00FF00", 85, 254},  {"#0000FF", 169, 254}, {"#FFB400", 30, 254},
+        {"#34C759", 95, 188},  {"#0011FE", 166, 254}, {"#0017FE", 165, 254}, {"#0065FE", 153, 254},
+        {"#FF8000", 21, 254},  {"#3366CC", 155, 191}, {"#FFFFFF", 0, 0},     {"#010203", 148, 169},
+    };
+    for (const auto& e : z2m_hs) {
+        const Sent c = send(d, "color", str(e.hex)), h = send(d, "color_hex", str(e.hex));
+        if (!(c.ok && c.n == 7 && c.b[2] == 0x06 && c.b[3] == e.hue && c.b[4] == e.sat && same_frame(c, h))) {
+            std::printf("  hs mismatch: %s -> %u,%u want %u,%u\n", e.hex, c.b[3], c.b[4], e.hue, e.sat);
+            CHECK(false);
+        }
+    }
     CHECK(!send(d, "color", str("rgb(0,0,0)")).ok);
     CHECK(!send(d, "color", str("#FFB4")).ok);
     CHECK(!send(d, "color", str("rgb(256,0,0)")).ok);
+}
+
+// What the hub shows after a write: color_state (the shadow's colour_hex and colour mode) is the colour
+// that was written, at full brightness, through z2m's inverse of z2m's conversion.
+void hub_reads_back_the_write() {
+    struct { const char* key; const char* v; const char* hex; } const cases[] = {
+        {"color",     "#FFB400",         "#ffb400"},
+        {"color_hex", "#FFB400",         "#ffb400"},
+        {"color",     "rgb(255,180,0)",  "#ffb400"},
+        {"color",     "rgb(255,128,0)",  "#ff8000"},
+        {"color",     "#FF69B4",         "#ff69b4"},
+        {"color_hex", "#FF8A3D",         "#ff8a3d"},
+        {"color",     "#808080",         "#ffffff"},   // brightness is not colour: white at full brightness
+        {"color",     "#400000",         "#ff0000"},   // a dark red is red
+        {"color_hex", "#34C759",         "#45ff74"},   // z2m's xy of #34C759, read back at full brightness
+    };
+    for (const auto& e : cases) {
+        RuntimeStore<1> store{};
+        RuntimeContext ctx{};
+        ctx.store = &store; ctx.store_get = &RuntimeStore<1>::get;
+        std::uint8_t buf[16]{};
+        const TzDispatchResult r = dispatch_to_zigbee(xy_light(), e.key, str(e.v), ctx, buf);
+        const generic::ColorState st = generic::color_state(ctx);
+        if (!(r.ok && std::strcmp(st.hex, e.hex) == 0 && st.mode && std::strcmp(st.mode, "xy") == 0)) {
+            std::printf("  read-back: %s %s -> %s, want %s\n", e.key, e.v, st.hex, e.hex);
+            CHECK(false);
+        }
+    }
 }
 
 // Skydance WZ5_dim_2 sends colour as Tuya 0xE1, not through the generic writer.
@@ -265,6 +314,7 @@ int main() {
     color_on_xy_light();
     color_on_enhanced_variant();
     color_on_hs_only_light();
+    hub_reads_back_the_write();
     color_on_wz5();
     color_temp_values();
     color_temp_without_range();

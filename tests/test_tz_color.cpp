@@ -140,14 +140,23 @@ int main() {
     }
 
     // ── color_hex ──
-    {   // an xy report also yields color_hex (0.64, 0.33 = pure red)
+    {   // an xy report also yields color_hex: z2m's inverse of the xy it sends for red (0.7006, 0.2993)
+        // is #ff0000 (z2m: ColorXY(0.7006, 0.2993).toRGB().gammaUncorrected().toHEX()), and the sRGB
+        // red point (0.64, 0.33) is the wide-gamut orange-red #ff5a2c
         RuntimeContext ctx = ctx_fresh_light();
         DecodedMessage msg{};
-        msg.payload.put("3", uintv(41943));
-        msg.payload.put("4", uintv(21627));
+        msg.payload.put("3", uintv(45914));
+        msg.payload.put("4", uintv(19615));
         FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
         assert(generic::fz_color(msg, generic::kFzColor, def, ctx, out));
         assert(str_is(out.find("color_hex"), "#ff0000"));
+        RuntimeContext ctx2 = ctx_fresh_light();
+        DecodedMessage msg2{};
+        msg2.payload.put("3", uintv(41943));
+        msg2.payload.put("4", uintv(21627));
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out2{};
+        assert(generic::fz_color(msg2, generic::kFzColor, def, ctx2, out2));
+        assert(str_is(out2.find("color_hex"), "#ff5a2c"));
     }
     {   // a hue/saturation report in hs mode yields color_hex from hue + sat
         RuntimeContext ctx = ctx_fresh_light();
@@ -185,8 +194,8 @@ int main() {
         DecodedMessage msg{};
         msg.payload.put("0", uintv(127));   // hue 180, saturation 50 %: #80ffff
         msg.payload.put("1", uintv(127));
-        msg.payload.put("3", uintv(41943)); // xy: #ff0000
-        msg.payload.put("4", uintv(21627));
+        msg.payload.put("3", uintv(45914)); // xy: #ff0000 (z2m's xy for red)
+        msg.payload.put("4", uintv(19615));
         msg.payload.put("8", uintv(1));     // colorMode xy
         FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
         assert(generic::fz_color(msg, generic::kFzColor, def, ctx, out));
@@ -226,7 +235,8 @@ int main() {
         RuntimeContext ctx = ctx_fresh_light();
         assert(generic::tz_color("color_hex", strv("#ff0000"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
         assert(n == 9 && frame[2] == 0x07);
-        assert(std::abs(int(le16(frame + 3)) - 41942) < 70 && std::abs(int(le16(frame + 5)) - 21627) < 70);
+        // z2m's moveToColor for #ff0000: ColorRGB.fromHex(...).gammaCorrected().toXY().rounded(4) * 65535
+        assert(le16(frame + 3) == 45914 && le16(frame + 5) == 19615);
         // upper case is the same colour: the same frame
         std::uint8_t lower[16];
         std::memcpy(lower, frame, n);
@@ -238,7 +248,7 @@ int main() {
         assert(!generic::tz_color("color_hex", uintv(5), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n) && n == 0);
         // the refusals left the colour memory alone: a y write still pairs with the red's x
         assert(generic::tz_color("color_y", floatv(0.5f), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
-        assert(std::abs(int(le16(frame + 3)) - 41942) < 70 && le16(frame + 5) == 32768);
+        assert(le16(frame + 3) == 45914 && le16(frame + 5) == 32768);
     }
     {   // color_hex on an HS-only light (hue/saturation rows only): moveToHueAndSaturation
         static constexpr Expose kHs[] = {
@@ -320,10 +330,10 @@ int main() {
         assert(is(generic::color_state(ctx), "#ff0000", "hs"));
         assert(send(ctx, "color_xy", strv("0.15,0.06"), def));         // Home Assistant's xy
         s = generic::color_state(ctx);
-        assert(is(s, "#0000ff", "xy") && reported(s.hex));
+        assert(is(s, "#322eff", "xy") && reported(s.hex));   // z2m: ColorXY(0.15, 0.06).toRGB()...
         assert(send(ctx, "color_x", floatv(0.64f), def));              // one axis: the other from memory
         s = generic::color_state(ctx);
-        assert(s.mode && std::strcmp(s.mode, "xy") == 0 && std::strcmp(s.hex, "#0000ff") != 0 && reported(s.hex));
+        assert(s.mode && std::strcmp(s.mode, "xy") == 0 && std::strcmp(s.hex, "#322eff") != 0 && reported(s.hex));
         const generic::ColorState last = s;
         // a white pick: white mode, the colour stays the last one
         assert(generic::tz_color_temp("color_temp", uintv(300), generic::kTzColorTemp, def, ctx, std::span<std::uint8_t>(frame), n));

@@ -1,15 +1,22 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Colour maths for `color_hex` ("#rrggbb": the light's colour at full
-// brightness). Header-only, no allocation.
-//  - xy <-> sRGB: CIE 1931 at Y = 1, sRGB (D65) matrix, negative channels
-//    clamped, the brightest channel scaled to full (in linear light), then the
-//    sRGB curve. z2m and Home Assistant use the Philips Hue wide-gamut matrix
-//    instead; do not "fix" this toward them. (rgb_to_xy_z2m is z2m's own
-//    conversion, for the `color` key's rgb() / hex values; it never feeds the
-//    colour read-back.)
-//  - hue (degrees) / saturation (0..1) <-> sRGB at full value (HSV).
+// Colour maths for `color` / `color_hex` ("#rrggbb": the light's colour at
+// full brightness). Header-only, no allocation.
+//  - RGB <-> xy is z2m's, both ways, so a colour written through any key reads
+//    back as the colour that was written (zigbee-herdsman-converters
+//    src/lib/color.ts, v26.139.0):
+//      rgb_to_xy  ColorRGB.gammaCorrected().toXY().rounded(4): sRGB curve to
+//                 linear, the wide-gamut D65 matrix, x and y to 4 decimals;
+//      xy_to_rgb  ColorXY.toRGB().gammaUncorrected().toHEX(): the inverse
+//                 matrix at full brightness (the brightest channel scaled to
+//                 1), then the sRGB curve back. z2m's gammaUncorrected is the
+//                 exact pair of its gammaCorrected; toRGB() alone (what z2m's
+//                 Hue gradient decode uses) does not invert a write.
+//    xy_to_wire / xy_from_wire are z2m's mapNumberRange to and from the u16
+//    attribute (x * 65535 rounded; read back to 4 decimals).
+//  - hue (degrees) / saturation (0..1) <-> sRGB at full value (HSV);
+//    rgb_to_hs is ColorRGB.toHSV().
 //  - parse_rgb_func / parse_color: the readable `color` values "rgb(r, g, b)" and
 //    "#rrggbb".
 #pragma once
@@ -28,19 +35,23 @@ inline int hex_digit(char c) {
     if (c >= 'A' && c <= 'F') return c - 'A' + 10;
     return -1;
 }
-inline float to_srgb(float c) {   // linear -> sRGB
-    return c <= 0.0031308f ? 12.92f * c : 1.055f * std::pow(c, 1.0f / 2.4f) - 0.055f;
+inline double gamma_corrected(double v) {     // z2m gammaCorrected: sRGB -> linear
+    return v > 0.04045 ? std::pow((v + 0.055) / (1.0 + 0.055), 2.4) : v / 12.92;
 }
-inline float to_linear(float c) { // sRGB -> linear
-    return c <= 0.04045f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f);
+inline double gamma_uncorrected(double v) {   // z2m gammaUncorrected: linear -> sRGB
+    return v <= 0.0031308 ? 12.92 * v : (1.0 + 0.055) * std::pow(v, 1.0 / 2.4) - 0.055;
 }
+inline double round4(double v) { return std::floor(v * 10000.0 + 0.5) / 10000.0; }   // utils.precisionRound(v, 4)
 inline std::uint8_t to_byte(float c) {
     if (!(c > 0.0f)) return 0;
     if (c >= 1.0f) return 255;
     return static_cast<std::uint8_t>(c * 255.0f + 0.5f);
 }
-inline float max3(float a, float b, float c) { return a > b ? (a > c ? a : c) : (b > c ? b : c); }
-inline float min3(float a, float b, float c) { return a < b ? (a < c ? a : c) : (b < c ? b : c); }
+inline std::uint8_t to_byte(double c) {       // ColorRGB.toHEX: (c * 255).toFixed(0)
+    if (!(c > 0.0)) return 0;
+    if (c >= 1.0) return 255;
+    return static_cast<std::uint8_t>(c * 255.0 + 0.5);
+}
 }  // namespace detail
 
 // "#rrggbb" in either case, exactly seven characters; anything else is refused.
@@ -114,64 +125,62 @@ inline void format_hex(const Rgb& c, char (&out)[8]) {
     out[7] = '\0';
 }
 
-// CIE xy -> sRGB. False when (x, y) is no colour: x or y not above 0, x + y
-// above 1, not a number, or y so small that x / y overflows. `out` is left
-// untouched when false.
-inline bool xy_to_rgb(float x, float y, Rgb& out) {
-    if (!(x > 0.0f) || !(y > 0.0f) || !(x + y <= 1.0f)) return false;
-    const float X = x / y, Y = 1.0f, Z = (1.0f - x - y) / y;
-    float r =  3.2404542f * X - 1.5371385f * Y - 0.4985314f * Z;
-    float g = -0.9692660f * X + 1.8760108f * Y + 0.0415560f * Z;
-    float b =  0.0556434f * X - 0.2040259f * Y + 1.0572252f * Z;
-    if (r < 0.0f) r = 0.0f;
-    if (g < 0.0f) g = 0.0f;
-    if (b < 0.0f) b = 0.0f;
-    const float m = detail::max3(r, g, b);
-    if (!(m > 0.0f) || !std::isfinite(m)) return false;
-    out.r = detail::to_byte(detail::to_srgb(r / m));
-    out.g = detail::to_byte(detail::to_srgb(g / m));
-    out.b = detail::to_byte(detail::to_srgb(b / m));
+// CIE xy -> sRGB, z2m's ColorXY.toRGB().gammaUncorrected().toHEX(): the colour
+// at full brightness (the brightest channel is 255). Wide-gamut points outside
+// sRGB land on the nearest channel clamp, as z2m's. False when (x, y) is no
+// colour: x or y not above 0, x + y above 1, not a number, or y so small that
+// 1 / y overflows. `out` is left untouched when false.
+inline bool xy_to_rgb(double x, double y, Rgb& out) {
+    if (!(x > 0.0) || !(y > 0.0) || !(x + y <= 1.0)) return false;
+    const double Y = 1.0, z = 1.0 - x - y;
+    const double X = (Y / y) * x, Z = (Y / y) * z;
+    if (!std::isfinite(X) || !std::isfinite(Z)) return false;
+    double red   = X *  1.656492 - Y * 0.354851 - Z * 0.255038;
+    double green = X * -0.707196 + Y * 1.655397 + Z * 0.036152;
+    double blue  = X *  0.051713 - Y * 0.121364 + Z * 1.01153;
+    if (red > blue && red > green && red > 1.0) {
+        green = green / red; blue = blue / red; red = 1.0;
+    } else if (green > blue && green > red && green > 1.0) {
+        red = red / green; blue = blue / green; green = 1.0;
+    } else if (blue > red && blue > green && blue > 1.0) {
+        red = red / blue; green = green / blue; blue = 1.0;
+    }
+    if (std::isnan(red) || red < 0.0) red = 0.0;
+    if (std::isnan(green) || green < 0.0) green = 0.0;
+    if (std::isnan(blue) || blue < 0.0) blue = 0.0;
+    out.r = detail::to_byte(detail::gamma_uncorrected(red));
+    out.g = detail::to_byte(detail::gamma_uncorrected(green));
+    out.b = detail::to_byte(detail::gamma_uncorrected(blue));
     return true;
 }
 
-// sRGB -> CIE xy. False for black, which has no chromaticity; `x` and `y` are
-// left untouched then.
-inline bool rgb_to_xy(const Rgb& c, float& x, float& y) {
-    const float r = detail::to_linear(c.r / 255.0f);
-    const float g = detail::to_linear(c.g / 255.0f);
-    const float b = detail::to_linear(c.b / 255.0f);
-    const float X = 0.4124564f * r + 0.3575761f * g + 0.1804375f * b;
-    const float Y = 0.2126729f * r + 0.7151522f * g + 0.0721750f * b;
-    const float Z = 0.0193339f * r + 0.1191920f * g + 0.9503041f * b;
-    const float sum = X + Y + Z;
-    if (!(sum > 0.0f)) return false;
-    x = X / sum;
-    y = Y / sum;
-    return true;
-}
-
-// sRGB -> CIE xy exactly as z2m converts a `color` write (zigbee-herdsman-
-// converters src/lib/color.ts: ColorRGB.gammaCorrected().toXY().rounded(4)):
-// sRGB curve to linear, then the wide-gamut D65 matrix, x and y rounded half up
-// to 4 decimals. This is the `color` key's conversion; `color_hex` keeps
-// rgb_to_xy above, which pairs with xy_to_rgb for the hub's colour read-back.
-// Double, so the rounding lands where z2m's does. False for black (no
-// chromaticity); `x` and `y` are left untouched then.
-inline bool rgb_to_xy_z2m(const Rgb& c, double& x, double& y) {
-    auto lin = [](std::uint8_t b) {
-        const double v = b / 255.0;
-        return v > 0.04045 ? std::pow((v + 0.055) / (1.0 + 0.055), 2.4) : v / 12.92;
-    };
-    const double r = lin(c.r), g = lin(c.g), b = lin(c.b);
+// sRGB -> CIE xy, z2m's ColorRGB.gammaCorrected().toXY().rounded(4) (the
+// conversion z2m's `color` write sends): sRGB curve to linear, then the
+// wide-gamut D65 matrix, x and y rounded half up to 4 decimals. Double, so the
+// rounding lands where z2m's does. False for black (no chromaticity); `x` and
+// `y` are left untouched then.
+inline bool rgb_to_xy(const Rgb& c, double& x, double& y) {
+    const double r = detail::gamma_corrected(c.r / 255.0);
+    const double g = detail::gamma_corrected(c.g / 255.0);
+    const double b = detail::gamma_corrected(c.b / 255.0);
     const double X = r * 0.664511 + g * 0.154324 + b * 0.162028;
     const double Y = r * 0.283881 + g * 0.668433 + b * 0.047685;
     const double Z = r * 0.000088 + g * 0.07231 + b * 0.986039;
     const double sum = X + Y + Z;
     if (!(sum > 0.0)) return false;
-    x = std::floor(X / sum * 10000.0 + 0.5) / 10000.0;   // JS Math.round: half up
-    y = std::floor(Y / sum * 10000.0 + 0.5) / 10000.0;
+    x = detail::round4(X / sum);
+    y = detail::round4(Y / sum);
     return true;
 }
+
+// xy as the ZCL u16 attribute: z2m's utils.mapNumberRange(v, 0, 1, 0, 65535) on
+// the way out (round half up, clamped to the field), and mapNumberRange(attr, 0,
+// 65535, 0, 1, 4) on the way in (4 decimals), which is what z2m's state holds.
+inline std::uint16_t xy_to_wire(double v) {
+    const double w = std::floor(v * 65535.0 + 0.5);
+    return w <= 0.0 ? 0 : (w >= 65535.0 ? 65535 : static_cast<std::uint16_t>(w));
+}
+inline double xy_from_wire(std::uint16_t v) { return detail::round4(v / 65535.0); }
 
 // Hue in degrees (any value, wrapped), saturation 0..1 (clamped), full value.
 inline Rgb hs_to_rgb(float hue_deg, float sat01) {
@@ -189,20 +198,21 @@ inline Rgb hs_to_rgb(float hue_deg, float sat01) {
     return Rgb{detail::to_byte(f(5.0f)), detail::to_byte(f(3.0f)), detail::to_byte(f(1.0f))};
 }
 
-// sRGB -> hue in degrees [0, 360) and saturation 0..1 (HSV; value dropped).
-inline void rgb_to_hs(const Rgb& c, float& hue_deg, float& sat01) {
-    const float r = c.r / 255.0f, g = c.g / 255.0f, b = c.b / 255.0f;
-    const float mx = detail::max3(r, g, b), mn = detail::min3(r, g, b), d = mx - mn;
-    float h = 0.0f;
-    if (d > 0.0f) {
-        if (mx == r)      h = std::fmod((g - b) / d, 6.0f);
-        else if (mx == g) h = (b - r) / d + 2.0f;
-        else              h = (r - g) / d + 4.0f;
-        h *= 60.0f;
-        if (h < 0.0f) h += 360.0f;
-    }
-    hue_deg = h;
-    sat01 = mx > 0.0f ? d / mx : 0.0f;
+// sRGB -> hue in degrees [0, 360) and saturation 0..1 (HSV; value dropped), z2m's
+// ColorRGB.toHSV() in double (z2m multiplies by 360 and 100; the callers map them
+// with mapNumberRange, whose rounding is sensitive to the last bit).
+inline void rgb_to_hs(const Rgb& c, double& hue_deg, double& sat01) {
+    const double r = c.r / 255.0, g = c.g / 255.0, b = c.b / 255.0;
+    const double mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    const double mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    const double d = mx - mn;
+    double h = 0.0;
+    if (mx == mn)      h = 0.0;
+    else if (mx == r)  h = (g - b + d * (g < b ? 6 : 0)) / (6 * d);
+    else if (mx == g)  h = (b - r + d * 2) / (6 * d);
+    else               h = (r - g + d * 4) / (6 * d);
+    hue_deg = std::fmod(h * 360.0, 360.0);
+    sat01 = mx == 0.0 ? 0.0 : d / mx;
 }
 
 }  // namespace zhc::color
