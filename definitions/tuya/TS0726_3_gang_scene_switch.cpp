@@ -6,8 +6,10 @@
 //   on_off, power_on_behavior_2 (0xE001 0xD010), backlight switch (genOnOff 0x5000), switch_mode (0xE001 0xD020)
 //   configure: magic packet + bind genOnOff on every endpoint z2m lists.
 //   + indicator_mode none / relay / pos (genOnOff 0x8001), countdown (onTime / onWithTimedOff).
-// Deferred: inching_control_set (_TZ300A_vqrs45nj; Tuya inchingSwitch, W6 class item).
+// inching (definitions/tuya/inching.hpp, W6-T3): writers for every manufacturer, as z2m's toZigbee; the
+// exposes z2m shows for _TZ300A_vqrs45nj only are deferred (one definition for all nine manufacturers).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_switch.hpp"
 namespace zhc::devices::tuya {
@@ -28,6 +30,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorNoneRelayPos,
     &::zhc::tuya::kTzTuyaSwitchMode,
+    ZHC_TUYA_INCHING_TZ_3,
 };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
 constexpr const char* kEnum0[] = { "off", "previous", "on" };

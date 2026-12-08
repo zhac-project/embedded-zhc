@@ -86,6 +86,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/E220_KR4N0Z0_HA.cpp
     definitions/tuya/D3_DPWK_TY.cpp
     definitions/tuya/TS0002.cpp
+    definitions/tuya/inching.cpp
     definitions/tuya/TS0011.cpp
     definitions/tuya/TS011F.cpp
     definitions/tuya/TS0501B.cpp

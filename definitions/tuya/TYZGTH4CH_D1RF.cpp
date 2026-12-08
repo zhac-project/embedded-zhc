@@ -4,8 +4,9 @@
 // z2m-source: tuya.ts #TYZGTH4CH-D1RF
 //   tuyaBase() + tuyaOnOff({powerOnBehavior2, onOffCountdown, inchingSwitch, endpoints l1-l4}) + dpTemperature
 //   (DP 102 / 10) + dpHumidity (DP 103). configure: magic packet + bind genOnOff on 1-4.
-// Deferred: inching_control_set (Tuya inchingSwitch, W6 class item).
+// inching_control_set: definitions/tuya/inching.hpp (W6-T3).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 namespace zhc::devices::tuya {
@@ -30,6 +31,7 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzOnWithTimedOff,
     &::zhc::tuya::kTzTuyaPowerOnBehavior2,
+    ZHC_TUYA_INCHING_TZ_4,
 };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
@@ -52,6 +54,7 @@ constexpr Expose kExposes[] = {
     {"power_on_behavior_l4", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
     {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
+    ZHC_TUYA_INCHING_EXPOSES_4,
 };
 constexpr const char* kSkip[] = { "humidity", "temperature" };
 constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };

@@ -871,6 +871,43 @@ void w6_t3_bind_cleanup() {
     check(lpc && lpc->bindings_count == 4 && lpc->bindings_optional_count == 0, "w6_t3: LPC-V1 genOnOff 2-5, none optional");
 }
 
+// Tuya inchingSwitch: manuSpecificTuya4 (0xE000) setInchingSwitch 0xFB, payload = ASCII of base64([state, hi, lo])
+// per endpoint (z2m valueConverter.inchingSwitch.to + Buffer.from of that string).
+void w6_t3_inching() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* fzb = resolve("TS0001", "_TZ3000_65ajyxua");
+    const PreparedDefinition* nfzb2 = resolve("TS0002", "_TZ3210_5ksufhqi");
+    const PreparedDefinition* sm2 = resolve("TS0003", "_TZ3000_4o16jdca");
+    check(is(fzb, "FZB-1") && is(nfzb2, "NFZB-2") && is(sm2, "TS0003_switch_module_2"), "w6_t3: inching defs resolve");
+    if (!fzb || !nfzb2 || !sm2) return;
+    exposes_all(*fzb, {"inching_control_1", "inching_time_1"}, "w6_t3: FZB-1 inching exposes");
+    exposes_all(*nfzb2, {"inching_control_1", "inching_time_1", "inching_control_2", "inching_time_2"},
+                "w6_t3: NFZB-2 inching exposes");
+    for (const char* m : {"TS0002", "TYZGTH4CH-D1RF", "NFZB-03"}) {
+        const PreparedDefinition* d = named(m);
+        check(d && find_expose(*d, "inching_control_1"), "w6_t3: inching expose on TS0002 / TYZGTH4CH-D1RF / NFZB-03");
+    }
+    check(!find_expose(*sm2, "inching_control_1"), "w6_t3: TS0003_switch_module_2 inching exposes only for mzcp0of6 (deferred)");
+
+    auto e = encode(*fzb, "inching_control_set", str("{\"inching_control_1\":\"ENABLE\",\"inching_time_1\":10}"), ctx);
+    bytes_are(e, {0x01, 0x00, 0xFB, 'A', 'Q', 'A', 'K'}, "w6_t3: FZB-1 inching object → AQAK");
+    check(e.r.cluster_id == 0xE000, "w6_t3: inching on manuSpecificTuya4 0xE000");
+    e = encode(*nfzb2, "inching_control_set",
+               str("{\"inching_control_2\":\"ENABLE\",\"inching_time_2\":300,\"inching_control_1\":\"DISABLE\"}"), ctx);
+    bytes_are(e, {0x01, 0x00, 0xFB, 'A', 'w', 'E', 's'}, "w6_t3: NFZB-2 gang 2 only (gang 1 lacks its time) → AwEs");
+    // Flat features: the sibling from the same message.
+    const KeyValue msg[] = {{"inching_control_1", str("ENABLE")}, {"inching_time_1", num(5)}};
+    ctx.tz_message = msg; ctx.tz_message_count = 2; ctx.tz_consumed = 0;
+    e = encode(*nfzb2, "inching_control_1", str("ENABLE"), ctx);
+    bytes_are(e, {0x01, 0x00, 0xFB, 'A', 'Q', 'A', 'F'}, "w6_t3: flat inching_control_1 + inching_time_1 → AQAF");
+    check(e.r.consumed & 2u, "w6_t3: inching_time_1 consumed");
+    ctx.tz_message = nullptr; ctx.tz_message_count = 0; ctx.tz_consumed = 0;
+    e = encode(*nfzb2, "inching_time_2", num(7), ctx);
+    check(!e.r.ok, "w6_t3: flat inching_time_2 without its control is refused");
+    e = encode(*nfzb2, "inching_control_set", str("{\"inching_control_1\":\"ENABLE\",\"inching_time_1\":70000}"), ctx);
+    check(!e.r.ok, "w6_t3: inching time above 65535 refused");
+}
+
 }  // namespace
 
 int main() {
@@ -891,6 +928,7 @@ int main() {
     w6_t3_meter_polls();
     w6_t3_configure_reads();
     w6_t3_bind_cleanup();
+    w6_t3_inching();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

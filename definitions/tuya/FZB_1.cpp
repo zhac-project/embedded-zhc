@@ -4,8 +4,9 @@
 // z2m-source: tuya.ts #FZB-1
 //   tuyaBase() + tuyaOnOff({powerOnBehavior2, backlightModeOffOn, indicatorMode, inchingSwitch})
 //   configure: magic packet; bind genOnOff on 1.
-// Not ported: inching_control_set (Tuya inchingSwitch class item, W6).
+// inching_control_set: definitions/tuya/inching.hpp (W6-T3).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -20,6 +21,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaPowerOnBehavior2,
     &::zhc::tuya::kTzTuyaBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_1,
 };
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "off", "off/on", "on/off", "on" };
@@ -32,6 +34,7 @@ constexpr Expose kExposes[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
+    ZHC_TUYA_INCHING_EXPOSES_1,
 };
 constexpr BindingSpec kBindings[] = { {1, 0x0006} };
 constexpr WhiteLabel kWhiteLabels[] = {

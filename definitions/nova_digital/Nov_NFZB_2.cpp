@@ -15,11 +15,11 @@
 // Per gang: state_lN and countdown_lN (genOnOff onTime / offWaitTime, set by onWithTimedOff).
 // Device-wide and bare, as z2m exposes them: power_outage_memory (genOnOff 0x8002),
 // backlight_mode (0x5000 tuyaBacklightSwitch, binary ON / OFF), indicator_mode (0x8001).
-// DEFERRED: inching (inching_control_set: inching_control_N / inching_time_N). z2m sends it as one
-// set-only composite — every channel's control and time in one manuSpecificTuya4 setInchingSwitch
-// command — and the device never reports it back; a flat key arrives alone, so the hub would
-// have to invent the half it was not given.
+// Inching (W6-T3, definitions/tuya/inching.hpp): z2m's set-only composite inching_control_set as one object
+// value, or the flat inching_control_N / inching_time_N with the sibling from the same message or the kept
+// state (a flat key with an unknown sibling is refused — nothing is invented).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::nova_digital {
@@ -37,6 +37,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaPowerOutageMemory,
     &::zhc::tuya::kTzTuyaBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_2,
 };
 constexpr const char* kModels[] = { "TS0002" };
 constexpr const char* kManus[]  = { "_TZ3210_5ksufhqi" };
@@ -57,6 +58,7 @@ constexpr Expose kExposes[] = {
      ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode",
      kIndicatorOpts, sizeof(kIndicatorOpts) / sizeof(kIndicatorOpts[0]), ExposeCategory::Config},
+    ZHC_TUYA_INCHING_EXPOSES_2,
 };
 #undef GANG
 constexpr BindingSpec kBindings[] = {

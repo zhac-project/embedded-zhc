@@ -23,6 +23,7 @@
 //
 // z2m-source: tuya.ts #TS0001 (whiteLabel Moes ZS-US1-LN).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::tuya {
@@ -157,7 +158,7 @@ extern const PreparedDefinition kDef_TS0001_p26flek3{
 // behaviour at all. backlight_mode is upstream's tuyaBacklightSwitch, genOnOff
 // 0x5000 (tuyaTz.backlight_indicator_mode_2); indicator_mode stays on 0x8001.
 // countdown = onTime 0x4001 / onWithTimedOff. inching_control_set
-// (manuSpecificTuya4 base64 composite) is not ported. Configure = magic packet
+// (manuSpecificTuya4 base64 composite): definitions/tuya/inching.hpp (W6-T3). Configure = magic packet
 // + bind genOnOff, as upstream (no reporting).
 namespace {
 constexpr ::zhc::generic::ZclAttrRow kBacklightSwitchRows[] = {
@@ -183,6 +184,7 @@ const TzConverter* const kTzUdl[] = {
     &::zhc::tuya::kTzTuyaSwitchType,
     &kTzBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_1,
 };
 constexpr Expose kExposesUdl[] = {
     { "state",          ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
@@ -192,6 +194,7 @@ constexpr Expose kExposesUdl[] = {
     { "switch_type",    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSwitchTypeOpts, 3, ExposeCategory::Config },
     { "backlight_mode", ExposeType::Binary,  Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config },
     { "indicator_mode", ExposeType::Enum,    Access::StateSet, nullptr, "LED indicator mode", kIndicatorOpts, 4, ExposeCategory::Config },
+    ZHC_TUYA_INCHING_EXPOSES_1,
 };
 constexpr WhiteLabel kWhiteLabelsUdl[] = { {"Nova Digital", "SA-1"} };
 constexpr const char* kManusUdl[] = { "_TZ3000_udl7uyd2" };

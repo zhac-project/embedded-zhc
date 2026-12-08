@@ -5,9 +5,10 @@
 //   tuyaBase() + tuyaOnOff({switchType, onOffCountdown: m !== _TZ3000_xfxpoxe0, indicatorMode: m !== xfxpoxe0,
 //       powerOutageMemory, backlightModeOffOn: m === xfxpoxe0, inchingSwitch: m === _TZ3000_afgzktgb})
 //   configure: magic packet; bind genOnOff on 1.
-// z2m exposes countdown state + set when onOffCountdown is a predicate. Not ported: inching_control_set
-// (_TZ3000_afgzktgb; Tuya inchingSwitch class item, W6).
+// z2m exposes countdown state + set when onOffCountdown is a predicate. Inching writers for every
+// manufacturer (z2m toZigbee, W6-T3); the _TZ3000_afgzktgb-only exposes are deferred (shared definition).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -26,6 +27,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaSwitchType,
     &::zhc::tuya::kTzTuyaBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_1,
 };
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };

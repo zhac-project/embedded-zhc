@@ -10,6 +10,15 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Tuya switches: inching (auto-off) settings** (W6-T3 batch D). Nova Digital NFZB-2 / NFZB-03 / FZB-1 / SA-1
+  (TS0001 _TZ3000_udl7uyd2), Tuya TS0002, TS0002 _TZ3000_a8mhmsol, TS0002_basic _TZ3210_jqg2a5yn,
+  TS0003_switch_3_gang_with_backlight and TYZGTH4CH-D1RF gain z2m's `inching_control_set` (one object, as z2m takes
+  it) and its features `inching_control_<n>` (ENABLE / DISABLE) / `inching_time_<n>` (1–65535 s): the relay turns
+  itself off that long after each turn-on. A single feature write needs its partner in the same message or a value
+  set before (nothing is guessed). TS0003/TS0004 switch modules and the TS0726 scene switches take the same writes
+  (z2m sends them for every manufacturer of those definitions); their exposes, which z2m shows for one
+  manufacturer each, are not listed yet.
+
 - **Configure reads and binds as z2m** (W6-T3 batch C). 25 battery sensors, remotes and switches (Tuya AY-204Z,
   RB-SRAIN01, LYAI-14, HZ-WT02, ERS-10TZBVB-AA, TS0501B dimmer; SONOFF SNZB-01-KF / -03 / -04 / -04P; Shelly
   BLU buttons; Namron 4512793; Dresden BN-600087; NodOn IRB-4-1-00) read their battery / on-off / thermostat values

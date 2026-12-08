@@ -13,10 +13,11 @@
 // power_on_behavior_lN (manuSpecificTuya3 0xD010, off / on / previous; its fz postfixes the endpoint).
 // Device-wide and bare, as z2m's fz returns them: switch_type (0xD030), backlight_mode (genOnOff 0x5000
 // tuyaBacklightSwitch, binary ON / OFF), indicator_mode (genOnOff 0x8001).
-// Not ported: inching_control_N / inching_time_N (z2m inching_control_set, manuSpecificTuya4) — Tuya
-// inchingSwitch class item (W6); tuyaOnOff's configureSetPowerSourceWhenUnknown. Static exposes: the Moes
+// inching_control_set + inching_control_N / inching_time_N: definitions/tuya/inching.hpp (W6-T3). Not ported:
+// tuyaOnOff's configureSetPowerSourceWhenUnknown. Static exposes: the Moes
 // ZM4LT2 (_TZ3000_criiahcg), which z2m shows without backlight_mode, lists it too.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -35,6 +36,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaSwitchType,
     &::zhc::tuya::kTzTuyaBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_2,
 };
 constexpr const char* kModels[] = { "TS0002" };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
@@ -57,6 +59,7 @@ constexpr Expose kExposes[] = {
      ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kIndicatorModes,
      sizeof(kIndicatorModes) / sizeof(kIndicatorModes[0]), ExposeCategory::Config},
+    ZHC_TUYA_INCHING_EXPOSES_2,
 };
 #undef GANG
 constexpr BindingSpec kBindings[] = {

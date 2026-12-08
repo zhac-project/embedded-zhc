@@ -14,12 +14,13 @@
 //   switch_type                  0xE001 attr 0xD030 toggle / state / momentary
 //   backlight_mode               genOnOff 0x5000 tuyaBacklightSwitch OFF / ON
 //   indicator_mode               genOnOff 0x8001 tuyaBacklightMode
-// Not ported: inching_control_set (manuSpecificTuya4 base64 composite).
+// inching_control_set: definitions/tuya/inching.hpp (W6-T3).
 // Reports from EP1 come out `_l1`-suffixed (the dispatcher suffixes every key
 // of a mapped endpoint). Configure = magic packet + bind genOnOff EP1, EP2.
 //
 // z2m-source: tuya.ts #_TZ3000_a8mhmsol.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::tuya {
@@ -59,6 +60,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaSwitchType,
     &kTzBacklight,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_2,
 };
 
 // z2m tuyaExposes.countdown(): 0-43200 s.
@@ -84,6 +86,7 @@ constexpr Expose kExposes[] = {
      "Mode of the backlight", nullptr, 0, ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr,
      "LED indicator mode", kIndicatorOpts, 4, ExposeCategory::Config},
+    ZHC_TUYA_INCHING_EXPOSES_2,
 };
 
 constexpr const char* kModels[] = { "TS0002" };

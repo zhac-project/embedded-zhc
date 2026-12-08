@@ -8,9 +8,10 @@
 //       switchType: nwidmc4n / pfc7i3kt, endpoints: [l1, l2, l3]})
 //   configure: magic packet; bind genOnOff on 1-3.
 // z2m exposes one bare `countdown` (state + set) when onOffCountdown is a predicate; decoded under that name
-// (ruling W2-T1). Not ported: inching_control_set (manuSpecificTuya4 composite — Tuya inchingSwitch class
-// item, W6).
+// (ruling W2-T1). inching_control_set: definitions/tuya/inching.hpp (W6-T3;
+// writers on all four definitions as z2m's toZigbee, exposes except _TZ3210_ok0ggpk7 / _TZ3000_pfc7i3kt).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -31,6 +32,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaSwitchType,
     &::zhc::tuya::kTzTuyaBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_3,
 };
 constexpr const char* kModels[] = { "TS0003" };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
@@ -52,6 +54,7 @@ constexpr Expose kExposes[] = {
     {"power_on_behavior_l3", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
+    ZHC_TUYA_INCHING_EXPOSES_3,
 };
 constexpr const char* kSkip[] = { "backlight_mode", "countdown", "indicator_mode", "power_outage_memory", "switch_type" };
 constexpr const char* kManus_2[] = {
@@ -78,6 +81,7 @@ constexpr Expose kExposes_3[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::Config},
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kEnum3, sizeof(kEnum3) / sizeof(kEnum3[0]), ExposeCategory::Config},
     {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config},
+    ZHC_TUYA_INCHING_EXPOSES_3,
 };
 constexpr const char* kSkip_3[] = { "backlight_mode", "countdown", "indicator_mode", "power_outage_memory", "switch_type" };
 constexpr const char* kManus_4[] = {

@@ -17,9 +17,11 @@
 // manufacturer groups share converters and configure and differ in their expose tables. state_lN and
 // countdown_lN per gang; bare, as z2m exposes them: power_outage_memory (genOnOff moesStartUpOnOff 0x8002,
 // on / off / restore; z2m's fz postfixes the endpoint — ruling W2-T1), switch_type (0xD030), backlight_mode
-// (0x5000) and indicator_mode (0x8001). Not ported: inching (_TZ3210_jqg2a5yn; Tuya inchingSwitch class item,
-// W6), configureSetPowerSourceWhenUnknown.
+// (0x5000) and indicator_mode (0x8001). Inching: definitions/tuya/inching.hpp (W6-T3; writers on
+// every TS0002_basic definition as z2m's toZigbee, exposes on _TZ3210_jqg2a5yn). Not ported:
+// configureSetPowerSourceWhenUnknown.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -38,6 +40,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaSwitchType,
     &::zhc::tuya::kTzTuyaBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_2,
 };
 constexpr const char* kModels[] = { "TS0002" };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
@@ -85,9 +88,9 @@ constexpr Expose kExposesCountdown[] = { STATES, POM, SWITCH_TYPE, COUNTDOWN };
 // switch_type + countdown + indicator / backlight, no power-on setting.
 constexpr const char* kManusLeds[] = { "_TZ3210_6smingw0" };
 constexpr Expose kExposesLeds[] = { STATES, SWITCH_TYPE, COUNTDOWN, LEDS };
-// countdown + indicator / backlight (+ inching, not ported).
+// countdown + indicator / backlight (+ inching).
 constexpr const char* kManusInching[] = { "_TZ3210_jqg2a5yn" };
-constexpr Expose kExposesInching[] = { STATES, COUNTDOWN, LEDS };
+constexpr Expose kExposesInching[] = { STATES, COUNTDOWN, LEDS, ZHC_TUYA_INCHING_EXPOSES_2 };
 #undef STATES
 #undef POM
 #undef SWITCH_TYPE

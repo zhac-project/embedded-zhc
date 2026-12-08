@@ -6,8 +6,10 @@
 //       endpoints: [l1, l2, l3]}), endpoint {l1: 1, l2: 2, l3: 3}
 //   configure: magic packet; bind genOnOff on 1-3.
 // power_on_behavior bare (tuyaOnOff default power_on_behavior_1, genOnOff 0x8002).
-// Not ported: inching_control_set (Tuya inchingSwitch class item, W6).
+// inching (definitions/tuya/inching.hpp, W6-T3): writers for every manufacturer, as z2m's toZigbee; the
+// exposes z2m shows for _TZ3000_mzcp0of6 only are deferred (one definition for all ten manufacturers).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -24,6 +26,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaPowerOnBehavior,
     &::zhc::tuya::kTzTuyaSwitchType,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_3,
 };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
 constexpr const char* kEnum0[] = { "off", "previous", "on" };

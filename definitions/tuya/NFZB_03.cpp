@@ -6,8 +6,9 @@
 //       powerOutageMemory, switchType: m !== _TZ3210_aracgljk, indicatorMode, backlightModeOffOn,
 //       inchingSwitch, onOffCountdown}) + addTuyaCommonPrivateCluster
 //   configure: magic packet; bind genOnOff on 1-3.
-// Not ported: inching_control_set (Tuya inchingSwitch class item, W6).
+// inching_control_set: definitions/tuya/inching.hpp (W6-T3).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -26,6 +27,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaSwitchType,
     &::zhc::tuya::kTzTuyaBacklightSwitch,
     &::zhc::tuya::kTzTuyaIndicatorMode,
+    ZHC_TUYA_INCHING_TZ_3,
 };
 constexpr const char* kModels[] = { "TS0003" };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
@@ -46,6 +48,7 @@ constexpr Expose kExposes[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
     {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::Config},
+    ZHC_TUYA_INCHING_EXPOSES_3,
 };
 constexpr const char* kSkip[] = { "backlight_mode", "indicator_mode", "power_outage_memory", "switch_type" };
 constexpr const char* kManus_2[] = {
@@ -61,6 +64,7 @@ constexpr Expose kExposes_2[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::Config},
+    ZHC_TUYA_INCHING_EXPOSES_3,
 };
 constexpr const char* kSkip_2[] = { "backlight_mode", "indicator_mode", "power_outage_memory", "switch_type" };
 constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
