@@ -19,6 +19,13 @@ across the ZHAC platform.
   Twilight lamp's switch (929003711201) publish `action` as z2m** (W6-T7a): press / hold / release words, the tap dial's
   `dial_rotate_<left|right>_<step|slow|fast>`; binds as z2m. The three remotes lose their meaningless `state` switch and
   the `voltage` z2m does not show.
+- **Namron remotes 4512703 / 4512705 / 4512706 / 4512719 / 4512721 / 4512726 / 4512729 / 4512773 publish `action` as
+  z2m** (W6-T7a): the multi-button ones name the button as z2m (`on_l1`, `brightness_stop_l3`, `recall_3_l2`,
+  `move_to_hue_l1`). Their meaningless `state` switch and `voltage` (z2m shows neither) are gone, and so are the binds
+  z2m does not make (z2m binds nothing on the K-series: bind the remote to the hub or a group).
+- **Schneider / Elko 550D6001, Merten MEG5116 / MEG5126 inserts and Wiser WDE002906 publish `action` as z2m**
+  (W6-T7a): `on_top`, `on_left_sw`, `brightness_move_up_right` …; the Merten inserts' switch inputs are endpoints
+  21 / 22 as z2m. The remotes lose their meaningless `state` switch.
 - **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
   (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
   and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads
