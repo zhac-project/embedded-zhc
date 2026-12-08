@@ -3299,6 +3299,49 @@ void w5_t4_batch_a() {
     check(is_write(encode(fl, "backlight_mode", str("pink_on_blue_off")), 0x0006, 0x8001, 0x30, 3),
           "TS0004_fan_light_switch backlight_mode write");
 }
+
+// ── W5-T4 batch B: named identity fixes ─────────────────────────────
+//
+// lumi.light.cwopcn03 → z2m XDD13LM (was ZNLDP14LM, which z2m v26.139.0 does not have); lumi.switch.l0acn1 →
+// z2m DLKZMK12LM (was SSM-U02); TS0601 / _TZE28C1000000_gxbdnfrh already lands on TS0601_switch_6_gang's
+// definition (the twin pass) — guarded here.
+const Row kRowsT4B[] = {
+    {"lumi.light.cwopcn03", "LUMI", "XDD13LM", {{"state", SS}, {"brightness", SS}, {"color_temp", SS},
+        {"power_outage_count", S}, {"device_temperature", S}, {"power_outage_memory", SS}}},
+    {"lumi.switch.l0acn1", "LUMI", "DLKZMK12LM", {{"state", SS}, {"power_outage_memory", SS}, {"switch_type", SS}}},
+    {"lumi.switch.l0agl1", "LUMI", "SSM-U02", {{"state", SS}, {"power_outage_memory", SS}, {"switch_type", SS},
+        {"power_outage_count", S}, {"device_temperature", S}}},
+};
+
+void w5_t4_batch_b() {
+    std::printf("W5-T4 batch B\n");
+    check_rows(kRowsT4B);
+    // XDD13LM: lumiLight colorTempRange [175, 370].
+    const PreparedDefinition& x = def_for("lumi.light.cwopcn03", "LUMI");
+    const Expose* ct = find_expose(x, "color_temp");
+    check(ct && ct->value_min == 175 && ct->value_max == 370, "XDD13LM color_temp 175 … 370");
+    // lumi_specific heartbeat (0xFCC0 0x00F7) tag 100: z2m's default branch publishes the light's / relay's state.
+    auto hb100 = [](const PreparedDefinition& d) {
+        Report r(0x115F);
+        r.raw(0x00F7, 0x41, {0x03, 0x64, 0x20, 0x01});
+        return dispatch(d, 0xFCC0, 1, r.span());
+    };
+    check(r_bool(hb100(x), "state", true), "XDD13LM heartbeat tag 100 → state");
+    const PreparedDefinition& dl = def_for("lumi.switch.l0acn1", "LUMI");
+    check(r_bool(hb100(dl), "state", true), "DLKZMK12LM heartbeat tag 100 → state");
+    check(r_bool(hb100(def_for("lumi.switch.l0agl1", "LUMI")), "state", true), "SSM-U02 heartbeat tag 100 → state");
+    // DLKZMK12LM configure = SSM-U02's (bind genOnOff, onOff {0, 1 h, 0}), mains power source.
+    check(configure_is(dl, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}) && dl.power_source_override == 0x01,
+          "DLKZMK12LM configure + forcePowerSource");
+    check(r_bool(dispatch(dl, 0x0006, 1, Report().u8(0x0000, 0x10, 1).span()), "state", true), "DLKZMK12LM state");
+    // gxbdnfrh: both z2m ids on one definition with TS0601_switch_6_gang's 14 exposes.
+    const PreparedDefinition& g1 = def_for("TS0601", "_TZE204_gxbdnfrh");
+    const PreparedDefinition& g2 = def_for("TS0601", "_TZE28C1000000_gxbdnfrh");
+    bool ok = &g1 == &g2 && g1.exposes_count == 14;
+    for (const char* k : {"state_l1", "state_l6", "power_on_behavior", "indicator_mode", "countdown_l1", "countdown_l6"})
+        ok &= has_expose(g1, k);
+    check(ok, "_TZE28C1000000_gxbdnfrh on the _TZE204_gxbdnfrh (TS0601_switch_6_gang) definition");
+}
 }  // namespace
 
 int main() {
@@ -3335,6 +3378,7 @@ int main() {
     w5_t3_batch_c();
     // W5-T4: fall-through fingerprints, neutered stubs, named identity fixes.
     w5_t4_batch_a();
+    w5_t4_batch_b();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

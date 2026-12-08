@@ -61,7 +61,7 @@ const char* relay_state_key(const char* model, const char* tag) {
         if (any({"QBCZ11LM", "ZNCZ02LM", "ZNCZ04LM", "ZNCZ11LM", "ZNCZ12LM", "ZNCZ15LM", "QBCZ14LM", "SP-EUC01",
                  "WP-P01D", "SP-P06E", "SP-P05D", "SP-P06D", "ZNLDP12LM", "ZNLDP13LM", "SSWQD03LM", "SSWQD22LM",
                  "ZNDDQDQ11LM", "ZNDDQDQ12LM", "ZNDDQDQ13LM", "T2_E27", "T2_E27_CCT", "LGYCDD01LM",
-                 "XDD11LM", "XDD12LM", "SSWQDYH02", "TDL01LM"}))
+                 "XDD11LM", "XDD12LM", "XDD13LM", "SSWQDYH02", "TDL01LM", "SSM-U02", "DLKZMK12LM"}))
             return "state";
         if (any({"QBCZ15LM"})) return "state_relay";
         if (any({"LLKZMK11LM"})) return "state_l1";

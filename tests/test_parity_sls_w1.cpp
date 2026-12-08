@@ -778,7 +778,7 @@ void w1_t2_exposes() {
     // double-rocker WS-EUK04; lumi.dimmer.rcbac1 is ZNDDMK11LM (light strip driver),
     // not the ZNXNKG01LM knob.
     const PreparedDefinition& m = def_for("lumi.switch.l0acn1", "LUMI");
-    check(m.model && std::strcmp(m.model, "SSM-U02") == 0, "lumi.switch.l0acn1 (DLKZMK12LM) on the SSM-U02 module def");
+    check(m.model && std::strcmp(m.model, "DLKZMK12LM") == 0, "lumi.switch.l0acn1 on z2m's DLKZMK12LM (W5-T4)");
     const PreparedDefinition& k = def_for("lumi.dimmer.rcbac1", "LUMI");
     check(k.model && std::strcmp(k.model, "ZNDDMK11LM") == 0 && has_expose(k, "state_l1") &&
               has_expose(k, "brightness_l1"),

@@ -222,12 +222,13 @@ extern const PreparedDefinition kDefZNCZ14LM;
 extern const PreparedDefinition kDefZNCZ15LM;
 extern const PreparedDefinition kDefZNLDP12LM;
 extern const PreparedDefinition kDefZNLDP13LM;
-extern const PreparedDefinition kDefZNLDP14LM;
 extern const PreparedDefinition kDefZNLDP16LM;
 extern const PreparedDefinition kDefZNLDP17LM;
 extern const PreparedDefinition kDefHCXDD13LM;
 extern const PreparedDefinition kDefXDD11LM;
 extern const PreparedDefinition kDefXDD12LM;
+extern const PreparedDefinition kDefXDD13LM;
+extern const PreparedDefinition kDefDLKZMK12LM;
 extern const PreparedDefinition kDefWP_P09D;
 extern const PreparedDefinition kDefZNLDP18LM;
 extern const PreparedDefinition kDefZNLDP19LM;
@@ -419,12 +420,13 @@ extern const PreparedDefinition* const kLumiRegistry[] = {
     &kDefZNCZ15LM,
     &kDefZNLDP12LM,
     &kDefZNLDP13LM,
-    &kDefZNLDP14LM,
     &kDefZNLDP16LM,
     &kDefZNLDP17LM,
     &kDefHCXDD13LM,
     &kDefXDD11LM,
     &kDefXDD12LM,
+    &kDefXDD13LM,
+    &kDefDLKZMK12LM,
     &kDefWP_P09D,
     &kDefZNLDP18LM,
     &kDefZNLDP19LM,

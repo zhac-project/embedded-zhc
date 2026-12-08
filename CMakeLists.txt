@@ -569,7 +569,6 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/ZNQBKG25LM.cpp
     definitions/lumi/ZNLDP12LM.cpp
     definitions/lumi/ZNLDP13LM.cpp
-    definitions/lumi/ZNLDP14LM.cpp
     definitions/lumi/ZNLDP16LM.cpp
     definitions/lumi/ZNLDP17LM.cpp
     definitions/lumi/HCXDD13LM.cpp
