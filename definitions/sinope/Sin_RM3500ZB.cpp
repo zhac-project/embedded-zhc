@@ -18,8 +18,9 @@
 // z2m v26.133.0 (R153): keypad_lockout (manuSpecificSinope 0xFF01 attr 0x0002,
 // enum8 unlock 0 / lock 1, mfg 0x119C) via the shared Sinope converters, plus its
 // reporting (1 s .. 1 h, change 1) and the configure read of keypadLockout /
-// drConfigWaterTempMin. NOT ported (pre-existing): low_water_temp_protection
-// (0xFF01 attr 0x0076), so the 0x0076 read has no decoder yet.
+// drConfigWaterTempMin.
+// W6-T6a2: low_water_temp_protection (tzLocal.low_water_temp_protection, 0xFF01 0x0076 UINT8; fzLocal.sinope
+// drConfigWaterTempMin) — z2m v26.139.0.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
@@ -41,6 +42,7 @@ const FzConverter* const kFz_RM3500ZB[] = {
 const TzConverter* const kTz_RM3500ZB[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::sinope::kTzSinopeKeypadLockout,
+    &::zhc::sinope::kTzSinopeLowWaterTempProtection,
 };
 constexpr const char* kModels_RM3500ZB[] = { "RM3500ZB" };
 constexpr const char* kKeypadLockout[] = { "unlock", "lock" };
@@ -69,6 +71,9 @@ constexpr Expose kAutoExposes[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"low_water_temp_protection", ExposeType::Numeric, Access::StateSet, "°C",
+     "Temperature at which water heating will resume automatically (default: 45°C)", nullptr, 0,
+     ExposeCategory::State, 0, 65, 1},
     {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, "Enables or disables the physical button",
      kKeypadLockout, sizeof(kKeypadLockout)/sizeof(kKeypadLockout[0])},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},

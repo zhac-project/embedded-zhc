@@ -9,6 +9,25 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Sinopé thermostats TH1123ZB / TH1124ZB (+ G2) / TH1300ZB / TH1400ZB / TH1500ZB / HP6000ZB as z2m** (W6-T6a2).
+  `occupied_heating_setpoint` / `unoccupied_heating_setpoint` replace `current_heating_setpoint`; `pi_heating_demand`
+  + `running_state`, `thermostat_occupancy`, `main_cycle_output` / `aux_cycle_output` words, `backlight_auto_dim`
+  (G2: on_demand / sensing / off), `temperature_display_mode`, `keypad_lockout` (now the standard user-interface
+  cluster, unlock / lock1 …), `enable_outdoor_temperature`, `outdoor_temperature_timeout`; floor models
+  `floor_temperature` / `room_temperature` (were `floor_temp_raw` / `room_temp_raw`), `floor_control_mode` (was
+  `floor_mode`), floor / ambient limit setpoints ("off" too), `floor_temperature_sensor`; TH1400ZB heat setpoint
+  limits, `connected_load`, `aux_connected_load`, `pump_protection`. `time_format`, `connected_load`,
+  `aux_connected_load` and `eco_mode` now write z2m's attributes (0x0114 / 0x0119 / 0x0118 / 0x0071 — the old ids
+  were wrong). Decoder keys renamed to z2m's (`outdoor_temp_raw` → `thermostat_outdoor_temperature`,
+  `second_display` → `second_display_mode`, `occupancy` → `thermostat_occupancy`, `floor_limit` →
+  `floor_limit_status`, `aux_load` → `aux_connected_load`, …); exposes z2m does not list are gone (TH1400ZB meter
+  keys, TH1300ZB / TH1500ZB `connected_load` / `eco_mode`, HP6000ZB `keypad_lockout` / `time_format` /
+  `backlight_auto_dim` / `eco_mode`) — rules on the old names need the new ones. G2 configure sets the display clock
+  from the hub (once the hub clock is set). HP6000ZB: `fan_mode` words, `swing_mode`, `display_led`, setpoint through
+  Sinopé's currentSetpoint. RM3500ZB: `low_water_temp_protection`. Reconfigure to apply z2m's reporting.
+  Not yet: OTH3600-GA-ZB `current` / `power` (z2m computes them from cached attributes of two clusters).
+- **Thermostat keypad lockout / display unit** (fz.hvac_user_interface, every device using it): a value outside z2m's
+  lookup is published as the number, as z2m does (was dropped).
 - **Eurotronic Spirit SPZB0001 / COZB0001 / CoZB_dha** (W6-T6a): `local_temperature_calibration` exposed, decoded and
   writable (z2m's int8 0.1 °C write); `system_mode` now publishes z2m's word (off / auto / heat) instead of the number.
 - **Bosch thermostats BTH-RA / BTH-RM / BTH-RM230Z as z2m** (W6-T6a). `occupied_heating_setpoint` replaces

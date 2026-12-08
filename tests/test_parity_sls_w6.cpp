@@ -2866,6 +2866,114 @@ void w6_t6a_eurotronic() {
     }
 }
 
+// W6-T6a2 Sinope thermostats: fzLocal.thermostat / fzLocal.sinope / tzLocal (manuSpecificSinope 0xFF01, code 0x119C).
+void w6_t6a2_sinope() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6a2_sinope_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6a2_sinope_models.inc"
+    };
+    check_t5_models(models, "w6_t6a2 sinope");
+    check_t5_rows(rows, "w6_t6a2 sinope");
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* th = resolve("TH1123ZB", nullptr);
+    const PreparedDefinition* g2 = resolve("TH1123ZB-G2", nullptr);
+    const PreparedDefinition* fl = resolve("TH1400ZB", nullptr);
+    const PreparedDefinition* hp = resolve("HP6000ZB-HS", nullptr);
+    const PreparedDefinition* rm = resolve("RM3500ZB", nullptr);
+    if (!is(th, "TH1123ZB") || !is(g2, "TH1123ZB-G2") || !is(fl, "TH1400ZB") || !is(hp, "HP6000ZB") || !is(rm, "RM3500ZB")) {
+        check(false, "w6_t6a2 sinope: resolve");
+        return;
+    }
+    // Frames without the Sinope code decode by id (herdsman names the custom cluster's attributes either way).
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*th, 0xFF01, 1, report(0x0114, 0x30, {0x01}), ctx), "time_format", "12h"),
+          "w6_t6a2 sinope: timeFormatToDisplay 0x0114 without the code → 12h");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*th, 0x0201, 1, report(0x0401, 0x21, {0x0F, 0x00}), ctx), "main_cycle_output", "15_sec"),
+          "w6_t6a2 sinope: main_cycle_output 15 → 15_sec");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*fl, 0x0201, 1, report(0x0404, 0x21, {0xFF, 0xFF}), ctx), "aux_cycle_output", "off"),
+          "w6_t6a2 sinope: aux_cycle_output 65535 → off");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*th, 0x0201, 1, report(0x0402, 0x30, {0x01}), ctx), "backlight_auto_dim", "sensing"),
+          "w6_t6a2 sinope: backlight 1 → sensing");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*g2, 0x0201, 1, report(0x0402, 0x30, {0x01}), ctx), "backlight_auto_dim", "off"),
+          "w6_t6a2 sinope: G2 backlight 1 → off (sinopeAlternateBacklightAutoDim)");
+    bytes_are(encode(*g2, "backlight_auto_dim", str("sensing"), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x02, 0x04, 0x30, 0x02},
+              "w6_t6a2 sinope: G2 backlight sensing → 2");
+    // G2: m.electricityMeter({energy: {divisor: 1000}}) — the forced pair, not the device's (the run's mock answers 1).
+    ctx.ep_scratch_used = 0;
+    check(t5_num(dispatch_zcl(*g2, 0x0702, 1, report(0x0000, 0x25, {0x87, 0xD6, 0x12, 0x00, 0x00, 0x00}), ctx), "energy", 1234.57),
+          "w6_t6a2 sinope: G2 energy 1234567 / 1000 → 1234.57");
+    // pi_heating_demand as sent, running_state heat from 10.
+    ctx.ep_scratch_used = 0;
+    auto pi = dispatch_zcl(*th, 0x0201, 1, report(0x0008, 0x20, {0x09}), ctx);
+    check(t5_num(pi, "pi_heating_demand", 9) && r_str(pi, "running_state", "idle"), "w6_t6a2 sinope: demand 9 → idle");
+    // fz.ignore_temperature_report: msTemperatureMeasurement taken, nothing published.
+    ctx.ep_scratch_used = 0;
+    auto tm = dispatch_zcl(*th, 0x0402, 1, report(0x0000, 0x29, {0x34, 0x08}), ctx);
+    check(tm.any_matched && !tm.merged.find("temperature"), "w6_t6a2 sinope: temperature report ignored");
+    // Floor limits: "off" = -32768 both ways; outside z2m's range nothing is sent.
+    bytes_are(encode(*fl, "floor_max_heat_setpoint", str("off"), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x0A, 0x01, 0x29, 0x00, 0x80},
+              "w6_t6a2 sinope: floor_max_heat_setpoint off → -32768");
+    check(!encode(*fl, "floor_max_heat_setpoint", num(37), ctx).r.ok, "w6_t6a2 sinope: floor_max_heat_setpoint 37 refused");
+    check(!encode(*fl, "floor_min_heat_setpoint", real(34.5f), ctx).r.ok, "w6_t6a2 sinope: floor_min_heat_setpoint 34.5 refused");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*fl, 0xFF01, 1, report(0x0108, 0x29, {0x00, 0x80}), ctx), "ambiant_max_heat_setpoint", "off"),
+          "w6_t6a2 sinope: ambiant_max_heat_setpoint -32768 → off");
+    // herdsman cuts value * 100 toward zero (node: 33.3 * 100 = 3329.9999999999995 → 3329).
+    bytes_are(encode(*fl, "ambiant_max_heat_setpoint", real(33.3f), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x08, 0x01, 0x29, 0x01, 0x0D},
+              "w6_t6a2 sinope: ambiant_max_heat_setpoint 33.3 → 3329 (z2m value * 100)");
+    check(!encode(*th, "thermostat_outdoor_temperature", num(100), ctx).r.ok, "w6_t6a2 sinope: outdoor temperature 100 refused");
+    check(!encode(*th, "outdoor_temperature_timeout", num(20), ctx).r.ok, "w6_t6a2 sinope: outdoor timeout 20 refused");
+    bytes_are(encode(*th, "enable_outdoor_temperature", str("on"), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x11, 0x00, 0x21, 0x30, 0x2A},
+              "w6_t6a2 sinope: enable_outdoor_temperature on → timeout 10800");
+    bytes_are(encode(*th, "eco_mode", real(-12.8f), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x71, 0x00, 0x28, 0x80},
+              "w6_t6a2 sinope: eco_mode disabled preset -12.8 → -128");
+    bytes_are(encode(*fl, "pump_protection", str("OFF"), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x28, 0x01, 0x20, 0xFF},
+              "w6_t6a2 sinope: pump_protection OFF → 255");
+    // G2 configure: currentTimeToDisplay (hub clock) + secondScreenBehavior 0.
+    bool cb = false, wr = false;
+    for (std::size_t i = 0; i < g2->config_steps_count; ++i) {
+        const ConfigStep& s = g2->config_steps[i];
+        cb |= s.op == ConfigStepOp::Callback;
+        wr |= s.op == ConfigStepOp::Write && s.cluster_id == 0xFF01 && s.attr_id == 0x0012 && s.manu_code == 0x119C;
+    }
+    check(cb && wr && g2->config_callbacks_count == 1, "w6_t6a2 sinope: G2 configure writes time + second screen auto");
+    // HP6000ZB: its own converters (z2m sinope.ts #HP6000ZB).
+    ctx.ep_scratch_used = 0;
+    const Value* sw = dispatch_zcl(*hp, 0xFF01, 1, report(0x0262, 0x30, {0x02}), ctx).merged.find("swing_mode");
+    check(sw && sw->type == ValueType::Bool && !sw->b, "w6_t6a2 sinope: HP6000ZB swing_mode 2 → OFF (=== 1)");
+    ctx.ep_scratch_used = 0;
+    const Value* led = dispatch_zcl(*hp, 0xFF01, 1, report(0x0265, 0x30, {0x01}), ctx).merged.find("display_led");
+    check(led && led->type == ValueType::Bool && led->b, "w6_t6a2 sinope: HP6000ZB display_led 1 → ON");
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*hp, 0x0201, 1, report(0x001C, 0x30, {0x06}), ctx), "system_mode", "fan_only"),
+          "w6_t6a2 sinope: HP6000ZB systemMode 6 → fan_only (its own lookup)");
+    ctx.ep_scratch_used = 0;
+    check(!dispatch_zcl(*hp, 0x0201, 1, report(0x001C, 0x30, {0x07}), ctx).merged.find("system_mode"),
+          "w6_t6a2 sinope: HP6000ZB systemMode 7 → nothing");
+    ctx.ep_scratch_used = 0;
+    check(t5_num(dispatch_zcl(*hp, 0x0201, 1, report(0x0011, 0x29, {0x6A, 0x09}), ctx), "occupied_heating_setpoint", 24.1),
+          "w6_t6a2 sinope: HP6000ZB cooling setpoint 2410 → occupied_heating_setpoint 24.1");
+    ctx.ep_scratch_used = 0;
+    auto fan = dispatch_zcl(*hp, 0x0202, 1, report(0x0000, 0x30, {0x05}), ctx);
+    check(r_str(fan, "fan_mode", "auto") && r_str(fan, "fan_state", "ON"), "w6_t6a2 sinope: HP6000ZB fan 5 → auto / ON");
+    bytes_are(encode(*hp, "occupied_heating_setpoint", real(21.5f), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x2B, 0x01, 0x29, 0x66, 0x08},
+              "w6_t6a2 sinope: HP6000ZB setpoint 21.5 → currentSetpoint 2150");
+    // RM3500ZB low_water_temp_protection (tzLocal / fzLocal.sinope drConfigWaterTempMin).
+    const Expose* lw = find_expose(*rm, "low_water_temp_protection");
+    check(lw && lw->type == ExposeType::Numeric && lw->access == Access::StateSet, "w6_t6a2 sinope: RM3500ZB low_water_temp_protection");
+    bytes_are(encode(*rm, "low_water_temp_protection", num(45), ctx), {0x14, 0x9C, 0x11, 0x00, 0x02, 0x76, 0x00, 0x20, 0x2D},
+              "w6_t6a2 sinope: RM3500ZB low_water_temp_protection 45");
+    ctx.ep_scratch_used = 0;
+    check(t5_num(dispatch_zcl(*rm, 0xFF01, 1, report(0x0076, 0x20, {0x2D}), ctx), "low_water_temp_protection", 45),
+          "w6_t6a2 sinope: RM3500ZB drConfigWaterTempMin 45 decodes");
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -3021,6 +3129,7 @@ int main() {
     w6_t6a_trvzb();
     w6_t6a_bosch();
     w6_t6a_eurotronic();
+    w6_t6a2_sinope();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

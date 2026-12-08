@@ -4582,9 +4582,24 @@ constexpr ZclAttrRow kHvacUiRows[] = {
     { 0x0000, "temperature_display_mode", 1, kTemperatureDisplayModes, 2 },
 };
 constexpr ZclAttrMap kHvacUiMap{ kHvacUiRows, sizeof(kHvacUiRows)/sizeof(kHvacUiRows[0]) };
+// z2m fz.hvac_user_interface: a raw value the lookup does not name is published as the number (W6-T6a2).
+bool fz_hvac_user_interface(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                            RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = fz_zcl_attr_map(msg, self, def, ctx, out);
+    for (const ZclAttrRow& r : kHvacUiRows) {
+        const Value* v = msg.payload.find(r.attr_id ? "1" : "0");
+        if (v && !out.find(r.key)) any |= out.put(r.key, *v);
+    }
+    return any;
+}
+constexpr FzConverter hvac_ui_fz() {
+    FzConverter c = zcl_attr_fz("hvacUserInterfaceCfg", &kHvacUiMap);
+    c.fn.zcl_fn = fz_hvac_user_interface;
+    return c;
+}
 }  // namespace
 
-extern const FzConverter kFzHvacUserInterface = zcl_attr_fz("hvacUserInterfaceCfg", &kHvacUiMap);
+extern const FzConverter kFzHvacUserInterface = hvac_ui_fz();
 extern const TzConverter kTzKeypadLockout = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kKeypadLockoutSpec);
 extern const TzConverter kTzTemperatureDisplayMode = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kTemperatureDisplayModeSpec);
 
