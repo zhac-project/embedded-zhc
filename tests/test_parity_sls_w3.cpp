@@ -2449,6 +2449,197 @@ void w3t2_batch3() {
           "endpoint 2 startUpOnOff -> power_on_behavior_top_right");
 }
 
+// ── W3-T3: specific lights ──────────────────────────────────────────
+// Encode through a given context (state_text = z2m meta.state).
+Encoded encode_in(RuntimeContext& ctx, const PreparedDefinition& def, const char* key, const Value& v) {
+    Encoded e{};
+    std::uint8_t buf[128] = {};
+    for (std::size_t i = 0; i < def.to_zigbee_count; ++i) {
+        const TzConverter* c = def.to_zigbee[i];
+        if (!c || (c->key && std::strcmp(c->key, key) != 0)) continue;
+        std::size_t n = 0;
+        if (c->fn(key, v, *c, def, ctx, std::span<std::uint8_t>(buf, sizeof(buf)), n) && n) {
+            e.ok = true; e.cluster = c->cluster_id; e.frame.assign(buf, buf + n);
+            return e;
+        }
+    }
+    return e;
+}
+const char* g_mode = nullptr;   // the shadow's color_mode for shadow_mode
+bool shadow_mode(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    const char* s = std::strcmp(key, "color_mode") == 0 ? g_mode : nullptr;
+    if (!s || std::strlen(s) + 1 > cap) return false;
+    std::strcpy(out, s);
+    return true;
+}
+// m.light configure: read colorCapabilities, then colorTempPhysicalMin / Max, on every endpoint with
+// lightingColorCtrl (light.ts configure; a failure is caught there).
+bool reads_light_color(const PreparedDefinition& d) {
+    bool caps = false, minmax = false;
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op != ConfigStepOp::Read || s.cluster_id != 0x0300 || s.endpoint != 0 || !(s.flags & 0x04)) continue;
+        caps |= s.payload_len == 2 && s.payload[0] == 0x0A && s.payload[1] == 0x40;
+        minmax |= s.payload_len == 4 && s.payload[0] == 0x0B && s.payload[1] == 0x40 && s.payload[2] == 0x0C &&
+                  s.payload[3] == 0x40;
+    }
+    return caps && minmax;
+}
+
+// One z2m id and the rows ZHAC carries for its z2m exposes (the oracle flattened: x / y as color_x /
+// color_y, the colour composite's hue / saturation as rows, plus color_mode on a colour light, which z2m
+// publishes without an expose). Exactly these rows, z2m's access, colour-temperature range, effect list.
+struct T3Row {
+    const char* zm; const char* manu; const char* model;
+    std::initializer_list<std::pair<const char*, Access>> rows;
+    int ct_min, ct_max, effects;
+};
+constexpr Access kS = Access::State, kSS = Access::StateSet, kW = Access::Set;
+const T3Row kT3Rows[] = {
+    {"TS0505B", "_TZ3210_it1u8ahz", "TS0505B_2", {{"state", kSS}, {"brightness", kSS}, {"color_temp", kSS}, {"hue", kSS},
+        {"saturation", kSS}, {"color_mode", kS}, {"effect", kW}, {"do_not_disturb", kSS}, {"color_power_on_behavior", kSS}},
+     153, 500, 8},
+    {"TS0505B", "_TZB210_azjhlyvy", "TS0505B_2", {{"state", kSS}, {"brightness", kSS}, {"color_temp", kSS}, {"hue", kSS},
+        {"saturation", kSS}, {"color_mode", kS}, {"effect", kW}, {"do_not_disturb", kSS}, {"color_power_on_behavior", kSS}},
+     153, 500, 8},
+    {"TS0505B", "_TZB210_gj0ccsar", "TS0505B_3", {{"state", kSS}, {"brightness", kSS}, {"color_temp", kSS},
+        {"color_temp_startup", kSS}, {"hue", kSS}, {"saturation", kSS}, {"color_mode", kS}, {"effect", kW},
+        {"power_on_behavior", kSS}}, 153, 500, 8},
+    {"TS0505B", "_TZ3210_jaap6jeb", "TS0505B_3", {{"state", kSS}, {"brightness", kSS}, {"color_temp", kSS},
+        {"color_temp_startup", kSS}, {"hue", kSS}, {"saturation", kSS}, {"color_mode", kS}, {"effect", kW},
+        {"power_on_behavior", kSS}}, 153, 500, 8},
+    {"TS0505B", "_TZ3210_bfwvfyx1", "CK-BL702-AL-01_1", {{"do_not_disturb", kSS}, {"state", kSS}, {"brightness", kSS},
+        {"color_temp", kSS}, {"color_temp_startup", kSS}, {"hue", kSS}, {"saturation", kSS}, {"color_x", kSS},
+        {"color_y", kSS}, {"color_mode", kS}, {"effect", kW}, {"power_on_behavior", kSS}}, 25, 1000, 8},
+    {"TS0505B", "_TZ3210_iystcadi", "14149505L/14149506L_2", {{"state", kSS}, {"brightness", kSS}, {"color_temp", kSS},
+        {"hue", kSS}, {"saturation", kSS}, {"color_mode", kS}, {"effect", kW}, {"do_not_disturb", kSS},
+        {"color_power_on_behavior", kSS}}, 153, 500, 8},
+    {"TS0505B", "_TZ3210_cnicaghm", "GKZ-LB431RGBCW-E26", {{"state", kSS}, {"brightness", kSS}, {"color_temp", kSS},
+        {"color_x", kSS}, {"color_y", kSS}, {"color_mode", kS}, {"effect", kW}, {"do_not_disturb", kSS},
+        {"color_power_on_behavior", kSS}}, 153, 500, 8},
+    {"TS0505A", "_TZ3000_sosdczdl", "TS0505A_led", {{"state", kSS}, {"brightness", kSS}, {"color_temp", kSS},
+        {"effect", kW}, {"do_not_disturb", kSS}}, 153, 500, 6},
+    // tuyaLight({colorTemp: {range: undefined}, color: true}): z2m's default range [150, 500].
+    {"TS0505A", "_TZ3000_riwp3k79", "TS0505A", {{"state", kSS}, {"brightness", kSS}, {"color_temp", kSS},
+        {"color_x", kSS}, {"color_y", kSS}, {"color_mode", kS}, {"effect", kW}, {"do_not_disturb", kSS},
+        {"color_power_on_behavior", kSS}}, 150, 500, 8},
+};
+Value probe_for(const char* k) {
+    if (!std::strcmp(k, "state")) return str("ON");
+    if (!std::strcmp(k, "effect")) return str("blink");
+    if (!std::strcmp(k, "do_not_disturb")) return flag(true);
+    if (!std::strcmp(k, "color_power_on_behavior")) return str("previous");
+    if (!std::strcmp(k, "power_on_behavior")) return str("on");
+    if (!std::strcmp(k, "color_x") || !std::strcmp(k, "color_y")) return real(0.5f);
+    return num(200);
+}
+
+void w3t3_colour_lights() {
+    std::printf("w3-t3: Tuya colour lights (W5-T5 carry-overs) and TS0505A\n");
+    for (const T3Row& r : kT3Rows) {
+        const PreparedDefinition& d = def_for(r.zm, r.manu, r.model);
+        for (const auto& [name, access] : r.rows) {
+            const Expose* x = find_expose(d, name);
+            if (!x) { std::printf("  %s: no %s\n", r.model, name); check(false, "row as z2m"); continue; }
+            if (x->access != access) { std::printf("  %s: %s access\n", r.model, name); check(false, "access as z2m"); }
+            if (access != kS && !encode(d, name, probe_for(name)).ok) {
+                std::printf("  %s: %s has no writer\n", r.model, name);
+                check(false, "writer behind the row");
+            }
+        }
+        if (d.exposes_count != r.rows.size()) {
+            std::printf("  %s: %u rows, want %u\n", r.model, unsigned(d.exposes_count), unsigned(r.rows.size()));
+            check(false, "no row z2m lacks");
+        }
+        for (const char* ct : {"color_temp", "color_temp_startup"})
+            if (const Expose* x = find_expose(d, ct); x && (x->value_min != r.ct_min || x->value_max != r.ct_max)) {
+                std::printf("  %s: %s range %d..%d\n", r.model, ct, int(x->value_min), int(x->value_max));
+                check(false, "colour-temperature range as z2m");
+            }
+        if (const Expose* x = find_expose(d, "effect"); x && x->enum_count != r.effects) {
+            std::printf("  %s: %u effects\n", r.model, unsigned(x->enum_count));
+            check(false, "effect list as z2m");
+        }
+        // Configure = z2m: no binds, no reporting (m.light configureReporting false), the colour read.
+        if (d.bindings_count || d.reports_count || !reads_light_color(d)) {
+            std::printf("  %s: configure\n", r.model);
+            check(false, "configure as z2m");
+        }
+    }
+    const PreparedDefinition& b2  = def_for("TS0505B", "_TZ3210_it1u8ahz", "TS0505B_2");
+    const PreparedDefinition& b3  = def_for("TS0505B", "_TZ3210_jaap6jeb", "TS0505B_3");
+    const PreparedDefinition& ck  = def_for("TS0505B", "_TZ3210_bfwvfyx1", "CK-BL702-AL-01_1");
+    const PreparedDefinition& gkz = def_for("TS0505B", "_TZ3210_cnicaghm", "GKZ-LB431RGBCW-E26");
+    const PreparedDefinition& a   = def_for("TS0505A", "_TZ3000_riwp3k79", "TS0505A");
+    // hs lights: moveToHueAndSaturation (enhancedHue false) {round(180 * 254 / 360) = 127, 127, transtime, options}.
+    expect_cmd(encode(b2, "color_hs", str("180,50")), 0x0300, 0x06, {127, 127, 0x00, 0x00, 0x00, 0x00},
+               "TS0505B_2 moveToHueAndSaturation");
+    expect_cmd(encode(b3, "color_hs", str("180,50")), 0x0300, 0x06, {127, 127, 0x00, 0x00, 0x00, 0x00},
+               "TS0505B_3 moveToHueAndSaturation");
+    // applyRedFix (tuyaLight default, TS0505B_3 / GKZ / TS0505A meta): 0.701 / 0.299 -> 0.7006 / 0.2993.
+    for (const PreparedDefinition* d : {&gkz, &a, &b3})
+        expect_cmd(encode(*d, "color_xy", str("0.701,0.299")), 0x0300, 0x07,
+                   {0x5A, 0xB3, 0x9F, 0x4C, 0x00, 0x00, 0x00, 0x00}, "applyRedFix");
+    // CK-BL702-AL-01_1: m.light without the fix, moveToLevelWithOnOffDisable -> moveToLevel (0x00).
+    expect_cmd(encode(ck, "color_xy", str("0.701,0.299")), 0x0300, 0x07, {0x74, 0xB3, 0x8B, 0x4C, 0x00, 0x00, 0x00, 0x00},
+               "CK-BL702-AL-01_1 no red fix");
+    expect_cmd(encode(ck, "brightness", num(100)), 0x0008, 0x00, {100, 0x00, 0x00, 0x00, 0x00},
+               "CK-BL702-AL-01_1 moveToLevel");
+    expect_cmd(encode(ck, "color_temp", num(1000)), 0x0300, 0x0A, {0xE8, 0x03, 0x00, 0x00, 0x00, 0x00},
+               "CK-BL702-AL-01_1 color_temp 1000");
+    check(is_write(encode(ck, "color_temp_startup", num(25)), 0x0300, 0x4010, 0x21, 25), "CK color_temp_startup 25");
+    check(is_write(encode(b3, "power_on_behavior", str("previous")), 0x0006, 0x4003, 0x30, 0xFF), "TS0505B_3 pob");
+    expect_cmd(encode(ck, "do_not_disturb", flag(true)), 0x0300, 0xFA, {0x01}, "CK do_not_disturb");
+    // tuyaLight adds tuya.fz.brightness: genLevelCtrl 0xF000 0..1000 -> brightness.
+    check(r_uint(dispatch(b2, 0x0008, {0x18, 0x01, 0x0A, 0x00, 0xF0, 0x21, 0xF4, 0x01}), "brightness", 128),
+          "TS0505B_2 tuya brightness 500 -> 128");
+    // TS0505A (L1 review M6): colour writable, colour temperature clamped to z2m's 150..500.
+    check(generic::color_hex_support(a).write && std::strcmp(generic::color_hex_support(a).mode, "xy") == 0,
+          "TS0505A colour writable (xy)");
+    expect_cmd(encode(a, "color_temp", str("coolest")), 0x0300, 0x0A, {0x96, 0x00, 0x00, 0x00, 0x00, 0x00},
+               "TS0505A coolest = 150");
+    expect_cmd(encode(a, "color_temp", num(1000)), 0x0300, 0x0A, {0xF4, 0x01, 0x00, 0x00, 0x00, 0x00},
+               "TS0505A 1000 mired clamped to 500");
+    // GKZ-LB431RGBCW-E26 m.poll: genBasic appVersion every 120 s.
+    bool poll = false;
+    for (std::size_t i = 0; i < gkz.config_steps_count; ++i) {
+        const ConfigStep& s = gkz.config_steps[i];
+        poll |= s.op == ConfigStepOp::Read && s.cluster_id == 0x0000 && (s.flags & 0x40) && s.wait_ms == 120 &&
+                s.payload_len == 2 && s.payload[0] == 0x01 && s.payload[1] == 0x00;
+    }
+    check(poll, "GKZ keep-alive poll genBasic appVersion 120 s");
+
+    // tuya.tz.led_control (14149505L/14149506L_2, TS0505A_led): brightness / color / color_temp.
+    const PreparedDefinition& lidl = def_for("TS0505B", "_TZ3210_iystcadi", "14149505L/14149506L_2");
+    const PreparedDefinition& led  = def_for("TS0505A", "_TZ3000_sosdczdl", "TS0505A_led");
+    // color_temp: moveToColorTemp, mireds with meta.tuyaColorTempInMireds, else mapNumberRange(v, 500, 154, 0, 254).
+    expect_cmd(encode(lidl, "color_temp", num(300)), 0x0300, 0x0A, {0x2C, 0x01, 0x00, 0x00, 0x00, 0x00},
+               "led_control color_temp in mireds");
+    expect_cmd(encode(led, "color_temp", num(300)), 0x0300, 0x0A, {0x93, 0x00, 0x00, 0x00, 0x00, 0x00},
+               "led_control color_temp 300 -> 147");
+    // colour: tuyaMoveToHueAndSaturationBrightness (0x06) {hue, saturation, transtime u16 0, brightness}; the
+    // brightness the light was last given, else 100.
+    expect_cmd(encode(lidl, "color_hs", str("180,50")), 0x0300, 0x06, {127, 127, 0x00, 0x00, 100},
+               "led_control colour -> tuyaMoveToHueAndSaturationBrightness");
+    // brightness: moveToLevel {level, 0, options} in color_temp mode, else the colour command.
+    RuntimeContext& ct = test_ctx();
+    ct.state_text = &shadow_mode;
+    g_mode = "color_temp";
+    expect_cmd(encode_in(ct, lidl, "brightness", num(200)), 0x0008, 0x00, {200, 0x00, 0x00, 0x00, 0x00},
+               "led_control brightness in color_temp mode -> moveToLevel");
+    g_mode = "hs";
+    expect_cmd(encode_in(ct, lidl, "brightness", num(200)), 0x0300, 0x06, {100, 100, 0x00, 0x00, 200},
+               "led_control brightness in colour mode -> colour command");
+    g_mode = nullptr;
+    // tuya.fz.led_controller: tuyaRgbMode (0xF000) 1 -> hs, else color_temp; tuyaBrightness (0xF001) -> brightness.
+    check(r_str(dispatch(lidl, 0x0300, {0x18, 0x01, 0x0A, 0x00, 0xF0, 0x20, 0x01}), "color_mode", "hs"),
+          "tuyaRgbMode 1 -> hs");
+    check(r_str(dispatch(led, 0x0300, {0x18, 0x01, 0x0A, 0x00, 0xF0, 0x20, 0x00}), "color_mode", "color_temp"),
+          "tuyaRgbMode 0 -> color_temp");
+    check(r_uint(dispatch(lidl, 0x0300, {0x18, 0x01, 0x0A, 0x01, 0xF0, 0x20, 0x96}), "brightness", 150),
+          "tuyaBrightness 150");
+}
+
 }  // namespace
 
 int main() {
@@ -2459,6 +2650,7 @@ int main() {
     w3t2_class_items();
     w3t2_oracle_rows();
     w3t2_batch3();
+    w3t3_colour_lights();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all w3 checks passed\n");
     return 0;

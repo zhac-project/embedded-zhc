@@ -293,6 +293,8 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_air_fryer.cpp
     definitions/tuya/TS0014.cpp
     definitions/tuya/TS0505A.cpp
+    definitions/tuya/TS0505B_lights.cpp
+    definitions/tuya/led_control_lights.cpp
     definitions/tuya/TS0505B.cpp
     definitions/tuya/TS0503A.cpp
     definitions/tuya/TS0502A.cpp

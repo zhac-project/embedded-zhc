@@ -27,7 +27,7 @@
 // Per-def capability is matched to the actual def shape:
 //   TS110E  — dimmer (no colour Fz)           → onOff + currentLevel
 //   TS0502A — CCT (colorTemp Fz, no x/y)      → + colorTemperature
-//   TS0505A — RGB+CCT (colorTemp Fz)          → + colorTemperature + x + y
+//   TS0505A — none: z2m configures no reporting (W3-T3)
 //   TS0505B — RGB+CCT (colorTemp Fz)          → + colorTemperature + x + y
 //
 // Additionally asserts each def BINDS every cluster it reports on its
@@ -224,9 +224,11 @@ int main() {
     // TS0502A — tunable-white (CCT): onOff + currentLevel + colorTemp.
     check_cct(kDefTS0502A);
 
-    // TS0505A / TS0505B — RGB+CCT: + colorTemp + currentX + currentY.
-    check_rgbcct(kDefTS0505A);
+    // TS0505B — RGB+CCT: + colorTemp + currentX + currentY.
     check_rgbcct(kDefTS0505B);
+    // TS0505A: z2m tuyaLight configures no reporting and binds nothing (m.light configureReporting
+    // false; c5rev/z2m_configure.json) — W3-T3 follows it.
+    assert(kDefTS0505A.reports_count == 0 && kDefTS0505A.bindings_count == 0);
 
     return 0;
 }

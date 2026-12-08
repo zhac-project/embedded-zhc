@@ -108,19 +108,14 @@ extern const PreparedDefinition kDef_WHD02;
 extern const PreparedDefinition kDefGen__TZ3000_kkerjand;
 extern const PreparedDefinition kDefGen__TZ3000_kz1anoi8;
 extern const PreparedDefinition kDefGen__TZ3000_pjb1ua0m;
-extern const PreparedDefinition kDefGen__TZ3000_sosdczdl;
 extern const PreparedDefinition kDefGen__TZ3000_uim07oem;
 extern const PreparedDefinition kDefGen__TZ3000_xfs39dbf;
 extern const PreparedDefinition kDefGen__TZ3210_3ulg9kpo;
 extern const PreparedDefinition kDefGen__TZ3210_7vgttna6;
 extern const PreparedDefinition kDefGen__TZ3210_a04acm9s;
-extern const PreparedDefinition kDefGen__TZ3210_bfwvfyx1;
 extern const PreparedDefinition kDefGen__TZ3210_cm9mbpr1;
 extern const PreparedDefinition kDefGen__TZ3210_dse8ogfy;
-extern const PreparedDefinition kDefGen__TZ3210_it1u8ahz;
-extern const PreparedDefinition kDefGen__TZ3210_iystcadi;
 extern const PreparedDefinition kDefGen__TZ3210_j4pdtz9v;
-extern const PreparedDefinition kDefGen__TZ3210_jaap6jeb;
 extern const PreparedDefinition kDefGen__TZ3210_p68kms0l;
 extern const PreparedDefinition kDefGen__TZ3210_tgvtvdoc;
 extern const PreparedDefinition kDefGen__TZ3218_7fiyo3kv;
@@ -809,6 +804,13 @@ extern const PreparedDefinition kDefTS0505A;
 extern const PreparedDefinition kDefTS0505B;
 extern const PreparedDefinition kDefTS0505B_moveToLevel;
 extern const PreparedDefinition kDef_WZ5_dim_2;
+// W3-T3: TS0505B / TS0505A colour lights z2m defines by fingerprint (TS0505B_lights.cpp, led_control_lights.cpp).
+extern const PreparedDefinition kDef_TS0505B_2;
+extern const PreparedDefinition kDef_TS0505B_3;
+extern const PreparedDefinition kDef_CK_BL702_AL_01_1;
+extern const PreparedDefinition kDef_GKZ_LB431RGBCW_E26;
+extern const PreparedDefinition kDef_14149505L_14149506L_2;
+extern const PreparedDefinition kDef_TS0505A_led;
 extern const PreparedDefinition kDefTS110E;
 extern const PreparedDefinition kDefTS110E_1gang_1;
 extern const PreparedDefinition kDefTS110F;
@@ -1384,19 +1386,14 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZ3000_kkerjand,
     &kDefGen__TZ3000_kz1anoi8,
     &kDefGen__TZ3000_pjb1ua0m,
-    &kDefGen__TZ3000_sosdczdl,
     &kDefGen__TZ3000_uim07oem,
     &kDefGen__TZ3000_xfs39dbf,
     &kDefGen__TZ3210_3ulg9kpo,
     &kDefGen__TZ3210_7vgttna6,
     &kDefGen__TZ3210_a04acm9s,
-    &kDefGen__TZ3210_bfwvfyx1,
     &kDefGen__TZ3210_cm9mbpr1,
     &kDefGen__TZ3210_dse8ogfy,
-    &kDefGen__TZ3210_it1u8ahz,
-    &kDefGen__TZ3210_iystcadi,
     &kDefGen__TZ3210_j4pdtz9v,
-    &kDefGen__TZ3210_jaap6jeb,
     &kDefGen__TZ3210_p68kms0l,
     &kDefGen__TZ3210_tgvtvdoc,
     &kDefGen__TZ3218_7fiyo3kv,
@@ -2085,6 +2082,12 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0505B,
     &kDefTS0505B_moveToLevel,
     &kDef_WZ5_dim_2,
+    &kDef_TS0505B_2,
+    &kDef_TS0505B_3,
+    &kDef_CK_BL702_AL_01_1,
+    &kDef_GKZ_LB431RGBCW_E26,
+    &kDef_14149505L_14149506L_2,
+    &kDef_TS0505A_led,
     &kDefTS110E,
     &kDefTS110E_1gang_1,
     &kDefTS110F,
