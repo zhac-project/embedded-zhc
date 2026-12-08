@@ -16,13 +16,10 @@
 //     answer (0xFC0B 0x0000) binds and reports occupancy on the zone endpoints it lists (fp400ShareReporting).
 //   - fp400Areas: entry_exit / interference / edge masks (80 hex characters, octet string), spatial_learning.
 //   - fp400NativeZones: zone_id_N, human_count_N, presence_sensitivity_N, absence_timeout_N on 3..10;
-//     native_zone (z2m's composite, given as its JSON text — the hub's attr.set takes no object value): one
-//     update (0x06) when the zone list read has the zone, else append (0x04) — z2m tries update then append, a
-//     second manufacturer-specific command the hub cannot send from the reply (its configure command hook has no
-//     manufacturer code), so a refused one flips the choice for the next try; native_zone_remove (0x08); a zone
-//     reply with success reads the zone list again (0xFC0A 0x0010).
-//     Configure does not read the zone list: z2m leaves it out of configure and reads it on its first 60 s poll
-//     (not ported), so until a zone change succeeds an edit of an app-made zone goes out as append first.
+//     native_zone (z2m's composite, given as its JSON text — the hub's attr.set takes no object value): update
+//     (0x06), and when the sensor refuses it, append (0x04) the same zone from the reply's decoder (C9 reply
+//     path, the manufacturer code with it), as z2m; native_zone_remove (0x08); a zone reply with success reads
+//     the zone list again (0xFC0A 0x0010).
 // Not ported, with the reason (hub capabilities):
 //   - targets and the tracking option: z2m subscribes every 60 s (subscribeLocationData) while the option is on;
 //     the hub has neither definition options nor a periodic command, and a target list is a list of objects;
@@ -131,58 +128,23 @@ bool fz_masks(const DecodedMessage& msg, const FzConverter&, const PreparedDefin
 FZ(kFzMasksRaw, "aqaraFp400Config", ATTRS, WILDCARD_CMD_ID, fz_masks);
 constexpr FzConverter kFzMasks = room(kFzMasksRaw);
 
-// The zone list (0xFC0A 0x0010: an array of structures id u8, type enum8, cells octet[40], enabled bool) is
-// not published (see the header); it tells native_zone which zones the sensor has: scratch[0] = 1 once a whole
-// list was read, scratch[1] = a bit per zone id 1..8, scratch[2] / [3] = the zone and command of the last zone
-// change (fp400NativeZones).
-constexpr std::size_t kKnown = 0, kZones = 1, kPendingZone = 2, kPendingCmd = 3;
-bool fz_zone_list(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
-                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
-    const Value* v = msg.payload.find("16");
-    DeviceRuntimeState* st = ctx.device_state();
-    if (!v || v->type != ValueType::BytesRef || v->bytes.size() < 3 || v->bytes[0] != 0x4C || !st) return false;
-    const auto b = v->bytes;
-    const unsigned count = static_cast<unsigned>(b[1] | (b[2] << 8));
-    std::size_t off = 3;
-    std::uint8_t bits = 0;
-    for (unsigned z = 0; z < count; ++z) {   // fp400DecodeZones: every record a whole zone, or nothing
-        if (off + 2 > b.size()) return false;
-        const unsigned fields = static_cast<unsigned>(b[off] | (b[off + 1] << 8));
-        off += 2;
-        static constexpr std::uint8_t kTypes[] = { 0x20, 0x30, 0x41, 0x10 };
-        std::uint32_t id = 0;
-        for (unsigned f = 0; f < fields; ++f) {
-            if (off >= b.size()) return false;
-            const std::uint8_t t = b[off++];
-            const int n = value_size(b.subspan(off), t);
-            if (n < 0) return false;
-            if (f < 4 && (t != kTypes[f] || (f == 2 && n != 41))) return false;
-            if (f == 0) id = le(b.subspan(off), 1);
-            off += static_cast<std::size_t>(n);
-        }
-        if (fields < 4) return false;
-        if (id >= 1 && id <= 8) bits = static_cast<std::uint8_t>(bits | (1u << (id - 1)));
-    }
-    st->scratch[kKnown] = 1;
-    st->scratch[kZones] = bits;
-    return false;
-}
-FZ(kFzZoneListRaw, "aqaraFp400Config", ATTRS, WILDCARD_CMD_ID, fz_zone_list);
-constexpr FzConverter kFzZoneList = room(kFzZoneListRaw);
+// The zone the last native_zone sent as updateZone, for the appendZone z2m sends when the sensor refuses it.
+// ponytail: one slot hub-wide (a zone is 50 bytes, past the 32-byte scratch); a second sensor's zone change
+// before the first one's reply takes it, and the first then gets no append. Per-device slots if that matters.
+struct PendingZone { std::uint16_t device = 0xFFFF; std::uint8_t zone[50]{}; };
+constinit PendingZone g_pending_zone{};
 
 // appendZone / updateZone / removeZone responses (0x05 / 0x07 / 0x09, status enum8).
 bool fz_zone_reply(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
-    DeviceRuntimeState* st = ctx.device_state();
     if (msg.raw_body.empty() || (msg.command_id != 0x05 && msg.command_id != 0x07 && msg.command_id != 0x09)) return false;
     const bool ok = msg.raw_body[0] == 0x00;
-    if (st && st->scratch[kPendingZone] >= 1 && st->scratch[kPendingZone] <= 8 &&
-        st->scratch[kPendingCmd] + 1 == msg.command_id) {
-        const std::uint8_t bit = static_cast<std::uint8_t>(1u << (st->scratch[kPendingZone] - 1));
-        // Success: the zone now is (append / update) or is not (remove). Refused: an update finds no zone, an
-        // append finds one, so the next native_zone tries the other command.
-        const bool has = msg.command_id == 0x09 ? !ok : (ok ? true : msg.command_id == 0x05);
-        st->scratch[kZones] = static_cast<std::uint8_t>(has ? (st->scratch[kZones] | bit) : (st->scratch[kZones] & ~bit));
+    if (msg.command_id == 0x07 && g_pending_zone.device == ctx.device_index) {
+        g_pending_zone.device = 0xFFFF;
+        // status = updateZone(...); if (status !== 0) status = appendZone(...)
+        if (!ok && ctx.configure_cmd)
+            ctx.configure_cmd(ctx.device_index, 1, 0xFC0A, 0x04, g_pending_zone.zone, sizeof(g_pending_zone.zone),
+                              kStepFlagDisableDefaultResponse, kLumiCode, 0);
     }
     if (ok && ctx.configure_read) {
         static constexpr std::uint8_t kZoneList[] = { 0x10, 0x00 };
@@ -311,7 +273,7 @@ FZ_SYNC(kFzSyncActivity, "aqaraFp400Location", kSyncActivity);
 #undef ATTRS
 
 const FzConverter* const kFz[] = {
-    &kFzFpOccupancy, &g::kFzIlluminance, &kFzConfig, &kFzSensitivity, &kFzMasks, &kFzZoneList, &kFzZoneReply,
+    &kFzFpOccupancy, &g::kFzIlluminance, &kFzConfig, &kFzSensitivity, &kFzMasks, &kFzZoneReply,
     &kFzRadar, &kFzLocation, &kFzSyncOccupancy, &kFzSyncLight, &kFzSyncPeople, &kFzSyncActivity };
 
 // ── To the sensor ──
@@ -364,10 +326,7 @@ bool tz_learning(std::string_view, const Value& in, const TzConverter&, const Pr
     n = cmd_head(f, 0x03);   // startLearning
     return true;
 }
-void remember(RuntimeContext& ctx, std::uint8_t zone, std::uint8_t cmd) {
-    if (DeviceRuntimeState* st = ctx.device_state()) { st->scratch[kPendingZone] = zone; st->scratch[kPendingCmd] = cmd; }
-}
-bool tz_zone_remove(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+bool tz_zone_remove(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
                     std::span<std::uint8_t> f, std::size_t& n) {
     n = 0;
     std::uint64_t id = 0;
@@ -378,7 +337,6 @@ bool tz_zone_remove(std::string_view, const Value& in, const TzConverter&, const
     if (id < 1 || id > 8) return false;
     std::size_t p = cmd_head(f, 0x08);   // removeZone
     f[p++] = static_cast<std::uint8_t>(id);
-    remember(ctx, static_cast<std::uint8_t>(id), 0x08);
     n = p;
     return true;
 }
@@ -403,8 +361,8 @@ const char* json_field(const char* text, const char* name, std::size_t& len) {
     len = static_cast<std::size_t>(e - p);
     return p;
 }
-// native_zone {zone_id 1..8, mask_hex 80 hex, enabled (default true)}: updateZone 0x06 when the zone list has
-// the zone, else appendZone 0x04; the zone as a structure, its type tagged enum8 as the sensor wants it.
+// native_zone {zone_id 1..8, mask_hex 80 hex, enabled (default true)}: updateZone 0x06 (appendZone 0x04 follows
+// from fz_zone_reply when refused); the zone as a structure, its type tagged enum8 as the sensor wants it.
 bool tz_native_zone(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
                     RuntimeContext& ctx, std::span<std::uint8_t> f, std::size_t& n) {
     n = 0;
@@ -421,10 +379,7 @@ bool tz_native_zone(std::string_view, const Value& in, const TzConverter&, const
         else if (len == 5 && std::strncmp(en, "false", 5) == 0) enabled = false;
         else return false;
     }
-    const DeviceRuntimeState* st = ctx.device_state();
-    const bool listed = st && st->scratch[kKnown] && (st->scratch[kZones] & (1u << (id - 1)));
-    const std::uint8_t cmd = listed ? 0x06 : 0x04;
-    std::size_t p = cmd_head(f, cmd);
+    std::size_t p = cmd_head(f, 0x06);
     const std::uint8_t zone[] = { 0x04, 0x00, 0x20, id, 0x30, 0x00, 0x41, 40 };
     for (std::uint8_t b : zone) f[p++] = b;
     for (int i = 0; i < 40; ++i) {
@@ -436,7 +391,9 @@ bool tz_native_zone(std::string_view, const Value& in, const TzConverter&, const
     }
     f[p++] = 0x10;
     f[p++] = enabled ? 1 : 0;
-    remember(ctx, id, cmd);
+    static_assert(sizeof(g_pending_zone.zone) == 50);
+    std::memcpy(g_pending_zone.zone, f.data() + 5, sizeof(g_pending_zone.zone));
+    g_pending_zone.device = ctx.device_index;
     n = p;
     return true;
 }

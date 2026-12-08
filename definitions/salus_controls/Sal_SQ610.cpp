@@ -11,11 +11,11 @@
 //   current_heating_setpoint -> B33 (cool) / B34 (heat) round(v × 2) + 0x20, by the system_mode the hub last
 //   saw; child_lock -> B03 0 0 0x41 (LOCK) / 0x42 (UNLOCK) + 10 zeros.
 //   forcePowerSource: Battery (SQ610RFNH) / Mains (SQ610NH).
+//   it600Sync(0x20, 9): the thermostat leaves the network unless its syncRequest (0x10) is answered with a
+//   syncResponse (0x81, a command response: server to client, Computime's code, default response off) carrying
+//   the local time; sent from the decoder (to the asking endpoint), on Device Announce and after the interview
+//   (the configure the hub runs then) to endpoint 9.
 // Deferred, with the reason:
-//   - it600Sync: the thermostat sends syncRequest and leaves the network when it is not answered with a
-//     syncResponse (local time); z2m answers from its decoder and on announce. The hub's reply hook
-//     (ConfigureCmdFn) carries neither the manufacturer code nor the server-to-client direction the
-//     response needs. HUB CLASS ITEM: without it these thermostats drop off the network.
 //   - system_mode writes: heat / cool are two writes (B20 2 permanent hold, then B48 3 / 4) — multi-frame
 //     writes are deferred, so system_mode is read-only here.
 //   - wiring_centre_zones: pairs with the wiring centre (KL08RF) whose network address z2m keeps globally;
@@ -76,6 +76,34 @@ constexpr FzConverter kFzStatus{
     .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
     .fn = { .zcl_fn = fz_it600_status }, .user_config = nullptr };
 
+// it600Sync: payload [device number 0x20, 0, local seconds since 2000 LE (4), 0x02 (24 h, no DST), 13 (UTC zone:
+// the time is local already), 0, 0xFF x 4, 0x31, 0]. z2m always answers; a hub whose clock is not set sends the
+// time it has rather than let the thermostat leave.
+bool send_sync(RuntimeContext& ctx, std::uint8_t ep) {
+    TimeAttrs t{};
+    if (ctx.wall_clock) ctx.wall_clock(t);
+    std::uint8_t p[15] = { 0x20, 0x00, 0, 0, 0, 0, 0x02, 13, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x31, 0x00 };
+    for (int i = 0; i < 4; ++i) p[2 + i] = static_cast<std::uint8_t>(t.local_time >> (8 * i));
+    return ctx.configure_cmd &&
+           ctx.configure_cmd(ctx.device_index, ep, 0xFC00, 0x81, p, sizeof(p),
+                             kStepFlagServerToClient | kStepFlagDisableDefaultResponse, kComputime, 0);
+}
+bool fz_sync_request(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
+    return send_sync(ctx, msg.src_endpoint);
+}
+constexpr FzConverter kFzSyncRequest{
+    .family = FrameFamily::Zcl, .cluster = "manuSpecificSalusIt600", .type_mask = type_bit(MessageType::Command),
+    .command_id = 0x10, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .zcl_fn = fz_sync_request }, .user_config = nullptr };
+void on_event(std::uint16_t, EventId event, RuntimeContext& ctx) {
+    if (event == EventId::Announce) send_sync(ctx, 9);
+}
+bool cfg_sync(std::uint16_t, std::uint8_t ep, RuntimeContext& ctx) { return send_sync(ctx, ep); }
+constexpr ConfigCallbackFn kCallbacks[] = { cfg_sync };
+constexpr ConfigStep kSteps[] = { {ConfigStepOp::Callback, 9, 0, 0, 0, nullptr, 0, 0, 0} };
+
 // it600Write: the `write` command response, manufacturer-specific, server to client, no default response.
 std::uint8_t g_handle = 0;   // z2m's module-wide handle (1..127), shared by every iT600 device as there
 std::size_t it600_write(std::span<std::uint8_t> out, const char* command, const std::uint8_t* args, std::size_t n) {
@@ -124,7 +152,7 @@ constexpr TzConverter kTzChildLock{
     .key = "child_lock", .cluster = "manuSpecificSalusIt600", .cluster_id = 0xFC00, .command_id = 0x32,
     .fn = tz_child_lock, .user_config = nullptr };
 
-const FzConverter* const kFz[] = { &kFzStatus };
+const FzConverter* const kFz[] = { &kFzStatus, &kFzSyncRequest };
 const TzConverter* const kTz[] = { &kTzSetpoint, &kTzChildLock };
 constexpr const char* kModes[] = { "off", "heat", "cool" };
 constexpr const char* kRunning[] = { "idle", "heat" };
@@ -163,7 +191,9 @@ extern const PreparedDefinition kDef_SQ610RFNH{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=nullptr, .on_event=on_event,
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .config_callbacks=kCallbacks, .config_callbacks_count=sizeof(kCallbacks)/sizeof(kCallbacks[0]),
     .power_source_override=3,   // forcePowerSource Battery
 };
 
@@ -176,7 +206,9 @@ extern const PreparedDefinition kDef_SQ610NH{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=nullptr, .on_event=on_event,
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .config_callbacks=kCallbacks, .config_callbacks_count=sizeof(kCallbacks)/sizeof(kCallbacks[0]),
     .power_source_override=1,   // forcePowerSource Mains (single phase)
 };
 

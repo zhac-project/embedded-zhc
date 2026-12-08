@@ -7,15 +7,17 @@
 //   quick_home_enabled, 106 quick_disarm_enabled, 107 quick_arm_enabled, 108 admin_code, 109
 //   last_added_user_code, 110 quick_sos_enabled, 111 arm_delay_beep_sound, 112 user_id (the number as text), 101
 //   hub-mode echo (dropped). The ON / OFF settings publish Bool (the round's binary ruling). Configure: the magic
-//   packet, then datapoint 101 = true (hub mode: without it the keypad sends no arm frame).
+//   packet, then datapoint 101 = true (hub mode: without it the keypad sends no arm frame). fzAck: a frame with
+//   datapoint 27 / 28 is answered with datapoint 23 = true (the keypad retries until it gets it). Device
+//   announce: hub mode again, then the volatile settings 104 / 105 / 106 / 107 / 110 the hub has a state for.
+//   z2m sends each as dataRequest with seq 1 (UINT16, little-endian 01 00), default response off.
 // Deferred:
-//   - the ACK z2m sends from its decoder when datapoint 27 / 28 arrives (datapoint 23 = true; the keypad retries
-//     until it gets it): the library cannot send a frame from a decoder (hub reply path, see C9);
-//   - user_last_seen (the time of each badge / code event: no wall clock in the library);
-//   - re-sending hub mode and the five volatile settings on every device announce (no announce hook);
+//   - user_last_seen (the local ISO time of each badge / code event): not in C9's scope; ctx.wall_clock (C9)
+//     now gives a decoder the local time to build it from;
 //   - the mcuVersionRequest tuyaBase sends at configure.
 // z2m-source: daewoo.ts #WKE502Z
 #include <cstdio>
+#include <utility>
 
 #include "definitions/tuya/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
@@ -78,6 +80,38 @@ struct cfg {
 };
 #undef ACTION_DP
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
+// sendDataPointBool(endpoint 1, dp, v, "dataRequest", 1).
+bool send_bool(RuntimeContext& ctx, std::uint8_t dp, bool v) {
+    const std::uint8_t body[] = { 0x01, 0x00, dp, 0x01, 0x00, 0x01, static_cast<std::uint8_t>(v) };
+    return ctx.configure_cmd &&
+           ctx.configure_cmd(ctx.device_index, 1, 0xEF00, 0x00, body, sizeof(body), kStepFlagDisableDefaultResponse, 0, 0);
+}
+bool fz_ack(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter&, const PreparedDefinition&,
+            RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
+    for (const TuyaDpRecord& d : dps)
+        if (d.dp_id == 27 || d.dp_id == 28) { send_bool(ctx, 23, true); break; }
+    return false;   // publishes nothing
+}
+constexpr FzConverter kFzAck = [] {
+    FzConverter c = ::zhc::tuya::factory::detail::BoundFz<cfg>::converter;
+    c.fn.tuya_fn = fz_ack;
+    c.user_config = nullptr;
+    return c;
+}();
+const FzConverter* const kFz[] = { FX::fz_list[0], FX::fz_list[1], &kFzAck };
+void on_event(std::uint16_t, EventId event, RuntimeContext& ctx) {
+    if (event != EventId::Announce) return;
+    send_bool(ctx, 101, true);
+    static constexpr std::pair<std::uint8_t, const char*> kVolatile[] = {
+        {104, "beep_sound_enabled"}, {105, "quick_home_enabled"}, {106, "quick_disarm_enabled"},
+        {107, "quick_arm_enabled"}, {110, "quick_sos_enabled"} };
+    static constexpr const char* kOff[] = { "0", "false", "OFF" };
+    static constexpr const char* kOn[] = { "1", "true", "ON" };
+    for (const auto& [dp, key] : kVolatile) {
+        if (ctx.state_index(key, kOn, 3) >= 0) send_bool(ctx, dp, true);
+        else if (ctx.state_index(key, kOff, 3) >= 0) send_bool(ctx, dp, false);
+    }
+}
 constexpr const char* kActionValues[] = { "disarm", "arm_away", "arm_home", "sos" };
 #define SETTING(k, d) {k, ExposeType::Binary, Access::StateSet, nullptr, d, nullptr, 0}
 constexpr Expose kExp[] = {
@@ -106,8 +140,8 @@ constexpr Expose kExp[] = {
      sizeof(kActionValues) / sizeof(kActionValues[0])},
 };
 #undef SETTING
-// Magic packet, then dataRequest datapoint 101 (bool) = true: [seq hi lo, dp, type, len hi lo, value].
-constexpr std::uint8_t kHubMode[] = { 0x00, 0x00, 101, 0x01, 0x00, 0x01, 0x01 };
+// Magic packet, then dataRequest datapoint 101 (bool) = true: [seq 1 LE, dp, type, len hi lo, value].
+constexpr std::uint8_t kHubMode[] = { 0x01, 0x00, 101, 0x01, 0x00, 0x01, 0x01 };
 constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0000, 0, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs),
      0, 0},
@@ -124,9 +158,9 @@ extern const PreparedDefinition kDef_WKE502Z{
     .model="WKE502Z", .vendor="DAEWOO",
     .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
-    .configure=nullptr, .on_event=nullptr,
+    .configure=nullptr, .on_event=on_event,
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 

@@ -37,6 +37,10 @@
 //   0xFFFF dropped), battery, child_lock 0x0000, valve_abnormal_state (0x500C bits joined ","), real-time and
 //   hourly irrigation duration (per endpoint) / volume (0x5006 / 0x5007 / 0x501C / 0x501B); configure binds
 //   genOnOff on both endpoints, reads onOff and 0x500C, binds genPollCtrl, reports flow {10, 1 h, 1} and battery.
+// C9 (the reply path) adds: SNZB-09P reads genPowerCfg batteryPercentageRemaining when power_supply_mode turns
+//   external (powerSupplyModeWithChangeBatteryState); SWV-ZF2 answers the valve's genTime read itself
+//   (swvznGenTimeCompatResponse: time, timeZone, localTime, dstStart, dstEnd, dstShift, the read's TSN) — the hub
+//   then sends no generic answer (answers_read).
 // Fix round 1 adds, through the shared eWeLink builder (ewelink_cmd.hpp): inching_control / inching_time /
 //   inching_mode (inchingControlSet flattened; protocolData 0x01 sub 0x17 with z2m's XOR byte, code 0x1286; the
 //   other two values from the kept state), clear_history (clearHistory 0x0C), SNZB-06P24 spatial_learning
@@ -53,9 +57,9 @@
 //     alarm settings / manual defaults (composites, flattened like the others, built as ARRAY writes from the
 //     kept state), TP-WGZBA weekly schedule, temporary mode (setTemporaryMode and its answer) and remote
 //     temperature source (0x601E array write);
-//   - SNZB-09P chime sound types and SWV-ZF2 water_flow_unit (firmware-gated); the battery read z2m sends from the
-//     power-supply decoder and SWV-ZF2's genTime read response (decoder replies, C9); BASIC-ZB1GSP's
-//     firmware-gated legacy onOff reporting and output-energy reads;
+//   - SNZB-09P chime sound types and SWV-ZF2 water_flow_unit (firmware-gated); BASIC-ZB1GSP's firmware-gated
+//     legacy onOff reporting and output-energy reads; SNZB-09P's battery = null when external power comes with a
+//     kept battery other than 100 (the library publishes no null);
 //   - TP-WGZBA ntc_temperature null on a sensor fault (the library publishes no null: left out, status set); OTA.
 // z2m-source: sonoff.ts #BASIC-ZB1GSP #S61SZBTPB #MINI-ZB1GSP #MINI-ZB1GP #SNZB-09P #SNZB-06P24 #TP-WGZBA #SWV-ZF2
 #include <cmath>
@@ -396,6 +400,17 @@ bool fz_siren_battery(const DecodedMessage& msg, const FzConverter&, const Prepa
     return put_float(out, "battery", static_cast<float>(v->u) / 2.0f);
 }
 constexpr FzConverter kFzSirenBattery = ew_fz(fz_siren_battery, nullptr, "genPowerCfg");
+// power_supply_mode external -> msg.endpoint.read("genPowerCfg", ["batteryPercentageRemaining"]).
+bool fz_supply_read(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
+    const Value* v = attr_of(msg, "36");   // 0x0024
+    if (v && v->type == ValueType::Uint && v->u == 1 && ctx.configure_read) {
+        static constexpr std::uint8_t kBattery[] = { 0x21, 0x00 };
+        ctx.configure_read(ctx.device_index, msg.src_endpoint, 0x0001, kBattery, 1, 0);
+    }
+    return false;   // power_supply_mode itself comes from kFzSiren
+}
+constexpr FzConverter kFzSirenSupply = ew_fz(fz_supply_read, nullptr, kEw);
 constexpr g::ZclWriteSpec kSirenSpecs[] = {
     {"alarm_sound_enable", 0x2026, 0x10, 0, LK(kOnOff)},
     {"alarm_light_enable", 0x2022, 0x10, 0, LK(kOnOff)},
@@ -437,7 +452,7 @@ ALERT_FZ(kFzSirenAlert, ServerToClient)
 ALERT_FZ(kFzSirenAlertC, ClientToServer)
 #undef ALERT_FZ
 constexpr TzConverter kTzSirenOn = ew_cmd_tz("siren_on", tz_siren, 0x0F);
-const FzConverter* const kFzSirenList[] = { &kFzSirenBattery, &kFzSiren, &kFzSirenAlarm, &kFzSirenAlert, &kFzSirenAlertC };
+const FzConverter* const kFzSirenList[] = { &kFzSirenBattery, &kFzSiren, &kFzSirenSupply, &kFzSirenAlarm, &kFzSirenAlert, &kFzSirenAlertC };
 const TzConverter* const kTzSirenList[] = { &kTzSiren[0], &kTzSiren[1], &kTzSiren[2], &kTzSiren[3], &kTzSiren[4],
                                             &kTzSirenOn };
 constexpr const char* kSupplyValues[] = { "battery", "external" };
@@ -849,7 +864,34 @@ constexpr g::ZclAttrMap kValveMap{ kValveRows, sizeof(kValveRows) / sizeof(kValv
 constexpr FzConverter kFzValveAttrs = g::zcl_attr_fz(kEw, &kValveMap);
 constexpr g::ZclWriteSpec kValveLockSpec{"child_lock", 0x0000, 0x10, 0, LK(kLock)};
 constexpr TzConverter kTzValveLock = g::zcl_write_tz(kEw, 0xFC11, &kValveLockSpec);
-const FzConverter* const kFzValveList[] = { &g::kFzOnOff, &kFzFlow, &g::kFzBattery, &kFzValve, &kFzValveAttrs };
+// swvznGenTimeCompatResponse: the valve's genTime read is answered with time, timeZone, localTime, dstStart, dstEnd
+// and dstShift whatever it asked for, in that order, with its TSN (readResponse: server to client, default
+// response off).
+bool fz_gen_time(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
+    if (!ctx.configure_cmd || !ctx.wall_clock) return false;
+    TimeAttrs t{};
+    ctx.wall_clock(t);
+    const struct { std::uint8_t attr, type; std::uint32_t v; } rec[] = {
+        {0x00, 0xE2, t.time}, {0x02, 0x2B, static_cast<std::uint32_t>(t.time_zone)}, {0x07, 0x23, t.local_time},
+        {0x03, 0x23, t.dst_start}, {0x04, 0x23, t.dst_end}, {0x05, 0x2B, static_cast<std::uint32_t>(t.dst_shift)} };
+    std::uint8_t b[sizeof(rec) / sizeof(rec[0]) * 8];
+    std::size_t n = 0;
+    for (const auto& r : rec) {
+        b[n++] = r.attr; b[n++] = 0x00; b[n++] = 0x00; b[n++] = r.type;
+        for (int i = 0; i < 4; ++i) b[n++] = static_cast<std::uint8_t>(r.v >> (8 * i));
+    }
+    return ctx.configure_cmd(ctx.device_index, msg.src_endpoint, 0x000A, 0x01, b, static_cast<std::uint8_t>(n),
+                             kStepFlagProfileWide | kStepFlagServerToClient | kStepFlagDisableDefaultResponse |
+                                 kStepFlagReplyTsn, 0, msg.transaction_sequence);
+}
+constexpr FzConverter kFzGenTime{
+    .family = FrameFamily::Zcl, .cluster = "genTime", .type_mask = type_bit(MessageType::Read),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ClientToServer,
+    .fn = { .zcl_fn = fz_gen_time }, .user_config = nullptr };
+const FzConverter* const kFzValveList[] = { &g::kFzOnOff, &kFzFlow, &g::kFzBattery, &kFzValve, &kFzValveAttrs,
+                                            &kFzGenTime };
 const TzConverter* const kTzValveList[] = { &g::kTzOnOff, &kTzValveLock };
 constexpr const char* kAbnormalValues[] = {
     "normal",

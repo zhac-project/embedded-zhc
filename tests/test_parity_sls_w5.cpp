@@ -1997,7 +1997,8 @@ struct Sent { std::uint8_t ep; std::uint16_t cluster; std::uint8_t cmd; std::vec
               std::uint16_t manu; std::uint8_t kind; };   // kind: 'c' command, 'r' read, 'b' bind, 'p' report
 std::vector<Sent> g_sent;
 bool sent_cmd(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint8_t cmd, const std::uint8_t* p,
-              std::uint8_t n, std::uint8_t) { g_sent.push_back({ep, cl, cmd, {p, p + n}, 0, 'c'}); return true; }
+              std::uint8_t n, std::uint8_t, std::uint16_t manu, std::uint8_t) {
+    g_sent.push_back({ep, cl, cmd, {p, p + n}, manu, 'c'}); return true; }
 bool sent_read(std::uint16_t, std::uint8_t ep, std::uint16_t cl, const std::uint8_t* ids, std::uint8_t n,
                std::uint16_t manu) { g_sent.push_back({ep, cl, 0, {ids, ids + 2 * n}, manu, 'r'}); return true; }
 bool sent_bind(std::uint16_t, std::uint8_t ep, std::uint16_t cl) { g_sent.push_back({ep, cl, 0, {}, 0, 'b'}); return true; }
@@ -2245,19 +2246,12 @@ void w5_t1_fix1_fp400() {
         rep5 |= s.kind == 'p' && s.ep == 5 && s.cluster == 0x0406 && s.body[2] == 0x18 && s.body[5] == 0x10 && s.body[6] == 0x0E;
     }
     check(bound3 && rep5 && g_sent.size() == 4, "FP400 zone endpoints bound and reported");
-    // Native zones: update a zone the list has, append one it has not.
+    // Native zones: updateZone first, as z2m (the append after a refusal: test_reply_path.cpp, C9).
     const std::string zone = std::string("{\"zone_id\":2,\"mask_hex\":\"") + hex + "\",\"enabled\":false}";
-    const Encoded za = encode_kept(fp, "native_zone", str(zone.c_str()));
-    check(za.ok && za.frame.size() == 5 + 50 && za.frame[0] == 0x15 && za.frame[4] == 0x04 && za.frame[5] == 0x04 &&
-          za.frame[7] == 0x20 && za.frame[8] == 2 && za.frame[9] == 0x30 && za.frame[11] == 0x41 && za.frame[12] == 40 &&
-          za.frame[13] == 0xFF && za.frame[53] == 0x10 && za.frame[54] == 0, "FP400 native_zone appends a new zone");
-    std::vector<std::uint8_t> list{0x1C, 0x5F, 0x11, 0x01, 0x01, 0x10, 0x00, 0x00, 0x48, 0x4C, 0x01, 0x00,
-                                   0x04, 0x00, 0x20, 0x02, 0x30, 0x00, 0x41, 40};
-    for (int i = 0; i < 40; ++i) list.push_back(0);
-    list.insert(list.end(), {0x10, 0x01});
-    dispatch_kept(fp, 0xFC0A, 1, list);
     const Encoded zu = encode_kept(fp, "native_zone", str(zone.c_str()));
-    check(zu.ok && zu.frame[0] == 0x15 && zu.frame[4] == 0x06, "FP400 native_zone updates a listed zone");
+    check(zu.ok && zu.frame.size() == 5 + 50 && zu.frame[0] == 0x15 && zu.frame[4] == 0x06 && zu.frame[5] == 0x04 &&
+          zu.frame[7] == 0x20 && zu.frame[8] == 2 && zu.frame[9] == 0x30 && zu.frame[11] == 0x41 && zu.frame[12] == 40 &&
+          zu.frame[13] == 0xFF && zu.frame[53] == 0x10 && zu.frame[54] == 0, "FP400 native_zone sends updateZone");
     check(!encode_kept(fp, "native_zone", str("{\"zone_id\":9,\"mask_hex\":\"00\"}")).ok, "FP400 bad zone refused");
     g_sent.clear();
     dispatch_kept(fp, 0xFC0A, 1, {0x1D, 0x5F, 0x11, 0x01, 0x07, 0x00});   // updateZoneResponse success

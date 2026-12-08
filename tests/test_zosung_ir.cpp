@@ -54,7 +54,7 @@ std::vector<CapturedCmd> g_captured;
 bool capture_cmd(std::uint16_t idx, std::uint8_t ep,
                  std::uint16_t cluster, std::uint8_t cmd,
                  const std::uint8_t* payload, std::uint8_t payload_len,
-                 std::uint8_t flags) {
+                 std::uint8_t flags, std::uint16_t, std::uint8_t) {
     CapturedCmd c{
         idx, ep, cluster, cmd,
         std::vector<std::uint8_t>(payload, payload + payload_len),

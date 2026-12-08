@@ -409,7 +409,7 @@ bool fz_schedule_active(const DecodedMessage& msg, const FzConverter&, const Pre
         st->scratch[kScheduleAsk] = 0;
         const std::uint8_t body[] = { 0x01, 0x00, g };
         ctx.configure_cmd(ctx.device_index, msg.src_endpoint, 0xFC11, 0x13, body, sizeof(body),
-                          kStepFlagDisableDefaultResponse);
+                          kStepFlagDisableDefaultResponse, 0, 0);
     }
     return any;
 }

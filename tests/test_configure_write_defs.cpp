@@ -78,7 +78,7 @@ bool ok_read(std::uint16_t, std::uint8_t, std::uint16_t,
     return true;
 }
 bool ok_cmd(std::uint16_t, std::uint8_t, std::uint16_t, std::uint8_t,
-            const std::uint8_t*, std::uint8_t, std::uint8_t) {
+            const std::uint8_t*, std::uint8_t, std::uint8_t, std::uint16_t, std::uint8_t) {
     return true;
 }
 void ok_sleep(std::uint16_t) {}

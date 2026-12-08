@@ -21,6 +21,10 @@ struct FzConverter;
 enum class EventId : std::uint16_t {
     FirstSeen = 0,
     Checkin   = 1,
+    // The device sent a Device Announce (z2m onEvent "deviceAnnounce"): fired by the host for a device whose
+    // identity it already has, with the send hooks set (ctx.configure_cmd & co.), so on_event can send what z2m
+    // sends then (a lost setting the device forgets on a power cycle, a time sync).
+    Announce  = 2,
 };
 
 // ── Converter function-pointer signatures ────────────────────────────
@@ -135,6 +139,15 @@ enum class ConfigStepOp : std::uint8_t {
 // Flag bits for `ConfigStep::flags`.
 inline constexpr std::uint8_t kStepFlagDisableDefaultResponse = 0x01;
 inline constexpr std::uint8_t kStepFlagManuSpecific           = 0x02;
+// 0x04 is kStepFlagEveryEndpoint (attr_store.hpp, Read steps). The bits below shape a frame sent through
+// ctx.configure_cmd (a Cmd step, or a converter's reply); the manufacturer code rides in its own argument.
+// Server to client (ZCL frame control bit 3): herdsman's commandResponse / readResponse.
+inline constexpr std::uint8_t kStepFlagServerToClient         = 0x08;
+// Send with the hook's `tsn` argument (the TSN of the frame answered) instead of the host's next one.
+inline constexpr std::uint8_t kStepFlagReplyTsn               = 0x10;
+// A profile-wide (foundation) command, e.g. Read Attributes Response 0x01; without it the frame is
+// cluster-specific (frame control bit 0).
+inline constexpr std::uint8_t kStepFlagProfileWide            = 0x20;
 
 struct ConfigStep {
     ConfigStepOp   op;

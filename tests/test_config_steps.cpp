@@ -63,7 +63,7 @@ bool mock_read(std::uint16_t /*idx*/, std::uint8_t ep,
 bool mock_cmd(std::uint16_t /*idx*/, std::uint8_t ep,
                std::uint16_t cluster, std::uint8_t cmd,
                const std::uint8_t* payload, std::uint8_t payload_len,
-               std::uint8_t flags) {
+               std::uint8_t flags, std::uint16_t, std::uint8_t) {
     Recorded r{Recorded::Kind::Cmd, ep, cluster, cmd, flags,
                std::vector<std::uint8_t>(payload, payload + payload_len),
                0, s_next_cmd_ok};

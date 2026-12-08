@@ -47,17 +47,37 @@ using ConfigureReportFn = bool (*)(std::uint16_t device_index,
                                     std::uint32_t reportable_change,
                                     std::uint16_t manufacturer_code);
 
-// Platform hook for cluster-specific commands issued during configure.
-// `flags` carries `kStepFlag*` bits from the step; the platform uses
-// them to set the ZCL FC byte. `payload` points at the command body
-// that follows the CmdID — it's opaque to zhc and written verbatim.
+// Platform hook that sends one ZCL frame to the device: a Cmd configure step, and the reply path — a converter
+// (decoder, on_event, config callback) sending what z2m sends from its converters (a commandResponse, a
+// readResponse to the device's own read, an ACK). `flags` carries kStepFlag* bits for the frame control:
+// disable default response, server to client, profile-wide; kStepFlagReplyTsn sends with `tsn` (the answered
+// frame's) instead of the host's next sequence number. `manu_code` 0 = profile-wide frame; non-zero = the
+// manufacturer-specific bit plus the code between frame control and TSN. `payload` is the body after the
+// command id, written verbatim. Converters call it on the task that runs them: the host must make the send
+// safe there (on the radio task it must not block).
 using ConfigureCmdFn = bool (*)(std::uint16_t device_index,
                                  std::uint8_t  endpoint,
                                  std::uint16_t cluster_id,
                                  std::uint8_t  cmd_id,
                                  const std::uint8_t* payload,
                                  std::uint8_t  payload_len,
-                                 std::uint8_t  flags);
+                                 std::uint8_t  flags,
+                                 std::uint16_t manu_code,
+                                 std::uint8_t  tsn);
+
+// The genTime attributes as herdsman's timeService.getTimeClusterAttributes computes them from the host's clock
+// and time zone: Zigbee UTCTime seconds since 2000-01-01 UTC; dst_start / dst_end 0xFFFFFFFF when the zone keeps
+// no regular daylight saving time this year; local_time = standard time + dst_shift inside [dst_start, dst_end].
+struct TimeAttrs {
+    std::uint32_t time{0};
+    std::int32_t  time_zone{0};
+    std::uint32_t dst_start{0xFFFFFFFF};
+    std::uint32_t dst_end{0xFFFFFFFF};
+    std::int32_t  dst_shift{0};
+    std::uint32_t local_time{0};
+};
+// Platform hook: the time attributes now; false when the host's clock is not set.
+using WallClockFn = bool (*)(TimeAttrs& out);
 
 // Platform hook for ZCL Read Attributes issued during configure.
 // `attr_ids` is packed LE (two bytes per id). `manu_code` 0 = profile-
@@ -129,6 +149,7 @@ struct RuntimeContext {
     ConfigureWriteFn     configure_write;   // optional — join-time ZCL write
     ConfigureSleepFn     configure_sleep;   // optional — Wait-op hook
     StateTextFn          state_text;        // optional — persisted settings (see state_index)
+    WallClockFn          wall_clock;        // optional — genTime attributes (time sync replies)
     std::uint16_t        device_nwk;        // populated at run_configure time for Callback op
     std::uint16_t        device_index;
 
@@ -253,6 +274,10 @@ TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
                                      const Value& input,
                                      RuntimeContext& ctx,
                                      std::span<std::uint8_t> out_frame);
+
+// Does `def` answer the device's own Read Attributes on `cluster` (a converter for that cluster that takes a Read,
+// as z2m's customReadResponse)? The host then sends no answer of its own (SWV-ZF2's genTime).
+bool answers_read(const PreparedDefinition& def, std::uint16_t cluster_id);
 
 // Walk `def.bindings[]` + `def.reports[]` and fire the matching
 // platform hooks. Invoked by the adapter at device join. Stops at

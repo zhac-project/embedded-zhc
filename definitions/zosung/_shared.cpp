@@ -85,7 +85,7 @@ bool send_cmd(RuntimeContext& ctx,
     return ctx.configure_cmd(ctx.device_index, /*ep=*/1,
                               cluster_id, cmd_id,
                               payload, payload_len,
-                              /*flags=*/kStepFlagDisableDefaultResponse);
+                              /*flags=*/kStepFlagDisableDefaultResponse, 0, 0);
 }
 
 // Reads N LE bytes out of a span, bounds-checked. Returns false on OOB.

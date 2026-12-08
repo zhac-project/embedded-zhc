@@ -411,6 +411,16 @@ bool send_meter_reports(const PreparedDefinition& def, RuntimeContext& ctx) {
 
 }  // namespace
 
+bool answers_read(const PreparedDefinition& def, std::uint16_t cluster_id) {
+    for (std::uint8_t i = 0; i < def.from_zigbee_count; ++i) {
+        const FzConverter* c = def.from_zigbee[i];
+        if (c && c->family == FrameFamily::Zcl && c->cluster && (c->type_mask & type_bit(MessageType::Read)) &&
+            cluster_name_denotes(cluster_id, c->cluster))
+            return true;
+    }
+    return false;
+}
+
 bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     bool ok = true;
     if (ctx.configure_bind) {
@@ -481,7 +491,7 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
                         ? ctx.configure_cmd(ctx.device_index, ep,
                                              s.cluster_id, s.cmd_id,
                                              s.payload, s.payload_len,
-                                             s.flags)
+                                             s.flags, s.manu_code, 0)
                         : false;
                     break;
                 case ConfigStepOp::Write:
