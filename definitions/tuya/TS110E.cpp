@@ -27,7 +27,7 @@ constexpr const char* kManus_1gang_1[] = { "_TZ3210_zxbtub8r", "_TZ3210_cyuyd5az
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehaviorMoes,
+    ::zhc::generic::kExposePowerOnBehavior3,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

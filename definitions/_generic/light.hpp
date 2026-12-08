@@ -24,13 +24,14 @@ inline constexpr Expose kExposePowerOnBehavior{
     "power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr,
     "Controls the behavior when the device is powered on after power loss", kPowerOnBehaviorValues,
     sizeof(kPowerOnBehaviorValues) / sizeof(kPowerOnBehaviorValues[0]), ExposeCategory::Config};
-// e.power_on_behavior(["off", "previous", "on"]): tuyaOnOff / Moes switches, genOnOff 0x8002
-// moesStartUpOnOff (kFz/kTzTuyaPowerOnBehavior).
-inline constexpr const char* kPowerOnBehaviorMoesValues[] = {"off", "previous", "on"};
-inline constexpr Expose kExposePowerOnBehaviorMoes{
+// e.power_on_behavior() with its default values ["off", "previous", "on"]: the models whose z2m expose has no
+// "toggle" — Tuya / Moes switches on genOnOff 0x8002 moesStartUpOnOff (kFz/kTzTuyaPowerOnBehavior) and the
+// tz.power_on_behavior (0x4003) users that call e.power_on_behavior() without a list.
+inline constexpr const char* kPowerOnBehavior3Values[] = {"off", "previous", "on"};
+inline constexpr Expose kExposePowerOnBehavior3{
     "power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr,
-    "Controls the behavior when the device is powered on after power loss", kPowerOnBehaviorMoesValues,
-    sizeof(kPowerOnBehaviorMoesValues) / sizeof(kPowerOnBehaviorMoesValues[0]), ExposeCategory::Config};
+    "Controls the behavior when the device is powered on after power loss", kPowerOnBehavior3Values,
+    sizeof(kPowerOnBehavior3Values) / sizeof(kPowerOnBehavior3Values[0]), ExposeCategory::Config};
 // withColorTempStartup(range): no range given = z2m's [150, 500] (the serializer's default for the name).
 inline constexpr Expose kExposeColorTempStartup{
     "color_temp_startup", ExposeType::Numeric, Access::StateSet, "mired",

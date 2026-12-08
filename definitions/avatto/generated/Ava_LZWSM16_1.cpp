@@ -49,7 +49,7 @@ constexpr Expose kAutoExposes[] = {
         "Auto-off countdown via onWithTimedOff (0..43200s, 0 cancels)",
         nullptr, 0,
         ExposeCategory::Config},
-    ::zhc::generic::kExposePowerOnBehaviorMoes,
+    ::zhc::generic::kExposePowerOnBehavior3,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

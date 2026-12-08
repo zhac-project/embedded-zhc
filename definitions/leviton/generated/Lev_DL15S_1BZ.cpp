@@ -4,6 +4,7 @@
 // Lumina RF 15A switch, 120/277V
 // z2m-source: leviton.ts #DL15S-1BZ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
@@ -22,7 +23,7 @@ constexpr const char* kModels_DL15S_1BZ[] = { "DL15S" };
 
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

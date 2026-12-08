@@ -36,7 +36,7 @@ const TzConverter* const kTz_WNRR15_WNRR20[] = {
     &::zhc::legrand::kTzLedIfOn,
 };
 constexpr const char* kModels_WNRR15_WNRR20[] = { " Mobile outlet" };
-constexpr const char* kPowerOnBehaviors[] = { "off", "on", "toggle", "previous" };
+constexpr const char* kPowerOnBehaviors[] = { "off", "previous", "on" };   // z2m e.power_on_behavior() (W3-T2 fix round 1)
 
 }  // namespace
 

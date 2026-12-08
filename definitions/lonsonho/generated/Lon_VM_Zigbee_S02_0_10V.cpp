@@ -42,7 +42,7 @@ struct cfg {
 };
 using FX = t::factory::TuyaRw<cfg>;
 constexpr const char* kSwitchTypes[] = { "toggle", "state", "momentary" };
-constexpr const char* kPob[] = { "off", "on", "toggle", "previous" };
+constexpr const char* kPob[] = { "off", "previous", "on" };   // z2m: DP14 off / on / previous (W3-T2 fix round 1)
 #define CHANNEL(n) \
     {"state_l" #n, ExposeType::Binary, Access::StateSet, nullptr, "On/off state of this light", nullptr, 0}, \
     {"brightness_l" #n, ExposeType::Numeric, Access::StateSet, nullptr, "Brightness of this light", nullptr, 0, \

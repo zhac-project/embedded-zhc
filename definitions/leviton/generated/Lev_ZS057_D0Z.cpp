@@ -6,6 +6,7 @@
 // Wall switch, 0-10V dimmer, 120-277V, Lumina™ RF
 // z2m-source: leviton.ts #ZS057-D0Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
@@ -27,7 +28,7 @@ constexpr const char* kModels_ZS057_D0Z[] = { "ZS057" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
     {"ballast_minimum_level", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"ballast_maximum_level", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };

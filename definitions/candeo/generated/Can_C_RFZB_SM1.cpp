@@ -4,6 +4,7 @@
 // Zigbee & RF switch module
 // z2m-source: candeo.ts #C-RFZB-SM1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 
 namespace zhc::devices::candeo {
@@ -20,7 +21,7 @@ constexpr const char* kModels_C_RFZB_SM1[] = { "C-RFZB-SM1" };
 
 constexpr Expose kAutoExposes[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0}
+    ::zhc::generic::kExposePowerOnBehavior
 };
 
 constexpr BindingSpec kAutoBindings[] = {

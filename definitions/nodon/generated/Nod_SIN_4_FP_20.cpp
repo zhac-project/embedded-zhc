@@ -10,6 +10,7 @@
 //
 // z2m-source: nodon.ts #SIN-4-FP-20.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
@@ -30,9 +31,7 @@ constexpr const char* kModels_SIN_4_FP_20[] = { "SIN-4-FP-20" };
 // Hand-aligned to z2m exposes (pilot_wire_mode TODO).
 constexpr Expose kAutoExposes[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr,
-        "Controls the behavior when the device is powered on after power loss",
-        nullptr, 0, ExposeCategory::Config},
+    ::zhc::generic::kExposePowerOnBehavior,
     {"energy",            ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power",             ExposeType::Numeric, Access::State, "W",   nullptr, nullptr, 0},
 };

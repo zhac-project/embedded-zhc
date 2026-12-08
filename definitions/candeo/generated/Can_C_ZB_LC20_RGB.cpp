@@ -31,7 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"color_y",           ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue",               ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
     ::zhc::generic::kExposeCurrentLevelStartup,
 };
 

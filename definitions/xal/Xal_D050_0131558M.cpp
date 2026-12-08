@@ -11,6 +11,7 @@
 // kFz/kTzPowerOnBehavior1 pair. No color/colorTemp axis exists — bare
 // m.light() omits both (the dimmable-only luminaire is NOT RGBW/CCT).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::xal {
 namespace {
@@ -33,7 +34,7 @@ constexpr const char* kModels_D050_0131558M[] = { "050-0131558M" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

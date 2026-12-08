@@ -9,6 +9,7 @@
 // restored via kFzPowerOnBehavior / kTzPowerOnBehavior1. No color/colorTemp
 // axis exists (m.light() with no color/colorTemp args).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::m_elec {
 namespace {
@@ -31,7 +32,7 @@ constexpr const char* kModels_ML_ST_D200[] = { "ML-ST-D200" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

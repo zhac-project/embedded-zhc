@@ -10,6 +10,7 @@
 //
 // z2m-source: nodon.ts #FPS-4-1-00.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
@@ -32,9 +33,7 @@ constexpr const char* kModels_FPS_4_1_00[] = { "FPS-4-1-00" };
 // Hand-aligned to z2m exposes.
 constexpr Expose kAutoExposes[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr,
-        "Controls the behavior when the device is powered on after power loss",
-        nullptr, 0, ExposeCategory::Config},
+    ::zhc::generic::kExposePowerOnBehavior,
     {"energy",            ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power",             ExposeType::Numeric, Access::State, "W",   nullptr, nullptr, 0},
     {"temperature",       ExposeType::Numeric, Access::State, "°C",  nullptr, nullptr, 0},

@@ -14,6 +14,7 @@ const FzConverter* const kFz_S32055[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzColorTempStartup,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColor,
 };
 const TzConverter* const kTz_S32055[] = {
     &::zhc::generic::kTzOnOff,
@@ -34,6 +35,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
     ::zhc::generic::kExposeColorTempStartup,
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 160, 450},
+    {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

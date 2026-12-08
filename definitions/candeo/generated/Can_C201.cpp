@@ -26,7 +26,7 @@ constexpr const char* kModels_C201[] = { "C201" };
 constexpr Expose kAutoExposes[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
 };

@@ -6,6 +6,7 @@
 // (percentage only). The old modelID stays listed for units already paired.
 // z2m-source: third_reality.ts #3RRE0194Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -22,7 +23,7 @@ constexpr const char* kModels_D3ROR0194Z[] = { "3RRE0194Z", "3ROR0194Z" };
 
 constexpr Expose kExposes_D3ROR0194Z[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
 

@@ -35,8 +35,8 @@ constexpr const char* kSwitchTypeEnum[] = {
     "maintained_state", "maintained_toggle",
     "momentary_state",  "momentary_press", "momentary_release",
 };
-constexpr const char* kPowerOnBehaviorEnum[] = {
-    "off", "on", "toggle", "previous",
+constexpr const char* kPowerOnBehaviorEnum[] = {   // z2m e.power_on_behavior() (W3-T2 fix round 1)
+    "off", "previous", "on",
 };
 
 }  // namespace

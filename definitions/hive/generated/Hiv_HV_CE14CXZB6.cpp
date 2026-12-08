@@ -14,6 +14,7 @@ const FzConverter* const kFz_HV_CE14CXZB6[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzColorTempStartup,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColor,
 };
 const TzConverter* const kTz_HV_CE14CXZB6[] = {
     &::zhc::generic::kTzOnOff,
@@ -34,6 +35,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
     ::zhc::generic::kExposeColorTempStartup,
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 153, 370},
+    {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

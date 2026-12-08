@@ -1,11 +1,22 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// W3-T2 fix round 1: colour handled here as z2m (applyRedFix: xy 0.701 / 0.299 goes out as 0.7006 / 0.2993),
+// not by the hub fill-in, whose plain kTzColor cannot apply it.
 // Tier 2: Tuya TS0504A RGBW light. z2m-source: tuya.ts.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = { &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness };
+const FzConverter* const kFz[] = {
+    &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColor,
+};
+const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorRedFix,
+};
 constexpr const char* kModels[] = { "TS0504A" };
 }
 
@@ -13,11 +24,16 @@ constexpr const char* kModels[] = { "TS0504A" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 150, 500},
+    {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
+    {1, 0x0300},
 };
 // --- end auto-generated block ---
 

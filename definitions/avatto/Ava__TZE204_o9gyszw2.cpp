@@ -9,6 +9,7 @@
 // every reading on both channels.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_generic/light.hpp"
 namespace zhc::devices::avatto {
 namespace {
 
@@ -94,7 +95,7 @@ constexpr Expose kAutoExposes[] = {
     {"switch_type_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"max_brightness_l2", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"countdown_l2", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior3   /* z2m: off / previous / on (W3-T2 fix round 1) */,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

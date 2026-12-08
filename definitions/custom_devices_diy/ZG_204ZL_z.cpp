@@ -16,6 +16,7 @@
 // it, so the key is read-only), battery percentage reporting (house rule), the
 // occupancy / illuminance reporting rows upstream configures (pre-existing).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -88,8 +89,7 @@ constexpr Expose kAutoExposes[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr,
      "Enable remote On/Off binding. ON: occupancy occupied sends action \"on\", clear sends action \"off\". "
      "OFF: no occupancy actions.", nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr,
-     "Power-on behavior for state (remote On/Off enable)", nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
     {"pir_timeout",       ExposeType::Numeric, Access::StateSet, "s",
      "Occupancy hold time, 0 disables motion detection", nullptr, 0, ExposeCategory::Config, 0, 65535, 0},
     {"light_level",       ExposeType::Enum,    Access::State,    nullptr,

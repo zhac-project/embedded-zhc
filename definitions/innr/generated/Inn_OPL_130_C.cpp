@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// W3-T2 fix round 1: colour handled here as z2m (applyRedFix: xy 0.701 / 0.299 goes out as 0.7006 / 0.2993),
+// not by the hub fill-in, whose plain kTzColor cannot apply it.
 // Tier 1: Innr OPL 130 C — auto-generated.
 // Outdoor smart pedestal light colour
 // z2m-source: innr.ts #OPL 130 C.
@@ -11,10 +13,14 @@ namespace {
 const FzConverter* const kFz_OPL_130_C[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColor,
 };
 const TzConverter* const kTz_OPL_130_C[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorRedFix,
 };
 constexpr const char* kModels_OPL_130_C[] = { "OPL 130 C" };
 
@@ -25,11 +31,18 @@ constexpr const char* kModels_OPL_130_C[] = { "OPL 130 C" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 153, 555},
+    {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
+    {1, 0x0300},
 };
 // --- end auto-generated block ---
 

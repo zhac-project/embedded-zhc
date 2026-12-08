@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::moes {
 namespace {
@@ -64,11 +65,12 @@ const TzConverter* const kTz_ZTS_EU_3gang[] = { &kTzDp_ZTS_EU_3gang };
 constexpr const char* kModels_ZTS_EU_3gang[] = { "TS0601" };
 constexpr const char* kManus_ZTS_EU_3gang[] = { "_TZE200_tz32mtza" };
 
+constexpr const char* kPowerOnBehaviorZ2m[] = { "off", "on", "previous" };   // z2m power_on_behavior values (W3-T2 fix round 1)
 constexpr Expose kExp_ZTS_EU_3gang[] = {
     { "state_l1",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "state_l2",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "state_l3",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "power_on_behavior", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kPowerOnBehaviorZ2m, sizeof(kPowerOnBehaviorZ2m) / sizeof(kPowerOnBehaviorZ2m[0]), ExposeCategory::Config},
     { "indicate_light",    ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
 constexpr BindingSpec kBind_ZTS_EU_3gang[] = { {1, 0xEF00} };

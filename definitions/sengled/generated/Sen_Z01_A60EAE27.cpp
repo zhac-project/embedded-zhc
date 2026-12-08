@@ -30,6 +30,7 @@ const ::zhc::Expose kExposesSengledLight_Z01_A60EAE27[] = {
       nullptr, nullptr, nullptr, 0 },
     ::zhc::generic::kExposeColorTempStartup,
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 150, 500},
+    {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
 };
 // W3-T2: kFzSengledLight with this model's z2m m.light() meta / settings (settings).
 const ::zhc::FzConverter* const kFzSengledLight_Z01_A60EAE27[] = {
@@ -37,6 +38,7 @@ const ::zhc::FzConverter* const kFzSengledLight_Z01_A60EAE27[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTempStartup,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColor,
 };
 // W3-T2: colour temperature now handled by the definition itself (color_temp_startup), so it binds 0x0300
 // as the hub's fill-in did.

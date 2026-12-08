@@ -4,6 +4,7 @@
 // Zigbee in-wall smart dimmer
 // z2m-source: leviton.ts #DG6HD-1BW.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
@@ -25,7 +26,7 @@ constexpr const char* kModels_DG6HD_1BW[] = { "DG6HD" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

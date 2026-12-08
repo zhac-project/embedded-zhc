@@ -23,6 +23,7 @@
 // unsolicited (no bind/report config).
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::woolley {
 
@@ -108,7 +109,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     // genOnOff 0x4003 startUpOnOff (off/on/toggle/previous) — settable config.
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior3,
 };
 
 // z2m configure(): bind genOnOff + onOff reporting only. Metering rides

@@ -10,6 +10,7 @@
 // led_moving_brightness (percent written as value * 255 / 100), identify.
 // z2m-source: gewiss.ts #GWA1221.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::gewiss {
 namespace {
@@ -50,7 +51,7 @@ constexpr const char* kModels_GWA1221[] = { "GWA1221_DIMMER" };
 constexpr Expose kExposes_GWA1221[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
     {"device_temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0,
      ExposeCategory::Diagnostic},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},

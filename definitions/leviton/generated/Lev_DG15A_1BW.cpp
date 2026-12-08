@@ -4,6 +4,7 @@
 // Indoor Decora smart Zigbee 3.0 certified plug-in outlet
 // z2m-source: leviton.ts #DG15A-1BW.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
@@ -22,7 +23,7 @@ constexpr const char* kModels_DG15A_1BW[] = { "DG15A" };
 
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

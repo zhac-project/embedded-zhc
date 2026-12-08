@@ -9,6 +9,7 @@
 // axis exists (that suspect is a false flag). The Tier-1 auto-port dropped the
 // power_on_behavior axis; restored via kFzPowerOnBehavior / kTzPowerOnBehavior1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::scanproducts {
 namespace {
@@ -31,7 +32,7 @@ constexpr const char* kModels_D12501[] = { "12501" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

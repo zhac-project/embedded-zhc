@@ -13,6 +13,7 @@
 // Not ported: identify, the configure-time read of the three pir attributes.
 // z2m-source: acuity_brands_lighting.ts #CPXC 2X4 TUWH.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::acuity_brands_lighting {
 namespace {
@@ -57,7 +58,7 @@ constexpr Expose kExposes_CPXC_2X4_TUWH[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0,
      ExposeCategory::State, 200, 370, 1},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"occupancy_timeout", ExposeType::Numeric, Access::StateSet, "s",
      "Time in seconds before occupancy is cleared after the last detected movement.", nullptr, 0,
