@@ -389,9 +389,9 @@ void w1_sbdv_00202() {
     const Expose* t = find_expose(d, "temperature_threshold");
     check(t && t->access == Access::StateSet && t->value_min == 10 && t->value_max == 100,
           "temperature_threshold 10..100");
-    Report r(0x121B); r.u16(0x3014, 0x29, 60);
+    Report r(0x152F); r.u16(0x3014, 0x29, 60);
     check(r_float(dispatch(d, 0xFCCF, 1, r.span()), "temperature_threshold") == 60.0f, "0x3014 -> temperature_threshold");
-    check(is_write(encode(d, "temperature_threshold", num(70)), 0xFCCF, 0x3014, 0x29, 70, 0x121B),
+    check(is_write(encode(d, "temperature_threshold", num(70)), 0xFCCF, 0x3014, 0x29, 70, 0x152F),
           "temperature_threshold write -> 0x3014 int16");
     const struct { const char* key; std::uint16_t attr; std::int32_t lo, hi; std::uint32_t v; } thr[] = {
         {"upper_voltage_threshold", 0x3011, 230000, 260000, 240000},
@@ -401,7 +401,7 @@ void w1_sbdv_00202() {
     for (const auto& x : thr) {
         const Expose* e = find_expose(d, x.key);
         if (!(e && e->value_min == x.lo && e->value_max == x.hi &&
-              is_write(encode(d, x.key, num(x.v)), 0xFCCF, x.attr, 0x23, x.v, 0x121B))) {
+              is_write(encode(d, x.key, num(x.v)), 0xFCCF, x.attr, 0x23, x.v, 0x152F))) {
             std::printf("  %s\n", x.key); check(false, "threshold expose matches its write");
         }
     }
@@ -2084,15 +2084,17 @@ void w5_w1_leftovers() {
     resolves({"TS0601", "_TZE200_ztc6ggyl", "TS0601_radar_presence"});
     check(approx(float_of(dp_num(def_for("TS0601", "_TZE200_ztc6ggyl"), 4, 450), "maximum_range"), 4.5f),
           "_TZE200_ztc6ggyl DP4 = maximum_range (the tshps map)");
-    for (const char* m : {"SBDV-00196", "SBDV-00199", "SBDV-00202"}) {
+    // W6-T6b: z2m 26.139 gives led_indication_type to SBDV-00197 / SBDV-00200 only (sdevicesExtend.ledIndicationType;
+    // the oracle), with SBERDEVICES_LTD = 0x152F (herdsman), not the 0x121B pinned before.
+    for (const char* m : {"SBDV-00197", "SBDV-00200"}) {
         const PreparedDefinition& sb = def_for(m, "SDevices");
         if (!(w5_enum(sb, "led_indication_type", {"continuous", "flashes"}) && !has_expose(sb, "led_indication") &&
-              is_write(encode(sb, "led_indication_type", str("flashes")), 0xFCCF, 0x2009, 0x30, 1, 0x121B))) {
+              is_write(encode(sb, "led_indication_type", str("flashes")), 0xFCCF, 0x2009, 0x30, 1, 0x152F))) {
             std::printf("  %s\n", m); check(false, "Sber led_indication_type expose + write");
         }
     }
-    Report li(0x121B); li.u8(0x2009, 0x30, 1);
-    check(r_str(dispatch(def_for("SBDV-00202", "SDevices"), 0xFCCF, 1, li.span()), "led_indication_type", "flashes"),
+    Report li(0x152F); li.u8(0x2009, 0x30, 1);
+    check(r_str(dispatch(def_for("SBDV-00200", "SDevices"), 0xFCCF, 1, li.span()), "led_indication_type", "flashes"),
           "Sber 0x2009 -> led_indication_type flashes");
     const PreparedDefinition& sz = def_for("TS0601", "_TZE204_b8vxct9l");
     check(w5_enum(sz, "relay_mode", {"auto", "manual"}) && w5_enum(sz, "radar_mode", {"people_on", "people_off"}),

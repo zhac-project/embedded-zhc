@@ -3733,6 +3733,19 @@ void w6_t6b_gewiss() {
     check_t5_rows(rows, "w6_t6b gewiss");
 }
 
+// W6-T6b Sber SBDV-00196 / 00197 / 00199 / 00200 / 00202 / 00205: manuSpecificSDevices settings (LED indicator HSB,
+// double click, relay modes, protections, thermostat attributes …) from z2m's run.
+void w6_t6b_sber() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6b_sber_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6b_sber_models.inc"
+    };
+    check_t5_models(models, "w6_t6b sber");
+    check_t5_rows(rows, "w6_t6b sber");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3793,6 +3806,7 @@ int main() {
     w6_t6b_shelly();
     w6_t6b_third_reality();
     w6_t6b_gewiss();
+    w6_t6b_sber();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

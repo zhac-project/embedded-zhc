@@ -6,7 +6,7 @@
 // from this header should carry a `// Tier 2: uses shared sber
 // converters` comment and a `// z2m-source:` provenance line.
 //
-// Manufacturer code: 0x121B (SBERDEVICES_LTD).
+// Manufacturer code: 0x152F (SBERDEVICES_LTD, herdsman; W6-T6b — was 0x121B, Mueller Licht).
 // Manu cluster:      "manuSpecificSDevices" (ID 0xFCCF).
 
 #include "definitions/_generic/_shared.hpp"   // ZclWriteSpec / tz_zcl_write_attr
@@ -34,7 +34,7 @@ namespace zhc::devices::sber {
 extern const FzConverter kFzSberManuSpecific;
 
 // Canonical TZ writers (manu-specific writeAttributes, fc=0x14, mfg
-// 0x121B). All bind to cluster "manuSpecificSDevices" / cluster_id
+// 0x152F). All bind to cluster "manuSpecificSDevices" / cluster_id
 // 0xFCCF / command 0x02 (writeAttributes), and forward to
 // `tz_zcl_write_attr` via a `ZclWriteSpec` in `user_config`.
 extern const TzConverter kTzSberChildLock;

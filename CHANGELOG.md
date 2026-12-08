@@ -9,6 +9,12 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Sber (SberDevices) switches, plug and thermostat as z2m** (W6-T6b). SBDV-00196 / 00197 / 00199 / 00200 / 00202 /
+  00205 expose and decode z2m's manuSpecificSDevices settings (LED indicator on / off colour HSB, double click, relay
+  modes, power profile, protections and thresholds, telemetry counters, thermostat attributes …) with z2m's names; the
+  per-relay keys of the 2-gang models use z2m's `_switch_1` / `_switch_2` suffixes. Writes now carry SberDevices'
+  manufacturer code 0x152F (was 0x121B, another vendor's, on every Sber write). `led_indication_type` stays only on
+  SBDV-00197 / 00200 (as z2m). Rules need the new names.
 - **Gewiss GWA1501 / GWA1502 contact interfaces as z2m** (W6-T6b): the two inputs are exposed as `input_1` / `input_2`
   (z2m's names; the values were already published so), with z2m's input reporting; GWA1501 drops `voltage`.
 - **Third Reality buttons and sensors as z2m** (W6-T6b). 3RSB22BZ / 3RSB01085Z buttons publish `action` (hold / single /

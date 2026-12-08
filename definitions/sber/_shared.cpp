@@ -13,7 +13,7 @@ namespace zhc::devices::sber {
 
 namespace {
 
-constexpr std::uint16_t kSberMfgCode = 0x121B;   // SBERDEVICES_LTD
+constexpr std::uint16_t kSberMfgCode = 0x152F;   // SBERDEVICES_LTD (herdsman 0x152f)
 constexpr std::uint16_t kSberClusterId = 0xFCCF; // manuSpecificSDevices
 
 // ZCL data-type bytes (foundation 2.6.2.2).
