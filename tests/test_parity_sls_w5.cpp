@@ -1649,6 +1649,170 @@ void w5_t2_batch_b() {
           has_read(ld, 0x0301, {0x0010, 0x0011}), "LD6 configure");
 }
 
+
+// Batch C: SONOFF.
+#define TRV_ZBL {"occupied_heating_setpoint", SS}, {"local_temperature", S}, {"local_temperature_calibration", SS}, \
+    {"system_mode", SS}, {"running_state", S}, {"battery", S}, {"fault_status", S}, {"screen_orientation", SS}, \
+    {"child_lock", SS}, {"open_window", SS}, {"frost_protection_temperature", SS}, {"temperature_sensor_select", SS}, \
+    {"external_temperature_input", SS}, {"idle_steps", S}, {"closing_steps", S}, {"valve_opening_limit_voltage", S}, \
+    {"valve_closing_limit_voltage", S}, {"valve_motor_running_voltage", S}, {"heating_valve_position", SS}, \
+    {"idle_valve_position", SS}, {"temperature_accuracy", SS}, {"smart_temperature_control", SS}, \
+    {"low_battery_valve_state", SS}, {"heat_percentage_hour", S}, {"valve_travel_calibration", SS}, \
+    {"motor_travel_calibration_status", S}
+#define PROTECT {"outlet_control_protect", SS}, {"ac_current_max_overload_enable", SS}, \
+    {"ac_current_max_overload", SS}, {"ac_voltage_max_overload_enable", SS}, {"ac_voltage_max_overload", SS}, \
+    {"ac_power_max_overload_enable", SS}, {"ac_power_max_overload", SS}
+#define METER {"power", S}, {"current", S}, {"voltage", S}
+#define OUTPUT {"output_energy_today", S}, {"output_energy_month", S}, {"total_output_energy", S}
+const Row kRowsT2C[] = {
+    {"TRV-ZBL", "SONOFF", "TRV-ZBL", {TRV_ZBL}},
+    {"BASIC-ZB1GSP", "SONOFF", "BASIC-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
+        METER, {"energy_today", S}, {"energy_month", S}, {"energy_yesterday", S}, {"total_energy", S}, OUTPUT,
+        PROTECT}},
+    {"S61SZBTPB", "SONOFF", "S61SZBTPB", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS}, METER,
+        {"total_energy_consumption", S}, {"energy_today", S}, {"energy_month", S}, {"energy_yesterday", S}, PROTECT}},
+    {"MINI-ZB1GSP", "SONOFF", "MINI-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
+        {"turbo_mode", SS}, {"delayed_power_on_state", SS}, {"delayed_power_on_time", SS},
+        {"external_trigger_mode", SS}, {"detach_relay_outlet1", SS}, METER, {"frequency", S}, {"today_runtime", S},
+        {"lifetime", S}, {"energy_today", S}, {"energy_month", S}, {"total_energy", S}, OUTPUT,
+        {"device_overheated", S}, {"metering_communication_error", S}, {"overload_protection", S}, {"action", S}}},
+    {"MINI-ZB1GP", "SONOFF", "MINI-ZB1GP", {{"network_indicator", SS}, {"turbo_mode", SS}, METER,
+        {"energy_today", S}, {"energy_month", S}, {"total_energy", S}, OUTPUT, {"metering_communication_error", S},
+        {"overload_protection", S}}},
+    {"SNZB-09P", "SONOFF", "SNZB-09P", {{"power_supply_mode", S}, {"battery", S}, {"alarm_sound_enable", SS},
+        {"alarm_light_enable", SS}, {"tamper", S}, {"alarm_sound_type", SS}, {"alarm_volume_level", SS},
+        {"alarm_duration", SS}}},
+    {"SNZB-06P24", "SONOFF", "SNZB-06P24", {{"illuminance", S}, {"occupancy", S}, {"pir_o_to_u_delay", SS},
+        {"enable_occupancy_zone_1", SS}, {"enable_occupancy_zone_2", SS}, {"enable_occupancy_zone_3", SS},
+        {"enable_occupancy_zone_4", SS}, {"enable_occupancy_zone_5", SS}, {"enable_occupancy_zone_6", SS},
+        {"enable_occupancy_zone_7", SS}, {"illuminance_calibration", SS}, {"radar_sensitivity", SS}}},
+    {"TP-WGZBA", "SONOFF", "TP-WGZBA", {{"occupied_heating_setpoint", SS}, {"local_temperature", S},
+        {"local_temperature_calibration", SS}, {"system_mode", SS}, {"running_state", S}, {"child_lock", SS},
+        {"open_window", SS}, {"frost_protection_temperature", SS}, {"hydronic_underfloor_heating_relay_output", SS},
+        {"boiler_dry_contact_output", SS}, {"ntc_temperature", S}, {"ntc_sensor_status", S},
+        {"ntc_overheat_protection", SS}, {"ntc_overheat_protection_temperature", SS}, {"radar_detection", SS},
+        {"radar_sensitivity", SS}, {"radar_do_not_disturb", SS}, {"standby_brightness", SS},
+        {"active_brightness", SS}, {"night_mode", SS}, {"night_brightness", SS}, {"bluetooth_pairing", SS}}},
+    {"SWV-ZF2", "SONOFF", "SWV-ZF2", {{"flow", S}, {"battery", S}, {"state_1", SS}, {"state_2", SS},
+        {"child_lock", SS}, {"valve_abnormal_state", S}, {"real_time_irrigation_duration_1", S},
+        {"real_time_irrigation_duration_2", S}, {"real_time_irrigation_volume", S}, {"hour_irrigation_duration_1", S},
+        {"hour_irrigation_duration_2", S}, {"hour_irrigation_volume", S}}},
+};
+#undef TRV_ZBL
+#undef PROTECT
+#undef METER
+#undef OUTPUT
+
+void w5_t2_batch_c() {
+    std::printf("W5-T2 batch C\n");
+    check_rows(kRowsT2C);
+    // TRV-ZBL: the TRV-ZBT converters + screen_orientation.
+    const PreparedDefinition& zbl = def_for("TRV-ZBL", "SONOFF");
+    check(r_str(dispatch(zbl, 0xFC11, 1, Report().u8(0x0021, 0x20, 2).span()), "screen_orientation", "flipped") &&
+          is_write(encode(zbl, "screen_orientation", str("standard")), 0xFC11, 0x0021, 0x20, 0) &&
+          approx(r_float(dispatch(zbl, 0xFC11, 1, Report().u16(0x6002, 0x29, 750).span()),
+                         "frost_protection_temperature"), 7.5f), "TRV-ZBL screen orientation / frost");
+    check(configure_is(zbl, {{0, 0x0201}}, {{0, 0x0201, 0x0000, 0x29, 0, 3600, 50}, {0, 0x0201, 0x0012, 0x29, 0, 3600, 10},
+                                            {0, 0x0201, 0x001C, 0x30, 10, 3600, 0}}) &&
+          has_read(zbl, 0xFC11, {0x0000, 0x0010, 0x0021, 0x6000, 0x6002, 0x6003, 0x6004}), "TRV-ZBL configure");
+    // BASIC-ZB1GSP: current 0 unless the relay is known ON (z2m meta.state); signed power; protections.
+    const PreparedDefinition& basic = def_for("BASIC-ZB1GSP", "SONOFF");
+    const DispatchResult bm = dispatch(basic, 0xFC11, 1, Report().raw(0x7004, 0x23, {0xDC, 0x05, 0, 0})
+                                                            .raw(0x7006, 0x23, {0x18, 0xFC, 0xFF, 0xFF})
+                                                            .raw(0x7009, 0x23, {0xE8, 0x03, 0, 0}).span());
+    check(r_float(bm, "current") == 0 && approx(r_float(bm, "power"), -1.0f) && approx(r_float(bm, "energy_today"), 1.0f),
+          "BASIC-ZB1GSP meter values");
+    check(r_bool(dispatch(basic, 0xFC11, 1, Report().u8(0x700C, 0x20, 1).span()), "ac_current_max_overload_enable", true) &&
+          is_write(encode(basic, "ac_current_max_overload", real(10)), 0xFC11, 0x700D, 0x23, 10000) &&
+          is_write(encode(basic, "outlet_control_protect", flag(true)), 0xFC11, 0x7007, 0x20, 1),
+          "BASIC-ZB1GSP protections");
+    check(configure_is(basic, {{1, 0x0006}, {1, 0xFC11}, {1, 0x0702}},
+                       {{1, 0xFC11, 0x700A, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x700B, 0x23, 60, 3600, 50},
+                        {1, 0xFC11, 0x7009, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x701E, 0x23, 60, 3600, 50},
+                        {1, 0xFC11, 0x7006, 0x23, 10, 65000, 0}, {1, 0xFC11, 0x7004, 0x23, 10, 65000, 2}}) &&
+          has_read(basic, 0xFC11, {0x7004, 0x7005, 0x7006, 0x7003, 0x7007, 0x701E}), "BASIC-ZB1GSP configure");
+    const PreparedDefinition& s61 = def_for("S61SZBTPB", "SONOFF");
+    check(r_float(dispatch(s61, 0x0702, 1, Report().raw(0x0000, 0x25, {100, 0, 0, 0, 0, 0}).span()),
+                  "total_energy_consumption") == 100 &&
+          configure_is(s61, {{1, 0x0006}, {1, 0xFC11}, {1, 0x0702}},
+                       {{1, 0x0006, 0x0000, 0x10, 1, 1800, 0}, {1, 0xFC11, 0x700A, 0x23, 60, 3600, 50},
+                        {1, 0xFC11, 0x700B, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x7009, 0x23, 60, 3600, 50},
+                        {1, 0xFC11, 0x701E, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x7006, 0x23, 10, 65000, 0},
+                        {1, 0xFC11, 0x7004, 0x23, 10, 65000, 2}}), "S61SZBTPB metering / configure");
+    // MINI-ZB1GSP / MINI-ZB1GP: fault code TLV, detach event action, current without gating.
+    const PreparedDefinition& mini = def_for("MINI-ZB1GSP", "SONOFF");
+    const DispatchResult mf = dispatch(mini, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x05, 0x00, 0x02, 0x07}).span());
+    check(r_bool(mf, "device_overheated", true) && r_bool(mf, "metering_communication_error", false) &&
+          r_bool(mf, "overload_protection", true) &&
+          !r_has(dispatch(mini, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x05, 0x00, 0x04, 0x07}).span()),
+                 "overload_protection"), "MINI-ZB1GSP fault code");
+    check(r_str(dispatch(mini, 0xFC11, 1, Report().u8(0x0028, 0x20, 2).span()), "action", "double_click") &&
+          approx(r_float(dispatch(mini, 0xFC11, 1, Report().raw(0x7004, 0x23, {0xDC, 0x05, 0, 0}).span()), "current"), 1.5f) &&
+          r_bool(dispatch(mini, 0xFC11, 1, Report().u8(0x0014, 0x10, 1).span()), "delayed_power_on_state", true) &&
+          is_write(encode(mini, "detach_relay_outlet1", flag(true)), 0xFC11, 0x0019, 0x18, 1),
+          "MINI-ZB1GSP action / current / delayed power-on / detach");
+    check(configure_is(mini, {{1, 0x0006}, {1, 0xFC11}}, {}) && has_read(mini, 0xFC11, {0x0010}), "MINI-ZB1GSP configure");
+    const PreparedDefinition& minigp = def_for("MINI-ZB1GP", "SONOFF");
+    const DispatchResult gf = dispatch(minigp, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x07, 0x00, 0x02, 0x07}).span());
+    check(!r_has(gf, "device_overheated") && r_bool(gf, "metering_communication_error", true), "MINI-ZB1GP fault code");
+    // SNZB-09P.
+    const PreparedDefinition& siren = def_for("SNZB-09P", "SONOFF");
+    check(r_float(dispatch(siren, 0x0001, 1, Report().u8(0x0021, 0x20, 120).span()), "battery") == 60 &&
+          !r_has(dispatch(siren, 0x0001, 1, Report().u8(0x0021, 0x20, 255).span()), "battery") &&
+          r_str(dispatch(siren, 0xFC11, 1, Report().u8(0x0024, 0x30, 1).span()), "power_supply_mode", "external") &&
+          r_str(dispatch(siren, 0xFC11, 1, Report().u8(0x2023, 0x30, 5).span()), "alarm_sound_type", "siren_warning") &&
+          r_bool(dispatch(siren, 0xFC11, 1, Report().u8(0x2000, 0x20, 1).span()), "tamper", true),
+          "SNZB-09P decode");
+    check(is_write(encode(siren, "alarm_volume_level", str("max")), 0xFC11, 0x2024, 0x30, 3) &&
+          is_write(encode(siren, "alarm_duration", num(60)), 0xFC11, 0x2025, 0x21, 60) &&
+          configure_is(siren, {{1, 0xFC11}, {0, 0x0001}}, {{0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}) &&
+          has_read(siren, 0xFC11, {0x2000}, 0x1286), "SNZB-09P writes / configure");
+    // SNZB-06P24.
+    const PreparedDefinition& p24 = def_for("SNZB-06P24", "SONOFF");
+    const DispatchResult zr = dispatch(p24, 0xFC11, 1, Report().u16(0x2016, 0x19, 0x0006).span());
+    check(r_bool(zr, "enable_occupancy_zone_1", true) && r_bool(zr, "enable_occupancy_zone_2", true) &&
+          r_bool(zr, "enable_occupancy_zone_3", false) &&
+          is_write(encode(p24, "enable_occupancy_zone_3", flag(true)), 0xFC11, 0x2016, 0x19, 0x0008) &&
+          is_write(encode(p24, "enable_occupancy_zone_1", flag(true)), 0xFC11, 0x2016, 0x19, 0x0003),
+          "SNZB-06P24 zones");
+    check(r_float(dispatch(p24, 0xFC11, 1, Report().raw(0x2021, 0x28, {0xFE}).span()), "radar_sensitivity") == -2 &&
+          is_write(encode(p24, "pir_o_to_u_delay", num(30)), 0x0406, 0x0010, 0x21, 30) &&
+          is_write(encode(p24, "illuminance_calibration", real(-50)), 0xFC11, 0x2018, 0x29, 0xFFCE) &&
+          configure_is(p24, {{1, 0x0001}, {1, 0x0500}}, {}) && has_read(p24, 0x0406, {0x0010}) &&
+          has_read(p24, 0xFC11, {0x2016}), "SNZB-06P24 settings / configure");
+    // TP-WGZBA.
+    const PreparedDefinition& panel = def_for("TP-WGZBA", "SONOFF");
+    const DispatchResult rl = dispatch(panel, 0xFC11, 1, Report().u8(0x6028, 0x18, 0x02).span());
+    check(r_str(rl, "hydronic_underfloor_heating_relay_output", "normally_open_no") &&
+          r_str(rl, "boiler_dry_contact_output", "normally_closed_nc") &&
+          is_write(encode(panel, "boiler_dry_contact_output", str("normally_closed_nc")), 0xFC11, 0x6028, 0x18, 2),
+          "TP-WGZBA relay outputs");
+    const DispatchResult nf = dispatch(panel, 0xFC11, 1, Report().raw(0x6031, 0x29, {0x00, 0x81}).span());
+    const DispatchResult nt = dispatch(panel, 0xFC11, 1, Report().raw(0x6031, 0x29, {0xC4, 0x09}).span());
+    check(r_str(nf, "ntc_sensor_status", "not_connected") && !r_has(nf, "ntc_temperature") &&
+          r_str(nt, "ntc_sensor_status", "ok") && approx(r_float(nt, "ntc_temperature"), 25.0f), "TP-WGZBA NTC");
+    check(is_write(encode(panel, "bluetooth_pairing", str("start")), 0xFC11, 0x0029, 0x20, 1) &&
+          is_write(encode(panel, "frost_protection_temperature", real(7.5f)), 0xFC11, 0x6002, 0x29, 750) &&
+          r_str(dispatch(panel, 0xFC11, 1, Report().u8(0x6020, 0x20, 2).span()), "radar_sensitivity", "high") &&
+          configure_is(panel, {{1, 0x0201}}, {}) && has_read(panel, 0x0201, {0x0010}), "TP-WGZBA settings / configure");
+    // SWV-ZF2.
+    const PreparedDefinition& swv = def_for("SWV-ZF2", "SONOFF");
+    check(r_bool(dispatch(swv, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "state_2", true), "SWV-ZF2 state_2");
+    check(approx(r_float(dispatch(swv, 0x0404, 1, Report().u16(0x0000, 0x21, 25).span()), "flow"), 2.5f) &&
+          !r_has(dispatch(swv, 0x0404, 1, Report().u16(0x0000, 0x21, 0xFFFF).span()), "flow"), "SWV-ZF2 flow");
+    check(r_str(dispatch(swv, 0xFC11, 1, Report().u8(0x500C, 0x20, 0x0A).span()), "valve_abnormal_state",
+                "water_leakage,fail_safe_channel_1") &&
+          r_str(dispatch(swv, 0xFC11, 1, Report().u8(0x500C, 0x20, 0).span()), "valve_abnormal_state", "normal"),
+          "SWV-ZF2 decode");
+    check(r_float(dispatch(swv, 0xFC11, 2, Report().raw(0x5006, 0x23, {60, 0, 0, 0}).span()),
+                  "real_time_irrigation_duration_2") == 60 &&
+          r_float(dispatch(swv, 0xFC11, 1, Report().raw(0x5007, 0x23, {5, 0, 0, 0}).span()),
+                  "real_time_irrigation_volume") == 5 &&
+          is_write(encode(swv, "child_lock", str("LOCK")), 0xFC11, 0x0000, 0x10, 1) &&
+          configure_is(swv, {{1, 0x0006}, {2, 0x0006}, {0, 0x0020}, {0, 0x0404}, {0, 0x0001}},
+                       {{0, 0x0404, 0x0000, 0x21, 10, 3600, 1}, {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}) &&
+          has_read(swv, 0xFC11, {0x500C}), "SWV-ZF2 irrigation / configure");
+}
 }  // namespace
 
 int main() {
@@ -1665,6 +1829,7 @@ int main() {
     // W5-T2: 55 more.
     w5_t2_batch_a();
     w5_t2_batch_b();
+    w5_t2_batch_c();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

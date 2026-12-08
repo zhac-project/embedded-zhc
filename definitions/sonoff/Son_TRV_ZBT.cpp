@@ -20,7 +20,8 @@
 //   - the weekly schedule (scheduleGroup command 0x13, three groups, per-day text), bluetooth_pairing and the
 //     temperature control history (request / multi-packet response) — command protocols left for a follow-up;
 //   - identify, OTA.
-// z2m-source: sonoff.ts #TRV-ZBT
+// TRV-ZBL (z2m sonoff.ts #TRV-ZBL) shares these converters; see its block below kRep.
+// z2m-source: sonoff.ts #TRV-ZBT #TRV-ZBL
 #include <cstdio>
 #include <cstring>
 
@@ -190,6 +191,47 @@ constexpr Expose kExp[] = {
     {"motor_travel_calibration_status", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0,
      ExposeCategory::Diagnostic},
 };
+constexpr const char* kOrientationValues[] = { "standard", "flipped" };
+constexpr Expose kExpZbl[] = {
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, DEG, "Temperature setpoint", nullptr, 0,
+     ExposeCategory::State, 5, 30, 0},
+    {"local_temperature", ExposeType::Numeric, Access::State, DEG, "Current temperature measured on the device", nullptr, 0},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, DEG,
+     "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::Config, -10, 10, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the thermostat", N(kModes)},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, "The current running state", N(kRunning)},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
+     ExposeCategory::Diagnostic, 0, 100, 0},
+    {"fault_status", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
+    {"screen_orientation", ExposeType::Enum, Access::StateSet, nullptr, "Select the display orientation.",
+     N(kOrientationValues), ExposeCategory::Config},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"open_window", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"frost_protection_temperature", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0,
+     ExposeCategory::Config, 5, 15, 0},
+    {"temperature_sensor_select", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kSensorValues),
+     ExposeCategory::Config},
+    {"external_temperature_input", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0,
+     ExposeCategory::Config, 0, 100, 0},
+    DIAG("idle_steps", nullptr), DIAG("closing_steps", nullptr), DIAG("valve_opening_limit_voltage", "mV"),
+    DIAG("valve_closing_limit_voltage", "mV"), DIAG("valve_motor_running_voltage", "mV"),
+    {"heating_valve_position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config,
+     0, 100, 1},
+    {"idle_valve_position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config,
+     0, 100, 1},
+    {"temperature_accuracy", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0, ExposeCategory::Config,
+     -1, 0, 0},
+    {"smart_temperature_control", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0,
+     ExposeCategory::Config},
+    {"low_battery_valve_state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kLowBatteryValues),
+     ExposeCategory::Config},
+    {"heat_percentage_hour", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic,
+     0, 100, 1},
+    {"valve_travel_calibration", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kCalibrateValues),
+     ExposeCategory::Config},
+    {"motor_travel_calibration_status", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0,
+     ExposeCategory::Diagnostic},
+};
 #undef N
 #undef DEG
 #undef DIAG
@@ -210,6 +252,39 @@ constexpr std::uint8_t kReadCustomC[] = { 0x1C, 0x60, 0x33, 0x60, 0x37, 0x60 };
 constexpr ConfigStep kSteps[] = {
     READ(0x0201, kReadThermostat), READ(0xFC11, kReadCustomA), READ(0xFC11, kReadCustomB), READ(0xFC11, kReadCustomC) };
 #undef READ
+// ── TRV-ZBL: the same customSonoffTrvzbt cluster; screen_orientation (standard 0 / flipped 2) replaces
+// screen_direction, temperature_accuracy -1..-0.2. Configure (m.thermostat): bind hvacThermostat, report
+// localTemp {0, 1 h, 50}, occupiedHeatingSetpoint {0, 1 h, 10}, systemMode {10, 1 h, 0}; m.battery without
+// reporting; the custom attributes z2m lists read in batches.
+constexpr g::ZclWriteLookup kOrientation[] = { {"standard", 0}, {"flipped", 2} };
+constexpr g::ZclAttrRow kRowsZbl[] = { {0x0021, "screen_orientation", 1, kOrientation, 2} };
+constexpr g::ZclAttrMap kMapZbl{ kRowsZbl, 1 };
+constexpr FzConverter kFzOrientation = g::zcl_attr_fz("manuSpecificWoolley", &kMapZbl);
+constexpr g::ZclWriteSpec kOrientationSpec{"screen_orientation", 0x0021, 0x20, 0, kOrientation, 2};
+constexpr TzConverter kTzOrientation = g::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kOrientationSpec);
+// kFzCustom's screen_direction row stays: a 0 / 2 report also yields screen_direction, which TRV-ZBL does not expose.
+const FzConverter* const kFzZbl[] = {
+    &g::kFzThermostatZ2m, &g::kFzBattery, &kFzFaultStatus, &kFzCustom, &kFzCustomFlags, &kFzOrientation };
+const TzConverter* const kTzZbl[] = {
+    &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
+    &kTzOrientation, &kTzCustom[1], &kTzCustom[2], &kTzCustom[3], &kTzCustom[4], &kTzCustom[5], &kTzCustom[6],
+    &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCustom[11] };
+constexpr BindingSpec kBindZbl[] = { {0, 0x0201} };
+constexpr ReportingSpec kRepZbl[] = {
+    {0, 0x0201, 0x0000, 0x29, 0, 3600, 50, 0},
+    {0, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},
+    {0, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0},
+};
+#define A(x) std::uint8_t((x) & 0xFF), std::uint8_t((x) >> 8)
+constexpr std::uint8_t kReadZblA[] = { A(0x0000), A(0x0010), A(0x0021), A(0x6000), A(0x6002), A(0x6003), A(0x6004) };
+constexpr std::uint8_t kReadZblB[] = { A(0x6005), A(0x6006), A(0x6007), A(0x600B), A(0x600C), A(0x6011), A(0x6013) };
+constexpr std::uint8_t kReadZblC[] = { A(0x6014), A(0x6016), A(0x601C), A(0x601D), A(0x601E), A(0x6033), A(0x6037) };
+#undef A
+constexpr ConfigStep kStepsZbl[] = {
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZblA, sizeof(kReadZblA), 0, 0},
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZblB, sizeof(kReadZblB), 0, 0},
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZblC, sizeof(kReadZblC), 0, 0} };
+constexpr const char* kModelsZbl[] = { "TRV-ZBL" };
 constexpr const char* kModels[] = { "TRV-ZBT" };
 }  // namespace
 
@@ -226,6 +301,21 @@ extern const PreparedDefinition kDef_TRV_ZBT{
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+};
+
+extern const PreparedDefinition kDef_TRV_ZBL{
+    .zigbee_models=kModelsZbl, .zigbee_models_count=sizeof(kModelsZbl)/sizeof(kModelsZbl[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="TRV-ZBL", .vendor="SONOFF",
+    .meta=nullptr, .exposes=kExpZbl, .exposes_count=sizeof(kExpZbl)/sizeof(kExpZbl[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=kFzZbl, .from_zigbee_count=sizeof(kFzZbl)/sizeof(kFzZbl[0]),
+    .to_zigbee=kTzZbl, .to_zigbee_count=sizeof(kTzZbl)/sizeof(kTzZbl[0]),
+    .configure=nullptr, .on_event=nullptr,
+    .bindings=kBindZbl, .bindings_count=sizeof(kBindZbl)/sizeof(kBindZbl[0]),
+    .reports=kRepZbl, .reports_count=sizeof(kRepZbl)/sizeof(kRepZbl[0]),
+    .config_steps=kStepsZbl, .config_steps_count=sizeof(kStepsZbl)/sizeof(kStepsZbl[0]),
 };
 
 }  // namespace zhc::devices::sonoff

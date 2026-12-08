@@ -68,6 +68,15 @@ extern const PreparedDefinition kDef_CAM_Router;
 extern const PreparedDefinition kDef_Dongle_MP10;
 extern const PreparedDefinition kDef_TRV_ZBT;
 extern const PreparedDefinition kDef_SNZB_03PR2;
+extern const PreparedDefinition kDef_TRV_ZBL;
+extern const PreparedDefinition kDef_BASIC_ZB1GSP;
+extern const PreparedDefinition kDef_S61SZBTPB;
+extern const PreparedDefinition kDef_MINI_ZB1GSP;
+extern const PreparedDefinition kDef_MINI_ZB1GP;
+extern const PreparedDefinition kDef_SNZB_09P;
+extern const PreparedDefinition kDef_SNZB_06P24;
+extern const PreparedDefinition kDef_TP_WGZBA;
+extern const PreparedDefinition kDef_SWV_ZF2;
 
 const PreparedDefinition* const kSonoffRegistry[] = {
     &kDef_BASICZBR3,
@@ -132,6 +141,15 @@ const PreparedDefinition* const kSonoffRegistry[] = {
     &kDef_Dongle_MP10,
     &kDef_TRV_ZBT,
     &kDef_SNZB_03PR2,
+    &kDef_TRV_ZBL,
+    &kDef_BASIC_ZB1GSP,
+    &kDef_S61SZBTPB,
+    &kDef_MINI_ZB1GSP,
+    &kDef_MINI_ZB1GP,
+    &kDef_SNZB_09P,
+    &kDef_SNZB_06P24,
+    &kDef_TP_WGZBA,
+    &kDef_SWV_ZF2,
 };
 const std::size_t kSonoffRegistryCount = sizeof(kSonoffRegistry) / sizeof(kSonoffRegistry[0]);
 

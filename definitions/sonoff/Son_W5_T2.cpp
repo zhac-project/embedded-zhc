@@ -1,0 +1,693 @@
+// SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
+// SPDX-License-Identifier: Apache-2.0
+// Tier 2: SONOFF BASIC-ZB1GSP, S61SZBTPB, MINI-ZB1GSP, MINI-ZB1GP (power relays / meters), SNZB-09P (siren),
+// SNZB-06P24 (presence sensor), TP-WGZBA (thermostat panel) and SWV-ZF2 (two-zone water valve).
+// z2m's customClusterEwelink / customSonoffTpWgzba is 0xFC11 (the library's label manuSpecificWoolley).
+// z2m (sonoff.ts), the parts ported:
+//   Relays: m.onOff (state, power_on_behavior; MINI-ZB1GP has no relay); network_indicator (networkLed 0x0001);
+//   turbo_mode (radioPower 0x0012, MINI); delayed_power_on_state / _time (0x0014 / 0x0015 half seconds),
+//   external_trigger_mode (0x0016), detach_relay_outlet1 (0x0019, flat) and action (detachRelayActionEvent
+//   0x0028) on MINI-ZB1GSP; the MINI fault code (faultCode 0x0010 TLV type 7 length 2: bit 0 device_overheated
+//   (MINI-ZB1GSP only), bit 1 metering_communication_error, bit 2 overload_protection; "Alarm Active" -> true);
+//   meter values: power = signed int32 0x7006 / 1000, current 0x7004 / 1000 (BASIC / S61: 0 unless the relay is
+//   ON, z2m's fix for a device that keeps reporting), voltage 0x7005, energy_today / _month / _yesterday
+//   0x7009..0x700B, total_energy 0x701E, output energies 0x7018 / 0x7019 / 0x701F (all / 1000), frequency
+//   0x7029 / 100, today_runtime 0x701C and lifetime 0x701D / 3600 (h); S61 total_energy_consumption =
+//   seMetering currentSummDelivered as reported; protections (BASIC / S61): outlet_control_protect 0x7007,
+//   ac_current / ac_voltage / ac_power max overload enable (0x700C / 0x700E / 0x7010) and value (0x700D /
+//   0x700F / 0x7011, / 1000). Configure: the binds z2m makes on endpoint 1; BASIC / S61 report the energies
+//   {60, 1 h, 50}, power {10 s, MAX, 0} and current {10 s, MAX, 2}; S61 reports onOff {1, 1800, 0}; both read
+//   the meter values and settings; MINI reads faultCode.
+//   SNZB-09P: power_supply_mode 0x0024 (battery 0 / external 1), battery (percentage / 2, 255 dropped, only 100
+//   kept while on external power), alarm_sound_enable 0x2026, alarm_light_enable 0x2022, tamper (spilt
+//   0x2000), alarm_sound_type 0x2023, alarm_volume_level 0x2024, alarm_duration 0x2025 (1-900 s); configure binds
+//   the custom cluster, reads spilt (manufacturer 0x1286) and sets up m.battery's report.
+//   SNZB-06P24: illuminance, occupancy (no reporting), pir_o_to_u_delay (msOccupancySensing 0x0010, 15-65535 s),
+//   enable_occupancy_zone_1..7 (occupancyZoneEnable 0x2016 BITMAP16, zone 1 = bits 0+1, zone N = bit N; a write
+//   sends the whole bitmap from the zones' kept state), illuminance_calibration 0x2018 (int16 lx),
+//   radar_sensitivity 0x2021 (int8 -6..6); configure binds genPowerCfg + ssIasZone and reads the delay and zones.
+//   TP-WGZBA: fz.thermostat with off / auto / heat; child_lock 0x0000, open_window 0x6000,
+//   frost_protection_temperature 0x6002 (/ 100), radar_sensitivity 0x6020, radar_do_not_disturb 0x6021,
+//   active / standby / night brightness 0x6023 / 0x6024 / 0x6025 (0-8), night_mode 0x6026, relay outputs
+//   0x6028 (bit 0 underfloor, bit 1 boiler; a write sends both bits, the other from kept state), ntc_temperature
+//   / ntc_sensor_status 0x6031 (status codes 0x8000..0x8300, below -273.15 °C invalid), ntc_overheat_protection
+//   0x6034 and its temperature 0x6032 (/ 100), radar_detection 0x6035, bluetooth_pairing 0x0029 (start 1);
+//   configure binds hvacThermostat, reads localTemperatureCalibration and the custom attributes.
+//   SWV-ZF2: endpoints 1 / 2 (state_1 / state_2, no power-on behaviour), flow (msFlowMeasurement / 10, endpoint 1,
+//   0xFFFF dropped), battery, child_lock 0x0000, valve_abnormal_state (0x500C bits joined ","), real-time and
+//   hourly irrigation duration (per endpoint) / volume (0x5006 / 0x5007 / 0x501C / 0x501B); configure binds
+//   genOnOff on both endpoints, reads onOff and 0x500C, binds genPollCtrl, reports flow {10, 1 h, 1} and battery.
+// Deferred, with the reason:
+//   - inching_control_set, consumption / electricity records, clear_history, power_protector, local fast scenes,
+//     SNZB-06P24 spatial_learning, TP-WGZBA weekly schedule / temporary mode / hysteresis / do-not-disturb and
+//     night-mode periods / remote temperature source / open_window_detected / temperature history /
+//     factory_reset, SWV-ZF2 irrigation plans / schedule status / rain delay / seasonal adjustment / alarm
+//     settings / manual defaults / records: eWeLink protocol commands, multi-write changes or ARRAY / STRUCT
+//     attributes the library cannot build or parse;
+//   - SNZB-09P siren_on (z2m drives it through alarm_type state it keeps in the converter), the chime sound types
+//     and SWV-ZF2 water_flow_unit (firmware-gated), the battery read z2m sends from the power-supply decoder
+//     (hub reply path), BASIC-ZB1GSP's firmware-gated legacy onOff reporting and output-energy reads;
+//   - TP-WGZBA ntc_temperature null on a sensor fault (the library publishes no null: left out, status set);
+//   - SWV-ZF2's genTime read response (hub reply path), OTA.
+// z2m-source: sonoff.ts #BASIC-ZB1GSP #S61SZBTPB #MINI-ZB1GSP #MINI-ZB1GP #SNZB-09P #SNZB-06P24 #TP-WGZBA #SWV-ZF2
+#include <cstring>
+
+#include "definitions/_generic/_shared.hpp"
+#include "definitions/sonoff/ewelink.hpp"
+#include "zhc/runtime/attr_store.hpp"
+#include "zhc/runtime/dispatch.hpp"
+
+namespace zhc::devices::sonoff {
+namespace {
+namespace g = ::zhc::generic;
+namespace s = ::zhc::sonoff;
+constexpr const char* kEw = "manuSpecificWoolley";
+#define LK(t) t, sizeof(t) / sizeof(t[0])
+
+const Value* attr_of(const DecodedMessage& msg, const char* id) { return msg.payload.find(id); }
+bool put_bool(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, bool b) {
+    Value v{}; v.type = ValueType::Bool; v.b = b;
+    return out.put(key, v);
+}
+bool put_float(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, float f) {
+    Value v{}; v.type = ValueType::Float; v.f = f;
+    return out.put(key, v);
+}
+// A kept Bool comes back "1" / "0" (or ON / OFF); -1 unknown.
+int kept_bool(const RuntimeContext& ctx, const char* key) {
+    static constexpr const char* kLabels[] = { "1", "ON", "true", "0", "OFF", "false" };
+    const int i = ctx.state_index(key, kLabels, 6);
+    return i < 0 ? -1 : (i < 3 ? 1 : 0);
+}
+// writeAttributes, one attribute (fc 0x10: no default response, as the library's other writes).
+bool write_frame(std::uint16_t attr, std::uint8_t type, std::uint32_t v, std::size_t len, std::span<std::uint8_t> out,
+                 std::size_t& n) {
+    if (out.size() < 6 + len) return false;
+    out[0] = 0x10; out[1] = 0x00; out[2] = 0x02;
+    out[3] = static_cast<std::uint8_t>(attr); out[4] = static_cast<std::uint8_t>(attr >> 8); out[5] = type;
+    for (std::size_t i = 0; i < len; ++i) out[6 + i] = static_cast<std::uint8_t>(v >> (8 * i));
+    n = 6 + len;
+    return true;
+}
+bool truthy(const Value& v, bool& b) {
+    if (v.type == ValueType::Bool) { b = v.b; return true; }
+    if (v.type == ValueType::Uint) { b = v.u != 0; return true; }
+    if (v.type == ValueType::StringRef && v.str) {
+        if (!std::strcmp(v.str, "ON") || !std::strcmp(v.str, "true")) { b = true; return true; }
+        if (!std::strcmp(v.str, "OFF") || !std::strcmp(v.str, "false")) { b = false; return true; }
+    }
+    return false;
+}
+using FzFn = bool (*)(const DecodedMessage&, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&);
+using TzFn = bool (*)(std::string_view, const Value&, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                      std::span<std::uint8_t>, std::size_t&);
+constexpr FzConverter ew_fz(FzFn fn, const void* cfg = nullptr, const char* cluster = "manuSpecificWoolley") {
+    return FzConverter{ .family = FrameFamily::Zcl, .cluster = cluster,
+        .type_mask = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+        .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+        .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+        .fn = { .zcl_fn = fn }, .user_config = cfg };
+}
+constexpr TzConverter ew_tz(const char* key, TzFn fn) {
+    return TzConverter{ .key = key, .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11, .command_id = 0x02,
+                        .fn = fn, .user_config = nullptr };
+}
+
+// ── relays and meters ───────────────────────────────────────────────
+// power: signedInt32MilliToValue; current: / 1000, 0 unless the relay is ON (BASIC / S61, user_config set).
+bool fz_ew_power(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
+                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    if (const Value* v = attr_of(msg, "28678"); v && v->type == ValueType::Uint)   // 0x7006
+        any |= put_float(out, "power",
+                         static_cast<float>(static_cast<std::int32_t>(static_cast<std::uint32_t>(v->u))) / 1000.0f);
+    if (const Value* v = attr_of(msg, "28676"); v && v->type == ValueType::Uint)   // 0x7004
+        any |= put_float(out, "current",
+                         (self.user_config && kept_bool(ctx, "state") != 1) ? 0.0f : static_cast<float>(v->u) / 1000.0f);
+    return any;
+}
+constexpr bool kFlag = true;
+constexpr FzConverter kFzPowerOff0 = ew_fz(fz_ew_power, &kFlag);
+constexpr FzConverter kFzPower = ew_fz(fz_ew_power);
+
+// MINI fault code: TLV type 7, length 2, bits; user_config non-null = has a switch (device_overheated).
+bool fz_fault(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext&,
+              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr_of(msg, "16");   // 0x0010
+    if (!v || v->type != ValueType::Uint) return false;
+    const std::uint32_t tlv = static_cast<std::uint32_t>(v->u);
+    if (((tlv >> 24) & 0xFF) != 0x07 || ((tlv >> 16) & 0xFF) != 0x02) return false;
+    if (self.user_config) put_bool(out, "device_overheated", tlv & 0x1);
+    put_bool(out, "metering_communication_error", tlv & 0x2);
+    return put_bool(out, "overload_protection", tlv & 0x4);
+}
+constexpr FzConverter kFzFaultSwitch = ew_fz(fz_fault, &kFlag);
+constexpr FzConverter kFzFault = ew_fz(fz_fault);
+
+constexpr g::ZclWriteLookup kDetachActions[] = {
+    {"single_click", 1}, {"double_click", 2}, {"long_press", 3}, {"switch_on", 4}, {"switch_off", 5} };
+constexpr g::ZclAttrRow kMeterRows[] = {
+    {0x7005, "voltage", 1000}, {0x7009, "energy_today", 1000}, {0x700A, "energy_month", 1000},
+    {0x700B, "energy_yesterday", 1000}, {0x701E, "total_energy", 1000}, {0x7018, "output_energy_today", 1000},
+    {0x7019, "output_energy_month", 1000}, {0x701F, "total_output_energy", 1000}, {0x7029, "frequency", 100},
+    {0x701C, "today_runtime", 3600}, {0x701D, "lifetime", 3600},
+    {0x7007, "outlet_control_protect", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x700C, "ac_current_max_overload_enable", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x700D, "ac_current_max_overload", 1000},
+    {0x700E, "ac_voltage_max_overload_enable", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x700F, "ac_voltage_max_overload", 1000},
+    {0x7010, "ac_power_max_overload_enable", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x7011, "ac_power_max_overload", 1000},
+    {0x0014, "delayed_power_on_state", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x0015, "delayed_power_on_time", 2},
+    {0x0028, "action", 1, LK(kDetachActions)},
+};
+constexpr g::ZclAttrMap kMeterMap{ kMeterRows, sizeof(kMeterRows) / sizeof(kMeterRows[0]) };
+constexpr FzConverter kFzMeter = g::zcl_attr_fz(kEw, &kMeterMap);
+constexpr s::EwelinkCfg kEwNet{ s::kEwNetworkIndicator };
+constexpr s::EwelinkCfg kEwNetTurbo{ s::kEwNetworkIndicator | s::kEwTurboMode };
+constexpr s::EwelinkCfg kEwMiniGsp{ s::kEwNetworkIndicator | s::kEwTurboMode | s::kEwExternalTrigger | s::kEwDetachRelay };
+constexpr FzConverter kFzEwNet = s::ewelink_fz(&kEwNet);
+constexpr FzConverter kFzEwNetTurbo = s::ewelink_fz(&kEwNetTurbo);
+constexpr FzConverter kFzEwMiniGsp = s::ewelink_fz(&kEwMiniGsp);
+constexpr g::ZclAttrRow kSummRows[] = { {0x0000, "total_energy_consumption"} };
+constexpr g::ZclAttrMap kSummMap{ kSummRows, 1 };
+constexpr FzConverter kFzSumm = g::zcl_attr_fz("seMetering", &kSummMap);
+
+constexpr g::ZclWriteLookup kOnOff[] = { {"ON", 1}, {"OFF", 0}, {"true", 1}, {"false", 0} };
+constexpr g::ZclWriteSpec kProtSpecs[] = {
+    {"outlet_control_protect", 0x7007, 0x20, 0, LK(kOnOff)},
+    {"ac_current_max_overload_enable", 0x700C, 0x20, 0, LK(kOnOff)},
+    {"ac_current_max_overload", 0x700D, 0x23, 0, nullptr, 0, 0, 1000},
+    {"ac_voltage_max_overload_enable", 0x700E, 0x20, 0, LK(kOnOff)},
+    {"ac_voltage_max_overload", 0x700F, 0x23, 0, nullptr, 0, 0, 1000},
+    {"ac_power_max_overload_enable", 0x7010, 0x20, 0, LK(kOnOff)},
+    {"ac_power_max_overload", 0x7011, 0x23, 0, nullptr, 0, 0, 1000},
+    {"delayed_power_on_state", 0x0014, 0x10, 0, LK(kOnOff)},
+};
+#define W(i) g::zcl_write_tz(kEw, 0xFC11, &kProtSpecs[i])
+constexpr TzConverter kTzProt[] = { W(0), W(1), W(2), W(3), W(4), W(5), W(6), W(7) };
+#undef W
+
+const FzConverter* const kFzBasic[] = {
+    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter };
+const FzConverter* const kFzS61[] = {
+    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter, &kFzSumm };
+const FzConverter* const kFzMiniGsp[] = {
+    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzPower, &kFzMeter, &kFzFaultSwitch };
+const FzConverter* const kFzMiniGp[] = { &kFzEwNetTurbo, &kFzPower, &kFzMeter, &kFzFault };
+const TzConverter* const kTzProtected[] = {
+    &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &kTzProt[0], &kTzProt[1], &kTzProt[2],
+    &kTzProt[3], &kTzProt[4], &kTzProt[5], &kTzProt[6] };
+const TzConverter* const kTzMiniGsp[] = {
+    &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProt[7],
+    &s::kTzEwDelayedTime, &s::kTzEwTriggerMode, &s::kTzEwDetach1 };
+const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode };
+
+#define N(a) a, sizeof(a) / sizeof(a[0])
+#define RO(k, unit) {k, ExposeType::Numeric, Access::State, unit, nullptr, nullptr, 0}
+#define DIAG_BOOL(k) {k, ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic}
+#define CFG_BOOL(k) {k, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config}
+#define CFG_NUM(k, unit, lo, hi) {k, ExposeType::Numeric, Access::StateSet, unit, nullptr, nullptr, 0, \
+    ExposeCategory::Config, lo, hi, 0}
+#define RELAY {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0}, \
+    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(g::kPowerOnBehaviorValues), \
+     ExposeCategory::Config}
+#define PROTECT CFG_BOOL("outlet_control_protect"), CFG_BOOL("ac_current_max_overload_enable"), \
+    CFG_NUM("ac_current_max_overload", "A", 0, 32), CFG_BOOL("ac_voltage_max_overload_enable"), \
+    CFG_NUM("ac_voltage_max_overload", "V", 1, 300), CFG_BOOL("ac_power_max_overload_enable"), \
+    CFG_NUM("ac_power_max_overload", "W", 1, 8000)
+#define METER RO("power", "W"), RO("current", "A"), RO("voltage", "V")
+#define OUTPUT RO("output_energy_today", "kWh"), RO("output_energy_month", "kWh"), RO("total_output_energy", "kWh")
+constexpr const char* kDetachActionValues[] = { "single_click", "double_click", "long_press", "switch_on", "switch_off" };
+constexpr Expose kExpBasic[] = {
+    RELAY, CFG_BOOL("network_indicator"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
+    RO("energy_yesterday", "kWh"), RO("total_energy", "kWh"), OUTPUT, PROTECT };
+constexpr Expose kExpS61[] = {
+    RELAY, CFG_BOOL("network_indicator"), METER, RO("total_energy_consumption", "kWh"), RO("energy_today", "kWh"),
+    RO("energy_month", "kWh"), RO("energy_yesterday", "kWh"), PROTECT };
+constexpr Expose kExpMiniGsp[] = {
+    RELAY, CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), CFG_BOOL("delayed_power_on_state"),
+    CFG_NUM("delayed_power_on_time", "s", 0, 3600),
+    {"external_trigger_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(s::kEwTriggerModeValues),
+     ExposeCategory::Config},
+    CFG_BOOL("detach_relay_outlet1"),
+    METER, RO("frequency", "Hz"), RO("today_runtime", "h"), RO("lifetime", "h"), RO("energy_today", "kWh"),
+    RO("energy_month", "kWh"), RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("device_overheated"),
+    DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection"),
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
+     N(kDetachActionValues)} };
+constexpr Expose kExpMiniGp[] = {
+    CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
+    RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection") };
+#undef RELAY
+#undef PROTECT
+#undef METER
+#undef OUTPUT
+
+constexpr BindingSpec kBindMeterPlug[] = { {1, 0x0006}, {1, 0xFC11}, {1, 0x0702} };
+constexpr BindingSpec kBindMini[] = { {1, 0x0006}, {1, 0xFC11} };
+#define EW_REP(attr, min, max, ch) {1, 0xFC11, attr, 0x23, min, max, ch, 0}
+constexpr ReportingSpec kRepBasic[] = {
+    EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50),
+    EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2) };
+constexpr ReportingSpec kRepS61[] = {
+    {1, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
+    EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50),
+    EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2) };
+#undef EW_REP
+// BASIC (basicZB1GSPConfigureReadAttributes) / S61: the meter values and settings no report brings.
+constexpr std::uint8_t kReadMeter[] = { 0x04, 0x70, 0x05, 0x70, 0x06, 0x70, 0x03, 0x70, 0x07, 0x70, 0x1E, 0x70 };
+constexpr std::uint8_t kReadProtect[] = { 0x0C, 0x70, 0x0D, 0x70, 0x0E, 0x70, 0x0F, 0x70, 0x10, 0x70, 0x11, 0x70 };
+constexpr ConfigStep kStepsMeter[] = {
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadMeter, sizeof(kReadMeter), 0, 0},
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadProtect, sizeof(kReadProtect), 0, 0} };
+constexpr std::uint8_t kReadFault[] = { 0x10, 0x00 };
+constexpr ConfigStep kStepsMini[] = { {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadFault, sizeof(kReadFault), 0, 0} };
+
+// ── SNZB-09P ────────────────────────────────────────────────────────
+constexpr g::ZclWriteLookup kSupply[] = { {"battery", 0}, {"external", 1} };
+constexpr g::ZclWriteLookup kSound[] = {
+    {"siren_classic", 0x00}, {"siren_steady", 0x01}, {"siren_rising", 0x03}, {"siren_warning", 0x05},
+    {"siren_rapid", 0x06}, {"siren_emergency", 0x08}, {"tone_chirp", 0x02}, {"tone_hi_lo", 0x04},
+    {"tone_intermittent", 0x07}, {"tone_pulse", 0x09} };
+constexpr g::ZclWriteLookup kVolume[] = { {"low", 0x00}, {"medium", 0x01}, {"high", 0x02}, {"max", 0x03} };
+constexpr g::ZclAttrRow kSirenRows[] = {
+    {0x0024, "power_supply_mode", 1, LK(kSupply)},
+    {0x2026, "alarm_sound_enable", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x2022, "alarm_light_enable", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x2000, "tamper", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x2023, "alarm_sound_type", 1, LK(kSound)},
+    {0x2024, "alarm_volume_level", 1, LK(kVolume)},
+    {0x2025, "alarm_duration"},
+};
+constexpr g::ZclAttrMap kSirenMap{ kSirenRows, sizeof(kSirenRows) / sizeof(kSirenRows[0]) };
+constexpr FzConverter kFzSiren = g::zcl_attr_fz(kEw, &kSirenMap);
+// fzLocal.snzb_09p_battery: percentage / 2; 255 dropped; on external power only a 100 % report is kept.
+bool fz_siren_battery(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr_of(msg, "33");   // 0x0021
+    if (!v || v->type != ValueType::Uint || v->u >= 255) return false;
+    static constexpr const char* kModes[] = { "battery", "external" };
+    if (ctx.state_index("power_supply_mode", kModes, 2) == 1 && v->u != 200) return false;
+    return put_float(out, "battery", static_cast<float>(v->u) / 2.0f);
+}
+constexpr FzConverter kFzSirenBattery = ew_fz(fz_siren_battery, nullptr, "genPowerCfg");
+constexpr g::ZclWriteSpec kSirenSpecs[] = {
+    {"alarm_sound_enable", 0x2026, 0x10, 0, LK(kOnOff)},
+    {"alarm_light_enable", 0x2022, 0x10, 0, LK(kOnOff)},
+    {"alarm_sound_type", 0x2023, 0x30, 0, LK(kSound)},
+    {"alarm_volume_level", 0x2024, 0x30, 0, LK(kVolume)},
+    {"alarm_duration", 0x2025, 0x21, 0, nullptr, 0},
+};
+#define W(i) g::zcl_write_tz(kEw, 0xFC11, &kSirenSpecs[i])
+constexpr TzConverter kTzSiren[] = { W(0), W(1), W(2), W(3), W(4) };
+#undef W
+const FzConverter* const kFzSirenList[] = { &kFzSirenBattery, &kFzSiren };
+const TzConverter* const kTzSirenList[] = { &kTzSiren[0], &kTzSiren[1], &kTzSiren[2], &kTzSiren[3], &kTzSiren[4] };
+constexpr const char* kSupplyValues[] = { "battery", "external" };
+constexpr const char* kSoundValues[] = {
+    "siren_classic", "siren_steady", "siren_rising", "siren_warning", "siren_rapid", "siren_emergency", "tone_chirp",
+    "tone_hi_lo", "tone_intermittent", "tone_pulse" };
+constexpr const char* kVolumeValues[] = { "low", "medium", "high", "max" };
+constexpr Expose kExpSiren[] = {
+    {"power_supply_mode", ExposeType::Enum, Access::State, nullptr, "Current power source of the device.",
+     N(kSupplyValues), ExposeCategory::Diagnostic},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
+     ExposeCategory::Diagnostic, 0, 100, 0},
+    CFG_BOOL("alarm_sound_enable"), CFG_BOOL("alarm_light_enable"),
+    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm_sound_type", ExposeType::Enum, Access::StateSet, nullptr, "Select the alarm sound preset.",
+     N(kSoundValues), ExposeCategory::Config},
+    {"alarm_volume_level", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kVolumeValues),
+     ExposeCategory::Config},
+    CFG_NUM("alarm_duration", "s", 1, 900),
+};
+constexpr BindingSpec kBindSiren[] = { {1, 0xFC11}, {0, 0x0001} };
+constexpr ReportingSpec kRepSiren[] = { {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+constexpr std::uint8_t kReadSpilt[] = { 0x00, 0x20 };
+constexpr ConfigStep kStepsSiren[] = {
+    {ConfigStepOp::Read, 1, 0xFC11, 0, kStepFlagManuSpecific, kReadSpilt, sizeof(kReadSpilt), 0, 0x1286} };
+
+// ── SNZB-06P24 ──────────────────────────────────────────────────────
+constexpr const char* kZoneKeys[] = { "enable_occupancy_zone_1", "enable_occupancy_zone_2", "enable_occupancy_zone_3",
+    "enable_occupancy_zone_4", "enable_occupancy_zone_5", "enable_occupancy_zone_6", "enable_occupancy_zone_7" };
+constexpr std::size_t kZones = sizeof(kZoneKeys) / sizeof(kZoneKeys[0]);
+std::uint16_t zone_bits(std::size_t zone) { return zone == 0 ? 0x0003 : static_cast<std::uint16_t>(1u << (zone + 1)); }
+bool fz_zones(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr_of(msg, "8214");   // 0x2016
+    if (!v || v->type != ValueType::Uint || v->u == 0) return false;   // z2m: a zero bitmap publishes nothing
+    for (std::size_t z = 0; z < kZones; ++z) put_bool(out, kZoneKeys[z], (v->u & zone_bits(z)) != 0);
+    return true;
+}
+bool tz_zone(std::string_view key, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+             std::span<std::uint8_t> out, std::size_t& n) {
+    bool on;
+    if (!truthy(v, on)) return false;
+    std::uint16_t bitmap = 0;
+    for (std::size_t z = 0; z < kZones; ++z) {
+        if (key == kZoneKeys[z]) { if (on) bitmap |= zone_bits(z); }
+        else if (kept_bool(ctx, kZoneKeys[z]) == 1) bitmap |= zone_bits(z);
+    }
+    return write_frame(0x2016, 0x19, bitmap, 2, out, n);
+}
+constexpr FzConverter kFzZones = ew_fz(fz_zones);
+constexpr TzConverter kTzZones[] = {
+    ew_tz(kZoneKeys[0], tz_zone), ew_tz(kZoneKeys[1], tz_zone), ew_tz(kZoneKeys[2], tz_zone),
+    ew_tz(kZoneKeys[3], tz_zone), ew_tz(kZoneKeys[4], tz_zone), ew_tz(kZoneKeys[5], tz_zone),
+    ew_tz(kZoneKeys[6], tz_zone) };
+constexpr g::ZclAttrRow kPresenceRows[] = { {0x2018, "illuminance_calibration"}, {0x2021, "radar_sensitivity"} };
+constexpr g::ZclAttrMap kPresenceMap{ kPresenceRows, 2 };
+constexpr FzConverter kFzPresence = g::zcl_attr_fz(kEw, &kPresenceMap);
+constexpr g::ZclAttrRow kDelayRows[] = { {0x0010, "pir_o_to_u_delay"} };
+constexpr g::ZclAttrMap kDelayMap{ kDelayRows, 1 };
+constexpr FzConverter kFzDelay = g::zcl_attr_fz("msOccupancySensing", &kDelayMap);
+constexpr g::ZclWriteSpec kPresenceSpecs[] = {
+    {"illuminance_calibration", 0x2018, 0x29, 0, nullptr, 0},
+    {"radar_sensitivity", 0x2021, 0x28, 0, nullptr, 0},
+    {"pir_o_to_u_delay", 0x0010, 0x21, 0, nullptr, 0},
+};
+constexpr TzConverter kTzPresence[] = {
+    g::zcl_write_tz(kEw, 0xFC11, &kPresenceSpecs[0]), g::zcl_write_tz(kEw, 0xFC11, &kPresenceSpecs[1]),
+    g::zcl_write_tz("msOccupancySensing", 0x0406, &kPresenceSpecs[2]) };
+const FzConverter* const kFzPresenceList[] = { &g::kFzIlluminance, &g::kFzOccupancy, &kFzDelay, &kFzZones, &kFzPresence };
+const TzConverter* const kTzPresenceList[] = {
+    &kTzPresence[2], &kTzZones[0], &kTzZones[1], &kTzZones[2], &kTzZones[3], &kTzZones[4], &kTzZones[5], &kTzZones[6],
+    &kTzPresence[0], &kTzPresence[1] };
+constexpr Expose kExpPresence[] = {
+    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance", nullptr, 0},
+    {"occupancy", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected occupancy",
+     nullptr, 0},
+    CFG_NUM("pir_o_to_u_delay", "s", 15, 65535),
+    CFG_BOOL("enable_occupancy_zone_1"), CFG_BOOL("enable_occupancy_zone_2"), CFG_BOOL("enable_occupancy_zone_3"),
+    CFG_BOOL("enable_occupancy_zone_4"), CFG_BOOL("enable_occupancy_zone_5"), CFG_BOOL("enable_occupancy_zone_6"),
+    CFG_BOOL("enable_occupancy_zone_7"),
+    CFG_NUM("illuminance_calibration", "lx", -1000, 1000),
+    {"radar_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config,
+     -6, 6, 1},
+};
+constexpr BindingSpec kBindPresence[] = { {1, 0x0001}, {1, 0x0500} };
+constexpr std::uint8_t kReadDelay[] = { 0x10, 0x00 };
+constexpr std::uint8_t kReadZones[] = { 0x16, 0x20 };
+constexpr ConfigStep kStepsPresence[] = {
+    {ConfigStepOp::Read, 1, 0x0406, 0, 0, kReadDelay, sizeof(kReadDelay), 0, 0},
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZones, sizeof(kReadZones), 0, 0} };
+
+// ── TP-WGZBA ────────────────────────────────────────────────────────
+constexpr g::ZclWriteLookup kLock[] = { {"LOCK", 1}, {"UNLOCK", 0}, {"true", 1}, {"false", 0} };
+constexpr g::ZclWriteLookup kEnable[] = { {"enable", 1}, {"disable", 0}, {"true", 1}, {"false", 0} };
+constexpr g::ZclWriteLookup kStart[] = { {"start", 1}, {"stop", 0}, {"true", 1}, {"false", 0} };
+constexpr g::ZclWriteLookup kRadarLevels[] = { {"low", 0}, {"medium", 1}, {"high", 2} };
+constexpr g::ZclAttrRow kPanelRows[] = {
+    {0x0000, "child_lock", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x0029, "bluetooth_pairing", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x6000, "open_window", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x6002, "frost_protection_temperature", 100},
+    {0x6020, "radar_sensitivity", 1, LK(kRadarLevels)},
+    {0x6021, "radar_do_not_disturb", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x6023, "active_brightness"}, {0x6024, "standby_brightness"}, {0x6025, "night_brightness"},
+    {0x6026, "night_mode", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x6032, "ntc_overheat_protection_temperature", 100},
+    {0x6034, "ntc_overheat_protection", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x6035, "radar_detection", 1, nullptr, 0, g::kZclAttrFlagBool},
+};
+constexpr g::ZclAttrMap kPanelMap{ kPanelRows, sizeof(kPanelRows) / sizeof(kPanelRows[0]) };
+constexpr FzConverter kFzPanel = g::zcl_attr_fz(kEw, &kPanelMap);
+constexpr const char* kRelayValues[] = { "normally_open_no", "normally_closed_nc" };
+constexpr const char* kUnderfloor = "hydronic_underfloor_heating_relay_output";
+constexpr const char* kBoiler = "boiler_dry_contact_output";
+constexpr const char* kNtcStatus[] = { "ok", "invalid_unknown", "not_connected", "short_circuit", "adc_invalid" };
+// relayOutputType bits and currentNtcTemperature (0x8000 / 0x8100 / 0x8200 / 0x8300 status codes; below
+// -273.15 °C invalid_unknown; else / 100).
+bool fz_panel_special(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    if (const Value* v = attr_of(msg, "24616"); v && v->type == ValueType::Uint) {   // 0x6028
+        Value a{}; a.type = ValueType::StringRef; a.str = kRelayValues[v->u & 1];
+        Value b{}; b.type = ValueType::StringRef; b.str = kRelayValues[(v->u >> 1) & 1];
+        any |= out.put(kUnderfloor, a);
+        any |= out.put(kBoiler, b);
+    }
+    const Value* t = attr_of(msg, "24625");   // 0x6031
+    if (t && (t->type == ValueType::Int || t->type == ValueType::Uint)) {
+        const std::uint16_t raw = static_cast<std::uint16_t>(t->type == ValueType::Int ? t->i : t->u);
+        const std::int16_t sv = static_cast<std::int16_t>(raw);
+        const char* status = kNtcStatus[0];
+        if (raw == 0x8000 || raw == 0x8100 || raw == 0x8200 || raw == 0x8300) status = kNtcStatus[1 + ((raw >> 8) & 3)];
+        else if (sv < -27315) status = kNtcStatus[1];
+        else any |= put_float(out, "ntc_temperature", sv / 100.0f);
+        Value st{}; st.type = ValueType::StringRef; st.str = status;
+        any |= out.put("ntc_sensor_status", st);
+    }
+    return any;
+}
+constexpr FzConverter kFzPanelSpecial = ew_fz(fz_panel_special);
+bool tz_relay(std::string_view key, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+              std::span<std::uint8_t> out, std::size_t& n) {
+    if (v.type != ValueType::StringRef || !v.str) return false;
+    int sel = -1;
+    for (int i = 0; i < 2; ++i) if (!std::strcmp(v.str, kRelayValues[i])) sel = i;
+    if (sel < 0) return false;
+    const bool underfloor = key == kUnderfloor;
+    const int other = ctx.state_index(underfloor ? kBoiler : kUnderfloor, kRelayValues, 2);
+    const unsigned o = other < 0 ? 0u : static_cast<unsigned>(other);
+    const unsigned bits = underfloor ? (unsigned(sel) | (o << 1)) : (o | (unsigned(sel) << 1));
+    return write_frame(0x6028, 0x18, bits, 1, out, n);
+}
+constexpr g::ZclWriteSpec kPanelSpecs[] = {
+    {"child_lock", 0x0000, 0x10, 0, LK(kLock)},
+    {"bluetooth_pairing", 0x0029, 0x20, 0, LK(kStart)},
+    {"open_window", 0x6000, 0x10, 0, LK(kOnOff)},
+    {"frost_protection_temperature", 0x6002, 0x29, 0, nullptr, 0, 0, 100},
+    {"radar_sensitivity", 0x6020, 0x20, 0, LK(kRadarLevels)},
+    {"radar_do_not_disturb", 0x6021, 0x10, 0, LK(kEnable)},
+    {"active_brightness", 0x6023, 0x20, 0, nullptr, 0},
+    {"standby_brightness", 0x6024, 0x20, 0, nullptr, 0},
+    {"night_brightness", 0x6025, 0x20, 0, nullptr, 0},
+    {"night_mode", 0x6026, 0x10, 0, LK(kEnable)},
+    {"ntc_overheat_protection_temperature", 0x6032, 0x29, 0, nullptr, 0, 0, 100},
+    {"ntc_overheat_protection", 0x6034, 0x10, 0, LK(kOnOff)},
+    {"radar_detection", 0x6035, 0x10, 0, LK(kEnable)},
+};
+#define W(i) g::zcl_write_tz(kEw, 0xFC11, &kPanelSpecs[i])
+constexpr TzConverter kTzPanel[] = { W(0), W(1), W(2), W(3), W(4), W(5), W(6), W(7), W(8), W(9), W(10), W(11), W(12),
+    ew_tz("hydronic_underfloor_heating_relay_output", tz_relay), ew_tz("boiler_dry_contact_output", tz_relay) };
+#undef W
+const FzConverter* const kFzPanelList[] = { &g::kFzThermostatZ2m, &kFzPanel, &kFzPanelSpecial };
+const TzConverter* const kTzPanelList[] = {
+    &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
+    &kTzPanel[0], &kTzPanel[1], &kTzPanel[2], &kTzPanel[3], &kTzPanel[4], &kTzPanel[5], &kTzPanel[6], &kTzPanel[7],
+    &kTzPanel[8], &kTzPanel[9], &kTzPanel[10], &kTzPanel[11], &kTzPanel[12], &kTzPanel[13], &kTzPanel[14] };
+constexpr const char* kPanelModes[] = { "off", "auto", "heat" };
+constexpr const char* kPanelRunning[] = { "idle", "heat" };
+constexpr const char* kRadarLevelValues[] = { "low", "medium", "high" };
+#define DEG "\xC2\xB0""C"
+#define BRIGHT(k) CFG_NUM(k, nullptr, 0, 8)
+constexpr Expose kExpPanel[] = {
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, DEG, "Temperature setpoint", nullptr, 0,
+     ExposeCategory::State, 5, 30, 0},
+    {"local_temperature", ExposeType::Numeric, Access::State, DEG, "Current temperature measured on the device",
+     nullptr, 0},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, DEG,
+     "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::Config, -10, 10, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the thermostat", N(kPanelModes)},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, "The current running state", N(kPanelRunning)},
+    CFG_BOOL("child_lock"), CFG_BOOL("open_window"), CFG_NUM("frost_protection_temperature", DEG, 5, 15),
+    {kUnderfloor, ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kRelayValues), ExposeCategory::Config},
+    {kBoiler, ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kRelayValues), ExposeCategory::Config},
+    {"ntc_temperature", ExposeType::Numeric, Access::State, DEG, "Current external NTC temperature", nullptr, 0},
+    {"ntc_sensor_status", ExposeType::Enum, Access::State, nullptr, "Status of the external NTC sensor.",
+     N(kNtcStatus), ExposeCategory::Diagnostic},
+    CFG_BOOL("ntc_overheat_protection"), CFG_NUM("ntc_overheat_protection_temperature", DEG, 20, 50),
+    CFG_BOOL("radar_detection"),
+    {"radar_sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kRadarLevelValues),
+     ExposeCategory::Config},
+    CFG_BOOL("radar_do_not_disturb"), BRIGHT("standby_brightness"), BRIGHT("active_brightness"), CFG_BOOL("night_mode"),
+    BRIGHT("night_brightness"), CFG_BOOL("bluetooth_pairing"),
+};
+#undef BRIGHT
+#undef DEG
+constexpr BindingSpec kBindPanel[] = { {1, 0x0201} };
+constexpr std::uint8_t kReadCalibration[] = { 0x10, 0x00 };
+#define A(x) std::uint8_t((x) & 0xFF), std::uint8_t((x) >> 8)
+constexpr std::uint8_t kReadPanel1[] = { A(0x0000), A(0x0029), A(0x6000), A(0x6002), A(0x6014), A(0x6015), A(0x6016),
+                                         A(0x601D) };
+constexpr std::uint8_t kReadPanel2[] = { A(0x601F), A(0x6020), A(0x6021), A(0x6022), A(0x6023), A(0x6024), A(0x6025),
+                                         A(0x6026) };
+constexpr std::uint8_t kReadPanel3[] = { A(0x6027), A(0x6028), A(0x601E), A(0x6031), A(0x6032), A(0x6034), A(0x6035) };
+#undef A
+constexpr ConfigStep kStepsPanel[] = {
+    {ConfigStepOp::Read, 1, 0x0201, 0, 0, kReadCalibration, sizeof(kReadCalibration), 0, 0},
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel1, sizeof(kReadPanel1), 0, 0},
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel2, sizeof(kReadPanel2), 0, 0},
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadPanel3, sizeof(kReadPanel3), 0, 0} };
+
+// ── SWV-ZF2 ─────────────────────────────────────────────────────────
+// flow: msFlowMeasurement measuredValue / 10, endpoint 1 only, 0xFFFF (unknown) dropped.
+bool fz_flow(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr_of(msg, "0");
+    if (msg.src_endpoint != 1 || !v || v->type != ValueType::Uint || v->u >= 0xFFFF) return false;
+    return put_float(out, "flow", static_cast<float>(v->u) / 10.0f);
+}
+constexpr FzConverter kFzFlow = ew_fz(fz_flow, nullptr, "msFlowMeasurement");
+// valveAbnormalState bits: 0 water_shortage_channel_1, 1 water_leakage, 3 fail_safe_channel_1,
+// 4 water_shortage_channel_2, 5 fail_safe_channel_2; joined "," in that order, 0 = normal.
+struct AbnormalBit { std::uint8_t bit; const char* name; };
+constexpr AbnormalBit kAbnormal[] = {
+    {0x01, "water_shortage_channel_1"}, {0x02, "water_leakage"}, {0x08, "fail_safe_channel_1"},
+    {0x10, "water_shortage_channel_2"}, {0x20, "fail_safe_channel_2"} };
+bool fz_valve(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr_of(msg, "20492");   // 0x500C
+    if (!v || v->type != ValueType::Uint) return false;
+    char buf[112] = "normal";
+    std::size_t len = v->u == 0 ? 6 : 0;
+    for (const auto& a : kAbnormal) {
+        if (!(v->u & a.bit)) continue;
+        const std::size_t l = std::strlen(a.name);
+        if (len) buf[len++] = ',';
+        std::memcpy(buf + len, a.name, l);
+        len += l;
+    }
+    if (!len) return false;   // only unknown bits
+    const char* str = ctx.alloc_str(buf, len);
+    if (!str) return false;
+    Value o{}; o.type = ValueType::StringRef; o.str = str;
+    return out.put("valve_abnormal_state", o);
+}
+constexpr FzConverter kFzValve = ew_fz(fz_valve);
+constexpr g::ZclAttrRow kValveRows[] = {
+    {0x0000, "child_lock", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0x5006, "real_time_irrigation_duration"}, {0x5007, "real_time_irrigation_volume"},
+    {0x501C, "hour_irrigation_duration"}, {0x501B, "hour_irrigation_volume"} };
+constexpr g::ZclAttrMap kValveMap{ kValveRows, sizeof(kValveRows) / sizeof(kValveRows[0]) };
+constexpr FzConverter kFzValveAttrs = g::zcl_attr_fz(kEw, &kValveMap);
+constexpr g::ZclWriteSpec kValveLockSpec{"child_lock", 0x0000, 0x10, 0, LK(kLock)};
+constexpr TzConverter kTzValveLock = g::zcl_write_tz(kEw, 0xFC11, &kValveLockSpec);
+const FzConverter* const kFzValveList[] = { &g::kFzOnOff, &kFzFlow, &g::kFzBattery, &kFzValve, &kFzValveAttrs };
+const TzConverter* const kTzValveList[] = { &g::kTzOnOff, &kTzValveLock };
+constexpr const char* kAbnormalValues[] = {
+    "normal",
+    "water_shortage_channel_1",
+    "water_leakage",
+    "water_shortage_channel_1,water_leakage",
+    "fail_safe_channel_1",
+    "water_shortage_channel_1,fail_safe_channel_1",
+    "water_leakage,fail_safe_channel_1",
+    "water_shortage_channel_1,water_leakage,fail_safe_channel_1",
+    "water_shortage_channel_2",
+    "water_shortage_channel_1,water_shortage_channel_2",
+    "water_leakage,water_shortage_channel_2",
+    "water_shortage_channel_1,water_leakage,water_shortage_channel_2",
+    "fail_safe_channel_1,water_shortage_channel_2",
+    "water_shortage_channel_1,fail_safe_channel_1,water_shortage_channel_2",
+    "water_leakage,fail_safe_channel_1,water_shortage_channel_2",
+    "water_shortage_channel_1,water_leakage,fail_safe_channel_1,water_shortage_channel_2",
+    "fail_safe_channel_2",
+    "water_shortage_channel_1,fail_safe_channel_2",
+    "water_leakage,fail_safe_channel_2",
+    "water_shortage_channel_1,water_leakage,fail_safe_channel_2",
+    "fail_safe_channel_1,fail_safe_channel_2",
+    "water_shortage_channel_1,fail_safe_channel_1,fail_safe_channel_2",
+    "water_leakage,fail_safe_channel_1,fail_safe_channel_2",
+    "water_shortage_channel_1,water_leakage,fail_safe_channel_1,fail_safe_channel_2",
+    "water_shortage_channel_2,fail_safe_channel_2",
+    "water_shortage_channel_1,water_shortage_channel_2,fail_safe_channel_2",
+    "water_leakage,water_shortage_channel_2,fail_safe_channel_2",
+    "water_shortage_channel_1,water_leakage,water_shortage_channel_2,fail_safe_channel_2",
+    "fail_safe_channel_1,water_shortage_channel_2,fail_safe_channel_2",
+    "water_shortage_channel_1,fail_safe_channel_1,water_shortage_channel_2,fail_safe_channel_2",
+    "water_leakage,fail_safe_channel_1,water_shortage_channel_2,fail_safe_channel_2",
+    "water_shortage_channel_1,water_leakage,fail_safe_channel_1,water_shortage_channel_2,fail_safe_channel_2",
+};
+constexpr Expose kExpValve[] = {
+    {"flow", ExposeType::Numeric, Access::State, "m\xC2\xB3/h", "Current water flow", nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
+     ExposeCategory::Diagnostic, 0, 100, 0},
+    {"state_1", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
+    {"state_2", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
+    CFG_BOOL("child_lock"),
+    {"valve_abnormal_state", ExposeType::Enum, Access::State, nullptr, nullptr, N(kAbnormalValues)},
+    RO("real_time_irrigation_duration_1", "s"), RO("real_time_irrigation_duration_2", "s"),
+    RO("real_time_irrigation_volume", "L"), RO("hour_irrigation_duration_1", "s"),
+    RO("hour_irrigation_duration_2", "s"), RO("hour_irrigation_volume", "L"),
+};
+constexpr EndpointLabel kEpValve[] = { {"1", 1}, {"2", 2} };
+constexpr const char* kSkipValve[] = {
+    "flow", "battery", "voltage", "battery_low", "child_lock", "valve_abnormal_state", "real_time_irrigation_volume",
+    "hour_irrigation_volume" };
+constexpr BindingSpec kBindValve[] = { {1, 0x0006}, {2, 0x0006}, {0, 0x0020}, {0, 0x0404}, {0, 0x0001} };
+constexpr ReportingSpec kRepValve[] = {
+    {0, 0x0404, 0x0000, 0x21, 10, 3600, 1, 0}, {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+constexpr std::uint8_t kReadOnOff[] = { 0x00, 0x00 };
+constexpr std::uint8_t kReadAbnormal[] = { 0x0C, 0x50 };
+constexpr ConfigStep kStepsValve[] = {
+    {ConfigStepOp::Read, 1, 0x0006, 0, 0, kReadOnOff, sizeof(kReadOnOff), 0, 0},
+    {ConfigStepOp::Read, 2, 0x0006, 0, 0, kReadOnOff, sizeof(kReadOnOff), 0, 0},
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadAbnormal, sizeof(kReadAbnormal), 0, 0} };
+#undef LK
+#undef CFG_BOOL
+#undef CFG_NUM
+#undef DIAG_BOOL
+#undef RO
+#undef N
+
+constexpr const char* kMBasic[] = { "BASIC-ZB1GSP" };
+constexpr const char* kMS61[] = { "S61SZBTPB" };
+constexpr const char* kMMiniGsp[] = { "MINI-ZB1GSP" };
+constexpr const char* kMMiniGp[] = { "MINI-ZB1GP" };
+constexpr const char* kMSiren[] = { "SNZB-09P" };
+constexpr const char* kMPresence[] = { "SNZB-06P24" };
+constexpr const char* kMPanel[] = { "TP-WGZBA" };
+constexpr const char* kMValve[] = { "SWV-ZF2" };
+// One outlet: ewelink.cpp sizes detach_relay_outletN by the endpoint map; every key stays bare.
+constexpr EndpointLabel kEpMini[] = { {"l1", 1} };
+constexpr const char* kSkipMini[] = {
+    "state", "power_on_behavior", "network_indicator", "turbo_mode", "delayed_power_on_state", "delayed_power_on_time",
+    "external_trigger_mode", "detach_relay_outlet1", "power", "current", "voltage", "frequency", "today_runtime",
+    "lifetime", "energy_today", "energy_month", "total_energy", "output_energy_today", "output_energy_month",
+    "total_output_energy", "device_overheated", "metering_communication_error", "overload_protection", "action" };
+}  // namespace
+
+#define CNT(a) sizeof(a) / sizeof(a[0])
+#define SON_DEF(var, models, mdl, exp, fz, tz)                                                              \
+    extern const PreparedDefinition var{                                                                    \
+        .zigbee_models = models, .zigbee_models_count = CNT(models), .manufacturer_name_prefix = nullptr,   \
+        .manufacturer_names = nullptr, .manufacturer_names_count = 0, .model = mdl, .vendor = "SONOFF",     \
+        .meta = nullptr, .exposes = exp, .exposes_count = CNT(exp), .white_labels = nullptr,                \
+        .white_labels_count = 0, .from_zigbee = fz, .from_zigbee_count = CNT(fz), .to_zigbee = tz,          \
+        .to_zigbee_count = CNT(tz), .configure = nullptr, .on_event = nullptr,
+SON_DEF(kDef_BASIC_ZB1GSP, kMBasic, "BASIC-ZB1GSP", kExpBasic, kFzBasic, kTzProtected)
+    .bindings = kBindMeterPlug, .bindings_count = CNT(kBindMeterPlug), .reports = kRepBasic,
+    .reports_count = CNT(kRepBasic), .config_steps = kStepsMeter, .config_steps_count = CNT(kStepsMeter), };
+SON_DEF(kDef_S61SZBTPB, kMS61, "S61SZBTPB", kExpS61, kFzS61, kTzProtected)
+    .bindings = kBindMeterPlug, .bindings_count = CNT(kBindMeterPlug), .reports = kRepS61,
+    .reports_count = CNT(kRepS61), .config_steps = kStepsMeter, .config_steps_count = CNT(kStepsMeter), };
+SON_DEF(kDef_MINI_ZB1GSP, kMMiniGsp, "MINI-ZB1GSP", kExpMiniGsp, kFzMiniGsp, kTzMiniGsp)
+    .bindings = kBindMini, .bindings_count = CNT(kBindMini), .config_steps = kStepsMini,
+    .config_steps_count = CNT(kStepsMini), .endpoint_map = kEpMini, .endpoint_map_count = CNT(kEpMini),
+    .endpoint_skip_keys = kSkipMini, .endpoint_skip_keys_count = CNT(kSkipMini), };
+SON_DEF(kDef_MINI_ZB1GP, kMMiniGp, "MINI-ZB1GP", kExpMiniGp, kFzMiniGp, kTzMiniGp)
+    .bindings = kBindMini, .bindings_count = CNT(kBindMini), .config_steps = kStepsMini,
+    .config_steps_count = CNT(kStepsMini), };
+SON_DEF(kDef_SNZB_09P, kMSiren, "SNZB-09P", kExpSiren, kFzSirenList, kTzSirenList)
+    .bindings = kBindSiren, .bindings_count = CNT(kBindSiren), .reports = kRepSiren, .reports_count = CNT(kRepSiren),
+    .config_steps = kStepsSiren, .config_steps_count = CNT(kStepsSiren), };
+SON_DEF(kDef_SNZB_06P24, kMPresence, "SNZB-06P24", kExpPresence, kFzPresenceList, kTzPresenceList)
+    .bindings = kBindPresence, .bindings_count = CNT(kBindPresence), .config_steps = kStepsPresence,
+    .config_steps_count = CNT(kStepsPresence), };
+SON_DEF(kDef_TP_WGZBA, kMPanel, "TP-WGZBA", kExpPanel, kFzPanelList, kTzPanelList)
+    .bindings = kBindPanel, .bindings_count = CNT(kBindPanel), .config_steps = kStepsPanel,
+    .config_steps_count = CNT(kStepsPanel), };
+SON_DEF(kDef_SWV_ZF2, kMValve, "SWV-ZF2", kExpValve, kFzValveList, kTzValveList)
+    .bindings = kBindValve, .bindings_count = CNT(kBindValve), .reports = kRepValve, .reports_count = CNT(kRepValve),
+    .config_steps = kStepsValve, .config_steps_count = CNT(kStepsValve), .endpoint_map = kEpValve,
+    .endpoint_map_count = CNT(kEpValve), .endpoint_skip_keys = kSkipValve,
+    .endpoint_skip_keys_count = CNT(kSkipValve), };
+#undef SON_DEF
+#undef CNT
+
+}  // namespace zhc::devices::sonoff

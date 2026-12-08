@@ -62,6 +62,7 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
         case 0x0401: return "msIlluminanceLevelSensing";
         case 0x0402: return "msTemperatureMeasurement";
         case 0x0403: return "msPressureMeasurement";
+        case 0x0404: return "msFlowMeasurement";
         case 0x0405: return "msRelativeHumidity";
         case 0x0406: return "msOccupancySensing";
         case 0x0408: return "msSoilMoisture";
