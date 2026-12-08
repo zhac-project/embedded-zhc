@@ -444,6 +444,10 @@ void registry_probe() {
         for (std::size_t i = 0; i < d->bindings_count; ++i)
             if (d->bindings[i].cluster_id == 0x0102 && std::find(eps.begin(), eps.end(), d->bindings[i].endpoint) == eps.end())
                 eps.push_back(d->bindings[i].endpoint);
+        // No cover bind (e.g. Sber SBDV-00199 / 00200: z2m binds endpoint 3 only in cover mode): the `cover` label.
+        for (std::size_t i = 0; eps.empty() && i < d->endpoint_map_count; ++i)
+            if (d->endpoint_map[i].label && std::strcmp(d->endpoint_map[i].label, "cover") == 0)
+                eps.push_back(d->endpoint_map[i].endpoint);
         if (eps.empty()) eps.push_back(d->default_endpoint ? d->default_endpoint : 1);
         const char* why = nullptr;
         bool decoded = false;

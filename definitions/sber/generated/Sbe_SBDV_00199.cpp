@@ -6,6 +6,7 @@
 // z2m's own fromZigbee (raw sweep), written with the frame z2m's convertSet sends per value; configure = z2m's
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: sber.ts #SBDV-00199.
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::sber {
@@ -101,6 +102,7 @@ constexpr const char* kV_relay_mode_switch_1[] = { "control_relay", "decoupled" 
 constexpr const char* kV_power_on_behavior_switch_2[] = { "off", "on", "toggle", "previous" };
 constexpr const char* kV_relay_mode_switch_2[] = { "control_relay", "decoupled" };
 const FzConverter* const kFz[] = {
+    &::zhc::generic::kFzCoverPositionTiltZ2m,   // cover endpoint (sdevices.fz.cover_position_tilt: 100 - lift); kept from before W6-T6b
     &::zhc::generic::kFzOnOff,
     &kFzA0,
     &kFzA1,
@@ -117,6 +119,8 @@ const FzConverter* const kFz[] = {
     &kFzA12,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzCoverPositionZ2m,
+    &::zhc::generic::kTzCoverState,
     &::zhc::generic::kTzOnOff,
     &kTzA0,
     &kTzA1,
@@ -131,7 +135,11 @@ const TzConverter* const kTz[] = {
     &kTzA10,
     &kTzA11,
 };
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state
 constexpr Expose kExp[] = {
+    // The cover is the `cover` endpoint's: state_cover / position_cover (z2m e.cover_position on endpoint cover).
+    {"state_cover", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates, sizeof(kCoverStates) / sizeof(kCoverStates[0])},
+    {"position_cover", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kV_action, sizeof(kV_action) / sizeof(kV_action[0]), ExposeCategory::Diagnostic},
     {"state_switch_1", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
     {"power_on_behavior_switch_1", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kV_power_on_behavior_switch_1, sizeof(kV_power_on_behavior_switch_1) / sizeof(kV_power_on_behavior_switch_1[0]), ExposeCategory::Config},
