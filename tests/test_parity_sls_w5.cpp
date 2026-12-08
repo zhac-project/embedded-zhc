@@ -1657,6 +1657,8 @@ void w5_t2_batch_b() {
     {"weekly_schedule_wednesday", SS}, {"weekly_schedule_thursday", SS}, {"weekly_schedule_friday", SS}, \
     {"weekly_schedule_saturday", SS}, {"remote_temperature_linkage", SS}, {"remote_setpoint_temperature", SS}, \
     {"open_window_detected", S}
+#define PROTECTOR {"max_current_protect", SS}, {"max_power_protect", SS}, {"max_voltage_protect_enabled", SS}, \
+    {"max_voltage_protect", SS}, {"min_voltage_protect_enabled", SS}, {"min_voltage_protect", SS}
 #define INCHING {"inching_control", W}, {"inching_time", W}, {"inching_mode", W}
 #define PROTECT {"outlet_control_protect", SS}, {"ac_current_max_overload_enable", SS}, \
     {"ac_current_max_overload", SS}, {"ac_voltage_max_overload_enable", SS}, {"ac_voltage_max_overload", SS}, \
@@ -1676,10 +1678,10 @@ const Row kRowsT2C[] = {
         {"external_trigger_mode", SS}, {"detach_relay_outlet1", SS}, METER, {"frequency", S}, {"today_runtime", S},
         {"lifetime", S}, {"energy_today", S}, {"energy_month", S}, {"total_energy", S}, OUTPUT,
         {"device_overheated", S}, {"metering_communication_error", S}, {"overload_protection", S}, {"action", S},
-        INCHING}},
+        INCHING, PROTECTOR, {"external_switch_only_recovery", SS}, {"auto_recovery", SS}}},
     {"MINI-ZB1GP", "SONOFF", "MINI-ZB1GP", {{"network_indicator", SS}, {"turbo_mode", SS}, METER,
         {"energy_today", S}, {"energy_month", S}, {"total_energy", S}, OUTPUT, {"metering_communication_error", S},
-        {"overload_protection", S}}},
+        {"overload_protection", S}, PROTECTOR}},
     {"SNZB-09P", "SONOFF", "SNZB-09P", {{"power_supply_mode", S}, {"battery", S}, {"alarm_sound_enable", SS},
         {"alarm_light_enable", SS}, {"tamper", S}, {"alarm_sound_type", SS}, {"alarm_volume_level", SS},
         {"alarm_duration", SS}, {"siren_on", W}}},
@@ -1706,6 +1708,7 @@ const Row kRowsT2C[] = {
 };
 #undef TRV_ZBL
 #undef INCHING
+#undef PROTECTOR
 #undef PROTECT
 #undef METER
 #undef OUTPUT
@@ -2426,6 +2429,36 @@ void w5_t2_fix2() {
                    {0x10, 0, 0x02, 0x1E, 0x60, 0x48, 0x20, 0x08, 0x00, 0x01, 0x01, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00}),
           "TP-WGZBA remote source writes");
 }
+
+// W5-T2b: SONOFF library work split out of the fix loop.
+void w5_t2b() {
+    std::printf("W5-T2b\n");
+    // MINI power_protector (localFastSceneConfiguration 0x7016, ARRAY of uint8, scene type 2), flattened.
+    const PreparedDefinition& mini = def_for("MINI-ZB1GSP", "SONOFF");
+    const std::vector<std::uint8_t> scene = Report().raw(0x7016, 0x48, {0x20, 0x19, 0x00, 0x00, 0x01, 0x01, 0x02, 0x14,
+        0x01, 0x10, 0x27, 0x00, 0x00, 0x80, 0x84, 0x1E, 0x00, 0x01, 0x90, 0xD0, 0x03, 0x80, 0xA0, 0x86, 0x01, 0x00,
+        0x00, 0x01}).v;
+    const DispatchResult pp = dispatch_kept(mini, 0xFC11, 1, scene);
+    check(approx(r_float(pp, "max_current_protect"), 10) && approx(r_float(pp, "max_power_protect"), 2000) &&
+          r_bool(pp, "max_voltage_protect_enabled", true) && approx(r_float(pp, "max_voltage_protect"), 250) &&
+          r_bool(pp, "min_voltage_protect_enabled", false) && approx(r_float(pp, "min_voltage_protect"), 100) &&
+          r_bool(pp, "external_switch_only_recovery", true) && r_bool(pp, "auto_recovery", false),
+          "MINI-ZB1GSP power_protector report");
+    check(!r_has(dispatch_kept(def_for("MINI-ZB1GP", "SONOFF"), 0xFC11, 1, scene), "auto_recovery") &&
+          approx(r_float(dispatch_kept(def_for("MINI-ZB1GP", "SONOFF"), 0xFC11, 1, scene), "max_power_protect"), 2000),
+          "MINI-ZB1GP power_protector without the switch fields");
+    g_kept = {{"max_power_protect", "2000"}, {"max_voltage_protect_enabled", "1"}, {"max_voltage_protect", "250"},
+              {"min_voltage_protect_enabled", "0"}, {"min_voltage_protect", "100"},
+              {"external_switch_only_recovery", "1"}, {"auto_recovery", "0"}};
+    check(frame_is(encode_kept(mini, "max_current_protect", real(12)), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x16, 0x70, 0x48, 0x20, 0x19, 0x00, 0x00, 0x01, 0x01, 0x02, 0x14, 0x01, 0xE0, 0x2E,
+                    0x00, 0x00, 0x80, 0x84, 0x1E, 0x00, 0x01, 0x90, 0xD0, 0x03, 0x80, 0xA0, 0x86, 0x01, 0x00, 0x00,
+                    0x01}) &&
+          !encode_kept(mini, "max_current_protect", real(17)).ok, "MINI-ZB1GSP power_protector write (others kept)");
+    g_kept = {{"max_power_protect", "2000"}};
+    check(!encode_kept(mini, "max_current_protect", real(12)).ok, "power_protector needs every other value kept");
+    g_kept = {};
+}
 }  // namespace
 
 int main() {
@@ -2449,6 +2482,7 @@ int main() {
     w5_t2_batch_d();
     w5_t2_fix1();
     w5_t2_fix2();
+    w5_t2b();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

@@ -217,6 +217,94 @@ bool tz_clear_history(std::string_view, const Value& v, const TzConverter&, cons
 constexpr TzConverter kTzClearHistory = ew_cmd_tz("clear_history", tz_clear_history, 0x0C);
 constexpr const char* kClearValues[] = { "clear" };
 
+constexpr bool kFlag = true;
+// power_protector (z2m localFastSceneConfiguration, MINI): attribute 0x7016, an ARRAY of uint8 [0x00, 0x01, 0x01,
+// then records type, length, value]; type 2 is the protector: [enabled, max current mA u32, max power mW u32,
+// external switch only recovery, max voltage mV u32 (bit 31 = enabled), min voltage likewise, auto recovery, 1].
+// Flattened as the composite's features; a write sends the whole record (fc 0x10, as herdsman's write), the
+// values not written from the kept state; z2m needs every field, so a missing kept value refuses the write. The
+// switch fields exist on MINI-ZB1GSP only (user_config set); MINI-ZB1GP writes them false, as z2m's cached default.
+std::uint32_t le32(std::span<const std::uint8_t> b, std::size_t at) {
+    return std::uint32_t(b[at]) | std::uint32_t(b[at + 1]) << 8 | std::uint32_t(b[at + 2]) << 16 |
+           std::uint32_t(b[at + 3]) << 24;
+}
+bool fz_protector(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext&,
+                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr_of(msg, "28694");   // 0x7016
+    if (!v || v->type != ValueType::BytesRef || v->bytes.size() < 6) return false;
+    const auto b = v->bytes.subspan(3);
+    for (std::size_t i = 3; i + 1 < b.size();) {
+        const std::uint8_t type = b[i], len = b[i + 1];
+        i += 2;
+        if (i + len > b.size()) return false;
+        const auto val = b.subspan(i, len);
+        i += len;
+        if (type != 0x02 || len < 19) continue;
+        const std::uint32_t mx = le32(val, 10), mn = le32(val, 14);
+        put_float(out, "max_current_protect", le32(val, 1) / 1000.0f);
+        put_float(out, "max_power_protect", le32(val, 5) / 1000.0f);
+        put_bool(out, "max_voltage_protect_enabled", mx & 0x80000000u);
+        put_float(out, "max_voltage_protect", (mx & 0x7FFFFFFFu) / 1000.0f);
+        put_bool(out, "min_voltage_protect_enabled", mn & 0x80000000u);
+        put_float(out, "min_voltage_protect", (mn & 0x7FFFFFFFu) / 1000.0f);
+        if (self.user_config) {
+            put_bool(out, "external_switch_only_recovery", val[9] == 1);
+            put_bool(out, "auto_recovery", val[18] == 1);
+        }
+        return true;
+    }
+    return false;
+}
+struct ProtNum { const char* key; double min, max; };
+constexpr ProtNum kProtNums[] = {
+    {"max_current_protect", 0.1, 16}, {"max_power_protect", 2, 3840}, {"max_voltage_protect", 85, 277},
+    {"min_voltage_protect", 85, 277} };
+constexpr const char* kProtBools[] = {
+    "max_voltage_protect_enabled", "min_voltage_protect_enabled", "external_switch_only_recovery", "auto_recovery" };
+bool tz_protector(std::string_view key, const Value& v, const TzConverter& self, const PreparedDefinition&,
+                  RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    const bool has_switch = self.user_config != nullptr;
+    double num[4];
+    int flag[4];
+    for (int i = 0; i < 4; ++i) {
+        const bool mine = key == kProtNums[i].key;
+        if (mine ? !num_of(v, num[i]) : !kept_num(ctx, kProtNums[i].key, num[i])) return false;
+        if (num[i] < kProtNums[i].min - 1e-9 || num[i] > kProtNums[i].max + 1e-9) return false;
+    }
+    for (int i = 0; i < 4; ++i) {
+        if (i >= 2 && !has_switch) { flag[i] = 0; continue; }
+        flag[i] = key == kProtBools[i] ? bool_word(v, "true", "false") : kept_word(ctx, kProtBools[i], "true", "false");
+        if (flag[i] < 0) return false;
+    }
+    auto u32 = [](std::uint8_t* p, std::uint32_t x) { for (int i = 0; i < 4; ++i) p[i] = std::uint8_t(x >> (8 * i)); };
+    std::uint8_t f[34] = { 0x10, 0x00, 0x02, 0x16, 0x70, 0x48, 0x20, 0x19, 0x00, 0x00, 0x01, 0x01, 0x02, 0x14, 0x01 };
+    u32(f + 15, std::uint32_t(std::lround(num[0] * 1000)));
+    u32(f + 19, std::uint32_t(std::lround(num[1] * 1000)));
+    f[23] = std::uint8_t(flag[2]);
+    u32(f + 24, (flag[0] ? 0x80000000u : 0) | (std::uint32_t(std::lround(num[2] * 1000)) & 0x7FFFFFFFu));
+    u32(f + 28, (flag[1] ? 0x80000000u : 0) | (std::uint32_t(std::lround(num[3] * 1000)) & 0x7FFFFFFFu));
+    f[32] = std::uint8_t(flag[3]);
+    f[33] = 0x01;
+    if (out.size() < sizeof(f)) return false;
+    std::memcpy(out.data(), f, sizeof(f));
+    n = sizeof(f);
+    return true;
+}
+constexpr FzConverter kFzProtectorSwitch = ew_fz(fz_protector, &kFlag);
+constexpr FzConverter kFzProtector = ew_fz(fz_protector);
+#define PROT_TZ(k, cfg) TzConverter{ .key = k, .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11, \
+    .command_id = 0x02, .fn = tz_protector, .user_config = cfg }
+constexpr TzConverter kTzProtectorSwitch[] = {
+    PROT_TZ("max_current_protect", &kFlag), PROT_TZ("max_power_protect", &kFlag),
+    PROT_TZ("max_voltage_protect_enabled", &kFlag), PROT_TZ("max_voltage_protect", &kFlag),
+    PROT_TZ("min_voltage_protect_enabled", &kFlag), PROT_TZ("min_voltage_protect", &kFlag),
+    PROT_TZ("external_switch_only_recovery", &kFlag), PROT_TZ("auto_recovery", &kFlag) };
+constexpr TzConverter kTzProtector[] = {
+    PROT_TZ("max_current_protect", nullptr), PROT_TZ("max_power_protect", nullptr),
+    PROT_TZ("max_voltage_protect_enabled", nullptr), PROT_TZ("max_voltage_protect", nullptr),
+    PROT_TZ("min_voltage_protect_enabled", nullptr), PROT_TZ("min_voltage_protect", nullptr) };
+#undef PROT_TZ
+
 // ── relays and meters ───────────────────────────────────────────────
 // power: signedInt32MilliToValue; current: / 1000, 0 unless the relay is ON (BASIC / S61, user_config set).
 bool fz_ew_power(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
@@ -230,7 +318,6 @@ bool fz_ew_power(const DecodedMessage& msg, const FzConverter& self, const Prepa
                          (self.user_config && kept_bool(ctx, "state") != 1) ? 0.0f : static_cast<float>(v->u) / 1000.0f);
     return any;
 }
-constexpr bool kFlag = true;
 constexpr FzConverter kFzPowerOff0 = ew_fz(fz_ew_power, &kFlag);
 constexpr FzConverter kFzPower = ew_fz(fz_ew_power);
 
@@ -298,8 +385,8 @@ const FzConverter* const kFzBasic[] = {
 const FzConverter* const kFzS61[] = {
     &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter, &kFzSumm };
 const FzConverter* const kFzMiniGsp[] = {
-    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzPower, &kFzMeter, &kFzFaultSwitch };
-const FzConverter* const kFzMiniGp[] = { &kFzEwNetTurbo, &kFzPower, &kFzMeter, &kFzFault };
+    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzPower, &kFzMeter, &kFzFaultSwitch, &kFzProtectorSwitch };
+const FzConverter* const kFzMiniGp[] = { &kFzEwNetTurbo, &kFzPower, &kFzMeter, &kFzFault, &kFzProtector };
 const TzConverter* const kTzProtected[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &kTzProt[0], &kTzProt[1], &kTzProt[2],
     &kTzProt[3], &kTzProt[4], &kTzProt[5], &kTzProt[6], &kTzInching[0], &kTzInching[1], &kTzInching[2],
@@ -307,8 +394,11 @@ const TzConverter* const kTzProtected[] = {
 const TzConverter* const kTzMiniGsp[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProt[7],
     &s::kTzEwDelayedTime, &s::kTzEwTriggerMode, &s::kTzEwDetach1, &kTzInchingMini[0], &kTzInchingMini[1],
-    &kTzInchingMini[2] };
-const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode };
+    &kTzInchingMini[2], &kTzProtectorSwitch[0], &kTzProtectorSwitch[1], &kTzProtectorSwitch[2],
+    &kTzProtectorSwitch[3], &kTzProtectorSwitch[4], &kTzProtectorSwitch[5], &kTzProtectorSwitch[6],
+    &kTzProtectorSwitch[7] };
+const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProtector[0],
+    &kTzProtector[1], &kTzProtector[2], &kTzProtector[3], &kTzProtector[4], &kTzProtector[5] };
 
 #define N(a) a, sizeof(a) / sizeof(a[0])
 #define RO(k, unit) {k, ExposeType::Numeric, Access::State, unit, nullptr, nullptr, 0}
@@ -331,6 +421,9 @@ const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTur
      nullptr, 0, ExposeCategory::Config, 0, max, 0}, \
     {"inching_mode", ExposeType::Binary, Access::Set, nullptr, "Inching turns the switch on (ON) or off (OFF)", \
      nullptr, 0, ExposeCategory::Config}
+#define PROTECTOR CFG_NUM("max_current_protect", "A", 0, 16), CFG_NUM("max_power_protect", "W", 2, 3840), \
+    CFG_BOOL("max_voltage_protect_enabled"), CFG_NUM("max_voltage_protect", "V", 85, 277), \
+    CFG_BOOL("min_voltage_protect_enabled"), CFG_NUM("min_voltage_protect", "V", 85, 277)
 #define CLEAR {"clear_history", ExposeType::Enum, Access::Set, nullptr, nullptr, N(kClearValues)}
 constexpr const char* kDetachActionValues[] = { "single_click", "double_click", "long_press", "switch_on", "switch_off" };
 constexpr Expose kExpBasic[] = {
@@ -349,12 +442,15 @@ constexpr Expose kExpMiniGsp[] = {
     RO("energy_month", "kWh"), RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("device_overheated"),
     DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection"),
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
-     N(kDetachActionValues)}, INCHING(86400) };
+     N(kDetachActionValues)}, INCHING(86400), PROTECTOR, CFG_BOOL("external_switch_only_recovery"),
+    CFG_BOOL("auto_recovery") };
 constexpr Expose kExpMiniGp[] = {
     CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
-    RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection") };
+    RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection"),
+    PROTECTOR };
 #undef RELAY
 #undef INCHING
+#undef PROTECTOR
 #undef CLEAR
 #undef PROTECT
 #undef METER
@@ -998,7 +1094,9 @@ constexpr const char* kSkipMini[] = {
     "external_trigger_mode", "detach_relay_outlet1", "power", "current", "voltage", "frequency", "today_runtime",
     "lifetime", "energy_today", "energy_month", "total_energy", "output_energy_today", "output_energy_month",
     "total_output_energy", "device_overheated", "metering_communication_error", "overload_protection", "action",
-    "inching_control", "inching_time", "inching_mode" };
+    "inching_control", "inching_time", "inching_mode", "max_current_protect", "max_power_protect",
+    "max_voltage_protect_enabled", "max_voltage_protect", "min_voltage_protect_enabled", "min_voltage_protect",
+    "external_switch_only_recovery", "auto_recovery" };
 }  // namespace
 
 #define CNT(a) sizeof(a) / sizeof(a[0])
