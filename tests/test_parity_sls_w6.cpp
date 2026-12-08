@@ -2047,10 +2047,6 @@ void w6_t4_fix2() {
         "3400-D",
         "KEYZB-110",
         "KEYPAD001",
-        "E2123",
-        "E2213",
-        "E2489",
-        "E2490",
         "064873",
         "067775/741811",
         "600087L",
@@ -2085,6 +2081,7 @@ void w6_t4_fix2() {
         "SR-ZG9002K16-Pro",
         "SR-ZG9002KR12-Pro",
         "ZG2858A",
+        // W6-T7a: models with a real decoder now leave this list (w6_t7a_actions checks them).
         // W6-T6b: 3RSB01085Z / 3RSB22BZ decode action now (genMultistateInput from z2m's run): off this list.
         "TLSR82xx_2btn_remote",
         "ZG-101K",

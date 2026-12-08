@@ -43,4 +43,20 @@ extern const ::zhc::ReportingSpec      kReportsIkeaColorLight[];
 inline constexpr std::uint8_t          kReportsIkeaColorLightCount = 6;
 extern const ::zhc::ReportingSpec      kReportsIkeaWhiteLight[];
 inline constexpr std::uint8_t          kReportsIkeaWhiteLightCount = 2;
+
+// ── IKEA remote command decoders (W6-T7a) ───────────────────────────
+// z2m-source: ikea.ts ikeaDotsClick (tradfriButton 0xFC80 commandAction1/2/3/4/6 → <button>_initial_press /
+// long_press / short_release / long_release / double_press, button = the endpoint's name; raw 0xFC7F frames of
+// fw 1.0.012: data[5] button, data[6] 1 initial / 2 double / 3 long press), ikeaMediaCommands (genLevelCtrl
+// moveWithOnOff → volume_up / _down, move → volume_up_hold / _down_hold, step → track_next / _previous),
+// ikeaBilresaDouble (genScenes tradfriArrowSingle 0x07: value 257 → off_double, else on_double).
+// The *Dots variants prefix "dots_" (z2m dotsPrefix: E2123).
+extern const ::zhc::FzConverter kFzIkeaDotsButton;
+extern const ::zhc::FzConverter kFzIkeaDotsButtonPrefixed;
+extern const ::zhc::FzConverter kFzIkeaDotsRaw;
+extern const ::zhc::FzConverter kFzIkeaDotsRawPrefixed;
+extern const ::zhc::FzConverter kFzIkeaMediaVolume;
+extern const ::zhc::FzConverter kFzIkeaMediaVolumeHold;
+extern const ::zhc::FzConverter kFzIkeaMediaTrack;
+extern const ::zhc::FzConverter kFzIkeaBilresaDouble;
 }
