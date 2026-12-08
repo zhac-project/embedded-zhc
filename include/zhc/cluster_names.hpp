@@ -284,6 +284,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF03, "sunricherFF03"},                     // Sunricher Pro remotes raw frames (z2m cluster 65283)
     {0xFF03, "sunricherRemote"},                   // Sunricher SR-ZG2856-Pro (z2m custom cluster)
     {0xFF03, "candeoRotaryRemoteControl"},         // Candeo C-ZB-SR5BR
+    {0xFE00, "adeo65024"},                         // ADEO 83633204 raw click frames (z2m cluster 65024)
     {0xFCC1, "accelerometerMeasurement"},          // AduroSmart 81910 (code 4653)
     {0xFCCF, "manuSpecificSDevices"},              // Sber
     {0xFF00, "manuSpecificOrvibo2"},
