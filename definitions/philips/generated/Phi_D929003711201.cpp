@@ -14,7 +14,8 @@ constexpr const char* kModels_D929003711201[] = { "LGT001", "LGT002", "LGT003" }
 
 constexpr ::zhc::EndpointLabel kEndpoints_D929003711201[] = { {"switch", 1}, {"back", 1}, {"front", 1} };
 
-// W3: not the PhilipsColorCTLight bundle's light settings — z2m exposes neither power_on_behavior nor color_temp_startup for it.
+// W3: not the PhilipsColorCTLight bundle's light settings — z2m exposes them per light, not bare:
+// power_on_behavior_front / _back and color_temp_startup_front / _back (two-light gradient lamp; W3-T2 / T3).
 const ::zhc::Expose kExposes_D929003711201[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },

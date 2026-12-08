@@ -62,4 +62,9 @@ extern const TzConverter kTzBrightnessTurnsOffAt1;
 extern const TzConverter kTzColorShort;
 extern const TzConverter kTzColorTempShort;
 
+// True when the definition writes `color_temp` through the generic colour-temperature writer
+// (kTzColorTemp, kTzColorTempShort: any converter on that encoder), so color_temp_to_send gives what
+// it sends. The hub asks this before mirroring a colour-temperature write into its shadow.
+bool writes_generic_color_temp(const PreparedDefinition& def);
+
 }  // namespace zhc::generic

@@ -30,6 +30,7 @@
 #include <cstdint>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "zhc/runtime/definition.hpp"
 
@@ -83,6 +84,8 @@ struct LumiLightOpts {
                                         // in a later task.
     bool color               = false;  // xy colour: kFzColor (also decodes
                                         // color_temp) + kTzColor
+    bool turns_off_at_1      = false;  // z2m turnsOffAtBrightness1: brightness
+                                        // 1 goes out as 2 (kTzBrightnessTurnsOffAt1)
 };
 
 namespace detail {
@@ -124,7 +127,8 @@ struct LightTzList {
         std::array<const TzConverter*, N> arr{};
         std::size_t i = 0;
         arr[i++] = &::zhc::generic::kTzOnOff;
-        if constexpr (OPTS.level)      arr[i++] = &::zhc::generic::kTzBrightness;
+        if constexpr (OPTS.level)      arr[i++] = OPTS.turns_off_at_1 ? &::zhc::generic::kTzBrightnessTurnsOffAt1
+                                                                 : &::zhc::generic::kTzBrightness;
         if constexpr (OPTS.color_temp) arr[i++] = &::zhc::generic::kTzColorTemp;
         if constexpr (OPTS.color)      arr[i++] = &::zhc::generic::kTzColor;
         return arr;

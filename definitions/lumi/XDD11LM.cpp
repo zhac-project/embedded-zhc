@@ -24,7 +24,9 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &::zhc::lumi::kTzLumiPowerOutageMemory,
     }};
 };
-using FX = ::zhc::lumi::factory::LumiLight<::zhc::lumi::factory::LumiLightOpts{.level=true,.color_temp=true}, X>;
+// lumi.ts XDD11LM / XDD12LM / XDD13LM: lumiLight({colorTemp, turnsOffAtBrightness1: true}).
+using FX = ::zhc::lumi::factory::LumiLight<
+    ::zhc::lumi::factory::LumiLightOpts{.level=true,.color_temp=true,.turns_off_at_1=true}, X>;
 constexpr const char* kModels11[] = { "lumi.light.cwopcn01" };
 constexpr const char* kModels12[] = { "lumi.light.cwopcn02" };
 constexpr const char* kModels13[] = { "lumi.light.cwopcn03" };

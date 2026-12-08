@@ -2759,14 +2759,14 @@ extern const TzConverter kTzBrightnessMoveToLevel{
     .user_config  = nullptr,
 };
 
-// z2m light_onoff_brightness: `if (brightness === 1 && turnsOffAtBrightness1) brightness = 2`. The
-// level is the one tz_brightness would send (a decimal rounds to the nearest level first).
+// z2m light_onoff_brightness: `if (brightness === 1 && turnsOffAtBrightness1) brightness = 2` — exactly 1;
+// any other value goes to tz_brightness as it is (z2m sends 1.2 as given, herdsman's u8 makes it 1).
 namespace {
 bool tz_brightness_turns_off_at_1(std::string_view key, const Value& input, const TzConverter& self,
                                   const PreparedDefinition& def, RuntimeContext& ctx,
                                   std::span<std::uint8_t> out_frame, std::size_t& out_size) {
     const bool one = (input.type == ValueType::Uint && input.u == 1) ||
-                     (input.type == ValueType::Float && input.f >= 0.5f && input.f < 1.5f);
+                     (input.type == ValueType::Float && input.f == 1.0f);
     if (!one) return tz_brightness(key, input, self, def, ctx, out_frame, out_size);
     Value two{}; two.type = ValueType::Uint; two.u = 2;
     return tz_brightness(key, two, self, def, ctx, out_frame, out_size);
@@ -3703,12 +3703,18 @@ extern const FzConverter kFzColorTempStartup{
     .user_config       = nullptr,
 };
 
+bool writes_generic_color_temp(const PreparedDefinition& def) {
+    for (std::uint8_t i = 0; def.to_zigbee && i < def.to_zigbee_count; i++)
+        if (def.to_zigbee[i] && def.to_zigbee[i]->fn == tz_color_temp) return true;
+    return false;
+}
+
 ColorHexSupport color_hex_support(const PreparedDefinition& def) {
     ColorHexSupport s{};
     for (std::uint8_t i = 0; def.from_zigbee && i < def.from_zigbee_count; i++)
         if (def.from_zigbee[i] == &kFzColor) s.read = true;
     for (std::uint8_t i = 0; def.to_zigbee && i < def.to_zigbee_count; i++)
-        if (def.to_zigbee[i] == &kTzColor || def.to_zigbee[i] == &kTzColorEnhancedHue) s.write = true;
+        if (def.to_zigbee[i] && def.to_zigbee[i]->fn == tz_color) s.write = true;   // kTzColor and its variants
     const bool xy = has_expose(def, "color_x") || has_expose(def, "color_xy");
     const bool hs = has_expose(def, "hue") || has_expose(def, "color_hs");
     s.mode = (hs && !xy) ? kColorModes[0] : kColorModes[1];

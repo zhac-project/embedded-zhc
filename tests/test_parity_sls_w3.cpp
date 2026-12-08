@@ -15,7 +15,10 @@
 #include <initializer_list>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
+#include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "zhc/devices/adeo_registry.hpp"
 #include "zhc/devices/adurosmart_registry.hpp"
 #include "zhc/devices/aurora_lighting_registry.hpp"
@@ -377,7 +380,14 @@ void w3_turns_off_at_1() {
     // philips.m.light sets turnsOffAtBrightness1 (philips.ts:315): moveToLevelWithOnOff level 2.
     const PreparedDefinition& hue = def_for("LTB003", nullptr, "046677578138");
     expect_cmd(encode(hue, "brightness", num(1)), 0x0008, 0x04, {0x02, 0x00, 0x00}, "Hue brightness 1 -> level 2");
-    expect_cmd(encode(hue, "brightness", real(1.2f)), 0x0008, 0x04, {0x02, 0x00, 0x00}, "Hue brightness 1.2 -> level 2");
+    expect_cmd(encode(hue, "brightness", real(1.0f)), 0x0008, 0x04, {0x02, 0x00, 0x00}, "Hue brightness 1.0 -> level 2");
+    // z2m tests `brightness === 1` before the frame: 1.2 is not 1 and goes out as level 1.
+    expect_cmd(encode(hue, "brightness", real(1.2f)), 0x0008, 0x04, {0x01, 0x00, 0x00}, "Hue brightness 1.2 -> level 1");
+    // lumi.ts XDD11LM / XDD12LM / XDD13LM set turnsOffAtBrightness1 too.
+    for (const auto& [zm, model] : {std::pair{"lumi.light.cwopcn01", "XDD11LM"}, std::pair{"lumi.light.cwopcn02", "XDD12LM"},
+                                    std::pair{"lumi.light.cwopcn03", "XDD13LM"}})
+        expect_cmd(encode(def_for(zm, nullptr, model), "brightness", num(1)), 0x0008, 0x04, {0x02, 0x00, 0x00},
+                   "Aqara XDD brightness 1 -> level 2");
     expect_cmd(encode(hue, "brightness", num(3)), 0x0008, 0x04, {0x03, 0x00, 0x00}, "Hue brightness 3 as is");
     // A light without the meta sends 1 (IKEA NYMANE: ikeaLight without turnsOffAtBrightness1).
     expect_cmd(encode(def_for("NYMANE PENDANT", nullptr, "90504044"), "brightness", num(1)), 0x0008, 0x04,
@@ -414,6 +424,12 @@ void w3_color_options() {
     expect_cmd(encode(pn_ct, "color_temp", num(300)), 0x0300, 0x0A, {0x2C, 0x01, 0x00, 0x00}, "Paul Neuhaus CT short");
     expect_cmd(encode(def_for("Ribag Air O", nullptr, "Ribag Air O"), "color_temp", num(300)), 0x0300, 0x0A,
                {0x2C, 0x01, 0x00, 0x00}, "Ribag Air O moveToColorTemp short");
+    // The short writers still count as the definition's colour writers (the hub offers color_hex and
+    // mirrors a written colour / colour temperature by these checks).
+    check(generic::color_hex_support(pn).write, "Paul Neuhaus color_hex writable");
+    check(generic::writes_generic_color_temp(pn) && generic::writes_generic_color_temp(pn_ct) &&
+          generic::writes_generic_color_temp(def_for("Ribag Air O", nullptr, "Ribag Air O")) &&
+          generic::writes_generic_color_temp(hue), "short and plain colour-temperature writers recognised");
 }
 
 }  // namespace
