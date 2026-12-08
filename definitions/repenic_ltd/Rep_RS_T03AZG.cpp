@@ -6,10 +6,9 @@
 // current from haElectricalMeasurement, energy from seMetering) +
 // remote_mode: repenicPrivateE00B 0xE00B attr 0x0000 enum8 {load 0, remote 1},
 // read and written without a manufacturer code.
-// 0xE00B has no name in zhc/cluster_names.hpp, so its frames reach every
-// converter of the def ("fail open"): its attr 0 would also land in genOnOff
-// state and seMetering energy. gated() keeps those two converters off unnamed
-// frames and the remote_mode map on them only.
+// 0xE00B has no name in zhc/cluster_names.hpp; since D1 its frames reach only the cluster-less converter, which
+// the unnamed gate keeps on unnamed, non-manufacturer frames (W6-T3: genOnOff / seMetering are no longer wrapped,
+// so their manufacturer-specific frames decode as z2m's).
 // Meter reporting: z2m scales each change by the divisor/multiplier it reads at
 // configure time; the rows below assume 1/1 (power 5, voltage 5, current and
 // energy 1 raw unit).
@@ -21,19 +20,16 @@ namespace {
 
 namespace g = ::zhc::generic;
 
-// A named wrapper skips frames of unnamed clusters; an unnamed one (cluster
-// nullptr) takes only those, non-manufacturer-specific.
-// ponytail: copied per def (also heatzy, edflab, hzc_electric); hoist into
-// _generic if more defs need it.
+// The unnamed-cluster gate (repenicPrivateE00B 0xE00B): frames of unnamed clusters only, non-manufacturer-specific.
+// Named converters need no wrapper (W6-T3; a named gate dropped manufacturer-specific frames, D1 M-3).
 bool fz_gated(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
               RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const bool named = msg.cluster != nullptr;
-    if (self.cluster ? !named : (named || msg.manufacturer_specific)) return false;
+    if (msg.cluster != nullptr || msg.manufacturer_specific) return false;
     const auto* inner = static_cast<const FzConverter*>(self.user_config);
     return inner->fn.zcl_fn(msg, *inner, def, ctx, out);
 }
-constexpr FzConverter gated(const char* cluster, const FzConverter* inner) {
-    FzConverter c = g::zcl_attr_fz(cluster, nullptr);
+constexpr FzConverter gated(const FzConverter* inner) {
+    FzConverter c = g::zcl_attr_fz(nullptr, nullptr);
     c.fn.zcl_fn = fz_gated;
     c.user_config = inner;
     return c;
@@ -45,16 +41,14 @@ constexpr g::ZclAttrRow kRemoteRows[] = {
 };
 constexpr g::ZclAttrMap kRemoteMap{ kRemoteRows, sizeof(kRemoteRows)/sizeof(kRemoteRows[0]) };
 constexpr FzConverter kFzRemoteRaw = g::zcl_attr_fz(nullptr, &kRemoteMap);
-constexpr FzConverter kFzRemote = gated(nullptr, &kFzRemoteRaw);
-constexpr FzConverter kFzOnOff = gated("genOnOff", &g::kFzOnOff);
-constexpr FzConverter kFzMetering = gated("seMetering", &g::kFzMetering);
+constexpr FzConverter kFzRemote = gated(&kFzRemoteRaw);
 constexpr g::ZclWriteSpec kRemoteSpec{
     "remote_mode", 0x0000, 0x30, 0, kRemoteModes, sizeof(kRemoteModes)/sizeof(kRemoteModes[0]) };
 constexpr TzConverter kTzRemote = g::zcl_write_tz("repenicPrivateE00B", 0xE00B, &kRemoteSpec);
 
 const FzConverter* const kFz[] = {
-    &kFzOnOff,
-    &kFzMetering,
+    &g::kFzOnOff,
+    &g::kFzMetering,
     &g::kFzElectricalMeasurement,
     &kFzRemote,
 };

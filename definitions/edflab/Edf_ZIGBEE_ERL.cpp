@@ -13,10 +13,9 @@
 //   haElectricalMeasurement       measurement type, total and per-phase (A/B/C)
 //                                 active / apparent power, rms current / voltage
 //   genTime 0x000A                time_status, time_zone, dst_shift (s)
-// The dailySchedule cluster (0x070D) has no name in zhc/cluster_names.hpp, so its
-// frames reach every converter of the def ("fail open"): its tier labels
-// (attrs 0..7, octet strings) and 0x0100..0x0106 would land in the seMetering
-// rows. gated() keeps every attribute map off unnamed frames.
+// The dailySchedule cluster (0x070D) has no name in zhc/cluster_names.hpp; since D1 an unnamed frame reaches only
+// converters whose cluster id it carries, so its tier labels no longer land in the seMetering rows (the gated()
+// wrapper that kept them off is gone, W6-T3: it also dropped manufacturer-specific frames of the own cluster).
 // Not ported: the text attributes (pod, company_name, serial numbers, meter_model,
 // tariff / tier / aux-switch labels); the dailySchedule numerics
 // (current_delivered_tier, linky_peak_period_status,
@@ -33,24 +32,6 @@ namespace {
 
 namespace g = ::zhc::generic;
 
-// A named wrapper skips frames of unnamed clusters; an unnamed one (cluster
-// nullptr) takes only those, non-manufacturer-specific.
-// ponytail: copied per def (also heatzy, hzc_electric, repenic_ltd); hoist into
-// _generic if more defs need it.
-bool fz_gated(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
-              RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const bool named = msg.cluster != nullptr;
-    if (self.cluster ? !named : (named || msg.manufacturer_specific)) return false;
-    const auto* inner = static_cast<const FzConverter*>(self.user_config);
-    return inner->fn.zcl_fn(msg, *inner, def, ctx, out);
-}
-constexpr FzConverter gated(const char* cluster, const FzConverter* inner) {
-    FzConverter c = g::zcl_attr_fz(cluster, nullptr);
-    c.fn.zcl_fn = fz_gated;
-    c.user_config = inner;
-    return c;
-}
-
 constexpr g::ZclAttrRow kIdentRows[] = {
     { 0x0001, "meter_type_id" },
     { 0x0004, "data_quality_id" },
@@ -58,7 +39,7 @@ constexpr g::ZclAttrRow kIdentRows[] = {
     { 0x000E, "power_threshold" },
 };
 constexpr g::ZclAttrMap kIdentMap{ kIdentRows, sizeof(kIdentRows)/sizeof(kIdentRows[0]) };
-constexpr FzConverter kFzIdentRaw = g::zcl_attr_fz("haMeterIdentification", &kIdentMap);
+constexpr FzConverter kFzIdent = g::zcl_attr_fz("haMeterIdentification", &kIdentMap);
 
 constexpr g::ZclAttrRow kMeteringRows[] = {
     { 0x0000, "current_summ_delivered" },
@@ -85,7 +66,7 @@ constexpr g::ZclAttrRow kMeteringRows[] = {
     { 0x0D08, "current_reactive_summation_q4" },
 };
 constexpr g::ZclAttrMap kMeteringMap{ kMeteringRows, sizeof(kMeteringRows)/sizeof(kMeteringRows[0]) };
-constexpr FzConverter kFzMeteringRaw = g::zcl_attr_fz("seMetering", &kMeteringMap);
+constexpr FzConverter kFzMetering = g::zcl_attr_fz("seMetering", &kMeteringMap);
 
 constexpr g::ZclAttrRow kElectricalRows[] = {
     { 0x0000, "measurement_type" },
@@ -105,7 +86,7 @@ constexpr g::ZclAttrRow kElectricalRows[] = {
     { 0x0A05, "rms_voltage_ph_c" },
 };
 constexpr g::ZclAttrMap kElectricalMap{ kElectricalRows, sizeof(kElectricalRows)/sizeof(kElectricalRows[0]) };
-constexpr FzConverter kFzElectricalRaw = g::zcl_attr_fz("haElectricalMeasurement", &kElectricalMap);
+constexpr FzConverter kFzElectrical = g::zcl_attr_fz("haElectricalMeasurement", &kElectricalMap);
 
 constexpr g::ZclAttrRow kTimeRows[] = {
     { 0x0001, "time_status" },
@@ -113,12 +94,8 @@ constexpr g::ZclAttrRow kTimeRows[] = {
     { 0x0005, "dst_shift" },
 };
 constexpr g::ZclAttrMap kTimeMap{ kTimeRows, sizeof(kTimeRows)/sizeof(kTimeRows[0]) };
-constexpr FzConverter kFzTimeRaw = g::zcl_attr_fz("genTime", &kTimeMap);
+constexpr FzConverter kFzTime = g::zcl_attr_fz("genTime", &kTimeMap);
 
-constexpr FzConverter kFzIdent = gated("haMeterIdentification", &kFzIdentRaw);
-constexpr FzConverter kFzMetering = gated("seMetering", &kFzMeteringRaw);
-constexpr FzConverter kFzElectrical = gated("haElectricalMeasurement", &kFzElectricalRaw);
-constexpr FzConverter kFzTime = gated("genTime", &kFzTimeRaw);
 
 const FzConverter* const kFz[] = {
     &g::kFzOnOff,

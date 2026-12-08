@@ -10,6 +10,11 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Manufacturer-specific reports no longer dropped on four devices** (W6-T3 batch E). EDF Linky ZIGBEE_ERL,
+  Heatzy Pilote (micro duo), HZC T000R-ZG and Repenic RS-T03AZG wrapped their standard decoders in a gate that
+  threw away reports carrying a manufacturer code; z2m decodes those, and so does ZHAC now (the dispatcher's own
+  cluster match already keeps other clusters' frames away). Their unnamed private clusters keep the gate.
+
 - **Tuya switches: inching (auto-off) settings** (W6-T3 batch D). Nova Digital NFZB-2 / NFZB-03 / FZB-1 / SA-1
   (TS0001 _TZ3000_udl7uyd2), Tuya TS0002, TS0002 _TZ3000_a8mhmsol, TS0002_basic _TZ3210_jqg2a5yn,
   TS0003_switch_3_gang_with_backlight and TYZGTH4CH-D1RF gain z2m's `inching_control_set` (one object, as z2m takes

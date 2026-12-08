@@ -14,10 +14,8 @@
 //                      0x8000 display_mode {forward, reverse}, 0x8002
 //                      holiday_time (d), 0x8004 auto_time (Bool)
 // 0xE001 is labelled "manuSpecificTuya3" in zhc/cluster_names.hpp (herdsman's name).
-// 0xE000 has no name there, so its frames reach every converter of the def
-// ("fail open"): window_status (attr 1) would also land in keypad_lockout and
-// value_switch. gated() keeps the named maps off those frames and the hzcWindow
-// map on them only.
+// 0xE000 has no name there; since D1 its frames reach only the cluster-less hzcWindow converter, which the
+// unnamed gate keeps on unnamed, non-manufacturer frames (W6-T3: the named maps are no longer wrapped).
 // Not ported: the configure-time clock write (hvacThermostat 0x800B UINT32, local
 // seconds since 1970: needs a configure step that reads the hub clock); meta
 // timeout; the battery percentage reporting row (genPowerCfg bound only).
@@ -29,19 +27,17 @@ namespace {
 
 namespace g = ::zhc::generic;
 
-// A named wrapper skips frames of unnamed clusters; an unnamed one (cluster
-// nullptr) takes only those, non-manufacturer-specific.
-// ponytail: copied per def (also heatzy, edflab, repenic_ltd); hoist into _generic
-// if more defs need it.
+// The unnamed-cluster gate (hzcWindow 0xE000): frames of unnamed clusters only, non-manufacturer-specific (the
+// library cannot tell unnamed clusters apart). Named converters need no wrapper: the dispatcher matches their
+// cluster, manufacturer-specific frames included (W6-T3; a named gate dropped those, D1 M-3).
 bool fz_gated(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
               RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const bool named = msg.cluster != nullptr;
-    if (self.cluster ? !named : (named || msg.manufacturer_specific)) return false;
+    if (msg.cluster != nullptr || msg.manufacturer_specific) return false;
     const auto* inner = static_cast<const FzConverter*>(self.user_config);
     return inner->fn.zcl_fn(msg, *inner, def, ctx, out);
 }
-constexpr FzConverter gated(const char* cluster, const FzConverter* inner) {
-    FzConverter c = g::zcl_attr_fz(cluster, nullptr);
+constexpr FzConverter gated(const FzConverter* inner) {
+    FzConverter c = g::zcl_attr_fz(nullptr, nullptr);
     c.fn.zcl_fn = fz_gated;
     c.user_config = inner;
     return c;
@@ -56,8 +52,7 @@ constexpr g::ZclAttrRow kThermRows[] = {
     { 0x9000, "frost_temp", 10 },
 };
 constexpr g::ZclAttrMap kThermMap{ kThermRows, sizeof(kThermRows)/sizeof(kThermRows[0]) };
-constexpr FzConverter kFzThermRaw = g::zcl_attr_fz("hvacThermostat", &kThermMap);
-constexpr FzConverter kFzTherm = gated("hvacThermostat", &kFzThermRaw);
+constexpr FzConverter kFzTherm = g::zcl_attr_fz("hvacThermostat", &kThermMap);
 
 // hvacUserInterfaceCfg.
 constexpr g::ZclWriteLookup kDisplayModes[] = { {"forward", 0}, {"reverse", 1} };
@@ -68,8 +63,7 @@ constexpr g::ZclAttrRow kUiRows[] = {
     { 0x8004, "auto_time", 1, nullptr, 0, kBool },
 };
 constexpr g::ZclAttrMap kUiMap{ kUiRows, sizeof(kUiRows)/sizeof(kUiRows[0]) };
-constexpr FzConverter kFzUiRaw = g::zcl_attr_fz("hvacUserInterfaceCfg", &kUiMap);
-constexpr FzConverter kFzUi = gated("hvacUserInterfaceCfg", &kFzUiRaw);
+constexpr FzConverter kFzUi = g::zcl_attr_fz("hvacUserInterfaceCfg", &kUiMap);
 
 // hzcValue 0xE001 (named "manuSpecificTuya3" here).
 constexpr g::ZclWriteLookup kControlTypes[] = { {"PDPID", 0}, {"NF", 1} };
@@ -85,8 +79,7 @@ constexpr g::ZclAttrRow kValueRows[] = {
     { 0x0007, "work_mode", 1, kWorkModes, sizeof(kWorkModes)/sizeof(kWorkModes[0]) },
 };
 constexpr g::ZclAttrMap kValueMap{ kValueRows, sizeof(kValueRows)/sizeof(kValueRows[0]) };
-constexpr FzConverter kFzValueRaw = g::zcl_attr_fz("manuSpecificTuya3", &kValueMap);
-constexpr FzConverter kFzValue = gated("manuSpecificTuya3", &kFzValueRaw);
+constexpr FzConverter kFzValue = g::zcl_attr_fz("manuSpecificTuya3", &kValueMap);
 
 // hzcWindow 0xE000 (unnamed).
 constexpr g::ZclAttrRow kWindowRows[] = {
@@ -95,7 +88,7 @@ constexpr g::ZclAttrRow kWindowRows[] = {
 };
 constexpr g::ZclAttrMap kWindowMap{ kWindowRows, sizeof(kWindowRows)/sizeof(kWindowRows[0]) };
 constexpr FzConverter kFzWindowRaw = g::zcl_attr_fz(nullptr, &kWindowMap);
-constexpr FzConverter kFzWindow = gated(nullptr, &kFzWindowRaw);
+constexpr FzConverter kFzWindow = gated(&kFzWindowRaw);
 
 // Writes. Scaled ones are refused outside the attribute's wire range.
 constexpr g::ZclWriteSpec kCalibrationSpec{ "local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10, -90, 90 };

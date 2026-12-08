@@ -13,10 +13,9 @@
 //   ble_ota (11)    heatzyBleOta 0xFC01 attr 0x0000 u8: ble_ota_status (read-only)
 //                   {disabled, advertising, connected, receiving, verifying}
 // 0xFC00 is labelled "manuSpecificPhilips" in zhc/cluster_names.hpp (cosmetic).
-// 0xFC01 has no name there (non-manufacturer frames), so its frames reach every
-// converter of the def ("fail open"): its attr 0 would also land in genOnOff
-// state, seMetering energy and pilot_wire_mode. gated() keeps those off unnamed
-// frames and the ble_ota_status map on them (endpoint 11) only.
+// 0xFC01 has no name there (non-manufacturer frames); since D1 its frames reach only the cluster-less
+// ble_ota_status converter, which the unnamed gate keeps on unnamed, non-manufacturer frames of endpoint 11
+// (W6-T3: genOnOff / seMetering / pilot_wire_mode are no longer wrapped).
 // Meter reporting: z2m scales each change by the divisor/multiplier it reads at
 // configure time; the rows assume 1/1 (power 5, energy 1 raw unit).
 // Not ported: the bleOtaControl extend (ble_ota switch: startBleOta /
@@ -29,20 +28,16 @@ namespace {
 
 namespace g = ::zhc::generic;
 
-// A named wrapper skips frames of unnamed clusters; an unnamed one (cluster
-// nullptr) takes only those, non-manufacturer-specific.
-// ponytail: copied per def (also edflab, hzc_electric, repenic_ltd); hoist into
-// _generic if more defs need it.
+// The unnamed-cluster gate (BLE OTA status): frames of unnamed clusters only, non-manufacturer-specific.
+// Named converters need no wrapper (W6-T3; a named gate dropped manufacturer-specific frames, D1 M-3).
 bool fz_gated(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
               RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const bool named = msg.cluster != nullptr;
-    if (self.cluster ? !named : (named || msg.manufacturer_specific)) return false;
+    if (msg.cluster != nullptr || msg.manufacturer_specific) return false;
     const auto* inner = static_cast<const FzConverter*>(self.user_config);
     return inner->fn.zcl_fn(msg, *inner, def, ctx, out);
 }
-constexpr FzConverter gated(const char* cluster, const FzConverter* inner,
-                            std::uint8_t endpoint = WILDCARD_ENDPOINT) {
-    FzConverter c = g::zcl_attr_fz(cluster, nullptr);
+constexpr FzConverter gated(const FzConverter* inner, std::uint8_t endpoint) {
+    FzConverter c = g::zcl_attr_fz(nullptr, nullptr);
     c.endpoint = endpoint;
     c.fn.zcl_fn = fz_gated;
     c.user_config = inner;
@@ -59,8 +54,11 @@ constexpr g::ZclAttrRow kPilotRows[] = {
     { 0x0000, "pilot_wire_mode", 1, kPilotWireModes, sizeof(kPilotWireModes)/sizeof(kPilotWireModes[0]) },
 };
 constexpr g::ZclAttrMap kPilotMap{ kPilotRows, sizeof(kPilotRows)/sizeof(kPilotRows[0]) };
-constexpr FzConverter kFzPilotRaw = g::zcl_attr_fz("manuSpecificPhilips", &kPilotMap);
-constexpr FzConverter kFzPilot = gated("manuSpecificPhilips", &kFzPilotRaw, kEpPilotWire);
+constexpr FzConverter kFzPilot = [] {
+    FzConverter c = g::zcl_attr_fz("manuSpecificPhilips", &kPilotMap);
+    c.endpoint = kEpPilotWire;
+    return c;
+}();
 constexpr g::ZclWriteSpec kPilotSpec{
     "pilot_wire_mode", 0x0000, 0x20, 0, kPilotWireModes, sizeof(kPilotWireModes)/sizeof(kPilotWireModes[0]) };
 constexpr TzConverter kTzPilot = g::zcl_write_tz("heatzyPilotWire", 0xFC00, &kPilotSpec, kEpPilotWire);
@@ -72,18 +70,16 @@ constexpr g::ZclAttrRow kBleOtaRows[] = {
 };
 constexpr g::ZclAttrMap kBleOtaMap{ kBleOtaRows, sizeof(kBleOtaRows)/sizeof(kBleOtaRows[0]) };
 constexpr FzConverter kFzBleOtaRaw = g::zcl_attr_fz(nullptr, &kBleOtaMap);
-constexpr FzConverter kFzBleOta = gated(nullptr, &kFzBleOtaRaw, kEpBleOta);
+constexpr FzConverter kFzBleOta = gated(&kFzBleOtaRaw, kEpBleOta);
 
-constexpr FzConverter kFzOnOff = gated("genOnOff", &g::kFzOnOff);
-constexpr FzConverter kFzMetering = gated("seMetering", &g::kFzMetering);
 constexpr g::ZclAttrRow kPowerRows[] = { { 0x050B, "power" } };
 constexpr g::ZclAttrMap kPowerMap{ kPowerRows, sizeof(kPowerRows)/sizeof(kPowerRows[0]) };
 constexpr FzConverter kFzPower = g::zcl_attr_fz("haElectricalMeasurement", &kPowerMap);
 
 const FzConverter* const kFz[] = {
-    &kFzOnOff,
+    &g::kFzOnOff,
     &kFzPower,
-    &kFzMetering,
+    &g::kFzMetering,
     &kFzPilot,
     &kFzBleOta,
 };

@@ -908,6 +908,23 @@ void w6_t3_inching() {
     check(!e.r.ok, "w6_t3: inching time above 65535 refused");
 }
 
+// gated() wrappers gone where they only repeated the dispatcher's cluster match: a manufacturer-specific frame of
+// the converter's own cluster (the decoder leaves it unnamed) reaches it, as z2m decodes it (D1 M-3, ledger 256).
+void w6_t3_gated() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* hzc = named("T000R_ZG");
+    const PreparedDefinition* rep = named("RS-T03AZG");
+    check(hzc && rep, "w6_t3: gated defs present");
+    if (!hzc || !rep) return;
+    // manufacturer-specific report (FC 0x1C, code 0x1234): hvacThermostat 0x8001 bool true → frost.
+    auto r = dispatch_zcl(*hzc, 0x0201, 1, {0x1C, 0x34, 0x12, 0x01, 0x0A, 0x01, 0x80, 0x10, 0x01}, ctx);
+    const Value* v = r.merged.find("frost");
+    check(v && ((v->type == ValueType::Bool && v->b) || (v->type == ValueType::StringRef && v->str)),
+          "w6_t3: T000R_ZG manufacturer-specific hvacThermostat frame decodes frost");
+    r = dispatch_zcl(*rep, 0x0006, 1, {0x1C, 0x34, 0x12, 0x01, 0x0A, 0x00, 0x00, 0x10, 0x01}, ctx);
+    check(r.merged.find("state") != nullptr, "w6_t3: RS-T03AZG manufacturer-specific genOnOff frame decodes state");
+}
+
 }  // namespace
 
 int main() {
@@ -929,6 +946,7 @@ int main() {
     w6_t3_configure_reads();
     w6_t3_bind_cleanup();
     w6_t3_inching();
+    w6_t3_gated();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
