@@ -36,15 +36,19 @@ extern const PreparedDefinition kDefGen_TS0301;
 extern const PreparedDefinition kDefGen_TS0505;
 extern const PreparedDefinition kDefGen_TS0901;
 extern const PreparedDefinition kDefGen_ZG_101Z;
+extern const PreparedDefinition kDefGen_ZG_101Z_model;
 extern const PreparedDefinition kDefGen_ZG_101ZD;
 extern const PreparedDefinition kDefGen_ZG_102Z;
 extern const PreparedDefinition kDefGen_ZG_102ZL;
+extern const PreparedDefinition kDefGen_ZG_102ZL_model;
 extern const PreparedDefinition kDef_ZG_102ZM;
+extern const PreparedDefinition kDef_ZG_102ZM_model;
 extern const PreparedDefinition kDef_ZG_103Z;
 extern const PreparedDefinition kDef_ZG_103Z_model;
 extern const PreparedDefinition kDef_ZG_204Z;
 extern const PreparedDefinition kDefGen_ZG_204ZE;
 extern const PreparedDefinition kDef_ZG_204ZH;
+extern const PreparedDefinition kDef_ZG_204ZH_model;
 extern const PreparedDefinition kDef_ZG_204ZK;
 extern const PreparedDefinition kDef_ZG_204ZK_model;
 extern const PreparedDefinition kDef_ZSN_03P;
@@ -70,7 +74,9 @@ extern const PreparedDefinition kDef_EZ_500FL;
 extern const PreparedDefinition kDefGen_ZG_204ZL;
 extern const PreparedDefinition kDefGen_ZG_204ZL_model;
 extern const PreparedDefinition kDef_ZG_204ZM;
+extern const PreparedDefinition kDef_ZG_204ZM_model;
 extern const PreparedDefinition kDefGen_ZG_204ZQ;
+extern const PreparedDefinition kDefGen_ZG_204ZQ_model;
 extern const PreparedDefinition kDef_ZG_204ZV;
 extern const PreparedDefinition kDef_ZG_204ZV_model;
 extern const PreparedDefinition kDefGen_ZG_204ZX;
@@ -82,12 +88,15 @@ extern const PreparedDefinition kDefGen_ZG_222Z;
 extern const PreparedDefinition kDef_ZG_223Z;
 extern const PreparedDefinition kDef_ZG_223Z_model;
 extern const PreparedDefinition kDefGen_ZG_225Z;
+extern const PreparedDefinition kDefGen_ZG_225Z_model;
 extern const PreparedDefinition kDefGen_ZG_226Z;
 extern const PreparedDefinition kDefGen_ZG_228Z;
 extern const PreparedDefinition kDefGen_ZG_229Z;
 extern const PreparedDefinition kDefGen_ZG_301Z;
 extern const PreparedDefinition kDefGen_ZG_302ZL;
+extern const PreparedDefinition kDefGen_ZG_302ZL_model;
 extern const PreparedDefinition kDefGen_ZG_302ZM;
+extern const PreparedDefinition kDefGen_ZG_302ZM_model;
 extern const PreparedDefinition kDefGen_ZG_305Z;
 extern const PreparedDefinition kDefGen__TZ3000_0dumfk2z;
 extern const PreparedDefinition kDefGen__TZ3000_0ghwhypc;
@@ -621,6 +630,7 @@ extern const PreparedDefinition kDefGen__TZE200_mp902om5;
 extern const PreparedDefinition kDefGen__TZE200_mwvfvw8g;
 extern const PreparedDefinition kDefGen__TZE200_n1aauwb4;
 extern const PreparedDefinition kDefGen__TZE200_npj9bug3;
+extern const PreparedDefinition kDefGen__TZE200_npj9bug3_model;
 extern const PreparedDefinition kDefGen__TZE200_nslr42tt;
 extern const PreparedDefinition kDefGen__TZE200_ntcy3xu1;
 extern const PreparedDefinition kDefGen__TZE200_nus5kk3n;
@@ -1004,6 +1014,7 @@ extern const PreparedDefinition kDefGen__TZE284_ikul00sx;
 extern const PreparedDefinition kDefGen__TZE284_it9utkro;
 extern const PreparedDefinition kDefGen__TZE284_iwyqtclw;
 extern const PreparedDefinition kDefGen__TZE284_k7p2q5d9;
+extern const PreparedDefinition kDefGen__TZE284_k7p2q5d9_model;
 extern const PreparedDefinition kDefGen__TZE284_kdqrazmy;
 extern const PreparedDefinition kDef__TZE284_khah2lkr;
 extern const PreparedDefinition kDefGen__TZE284_kobbcyum;
@@ -1479,6 +1490,7 @@ extern const PreparedDefinition kDef_IH_K009;
 extern const PreparedDefinition kDef_LCZ030;
 extern const PreparedDefinition kDef_KCTW1Z;
 extern const PreparedDefinition kDef_ZG_227ZL;
+extern const PreparedDefinition kDef_ZG_227ZL_model;
 extern const PreparedDefinition kDef_AY301Z_2CH;
 extern const PreparedDefinition kDef_THAH202001;
 extern const PreparedDefinition kDef_TO_6_W_B;
@@ -1553,15 +1565,19 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_TS0505,
     &kDefGen_TS0901,
     &kDefGen_ZG_101Z,
+    &kDefGen_ZG_101Z_model,
     &kDefGen_ZG_101ZD,
     &kDefGen_ZG_102Z,
     &kDefGen_ZG_102ZL,
+    &kDefGen_ZG_102ZL_model,
     &kDef_ZG_102ZM,
+    &kDef_ZG_102ZM_model,
     &kDef_ZG_103Z,
     &kDef_ZG_103Z_model,
     &kDef_ZG_204Z,
     &kDefGen_ZG_204ZE,
     &kDef_ZG_204ZH,
+    &kDef_ZG_204ZH_model,
     &kDef_ZG_204ZK,
     &kDef_ZG_204ZK_model,
     &kDef_ZSN_03P,
@@ -1586,7 +1602,9 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_ZG_204ZL,
     &kDefGen_ZG_204ZL_model,
     &kDef_ZG_204ZM,
+    &kDef_ZG_204ZM_model,
     &kDefGen_ZG_204ZQ,
+    &kDefGen_ZG_204ZQ_model,
     &kDef_ZG_204ZV,
     &kDef_ZG_204ZV_model,
     &kDefGen_ZG_204ZX,
@@ -1598,12 +1616,15 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_ZG_223Z,
     &kDef_ZG_223Z_model,
     &kDefGen_ZG_225Z,
+    &kDefGen_ZG_225Z_model,
     &kDefGen_ZG_226Z,
     &kDefGen_ZG_228Z,
     &kDefGen_ZG_229Z,
     &kDefGen_ZG_301Z,
     &kDefGen_ZG_302ZL,
+    &kDefGen_ZG_302ZL_model,
     &kDefGen_ZG_302ZM,
+    &kDefGen_ZG_302ZM_model,
     &kDefGen_ZG_305Z,
     &kDefGen__TZ3000_0dumfk2z,
     &kDefGen__TZ3000_0ghwhypc,
@@ -2135,6 +2156,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_mwvfvw8g,
     &kDefGen__TZE200_n1aauwb4,
     &kDefGen__TZE200_npj9bug3,
+    &kDefGen__TZE200_npj9bug3_model,
     &kDefGen__TZE200_nslr42tt,
     &kDefGen__TZE200_ntcy3xu1,
     &kDefGen__TZE200_nus5kk3n,
@@ -2518,6 +2540,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE284_it9utkro,
     &kDefGen__TZE284_iwyqtclw,
     &kDefGen__TZE284_k7p2q5d9,
+    &kDefGen__TZE284_k7p2q5d9_model,
     &kDefGen__TZE284_kdqrazmy,
     &kDef__TZE284_khah2lkr,
     &kDefGen__TZE284_kobbcyum,
@@ -2996,6 +3019,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_LCZ030,
     &kDef_KCTW1Z,
     &kDef_ZG_227ZL,
+    &kDef_ZG_227ZL_model,
     &kDef_AY301Z_2CH,
     &kDef_THAH202001,
     &kDef_TO_6_W_B,

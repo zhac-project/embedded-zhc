@@ -32,7 +32,6 @@ const TzConverter* const kTz_AY301Z_2CH[] = {
     &::zhc::tuya::kTzTuyaSwitchType,
 };
 constexpr const char* kModels_AY301Z_2CH[] = { "AY301Z-2CH" };
-constexpr const char* kManus_AY301Z_2CH[]  = { "AOYAN" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kSwitchTypes[] = { "toggle", "state", "momentary" };
 constexpr Expose kExposes_AY301Z_2CH[] = {
@@ -55,7 +54,7 @@ constexpr BindingSpec kBindings_AY301Z_2CH[] = { {1, 0x0006}, {2, 0x0006} };
 extern const PreparedDefinition kDef_AY301Z_2CH{
     .zigbee_models=kModels_AY301Z_2CH, .zigbee_models_count=sizeof(kModels_AY301Z_2CH)/sizeof(kModels_AY301Z_2CH[0]),
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kManus_AY301Z_2CH, .manufacturer_names_count=sizeof(kManus_AY301Z_2CH)/sizeof(kManus_AY301Z_2CH[0]),
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,   // z2m zigbeeModel: any manufacturer
     .model="AY301Z-2CH", .vendor="AOYAN",
     .meta=nullptr, .exposes=kExposes_AY301Z_2CH, .exposes_count=sizeof(kExposes_AY301Z_2CH)/sizeof(kExposes_AY301Z_2CH[0]),
     .white_labels=nullptr, .white_labels_count=0,

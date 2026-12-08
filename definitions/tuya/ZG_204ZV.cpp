@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: hobeian.ts #ZG-204ZV
 // Tier 3: HOBEIAN ZG-204ZV mmWave motion detector — z2m parity v26.95.0.
 // GRADUATED from definitions/tuya/generated/Gen_ZG_204ZV.cpp: z2m v26.94.0 folded in the AOYAN AY204T white-label. NOTE the manufacturer
 // name has TWO TRAILING SPACES -- the same padded-Basic-string quirk as AY-204Z;
@@ -59,7 +60,7 @@ const FzConverter* const kFzGen_ZG_204ZV[] = {
 };
 // TS0202 + _TZD200_vfh3tuo1: HYSYIOT HS204ZV (R10 R013); no other def lists that manu.
 constexpr const char* kModelsGen_ZG_204ZV[] = { "TS0601", "ZG-204ZV", "AY204T", "TS0202" };
-constexpr const char* kManusGen_ZG_204ZV[] = { "_TZE200_grgol3xp", "_TZE200_rhgsbacq", "_TZE200_uli8wasj", "_TZE200_y8jijhba", "AOYAN  ", "_TZD200_vfh3tuo1" };
+constexpr const char* kManusGen_ZG_204ZV[] = { "_TZE200_grgol3xp", "_TZE200_rhgsbacq", "_TZE200_uli8wasj", "AOYAN  ", "_TZD200_vfh3tuo1" };
 constexpr WhiteLabel kWL_ZG_204ZV[] = { {"HYSYIOT", "HS204ZV"} };
 }
 
@@ -88,7 +89,7 @@ extern const PreparedDefinition kDef_ZG_204ZV{
 };
 
 // Upstream zigbeeModel fingerprints match whatever the manufacturer name (R10 R013).
-constexpr const char* kModels_ZG_204ZV_model[] = { "ZG-204ZV", "HS204ZV" };
+constexpr const char* kModels_ZG_204ZV_model[] = { "ZG-204ZV", "HS204ZV", "AY204T" };
 extern const PreparedDefinition kDef_ZG_204ZV_model{
     .zigbee_models=kModels_ZG_204ZV_model,.zigbee_models_count=sizeof(kModels_ZG_204ZV_model)/sizeof(kModels_ZG_204ZV_model[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,

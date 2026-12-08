@@ -2897,6 +2897,81 @@ void w5_t3_batch_a() {
           "81860 brightness");
     check(is_cmd(encode(plug, "effect", str("blink")), 0x0003, 0x40, {0x00, 0x00}), "81860 effect = identify blink");
 }
+
+// Batch B: HOBEIAN / AOYAN / Loginovo / COOLO / Arteco / Excellux / GIEX / Nova Digital (tuya registry, own model ids).
+const Lands kLandsT3b[] = {
+    {"TS0601", "_TZE200_cq8lu23i", "ZG-204ZE", nullptr},  // ZG-204ZE
+    {"TS0601", "_TZE200_4pm4pekt", "ZG-204ZE", nullptr},  // ZG-204ZE
+    {"ZG-204ZM", nullptr, "TS0601", "_TZE200_2aaelwxk"},  // ZG-204ZM
+    {"AY205Z", nullptr, "TS0601", "_TZE200_2aaelwxk"},  // ZG-204ZM
+    {"ZG-204ZQ", nullptr, "TS0601", "_TZE200_p9zbdqgs"},  // ZG-204ZQ
+    {"ZG-204ZH", nullptr, "TS0601", "_TZE200_vuqzj1ej"},  // ZG-204ZH
+    {"AY208Z", nullptr, "TS0601", "_TZE200_vuqzj1ej"},  // ZG-204ZH
+    {"ZG-302ZM", nullptr, "TS0601", "_TZE200_kccdzaeo"},  // ZG-302ZM
+    {"ZG-302ZL", nullptr, "TS0601", "_TZE200_khzbklyh"},  // ZG-302ZL
+    {"ZG-303Z", nullptr, "TS0601", "_TZE200_npj9bug3"},  // CS-201Z
+    {"AY-303Z", nullptr, "TS0601", "_TZE200_npj9bug3"},  // CS-201Z
+    {"AY-302Z", nullptr, "TS0601", "_TZE200_npj9bug3"},  // CS-201Z
+    {"ZG-102ZM", nullptr, "TS0601", "_TZE200_wzk0x7fq"},  // ZG-102ZM
+    {"AY02SZ", nullptr, "TS0601", "_TZE200_wzk0x7fq"},  // ZG-102ZM
+    {"AY204T", nullptr, "TS0601", "_TZE200_uli8wasj"},  // ZG-204ZV
+    {"ZG-225Z", nullptr, "TS0601", "_TZE200_8isdky6j"},  // ZG-225Z
+    {"ZG-102ZL", nullptr, "TS0601", "_TZE200_pay2byax"},  // ZG-102ZL
+    {"ZG-227Z", nullptr, "TS0601", "_TZE200_qoy0ekbd"},  // ZG-227ZL
+    {"ZG-227ZL", nullptr, "TS0601", "_TZE200_qoy0ekbd"},  // ZG-227ZL
+    {"AY201Z", nullptr, "TS0601", "_TZE200_qoy0ekbd"},  // ZG-227ZL
+    {"AY301Z-2CH", nullptr, "AY301Z-2CH", "AOYAN"},  // AY301Z-2CH
+    {"ZG-101Z", nullptr, "TS0601", "_TZE200_nojsjtj2"},  // ZG-101Z
+    {"TS0601", "_TZE284_n41i9jyt", "TS0601", "_TZE284_8zizsafo"},  // GX03
+    {"TS0601", "_TZ3210_emqmwtym", "5rta89nj", nullptr},  // EPJ-ZB
+    {"ZS-304Z", nullptr, "TS0601", "_TZE284_k7p2q5d9"},  // ZS-300Z
+    {"TS0601", "_TZE2841000000_0ints6wl", "TS0601", "_TZE284_0ints6wl"},  // = ZS-300Z
+    {"ZP-301Z", "B3876M9", "ZP-301Z", "_TZE284_d4h8j2n6"},  // ZP-301Z
+    {"Excellux", "NTCHT02", "Excellux", "NTCHT01"},  // ZG-105NTH
+    {"Excellux", "NTCHT03", "Excellux", "NTCHT01"},  // ZG-105NTH
+    // z2m v26.139.0 gives _TZE200_y8jijhba to ZG-204ZE (hobeian.ts), not ZG-204ZV: moved.
+    {"TS0601", "_TZE200_y8jijhba", "ZG-204ZE", nullptr},
+};
+void w5_t3_batch_b() {
+    std::printf("W5-T3 batch B\n");
+    check_lands(kLandsT3b);
+    // Moves toward z2m's model (re-interview): the plain model ids fell through to a shorter id by substring.
+    check(resolves("ZG-204ZM", nullptr, "ZG-204ZM") && resolves("ZG-204ZQ", nullptr, "ZG-204ZQ") &&
+          resolves("ZG-204ZH", nullptr, "ZG-204ZH"), "ZG-204ZM / ZQ / ZH no longer ZG-204Z");
+    check(resolves("ZG-102ZM", nullptr, "ZG-102ZM") && resolves("ZG-102ZL", nullptr, "ZG-102ZL"),
+          "ZG-102ZM / ZL no longer ZG-102ZA");
+    check(resolves("TS0601", "_TZE200_y8jijhba", "ZG-204ZE"), "_TZE200_y8jijhba is ZG-204ZE");
+    check(resolves("ZG-204ZV", "HOBEIAN", "ZG-204ZV") && resolves("TS0601", "_TZE200_uli8wasj", "ZG-204ZV"),
+          "ZG-204ZV keeps its own ids");
+    // Nova Digital EPJ-ZB: the match-only stub became the z2m definition (TS0601 / _TZE210_emqmwtym lands on it).
+    const Row epj[] = {{"5rta89nj", "Nova Digital", "EPJ-ZB", {{"battery", S}, {"state", SS}, {"position", SS},
+        {"charge_state", S}, {"manual_mode", SS}, {"fault", S}, {"countdown", SS}, {"motor_direction", SS},
+        {"slow_mode", SS}, {"fixed_window_sash", SS}, {"window_detection", S}}}};
+    check_rows(epj);
+    const PreparedDefinition& w = def_for("TS0601", "_TZ3210_emqmwtym");
+    check(has_magic_packet(w), "EPJ-ZB tuyaBase magic packet");
+    const DispatchResult a = dispatch_dp(w, {dp_enum(102, 1), dp_num(104, 0), dp_enum(105, 1), dp_enum(107, 2),
+                                            dp_num(108, 30), dp_enum(109, 1), dp_enum(110, 1), dp_enum(114, 2)});
+    check(r_str(a, "state", "CLOSE") && approx(r_float(a, "position"), 0) && r_bool(a, "charge_state", true) &&
+          r_str(a, "fault", "Fault") && approx(r_float(a, "countdown"), 30) && r_str(a, "motor_direction", "left") &&
+          r_bool(a, "slow_mode", true) && r_str(a, "window_detection", "Pending"), "EPJ-ZB enum datapoints");
+    const DispatchResult b = dispatch_dp(w, {dp_num(102, 2), dp_num(106, 1), dp_enum(110, 0), dp_num(112, 1)});
+    check(r_str(b, "state", "STOP") && r_str(b, "manual_mode", "Disable") && r_bool(b, "slow_mode", false) &&
+          r_str(b, "fixed_window_sash", "Up"), "EPJ-ZB value datapoints");
+    check(r_str(dispatch_dp(w, {dp_num(104, 40)}), "state", "OPEN"), "EPJ-ZB position > 0 = OPEN");
+    // sendData (0x04): [fc tsn 0x04 seq seq dp type len_hi len_lo value]
+    const auto sent = [&](const char* key, const Value& v, std::uint8_t dp, std::uint8_t type,
+                          std::initializer_list<std::uint8_t> val) {
+        Encoded e = encode(w, key, v);
+        if (e.ok && e.frame.size() > 2 && e.frame[2] == 0x04) e.frame[2] = 0x00; else return false;
+        return is_dp(e, dp, type, val);
+    };
+    check(sent("state", str("OPEN"), 102, 0x02, {0, 0, 0, 0}) && sent("position", num(55), 104, 0x02, {0, 0, 0, 55}) &&
+          sent("motor_direction", str("right"), 109, 0x02, {0, 0, 0, 0}) &&
+          sent("slow_mode", flag(true), 110, 0x04, {1}) && sent("slow_mode", str("OFF"), 110, 0x04, {0}) &&
+          sent("fixed_window_sash", str("Down"), 112, 0x02, {0, 0, 0, 0}),
+          "EPJ-ZB writes with sendData, lookups as value datapoints, slow_mode as enum");
+}
 }  // namespace
 
 int main() {
@@ -2928,6 +3003,7 @@ int main() {
     w5_t2c_fix1();
     // W5-T3: 191 ids of 126 definitions recognised in part.
     w5_t3_batch_a();
+    w5_t3_batch_b();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

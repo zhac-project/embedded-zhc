@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: hobeian.ts #ZG-102ZL
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = ZG-102ZL).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -59,6 +60,21 @@ extern const PreparedDefinition kDefGen_ZG_102ZL{
     .zigbee_models=kModelsGen_ZG_102ZL,.zigbee_models_count=sizeof(kModelsGen_ZG_102ZL)/sizeof(kModelsGen_ZG_102ZL[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_102ZL,
     .manufacturer_names_count=sizeof(kManusGen_ZG_102ZL)/sizeof(kManusGen_ZG_102ZL[0]),
+    .model="ZG-102ZL",.vendor="Tuya",
+    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .white_labels=nullptr,.white_labels_count=0,
+    .from_zigbee=kFzGen_ZG_102ZL,.from_zigbee_count=sizeof(kFzGen_ZG_102ZL)/sizeof(kFzGen_ZG_102ZL[0]),
+    .to_zigbee=kTz_Gen_ZG_102ZL,.to_zigbee_count=sizeof(kTz_Gen_ZG_102ZL)/sizeof(kTz_Gen_ZG_102ZL[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+};
+
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels_Gen_ZG_102ZL_model[] = { "ZG-102ZL" };
+extern const PreparedDefinition kDefGen_ZG_102ZL_model{
+    .zigbee_models=kModels_Gen_ZG_102ZL_model,.zigbee_models_count=sizeof(kModels_Gen_ZG_102ZL_model)/sizeof(kModels_Gen_ZG_102ZL_model[0]),
+    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
+    .manufacturer_names_count=0,
     .model="ZG-102ZL",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,

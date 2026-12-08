@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #ZS-300Z
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_k7p2q5d9).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -91,6 +92,22 @@ extern const PreparedDefinition kDefGen__TZE284_k7p2q5d9{
     .zigbee_models=kM__TZE284_k7p2q5d9,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_k7p2q5d9,.manufacturer_names_count=1,
+    .model="TS0601__TZE284_k7p2q5d9",.vendor="Tuya",
+    .meta=nullptr,.exposes=kAutoExposes__TZE284_k7p2q5d9,.exposes_count=sizeof(kAutoExposes__TZE284_k7p2q5d9)/sizeof(kAutoExposes__TZE284_k7p2q5d9[0]),
+    .white_labels=kWhiteLabels_Gen_TZE284_k7p2q5d9, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_k7p2q5d9)/sizeof(kWhiteLabels_Gen_TZE284_k7p2q5d9[0]),
+    .from_zigbee=kFz__TZE284_k7p2q5d9,
+    .from_zigbee_count=sizeof(kFz__TZE284_k7p2q5d9)/sizeof(kFz__TZE284_k7p2q5d9[0]),
+    .to_zigbee=kTz__TZE284_k7p2q5d9,
+    .to_zigbee_count=sizeof(kTz__TZE284_k7p2q5d9)/sizeof(kTz__TZE284_k7p2q5d9[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(),
+    .on_event=nullptr };
+
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels_Gen__TZE284_k7p2q5d9_model[] = { "ZS-304Z" };
+extern const PreparedDefinition kDefGen__TZE284_k7p2q5d9_model{
+    .zigbee_models=kModels_Gen__TZE284_k7p2q5d9_model,.zigbee_models_count=sizeof(kModels_Gen__TZE284_k7p2q5d9_model)/sizeof(kModels_Gen__TZE284_k7p2q5d9_model[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS0601__TZE284_k7p2q5d9",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_k7p2q5d9,.exposes_count=sizeof(kAutoExposes__TZE284_k7p2q5d9)/sizeof(kAutoExposes__TZE284_k7p2q5d9[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_k7p2q5d9, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_k7p2q5d9)/sizeof(kWhiteLabels_Gen_TZE284_k7p2q5d9[0]),

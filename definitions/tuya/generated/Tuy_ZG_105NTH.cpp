@@ -11,7 +11,7 @@ namespace {
 
 
 constexpr const char* kModels_ZG_105NTH[] = { "Excellux" };
-constexpr const char* kManus_ZG_105NTH[] = { "NTCHT01" };
+constexpr const char* kManus_ZG_105NTH[] = { "NTCHT01", "NTCHT02", "NTCHT03" };
 }  // namespace
 
 namespace {

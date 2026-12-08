@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: hobeian.ts #ZG-204ZE
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = ZG-204ZE).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -57,7 +58,7 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
-constexpr FingerprintPair kFp_Gen_ZG_204ZE[] = { {"CK-BL702-MWS-01(7016)", "ZG-204ZE"} };
+constexpr FingerprintPair kFp_Gen_ZG_204ZE[] = { {"CK-BL702-MWS-01(7016)", "ZG-204ZE"}, {"TS0601", "_TZE200_cq8lu23i"}, {"TS0601", "_TZE200_4pm4pekt"}, {"TS0601", "_TZE200_y8jijhba"} };
 
 extern const PreparedDefinition kDefGen_ZG_204ZE{
     .zigbee_models=kModelsGen_ZG_204ZE,.zigbee_models_count=1,

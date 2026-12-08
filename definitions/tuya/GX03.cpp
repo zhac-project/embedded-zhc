@@ -26,7 +26,7 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,9}; };
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;  // valves (DP1/DP2) writable
 constexpr const char* kM[]={"TS0601"};
-constexpr const char* kN[]={"_TZE284_8zizsafo","_TZE284_iilebqoo"};
+constexpr const char* kN[]={"_TZE284_8zizsafo","_TZE284_iilebqoo", "_TZE284_n41i9jyt" };
 constexpr const char* kValveStateOpts[]={"Manual","Auto","Closed"};
 constexpr WhiteLabel kWL[]={{"Nova Digital","ZVL-DUAL"}};
 constexpr Expose kExp[]={

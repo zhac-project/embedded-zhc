@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: tuya.ts #ZP-301Z
 // Auto-generated from z2m devices/tuya.ts (fingerprint ZP-301Z / _TZE284_d4h8j2n6).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -44,7 +45,7 @@ constexpr TzConverter kTzDp__TZE284_d4h8j2n6{
 };
 const TzConverter* const kTz__TZE284_d4h8j2n6[] = { &kTzDp__TZE284_d4h8j2n6 };
 constexpr const char* kM__TZE284_d4h8j2n6[] = { "ZP-301Z" };
-constexpr const char* kN__TZE284_d4h8j2n6[] = { "_TZE284_d4h8j2n6" };
+constexpr const char* kN__TZE284_d4h8j2n6[] = { "_TZE284_d4h8j2n6", "B3876M9" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr Expose kAutoExposes__TZE284_d4h8j2n6[] = {
     {"presence", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
@@ -61,7 +62,7 @@ constexpr Expose kAutoExposes__TZE284_d4h8j2n6[] = {
 extern const PreparedDefinition kDefGen__TZE284_d4h8j2n6{
     .zigbee_models=kM__TZE284_d4h8j2n6,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE284_d4h8j2n6,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE284_d4h8j2n6,.manufacturer_names_count=sizeof(kN__TZE284_d4h8j2n6)/sizeof(kN__TZE284_d4h8j2n6[0]),
     .model="ZP-301Z__TZE284_d4h8j2n6",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_d4h8j2n6,.exposes_count=sizeof(kAutoExposes__TZE284_d4h8j2n6)/sizeof(kAutoExposes__TZE284_d4h8j2n6[0]),
     .white_labels=nullptr,.white_labels_count=0,

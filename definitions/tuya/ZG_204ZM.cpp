@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// z2m-source: hobeian.ts #ZG-204ZM
 // Tier 3: tuya ZG-204ZM — z2m parity v26.92.0.
 // GRADUATED from definitions/tuya/generated/Gen_ZG_204ZM.cpp — z2m parity v26.92.0.
 // Upstream folded an AOYAN white-label into this definition; without the
@@ -81,6 +82,21 @@ extern const PreparedDefinition kDef_ZG_204ZM{
     .zigbee_models=kModelsGen_ZG_204ZM,.zigbee_models_count=sizeof(kModelsGen_ZG_204ZM)/sizeof(kModelsGen_ZG_204ZM[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_204ZM,
     .manufacturer_names_count=sizeof(kManusGen_ZG_204ZM)/sizeof(kManusGen_ZG_204ZM[0]),
+    .model="ZG-204ZM",.vendor="Tuya",
+    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .white_labels=nullptr,.white_labels_count=0,
+    .from_zigbee=kFzGen_ZG_204ZM,.from_zigbee_count=sizeof(kFzGen_ZG_204ZM)/sizeof(kFzGen_ZG_204ZM[0]),
+    .to_zigbee=kTz_Gen_ZG_204ZM,.to_zigbee_count=sizeof(kTz_Gen_ZG_204ZM)/sizeof(kTz_Gen_ZG_204ZM[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+};
+
+// z2m zigbeeModel ids match whatever the manufacturer: an ungated twin with the same behaviour.
+constexpr const char* kModels__ZG_204ZM_model[] = { "ZG-204ZM", "AY205Z" };
+extern const PreparedDefinition kDef_ZG_204ZM_model{
+    .zigbee_models=kModels__ZG_204ZM_model,.zigbee_models_count=sizeof(kModels__ZG_204ZM_model)/sizeof(kModels__ZG_204ZM_model[0]),
+    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
+    .manufacturer_names_count=0,
     .model="ZG-204ZM",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
