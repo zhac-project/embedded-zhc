@@ -9,6 +9,11 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Heiman sensors, remotes and HS15A-M as z2m** (W6-T6b). Smoke sensors HS1SA-E / HS3SA / HS2SA-EF-3.0 add `test`;
+  HS2WL adds `temperature`; remotes HS1RC-N / HM1RC-2-E / HS1RC-EM publish `action` (emergency / disarm / arm…)
+  instead of a fake `state`; HS15A-M gets the `warning` siren command; HS1MIS-3.0 adds `ambient_light`; HS1HT /
+  HS1HT-N / HS3HT / HS3AQ / HS2SW1A / HS2SW2A expose temperature / humidity / CO2 / device_temperature with z2m's
+  reporting. `voltage` and non-z2m `tamper` exposes are gone, `state` on the remotes too: rules need the new names.
 - **SONOFF SWV-ZNE / SWV-ZFE / SWV water valves as z2m** (W6-T6b). SWV-ZFE (and SWV-ZFU) gets its own definition
   (it used SWV-ZNE's three keys): child lock, abnormal state, flow unit, manual defaults, irrigation plans, schedule
   status, rain delay, seasonal adjustment, alarms, real-time and hourly duration / volume, as SWV-ZF2 has them but

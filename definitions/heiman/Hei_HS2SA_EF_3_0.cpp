@@ -11,6 +11,10 @@
 // HS1CA-M / HS2WD-E heiman defs and the trust / smartthings IAS ports.
 // Smoke detector
 // z2m-source: heiman.ts #HS2SA-EF-3.0.
+// W6-T6b: z2m exposes smoke / battery_low / battery / test (fz.ias_smoke_alarm_1 + fz.battery); configure =
+// genPowerCfg bind + battery reporting. tamper is still published (z2m does), not exposed; no voltage.
+// z2m-source: heiman.ts #HS2SA-EF-3.0
+#include "definitions/heiman/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::heiman {
@@ -18,6 +22,7 @@ namespace {
 const FzConverter* const kFz_HS2SA_EF_3_0[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasSmokeAlarm,
+    &::zhc::heiman::kFzHeimanIasTest,
 };
 
 constexpr const char* kModels_HS2SA_EF_3_0[] = { "HS2SA-EF-3.0" };
@@ -26,17 +31,18 @@ constexpr const char* kModels_HS2SA_EF_3_0[] = { "HS2SA-EF-3.0" };
 
 
 constexpr Expose kExposes_HS2SA_EF_3_0[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"smoke", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected smoke", nullptr, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates if the battery of this device is almost empty", nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"test", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device is being tested", nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
-    {1, 0x0500},
 };
+constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
+constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
+constexpr ConfigStep kSteps[] = { {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000} };
 
 extern const PreparedDefinition kDef_HS2SA_EF_3_0{
     .zigbee_models=kModels_HS2SA_EF_3_0, .zigbee_models_count=sizeof(kModels_HS2SA_EF_3_0)/sizeof(kModels_HS2SA_EF_3_0[0]),
@@ -49,6 +55,8 @@ extern const PreparedDefinition kDef_HS2SA_EF_3_0{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::heiman

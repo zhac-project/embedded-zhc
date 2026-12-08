@@ -11,10 +11,14 @@
 // HS1CA-M / HS2WD-E heiman defs and the trust / smartthings IAS ports.
 // Smoke detector relabeled for zipato
 // z2m-source: heiman.ts #HS15A-M.
-#include "definitions/_generic/_shared.hpp"
+// W6-T6b: + m.iasWarning() (warning: z2m's composite as one object, the library's IAS WD writer; stop defaults
+// level low / strobe off / 0 s); configure = m.battery's (genPowerCfg bind, percentage reporting, read); no voltage.
+// z2m-source: heiman.ts #HS15A-M
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
+const TzConverter* const kTz_HS15A_M[] = { &::zhc::generic::kTzIasWarning };
 const FzConverter* const kFz_HS15A_M[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasSmokeAlarm,
@@ -26,17 +30,19 @@ constexpr const char* kModels_HS15A_M[] = { "HS15A-M" };
 
 
 constexpr Expose kExposes_HS15A_M[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
-    {1, 0x0500},
 };
+constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
+constexpr ConfigStep kSteps[] = { {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000} };
 
 extern const PreparedDefinition kDef_HS15A_M{
     .zigbee_models=kModels_HS15A_M, .zigbee_models_count=sizeof(kModels_HS15A_M)/sizeof(kModels_HS15A_M[0]),
@@ -46,9 +52,11 @@ extern const PreparedDefinition kDef_HS15A_M{
     .meta=nullptr, .exposes=kExposes_HS15A_M, .exposes_count=sizeof(kExposes_HS15A_M)/sizeof(kExposes_HS15A_M[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_HS15A_M, .from_zigbee_count=sizeof(kFz_HS15A_M)/sizeof(kFz_HS15A_M[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz_HS15A_M, .to_zigbee_count=sizeof(kTz_HS15A_M)/sizeof(kTz_HS15A_M[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::heiman

@@ -11,13 +11,16 @@
 // HS1CA-M / HS2WD-E heiman defs and the trust / smartthings IAS ports.
 // Water leakage sensor
 // z2m-source: heiman.ts #HS2WL.
+// W6-T6b: z2m m.iasZoneAlarm(water_leak, alarm_1 only) + m.temperature() + m.battery({lowStatus}); configure as z2m.
+// z2m-source: heiman.ts #HS2WL
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
 const FzConverter* const kFz_HS2WL[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
+    &::zhc::generic::kFzIasWaterLeakAlarmOnly,
+    &::zhc::generic::kFzTemperature,
 };
 
 constexpr const char* kModels_HS2WL[] = { "WaterSensor2-EF-3.0" };
@@ -26,17 +29,26 @@ constexpr const char* kModels_HS2WL[] = { "WaterSensor2-EF-3.0" };
 
 
 constexpr Expose kExposes_HS2WL[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"water_leak", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected a water leak", nullptr, 0},
+    {"temperature", ExposeType::Numeric, Access::State, "Â°C", "Measured temperature value", nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates if the battery of this device is almost empty", nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
-    {1, 0x0500},
+    {1, 0x0402},
 };
+// z2m's order: the definition's battery reporting, m.temperature's, m.battery's (change 10).
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0},
+    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
+constexpr std::uint8_t kReadTemp[] = { 0x00, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0402, 0x00, 0, kReadTemp, sizeof(kReadTemp), 0, 0x0000} };
 
 extern const PreparedDefinition kDef_HS2WL{
     .zigbee_models=kModels_HS2WL, .zigbee_models_count=sizeof(kModels_HS2WL)/sizeof(kModels_HS2WL[0]),
@@ -49,6 +61,8 @@ extern const PreparedDefinition kDef_HS2WL{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::heiman

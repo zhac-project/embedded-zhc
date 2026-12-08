@@ -298,4 +298,18 @@ extern const TzConverter kTzHeimanInitiateTestMode{
     .user_config = nullptr,
 };
 
+// W6-T6b: zoneStatus bit 8 -> test (z2m fz.ias_smoke_alarm_1).
+bool fz_heiman_ias_test(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const std::size_t hdr = msg.manufacturer_specific ? 5 : 3;
+    if (msg.raw_data.size() < hdr + 2) return false;
+    Value v{}; v.type = ValueType::Bool; v.b = (msg.raw_data[hdr + 1] & 0x01) != 0;
+    return out.put("test", v);
+}
+extern const FzConverter kFzHeimanIasTest{
+    .family = FrameFamily::Zcl, .cluster = "ssIasZone", .type_mask = type_bit(MessageType::Command),
+    .command_id = 0x00, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = Direction::ServerToClient, .fn = { .zcl_fn = fz_heiman_ias_test },
+    .user_config = nullptr };
+
 }  // namespace zhc::heiman

@@ -3595,6 +3595,60 @@ void w6_t6b_sonoff() {
           reads(*swv, 0xFC11, 0x5011), "w6_t6b SWV configure (z2m)");
 }
 
+// W6-T6b Heiman: 7 definitions written from the z2m run (gen_full tables) and hand ports — smoke `test`
+// (fz.ias_smoke_alarm_1 zoneStatus bit 8), remotes' action (fz.command_arm / command_emergency), HS2WL temperature,
+// HS15A-M m.iasWarning (frames as w6_t4_ias_wd: stop info 0 / 0 s, the burglar object info 18 / 5 s / duty 50).
+void w6_t6b_heiman() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6b_heiman_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6b_heiman_models.inc"
+    };
+    check_t5_models(models, "w6_t6b heiman");
+    check_t5_rows(rows, "w6_t6b heiman");
+    RuntimeContext& ctx = test_ctx();
+    constexpr Access S = Access::State;
+    for (const char* m : {"HS1SA-E", "HS3SA/HS1SA", "HS2SA-EF-3.0"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t6b heiman: %s smoke + test (bit 8), no voltage / tamper expose", m);
+        if (!d) { check(false, what); continue; }
+        const auto r = dispatch_zcl(*d, 0x0500, 1, {0x19, 0x01, 0x00, 0x01, 0x01, 0x00, 0x01, 0x00, 0x00}, ctx);
+        const auto q = dispatch_zcl(*d, 0x0500, 1, {0x19, 0x02, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00}, ctx);
+        check(exposes_all(d, {{"smoke", S}, {"battery_low", S}, {"battery", S}, {"test", S}}, m) &&
+              !find_expose(*d, "voltage") && !find_expose(*d, "tamper") && r_bool6(r, "smoke", true) &&
+              r_bool6(r, "test", true) && r_bool6(q, "test", false) && reports_attr(*d, 0x0001, 0x0021, 3600, 65000),
+              what);
+    }
+    for (const char* m : {"HS1RC-N", "HM1RC-2-E", "HS1RC-EM"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t6b heiman: %s action from ssIasAce arm / emergency", m);
+        if (!d) { check(false, what); continue; }
+        check(exposes_all(d, {{"battery", S}, {"action", S}}, m) && !find_expose(*d, "state") &&
+              r_str(dispatch_zcl(*d, 0x0501, 1, {0x01, 0x05, 0x00, 0x03, 0x00, 0x00}, ctx), "action", "arm_all_zones") &&
+              r_str(dispatch_zcl(*d, 0x0501, 1, {0x01, 0x06, 0x00, 0x00, 0x00, 0x00}, ctx), "action", "disarm") &&
+              r_str(dispatch_zcl(*d, 0x0501, 1, {0x01, 0x07, 0x02}, ctx), "action", "emergency"), what);
+    }
+    const PreparedDefinition* wl = named("HS2WL");
+    check(wl && exposes_all(wl, {{"water_leak", S}, {"temperature", S}, {"battery", S}, {"battery_low", S}}, "HS2WL") &&
+          !find_expose(*wl, "tamper") &&
+          t5_num(dispatch_zcl(*wl, 0x0402, 1, report(0x0000, 0x29, {0xD2, 0x09}), ctx), "temperature", 25.14) &&
+          r_bool6(dispatch_zcl(*wl, 0x0500, 1, {0x19, 0x01, 0x00, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00}, ctx), "water_leak", true) &&
+          reports_attr(*wl, 0x0402, 0x0000, 10, 3600), "w6_t6b heiman: HS2WL water leak + temperature");
+    const PreparedDefinition* hs15 = named("HS15A-M");
+    check(hs15 && exposes_all(hs15, {{"smoke", S}, {"warning", Access::Set}}, "HS15A-M") && !find_expose(*hs15, "voltage"),
+          "w6_t6b heiman: HS15A-M warning exposed");
+    if (hs15) {
+        bytes_are(encode(*hs15, "warning", str("{\"mode\":\"stop\"}"), ctx), {0x11, 0x00, 0x00, 0, 0, 0x00, 0x00, 0x01},
+                  "w6_t6b heiman: HS15A-M warning stop");
+        bytes_are(encode(*hs15, "warning", str("{\"mode\":\"burglar\",\"level\":\"high\",\"strobe\":false,\"duration\":5,"
+                                                "\"strobe_level\":\"low\",\"strobe_duty_cycle\":5}"), ctx),
+                  {0x11, 0x00, 0x00, 18, 0x05, 0x00, 50, 0x00}, "w6_t6b heiman: HS15A-M warning object");
+    }
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3649,6 +3703,7 @@ int main() {
     w6_t6a2_onokom();
     w6_t6a2_hive();
     w6_t6b_sonoff();
+    w6_t6b_heiman();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
