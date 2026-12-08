@@ -20,8 +20,8 @@ namespace {
 const FzConverter* const kFz_D552_720X1[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzBattery,
 };
 constexpr const char* kModels_D552_720X1[] = { "Battery switch, 1 button" };

@@ -36,8 +36,8 @@ constexpr Expose kExposes_RC_250[] = {
 const FzConverter* const kFz_RC_250[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzBattery,
 };

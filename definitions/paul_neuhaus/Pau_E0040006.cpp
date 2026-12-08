@@ -23,7 +23,7 @@
 namespace zhc::devices::paul_neuhaus {
 namespace {
 const FzConverter* const kFz_E0040006[] = {
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandEnhancedMoveToHueAndSat, // z2m command_enhanced_move_to_hue_and_saturation
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandOn,

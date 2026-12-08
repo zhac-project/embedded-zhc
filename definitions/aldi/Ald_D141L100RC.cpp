@@ -20,9 +20,9 @@ namespace {
 const FzConverter* const kFz_D141L100RC[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
 constexpr const char* kModels_D141L100RC[] = { "TS1001" };
 constexpr const char* kManus_D141L100RC[] = { "_TZ3000_ztrfrcsu" };

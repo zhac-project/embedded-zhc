@@ -14,7 +14,7 @@ namespace {
 const FzConverter* const kFz_ZG2835[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::generic::kFzBattery,
 };
 

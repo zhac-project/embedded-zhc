@@ -45,7 +45,7 @@ constexpr Expose kExposes_E2001_E2002_E2313[] = {
 const FzConverter* const kFz_E2001_E2002_E2313[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzIkeaArrowClick,

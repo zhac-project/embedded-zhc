@@ -14,8 +14,8 @@ namespace {
 const FzConverter* const kFz_ROB_200_009_0[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzBattery,
 };
 

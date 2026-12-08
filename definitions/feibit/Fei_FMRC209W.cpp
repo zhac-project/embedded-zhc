@@ -18,9 +18,9 @@ const FzConverter* const kFz_FMRC209W[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzBattery,
 };
 constexpr const char* kModels_FMRC209W[] = { "FZT56-ZRC09FB1.7" };

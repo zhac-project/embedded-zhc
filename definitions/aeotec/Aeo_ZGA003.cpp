@@ -48,7 +48,7 @@ const TzConverter* const kTz_ZGA003[] = {
 constexpr const char* kModels_ZGA003[] = { "ZGA003" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_ZGA003[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
-constexpr const char* kSkipKeys_ZGA003[] = { "level", "action_rate", "action_step_size", "action_transition_time" };
+constexpr const char* kSkipKeys_ZGA003[] = { "action_level", "action_rate", "action_step_size", "action_transition_time" };
 
 // commands.flatMap((c) => endpointNames.map((e) => `${c}_${e}`)).
 constexpr const char* kActions_ZGA003[] = {

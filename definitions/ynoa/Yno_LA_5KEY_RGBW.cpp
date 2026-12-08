@@ -31,7 +31,7 @@ namespace {
 const FzConverter* const kFz_LA_5KEY_RGBW[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToColor,
     &::zhc::generic::kFzBattery,

@@ -26,9 +26,9 @@ const FzConverter* const kFz_D067767[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzBattery,
 };
 constexpr const char* kModels_D067767[] = { " Wireless Color Dimmer" };

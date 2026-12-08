@@ -22,9 +22,9 @@ namespace {
 const FzConverter* const kFz_CTR_UBX[] = {
     &::zhc::generic::kFzCommandOn,      // genOnOff cmd 0x01 → action "on"
     &::zhc::generic::kFzCommandOff,     // genOnOff cmd 0x00 → action "off"
-    &::zhc::generic::kFzCommandStep,    // genLevelCtrl 0x02 → brightness_step_<up|down>
-    &::zhc::generic::kFzCommandMove,    // genLevelCtrl 0x01 → brightness_move_<up|down>
-    &::zhc::generic::kFzCommandStop,    // genLevelCtrl 0x03 → brightness_stop
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,    // genLevelCtrl 0x02 → brightness_step_<up|down>
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,    // genLevelCtrl 0x01 → brightness_move_<up|down>
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,    // genLevelCtrl 0x03 → brightness_stop
     &::zhc::generic::kFzCommandRecall,  // genScenes   0x05 → recall_<scene>
 };
 constexpr const char* kModels_CTR_UBX[] = { "ZBT-Remote-EU-DIMV2A2" };

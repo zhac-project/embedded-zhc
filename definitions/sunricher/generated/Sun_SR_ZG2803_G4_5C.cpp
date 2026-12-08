@@ -10,9 +10,9 @@ namespace {
 const FzConverter* const kFz_SR_ZG2803_G4_5C[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToHueAndSaturation,
     &::zhc::generic::kFzBattery,

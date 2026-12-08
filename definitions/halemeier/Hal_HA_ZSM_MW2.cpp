@@ -18,7 +18,7 @@ namespace {
 const FzConverter* const kFz_HA_ZSM_MW2[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandStepColorTemp,
     &::zhc::generic::kFzCommandRecall,
     &::zhc::generic::kFzBattery,

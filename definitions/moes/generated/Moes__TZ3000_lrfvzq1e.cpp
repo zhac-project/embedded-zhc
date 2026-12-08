@@ -25,11 +25,11 @@ constexpr BindingSpec kAutoBindings[] = {
 namespace {
 const FzConverter* const kFz_min_TS004F__TZ3000_lrfvzq1e_Moes__TZ3000_lrfvzq1e[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::tuya::kFzTuyaMultiAction,
     &::zhc::tuya::kFzTuyaOperationMode,
     &::zhc::generic::kFzBattery,

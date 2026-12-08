@@ -21,9 +21,9 @@ namespace {
 const FzConverter* const kFz_D5412748727388[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMoveToLevel,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToColor,
     &::zhc::generic::kFzCommandMoveColorTemperature,

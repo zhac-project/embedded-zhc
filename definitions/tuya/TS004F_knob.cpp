@@ -107,7 +107,7 @@ constexpr Expose kExposes_TS004F_knob[] = {
 const FzConverter* const kFz_TS004F_knob[] = {
     &::zhc::tuya::kFzTuyaActionFlat,          // genOnOff 0xFD/0xFC (+0x00-02) → single/double/hold/rotate/toggle
     &::zhc::generic::kFzCommandToggle,        // genOnOff cmd 0x02 → toggle (explicit, z2m parity)
-    &::zhc::generic::kFzCommandStep,          // genLevelCtrl cmd 0x02 → brightness_step_up/_down
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,         // genLevelCtrl cmd 0x02 → brightness_step_up/_down
     &::zhc::generic::kFzCommandStepColorTemp, // lightingColorCtrl cmd 0x4C → color_temperature_step_up/_down
     &::zhc::generic::kFzCommandMoveHue,        // lightingColorCtrl cmd 0x01 → hue_move / hue_stop + action_rate
     &::zhc::tuya::kFzTuyaOperationMode,        // genOnOff attr 0x8004 → operation_mode {command,event}

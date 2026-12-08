@@ -53,8 +53,8 @@ const FzConverter* const kFz_HR_C99C_Z_C045[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzCommandStepColorTemp,
     &::zhc::generic::kFzCommandRecall,
 };

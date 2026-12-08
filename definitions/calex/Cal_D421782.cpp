@@ -19,10 +19,10 @@ namespace {
 const FzConverter* const kFz_D421782[] = {
     &::zhc::generic::kFzCommandOff,                      // genOnOff   cmd 0x00 → "off"
     &::zhc::generic::kFzCommandOn,                       // genOnOff   cmd 0x01 → "on"
-    &::zhc::generic::kFzCommandStep,                     // genLevelCtrl 0x02 → "brightness_step_*"
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,                     // genLevelCtrl 0x02 → "brightness_step_*"
     &::zhc::generic::kFzCommandMoveToColorTemp,          // lightingColorCtrl 0x0A → "color_temperature_move"
-    &::zhc::generic::kFzCommandMove,                     // genLevelCtrl 0x01 → "brightness_move_*"
-    &::zhc::generic::kFzCommandStop,                     // genLevelCtrl 0x03 → "brightness_stop"
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,                     // genLevelCtrl 0x01 → "brightness_move_*"
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,                     // genLevelCtrl 0x03 → "brightness_stop"
     &::zhc::generic::kFzCommandEnhancedMoveToHueAndSat,  // lightingColorCtrl 0x43 → "enhanced_move_to_hue_and_saturation"
 };
 constexpr const char* kModels_D421782[] = { "Smart Wall Switch " };  // trailing space is intentional (z2m)

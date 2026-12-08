@@ -10,11 +10,11 @@ namespace {
 const FzConverter* const kFz_D50208693[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
 };
 
 constexpr const char* kModels_D50208693[] = { "ZGRC-KEY-009" };

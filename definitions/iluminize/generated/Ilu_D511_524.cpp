@@ -16,9 +16,9 @@ const FzConverter* const kFz_D511_524[] = {
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandRecall,
     &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
 
 constexpr Expose kExposes_D511_524[] = {

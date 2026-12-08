@@ -35,10 +35,10 @@ const FzConverter* const kFz_RemoteControl_v1_0[] = {
     &::zhc::generic::kFzCommandCoverOpen,
     &::zhc::generic::kFzCommandCoverClose,
     &::zhc::generic::kFzCommandCoverStop,
-    &::zhc::generic::kFzCommandMoveToLevel,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
 constexpr const char* kModels_RemoteControl_v1_0[] = { "RemoteControl_v1.0" };
 

@@ -38,7 +38,7 @@ constexpr const char* kActions_AV2010_23[] = {
 const FzConverter* const kFz_AV2010_23[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandRecall,
 };
 

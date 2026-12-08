@@ -26,9 +26,9 @@
 namespace zhc::devices::lutron {
 namespace {
 const FzConverter* const kFz_LZL4BWHL01[] = {
-    &::zhc::generic::kFzCommandStep,         // genLevelCtrl Step → brightness_step_up/down
-    &::zhc::generic::kFzCommandMoveToLevel,  // genLevelCtrl MoveToLevel → brightness_move_to_level
-    &::zhc::generic::kFzCommandStop,         // genLevelCtrl Stop → brightness_stop
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,         // genLevelCtrl Step → brightness_step_up/down
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,  // genLevelCtrl MoveToLevel → brightness_move_to_level
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,         // genLevelCtrl Stop → brightness_stop
 };
 constexpr const char* kModels_LZL4BWHL01[] = { "LZL4BWHL01 Remote" };
 

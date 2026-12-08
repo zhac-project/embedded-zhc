@@ -151,13 +151,13 @@ void check_LZL4BWHL01(const PreparedDefinition& def) {
     assert(action_is(sd, "action", "brightness_step_down"));
 
     // genLevelCtrl MoveToLevel (cmd 0x00): level=128, tt=0 →
-    // action = "brightness_move_to_level" + level=128.
+    // action = "brightness_move_to_level" + action_level=128.
     const std::array<std::uint8_t, 3> mtl = {0x80, 0x00, 0x00};
     auto ml = dispatch_zcl_ep(ctx, def, 0x0008, 1, "genLevelCtrl",
                               cmd_frame(0x00, std::span<const std::uint8_t>(mtl.data(), mtl.size())));
     assert(ml.any_matched);
     assert(action_is(ml, "action", "brightness_move_to_level"));
-    const Value* lvl = ml.merged.find("level");
+    const Value* lvl = ml.merged.find("action_level");
     assert(lvl && lvl->type == ValueType::Uint && lvl->u == 128);
 
     // genLevelCtrl Stop (cmd 0x03) → action = "brightness_stop".
@@ -186,7 +186,7 @@ void check_Z3_1BRL(const PreparedDefinition& def) {
                               cmd_frame(0x00, std::span<const std::uint8_t>(mtl.data(), mtl.size())));
     assert(ml.any_matched);
     assert(action_is(ml, "action", "brightness_move_to_level"));
-    const Value* lvl = ml.merged.find("level");
+    const Value* lvl = ml.merged.find("action_level");
     assert(lvl && lvl->type == ValueType::Uint && lvl->u == 64);
 
     // Battery (genPowerCfg attr 0x0021 = 200 → 100%) stays a global key.

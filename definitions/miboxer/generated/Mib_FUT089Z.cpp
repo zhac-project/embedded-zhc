@@ -76,7 +76,7 @@ constexpr Expose kExposes_FUT089Z[] = {
     // Always exposed — the upstream z2m device gates them behind an
     // `expose_values=true` device option we don't have a runtime
     // framework for yet. Consumers can ignore the keys they don't want.
-    { "level",             ExposeType::Numeric, Access::State,
+    { "action_level",      ExposeType::Numeric, Access::State,
       nullptr, nullptr, nullptr, 0 },
     { "color_temperature", ExposeType::Numeric, Access::State,
       "mired", nullptr, nullptr, 0 },
@@ -98,7 +98,7 @@ constexpr Expose kExposes_FUT089Z[] = {
 const FzConverter* const kFz_FUT089Z[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToHueAndSaturation,
     &::zhc::generic::kFzBattery,

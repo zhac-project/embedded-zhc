@@ -19,7 +19,7 @@ const FzConverter* const kFz_WNRL24[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
 };

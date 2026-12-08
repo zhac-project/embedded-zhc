@@ -38,7 +38,7 @@ namespace zhc::devices::rgb_genie {
 // Used by ZB-5001 (custom on/off in z2m, but kFzCommandOn/Off produces
 // the same output for non-multi-EP devices), ZB-5004.
 extern const ::zhc::FzConverter* const kFzActionBattery[];
-inline constexpr std::uint8_t          kFzActionBatteryCount = 6;
+inline constexpr std::uint8_t          kFzActionBatteryCount = 8;
 
 extern const ::zhc::BindingSpec        kBindingsActionBattery[];
 inline constexpr std::uint8_t          kBindingsActionBatteryCount = 3;
@@ -46,7 +46,7 @@ inline constexpr std::uint8_t          kBindingsActionBatteryCount = 3;
 // ── + Step (brightness_step_up/_down) ────────────────────────────────
 // Used by ZB-5121.
 extern const ::zhc::FzConverter* const kFzActionBatteryDim[];
-inline constexpr std::uint8_t          kFzActionBatteryDimCount = 7;
+inline constexpr std::uint8_t          kFzActionBatteryDimCount = 10;
 
 extern const ::zhc::BindingSpec        kBindingsActionBatteryDim[];
 inline constexpr std::uint8_t          kBindingsActionBatteryDimCount = 3;
@@ -59,10 +59,10 @@ inline constexpr std::uint8_t          kBindingsActionBatteryDimCount = 3;
 // kFzBattery converter at the device level (or use the same list and
 // rely on the device just not reporting genPowerCfg).
 extern const ::zhc::FzConverter* const kFzActionBatteryRGB[];
-inline constexpr std::uint8_t          kFzActionBatteryRGBCount = 13;
+inline constexpr std::uint8_t          kFzActionBatteryRGBCount = 16;
 
 extern const ::zhc::FzConverter* const kFzActionRGBNoBattery[];
-inline constexpr std::uint8_t          kFzActionRGBNoBatteryCount = 12;
+inline constexpr std::uint8_t          kFzActionRGBNoBatteryCount = 15;
 
 extern const ::zhc::BindingSpec        kBindingsActionBatteryRGB[];
 inline constexpr std::uint8_t          kBindingsActionBatteryRGBCount = 4;

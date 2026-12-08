@@ -27,13 +27,13 @@ namespace zhc::devices::robb {
 namespace {
 const FzConverter* const kFz_ROB_200_016_0[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandRecall,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandStop,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandMoveToColor,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveHue,

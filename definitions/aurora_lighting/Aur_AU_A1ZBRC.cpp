@@ -25,7 +25,7 @@ const FzConverter* const kFz_AU_A1ZBRC[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,    // brightness_step_up / _down
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,    // brightness_step_up / _down
     &::zhc::generic::kFzCommandRecall,  // recall_<scene>
     &::zhc::generic::kFzCommandStore,   // store_<scene>
 };

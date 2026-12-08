@@ -47,7 +47,7 @@ constexpr g::ZclWriteSpec kModeSpec{ "device_mode", 0x0034, 0x30, kSignify, kMod
 constexpr TzConverter kTzDeviceMode = g::zcl_write_tz("genBasic", 0x0000, &kModeSpec);
 
 const FzConverter* const kFz[] = {
-    &kFzDeviceMode, &kFzHueWallSwitch, &g::kFzCommandToggle, &g::kFzCommandMove, &g::kFzCommandStop };
+    &kFzDeviceMode, &kFzHueWallSwitch, &g::kFzCommandToggle, &g::kFzCommandMove, &g::kFzCommandMoveWithOnOff, &g::kFzCommandStop, &g::kFzCommandStopWithOnOff };
 const TzConverter* const kTz[] = { &kTzDeviceMode };
 constexpr const char* kActions[] = {
     "left_press", "left_press_release", "right_press", "right_press_release", "left_hold", "left_hold_release",

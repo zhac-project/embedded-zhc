@@ -31,8 +31,8 @@ const FzConverter* const kFz_EB_SB_1B[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzCommandStepColorTemp,
 };
 constexpr const char* kModels_EB_SB_1B[] = { "EB-SB-1B" };

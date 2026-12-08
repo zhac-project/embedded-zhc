@@ -43,9 +43,9 @@ const FzConverter* const kFz_MLI_404011_MLI_404049[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,  // color_temperature_move
     &::zhc::generic::kFzCommandMoveToColor,      // color_move
 };

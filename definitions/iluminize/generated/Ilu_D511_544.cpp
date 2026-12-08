@@ -15,7 +15,7 @@ const FzConverter* const kFz_D511_544[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandMoveToHueAndSaturation,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
 };
 
 constexpr Expose kExposes_D511_544[] = {

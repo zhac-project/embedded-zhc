@@ -12,7 +12,7 @@ namespace {
 const FzConverter* const kFz_SLC603[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandStepColorTemp,
 };
 constexpr const char* kModels_SLC603[] = { "SLC603" };

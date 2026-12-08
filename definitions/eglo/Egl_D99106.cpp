@@ -19,7 +19,7 @@ namespace zhc::devices::eglo {
 namespace {
 const FzConverter* const kFz_D99106[] = {
     &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
 };
 constexpr const char* kModels_D99106[] = { "TLSR82xx" };

@@ -11,7 +11,7 @@ namespace zhc::devices::elko {
 namespace {
 const FzConverter* const kFz_EKO05806[] = {
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
 };
 constexpr const char* kModels_EKO05806[] = { "ElkoDimmerRemoteZHA" };
 

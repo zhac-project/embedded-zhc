@@ -42,10 +42,10 @@ constexpr Expose kExposes_E1744[] = {
 
 const FzConverter* const kFz_E1744[] = {
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzBattery,
 };
 

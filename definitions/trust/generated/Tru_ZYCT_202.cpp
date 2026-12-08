@@ -17,8 +17,8 @@ namespace {
 const FzConverter* const kFz_ZYCT_202[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOffWithEffect,
-    &::zhc::generic::kFzCommandStop,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
 };
 constexpr const char* kModels_ZYCT_202[] = { "ZLL-NonColorController" };
 

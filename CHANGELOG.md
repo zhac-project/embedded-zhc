@@ -10,6 +10,14 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Remotes and dimmers: level commands and battery as z2m** (W6-T3 batch A; tests `zhc_parity_sls_w6_tests`).
+  158 remote / switch definitions (Sunricher, Yokis, Robb, iluminize, Moes, ecodim, Paulmann, Legrand, …) now also
+  decode the genLevelCtrl "with on/off" commands (0x04–0x07) their buttons may send; before, those presses were
+  lost. Breaking key: a moveToLevel press publishes `action_level` (was `level`) plus `action_transition_time`, as
+  z2m (Lutron Z3-1BRL, Miboxer FUT089Z, …). Reserved move/step modes read as "up" (z2m) instead of being dropped.
+  Battery percentage keeps the half percent z2m shows (raw 151 → 75.5; an even raw value stays a whole number) on
+  every definition that uses the generic battery decoder.
+
 - **Library mechanisms for the z2m tail, and the devices that need them** (W6-T1; tests `zhc_parity_sls_w6_tests`).
   A frame may now publish 32 keys (was 24); keys that still do not fit, and keys the endpoint-suffix arena cannot
   hold, are counted and logged instead of vanishing (and a full result no longer stops the later decoders).

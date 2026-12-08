@@ -11,11 +11,11 @@
 namespace zhc::devices::moes {
 namespace {
 const FzConverter* const kFz_ERS_10TZBVB_AA[] = {
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::tuya::kFzTuyaMultiAction,
     &::zhc::tuya::kFzTuyaOperationMode,
     &::zhc::generic::kFzBattery,

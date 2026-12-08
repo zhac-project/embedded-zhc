@@ -28,8 +28,8 @@ const FzConverter* const kFz_ZGR904_S[] = {
     &::zhc::generic::kFzCommandRecall,   // recall_1 / recall_2
     &::zhc::generic::kFzCommandOn,       // on
     &::zhc::generic::kFzCommandOff,      // off
-    &::zhc::generic::kFzCommandMove,     // brightness_move_up / brightness_move_down
-    &::zhc::generic::kFzCommandStop,     // brightness_stop
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,     // brightness_move_up / brightness_move_down
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,     // brightness_stop
     &::zhc::generic::kFzBattery,
 };
 constexpr const char* kModels_ZGR904_S[] = { "ZGR904-S" };

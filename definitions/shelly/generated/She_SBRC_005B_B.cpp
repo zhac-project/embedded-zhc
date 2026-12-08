@@ -15,7 +15,7 @@ namespace {
 const FzConverter* const kFz_SBRC_005B_B[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzBattery,
 };
 

@@ -28,11 +28,11 @@ const FzConverter* const kFz_BN_600085[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToHueAndSaturation,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandRecall,   // genScenes recall → action "recall_<scene>"
     &::zhc::generic::kFzCommandStore,    // genScenes store  → action "store_<scene>"
 };

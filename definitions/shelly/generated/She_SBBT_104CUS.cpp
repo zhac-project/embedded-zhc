@@ -17,7 +17,7 @@ const FzConverter* const kFz_SBBT_104CUS[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandRecall,
     &::zhc::generic::kFzBattery,
 };

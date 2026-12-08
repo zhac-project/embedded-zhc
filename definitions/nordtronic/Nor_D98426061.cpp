@@ -24,11 +24,11 @@ const FzConverter* const kFz_D98426061[] = {
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
     // m.commandsLevelCtrl() -> brightness move / step / stop / move_to_level
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzCommandMoveToLevel,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
     // m.commandsColorCtrl() -> colour move/step commands
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToHueAndSaturation,

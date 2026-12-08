@@ -32,10 +32,10 @@ const FzConverter* const kFz_TCI___Mini_ZLL_I[] = {
     &::zhc::generic::kFzCommandOn,          // genOnOff   cmd 0x01 → action "on"
     &::zhc::generic::kFzCommandOff,         // genOnOff   cmd 0x00 → action "off"
     &::zhc::generic::kFzCommandToggle,      // genOnOff   cmd 0x02 → action "toggle"
-    &::zhc::generic::kFzCommandMoveToLevel, // genLevelCtrl 0x00 → action "brightness_move_to_level"
-    &::zhc::generic::kFzCommandMove,        // genLevelCtrl 0x01 → action "brightness_move_<up|down>"
-    &::zhc::generic::kFzCommandStep,        // genLevelCtrl 0x02 → action "brightness_step_<up|down>"
-    &::zhc::generic::kFzCommandStop,        // genLevelCtrl 0x03 → action "brightness_stop"
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff, // genLevelCtrl 0x00 → action "brightness_move_to_level"
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,        // genLevelCtrl 0x01 → action "brightness_move_<up|down>"
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,        // genLevelCtrl 0x02 → action "brightness_step_<up|down>"
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,        // genLevelCtrl 0x03 → action "brightness_stop"
     &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_TCI___Mini_ZLL_I[] = {

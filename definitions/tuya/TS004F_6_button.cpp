@@ -26,8 +26,8 @@ const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaOperationMode,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
 };
 const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaOperationMode,

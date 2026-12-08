@@ -661,6 +661,89 @@ void w6_t1_any_manufacturer() {
     }
 }
 
+// ══ W6-T3 — generic class sweep ═════════════════════════════════════
+
+// A cluster-specific client→server command frame (z2m command_* converters).
+std::vector<std::uint8_t> cmd(std::uint8_t id, std::initializer_list<std::uint8_t> payload) {
+    std::vector<std::uint8_t> f = {0x01, 0x07, id};
+    f.insert(f.end(), payload.begin(), payload.end());
+    return f;
+}
+bool r_str(const DispatchResult& r, const char* key, const char* want) {
+    const Value* v = r.merged.find(key);
+    const bool ok = v && v->type == ValueType::StringRef && v->str && std::strcmp(v->str, want) == 0;
+    if (!ok) std::printf("  %s: got %s\n", key, v && v->type == ValueType::StringRef && v->str ? v->str : "nothing");
+    return ok;
+}
+bool r_uint(const DispatchResult& r, const char* key, std::uint64_t want) {
+    const Value* v = r.merged.find(key);
+    const bool ok = v && v->type == ValueType::Uint && v->u == want;
+    if (!ok) std::printf("  %s: got %s %llu\n", key, v ? "value" : "nothing",
+                         v && v->type == ValueType::Uint ? static_cast<unsigned long long>(v->u) : 0ull);
+    return ok;
+}
+bool has_fz(const PreparedDefinition& d, const FzConverter* c) {
+    for (std::size_t i = 0; i < d.from_zigbee_count; ++i)
+        if (d.from_zigbee[i] == c) return true;
+    return false;
+}
+
+// genLevelCtrl WithOnOff variants (z2m command_move_to_level / command_move / command_step / command_stop take
+// both types); 0x00/0x04 publish action_level + action_transition_time; move/step mode != 1 is "up".
+void w6_t3_level_commands() {
+    namespace g = ::zhc::generic;
+    const FzConverter* const plain[] = {&g::kFzCommandMoveToLevel, &g::kFzCommandMove, &g::kFzCommandStep,
+                                        &g::kFzCommandStop};
+    const FzConverter* const with[] = {&g::kFzCommandMoveToLevelWithOnOff, &g::kFzCommandMoveWithOnOff,
+                                       &g::kFzCommandStepWithOnOff, &g::kFzCommandStopWithOnOff};
+    int missing = 0;
+    for (const PreparedDefinition* d : registries())
+        for (std::size_t i = 0; d && i < 4; ++i)
+            if (has_fz(*d, plain[i]) && !has_fz(*d, with[i])) {
+                if (missing++ < 10) std::printf("  no WithOnOff twin: %s #%zu\n", d->model, i);
+            }
+    if (missing) std::printf("  %d definitions miss a WithOnOff level decoder\n", missing);
+    check(missing == 0, "w6_t3: every plain level-command decoder has its WithOnOff twin");
+
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* zs = named("ZS230002");
+    const PreparedDefinition* robb = named("ZS232000178");
+    const PreparedDefinition* av = named("AV2010/23");
+    check(zs && robb && av, "w6_t3: level-command defs present");
+    if (!zs || !robb || !av) return;
+    auto r = dispatch_zcl(*zs, 0x0008, 1, cmd(0x04, {0x80, 0x0A, 0x00}), ctx);
+    check(r_str(r, "action", "brightness_move_to_level"), "w6_t3: ZS230002 0x04 action");
+    check(r_uint(r, "action_level", 128), "w6_t3: ZS230002 0x04 action_level 128");
+    check(r_float(r, "action_transition_time", 1.0), "w6_t3: ZS230002 0x04 action_transition_time 1");
+    check(!r.merged.find("level"), "w6_t3: moveToLevel no longer publishes bare level");
+    r = dispatch_zcl(*zs, 0x0008, 1, cmd(0x00, {0x10, 0x05, 0x00}), ctx);
+    check(r_uint(r, "action_level", 16) && r_float(r, "action_transition_time", 0.5), "w6_t3: ZS230002 0x00 level 16, 0.5 s");
+    r = dispatch_zcl(*robb, 0x0008, 1, cmd(0x05, {0x01, 0x32}), ctx);
+    check(r_str(r, "action", "brightness_move_down") && r_uint(r, "action_rate", 50), "w6_t3: ZS232000178 0x05 move down rate 50");
+    r = dispatch_zcl(*robb, 0x0008, 1, cmd(0x01, {0x02, 0x10}), ctx);
+    check(r_str(r, "action", "brightness_move_up"), "w6_t3: reserved move mode 2 → up (z2m)");
+    r = dispatch_zcl(*robb, 0x0008, 1, cmd(0x07, {}), ctx);
+    check(r_str(r, "action", "brightness_stop"), "w6_t3: ZS232000178 0x07 stop");
+    r = dispatch_zcl(*av, 0x0008, 1, cmd(0x06, {0x01, 0x20, 0x14, 0x00}), ctx);
+    check(r_str(r, "action", "brightness_step_down") && r_uint(r, "action_step_size", 32) &&
+              r_float(r, "action_transition_time", 2.0), "w6_t3: AV2010/23 0x06 step down 32, 2 s");
+    r = dispatch_zcl(*av, 0x0008, 1, cmd(0x02, {0x03, 0x20, 0x00, 0x00}), ctx);
+    check(r_str(r, "action", "brightness_step_up"), "w6_t3: reserved step mode 3 → up (z2m)");
+}
+
+// z2m fz.battery: batteryPercentageRemaining / 2, precisionRound 2 → 151 = 75.5.
+void w6_t3_battery() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* robb = named("ZS232000178");
+    if (!robb) return;
+    auto r = dispatch_zcl(*robb, 0x0001, 1, report(0x0021, 0x20, {151}), ctx);
+    check(r_float(r, "battery", 75.5), "w6_t3: battery 151 → 75.5");
+    r = dispatch_zcl(*robb, 0x0001, 1, report(0x0021, 0x20, {150}), ctx);
+    check(r_uint(r, "battery", 75), "w6_t3: battery 150 → 75");
+    r = dispatch_zcl(*robb, 0x0001, 1, report(0x0021, 0x20, {255}), ctx);
+    check(!r.merged.find("battery"), "w6_t3: battery 255 invalid");
+}
+
 }  // namespace
 
 int main() {
@@ -676,6 +759,8 @@ int main() {
     w6_t1_lumi_pom();
     w6_t1_layouts();
     w6_t1_any_manufacturer();
+    w6_t3_level_commands();
+    w6_t3_battery();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

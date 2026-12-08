@@ -19,7 +19,7 @@
 // only normalises a NaN level to 255 before delegating to
 // fz.command_move_to_level — a JS-side edge case; the generic
 // kFzCommandMoveToLevel decode of MoveToLevel/...WithOnOff matches.)
-// The generic MoveToLevel decode surfaces the dimmer position as `level`.
+// The generic MoveToLevel decode surfaces the dimmer position as `action_level` (z2m).
 //
 // z2m-source: lutron.ts #Z3-1BRL.
 #include "definitions/_generic/_shared.hpp"
@@ -27,7 +27,7 @@
 namespace zhc::devices::lutron {
 namespace {
 const FzConverter* const kFz_Z3_1BRL[] = {
-    &::zhc::generic::kFzCommandMoveToLevel,  // genLevelCtrl MoveToLevel → brightness_move_to_level + level
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,  // genLevelCtrl MoveToLevel → brightness_move_to_level + action_level
     &::zhc::generic::kFzBattery,
 };
 constexpr const char* kModels_Z3_1BRL[] = { "Z3-1BRL" };

@@ -12,7 +12,7 @@ namespace {
 const FzConverter* const kFz_SR_ZG9001K8_CCT[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandStepColorTemp,
     &::zhc::generic::kFzCommandRecall,
     &::zhc::generic::kFzCommandStore,

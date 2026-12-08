@@ -25,9 +25,9 @@ namespace {
 const FzConverter* const kFz_FB20_002[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
 constexpr const char* kModels_FB20_002[] = { "TS1001" };
 constexpr const char* kManus_FB20_002[] = { "_TYZB01_bngwdjsr" };

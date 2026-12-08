@@ -19,8 +19,8 @@ const FzConverter* const kFz_mTouch_Bryter[] = {
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
     &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
 constexpr const char* kModels_mTouch_Bryter[] = { "mTouch Bryter" };
 

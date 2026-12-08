@@ -46,8 +46,8 @@ const FzConverter* const kFz_D756200643[] = {
     &::zhc::generic::kFzCommandOff,
     &::zhc::ls::kFzLsCommandOnDouble,
     &::zhc::ls::kFzLsCommandOffDouble,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzCommandStepColorTemp,
     &::zhc::ls::kFzLsCommandStopMoveStep,
 };

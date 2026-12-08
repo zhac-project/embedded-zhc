@@ -29,7 +29,7 @@ const FzConverter* const kFz_AU_A1ZBR2GW[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep,            // brightness_step_up / _down
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,            // brightness_step_up / _down
     &::zhc::generic::kFzCommandStepColorTemp,   // color_temperature_step_up / _down
 };
 constexpr Expose kExp_AU_A1ZBR2GW[] = {

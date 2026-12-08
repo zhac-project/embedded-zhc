@@ -18,8 +18,8 @@ const FzConverter* const kFz_D1[] = {
     &::zhc::generic::kFzCommandToggle,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::ubisys::kFzUbisysDimmerSetup,
     &::zhc::generic::kFzLevelConfig,
 };

@@ -26,10 +26,10 @@ const FzConverter* const kFz_ERCU_WS_Zm[] = {
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,
     // m.commandsLevelCtrl()
-    &::zhc::generic::kFzCommandMoveToLevel,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
+    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     // m.commandsColorCtrl()
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToHueAndSaturation,

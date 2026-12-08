@@ -43,8 +43,8 @@ constexpr Expose kExposes_E1524_E1810[] = {
 
 const FzConverter* const kFz_E1524_E1810[] = {
     &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandStep,
-    &::zhc::generic::kFzCommandMove,
+    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
+    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzIkeaArrowClick,

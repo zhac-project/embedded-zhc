@@ -82,10 +82,13 @@ bool fz_battery(const DecodedMessage& msg,
     }
 
     // attr 0x0021 — batteryPercentageRemaining. Zigbee spec: u8 in
-    // half-percent units, 0x00 = 0 %, 0xC8 = 100 %. Emit whole percent.
+    // half-percent units, 0x00 = 0 %, 0xC8 = 100 %. z2m: raw / 2,
+    // precisionRound 2 → 151 = 75.5 (Float), an even raw stays a whole Uint.
     if (const Value* v = msg.payload.find("33")) {
         if (v->type == ValueType::Uint && v->u < 255) {
-            Value bat{}; bat.type = ValueType::Uint; bat.u = v->u / 2;
+            Value bat{};
+            if (v->u % 2) { bat.type = ValueType::Float; bat.f = static_cast<float>(v->u) / 2.0f; }
+            else          { bat.type = ValueType::Uint;  bat.u = v->u / 2; }
             out.put("battery", bat);
             emitted = true;
         }
@@ -633,11 +636,18 @@ bool fz_cmd_move_to_level(const DecodedMessage& msg, const FzConverter&,
                            const PreparedDefinition&, RuntimeContext&,
                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     emit_action("brightness_move_to_level", out);
-    // Payload: level u8, transition_time u16 LE.
+    // Payload: level u8, transition_time u16 LE. z2m command_move_to_level:
+    // action_level + action_transition_time (transtime / 10).
     const std::size_t off = zcl_hdr_len(msg);
     if (msg.raw_data.size() >= off + 1) {
         Value v{}; v.type = ValueType::Uint; v.u = msg.raw_data[off];
-        out.put("level", v);
+        out.put("action_level", v);
+    }
+    if (msg.raw_data.size() >= off + 3) {
+        const std::uint16_t tt = static_cast<std::uint16_t>(msg.raw_data[off + 1]) |
+                                  (static_cast<std::uint16_t>(msg.raw_data[off + 2]) << 8);
+        Value t{}; t.type = ValueType::Float; t.f = static_cast<float>(tt) / 10.0f;
+        out.put("action_transition_time", t);
     }
     return true;
 }
@@ -683,10 +693,8 @@ bool fz_cmd_step(const DecodedMessage& msg, const FzConverter&,
     const std::uint16_t tt  = static_cast<std::uint16_t>(msg.raw_data[off + 2]) |
                                (static_cast<std::uint16_t>(msg.raw_data[off + 3]) << 8);
 
-    const char* label = (mode == 0) ? "brightness_step_up" :
-                         (mode == 1) ? "brightness_step_down" :
-                                        nullptr;
-    if (!label) return false;   // reserved mode values — drop
+    // z2m: stepmode === 1 ? "down" : "up" (reserved modes read as up).
+    const char* label = (mode == 1) ? "brightness_step_down" : "brightness_step_up";
 
     emit_action(label, out);
 
@@ -825,10 +833,8 @@ bool fz_cmd_move(const DecodedMessage& msg, const FzConverter&,
     if (msg.raw_data.size() < off + 2) return false;
     const std::uint8_t mode = msg.raw_data[off];
     const std::uint8_t rate = msg.raw_data[off + 1];
-    const char* label = (mode == 0) ? "brightness_move_up" :
-                         (mode == 1) ? "brightness_move_down" :
-                                        nullptr;
-    if (!label) return false;
+    // z2m: movemode === 1 ? "down" : "up" (reserved modes read as up).
+    const char* label = (mode == 1) ? "brightness_move_down" : "brightness_move_up";
     emit_action(label, out);
     Value r{}; r.type = ValueType::Uint; r.u = rate;
     out.put("action_rate", r);
