@@ -9,6 +9,8 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Gewiss GWA1501 / GWA1502 contact interfaces as z2m** (W6-T6b): the two inputs are exposed as `input_1` / `input_2`
+  (z2m's names; the values were already published so), with z2m's input reporting; GWA1501 drops `voltage`.
 - **Third Reality buttons and sensors as z2m** (W6-T6b). 3RSB22BZ / 3RSB01085Z buttons publish `action` (hold / single /
   double / release, the 3-gang with `_1` … suffixes as z2m) instead of a fake `state`; 3RTHS24BZ / 3RTHS0224Z / 3RSM0147Z
   / 3RSM0347Z expose temperature / humidity / soil moisture (3RSM0347Z with its three calibrations); 3RAP0149BZ

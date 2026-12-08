@@ -3721,6 +3721,18 @@ void w6_t6b_third_reality() {
     check_t5_rows(rows, "w6_t6b third_reality");
 }
 
+// W6-T6b Gewiss GWA1501 / GWA1502: input_1 / input_2 (genBinaryInput presentValue per endpoint) as z2m.
+void w6_t6b_gewiss() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6b_gewiss_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6b_gewiss_models.inc"
+    };
+    check_t5_models(models, "w6_t6b gewiss");
+    check_t5_rows(rows, "w6_t6b gewiss");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3780,6 +3792,7 @@ int main() {
     w6_t6b_yokis();
     w6_t6b_shelly();
     w6_t6b_third_reality();
+    w6_t6b_gewiss();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -1,0 +1,2 @@
+    {"GWA1502_BinaryInput230V", "GWA1502", "input_1:b:1,input_2:b:1", "B000F,D000F.0055,R000F.0055.0.3600"},
+    {"GWA1501_BinaryInput_FC", "GWA1501", "battery:n:1,input_1:b:1,input_2:b:1", "B0001,B000F,D0001.0021,D000F.0055,R0001.0021.3600.65000,R000F.0055.0.65000"},

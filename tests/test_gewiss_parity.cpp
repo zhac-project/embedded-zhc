@@ -145,14 +145,14 @@ void test_gwa1502_binary_inputs() {
     const auto& def = kDef_GWA1502;
 
     // Phantom battery + phantom on/off removed; pure 2-channel input device.
-    assert(def_exposes(def, "input"));
+    assert(def_exposes(def, "input_1") && def_exposes(def, "input_2"));   // W6-T6b: z2m's expose names
     assert(!def_exposes(def, "state"));     // no on/off (was phantom)
     assert(!def_exposes(def, "battery"));   // mains 230V, no battery (was phantom)
     assert(def.to_zigbee_count == 0);       // no write path
     assert(!def_binds(def, 1, 0x0006));     // no genOnOff bind
     assert(!def_binds(def, 1, 0x0001));     // no power-config bind
-    assert(def_binds(def, 1, 0x000F));      // genBinaryInput ep1
-    assert(def_binds(def, 2, 0x000F));      // genBinaryInput ep2
+    // genBinaryInput on ep1 and ep2 (W6-T6b: endpoint 0 = every endpoint with the cluster, z2m's configure)
+    assert(def_binds(def, 0, 0x000F) || (def_binds(def, 1, 0x000F) && def_binds(def, 2, 0x000F)));
     assert(def.endpoint_map && def.endpoint_map_count == 2);
 
     // presentValue (0x0055, bool) on ep1 -> input_1 (suffixed via endpoint_map).
@@ -179,10 +179,10 @@ void test_gwa1501_battery_plus_inputs() {
     const auto& def = kDef_GWA1501;
 
     assert(def_exposes(def, "battery"));    // battery kept
-    assert(def_exposes(def, "input"));      // input channels added
+    assert(def_exposes(def, "input_1") && def_exposes(def, "input_2"));   // W6-T6b: z2m's expose names
     assert(def_binds(def, 1, 0x0001));      // power-config (battery) bind kept
-    assert(def_binds(def, 1, 0x000F));      // genBinaryInput ep1
-    assert(def_binds(def, 2, 0x000F));      // genBinaryInput ep2
+    // genBinaryInput on ep1 and ep2 (W6-T6b: endpoint 0 = every endpoint with the cluster, z2m's configure)
+    assert(def_binds(def, 0, 0x000F) || (def_binds(def, 1, 0x000F) && def_binds(def, 2, 0x000F)));
     assert(def.endpoint_map && def.endpoint_map_count == 2);
 
     // presentValue on ep2 -> input_2.
