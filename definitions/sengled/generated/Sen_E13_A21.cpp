@@ -11,6 +11,7 @@
 //          deviceAddCustomCluster and manufacturer-coded read/write helpers
 //          that the static-memory runtime does not currently expose.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sengled/_shared.hpp"
 
 namespace zhc::devices::sengled {
@@ -32,9 +33,17 @@ constexpr Expose kExposes_E13_A21[] = {
 };
 
 constexpr BindingSpec kBindings_E13_A21[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0702 },
+    { 1, 0x0006 }, { 1, 0x0008 },
+    {0, 0x0702},
 };
 
+constexpr ReportingSpec kMeterReports_Def_E13_A21[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 5, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 5, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_E13_A21[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_E13_A21{
@@ -48,6 +57,11 @@ extern const PreparedDefinition kDef_E13_A21{
     .to_zigbee=kTzSengledLight, .to_zigbee_count=kTzSengledLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_E13_A21, .bindings_count=sizeof(kBindings_E13_A21)/sizeof(kBindings_E13_A21[0]),
+    .bindings_optional_count=1,
+    .reports=kMeterReports_Def_E13_A21,
+    .reports_count=sizeof(kMeterReports_Def_E13_A21)/sizeof(kMeterReports_Def_E13_A21[0]),
+    .config_steps=kMeterSteps_Def_E13_A21,
+    .config_steps_count=sizeof(kMeterSteps_Def_E13_A21)/sizeof(kMeterSteps_Def_E13_A21[0]),
 };
 
 }  // namespace zhc::devices::sengled

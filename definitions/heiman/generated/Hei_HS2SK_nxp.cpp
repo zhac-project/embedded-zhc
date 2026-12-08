@@ -4,6 +4,7 @@
 // Smart metering plug
 // z2m-source: heiman.ts #HS2SK_nxp.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -15,6 +16,11 @@ const TzConverter* const kTz_HS2SK_nxp[] = {
     &::zhc::generic::kTzOnOff,
 };
 
+constexpr ConfigStep kMeterSteps_Def_HS2SK_nxp[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -45,6 +51,8 @@ extern const PreparedDefinition kDef_HS2SK_nxp{
     .to_zigbee=kTz_HS2SK_nxp, .to_zigbee_count=sizeof(kTz_HS2SK_nxp)/sizeof(kTz_HS2SK_nxp[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.config_steps=kMeterSteps_Def_HS2SK_nxp,
+.config_steps_count=sizeof(kMeterSteps_Def_HS2SK_nxp)/sizeof(kMeterSteps_Def_HS2SK_nxp[0]),
     .fingerprints=kFp_HS2SK_nxp, .fingerprints_count=sizeof(kFp_HS2SK_nxp)/sizeof(kFp_HS2SK_nxp[0]),
 };
 

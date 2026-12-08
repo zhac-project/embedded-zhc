@@ -4,6 +4,7 @@
 // Aurora smart plug
 // z2m-source: aurora_lighting.ts #AU-A1ZBPIA.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
@@ -17,6 +18,18 @@ const TzConverter* const kTz_AU_A1ZBPIA[] = {
 };
 constexpr const char* kModels_AU_A1ZBPIA[] = { "SmartPlug51AU" };
 
+constexpr ReportingSpec kMeterReports_Def_AU_A1ZBPIA[] = {
+    {2, 0x0B04, 0x0505, 0x21, 5, 3600, 500, 0},
+    {2, 0x0B04, 0x0508, 0x21, 5, 3600, 500, 0},
+    {2, 0x0B04, 0x050B, 0x29, 5, 3600, 5, 0},
+    {2, 0x0702, 0x0400, 0x2A, 5, 3600, 500, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_AU_A1ZBPIA[] = {
+    ZHC_METER_READ_EP(2, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(2, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(2, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(2, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -31,8 +44,8 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    {2, 0x0702},
+    {2, 0x0B04},
 };
 // --- end auto-generated block ---
 
@@ -47,6 +60,10 @@ extern const PreparedDefinition kDef_AU_A1ZBPIA{
     .to_zigbee=kTz_AU_A1ZBPIA, .to_zigbee_count=sizeof(kTz_AU_A1ZBPIA)/sizeof(kTz_AU_A1ZBPIA[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_AU_A1ZBPIA,
+.reports_count=sizeof(kMeterReports_Def_AU_A1ZBPIA)/sizeof(kMeterReports_Def_AU_A1ZBPIA[0]),
+.config_steps=kMeterSteps_Def_AU_A1ZBPIA,
+.config_steps_count=sizeof(kMeterSteps_Def_AU_A1ZBPIA)/sizeof(kMeterSteps_Def_AU_A1ZBPIA[0]),
 };
 
 }  // namespace zhc::devices::aurora_lighting

@@ -25,6 +25,7 @@
 //       metering stay bare (multiEndpointSkip), as ep1 is not in the map.
 // z2m-source: aeotec.ts #ZGA002.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::aeotec {
 namespace {
@@ -46,6 +47,12 @@ constexpr const char* kModels_ZGA002[] = { "ZGA002" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_ZGA002[] = { {"2", 2}, {"3", 3} };
 
+constexpr ReportingSpec kMeterReports_Def_ZGA002[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_ZGA002[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -63,11 +70,10 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
     {1, 0x0002},
     {2, 0x0006}, {3, 0x0006},
     {2, 0x0008}, {3, 0x0008},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -82,6 +88,11 @@ extern const PreparedDefinition kDef_ZGA002{
     .to_zigbee=kTz_ZGA002, .to_zigbee_count=sizeof(kTz_ZGA002)/sizeof(kTz_ZGA002[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_ZGA002,
+.reports_count=sizeof(kMeterReports_Def_ZGA002)/sizeof(kMeterReports_Def_ZGA002[0]),
+.config_steps=kMeterSteps_Def_ZGA002,
+.config_steps_count=sizeof(kMeterSteps_Def_ZGA002)/sizeof(kMeterSteps_Def_ZGA002[0]),
     .endpoint_map       = kEndpoints_ZGA002,
     .endpoint_map_count = sizeof(kEndpoints_ZGA002)/sizeof(kEndpoints_ZGA002[0]),
     .endpoint_action_suffix=true,

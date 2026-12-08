@@ -6,15 +6,29 @@
 // EM Mini Gen4
 // z2m-source: shelly.ts #S4EM-001PXCEU16.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
 const FzConverter* const kFz_S4EM_001PXCEU16[] = {
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
 };
 
 constexpr const char* kModels_S4EM_001PXCEU16[] = { "EM Mini" };
 
+constexpr ReportingSpec kMeterReports_Def_S4EM_001PXCEU16[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0001, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_S4EM_001PXCEU16[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -22,10 +36,14 @@ constexpr const char* kModels_S4EM_001PXCEU16[] = { "EM Mini" };
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -40,6 +58,11 @@ extern const PreparedDefinition kDef_S4EM_001PXCEU16{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_S4EM_001PXCEU16,
+.reports_count=sizeof(kMeterReports_Def_S4EM_001PXCEU16)/sizeof(kMeterReports_Def_S4EM_001PXCEU16[0]),
+.config_steps=kMeterSteps_Def_S4EM_001PXCEU16,
+.config_steps_count=sizeof(kMeterSteps_Def_S4EM_001PXCEU16)/sizeof(kMeterSteps_Def_S4EM_001PXCEU16[0]),
 };
 
 }  // namespace zhc::devices::shelly

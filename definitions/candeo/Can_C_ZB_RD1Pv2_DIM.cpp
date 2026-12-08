@@ -23,6 +23,7 @@
 //
 // z2m-source: candeo.ts #C-ZB-RD1Pv2-DIM.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::candeo {
@@ -63,10 +64,18 @@ constexpr Expose kExposes_C_ZB_RD1Pv2_DIM[] = {
 constexpr BindingSpec kBindings_C_ZB_RD1Pv2_DIM[] = {
     {1, 0x0006},   // genOnOff
     {1, 0x0008},   // genLevelCtrl
-    {1, 0x0702},   // seMetering
-    {1, 0x0B04},   // haElectricalMeasurement
+    ZHC_METER_BIND,
 };
 
+constexpr ReportingSpec kMeterReports_Def_C_ZB_RD1Pv2_DIM[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 300, 10),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 5, 900, 10),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 5, 600, 500),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 5, 1800, 50),
+};
+constexpr ConfigStep kMeterSteps_Def_C_ZB_RD1Pv2_DIM[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_C_ZB_RD1Pv2_DIM{
@@ -87,6 +96,11 @@ extern const PreparedDefinition kDef_C_ZB_RD1Pv2_DIM{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_C_ZB_RD1Pv2_DIM,
     .bindings_count=sizeof(kBindings_C_ZB_RD1Pv2_DIM)/sizeof(kBindings_C_ZB_RD1Pv2_DIM[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_C_ZB_RD1Pv2_DIM,
+    .reports_count=sizeof(kMeterReports_Def_C_ZB_RD1Pv2_DIM)/sizeof(kMeterReports_Def_C_ZB_RD1Pv2_DIM[0]),
+    .config_steps=kMeterSteps_Def_C_ZB_RD1Pv2_DIM,
+    .config_steps_count=sizeof(kMeterSteps_Def_C_ZB_RD1Pv2_DIM)/sizeof(kMeterSteps_Def_C_ZB_RD1Pv2_DIM[0]),
 };
 
 }  // namespace zhc::devices::candeo

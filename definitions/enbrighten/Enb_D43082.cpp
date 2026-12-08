@@ -15,6 +15,7 @@
 // an `action` expose; light + energy surfaces unchanged.
 // z2m-source: enbrighten.ts #43082 (commandsOnOff + commandsLevelCtrl).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::enbrighten {
@@ -36,6 +37,13 @@ const TzConverter* const kTz_D43082[] = {
 };
 constexpr const char* kModels_D43082[] = { "43082" };
 
+constexpr ReportingSpec kMeterReports_Def_D43082[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_D43082[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -54,7 +62,7 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -69,6 +77,11 @@ extern const PreparedDefinition kDef_D43082{
     .to_zigbee=kTz_D43082, .to_zigbee_count=sizeof(kTz_D43082)/sizeof(kTz_D43082[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_D43082,
+.reports_count=sizeof(kMeterReports_Def_D43082)/sizeof(kMeterReports_Def_D43082[0]),
+.config_steps=kMeterSteps_Def_D43082,
+.config_steps_count=sizeof(kMeterSteps_Def_D43082)/sizeof(kMeterSteps_Def_D43082[0]),
 };
 
 }  // namespace zhc::devices::enbrighten

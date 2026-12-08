@@ -17,6 +17,7 @@
 // setup, identify, upstream's duplicate-message filter.
 // z2m-source: shelly.ts #S4DM-0A101WWL.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::shelly {
@@ -65,6 +66,7 @@ constexpr FzConverter kFzInputScene_S4DM_0A101WWL{
 const FzConverter* const kFz_S4DM_0A101WWL[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
     &kFzInputScene_S4DM_0A101WWL,
     &::zhc::generic::kFzPowerOnBehavior1,
@@ -75,6 +77,12 @@ const TzConverter* const kTz_S4DM_0A101WWL[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
 };
 
+constexpr ReportingSpec kMeterReports_Def_S4DM_0A101WWL[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_S4DM_0A101WWL[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -92,14 +100,16 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
      kActionOpts_S4DM_0A101WWL, sizeof(kActionOpts_S4DM_0A101WWL)/sizeof(kActionOpts_S4DM_0A101WWL[0])},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
     {2, 0x0005},   // SW1 genScenes recall
     {3, 0x0005},   // SW2 genScenes recall
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -116,6 +126,11 @@ extern const PreparedDefinition kDef_S4DM_0A101WWL{
     .to_zigbee=kTz_S4DM_0A101WWL, .to_zigbee_count=sizeof(kTz_S4DM_0A101WWL)/sizeof(kTz_S4DM_0A101WWL[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_S4DM_0A101WWL,
+.reports_count=sizeof(kMeterReports_Def_S4DM_0A101WWL)/sizeof(kMeterReports_Def_S4DM_0A101WWL[0]),
+.config_steps=kMeterSteps_Def_S4DM_0A101WWL,
+.config_steps_count=sizeof(kMeterSteps_Def_S4DM_0A101WWL)/sizeof(kMeterSteps_Def_S4DM_0A101WWL[0]),
     .fingerprints=kFp_S4DM_0A101WWL, .fingerprints_count=sizeof(kFp_S4DM_0A101WWL)/sizeof(kFp_S4DM_0A101WWL[0]),
 };
 

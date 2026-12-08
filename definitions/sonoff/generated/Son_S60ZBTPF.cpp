@@ -4,6 +4,7 @@
 // Zigbee smart plug
 // z2m-source: sonoff.ts #S60ZBTPF.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sonoff {
@@ -19,6 +20,12 @@ const TzConverter* const kTz_S60ZBTPF[] = {
 };
 constexpr const char* kModels_S60ZBTPF[] = { "S60ZBTPF" };
 
+constexpr ReportingSpec kMeterReports_Def_S60ZBTPF[] = {
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_S60ZBTPF[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -28,6 +35,8 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -47,6 +56,10 @@ extern const PreparedDefinition kDef_S60ZBTPF{
     .to_zigbee=kTz_S60ZBTPF, .to_zigbee_count=sizeof(kTz_S60ZBTPF)/sizeof(kTz_S60ZBTPF[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_S60ZBTPF,
+.reports_count=sizeof(kMeterReports_Def_S60ZBTPF)/sizeof(kMeterReports_Def_S60ZBTPF[0]),
+.config_steps=kMeterSteps_Def_S60ZBTPF,
+.config_steps_count=sizeof(kMeterSteps_Def_S60ZBTPF)/sizeof(kMeterSteps_Def_S60ZBTPF[0]),
 };
 
 }  // namespace zhc::devices::sonoff

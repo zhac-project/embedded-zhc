@@ -223,8 +223,8 @@ void check_meter(const PreparedDefinition& def) {
     assert(uint_is(e, "energy", 1234));
 
     // Binds: both metering clusters.
-    assert(def_binds(def, 1, 0x0702));
-    assert(def_binds(def, 1, 0x0B04));
+    assert(def_binds(def, 0, 0x0702));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
+    assert(def_binds(def, 0, 0x0B04));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
 }
 
 }  // namespace

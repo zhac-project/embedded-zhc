@@ -9,6 +9,7 @@
 // Not ported: OTA.
 // z2m-source: easyiot.ts #ZB-MPL01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -38,10 +39,17 @@ constexpr Expose kExp[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0702}, {1, 0x0B04} };
-constexpr ReportingSpec kRep[] = { {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0} };
+constexpr BindingSpec kBind[] = { {1, 0x0006},
+    ZHC_METER_BIND,
+};
+constexpr ReportingSpec kRep[] = { {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0} ,
+    ZHC_METER_REPORTS_DEFAULT,
+};
 constexpr const char* kModels[] = { "ZB-MPL01" };
 constexpr const char* kManus[] = { "easyiot" };
+constexpr ConfigStep kMeterSteps_Def_ZB_MPL01[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_ZB_MPL01{
@@ -55,7 +63,10 @@ extern const PreparedDefinition kDef_ZB_MPL01{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kMeterSteps_Def_ZB_MPL01,
+    .config_steps_count=sizeof(kMeterSteps_Def_ZB_MPL01)/sizeof(kMeterSteps_Def_ZB_MPL01[0]),
 };
 
 }  // namespace zhc::devices::easyiot

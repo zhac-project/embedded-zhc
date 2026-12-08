@@ -4,12 +4,14 @@
 // INSPELNING smart plug
 // z2m-source: ikea.ts #E22xx.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
 const FzConverter* const kFz_E22xx[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
@@ -19,6 +21,13 @@ const TzConverter* const kTz_E22xx[] = {
 };
 constexpr const char* kModels_E22xx[] = { "INSPELNING Smart plug" };
 
+constexpr ReportingSpec kMeterReports_Def_E22xx[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+    {1, 0x0B04, 0x0605, 0x21, 10, 65000, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_E22xx[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -28,11 +37,13 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -47,6 +58,11 @@ extern const PreparedDefinition kDef_E22xx{
     .to_zigbee=kTz_E22xx, .to_zigbee_count=sizeof(kTz_E22xx)/sizeof(kTz_E22xx[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_E22xx,
+.reports_count=sizeof(kMeterReports_Def_E22xx)/sizeof(kMeterReports_Def_E22xx[0]),
+.config_steps=kMeterSteps_Def_E22xx,
+.config_steps_count=sizeof(kMeterSteps_Def_E22xx)/sizeof(kMeterSteps_Def_E22xx[0]),
 };
 
 }  // namespace zhc::devices::ikea

@@ -108,8 +108,8 @@ void assert_metering_both_single_ep(const PreparedDefinition& def) {
     assert(def_exposes(def, "brightness"));
 
     // Bindings: both clusters present.
-    assert(def_binds(def, 1, 0x0702));     // seMetering
-    assert(def_binds(def, 1, 0x0B04));     // haElectricalMeasurement (added)
+    assert(def_binds(def, 0, 0x0702));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
+    assert(def_binds(def, 0, 0x0B04));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
 
     // Single endpoint -> no endpoint_map, keys stay bare.
     assert(def.endpoint_map_count == 0);

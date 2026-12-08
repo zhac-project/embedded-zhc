@@ -9,6 +9,7 @@
 // Smart Plug Gen3
 // z2m-source: third_reality.ts #3RSP02064Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::third_reality {
@@ -37,6 +38,18 @@ const TzConverter* const kTz_D3RSP02064Z[] = {
 };
 constexpr const char* kModels_D3RSP02064Z[] = { "3RSP02064Z", "3RSPU01080Z", "3RSPE02065Z", "3RSP0186Z", "3RSPJ0187Z" };
 
+constexpr ReportingSpec kMeterReports_Def_D3RSP02064Z[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
+    ZHC_METER_REPORT(0x0B04, 0x0510, 0x28, 10, 65000, 10),
+};
+constexpr ConfigStep kMeterSteps_Def_D3RSP02064Z[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -57,8 +70,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -80,6 +92,11 @@ extern const PreparedDefinition kDef_D3RSP02064Z{
     .to_zigbee=kTz_D3RSP02064Z, .to_zigbee_count=sizeof(kTz_D3RSP02064Z)/sizeof(kTz_D3RSP02064Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_D3RSP02064Z,
+.reports_count=sizeof(kMeterReports_Def_D3RSP02064Z)/sizeof(kMeterReports_Def_D3RSP02064Z[0]),
+.config_steps=kMeterSteps_Def_D3RSP02064Z,
+.config_steps_count=sizeof(kMeterSteps_Def_D3RSP02064Z)/sizeof(kMeterSteps_Def_D3RSP02064Z[0]),
 };
 
 }  // namespace zhc::devices::third_reality

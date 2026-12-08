@@ -10,11 +10,13 @@
 // kTzSinopeFloorControlMode. Floor-temperature-sensor select (10k/12k)
 // + floorMaxAirTemperature TODO — not in helper set.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
 const FzConverter* const kFz_TH1300ZB[] = {
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzThermostat,
     &::zhc::sinope::kFzSinopeManu,
@@ -43,8 +45,12 @@ constexpr const char* kModels_TH1300ZB[] = { "TH1300ZB", "TH1320ZB-04" };
 constexpr ConfigStep kSteps_TH1300ZB[] = {
     { ConfigStepOp::Read, 1, 0xFF01, 0x00, 0, ::zhc::sinope::kSinopeFloorRoomAttrs,
       sizeof(::zhc::sinope::kSinopeFloorRoomAttrs), 0, 0x119C },
+    ZHC_METER_READS_DEFAULT,
 };
 
+constexpr ReportingSpec kMeterReports_Def_TH1300ZB[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
 }  // namespace
 
 
@@ -67,11 +73,13 @@ constexpr Expose kAutoExposes[] = {
     {"floor_limit", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
     {"connected_load", ExposeType::Numeric, Access::StateSet, "W", nullptr, nullptr, 0},
     {"eco_mode", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
     {1, 0x0201},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -86,7 +94,8 @@ extern const PreparedDefinition kDef_TH1300ZB{
     .to_zigbee=kTz_TH1300ZB, .to_zigbee_count=sizeof(kTz_TH1300ZB)/sizeof(kTz_TH1300ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-    .reports=nullptr, .reports_count=0,
+.bindings_optional_count=2,
+    .reports=kMeterReports_Def_TH1300ZB, .reports_count=sizeof(kMeterReports_Def_TH1300ZB)/sizeof(kMeterReports_Def_TH1300ZB[0]),
     .config_steps=kSteps_TH1300ZB, .config_steps_count=sizeof(kSteps_TH1300ZB)/sizeof(kSteps_TH1300ZB[0]),
 };
 

@@ -4,6 +4,7 @@
 // Wiser power micromodule
 // z2m-source: schneider.ts #CCTFR6730.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
@@ -19,6 +20,13 @@ const TzConverter* const kTz_CCTFR6730[] = {
 };
 constexpr const char* kModels_CCTFR6730[] = { "CCTFR6730" };
 
+constexpr ReportingSpec kMeterReports_Def_CCTFR6730[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_CCTFR6730[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -32,7 +40,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -51,6 +59,11 @@ extern const PreparedDefinition kDef_CCTFR6730{
     .to_zigbee=kTz_CCTFR6730, .to_zigbee_count=sizeof(kTz_CCTFR6730)/sizeof(kTz_CCTFR6730[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_CCTFR6730,
+.reports_count=sizeof(kMeterReports_Def_CCTFR6730)/sizeof(kMeterReports_Def_CCTFR6730[0]),
+.config_steps=kMeterSteps_Def_CCTFR6730,
+.config_steps_count=sizeof(kMeterSteps_Def_CCTFR6730)/sizeof(kMeterSteps_Def_CCTFR6730[0]),
 };
 
 }  // namespace zhc::devices::schneider

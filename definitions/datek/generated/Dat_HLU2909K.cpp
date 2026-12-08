@@ -5,6 +5,7 @@
 //                       + power_on_behavior write.
 // z2m-source: datek.ts #HLU2909K.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::datek {
@@ -21,6 +22,16 @@ const TzConverter* const kTz_HLU2909K[] = {
 };
 constexpr const char* kModels_HLU2909K[] = { "PoP" };
 
+constexpr ReportingSpec kMeterReports_Def_HLU2909K[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 3600, 1),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
+};
+constexpr ConfigStep kMeterSteps_Def_HLU2909K[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -36,8 +47,8 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},  // genOnOff
-    {1, 0x0B04},  // haElectricalMeasurement
     {1, 0x0402},  // msTemperatureMeasurement
+    {0, 0x0B04},
 };
 // --- end hand-curated block ---
 
@@ -52,6 +63,11 @@ extern const PreparedDefinition kDef_HLU2909K{
     .to_zigbee=kTz_HLU2909K, .to_zigbee_count=sizeof(kTz_HLU2909K)/sizeof(kTz_HLU2909K[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_HLU2909K,
+.reports_count=sizeof(kMeterReports_Def_HLU2909K)/sizeof(kMeterReports_Def_HLU2909K[0]),
+.config_steps=kMeterSteps_Def_HLU2909K,
+.config_steps_count=sizeof(kMeterSteps_Def_HLU2909K)/sizeof(kMeterSteps_Def_HLU2909K[0]),
 };
 
 }  // namespace zhc::devices::datek

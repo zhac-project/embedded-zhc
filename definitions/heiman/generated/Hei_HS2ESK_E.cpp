@@ -4,6 +4,7 @@
 // Smart in wall plug
 // z2m-source: heiman.ts #HS2ESK-E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -16,6 +17,16 @@ const TzConverter* const kTz_HS2ESK_E[] = {
 };
 constexpr const char* kModels_HS2ESK_E[] = { "E_Socket", "E8331510SSZB_C1" };
 
+constexpr ReportingSpec kMeterReports_Def_HS2ESK_E[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_HS2ESK_E[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -44,6 +55,10 @@ extern const PreparedDefinition kDef_HS2ESK_E{
     .to_zigbee=kTz_HS2ESK_E, .to_zigbee_count=sizeof(kTz_HS2ESK_E)/sizeof(kTz_HS2ESK_E[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_HS2ESK_E,
+.reports_count=sizeof(kMeterReports_Def_HS2ESK_E)/sizeof(kMeterReports_Def_HS2ESK_E[0]),
+.config_steps=kMeterSteps_Def_HS2ESK_E,
+.config_steps_count=sizeof(kMeterSteps_Def_HS2ESK_E)/sizeof(kMeterSteps_Def_HS2ESK_E[0]),
 };
 
 }  // namespace zhc::devices::heiman

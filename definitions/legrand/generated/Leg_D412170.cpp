@@ -4,6 +4,7 @@
 // DIN smart relay for light control
 // z2m-source: legrand.ts #412170.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::legrand {
@@ -19,6 +20,14 @@ const TzConverter* const kTz_D412170[] = {
 };
 constexpr const char* kModels_D412170[] = { " Teleruptor", "\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000" };
 
+constexpr ReportingSpec kMeterReports_Def_D412170[] = {
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D412170[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -52,6 +61,10 @@ extern const PreparedDefinition kDef_D412170{
     .to_zigbee=kTz_D412170, .to_zigbee_count=sizeof(kTz_D412170)/sizeof(kTz_D412170[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D412170,
+.reports_count=sizeof(kMeterReports_Def_D412170)/sizeof(kMeterReports_Def_D412170[0]),
+.config_steps=kMeterSteps_Def_D412170,
+.config_steps_count=sizeof(kMeterSteps_Def_D412170)/sizeof(kMeterSteps_Def_D412170[0]),
 };
 
 }  // namespace zhc::devices::legrand

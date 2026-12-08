@@ -21,6 +21,7 @@
 //      curtain_type enum (manuSpecific attr 0x1000) + sunricher.motorControl
 //      remain INFRA (no generic converter) — deferred.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::smarli {
 namespace {
@@ -37,6 +38,12 @@ constexpr const char* kModels_S_ZB_COV1_R251[] = { "S-ZB-COV1-R251" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_S_ZB_COV1_R251[] = { {"3", 3} };
 
+constexpr ReportingSpec kMeterReports_Def_S_ZB_COV1_R251[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_S_ZB_COV1_R251[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -55,8 +62,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0102},
-    {3, 0x0B04},
-    {3, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -71,6 +77,11 @@ extern const PreparedDefinition kDef_S_ZB_COV1_R251{
     .to_zigbee=kTz_S_ZB_COV1_R251, .to_zigbee_count=sizeof(kTz_S_ZB_COV1_R251)/sizeof(kTz_S_ZB_COV1_R251[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_S_ZB_COV1_R251,
+.reports_count=sizeof(kMeterReports_Def_S_ZB_COV1_R251)/sizeof(kMeterReports_Def_S_ZB_COV1_R251[0]),
+.config_steps=kMeterSteps_Def_S_ZB_COV1_R251,
+.config_steps_count=sizeof(kMeterSteps_Def_S_ZB_COV1_R251)/sizeof(kMeterSteps_Def_S_ZB_COV1_R251[0]),
     .endpoint_map       = kEndpoints_S_ZB_COV1_R251,
     .endpoint_map_count = sizeof(kEndpoints_S_ZB_COV1_R251)/sizeof(kEndpoints_S_ZB_COV1_R251[0]),
 };

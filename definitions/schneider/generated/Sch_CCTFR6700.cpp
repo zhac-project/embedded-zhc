@@ -4,6 +4,7 @@
 // Heating thermostat
 // z2m-source: schneider.ts #CCTFR6700.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -15,6 +16,10 @@ const TzConverter* const kTz_CCTFR6700[] = {
     &::zhc::generic::kTzThermostat,
 };
 
+constexpr ReportingSpec kMeterReports_Def_CCTFR6700[] = {
+    {2, 0x0702, 0x0400, 0x2A, 0, 60, 1, 0},
+    {2, 0x0702, 0x0000, 0x25, 0, 60, 1, 0},
+};
 }  // namespace
 
 
@@ -28,8 +33,8 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
     {1, 0x0201},
+    {2, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -49,6 +54,8 @@ extern const PreparedDefinition kDef_CCTFR6700{
     .to_zigbee=kTz_CCTFR6700, .to_zigbee_count=sizeof(kTz_CCTFR6700)/sizeof(kTz_CCTFR6700[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_CCTFR6700,
+.reports_count=sizeof(kMeterReports_Def_CCTFR6700)/sizeof(kMeterReports_Def_CCTFR6700[0]),
     .fingerprints=kFp_CCTFR6700, .fingerprints_count=sizeof(kFp_CCTFR6700)/sizeof(kFp_CCTFR6700[0]),
 };
 

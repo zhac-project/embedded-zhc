@@ -37,6 +37,7 @@
 // (a single in-map endpoint suffixes every non-global key) — tracked
 // as INFRA, not worth a per-key exemption for two diagnostic fields.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/intuis/_shared.hpp"
 
 namespace zhc::devices::intuis {
@@ -54,6 +55,12 @@ constexpr const char* kModels_intuisradiator[] = { "intuisradiator              
 
 constexpr ::zhc::EndpointLabel kEndpoints_intuisradiator[] = { {"1", 1} };
 
+constexpr ReportingSpec kMeterReports_Def_intuisradiator[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_intuisradiator[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -74,10 +81,10 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},  // seMetering on EP1
     {1, 0x0201},  // hvacThermostat on EP1
     {1, 0x0204},  // hvacUserInterfaceCfg on EP1
     {1, 0x0406},  // msOccupancySensing on EP1 (m.occupancy endpointNames:["1"])
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -92,6 +99,11 @@ extern const PreparedDefinition kDef_intuisradiator{
     .to_zigbee=kTz_intuisradiator, .to_zigbee_count=sizeof(kTz_intuisradiator)/sizeof(kTz_intuisradiator[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_intuisradiator,
+.reports_count=sizeof(kMeterReports_Def_intuisradiator)/sizeof(kMeterReports_Def_intuisradiator[0]),
+.config_steps=kMeterSteps_Def_intuisradiator,
+.config_steps_count=sizeof(kMeterSteps_Def_intuisradiator)/sizeof(kMeterSteps_Def_intuisradiator[0]),
     .endpoint_map       = kEndpoints_intuisradiator,
     .endpoint_map_count = sizeof(kEndpoints_intuisradiator)/sizeof(kEndpoints_intuisradiator[0]),
 };

@@ -14,6 +14,7 @@
 // z2m-source: dawon_dns.ts #PM-B540-ZB
 //             (fromZigbee: [fz.device_temperature, fz.on_off, fz.metering]).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::dawon_dns {
 namespace {
@@ -36,10 +37,17 @@ constexpr Expose kExposes_PM_B540_ZB[] = {
 
 constexpr BindingSpec kBindings_PM_B540_ZB[] = {
     {1, 0x0006},  // genOnOff
-    {1, 0x0702},  // seMetering
     {1, 0x0002},  // genDeviceTempCfg
+    {1, 0x0702},
 };
 
+constexpr ReportingSpec kMeterReports_Def_PM_B540_ZB[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+    {1, 0x0702, 0x0000, 0x25, 10, 3600, 5, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_PM_B540_ZB[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_PM_B540_ZB{
@@ -53,6 +61,10 @@ extern const PreparedDefinition kDef_PM_B540_ZB{
     .to_zigbee=kTz_PM_B540_ZB, .to_zigbee_count=sizeof(kTz_PM_B540_ZB)/sizeof(kTz_PM_B540_ZB[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_PM_B540_ZB, .bindings_count=sizeof(kBindings_PM_B540_ZB)/sizeof(kBindings_PM_B540_ZB[0]),
+    .reports=kMeterReports_Def_PM_B540_ZB,
+    .reports_count=sizeof(kMeterReports_Def_PM_B540_ZB)/sizeof(kMeterReports_Def_PM_B540_ZB[0]),
+    .config_steps=kMeterSteps_Def_PM_B540_ZB,
+    .config_steps_count=sizeof(kMeterSteps_Def_PM_B540_ZB)/sizeof(kMeterSteps_Def_PM_B540_ZB[0]),
 };
 
 }  // namespace zhc::devices::dawon_dns

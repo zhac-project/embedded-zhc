@@ -4,6 +4,7 @@
 // Equation pilot wire heating module
 // z2m-source: adeo.ts #SIN-4-FP-21_EQU.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -16,6 +17,13 @@ const TzConverter* const kTz_SIN_4_FP_21_EQU[] = {
 };
 constexpr const char* kModels_SIN_4_FP_21_EQU[] = { "SIN-4-FP-21_EQU" };
 
+constexpr ReportingSpec kMeterReports_Def_SIN_4_FP_21_EQU[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_SIN_4_FP_21_EQU[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -43,6 +51,10 @@ extern const PreparedDefinition kDef_SIN_4_FP_21_EQU{
     .to_zigbee=kTz_SIN_4_FP_21_EQU, .to_zigbee_count=sizeof(kTz_SIN_4_FP_21_EQU)/sizeof(kTz_SIN_4_FP_21_EQU[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_SIN_4_FP_21_EQU,
+.reports_count=sizeof(kMeterReports_Def_SIN_4_FP_21_EQU)/sizeof(kMeterReports_Def_SIN_4_FP_21_EQU[0]),
+.config_steps=kMeterSteps_Def_SIN_4_FP_21_EQU,
+.config_steps_count=sizeof(kMeterSteps_Def_SIN_4_FP_21_EQU)/sizeof(kMeterSteps_Def_SIN_4_FP_21_EQU[0]),
 };
 
 }  // namespace zhc::devices::adeo

@@ -13,6 +13,7 @@
 //
 // z2m-source: nodon.ts #SEM-4-1-00.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
@@ -23,6 +24,23 @@ const FzConverter* const kFz_SEM_4_1_00[] = {
 
 constexpr const char* kModels_SEM_4_1_00[] = { "SEM-4-1-00" };
 
+constexpr ReportingSpec kMeterReports_Def_SEM_4_1_00[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 3600, 250),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 3600, 100),
+    ZHC_METER_REPORT(0x0B04, 0x0300, 0x21, 30, 3600, 500),
+    ZHC_METER_REPORT(0x0B04, 0x0510, 0x28, 10, 65000, 10),
+    ZHC_METER_REPORT(0x0B04, 0x050F, 0x21, 10, 3600, 250),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 30, 3600, 2300),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 300, 3600, 10),
+    ZHC_METER_REPORT(0x0702, 0x0001, 0x25, 300, 3600, 10),
+};
+constexpr ConfigStep kMeterSteps_Def_SEM_4_1_00[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -40,8 +58,7 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -56,6 +73,11 @@ extern const PreparedDefinition kDef_SEM_4_1_00{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SEM_4_1_00,
+.reports_count=sizeof(kMeterReports_Def_SEM_4_1_00)/sizeof(kMeterReports_Def_SEM_4_1_00[0]),
+.config_steps=kMeterSteps_Def_SEM_4_1_00,
+.config_steps_count=sizeof(kMeterSteps_Def_SEM_4_1_00)/sizeof(kMeterSteps_Def_SEM_4_1_00[0]),
 };
 
 }  // namespace zhc::devices::nodon

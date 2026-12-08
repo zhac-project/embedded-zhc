@@ -110,6 +110,11 @@ inline constexpr std::uint8_t kReadMeteringScale[]    = {0x02, 0x03, 0x01, 0x03}
 
 #define ZHC_METER_READ(cluster, ids) \
     {::zhc::ConfigStepOp::Read, 0, cluster, 0, ::zhc::kStepFlagEveryEndpoint, ids, sizeof(ids), 0, 0}
+// A pair read on one endpoint (a legacy configure: readMeteringMultiplierDivisor(endpoint) /
+// readEletricalMeasurementMultiplierDivisors(endpoint), reporting.ts); its rows are plain ReportingSpec rows on that
+// endpoint with the change z2m sends.
+#define ZHC_METER_READ_EP(ep, cluster, ids) \
+    {::zhc::ConfigStepOp::Read, ep, cluster, 0, 0, ids, sizeof(ids), 0, 0}
 // electricityMeter() defaults: power, current, voltage, then the metering pair.
 #define ZHC_METER_READS_DEFAULT \
     ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale), \

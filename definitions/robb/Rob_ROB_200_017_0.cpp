@@ -11,6 +11,7 @@
 // built-in temperature reading (msTemperatureMeasurement, /100 °C) never
 // surfaced. Add kFzTemperature + the `temperature` expose + the 0x0402 bind.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::robb {
 namespace {
@@ -25,6 +26,18 @@ const TzConverter* const kTz_ROB_200_017_0[] = {
 };
 constexpr const char* kModels_ROB_200_017_0[] = { "ROB_200-017-0", "HK-PLUG-A" };
 
+constexpr ReportingSpec kMeterReports_Def_ROB_200_017_0[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_ROB_200_017_0[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -39,9 +52,9 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},  // genOnOff
-    {1, 0x0702},  // seMetering
-    {1, 0x0B04},  // haElectricalMeasurement
     {1, 0x0402},  // msTemperatureMeasurement
+    {1, 0x0702},
+    {1, 0x0B04},
 };
 
 extern const PreparedDefinition kDef_ROB_200_017_0{
@@ -55,6 +68,10 @@ extern const PreparedDefinition kDef_ROB_200_017_0{
     .to_zigbee=kTz_ROB_200_017_0, .to_zigbee_count=sizeof(kTz_ROB_200_017_0)/sizeof(kTz_ROB_200_017_0[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_ROB_200_017_0,
+.reports_count=sizeof(kMeterReports_Def_ROB_200_017_0)/sizeof(kMeterReports_Def_ROB_200_017_0[0]),
+.config_steps=kMeterSteps_Def_ROB_200_017_0,
+.config_steps_count=sizeof(kMeterSteps_Def_ROB_200_017_0)/sizeof(kMeterSteps_Def_ROB_200_017_0[0]),
 };
 
 }  // namespace zhc::devices::robb

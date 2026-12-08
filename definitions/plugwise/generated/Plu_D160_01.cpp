@@ -4,6 +4,7 @@
 // Plug power socket on/off with power consumption monitoring
 // z2m-source: plugwise.ts #160-01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::plugwise {
 namespace {
@@ -16,6 +17,12 @@ const TzConverter* const kTz_D160_01[] = {
 };
 constexpr const char* kModels_D160_01[] = { "160-01" };
 
+constexpr ReportingSpec kMeterReports_Def_D160_01[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D160_01[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -43,6 +50,10 @@ extern const PreparedDefinition kDef_D160_01{
     .to_zigbee=kTz_D160_01, .to_zigbee_count=sizeof(kTz_D160_01)/sizeof(kTz_D160_01[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D160_01,
+.reports_count=sizeof(kMeterReports_Def_D160_01)/sizeof(kMeterReports_Def_D160_01[0]),
+.config_steps=kMeterSteps_Def_D160_01,
+.config_steps_count=sizeof(kMeterSteps_Def_D160_01)/sizeof(kMeterSteps_Def_D160_01[0]),
 };
 
 }  // namespace zhc::devices::plugwise

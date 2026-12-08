@@ -4,6 +4,7 @@
 // Zigbee smart plug with power meter
 // z2m-source: schneider.ts #EER40030.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -16,6 +17,12 @@ const TzConverter* const kTz_EER40030[] = {
 };
 constexpr const char* kModels_EER40030[] = { "EH-ZB-SPD-V2" };
 
+constexpr ReportingSpec kMeterReports_Def_EER40030[] = {
+    {11, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_EER40030[] = {
+    ZHC_METER_READ_EP(11, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -28,7 +35,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    {11, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -43,6 +50,10 @@ extern const PreparedDefinition kDef_EER40030{
     .to_zigbee=kTz_EER40030, .to_zigbee_count=sizeof(kTz_EER40030)/sizeof(kTz_EER40030[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_EER40030,
+.reports_count=sizeof(kMeterReports_Def_EER40030)/sizeof(kMeterReports_Def_EER40030[0]),
+.config_steps=kMeterSteps_Def_EER40030,
+.config_steps_count=sizeof(kMeterSteps_Def_EER40030)/sizeof(kMeterSteps_Def_EER40030[0]),
 };
 
 }  // namespace zhc::devices::schneider

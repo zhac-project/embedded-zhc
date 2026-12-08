@@ -5,6 +5,7 @@
 // energy). Binds genOnOff / seMetering and reports onOff (0 / 3600).
 // z2m-source: shinasystem.ts #CCM-300-WZ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
@@ -15,9 +16,17 @@ constexpr Expose kExp[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0702} };
-constexpr ReportingSpec kRep[] = { {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0} };
+constexpr BindingSpec kBind[] = { {1, 0x0006},
+    {0, 0x0702},
+};
+constexpr ReportingSpec kRep[] = { {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0} ,
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
 constexpr const char* kModels[] = { "CCM-300-WZ" };
+constexpr ConfigStep kMeterSteps_Def_CCM_300_WZ[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_CCM_300_WZ{
@@ -31,7 +40,10 @@ extern const PreparedDefinition kDef_CCM_300_WZ{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=1,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kMeterSteps_Def_CCM_300_WZ,
+    .config_steps_count=sizeof(kMeterSteps_Def_CCM_300_WZ)/sizeof(kMeterSteps_Def_CCM_300_WZ[0]),
 };
 
 }  // namespace zhc::devices::shinasystem

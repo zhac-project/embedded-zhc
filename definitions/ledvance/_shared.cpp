@@ -61,7 +61,8 @@ const ::zhc::Expose kExposesLedvanceOnOffEM[] = {
 static_assert(kExposesLedvanceOnOffEMCount == std::size(kExposesLedvanceOnOffEM));
 
 const ::zhc::BindingSpec kBindingsLedvanceOnOffEM[] = {
-    { 1, 0x0006 }, { 1, 0x0702 }, { 1, 0x0B04 },
+    { 1, 0x0006 },
+    { 0, 0x0B04 }, { 0, 0x0702 },   // every endpoint with the meter clusters (m.electricityMeter; optional, W6-T3b)
 };
 static_assert(kBindingsLedvanceOnOffEMCount == std::size(kBindingsLedvanceOnOffEM));
 
@@ -123,7 +124,8 @@ const ::zhc::Expose kExposesLedvanceDimEM[] = {
 static_assert(kExposesLedvanceDimEMCount == std::size(kExposesLedvanceDimEM));
 
 const ::zhc::BindingSpec kBindingsLedvanceDimEM[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0702 }, { 1, 0x0B04 },
+    { 1, 0x0006 }, { 1, 0x0008 },
+    { 0, 0x0B04 }, { 0, 0x0702 },   // every endpoint with the meter clusters (m.electricityMeter; optional, W6-T3b)
 };
 static_assert(kBindingsLedvanceDimEMCount == std::size(kBindingsLedvanceDimEM));
 

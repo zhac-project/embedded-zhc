@@ -13,6 +13,7 @@
 // z2m-source: frient.ts #SMRZB-153 — m.onOff({configureReporting:false}) +
 //             m.electricityMeter() (cluster default "both").
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::frient {
@@ -29,6 +30,12 @@ const TzConverter* const kTz_SMRZB_153[] = {
 };
 constexpr const char* kModels_SMRZB_153[] = { "SMRZB-153" };
 
+constexpr ReportingSpec kMeterReports_Def_SMRZB_153[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_SMRZB_153[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -46,8 +53,7 @@ constexpr Expose kAutoExposes[] = {
 // there (and route outbound onOff via default_endpoint=2 below).
 constexpr BindingSpec kAutoBindings[] = {
     {2, 0x0006},
-    {2, 0x0702},
-    {2, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -62,6 +68,11 @@ extern const PreparedDefinition kDef_SMRZB_153{
     .to_zigbee=kTz_SMRZB_153, .to_zigbee_count=sizeof(kTz_SMRZB_153)/sizeof(kTz_SMRZB_153[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SMRZB_153,
+.reports_count=sizeof(kMeterReports_Def_SMRZB_153)/sizeof(kMeterReports_Def_SMRZB_153[0]),
+.config_steps=kMeterSteps_Def_SMRZB_153,
+.config_steps_count=sizeof(kMeterSteps_Def_SMRZB_153)/sizeof(kMeterSteps_Def_SMRZB_153[0]),
     .default_endpoint = 2,  // z2m endpoint:()=>({default:2}); outbound onOff → EP2
 };
 

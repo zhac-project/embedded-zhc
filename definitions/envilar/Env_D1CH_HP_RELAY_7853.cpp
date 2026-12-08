@@ -13,6 +13,7 @@
 //   0x0B04 half (voltage + current). Restored kFzElectricalMeasurement,
 //   the voltage/current exposes, and the 0x0B04 binding to match z2m.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::envilar {
@@ -29,6 +30,12 @@ const TzConverter* const kTz_D1CH_HP_RELAY_7853[] = {
 };
 constexpr const char* kModels_D1CH_HP_RELAY_7853[] = { "7853" };
 
+constexpr ReportingSpec kMeterReports_Def_D1CH_HP_RELAY_7853[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_D1CH_HP_RELAY_7853[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -43,8 +50,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 
 
@@ -62,6 +68,11 @@ extern const PreparedDefinition kDef_D1CH_HP_RELAY_7853{
     .to_zigbee=kTz_D1CH_HP_RELAY_7853, .to_zigbee_count=sizeof(kTz_D1CH_HP_RELAY_7853)/sizeof(kTz_D1CH_HP_RELAY_7853[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_D1CH_HP_RELAY_7853,
+.reports_count=sizeof(kMeterReports_Def_D1CH_HP_RELAY_7853)/sizeof(kMeterReports_Def_D1CH_HP_RELAY_7853[0]),
+.config_steps=kMeterSteps_Def_D1CH_HP_RELAY_7853,
+.config_steps_count=sizeof(kMeterSteps_Def_D1CH_HP_RELAY_7853)/sizeof(kMeterSteps_Def_D1CH_HP_RELAY_7853[0]),
 };
 
 }  // namespace zhc::devices::envilar

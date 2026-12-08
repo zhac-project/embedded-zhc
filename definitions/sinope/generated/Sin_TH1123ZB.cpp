@@ -4,11 +4,13 @@
 // Zigbee line volt thermostat
 // z2m-source: sinope.ts #TH1123ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
 const FzConverter* const kFz_TH1123ZB[] = {
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzThermostat,
     &::zhc::sinope::kFzSinopeManu,        // manuSpecificSinope (display/eco/load)
@@ -28,6 +30,18 @@ const TzConverter* const kTz_TH1123ZB[] = {
 };
 constexpr const char* kModels_TH1123ZB[] = { "TH1123ZB" };
 
+constexpr ReportingSpec kMeterReports_Def_TH1123ZB[] = {
+    {1, 0x0702, 0x0000, 0x25, 60, 300, 10, 0},
+    {1, 0x0B04, 0x050B, 0x29, 10, 3600, 5, 0},
+    {1, 0x0B04, 0x0508, 0x21, 10, 3600, 50, 0},
+    {1, 0x0B04, 0x0505, 0x21, 10, 3600, 50, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_TH1123ZB[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -44,11 +58,14 @@ constexpr Expose kAutoExposes[] = {
     {"second_display_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"thermostat_outdoor_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"eco_mode", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
     {1, 0x0201},
+    {1, 0x0702},
+    {1, 0x0B04},
 };
 // --- end auto-generated block ---
 
@@ -63,6 +80,10 @@ extern const PreparedDefinition kDef_TH1123ZB{
     .to_zigbee=kTz_TH1123ZB, .to_zigbee_count=sizeof(kTz_TH1123ZB)/sizeof(kTz_TH1123ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_TH1123ZB,
+.reports_count=sizeof(kMeterReports_Def_TH1123ZB)/sizeof(kMeterReports_Def_TH1123ZB[0]),
+.config_steps=kMeterSteps_Def_TH1123ZB,
+.config_steps_count=sizeof(kMeterSteps_Def_TH1123ZB)/sizeof(kMeterSteps_Def_TH1123ZB[0]),
 };
 
 }  // namespace zhc::devices::sinope

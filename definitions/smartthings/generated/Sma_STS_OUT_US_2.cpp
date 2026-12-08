@@ -4,6 +4,7 @@
 // Zigbee smart plug with power meter
 // z2m-source: smartthings.ts #STS-OUT-US-2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
@@ -16,6 +17,16 @@ const TzConverter* const kTz_STS_OUT_US_2[] = {
 };
 constexpr const char* kModels_STS_OUT_US_2[] = { "outletv4" };
 
+constexpr ReportingSpec kMeterReports_Def_STS_OUT_US_2[] = {
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 10, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_STS_OUT_US_2[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -44,6 +55,10 @@ extern const PreparedDefinition kDef_STS_OUT_US_2{
     .to_zigbee=kTz_STS_OUT_US_2, .to_zigbee_count=sizeof(kTz_STS_OUT_US_2)/sizeof(kTz_STS_OUT_US_2[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_STS_OUT_US_2,
+.reports_count=sizeof(kMeterReports_Def_STS_OUT_US_2)/sizeof(kMeterReports_Def_STS_OUT_US_2[0]),
+.config_steps=kMeterSteps_Def_STS_OUT_US_2,
+.config_steps_count=sizeof(kMeterSteps_Def_STS_OUT_US_2)/sizeof(kMeterSteps_Def_STS_OUT_US_2[0]),
 };
 
 }  // namespace zhc::devices::smartthings

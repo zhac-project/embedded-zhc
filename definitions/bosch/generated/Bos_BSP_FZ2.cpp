@@ -13,12 +13,24 @@
 // z2m-source: bosch.ts #BSP-FZ2.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/bosch/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::bosch {
 namespace {
 constexpr const char* kModels_BSP_FZ2[] = {
     "RBSH-SP-ZB-EU", "RBSH-SP-ZB-FR", "RBSH-SP-ZB-GB",
+};
+// boschSmartPlugExtend.electricityMeter(): m.electricityMeter({voltage: false, current: false, power: {change: 1},
+// energy: {change: 1}}) — binds, pair reads and reporting on every endpoint with the meter clusters (W6-T3b).
+constexpr ReportingSpec kReports_BSP_FZ2[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 1),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 1),
+};
+constexpr ConfigStep kSteps_BSP_FZ2[] = {
+    ::zhc::generic::kConfigReadStartUpOnOff[0],
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
 };
 }  // namespace
 
@@ -43,9 +55,12 @@ extern const PreparedDefinition kDef_BSP_FZ2{
     .on_event                = nullptr,
     .bindings                = kBindingsBoschPlug,
     .bindings_count          = kBindingsBoschPlugCount,
+    .bindings_optional_count  = 2,   // the meter rows (endpoint 0)
+    .reports                  = kReports_BSP_FZ2,
+    .reports_count            = sizeof(kReports_BSP_FZ2) / sizeof(kReports_BSP_FZ2[0]),
     // z2m m.onOff({powerOnBehavior, configureReporting}): reads startUpOnOff at configure (W3-T2).
-    .config_steps             = ::zhc::generic::kConfigReadStartUpOnOff,
-    .config_steps_count       = sizeof(::zhc::generic::kConfigReadStartUpOnOff) / sizeof(::zhc::generic::kConfigReadStartUpOnOff[0]),
+    .config_steps             = kSteps_BSP_FZ2,
+    .config_steps_count       = sizeof(kSteps_BSP_FZ2) / sizeof(kSteps_BSP_FZ2[0]),
 };
 
 }  // namespace zhc::devices::bosch

@@ -10,6 +10,19 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Energy meters report like z2m: 187 plugs, relays, dimmers and thermostats** (W6-T3b batch 1). Every definition
+  z2m builds with `m.electricityMeter` or its reporting.ts meter helpers and that ZHAC decodes with the generic meter
+  decoders now gets z2m's own configure: reporting of power / current / voltage / energy (and the extra readings
+  z2m reports) with z2m's intervals and thresholds, the multiplier / divisor reads, and the meter binds on every
+  endpoint that has the cluster (z2m's genericMeter) or on z2m's fixed endpoint (legacy configures) — Namron,
+  Sunricher, Candeo, Schneider, Centralite, Dawon DNS, Legrand, NodOn, Owon, ROBB, Sengled, Sinopé, Nordtronic,
+  ADEO, Shelly, SmartThings, Ubisys, Heiman, Ledvance, Niko, Bosch and ~50 more vendors. Most of them had no meter
+  reporting at all, so power and energy only changed when something read them. 35 of them (Sinopé thermostats,
+  Sunricher dimmers, Namron, Shelly Gen4, Bosch plugs, …) also decode haElectricalMeasurement themselves now, and
+  32 expose current / voltage (and Shelly S4SW/S4EM AC frequency + produced energy) as z2m does.
+  **Owners see a value change after a re-interview (or reconfigure):** the divisors are read then, so a meter that
+  showed raw counts (e.g. 1500 for 1.5 A, 2305 for 230.5 V) shows z2m's scaled value from then on.
+
 - **Energy meters: the extra readings now listed** (W6-T3 batch B2). Values the meter decoders already published
   are exposed as z2m names them: AC frequency (Develco SPLZB-131/132/134/137/141, SMRZB-143, Third Reality
   3RSP02028BZ / 3RSPE01044BZ, NodOn SEM-4-1-00, SlackyDiy plugs), power factor, apparent power (Legrand 064882,

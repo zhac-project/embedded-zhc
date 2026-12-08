@@ -4,6 +4,7 @@
 // Touch thermostat
 // z2m-source: namron.ts #4512737/4512738.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -17,6 +18,17 @@ const TzConverter* const kTz_D4512737_4512738[] = {
 };
 constexpr const char* kModels_D4512737_4512738[] = { "4512737", "4512738" };
 
+constexpr ReportingSpec kMeterReports_Def_D4512737_4512738[] = {
+    {1, 0x0B04, 0x0505, 0x21, 10, 3600, 20, 0},
+    {1, 0x0B04, 0x0508, 0x21, 10, 3600, 10, 0},
+    {1, 0x0B04, 0x050B, 0x29, 10, 3600, 15, 0},
+    {1, 0x0702, 0x0000, 0x25, 300, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D4512737_4512738[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -32,9 +44,9 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
+    {1, 0x0201},
     {1, 0x0702},
     {1, 0x0B04},
-    {1, 0x0201},
 };
 // --- end auto-generated block ---
 
@@ -49,6 +61,10 @@ extern const PreparedDefinition kDef_D4512737_4512738{
     .to_zigbee=kTz_D4512737_4512738, .to_zigbee_count=sizeof(kTz_D4512737_4512738)/sizeof(kTz_D4512737_4512738[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D4512737_4512738,
+.reports_count=sizeof(kMeterReports_Def_D4512737_4512738)/sizeof(kMeterReports_Def_D4512737_4512738[0]),
+.config_steps=kMeterSteps_Def_D4512737_4512738,
+.config_steps_count=sizeof(kMeterSteps_Def_D4512737_4512738)/sizeof(kMeterSteps_Def_D4512737_4512738[0]),
 };
 
 }  // namespace zhc::devices::namron

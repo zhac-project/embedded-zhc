@@ -15,6 +15,7 @@
 // unaffected — only the SM323 / HK_DIM_A v2 carries metering.)
 // z2m-source: samotech.ts #SM323_v2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::samotech {
@@ -33,6 +34,12 @@ const TzConverter* const kTz_SM323_v2[] = {
 };
 constexpr const char* kModels_SM323_v2[] = { "SM323" };
 
+constexpr ReportingSpec kMeterReports_Def_SM323_v2[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_SM323_v2[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -50,8 +57,7 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end hand-edited block ---
 
@@ -68,6 +74,11 @@ extern const PreparedDefinition kDef_SM323_v2{
     .to_zigbee=kTz_SM323_v2, .to_zigbee_count=sizeof(kTz_SM323_v2)/sizeof(kTz_SM323_v2[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SM323_v2,
+.reports_count=sizeof(kMeterReports_Def_SM323_v2)/sizeof(kMeterReports_Def_SM323_v2[0]),
+.config_steps=kMeterSteps_Def_SM323_v2,
+.config_steps_count=sizeof(kMeterSteps_Def_SM323_v2)/sizeof(kMeterSteps_Def_SM323_v2[0]),
     .fingerprints=kFp_SM323_v2, .fingerprints_count=sizeof(kFp_SM323_v2)/sizeof(kFp_SM323_v2[0]),
 };
 

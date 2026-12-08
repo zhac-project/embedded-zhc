@@ -4,6 +4,7 @@
 // Smart plug with side earthing pin
 // z2m-source: niko.ts #552-80698.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::niko {
@@ -20,6 +21,14 @@ const TzConverter* const kTz_D552_80698[] = {
 };
 constexpr const char* kModels_D552_80698[] = { "Smart plug Zigbee SE" };
 
+constexpr ReportingSpec kMeterReports_Def_D552_80698[] = {
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+    {1, 0x0702, 0x0000, 0x25, 60, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D552_80698[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -51,6 +60,10 @@ extern const PreparedDefinition kDef_D552_80698{
     .to_zigbee=kTz_D552_80698, .to_zigbee_count=sizeof(kTz_D552_80698)/sizeof(kTz_D552_80698[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D552_80698,
+.reports_count=sizeof(kMeterReports_Def_D552_80698)/sizeof(kMeterReports_Def_D552_80698[0]),
+.config_steps=kMeterSteps_Def_D552_80698,
+.config_steps_count=sizeof(kMeterSteps_Def_D552_80698)/sizeof(kMeterSteps_Def_D552_80698[0]),
 };
 
 }  // namespace zhc::devices::niko

@@ -10,6 +10,7 @@
 //  Tier-1 kFzMetering / energy+power exposes are correct — no 0x0B04.)
 // z2m-source: vav.ts #VAV-256215-MOD2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::vav {
@@ -25,6 +26,13 @@ const TzConverter* const kTz_VAV_256215_MOD2[] = {
 };
 constexpr const char* kModels_VAV_256215_MOD2[] = { "VAV-256215-MOD2" };
 
+constexpr ReportingSpec kMeterReports_Def_VAV_256215_MOD2[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_VAV_256215_MOD2[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -38,7 +46,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -53,6 +61,11 @@ extern const PreparedDefinition kDef_VAV_256215_MOD2{
     .to_zigbee=kTz_VAV_256215_MOD2, .to_zigbee_count=sizeof(kTz_VAV_256215_MOD2)/sizeof(kTz_VAV_256215_MOD2[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_VAV_256215_MOD2,
+.reports_count=sizeof(kMeterReports_Def_VAV_256215_MOD2)/sizeof(kMeterReports_Def_VAV_256215_MOD2[0]),
+.config_steps=kMeterSteps_Def_VAV_256215_MOD2,
+.config_steps_count=sizeof(kMeterSteps_Def_VAV_256215_MOD2)/sizeof(kMeterSteps_Def_VAV_256215_MOD2[0]),
 };
 
 }  // namespace zhc::devices::vav

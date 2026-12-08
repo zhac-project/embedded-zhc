@@ -9,6 +9,7 @@
 // device's divisors are left to the device defaults.
 // z2m-source: sunricher.ts #SR-ZG9021A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -28,13 +29,19 @@ constexpr Expose kExp[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0702}, {1, 0x0B04}, {1, 0x0402} };
+constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0402} ,
+    ZHC_METER_BIND,
+};
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
     {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
 constexpr const char* kModels[] = { "HK-LN-SOCKET-A" };
 constexpr const char* kManus[] = { "Sunricher" };
+constexpr ConfigStep kMeterSteps_Def_SR_ZG9021A[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG9021A{
@@ -48,7 +55,10 @@ extern const PreparedDefinition kDef_SR_ZG9021A{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kMeterSteps_Def_SR_ZG9021A,
+    .config_steps_count=sizeof(kMeterSteps_Def_SR_ZG9021A)/sizeof(kMeterSteps_Def_SR_ZG9021A[0]),
 };
 
 }  // namespace zhc::devices::sunricher

@@ -14,6 +14,7 @@
 // energy 1 raw unit).
 // z2m-source: repenic_ltd.ts #RS-T03AZG.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::repenic_ltd {
 namespace {
@@ -69,15 +70,14 @@ constexpr Expose kExp[] = {
 constexpr const char* kM[] = { "RS-T03AZG", "RS-R03AZG" };
 constexpr BindingSpec kBind[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},    // onOff MIN..MAX
-    {1, 0x0B04, 0x050B, 0x29, 10, 65000, 5, 0},   // activePower
-    {1, 0x0B04, 0x0505, 0x21, 10, 65000, 5, 0},   // rmsVoltage
-    {1, 0x0B04, 0x0508, 0x21, 10, 65000, 1, 0},   // rmsCurrent
-    {1, 0x0702, 0x0000, 0x25, 10, 65000, 1, 0},   // currentSummDelivered
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_RS_T03AZG[] = {
+    ZHC_METER_READS_DEFAULT,
 };
 }  // namespace
 
@@ -92,7 +92,10 @@ extern const PreparedDefinition kDef_RS_T03AZG{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kMeterSteps_Def_RS_T03AZG,
+    .config_steps_count=sizeof(kMeterSteps_Def_RS_T03AZG)/sizeof(kMeterSteps_Def_RS_T03AZG[0]),
 };
 
 }  // namespace zhc::devices::repenic_ltd

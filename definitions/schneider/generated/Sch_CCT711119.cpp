@@ -4,6 +4,7 @@
 // Wiser smart plug
 // z2m-source: schneider.ts #CCT711119.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
@@ -20,6 +21,14 @@ const TzConverter* const kTz_CCT711119[] = {
 };
 constexpr const char* kModels_CCT711119[] = { "SMARTPLUG/1" };
 
+constexpr ReportingSpec kMeterReports_Def_CCT711119[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 65000, 1),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 60, 65000, 1),
+};
+constexpr ConfigStep kMeterSteps_Def_CCT711119[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -35,8 +44,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -51,6 +59,11 @@ extern const PreparedDefinition kDef_CCT711119{
     .to_zigbee=kTz_CCT711119, .to_zigbee_count=sizeof(kTz_CCT711119)/sizeof(kTz_CCT711119[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_CCT711119,
+.reports_count=sizeof(kMeterReports_Def_CCT711119)/sizeof(kMeterReports_Def_CCT711119[0]),
+.config_steps=kMeterSteps_Def_CCT711119,
+.config_steps_count=sizeof(kMeterSteps_Def_CCT711119)/sizeof(kMeterSteps_Def_CCT711119[0]),
 };
 
 }  // namespace zhc::devices::schneider

@@ -155,6 +155,7 @@ static_assert(kExposesBoschSmokeCount == std::size(kExposesBoschSmoke));
 // ── Smart-plug bundle ───────────────────────────────────────────────
 const ::zhc::FzConverter* const kFzBoschPlug[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both": activePower (W6-T3b)
     &::zhc::generic::kFzMetering,
     &kFzBoschAutoOff,
     &::zhc::generic::kFzPowerOnBehavior1,
@@ -178,9 +179,9 @@ const ::zhc::Expose kExposesBoschPlug[] = {
 static_assert(kExposesBoschPlugCount == std::size(kExposesBoschPlug));
 const ::zhc::BindingSpec kBindingsBoschPlug[] = {
     { 1, 0x0006 },  // genOnOff
-    { 1, 0x0702 },  // seMetering
-    { 1, 0x0B04 },  // haElectricalMeasurement
     { 1, 0xFCA0 },  // boschEnergyDevice (auto-off)
+    { 0, 0x0B04 },  // haElectricalMeasurement, every endpoint with it (m.electricityMeter; optional rows, W6-T3b)
+    { 0, 0x0702 },  // seMetering, as above
 };
 static_assert(kBindingsBoschPlugCount == std::size(kBindingsBoschPlug));
 

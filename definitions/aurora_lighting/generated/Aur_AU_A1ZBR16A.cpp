@@ -4,11 +4,13 @@
 // Aurora Smart Inline Relay
 // z2m-source: aurora_lighting.ts #AU-A1ZBR16A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
 const FzConverter* const kFz_AU_A1ZBR16A[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz_AU_A1ZBR16A[] = {
@@ -16,6 +18,12 @@ const TzConverter* const kTz_AU_A1ZBR16A[] = {
 };
 constexpr const char* kModels_AU_A1ZBR16A[] = { "Smart16ARelay51AU" };
 
+constexpr ReportingSpec kMeterReports_Def_AU_A1ZBR16A[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_AU_A1ZBR16A[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -24,11 +32,13 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -43,6 +53,11 @@ extern const PreparedDefinition kDef_AU_A1ZBR16A{
     .to_zigbee=kTz_AU_A1ZBR16A, .to_zigbee_count=sizeof(kTz_AU_A1ZBR16A)/sizeof(kTz_AU_A1ZBR16A[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_AU_A1ZBR16A,
+.reports_count=sizeof(kMeterReports_Def_AU_A1ZBR16A)/sizeof(kMeterReports_Def_AU_A1ZBR16A[0]),
+.config_steps=kMeterSteps_Def_AU_A1ZBR16A,
+.config_steps_count=sizeof(kMeterSteps_Def_AU_A1ZBR16A)/sizeof(kMeterSteps_Def_AU_A1ZBR16A[0]),
 };
 
 }  // namespace zhc::devices::aurora_lighting

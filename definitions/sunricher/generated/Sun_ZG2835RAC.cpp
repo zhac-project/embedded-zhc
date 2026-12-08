@@ -4,6 +4,7 @@
 // Zigbee knob smart dimmer
 // z2m-source: sunricher.ts #ZG2835RAC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sunricher {
@@ -11,6 +12,7 @@ namespace {
 const FzConverter* const kFz_ZG2835RAC[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
@@ -21,6 +23,12 @@ const TzConverter* const kTz_ZG2835RAC[] = {
 };
 constexpr const char* kModels_ZG2835RAC[] = { "Micro Smart Dimmer", "SM311", "HK-SL-RDIM-A", "HK-SL-DIM-EU-A" };
 
+constexpr ReportingSpec kMeterReports_Def_ZG2835RAC[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_ZG2835RAC[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -31,12 +39,14 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -56,6 +66,11 @@ extern const PreparedDefinition kDef_ZG2835RAC{
     .to_zigbee=kTz_ZG2835RAC, .to_zigbee_count=sizeof(kTz_ZG2835RAC)/sizeof(kTz_ZG2835RAC[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_ZG2835RAC,
+.reports_count=sizeof(kMeterReports_Def_ZG2835RAC)/sizeof(kMeterReports_Def_ZG2835RAC[0]),
+.config_steps=kMeterSteps_Def_ZG2835RAC,
+.config_steps_count=sizeof(kMeterSteps_Def_ZG2835RAC)/sizeof(kMeterSteps_Def_ZG2835RAC[0]),
 };
 
 }  // namespace zhc::devices::sunricher

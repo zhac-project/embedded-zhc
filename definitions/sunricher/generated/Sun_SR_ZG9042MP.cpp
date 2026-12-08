@@ -4,15 +4,23 @@
 // Zigbee three phase power meter
 // z2m-source: sunricher.ts #SR-ZG9042MP.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
 const FzConverter* const kFz_SR_ZG9042MP[] = {
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
 };
 
 constexpr const char* kModels_SR_ZG9042MP[] = { "ZV9380A", "ZG9380A" };
 
+constexpr ReportingSpec kMeterReports_Def_SR_ZG9042MP[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_SR_ZG9042MP[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -20,10 +28,12 @@ constexpr const char* kModels_SR_ZG9042MP[] = { "ZV9380A", "ZG9380A" };
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -38,6 +48,11 @@ extern const PreparedDefinition kDef_SR_ZG9042MP{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SR_ZG9042MP,
+.reports_count=sizeof(kMeterReports_Def_SR_ZG9042MP)/sizeof(kMeterReports_Def_SR_ZG9042MP[0]),
+.config_steps=kMeterSteps_Def_SR_ZG9042MP,
+.config_steps_count=sizeof(kMeterSteps_Def_SR_ZG9042MP)/sizeof(kMeterSteps_Def_SR_ZG9042MP[0]),
 };
 
 }  // namespace zhc::devices::sunricher

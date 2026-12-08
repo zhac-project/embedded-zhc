@@ -4,6 +4,7 @@
 // White Swiss power outlet switch with power meter
 // z2m-source: centralite.ts #4256251-RZHAC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::centralite {
 namespace {
@@ -16,6 +17,11 @@ const TzConverter* const kTz_D4256251_RZHAC[] = {
 };
 constexpr const char* kModels_D4256251_RZHAC[] = { "4256251-RZHAC" };
 
+constexpr ReportingSpec kMeterReports_Def_D4256251_RZHAC[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+};
 }  // namespace
 
 
@@ -44,6 +50,8 @@ extern const PreparedDefinition kDef_D4256251_RZHAC{
     .to_zigbee=kTz_D4256251_RZHAC, .to_zigbee_count=sizeof(kTz_D4256251_RZHAC)/sizeof(kTz_D4256251_RZHAC[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D4256251_RZHAC,
+.reports_count=sizeof(kMeterReports_Def_D4256251_RZHAC)/sizeof(kMeterReports_Def_D4256251_RZHAC[0]),
 };
 
 }  // namespace zhc::devices::centralite

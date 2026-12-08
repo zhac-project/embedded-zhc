@@ -4,6 +4,7 @@
 // Zigbee dimmer TW 400W
 // z2m-source: namron.ts #4512739.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::namron {
@@ -26,6 +27,12 @@ const TzConverter* const kTz_D4512739[] = {
 };
 constexpr const char* kModels_D4512739[] = { "4512739" };
 
+constexpr ReportingSpec kMeterReports_Def_D4512739[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_D4512739[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -46,8 +53,7 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
     {1, 0x0300},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -62,6 +68,11 @@ extern const PreparedDefinition kDef_D4512739{
     .to_zigbee=kTz_D4512739, .to_zigbee_count=sizeof(kTz_D4512739)/sizeof(kTz_D4512739[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_D4512739,
+.reports_count=sizeof(kMeterReports_Def_D4512739)/sizeof(kMeterReports_Def_D4512739[0]),
+.config_steps=kMeterSteps_Def_D4512739,
+.config_steps_count=sizeof(kMeterSteps_Def_D4512739)/sizeof(kMeterSteps_Def_D4512739[0]),
 };
 
 }  // namespace zhc::devices::namron

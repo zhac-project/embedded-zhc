@@ -4,6 +4,7 @@
 // Power plug
 // z2m-source: climax.ts #PSM-29ZBSR.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::climax {
 namespace {
@@ -16,6 +17,12 @@ const TzConverter* const kTz_PSM_29ZBSR[] = {
 };
 constexpr const char* kModels_PSM_29ZBSR[] = { "PSM_00.00.00.35TC", "PSMP5_00.00.02.02TC", "PSMP5_00.00.05.01TC", "PSMP5_00.00.05.10TC", "PSMP5_00.00.03.15TC", "PSMP5_00.00.03.16TC", "PSMP5_00.00.03.19TC" };
 
+constexpr ReportingSpec kMeterReports_Def_PSM_29ZBSR[] = {
+    {1, 0x0702, 0x0400, 0x2A, 10, 3600, 2, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_PSM_29ZBSR[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -47,6 +54,10 @@ extern const PreparedDefinition kDef_PSM_29ZBSR{
     .to_zigbee=kTz_PSM_29ZBSR, .to_zigbee_count=sizeof(kTz_PSM_29ZBSR)/sizeof(kTz_PSM_29ZBSR[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_PSM_29ZBSR,
+.reports_count=sizeof(kMeterReports_Def_PSM_29ZBSR)/sizeof(kMeterReports_Def_PSM_29ZBSR[0]),
+.config_steps=kMeterSteps_Def_PSM_29ZBSR,
+.config_steps_count=sizeof(kMeterSteps_Def_PSM_29ZBSR)/sizeof(kMeterSteps_Def_PSM_29ZBSR[0]),
 };
 
 }  // namespace zhc::devices::climax

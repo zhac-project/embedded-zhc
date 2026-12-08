@@ -13,6 +13,7 @@
 // default_endpoint=2 routes outbound on/off there.
 // z2m-source: onesti.ts #S4RX-110 + converters/fromZigbee.ts device_temperature.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::onesti {
 namespace {
@@ -27,6 +28,18 @@ const TzConverter* const kTz_S4RX_110[] = {
 };
 constexpr const char* kModels_S4RX_110[] = { "S4RX-110" };
 
+constexpr ReportingSpec kMeterReports_Def_S4RX_110[] = {
+    {2, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+    {2, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
+    {2, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},
+    {2, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_S4RX_110[] = {
+    ZHC_METER_READ_EP(2, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(2, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(2, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(2, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -42,9 +55,9 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {2, 0x0006},
+    {2, 0x0002},  // genDeviceTempCfg
     {2, 0x0702},
     {2, 0x0B04},
-    {2, 0x0002},  // genDeviceTempCfg
 };
 // --- end auto-generated block ---
 
@@ -59,6 +72,10 @@ extern const PreparedDefinition kDef_S4RX_110{
     .to_zigbee=kTz_S4RX_110, .to_zigbee_count=sizeof(kTz_S4RX_110)/sizeof(kTz_S4RX_110[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_S4RX_110,
+.reports_count=sizeof(kMeterReports_Def_S4RX_110)/sizeof(kMeterReports_Def_S4RX_110[0]),
+.config_steps=kMeterSteps_Def_S4RX_110,
+.config_steps_count=sizeof(kMeterSteps_Def_S4RX_110)/sizeof(kMeterSteps_Def_S4RX_110[0]),
 .default_endpoint=2,
 };
 

@@ -15,6 +15,7 @@
 // 0x0B04 binding. (acFrequency / powerFactor are disabled in the GS args,
 // so they are intentionally absent.)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::gs {
 namespace {
@@ -28,6 +29,12 @@ const TzConverter* const kTz_SKHMP30_I1[] = {
 };
 constexpr const char* kModels_SKHMP30_I1[] = { "SKHMP30-I1" };
 
+constexpr ReportingSpec kMeterReports_Def_SKHMP30_I1[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_SKHMP30_I1[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -42,8 +49,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -58,6 +64,11 @@ extern const PreparedDefinition kDef_SKHMP30_I1{
     .to_zigbee=kTz_SKHMP30_I1, .to_zigbee_count=sizeof(kTz_SKHMP30_I1)/sizeof(kTz_SKHMP30_I1[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SKHMP30_I1,
+.reports_count=sizeof(kMeterReports_Def_SKHMP30_I1)/sizeof(kMeterReports_Def_SKHMP30_I1[0]),
+.config_steps=kMeterSteps_Def_SKHMP30_I1,
+.config_steps_count=sizeof(kMeterSteps_Def_SKHMP30_I1)/sizeof(kMeterSteps_Def_SKHMP30_I1[0]),
 };
 
 }  // namespace zhc::devices::gs

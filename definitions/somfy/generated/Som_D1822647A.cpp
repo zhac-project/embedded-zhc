@@ -6,6 +6,7 @@
 // EP12, so we override `default_endpoint` and re-key bindings to ep12.
 // z2m-source: somfy.ts #1822647A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::somfy {
 namespace {
@@ -18,6 +19,14 @@ const TzConverter* const kTz_D1822647A[] = {
 };
 constexpr const char* kModels_D1822647A[] = { "1822647" };
 
+constexpr ReportingSpec kMeterReports_Def_D1822647A[] = {
+    {12, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+    {12, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+    {12, 0x0702, 0x0001, 0x25, 5, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D1822647A[] = {
+    ZHC_METER_READ_EP(12, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -45,6 +54,10 @@ extern const PreparedDefinition kDef_D1822647A{
     .to_zigbee=kTz_D1822647A, .to_zigbee_count=sizeof(kTz_D1822647A)/sizeof(kTz_D1822647A[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D1822647A,
+.reports_count=sizeof(kMeterReports_Def_D1822647A)/sizeof(kMeterReports_Def_D1822647A[0]),
+.config_steps=kMeterSteps_Def_D1822647A,
+.config_steps_count=sizeof(kMeterSteps_Def_D1822647A)/sizeof(kMeterSteps_Def_D1822647A[0]),
     .default_endpoint=12,
 };
 

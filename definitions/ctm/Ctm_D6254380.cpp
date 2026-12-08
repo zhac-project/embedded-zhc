@@ -10,6 +10,7 @@
 // stove-guard signals. Re-wired onto `kFzCtmStoveGuardZone`.
 // z2m-source: ctm.ts #6254380.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/ctm/_shared.hpp"
 
 namespace zhc::devices::ctm {
@@ -21,6 +22,13 @@ const FzConverter* const kFz_D6254380[] = {
 
 constexpr const char* kModels_D6254380[] = { "mKomfy 2.0" };
 
+constexpr ReportingSpec kMeterReports_Def_D6254380[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_D6254380[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -36,8 +44,8 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
     {1, 0x0500},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -52,6 +60,11 @@ extern const PreparedDefinition kDef_D6254380{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_D6254380,
+.reports_count=sizeof(kMeterReports_Def_D6254380)/sizeof(kMeterReports_Def_D6254380[0]),
+.config_steps=kMeterSteps_Def_D6254380,
+.config_steps_count=sizeof(kMeterSteps_Def_D6254380)/sizeof(kMeterSteps_Def_D6254380[0]),
 };
 
 }  // namespace zhc::devices::ctm

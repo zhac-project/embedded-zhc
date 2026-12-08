@@ -4,6 +4,7 @@
 // Power socket with power consumption monitoring
 // z2m-source: bticino.ts #L4531C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::bticino {
 namespace {
@@ -16,6 +17,14 @@ const TzConverter* const kTz_L4531C[] = {
 };
 constexpr const char* kModels_L4531C[] = { "Power socket Bticino Serie LL " };
 
+constexpr ReportingSpec kMeterReports_Def_L4531C[] = {
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_L4531C[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -44,6 +53,10 @@ extern const PreparedDefinition kDef_L4531C{
     .to_zigbee=kTz_L4531C, .to_zigbee_count=sizeof(kTz_L4531C)/sizeof(kTz_L4531C[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_L4531C,
+.reports_count=sizeof(kMeterReports_Def_L4531C)/sizeof(kMeterReports_Def_L4531C[0]),
+.config_steps=kMeterSteps_Def_L4531C,
+.config_steps_count=sizeof(kMeterSteps_Def_L4531C)/sizeof(kMeterSteps_Def_L4531C[0]),
 };
 
 }  // namespace zhc::devices::bticino

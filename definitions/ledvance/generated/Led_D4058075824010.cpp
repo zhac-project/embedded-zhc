@@ -5,6 +5,7 @@
 // Bundle: DimEM (dimmable + electricity meter).
 // z2m-source: ledvance.ts #4058075824010.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/ledvance/_shared.hpp"
 
 namespace zhc::devices::ledvance {
@@ -12,6 +13,12 @@ namespace {
 
 constexpr const char* kModels_D4058075824010[] = { "TUBE_T8_CON_1500_24W_840ZBV" };
 
+constexpr ReportingSpec kMeterReports_Def_D4058075824010[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_D4058075824010[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_D4058075824010{
@@ -26,6 +33,11 @@ extern const PreparedDefinition kDef_D4058075824010{
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsLedvanceDimEM,
     .bindings_count           = kBindingsLedvanceDimEMCount,
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_D4058075824010,
+    .reports_count=sizeof(kMeterReports_Def_D4058075824010)/sizeof(kMeterReports_Def_D4058075824010[0]),
+    .config_steps=kMeterSteps_Def_D4058075824010,
+    .config_steps_count=sizeof(kMeterSteps_Def_D4058075824010)/sizeof(kMeterSteps_Def_D4058075824010[0]),
 };
 
 }  // namespace zhc::devices::ledvance

@@ -7,6 +7,7 @@
 // Note: z2m flags an unimplemented manuSpec FC02 cluster
 // (CCRDureeSalubre/Salubre/TempEau/TempFc) — same gap here.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/stelpro/_shared.hpp"
 
 namespace zhc::devices::stello {
@@ -21,6 +22,13 @@ const TzConverter* const kTz_STLO_23[] = {
 };
 constexpr const char* kModels_STLO_23[] = { "STLO-23" };
 
+constexpr ReportingSpec kMeterReports_Def_STLO_23[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_STLO_23[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -36,7 +44,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},  // genOnOff
-    {1, 0x0702},  // seMetering
+    {0, 0x0702},
 };
 // --- end hand-authored block ---
 
@@ -51,6 +59,11 @@ extern const PreparedDefinition kDef_STLO_23{
     .to_zigbee=kTz_STLO_23, .to_zigbee_count=sizeof(kTz_STLO_23)/sizeof(kTz_STLO_23[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_STLO_23,
+.reports_count=sizeof(kMeterReports_Def_STLO_23)/sizeof(kMeterReports_Def_STLO_23[0]),
+.config_steps=kMeterSteps_Def_STLO_23,
+.config_steps_count=sizeof(kMeterSteps_Def_STLO_23)/sizeof(kMeterSteps_Def_STLO_23[0]),
 };
 
 }  // namespace zhc::devices::stello

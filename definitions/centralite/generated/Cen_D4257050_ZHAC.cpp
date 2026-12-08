@@ -4,6 +4,7 @@
 // 3-Series smart dimming outlet
 // z2m-source: centralite.ts #4257050-ZHAC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::centralite {
 namespace {
@@ -18,6 +19,15 @@ const TzConverter* const kTz_D4257050_ZHAC[] = {
 };
 constexpr const char* kModels_D4257050_ZHAC[] = { "4257050-ZHAC" };
 
+constexpr ReportingSpec kMeterReports_Def_D4257050_ZHAC[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 2, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 10, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 2, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D4257050_ZHAC[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+};
 }  // namespace
 
 
@@ -48,6 +58,10 @@ extern const PreparedDefinition kDef_D4257050_ZHAC{
     .to_zigbee=kTz_D4257050_ZHAC, .to_zigbee_count=sizeof(kTz_D4257050_ZHAC)/sizeof(kTz_D4257050_ZHAC[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D4257050_ZHAC,
+.reports_count=sizeof(kMeterReports_Def_D4257050_ZHAC)/sizeof(kMeterReports_Def_D4257050_ZHAC[0]),
+.config_steps=kMeterSteps_Def_D4257050_ZHAC,
+.config_steps_count=sizeof(kMeterSteps_Def_D4257050_ZHAC)/sizeof(kMeterSteps_Def_D4257050_ZHAC[0]),
 };
 
 }  // namespace zhc::devices::centralite

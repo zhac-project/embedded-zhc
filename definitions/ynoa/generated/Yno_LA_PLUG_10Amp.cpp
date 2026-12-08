@@ -4,6 +4,7 @@
 // Smart plug Zigbee 3.0
 // z2m-source: ynoa.ts #LA-PLUG-10Amp.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::ynoa {
 namespace {
@@ -17,6 +18,9 @@ const TzConverter* const kTz_LA_PLUG_10Amp[] = {
 };
 constexpr const char* kModels_LA_PLUG_10Amp[] = { "ZBT-ONOFFPlug-D0009" };
 
+constexpr ReportingSpec kMeterReports_Def_LA_PLUG_10Amp[] = {
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+};
 }  // namespace
 
 
@@ -47,6 +51,8 @@ extern const PreparedDefinition kDef_LA_PLUG_10Amp{
     .to_zigbee=kTz_LA_PLUG_10Amp, .to_zigbee_count=sizeof(kTz_LA_PLUG_10Amp)/sizeof(kTz_LA_PLUG_10Amp[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_LA_PLUG_10Amp,
+.reports_count=sizeof(kMeterReports_Def_LA_PLUG_10Amp)/sizeof(kMeterReports_Def_LA_PLUG_10Amp[0]),
 };
 
 }  // namespace zhc::devices::ynoa

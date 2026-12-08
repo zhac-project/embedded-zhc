@@ -4,11 +4,13 @@
 // Zigbee line volt thermostat
 // z2m-source: sinope.ts #TH1124ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
 const FzConverter* const kFz_TH1124ZB[] = {
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzThermostat,
     &::zhc::sinope::kFzSinopeManu,
@@ -28,6 +30,12 @@ const TzConverter* const kTz_TH1124ZB[] = {
 };
 constexpr const char* kModels_TH1124ZB[] = { "TH1124ZB" };
 
+constexpr ReportingSpec kMeterReports_Def_TH1124ZB[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_TH1124ZB[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -44,11 +52,13 @@ constexpr Expose kAutoExposes[] = {
     {"second_display_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"thermostat_outdoor_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"eco_mode", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
     {1, 0x0201},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -63,6 +73,11 @@ extern const PreparedDefinition kDef_TH1124ZB{
     .to_zigbee=kTz_TH1124ZB, .to_zigbee_count=sizeof(kTz_TH1124ZB)/sizeof(kTz_TH1124ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_TH1124ZB,
+.reports_count=sizeof(kMeterReports_Def_TH1124ZB)/sizeof(kMeterReports_Def_TH1124ZB[0]),
+.config_steps=kMeterSteps_Def_TH1124ZB,
+.config_steps_count=sizeof(kMeterSteps_Def_TH1124ZB)/sizeof(kMeterSteps_Def_TH1124ZB[0]),
 };
 
 }  // namespace zhc::devices::sinope

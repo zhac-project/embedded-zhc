@@ -4,6 +4,7 @@
 // Zigbee in-wall smart dimmer
 // z2m-source: ge.ts #45857GE.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ge {
@@ -21,6 +22,13 @@ const TzConverter* const kTz_D45857GE[] = {
 };
 constexpr const char* kModels_D45857GE[] = { "45857" };
 
+constexpr ReportingSpec kMeterReports_Def_D45857GE[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_D45857GE[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -36,7 +44,7 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -51,6 +59,11 @@ extern const PreparedDefinition kDef_D45857GE{
     .to_zigbee=kTz_D45857GE, .to_zigbee_count=sizeof(kTz_D45857GE)/sizeof(kTz_D45857GE[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_D45857GE,
+.reports_count=sizeof(kMeterReports_Def_D45857GE)/sizeof(kMeterReports_Def_D45857GE[0]),
+.config_steps=kMeterSteps_Def_D45857GE,
+.config_steps_count=sizeof(kMeterSteps_Def_D45857GE)/sizeof(kMeterSteps_Def_D45857GE[0]),
 };
 
 }  // namespace zhc::devices::ge

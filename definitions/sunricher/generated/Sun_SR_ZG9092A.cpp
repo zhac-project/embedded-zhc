@@ -4,6 +4,7 @@
 // Touch thermostat
 // z2m-source: sunricher.ts #SR-ZG9092A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -17,6 +18,17 @@ const TzConverter* const kTz_SR_ZG9092A[] = {
 };
 constexpr const char* kModels_SR_ZG9092A[] = { "ZG9092", "HK-LN-HEATER-A", "ROB_200-040-0", "HT-THERMZ3W-1" };
 
+constexpr ReportingSpec kMeterReports_Def_SR_ZG9092A[] = {
+    {1, 0x0B04, 0x050B, 0x29, 30, 3600, 10, 0},
+    {1, 0x0B04, 0x0508, 0x21, 30, 3600, 50, 0},
+    {1, 0x0B04, 0x0505, 0x21, 30, 3600, 20, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_SR_ZG9092A[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -32,9 +44,9 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
+    {1, 0x0201},
     {1, 0x0702},
     {1, 0x0B04},
-    {1, 0x0201},
 };
 // --- end auto-generated block ---
 
@@ -49,6 +61,10 @@ extern const PreparedDefinition kDef_SR_ZG9092A{
     .to_zigbee=kTz_SR_ZG9092A, .to_zigbee_count=sizeof(kTz_SR_ZG9092A)/sizeof(kTz_SR_ZG9092A[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_SR_ZG9092A,
+.reports_count=sizeof(kMeterReports_Def_SR_ZG9092A)/sizeof(kMeterReports_Def_SR_ZG9092A[0]),
+.config_steps=kMeterSteps_Def_SR_ZG9092A,
+.config_steps_count=sizeof(kMeterSteps_Def_SR_ZG9092A)/sizeof(kMeterSteps_Def_SR_ZG9092A[0]),
 };
 
 }  // namespace zhc::devices::sunricher

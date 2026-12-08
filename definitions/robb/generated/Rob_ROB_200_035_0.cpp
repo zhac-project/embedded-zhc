@@ -4,6 +4,7 @@
 // 1 channel switch with power monitoring
 // z2m-source: robb.ts #ROB_200-035-0.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::robb {
 namespace {
@@ -17,6 +18,18 @@ const TzConverter* const kTz_ROB_200_035_0[] = {
 };
 constexpr const char* kModels_ROB_200_035_0[] = { "ROB_200-035-0" };
 
+constexpr ReportingSpec kMeterReports_Def_ROB_200_035_0[] = {
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_ROB_200_035_0[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -47,6 +60,10 @@ extern const PreparedDefinition kDef_ROB_200_035_0{
     .to_zigbee=kTz_ROB_200_035_0, .to_zigbee_count=sizeof(kTz_ROB_200_035_0)/sizeof(kTz_ROB_200_035_0[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_ROB_200_035_0,
+.reports_count=sizeof(kMeterReports_Def_ROB_200_035_0)/sizeof(kMeterReports_Def_ROB_200_035_0[0]),
+.config_steps=kMeterSteps_Def_ROB_200_035_0,
+.config_steps_count=sizeof(kMeterSteps_Def_ROB_200_035_0)/sizeof(kMeterSteps_Def_ROB_200_035_0[0]),
 };
 
 }  // namespace zhc::devices::robb

@@ -75,6 +75,9 @@
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
+#include "zhc/runtime/attr_store.hpp"
+#include "zhc/runtime/poll.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "zhc/runtime/store.hpp"
@@ -969,6 +972,122 @@ void w6_t3_meter_extras() {
     check(r_num(r, "power_factor", 0.9), "w6_t3: SEM-4-1-00 powerFactor 90 → 0.9");
 }
 
+// ── W6-T3b: m.electricityMeter / reporting.ts meter configure as z2m runs it (parity_sls_w6_meter.inc) ──
+#include "parity_sls_w6_meter.inc"
+
+bool meter_cluster(std::uint16_t c) { return c == 0x0702 || c == 0x0B04; }
+std::string joined(std::vector<std::string> v) {
+    std::sort(v.begin(), v.end());
+    v.erase(std::unique(v.begin(), v.end()), v.end());
+    std::string s;
+    for (const std::string& t : v) s += (s.empty() ? "" : " ") + t;
+    return s;
+}
+// The divisor attribute of the pair a multiplier / divisor id belongs to (0 = not a pair attribute).
+std::uint16_t pair_divisor(std::uint16_t cl, std::uint16_t a) {
+    if (cl == 0x0702) return (a == 0x0301 || a == 0x0302) ? 0x0302 : 0;
+    if ((a >= 0x0600 && a <= 0x0605) || (a >= 0x0200 && a <= 0x0205)) return (a & 1) ? a : a + 1;
+    return (a == 0x0400 || a == 0x0401) ? 0x0401 : 0;
+}
+std::string meter_rows(const PreparedDefinition& d) {
+    std::vector<std::string> v;
+    char b[96];
+    for (std::size_t i = 0; i < d.reports_count; ++i) {
+        const ReportingSpec& r = d.reports[i];
+        if (!meter_cluster(r.cluster_id)) continue;
+        std::snprintf(b, sizeof b, "%u:%04x:%04x:%02x:%u:%u:%u:%c", r.endpoint, r.cluster_id, r.attr_id, r.attr_type,
+                      r.min_interval, r.max_interval, (unsigned)r.reportable_change,
+                      (r.flags & kReportFlagMeterChange) ? 'S' : 'F');
+        v.emplace_back(b);
+    }
+    return joined(v);
+}
+std::string meter_reads(const PreparedDefinition& d) {
+    std::vector<std::string> v;
+    char b[32];
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op != ConfigStepOp::Read || !meter_cluster(s.cluster_id) || is_poll_step(s) || !s.payload) continue;
+        const unsigned ep = (s.endpoint == 0 && !(s.flags & kStepFlagEveryEndpoint)) ? 1u : s.endpoint;
+        for (std::size_t k = 0; k + 1 < s.payload_len; k += 2) {
+            const std::uint16_t a = static_cast<std::uint16_t>(s.payload[k] | (s.payload[k + 1] << 8));
+            if (const std::uint16_t p = pair_divisor(s.cluster_id, a)) {
+                std::snprintf(b, sizeof b, "%u:%04x:%04x", ep, s.cluster_id, p);
+                v.emplace_back(b);
+            }
+        }
+    }
+    return joined(v);
+}
+std::string meter_binds(const PreparedDefinition& d) {
+    std::vector<std::string> v;
+    char b[16];
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (meter_cluster(d.bindings[i].cluster_id)) {
+            std::snprintf(b, sizeof b, "%u:%04x", d.bindings[i].endpoint, d.bindings[i].cluster_id);
+            v.emplace_back(b);
+        }
+    return joined(v);
+}
+std::string meter_pins(const PreparedDefinition& d) {
+    std::vector<std::string> v;
+    char b[40];
+    for (std::size_t i = 0; i < d.from_zigbee_count; ++i) {
+        const FzConverter* f = d.from_zigbee[i];
+        if (!f || f->family != FrameFamily::Zcl || !f->user_config) continue;
+        if (f->fn.zcl_fn != &generic::fz_metering && f->fn.zcl_fn != &generic::fz_electrical_measurement &&
+            f->fn.zcl_fn != &generic::fz_electrical_totals)
+            continue;
+        const auto* mp = static_cast<const generic::MeterPins*>(f->user_config);
+        for (std::size_t k = 0; k < mp->count; ++k) {
+            std::snprintf(b, sizeof b, "%04x:%u:%u", mp->pins[k].divisor_attr, (unsigned)mp->pins[k].multiplier,
+                          (unsigned)mp->pins[k].divisor);
+            v.emplace_back(b);
+        }
+    }
+    return joined(v);
+}
+bool same(const std::string& got, const char* want, const char* model, const char* what) {
+    if (got == want) return true;
+    std::printf("  %s %s\n    want: %s\n    got:  %s\n", model, what, want, got.c_str());
+    return false;
+}
+void w6_t3b_meter_configure() {
+    for (const MeterCase& c : kMeterCases) {
+        const PreparedDefinition* d = resolve(c.zm, c.manu);
+        if (!is(d, c.model)) {
+            std::printf("  %s/%s -> %s, want %s\n", c.zm, c.manu ? c.manu : "-", d && d->model ? d->model : "-", c.model);
+            check(false, "w6_t3b: probe resolves");
+            continue;
+        }
+        check(same(meter_rows(*d), c.rows, c.model, "reports"), "w6_t3b: meter reporting = z2m");
+        check(same(meter_reads(*d), c.reads, c.model, "pair reads"), "w6_t3b: multiplier/divisor reads = z2m");
+        check(same(meter_binds(*d), c.binds, c.model, "binds"), "w6_t3b: meter binds = z2m");
+        check(same(meter_pins(*d), c.pins, c.model, "pins"), "w6_t3b: pinned pairs = z2m saved pairs");
+        std::string keys = c.keys;
+        for (std::size_t p = 0; p < keys.size();) {
+            std::size_t e = keys.find(' ', p);
+            if (e == std::string::npos) e = keys.size();
+            const std::string k = keys.substr(p, e - p);
+            if (!k.empty() && !find_expose(*d, k.c_str())) {
+                std::printf("  %s: no expose %s\n", c.model, k.c_str());
+                check(false, "w6_t3b: meter expose = z2m");
+            }
+            p = e + 1;
+        }
+    }
+    // m.electricityMeter is cluster "both": fz.electrical_measurement decodes haElectricalMeasurement, factor
+    // multiplier / divisor when both are known, else 1 (fromZigbee.ts electrical_measurement).
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* th = named("TH1123ZB");
+    const PreparedDefinition* bsp = named("BSP-FZ2");
+    if (!th || !bsp) { check(false, "w6_t3b: TH1123ZB / BSP-FZ2 registered"); return; }
+    auto r = dispatch_zcl(*th, 0x0B04, 1, report(0x0505, 0x21, {0xF0, 0x00}), ctx);
+    check(r_num(r, "voltage", 240), "w6_t3b: TH1123ZB rmsVoltage 240 → voltage 240 (no pair: factor 1)");
+    r = dispatch_zcl(*bsp, 0x0B04, 1, report(0x050B, 0x29, {0x2C, 0x01}), ctx);
+    check(r_num(r, "power", 300), "w6_t3b: BSP-FZ2 activePower 300 → power 300 W");
+}
+
 }  // namespace
 
 int main() {
@@ -993,6 +1112,7 @@ int main() {
     w6_t3_gated();
     w6_t3_zyct202();
     w6_t3_meter_extras();
+    w6_t3b_meter_configure();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -14,11 +14,13 @@
 //   confort or raw uint 0..5). actualOrder reports come back as enum strings.
 //   toggleOrder cluster cmd still TODO (less common, no payload).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/yokis/_shared.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
 const FzConverter* const kFz_MFP_UP[] = {
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
     &::zhc::yokis::kFzYokisPilotWire,
     &::zhc::yokis::kFzYokisSubSystem,
@@ -43,6 +45,16 @@ const TzConverter* const kTz_MFP_UP[] = {
 
 constexpr const char* kModels_MFP_UP[] = { "MFP-UP" };
 
+constexpr ReportingSpec kMeterReports_Def_MFP_UP[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_MFP_UP[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -50,10 +62,11 @@ constexpr const char* kModels_MFP_UP[] = { "MFP-UP" };
 constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -68,6 +81,11 @@ extern const PreparedDefinition kDef_MFP_UP{
     .to_zigbee=kTz_MFP_UP, .to_zigbee_count=sizeof(kTz_MFP_UP)/sizeof(kTz_MFP_UP[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_MFP_UP,
+.reports_count=sizeof(kMeterReports_Def_MFP_UP)/sizeof(kMeterReports_Def_MFP_UP[0]),
+.config_steps=kMeterSteps_Def_MFP_UP,
+.config_steps_count=sizeof(kMeterSteps_Def_MFP_UP)/sizeof(kMeterSteps_Def_MFP_UP[0]),
 };
 
 }  // namespace zhc::devices::yokis

@@ -6,6 +6,7 @@
 // Mapping: sengledLight() + electricityMeter(metering)
 //          -> Light bundle + per-port FZ/binding for seMetering.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sengled/_shared.hpp"
 
 namespace zhc::devices::sengled {
@@ -27,9 +28,17 @@ constexpr Expose kExposes_E21_N14A[] = {
 };
 
 constexpr BindingSpec kBindings_E21_N14A[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0702 },
+    { 1, 0x0006 }, { 1, 0x0008 },
+    {0, 0x0702},
 };
 
+constexpr ReportingSpec kMeterReports_Def_E21_N14A[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_E21_N14A[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_E21_N14A{
@@ -43,6 +52,11 @@ extern const PreparedDefinition kDef_E21_N14A{
     .to_zigbee=kTzSengledLight, .to_zigbee_count=kTzSengledLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_E21_N14A, .bindings_count=sizeof(kBindings_E21_N14A)/sizeof(kBindings_E21_N14A[0]),
+    .bindings_optional_count=1,
+    .reports=kMeterReports_Def_E21_N14A,
+    .reports_count=sizeof(kMeterReports_Def_E21_N14A)/sizeof(kMeterReports_Def_E21_N14A[0]),
+    .config_steps=kMeterSteps_Def_E21_N14A,
+    .config_steps_count=sizeof(kMeterSteps_Def_E21_N14A)/sizeof(kMeterSteps_Def_E21_N14A[0]),
 };
 
 }  // namespace zhc::devices::sengled

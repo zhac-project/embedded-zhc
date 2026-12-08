@@ -6,6 +6,7 @@
 // triplet that exposes the phase-control discriminator state.
 // z2m-source: ubisys.ts #D1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/ubisys/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
@@ -33,6 +34,12 @@ const TzConverter* const kTz_D1[] = {
 };
 constexpr const char* kModels_D1[] = { "D1 (5503)", "D1-R (5603)" };
 
+constexpr ReportingSpec kMeterReports_Def_D1[] = {
+    {4, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D1[] = {
+    ZHC_METER_READ_EP(4, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -59,8 +66,8 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
     {1, 0xFC01},
+    {4, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -75,6 +82,10 @@ extern const PreparedDefinition kDef_D1{
     .to_zigbee=kTz_D1, .to_zigbee_count=sizeof(kTz_D1)/sizeof(kTz_D1[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D1,
+.reports_count=sizeof(kMeterReports_Def_D1)/sizeof(kMeterReports_Def_D1[0]),
+.config_steps=kMeterSteps_Def_D1,
+.config_steps_count=sizeof(kMeterSteps_Def_D1)/sizeof(kMeterSteps_Def_D1[0]),
 };
 
 }  // namespace zhc::devices::ubisys

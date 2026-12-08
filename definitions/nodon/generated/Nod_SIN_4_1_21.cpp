@@ -9,6 +9,7 @@
 //
 // z2m-source: nodon.ts #SIN-4-1-21.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/nodon/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
@@ -27,6 +28,13 @@ const TzConverter* const kTz_SIN_4_1_21[] = {
 };
 constexpr const char* kModels_SIN_4_1_21[] = { "SIN-4-1-21" };
 
+constexpr ReportingSpec kMeterReports_Def_SIN_4_1_21[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_SIN_4_1_21[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -46,7 +54,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -61,6 +69,11 @@ extern const PreparedDefinition kDef_SIN_4_1_21{
     .to_zigbee=kTz_SIN_4_1_21, .to_zigbee_count=sizeof(kTz_SIN_4_1_21)/sizeof(kTz_SIN_4_1_21[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_SIN_4_1_21,
+.reports_count=sizeof(kMeterReports_Def_SIN_4_1_21)/sizeof(kMeterReports_Def_SIN_4_1_21[0]),
+.config_steps=kMeterSteps_Def_SIN_4_1_21,
+.config_steps_count=sizeof(kMeterSteps_Def_SIN_4_1_21)/sizeof(kMeterSteps_Def_SIN_4_1_21[0]),
 };
 
 }  // namespace zhc::devices::nodon

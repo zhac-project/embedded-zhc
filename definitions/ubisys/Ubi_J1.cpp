@@ -16,6 +16,7 @@
 // (lift+tilt as 100 - value, 0xFF "unknown" sentinel skipped; C3).
 // z2m-source: ubisys.ts #J1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/ubisys/_shared.hpp"
 
 namespace zhc::devices::ubisys {
@@ -31,6 +32,12 @@ const TzConverter* const kTz_J1[] = {
 };
 constexpr const char* kModels_J1[] = { "J1 (5502)", "J1-R (5602)" };
 
+constexpr ReportingSpec kMeterReports_Def_J1[] = {
+    {3, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_J1[] = {
+    ZHC_METER_READ_EP(3, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -48,7 +55,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0102},
-    {1, 0x0702},
+    {3, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -63,6 +70,10 @@ extern const PreparedDefinition kDef_J1{
     .to_zigbee=kTz_J1, .to_zigbee_count=sizeof(kTz_J1)/sizeof(kTz_J1[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_J1,
+.reports_count=sizeof(kMeterReports_Def_J1)/sizeof(kMeterReports_Def_J1[0]),
+.config_steps=kMeterSteps_Def_J1,
+.config_steps_count=sizeof(kMeterSteps_Def_J1)/sizeof(kMeterSteps_Def_J1[0]),
 };
 
 }  // namespace zhc::devices::ubisys

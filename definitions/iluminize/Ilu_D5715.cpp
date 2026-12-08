@@ -14,6 +14,7 @@
 // z2m-source: iluminize.ts #5715 + lib/modernExtend.ts electricityMeter
 //             (cluster:"both") + converters/fromZigbee.ts electrical_measurement.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::iluminize {
@@ -45,10 +46,15 @@ constexpr Expose kExposes_D5715[] = {
 constexpr BindingSpec kBindings_D5715[] = {
     {1, 0x0006},   // genOnOff
     {1, 0x0008},   // genLevelCtrl
-    {1, 0x0702},   // seMetering
-    {1, 0x0B04},   // haElectricalMeasurement
+    ZHC_METER_BIND,
 };
 
+constexpr ReportingSpec kMeterReports_Def_D5715[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_D5715[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_D5715{
@@ -62,6 +68,11 @@ extern const PreparedDefinition kDef_D5715{
     .to_zigbee=kTz_D5715, .to_zigbee_count=sizeof(kTz_D5715)/sizeof(kTz_D5715[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_D5715, .bindings_count=sizeof(kBindings_D5715)/sizeof(kBindings_D5715[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_D5715,
+    .reports_count=sizeof(kMeterReports_Def_D5715)/sizeof(kMeterReports_Def_D5715[0]),
+    .config_steps=kMeterSteps_Def_D5715,
+    .config_steps_count=sizeof(kMeterSteps_Def_D5715)/sizeof(kMeterSteps_Def_D5715[0]),
 };
 
 }  // namespace zhc::devices::iluminize

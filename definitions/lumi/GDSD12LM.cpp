@@ -10,6 +10,7 @@
 #include <iterator>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -51,8 +52,13 @@ constexpr Expose kExp[] = {
 constexpr const char* kM[] = { "lumi.light.acn037" };
 constexpr WhiteLabel kWL[] = { {"Aqara", "GDGSD13LM"} };
 constexpr BindingSpec kBind[] = {
-    {1, 0x0B04},
-    {1, 0x0702},
+    ZHC_METER_BIND,
+};
+constexpr ReportingSpec kMeterReports_DefGDSD12LM[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_DefGDSD12LM[] = {
+    ZHC_METER_READS_DEFAULT,
 };
 }  // namespace
 
@@ -67,6 +73,11 @@ extern const PreparedDefinition kDefGDSD12LM{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_DefGDSD12LM,
+    .reports_count=sizeof(kMeterReports_DefGDSD12LM)/sizeof(kMeterReports_DefGDSD12LM[0]),
+    .config_steps=kMeterSteps_DefGDSD12LM,
+    .config_steps_count=sizeof(kMeterSteps_DefGDSD12LM)/sizeof(kMeterSteps_DefGDSD12LM[0]),
 };
 
 }  // namespace zhc::devices::lumi

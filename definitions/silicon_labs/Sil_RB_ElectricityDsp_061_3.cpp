@@ -16,6 +16,7 @@
 // z2m-source: silicon_labs.ts #RB-ElectricityDsp-061-3 (m.electricityMeter()
 // → genericMeter cluster:"both").
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::silicon_labs {
 namespace {
@@ -29,6 +30,12 @@ const TzConverter* const kTz_RB_ElectricityDsp_061_3[] = {
 };
 constexpr const char* kModels_RB_ElectricityDsp_061_3[] = { "RB-ElectricityDsp-061-3" };
 
+constexpr ReportingSpec kMeterReports_Def_RB_ElectricityDsp_061_3[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_RB_ElectricityDsp_061_3[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -43,8 +50,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -59,6 +65,11 @@ extern const PreparedDefinition kDef_RB_ElectricityDsp_061_3{
     .to_zigbee=kTz_RB_ElectricityDsp_061_3, .to_zigbee_count=sizeof(kTz_RB_ElectricityDsp_061_3)/sizeof(kTz_RB_ElectricityDsp_061_3[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_RB_ElectricityDsp_061_3,
+.reports_count=sizeof(kMeterReports_Def_RB_ElectricityDsp_061_3)/sizeof(kMeterReports_Def_RB_ElectricityDsp_061_3[0]),
+.config_steps=kMeterSteps_Def_RB_ElectricityDsp_061_3,
+.config_steps_count=sizeof(kMeterSteps_Def_RB_ElectricityDsp_061_3)/sizeof(kMeterSteps_Def_RB_ElectricityDsp_061_3[0]),
 };
 
 }  // namespace zhc::devices::silicon_labs

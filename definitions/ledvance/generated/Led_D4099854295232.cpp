@@ -5,6 +5,7 @@
 // Bundle: OnOffEM (ON/OFF + electricity meter).
 // z2m-source: ledvance.ts #4099854295232.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/ledvance/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
@@ -17,6 +18,19 @@ constexpr ::zhc::WhiteLabel kWhiteLabels_D4099854295232[] = {
     { "Ledvance", "4099854295256" },  // SMART+ Plug indoor EU with energy meter (Black) — fingerprint "PLUG EU EM T, black"
 };
 
+constexpr ReportingSpec kMeterReports_Def_D4099854295232[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+    ZHC_METER_REPORT(0x0B04, 0x0605, 0x21, 1, 65535, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0604, 0x21, 1, 65535, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0603, 0x21, 1, 65535, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0602, 0x21, 1, 65535, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0601, 0x21, 1, 65535, 1),
+    ZHC_METER_REPORT(0x0B04, 0x0600, 0x21, 1, 65535, 1),
+};
+constexpr ConfigStep kMeterSteps_Def_D4099854295232[] = {
+    ::zhc::generic::kConfigReadStartUpOnOff[0],
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_D4099854295232{
@@ -31,9 +45,12 @@ extern const PreparedDefinition kDef_D4099854295232{
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsLedvanceOnOffEM,
     .bindings_count           = kBindingsLedvanceOnOffEMCount,
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_D4099854295232,
+    .reports_count=sizeof(kMeterReports_Def_D4099854295232)/sizeof(kMeterReports_Def_D4099854295232[0]),
     // z2m m.onOff({powerOnBehavior, configureReporting}): reads startUpOnOff at configure (W3-T2).
-    .config_steps             = ::zhc::generic::kConfigReadStartUpOnOff,
-    .config_steps_count       = sizeof(::zhc::generic::kConfigReadStartUpOnOff) / sizeof(::zhc::generic::kConfigReadStartUpOnOff[0]),
+    .config_steps             = kMeterSteps_Def_D4099854295232,
+    .config_steps_count       = sizeof(kMeterSteps_Def_D4099854295232)/sizeof(kMeterSteps_Def_D4099854295232[0]),
 };
 
 }  // namespace zhc::devices::ledvance

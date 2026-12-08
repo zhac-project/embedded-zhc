@@ -8,6 +8,7 @@
 // the metering reports z2m scales by the device's divisors are left to the device defaults.
 // z2m-source: repenic_ltd.ts #RST-2GCCZG.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::repenic_ltd {
 namespace {
@@ -31,13 +32,18 @@ constexpr Expose kExp[] = {
 #undef RST_CHANNEL
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
 constexpr BindingSpec kBind[] = {
-    {1, 0x0006}, {2, 0x0006}, {1, 0x0702}, {2, 0x0702}, {1, 0x0B04}, {2, 0x0B04},
+    {1, 0x0006}, {2, 0x0006},
+    ZHC_METER_BIND,
 };
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
+    ZHC_METER_REPORTS_DEFAULT,
 };
 constexpr const char* kModels[] = { "RST-2GCCZG" };
+constexpr ConfigStep kMeterSteps_Def_RST_2GCCZG[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_RST_2GCCZG{
@@ -51,7 +57,10 @@ extern const PreparedDefinition kDef_RST_2GCCZG{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=2,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kMeterSteps_Def_RST_2GCCZG,
+    .config_steps_count=sizeof(kMeterSteps_Def_RST_2GCCZG)/sizeof(kMeterSteps_Def_RST_2GCCZG[0]),
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
 };
 

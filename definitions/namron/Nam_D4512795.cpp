@@ -285,11 +285,13 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0006, 0, 0, kReadAttr0, sizeof(kReadAttr0), 0, 0},
     {ConfigStepOp::Read, 1, 0x0405, 0, 0, kReadAttr0, sizeof(kReadAttr0), 0, 0},
     {ConfigStepOp::Read, 1, 0x0204, 0, 0, kReadLock, sizeof(kReadLock), 0, 0},
-    ZHC_METER_READ(0x0B04, g::kReadAcPowerScale),
-    ZHC_METER_READ(0x0B04, g::kReadAcCurrentScale),
-    ZHC_METER_READ(0x0B04, g::kReadAcVoltageScale),
-    ZHC_METER_READ(0x0702, g::kReadMeteringScale) };
-constexpr BindingSpec kBind[] = { {0, 0x0201}, {0, 0x0006} };
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
+constexpr BindingSpec kBind[] = { {0, 0x0201}, {0, 0x0006} ,
+};
 constexpr ReportingSpec kRep[] = {
     {0, 0x0201, 0x0000, 0x29, 30, 3600, 10, 0},   // localTemp
     {0, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},    // occupiedHeatingSetpoint

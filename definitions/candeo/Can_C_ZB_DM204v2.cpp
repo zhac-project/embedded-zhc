@@ -12,6 +12,7 @@
 // C-ZB-DM204 def exactly. Fingerprint carries both the upper- and lower-case
 // modelID spellings emitted by the hardware.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/candeo/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
@@ -51,10 +52,18 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
-    {1, 0x0B04}
+    ZHC_METER_BIND,
 };
 
+constexpr ReportingSpec kMeterReports_Def_C_ZB_DM204v2[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 600, 50),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 600, 500),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 600, 500),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 1800, 360000),
+};
+constexpr ConfigStep kMeterSteps_Def_C_ZB_DM204v2[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 constexpr FingerprintPair kFp_C_ZB_DM204v2[] = { {"C-ZB-DM204V2", "Candeo"}, {"C-ZB-DM204v2", "Candeo"} };
@@ -70,6 +79,11 @@ extern const PreparedDefinition kDef_C_ZB_DM204v2{
     .to_zigbee=kTz_C_ZB_DM204v2, .to_zigbee_count=sizeof(kTz_C_ZB_DM204v2)/sizeof(kTz_C_ZB_DM204v2[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_C_ZB_DM204v2,
+    .reports_count=sizeof(kMeterReports_Def_C_ZB_DM204v2)/sizeof(kMeterReports_Def_C_ZB_DM204v2[0]),
+    .config_steps=kMeterSteps_Def_C_ZB_DM204v2,
+    .config_steps_count=sizeof(kMeterSteps_Def_C_ZB_DM204v2)/sizeof(kMeterSteps_Def_C_ZB_DM204v2[0]),
     .fingerprints=kFp_C_ZB_DM204v2, .fingerprints_count=sizeof(kFp_C_ZB_DM204v2)/sizeof(kFp_C_ZB_DM204v2[0]),
 };
 

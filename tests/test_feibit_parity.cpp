@@ -248,8 +248,8 @@ void test_tskt222w() {
     assert(def_exposes(def, "energy"));    // metering half (kept)
     assert(def_exposes(def, "voltage"));   // electrical half (added)
     assert(def_exposes(def, "current"));
-    assert(def_binds(def, 1, 0x0702));
-    assert(def_binds(def, 1, 0x0B04));
+    assert(def_binds(def, 0, 0x0702));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
+    assert(def_binds(def, 0, 0x0B04));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
 
     // rmsVoltage (0x0505, u16) on haElectricalMeasurement -> "voltage".
     RuntimeContext c1{};

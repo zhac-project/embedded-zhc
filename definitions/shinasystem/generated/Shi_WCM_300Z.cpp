@@ -4,6 +4,7 @@
 // SiHAS 4-gang wall outlet
 // z2m-source: shinasystem.ts #WCM-300Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/shinasystem/_shared.hpp"
 
 namespace zhc::devices::shinasystem {
@@ -20,6 +21,13 @@ constexpr const char* kModels_WCM_300Z[] = { "WCM-300Z" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_WCM_300Z[] = { {"p1", 1}, {"p2", 2}, {"p3", 3}, {"p4", 4} };
 
+constexpr ReportingSpec kMeterReports_Def_WCM_300Z[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_WCM_300Z[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -36,10 +44,7 @@ constexpr BindingSpec kAutoBindings[] = {
     {3, 0x0006},
     {4, 0x0006},
     {5, 0x0006},
-    {2, 0x0702},
-    {3, 0x0702},
-    {4, 0x0702},
-    {5, 0x0702},
+    {0, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -54,6 +59,11 @@ extern const PreparedDefinition kDef_WCM_300Z{
     .to_zigbee=kTz_WCM_300Z, .to_zigbee_count=sizeof(kTz_WCM_300Z)/sizeof(kTz_WCM_300Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=1,
+.reports=kMeterReports_Def_WCM_300Z,
+.reports_count=sizeof(kMeterReports_Def_WCM_300Z)/sizeof(kMeterReports_Def_WCM_300Z[0]),
+.config_steps=kMeterSteps_Def_WCM_300Z,
+.config_steps_count=sizeof(kMeterSteps_Def_WCM_300Z)/sizeof(kMeterSteps_Def_WCM_300Z[0]),
     .endpoint_map       = kEndpoints_WCM_300Z,
     .endpoint_map_count = sizeof(kEndpoints_WCM_300Z)/sizeof(kEndpoints_WCM_300Z[0]),
 };

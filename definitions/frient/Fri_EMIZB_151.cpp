@@ -22,6 +22,7 @@
 //             m.electricityMeter({threePhase:true, producedEnergy:true,
 //             tariffs:true}) (cluster default "both").
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::frient {
 namespace {
@@ -32,6 +33,23 @@ const FzConverter* const kFz_EMIZB_151[] = {
 
 constexpr const char* kModels_EMIZB_151[] = { "EMIZB-151" };
 
+constexpr ReportingSpec kMeterReports_Def_EMIZB_151[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x090B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0A0B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0908, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0A08, 0x21, 10, 65000, 50),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0905, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0A05, 0x21, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0001, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0100, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0102, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0101, 0x25, 10, 65000, 100),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0103, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_EMIZB_151[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -50,13 +68,14 @@ constexpr Expose kAutoExposes[] = {
     {"voltage_phase_c", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current_phase_b", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"current_phase_c", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"produced_energy_tier_1", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"produced_energy_tier_2", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
 
 // z2m endpoint:()=>({default:2}) — the meter clusters report on EP2, so
 // configure reporting/bind there. (Read-only def, so no Tz routing needed.)
 constexpr BindingSpec kAutoBindings[] = {
-    {2, 0x0702},
-    {2, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -71,6 +90,11 @@ extern const PreparedDefinition kDef_EMIZB_151{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_EMIZB_151,
+.reports_count=sizeof(kMeterReports_Def_EMIZB_151)/sizeof(kMeterReports_Def_EMIZB_151[0]),
+.config_steps=kMeterSteps_Def_EMIZB_151,
+.config_steps_count=sizeof(kMeterSteps_Def_EMIZB_151)/sizeof(kMeterSteps_Def_EMIZB_151[0]),
 };
 
 }  // namespace zhc::devices::frient

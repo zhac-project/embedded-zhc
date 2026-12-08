@@ -4,12 +4,14 @@
 // Zigbee smart plug 16A
 // z2m-source: namron.ts #4512767.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::namron {
 namespace {
 const FzConverter* const kFz_D4512767[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
@@ -19,6 +21,12 @@ const TzConverter* const kTz_D4512767[] = {
 };
 constexpr const char* kModels_D4512767[] = { "4512767" };
 
+constexpr ReportingSpec kMeterReports_Def_D4512767[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_D4512767[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -28,11 +36,13 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -47,6 +57,11 @@ extern const PreparedDefinition kDef_D4512767{
     .to_zigbee=kTz_D4512767, .to_zigbee_count=sizeof(kTz_D4512767)/sizeof(kTz_D4512767[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_D4512767,
+.reports_count=sizeof(kMeterReports_Def_D4512767)/sizeof(kMeterReports_Def_D4512767[0]),
+.config_steps=kMeterSteps_Def_D4512767,
+.config_steps_count=sizeof(kMeterSteps_Def_D4512767)/sizeof(kMeterSteps_Def_D4512767[0]),
 };
 
 }  // namespace zhc::devices::namron

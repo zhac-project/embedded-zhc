@@ -191,8 +191,8 @@ void test_plug_electrical() {
     assert(def_exposes(def, "current"));   // electrical half added
     assert(def_exposes(def, "state"));     // controllable relay kept
     assert(def.to_zigbee_count == 2);      // tz.on_off kept + power_on_behavior (W3-T2, z2m m.onOff)
-    assert(def_binds(def, 1, 0x0702));
-    assert(def_binds(def, 1, 0x0B04));     // electrical-measurement bind added
+    assert(def_binds(def, 0, 0x0702));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
+    assert(def_binds(def, 0, 0x0B04));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
 
     // rmsVoltage (0x0505, u16) on haElectricalMeasurement -> "voltage".
     RuntimeContext c1{};

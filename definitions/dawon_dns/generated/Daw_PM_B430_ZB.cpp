@@ -4,6 +4,7 @@
 // IOT smart plug 10A
 // z2m-source: dawon_dns.ts #PM-B430-ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::dawon_dns {
 namespace {
@@ -16,6 +17,12 @@ const TzConverter* const kTz_PM_B430_ZB[] = {
 };
 constexpr const char* kModels_PM_B430_ZB[] = { "PM-B430-ZB" };
 
+constexpr ReportingSpec kMeterReports_Def_PM_B430_ZB[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_PM_B430_ZB[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -43,6 +50,10 @@ extern const PreparedDefinition kDef_PM_B430_ZB{
     .to_zigbee=kTz_PM_B430_ZB, .to_zigbee_count=sizeof(kTz_PM_B430_ZB)/sizeof(kTz_PM_B430_ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_PM_B430_ZB,
+.reports_count=sizeof(kMeterReports_Def_PM_B430_ZB)/sizeof(kMeterReports_Def_PM_B430_ZB[0]),
+.config_steps=kMeterSteps_Def_PM_B430_ZB,
+.config_steps_count=sizeof(kMeterSteps_Def_PM_B430_ZB)/sizeof(kMeterSteps_Def_PM_B430_ZB[0]),
 };
 
 }  // namespace zhc::devices::dawon_dns

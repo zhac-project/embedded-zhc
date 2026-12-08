@@ -149,8 +149,8 @@ void test_zga002_electrical_and_actions() {
     assert(def_exposes(def, "device_temperature"));
     assert(def_exposes(def, "action"));         // command endpoints added
     assert(def.to_zigbee_count == 1);           // tz.on_off kept (relay write)
-    assert(def_binds(def, 1, 0x0702));
-    assert(def_binds(def, 1, 0x0B04));          // electrical-measurement bind added
+    assert(def_binds(def, 0, 0x0702));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
+    assert(def_binds(def, 0, 0x0B04));   // every endpoint with the cluster (z2m m.electricityMeter, W6-T3b)
     assert(def_binds(def, 1, 0x0002));          // device-temperature bind added
     assert(def_binds(def, 2, 0x0006));          // command endpoints bound
     assert(def_binds(def, 3, 0x0006));

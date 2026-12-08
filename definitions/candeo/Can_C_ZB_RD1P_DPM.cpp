@@ -15,6 +15,7 @@
 // Zigbee rotary dimmer pro (dual purpose mode)
 // z2m-source: candeo.ts #C-ZB-RD1P-DPM.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/candeo/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
@@ -55,14 +56,23 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
-    {1, 0x0B04},
     {2, 0x0006},
     {2, 0x0008}
+,
+    ZHC_METER_BIND,
 };
 
 constexpr ::zhc::EndpointLabel kEndpoints_C_ZB_RD1P_DPM[] = { {"l1", 1}, {"l2", 2} };
 
+constexpr ReportingSpec kMeterReports_Def_C_ZB_RD1P_DPM[] = {
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 300, 10),
+    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 5, 900, 10),
+    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 5, 600, 500),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 5, 1800, 50),
+};
+constexpr ConfigStep kMeterSteps_Def_C_ZB_RD1P_DPM[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 constexpr FingerprintPair kFp_C_ZB_RD1P_DPM[] = {
@@ -81,6 +91,11 @@ extern const PreparedDefinition kDef_C_ZB_RD1P_DPM{
     .to_zigbee=kTz_C_ZB_RD1P_DPM, .to_zigbee_count=sizeof(kTz_C_ZB_RD1P_DPM)/sizeof(kTz_C_ZB_RD1P_DPM[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=2,
+    .reports=kMeterReports_Def_C_ZB_RD1P_DPM,
+    .reports_count=sizeof(kMeterReports_Def_C_ZB_RD1P_DPM)/sizeof(kMeterReports_Def_C_ZB_RD1P_DPM[0]),
+    .config_steps=kMeterSteps_Def_C_ZB_RD1P_DPM,
+    .config_steps_count=sizeof(kMeterSteps_Def_C_ZB_RD1P_DPM)/sizeof(kMeterSteps_Def_C_ZB_RD1P_DPM[0]),
     .endpoint_map       = kEndpoints_C_ZB_RD1P_DPM,
     .endpoint_map_count = sizeof(kEndpoints_C_ZB_RD1P_DPM)/sizeof(kEndpoints_C_ZB_RD1P_DPM[0]),
     .fingerprints=kFp_C_ZB_RD1P_DPM, .fingerprints_count=sizeof(kFp_C_ZB_RD1P_DPM)/sizeof(kFp_C_ZB_RD1P_DPM[0]),

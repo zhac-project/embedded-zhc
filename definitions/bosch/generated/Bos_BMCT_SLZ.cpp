@@ -15,6 +15,7 @@
 #include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::bosch {
@@ -48,6 +49,7 @@ bool tz_bmct_state(std::string_view key, const Value& in, const TzConverter&, co
 const FzConverter* const kFz_BMCT_SLZ[] = {
     &::zhc::generic::kFzOnOff,                  // relays, endpoints 2 / 3 -> state_left / state_right
     &::zhc::generic::kFzCoverPositionTiltZ2m,   // shutter, endpoint 1 -> state / position
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
 };
 constexpr TzConverter kTzBmctState{
@@ -66,6 +68,10 @@ constexpr const char* kModels_BMCT_SLZ[] = { "RBSH-MMS-ZB-EU" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_BMCT_SLZ[] = { {"left", 2}, {"right", 3} };
 
+constexpr ConfigStep kMeterSteps_Def_BMCT_SLZ[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -82,14 +88,16 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0102},
-    {1, 0x0702},
     {2, 0x0006},
     {3, 0x0006},
+    ZHC_METER_BIND,
 };
 constexpr ReportingSpec kReports_BMCT_SLZ[] = {
     {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},   // reporting.currentPositionLiftPercentage
     {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},    // reporting.onOff
     {3, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
+    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 1),
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 1),
 };
 
 extern const PreparedDefinition kDef_BMCT_SLZ{
@@ -103,7 +111,10 @@ extern const PreparedDefinition kDef_BMCT_SLZ{
     .to_zigbee=kTz_BMCT_SLZ, .to_zigbee_count=sizeof(kTz_BMCT_SLZ)/sizeof(kTz_BMCT_SLZ[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
     .reports=kReports_BMCT_SLZ, .reports_count=sizeof(kReports_BMCT_SLZ)/sizeof(kReports_BMCT_SLZ[0]),
+    .config_steps=kMeterSteps_Def_BMCT_SLZ,
+    .config_steps_count=sizeof(kMeterSteps_Def_BMCT_SLZ)/sizeof(kMeterSteps_Def_BMCT_SLZ[0]),
     .endpoint_map       = kEndpoints_BMCT_SLZ,
     .endpoint_map_count = sizeof(kEndpoints_BMCT_SLZ)/sizeof(kEndpoints_BMCT_SLZ[0]),
     .default_endpoint   = 1,

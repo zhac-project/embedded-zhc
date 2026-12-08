@@ -6,6 +6,7 @@
 // Mapping: sengledLight({colorTemp: {range: [154, 500]}}) + electricityMeter(metering)
 //          -> CTLight bundle + per-port FZ/binding for seMetering.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sengled/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
@@ -32,9 +33,17 @@ constexpr Expose kExposes_Z01_A19NAE26[] = {
 };
 
 constexpr BindingSpec kBindings_Z01_A19NAE26[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 }, { 1, 0x0702 },
+    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
+    {0, 0x0702},
 };
 
+constexpr ReportingSpec kMeterReports_Def_Z01_A19NAE26[] = {
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_Z01_A19NAE26[] = {
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_Z01_A19NAE26{
@@ -48,6 +57,11 @@ extern const PreparedDefinition kDef_Z01_A19NAE26{
     .to_zigbee=kTzSengledCTLight, .to_zigbee_count=kTzSengledCTLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_Z01_A19NAE26, .bindings_count=sizeof(kBindings_Z01_A19NAE26)/sizeof(kBindings_Z01_A19NAE26[0]),
+    .bindings_optional_count=1,
+    .reports=kMeterReports_Def_Z01_A19NAE26,
+    .reports_count=sizeof(kMeterReports_Def_Z01_A19NAE26)/sizeof(kMeterReports_Def_Z01_A19NAE26[0]),
+    .config_steps=kMeterSteps_Def_Z01_A19NAE26,
+    .config_steps_count=sizeof(kMeterSteps_Def_Z01_A19NAE26)/sizeof(kMeterSteps_Def_Z01_A19NAE26[0]),
 };
 
 }  // namespace zhc::devices::sengled

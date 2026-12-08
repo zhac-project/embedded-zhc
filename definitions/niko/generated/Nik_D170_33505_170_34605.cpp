@@ -4,6 +4,7 @@
 // Connected socket outlet
 // z2m-source: niko.ts #170-33505/170-34605.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/niko/_shared.hpp"
 
 namespace zhc::devices::niko {
@@ -21,6 +22,18 @@ const TzConverter* const kTz_D170_33505_170_34605[] = {
 };
 constexpr const char* kModels_D170_33505_170_34605[] = { "Connected socket outlet" };
 
+constexpr ReportingSpec kMeterReports_Def_D170_33505_170_34605[] = {
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1000, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 100, 0},
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 100, 0},
+    {1, 0x0702, 0x0000, 0x25, 60, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D170_33505_170_34605[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -53,6 +66,10 @@ extern const PreparedDefinition kDef_D170_33505_170_34605{
     .to_zigbee=kTz_D170_33505_170_34605, .to_zigbee_count=sizeof(kTz_D170_33505_170_34605)/sizeof(kTz_D170_33505_170_34605[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D170_33505_170_34605,
+.reports_count=sizeof(kMeterReports_Def_D170_33505_170_34605)/sizeof(kMeterReports_Def_D170_33505_170_34605[0]),
+.config_steps=kMeterSteps_Def_D170_33505_170_34605,
+.config_steps_count=sizeof(kMeterSteps_Def_D170_33505_170_34605)/sizeof(kMeterSteps_Def_D170_33505_170_34605[0]),
 };
 
 }  // namespace zhc::devices::niko

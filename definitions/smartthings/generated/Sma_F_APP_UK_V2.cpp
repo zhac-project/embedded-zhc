@@ -4,6 +4,7 @@
 // Zigbee Outlet UK with power meter
 // z2m-source: smartthings.ts #F-APP-UK-V2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
@@ -16,6 +17,15 @@ const TzConverter* const kTz_F_APP_UK_V2[] = {
 };
 constexpr const char* kModels_F_APP_UK_V2[] = { "3200-Sgb" };
 
+constexpr ReportingSpec kMeterReports_Def_F_APP_UK_V2[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 600, 3, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 600, 10, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 600, 40, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_F_APP_UK_V2[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+};
 }  // namespace
 
 
@@ -44,6 +54,10 @@ extern const PreparedDefinition kDef_F_APP_UK_V2{
     .to_zigbee=kTz_F_APP_UK_V2, .to_zigbee_count=sizeof(kTz_F_APP_UK_V2)/sizeof(kTz_F_APP_UK_V2[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_F_APP_UK_V2,
+.reports_count=sizeof(kMeterReports_Def_F_APP_UK_V2)/sizeof(kMeterReports_Def_F_APP_UK_V2[0]),
+.config_steps=kMeterSteps_Def_F_APP_UK_V2,
+.config_steps_count=sizeof(kMeterSteps_Def_F_APP_UK_V2)/sizeof(kMeterSteps_Def_F_APP_UK_V2[0]),
 };
 
 }  // namespace zhc::devices::smartthings

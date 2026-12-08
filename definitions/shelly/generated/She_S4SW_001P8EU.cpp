@@ -4,11 +4,13 @@
 // 1PM Mini Gen 4
 // z2m-source: shelly.ts #S4SW-001P8EU.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
 const FzConverter* const kFz_S4SW_001P8EU[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz_S4SW_001P8EU[] = {
@@ -16,6 +18,18 @@ const TzConverter* const kTz_S4SW_001P8EU[] = {
 };
 constexpr const char* kModels_S4SW_001P8EU[] = { "Mini1PM", "1PM Mini" };
 
+constexpr ReportingSpec kMeterReports_Def_S4SW_001P8EU[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0001, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_S4SW_001P8EU[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -24,11 +38,15 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -43,6 +61,11 @@ extern const PreparedDefinition kDef_S4SW_001P8EU{
     .to_zigbee=kTz_S4SW_001P8EU, .to_zigbee_count=sizeof(kTz_S4SW_001P8EU)/sizeof(kTz_S4SW_001P8EU[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_S4SW_001P8EU,
+.reports_count=sizeof(kMeterReports_Def_S4SW_001P8EU)/sizeof(kMeterReports_Def_S4SW_001P8EU[0]),
+.config_steps=kMeterSteps_Def_S4SW_001P8EU,
+.config_steps_count=sizeof(kMeterSteps_Def_S4SW_001P8EU)/sizeof(kMeterSteps_Def_S4SW_001P8EU[0]),
 };
 
 }  // namespace zhc::devices::shelly

@@ -4,6 +4,7 @@
 // Power socket with power consumption monitoring
 // z2m-source: legrand.ts #067775/741811.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::legrand {
@@ -19,6 +20,15 @@ const TzConverter* const kTz_D067775_741811[] = {
 };
 constexpr const char* kModels_D067775_741811[] = { " Connected outlet" };
 
+constexpr ReportingSpec kMeterReports_Def_D067775_741811[] = {
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x050F, 0x21, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D067775_741811[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+};
 }  // namespace
 
 
@@ -49,6 +59,10 @@ extern const PreparedDefinition kDef_D067775_741811{
     .to_zigbee=kTz_D067775_741811, .to_zigbee_count=sizeof(kTz_D067775_741811)/sizeof(kTz_D067775_741811[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D067775_741811,
+.reports_count=sizeof(kMeterReports_Def_D067775_741811)/sizeof(kMeterReports_Def_D067775_741811[0]),
+.config_steps=kMeterSteps_Def_D067775_741811,
+.config_steps_count=sizeof(kMeterSteps_Def_D067775_741811)/sizeof(kMeterSteps_Def_D067775_741811[0]),
 };
 
 }  // namespace zhc::devices::legrand

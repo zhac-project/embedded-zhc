@@ -6,6 +6,7 @@
 // Panel heater 400/600/800/1000 W
 // z2m-source: namron.ts #540139X.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -21,6 +22,18 @@ const TzConverter* const kTz_D540139X[] = {
 };
 constexpr const char* kModels_D540139X[] = { "5401392", "5401396", "5401393", "5401397", "5401394", "5401398", "5401395", "5401399" };
 
+constexpr ReportingSpec kMeterReports_DefNamron_540139X[] = {
+    {1, 0x0B04, 0x0505, 0x21, 10, 3600, 20, 0},
+    {1, 0x0B04, 0x0508, 0x21, 10, 3600, 10, 0},
+    {1, 0x0B04, 0x050B, 0x29, 10, 3600, 15, 0},
+    {1, 0x0702, 0x0000, 0x25, 300, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_DefNamron_540139X[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -38,9 +51,9 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
+    {1, 0x0201},
     {1, 0x0702},
     {1, 0x0B04},
-    {1, 0x0201},
 };
 // --- end auto-generated block ---
 
@@ -55,6 +68,10 @@ extern const PreparedDefinition kDefNamron_540139X{
     .to_zigbee=kTz_D540139X, .to_zigbee_count=sizeof(kTz_D540139X)/sizeof(kTz_D540139X[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_DefNamron_540139X,
+.reports_count=sizeof(kMeterReports_DefNamron_540139X)/sizeof(kMeterReports_DefNamron_540139X[0]),
+.config_steps=kMeterSteps_DefNamron_540139X,
+.config_steps_count=sizeof(kMeterSteps_DefNamron_540139X)/sizeof(kMeterSteps_DefNamron_540139X[0]),
 };
 
 }  // namespace zhc::devices::namron

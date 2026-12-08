@@ -14,6 +14,7 @@
 // covered by kFzMetering.
 // z2m-source: net2grid.ts #N2G-SP.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::net2grid {
 namespace {
@@ -28,6 +29,14 @@ const TzConverter* const kTz_N2G_SP[] = {
 };
 constexpr const char* kModels_N2G_SP[] = { "SP31           ", "SP31" };
 
+constexpr ReportingSpec kMeterReports_Def_N2G_SP[] = {
+    {10, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+    {10, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+    {10, 0x0702, 0x0001, 0x25, 5, 3600, 257, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_N2G_SP[] = {
+    ZHC_METER_READ_EP(10, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -42,7 +51,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    {10, 0x0702},
 };
 // --- end auto-generated block ---
 
@@ -57,6 +66,10 @@ extern const PreparedDefinition kDef_N2G_SP{
     .to_zigbee=kTz_N2G_SP, .to_zigbee_count=sizeof(kTz_N2G_SP)/sizeof(kTz_N2G_SP[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_N2G_SP,
+.reports_count=sizeof(kMeterReports_Def_N2G_SP)/sizeof(kMeterReports_Def_N2G_SP[0]),
+.config_steps=kMeterSteps_Def_N2G_SP,
+.config_steps_count=sizeof(kMeterSteps_Def_N2G_SP)/sizeof(kMeterSteps_Def_N2G_SP[0]),
 };
 
 }  // namespace zhc::devices::net2grid

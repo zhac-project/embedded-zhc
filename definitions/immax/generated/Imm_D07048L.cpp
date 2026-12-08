@@ -4,6 +4,7 @@
 // NEO SMART plug
 // z2m-source: immax.ts #07048L.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::immax {
 namespace {
@@ -17,6 +18,16 @@ const TzConverter* const kTz_D07048L[] = {
 };
 constexpr const char* kModels_D07048L[] = { "Plug-230V-ZB3.0" };
 
+constexpr ReportingSpec kMeterReports_Def_D07048L[] = {
+    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 5, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_D07048L[] = {
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
+    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -47,6 +58,10 @@ extern const PreparedDefinition kDef_D07048L{
     .to_zigbee=kTz_D07048L, .to_zigbee_count=sizeof(kTz_D07048L)/sizeof(kTz_D07048L[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_D07048L,
+.reports_count=sizeof(kMeterReports_Def_D07048L)/sizeof(kMeterReports_Def_D07048L[0]),
+.config_steps=kMeterSteps_Def_D07048L,
+.config_steps_count=sizeof(kMeterSteps_Def_D07048L)/sizeof(kMeterSteps_Def_D07048L[0]),
 };
 
 }  // namespace zhc::devices::immax

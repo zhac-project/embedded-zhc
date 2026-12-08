@@ -4,6 +4,7 @@
 // Zigbee dual pole line volt thermostat
 // z2m-source: sinope.ts #TH1500ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/sinope/_shared.hpp"
 
 namespace zhc::devices::sinope {
@@ -32,6 +33,12 @@ const TzConverter* const kTz_TH1500ZB[] = {
 };
 constexpr const char* kModels_TH1500ZB[] = { "TH1500ZB" };
 
+constexpr ReportingSpec kMeterReports_Def_TH1500ZB[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_TH1500ZB[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -54,9 +61,8 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702},
-    {1, 0x0B04},
     {1, 0x0201},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -71,6 +77,11 @@ extern const PreparedDefinition kDef_TH1500ZB{
     .to_zigbee=kTz_TH1500ZB, .to_zigbee_count=sizeof(kTz_TH1500ZB)/sizeof(kTz_TH1500ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_TH1500ZB,
+.reports_count=sizeof(kMeterReports_Def_TH1500ZB)/sizeof(kMeterReports_Def_TH1500ZB[0]),
+.config_steps=kMeterSteps_Def_TH1500ZB,
+.config_steps_count=sizeof(kMeterSteps_Def_TH1500ZB)/sizeof(kMeterSteps_Def_TH1500ZB[0]),
 };
 
 }  // namespace zhc::devices::sinope

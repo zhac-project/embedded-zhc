@@ -12,6 +12,7 @@
 // (0x0B04) alongside, its binding, and the voltage/current exposes.
 // z2m-source: icasa.ts #ICZB-IW21D + lib/modernExtend.ts electricityMeter().
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::icasa {
@@ -30,6 +31,12 @@ const TzConverter* const kTz_ICZB_IW21D[] = {
 };
 constexpr const char* kModels_ICZB_IW21D[] = { "ICZB-IW21D" };
 
+constexpr ReportingSpec kMeterReports_Def_ICZB_IW21D[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_ICZB_IW21D[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -46,8 +53,7 @@ constexpr Expose kExposes_ICZB_IW21D[] = {
 constexpr BindingSpec kBindings_ICZB_IW21D[] = {
     {1, 0x0006},  // genOnOff
     {1, 0x0008},  // genLevelCtrl
-    {1, 0x0B04},  // haElectricalMeasurement (power/voltage/current)
-    {1, 0x0702},  // seMetering (energy/power)
+    ZHC_METER_BIND,
 };
 
 extern const PreparedDefinition kDef_ICZB_IW21D{
@@ -61,6 +67,11 @@ extern const PreparedDefinition kDef_ICZB_IW21D{
     .to_zigbee=kTz_ICZB_IW21D, .to_zigbee_count=sizeof(kTz_ICZB_IW21D)/sizeof(kTz_ICZB_IW21D[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kBindings_ICZB_IW21D,.bindings_count=sizeof(kBindings_ICZB_IW21D)/sizeof(kBindings_ICZB_IW21D[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_ICZB_IW21D,
+.reports_count=sizeof(kMeterReports_Def_ICZB_IW21D)/sizeof(kMeterReports_Def_ICZB_IW21D[0]),
+.config_steps=kMeterSteps_Def_ICZB_IW21D,
+.config_steps_count=sizeof(kMeterSteps_Def_ICZB_IW21D)/sizeof(kMeterSteps_Def_ICZB_IW21D[0]),
 };
 
 }  // namespace zhc::devices::icasa

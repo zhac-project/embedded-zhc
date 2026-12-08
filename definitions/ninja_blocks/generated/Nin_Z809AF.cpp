@@ -4,6 +4,7 @@
 // Zigbee smart plug with power meter
 // z2m-source: ninja_blocks.ts #Z809AF.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::ninja_blocks {
 namespace {
@@ -16,6 +17,12 @@ const TzConverter* const kTz_Z809AF[] = {
 };
 constexpr const char* kModels_Z809AF[] = { "Ninja Smart Plug" };
 
+constexpr ReportingSpec kMeterReports_Def_Z809AF[] = {
+    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
+};
+constexpr ConfigStep kMeterSteps_Def_Z809AF[] = {
+    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -43,6 +50,10 @@ extern const PreparedDefinition kDef_Z809AF{
     .to_zigbee=kTz_Z809AF, .to_zigbee_count=sizeof(kTz_Z809AF)/sizeof(kTz_Z809AF[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_Z809AF,
+.reports_count=sizeof(kMeterReports_Def_Z809AF)/sizeof(kMeterReports_Def_Z809AF[0]),
+.config_steps=kMeterSteps_Def_Z809AF,
+.config_steps_count=sizeof(kMeterSteps_Def_Z809AF)/sizeof(kMeterSteps_Def_Z809AF[0]),
 };
 
 }  // namespace zhc::devices::ninja_blocks

@@ -4,12 +4,14 @@
 // Rotary dimmer with screen
 // z2m-source: hzc_electric.ts #D692-ZG.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::hzc_electric {
 namespace {
 const FzConverter* const kFz_D692_ZG[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz_D692_ZG[] = {
@@ -18,6 +20,14 @@ const TzConverter* const kTz_D692_ZG[] = {
 };
 constexpr const char* kModels_D692_ZG[] = { "Meter-Dimmer-Switch-ZB3.0" };
 
+constexpr ReportingSpec kMeterReports_Def_D692_ZG[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_D692_ZG[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -32,7 +42,7 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -47,6 +57,11 @@ extern const PreparedDefinition kDef_D692_ZG{
     .to_zigbee=kTz_D692_ZG, .to_zigbee_count=sizeof(kTz_D692_ZG)/sizeof(kTz_D692_ZG[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_D692_ZG,
+.reports_count=sizeof(kMeterReports_Def_D692_ZG)/sizeof(kMeterReports_Def_D692_ZG[0]),
+.config_steps=kMeterSteps_Def_D692_ZG,
+.config_steps_count=sizeof(kMeterSteps_Def_D692_ZG)/sizeof(kMeterSteps_Def_D692_ZG[0]),
 };
 
 }  // namespace zhc::devices::hzc_electric

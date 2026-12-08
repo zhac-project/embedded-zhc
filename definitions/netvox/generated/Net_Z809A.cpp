@@ -4,6 +4,7 @@
 // Power socket with power consumption monitoring
 // z2m-source: netvox.ts #Z809A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::netvox {
 namespace {
@@ -16,6 +17,12 @@ const TzConverter* const kTz_Z809A[] = {
 };
 constexpr const char* kModels_Z809A[] = { "Z809AE3R" };
 
+constexpr ReportingSpec kMeterReports_Def_Z809A[] = {
+    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
+    {1, 0x0B04, 0x0510, 0x28, 0, 65000, 1, 0},
+};
 }  // namespace
 
 
@@ -44,6 +51,8 @@ extern const PreparedDefinition kDef_Z809A{
     .to_zigbee=kTz_Z809A, .to_zigbee_count=sizeof(kTz_Z809A)/sizeof(kTz_Z809A[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kMeterReports_Def_Z809A,
+.reports_count=sizeof(kMeterReports_Def_Z809A)/sizeof(kMeterReports_Def_Z809A[0]),
 };
 
 }  // namespace zhc::devices::netvox

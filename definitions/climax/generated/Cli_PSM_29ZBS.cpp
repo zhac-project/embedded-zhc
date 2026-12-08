@@ -4,11 +4,13 @@
 // Power plug
 // z2m-source: climax.ts #PSM-29ZBS.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::climax {
 namespace {
 const FzConverter* const kFz_PSM_29ZBS[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
 };
 const TzConverter* const kTz_PSM_29ZBS[] = {
@@ -16,6 +18,14 @@ const TzConverter* const kTz_PSM_29ZBS[] = {
 };
 constexpr const char* kModels_PSM_29ZBS[] = { "PSMP5_00.00.03.12TC" };
 
+constexpr ReportingSpec kMeterReports_Def_PSM_29ZBS[] = {
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
+    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
+};
+constexpr ConfigStep kMeterSteps_Def_PSM_29ZBS[] = {
+    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
+    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+};
 }  // namespace
 
 
@@ -28,7 +38,7 @@ constexpr Expose kAutoExposes[] = {
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
-    {1, 0x0702},
+    ZHC_METER_BIND,
 };
 // --- end auto-generated block ---
 
@@ -43,6 +53,11 @@ extern const PreparedDefinition kDef_PSM_29ZBS{
     .to_zigbee=kTz_PSM_29ZBS, .to_zigbee_count=sizeof(kTz_PSM_29ZBS)/sizeof(kTz_PSM_29ZBS[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_PSM_29ZBS,
+.reports_count=sizeof(kMeterReports_Def_PSM_29ZBS)/sizeof(kMeterReports_Def_PSM_29ZBS[0]),
+.config_steps=kMeterSteps_Def_PSM_29ZBS,
+.config_steps_count=sizeof(kMeterSteps_Def_PSM_29ZBS)/sizeof(kMeterSteps_Def_PSM_29ZBS[0]),
 };
 
 }  // namespace zhc::devices::climax

@@ -13,6 +13,7 @@
 // voltage/current exposes, and the 0x0B04 binding.
 // z2m-source: samotech.ts #SM309-S.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::samotech {
@@ -31,6 +32,12 @@ const TzConverter* const kTz_SM309_S[] = {
 };
 constexpr const char* kModels_SM309_S[] = { "SM309-S" };
 
+constexpr ReportingSpec kMeterReports_Def_SM309_S[] = {
+    ZHC_METER_REPORTS_DEFAULT,
+};
+constexpr ConfigStep kMeterSteps_Def_SM309_S[] = {
+    ZHC_METER_READS_DEFAULT,
+};
 }  // namespace
 
 
@@ -48,8 +55,7 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
-    {1, 0x0702},
-    {1, 0x0B04},
+    ZHC_METER_BIND,
 };
 // --- end hand-edited block ---
 
@@ -64,6 +70,11 @@ extern const PreparedDefinition kDef_SM309_S{
     .to_zigbee=kTz_SM309_S, .to_zigbee_count=sizeof(kTz_SM309_S)/sizeof(kTz_SM309_S[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings_optional_count=2,
+.reports=kMeterReports_Def_SM309_S,
+.reports_count=sizeof(kMeterReports_Def_SM309_S)/sizeof(kMeterReports_Def_SM309_S[0]),
+.config_steps=kMeterSteps_Def_SM309_S,
+.config_steps_count=sizeof(kMeterSteps_Def_SM309_S)/sizeof(kMeterSteps_Def_SM309_S[0]),
 };
 
 }  // namespace zhc::devices::samotech
