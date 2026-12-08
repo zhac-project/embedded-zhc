@@ -9,6 +9,14 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **SONOFF TRVZB as z2m** (W6-T6a). `occupied_heating_setpoint` replaces `current_heating_setpoint`, `system_mode` is
+  the off / auto / heat word, plus `local_temperature_calibration`, `running_state`, timer / boost mode
+  (`temporary_mode_select`, `temporary_mode_duration` in minutes, `timer_mode_target_temp`), `child_lock`,
+  `open_window`, `frost_protection_temperature`, external sensor (`temperature_sensor_select`,
+  `external_temperature_input`), valve diagnostics (steps, voltages), `valve_opening_degree` / `_closing_degree`,
+  `temperature_accuracy`, `smart_temperature_control` and the weekly schedule per day (`weekly_schedule_monday` …,
+  "00:00/20 06:00/21.5"); the TRV gets the hub's Unix time when it asks (z2m's 1970 time answer). `voltage` no longer
+  listed. Reconfigure to apply z2m's reporting and reads.
 - **Danfoss Ally TRV (014G2461; Hive UK7004240, Popp 701721) as z2m** (W6-T6a). `occupied_heating_setpoint` replaces
   `current_heating_setpoint` and is set through Danfoss' setpoint command like z2m (sent twice), plus
   `occupied_heating_setpoint_scheduled` (gentle change); new: `running_state`, min / max / absolute setpoint limits,

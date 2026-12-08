@@ -2760,6 +2760,48 @@ void w6_t6a_danfoss_ally() {
     check(cmd && cb && d->on_event, "w6_t6a ally: configure getWeeklySchedule + time sync, time sync on announce");
 }
 
+// SONOFF TRVZB: fz.thermostat + customSonoffTrvzb (0xFC11) extends, sonoffExtend.weeklySchedule.
+void w6_t6a_trvzb() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6a_trvzb_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6a_trvzb_models.inc"
+    };
+    check_t5_models(models, "w6_t6a trvzb");
+    check_t5_rows(rows, "w6_t6a trvzb");
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TRVZB", nullptr);
+    if (!is(d, "TRVZB")) { check(false, "w6_t6a trvzb: resolves"); return; }
+    for (const char* day : {"weekly_schedule_sunday", "weekly_schedule_saturday"}) {
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t6a trvzb: %s exposed (text, state + set)", day);
+        const Expose* e = find_expose(*d, day);
+        check(e && e->type == ExposeType::String && e->access == Access::StateSet, what);
+    }
+    // setWeeklySchedule: transitions sorted, day bit, mode heat; first transition must be 00:00, ≤ 6, 4..35 in .5.
+    bytes_are(encode(*d, "weekly_schedule_monday", str("10:00/25 00:00/20.5"), ctx),
+              {0x01, 0x00, 0x01, 0x02, 0x02, 0x01, 0x00, 0x00, 0x02, 0x08, 0x58, 0x02, 0xC4, 0x09},
+              "w6_t6a trvzb: weekly_schedule_monday sorted transitions");
+    check(!encode(*d, "weekly_schedule_monday", str("04:00/20 10:00/25"), ctx).r.ok, "w6_t6a trvzb: first transition not 00:00 refused");
+    check(!encode(*d, "weekly_schedule_monday", str("00:00/20.3"), ctx).r.ok, "w6_t6a trvzb: 20.3 refused (.5 steps)");
+    check(!encode(*d, "weekly_schedule_monday", str("00:00/36"), ctx).r.ok, "w6_t6a trvzb: 36 refused (4..35)");
+    // getWeeklyScheduleRsp → the first day of the bitmap, transitions sorted.
+    ctx.ep_scratch_used = 0;
+    auto r = dispatch_zcl(*d, 0x0201, 1, {0x19, 0x01, 0x00, 0x02, 0x41, 0x01, 0x58, 0x02, 0xC4, 0x09, 0x00, 0x00, 0x02, 0x08}, ctx);
+    check(r_str(r, "weekly_schedule_sunday", "00:00/20.5 10:00/25") && !r.merged.find("weekly_schedule_saturday"),
+          "w6_t6a trvzb: getWeeklyScheduleRsp sunday (first day) sorted");
+    // temperatureSensorSelect 3 (sensor back) → remote_temperature; temporaryModeTemp 0 not published.
+    ctx.ep_scratch_used = 0;
+    check(r_str(dispatch_zcl(*d, 0xFC11, 1, report(0x600E, 0x20, {0x03}), ctx), "temperature_sensor_select", "remote_temperature"),
+          "w6_t6a trvzb: temperature_sensor_select 3 → remote_temperature");
+    ctx.ep_scratch_used = 0;
+    check(!dispatch_zcl(*d, 0xFC11, 1, report(0x6016, 0x29, {0x00, 0x00}), ctx).merged.find("timer_mode_target_temp"),
+          "w6_t6a trvzb: timer_mode_target_temp raw 0 not published");
+    // the genTime read is answered by the definition (m.customTimeResponse 1970_UTC).
+    check(answers_read(*d, 0x000A), "w6_t6a trvzb: answers genTime reads itself");
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -2834,6 +2876,7 @@ int main() {
     w6_fix_t5();
     w6_t6a_danfoss();
     w6_t6a_danfoss_ally();
+    w6_t6a_trvzb();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
