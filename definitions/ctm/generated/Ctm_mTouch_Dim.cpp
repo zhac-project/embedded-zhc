@@ -4,16 +4,21 @@
 // mTouch Dim OP, touch dimmer
 // z2m-source: ctm.ts #mTouch_Dim.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 
 namespace zhc::devices::ctm {
 namespace {
 const FzConverter* const kFz_mTouch_Dim[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzLightingBallast,
 };
 const TzConverter* const kTz_mTouch_Dim[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBallastMinimumLevel,
+    &::zhc::generic::kTzBallastMaximumLevel,
+    &::zhc::generic::kTzBallastPowerOnLevel,
 };
 constexpr const char* kModels_mTouch_Dim[] = { "mTouch Dim", "DimmerPille" };
 
@@ -24,6 +29,9 @@ constexpr const char* kModels_mTouch_Dim[] = { "mTouch Dim", "DimmerPille" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"ballast_minimum_level", ExposeType::Numeric, Access::StateSet, nullptr, "Specifies the minimum brightness value", nullptr, 0, ExposeCategory::Config, 1, 99},
+    {"ballast_maximum_level", ExposeType::Numeric, Access::StateSet, nullptr, "Specifies the maximum brightness value", nullptr, 0, ExposeCategory::Config, 1, 99},
+    {"ballast_power_on_level", ExposeType::Numeric, Access::StateSet, nullptr, "Specifies the initialisation light level. Can not be set lower than ballast_minimum_level", nullptr, 0, ExposeCategory::Config, 1, 99},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

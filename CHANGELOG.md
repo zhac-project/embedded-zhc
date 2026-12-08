@@ -10,6 +10,13 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Dimmers: ballast minimum / maximum / power-on level** (W6-T4 batch C). New shared lightingBallastCfg map
+  (`definitions/_generic/ballast.hpp`, z2m fz.lighting_ballast_configuration + tz.ballast_config): readable and
+  writable `ballast_minimum_level` / `ballast_maximum_level` on Schneider CCT5010-0001 / -0003, MEG5116 / MEG5126,
+  WDE002334 / WDE002960 (with Wiser `dimmer_mode`), 41EPBDWCLMZ, NH3516A, NH3527A, NHMOTION/UNIDIM/1, WDE002386,
+  Legrand 067771 / 067797 / 199182 / WNAL50, Bticino 4411C, Ubisys D1, Yandex YNDX_00530, plus
+  `ballast_power_on_level` on Leviton DG3HL-1BW and CTM mTouch_Dim / CTM_MBD_Dim (z2m's 1–99 / 10–97 ranges).
+
 - **Sirens: z2m's warning, squawk and max duration** (W6-T4 batch B). `warning` takes z2m's object
   (`{"mode":"burglar","level":"high","strobe":true,"strobe_level":"low","strobe_duty_cycle":5,"duration":30}`) with
   each field filled as the device's z2m converter does: tz.warning (a stop keeps level medium, strobe on, 10 s —

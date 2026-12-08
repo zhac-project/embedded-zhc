@@ -4,6 +4,7 @@
 // Wired switch without neutral
 // z2m-source: legrand.ts #067771.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::legrand {
@@ -13,12 +14,15 @@ const FzConverter* const kFz_D067771[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::generic::kFzLightingBallast,
 };
 const TzConverter* const kTz_D067771[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzBallastMinimumLevel,
+    &::zhc::generic::kTzBallastMaximumLevel,
 };
 constexpr const char* kModels_D067771[] = { " Dimmer switch w/o neutral" };
 
@@ -31,6 +35,8 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
     ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeBallastMinimumLevel,
+    ::zhc::generic::kExposeBallastMaximumLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

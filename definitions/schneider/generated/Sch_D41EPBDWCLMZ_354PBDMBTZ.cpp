@@ -4,6 +4,7 @@
 // Wiser 40/300-Series Module Dimmer
 // z2m-source: schneider.ts #41EPBDWCLMZ/354PBDMBTZ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
@@ -12,11 +13,14 @@ const FzConverter* const kFz_D41EPBDWCLMZ_354PBDMBTZ[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::generic::kFzLightingBallast,
 };
 const TzConverter* const kTz_D41EPBDWCLMZ_354PBDMBTZ[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzBallastMinimumLevel,
+    &::zhc::generic::kTzBallastMaximumLevel,
 };
 constexpr const char* kModels_D41EPBDWCLMZ_354PBDMBTZ[] = { "CH/DIMMER/1" };
 
@@ -29,6 +33,8 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
+    ::zhc::generic::kExposeBallastMinimumLevel,
+    ::zhc::generic::kExposeBallastMaximumLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

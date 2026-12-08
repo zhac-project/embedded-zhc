@@ -6,6 +6,7 @@
 // triplet that exposes the phase-control discriminator state.
 // z2m-source: ubisys.ts #D1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/ubisys/_shared.hpp"
 #include "definitions/_generic/light.hpp"
@@ -23,6 +24,7 @@ const FzConverter* const kFz_D1[] = {
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::ubisys::kFzUbisysDimmerSetup,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::generic::kFzLightingBallast,
 };
 const TzConverter* const kTz_D1[] = {
     &::zhc::generic::kTzOnOff,
@@ -31,6 +33,8 @@ const TzConverter* const kTz_D1[] = {
     &::zhc::ubisys::kTzUbisysDimmerStatus,
     &::zhc::ubisys::kTzUbisysDimmerMode,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzBallastMinimumLevel,
+    &::zhc::generic::kTzBallastMaximumLevel,
 };
 constexpr const char* kModels_D1[] = { "D1 (5503)", "D1-R (5603)" };
 
@@ -61,6 +65,8 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeExecuteIfOff,
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
+    ::zhc::generic::kExposeBallastMinimumLevel,
+    ::zhc::generic::kExposeBallastMaximumLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

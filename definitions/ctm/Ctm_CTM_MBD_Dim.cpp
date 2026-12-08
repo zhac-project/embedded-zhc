@@ -9,6 +9,7 @@
 // + lighting_ballast_configuration + m.illuminance(). No IAS.
 // z2m-source: ctm.ts #CTM_MBD_Dim.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 #include "definitions/ctm/_shared.hpp"
 
 namespace zhc::devices::ctm {
@@ -18,12 +19,16 @@ const FzConverter* const kFz_CTM_MBD_Dim[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzOccupancy,
     &::zhc::generic::kFzIlluminance,
+    &::zhc::generic::kFzLightingBallast,
 };
 const TzConverter* const kTz_CTM_MBD_Dim[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::ctm::kTzCtmDeviceEnabled,
     &::zhc::ctm::kTzCtmRelayState,
+    &::zhc::generic::kTzBallastMinimumLevel,
+    &::zhc::generic::kTzBallastMaximumLevel,
+    &::zhc::generic::kTzBallastPowerOnLevel,
 };
 constexpr const char* kModels_CTM_MBD_Dim[] = { "MBD Dim" };
 
@@ -38,6 +43,9 @@ constexpr Expose kAutoExposes[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
     {"device_enabled", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"ballast_minimum_level", ExposeType::Numeric, Access::StateSet, nullptr, "Specifies the minimum brightness value", nullptr, 0, ExposeCategory::Config, 10, 97},
+    {"ballast_maximum_level", ExposeType::Numeric, Access::StateSet, nullptr, "Specifies the maximum brightness value", nullptr, 0, ExposeCategory::Config, 10, 97},
+    {"ballast_power_on_level", ExposeType::Numeric, Access::StateSet, nullptr, "Specifies the initialisation light level. Can not be set lower than ballast_minimum_level", nullptr, 0, ExposeCategory::Config, 10, 97},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

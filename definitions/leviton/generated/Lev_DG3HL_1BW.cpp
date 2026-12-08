@@ -4,6 +4,7 @@
 // Indoor Decora smart Zigbee 3.0 certified plug-in dimmer
 // z2m-source: leviton.ts #DG3HL-1BW.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leviton {
@@ -12,11 +13,15 @@ const FzConverter* const kFz_DG3HL_1BW[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::generic::kFzLightingBallast,
 };
 const TzConverter* const kTz_DG3HL_1BW[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzBallastMinimumLevel,
+    &::zhc::generic::kTzBallastMaximumLevel,
+    &::zhc::generic::kTzBallastPowerOnLevel,
 };
 constexpr const char* kModels_DG3HL_1BW[] = { "DG3HL" };
 
@@ -30,6 +35,9 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeOffTransitionTime,
     ::zhc::generic::kExposeExecuteIfOff,
     ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeBallastMinimumLevel,
+    ::zhc::generic::kExposeBallastMaximumLevel,
+    ::zhc::generic::kExposeBallastPowerOnLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

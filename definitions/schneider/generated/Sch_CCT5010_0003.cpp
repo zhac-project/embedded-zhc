@@ -12,6 +12,8 @@
 // for EP 21 / 22 either.
 // z2m-source: schneider.ts #CCT5010-0003.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
+#include "definitions/schneider/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
@@ -43,11 +45,15 @@ const FzConverter* const kFz_CCT5010_0003[] = {
     &::zhc::generic::kFzBrightness,
     &kFzSceneActions,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::schneider::kFzSchneiderBallast,
 };
 const TzConverter* const kTz_CCT5010_0003[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::schneider::kTzSchneiderBallastMin,
+    &::zhc::schneider::kTzSchneiderBallastMax,
+    &::zhc::schneider::kTzSchneiderDimmerMode,
 };
 constexpr const char* kModels_CCT5010_0003[] = { "PUCK/UNIDIM/1" };
 constexpr const char* kSceneActions[] = { "single", "hold" };
@@ -71,6 +77,9 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeExecuteIfOff,
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
+    ::zhc::generic::kExposeBallastMinimumLevel,
+    ::zhc::generic::kExposeBallastMaximumLevel,
+    {"dimmer_mode", ExposeType::Enum, Access::StateSet, nullptr, "Sets dimming mode to autodetect or fixed RC/RL/RL_LED mode (max load is reduced in RL_LED)", ::zhc::schneider::kWiserDimmerModeValues, 4, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

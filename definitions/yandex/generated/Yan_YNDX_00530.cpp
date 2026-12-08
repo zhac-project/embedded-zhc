@@ -4,6 +4,7 @@
 // Dimmer
 // z2m-source: yandex.ts #YNDX_00530.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/yandex/_shared.hpp"  // kTzYxLedIndicator, kTzYxButtonMode
 
@@ -13,6 +14,7 @@ const FzConverter* const kFz_YNDX_00530[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLightingBallast,
 };
 const TzConverter* const kTz_YNDX_00530[] = {
     &::zhc::generic::kTzOnOff,
@@ -20,6 +22,8 @@ const TzConverter* const kTz_YNDX_00530[] = {
     &::zhc::yandex::kTzYxLedIndicator,
     &::zhc::yandex::kTzYxButtonMode,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzBallastMinimumLevel,
+    &::zhc::generic::kTzBallastMaximumLevel,
 };
 constexpr const char* kModels_YNDX_00530[] = { "YNDX-00530" };
 
@@ -35,6 +39,8 @@ constexpr Expose kAutoExposes[] = {
     {"led_indicator", ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"button_mode",   ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeBallastMinimumLevel,
+    ::zhc::generic::kExposeBallastMaximumLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

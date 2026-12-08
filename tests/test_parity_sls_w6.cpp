@@ -1398,6 +1398,47 @@ void w6_t4_ias_wd() {
     check(!encode(*named("SIRZB-110"), "warning", str("{\"mode\":\"siren\"}"), ctx).r.ok, "w6_t4: unknown warning mode refused");
 }
 
+// lightingBallastCfg (0x0301): z2m fz.lighting_ballast_configuration / Schneider wiser decoder + tz.ballast_config
+// (minLevel 0x0010 / maxLevel 0x0011 / powerOnLevel 0x0012 uint8, no manufacturer code — z2m convertSet).
+void w6_t4_ballast() {
+    RuntimeContext& ctx = test_ctx();
+    struct Row { const char* model; int min_lo, min_hi; bool power_on; bool wiser; };
+    const Row rows[] = {
+        {"CCT5010-0001", 1, 254, false, true}, {"CCT5010-0003", 1, 254, false, true},
+        {"MEG5116-0300/MEG5171-0000", 1, 254, false, true}, {"MEG5126-0300/MEG5171-0000", 1, 254, false, true},
+        {"WDE002334", 1, 254, false, true}, {"WDE002960", 1, 254, false, true},
+        {"41EPBDWCLMZ/354PBDMBTZ", 1, 254, false, false}, {"NH3516A", 1, 254, false, false},
+        {"NH3527A", 1, 254, false, false}, {"NHMOTION/UNIDIM/1", 1, 254, false, false},
+        {"WDE002386", 1, 254, false, false}, {"067771", 1, 254, false, false}, {"067797", 1, 254, false, false},
+        {"199182", 1, 254, false, false}, {"WNAL50/WNRL50", 1, 254, false, false},
+        {"4411C/L4411C/N4411C/NT4411C", 1, 254, false, false}, {"D1", 1, 254, false, false},
+        {"YNDX_00530", 1, 254, false, false}, {"DG3HL-1BW", 1, 254, true, false},
+        {"mTouch_Dim", 1, 99, true, false}, {"CTM_MBD_Dim", 10, 97, true, false},
+    };
+    for (const Row& b : rows) {
+        const PreparedDefinition* d = named(b.model);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: %s ballast exposes", b.model);
+        if (!d) { check(false, what); continue; }
+        const Expose* mn = find_expose(*d, "ballast_minimum_level");
+        check(mn && mn->access == Access::StateSet && mn->value_min == b.min_lo && mn->value_max == b.min_hi &&
+              find_expose(*d, "ballast_maximum_level") && (!b.power_on || find_expose(*d, "ballast_power_on_level")) &&
+              (!b.wiser || find_expose(*d, "dimmer_mode")), what);
+        std::snprintf(what, sizeof what, "w6_t4: %s ballast_minimum_level write", b.model);
+        bytes_are(encode(*d, "ballast_minimum_level", num(20), ctx), {0x10, 0x00, 0x02, 0x10, 0x00, 0x20, 20}, what);
+        std::snprintf(what, sizeof what, "w6_t4: %s ballast_maximum_level write", b.model);
+        bytes_are(encode(*d, "ballast_maximum_level", num(90), ctx), {0x10, 0x00, 0x02, 0x11, 0x00, 0x20, 90}, what);
+        if (b.power_on) {
+            std::snprintf(what, sizeof what, "w6_t4: %s ballast_power_on_level write", b.model);
+            bytes_are(encode(*d, "ballast_power_on_level", num(50), ctx), {0x10, 0x00, 0x02, 0x12, 0x00, 0x20, 50}, what);
+        }
+        std::snprintf(what, sizeof what, "w6_t4: %s minLevel report", b.model);
+        auto r = dispatch_zcl(*d, 0x0301, 1,
+                              report(0x0010, 0x20, {0x0A}), ctx);
+        check(r_uint(r, "ballast_minimum_level", 10), what);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -1426,6 +1467,7 @@ int main() {
     w6_t2b_light_onoff_brightness();
     w6_t4_locks();
     w6_t4_ias_wd();
+    w6_t4_ballast();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

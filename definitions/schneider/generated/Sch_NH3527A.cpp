@@ -4,6 +4,7 @@
 // Motion sensor with dimmer
 // z2m-source: schneider.ts #NH3527A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
@@ -12,11 +13,14 @@ const FzConverter* const kFz_NH3527A[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzLevelConfig,
+    &::zhc::generic::kFzLightingBallast,
 };
 const TzConverter* const kTz_NH3527A[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::generic::kTzBallastMinimumLevel,
+    &::zhc::generic::kTzBallastMaximumLevel,
 };
 constexpr const char* kModels_NH3527A[] = { "NHMOTION/DIMMER/1" };
 
@@ -29,6 +33,8 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
+    ::zhc::generic::kExposeBallastMinimumLevel,
+    ::zhc::generic::kExposeBallastMaximumLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

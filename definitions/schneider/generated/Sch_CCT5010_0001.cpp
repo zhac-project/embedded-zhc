@@ -4,6 +4,7 @@
 // Micro module dimmer
 // z2m-source: schneider.ts #CCT5010-0001.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ballast.hpp"
 #include "definitions/schneider/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
@@ -20,6 +21,8 @@ const TzConverter* const kTz_CCT5010_0001[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::schneider::kTzSchneiderDimmerMode,
     &::zhc::generic::kTzLevelConfig,
+    &::zhc::schneider::kTzSchneiderBallastMin,
+    &::zhc::schneider::kTzSchneiderBallastMax,
 };
 constexpr const char* kModels_CCT5010_0001[] = { "PUCK/DIMMER/1" };
 
@@ -36,6 +39,9 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeExecuteIfOff,
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
+    ::zhc::generic::kExposeBallastMinimumLevel,
+    ::zhc::generic::kExposeBallastMaximumLevel,
+    {"dimmer_mode", ExposeType::Enum, Access::StateSet, nullptr, "Sets dimming mode to autodetect or fixed RC/RL/RL_LED mode (max load is reduced in RL_LED)", ::zhc::schneider::kWiserDimmerModeValues, 4, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
