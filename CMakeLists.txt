@@ -714,6 +714,16 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS011F_2_gang_power.cpp
     definitions/tuya/TS011F_quad_power1.cpp
     definitions/tuya/SM_PW801EZ.cpp
+    definitions/tuya/TS000F_power.cpp
+    definitions/tuya/ZRM01.cpp
+    definitions/tuya/ZRM02.cpp
+    definitions/tuya/QS_Zigbee_SEC01_U.cpp
+    definitions/tuya/QS_Zigbee_SEC02_U.cpp
+    definitions/tuya/QS_Zigbee_SEC01_DC.cpp
+    definitions/tuya/TYZGTH4CH_D1RF.cpp
+    definitions/tuya/CSP041.cpp
+    definitions/tuya/CSP042.cpp
+    definitions/tuya/TS0301_dual_rail_2.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp

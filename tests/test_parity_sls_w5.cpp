@@ -3896,6 +3896,75 @@ void w5_t5_batch_c() {
     check(has_magic_packet(sm) && configure_is(sm, {}, {}), "SM-PW801EZ configure: magic packet only");
     check(r_bool(dispatch(sm, 0x0006, 2, Report().u8(0x8000, 0x10, 1).span()), "child_lock", true), "SM-PW801EZ child_lock bare");
 }
+// Batch C2 — more relay modules, the dual-rail blind.
+const Row kRowsT5C2[] = {
+    {"TS000F", "_TZ3000_xkap8wtb", "TS000F_power", {{"state", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS000F", "_TZ3218_n0jsuogs", "ZRM01", {{"state", SS}, {"power_outage_memory", SS}, {"switch_type", SS}}},
+    {"TS000F", "_TZ3218_sgbsg6mr", "ZRM02", {{"state_l1", SS}, {"state_l2", SS}, {"power_outage_memory", SS}, {"switch_type_l1", SS}}},
+    {"TS000F", "_TZ3000_hdc8bbha", "QS-Zigbee-SEC01-U", {{"state", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS000F", "_TZ3000_m8f3z8ju", "QS-Zigbee-SEC02-U", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}, {"switch_type", SS}}},
+    {"TS000F", "_TZ3218_hdc8bbha", "QS-Zigbee-SEC01-DC", {{"state", SS}, {"power_outage_memory", SS}, {"switch_type", SS}}},
+    {"TS000F", "_TZ3218_ya5d6wth", "TYZGTH4CH-D1RF", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"power_on_behavior_l4", SS}, {"temperature", S}, {"humidity", S}}},
+    {"TS0011", "_TZ3000_uaa34g7v", "CSP041", {{"state", SS}}},
+    {"TS0012", "_TZ3000_biakwrag", "CSP042", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior", SS}}},
+    {"TS0301", "_TZE200_eatmkx5j", "TS0301_dual_rail_2", {{"state", SS}, {"position", SS}, {"state_bottom", SS}, {"position_bottom", SS}, {"state_top", SS}, {"position_top", SS}, {"battery", S}}},
+};
+
+void w5_t5_batch_c2() {
+    std::printf("W5-T5 batch C2\n");
+    check_rows(kRowsT5C2);
+    const PreparedDefinition& pw = def_for("TS000F", "_TZ3000_xkap8wtb");
+    check(has_magic_packet(pw) && configure_is(pw, {{1, 0x0006}, {1, 0x0B04}, {1, 0x0702}},
+        {{1, 0x0B04, 0x0505, 0x21, 5, 3600, 5}, {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50}, {1, 0x0702, 0x0000, 0x25, 5, 3600, 257}}),
+          "TS000F_power configure: no activePower report");
+    check(approx(r_float(dispatch(pw, 0x0B04, 1, Report().u16(0x0508, 0x21, 1500).span()), "current"), 1.5f), "TS000F_power current / 1000");
+    check(r_str(dispatch(pw, 0xE001, 1, Report().u8(0xD030, 0x30, 1).span()), "switch_type", "state"), "TS000F_power switch_type");
+    const PreparedDefinition& z1 = def_for("TS000F", "_TZ3218_n0jsuogs");
+    check(has_magic_packet(z1) && configure_is(z1, {}, {}) && z1.config_steps_count == 2 && z1.config_steps[1].cluster_id == 0x0006 &&
+          z1.config_steps[1].manu_code == 0x1141, "ZRM01 configure: magic packet + switch_type read (0x1141)");
+    check(r_str(dispatch(z1, 0x0006, 1, Report().u8(0x8001, 0x30, 0).span()), "switch_type", "momentary"), "ZRM01 switch_type");
+    check(is_write(encode(z1, "switch_type", str("state")), 0x0006, 0x8001, 0x30, 2, 0x1141), "ZRM01 switch_type write (0x1141)");
+    const PreparedDefinition& z2 = def_for("TS000F", "_TZ3218_sgbsg6mr");
+    check(r_str(dispatch(z2, 0x0006, 1, Report().u8(0x8001, 0x30, 1).span()), "switch_type_l1", "toggle"), "ZRM02 switch_type_l1");
+    check(!r_has(dispatch(z2, 0x0006, 2, Report().u8(0x8001, 0x30, 1).span()), "switch_type_l2"), "ZRM02 no switch_type_l2 (z2m: l1 only)");
+    check(r_str(dispatch(z2, 0x0006, 2, Report().u8(0x8002, 0x30, 1).span()), "power_outage_memory", "on"), "ZRM02 power_outage_memory bare");
+    const PreparedDefinition& s1 = def_for("TS000F", "_TZ3000_hdc8bbha");
+    check(has_magic_packet(s1) && s1.power_source_override == 0x01 &&
+          configure_is(s1, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}), "QS-Zigbee-SEC01-U configure + mains");
+    check(r_str(dispatch(def_for("TS000F", "_TZ3000_m8f3z8ju"), 0xE001, 2, Report().u8(0xD030, 0x30, 2).span()), "switch_type",
+                "momentary"), "QS-Zigbee-SEC02-U switch_type bare");
+    const PreparedDefinition& dc = def_for("TS000F", "_TZ3218_hdc8bbha");
+    check(has_magic_packet(dc) && dc.power_source_override == 0x01 && dc.config_steps_count == 2 &&
+          configure_is(dc, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}), "QS-Zigbee-SEC01-DC configure + mains");
+    const PreparedDefinition& th = def_for("TS000F", "_TZ3218_ya5d6wth");
+    check(has_magic_packet(th) && configure_is(th, {{1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}}, {}), "TYZGTH4CH-D1RF configure");
+    const DispatchResult t = dispatch_dp(th, {dp_num(102, 235), dp_num(103, 55)});
+    check(approx(r_float(t, "temperature"), 23.5f) && r_float(t, "humidity") == 55, "TYZGTH4CH-D1RF temperature / humidity DPs");
+    check(r_float(dispatch(th, 0x0006, 3, Report().u16(0x4001, 0x21, 9).span()), "countdown_l3") == 9, "TYZGTH4CH-D1RF countdown_l3");
+    check(r_str(dispatch(th, 0xE001, 4, Report().u8(0xD010, 0x30, 1).span()), "power_on_behavior_l4", "on"),
+          "TYZGTH4CH-D1RF power_on_behavior_l4");
+    const PreparedDefinition& c41 = def_for("TS0011", "_TZ3000_uaa34g7v");
+    check(has_magic_packet(c41) && c41.power_source_override == 0x01 &&
+          configure_is(c41, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}), "CSP041 configure + mains");
+    check(r_str(dispatch(def_for("TS0012", "_TZ3000_biakwrag"), 0x0006, 2, Report().u8(0x8002, 0x30, 2).span()),
+                "power_on_behavior", "previous"), "CSP042 power_on_behavior bare");
+    // TS0301_dual_rail_2: one lift percentage, two rails.
+    const PreparedDefinition& r = def_for("TS0301", "_TZE200_eatmkx5j");
+    check(!has_magic_packet(r) && configure_is(r, {{1, 0x0102}, {1, 0x0001}},
+        {{1, 0x0102, 0x0008, 0x20, 1, 65000, 1}, {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}), "TS0301_dual_rail_2 configure");
+    const DispatchResult a = dispatch(r, 0x0102, 1, Report().u8(0x0008, 0x20, 75).span());
+    check(r_float(a, "position") == 75 && r_str(a, "state", "OPEN") && r_float(a, "position_bottom") == 50 &&
+          r_str(a, "state_bottom", "OPEN") && r_float(a, "position_top") == 0 && r_str(a, "state_top", "CLOSE"),
+          "TS0301_dual_rail_2 lift 75");
+    const DispatchResult b = dispatch(r, 0x0102, 1, Report().u8(0x0008, 0x20, 25).span());
+    check(r_float(b, "position_bottom") == 0 && r_float(b, "position_top") == 50, "TS0301_dual_rail_2 lift 25");
+    check(frame_is(encode(r, "position_bottom", num(50)), 0x0102, {0x01, 0x00, 0x05, 75}), "TS0301_dual_rail_2 position_bottom 50 -> lift 75");
+    check(frame_is(encode(r, "position_top", num(100)), 0x0102, {0x01, 0x00, 0x05, 50}), "TS0301_dual_rail_2 position_top 100 -> lift 50");
+    check(frame_is(encode(r, "state_top", str("OPEN")), 0x0102, {0x01, 0x00, 0x05, 50}), "TS0301_dual_rail_2 state_top OPEN");
+    check(frame_is(encode(r, "state_bottom", str("STOP")), 0x0102, {0x01, 0x00, 0x02}), "TS0301_dual_rail_2 stop");
+    check(frame_is(encode(r, "state", str("CLOSE")), 0x0102, {0x01, 0x00, 0x01}), "TS0301_dual_rail_2 state CLOSE -> downClose");
+    check(frame_is(encode(r, "position", num(30)), 0x0102, {0x01, 0x00, 0x05, 30}), "TS0301_dual_rail_2 position 30");
+}
 // ── C10 phase B: definition polls, JSON text values, object values in a set, state-only writes ──
 // The first converter that claims `key`: its result and frame (a state-only write is true with no frame).
 struct TzOut { bool ok = false; std::vector<std::uint8_t> frame; std::uint16_t cluster = 0; std::uint8_t endpoint = 0; };
@@ -4199,6 +4268,7 @@ int main() {
     w5_t5_batch_a();
     w5_t5_batch_b();
     w5_t5_batch_c();
+    w5_t5_batch_c2();
     // C10 phase B.
     c10b_json_reader();
     c10b_polls();
