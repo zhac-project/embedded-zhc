@@ -13,6 +13,7 @@
 #pragma once
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"   // the expose macro below
 
 namespace zhc::devices::eglo {
 
@@ -27,6 +28,33 @@ extern const ::zhc::BindingSpec kBindingsEgloCTLight[];
 inline constexpr std::uint8_t kBindingsEgloCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color})) ─────────────────────────
+// W6-T6b: the bundle's lists as macros, so a definition can extend them (z2m m.commandsOnOff() …)
+// without a second copy.
+#define ZHC_EGLO_COLOR_CT_LIGHT_FZ \
+    &::zhc::generic::kFzOnOff, \
+    &::zhc::generic::kFzBrightness, \
+    &::zhc::generic::kFzColorTemperature, \
+    &::zhc::generic::kFzColor, \
+    &::zhc::generic::kFzPowerOnBehavior1, \
+    &::zhc::generic::kFzColorTempStartup
+#define ZHC_EGLO_COLOR_CT_LIGHT_EXPOSES \
+    { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, \
+      nullptr, nullptr, nullptr, 0 }, \
+    { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, \
+      nullptr, nullptr, nullptr, 0 }, \
+    { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, \
+      "mired", nullptr, nullptr, 0 }, \
+    { "color_x",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, \
+      nullptr, nullptr, nullptr, 0 }, \
+    { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, \
+      nullptr, nullptr, nullptr, 0 }, \
+    { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, \
+      nullptr, nullptr, nullptr, 0 }, \
+    { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, \
+      nullptr, nullptr, nullptr, 0 }, \
+    ::zhc::generic::kExposeColorTempStartup, \
+    ::zhc::generic::kExposePowerOnBehavior
+
 extern const ::zhc::FzConverter* const kFzEgloColorCTLight[];
 inline constexpr std::uint8_t kFzEgloColorCTLightCount = 6;
 extern const ::zhc::TzConverter* const kTzEgloColorCTLight[];

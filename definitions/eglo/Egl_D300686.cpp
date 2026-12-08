@@ -8,12 +8,30 @@
 // color_temp / colour (hue/sat/xy) were dead. Re-wired to the eglo/_shared
 // full-RGBW bundle so color_temp + colour decode and set.
 //
+// W6-T6b: m.commandsOnOff / commandsLevelCtrl / commandsColorCtrl — action from the library's command decoders
+// (command_actions.hpp; z2m's color_hue_step_*, color_saturation_step_*, move_to_hue, move_to_saturation and
+// stop_move_step have no decoder yet and stay out of the value list).
 // z2m-source: eglo.ts #300686.
 #include "definitions/eglo/_shared.hpp"
+#include "definitions/_generic/command_actions.hpp"
 
 namespace zhc::devices::eglo {
 namespace {
 constexpr const char* kModels_D300686[] = { "EZMB-RGB-TW-CLB" };
+const FzConverter* const kFz_D300686[] = {
+    ZHC_EGLO_COLOR_CT_LIGHT_FZ, ZHC_FZ_COMMANDS_ON_OFF, ZHC_FZ_COMMANDS_LEVEL_CTRL, ZHC_FZ_COMMANDS_COLOR_CTRL };
+constexpr const char* kActions_D300686[] = {
+    "on", "off", "toggle",
+    "brightness_move_to_level", "brightness_move_up", "brightness_move_down", "brightness_step_up",
+    "brightness_step_down", "brightness_stop",
+    "color_temperature_move_stop", "color_temperature_move_up", "color_temperature_move_down",
+    "color_temperature_step_up", "color_temperature_step_down", "enhanced_move_to_hue_and_saturation",
+    "move_to_hue_and_saturation", "color_loop_set", "color_temperature_move", "color_move", "hue_move", "hue_stop" };
+const Expose kExp_D300686[] = {
+    ZHC_EGLO_COLOR_CT_LIGHT_EXPOSES,
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions_D300686,
+     sizeof(kActions_D300686) / sizeof(kActions_D300686[0])},
+};
 }  // namespace
 
 // W3-T2: kTzEgloColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
@@ -30,9 +48,9 @@ extern const PreparedDefinition kDef_D300686{
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="300686", .vendor="Eglo",
-    .meta=nullptr, .exposes=kExposesEgloColorCTLight, .exposes_count=kExposesEgloColorCTLightCount,
+    .meta=nullptr, .exposes=kExp_D300686, .exposes_count=sizeof(kExp_D300686)/sizeof(kExp_D300686[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFzEgloColorCTLight, .from_zigbee_count=kFzEgloColorCTLightCount,
+    .from_zigbee=kFz_D300686, .from_zigbee_count=sizeof(kFz_D300686)/sizeof(kFz_D300686[0]),
     .to_zigbee=kTzEgloColorCTLight_D300686, .to_zigbee_count=sizeof(kTzEgloColorCTLight_D300686) / sizeof(kTzEgloColorCTLight_D300686[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kBindingsEgloColorCTLight,.bindings_count=kBindingsEgloColorCTLightCount,

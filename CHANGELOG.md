@@ -9,6 +9,9 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **AwoX EBF_RGB_Zm and EGLO 300686 publish `action` as z2m** (W6-T6b): commands the light sends from its own remote
+  (on / off / toggle; on 300686 also brightness and colour moves / steps) arrive as `action`. EBF_RGB_Zm binds only
+  genOnOff at set-up, as z2m.
 - **Schneider 41ECSFWMZ-VW fan controller as z2m** (W6-T6b): `fan_mode` is z2m's enum (off / low / medium / high / on,
   "on" runs at low) instead of a binary, `fan_state` ON / OFF, plus `indicator_mode` / `indicator_orientation`; set-up on
   endpoint 7 as z2m. Rules need the new names.

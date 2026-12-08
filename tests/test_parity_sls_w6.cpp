@@ -3790,6 +3790,37 @@ void w6_t6b_gl_spi_206p() {
           "w6_t6b GL-SPI-206P do_not_disturb DP103");
 }
 
+// W6-T6b AwoX EBF_RGB_Zm (m.commandsOnOff) / EGLO 300686 (+ commandsLevelCtrl, commandsColorCtrl): action from
+// the remote-style commands the light sends, value listed in the expose; EBF_RGB_Zm binds genOnOff (z2m dump).
+void w6_t6b_awox_eglo() {
+    RuntimeContext& ctx = test_ctx();
+    struct F { const char* model; std::uint16_t cluster; std::uint8_t cmd; std::vector<std::uint8_t> payload; const char* want; };
+    const F frames[] = {
+        {"EBF_RGB_Zm", 0x0006, 0x01, {}, "on"},
+        {"EBF_RGB_Zm", 0x0006, 0x02, {}, "toggle"},
+        {"300686", 0x0006, 0x00, {}, "off"},
+        {"300686", 0x0008, 0x02, {0x00, 0x20, 0x0A, 0x00}, "brightness_step_up"},
+        {"300686", 0x0008, 0x03, {}, "brightness_stop"},
+        {"300686", 0x0300, 0x4B, {0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00}, "color_temperature_move_up"},
+    };
+    for (const F& f : frames) {
+        const PreparedDefinition* d = named(f.model);
+        char what[112];
+        std::snprintf(what, sizeof what, "w6_t6b awox/eglo: %s %04X/%02X -> action %s (exposed)", f.model, f.cluster, f.cmd, f.want);
+        if (!d) { check(false, what); continue; }
+        std::vector<std::uint8_t> frame = {0x01, 0x07, f.cmd};
+        frame.insert(frame.end(), f.payload.begin(), f.payload.end());
+        const auto r = dispatch_zcl(*d, f.cluster, 1, frame, ctx);
+        const Expose* e = find_expose(*d, "action");
+        bool in = false;
+        for (std::size_t i = 0; e && i < e->enum_count; ++i) in = in || std::strcmp(e->enum_values[i], f.want) == 0;
+        check(in && r_str(r, "action", f.want), what);
+    }
+    const PreparedDefinition* ebf = named("EBF_RGB_Zm");
+    check(ebf && ebf->bindings_count == 1 && binds(*ebf, 0x0006) && find_expose(*ebf, "color_temp_startup"),
+          "w6_t6b awox: EBF_RGB_Zm binds genOnOff only (z2m dump), light exposes kept");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3853,6 +3884,7 @@ int main() {
     w6_t6b_sber();
     w6_t6b_schneider_fan();
     w6_t6b_gl_spi_206p();
+    w6_t6b_awox_eglo();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

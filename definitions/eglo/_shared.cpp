@@ -46,12 +46,7 @@ static_assert(kBindingsEgloCTLightCount == std::size(kBindingsEgloCTLight));
 
 // ── Full RGBW (m.light({colorTemp, color:{modes:["xy","hs"]}})) ─────
 const ::zhc::FzConverter* const kFzEgloColorCTLight[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
+    ZHC_EGLO_COLOR_CT_LIGHT_FZ,
 };
 static_assert(kFzEgloColorCTLightCount == std::size(kFzEgloColorCTLight));
 
@@ -66,22 +61,7 @@ const ::zhc::TzConverter* const kTzEgloColorCTLight[] = {
 static_assert(kTzEgloColorCTLightCount == std::size(kTzEgloColorCTLight));
 
 const ::zhc::Expose kExposesEgloColorCTLight[] = {
-    { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      "mired", nullptr, nullptr, 0 },
-    { "color_x",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
-      nullptr, nullptr, nullptr, 0 },
-    ::zhc::generic::kExposeColorTempStartup,
-    ::zhc::generic::kExposePowerOnBehavior,
+    ZHC_EGLO_COLOR_CT_LIGHT_EXPOSES,
 };
 static_assert(kExposesEgloColorCTLightCount == std::size(kExposesEgloColorCTLight));
 
