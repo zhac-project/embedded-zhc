@@ -1155,6 +1155,92 @@ void w6_t3b_meter_configure() {
     check(r_num(r, "energy", 2.5), "w6_t3b: SZ-ESW01 currentSummDelivered 2500000 / 1000000 → 2.5 kWh");
 }
 
+// ══ W6-T2 phase B — z2m light_onoff_brightness: state and brightness in one message ══
+// The generic state writer takes brightness / brightness_percent, the brightness writer takes state (W6-T1
+// multi-key): ON + level = one moveToLevelWithOnOff; OFF (+ any level) = Off (moveToLevelWithOnOff 0 with a
+// transition or level 0); a level alone as before.
+const PreparedDefinition* generic_light() {
+    for (const PreparedDefinition* d : registries()) {
+        if (!d || d->endpoint_map_count) continue;
+        bool st = false, br = false;
+        for (std::size_t i = 0; i < d->to_zigbee_count; ++i) {
+            st |= d->to_zigbee[i] == &generic::kTzOnOff;
+            br |= d->to_zigbee[i] == &generic::kTzBrightness;
+        }
+        if (st && br) return d;
+    }
+    return nullptr;
+}
+Encoded with_msg(const PreparedDefinition& d, const char* key, std::initializer_list<KeyValue> msg,
+                 std::uint16_t transition_ds = kTransitionUnset) {
+    RuntimeContext& ctx = test_ctx();
+    static std::vector<KeyValue> buf;
+    buf.assign(msg.begin(), msg.end());
+    const std::size_t n = buf.size();
+    ctx.tz_message = buf.data(); ctx.tz_message_count = static_cast<std::uint8_t>(n); ctx.tz_consumed = 0;
+    ctx.transition_ds = transition_ds;
+    const Value* v = nullptr;
+    for (std::size_t i = 0; i < n; ++i) if (std::strcmp(buf[i].key, key) == 0) v = &buf[i].value;
+    Encoded e = encode(d, key, *v, ctx);
+    ctx.tz_message = nullptr; ctx.tz_message_count = 0; ctx.tz_consumed = 0; ctx.transition_ds = kTransitionUnset;
+    return e;
+}
+void w6_t2b_light_onoff_brightness() {
+    const PreparedDefinition* l = generic_light();
+    check(l != nullptr, "w6_t2b: a generic single-endpoint light");
+    if (!l) return;
+    std::printf("  w6_t2b: generic light %s\n", l->model);
+    // ON + brightness: one moveToLevelWithOnOff, whichever key's converter runs.
+    auto e = with_msg(*l, "state", {{"state", str("ON")}, {"brightness", num(100)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 100, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: {ON, 100} from state → moveToLevelWithOnOff 100");
+    check(e.r.cluster_id == 0x0008 && (e.r.consumed & 2u), "w6_t2b: ON + brightness on genLevelCtrl, brightness consumed");
+    e = with_msg(*l, "brightness", {{"state", str("ON")}, {"brightness", num(100)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 100, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: {ON, 100} from brightness → same frame");
+    check(e.r.cluster_id == 0x0008 && (e.r.consumed & 1u), "w6_t2b: state consumed by brightness");
+    // OFF + brightness: Off only (z2m), from either converter.
+    e = with_msg(*l, "brightness", {{"brightness", num(100)}, {"state", str("OFF")}});
+    bytes_are(e, {0x11, 0x00, 0x00}, "w6_t2b: {OFF, 100} from brightness → Off");
+    check(e.r.cluster_id == 0x0006 && (e.r.consumed & 2u), "w6_t2b: Off on genOnOff, state consumed");
+    e = with_msg(*l, "state", {{"state", str("OFF")}, {"brightness", num(100)}});
+    bytes_are(e, {0x11, 0x00, 0x00}, "w6_t2b: {OFF, 100} from state → Off");
+    check(e.r.cluster_id == 0x0006 && (e.r.consumed & 2u), "w6_t2b: brightness consumed by OFF");
+    // brightness alone: as before.
+    e = with_msg(*l, "brightness", {{"brightness", num(100)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 100, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: {100} → moveToLevelWithOnOff 100");
+    // with a transition: in the one frame.
+    e = with_msg(*l, "state", {{"state", str("ON")}, {"brightness", num(100)}}, 20);
+    bytes_are(e, {0x11, 0x00, 0x04, 100, 20, 0x00, 0x00, 0x00}, "w6_t2b: {ON, 100, transition 2} → one frame, 2 s");
+    // ON + brightness 0 → level 1 (z2m); brightness_percent 50 → 128 (mapNumberRange, rounded).
+    e = with_msg(*l, "state", {{"state", str("ON")}, {"brightness", num(0)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 1, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: {ON, 0} → level 1");
+    e = with_msg(*l, "state", {{"state", str("ON")}, {"brightness_percent", num(50)}});
+    bytes_are(e, {0x11, 0x00, 0x04, 128, 0x00, 0x00, 0x00, 0x00}, "w6_t2b: {ON, 50 %} → level 128");
+    // Tuya DP dimmer: separate state / brightness datapoints, each sent (z2m) — nothing taken.
+    const PreparedDefinition* tdim = nullptr;
+    for (const PreparedDefinition* d : registries()) {
+        for (std::size_t i = 0; d && !tdim && i < d->to_zigbee_count; ++i) {
+            const TzConverter* c = d->to_zigbee[i];
+            if (!c || c->fn != &tuya::tz_tuya_datapoints || !c->user_config) continue;
+            const auto* map = static_cast<const tuya::TuyaDatapointMap*>(c->user_config);
+            bool st = false, br = false;
+            for (std::size_t k = 0; k < map->count; ++k) {
+                st |= map->entries[k].out_key && std::strcmp(map->entries[k].out_key, "state") == 0;
+                br |= map->entries[k].out_key && std::strcmp(map->entries[k].out_key, "brightness") == 0;
+            }
+            if (st && br) tdim = d;
+        }
+        if (tdim) break;
+    }
+    check(tdim != nullptr, "w6_t2b: a Tuya DP dimmer with state + brightness writers");
+    if (tdim) {
+        std::printf("  w6_t2b: Tuya DP dimmer %s\n", tdim->model);
+        e = with_msg(*tdim, "state", {{"state", str("ON")}, {"brightness", num(100)}});
+        check(e.r.ok && e.r.consumed == 0 && e.r.cluster_id == 0xEF00, "w6_t2b: Tuya DP dimmer state frame takes no sibling");
+        e = with_msg(*tdim, "brightness", {{"state", str("ON")}, {"brightness", num(100)}});
+        check(e.r.ok && e.r.consumed == 0 && e.r.cluster_id == 0xEF00, "w6_t2b: Tuya DP dimmer brightness frame takes no sibling");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -1180,6 +1266,7 @@ int main() {
     w6_t3_zyct202();
     w6_t3_meter_extras();
     w6_t3b_meter_configure();
+    w6_t2b_light_onoff_brightness();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

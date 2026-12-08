@@ -10,6 +10,13 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Lights: on/off and brightness in one command, as z2m** (W6-T2 phase B). A message carrying `state` and
+  `brightness` (or `brightness_percent`) now goes out as z2m's `light_onoff_brightness` sends it: ON + level as one
+  moveToLevelWithOnOff (no on-then-dim flash), OFF + level as Off alone (a fade with a transition; moveToLevelWithOnOff
+  0 for level 0), the transition inside that one frame. Applies to every light whose writers are the generic on/off
+  and moveToLevelWithOnOff brightness ones; Tuya datapoint dimmers, moveToLevel lights and vendor writers keep
+  one frame per key (as z2m does for them). A brightness alone is unchanged.
+
 - **Energy meters: shared bundles and hand ports** (W6-T3b batch 4). AduroSmart 81848 / 81853, 81883 (ZHAC 81949)
   and 83839 (ZHAC 81998) plugs / dimmers: z2m's pinned pairs and reporting (min 0 s, max 300 s, change 0) on every
   endpoint with haElectricalMeasurement — **power ÷10, voltage ÷100, current ÷1000 now (= z2m; raw counts before)**.

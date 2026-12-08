@@ -2623,35 +2623,34 @@ const TzConverter* light_fade_writer(const PreparedDefinition& def) {
     }
     return nullptr;
 }
-}  // namespace
 
-bool tz_on_off(std::string_view key, const Value& input,
-                const TzConverter& self,
-                const PreparedDefinition& def, RuntimeContext& ctx,
-                std::span<std::uint8_t> out_frame, std::size_t& out_size) {
-    out_size = 0;
-    if (key != "state") return false;
-
-    // Accept Bool, Uint (0/1/2), Int (same), and StringRef ("ON"/"OFF"/
-    // "TOGGLE"). The UI's `device.attr.set` path ultimately arrives as
-    // Uint (`attr.val` is int32_t cast to uint64), so narrowing to Bool
-    // only was silently rejecting every toggle from the SPA.
-    std::uint8_t cmd;
-    if (input.type == ValueType::Bool) {
-        cmd = input.b ? 0x01 : 0x00;
-    } else if (input.type == ValueType::Uint) {
-        cmd = (input.u == 2) ? 0x02 : (input.u ? 0x01 : 0x00);
-    } else if (input.type == ValueType::Int) {
-        cmd = (input.i == 2) ? 0x02 : (input.i != 0 ? 0x01 : 0x00);
-    } else if (input.type == ValueType::StringRef && input.str) {
+// Accept Bool, Uint (0/1/2), Int (same), and StringRef ("ON"/"OFF"/
+// "TOGGLE"). The UI's `device.attr.set` path ultimately arrives as
+// Uint (`attr.val` is int32_t cast to uint64), so narrowing to Bool
+// only was silently rejecting every toggle from the SPA. -1 = refused.
+int on_off_cmd(const Value& input) {
+    if (input.type == ValueType::Bool) return input.b ? 0x01 : 0x00;
+    if (input.type == ValueType::Uint) return (input.u == 2) ? 0x02 : (input.u ? 0x01 : 0x00);
+    if (input.type == ValueType::Int) return (input.i == 2) ? 0x02 : (input.i != 0 ? 0x01 : 0x00);
+    if (input.type == ValueType::StringRef && input.str) {
         const char* s = input.str;
-        if      (std::strcmp(s, "ON")     == 0) cmd = 0x01;
-        else if (std::strcmp(s, "OFF")    == 0) cmd = 0x00;
-        else if (std::strcmp(s, "TOGGLE") == 0) cmd = 0x02;
-        else return false;
-    } else {
-        return false;
+        if (std::strcmp(s, "ON") == 0) return 0x01;
+        if (std::strcmp(s, "OFF") == 0) return 0x00;
+        if (std::strcmp(s, "TOGGLE") == 0) return 0x02;
     }
+    return -1;
+}
+bool light_state_and_level(const PreparedDefinition& def, RuntimeContext& ctx, const TzConverter& state_writer,
+                           const TzConverter& level_writer, std::uint8_t cmd, int level, bool from_state,
+                           std::span<std::uint8_t> out_frame, std::size_t& out_size);
+const TzConverter* light_level_writer(const PreparedDefinition& def);
+const TzConverter* light_state_writer(const PreparedDefinition& def);
+int take_level(RuntimeContext& ctx);
+
+// The on/off frame alone (no sibling level): plain genOnOff, or the fade below.
+bool on_off_plain(std::uint8_t cmd, const TzConverter& self, const PreparedDefinition& def, RuntimeContext& ctx,
+                  std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
 
     // With a `transition` (or after one turned the light off) on a light that
     // takes brightness through genLevelCtrl, on/off is a fade there:
@@ -2710,6 +2709,28 @@ bool tz_on_off(std::string_view key, const Value& input,
     }
     return write_header(out_frame, cmd, /*payload_len=*/0, out_size);
 }
+}  // namespace
+
+bool tz_on_off(std::string_view key, const Value& input,
+                const TzConverter& self,
+                const PreparedDefinition& def, RuntimeContext& ctx,
+                std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "state") return false;
+    const int cmd = on_off_cmd(input);
+    if (cmd < 0) return false;
+    // z2m light_onoff_brightness: a brightness / brightness_percent in the same message goes in this one call.
+    if (self.cluster_id == 0x0006) {
+        if (const TzConverter* lw = light_level_writer(def)) {
+            const int level = take_level(ctx);
+            if (level == -2) return false;
+            if (level >= 0)
+                return light_state_and_level(def, ctx, self, *lw, static_cast<std::uint8_t>(cmd), level, true,
+                                             out_frame, out_size);
+        }
+    }
+    return on_off_plain(static_cast<std::uint8_t>(cmd), self, def, ctx, out_frame, out_size);
+}
 
 extern const TzConverter kTzOnOff{
     .key          = "state",
@@ -2720,27 +2741,26 @@ extern const TzConverter kTzOnOff{
     .user_config  = nullptr,
 };
 
-bool tz_brightness(std::string_view key, const Value& input,
-                    const TzConverter& self,
-                    const PreparedDefinition&, RuntimeContext& ctx,
-                    std::span<std::uint8_t> out_frame, std::size_t& out_size) {
-    out_size = 0;
-    if (key != "brightness") return false;
-    // A decimal rounds to the nearest level, as the other raw level writers
-    // do; NaN and negatives fail the bounds, which also keep the cast defined.
+namespace {
+// A brightness value as z2m light_onoff_brightness reads it: 0..254, 255 sent as 254 ("backwards compatibility"),
+// a decimal rounded to the nearest level (as the other raw level writers do); -1 = refused (NaN, negative, > 255).
+int level_of(const Value& input) {
     std::uint64_t level;
     if (input.type == ValueType::Uint) {
         level = input.u;
     } else if (input.type == ValueType::Float) {
-        if (!(input.f >= 0.0f && input.f < 255.5f)) return false;
+        if (!(input.f >= 0.0f && input.f < 255.5f)) return -1;
         level = static_cast<std::uint64_t>(input.f + 0.5f);
     } else {
-        return false;
+        return -1;
     }
-    // z2m tz.light_onoff_brightness: 255 goes out as 254 ("backwards
-    // compatibility"), anything else above 254 is refused.
     if (level == 255) level = 254;
-    if (level > 254) return false;
+    return level > 254 ? -1 : static_cast<int>(level);
+}
+
+bool brightness_plain(std::uint64_t level, const TzConverter& self, RuntimeContext& ctx,
+                      std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
 
     // moveToLevelWithOnOff (0x04) or moveToLevel (0x00), per the converter —
     // payload: level u8, transtime u16 LE, then optionsMask = optionsOverride = 0 (z2m
@@ -2758,6 +2778,29 @@ bool tz_brightness(std::string_view key, const Value& input,
     if (options) { out_frame[6] = 0x00; out_frame[7] = 0x00; }
     if (level != 0) level_mem_forget(ctx);      // a new level: the fade memory is stale
     return true;
+}
+}  // namespace
+
+bool tz_brightness(std::string_view key, const Value& input,
+                    const TzConverter& self,
+                    const PreparedDefinition& def, RuntimeContext& ctx,
+                    std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "brightness") return false;
+    const int level = level_of(input);
+    if (level < 0) return false;
+    // z2m light_onoff_brightness: a `state` in the same message goes in this one call.
+    if (light_level_writer(def) == &self) {
+        if (const TzConverter* sw = light_state_writer(def)) {
+            if (const Value* st = tz_take(ctx, "state")) {
+                const int cmd = on_off_cmd(*st);
+                if (cmd < 0) return false;
+                return light_state_and_level(def, ctx, *sw, self, static_cast<std::uint8_t>(cmd), level, false,
+                                             out_frame, out_size);
+            }
+        }
+    }
+    return brightness_plain(static_cast<std::uint64_t>(level), self, ctx, out_frame, out_size);
 }
 
 // z2m meta.omitOptionalLevelAndColorParams: moveToLevelWithOnOff without the options bytes.
@@ -2810,6 +2853,76 @@ extern const TzConverter kTzBrightnessTurnsOffAt1{
     .fn           = tz_brightness_turns_off_at_1,
     .user_config  = nullptr,
 };
+
+// ── z2m light_onoff_brightness: state + level in one message (W6-T2 phase B) ──
+// With the W6-T1 multi-key contract the hub hands a converter the message's other keys (tz_take). The generic
+// state writer takes brightness / brightness_percent and the generic brightness writer takes state, so
+//   ON (or TOGGLE to on) + level → one moveToLevelWithOnOff (level 0 → 1; turnsOffAtBrightness1: 1 → 2),
+//   OFF (or TOGGLE to off) + level → the state frame alone (Off / Toggle, the fade with a transition); a level 0
+//     without a transition → moveToLevelWithOnOff 0, as z2m,
+// whichever of the two converters the hub calls first. Only a definition whose writers are these generic ones
+// (moveToLevelWithOnOff variants) combines: moveToLevel lights (moveToLevelWithOnOffDisable), Tuya datapoint
+// dimmers and vendor writers keep one frame per key, as z2m's own converters there do.
+namespace {
+const TzConverter* light_level_writer(const PreparedDefinition& def) {
+    for (std::uint8_t i = 0; def.to_zigbee && i < def.to_zigbee_count; i++) {
+        const TzConverter* c = def.to_zigbee[i];
+        if (!c || !c->key || std::strcmp(c->key, "brightness") != 0) continue;
+        if (c->cluster_id == 0x0008 && c->command_id == 0x04 &&
+            (c->fn == &tz_brightness || c->fn == &tz_brightness_turns_off_at_1))
+            return c;
+        return nullptr;     // the first brightness writer decides, as dispatch_to_zigbee picks it
+    }
+    return nullptr;
+}
+const TzConverter* light_state_writer(const PreparedDefinition& def) {
+    for (std::uint8_t i = 0; def.to_zigbee && i < def.to_zigbee_count; i++) {
+        const TzConverter* c = def.to_zigbee[i];
+        if (!c || !c->key || std::strcmp(c->key, "state") != 0) continue;
+        return (c->cluster_id == 0x0006 && c->fn == &tz_on_off) ? c : nullptr;
+    }
+    return nullptr;
+}
+// The message's level: brightness, else brightness_percent (z2m mapNumberRange 0-100 → 0-255, rounded). -1 none,
+// -2 invalid (z2m throws for the whole message).
+int take_level(RuntimeContext& ctx) {
+    if (const Value* v = tz_take(ctx, "brightness")) {
+        const int l = level_of(*v);
+        return l < 0 ? -2 : l;
+    }
+    if (const Value* v = tz_take(ctx, "brightness_percent")) {
+        double p;
+        if (v->type == ValueType::Uint) p = static_cast<double>(v->u);
+        else if (v->type == ValueType::Int) p = static_cast<double>(v->i);
+        else if (v->type == ValueType::Float) p = v->f;
+        else return -2;
+        if (!(p >= 0.0 && p <= 100.0)) return -2;
+        const int l = static_cast<int>(std::lround(p * 255.0 / 100.0));
+        return l == 255 ? 254 : l;
+    }
+    return -1;
+}
+bool light_state_and_level(const PreparedDefinition& def, RuntimeContext& ctx, const TzConverter& state_writer,
+                           const TzConverter& level_writer, std::uint8_t cmd, int level, bool from_state,
+                           std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    const int target = cmd != 0x02 ? cmd : (shadow_on(ctx) == 1 ? 0 : 1);   // z2m: unknown toggles to on
+    if (target == 0) {
+        if (level == 0 && !transition_specified(ctx)) {
+            if (!brightness_plain(0, level_writer, ctx, out_frame, out_size)) return false;
+            if (from_state) ctx.tz_cluster_override = 0x0008;
+            return true;
+        }
+        if (!on_off_plain(cmd, state_writer, def, ctx, out_frame, out_size)) return false;
+        if (!from_state && ctx.tz_cluster_override == 0xFFFF) ctx.tz_cluster_override = 0x0006;
+        return true;
+    }
+    int l = level == 0 ? 1 : level;
+    if (l == 1 && &level_writer == &kTzBrightnessTurnsOffAt1) l = 2;
+    if (!brightness_plain(static_cast<std::uint64_t>(l), level_writer, ctx, out_frame, out_size)) return false;
+    if (from_state) ctx.tz_cluster_override = 0x0008;
+    return true;
+}
+}  // namespace
 
 // z2m `tz.effect`: the identify effects go out as genIdentify triggerEffect
 // [effect id, variant 0]; colorloop / stop_colorloop are `hue_move` on
