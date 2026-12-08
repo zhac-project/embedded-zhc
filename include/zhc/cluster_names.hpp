@@ -202,6 +202,12 @@ inline const char* cluster_name(std::uint16_t cluster_id,
                 if (manufacturer_code == 0x115F) return "aqaraFp400Location";
                 break;
             // Unique-id custom clusters (no cross-vendor collision):
+            case 0xFC31:  // Inovelli (code 0x122F, z2m lib/inovelli.ts custom clusters)
+                if (manufacturer_code == 0x122F) return "manuSpecificInovelli";
+                break;
+            case 0xFC32:
+                if (manufacturer_code == 0x122F) return "manuSpecificInovelliMMWave";
+                break;
             case 0xFC40: return "manuSpecificLegrandDevices2";
             case 0xFC42: return "manuSpecificSiglisZigfred";
             case 0xFC7B: return "perenioSpecific";
@@ -275,6 +281,8 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF01, "3rMotionV2SpecialCluster"},          // Third Reality 3RMS26Z (code 0x1407)
     {0xFF65, "SlackyDiyCustomCluster"},            // Slacky-DIY router tx power (code 0x6565)
     {0xFF66, "liXeePrivate"},
+    {0xFC31, "manuSpecificInovelli"},              // Inovelli (code 0x122F)
+    {0xFC32, "manuSpecificInovelliMMWave"},
 };
 
 // True when converter cluster `name` stands for cluster `cluster_id`: the id's

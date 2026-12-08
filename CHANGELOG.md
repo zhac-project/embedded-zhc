@@ -9,6 +9,13 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Inovelli VZM30-SN / VZM31-SN / VZM32-SN / VZM35-SN: all z2m parameters** (W6-T6b). Every manuSpecificInovelli
+  (and VZM32's mmWave) setting z2m exposes is now readable and writable with z2m's names and value words (about 75–100
+  per device: LED bar colours / intensities per LED, double-tap actions, switch type, fan-control mode, local / remote
+  protection, internal temperature, overheat, …), read at configure. VZM30 adds temperature / humidity, VZM32
+  occupancy. The 17 parameters ZHAC had before now decode too; `invertSwitch`, `outputMode`, `smartBulbMode`,
+  `stateAfterPowerRestored` etc. take z2m's words / ranges instead of true / false: rules need the new values.
+  Not yet: LED effect commands, mmWave areas, the VZM35 fan modes, VZM36.
 - **Heiman sensors, remotes and HS15A-M as z2m** (W6-T6b). Smoke sensors HS1SA-E / HS3SA / HS2SA-EF-3.0 add `test`;
   HS2WL adds `temperature`; remotes HS1RC-N / HM1RC-2-E / HS1RC-EM publish `action` (emergency / disarm / arm…)
   instead of a fake `state`; HS15A-M gets the `warning` siren command; HS1MIS-3.0 adds `ambient_light`; HS1HT /

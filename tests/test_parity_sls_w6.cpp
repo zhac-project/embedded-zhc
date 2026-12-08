@@ -3649,6 +3649,24 @@ void w6_t6b_heiman() {
     }
 }
 
+// W6-T6b Inovelli VZM30 / VZM31 / VZM32 / VZM35: every manuSpecificInovelli (+ MMWave) parameter z2m exposes, rows
+// from z2m's run (decode per attribute, write frame per value with code 0x122F), configure reads in z2m's chunks.
+void w6_t6b_inovelli() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6b_inovelli_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6b_inovelli_models.inc"
+    };
+    check_t5_models(models, "w6_t6b inovelli");
+    check_t5_rows(rows, "w6_t6b inovelli");
+    // herdsman refuses a UINT8 parameter above 255; z2m's frames stop at the type.
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = named("VZM31-SN");
+    check(d && !encode(*d, "dimmingSpeedUpRemote", num(256), ctx).r.ok && encode(*d, "dimmingSpeedUpRemote", num(255), ctx).r.ok,
+          "w6_t6b inovelli: VZM31-SN UINT8 parameter 256 refused, 255 sent");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3704,6 +3722,7 @@ int main() {
     w6_t6a2_hive();
     w6_t6b_sonoff();
     w6_t6b_heiman();
+    w6_t6b_inovelli();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
