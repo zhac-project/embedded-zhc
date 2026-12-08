@@ -667,6 +667,18 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0004_switch_module_2.cpp
     definitions/tuya/TS0013_switch_module.cpp
     definitions/tuya/TW_03.cpp
+    definitions/tuya/TS0001_power.cpp
+    definitions/tuya/TS0001_switch_module.cpp
+    definitions/tuya/TS0001_switch_1_gang.cpp
+    definitions/tuya/TS0001_switch_module_1.cpp
+    definitions/tuya/TS0001_switch_module_2.cpp
+    definitions/tuya/TS0001_1_gang_switch.cpp
+    definitions/tuya/FZB_1.cpp
+    definitions/tuya/TS0011_switch_module.cpp
+    definitions/tuya/TS0012_switch_module.cpp
+    definitions/tuya/TZ3000_pgq7ormg.cpp
+    definitions/tuya/CMA30651.cpp
+    definitions/tuya/TS0207_repeater.cpp
     definitions/tuya/TS0601_TZE284_gnpflcoq.cpp
     definitions/tuya/TZE284_aaeasoll.cpp
     definitions/tuya/ZG_210Z.cpp
