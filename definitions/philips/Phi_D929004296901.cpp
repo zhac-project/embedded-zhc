@@ -4,6 +4,7 @@
 // New upstream in z2m v26.100.0.
 // z2m-source: philips.ts #929004296901.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 #include "definitions/philips/_shared.hpp"
 
 namespace zhc::devices::philips {
@@ -24,15 +25,25 @@ constexpr ::zhc::EndpointLabel kEndpoints_D929004296901[] = {
 constexpr Expose kExposes_D929004296901[] = {
     {"state_l1",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness_l1", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"effect_l1", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kHueEffectsWhite,
+     sizeof(kHueEffectsWhite) / sizeof(kHueEffectsWhite[0])},
+    {"effect_speed_l1", ExposeType::Numeric, Access::StateSet, nullptr, kExposeEffectSpeed.description, nullptr, 0,
+     ExposeCategory::State, 0, 1, 0},
+    {"effect_color_l1", ExposeType::String, Access::Set, nullptr, kExposeEffectColor.description, nullptr, 0},
 };
 
 const FzConverter* const kFz_D929004296901[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D929004296901[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 
 constexpr BindingSpec kBindings_D929004296901[] = {

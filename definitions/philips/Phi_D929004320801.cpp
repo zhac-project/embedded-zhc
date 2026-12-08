@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Philips 929004320801 Hue Play floor lamp large (z2m v26.115.1 window).
 // Same surface as 929004321001: philips.m.light({colorTemp: [153, 500],
-// color, gradient}) + m.identify(); the gradient segments are not ported here
-// either.
+// color, gradient}) + m.identify(); Hue effects and the gradient keys
+// (hue_effects.hpp, W4).
 // z2m-source: philips.ts #929004320801
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -14,12 +15,22 @@ const FzConverter* const kFz_D929004320801[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D929004320801[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
+    &kTzGradientScene,
+    &kTzGradient,
+    &kTzGradientStyle,
+    &kTzGradientScale,
+    &kTzGradientOffset,
 };
 constexpr const char* kModels_D929004320801[] = { "929004320801" };
 
@@ -31,6 +42,14 @@ constexpr Expose kExposes_D929004320801[] = {
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    kExposeGradientScene,
+    kExposeGradient,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
+    kExposeGradientStyle,
+    kExposeGradientScale,
+    kExposeGradientOffset,
 };
 
 constexpr BindingSpec kBindings_D929004320801[] = {

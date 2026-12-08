@@ -4,6 +4,7 @@
 // philips.m.light({colorTemp: [50, 1000], color: xy + hs, enhancedHue}) + m.identify().
 // z2m-source: philips.ts #929003853601
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -12,12 +13,17 @@ const FzConverter* const kFz_D929003853601[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D929003853601[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 constexpr const char* kModels_D929003853601[] = { "LCA022" };
 
@@ -29,6 +35,9 @@ constexpr Expose kExposes_D929003853601[] = {
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 
 constexpr BindingSpec kBindings_D929003853601[] = {

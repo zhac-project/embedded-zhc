@@ -13,10 +13,12 @@
 // color_temp_startup, the colour (color_<label> flattened as ZHAC does: color_x / color_y / hue /
 // saturation) and power_on_behavior. m.light configures no reporting; the port's light binds
 // (genOnOff / genLevelCtrl / lightingColorCtrl, as every ZHAC Hue light) move to 11 and 12.
-// DEFERRED: effect / effect_speed / effect_color per light — Hue's own effects
-// (manuSpecificPhilips2), a Hue-wide class (W4); identify_<label> — round-level class.
+// Per light also z2m's Hue effects (W4, hue_effects.hpp): effect_<label> (colour list), effect_speed_<label>,
+// effect_color_<label> over manuSpecificPhilips2 on that light's endpoint. DEFERRED: identify_<label> —
+// round-level class.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -29,6 +31,7 @@ const FzConverter* const kFz_D046677585235[] = {
     &::zhc::generic::kFzColorTempStartup,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D046677585235[] = {
     &::zhc::generic::kTzOnOff,
@@ -37,6 +40,10 @@ const TzConverter* const kTz_D046677585235[] = {
     &::zhc::generic::kTzColorTempStartup,
     &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 #define LIGHT(l) \
@@ -52,7 +59,12 @@ constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / t
     {"hue_" l, ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
     {"saturation_" l, ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
     {"power_on_behavior_" l, ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob, \
-     sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config}
+     sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config}, \
+    {"effect_" l, ExposeType::Enum, Access::StateSet, nullptr, nullptr, kHueEffectsColor, \
+     sizeof(kHueEffectsColor) / sizeof(kHueEffectsColor[0])}, \
+    {"effect_speed_" l, ExposeType::Numeric, Access::StateSet, nullptr, kExposeEffectSpeed.description, nullptr, 0, \
+     ExposeCategory::State, 0, 1, 0}, \
+    {"effect_color_" l, ExposeType::String, Access::Set, nullptr, kExposeEffectColor.description, nullptr, 0}
 constexpr Expose kExposes_D046677585235[] = { LIGHT("top"), LIGHT("bottom") };
 #undef LIGHT
 constexpr BindingSpec kBindings_D046677585235[] = {

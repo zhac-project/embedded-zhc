@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Philips 929004440102 Hue wall light module for Nanoleaf Shapes (z2m v26.133.0 window).
 // z2m: philips.m.light({colorTemp: {range: [50, 1000]}, color: {modes: ["xy", "hs"], enhancedHue: true}, gradient: true}) + m.identify().
-// Same surface as 929004320801 with this colour-temperature range; the gradient
-// segments and identify are not ported, as there.
+// Same surface as 929004320801 with this colour-temperature range (Hue effects
+// and gradient keys); identify is not ported, as there.
 // enhancedHue is not ported: hue writes use moveToHueAndSaturation (kTzColor).
 // z2m-source: philips.ts #929004440102
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -15,12 +16,22 @@ const FzConverter* const kFz_D929004440102[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D929004440102[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
+    &kTzGradientScene,
+    &kTzGradient,
+    &kTzGradientStyle,
+    &kTzGradientScale,
+    &kTzGradientOffset,
 };
 constexpr const char* kModels_D929004440102[] = { "NGC001" };
 
@@ -32,6 +43,14 @@ constexpr Expose kExposes_D929004440102[] = {
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    kExposeGradientScene,
+    kExposeGradient,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
+    kExposeGradientStyle,
+    kExposeGradientScale,
+    kExposeGradientOffset,
 };
 
 constexpr BindingSpec kBindings_D929004440102[] = {

@@ -3,9 +3,13 @@
 //
 // Shared bundles for Philips Hue ports.  The four light tiers cover
 // ~98 % of Hue device coverage; sensors and the dimmer switch use the
-// bespoke arrays below.
+// bespoke arrays below.  Every light tier is philips.m.light with Hue
+// effects (effect / effect_speed / effect_color over manuSpecificPhilips2,
+// hue_effects.hpp); the gradient tier adds the gradient keys.
+// z2m-source: lib/philips.ts light()
 #include "definitions/philips/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 
@@ -14,6 +18,7 @@ const ::zhc::FzConverter* const kFzPhilipsLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzPhilips2State,
 };
 static_assert(kFzPhilipsLightCount == std::size(kFzPhilipsLight));
 
@@ -21,6 +26,10 @@ const ::zhc::TzConverter* const kTzPhilipsLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 static_assert(kTzPhilipsLightCount == std::size(kTzPhilipsLight));
 
@@ -28,6 +37,9 @@ const ::zhc::Expose kExposesPhilipsLight[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     ::zhc::generic::kExposePowerOnBehavior,
+    kExposeHueEffectWhite,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 static_assert(kExposesPhilipsLightCount == std::size(kExposesPhilipsLight));
 
@@ -43,6 +55,7 @@ const ::zhc::FzConverter* const kFzPhilipsCTLight[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzColorTempStartup,
+    &kFzPhilips2State,
 };
 static_assert(kFzPhilipsCTLightCount == std::size(kFzPhilipsCTLight));
 
@@ -52,6 +65,10 @@ const ::zhc::TzConverter* const kTzPhilipsCTLight[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 static_assert(kTzPhilipsCTLightCount == std::size(kTzPhilipsCTLight));
 
@@ -61,6 +78,9 @@ const ::zhc::Expose kExposesPhilipsCTLight[] = {
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
     ::zhc::generic::kExposeColorTempStartup,
     ::zhc::generic::kExposePowerOnBehavior,
+    kExposeHueEffectWhite,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 static_assert(kExposesPhilipsCTLightCount == std::size(kExposesPhilipsCTLight));
 
@@ -69,12 +89,45 @@ const ::zhc::BindingSpec kBindingsPhilipsCTLight[] = {
 };
 static_assert(kBindingsPhilipsCTLightCount == std::size(kBindingsPhilipsCTLight));
 
+// ── White-ambiance light without Hue effects ────────────────────────
+// philips.m.light({colorTemp, hueEffect: false}) / m.light({colorTemp}): z2m's e.effect() (the identify
+// effects, genIdentify triggerEffect) instead of the Hue ones.
+const ::zhc::FzConverter* const kFzPhilipsCTLightPlain[] = {
+    &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
+};
+static_assert(kFzPhilipsCTLightPlainCount == std::size(kFzPhilipsCTLightPlain));
+
+const ::zhc::TzConverter* const kTzPhilipsCTLightPlain[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzEffect,
+};
+static_assert(kTzPhilipsCTLightPlainCount == std::size(kTzPhilipsCTLightPlain));
+
+const ::zhc::Expose kExposesPhilipsCTLightPlain[] = {
+    { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
+    kExposeIdentifyEffect,
+};
+static_assert(kExposesPhilipsCTLightPlainCount == std::size(kExposesPhilipsCTLightPlain));
+
 // ── Colour-only light  (legacy LLC0xx — Hue Living Colors) ──────────
 const ::zhc::FzConverter* const kFzPhilipsColorLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzPhilips2State,
 };
 static_assert(kFzPhilipsColorLightCount == std::size(kFzPhilipsColorLight));
 
@@ -83,6 +136,10 @@ const ::zhc::TzConverter* const kTzPhilipsColorLight[] = {
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 static_assert(kTzPhilipsColorLightCount == std::size(kTzPhilipsColorLight));
 
@@ -94,6 +151,9 @@ const ::zhc::Expose kExposesPhilipsColorLight[] = {
     { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     ::zhc::generic::kExposePowerOnBehavior,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 static_assert(kExposesPhilipsColorLightCount == std::size(kExposesPhilipsColorLight));
 
@@ -105,6 +165,7 @@ const ::zhc::FzConverter* const kFzPhilipsColorCTLight[] = {
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzColorTempStartup,
+    &kFzPhilips2State,
 };
 static_assert(kFzPhilipsColorCTLightCount == std::size(kFzPhilipsColorCTLight));
 
@@ -115,6 +176,10 @@ const ::zhc::TzConverter* const kTzPhilipsColorCTLight[] = {
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 static_assert(kTzPhilipsColorCTLightCount == std::size(kTzPhilipsColorCTLight));
 
@@ -128,8 +193,53 @@ const ::zhc::Expose kExposesPhilipsColorCTLight[] = {
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     ::zhc::generic::kExposeColorTempStartup,
     ::zhc::generic::kExposePowerOnBehavior,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 static_assert(kExposesPhilipsColorCTLightCount == std::size(kExposesPhilipsColorCTLight));
+
+// ── Gradient colour + CT  (philips.m.light({colorTemp, color, gradient: true})) ─
+// The ColorCT tier plus gradient_scene / gradient / gradient_style / gradient_scale / gradient_offset.
+const ::zhc::TzConverter* const kTzPhilipsGradientLight[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
+    &kTzGradientScene,
+    &kTzGradient,
+    &kTzGradientStyle,
+    &kTzGradientScale,
+    &kTzGradientOffset,
+};
+static_assert(kTzPhilipsGradientLightCount == std::size(kTzPhilipsGradientLight));
+
+const ::zhc::Expose kExposesPhilipsGradientLight[] = {
+    { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
+    { "color_x",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
+    kExposeGradientScene,
+    kExposeGradient,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
+    kExposeGradientStyle,
+    kExposeGradientScale,
+    kExposeGradientOffset,
+};
+static_assert(kExposesPhilipsGradientLightCount == std::size(kExposesPhilipsGradientLight));
 
 // ── Hue motion sensor (SML00x) ──────────────────────────────────────
 // z2m wires `fz.battery, fz.occupancy, fz.temperature` plus `m.illuminance()`.

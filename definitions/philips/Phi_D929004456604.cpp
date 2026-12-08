@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Philips 929004456604 Hue Festavia curtain lights (1.35 x 2 m, 250 LEDs) (z2m v26.133.0 window).
 // z2m: philips.m.light({colorTemp: {range: [153, 500]}, color: true, gradient: true}) + m.identify().
-// Same surface as 929004320801 with this colour-temperature range; the gradient
-// segments and identify are not ported, as there.
+// Same surface as 929004320801 with this colour-temperature range (Hue effects
+// and gradient keys); identify is not ported, as there.
 // z2m-source: philips.ts #929004456604
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -14,12 +15,22 @@ const FzConverter* const kFz_D929004456604[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D929004456604[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
+    &kTzGradientScene,
+    &kTzGradient,
+    &kTzGradientStyle,
+    &kTzGradientScale,
+    &kTzGradientOffset,
 };
 constexpr const char* kModels_D929004456604[] = { "LCX049" };
 
@@ -31,6 +42,14 @@ constexpr Expose kExposes_D929004456604[] = {
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    kExposeGradientScene,
+    kExposeGradient,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
+    kExposeGradientStyle,
+    kExposeGradientScale,
+    kExposeGradientOffset,
 };
 
 constexpr BindingSpec kBindings_D929004456604[] = {

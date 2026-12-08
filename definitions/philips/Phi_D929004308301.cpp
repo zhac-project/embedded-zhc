@@ -4,12 +4,25 @@
 // Philips 929004308301 — Hue Turaco outdoor wall light
 // z2m-source: philips.ts #929004308301
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/philips/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
 
 constexpr const char* kModels_D929004308301[] = { "929004308301" };
+
+// W4: the PhilipsLight bundle's rows, with z2m's colour effect list (philips.m.light({colorTemp, color})); the
+// rest of its colour surface is W3-T2's.
+constexpr Expose kExposes_D929004308301[] = {
+    { "state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
+};
 
 }  // namespace
 
@@ -22,8 +35,8 @@ extern const PreparedDefinition kDef_D929004308301{
     .model                   = "929004308301",
     .vendor                  = "Philips",
     .meta                    = nullptr,
-    .exposes                 = kExposesPhilipsLight,
-    .exposes_count           = kExposesPhilipsLightCount,
+    .exposes                 = kExposes_D929004308301,
+    .exposes_count           = sizeof(kExposes_D929004308301) / sizeof(kExposes_D929004308301[0]),
     .white_labels            = nullptr,
     .white_labels_count      = 0,
     .from_zigbee             = kFzPhilipsLight,

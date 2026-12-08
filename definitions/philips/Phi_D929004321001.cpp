@@ -4,6 +4,7 @@
 // z2m-source: philips.ts #929004321001 (added v26.89.0)
 // Upstream colorTemp range [153, 454] mireds.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -12,12 +13,22 @@ const FzConverter* const kFz_D929004321001[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D929004321001[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
+    &kTzGradientScene,
+    &kTzGradient,
+    &kTzGradientStyle,
+    &kTzGradientScale,
+    &kTzGradientOffset,
 };
 // z2m v26.99.0 parity: upstream added "929004321101" to this entry's
 // zigbeeModel list — a second reported model id for the same Hue Play
@@ -34,6 +45,14 @@ constexpr Expose kExposes_D929004321001[] = {
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    kExposeGradientScene,
+    kExposeGradient,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
+    kExposeGradientStyle,
+    kExposeGradientScale,
+    kExposeGradientOffset,
 };
 
 constexpr BindingSpec kBindings_D929004321001[] = {

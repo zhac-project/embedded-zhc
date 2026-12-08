@@ -7,10 +7,12 @@
 //                (zm 929003736801_01 / _02), CT 153-500;
 //   9290038538A  Hue white and color ambiance A19 1100lm E26 (zm LCA024), CT 50-1000.
 // m.light's power_on_behavior (genOnOff 0x4003); no binds or reports
-// (configureReporting false). Not ported: the Signe gradient segments, Hue
-// effects, enhancedHue (hue via moveToHueAndSaturation), identify, OTA.
+// (configureReporting false). Hue effects on all three and the Signe's gradient
+// keys (W4, hue_effects.hpp). Not ported: enhancedHue (hue via
+// moveToHueAndSaturation), identify, OTA.
 // z2m-source: philips.ts #929003693901, #929003736801, #9290038538A
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 #include <iterator>
 
@@ -22,6 +24,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
@@ -29,6 +32,27 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
+};
+// The Signe (gradient: true): the same and the gradient writers.
+const TzConverter* const kTzGradient153[] = {
+    &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
+    &kTzGradientScene,
+    &kTzGradient,
+    &kTzGradientStyle,
+    &kTzGradientScale,
+    &kTzGradientOffset,
 };
 constexpr const char* kPobOpts[] = { "off", "on", "toggle", "previous" };
 
@@ -42,6 +66,28 @@ constexpr Expose kExp153[] = {
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPobOpts, std::size(kPobOpts),
      ExposeCategory::Config},
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
+};
+constexpr Expose kExpGradient153[] = {
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 153, 500, 1},
+    {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPobOpts, std::size(kPobOpts),
+     ExposeCategory::Config},
+    kExposeGradientScene,
+    kExposeGradient,
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
+    kExposeGradientStyle,
+    kExposeGradientScale,
+    kExposeGradientOffset,
 };
 constexpr Expose kExp50[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -53,6 +99,9 @@ constexpr Expose kExp50[] = {
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPobOpts, std::size(kPobOpts),
      ExposeCategory::Config},
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 
 constexpr const char* kModels_D929003693901[] = { "929003693901" };
@@ -65,10 +114,10 @@ extern const PreparedDefinition kDef_D929003693901{
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="929003693901", .vendor="Philips",
-    .meta=nullptr, .exposes=kExp153, .exposes_count=sizeof(kExp153)/sizeof(kExp153[0]),
+    .meta=nullptr, .exposes=kExpGradient153, .exposes_count=sizeof(kExpGradient153)/sizeof(kExpGradient153[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
-    .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
+    .to_zigbee=kTzGradient153, .to_zigbee_count=sizeof(kTzGradient153)/sizeof(kTzGradient153[0]),
     .configure=nullptr, .on_event=nullptr,
 };
 

@@ -4,8 +4,8 @@
 // from four generated copies. z2m v26.115.1 folded 9290036744 (LCX015),
 // 9290036745 (LCX016) and 929003674601 (LCX017) into this definition and
 // lists the newer LXC015 / LXC016 / LXC017 model ids as their white labels.
-// Same surface as before: the shared Philips colour + CT light bundle (the
-// gradient segments are not ported).
+// The shared Philips gradient light bundle (colour + CT, Hue effects and the
+// gradient keys, W4).
 // z2m-source: philips.ts #929003535301.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/_shared.hpp"
@@ -33,14 +33,14 @@ extern const PreparedDefinition kDef_D929003535301_festavia{
     .model                   = "929003535301",
     .vendor                  = "Philips",
     .meta                    = nullptr,
-    .exposes                 = kExposesPhilipsColorCTLight,
-    .exposes_count           = kExposesPhilipsColorCTLightCount,
+    .exposes                 = kExposesPhilipsGradientLight,
+    .exposes_count           = kExposesPhilipsGradientLightCount,
     .white_labels            = kWL,
     .white_labels_count      = sizeof(kWL)/sizeof(kWL[0]),
     .from_zigbee             = kFzPhilipsColorCTLight,
     .from_zigbee_count       = kFzPhilipsColorCTLightCount,
-    .to_zigbee               = kTzPhilipsColorCTLight,
-    .to_zigbee_count         = kTzPhilipsColorCTLightCount,
+    .to_zigbee               = kTzPhilipsGradientLight,
+    .to_zigbee_count         = kTzPhilipsGradientLightCount,
     .configure               = nullptr,
     .on_event                = nullptr,
     .bindings                = kBindingsPhilipsCTLight,

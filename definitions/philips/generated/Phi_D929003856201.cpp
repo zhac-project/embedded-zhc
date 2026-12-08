@@ -4,6 +4,7 @@
 // Hue White Ambiance — dimmable white light
 // z2m-source: philips.ts #929003856201.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/philips/_shared.hpp"
 
@@ -18,18 +19,26 @@ const ::zhc::Expose kExposes_D929003856201[] = {
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
     ::zhc::generic::kExposePowerOnBehavior,
+    kExposeHueEffectWhite,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 const ::zhc::FzConverter* const kFz_D929003856201[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzPhilips2State,
 };
 const ::zhc::TzConverter* const kTz_D929003856201[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 }  // namespace
 

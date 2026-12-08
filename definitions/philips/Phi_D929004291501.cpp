@@ -7,6 +7,7 @@
 // order code the definition is named after.
 // Upstream colorTemp range [50, 1000] mireds.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -15,12 +16,17 @@ const FzConverter* const kFz_D929004291501[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D929004291501[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 constexpr const char* kModels_D929004291501[] = { "LCD018" };
 
@@ -32,6 +38,9 @@ constexpr Expose kExposes_D929004291501[] = {
     {"color_y",    ExposeType::Numeric, Access::StateSet, nullptr, "Colour y",           nullptr, 0},
     {"hue",        ExposeType::Numeric, Access::StateSet, nullptr, "Hue",                nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, "Saturation",         nullptr, 0},
+    kExposeHueEffectColor,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 
 constexpr BindingSpec kBindings_D929004291501[] = { {1, 0x0006}, {1, 0x0008}, {1, 0x0300} };

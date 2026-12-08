@@ -4,6 +4,7 @@
 // z2m-source: philips.ts #929003812301 (added v26.91.0)
 // Upstream colorTemp range [153, 454] mireds.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/philips/hue_effects.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -11,11 +12,16 @@ const FzConverter* const kFz_D929003812301[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &kFzPhilips2State,
 };
 const TzConverter* const kTz_D929003812301[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &kTzHueEffect,
+    &::zhc::generic::kTzEffect,
+    &kTzEffectSpeed,
+    &kTzEffectColor,
 };
 constexpr const char* kModels_D929003812301[] = { "929003812301" };
 
@@ -23,6 +29,9 @@ constexpr Expose kExposes_D929003812301[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    kExposeHueEffectWhite,
+    kExposeEffectSpeed,
+    kExposeEffectColor,
 };
 
 constexpr BindingSpec kBindings_D929003812301[] = {
