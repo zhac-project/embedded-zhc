@@ -3746,6 +3746,36 @@ void w6_t6b_sber() {
     check_t5_rows(rows, "w6_t6b sber");
 }
 
+// W6-T6b Schneider 41ECSFWMZ-VW fan controller: fz.fan (fan_mode + fan_state), tzLocal.fan_mode ("on" -> low),
+// indicator mode / orientation on 0xFC04 (code 0x105E), configure on endpoint 7.
+void w6_t6b_schneider_fan() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = named("41ECSFWMZ-VW");
+    if (!d) { check(false, "w6_t6b schneider fan: 41ECSFWMZ-VW resolves"); return; }
+    const auto med = dispatch_zcl(*d, 0x0202, 7, report(0x0000, 0x30, {0x02}), ctx);
+    const auto off = dispatch_zcl(*d, 0x0202, 7, report(0x0000, 0x30, {0x00}), ctx);
+    const auto led = dispatch_zcl(*d, 0xFC04, 7, {0x1C, 0x5E, 0x10, 0x01, 0x0A, 0x60, 0x00, 0x20, 0x03, 0x02, 0x00, 0x20, 0x05}, ctx);
+    check(exposes_all(d, {{"fan_state", Access::StateSet}, {"fan_mode", Access::StateSet},
+                          {"indicator_mode", Access::StateSet}, {"indicator_orientation", Access::StateSet}}, "41ECSFWMZ-VW"),
+          "w6_t6b schneider fan: exposes as z2m");
+    check(r_str(med, "fan_mode", "medium") && r_bool6(med, "fan_state", true) &&
+          r_str(off, "fan_mode", "off") && r_bool6(off, "fan_state", false), "w6_t6b schneider fan: fz.fan");
+    check(r_str(led, "indicator_orientation", "vertical_top") && r_str(led, "indicator_mode", "on_with_timeout"),
+          "w6_t6b schneider fan: indicator decode (code 0x105E)");
+    check(encode(*d, "fan_mode", str("on"), ctx).bytes == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x00, 0x00, 0x30, 0x01} &&
+          encode(*d, "fan_mode", str("high"), ctx).bytes == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x00, 0x00, 0x30, 0x03} &&
+          encode(*d, "fan_state", str("OFF"), ctx).bytes == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x00, 0x00, 0x30, 0x00} &&
+          encode(*d, "fan_state", str("ON"), ctx).bytes == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x00, 0x00, 0x30, 0x01},
+          "w6_t6b schneider fan: tzLocal.fan_mode frames");
+    check(encode(*d, "indicator_mode", str("on_with_timeout"), ctx).bytes ==
+              std::vector<std::uint8_t>{0x14, 0x5E, 0x10, 0x00, 0x02, 0x02, 0x00, 0x20, 0x05} &&
+          encode(*d, "indicator_orientation", str("horizontal_left"), ctx).bytes ==
+              std::vector<std::uint8_t>{0x14, 0x5E, 0x10, 0x00, 0x02, 0x60, 0x00, 0x20, 0x02},
+          "w6_t6b schneider fan: indicator writes");
+    check(binds(*d, 0x0202) && reports_attr(*d, 0x0202, 0x0000, 0, 3600) && reads(*d, 0xFC04, 0x0002) &&
+          reads(*d, 0xFC04, 0x0060) && d->default_endpoint == 7, "w6_t6b schneider fan: configure on endpoint 7");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3807,6 +3837,7 @@ int main() {
     w6_t6b_third_reality();
     w6_t6b_gewiss();
     w6_t6b_sber();
+    w6_t6b_schneider_fan();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

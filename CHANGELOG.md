@@ -9,6 +9,9 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Schneider 41ECSFWMZ-VW fan controller as z2m** (W6-T6b): `fan_mode` is z2m's enum (off / low / medium / high / on,
+  "on" runs at low) instead of a binary, `fan_state` ON / OFF, plus `indicator_mode` / `indicator_orientation`; set-up on
+  endpoint 7 as z2m. Rules need the new names.
 - **Sber (SberDevices) switches, plug and thermostat as z2m** (W6-T6b). SBDV-00196 / 00197 / 00199 / 00200 / 00202 /
   00205 expose and decode z2m's manuSpecificSDevices settings (LED indicator on / off colour HSB, double click, relay
   modes, power profile, protections and thresholds, telemetry counters, thermostat attributes …) with z2m's names; the

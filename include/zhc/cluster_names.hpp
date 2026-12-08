@@ -273,6 +273,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC03, "manuSpecificYokisEntryConfigurator"},
     {0xFC04, "manuSpecificYokisSubSystem"},
     {0xFC04, "visaConfiguration"},                 // Schneider Wiser
+    {0xFC04, "manuSpecificSchneiderFanSwitchConfiguration"},   // Schneider fan controller / sockets (0x105E)
     {0xFC06, "manuSpecificYokisLightControl"},
     {0xFC07, "manuSpecificYokisDimmer"},
     {0xFC09, "manuSpecificYokisChannel"},
