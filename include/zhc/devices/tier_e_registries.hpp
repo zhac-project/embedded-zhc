@@ -331,6 +331,8 @@
 #include "zhc/devices/manhot_registry.hpp"
 #include "zhc/devices/intelbras_registry.hpp"
 #include "zhc/devices/gluon_registry.hpp"
+#include "zhc/devices/streda_registry.hpp"
+#include "zhc/devices/stuckatprototype_registry.hpp"
 #include "zhc/devices/woox_registry.hpp"
 #include "zhc/devices/wyze_registry.hpp"
 #include "zhc/devices/xal_registry.hpp"

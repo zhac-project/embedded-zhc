@@ -47,6 +47,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/dp_extra.cpp
     definitions/tuya/registry.cpp
     definitions/tuya/TS0224.cpp
+    definitions/tuya/TS0222_sensors.cpp
     definitions/tuya/MS032Z.cpp
     definitions/tuya/ZG_227ZP.cpp
     definitions/tuya/MG_AU03GPOZLP.cpp

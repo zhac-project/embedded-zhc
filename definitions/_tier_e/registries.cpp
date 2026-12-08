@@ -718,6 +718,10 @@ const VendorEntry kTierERegistries[] = {
       ::zhc::devices::intelbras::kIntelbrasRegistryCount },
     { ::zhc::devices::manhot::kManhotRegistry,
       ::zhc::devices::manhot::kManhotRegistryCount },
+    { ::zhc::devices::streda::kStredaRegistry,
+      ::zhc::devices::streda::kStredaRegistryCount },
+    { ::zhc::devices::stuckatprototype::kStuckatprototypeRegistry,
+      ::zhc::devices::stuckatprototype::kStuckatprototypeRegistryCount },
 };
 const std::size_t kTierERegistriesCount = sizeof(kTierERegistries) / sizeof(kTierERegistries[0]);
 

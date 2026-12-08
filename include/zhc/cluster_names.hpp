@@ -243,6 +243,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xE002, "manuSpecificTuya2"},
     {0xE003, "repenicPrivateE003"},
     {0xFC00, "manuSpecificNikoConfig"},
+    {0xFC01, "aircubeAirQuality"},                 // StuckAtPrototype AirCube (no manufacturer code)
     {0xFC00, "manuSpecificSalusIt600"},            // Salus iT600 (Computime code 0x1078)
     {0xFC02, "manuSpecificYokisInput"},
     {0xFC03, "manuSpecificYokisEntryConfigurator"},
@@ -252,9 +253,11 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC07, "manuSpecificYokisDimmer"},
     {0xFC09, "manuSpecificYokisChannel"},
     {0xFC10, "h2ActionEvent"},                     // Coselig
+    {0xFCC1, "accelerometerMeasurement"},          // AduroSmart 81910 (code 4653)
     {0xFCCF, "manuSpecificSDevices"},              // Sber
     {0xFF00, "manuSpecificOrvibo2"},
     {0xFF01, "manuSpecificSinope"},
+    {0xFF01, "3rMotionV2SpecialCluster"},          // Third Reality 3RMS26Z (code 0x1407)
     {0xFF65, "SlackyDiyCustomCluster"},            // Slacky-DIY router tx power (code 0x6565)
     {0xFF66, "liXeePrivate"},
 };

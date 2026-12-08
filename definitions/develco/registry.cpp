@@ -36,6 +36,7 @@ extern const PreparedDefinition kDef_WISZB_137;
 extern const PreparedDefinition kDef_WISZB_138;
 extern const PreparedDefinition kDef_ZHEMI101;
 extern const PreparedDefinition kDef_ZHOT201;
+extern const PreparedDefinition kDef_Co019;
 
 const PreparedDefinition* const kDevelcoRegistry[] = {
     &kDef_HESZB_120,
@@ -68,6 +69,7 @@ const PreparedDefinition* const kDevelcoRegistry[] = {
     &kDef_WISZB_138,
     &kDef_ZHEMI101,
     &kDef_ZHOT201,
+    &kDef_Co019,
 };
 const std::size_t kDevelcoRegistryCount = sizeof(kDevelcoRegistry) / sizeof(kDevelcoRegistry[0]);
 

@@ -26,6 +26,14 @@ extern const PreparedDefinition kDef_D81898;
 extern const PreparedDefinition kDef_D81949;
 extern const PreparedDefinition kDef_D81998;
 extern const PreparedDefinition kDef_E1XCTW3001;
+extern const PreparedDefinition kDef_AD_DL4CT3001;
+extern const PreparedDefinition kDef_AD_DL6CT3001;
+extern const PreparedDefinition kDef_AD_FLMCT3001;
+extern const PreparedDefinition kDef_AD_DL4RGBW3001;
+extern const PreparedDefinition kDef_AD_DL6RGBW3001;
+extern const PreparedDefinition kDef_Extended_Color_WS_Strip_V1_0;
+extern const PreparedDefinition kDef_AD_GU10RGB3001;
+extern const PreparedDefinition kDef_D81910;
 
 const PreparedDefinition* const kAdurosmartRegistry[] = {
     &kDef_AD_CTW123001,
@@ -48,6 +56,14 @@ const PreparedDefinition* const kAdurosmartRegistry[] = {
     &kDef_D81949,
     &kDef_D81998,
     &kDef_E1XCTW3001,
+    &kDef_AD_DL4CT3001,
+    &kDef_AD_DL6CT3001,
+    &kDef_AD_FLMCT3001,
+    &kDef_AD_DL4RGBW3001,
+    &kDef_AD_DL6RGBW3001,
+    &kDef_Extended_Color_WS_Strip_V1_0,
+    &kDef_AD_GU10RGB3001,
+    &kDef_D81910,
 };
 const std::size_t kAdurosmartRegistryCount = sizeof(kAdurosmartRegistry) / sizeof(kAdurosmartRegistry[0]);
 

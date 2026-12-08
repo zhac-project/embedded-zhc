@@ -1221,6 +1221,257 @@ void w5_t1_batch_g() {
     check(ch.bindings_count == 4 && ch.reports_count == 14, "Charge configure");
 }
 
+// ── W5-T2: 55 more z2m definitions ZHAC did not recognise ───────────
+//
+// Same conventions as W5-T1 (identify left out; colour composites flattened to color_x / color_y / hue /
+// saturation, level_config to its features).
+std::uint32_t fbits(float f) { std::uint32_t u; std::memcpy(&u, &f, 4); return u; }
+// One read step (cluster, attribute ids in order, manufacturer code) among a definition's config steps.
+bool has_read(const PreparedDefinition& d, std::uint16_t cluster, std::initializer_list<std::uint16_t> attrs,
+              std::uint16_t manu = 0) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op != ConfigStepOp::Read || s.cluster_id != cluster || s.manu_code != manu ||
+            s.payload_len != attrs.size() * 2) continue;
+        bool same = true; std::size_t k = 0;
+        for (std::uint16_t a : attrs) { same &= s.payload[k] == (a & 0xFF) && s.payload[k + 1] == (a >> 8); k += 2; }
+        if (same) return true;
+    }
+    std::printf("  %s: no read 0x%04X\n", d.model, cluster);
+    return false;
+}
+// A cluster-specific command frame with a manufacturer code [fc manu lo hi tsn cmd payload…] (server to client).
+std::vector<std::uint8_t> manu_cmd(std::uint16_t manu, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload) {
+    std::vector<std::uint8_t> v{0x1D, std::uint8_t(manu & 0xFF), std::uint8_t(manu >> 8), 0x0B, cmd};
+    v.insert(v.end(), payload); return v;
+}
+
+#define LIGHT_HS(l) {"state_" l, SS}, {"brightness_" l, SS}, {"hue_" l, SS}, {"saturation_" l, SS}, \
+    {"effect_" l, W}, {"power_on_behavior_" l, SS}
+#define ADU_CT {"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_temp_startup", SS}, {"effect", W}
+#define ADU_COLOR ADU_CT, {"color_x", SS}, {"color_y", SS}, {"hue", SS}, {"saturation", SS}
+#define STREDA_BUTTON {"battery", S}, {"voltage", S}, {"battery_low", S}, {"action", S}
+const Row kRowsT2A[] = {
+    {"BN0-S-03/PW", "TKHTechnology", "BN0-S-03/PW", {STREDA_BUTTON}},
+    {"BN0-T-03/PW", "TKHTechnology", "BN0-T-03/PW", {STREDA_BUTTON}},
+    {"BN1-1-03/PW", "TKHTechnology", "BN1-1-03/PW", {LIGHT_HS("led")}},
+    {"BN3-110-03/PW", "TKHTechnology", "BN3-110-03/PW", {LIGHT_HS("led")}},
+    {"DF3-11R-03/PW", "TKHTechnology", "DF3-11R-03/PW", {LIGHT_HS("led"), LIGHT_HS("led_2")}},
+    {"BN1-C-03/PW", "TKHTechnology", "BN1-C-03/PW", {{"state_outlet", SS}, LIGHT_HS("led"), LIGHT_HS("led_2")}},
+    {"HN1-CW-4-03/PW", "TKHTechnology", "BN1-C-03/PW", {{"state_outlet", SS}, LIGHT_HS("led"), LIGHT_HS("led_2")}},
+    {"SN2-E-03/PW", "TKHTechnology", "SN2-E-03/PW", {{"state_dimmer", SS}, {"brightness_dimmer", SS},
+        {"on_off_transition_time_dimmer", SS}, {"on_transition_time_dimmer", SS}, {"off_transition_time_dimmer", SS},
+        {"execute_if_off_dimmer", SS}, {"on_level_dimmer", SS}, {"current_level_startup_dimmer", SS},
+        {"effect_dimmer", W}, LIGHT_HS("led"), LIGHT_HS("led_2")}},
+    {"SN3-1TB5-03/PW", "TKHTechnology", "SN3-1TB5-03/PW", {{"doorbell", W}, {"state_socket", SS}, {"state_light", SS},
+        LIGHT_HS("led"), {"action", S}}},
+    {"HNB-W-1TB5-03/PW", "TKHTechnology", "SN3-1TB5-03/PW", {{"doorbell", W}, {"state_socket", SS},
+        {"state_light", SS}, LIGHT_HS("led"), {"action", S}}},
+    {"SN3-1TB5K-03/PW", "TKHTechnology", "SN3-1TB5K-03/PW", {{"doorbell", W}, {"state_socket", SS},
+        {"state_light", SS}, LIGHT_HS("led"), {"action", S}}},
+    {"HNB-W-1TB5K-03/PW", "TKHTechnology", "SN3-1TB5K-03/PW", {{"doorbell", W}, {"state_socket", SS},
+        {"state_light", SS}, LIGHT_HS("led"), {"action", S}}},
+    {"AD-DL4CT3001", "AduroSmart ERIA", "AD-DL4CT3001", {ADU_CT}},
+    {"AD-DL4CTW3001", "ERIA", "AD-DL4CT3001", {ADU_CT}},
+    {"AD-DL6CT3001", "AduroSmart Eria", "AD-DL6CT3001", {ADU_CT}},
+    {"AD-DL6CTW3001", "AduroSmart ERIA", "AD-DL6CT3001", {ADU_CT}},
+    {"AD-FLMCT3001", "ERIA", "AD-FLMCT3001", {ADU_CT}},
+    {"AD-DL4RGBW3001", "AduroSmart ERIA", "AD-DL4RGBW3001", {ADU_COLOR}},
+    {"AD-DL6RGBW3001", "AduroSmart Eria", "AD-DL6RGBW3001", {ADU_COLOR}},
+    {"Extended Color WS Strip V1.0", "ERIA", "Extended Color WS Strip V1.0", {ADU_COLOR}},
+    {"AD-GU10RGB3001", "AduroSmart ERIA", "AD-GU10RGB3001", {ADU_COLOR}},
+    {"AD-GU10RGBW3001", "ERIA", "AD-GU10RGB3001", {ADU_COLOR}},
+    {"CSW_81909", "AduroSmart ERIA", "81910", {{"x_axis", S}, {"y_axis", S}, {"z_axis", S}, {"battery", S},
+        {"temperature", S}, {"humidity", S}, {"contact", S}}},
+    {"TS0222", "_TZ3000_kky16aay", "TS0222_temperature_humidity", {{"battery", S}, {"temperature", S},
+        {"humidity", S}, {"illuminance", S}}},
+    {"TS0222", "_TZE204_myd45weu", "TS0222_temperature_humidity", {{"battery", S}, {"temperature", S},
+        {"humidity", S}, {"illuminance", S}}},
+    {"TS0222", "_TZ3000_ceplrhnu", "TS0222_temperature_humidity", {{"battery", S}, {"temperature", S},
+        {"humidity", S}, {"illuminance", S}}},
+    {"TS0222", "_TZ3000_8uxxzz4b", "TS0222_light", {{"battery", S}, {"illuminance", S}}},
+    {"TS0222", "_TZ3000_9kbbfeho", "TS0222_light", {{"battery", S}, {"illuminance", S}}},
+    {"TS0222", "_TZ3000_l6rsaipj", "TS0222_light", {{"battery", S}, {"illuminance", S}}},
+    {"TS0222", "_TZ3000_t9qqxn70", "THE01860A", {{"battery", S}, {"temperature", S}, {"humidity", S},
+        {"illuminance", S}}},
+    {"TS0222", "_TZ3000_j6adk9id", "TS0222_solar_light", {{"illuminance", S}, {"battery", S}}},
+    {"3RMS26Z", "Third Reality, Inc", "3RMS26Z", {{"occupancy", S}, {"tamper", S}, {"battery", S},
+        {"illuminance", S}, {"sensitivity", SS}, {"cooldown", SS}, {"led_indicator", SS}}},
+    {"AirCube", "StuckAtPrototype", "AirCube", {{"temperature", S}, {"humidity", S}, {"eco2", S}, {"voc", S},
+        {"aqi", S}, {"brightness", SS}, {"co2", S}, {"illuminance", S}}},
+    {"Co019", "Develco Products A/S", "Co019", {{"state", SS}, {"power", S}, {"voltage", S}, {"current", S},
+        {"energy", S}}},
+    {"TH05-z", "Tuya", "TH05-z", {{"temperature", S}, {"humidity", S}, {"enable_display", SS},
+        {"temperature_display_mode", SS}, {"comfort_smiley", SS}, {"comfort_temperature_min", SS},
+        {"comfort_temperature_max", SS}, {"comfort_humidity_min", SS}, {"comfort_humidity_max", SS},
+        {"temperature_calibration", SS}, {"humidity_calibration", SS}, {"measurement_interval", SS},
+        {"battery", S}, {"voltage", S}}},
+    {"CK-TLSR8656-SS5-01(7037)", "eWeLink", "CK-TLSR8656-SS5-01(7037)", {{"battery", S}, {"voltage", S},
+        {"carbon_monoxide", S}, {"co", S}}},
+    {"CK-TLSR8656-Z123SE24DY-01(7037)", "eWeLink", "CK-TLSR8656-SS5-01(7037)", {{"battery", S}, {"voltage", S},
+        {"carbon_monoxide", S}, {"co", S}}},
+    {"SNZB-03PR2", "SONOFF", "SNZB-03PR2", {{"occupancy", S}, {"illuminance", S}, {"battery", S},
+        {"pir_occupied_to_unoccupied_delay", SS}, {"illumination_compensation_offset", SS}}},
+};
+#undef LIGHT_HS
+#undef ADU_CT
+#undef ADU_COLOR
+#undef STREDA_BUTTON
+
+void w5_t2_batch_a() {
+    std::printf("W5-T2 batch A\n");
+    check_rows(kRowsT2A);
+    // The seven neutered TS0222 stubs are gone; the TS0601 soil sensor keeps _TZE204_myd45weu.
+    check(resolves("TS0601", "_TZE204_myd45weu", "TS0601_soil"), "TS0601 _TZE204_myd45weu stays TS0601_soil");
+    check(resolves("TS0222", "_TZ3000_do6txrcw", "TS0222"), "TS0222 light sensor keeps its fingerprints");
+
+    // STREDA: rocker presses as genMultistateInput presentValue, the action postfixed with the endpoint name.
+    const PreparedDefinition& s1 = def_for("BN0-S-03/PW", "TKHTechnology");
+    const PreparedDefinition& s2 = def_for("BN0-T-03/PW", "TKHTechnology");
+    check(r_str(dispatch(s1, 0x0012, 3, Report().u16(0x0055, 0x21, 11).span()), "action", "single_down_button_1") &&
+          r_str(dispatch(s2, 0x0012, 4, Report().u16(0x0055, 0x21, 4).span()), "action", "hold_up_button_2") &&
+          !r_has(dispatch(s2, 0x0012, 4, Report().u16(0x0055, 0x21, 5).span()), "action"), "STREDA rocker actions");
+    const Expose* sa = find_expose(s2, "action");
+    check(sa && sa->enum_count == 16 && has_option(sa, "release_down_button_2") && has_option(sa, "single_up_button_1"),
+          "STREDA BN0-T action values");
+    const DispatchResult sb = dispatch(s1, 0x0001, 1, Report().u8(0x0020, 0x20, 29).u8(0x0035, 0x18, 1).span());
+    check(r_float(sb, "voltage") == 2900 && r_float(sb, "battery") == 42 && r_bool(sb, "battery_low", true),
+          "STREDA battery 3V_2100 + battery_low from batteryAlarmMask");
+    check(r_float(dispatch(s1, 0x0001, 1, Report().u8(0x0020, 0x20, 25).span()), "battery") == 8,
+          "STREDA battery 2500 mV -> 8 %");
+    check(configure_is(s1, {{1, 0x0001}}, {kRepBattery}), "STREDA BN0-S configure");
+    const PreparedDefinition& sl = def_for("BN1-1-03/PW", "TKHTechnology");
+    check(r_bool(dispatch(sl, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "state_led", true) &&
+          r_has(dispatch(sl, 0x0300, 2, Report().u8(0x0001, 0x20, 200).span()), "saturation_led") &&
+          configure_is(sl, {}, {}), "STREDA indicator LED");
+    const Expose* le = find_expose(sl, "effect_led");
+    check(le && has_option(le, "colorloop") && le->enum_count == 8, "STREDA LED effect with colorloop");
+    const PreparedDefinition& co = def_for("BN1-C-03/PW", "TKHTechnology");
+    check(r_bool(dispatch(co, 0x0006, 3, Report().u8(0x0000, 0x10, 0).span()), "state_outlet", false) &&
+          configure_is(co, {{0, 0x0006}}, {{0, 0x0006, 0x0000, 0x10, 0, 65000, 1}}), "STREDA BN1-C outlet");
+    const PreparedDefinition& dm = def_for("SN2-E-03/PW", "TKHTechnology");
+    check(r_float(dispatch(dm, 0x0008, 3, Report().u8(0x0011, 0x20, 128).span()), "on_level_dimmer") == 128,
+          "STREDA SN2-E level_config on_level");
+    const PreparedDefinition& db = def_for("SN3-1TB5K-03/PW", "TKHTechnology");
+    const Encoded ring = encode(db, "doorbell", str("ring"));
+    check(is_cmd(ring, 0x0006, 0x01, {}) && ring.endpoint == 6, "STREDA doorbell -> genOnOff on, endpoint 6");
+    check(r_str(dispatch(db, 0x0012, 8, Report().u16(0x0055, 0x21, 1).span()), "action", "single_up_doorbell_button") &&
+          r_str(dispatch(db, 0x0012, 5, Report().u16(0x0055, 0x21, 12).span()), "action", "double_down_button_2"),
+          "STREDA SN3-1TB5K buttons + doorbell button");
+    check(r_bool(dispatch(db, 0x0006, 7, Report().u8(0x0000, 0x10, 1).span()), "state_light", true) &&
+          configure_is(db, {{0, 0x0006}}, {{0, 0x0006, 0x0000, 0x10, 0, 65000, 1}}), "STREDA SN3-1TB5K relays");
+
+    // AduroSmart lights: m.light without configure binds; effect with colorloop on the colour ones.
+    const PreparedDefinition& act = def_for("AD-DL4CT3001", "AduroSmart ERIA");
+    const Expose* ae = find_expose(act, "effect");
+    const Expose* ac = find_expose(act, "color_temp");
+    check(ae && ae->enum_count == 6 && ac && ac->value_min == 153 && ac->value_max == 500 && configure_is(act, {}, {}),
+          "AduroSmart CT light effect / range / configure");
+    const PreparedDefinition& acl = def_for("AD-GU10RGB3001", "ERIA");
+    check(has_option(find_expose(acl, "effect"), "stop_colorloop") &&
+          r_has(dispatch(acl, 0x0300, 1, Report().u16(0x0003, 0x21, 30000).span()), "color_x"), "AduroSmart colour light");
+    // 81910: accelerometer command (0xFCC1, code 4653), IAS contact, temperature / humidity.
+    const PreparedDefinition& mc = def_for("CSW_81909", "AduroSmart Eria");
+    const std::vector<std::uint8_t> acc = manu_cmd(4653, 0x0A, {0x00, 0x00, 0x29, 0xE8, 0x03, 0x01, 0x00, 0x29, 0x18,
+                                                                0xFC, 0x02, 0x00, 0x29, 0x00, 0x10});
+    const DispatchResult ax = dispatch(mc, 0xFCC1, 1, std::span<const std::uint8_t>(acc.data(), acc.size()));
+    check(r_float(ax, "x_axis") == 245 && r_float(ax, "y_axis") == -244 && r_float(ax, "z_axis") == 1001,
+          "81910 accelerometer");
+    check(r_bool(dispatch(mc, 0x0500, 1, {0x19, 0x0C, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00}), "contact", false),
+          "81910 contact (alarm_1 open)");
+    check(configure_is(mc, {{1, 0xFCC1}, {0, 0x0001}, {0, 0x0402}, {0, 0x0405}, {0, 0x0500}},
+                       {{0, 0x0001, 0x0021, 0x20, 3600, 65000, 2}, {0, 0x0402, 0x0000, 0x29, 10, 3600, 100},
+                        {0, 0x0405, 0x0000, 0x21, 10, 3600, 100}}), "81910 configure");
+
+    // Tuya TS0222.
+    const PreparedDefinition& th = def_for("TS0222", "_TZ3000_kky16aay");
+    check(approx(r_float(dispatch(th, 0x0405, 1, Report().u16(0x0000, 0x21, 650).span()), "humidity"), 65.0f) &&
+          approx(r_float(dispatch(def_for("TS0222", "_TZ3000_t9qqxn70"), 0x0405, 1,
+                                  Report().u16(0x0000, 0x21, 6500).span()), "humidity"), 65.0f),
+          "TS0222 humidity x10 (TS0222_humidity) / THE01860A plain");
+    check(has_magic_packet(th) && configure_is(th, {{0, 0x0400}}, {{0, 0x0400, 0x0000, 0x21, 10, 3600, 5}}),
+          "TS0222_temperature_humidity configure");
+    const PreparedDefinition& sol = def_for("TS0222", "_TZ3000_j6adk9id");
+    check(has_magic_packet(sol) && configure_is(sol, {{0, 0x0400}, {0, 0x0001}},
+                                                {{0, 0x0400, 0x0000, 0x21, 10, 3600, 5},
+                                                 {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}),
+          "TS0222_solar_light configure");
+    check(th.white_labels_count == 1 && def_for("TS0222", "_TZ3000_9kbbfeho").white_labels_count == 1,
+          "TS0222 white labels QT-07S / ZSS-QT-LS-C");
+
+    // Third Reality 3RMS26Z.
+    const PreparedDefinition& tr = def_for("3RMS26Z", "Third Reality, Inc");
+    const DispatchResult tz = dispatch(tr, 0x0500, 1, {0x19, 0x0C, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00});
+    check(r_bool(tz, "occupancy", true) && r_bool(tz, "tamper", true), "3RMS26Z IAS occupancy + tamper");
+    const DispatchResult tc = dispatch(tr, 0xFF01, 1, Report(0x1407).u8(0x0000, 0x20, 3).u16(0x0001, 0x21, 120)
+        .u8(0x0002, 0x20, 1).span());
+    check(r_float(tc, "sensitivity") == 3 && r_float(tc, "cooldown") == 120 && r_bool(tc, "led_indicator", true),
+          "3RMS26Z settings");
+    check(is_write(encode(tr, "cooldown", num(60)), 0xFF01, 0x0001, 0x21, 60, 0x1407) &&
+          is_write(encode(tr, "led_indicator", str("OFF")), 0xFF01, 0x0002, 0x20, 0, 0x1407) &&
+          is_write(encode(tr, "sensitivity", num(5)), 0xFF01, 0x0000, 0x20, 5, 0x1407), "3RMS26Z writes");
+    check(tr.power_source_override == 0x03 && has_read(tr, 0xFF01, {0x0000, 0x0001, 0x0002}, 0x1407) &&
+          configure_is(tr, {{0, 0x0001}, {0, 0x0400}},
+                       {{0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}, {0, 0x0400, 0x0000, 0x21, 10, 3600, 5}}),
+          "3RMS26Z configure");
+
+    // StuckAtPrototype AirCube.
+    const PreparedDefinition& cube = def_for("AirCube", "StuckAtPrototype");
+    const DispatchResult cq = dispatch(cube, 0xFC01, 1, Report().u16(0x0000, 0x21, 450).u16(0x0001, 0x21, 120)
+        .u16(0x0002, 0x21, 55).span());
+    check(r_float(cq, "eco2") == 450 && r_float(cq, "voc") == 120 && r_float(cq, "aqi") == 55, "AirCube air quality");
+    check(approx(r_float(dispatch(cube, 0x000D, 1, Report().raw(0x0055, 0x39, {0, 0, 0x20, 0x42}).span()),
+                         "brightness"), 40.0f), "AirCube brightness");
+    check(is_write(encode(cube, "brightness", num(75)), 0x000D, 0x0055, 0x39, fbits(75.0f)), "AirCube brightness write");
+    check(configure_is(cube, {{0, 0x0402}, {0, 0x0405}, {0, 0xFC01}, {0, 0x000D}, {0, 0x040D}, {0, 0x0400}},
+                       {{0, 0x0402, 0x0000, 0x29, 10, 60, 50}, {0, 0x0405, 0x0000, 0x21, 10, 60, 100},
+                        {0, 0xFC01, 0x0000, 0x21, 10, 60, 50}, {0, 0xFC01, 0x0001, 0x21, 10, 60, 10},
+                        {0, 0xFC01, 0x0002, 0x21, 10, 60, 5}, {0, 0x000D, 0x0055, 0x39, 10, 60, fbits(5.0f)},
+                        {0, 0x040D, 0x0000, 0x39, 10, 3600, fbits(0.00005f)},
+                        {0, 0x0400, 0x0000, 0x21, 10, 3600, 5}}) && cube.bindings_optional_count == 2,
+          "AirCube configure (CO2 / illuminance optional)");
+
+    // Develco Co019.
+    const PreparedDefinition& dv = def_for("Co019", "Develco Products A/S");
+    check(r_bool(dispatch(dv, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "state", true) &&
+          dv.white_labels_count == 1 && dv.bindings_count == 3 && dv.reports_count == 5, "Co019 relay + meter");
+
+    // TH05-z (ZigbeeTLc).
+    const PreparedDefinition& tl = def_for("TH05-z", "Tuya");
+    const DispatchResult tu = dispatch(tl, 0x0204, 1, Report().u8(0x0106, 0x30, 0).u8(0x0000, 0x30, 1)
+        .u16(0x0102, 0x29, 2000).u8(0x0107, 0x20, 10).u16(0x0104, 0x21, 4000).u8(0x0002, 0x30, 1).span());
+    check(r_bool(tu, "enable_display", true) && r_str(tu, "temperature_display_mode", "fahrenheit") &&
+          approx(r_float(tu, "comfort_temperature_min"), 20.0f) && r_float(tu, "measurement_interval") == 10 &&
+          approx(r_float(tu, "comfort_humidity_min"), 40.0f) && r_bool(tu, "comfort_smiley", false),
+          "TH05-z hvacUserInterfaceCfg");
+    check(is_write(encode(tl, "comfort_temperature_max", real(25.5f)), 0x0204, 0x0103, 0x29, 2550), "TH05-z write");
+    check(configure_is(tl, {{0, 0x0402}, {0, 0x0405}, {0, 0x0001}},
+                       {{0, 0x0402, 0x0000, 0x29, 10, 3600, 10}, {0, 0x0405, 0x0000, 0x21, 10, 3600, 100},
+                        {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}) &&
+          has_read(tl, 0x0204, {0x0106, 0x0000, 0x0002, 0x0102, 0x0103, 0x0104, 0x0105, 0x0100, 0x0101, 0x0107}),
+          "TH05-z configure");
+
+    // eWeLink CO sensor (7037).
+    const PreparedDefinition& cs = def_for("CK-TLSR8656-SS5-01(7037)", "eWeLink");
+    check(r_bool(dispatch(cs, 0x0500, 1, {0x19, 0x0C, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00}), "carbon_monoxide", true) &&
+          approx(r_float(dispatch(cs, 0x040C, 1, Report().raw(0x0000, 0x39, {0, 0, 0x0C, 0x42}).span()), "co"), 35.0f),
+          "7037 CO alarm + level");
+    check(configure_is(cs, {{0, 0x0001}, {1, 0x040C}, {1, 0x0500}, {0, 0x0020}},
+                       {{0, 0x0001, 0x0021, 0x20, 3600, 7200, 2}, {0, 0x0001, 0x0020, 0x20, 3600, 7200, 100}}) &&
+          has_read(cs, 0x040C, {0x0000}), "7037 configure");
+
+    // SONOFF SNZB-03PR2.
+    const PreparedDefinition& pr = def_for("SNZB-03PR2", "SONOFF");
+    check(r_float(dispatch(pr, 0x0406, 1, Report().u16(0x0010, 0x21, 30).span()), "pir_occupied_to_unoccupied_delay") == 30 &&
+          r_float(dispatch(pr, 0xFC11, 1, Report().u16(0x2018, 0x29, 0xFF9C).span()),
+                  "illumination_compensation_offset") == -100, "SNZB-03PR2 settings");
+    check(is_write(encode(pr, "pir_occupied_to_unoccupied_delay", num(45)), 0x0406, 0x0010, 0x21, 45) &&
+          is_write(encode(pr, "illumination_compensation_offset", num(200)), 0xFC11, 0x2018, 0x29, 200),
+          "SNZB-03PR2 writes");
+    check(configure_is(pr, {{0, 0x0001}}, {{0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}) &&
+          has_read(pr, 0x0406, {0x0010}) && has_read(pr, 0xFC11, {0x2018}), "SNZB-03PR2 configure");
+}
+
 }  // namespace
 
 int main() {
@@ -1234,6 +1485,8 @@ int main() {
     w5_t1_batch_e();
     w5_t1_batch_f();
     w5_t1_batch_g();
+    // W5-T2: 55 more.
+    w5_t2_batch_a();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

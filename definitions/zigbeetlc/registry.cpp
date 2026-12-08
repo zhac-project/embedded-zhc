@@ -23,6 +23,7 @@ extern const PreparedDefinition kDef_ZG_204ZV1_z;
 extern const PreparedDefinition kDef_ZG_204ZV2_TH_z;
 extern const PreparedDefinition kDef_ZG_204ZV2_z;
 extern const PreparedDefinition kDef_ZG_204ZS_z;
+extern const PreparedDefinition kDef_TH05_z;
 
 const PreparedDefinition* const kZigbeetlcRegistry[] = {
     &kDef_CGDK2,
@@ -42,6 +43,7 @@ const PreparedDefinition* const kZigbeetlcRegistry[] = {
     &kDef_ZG_204ZV2_TH_z,
     &kDef_ZG_204ZV2_z,
     &kDef_ZG_204ZS_z,
+    &kDef_TH05_z,
 };
 const std::size_t kZigbeetlcRegistryCount = sizeof(kZigbeetlcRegistry) / sizeof(kZigbeetlcRegistry[0]);
 
