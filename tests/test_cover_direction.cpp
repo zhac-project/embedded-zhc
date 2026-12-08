@@ -309,7 +309,8 @@ constexpr const char* kInverted[] = {
 };
 // Left alone by C3: z2m drives their position through a Tuya datapoint (GM25TEQ, ZC-LP01, ZM-AM02_cover) or
 // genLevelCtrl (HS2CM-N-DC); the windowCovering converters these generated definitions carry never fire.
-constexpr const char* kExcluded[] = {"HS2CM-N-DC", "GM25TEQ-TYZ-2/25", "ZC-LP01", "ZM-AM02_cover"};
+// TS0301_dual_rail_2: z2m's own converters split one lift percentage over two rails (checked in dual_rail()).
+constexpr const char* kExcluded[] = {"HS2CM-N-DC", "GM25TEQ-TYZ-2/25", "ZC-LP01", "ZM-AM02_cover", "TS0301_dual_rail_2"};
 
 template <std::size_t N> bool listed(const char* const (&list)[N], const char* model) {
     return model && std::any_of(list, list + N, [&](const char* m) { return std::strcmp(m, model) == 0; });
@@ -476,6 +477,24 @@ void registry_probe() {
     check(probed > 90, "the probe reaches the covers");
 }
 
+// tuya.ts fzLocal / tzLocal TS0301_dual_rail_2 (W5-T5 batch C2): the lift percentage N goes through as is
+// (no 100 - N): position N, bottom rail mapNumberRange(N, 50, 100, 0, 100) above 50, top rail
+// mapNumberRange(N, 0, 50, 0, 100) below 50; a position write is goToLiftPercentage N.
+void dual_rail() {
+    std::printf("TS0301_dual_rail_2: z2m's own rail split\n");
+    const PreparedDefinition& d = by_model("TS0301_dual_rail_2");
+    const DispatchResult r = report(d, 1, 30);
+    auto num_of = [&](const char* k) {
+        const Value* v = r.merged.find(k);
+        return v && v->type == ValueType::Uint ? static_cast<long>(v->u) : -1L;
+    };
+    check(num_of("position") == 30 && num_of("position_bottom") == 0 && num_of("position_top") == 60,
+          "dual rail: N 30 -> position 30, bottom 0, top 60");
+    const Encoded p = encode(d, "position", num(30), 1);
+    check(p.ok && p.cluster == 0x0102 && p.frame.size() == 4 && p.frame[2] == 0x05 && p.frame[3] == 30,
+          "dual rail: position 30 -> goToLiftPercentage 30");
+}
+
 }  // namespace
 
 int main() {
@@ -490,6 +509,7 @@ int main() {
     cover_state_exposes();
     bmct_slz();
     registry_probe();
+    dual_rail();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");
     return 0;
