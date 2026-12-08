@@ -22,6 +22,7 @@ extern const PreparedDefinition kDef_SDC_4_1_00;
 extern const PreparedDefinition kDef_SDO_4_1_00;
 extern const PreparedDefinition kDef_SEM_4_1_00;
 extern const PreparedDefinition kDef_STPH_4_1_00;
+extern const PreparedDefinition kDef_SEM_4_3_20;
 
 const PreparedDefinition* const kNodonRegistry[] = {
     &kDef_FPS_4_1_00,
@@ -40,6 +41,7 @@ const PreparedDefinition* const kNodonRegistry[] = {
     &kDef_SDO_4_1_00,
     &kDef_SEM_4_1_00,
     &kDef_STPH_4_1_00,
+    &kDef_SEM_4_3_20,
 };
 const std::size_t kNodonRegistryCount = sizeof(kNodonRegistry) / sizeof(kNodonRegistry[0]);
 

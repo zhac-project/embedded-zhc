@@ -70,6 +70,14 @@ constexpr FzConverter metering_fz(const MeterPins* pins) {
 constexpr FzConverter electrical_measurement_fz(const MeterPins* pins) {
     return meter_scale_fz("haElectricalMeasurement", fz_electrical_measurement, pins);
 }
+// haElectricalMeasurement totalActivePower / totalReactivePower / totalApparentPower (0x0304..0x0306) ->
+// total_active_power / total_reactive_power / total_apparent_power, × the acPower pair as z2m's three-phase
+// meters scale them (NodOn SEM-4-3-20's own converter; fz.electrical_measurement does not decode them).
+bool fz_electrical_totals(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                          RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+constexpr FzConverter electrical_totals_fz(const MeterPins* pins) {
+    return meter_scale_fz("haElectricalMeasurement", fz_electrical_totals, pins);
+}
 
 // ── Configure rows of m.electricityMeter (genericMeter) ─────────────
 // z2m binds, reads and reports on every endpoint getEndpointsWithCluster finds: endpoint 0 rows, optional as

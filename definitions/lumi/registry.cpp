@@ -269,6 +269,8 @@ extern const PreparedDefinition kDefGDSD12LM;
 extern const PreparedDefinition kDefLB_L18D;
 extern const PreparedDefinition kDefLS_L08D;
 extern const PreparedDefinition kDefLS_L05E;
+extern const PreparedDefinition kDef_ACN002;
+extern const PreparedDefinition kDef_FP400;
 
 extern const PreparedDefinition* const kLumiRegistry[] = {
     &kDefCTPR01,
@@ -531,6 +533,8 @@ extern const PreparedDefinition* const kLumiRegistry[] = {
     &kDefLB_L18D,
     &kDefLS_L08D,
     &kDefLS_L05E,
+    &kDef_ACN002,
+    &kDef_FP400,
 };
 
 extern const std::size_t kLumiRegistryCount =

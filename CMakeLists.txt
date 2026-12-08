@@ -377,6 +377,8 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_nueqqe6k.cpp
     definitions/tuya/TZE200_zpzndjez.cpp
     definitions/tuya/TZE200_68nvbio9.cpp
+    definitions/lumi/ACN002.cpp
+    definitions/lumi/FP400.cpp
     definitions/lumi/WXKG01LM.cpp
     definitions/lumi/WXKG11LM.cpp
     definitions/lumi/RTCGQ11LM.cpp

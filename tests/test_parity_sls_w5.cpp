@@ -1055,6 +1055,172 @@ void w5_t1_batch_e() {
           ld.bindings_count == 1 + 3 * 8, "Ledron-YK-16-Mod");
 }
 
+// Batch F: Namron 4512795, NodOn SEM-4-3-20, SONOFF TRV-ZBT.
+bool all_exposed(const PreparedDefinition& d, std::initializer_list<Ex> ex) {
+    bool ok = d.exposes_count == ex.size();
+    for (const Ex& e : ex) {
+        const Expose* x = find_expose(d, e.name);
+        if (!x || x->access != e.access) { std::printf("  %s: %s missing / access\n", d.model, e.name); ok = false; }
+    }
+    if (d.exposes_count != ex.size()) std::printf("  %s: %u exposes, want %zu\n", d.model, unsigned(d.exposes_count), ex.size());
+    return ok;
+}
+
+void w5_t1_batch_f() {
+    std::printf("W5-T1 batch F\n");
+    // Namron 4512795 (+ white label 4512796).
+    const PreparedDefinition& nm = def_for("4512795", "Namron AS");
+    check(nm.model && std::strcmp(nm.model, "4512795") == 0 && std::strcmp(def_for("4512796", "Namron AS").model, "4512795") == 0,
+          "Namron 4512795 / 4512796 identification");
+    check(all_exposed(nm, {{"local_temperature", S}, {"local_temperature_calibration", SS},
+        {"occupied_heating_setpoint", SS}, {"system_mode", SS}, {"running_state", S}, {"state", SS}, {"humidity", S},
+        {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}, {"preset", SS}, {"fault", S}, {"child_lock", SS},
+        {"system_lock", SS}, {"window_open_check", SS}, {"window_open", S}, {"frost_protection", SS}, {"auto_time", SS},
+        {"adaptive_function", SS}, {"idle_screen", SS}, {"schedule", SS}, {"work_days", SS}, {"sensor_mode", SS},
+        {"schedule_snooze", SS}, {"control_mode", SS}, {"theme", SS}, {"floor_protection_type", SS},
+        {"floor_sensor_type", SS}, {"external_sensor_type", SS}, {"floor_sensor_brand", SS}, {"external_sensor_brand", SS},
+        {"floor_sensor_resistance", SS}, {"external_sensor_resistance", SS}, {"home_temperature", SS},
+        {"away_temperature", SS}, {"sleep_temperature", SS}, {"holiday_temperature", SS},
+        {"floor_temperature_limit", SS}, {"hysteresis", SS}, {"temperature_lower_limit", SS},
+        {"temperature_upper_limit", SS}, {"frost_protection_temperature", SS}, {"active_backlight", SS},
+        {"idle_backlight", SS}, {"screen_on_time", SS}, {"regulator_cycle", SS}, {"regulator_percentage", SS},
+        {"curing_time", SS}}), "Namron 4512795 exposes");
+    const DispatchResult nt = dispatch(nm, 0x0201, 1, Report().u16(0x0000, 0x29, 2134).u8(0x001C, 0x30, 2)
+        .u8(0x8002, 0x10, 1).u8(0x8004, 0x30, 1).u16(0x8039, 0x29, 215).u16(0x8013, 0x29, 1250).u8(0x802B, 0x20, 70)
+        .u8(0x8006, 0x18, 0x40).u8(0x803E, 0x30, 1).u8(0x8037, 0x30, 255).span());
+    check(approx(r_float(nt, "local_temperature"), 21.34f) && r_str(nt, "preset", "away") &&
+          r_bool(nt, "window_open", true) && r_str(nt, "sensor_mode", "floor") &&
+          approx(r_float(nt, "home_temperature"), 21.5f) && approx(r_float(nt, "holiday_temperature"), 12.5f) &&
+          approx(r_float(nt, "frost_protection_temperature"), 7.0f) && r_str(nt, "fault", "overheat") &&
+          r_bool(nt, "system_lock", true) && r_str(nt, "floor_sensor_type", "no_sensor"), "Namron 4512795 hvacThermostat");
+    const DispatchResult no = dispatch(nm, 0x0006, 1, Report().u8(0x0000, 0x10, 1).span());
+    check(r_bool(no, "state", true) && r_str(no, "system_mode", "heat"), "Namron 4512795 onOff -> state + system_mode");
+    check(is_cmd(encode(nm, "system_mode", str("off")), 0x0006, 0x00, {}) &&
+          is_write(encode(nm, "away_temperature", real(16.5f)), 0x0201, 0x8036, 0x29, 165) &&
+          is_write(encode(nm, "temperature_upper_limit", real(28.0f)), 0x0201, 0x0004, 0x29, 2800) &&
+          is_write(encode(nm, "work_days", str("6+1")), 0x0201, 0x8003, 0x30, 1) &&
+          is_write(encode(nm, "auto_time", str("ON")), 0x0201, 0x8022, 0x10, 1) &&
+          is_write(encode(nm, "preset", str("sleep")), 0x0201, 0x001C, 0x30, 3) &&
+          is_write(encode(nm, "child_lock", str("LOCK")), 0x0204, 0x0001, 0x30, 1), "Namron 4512795 writes");
+    check(configure_is(nm, {{0, 0x0201}, {0, 0x0006}},
+                       {{0, 0x0201, 0x0000, 0x29, 30, 3600, 10}, {0, 0x0201, 0x0012, 0x29, 0, 3600, 10},
+                        {0, 0x0201, 0x001C, 0x30, 0, 3600, 0}, {0, 0x0006, 0x0000, 0x10, 0, 65000, 1}}),
+          "Namron 4512795 configure");
+
+    // NodOn SEM-4-3-20.
+    const PreparedDefinition& sem = def_for("SEM-4-3-20_120A", "NodOn");
+    check(sem.model && std::strcmp(sem.model, "SEM-4-3-20") == 0 &&
+          std::strcmp(def_for("SEM-4-3-20_70A", "NodOn").model, "SEM-4-3-20") == 0 && sem.exposes_count == 31,
+          "NodOn SEM-4-3-20 identification + 31 exposes");
+    const DispatchResult st = dispatch(sem, 0x0B04, 1, Report().raw(0x0304, 0x2B, {0x10, 0x27, 0, 0})
+        .raw(0x0306, 0x23, {0x20, 0x4E, 0, 0}).u16(0x0905, 0x21, 231).span());
+    check(r_float(st, "total_active_power") == 10000 && r_float(st, "total_apparent_power") == 20000 &&
+          r_float(st, "voltage_phase_b") == 231, "NodOn SEM-4-3-20 totals + phase B");
+    check(r_float(dispatch(sem, 0x0702, 1, Report().raw(0x0103, 0x25, {0x64, 0, 0, 0, 0, 0}).span()),
+                  "produced_energy_tier_2") == 100, "NodOn SEM-4-3-20 tier energy");
+    check(is_cmd(encode(sem, "energy_reset", str("reset")), 0x0000, 0x00, {}) && !encode(sem, "energy_reset", str("x")).ok,
+          "NodOn SEM-4-3-20 energy_reset");
+    check(sem.bindings_count == 2 && sem.reports_count == 30 && sem.config_steps_count == 5, "NodOn SEM-4-3-20 configure");
+
+    // SONOFF TRV-ZBT.
+    const PreparedDefinition& trv = def_for("TRV-ZBT", "SONOFF");
+    check(all_exposed(trv, {{"occupied_heating_setpoint", SS}, {"local_temperature", S},
+        {"local_temperature_calibration", SS}, {"system_mode", SS}, {"running_state", S}, {"battery", S},
+        {"fault_status", S}, {"screen_direction", SS}, {"child_lock", SS}, {"open_window", SS},
+        {"frost_protection_temperature", SS}, {"temperature_sensor_select", SS}, {"external_temperature_input", SS},
+        {"idle_steps", S}, {"closing_steps", S}, {"valve_opening_limit_voltage", S}, {"valve_closing_limit_voltage", S},
+        {"valve_motor_running_voltage", S}, {"heating_valve_position", SS}, {"idle_valve_position", SS},
+        {"temperature_accuracy", SS}, {"smart_temperature_control", SS}, {"low_battery_valve_state", SS},
+        {"heat_percentage_hour", S}, {"valve_travel_calibration", SS}, {"motor_travel_calibration_status", S}}),
+          "TRV-ZBT exposes (ported part)");
+    const DispatchResult tc = dispatch(trv, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x05, 0x00, 0x02, 0x0A})
+        .u8(0x0021, 0x20, 2).u8(0x0000, 0x10, 1).u16(0x6002, 0x29, 700).u8(0x600E, 0x20, 3).u16(0x6011, 0x29, 0xFFC4)
+        .u8(0x6013, 0x30, 2).u8(0x601C, 0x20, 30).u8(0x6037, 0x20, 1).span());
+    check(r_str(tc, "fault_status", "temperature_sensor_issue_detected, battery_too_low_please_replace_the_batteries") &&
+          r_str(tc, "screen_direction", "180") && r_bool(tc, "child_lock", true) &&
+          approx(r_float(tc, "frost_protection_temperature"), 7.0f) &&
+          r_str(tc, "temperature_sensor_select", "remote_temperature") && approx(r_float(tc, "temperature_accuracy"), -0.6f) &&
+          r_bool(tc, "smart_temperature_control", true) && r_str(tc, "low_battery_valve_state", "open_30") &&
+          r_str(tc, "motor_travel_calibration_status", "fail"), "TRV-ZBT customSonoffTrvzbt");
+    check(r_str(dispatch(trv, 0xFC11, 1, Report().raw(0x0010, 0x23, {0, 0, 2, 0x0A}).span()), "fault_status", "none") &&
+          r_str(dispatch(trv, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x40, 0, 2, 0x0A}).span()), "fault_status", "unknown"),
+          "TRV-ZBT fault_status none / unknown");
+    check(is_write(encode(trv, "external_temperature_input", real(21.3f)), 0xFC11, 0x600D, 0x29, 2130) &&
+          is_write(encode(trv, "smart_temperature_control", str("OFF")), 0xFC11, 0x6013, 0x30, 1) &&
+          is_write(encode(trv, "screen_direction", str("270")), 0xFC11, 0x0021, 0x20, 3) &&
+          is_write(encode(trv, "temperature_sensor_select", str("remote_temperature")), 0xFC11, 0x600E, 0x20, 1),
+          "TRV-ZBT writes");
+    check(configure_is(trv, {{1, 0x0201}, {0, 0x0001}},
+                       {{1, 0x0201, 0x0000, 0x29, 0, 3600, 50}, {1, 0x0201, 0x0012, 0x29, 0, 3600, 10},
+                        {1, 0x0201, 0x001C, 0x30, 10, 3600, 0}, {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}),
+          "TRV-ZBT configure");
+}
+
+// Batch G: Aqara ACN002 / FP400, Futurehome Charge.
+void w5_t1_batch_g() {
+    std::printf("W5-T1 batch G\n");
+    const PreparedDefinition& wc = def_for("aqara.toilet.acn002", "Aqara");
+    check(wc.model && std::strcmp(wc.model, "ACN002") == 0 &&
+          std::strcmp(def_for("lumi.sen_gas.hrcn01", "LUMI").model, "ACN002") == 0, "ACN002 identification");
+    check(all_exposed(wc, {{"lid_switch", SS}, {"seat_switch", SS}, {"night_light", SS}, {"seat_temp", SS},
+        {"cleaning_mode", SS}, {"water_temp", SS}, {"water_pressure", SS}, {"nozzle_position", SS}, {"dryer_temp", SS},
+        {"nozzle_clean", SS}, {"occupancy_status", S}, {"stop_button", W}, {"flush_big", W}, {"flush_small", W},
+        {"foam_shield", W}, {"pre_mist_switch", SS}, {"auto_foam_on_sit", SS}, {"auto_foam_on_leave", SS},
+        {"child_seat_mode", SS}, {"foot_sensor_switch", SS}, {"auto_flush_after_leave", SS}, {"beeper_switch", SS}}),
+          "ACN002 exposes");
+    check(r_bool(dispatch(wc, 0xFCC0, 1, Report(0x115F).raw(0xFFF1, 0x41, {9, 0x00, 0x02, 0x05, 0x04, 0x03, 0x00, 0x55,
+                                                                           0x01, 0x01}).span()), "lid_switch", true) &&
+          r_str(dispatch(wc, 0xFCC0, 1, Report(0x115F).raw(0xFFF1, 0x41, {12, 0x00, 0x02, 0x05, 0x0E, 0x35, 0x00, 0x55,
+                                                                          0x04, 0, 0, 0, 0x05}).span()), "dryer_temp", "Mid_High") &&
+          r_bool(dispatch(wc, 0xFCC0, 1, Report(0x115F).raw(0xFFF1, 0x41, {9, 0x00, 0x02, 0x05, 0x04, 0x22, 0x00, 0x55,
+                                                                           0x01, 0x00}).span()), "beeper_switch", true),
+          "ACN002 decode");
+    const Encoded wt = encode(wc, "water_temp", str("temp_37c"));
+    check(wt.ok && wt.cluster == 0xFCC0 && wt.frame.size() == 9 + 12 && wt.frame[0] == 0x04 && wt.frame[1] == 0x5F &&
+          wt.frame[2] == 0x11 && wt.frame[5] == 0xF1 && wt.frame[6] == 0xFF && wt.frame[7] == 0x41 && wt.frame[8] == 12 &&
+          wt.frame[12] == 0x0E && wt.frame[13] == 0x32 && wt.frame[16] == 4 && wt.frame[20] == 4, "ACN002 water_temp write");
+    const Encoded fl = encode(wc, "flush_big", str("FLUSH"));
+    check(fl.ok && fl.frame.size() == 9 + 9 && fl.frame[12] == 0x04 && fl.frame[13] == 0x07 && fl.frame[17] == 1 &&
+          !encode(wc, "occupancy_status", flag(true)).ok, "ACN002 flush / read-only occupancy");
+    check(wc.bindings_count == 0 && wc.config_steps_count == 1, "ACN002 configure (read only, no 0xFCC0 bind)");
+
+    const PreparedDefinition& fp = def_for("lumi.models.4447_8295", "Aqara");
+    check(fp.model && std::strcmp(fp.model, "FP400") == 0 &&
+          r_bool(dispatch(fp, 0x0406, 1, Report().u8(0x0000, 0x18, 1).span()), "occupancy_1", true) &&
+          r_bool(dispatch(fp, 0x0406, 5, Report().u8(0x0000, 0x18, 0).span()), "occupancy_5", false) &&
+          r_has(dispatch(fp, 0x0400, 2, Report().u16(0x0000, 0x21, 30001).span()), "illuminance_2"), "FP400 occupancy / light");
+    check(configure_is(fp, {{1, 0x0406}, {2, 0x0400}},
+                       {{1, 0x0406, 0x0000, 0x18, 0, 3600, 0}, {2, 0x0400, 0x0000, 0x21, 10, 3600, 5}}), "FP400 configure");
+
+    const PreparedDefinition& ch = def_for("Charge", "Futurehome AS");
+    check(all_exposed(ch, {{"status", S}, {"charging_start", W}, {"charging_stop", W}, {"charging_pause", W},
+        {"setpoint_charging_current", SS}, {"auto_charge", SS}, {"plug_locked_permanently", SS}, {"state", SS},
+        {"charging_current_limit", SS}, {"session_energy", S}, {"energy_meter_start", S}, {"energy_meter_now", S},
+        {"charging_duration", S}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}, {"voltage_phase_b", S},
+        {"voltage_phase_c", S}, {"current_phase_b", S}, {"current_phase_c", S}, {"is_charging", S},
+        {"is_plug_connected", S}, {"plug_lock_state", S}}), "Charge exposes (all but the four datetimes)");
+    const DispatchResult cs = dispatch(ch, 0x001B, 1, Report(0x133D).u8(0xEF09, 0x20, 2)
+        .raw(0xEF03, 0x23, {0x10, 0x27, 0, 0}).raw(0xEF04, 0x23, {0x2C, 0x4C, 0, 0})
+        .raw(0xEF01, 0x23, {100, 0, 0, 0}).raw(0xEF02, 0x23, {0x2C, 0x01, 0, 0}).span());
+    check(r_str(cs, "status", "plugged_in_charging") && r_bool(cs, "is_charging", true) &&
+          r_bool(cs, "is_plug_connected", true) && approx(r_float(cs, "energy_meter_start"), 10.0f) &&
+          approx(r_float(cs, "energy_meter_now"), 19.5f) && approx(r_float(cs, "session_energy"), 9.5f) &&
+          r_float(cs, "charging_duration") == 200, "Charge session");
+    check(r_bool(dispatch(ch, 0x0101, 1, Report().u8(0x0000, 0x30, 1).u8(0x0025, 0x30, 2).span()), "plug_lock_state", true) &&
+          r_bool(dispatch(ch, 0x0101, 1, Report().u8(0x0025, 0x30, 2).span()), "plug_locked_permanently", true) &&
+          r_float(dispatch(ch, 0x0B04, 1, Report().raw(0x0304, 0x2B, {0xE8, 0x03, 0, 0}).span()), "power") == 1000,
+          "Charge lock / power");
+    check(approx(r_float(dispatch(ch, 0x0702, 1, Report().raw(0x0000, 0x25, {0x10, 0x27, 0, 0, 0, 0}).span()), "energy"), 10.0f),
+          "Charge energy pinned / 1000");
+    check(is_cmd(encode(ch, "charging_pause", str("pause")), 0x001B, 0x00, {3}) &&
+          is_cmd(encode(ch, "state", str("UNLOCK")), 0x0101, 0x01, {0x00}) &&
+          is_write(encode(ch, "auto_charge", str("ON")), 0x001B, 0xEF0C, 0x20, 1, 0x133D) &&
+          is_write(encode(ch, "plug_locked_permanently", str("LOCK")), 0x0101, 0x0025, 0x30, 2, 0x133D), "Charge writes");
+    const Encoded sp = encode(ch, "setpoint_charging_current", num(16));
+    check(sp.ok && sp.cluster == 0x000D && sp.frame[1] == 0x3D && sp.frame[2] == 0x13 && sp.frame[7] == 0x39, "Charge setpoint write");
+    check(ch.bindings_count == 4 && ch.reports_count == 14, "Charge configure");
+}
+
 }  // namespace
 
 int main() {
@@ -1066,6 +1232,8 @@ int main() {
     w5_t1_batch_c();
     w5_t1_batch_d();
     w5_t1_batch_e();
+    w5_t1_batch_f();
+    w5_t1_batch_g();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

@@ -234,6 +234,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF16, "schneiderCycleTime"},
     // Never labelled.
     {0x0017, "manuSpecificOrvibo"},
+    {0x001B, "haApplianceControl"},                // Futurehome Charge (code 0x133D attributes)
     // z2m's manuSpecificTuya2 is 0xE002 (tuya.ts tuyaBase custom cluster); ZHAC's label for
     // that name is 0xE001 (z2m's Tuya3) for historical reasons. The Linptech TS0225 converter
     // reads 0xE002. ponytail: the 0xE001 converters bound to the same name (switch type 0xD030,

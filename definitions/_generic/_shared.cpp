@@ -4666,6 +4666,22 @@ bool fz_electrical_measurement(const DecodedMessage& msg, const FzConverter& sel
     return rows || scale;   // a frame of only multiplier / divisor is this converter's too
 }
 
+namespace {
+// totalActivePower / totalReactivePower (int32), totalApparentPower (uint32): raw × the acPower pair, unrounded.
+constexpr MeterRow kElectricalTotalRows[] = {
+    {"772", "total_active_power", 0x0605, kMeterSigned},
+    {"773", "total_reactive_power", 0x0605, kMeterSigned},
+    {"774", "total_apparent_power", 0x0605, 0},
+};
+}  // namespace
+
+bool fz_electrical_totals(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                          RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    return meter_rows(msg, ctx, 0x0B04, kElectricalTotalRows,
+                      sizeof(kElectricalTotalRows) / sizeof(kElectricalTotalRows[0]),
+                      static_cast<const MeterPins*>(self.user_config), out);
+}
+
 extern const FzConverter kFzElectricalMeasurement{
     .family            = FrameFamily::Zcl,
     .cluster           = "haElectricalMeasurement",
