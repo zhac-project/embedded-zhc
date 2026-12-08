@@ -47,7 +47,7 @@ constexpr const char* kM__TZE200_7a5ob7xq[] = { "TS0601" };
 // Hand-merged 2026-04-28s: z2m fingerprints both _TZE200_7a5ob7xq and
 // _TZE284_7a5ob7xq under the same `4 gang touch wall switch` definition with
 // identical DP map (1,2,3,4,13,16,101,102 = state_t1/t2/b1/b2/c1/c2/c3/c4).
-// Standalone Orz__TZE284_7a5ob7xq.cpp is neutered to delegate here.
+// (The former standalone Orz__TZE284_7a5ob7xq.cpp stub was removed in W5-T4; this definition carries both ids.)
 constexpr const char* kN__TZE200_7a5ob7xq[] = { "_TZE200_7a5ob7xq", "_TZE284_7a5ob7xq" };
 }  // namespace
 
