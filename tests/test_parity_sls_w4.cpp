@@ -231,9 +231,12 @@ bool r_float(const DispatchResult& r, const char* key, double want) {
 
 // The device's kept state (z2m meta.state; the hub's ctx.state_text).
 const char* g_kept_effect = nullptr;
+const char* g_kept_effect_key = "effect";   // the key the kept effect is under (effect_top on the Dymera)
 const char* g_kept_gradient = nullptr;
 bool kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
-    const char* v = std::strcmp(key, "effect") == 0 ? g_kept_effect : std::strcmp(key, "gradient") == 0 ? g_kept_gradient : nullptr;
+    const char* v = std::strcmp(key, g_kept_effect_key) == 0 ? g_kept_effect
+                  : std::strcmp(key, "gradient") == 0        ? g_kept_gradient
+                                                             : nullptr;
     if (!v || std::strlen(v) + 1 > cap) return false;
     std::strcpy(out, v);
     return true;
@@ -384,6 +387,38 @@ void w4_wire() {
     g_kept_effect = "blink";
     expect_mc(encode(c, "effect_color", str("{\"x\":0.6,\"y\":0.3}"), kept_ctx()), {0x08, 0x00, 0x99, 0x99, 0xCC, 0x4C},
               "effect_color with an identify effect: colour only");
+    // Fix round 1 (review I1): finish_effect / stop_effect stop a running Hue effect with the Hue stop (z2m
+    // philips.ts:976-990 sends it for all four stop words); with an identify effect (or nothing kept) the
+    // identify stop. One frame per write: the one that stops what runs.
+    g_kept_effect = "candle";
+    expect_mc(encode(c, "effect", str("stop_effect"), kept_ctx()), {0x20, 0x00, 0x00}, "stop_effect with candle running = 200000");
+    g_kept_effect = "sunrise";
+    expect_mc(encode(c, "effect", str("finish_effect"), kept_ctx()), {0x20, 0x00, 0x00},
+              "finish_effect with sunrise running = 200000");
+    g_kept_effect = "blink";
+    const Encoded id_stop = encode(c, "effect", str("stop_effect"), kept_ctx());
+    check(id_stop.ok && id_stop.cluster == 0x0003 &&
+          id_stop.frame == std::vector<std::uint8_t>({0x11, 0x00, 0x40, 0xFF, 0x00}),
+          "stop_effect with blink running -> identify triggerEffect 0xFF");
+    // Review M3: a light of a multi-light definition keeps its effect under its label (the Dymera's top light on
+    // endpoint 11: effect_top).
+    {
+        const PreparedDefinition& dy = def_for("LCW004", nullptr, "046677585235");
+        g_kept_effect_key = "effect_top";
+        g_kept_effect = "candle";
+        RuntimeContext& ctx = kept_ctx();
+        ctx.tz_endpoint = 11;
+        expect_mc(encode(dy, "effect_color", str("{\"x\":0.6,\"y\":0.3}"), ctx), {0x28, 0x00, 0x99, 0x99, 0xCC, 0x4C, 0x01},
+                  "Dymera top: effect_color re-sends the candle kept as effect_top");
+        RuntimeContext& ctx2 = kept_ctx();
+        ctx2.tz_endpoint = 11;
+        expect_mc(encode(dy, "effect", str("stop_effect"), ctx2), {0x20, 0x00, 0x00}, "Dymera top: stop_effect stops its candle");
+        RuntimeContext& ctx3 = kept_ctx();
+        ctx3.tz_endpoint = 12;   // the bottom light runs nothing
+        expect_mc(encode(dy, "effect_color", str("{\"x\":0.6,\"y\":0.3}"), ctx3), {0x08, 0x00, 0x99, 0x99, 0xCC, 0x4C},
+                  "Dymera bottom: colour only");
+        g_kept_effect_key = "effect";
+    }
     g_kept_effect = nullptr;
 
     // gradient_scene: z2m's scene blob as is.
@@ -444,6 +479,14 @@ void w4_decode() {
     check(r_str(dispatch(g, state_report(hex("2000" "05"))), "effect", "unknown_0x5"), "unknown effect type");
     // A blob shorter than its flags: nothing (z2m's DataView throws).
     check(dispatch(g, state_report(hex("a000" "01"))).merged.find("effect") == nullptr, "truncated blob publishes nothing");
+    // Review M4: each decode's gradient text is its own dispatch's (ctx arena), not one buffer the next decode
+    // overwrites: the first result still reads red, blue after a second report (blue, red).
+    const DispatchResult r2 = dispatch(g, state_report(hex("0001" "0a20000000" "f3620c" "41bf5c")));
+    check(r_str(r2, "gradient", "\x1D[\"#0000ff\",\"#ff0000\"]"), "second gradient");
+    check(r_str(r, "gradient", "\x1D[\"#ff0000\",\"#0000ff\"]"), "first gradient unchanged by the second decode");
+    // Review M6: a colour count past the blob publishes nothing.
+    check(dispatch(g, state_report(hex("0001" "0af0000000" "41bf5c"))).merged.find("gradient") == nullptr,
+          "gradient count past the blob publishes nothing");
 }
 
 }  // namespace

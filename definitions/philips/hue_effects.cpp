@@ -94,16 +94,42 @@ std::uint16_t scale_pow2(double x, int bits) {
 // Math.round for the non-negative values here.
 long round_half_up(double x) { return static_cast<long>(std::floor(x + 0.5)); }
 
+// The Hue effect the light runs (z2m meta.state.effect: the hub's kept `effect`), nullptr when none or an identify
+// effect. A light of a multi-light definition (Dymera top / bottom, LWM007 l1) keeps it under its label: the
+// write's endpoint (ctx.tz_endpoint) names the label, `effect_<label>` is tried first.
+const HueFx* running_hue_fx(const PreparedDefinition& def, const RuntimeContext& ctx) {
+    if (!ctx.state_text) return nullptr;
+    char v[24];
+    auto kept = [&](const char* key) {
+        if (!ctx.state_text(ctx.device_index, key, v, sizeof v)) return static_cast<const HueFx*>(nullptr);
+        v[sizeof v - 1] = '\0';
+        return hue_fx(v);
+    };
+    for (std::size_t i = 0; ctx.tz_endpoint && i < def.endpoint_map_count; ++i) {
+        const EndpointLabel& l = def.endpoint_map[i];
+        if (l.endpoint != ctx.tz_endpoint || !l.label) continue;
+        char key[32];
+        const int k = std::snprintf(key, sizeof key, "effect_%s", l.label);
+        if (k > 0 && static_cast<std::size_t>(k) < sizeof key)
+            if (const HueFx* f = kept(key)) return f;
+    }
+    return kept("effect");
+}
+
 // ── effect ──────────────────────────────────────────────────────────
 // philipsTz.effect: none / stop_hue_effect = the Hue stop (200000); a Hue effect = {onOff: true, effectType}.
-// The identify effects (and finish_effect / stop_effect, whose ZCL stop z2m sends after the Hue stop) are
-// generic::kTzEffect's: this converter declines them.
-bool tz_hue_effect(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
-                   RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+// finish_effect / stop_effect: z2m sends the Hue stop and then the identify stop, so either kind of effect
+// ends. The write path sends one frame, so the one that stops what runs: the Hue stop while a Hue effect runs,
+// else (an identify effect, or nothing kept) generic::kTzEffect's identify stop — this converter declines.
+// The plain identify effects are kTzEffect's as well.
+bool tz_hue_effect(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def,
+                   RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     if (key != "effect" || in.type != ValueType::StringRef || !in.str) return false;
+    const bool zcl_stop = std::strcmp(in.str, "finish_effect") == 0 || std::strcmp(in.str, "stop_effect") == 0;
     Blob bl;
-    if (std::strcmp(in.str, "none") == 0 || std::strcmp(in.str, "stop_hue_effect") == 0) {
+    if (std::strcmp(in.str, "none") == 0 || std::strcmp(in.str, "stop_hue_effect") == 0 ||
+        (zcl_stop && running_hue_fx(def, ctx))) {
         bl.flags(kFlagEffectType);
         bl.u8(0x00);
     } else if (const HueFx* f = hue_fx(in.str)) {
@@ -162,17 +188,14 @@ bool effect_color_xy(const char* text, double& x, double& y) {
 
 // philipsLightTz (effect_color): {colorXY}, and the active effect (meta.state.effect, a Hue effect) again so it
 // keeps running in the new colour. The colour goes out as scaleFloatToIntPow2(v, 16): v * 65535 truncated.
-bool tz_effect_color(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+bool tz_effect_color(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def,
                      RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     if (key != "effect_color" || in.type != ValueType::StringRef || !in.str) return false;
     if (::strnlen(in.str, kTextMax + 1) > kTextMax) return false;
     double x = 0, y = 0;
     if (!effect_color_xy(in.str, x, y)) return false;
-    char active[24];
-    const HueFx* f = (ctx.state_text && ctx.state_text(ctx.device_index, "effect", active, sizeof active))
-                         ? (active[sizeof active - 1] = '\0', hue_fx(active))
-                         : nullptr;
+    const HueFx* f = running_hue_fx(def, ctx);
     Blob bl;
     bl.flags(f ? kFlagColorXY | kFlagEffectType : kFlagColorXY);
     bl.u16(scale_pow2(x, 16));
@@ -438,7 +461,7 @@ bool fz_philips2_state(const DecodedMessage& msg, const FzConverter&, const Prep
     }
     if (grad) {
         // ["#rrggbb", …] as JSON text: up to 15 colours of 10 bytes + brackets.
-        static char text[2 + 15 * 10 + 2];   // no initialiser: .bss (PSRAM on the hub); only the radio task decodes
+        char text[2 + 15 * 10 + 1];   // copied into this dispatch's arena below
         std::size_t t = 0;
         text[t++] = kJsonTextMark;
         text[t++] = '[';
@@ -456,9 +479,10 @@ bool fz_philips2_state(const DecodedMessage& msg, const FzConverter&, const Prep
             text[t++] = '"';
         }
         text[t++] = ']';
-        text[t] = '\0';
-        Value o{}; o.type = ValueType::StringRef; o.str = text;
-        out.put("gradient", o);
+        if (const char* g = ctx.alloc_str(text, t)) {
+            Value o{}; o.type = ValueType::StringRef; o.str = g;
+            out.put("gradient", o);
+        }
         Value s{}; s.type = ValueType::StringRef; s.str = style_name(d[grad + 2]);
         out.put("gradient_style", s);
         any = true;

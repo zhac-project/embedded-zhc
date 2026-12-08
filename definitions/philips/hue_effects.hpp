@@ -10,14 +10,19 @@
 // effectSpeed, gradientParams (philips.ts HUE_DATA_TYPES).
 //
 // Converters (one key each; the hub writes one key per command):
-//   effect          kTzHueEffect: the Hue effects ({onOff, effectType}), none / stop_hue_effect = the Hue stop;
-//                   it declines the identify effects (blink, breathe, okay, channel_change, finish_effect,
-//                   stop_effect), which generic::kTzEffect after it sends as genIdentify triggerEffect.
+//   effect          kTzHueEffect: the Hue effects ({onOff, effectType}), none / stop_hue_effect = the Hue stop,
+//                   finish_effect / stop_effect = the Hue stop while a Hue effect runs (kept `effect`); it
+//                   declines the identify effects (blink, breathe, okay, channel_change, and finish_effect /
+//                   stop_effect otherwise), which generic::kTzEffect after it sends as genIdentify triggerEffect.
 //   effect_speed    kTzEffectSpeed ({effectSpeed}).
-//   effect_color    kTzEffectColor ({colorXY}, + the active effect from the kept `effect`, as z2m re-sends it).
+//   effect_color    kTzEffectColor ({colorXY}, + the running effect from the kept `effect` — `effect_<label>`
+//                   first on a multi-light definition — as z2m re-sends it).
 //   gradient_scene  kTzGradientScene (z2m's fixed scene blobs).
 //   gradient        kTzGradient (a JSON list of 1..9 "#rrggbb", sent in reverse order as z2m's gradient({reverse})).
-//   gradient_style  kTzGradientStyle (re-sends the kept gradient with the style, as z2m's gradient converter).
+//   gradient_style  kTzGradientStyle (re-sends the kept gradient with the style, as z2m's gradient converter;
+//                   z2m's own routing sends nothing for this key alone). A kept gradient that came from a 0xFC03
+//                   report (wire order, as z2m publishes it) is re-sent reversed; long texts are not kept over a
+//                   hub restart, so until the next `gradient` write the key sends nothing.
 //   gradient_scale  kTzGradientScale / gradient_offset kTzGradientOffset ({gradientParams}, the other field at
 //                   z2m's default: offset 0 / scale 1).
 //   0xFC03 state    kFzPhilips2State (z2m manuSpecificPhilips2Fz): effect, effect_speed, gradient, gradient_style,
