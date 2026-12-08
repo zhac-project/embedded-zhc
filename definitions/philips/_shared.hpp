@@ -64,15 +64,19 @@ inline constexpr std::uint8_t          kExposesPhilipsGradientLightCount = 17;
 // ── Hue motion sensor (SML00x) — occupancy + temperature + lux ──────
 //
 // z2m wires `fz.battery, fz.occupancy, fz.temperature` plus
-// `m.illuminance()`.  All four channels are ported: occupancy via the
-// generic `kFzOccupancy` (msOccupancySensing 0x0406) decoder.  The
-// Hue-specific motion_sensitivity / led_indication / occupancy_timeout
-// writes (philips.tz.hue_motion_*) have no generic converter and remain
-// unported — see `docs/PHILIPS_PARITY.md`.
+// `m.illuminance()`, and philips.tz/fz hue_motion_sensitivity /
+// hue_motion_led_indication / occupancy_timeout (W6-T4b): msOccupancySensing
+// 0x0030 (mfg 0x100B) sensitivity, genBasic 0x0033 (mfg 0x100B) LED, 0x0406
+// 0x0010 pirOToUDelay.  SML001/002 expose sensitivity {low, medium, high};
+// SML003/004 (kExposesPhilipsMotionSensor5) add very_high and max.
 extern const ::zhc::FzConverter* const kFzPhilipsMotionSensor[];
-inline constexpr std::uint8_t          kFzPhilipsMotionSensorCount = 4;
+inline constexpr std::uint8_t          kFzPhilipsMotionSensorCount = 7;
+extern const ::zhc::TzConverter* const kTzPhilipsMotionSensor[];
+inline constexpr std::uint8_t          kTzPhilipsMotionSensorCount = 3;
 extern const ::zhc::Expose             kExposesPhilipsMotionSensor[];
-inline constexpr std::uint8_t          kExposesPhilipsMotionSensorCount = 4;
+inline constexpr std::uint8_t          kExposesPhilipsMotionSensorCount = 7;
+extern const ::zhc::Expose             kExposesPhilipsMotionSensor5[];
+inline constexpr std::uint8_t          kExposesPhilipsMotionSensor5Count = 7;
 extern const ::zhc::BindingSpec        kBindingsPhilipsMotionSensor[];
 inline constexpr std::uint8_t          kBindingsPhilipsMotionSensorCount = 4;
 

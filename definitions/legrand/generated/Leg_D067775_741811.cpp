@@ -9,12 +9,23 @@
 
 namespace zhc::devices::legrand {
 namespace {
+// W6-T4b: z2m settings (led_in_dark, led_if_on) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_067775_741811_0_spec{"led_in_dark", 0x0001, 0x10, 0x1021, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_067775_741811_0_tz = ::zhc::generic::zcl_write_tz("manuSpecificLegrandDevices", 0xFC01, &kW6b_067775_741811_0_spec);
+constexpr ::zhc::generic::ZclWriteSpec kW6b_067775_741811_1_spec{"led_if_on", 0x0002, 0x10, 0x1021, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_067775_741811_1_tz = ::zhc::generic::zcl_write_tz("manuSpecificLegrandDevices", 0xFC01, &kW6b_067775_741811_1_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_067775_741811_m0_rows[] = {{0x0001, "led_in_dark", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}, {0x0002, "led_if_on", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_067775_741811_m0{kW6b_067775_741811_m0_rows, sizeof(kW6b_067775_741811_m0_rows) / sizeof(kW6b_067775_741811_m0_rows[0]), 0x1021};
+constexpr FzConverter kW6b_067775_741811_m0_fz = ::zhc::generic::zcl_attr_fz("manuSpecificLegrandDevices", &kW6b_067775_741811_m0);
 const FzConverter* const kFz_D067775_741811[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kW6b_067775_741811_m0_fz,
 };
 const TzConverter* const kTz_D067775_741811[] = {
+    &kW6b_067775_741811_0_tz,
+    &kW6b_067775_741811_1_tz,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzPowerOnBehavior1,
 };
@@ -40,6 +51,8 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior3,   // z2m e.power_on_behavior(): off / previous / on,
     {"power_apparent", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
+    {"led_in_dark", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"led_if_on", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

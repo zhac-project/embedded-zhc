@@ -11,6 +11,7 @@
 //
 // z2m-source: mercator.ts #SPP02GIP.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::mercator {
@@ -24,19 +25,23 @@ const FzConverter* const kFz_SPP02GIP[] = {
     &::zhc::generic::kFzOnOff,
     &kFzMeteringPinned_SPP02GIP,
     &kFzElectricalPinned_SPP02GIP,
+    &::zhc::tuya::kFzTuyaPowerOutageMemory,
 };
 const TzConverter* const kTz_SPP02GIP[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::tuya::kTzTuyaPowerOutageMemory,
 };
 constexpr const char* kModels_SPP02GIP[] = { "TS011F" };
 constexpr const char* kManus_SPP02GIP[] = { "_TZ3210_7jnk7l3k" };
 
+constexpr const char* kW6bPomValues[] = {"on", "off", "restore"};   // W6-T4b: z2m tuyaOnOff settings
 constexpr Expose kExposes_SPP02GIP[] = {
     { "state",   ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "current", ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0 },
     { "voltage", ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0 },
     { "power",   ExposeType::Numeric, Access::State,    "W",     nullptr, nullptr, 0 },
     { "energy",  ExposeType::Numeric, Access::State,    "kWh",   nullptr, nullptr, 0 },
+    {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kW6bPomValues, sizeof(kW6bPomValues) / sizeof(kW6bPomValues[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kBindings_SPP02GIP[] = {

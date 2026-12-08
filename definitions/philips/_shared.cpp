@@ -245,26 +245,68 @@ static_assert(kExposesPhilipsGradientLightCount == std::size(kExposesPhilipsGrad
 // z2m wires `fz.battery, fz.occupancy, fz.temperature` plus `m.illuminance()`.
 // `kFzOccupancy` (generic msOccupancySensing 0x0406 decoder, attr 0x0000 bit
 // 0) closes z2m's `fz.occupancy` for the `occupancy` expose below — the
-// 0x0406 binding is already declared in kBindingsPhilipsMotionSensor.  The
-// remaining z2m channels (motion_sensitivity / led_indication /
-// occupancy_timeout via philips.tz.hue_motion_*) are Hue-specific
-// manuSpecific writes with no generic converter and stay unported (tracked in
-// docs/PHILIPS_PARITY.md "runtime gaps").
+// 0x0406 binding is already declared in kBindingsPhilipsMotionSensor.
+// W6-T4b: philips.tz.hue_motion_sensitivity (0x0406 attr 0x0030 UINT8, mfg
+// 0x100B, {low 0, medium 1, high 2, very_high 3, max 4}),
+// hue_motion_led_indication (genBasic 0x0033 BOOLEAN, mfg 0x100B) and
+// tz.occupancy_timeout (0x0406 pirOToUDelay 0x0010 UINT16, s) with the
+// matching fz decoders.
+namespace {
+using ::zhc::generic::ZclWriteLookup;
+using ::zhc::generic::ZclWriteSpec;
+using ::zhc::generic::ZclAttrRow;
+using ::zhc::generic::ZclAttrMap;
+constexpr ZclWriteLookup kHueSensitivity[] = {{"low", 0}, {"medium", 1}, {"high", 2}, {"very_high", 3}, {"max", 4}};
+constexpr ZclWriteSpec kHueSensitivitySpec{"motion_sensitivity", 0x0030, 0x20, 0x100B, kHueSensitivity, std::size(kHueSensitivity)};
+constexpr ZclWriteSpec kHueLedSpec{"led_indication", 0x0033, 0x10, 0x100B};
+constexpr ZclWriteSpec kHueTimeoutSpec{"occupancy_timeout", 0x0010, 0x21, 0x0000};
+constexpr ::zhc::TzConverter kTzHueSensitivity = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kHueSensitivitySpec);
+constexpr ::zhc::TzConverter kTzHueLed = ::zhc::generic::zcl_write_tz("genBasic", 0x0000, &kHueLedSpec);
+constexpr ::zhc::TzConverter kTzHueTimeout = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kHueTimeoutSpec);
+constexpr ZclAttrRow kHueOccMfgRows[] = {{0x0030, "motion_sensitivity", 1, kHueSensitivity, static_cast<std::uint8_t>(std::size(kHueSensitivity)), 0}};
+constexpr ZclAttrMap kHueOccMfg{kHueOccMfgRows, 1, 0x100B};
+constexpr ZclAttrRow kHueOccRows[] = {{0x0010, "occupancy_timeout", 1, nullptr, 0, 0}};
+constexpr ZclAttrMap kHueOcc{kHueOccRows, 1, 0x0000};
+constexpr ZclAttrRow kHueLedRows[] = {{0x0033, "led_indication", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool}};
+constexpr ZclAttrMap kHueLed{kHueLedRows, 1, 0x100B};
+constexpr ::zhc::FzConverter kFzHueOccMfg = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kHueOccMfg);
+constexpr ::zhc::FzConverter kFzHueOcc = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kHueOcc);
+constexpr ::zhc::FzConverter kFzHueLed = ::zhc::generic::zcl_attr_fz("genBasic", &kHueLed);
+constexpr const char* kHueSensitivity3[] = {"low", "medium", "high"};
+constexpr const char* kHueSensitivity5[] = {"low", "medium", "high", "very_high", "max"};
+}  // namespace
+
 const ::zhc::FzConverter* const kFzPhilipsMotionSensor[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzOccupancy,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzIlluminance,
+    &kFzHueOccMfg,
+    &kFzHueOcc,
+    &kFzHueLed,
 };
 static_assert(kFzPhilipsMotionSensorCount == std::size(kFzPhilipsMotionSensor));
 
-const ::zhc::Expose kExposesPhilipsMotionSensor[] = {
-    { "battery",     ::zhc::ExposeType::Numeric, ::zhc::Access::State, "%",   nullptr, nullptr, 0 },
-    { "temperature", ::zhc::ExposeType::Numeric, ::zhc::Access::State, "°C",  nullptr, nullptr, 0 },
-    { "illuminance", ::zhc::ExposeType::Numeric, ::zhc::Access::State, "lx",  nullptr, nullptr, 0 },
-    { "occupancy",   ::zhc::ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0 },
-};
+const ::zhc::TzConverter* const kTzPhilipsMotionSensor[] = {&kTzHueSensitivity, &kTzHueLed, &kTzHueTimeout};
+static_assert(kTzPhilipsMotionSensorCount == std::size(kTzPhilipsMotionSensor));
+
+#define ZHC_HUE_MOTION_EXPOSES(SENS)                                                                                    \
+    { "battery",     ::zhc::ExposeType::Numeric, ::zhc::Access::State, "%",   nullptr, nullptr, 0 },                  \
+    { "temperature", ::zhc::ExposeType::Numeric, ::zhc::Access::State, "°C",  nullptr, nullptr, 0 },                  \
+    { "illuminance", ::zhc::ExposeType::Numeric, ::zhc::Access::State, "lx",  nullptr, nullptr, 0 },                  \
+    { "occupancy",   ::zhc::ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0 },                \
+    { "motion_sensitivity", ::zhc::ExposeType::Enum, ::zhc::Access::StateSet, nullptr,                                \
+      "Select motion sensitivity to use", SENS, std::size(SENS), ::zhc::ExposeCategory::Config },                     \
+    { "led_indication", ::zhc::ExposeType::Binary, ::zhc::Access::StateSet, nullptr,                                  \
+      "Blink green LED on motion detection", nullptr, 0, ::zhc::ExposeCategory::Config },                             \
+    { "occupancy_timeout", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "s",                                  \
+      "Time in seconds after which occupancy is cleared after detecting it", nullptr, 0,                              \
+      ::zhc::ExposeCategory::Config, 0, 65535 }
+const ::zhc::Expose kExposesPhilipsMotionSensor[] = {ZHC_HUE_MOTION_EXPOSES(kHueSensitivity3)};
+const ::zhc::Expose kExposesPhilipsMotionSensor5[] = {ZHC_HUE_MOTION_EXPOSES(kHueSensitivity5)};
+#undef ZHC_HUE_MOTION_EXPOSES
 static_assert(kExposesPhilipsMotionSensorCount == std::size(kExposesPhilipsMotionSensor));
+static_assert(kExposesPhilipsMotionSensor5Count == std::size(kExposesPhilipsMotionSensor5));
 
 const ::zhc::BindingSpec kBindingsPhilipsMotionSensor[] = {
     { 2, 0x0001 }, // genPowerCfg

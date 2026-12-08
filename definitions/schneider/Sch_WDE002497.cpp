@@ -25,12 +25,20 @@ namespace {
 constexpr ::zhc::generic::MeterPin kMeterPinRows_WDE002497[] = { {0x0302, 1, 1000, 0} };
 constexpr ::zhc::generic::MeterPins kMeterPins_WDE002497{kMeterPinRows_WDE002497, sizeof(kMeterPinRows_WDE002497) / sizeof(kMeterPinRows_WDE002497[0])};
 constexpr FzConverter kFzMeteringPinned_WDE002497 = ::zhc::generic::metering_fz(&kMeterPins_WDE002497);
+// W6-T4b: z2m settings (child_lock) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_WDE002497_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_WDE002497_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_WDE002497_0_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_WDE002497_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_WDE002497_m0{kW6b_WDE002497_m0_rows, sizeof(kW6b_WDE002497_m0_rows) / sizeof(kW6b_WDE002497_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_WDE002497_m0_fz = ::zhc::generic::zcl_attr_fz("hvacUserInterfaceCfg", &kW6b_WDE002497_m0);
 const FzConverter* const kFz_WDE002497[] = {
     &kFzMeteringPinned_WDE002497,
     &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzHvacUserInterface,
+    &kW6b_WDE002497_m0_fz,
 };
 const TzConverter* const kTz_WDE002497[] = {
+    &kW6b_WDE002497_0_tz,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
@@ -70,6 +78,7 @@ constexpr Expose kAutoExposes[] = {
     {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 4, 40},
     {"min_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 4, 40},
     {"temperature_display_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_WDE002497_temperature_display_mode, sizeof(kW6V_WDE002497_temperature_display_mode) / sizeof(kW6V_WDE002497_temperature_display_mode[0])},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

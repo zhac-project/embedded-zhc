@@ -10,13 +10,28 @@
 
 namespace zhc::devices::schneider {
 namespace {
+// W6-T4b: z2m settings (indicator_mode, switch_actions) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteLookup kW6b_MEG5116_0300_MEG5171_0000_0_lut[] = {{"reverse_with_load", 2}, {"consistent_with_load", 0}, {"always_off", 3}, {"always_on", 1}, {"flash_on_click", 4}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_MEG5116_0300_MEG5171_0000_0_spec{"indicator_mode", 0x0000, 0x30, 0x0000, kW6b_MEG5116_0300_MEG5171_0000_0_lut, sizeof(kW6b_MEG5116_0300_MEG5171_0000_0_lut) / sizeof(kW6b_MEG5116_0300_MEG5171_0000_0_lut[0]), 0, 1};
+constexpr TzConverter kW6b_MEG5116_0300_MEG5171_0000_0_tz = ::zhc::generic::zcl_write_tz("manuSpecificSchneiderLightSwitchConfiguration", 0xFF17, &kW6b_MEG5116_0300_MEG5171_0000_0_spec);
+constexpr const char* kW6b_MEG5116_0300_MEG5171_0000_0_v[] = {"reverse_with_load", "consistent_with_load", "always_off", "always_on", "flash_on_click"};
+constexpr ::zhc::generic::ZclWriteLookup kW6b_MEG5116_0300_MEG5171_0000_1_lut[] = {{"light", 0}, {"light_opposite", 254}, {"dimmer", 1}, {"dimmer_opposite", 253}, {"standard_shutter", 2}, {"standard_shutter_opposite", 252}, {"schneider_shutter", 3}, {"schneider_shutter_opposite", 251}, {"scene", 4}, {"toggle_light", 5}, {"toggle_dimmer", 6}, {"alternate_light", 7}, {"alternate_dimmer", 8}, {"not_used", 127}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_MEG5116_0300_MEG5171_0000_1_spec{"switch_actions", 0x0001, 0x30, 0x0000, kW6b_MEG5116_0300_MEG5171_0000_1_lut, sizeof(kW6b_MEG5116_0300_MEG5171_0000_1_lut) / sizeof(kW6b_MEG5116_0300_MEG5171_0000_1_lut[0]), 0, 1};
+constexpr TzConverter kW6b_MEG5116_0300_MEG5171_0000_1_tz = ::zhc::generic::zcl_write_tz("manuSpecificSchneiderLightSwitchConfiguration", 0xFF17, &kW6b_MEG5116_0300_MEG5171_0000_1_spec);
+constexpr const char* kW6b_MEG5116_0300_MEG5171_0000_1_v[] = {"light", "light_opposite", "dimmer", "dimmer_opposite", "standard_shutter", "standard_shutter_opposite", "schneider_shutter", "schneider_shutter_opposite", "scene", "toggle_light", "toggle_dimmer", "alternate_light", "alternate_dimmer", "not_used"};
+constexpr ::zhc::generic::ZclAttrRow kW6b_MEG5116_0300_MEG5171_0000_m0_rows[] = {{0x0000, "indicator_mode", 1, kW6b_MEG5116_0300_MEG5171_0000_0_lut, static_cast<std::uint8_t>(sizeof(kW6b_MEG5116_0300_MEG5171_0000_0_lut) / sizeof(kW6b_MEG5116_0300_MEG5171_0000_0_lut[0])), 0}, {0x0001, "switch_actions", 1, kW6b_MEG5116_0300_MEG5171_0000_1_lut, static_cast<std::uint8_t>(sizeof(kW6b_MEG5116_0300_MEG5171_0000_1_lut) / sizeof(kW6b_MEG5116_0300_MEG5171_0000_1_lut[0])), 0}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_MEG5116_0300_MEG5171_0000_m0{kW6b_MEG5116_0300_MEG5171_0000_m0_rows, sizeof(kW6b_MEG5116_0300_MEG5171_0000_m0_rows) / sizeof(kW6b_MEG5116_0300_MEG5171_0000_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_MEG5116_0300_MEG5171_0000_m0_fz = ::zhc::generic::zcl_attr_fz("manuSpecificSchneiderLightSwitchConfiguration", &kW6b_MEG5116_0300_MEG5171_0000_m0);
 const FzConverter* const kFz_MEG5116_0300_MEG5171_0000[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzLevelConfig,
     &::zhc::schneider::kFzSchneiderBallast,
+    &kW6b_MEG5116_0300_MEG5171_0000_m0_fz,
 };
 const TzConverter* const kTz_MEG5116_0300_MEG5171_0000[] = {
+    &kW6b_MEG5116_0300_MEG5171_0000_0_tz,
+    &kW6b_MEG5116_0300_MEG5171_0000_1_tz,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzLevelConfig,
@@ -42,6 +57,8 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeBallastMinimumLevel,
     ::zhc::generic::kExposeBallastMaximumLevel,
     {"dimmer_mode", ExposeType::Enum, Access::StateSet, nullptr, "Sets dimming mode to autodetect or fixed RC/RL/RL_LED mode (max load is reduced in RL_LED)", ::zhc::schneider::kWiserDimmerModeValues, 4, ExposeCategory::Config},
+    {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_MEG5116_0300_MEG5171_0000_0_v, sizeof(kW6b_MEG5116_0300_MEG5171_0000_0_v) / sizeof(kW6b_MEG5116_0300_MEG5171_0000_0_v[0]), ExposeCategory::Config},
+    {"switch_actions", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_MEG5116_0300_MEG5171_0000_1_v, sizeof(kW6b_MEG5116_0300_MEG5171_0000_1_v) / sizeof(kW6b_MEG5116_0300_MEG5171_0000_1_v[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -8,13 +8,21 @@
 
 namespace zhc::devices::namron {
 namespace {
+// W6-T4b: z2m settings (child_lock) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_4512758_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_4512758_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_4512758_0_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_4512758_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_4512758_m0{kW6b_4512758_m0_rows, sizeof(kW6b_4512758_m0_rows) / sizeof(kW6b_4512758_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_4512758_m0_fz = ::zhc::generic::zcl_attr_fz("hvacUserInterfaceCfg", &kW6b_4512758_m0);
 const FzConverter* const kFz_D4512758[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzThermostat,
+    &kW6b_4512758_m0_fz,
 };
 const TzConverter* const kTz_D4512758[] = {
+    &kW6b_4512758_0_tz,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzThermostat,
 };
@@ -43,6 +51,7 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

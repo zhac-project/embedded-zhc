@@ -10,12 +10,27 @@
 
 namespace zhc::devices::namron {
 namespace {
+// W6-T4b: z2m settings (child_lock, floor_sensor_calibration) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_4512737_4512738_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_4512737_4512738_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_4512737_4512738_0_spec);
+constexpr ::zhc::generic::ZclWriteSpec kW6b_4512737_4512738_1_spec{"floor_sensor_calibration", 0x1005, 0x28, 0x1224, nullptr, 0, 0, 10};
+constexpr TzConverter kW6b_4512737_4512738_1_tz = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kW6b_4512737_4512738_1_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_4512737_4512738_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_4512737_4512738_m0{kW6b_4512737_4512738_m0_rows, sizeof(kW6b_4512737_4512738_m0_rows) / sizeof(kW6b_4512737_4512738_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_4512737_4512738_m0_fz = ::zhc::generic::zcl_attr_fz("hvacUserInterfaceCfg", &kW6b_4512737_4512738_m0);
+constexpr ::zhc::generic::ZclAttrRow kW6b_4512737_4512738_m1_rows[] = {{0x1005, "floor_sensor_calibration", 10, nullptr, static_cast<std::uint8_t>(0), 0}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_4512737_4512738_m1{kW6b_4512737_4512738_m1_rows, sizeof(kW6b_4512737_4512738_m1_rows) / sizeof(kW6b_4512737_4512738_m1_rows[0]), 0x1224};
+constexpr FzConverter kW6b_4512737_4512738_m1_fz = ::zhc::generic::zcl_attr_fz("hvacThermostat", &kW6b_4512737_4512738_m1);
 const FzConverter* const kFz_D4512737_4512738[] = {
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzThermostatZ2m,
+    &kW6b_4512737_4512738_m0_fz,
+    &kW6b_4512737_4512738_m1_fz,
 };
 const TzConverter* const kTz_D4512737_4512738[] = {
+    &kW6b_4512737_4512738_0_tz,
+    &kW6b_4512737_4512738_1_tz,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
@@ -51,6 +66,8 @@ constexpr Expose kAutoExposes[] = {
     {"outdoor_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -3, 3},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_4512737_4512738_running_state, sizeof(kW6V_4512737_4512738_running_state) / sizeof(kW6V_4512737_4512738_running_state[0])},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"floor_sensor_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -3, 3},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

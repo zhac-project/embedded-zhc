@@ -9,13 +9,30 @@
 
 namespace zhc::devices::schneider {
 namespace {
+// W6-T4b: z2m settings (occupancy_timeout, occupancy_sensitivity) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_NH3527A_0_spec{"occupancy_timeout", 0x0010, 0x21, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_NH3527A_0_tz = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kW6b_NH3527A_0_spec);
+constexpr ::zhc::generic::ZclWriteLookup kW6b_NH3527A_1_lut[] = {{"Low", 50}, {"Medium", 75}, {"High", 100}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_NH3527A_1_spec{"occupancy_sensitivity", 0xE003, 0x20, 0x105E, kW6b_NH3527A_1_lut, sizeof(kW6b_NH3527A_1_lut) / sizeof(kW6b_NH3527A_1_lut[0]), 0, 1};
+constexpr TzConverter kW6b_NH3527A_1_tz = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kW6b_NH3527A_1_spec);
+constexpr const char* kW6b_NH3527A_1_v[] = {"Low", "Medium", "High"};
+constexpr ::zhc::generic::ZclAttrRow kW6b_NH3527A_m0_rows[] = {{0x0010, "occupancy_timeout", 1, nullptr, static_cast<std::uint8_t>(0), 0}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_NH3527A_m0{kW6b_NH3527A_m0_rows, sizeof(kW6b_NH3527A_m0_rows) / sizeof(kW6b_NH3527A_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_NH3527A_m0_fz = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kW6b_NH3527A_m0);
+constexpr ::zhc::generic::ZclAttrRow kW6b_NH3527A_m1_rows[] = {{0xE003, "occupancy_sensitivity", 1, kW6b_NH3527A_1_lut, static_cast<std::uint8_t>(sizeof(kW6b_NH3527A_1_lut) / sizeof(kW6b_NH3527A_1_lut[0])), 0}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_NH3527A_m1{kW6b_NH3527A_m1_rows, sizeof(kW6b_NH3527A_m1_rows) / sizeof(kW6b_NH3527A_m1_rows[0]), 0x105E};
+constexpr FzConverter kW6b_NH3527A_m1_fz = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kW6b_NH3527A_m1);
 const FzConverter* const kFz_NH3527A[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzLevelConfig,
     &::zhc::generic::kFzLightingBallast,
+    &kW6b_NH3527A_m0_fz,
+    &kW6b_NH3527A_m1_fz,
 };
 const TzConverter* const kTz_NH3527A[] = {
+    &kW6b_NH3527A_0_tz,
+    &kW6b_NH3527A_1_tz,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzLevelConfig,
@@ -35,6 +52,8 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeCurrentLevelStartup,
     ::zhc::generic::kExposeBallastMinimumLevel,
     ::zhc::generic::kExposeBallastMaximumLevel,
+    {"occupancy_timeout", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::Config, 0, 65534},
+    {"occupancy_sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_NH3527A_1_v, sizeof(kW6b_NH3527A_1_v) / sizeof(kW6b_NH3527A_1_v[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

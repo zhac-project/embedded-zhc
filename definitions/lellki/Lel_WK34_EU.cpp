@@ -11,6 +11,7 @@
 //
 // z2m-source: lellki.ts #WK34-EU; lib/tuya.ts tuyaOnOff(electricalMeasurements).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::lellki {
@@ -23,9 +24,11 @@ const FzConverter* const kFz_WK34_EU[] = {
     &::zhc::generic::kFzOnOff,
     &kFzMeteringPinned_WK34_EU,
     &kFzElectricalPinned_WK34_EU,
+    &::zhc::tuya::kFzTuyaPowerOutageMemory,
 };
 const TzConverter* const kTz_WK34_EU[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::tuya::kTzTuyaPowerOutageMemory,
 };
 constexpr const char* kModels_WK34_EU[] = { "TS011F" };
 constexpr const char* kManus_WK34_EU[] = { "_TZ3000_0yxeawjt" };
@@ -33,12 +36,14 @@ constexpr const char* kManus_WK34_EU[] = { "_TZ3000_0yxeawjt" };
 
 
 // --- Tier 2: on/off + metering (seMetering 0x0702 + haElectricalMeasurement 0x0B04) ---
+constexpr const char* kW6bPomValues[] = {"on", "off", "restore"};   // W6-T4b: z2m tuyaOnOff settings
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kW6bPomValues, sizeof(kW6bPomValues) / sizeof(kW6bPomValues[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

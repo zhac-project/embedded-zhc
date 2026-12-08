@@ -26,7 +26,13 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiCurtainModeReverse,
     &::zhc::lumi::kFzLumiCurtainStates,
 };
+// W6-T4b: z2m settings (automatic_calibration) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteLookup kW6b_ZNCLDJ01LM_0_lut[] = {{"calibrate", 0}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_ZNCLDJ01LM_0_spec{"automatic_calibration", 0x0407, 0x20, 0x115F, kW6b_ZNCLDJ01LM_0_lut, sizeof(kW6b_ZNCLDJ01LM_0_lut) / sizeof(kW6b_ZNCLDJ01LM_0_lut[0]), 0, 1};
+constexpr TzConverter kW6b_ZNCLDJ01LM_0_tz = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kW6b_ZNCLDJ01LM_0_spec);
+constexpr const char* kW6b_ZNCLDJ01LM_0_v[] = {"calibrate"};
 const TzConverter* const kTz[] = {
+    &kW6b_ZNCLDJ01LM_0_tz,
     &::zhc::generic::kTzCoverState,
     &::zhc::generic::kTzCoverPositionLift,
     &::zhc::lumi::kTzLumiCurtainModeReverse,
@@ -47,6 +53,7 @@ constexpr Expose kExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0,
      ExposeCategory::State, 0, 100, 1},
     ZHC_LUMI_CURTAIN_EXTEND_EXPOSES,
+    {"automatic_calibration", ExposeType::Enum, Access::Set, nullptr, nullptr, kW6b_ZNCLDJ01LM_0_v, sizeof(kW6b_ZNCLDJ01LM_0_v) / sizeof(kW6b_ZNCLDJ01LM_0_v[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kBindings[] = {

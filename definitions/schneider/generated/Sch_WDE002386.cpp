@@ -9,14 +9,24 @@
 
 namespace zhc::devices::schneider {
 namespace {
+// W6-T4b: z2m settings (indicator_mode) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteLookup kW6b_WDE002386_0_lut[] = {{"reverse_with_load", 2}, {"consistent_with_load", 0}, {"always_off", 3}, {"always_on", 1}, {"flash_on_click", 4}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_WDE002386_0_spec{"indicator_mode", 0x0000, 0x30, 0x0000, kW6b_WDE002386_0_lut, sizeof(kW6b_WDE002386_0_lut) / sizeof(kW6b_WDE002386_0_lut[0]), 0, 1};
+constexpr TzConverter kW6b_WDE002386_0_tz = ::zhc::generic::zcl_write_tz("manuSpecificSchneiderLightSwitchConfiguration", 0xFF17, &kW6b_WDE002386_0_spec);
+constexpr const char* kW6b_WDE002386_0_v[] = {"reverse_with_load", "consistent_with_load", "always_off", "always_on", "flash_on_click"};
+constexpr ::zhc::generic::ZclAttrRow kW6b_WDE002386_m0_rows[] = {{0x0000, "indicator_mode", 1, kW6b_WDE002386_0_lut, static_cast<std::uint8_t>(sizeof(kW6b_WDE002386_0_lut) / sizeof(kW6b_WDE002386_0_lut[0])), 0}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_WDE002386_m0{kW6b_WDE002386_m0_rows, sizeof(kW6b_WDE002386_m0_rows) / sizeof(kW6b_WDE002386_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_WDE002386_m0_fz = ::zhc::generic::zcl_attr_fz("manuSpecificSchneiderLightSwitchConfiguration", &kW6b_WDE002386_m0);
 const FzConverter* const kFz_WDE002386[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzLevelConfig,
     &::zhc::generic::kFzLightingBallast,
+    &kW6b_WDE002386_m0_fz,
 };
 const TzConverter* const kTz_WDE002386[] = {
+    &kW6b_WDE002386_0_tz,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessShort,
     &::zhc::generic::kTzPowerOnBehavior1,
@@ -38,6 +48,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeCurrentLevelStartup,
     ::zhc::generic::kExposeBallastMinimumLevel,
     ::zhc::generic::kExposeBallastMaximumLevel,
+    {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_WDE002386_0_v, sizeof(kW6b_WDE002386_0_v) / sizeof(kW6b_WDE002386_0_v[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

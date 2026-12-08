@@ -8,13 +8,21 @@
 
 namespace zhc::devices::sinope {
 namespace {
+// W6-T4b: z2m settings (display_led) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_HP6000ZB_0_spec{"display_led", 0x0265, 0x30, 0x119C, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_HP6000ZB_0_tz = ::zhc::generic::zcl_write_tz("manuSpecificSinope", 0xFF01, &kW6b_HP6000ZB_0_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_HP6000ZB_m0_rows[] = {{0x0265, "display_led", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_HP6000ZB_m0{kW6b_HP6000ZB_m0_rows, sizeof(kW6b_HP6000ZB_m0_rows) / sizeof(kW6b_HP6000ZB_m0_rows[0]), 0x119C};
+constexpr FzConverter kW6b_HP6000ZB_m0_fz = ::zhc::generic::zcl_attr_fz("manuSpecificSinope", &kW6b_HP6000ZB_m0);
 const FzConverter* const kFz_HP6000ZB[] = {
     &::zhc::generic::kFzThermostat,
     &::zhc::generic::kFzFanMode,
     &::zhc::sinope::kFzSinopeManu,
     &::zhc::sinope::kFzSinopeHvacManu,
+    &kW6b_HP6000ZB_m0_fz,
 };
 const TzConverter* const kTz_HP6000ZB[] = {
+    &kW6b_HP6000ZB_0_tz,
     &::zhc::generic::kTzThermostat,
     &::zhc::sinope::kTzSinopeKeypadLockout,
     &::zhc::sinope::kTzSinopeTimeFormat,
@@ -37,6 +45,7 @@ constexpr Expose kAutoExposes[] = {
     {"time_format", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"backlight_auto_dim", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"eco_mode", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"display_led", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

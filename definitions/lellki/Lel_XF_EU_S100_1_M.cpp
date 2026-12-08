@@ -11,6 +11,7 @@
 //
 // z2m-source: lellki.ts #XF-EU-S100-1-M; lib/tuya.ts tuyaOnOff(electricalMeasurements).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::lellki {
@@ -23,9 +24,11 @@ const FzConverter* const kFz_XF_EU_S100_1_M[] = {
     &::zhc::generic::kFzOnOff,
     &kFzMeteringPinned_XF_EU_S100_1_M,
     &kFzElectricalPinned_XF_EU_S100_1_M,
+    &::zhc::tuya::kFzTuyaPowerOutageMemory,
 };
 const TzConverter* const kTz_XF_EU_S100_1_M[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::tuya::kTzTuyaPowerOutageMemory,
 };
 constexpr const char* kModels_XF_EU_S100_1_M[] = { "TS011F" };
 constexpr const char* kManus_XF_EU_S100_1_M[] = { "_TZ3000_z6fgd73r" };
@@ -33,12 +36,14 @@ constexpr const char* kManus_XF_EU_S100_1_M[] = { "_TZ3000_z6fgd73r" };
 
 
 // --- Tier 2: on/off + metering (seMetering 0x0702 + haElectricalMeasurement 0x0B04) ---
+constexpr const char* kW6bPomValues[] = {"on", "off", "restore"};   // W6-T4b: z2m tuyaOnOff settings
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kW6bPomValues, sizeof(kW6bPomValues) / sizeof(kW6bPomValues[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

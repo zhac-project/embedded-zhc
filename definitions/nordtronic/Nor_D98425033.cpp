@@ -20,14 +20,24 @@
 
 namespace zhc::devices::nordtronic {
 namespace {
+// W6-T4b: z2m settings (external_switch_type) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteLookup kW6b_98425033_0_lut[] = {{"push_button", 0}, {"normal_on_off", 1}, {"three_way", 2}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_98425033_0_spec{"external_switch_type", 0x8803, 0x20, 0x1224, kW6b_98425033_0_lut, sizeof(kW6b_98425033_0_lut) / sizeof(kW6b_98425033_0_lut[0]), 0, 1};
+constexpr TzConverter kW6b_98425033_0_tz = ::zhc::generic::zcl_write_tz("genBasic", 0x0000, &kW6b_98425033_0_spec);
+constexpr const char* kW6b_98425033_0_v[] = {"push_button", "normal_on_off", "three_way"};
+constexpr ::zhc::generic::ZclAttrRow kW6b_98425033_m0_rows[] = {{0x8803, "external_switch_type", 1, kW6b_98425033_0_lut, static_cast<std::uint8_t>(sizeof(kW6b_98425033_0_lut) / sizeof(kW6b_98425033_0_lut[0])), 0}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_98425033_m0{kW6b_98425033_m0_rows, sizeof(kW6b_98425033_m0_rows) / sizeof(kW6b_98425033_m0_rows[0]), 0x1224};
+constexpr FzConverter kW6b_98425033_m0_fz = ::zhc::generic::zcl_attr_fz("genBasic", &kW6b_98425033_m0);
 const FzConverter* const kFz_D98425033[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kW6b_98425033_m0_fz,
 };
 const TzConverter* const kTz_D98425033[] = {
+    &kW6b_98425033_0_tz,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzPowerOnBehavior1,
@@ -52,6 +62,7 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_98425033_0_v, sizeof(kW6b_98425033_0_v) / sizeof(kW6b_98425033_0_v[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -4,14 +4,17 @@
 // Curtain/blind motor controller
 // z2m-source: lonsonho.ts #QS-Zigbee-C01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
 const FzConverter* const kFz_QS_Zigbee_C01[] = {
     &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
+    &::zhc::tuya::kFzTuyaCoverSwitchType,
 };
 const TzConverter* const kTz_QS_Zigbee_C01[] = {
     &::zhc::generic::kTzCoverPosition,
+    &::zhc::tuya::kTzTuyaCoverSwitchType,
 };
 constexpr const char* kModels_QS_Zigbee_C01[] = { "TS130F" };
 constexpr const char* kManus_QS_Zigbee_C01[] = { "_TZ3000_vd43bbfq", "_TZ3000_fccpjz5z" };
@@ -22,6 +25,7 @@ constexpr const char* kManus_QS_Zigbee_C01[] = { "_TZ3000_vd43bbfq", "_TZ3000_fc
 // z2m: cover_position + moving/calibration/motor_reversal/calibration_time (Tuya TS130F)
 constexpr const char* kEnumMoving[] = { "UP", "STOP", "DOWN" };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
+constexpr const char* kW6bSwitchTypeValues[] = {"momentary", "toggle"};   // W6-T4b: z2m tuyaOnOff settings
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
@@ -30,6 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"calibration",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"motor_reversal",   ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"calibration_time", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0},
+    {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kW6bSwitchTypeValues, sizeof(kW6bSwitchTypeValues) / sizeof(kW6bSwitchTypeValues[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

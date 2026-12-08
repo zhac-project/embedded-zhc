@@ -3,12 +3,7 @@
 // Tier 1: Philips 9290030674 — Hue motion outdoor sensor.
 // z2m-source: philips.ts #9290030674.
 //
-// Hue motion sensors emit standard Zigbee battery + temperature +
-// illuminance reports.  ZHC has no msOccupancySensing decoder yet, so
-// the `occupancy` expose is declared but not yet wired (see
-// docs/PHILIPS_PARITY.md "runtime gaps").  z2m additionally exposes
-// motion_sensitivity / led_indication / occupancy_timeout via
-// philips.tz.* — also not wired (Hue-specific manuSpecific configurator).
+// Converters and exposes: philips/_shared.cpp "Hue motion sensor".
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/_shared.hpp"
 
@@ -28,14 +23,14 @@ extern const PreparedDefinition kDef_D9290030674{
     .model                   = "9290030674",
     .vendor                  = "Philips",
     .meta                    = nullptr,
-    .exposes                 = kExposesPhilipsMotionSensor,
-    .exposes_count           = kExposesPhilipsMotionSensorCount,
+    .exposes                 = kExposesPhilipsMotionSensor5,
+    .exposes_count           = kExposesPhilipsMotionSensor5Count,
     .white_labels            = nullptr,
     .white_labels_count      = 0,
     .from_zigbee             = kFzPhilipsMotionSensor,
     .from_zigbee_count       = kFzPhilipsMotionSensorCount,
-    .to_zigbee               = nullptr,
-    .to_zigbee_count         = 0,
+    .to_zigbee               = kTzPhilipsMotionSensor,
+    .to_zigbee_count         = kTzPhilipsMotionSensorCount,
     .configure               = nullptr,
     .on_event                = nullptr,
     .bindings                = kBindingsPhilipsMotionSensor,

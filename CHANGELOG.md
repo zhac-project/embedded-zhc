@@ -10,6 +10,18 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Device settings: child lock, calibration, LED / occupancy, switch type** (W6-T4b batches A–B). z2m's
+  single-attribute settings with their writers and decoders, frames from z2m's own converters: child lock on Namron
+  4512737 / 4512758 / 4512776 / 540139X, Sunricher SR-ZG9092A / SR-ZG9093TRV / SR-ZG9095B, Schneider EKO07259 /
+  WDE002497, Yandex YNDX-00518, Tuya TS011F_plug_3, Zemismart ZMO-606-20A; floor sensor calibration (Namron, Sunricher),
+  Aqara curtain automatic calibration (ZNCLDJ01LM, C200), Yandex auto calibration; Philips Hue motion sensors
+  (SML001–004: motion sensitivity, LED indication, occupancy timeout); Legrand / BTicino LED in dark / LED if on; Sinope
+  LED intensities and HP6000ZB display LED; Schneider indicator mode / switch actions and NH3526 / NH3527A / NHMOTION occupancy
+  timeout / sensitivity; ShinaSystem DMS-300ZB occupancy timeout; external switch type on Sunricher, iLuminize, Samotech,
+  Nordtronic, Smarli; switch type on QA QADZ1, Tuya TS110E and ZG-301Z, Lonsonho QS-Zigbee-C01 / C03; Tuya
+  power-outage memory, indicator / backlight mode and operation mode on 15 plugs / switches / buttons (Lellki, Mercator,
+  Lonsonho, Moes, Tuya). Mercator SPP0x report power_outage_memory per endpoint (`_left`), as z2m.
+
 - **Sirens, thermostats, locks: W6-T4 fixes** (fix round 1). Squawk goes out as ssIasWd command 0x01 (was 0x02,
   which sirens rejected: arm / disarm chirps on Bitron AV2010/29A, Climax SRAC-23B-ZBSR, Develco SIRZB-110 / 111,
   Cleverio SA100, Woox R7051 now sound). Develco SIRZB-110 / 111 send to endpoint 43 and SMSZB-120 / HESZB-120 to 35,

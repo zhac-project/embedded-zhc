@@ -67,14 +67,22 @@ constexpr FzConverter kFzCurrentHeatingSetpoint{
     .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
     .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
     .fn = {.zcl_fn = fz_current_heating_setpoint}, .user_config = nullptr};
+// W6-T4b: z2m settings (child_lock) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9093TRV_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_SR_ZG9093TRV_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_SR_ZG9093TRV_0_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_SR_ZG9093TRV_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_SR_ZG9093TRV_m0{kW6b_SR_ZG9093TRV_m0_rows, sizeof(kW6b_SR_ZG9093TRV_m0_rows) / sizeof(kW6b_SR_ZG9093TRV_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_SR_ZG9093TRV_m0_fz = ::zhc::generic::zcl_attr_fz("hvacUserInterfaceCfg", &kW6b_SR_ZG9093TRV_m0);
 const FzConverter* const kFz_SR_ZG9093TRV[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzThermostatZ2m,
     &kFzCurrentHeatingSetpoint,
     &::zhc::generic::kFzHvacUserInterface,
+    &kW6b_SR_ZG9093TRV_m0_fz,
 };
 const TzConverter* const kTz_SR_ZG9093TRV[] = {
     &kTzCurrentHeatingSetpoint,
+    &kW6b_SR_ZG9093TRV_0_tz,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzTemperatureDisplayMode,
@@ -98,6 +106,7 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -30, 30},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_SR_ZG9093TRV_running_state, sizeof(kW6V_SR_ZG9093TRV_running_state) / sizeof(kW6V_SR_ZG9093TRV_running_state[0])},
     {"temperature_display_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_SR_ZG9093TRV_temperature_display_mode, sizeof(kW6V_SR_ZG9093TRV_temperature_display_mode) / sizeof(kW6V_SR_ZG9093TRV_temperature_display_mode[0])},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

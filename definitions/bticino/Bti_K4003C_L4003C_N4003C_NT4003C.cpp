@@ -21,11 +21,22 @@
 
 namespace zhc::devices::bticino {
 namespace {
+// W6-T4b: z2m settings (led_in_dark, led_if_on) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_K4003C_L4003C_N4003C_NT4003C_0_spec{"led_in_dark", 0x0001, 0x10, 0x1021, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_K4003C_L4003C_N4003C_NT4003C_0_tz = ::zhc::generic::zcl_write_tz("manuSpecificLegrandDevices", 0xFC01, &kW6b_K4003C_L4003C_N4003C_NT4003C_0_spec);
+constexpr ::zhc::generic::ZclWriteSpec kW6b_K4003C_L4003C_N4003C_NT4003C_1_spec{"led_if_on", 0x0002, 0x10, 0x1021, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_K4003C_L4003C_N4003C_NT4003C_1_tz = ::zhc::generic::zcl_write_tz("manuSpecificLegrandDevices", 0xFC01, &kW6b_K4003C_L4003C_N4003C_NT4003C_1_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_K4003C_L4003C_N4003C_NT4003C_m0_rows[] = {{0x0001, "led_in_dark", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}, {0x0002, "led_if_on", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_K4003C_L4003C_N4003C_NT4003C_m0{kW6b_K4003C_L4003C_N4003C_NT4003C_m0_rows, sizeof(kW6b_K4003C_L4003C_N4003C_NT4003C_m0_rows) / sizeof(kW6b_K4003C_L4003C_N4003C_NT4003C_m0_rows[0]), 0x1021};
+constexpr FzConverter kW6b_K4003C_L4003C_N4003C_NT4003C_m0_fz = ::zhc::generic::zcl_attr_fz("manuSpecificLegrandDevices", &kW6b_K4003C_L4003C_N4003C_NT4003C_m0);
 const FzConverter* const kFz_K4003C_L4003C_N4003C_NT4003C[] = {
     &::zhc::generic::kFzOnOff,
     &kFzK4003CBinaryInput,
+    &kW6b_K4003C_L4003C_N4003C_NT4003C_m0_fz,
 };
 const TzConverter* const kTz_K4003C_L4003C_N4003C_NT4003C[] = {
+    &kW6b_K4003C_L4003C_N4003C_NT4003C_0_tz,
+    &kW6b_K4003C_L4003C_N4003C_NT4003C_1_tz,
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_K4003C_L4003C_N4003C_NT4003C[] = { " Light switch with neutral" };
@@ -38,6 +49,8 @@ static constexpr const char* kActionOpts_Bti_K4003C_L4003C_N4003C_NT4003C[] = {"
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Bti_K4003C_L4003C_N4003C_NT4003C, 3},
+    {"led_in_dark", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"led_if_on", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

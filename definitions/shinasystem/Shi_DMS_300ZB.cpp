@@ -20,10 +20,17 @@
 
 namespace zhc::devices::shinasystem {
 namespace {
+// W6-T4b: z2m settings (occupancy_timeout) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_DMS_300ZB_0_spec{"occupancy_timeout", 0x0010, 0x21, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_DMS_300ZB_0_tz = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kW6b_DMS_300ZB_0_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_DMS_300ZB_m0_rows[] = {{0x0010, "occupancy_timeout", 1, nullptr, static_cast<std::uint8_t>(0), 0}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_DMS_300ZB_m0{kW6b_DMS_300ZB_m0_rows, sizeof(kW6b_DMS_300ZB_m0_rows) / sizeof(kW6b_DMS_300ZB_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_DMS_300ZB_m0_fz = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kW6b_DMS_300ZB_m0);
 const FzConverter* const kFz_DMS_300ZB[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::shinasystem::kFzSihasOccupancyIn,
     &::zhc::shinasystem::kFzSihasOccupancyOut,
+    &kW6b_DMS_300ZB_m0_fz,
 };
 
 constexpr const char* kModels_DMS_300ZB[] = { "DMS-300Z" };
@@ -37,6 +44,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"occupancy_in", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"occupancy_out", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"occupancy_timeout", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::Config, 0, 3600},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -46,6 +54,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+const TzConverter* const kTzW6_DMS_300ZB[] = {
+    &kW6b_DMS_300ZB_0_tz,
+};
+
 extern const PreparedDefinition kDef_DMS_300ZB{
     .zigbee_models=kModels_DMS_300ZB, .zigbee_models_count=sizeof(kModels_DMS_300ZB)/sizeof(kModels_DMS_300ZB[0]),
     .manufacturer_name_prefix=nullptr,
@@ -54,7 +66,7 @@ extern const PreparedDefinition kDef_DMS_300ZB{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_DMS_300ZB, .from_zigbee_count=sizeof(kFz_DMS_300ZB)/sizeof(kFz_DMS_300ZB[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTzW6_DMS_300ZB, .to_zigbee_count=sizeof(kTzW6_DMS_300ZB)/sizeof(kTzW6_DMS_300ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };

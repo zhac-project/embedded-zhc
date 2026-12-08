@@ -14,12 +14,20 @@ constexpr ::zhc::generic::MeterPin kMeterPinRows_D4512776_4512777[] = { {0x0302,
 constexpr ::zhc::generic::MeterPins kMeterPins_D4512776_4512777{kMeterPinRows_D4512776_4512777, sizeof(kMeterPinRows_D4512776_4512777) / sizeof(kMeterPinRows_D4512776_4512777[0])};
 constexpr FzConverter kFzMeteringPinned_D4512776_4512777 = ::zhc::generic::metering_fz(&kMeterPins_D4512776_4512777);
 constexpr FzConverter kFzElectricalPinned_D4512776_4512777 = ::zhc::generic::electrical_measurement_fz(&kMeterPins_D4512776_4512777);
+// W6-T4b: z2m settings (child_lock) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_4512776_4512777_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_4512776_4512777_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_4512776_4512777_0_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_4512776_4512777_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_4512776_4512777_m0{kW6b_4512776_4512777_m0_rows, sizeof(kW6b_4512776_4512777_m0_rows) / sizeof(kW6b_4512776_4512777_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_4512776_4512777_m0_fz = ::zhc::generic::zcl_attr_fz("hvacUserInterfaceCfg", &kW6b_4512776_4512777_m0);
 const FzConverter* const kFz_D4512776_4512777[] = {
     &kFzMeteringPinned_D4512776_4512777,
     &kFzElectricalPinned_D4512776_4512777,
     &::zhc::generic::kFzThermostatZ2m,
+    &kW6b_4512776_4512777_m0_fz,
 };
 const TzConverter* const kTz_D4512776_4512777[] = {
+    &kW6b_4512776_4512777_0_tz,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
@@ -43,6 +51,7 @@ constexpr Expose kAutoExposes[] = {
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_4512776_4512777_sm_system_mode, sizeof(kW6V_4512776_4512777_sm_system_mode) / sizeof(kW6V_4512776_4512777_sm_system_mode[0])},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -10, 10},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_4512776_4512777_running_state, sizeof(kW6V_4512776_4512777_running_state) / sizeof(kW6V_4512776_4512777_running_state[0])},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

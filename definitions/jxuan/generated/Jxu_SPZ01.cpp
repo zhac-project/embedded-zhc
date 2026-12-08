@@ -7,12 +7,20 @@
 
 namespace zhc::devices::jxuan {
 namespace {
+// W6-T4b: z2m settings (power_outage_memory) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_SPZ01_0_spec{"power_outage_memory", 0x2000, 0x20, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_SPZ01_0_tz = ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kW6b_SPZ01_0_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_SPZ01_m0_rows[] = {{0x2000, "power_outage_memory", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_SPZ01_m0{kW6b_SPZ01_m0_rows, sizeof(kW6b_SPZ01_m0_rows) / sizeof(kW6b_SPZ01_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_SPZ01_m0_fz = ::zhc::generic::zcl_attr_fz("genOnOff", &kW6b_SPZ01_m0);
 const FzConverter* const kFz_SPZ01[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &kW6b_SPZ01_m0_fz,
 };
 const TzConverter* const kTz_SPZ01[] = {
+    &kW6b_SPZ01_0_tz,
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_SPZ01[] = { "00090bdc" };
@@ -27,6 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    {"power_outage_memory", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

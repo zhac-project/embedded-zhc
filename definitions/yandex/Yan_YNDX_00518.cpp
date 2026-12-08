@@ -23,12 +23,27 @@
 
 namespace zhc::devices::yandex {
 namespace {
+// W6-T4b: z2m settings (child_lock, auto_calibration) — attribute writes / reports as z2m's converters.
+constexpr ::zhc::generic::ZclWriteSpec kW6b_YNDX_00518_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_YNDX_00518_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_YNDX_00518_0_spec);
+constexpr ::zhc::generic::ZclWriteSpec kW6b_YNDX_00518_1_spec{"auto_calibration", 0x000F, 0x10, 0x132F, nullptr, 0, 0, 1};
+constexpr TzConverter kW6b_YNDX_00518_1_tz = ::zhc::generic::zcl_write_tz("manuSpecificYandex", 0xFC03, &kW6b_YNDX_00518_1_spec);
+constexpr ::zhc::generic::ZclAttrRow kW6b_YNDX_00518_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_YNDX_00518_m0{kW6b_YNDX_00518_m0_rows, sizeof(kW6b_YNDX_00518_m0_rows) / sizeof(kW6b_YNDX_00518_m0_rows[0]), 0x0000};
+constexpr FzConverter kW6b_YNDX_00518_m0_fz = ::zhc::generic::zcl_attr_fz("hvacUserInterfaceCfg", &kW6b_YNDX_00518_m0);
+constexpr ::zhc::generic::ZclAttrRow kW6b_YNDX_00518_m1_rows[] = {{0x000F, "auto_calibration", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
+constexpr ::zhc::generic::ZclAttrMap kW6b_YNDX_00518_m1{kW6b_YNDX_00518_m1_rows, sizeof(kW6b_YNDX_00518_m1_rows) / sizeof(kW6b_YNDX_00518_m1_rows[0]), 0x132F};
+constexpr FzConverter kW6b_YNDX_00518_m1_fz = ::zhc::generic::zcl_attr_fz("manuSpecificYandex", &kW6b_YNDX_00518_m1);
 const FzConverter* const kFz_YNDX_00518[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzBattery,
+    &kW6b_YNDX_00518_m0_fz,
+    &kW6b_YNDX_00518_m1_fz,
 };
 const TzConverter* const kTz_YNDX_00518[] = {
+    &kW6b_YNDX_00518_0_tz,
+    &kW6b_YNDX_00518_1_tz,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzOnOff,
@@ -49,6 +64,8 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -2, 2},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"auto_calibration", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
