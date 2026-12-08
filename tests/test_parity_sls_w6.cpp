@@ -744,6 +744,51 @@ void w6_t3_battery() {
     check(!r.merged.find("battery"), "w6_t3: battery 255 invalid");
 }
 
+bool r_num(const DispatchResult& r, const char* key, double want) {
+    const Value* v = r.merged.find(key);
+    double got = 0;
+    bool ok = v != nullptr;
+    if (v && v->type == ValueType::Float) got = v->f;
+    else if (v && v->type == ValueType::Uint) got = static_cast<double>(v->u);
+    else if (v && v->type == ValueType::Int) got = static_cast<double>(v->i);
+    else ok = false;
+    ok = ok && std::fabs(got - want) < 1e-3;
+    if (!ok) std::printf("  %s: got %s %f (want %f)\n", key, v ? "value" : "nothing", got, want);
+    return ok;
+}
+bool exposes_all(const PreparedDefinition& d, std::initializer_list<const char*> names, const char* what) {
+    bool ok = true;
+    for (const char* n : names)
+        if (!find_expose(d, n)) { std::printf("  %s: no expose %s\n", what, n); ok = false; }
+    check(ok, what);
+    return ok;
+}
+
+// TS0121_plug / TS011F_plug_3: z2m electricityMeasurementPoll + the pairs z2m's configure saves.
+void w6_t3_meter_polls() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* p121 = resolve("TS0121", "_TZ3000_8nkb7mof");
+    const PreparedDefinition* p3 = resolve("TS011F", "_TZ3000_2uollq9d");
+    check(p121 && p121->meter_poll == kMeterPollElectrical, "w6_t3: TS0121 polls haElectricalMeasurement");
+    check(is(p3, "TS011F_plug_3") && (p3->meter_poll & kMeterPollElectrical) && (p3->meter_poll & kMeterPollMetering),
+          "w6_t3: TS011F_plug_3 polls electrical + metering");
+    if (!p121 || !p3) return;
+    exposes_all(*p121, {"power", "current", "voltage", "energy"}, "w6_t3: TS0121 meter exposes");
+    exposes_all(*p3, {"power", "current", "voltage", "energy"}, "w6_t3: TS011F_plug_3 meter exposes");
+    for (const PreparedDefinition* d : {p121, p3}) {
+        auto r = dispatch_zcl(*d, 0x0B04, 1, report(0x050B, 0x29, {0x7B, 0x00}), ctx);   // activePower 123
+        check(r_num(r, "power", 123), "w6_t3: plug power 123 W (divisor 1)");
+        r = dispatch_zcl(*d, 0x0B04, 1, report(0x0508, 0x21, {0xDC, 0x05}), ctx);        // rmsCurrent 1500
+        check(r_num(r, "current", 1.5), "w6_t3: plug current 1500 → 1.5 A (divisor 1000)");
+        r = dispatch_zcl(*d, 0x0702, 1, report(0x0000, 0x25, {0x39, 0x30, 0, 0, 0, 0}), ctx);   // 12345
+        check(r_num(r, "energy", 123.45), "w6_t3: plug energy 12345 → 123.45 kWh (divisor 100)");
+    }
+    bool binds_meter = false;
+    for (std::size_t i = 0; i < p3->bindings_count; ++i)
+        binds_meter |= p3->bindings[i].cluster_id == 0x0B04 || p3->bindings[i].cluster_id == 0x0702;
+    check(!binds_meter, "w6_t3: TS011F_plug_3 binds no meter cluster (z2m: poll only)");
+}
+
 }  // namespace
 
 int main() {
@@ -761,6 +806,7 @@ int main() {
     w6_t1_any_manufacturer();
     w6_t3_level_commands();
     w6_t3_battery();
+    w6_t3_meter_polls();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

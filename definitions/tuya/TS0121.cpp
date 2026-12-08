@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Tuya TS0121 smart plug with std haElectricalMeasurement + seMetering.
-// z2m-source: tuya.ts #TS0121.
+// z2m-source: tuya.ts #TS0121_plug
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsPlugVIPE_1ep
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::lumi::LumiPowerCalibration kPower{1,1000,10};
-constexpr ::zhc::lumi::LumiMeterCalibration kMeter{1000};
+// z2m TS0121_plug configure saves acVoltage 1/1, acCurrent 1/1000, acPower 1/1 and seMetering 1/100.
+constexpr ::zhc::lumi::LumiPowerCalibration kPower{1,1000,1};
+constexpr ::zhc::lumi::LumiMeterCalibration kMeter{100};
 constexpr FzConverter kFzP{
     .family=FrameFamily::Zcl,.cluster="haElectricalMeasurement",
     .type_mask=type_bit(MessageType::AttributeReport)|type_bit(MessageType::ReadResponse),
@@ -47,11 +48,25 @@ constexpr BindingSpec kBindings[] = {
     {1, 0x0702},    // seMetering (energy)
 };
 
+// z2m exposes e.power(), e.current(), e.voltage(), e.energy() (power_outage_memory / indicator_mode: no writer yet).
+constexpr Expose kExposes[] = {
+    {"state",   ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"power",   ExposeType::Numeric, Access::State,    "W",     nullptr, nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0},
+    {"energy",  ExposeType::Numeric, Access::State,    "kWh",   nullptr, nullptr, 0},
+};
+// z2m configure ends with genOnOff read [onOff, moesStartUpOnOff 0x8002, tuyaBacklightMode 0x8001].
+constexpr std::uint8_t kReadOnOff[] = {0x00, 0x00, 0x02, 0x80, 0x01, 0x80};
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0006, 0, 0, kReadOnOff, sizeof(kReadOnOff), 0},
+};
+
 extern const PreparedDefinition kDefTS0121{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS0121",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
@@ -59,5 +74,8 @@ extern const PreparedDefinition kDefTS0121{
 .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
 .reports=::zhc::tuya::kReportsPlugVIPE_1ep,
 .reports_count=::zhc::tuya::kReportsPlugVIPE_1ep_count,
+.config_steps=kSteps,.config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+// "This device doesn't support reporting correctly": z2m electricityMeasurementPoll() (60 s, electrical only).
+.meter_poll=kMeterPollElectrical,
 };
 }

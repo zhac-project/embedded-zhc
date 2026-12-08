@@ -10,6 +10,14 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Tuya smart plugs that do not report: polled and scaled as z2m** (W6-T3 batch B1). Tuya TS0121_plug (BlitzWolf
+  BW-SHP13, Connecte 4500990–3) is read every 60 s (z2m electricityMeasurementPoll) and now scales as z2m's
+  configure saves it: power in W as reported (was ÷10) and energy ÷100 (was ÷1000), so both read 10× higher than
+  before — the old values were wrong; it exposes power/current/voltage/energy and reads its on/off settings at
+  configure. Tuya TS011F_plug_3 (Nous A6Z_polling, BSEED, BlitzWolf BW-SHP15, …) decodes power/current/voltage/energy
+  with z2m's pairs (current ÷1000, energy ÷100) and is polled every 60 s (electrical + energy; z2m polls energy on
+  three firmware versions only — the hub cannot tell them apart, so it reads energy on all).
+
 - **Remotes and dimmers: level commands and battery as z2m** (W6-T3 batch A; tests `zhc_parity_sls_w6_tests`).
   158 remote / switch definitions (Sunricher, Yokis, Robb, iluminize, Moes, ecodim, Paulmann, Legrand, …) now also
   decode the genLevelCtrl "with on/off" commands (0x04–0x07) their buttons may send; before, those presses were
