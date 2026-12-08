@@ -20,18 +20,21 @@
 //     sensor refuses it, append (0x04) the same zone from the reply's decoder (C9 reply path, the manufacturer
 //     code with it), as z2m; native_zone_remove (0x08); a zone reply with success reads the zone list again
 //     (0xFC0A 0x0010); native_zones, the zone list as JSON (only a whole list is published).
-//   - The polls (C10 phase B, 60 s): fp400_room reads people and activity (the light has its reporting entry from
-//     configure, so it is not read); fp400_zones reads which endpoints carry zones (its answer re-shares the
-//     reporting entries when they changed, freeing those of zones gone, and lists the zones on the first answer
-//     and on each change), then zone id and people on 3..10, and occupancy where a zone has no reporting entry.
-//     The shared / listed zones are kept per device in the runtime store, not persisted (z2m keeps the shared ones
-//     in device meta): after a restart the first answer shares them again.
+//   - The polls (C10 phase B): fp400_room (60 s) reads people and activity (the light's reporting entry is a
+//     mandatory configure row, so it is not read); fp400_zones runs every 15 s with at most five frames a call
+//     (cb_poll_zones): it reads which endpoints carry zones, and two zone endpoints a call (zone id, people, and
+//     occupancy where a zone has no reporting entry), so 3..10 every 60 s; when the zones changed, its next call
+//     frees the entries of zones gone, shares the first three zones (the sensor's five entries hold room, light and
+//     three zones; later zones stay polled) and lists the zones. The reported / listed zones are kept per device in
+//     the runtime store, not persisted (z2m keeps the reported ones in device meta): after a restart they are
+//     shared again.
 // Not ported, with the reason:
 //   - targets and the tracking option: z2m publishes targets only while the `tracking` definition option is on
 //     (default off: nothing is published) and subscribes every 60 s meanwhile; the hub has no definition options;
 //   - identify (round-level class), OTA, m.skipDefaultResponse (a hub-side reply policy).
 // z2m-source: lumi.ts #FP400 (lib/lumi.ts fp400*)
 #include <atomic>
+#include <bit>
 #include <cctype>
 #include <cstdint>
 #include <cstdio>
@@ -49,10 +52,13 @@ namespace g = ::zhc::generic;
 constexpr std::uint16_t kLumiCode = 0x115F;
 
 bool zone_ep(std::uint8_t ep) { return ep >= 3 && ep <= 10; }
-// Runtime-store bytes (DeviceRuntimeState::scratch): which zone endpoints got a reporting entry and which zones were
-// last listed (bit i = endpoint 3 + i), and whether each is known.
-enum : std::uint8_t { kScKnown = 0, kScShared = 1, kScListed = 2 };
-constexpr std::uint8_t kKnownShared = 0x01, kKnownListed = 0x02;
+// Runtime-store bytes (DeviceRuntimeState::scratch), zone masks with bit i = endpoint 3 + i: the zones that got a
+// reporting entry (the sensor has five: room presence, the light and three zones), the zones last listed, the
+// fp400_zones cursor, and the last childEndpointList answer (its zones, and the first three in its order).
+enum : std::uint8_t { kScKnown = 0, kScReported = 1, kScListed = 2, kScCursor = 3, kScZones = 4, kScFirst3 = 5 };
+constexpr std::uint8_t kKnownListed = 0x02, kKnownZones = 0x04;
+constexpr int kZoneEntries = 3;   // reporting entries left for zones
+constexpr int kPollFrames = 5;    // frames one fp400_zones call sends at most
 // Bytes one value of `type` takes at `p`, -1 when unknown or cut (the fixed types and 1-byte-length strings).
 int value_size(std::span<const std::uint8_t> p, std::uint8_t type) {
     if (type == 0x41 || type == 0x42) return p.empty() || p[0] + 1u > p.size() ? -1 : p[0] + 1;
@@ -255,23 +261,9 @@ bool fz_occupancy(const DecodedMessage& msg, const FzConverter&, const PreparedD
 }
 FZ(kFzFpOccupancy, "msOccupancySensing", ATTRS, WILDCARD_CMD_ID, fz_occupancy);
 
-// fp400ShareReporting for the zones: those that no longer carry a zone give their entry back first (max 0xFFFF
-// stops a report), then each listed zone gets a bind and an occupancy report {0, 3600, 0}. Room presence and the
-// light took theirs at configure; the sensor has five entries, a zone without one is the poll's.
-void share_zones(RuntimeContext& ctx, std::uint8_t before, std::uint8_t zones) {
-    for (std::uint8_t i = 0; i < 8; ++i)
-        if ((before & ~zones & (1u << i)) && ctx.configure_report)
-            ctx.configure_report(ctx.device_index, std::uint8_t(3 + i), 0x0406, 0x0000, 0x18, 0, 0xFFFF, 0, 0);
-    for (std::uint8_t i = 0; i < 8; ++i) {
-        if (!(zones & (1u << i))) continue;
-        if (ctx.configure_bind) ctx.configure_bind(ctx.device_index, std::uint8_t(3 + i), 0x0406);
-        if (ctx.configure_report)
-            ctx.configure_report(ctx.device_index, std::uint8_t(3 + i), 0x0406, 0x0000, 0x18, 0, 3600, 0, 0);
-    }
-}
-// aqaraFp400Radar: zone_id (zones), human_count (room, zones); childEndpointList (room): the zone endpoints. At
-// configure and when they changed since the last share (the fp400_zones poll asks every minute) the reporting
-// entries are shared again; the zone list is read on the first answer and when the zones changed since it was.
+// aqaraFp400Radar: zone_id (zones), human_count (room, zones); childEndpointList (room): the zone endpoints, kept in
+// the runtime store for the next fp400_zones call, which shares the reporting entries and lists the zones (nothing is
+// sent from the receive path).
 bool fz_radar(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
               FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const std::uint8_t ep = msg.src_endpoint;
@@ -284,27 +276,19 @@ bool fz_radar(const DecodedMessage& msg, const FzConverter&, const PreparedDefin
         const auto b = v->bytes;
         const int size = zcl_type_fixed_size(b[0]);
         const unsigned count = static_cast<unsigned>(b[1] | (b[2] << 8));
-        std::uint8_t zones = 0;
+        std::uint8_t zones = 0, first3 = 0;
+        int n = 0;
         for (unsigned i = 0; size > 0 && i < count && 3 + (i + 1) * static_cast<unsigned>(size) <= b.size(); ++i) {
             const std::uint32_t zone = le(b.subspan(3 + i * static_cast<unsigned>(size)), size);
-            if (zone >= 3 && zone <= 10) zones |= static_cast<std::uint8_t>(1u << (zone - 3));
+            if (zone < 3 || zone > 10) continue;
+            const std::uint8_t bit = static_cast<std::uint8_t>(1u << (zone - 3));
+            if (!(zones & bit) && n < kZoneEntries) { first3 |= bit; ++n; }
+            zones |= bit;
         }
-        DeviceRuntimeState* st = ctx.device_state();
-        if (!st) {
-            share_zones(ctx, 0, zones);   // no store: every answer shares (configure only, then)
-        } else {
-            auto& sc = st->scratch;
-            if (!(sc[kScKnown] & kKnownShared) || sc[kScShared] != zones) {
-                share_zones(ctx, (sc[kScKnown] & kKnownShared) ? sc[kScShared] : 0, zones);
-                sc[kScShared] = zones;
-                sc[kScKnown] |= kKnownShared;
-            }
-            if ((!(sc[kScKnown] & kKnownListed) || sc[kScListed] != zones) && ctx.configure_read) {
-                sc[kScListed] = zones;
-                sc[kScKnown] |= kKnownListed;
-                static constexpr std::uint8_t kZoneList[] = { 0x10, 0x00 };
-                ctx.configure_read(ctx.device_index, 1, 0xFC0A, kZoneList, 1, kLumiCode);
-            }
+        if (DeviceRuntimeState* st = ctx.device_state()) {
+            st->scratch[kScZones] = zones;
+            st->scratch[kScFirst3] = first3;
+            st->scratch[kScKnown] |= kKnownZones;
         }
     }
     return any;
@@ -628,9 +612,9 @@ constexpr std::uint8_t kReadTimeout[] = { A(0x0003) };
 constexpr std::uint8_t kReadPeople[] = { A(0x0002) };
 constexpr std::uint8_t kReadActivity[] = { A(0x0007) };
 #undef A
-// Configure shares the reporting entries whatever was shared before (fp400ConfigureReporting).
+// Configure shares the reporting entries again (fp400ConfigureReporting): the next fp400_zones call does.
 bool cb_reshare(std::uint16_t, std::uint8_t, RuntimeContext& ctx) {
-    if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kScKnown] &= static_cast<std::uint8_t>(~kKnownShared);
+    if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kScReported] = 0;
     return true;
 }
 bool poll_read(RuntimeContext& ctx, std::uint8_t ep, std::uint16_t cluster, const std::uint8_t* ids, std::uint8_t n,
@@ -643,17 +627,54 @@ bool cb_poll_room(std::uint16_t, std::uint8_t, RuntimeContext& ctx) {
     const bool b = poll_read(ctx, 1, 0xFC0C, kReadActivity, 1, kLumiCode);
     return a || b;
 }
-// fp400_zones: which endpoints carry zones (fz_radar shares and lists on its answer), then zone id and people on
-// every zone endpoint, and occupancy where the zone has no reporting entry.
+// fp400_zones, paced (z2m awaits each endpoint): every 15 s one call of at most kPollFrames frames.
+// - After a childEndpointList answer that changed the zones (fp400ShareReporting): first the entries of zones gone
+//   are freed (max 0xFFFF stops a report), then the first three listed zones get a bind and an occupancy report
+//   {0, 3600, 0} (the sensor's table holds three zone entries; a later zone stays polled), then the zone list is read
+//   (on the first answer and on each change). Such a call does only that.
+// - Otherwise the sweep: cursor 0 reads childEndpointList; each call reads zone id and people on two zone endpoints,
+//   and occupancy where the zone has no reporting entry, so 3..10 are covered every 60 s as in z2m.
 bool cb_poll_zones(std::uint16_t, std::uint8_t, RuntimeContext& ctx) {
+    DeviceRuntimeState* st = ctx.device_state();
+    if (!st || !ctx.configure_read) return false;
+    auto& sc = st->scratch;
+    int budget = kPollFrames;
+    if (sc[kScKnown] & kKnownZones) {
+        const std::uint8_t zones = sc[kScZones];
+        for (std::uint8_t i = 0; i < 8 && budget > 0; ++i) {
+            const std::uint8_t bit = static_cast<std::uint8_t>(1u << i);
+            if (!(sc[kScReported] & bit) || (zones & bit)) continue;
+            if (ctx.configure_report)
+                ctx.configure_report(ctx.device_index, std::uint8_t(3 + i), 0x0406, 0x0000, 0x18, 0, 0xFFFF, 0, 0);
+            sc[kScReported] &= static_cast<std::uint8_t>(~bit);
+            --budget;
+        }
+        for (std::uint8_t i = 0; i < 8 && budget >= 2; ++i) {
+            const std::uint8_t bit = static_cast<std::uint8_t>(1u << i);
+            if (!(sc[kScFirst3] & ~sc[kScReported] & bit) || std::popcount(sc[kScReported]) >= kZoneEntries) continue;
+            if (ctx.configure_bind) ctx.configure_bind(ctx.device_index, std::uint8_t(3 + i), 0x0406);
+            if (ctx.configure_report)
+                ctx.configure_report(ctx.device_index, std::uint8_t(3 + i), 0x0406, 0x0000, 0x18, 0, 3600, 0, 0);
+            sc[kScReported] |= bit;
+            budget -= 2;
+        }
+        if (budget > 0 && (!(sc[kScKnown] & kKnownListed) || sc[kScListed] != zones)) {
+            static constexpr std::uint8_t kZoneList[] = { 0x10, 0x00 };
+            poll_read(ctx, 1, 0xFC0A, kZoneList, 1, kLumiCode);
+            sc[kScListed] = zones;
+            sc[kScKnown] |= kKnownListed;
+            --budget;
+        }
+        if (budget < kPollFrames) return true;
+    }
     static constexpr std::uint8_t kIdPeople[] = { 0x01, 0x00, 0x02, 0x00 };
     static constexpr std::uint8_t kOccupancy[] = { 0x00, 0x00 };
-    const DeviceRuntimeState* st = ctx.device_state();
-    const std::uint8_t reported = st && (st->scratch[kScKnown] & kKnownShared) ? st->scratch[kScShared] : 0;
-    bool any = poll_read(ctx, 1, 0xFC0B, kReadZones, 1, kLumiCode);
-    for (std::uint8_t i = 0; i < 8; ++i) {
+    const std::uint8_t c = sc[kScCursor] % 4;
+    sc[kScCursor] = static_cast<std::uint8_t>((c + 1) % 4);
+    bool any = c == 0 && poll_read(ctx, 1, 0xFC0B, kReadZones, 1, kLumiCode);
+    for (std::uint8_t i = std::uint8_t(2 * c); i < 2 * c + 2; ++i) {
         any |= poll_read(ctx, std::uint8_t(3 + i), 0xFC0B, kIdPeople, 2, kLumiCode);
-        if (!(reported & (1u << i))) any |= poll_read(ctx, std::uint8_t(3 + i), 0x0406, kOccupancy, 1, 0);
+        if (!(sc[kScReported] & (1u << i))) any |= poll_read(ctx, std::uint8_t(3 + i), 0x0406, kOccupancy, 1, 0);
     }
     return any;
 }
@@ -669,7 +690,7 @@ constexpr ConfigStep kSteps[] = {
     READ(1, 0xFC0B, kReadPeople, kLumiCode), READ(1, 0xFC0C, kReadActivity, kLumiCode),
     // The polls (z2m m.poll, 60 s), run by the hub, not at configure.
     {ConfigStepOp::Callback, 1, 0, 1, kStepFlagPoll, nullptr, 0, 60, 0},   // fp400_room
-    {ConfigStepOp::Callback, 1, 0, 2, kStepFlagPoll, nullptr, 0, 60, 0},   // fp400_zones
+    {ConfigStepOp::Callback, 1, 0, 2, kStepFlagPoll, nullptr, 0, 15, 0},   // fp400_zones, a quarter per call
 };
 #undef READ
 // Endpoint 1's keys are the room's and stay bare (occupancy_1 is written as such): only 2..10 are suffixed.

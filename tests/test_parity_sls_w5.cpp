@@ -2275,10 +2275,13 @@ void w5_t1_fix1_fp400() {
     check(!r_has(dispatch_kept(fp, 0x0406, 4, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x00, 0x00, 0x20, 0x01}), "occupancy_4") &&
           !r_has(dispatch_kept(fp, 0x0406, 4, {0x1C, 0x5F, 0x11, 0x01, 0x8A, 0x00, 0x00, 0x18, 0x01, 0x05, 0x00, 0x20, 0x01}),
                  "occupancy_4"), "FP400 sync frame with an unknown record ignored");
-    // Zone discovery: childEndpointList shares the reporting entries.
+    // Zone discovery: childEndpointList; the next fp400_zones call shares the reporting entries (C10 phase B fix 1:
+    // nothing is sent from the receive path).
     g_sent.clear();
     g_fix_store = {};   // the shared / listed zones live in the runtime store (C10 phase B)
     dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x02, 0x00, 0x03, 0x05});
+    check(g_sent.empty(), "FP400 childEndpointList answer: nothing sent from the receive path");
+    fp.config_callbacks[2](0, 1, fix_ctx());   // fp400_zones
     bool bound3 = false, rep5 = false;
     for (const Sent& s : g_sent) {
         bound3 |= s.kind == 'b' && s.ep == 3 && s.cluster == 0x0406;
@@ -4169,6 +4172,10 @@ void c10b_json_reader() {
     check(json_parse("[[[[[[[[1]]]]]]]]", 64, o) && !json_parse("[[[[[[[[[1]]]]]]]]]", 64, o),
           "json: nesting bounded at 8");
     check(json_parse("\"abcdefghijklmnopq\"", 64, o) && !json_string(o, buf, sizeof buf), "json: string past the buffer");
+    // Fix round 1 (M2): a span built by hand over malformed text gives false, not a null dereference.
+    const char* bad = "{\"a\" 1, \"b\":}";
+    check(!json_member(JsonSpan{bad, std::strlen(bad)}, "b", v) && !json_at(JsonSpan{"[1,}", 4}, 1, v) &&
+          !json_member(JsonSpan{"{\"a\":}", 6}, "a", v), "json: a hand-made span over malformed text gives false");
 }
 
 void c10b_polls() {
@@ -4195,7 +4202,7 @@ void c10b_polls() {
     for (std::size_t i = 0; i < fp.config_steps_count; ++i)
         if (is_poll_step(fp.config_steps[i])) polls.push_back(&fp.config_steps[i]);
     check(polls.size() == 2 && polls[0]->op == ConfigStepOp::Callback && polls[0]->wait_ms == 60 &&
-          polls[1]->wait_ms == 60, "FP400 two 60 s polls");
+          polls[1]->wait_ms == 15, "FP400 polls: room 60 s, zones 15 s");
     if (polls.size() != 2) return;
     const auto run = [&](const ConfigStep* s) {
         g_sent.clear();
@@ -4204,34 +4211,71 @@ void c10b_polls() {
     check(run(polls[0]) && g_sent.size() == 2 && g_sent[0].cluster == 0xFC0B && g_sent[0].body == std::vector<std::uint8_t>{2, 0} &&
           g_sent[0].manu == L && g_sent[1].cluster == 0xFC0C && g_sent[1].body == std::vector<std::uint8_t>{7, 0},
           "FP400 fp400_room reads people and activity");
+    // fp400_zones: every 15 s, at most 5 frames a call, 3..10 covered in 4 calls (C10 phase B fix round 1, I2).
     g_fix_store = {};
-    check(run(polls[1]) && g_sent.size() == 17 && g_sent[0].cluster == 0xFC0B && g_sent[0].ep == 1 &&
-          g_sent[0].body == std::vector<std::uint8_t>{0, 0} && count_sent('r', 0xFC0B) == 9 &&
-          count_sent('r', 0x0406) == 8, "FP400 fp400_zones: zone endpoints, then every zone (occupancy: none reported)");
+    std::size_t most = 0;
+    std::vector<std::uint8_t> idread, occread;
+    for (int call = 0; call < 4; ++call) {
+        run(polls[1]);
+        most = std::max(most, g_sent.size());
+        for (const Sent& x : g_sent) {
+            if (x.kind == 'r' && x.cluster == 0xFC0B && x.ep >= 3) idread.push_back(x.ep);
+            if (x.kind == 'r' && x.cluster == 0x0406) occread.push_back(x.ep);
+        }
+        if (call == 0) check(count_sent('r', 0xFC0B, 1) == 1, "FP400 the sweep starts with childEndpointList");
+    }
+    check(polls[1]->wait_ms == 15 && most <= 5 && idread.size() == 8 && occread.size() == 8,
+          "FP400 fp400_zones: <= 5 frames a call, every zone endpoint once in 4 calls");
     const std::vector<std::uint8_t> zones35{0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x02, 0x00, 0x03, 0x05};
     g_sent.clear();
     dispatch_kept(fp, 0xFC0B, 1, zones35);
-    check(count_sent('b', 0x0406) == 2 && count_sent('p', 0x0406) == 2 && count_sent('r', 0xFC0A) == 1,
-          "FP400 first answer: zones 3 / 5 shared, zone list read");
+    check(g_sent.empty(), "FP400 zone answer: nothing sent from the receive path");
     run(polls[1]);
-    check(count_sent('r', 0x0406) == 6 && count_sent('r', 0x0406, 3) == 0 && count_sent('r', 0x0406, 5) == 0,
-          "FP400 poll reads occupancy only where no reporting entry");
+    check(g_sent.size() == 5 && count_sent('b', 0x0406) == 2 && count_sent('p', 0x0406) == 2 && count_sent('r', 0xFC0A) == 1,
+          "FP400 next call: zones 3 / 5 shared, zone list read (5 frames)");
+    occread.clear();
+    for (int call = 0; call < 4; ++call) {
+        run(polls[1]);
+        for (const Sent& x : g_sent) if (x.kind == 'r' && x.cluster == 0x0406) occread.push_back(x.ep);
+    }
+    check(occread.size() == 6 && std::count(occread.begin(), occread.end(), 3) == 0 &&
+          std::count(occread.begin(), occread.end(), 5) == 0, "FP400 occupancy read only where no reporting entry");
     g_sent.clear();
     dispatch_kept(fp, 0xFC0B, 1, zones35);
-    check(g_sent.empty(), "FP400 unchanged zones: nothing shared or listed again");
-    g_sent.clear();
+    run(polls[1]);
+    check(count_sent('b', 0x0406) == 0 && count_sent('p', 0x0406) == 0 && count_sent('r', 0xFC0A) == 0,
+          "FP400 unchanged zones: nothing shared or listed again");
     dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x01, 0x00, 0x03});
+    run(polls[1]);
     bool freed5 = false;
     for (const Sent& x : g_sent) freed5 |= x.kind == 'p' && x.ep == 5 && x.body[5] == 0xFF && x.body[6] == 0xFF;
-    check(freed5 && count_sent('b', 0x0406, 3) == 1 && count_sent('r', 0xFC0A) == 1 && g_sent.size() == 4,
-          "FP400 zone 5 gone: its entry freed, zone 3 shared again, list read");
-    // run_configure forgets what was shared (fp400ConfigureReporting shares whatever was before).
+    check(freed5 && count_sent('b', 0x0406) == 0 && count_sent('r', 0xFC0A) == 1 && g_sent.size() == 2,
+          "FP400 zone 5 gone: its entry freed, the list read");
+    // I1: six zones (list order 8, 3, 4, 5, 6, 7): the first three listed take the sensor's three zone entries, the
+    // others stay polled for occupancy; the share spreads over calls of at most 5 frames.
+    dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x06, 0x00,
+                                  0x08, 0x03, 0x04, 0x05, 0x06, 0x07});
+    std::vector<std::uint8_t> bound;
+    for (int call = 0; call < 2; ++call) {
+        run(polls[1]);
+        check(g_sent.size() <= 5, "FP400 share call within 5 frames");
+        for (const Sent& x : g_sent) if (x.kind == 'b') bound.push_back(x.ep);
+    }
+    std::sort(bound.begin(), bound.end());
+    check(bound == std::vector<std::uint8_t>{4, 8}, "FP400 3 already reported; 8 and 4 complete the first three");
+    occread.clear();
+    for (int call = 0; call < 4; ++call) {
+        run(polls[1]);
+        for (const Sent& x : g_sent) if (x.kind == 'r' && x.cluster == 0x0406) occread.push_back(x.ep);
+    }
+    std::sort(occread.begin(), occread.end());
+    check(occread == std::vector<std::uint8_t>{5, 6, 7, 9, 10}, "FP400 zones past the reporting table polled (I1)");
+    // run_configure: no poll reads; the next call shares the first three again.
     g_sent.clear();
     run_configure(fp, fix_ctx());
     check(count_sent('r', 0xFC0B, 3) == 0 && count_sent('r', 0x0406, 4) == 0, "FP400 configure sends no poll reads");
-    g_sent.clear();
-    dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x01, 0x00, 0x03});
-    check(count_sent('b', 0x0406, 3) == 1, "FP400 after configure the same zones are shared again");
+    run(polls[1]);
+    check(count_sent('b', 0x0406) == 2, "FP400 after configure the zones are shared again");
 
     // native_zones: the zone list (0xFC0A 0x0010) as JSON, only whole.
     std::vector<std::uint8_t> list{0x1C, 0x5F, 0x11, 0x01, 0x01, 0x10, 0x00, 0x00, 0x48, 0x4C, 0x02, 0x00};

@@ -119,7 +119,7 @@ inline const char* skip(const char* p, const char* e, int depth) {
 }  // namespace json_detail
 
 // The text (at most cap - 1 bytes before its NUL) as one JSON value, surrounding whitespace allowed.
-// The spans json_member / json_at take are the ones json_parse (or they) returned: whole values, already checked.
+// json_member / json_at expect spans json_parse (or they) returned; a hand-made span over malformed text gives false.
 inline bool json_parse(const char* text, std::size_t cap, JsonSpan& out) {
     if (!text) return false;
     const std::size_t len = ::strnlen(text, cap);
@@ -169,11 +169,15 @@ inline bool json_member(JsonSpan obj, const char* key, JsonSpan& out) {
     bool found = false;
     while (p < e && *p == '"') {
         const char* k_end = json_detail::skip_string(p, e);
+        if (!k_end) return false;   // a hand-made span over malformed text
+        const char* colon = json_detail::ws(k_end, e);
+        if (colon >= e || *colon != ':') return false;
         char k[48];
         const bool match = json_string(JsonSpan{p, static_cast<std::size_t>(k_end - p)}, k, sizeof k) &&
                            !std::strcmp(k, key);
-        p = json_detail::ws(json_detail::ws(k_end, e) + 1, e);   // past ':'
+        p = json_detail::ws(colon + 1, e);
         const char* v_end = json_detail::skip(p, e, 1);
+        if (!v_end) return false;
         if (match) { out = JsonSpan{p, static_cast<std::size_t>(v_end - p)}; found = true; }
         p = json_detail::ws(v_end, e);
         if (p < e && *p == ',') p = json_detail::ws(p + 1, e);
@@ -188,6 +192,7 @@ inline bool json_at(JsonSpan arr, std::size_t i, JsonSpan& out) {
     const char* p = json_detail::ws(arr.p + 1, e);
     for (std::size_t k = 0; p < e && *p != ']'; ++k) {
         const char* v_end = json_detail::skip(p, e, 1);
+        if (!v_end) return false;   // a hand-made span over malformed text
         if (k == i) { out = JsonSpan{p, static_cast<std::size_t>(v_end - p)}; return true; }
         p = json_detail::ws(v_end, e);
         if (p < e && *p == ',') p = json_detail::ws(p + 1, e);
