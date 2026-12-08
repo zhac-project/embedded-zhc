@@ -4,16 +4,19 @@
 // Zigbee AC phase-cut dimmer
 // z2m-source: shenzhen_homa.ts #HLC821-Z-SC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::shenzhen_homa {
 namespace {
 const FzConverter* const kFz_HLC821_Z_SC[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_HLC821_Z_SC[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_HLC821_Z_SC[] = { "HOMA1031" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_HLC821_Z_SC[] = { "HOMA1031" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

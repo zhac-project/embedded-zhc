@@ -4,16 +4,19 @@
 // Zigbee dimmer
 // z2m-source: hzc_electric.ts #D077-ZG.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::hzc_electric {
 namespace {
 const FzConverter* const kFz_D077_ZG[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D077_ZG[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 
 }  // namespace
@@ -23,6 +26,7 @@ const TzConverter* const kTz_D077_ZG[] = {
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

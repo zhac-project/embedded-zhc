@@ -6,6 +6,7 @@
 // color:{modes:["xy","hs"], enhancedHue:true}}): on/off + brightness +
 // color_temp (mired) + color (xy + hs). Structure mirrors awox ColorCTLight.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -14,12 +15,16 @@ const FzConverter* const kFz_OSL_232_C[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_OSL_232_C[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorEnhancedHue,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_OSL_232_C[] = { "OSL 232 C" };
 
@@ -31,6 +36,8 @@ constexpr Expose kExposes_OSL_232_C[] = {
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_OSL_232_C[] = {

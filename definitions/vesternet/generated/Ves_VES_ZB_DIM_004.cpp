@@ -5,6 +5,7 @@
 // by haElectricalMeasurement on top of seMetering).
 // z2m-source: vesternet.ts #VES-ZB-DIM-004.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::vesternet {
 namespace {
@@ -13,10 +14,14 @@ const FzConverter* const kFz_VES_ZB_DIM_004[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_VES_ZB_DIM_004[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_VES_ZB_DIM_004[] = { "HK-SL-DIM-A" };
 
@@ -31,6 +36,11 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeOnOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

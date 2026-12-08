@@ -13,6 +13,7 @@
 // z2m-source: frient.ts #SMRZB-153 — m.onOff({configureReporting:false}) +
 //             m.electricityMeter() (cluster default "both").
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::frient {
 namespace {
@@ -20,9 +21,11 @@ const FzConverter* const kFz_SMRZB_153[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SMRZB_153[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_SMRZB_153[] = { "SMRZB-153" };
 
@@ -36,6 +39,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 // z2m endpoint:()=>({default:2}) — genOnOff + metering live on EP2, so bind

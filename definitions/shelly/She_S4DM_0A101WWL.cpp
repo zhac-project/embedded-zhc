@@ -17,6 +17,7 @@
 // setup, identify, upstream's duplicate-message filter.
 // z2m-source: shelly.ts #S4DM-0A101WWL.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -66,10 +67,12 @@ const FzConverter* const kFz_S4DM_0A101WWL[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,
     &kFzInputScene_S4DM_0A101WWL,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_S4DM_0A101WWL[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 
 }  // namespace
@@ -88,6 +91,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
      kActionOpts_S4DM_0A101WWL, sizeof(kActionOpts_S4DM_0A101WWL)/sizeof(kActionOpts_S4DM_0A101WWL[0])},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

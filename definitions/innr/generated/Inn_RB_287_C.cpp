@@ -23,6 +23,8 @@ constexpr Expose kExposes_RB_287_C[] = {
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 50, 1000},
     {"color_xy", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_hs", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 }  // namespace
 
@@ -32,6 +34,8 @@ const ::zhc::TzConverter* const kTzInnrColorCTLight_RB_287_C[] = {
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorEnhancedHue,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 extern const PreparedDefinition kDef_RB_287_C{
     .zigbee_models=kModels_RB_287_C, .zigbee_models_count=sizeof(kModels_RB_287_C)/sizeof(kModels_RB_287_C[0]),

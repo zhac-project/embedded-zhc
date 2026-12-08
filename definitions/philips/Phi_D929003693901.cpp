@@ -26,6 +26,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
     &kFzPhilips2State,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
@@ -37,6 +38,7 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzEffect,
     &kTzEffectSpeed,
     &kTzEffectColor,
+    &::zhc::generic::kTzColorTempStartup,
 };
 // The Signe (gradient: true): the same and the gradient writers.
 const TzConverter* const kTzGradient153[] = {
@@ -54,6 +56,7 @@ const TzConverter* const kTzGradient153[] = {
     &kTzGradientStyle,
     &kTzGradientScale,
     &kTzGradientOffset,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kPobOpts[] = { "off", "on", "toggle", "previous" };
 
@@ -70,6 +73,7 @@ constexpr Expose kExp153[] = {
     kExposeHueEffectColor,
     kExposeEffectSpeed,
     kExposeEffectColor,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 constexpr Expose kExpGradient153[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -89,6 +93,7 @@ constexpr Expose kExpGradient153[] = {
     kExposeGradientStyle,
     kExposeGradientScale,
     kExposeGradientOffset,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 constexpr Expose kExp50[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -103,6 +108,7 @@ constexpr Expose kExp50[] = {
     kExposeHueEffectColor,
     kExposeEffectSpeed,
     kExposeEffectColor,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr const char* kModels_D929003693901[] = { "929003693901" };

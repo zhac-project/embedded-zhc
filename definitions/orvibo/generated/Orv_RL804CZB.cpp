@@ -4,6 +4,7 @@
 // Zigbee LED controller RGB + CCT or RGBW
 // z2m-source: orvibo.ts #RL804CZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
@@ -12,12 +13,16 @@ const FzConverter* const kFz_RL804CZB[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_RL804CZB[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_RL804CZB[] = { "8643db61de35494d93e72c1289b526a3" };
 
@@ -29,6 +34,8 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mireds", nullptr, nullptr, 0},
     {"color_xy", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

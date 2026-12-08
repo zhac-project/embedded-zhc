@@ -10,6 +10,7 @@
 // + the 0x0B04 binding.
 // z2m-source: feibit.ts #TSKT222W-H4.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
@@ -17,9 +18,11 @@ const FzConverter* const kFz_TSKT222W_H4[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_TSKT222W_H4[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_TSKT222W_H4[] = { "FTB56+SKT22HY1.1" };
 
@@ -33,6 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

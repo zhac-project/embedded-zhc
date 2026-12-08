@@ -4,16 +4,19 @@
 // LED E27 warm white
 // z2m-source: leedarson.ts #ZBT-DIMLight-GLS0800.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leedarson {
 namespace {
 const FzConverter* const kFz_ZBT_DIMLight_GLS0800[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ZBT_DIMLight_GLS0800[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_ZBT_DIMLight_GLS0800[] = { "ZBT-DIMLight-GLS0800" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_ZBT_DIMLight_GLS0800[] = { "ZBT-DIMLight-GLS0800" 
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

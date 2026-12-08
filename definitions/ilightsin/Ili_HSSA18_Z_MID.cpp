@@ -20,6 +20,7 @@
 //
 // z2m-source: ilightsin.ts #HSSA18-Z-MID.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ilightsin {
 namespace {
@@ -30,10 +31,12 @@ const FzConverter* const kFz_HSSA18_Z_MID[] = {
     &::zhc::generic::kFzOccupancy,
     &::zhc::generic::kFzIasOccupancyAlarm1,
     &::zhc::generic::kFzIasOccupancyAlarm2,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_HSSA18_Z_MID[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_HSSA18_Z_MID[] = { "13D" };
 
@@ -49,6 +52,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupancy_alarm_2", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -7,6 +7,7 @@
 // keys stay unsuffixed and no endpoint map is needed here.
 // z2m-source: imou.ts #TRV602WZ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::imou {
 namespace {
@@ -23,10 +24,12 @@ const FzConverter* const kFz_TRV602WZ[] = {
     &kFzRunningState,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_TRV602WZ[] = {
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_TRV602WZ[] = { "TRV602WZ" };
 
@@ -40,6 +43,7 @@ constexpr Expose kExp_TRV602WZ[] = {
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, 2},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningStateOpts, 2},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kBindings_TRV602WZ[] = {

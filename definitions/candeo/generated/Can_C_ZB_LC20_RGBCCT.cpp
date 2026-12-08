@@ -4,6 +4,7 @@
 // Smart LED controller (RGBCCT mode)
 // z2m-source: candeo.ts #C-ZB-LC20-RGBCCT.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 
 namespace zhc::devices::candeo {
@@ -13,14 +14,18 @@ const FzConverter* const kFz_C_ZB_LC20_RGBCCT[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_C_ZB_LC20_RGBCCT[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzLevelConfig,
 };
 
 constexpr Expose kAutoExposes[] = {
@@ -31,7 +36,9 @@ constexpr Expose kAutoExposes[] = {
     {"hue",               ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp",        ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0}
+    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

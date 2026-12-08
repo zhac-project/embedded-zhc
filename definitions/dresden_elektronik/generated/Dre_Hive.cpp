@@ -7,6 +7,7 @@
 // uses the more permissive 153-500. Documented in DRESDEN_ELEKTRONIK_PARITY.md.
 // z2m-source: dresden_elektronik.ts #Hive.
 #include "definitions/dresden_elektronik/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::dresden_elektronik {
 namespace {
@@ -18,12 +19,16 @@ const FzConverter* const kFz_Hive[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_Hive[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_Hive[] = { "Hive" };
 
@@ -37,6 +42,8 @@ constexpr Expose kHiveExposes[] = {
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"battery",    ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr, 0},
     {"voltage",    ExposeType::Numeric, Access::State,    "mV",    nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kHiveBindings[] = {

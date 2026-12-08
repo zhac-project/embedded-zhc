@@ -4,16 +4,19 @@
 // 12V LED smart driver 50W with 6-port micro plug connector
 // z2m-source: tlwglobal.ts #K10-1250Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::tlwglobal {
 namespace {
 const FzConverter* const kFz_K10_1250Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_K10_1250Z[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_K10_1250Z[] = { "K10-1250Z" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_K10_1250Z[] = { "K10-1250Z" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

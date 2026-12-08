@@ -50,13 +50,13 @@ inline constexpr std::uint8_t          kBindingsLeedarsonCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color: true})) ───────────────────
 extern const ::zhc::FzConverter* const kFzLeedarsonColorCTLight[];
-inline constexpr std::uint8_t          kFzLeedarsonColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzLeedarsonColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzLeedarsonColorCTLight[];
-inline constexpr std::uint8_t          kTzLeedarsonColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzLeedarsonColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesLeedarsonColorCTLight[];
-inline constexpr std::uint8_t          kExposesLeedarsonColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesLeedarsonColorCTLightCount = 9;
 
 extern const ::zhc::BindingSpec        kBindingsLeedarsonColorCTLight[];
 inline constexpr std::uint8_t          kBindingsLeedarsonColorCTLightCount = 3;

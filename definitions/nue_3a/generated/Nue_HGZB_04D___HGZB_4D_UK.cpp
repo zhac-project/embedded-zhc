@@ -4,16 +4,19 @@
 // Smart dimmer wall switch
 // z2m-source: nue_3a.ts #HGZB-04D / HGZB-4D-UK.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
 const FzConverter* const kFz_HGZB_04D___HGZB_4D_UK[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_HGZB_04D___HGZB_4D_UK[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_HGZB_04D___HGZB_4D_UK[] = { "FB56+ZSC05HG1.0", "FNB56-ZBW01LX1.2", "LXN60-DS27LX1.3" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_HGZB_04D___HGZB_4D_UK[] = { "FB56+ZSC05HG1.0", "FN
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

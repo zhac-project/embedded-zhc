@@ -16,6 +16,7 @@
 // True multi-EP coverage is the documented `PARTIAL` gap — see
 // LS_PARITY.md. Bindings cover the three light-cluster ids on EP 1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ls {
 namespace {
@@ -24,12 +25,14 @@ const FzConverter* const kFz_A319463[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_A319463[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_A319463[] = { "Emotion" };
 
@@ -38,6 +41,7 @@ constexpr Expose kExposes_A319463[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", "153..454", nullptr, 0},
     {"color",      ExposeType::String,  Access::StateSet, nullptr, "xy",      nullptr, 0},
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBind_A319463[] = {

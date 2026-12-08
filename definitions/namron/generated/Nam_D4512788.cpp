@@ -11,6 +11,7 @@
 // Zigbee smart plug dimmer 150W
 // z2m-source: namron.ts #4512788.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -42,12 +43,15 @@ const FzConverter* const kFz_D4512788[] = {
     &kFzElec,
     &kFzMeter,
     &kFzLevelConfig,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D4512788[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &kTzDimmingSpeed,
     &kTzDimmerMode,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 // D726-ZG: upstream fingerprint {D726-ZG, HZC} (R10 R045); no other def claims it.
 constexpr const char* kModels_D4512788[] = { "4512788", "D726-ZG" };
@@ -68,6 +72,9 @@ constexpr Expose kAutoExposes[] = {
      nullptr, 0, ExposeCategory::Config, 1, 10},
     {"dimmer_mode", ExposeType::Enum, Access::StateSet, nullptr, "Dimmer type: trailing edge (RC) or leading edge (RL).",
      kDimmerModeOpts, sizeof(kDimmerModeOpts) / sizeof(kDimmerModeOpts[0]), ExposeCategory::Config},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

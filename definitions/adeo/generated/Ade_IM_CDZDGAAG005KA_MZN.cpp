@@ -12,11 +12,15 @@ const FzConverter* const kFz_IM_CDZDGAAG005KA_MZN[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_IM_CDZDGAAG005KA_MZN[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_IM_CDZDGAAG005KA_MZN[] = { "ZBEK-11" };
 
@@ -28,6 +32,8 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0,
      ExposeCategory::State, 153, 370, 0},   // 153-454 -> 153-370 upstream (R10 R035)
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

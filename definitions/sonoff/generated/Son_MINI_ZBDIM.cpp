@@ -4,16 +4,19 @@
 // Zigbee smart mini dimmer switch
 // z2m-source: sonoff.ts #MINI-ZBDIM.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
 const FzConverter* const kFz_MINI_ZBDIM[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_MINI_ZBDIM[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_MINI_ZBDIM[] = { "MINI-ZBDIM" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_MINI_ZBDIM[] = { "MINI-ZBDIM" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

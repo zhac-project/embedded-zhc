@@ -13,6 +13,7 @@
 // NOT ported (pre-existing): level_config, ballast, dimming mode.
 // z2m-source: schneider.ts #NH3516A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -37,11 +38,13 @@ const FzConverter* const kFz_NH3516A[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &kFzIndicatorMode,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_NH3516A[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &kTzIndicatorMode,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_NH3516A[] = { "NHROTARY/UNIDIM/1" };
 constexpr const char* kIndicatorModeValues[] = { "reverse_with_load", "consistent_with_load", "always_off", "always_on" };
@@ -60,6 +63,8 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"indicator_mode_indicator", ExposeType::Enum, Access::StateSet, nullptr, "Set Indicator Mode for indicator switch.",
      kIndicatorModeValues, sizeof(kIndicatorModeValues)/sizeof(kIndicatorModeValues[0])},
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

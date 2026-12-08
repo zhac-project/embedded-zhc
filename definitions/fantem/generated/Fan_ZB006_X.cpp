@@ -27,6 +27,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::fantem {
 namespace {
@@ -131,11 +132,13 @@ const FzConverter* const kFz_ZB006_X[] = {
     &::zhc::generic::kFzCommandStop,
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp_ZB006_X,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ZB006_X[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &kTzDp_ZB006_X,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 
 constexpr const char* kModels_ZB006_X[] = { "TS110F" };
@@ -152,6 +155,7 @@ constexpr Expose kExposes_ZB006_X[] = {
     {"load_type",           ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
     {"load_dimmable",       ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
     {"power_supply_mode",   ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kBindings_ZB006_X[] = {

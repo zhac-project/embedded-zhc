@@ -4,16 +4,19 @@
 // Push button dimmer
 // z2m-source: schneider.ts #WDE002960.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
 const FzConverter* const kFz_WDE002960[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_WDE002960[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_WDE002960[] = { "NHPB/UNIDIM/1" };
 
@@ -24,6 +27,12 @@ constexpr const char* kModels_WDE002960[] = { "NHPB/UNIDIM/1" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeOnOffTransitionTime,
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

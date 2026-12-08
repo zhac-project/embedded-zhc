@@ -5,6 +5,7 @@
 // z2m-source: legrand.ts #064882.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/legrand/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
@@ -13,12 +14,14 @@ const FzConverter* const kFz_D064882[] = {
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::legrand::kFzClusterFc01,
     &::zhc::legrand::kFzPilotWireMode,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D064882[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::legrand::kTzDeviceMode,
     &::zhc::legrand::kTzLedInDark,
     &::zhc::legrand::kTzLedIfOn,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D064882[] = { " Cable outlet" };
 
@@ -33,6 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"device_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"pilot_wire_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

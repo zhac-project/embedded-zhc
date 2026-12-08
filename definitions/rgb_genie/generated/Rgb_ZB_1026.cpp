@@ -4,16 +4,19 @@
 // Zigbee LED dimmer controller
 // z2m-source: rgb_genie.ts #ZB-1026.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::rgb_genie {
 namespace {
 const FzConverter* const kFz_ZB_1026[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ZB_1026[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_ZB_1026[] = { "RGBgenie ZB-1026" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_ZB_1026[] = { "RGBgenie ZB-1026" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

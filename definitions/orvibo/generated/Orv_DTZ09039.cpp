@@ -4,16 +4,19 @@
 // Downlight (Q series)
 // z2m-source: orvibo.ts #DTZ09039.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
 const FzConverter* const kFz_DTZ09039[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_DTZ09039[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_DTZ09039[] = { "1a20628504bf48c88ed698fe96b7867c" };
 
@@ -23,6 +26,7 @@ constexpr const char* kModels_DTZ09039[] = { "1a20628504bf48c88ed698fe96b7867c" 
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

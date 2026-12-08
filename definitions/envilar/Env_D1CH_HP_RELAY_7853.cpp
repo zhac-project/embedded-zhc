@@ -13,6 +13,7 @@
 //   0x0B04 half (voltage + current). Restored kFzElectricalMeasurement,
 //   the voltage/current exposes, and the 0x0B04 binding to match z2m.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::envilar {
 namespace {
@@ -20,9 +21,11 @@ const FzConverter* const kFz_D1CH_HP_RELAY_7853[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D1CH_HP_RELAY_7853[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D1CH_HP_RELAY_7853[] = { "7853" };
 
@@ -35,6 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

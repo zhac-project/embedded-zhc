@@ -67,6 +67,8 @@ const ::zhc::FzConverter* const kFzInnrColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzInnrColorCTLightCount == std::size(kFzInnrColorCTLight));
 

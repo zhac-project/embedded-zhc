@@ -43,6 +43,7 @@ const ::zhc::TzConverter* const kTzSengledCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzSengledCTLightCount == std::size(kTzSengledCTLight));
 

@@ -4,6 +4,7 @@
 // Shared light bundles for Dresden Elektronik / Phoscon ports.
 // See _shared.hpp for the bundle map.
 #include "definitions/dresden_elektronik/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::dresden_elektronik {
 
@@ -12,6 +13,8 @@ const ::zhc::FzConverter* const kFzDresdenCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzDresdenCTLightCount == std::size(kFzDresdenCTLight));
 
@@ -19,6 +22,8 @@ const ::zhc::TzConverter* const kTzDresdenCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzDresdenCTLightCount == std::size(kTzDresdenCTLight));
 
@@ -29,6 +34,8 @@ const ::zhc::Expose kExposesDresdenCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesDresdenCTLightCount == std::size(kExposesDresdenCTLight));
 

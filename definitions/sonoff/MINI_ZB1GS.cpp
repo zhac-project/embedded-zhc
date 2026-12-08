@@ -7,18 +7,22 @@
 // custom cluster 0xFC11 (faultCode diagnostics) is manu-specific and
 // DEFERRED — the primary switch function is fully covered here.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
 constexpr const char* kModels_MINI_ZB1GS[] = { "MINI-ZB1GS" };
 constexpr Expose kExposes_MINI_ZB1GS[] = {
     { "state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 const FzConverter* const kFz_MINI_ZB1GS[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_MINI_ZB1GS[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr BindingSpec kBindings_MINI_ZB1GS[] = {
     { 1, 0x0006 },   // genOnOff

@@ -4,16 +4,19 @@
 // GU10 spot dimmable
 // z2m-source: prolight.ts #5412748727395.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::prolight {
 namespace {
 const FzConverter* const kFz_D5412748727395[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D5412748727395[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D5412748727395[] = { "PROLIGHT GU10 WARM WHITE" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_D5412748727395[] = { "PROLIGHT GU10 WARM WHITE" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

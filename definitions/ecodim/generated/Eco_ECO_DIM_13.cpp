@@ -4,16 +4,19 @@
 // Dimmer
 // z2m-source: ecodim.ts #ECO-DIM.13.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
 const FzConverter* const kFz_ECO_DIM_13[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ECO_DIM_13[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_ECO_DIM_13[] = { "eco-dim13-zigbee" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_ECO_DIM_13[] = { "eco-dim13-zigbee" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

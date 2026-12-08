@@ -4,15 +4,18 @@
 // KNYCKLAN electronic dishwasher shut-off unit
 // z2m-source: ikea.ts #E1842.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
 const FzConverter* const kFz_E1842[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzIasZone,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_E1842[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_E1842[] = { "KNYCKLAN receiver" };
 
@@ -25,6 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

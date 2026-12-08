@@ -4,6 +4,7 @@
 // Dimmer
 // z2m-source: yandex.ts #YNDX_00530.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/yandex/_shared.hpp"  // kTzYxLedIndicator, kTzYxButtonMode
 
 namespace zhc::devices::yandex {
@@ -11,12 +12,14 @@ namespace {
 const FzConverter* const kFz_YNDX_00530[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_YNDX_00530[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::yandex::kTzYxLedIndicator,
     &::zhc::yandex::kTzYxButtonMode,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_YNDX_00530[] = { "YNDX-00530" };
 
@@ -31,6 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"brightness",    ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_indicator", ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"button_mode",   ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

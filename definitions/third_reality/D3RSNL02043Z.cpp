@@ -11,6 +11,7 @@
 // battery_low) and renamed the expose key; the genOnOff/genLevelCtrl light path
 // is unchanged.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -18,10 +19,12 @@ const FzConverter* const kFz_D3RSNL02043Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzIasMotionAlarm,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D3RSNL02043Z[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D3RSNL02043Z[] = { "3RSNL02043Z" };
 
@@ -35,6 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

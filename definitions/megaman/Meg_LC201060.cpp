@@ -3,6 +3,7 @@
 // Tier 3: Megaman LC201060 dimmable light (z2m v26.77.0 parity).
 // z2m-source: megaman.ts #LC201060 — extend:[m.light()], dimmable only (no color_temp).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::megaman {
 namespace {
@@ -16,14 +17,17 @@ constexpr const char* kManus_LC201060[]  = { "Megaman" };
 constexpr Expose kExposes_LC201060[] = {
     { "state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 const FzConverter* const kFz_LC201060[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_LC201060[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr BindingSpec kBindings_LC201060[] = {
     { 1, 0x0006 },   // genOnOff

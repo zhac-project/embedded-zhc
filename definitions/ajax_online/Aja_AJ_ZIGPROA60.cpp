@@ -22,12 +22,16 @@ const FzConverter* const kFz_AJ_ZIGPROA60[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_AJ_ZIGPROA60[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_AJ_ZIGPROA60[] = { "AJ_ZBPROA60", "AJ_ZBPROA6" };
 
@@ -42,6 +46,8 @@ constexpr Expose kAutoExposes[] = {
     {"hue",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

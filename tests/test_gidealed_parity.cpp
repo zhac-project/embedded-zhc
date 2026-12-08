@@ -111,7 +111,7 @@ void test_zc05m() {
     assert(def_binds(def, LIGHTING_COLOR));
 
     // It is a controllable light: a write path exists.
-    assert(def.to_zigbee != nullptr && def.to_zigbee_count == 4);
+    assert(def.to_zigbee != nullptr && def.to_zigbee_count == 6);   // + power_on_behavior, color_temp_startup (W3-T2)
 
     // colorTemperature (attr 0x0007, u16=250 mireds) → color_temp:250.
     const std::uint8_t ct_rec[] = {0x07, 0x00, 0x21, 0xFA, 0x00};

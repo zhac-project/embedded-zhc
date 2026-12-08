@@ -41,13 +41,13 @@ inline constexpr std::uint8_t          kBindingsEcosmartCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color: true})) ───────────────────
 extern const ::zhc::FzConverter* const kFzEcosmartColorCTLight[];
-inline constexpr std::uint8_t          kFzEcosmartColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzEcosmartColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzEcosmartColorCTLight[];
-inline constexpr std::uint8_t          kTzEcosmartColorCTLightCount = 4;
+inline constexpr std::uint8_t          kTzEcosmartColorCTLightCount = 6;
 
 extern const ::zhc::Expose             kExposesEcosmartColorCTLight[];
-inline constexpr std::uint8_t          kExposesEcosmartColorCTLightCount = 7;
+inline constexpr std::uint8_t          kExposesEcosmartColorCTLightCount = 9;
 
 extern const ::zhc::BindingSpec        kBindingsEcosmartColorCTLight[];
 inline constexpr std::uint8_t          kBindingsEcosmartColorCTLightCount = 3;

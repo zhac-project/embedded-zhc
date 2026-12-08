@@ -4,6 +4,7 @@
 // 4-Key zigbee rotary & push button smart dimmer
 // z2m-source: sunricher.ts #SR-ZG2835RAC-NK4.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -11,10 +12,12 @@ const FzConverter* const kFz_SR_ZG2835RAC_NK4[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SR_ZG2835RAC_NK4[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_SR_ZG2835RAC_NK4[] = { "ZG2837RAC-K4" };
 
@@ -27,6 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

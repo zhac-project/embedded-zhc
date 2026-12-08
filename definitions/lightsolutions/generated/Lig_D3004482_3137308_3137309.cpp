@@ -4,16 +4,19 @@
 // Zigbee dimmer for wire
 // z2m-source: lightsolutions.ts #3004482/3137308/3137309.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::lightsolutions {
 namespace {
 const FzConverter* const kFz_D3004482_3137308_3137309[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D3004482_3137308_3137309[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 
 }  // namespace
@@ -23,6 +26,7 @@ const TzConverter* const kTz_D3004482_3137308_3137309[] = {
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

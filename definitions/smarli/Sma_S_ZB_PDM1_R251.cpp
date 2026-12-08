@@ -12,6 +12,7 @@
 // "both" path power comes from haElectricalMeasurement, not seMetering).
 // Add kFzElectricalMeasurement + current/voltage exposes + 0x0B04 binding.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::smarli {
 namespace {
@@ -20,10 +21,12 @@ const FzConverter* const kFz_S_ZB_PDM1_R251[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzMetering,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_S_ZB_PDM1_R251[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_S_ZB_PDM1_R251[] = { "S-ZB-PDM1-R251" };
 
@@ -38,6 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

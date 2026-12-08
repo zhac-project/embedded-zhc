@@ -22,11 +22,15 @@ const FzConverter* const kFz_AirO[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_AirO[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessShort,
     &::zhc::generic::kTzColorTempShort,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 
 constexpr const char* kModels_AirO[] = { "Ribag Air O" };
@@ -36,6 +40,8 @@ constexpr Expose kExposes_AirO[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0,
      ExposeCategory::State, 153, 500, 1},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_AirO[] = {

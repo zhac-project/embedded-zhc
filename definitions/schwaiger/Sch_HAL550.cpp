@@ -10,6 +10,7 @@
 // kTzColor + kTzColorTemp + the colour/CT exposes + the 0x0300 binding.
 // z2m-source: schwaiger.ts #HAL550.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schwaiger {
 namespace {
@@ -18,12 +19,16 @@ const FzConverter* const kFz_HAL550[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_HAL550[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorEnhancedHue,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_HAL550[] = { "ZBT-RGBWLight-GU100114" };
 
@@ -37,6 +42,8 @@ constexpr Expose kAutoExposes[] = {
     {"hue",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

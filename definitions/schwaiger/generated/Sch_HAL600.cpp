@@ -4,16 +4,19 @@
 // LED candle bulb E14 470 lumen, dimmable, color, white 2700K
 // z2m-source: schwaiger.ts #HAL600.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schwaiger {
 namespace {
 const FzConverter* const kFz_HAL600[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_HAL600[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_HAL600[] = { "ZBT-DIMLight-Candle0800" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_HAL600[] = { "ZBT-DIMLight-Candle0800" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

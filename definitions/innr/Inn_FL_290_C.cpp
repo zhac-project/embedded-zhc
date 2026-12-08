@@ -11,6 +11,7 @@
 // moveToHueAndSaturation, not the enhanced command).
 // z2m-source: innr.ts #FL 290 C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -21,6 +22,7 @@ const FzConverter* const kFz_FL_290_C[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_FL_290_C[] = {
     &::zhc::generic::kTzOnOff,
@@ -30,6 +32,7 @@ const TzConverter* const kTz_FL_290_C[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzEffect,
     &::zhc::generic::kTzEffectColorLoop,
+    &::zhc::generic::kTzColorTempStartup,
 };
 
 constexpr const char* kModels_FL_290_C[] = { "FL 290 C" };
@@ -54,6 +57,7 @@ constexpr Expose kExposes_FL_290_C[] = {
      kEffects, sizeof(kEffects)/sizeof(kEffects[0])},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr,
      kPowerOn, sizeof(kPowerOn)/sizeof(kPowerOn[0])},
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_FL_290_C[] = {

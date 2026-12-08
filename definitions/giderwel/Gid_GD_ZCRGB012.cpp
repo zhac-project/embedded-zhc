@@ -9,6 +9,7 @@
 // (z2m declares only xy/hs modes).
 // z2m-source: giderwel.ts #GD-ZCRGB012.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::giderwel {
 namespace {
@@ -16,11 +17,13 @@ const FzConverter* const kFz_GD_ZCRGB012[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_GD_ZCRGB012[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_GD_ZCRGB012[] = { "A10" };
 
@@ -32,6 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_xy",   ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

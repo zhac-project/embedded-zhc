@@ -26,13 +26,13 @@ namespace zhc::devices::sylvania {
 
 // ── On/off only (ledvanceOnOff) — Sylvania smart plugs ──────────────
 extern const ::zhc::FzConverter* const kFzSylvaniaOnOff[];
-inline constexpr std::uint8_t          kFzSylvaniaOnOffCount = 1;
+inline constexpr std::uint8_t          kFzSylvaniaOnOffCount = 2;
 
 extern const ::zhc::TzConverter* const kTzSylvaniaOnOff[];
-inline constexpr std::uint8_t          kTzSylvaniaOnOffCount = 1;
+inline constexpr std::uint8_t          kTzSylvaniaOnOffCount = 2;
 
 extern const ::zhc::Expose             kExposesSylvaniaOnOff[];
-inline constexpr std::uint8_t          kExposesSylvaniaOnOffCount = 1;
+inline constexpr std::uint8_t          kExposesSylvaniaOnOffCount = 2;
 
 extern const ::zhc::BindingSpec        kBindingsSylvaniaOnOff[];
 inline constexpr std::uint8_t          kBindingsSylvaniaOnOffCount = 1;

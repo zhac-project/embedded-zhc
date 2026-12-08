@@ -99,7 +99,7 @@ void test_mini_zll() {
     assert(def_exposes(def, "brightness"));
     assert(def_exposes(def, "action"));
     // Light keeps its write path (it is a settable target, not a pure remote).
-    assert(def.to_zigbee != nullptr && def.to_zigbee_count == 2);
+    assert(def.to_zigbee != nullptr && def.to_zigbee_count == 3);   // + power_on_behavior (W3-T2)
     // No phantom color / color_temp axis.
     assert(!def_exposes(def, "color_temp"));
     assert(!def_exposes(def, "color"));

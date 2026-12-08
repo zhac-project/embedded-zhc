@@ -9,16 +9,19 @@
 // the bare modelID — single-EP devices land here, duo devices report
 // the explicit "eco-dim05-zigbee" zigbeeModel and route correctly.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
 const FzConverter* const kFz_Eco_Dim_07_Eco_Dim_10[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_Eco_Dim_07_Eco_Dim_10[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_Eco_Dim_07_Eco_Dim_10[] = { "eco-dim07-zigbee", "eco-dim07-Pro-zigbee", "eco-dim10-zigbee", "Dimmer-Switch-ZB3.0" };
 
@@ -29,6 +32,7 @@ constexpr const char* kModels_Eco_Dim_07_Eco_Dim_10[] = { "eco-dim07-zigbee", "e
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

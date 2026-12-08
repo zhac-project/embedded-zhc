@@ -31,6 +31,7 @@
 // local clock at configure time), the sleep / wakeup / night pattern composites
 // (0xE003 commands 0x00..0x02 with a raw buffer payload).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::repenic_ltd {
 namespace {
@@ -99,11 +100,13 @@ const FzConverter* const kFz_RD_250ZG[] = {
     &kFzSceneMode_RD_250ZG,
     &kFzButtonS2C_RD_250ZG,
     &kFzButtonC2S_RD_250ZG,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_RD_250ZG[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &kTzSceneMode_RD_250ZG,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kActions_RD_250ZG[] = { "hold", "release", "double", "triple" };
 constexpr const char* kModels_RD_250ZG[] = { "RD-250ZG" };
@@ -122,6 +125,7 @@ constexpr Expose kAutoExposes[] = {
     {"scene_mode", ExposeType::Binary, Access::StateSet, nullptr, "Scene mode", nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
      kActions_RD_250ZG, sizeof(kActions_RD_250ZG)/sizeof(kActions_RD_250ZG[0])},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

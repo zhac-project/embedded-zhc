@@ -117,7 +117,7 @@ void test_ct_light_color_temp() {
     assert(def_exposes(def, "color_temp"));      // restored channel
     assert(!def_exposes(def, "color_x"));        // CT-only, no colour
     assert(def_binds(def, 0x0300));              // lightingColorCtrl bound
-    assert(def.to_zigbee_count == 5);            // on/off + brightness + CT set + power_on_behavior + color_temp_startup (W3)
+    assert(def.to_zigbee_count == 6);            // on/off + brightness + CT set + power_on_behavior + color_temp_startup (W3) + level_config (W3-T2: current_level_startup)
 
     // Report Attributes on lightingColorCtrl: fc=0x18 | tsn | cmd=0x0A |
     // attr 0x0007 LE | type 0x21 (u16) | value 0x0172 (=370 mireds) LE.

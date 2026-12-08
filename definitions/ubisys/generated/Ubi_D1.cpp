@@ -7,6 +7,7 @@
 // z2m-source: ubisys.ts #D1.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ubisys/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ubisys {
 namespace {
@@ -20,6 +21,7 @@ const FzConverter* const kFz_D1[] = {
     &::zhc::generic::kFzCommandMove,
     &::zhc::generic::kFzCommandStop,
     &::zhc::ubisys::kFzUbisysDimmerSetup,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_D1[] = {
     &::zhc::generic::kTzOnOff,
@@ -27,6 +29,7 @@ const TzConverter* const kTz_D1[] = {
     &::zhc::ubisys::kTzUbisysDimmerCapabilities,
     &::zhc::ubisys::kTzUbisysDimmerStatus,
     &::zhc::ubisys::kTzUbisysDimmerMode,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_D1[] = { "D1 (5503)", "D1-R (5603)" };
 
@@ -47,6 +50,10 @@ constexpr Expose kAutoExposes[] = {
      Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"capabilities_reverse_phase_control", ExposeType::Binary,
      Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeOnOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -11,10 +11,14 @@ namespace {
 const FzConverter* const kFz_WDE002386[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_WDE002386[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessShort,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_WDE002386[] = { "NHPB/DIMMER/1" };
 
@@ -25,6 +29,9 @@ constexpr const char* kModels_WDE002386[] = { "NHPB/DIMMER/1" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -4,16 +4,20 @@
 // Dimmer 1 channel
 // z2m-source: qa.ts #QADZ1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
+#include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::qa {
 namespace {
 const FzConverter* const kFz_QADZ1[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::tuya::kFzTuyaPowerOnBehavior,
 };
 const TzConverter* const kTz_QADZ1[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior,
 };
 constexpr const char* kModels_QADZ1[] = { "TS110E" };
 constexpr const char* kManus_QADZ1[] = { "_TZ3210_hzdhb62z", "_TZ3210_v5yquxma" };
@@ -24,6 +28,7 @@ constexpr const char* kManus_QADZ1[] = { "_TZ3210_hzdhb62z", "_TZ3210_v5yquxma" 
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehaviorMoes,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

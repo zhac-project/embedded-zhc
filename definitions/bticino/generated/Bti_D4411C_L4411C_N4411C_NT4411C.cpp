@@ -4,16 +4,19 @@
 // Dimmer switch with neutral
 // z2m-source: bticino.ts #4411C/L4411C/N4411C/NT4411C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::bticino {
 namespace {
 const FzConverter* const kFz_D4411C_L4411C_N4411C_NT4411C[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D4411C_L4411C_N4411C_NT4411C[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D4411C_L4411C_N4411C_NT4411C[] = { " Dimmer switch with neutral" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_D4411C_L4411C_N4411C_NT4411C[] = { " Dimmer switch
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

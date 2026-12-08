@@ -22,11 +22,11 @@ namespace zhc::devices::dresden_elektronik {
 
 // ── m.light({colorTemp: range[153,500]}) — color-temp only ──────────
 extern const ::zhc::FzConverter* const kFzDresdenCTLight[];
-inline constexpr std::uint8_t          kFzDresdenCTLightCount = 3;
+inline constexpr std::uint8_t          kFzDresdenCTLightCount = 5;
 extern const ::zhc::TzConverter* const kTzDresdenCTLight[];
-inline constexpr std::uint8_t          kTzDresdenCTLightCount = 3;
+inline constexpr std::uint8_t          kTzDresdenCTLightCount = 5;
 extern const ::zhc::Expose             kExposesDresdenCTLight[];
-inline constexpr std::uint8_t          kExposesDresdenCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesDresdenCTLightCount = 5;
 extern const ::zhc::BindingSpec        kBindingsDresdenCTLight[];
 inline constexpr std::uint8_t          kBindingsDresdenCTLightCount = 3;
 

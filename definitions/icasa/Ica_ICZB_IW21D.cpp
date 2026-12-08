@@ -12,6 +12,7 @@
 // (0x0B04) alongside, its binding, and the voltage/current exposes.
 // z2m-source: icasa.ts #ICZB-IW21D + lib/modernExtend.ts electricityMeter().
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::icasa {
 namespace {
@@ -20,10 +21,12 @@ const FzConverter* const kFz_ICZB_IW21D[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzMetering,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ICZB_IW21D[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_ICZB_IW21D[] = { "ICZB-IW21D" };
 
@@ -37,6 +40,7 @@ constexpr Expose kExposes_ICZB_IW21D[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kBindings_ICZB_IW21D[] = {

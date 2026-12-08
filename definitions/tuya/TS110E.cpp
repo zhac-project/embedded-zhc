@@ -5,18 +5,19 @@
 // generic light for v1; per-model quirks land when fixtures arrive.
 // z2m-source: tuya.ts #TS110E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsDimmer_1ep, kConfigStepsTuyaMagicPacket
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::tuya::kFzTuyaPowerOnBehavior,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior,
 };
 constexpr const char* kModels[] = { "TS110E" };
 constexpr const char* kManus_1gang_1[] = { "_TZ3210_zxbtub8r", "_TZ3210_cyuyd5az" };
@@ -26,6 +27,7 @@ constexpr const char* kManus_1gang_1[] = { "_TZ3210_zxbtub8r", "_TZ3210_cyuyd5az
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehaviorMoes,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

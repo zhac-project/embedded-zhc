@@ -4,16 +4,19 @@
 // Zigbee LED driver
 // z2m-source: envilar.ts #ZG_LED_DRIVER42CC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::envilar {
 namespace {
 const FzConverter* const kFz_ZG_LED_DRIVER42CC[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ZG_LED_DRIVER42CC[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_ZG_LED_DRIVER42CC[] = { "ZG_LED_DRIVER42CC" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_ZG_LED_DRIVER42CC[] = { "ZG_LED_DRIVER42CC" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

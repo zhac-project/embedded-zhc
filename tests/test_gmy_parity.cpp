@@ -101,7 +101,7 @@ void test_cct_box() {
     assert(!def_exposes(def, "color_hs"));
 
     // The colorTemp write path must be present (on/off + level + color_temp).
-    assert(def.to_zigbee != nullptr && def.to_zigbee_count == 3);
+    assert(def.to_zigbee != nullptr && def.to_zigbee_count == 5);   // + power_on_behavior, color_temp_startup (W3-T2)
 
     // 0x0300 lightingColorCtrl must be bound (colorTemp reporting).
     assert(def_binds(def, GEN_ON_OFF));

@@ -4,6 +4,7 @@
 // (z2m v26.95.0 parity, added v26.94.0).
 // z2m-source: heiman.ts #HS2NLV  (m.light({color: true}) + temperature + humidity)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -13,11 +14,15 @@ const FzConverter* const kFz_HS2NLV[] = {
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_HS2NLV[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_HS2NLV[] = { "HS2NLV" };
 
@@ -30,6 +35,8 @@ constexpr Expose kExposes_HS2NLV[] = {
     {"saturation",  ExposeType::Numeric, Access::StateSet, nullptr, "Saturation",                 nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State,    "\u00b0C",    "Measured temperature",       nullptr, 0},
     {"humidity",    ExposeType::Numeric, Access::State,    "%",     "Measured relative humidity", nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_HS2NLV[] = {

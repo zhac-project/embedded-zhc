@@ -40,7 +40,7 @@ inline constexpr std::uint8_t          kBindingsSengledLightCount = 2;
 extern const ::zhc::FzConverter* const kFzSengledCTLight[];
 inline constexpr std::uint8_t          kFzSengledCTLightCount = 3;
 extern const ::zhc::TzConverter* const kTzSengledCTLight[];
-inline constexpr std::uint8_t          kTzSengledCTLightCount = 3;
+inline constexpr std::uint8_t          kTzSengledCTLightCount = 4;
 extern const ::zhc::Expose             kExposesSengledCTLight[];
 inline constexpr std::uint8_t          kExposesSengledCTLightCount = 3;
 extern const ::zhc::BindingSpec        kBindingsSengledCTLight[];

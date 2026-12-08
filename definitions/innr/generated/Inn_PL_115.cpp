@@ -11,10 +11,12 @@ namespace {
 const FzConverter* const kFz_PL_115[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_PL_115[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_PL_115[] = { "PL 115" };
 
@@ -25,6 +27,7 @@ constexpr const char* kModels_PL_115[] = { "PL 115" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

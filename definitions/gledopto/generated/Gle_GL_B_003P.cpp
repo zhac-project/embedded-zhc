@@ -18,6 +18,23 @@ const ::zhc::TzConverter* const kTzGledoptoCTLight_GL_B_003P[] = {
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzPowerOnBehavior1,
+};
+// W3-T2: kExposesGledoptoCTLight with this model's z2m m.light() meta / settings (PowerOnBehavior).
+const ::zhc::Expose kExposesGledoptoCTLight_GL_B_003P[] = {
+    { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposePowerOnBehavior,
+};
+// W3-T2: kFzGledoptoCTLight with this model's z2m m.light() meta / settings (settings).
+const ::zhc::FzConverter* const kFzGledoptoCTLight_GL_B_003P[] = {
+    &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColorTempStartup,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 extern const PreparedDefinition kDef_GL_B_003P{
     .zigbee_models=kModels_GL_B_003P,
@@ -26,9 +43,9 @@ extern const PreparedDefinition kDef_GL_B_003P{
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="GL-B-003P", .vendor="Gledopto",
     .meta=nullptr,
-    .exposes=kExposesGledoptoCTLight, .exposes_count=kExposesGledoptoCTLightCount,
+    .exposes=kExposesGledoptoCTLight_GL_B_003P, .exposes_count=sizeof(kExposesGledoptoCTLight_GL_B_003P) / sizeof(kExposesGledoptoCTLight_GL_B_003P[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFzGledoptoCTLight, .from_zigbee_count=kFzGledoptoCTLightCount,
+    .from_zigbee=kFzGledoptoCTLight_GL_B_003P, .from_zigbee_count=sizeof(kFzGledoptoCTLight_GL_B_003P) / sizeof(kFzGledoptoCTLight_GL_B_003P[0]),
     .to_zigbee=kTzGledoptoCTLight_GL_B_003P,   .to_zigbee_count=sizeof(kTzGledoptoCTLight_GL_B_003P) / sizeof(kTzGledoptoCTLight_GL_B_003P[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsGledoptoCTLight, .bindings_count=kBindingsGledoptoCTLightCount,

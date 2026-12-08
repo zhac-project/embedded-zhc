@@ -4,16 +4,21 @@
 // Phase-cut dimmer
 // z2m-source: bosch.ts #BMCT-DZ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::bosch {
 namespace {
 const FzConverter* const kFz_BMCT_DZ[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_BMCT_DZ[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_BMCT_DZ[] = { "RBSH-MMD-ZB-EU" };
 
@@ -24,6 +29,9 @@ constexpr const char* kModels_BMCT_DZ[] = { "RBSH-MMD-ZB-EU" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -190,7 +190,7 @@ void test_plug_electrical() {
     assert(def_exposes(def, "voltage"));   // electrical half added
     assert(def_exposes(def, "current"));   // electrical half added
     assert(def_exposes(def, "state"));     // controllable relay kept
-    assert(def.to_zigbee_count == 1);      // tz.on_off kept
+    assert(def.to_zigbee_count == 2);      // tz.on_off kept + power_on_behavior (W3-T2, z2m m.onOff)
     assert(def_binds(def, 1, 0x0702));
     assert(def_binds(def, 1, 0x0B04));     // electrical-measurement bind added
 

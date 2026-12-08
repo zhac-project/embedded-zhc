@@ -5,6 +5,7 @@
 //                              powerOnBehavior:false}); endpoint default = 2).
 // z2m-source: trust.ts #ZLED-RGB9.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::trust {
 namespace {
@@ -13,12 +14,14 @@ const FzConverter* const kFz_ZLED_RGB9[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_ZLED_RGB9[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempStartup,
 };
 
 }  // namespace
@@ -31,6 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"hue",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

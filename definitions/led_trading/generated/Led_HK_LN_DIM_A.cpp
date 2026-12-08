@@ -4,16 +4,19 @@
 // Zigbee AC phase-cut dimmer
 // z2m-source: led_trading.ts #HK-LN-DIM-A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::led_trading {
 namespace {
 const FzConverter* const kFz_HK_LN_DIM_A[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_HK_LN_DIM_A[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_HK_LN_DIM_A[] = { "HK-LN-DIM-A" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_HK_LN_DIM_A[] = { "HK-LN-DIM-A" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

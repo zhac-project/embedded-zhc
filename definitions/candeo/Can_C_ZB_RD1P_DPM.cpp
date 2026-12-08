@@ -16,6 +16,7 @@
 // z2m-source: candeo.ts #C-ZB-RD1P-DPM.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/candeo/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -26,12 +27,14 @@ const FzConverter* const kFz_C_ZB_RD1P_DPM[] = {
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::candeo::kFzRd1pKnobPress,
-    &::zhc::candeo::kFzRd1pKnobRotation
+    &::zhc::candeo::kFzRd1pKnobRotation,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_C_ZB_RD1P_DPM[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 
 constexpr Expose kAutoExposes[] = {
@@ -42,7 +45,11 @@ constexpr Expose kAutoExposes[] = {
     {"voltage",           ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0},
     {"current",           ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0},
     {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"action",            ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0}
+    {"action",            ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -4,16 +4,19 @@
 // Wiser 40/300-Series Module Dimmer
 // z2m-source: schneider.ts #41EPBDWCLMZ/354PBDMBTZ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
 const FzConverter* const kFz_D41EPBDWCLMZ_354PBDMBTZ[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_D41EPBDWCLMZ_354PBDMBTZ[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_D41EPBDWCLMZ_354PBDMBTZ[] = { "CH/DIMMER/1" };
 
@@ -24,6 +27,8 @@ constexpr const char* kModels_D41EPBDWCLMZ_354PBDMBTZ[] = { "CH/DIMMER/1" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

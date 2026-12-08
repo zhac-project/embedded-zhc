@@ -18,6 +18,8 @@ const FzConverter* const kFz_D929004440102[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &kFzPhilips2State,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_D929004440102[] = {
     &::zhc::generic::kTzOnOff,
@@ -33,6 +35,8 @@ const TzConverter* const kTz_D929004440102[] = {
     &kTzGradientStyle,
     &kTzGradientScale,
     &kTzGradientOffset,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_D929004440102[] = { "NGC001" };
 
@@ -52,6 +56,8 @@ constexpr Expose kExposes_D929004440102[] = {
     kExposeGradientStyle,
     kExposeGradientScale,
     kExposeGradientOffset,
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_D929004440102[] = {

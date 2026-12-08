@@ -9,6 +9,7 @@
 // z2m-source: innr.ts #RS 242 C.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/innr/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -21,6 +22,8 @@ constexpr Expose kExposes_RS_242_C[] = {
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 50, 1000},
     {"color_xy", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_hs", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 }  // namespace
 
@@ -30,6 +33,8 @@ const ::zhc::TzConverter* const kTzInnrColorCTLight_RS_242_C[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorEnhancedHue,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 extern const PreparedDefinition kDef_RS_242_C{
     .zigbee_models=kModels_RS_242_C, .zigbee_models_count=sizeof(kModels_RS_242_C)/sizeof(kModels_RS_242_C[0]),

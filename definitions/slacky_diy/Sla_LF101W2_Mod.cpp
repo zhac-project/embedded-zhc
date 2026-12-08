@@ -30,12 +30,16 @@ const FzConverter* const kFz_LF101W2_Mod[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_LF101W2_Mod[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 
 constexpr const char* kModels_LF101W2_Mod[] = { "LF101W2-Mod" };
@@ -46,6 +50,12 @@ constexpr Expose kExposes_LF101W2_Mod[] = {
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0,
      ExposeCategory::State, 454, 500, 1},
     {"color",      ExposeType::String,  Access::StateSet, nullptr, "xy colour", nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kBindings_LF101W2_Mod[] = {

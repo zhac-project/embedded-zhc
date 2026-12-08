@@ -15,6 +15,8 @@ const FzConverter* const kFz_D929004321001[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &kFzPhilips2State,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_D929004321001[] = {
     &::zhc::generic::kTzOnOff,
@@ -30,6 +32,8 @@ const TzConverter* const kTz_D929004321001[] = {
     &kTzGradientStyle,
     &kTzGradientScale,
     &kTzGradientOffset,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 // z2m v26.99.0 parity: upstream added "929004321101" to this entry's
 // zigbeeModel list — a second reported model id for the same Hue Play
@@ -54,6 +58,8 @@ constexpr Expose kExposes_D929004321001[] = {
     kExposeGradientStyle,
     kExposeGradientScale,
     kExposeGradientOffset,
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_D929004321001[] = {

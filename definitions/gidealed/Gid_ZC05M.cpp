@@ -15,6 +15,7 @@
 //
 // z2m-source: gidealed.ts #ZC05M.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::gidealed {
 namespace {
@@ -23,12 +24,16 @@ const FzConverter* const kFz_ZC05M[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_ZC05M[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_ZC05M[] = { "A11" };
 
@@ -43,6 +48,8 @@ constexpr Expose kAutoExposes[] = {
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0,
         ExposeCategory::State, 153, 370, 0},
     {"color_xy",   ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

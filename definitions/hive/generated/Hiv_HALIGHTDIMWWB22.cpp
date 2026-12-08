@@ -4,16 +4,19 @@
 // Active smart bulb white LED (B22)
 // z2m-source: hive.ts #HALIGHTDIMWWB22.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::hive {
 namespace {
 const FzConverter* const kFz_HALIGHTDIMWWB22[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_HALIGHTDIMWWB22[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_HALIGHTDIMWWB22[] = { "FWBulb02UK" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_HALIGHTDIMWWB22[] = { "FWBulb02UK" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

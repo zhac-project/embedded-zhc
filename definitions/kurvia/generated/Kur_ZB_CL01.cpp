@@ -14,12 +14,15 @@ const FzConverter* const kFz_ZB_CL01[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,             // currentX / currentY / colorMode
     &::zhc::generic::kFzPowerOnBehavior,   // startUpOnOff on genOnOff
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_ZB_CL01[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColorRedFix,   // colour write: color_hex / color_xy / color_hs / color_x / color_y / hue / saturation
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_ZB_CL01[] = { "ZB-CL01" };
 constexpr const char* kColorMode_ZB_CL01[] = { "hs", "xy", "color_temp" };
@@ -38,7 +41,7 @@ constexpr const char* kColorMode_ZB_CL01[] = { "hs", "xy", "color_temp" };
 //     (z2m turns the exact x 0.701 / y 0.299 Home Assistant sends for red,
 //     to which some bulbs do not respond at all, into 0.7006 / 0.2993; here
 //     it reaches the light as sent, as on the TS0505B).
-//     power_on_behavior has no write converter here yet. ---
+//     power_on_behavior: kTzPowerOnBehavior1 writes it (W3-T2). ---
 constexpr Expose kAutoExposes[] = {
     {"state",       ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness",  ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -48,8 +51,8 @@ constexpr Expose kAutoExposes[] = {
     {"color_y",     ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_mode",  ExposeType::Enum,    Access::State,    nullptr, nullptr,
      kColorMode_ZB_CL01, sizeof(kColorMode_ZB_CL01)/sizeof(kColorMode_ZB_CL01[0])},
-    {"power_on_behavior", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0,
-     ExposeCategory::Config},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

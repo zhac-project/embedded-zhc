@@ -10,6 +10,7 @@
 // PARTIAL parity (BLOCKED on a runtime knob).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/niko/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::niko {
 namespace {
@@ -19,12 +20,14 @@ const FzConverter* const kFz_D552_72201[] = {
     &::zhc::generic::kFzCommandMove,
     &::zhc::generic::kFzCommandStop,
     &kFzNikoConfig,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_D552_72201[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &kTzNikoLedEnable,
     &kTzNikoLedColor,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_D552_72201[] = { "Connectable dimmer,3-200W,2-wire" };
 
@@ -37,6 +40,12 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_enable", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_color", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeOnOffTransitionTime,
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

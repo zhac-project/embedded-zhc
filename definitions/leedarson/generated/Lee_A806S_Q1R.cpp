@@ -4,16 +4,19 @@
 // LED E27 tunable white
 // z2m-source: leedarson.ts #A806S-Q1R.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leedarson {
 namespace {
 const FzConverter* const kFz_A806S_Q1R[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_A806S_Q1R[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_A806S_Q1R[] = { "ZHA-DimmableLight" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_A806S_Q1R[] = { "ZHA-DimmableLight" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

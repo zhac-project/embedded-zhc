@@ -3,22 +3,26 @@
 // Tier 3: Modular LWM005 dim module Hue 0-10V/1-10V 150-300W (z2m v26.92.0 parity).
 // z2m-source: modular.ts #LWM005 (added v26.91.0)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::modular {
 namespace {
 const FzConverter* const kFz_LWM005[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_LWM005[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_LWM005[] = { "LWM005" };
 
 constexpr Expose kExposes_LWM005[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kBindings_LWM005[] = {

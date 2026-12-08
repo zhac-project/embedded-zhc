@@ -7,6 +7,7 @@
 //          -> CTLight bundle + per-port FZ/binding for seMetering.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sengled/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sengled {
 namespace {
@@ -16,6 +17,7 @@ const ::zhc::FzConverter* const kFz_Z01_A19NAE26[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzMetering,
+    &::zhc::generic::kFzColorTempStartup,
 };
 
 constexpr const char* kModels_Z01_A19NAE26[] = { "Z01-A19NAE26" };
@@ -26,6 +28,7 @@ constexpr Expose kExposes_Z01_A19NAE26[] = {
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
     { "energy",     ::zhc::ExposeType::Numeric, ::zhc::Access::State,    "kWh",   nullptr, nullptr, 0 },
     { "power",      ::zhc::ExposeType::Numeric, ::zhc::Access::State,    "W",     nullptr, nullptr, 0 },
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_Z01_A19NAE26[] = {

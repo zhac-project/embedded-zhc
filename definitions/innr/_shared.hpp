@@ -54,7 +54,7 @@ inline constexpr std::uint8_t          kBindingsInnrCTLightCount = 3;
 
 // ── Full RGBW (m.light({colorTemp, color})) ─────────────────────────
 extern const ::zhc::FzConverter* const kFzInnrColorCTLight[];
-inline constexpr std::uint8_t          kFzInnrColorCTLightCount = 4;
+inline constexpr std::uint8_t          kFzInnrColorCTLightCount = 6;
 
 extern const ::zhc::TzConverter* const kTzInnrColorCTLight[];
 inline constexpr std::uint8_t          kTzInnrColorCTLightCount = 4;

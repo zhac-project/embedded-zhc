@@ -20,6 +20,7 @@
 //
 // z2m-source: owon.ts #SLC611.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::owon {
 namespace {
@@ -28,9 +29,11 @@ const FzConverter* const kFz_SLC611[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SLC611[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 
 constexpr const char* kModels_SLC611[] = { "SLC611" };
@@ -42,6 +45,7 @@ constexpr Expose kExposes_SLC611[] = {
     {"voltage",      ExposeType::Numeric, Access::State,    "V",   nullptr, nullptr, 0},
     {"current",      ExposeType::Numeric, Access::State,    "A",   nullptr, nullptr, 0},
     {"power_factor", ExposeType::Numeric, Access::State,    "%",   nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kBindings_SLC611[] = {

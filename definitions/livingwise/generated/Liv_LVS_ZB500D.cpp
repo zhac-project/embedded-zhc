@@ -4,16 +4,19 @@
 // Zigbee smart dimmer switch
 // z2m-source: livingwise.ts #LVS-ZB500D.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::livingwise {
 namespace {
 const FzConverter* const kFz_LVS_ZB500D[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_LVS_ZB500D[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_LVS_ZB500D[] = { "abb71ca5fe1846f185cfbda554046cce" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_LVS_ZB500D[] = { "abb71ca5fe1846f185cfbda554046cce
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -13,6 +13,7 @@
 // modelID spellings emitted by the hardware.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/candeo/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -21,12 +22,16 @@ const FzConverter* const kFz_C_ZB_DM204v2[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::candeo::kFzExternalSwitchType
+    &::zhc::candeo::kFzExternalSwitchType,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_C_ZB_DM204v2[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::candeo::kTzExternalSwitchType
+    &::zhc::candeo::kTzExternalSwitchType,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 
 constexpr Expose kAutoExposes[] = {
@@ -36,7 +41,11 @@ constexpr Expose kAutoExposes[] = {
     {"power",             ExposeType::Numeric, Access::State,    "W",     nullptr, nullptr, 0},
     {"voltage",           ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0},
     {"current",           ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0},
-    {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0}
+    {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeOnOffTransitionTime,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

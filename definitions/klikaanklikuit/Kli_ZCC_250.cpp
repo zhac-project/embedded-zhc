@@ -6,6 +6,7 @@
 // (genLevelCtrl 0x0008) via fz/tz brightness. No colorTemp/color axis.
 // Mirrors the plain-dimmer surface of icasa/ICZB-IW21D (minus metering).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::klikaanklikuit {
 namespace {
@@ -13,14 +14,17 @@ constexpr const char* kModels_ZCC_250[] = { "Socket Dimmer" };
 constexpr Expose kExposes_ZCC_250[] = {
     { "state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 const FzConverter* const kFz_ZCC_250[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ZCC_250[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr BindingSpec kBindings_ZCC_250[] = {
     { 1, 0x0006 },   // genOnOff

@@ -70,6 +70,8 @@ const ::zhc::FzConverter* const kFzIluCTLight[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzIluCTLightCount == std::size(kFzIluCTLight));
 
@@ -77,6 +79,8 @@ const ::zhc::TzConverter* const kTzIluCTLight[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzIluCTLightCount == std::size(kTzIluCTLight));
 
@@ -87,6 +91,8 @@ const ::zhc::Expose kExposesIluCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       "mired", nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesIluCTLightCount == std::size(kExposesIluCTLight));
 

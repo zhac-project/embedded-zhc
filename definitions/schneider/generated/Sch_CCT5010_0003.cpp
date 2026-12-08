@@ -12,6 +12,7 @@
 // for EP 21 / 22 either.
 // z2m-source: schneider.ts #CCT5010-0003.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -41,10 +42,12 @@ const FzConverter* const kFz_CCT5010_0003[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &kFzSceneActions,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_CCT5010_0003[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_CCT5010_0003[] = { "PUCK/UNIDIM/1" };
 constexpr const char* kSceneActions[] = { "single", "hold" };
@@ -62,6 +65,12 @@ constexpr Expose kAutoExposes[] = {
     {"action_l2", ExposeType::Enum, Access::State, nullptr,
      "Only relevant when Switch action L2 is set to scene. Triggered action on input L2 (single or hold).",
      kSceneActions, sizeof(kSceneActions)/sizeof(kSceneActions[0])},
+    ::zhc::generic::kExposeOnOffTransitionTime,
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

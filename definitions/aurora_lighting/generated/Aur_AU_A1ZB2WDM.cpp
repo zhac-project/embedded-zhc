@@ -11,6 +11,7 @@
 // expose row is kept here so the SPA shows the toggle. Wiring the manuSpec
 // write-attribute path is a follow-up TODO.
 #include "definitions/aurora_lighting/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
@@ -20,6 +21,7 @@ constexpr ::zhc::Expose kExp_AU_A1ZB2WDM[] = {
     { "state",         ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "backlight_led", ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 }  // namespace
 

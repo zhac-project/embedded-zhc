@@ -12,6 +12,7 @@
 // kTzColor + kTzColorTemp) plus the colour exposes and the 0x0300 binding.
 // z2m-source: calex.ts #421792.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::calex {
 namespace {
@@ -20,12 +21,16 @@ const FzConverter* const kFz_D421792[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColor,             // lightingColorCtrl hue/sat/xy/color_mode
     &::zhc::generic::kFzColorTemperature,  // lightingColorCtrl attr 0x0007 → color_temp
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_D421792[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_D421792[] = { "EC-Z3.0-RGBW" };
 
@@ -39,6 +44,8 @@ constexpr Expose kExposes_D421792[] = {
     {"color_y",    ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     // colorTemp range [153, 370] mireds.
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_D421792[] = {

@@ -4,16 +4,19 @@
 // Link smart LED light bulb, A19 soft white (2700K)
 // z2m-source: ge.ts #PSB19-SW27.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ge {
 namespace {
 const FzConverter* const kFz_PSB19_SW27[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_PSB19_SW27[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_PSB19_SW27[] = { "SoftWhite" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_PSB19_SW27[] = { "SoftWhite" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

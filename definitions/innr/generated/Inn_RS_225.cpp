@@ -11,10 +11,12 @@ namespace {
 const FzConverter* const kFz_RS_225[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_RS_225[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_RS_225[] = { "RS 225" };
 
@@ -25,6 +27,7 @@ constexpr const char* kModels_RS_225[] = { "RS 225" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

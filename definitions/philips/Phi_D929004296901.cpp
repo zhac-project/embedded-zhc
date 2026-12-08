@@ -31,12 +31,14 @@ constexpr Expose kExposes_D929004296901[] = {
     {"effect_speed_l1", ExposeType::Numeric, Access::StateSet, nullptr, kExposeEffectSpeed.description, nullptr, 0,
      ExposeCategory::State, 0, 1, 0},
     {"effect_color_l1", ExposeType::String, Access::Set, nullptr, kExposeEffectColor.description, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 const FzConverter* const kFz_D929004296901[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &kFzPhilips2State,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D929004296901[] = {
     &::zhc::generic::kTzOnOff,
@@ -45,6 +47,7 @@ const TzConverter* const kTz_D929004296901[] = {
     &::zhc::generic::kTzEffect,
     &kTzEffectSpeed,
     &kTzEffectColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 
 constexpr BindingSpec kBindings_D929004296901[] = {

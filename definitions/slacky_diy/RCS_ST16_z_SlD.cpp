@@ -23,6 +23,7 @@
 // generic electrical/metering readers honour the device-reported divisor
 // attributes, matching the sibling plug — verify scaling on hardware.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -31,9 +32,11 @@ const FzConverter* const kFz_RCS_ST16_z_SlD[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_RCS_ST16_z_SlD[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_RCS_ST16_z_SlD[] = { "RCS-ST16-z-SlD" };
 
@@ -43,6 +46,7 @@ constexpr Expose kExposes_RCS_ST16_z_SlD[] = {
     {"power",   ExposeType::Numeric, Access::State,    "W",     nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kBindings_RCS_ST16_z_SlD[] = {

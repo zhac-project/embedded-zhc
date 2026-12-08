@@ -1,21 +1,22 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Leviton DG3HL-1BW — m.light() defaults add power_on_behavior.
+// Tier 2: Leviton DG3HL-1BW — m.light({powerOnBehavior: false}): no power_on_behavior (W3-T2).
 // Indoor Decora smart Zigbee 3.0 certified plug-in dimmer
 // z2m-source: leviton.ts #DG3HL-1BW.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
 const FzConverter* const kFz_DG3HL_1BW[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_DG3HL_1BW[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_DG3HL_1BW[] = { "DG3HL" };
 
@@ -25,7 +26,10 @@ constexpr const char* kModels_DG3HL_1BW[] = { "DG3HL" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

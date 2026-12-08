@@ -4,16 +4,19 @@
 // Box Dimmer 2.0
 // z2m-source: nordtronic.ts #98425031.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::nordtronic {
 namespace {
 const FzConverter* const kFz_D98425031[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D98425031[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D98425031[] = { "BoxDIM2 98425031", "98425031", "BoxDIMZ 98425031" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_D98425031[] = { "BoxDIM2 98425031", "98425031", "B
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

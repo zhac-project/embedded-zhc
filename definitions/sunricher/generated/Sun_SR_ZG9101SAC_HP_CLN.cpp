@@ -4,16 +4,19 @@
 // Zigbee micro smart dimmer
 // z2m-source: sunricher.ts #SR-ZG9101SAC-HP-CLN.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
 const FzConverter* const kFz_SR_ZG9101SAC_HP_CLN[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SR_ZG9101SAC_HP_CLN[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_SR_ZG9101SAC_HP_CLN[] = { "HK-SL-DIM-CLN" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_SR_ZG9101SAC_HP_CLN[] = { "HK-SL-DIM-CLN" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

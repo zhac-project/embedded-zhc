@@ -4,16 +4,19 @@
 // Zigbee compatible ceiling mount occupancy sensor
 // z2m-source: sunricher.ts #SR-ZG9030A-MW.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
 const FzConverter* const kFz_SR_ZG9030A_MW[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SR_ZG9030A_MW[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_SR_ZG9030A_MW[] = { "ZG9030A-MW" };
 
@@ -26,6 +29,7 @@ constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9030A_MW[] = { {"2", 2}, {"3", 3}
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

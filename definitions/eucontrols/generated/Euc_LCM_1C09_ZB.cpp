@@ -4,16 +4,19 @@
 // 0-10V Zigbee Dimmer
 // z2m-source: eucontrols.ts #LCM-1C09-ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::eucontrols {
 namespace {
 const FzConverter* const kFz_LCM_1C09_ZB[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_LCM_1C09_ZB[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_LCM_1C09_ZB[] = { "LCM-1C09-ZB Light Control" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_LCM_1C09_ZB[] = { "LCM-1C09-ZB Light Control" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

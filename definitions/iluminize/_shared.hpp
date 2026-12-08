@@ -55,13 +55,13 @@ inline constexpr std::uint8_t          kBindingsIluLightCount = 2;
 
 // ── Tunable white (m.light({colorTemp})) ────────────────────────────
 extern const ::zhc::FzConverter* const kFzIluCTLight[];
-inline constexpr std::uint8_t          kFzIluCTLightCount = 3;
+inline constexpr std::uint8_t          kFzIluCTLightCount = 5;
 
 extern const ::zhc::TzConverter* const kTzIluCTLight[];
-inline constexpr std::uint8_t          kTzIluCTLightCount = 3;
+inline constexpr std::uint8_t          kTzIluCTLightCount = 5;
 
 extern const ::zhc::Expose             kExposesIluCTLight[];
-inline constexpr std::uint8_t          kExposesIluCTLightCount = 3;
+inline constexpr std::uint8_t          kExposesIluCTLightCount = 5;
 
 extern const ::zhc::BindingSpec        kBindingsIluCTLight[];
 inline constexpr std::uint8_t          kBindingsIluCTLightCount = 3;

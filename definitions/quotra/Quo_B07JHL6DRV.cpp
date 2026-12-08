@@ -14,6 +14,7 @@
 //   converters, the color_temp/color_xy exposes, and the 0x0300 bind —
 //   mirroring the Lonsonho ZB-RGBCW RGBCW analog.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::quotra {
 namespace {
@@ -22,12 +23,14 @@ const FzConverter* const kFz_B07JHL6DRV[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_B07JHL6DRV[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_B07JHL6DRV[] = { "QV-RGBCCT" };
 
@@ -41,6 +44,7 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
     {"color_xy",   ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

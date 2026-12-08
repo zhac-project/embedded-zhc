@@ -77,6 +77,8 @@ const ::zhc::FzConverter* const kFzLeedarsonColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzLeedarsonColorCTLightCount == std::size(kFzLeedarsonColorCTLight));
 
@@ -85,6 +87,8 @@ const ::zhc::TzConverter* const kTzLeedarsonColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzLeedarsonColorCTLightCount == std::size(kTzLeedarsonColorCTLight));
 
@@ -103,6 +107,8 @@ const ::zhc::Expose kExposesLeedarsonColorCTLight[] = {
       nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesLeedarsonColorCTLightCount == std::size(kExposesLeedarsonColorCTLight));
 

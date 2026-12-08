@@ -15,6 +15,7 @@
 // z2m-source: control4.ts #VB-FTW-A19
 // z2m-source: control4.ts #VB-RGBTW-A19
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::control4 {
 namespace {
@@ -82,6 +83,7 @@ const FzConverter* const kFz_VB_FTW_A19[] = {
     &kFzVibrantBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_VB_FTW_A19[] = {
     &::zhc::generic::kTzOnOff,
@@ -89,6 +91,7 @@ const TzConverter* const kTz_VB_FTW_A19[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzEffect,
+    &::zhc::generic::kTzColorTempStartup,
 };
 
 const FzConverter* const kFz_VB_RGBTW_A19[] = {
@@ -97,6 +100,7 @@ const FzConverter* const kFz_VB_RGBTW_A19[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_VB_RGBTW_A19[] = {
     &::zhc::generic::kTzOnOff,
@@ -106,6 +110,7 @@ const TzConverter* const kTz_VB_RGBTW_A19[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzEffect,
     &::zhc::generic::kTzEffectColorLoop,
+    &::zhc::generic::kTzColorTempStartup,
 };
 
 constexpr const char* kModels_VB_FTW_A19[] = { "C4-VB-FTW-A19" };
@@ -127,6 +132,7 @@ constexpr Expose kExposes_VB_FTW_A19[] = {
      kEffectsWhite, sizeof(kEffectsWhite)/sizeof(kEffectsWhite[0])},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr,
      kPowerOn, sizeof(kPowerOn)/sizeof(kPowerOn[0])},
+    ::zhc::generic::kExposeColorTempStartup,
 };
 constexpr Expose kExposes_VB_RGBTW_A19[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -141,6 +147,7 @@ constexpr Expose kExposes_VB_RGBTW_A19[] = {
      kEffectsColor, sizeof(kEffectsColor)/sizeof(kEffectsColor[0])},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr,
      kPowerOn, sizeof(kPowerOn)/sizeof(kPowerOn[0])},
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings[] = {

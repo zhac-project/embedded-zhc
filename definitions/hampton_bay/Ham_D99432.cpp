@@ -25,6 +25,7 @@
 //
 // z2m-source: hampton_bay.ts #99432.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::hampton_bay {
 namespace {
@@ -65,10 +66,12 @@ const FzConverter* const kFz_D99432[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &kFzHamptonFan,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D99432[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D99432[] = { "HDC52EastwindFan", "HBUniversalCFRemote" };
 
@@ -88,6 +91,7 @@ constexpr Expose kAutoExposes[] = {
      kFanModes_D99432, 5},
     {"fan_state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of this fan",
      nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

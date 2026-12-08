@@ -22,6 +22,7 @@
 //
 // z2m-source: tci.ts #"TCI - Mini ZLL I" (m.light + m.commandsOnOff + m.commandsLevelCtrl).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::tci {
 namespace {
@@ -35,10 +36,12 @@ const FzConverter* const kFz_TCI___Mini_ZLL_I[] = {
     &::zhc::generic::kFzCommandMove,        // genLevelCtrl 0x01 → action "brightness_move_<up|down>"
     &::zhc::generic::kFzCommandStep,        // genLevelCtrl 0x02 → action "brightness_step_<up|down>"
     &::zhc::generic::kFzCommandStop,        // genLevelCtrl 0x03 → action "brightness_stop"
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_TCI___Mini_ZLL_I[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_TCI___Mini_ZLL_I[] = { "TCI - Mini ZLL I" };
 
@@ -51,6 +54,7 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"action", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -15,6 +15,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::avatto {
 namespace {
@@ -23,11 +24,13 @@ const FzConverter* const kFz_LZWSM16_1[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::tuya::kFzTuyaSwitchType,
     &::zhc::generic::kFzOnOffCountdown,
+    &::zhc::tuya::kFzTuyaPowerOnBehavior,
 };
 const TzConverter* const kTz_LZWSM16_1[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::tuya::kTzTuyaSwitchType,
     &::zhc::generic::kTzOnWithTimedOff,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior,
 };
 constexpr const char* kModels_LZWSM16_1[] = { "TS0011" };
 constexpr const char* kManus_LZWSM16_1[] = { "_TZ3000_hbxsdd6k" };
@@ -46,6 +49,7 @@ constexpr Expose kAutoExposes[] = {
         "Auto-off countdown via onWithTimedOff (0..43200s, 0 cancels)",
         nullptr, 0,
         ExposeCategory::Config},
+    ::zhc::generic::kExposePowerOnBehaviorMoes,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

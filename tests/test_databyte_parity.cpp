@@ -203,7 +203,7 @@ static void test_dtb190502a1() {
 static void test_ed2004_onoff() {
     const auto& def = devices::databyte::kDef_ED2004_012;
     assert(def_exposes(def, "state"));
-    assert(def.to_zigbee_count == 1);    // controllable on/off
+    assert(def.to_zigbee_count == 2);    // controllable on/off + power_on_behavior (W3-T2, z2m m.onOff)
     const std::uint8_t val[] = {0x01};
     auto r = dispatch_zcl(def, 0x0006, "genOnOff", 1,
                           attr_report(0x0000, 0x10, val));   // onOff bool=1

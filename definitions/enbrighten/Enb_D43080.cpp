@@ -15,6 +15,7 @@
 // is unchanged.
 // z2m-source: enbrighten.ts #43080 (commandsOnOff + commandsLevelCtrl).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::enbrighten {
 namespace {
@@ -25,10 +26,12 @@ const FzConverter* const kFz_D43080[] = {
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandMove,
     &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_D43080[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_D43080[] = { "43080", "43113", "43090", "43096" };
 
@@ -41,6 +44,8 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Enb_D43080, 5},
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -4,16 +4,19 @@
 // Zigbee AC phase-cut dimmer single-line
 // z2m-source: sunricher.ts #SR-ZG9040A-S.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
 const FzConverter* const kFz_SR_ZG9040A_S[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SR_ZG9040A_S[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_SR_ZG9040A_S[] = { "SR-ZG9040A-S" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_SR_ZG9040A_S[] = { "SR-ZG9040A-S" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

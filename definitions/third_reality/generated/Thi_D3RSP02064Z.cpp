@@ -9,6 +9,7 @@
 // Smart Plug Gen3
 // z2m-source: third_reality.ts #3RSP02064Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -27,10 +28,12 @@ const FzConverter* const kFz_D3RSP02064Z[] = {
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
     &kFzPlug,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D3RSP02064Z[] = {
     &::zhc::generic::kTzOnOff,
     &kTzOverload,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D3RSP02064Z[] = { "3RSP02064Z", "3RSPU01080Z", "3RSPE02065Z", "3RSP0186Z", "3RSPJ0187Z" };
 
@@ -49,6 +52,7 @@ constexpr Expose kAutoExposes[] = {
     {"overload_protection", ExposeType::Binary, Access::StateSet, nullptr,
      "When enabled, the device will automatically turn off the relay if the power consumption exceeds the threshold.",
      nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

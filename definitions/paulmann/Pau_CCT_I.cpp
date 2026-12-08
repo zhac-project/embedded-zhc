@@ -6,6 +6,7 @@
 // Fingerprint is modelID + manufacturerName -- the modelID "CCT-I" alone is
 // not unique. The integrated motion sensor is NOT exposed upstream either.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::paulmann {
 namespace {
@@ -13,11 +14,15 @@ const FzConverter* const kFz_CCT_I[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_CCT_I[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_CCT_I[] = { "CCT-I" };
 constexpr const char* kManus_CCT_I[] = { "Paulmann Licht GmbH" };
@@ -26,6 +31,8 @@ constexpr Expose kExposes_CCT_I[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_CCT_I[] = {

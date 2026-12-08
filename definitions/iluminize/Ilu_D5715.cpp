@@ -14,6 +14,7 @@
 // z2m-source: iluminize.ts #5715 + lib/modernExtend.ts electricityMeter
 //             (cluster:"both") + converters/fromZigbee.ts electrical_measurement.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
@@ -22,10 +23,12 @@ const FzConverter* const kFz_D5715[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,                // seMetering 0x0702 → energy (+power)
     &::zhc::generic::kFzElectricalMeasurement,   // haElectricalMeasurement 0x0B04 → power/voltage/current
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D5715[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D5715[] = { "5715" };
 
@@ -36,6 +39,7 @@ constexpr Expose kExposes_D5715[] = {
     {"power",      ExposeType::Numeric, Access::State,    "W",   nullptr, nullptr, 0},
     {"voltage",    ExposeType::Numeric, Access::State,    "V",   nullptr, nullptr, 0},
     {"current",    ExposeType::Numeric, Access::State,    "A",   nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kBindings_D5715[] = {

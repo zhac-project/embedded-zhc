@@ -4,16 +4,19 @@
 // Wireless dimmable controller
 // z2m-source: shenzhen_homa.ts #HLC610-Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::shenzhen_homa {
 namespace {
 const FzConverter* const kFz_HLC610_Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_HLC610_Z[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_HLC610_Z[] = { "HOMA1002", "HOMA1004", "HOMA0019", "HOMA0006", "HOMA000F", "019" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_HLC610_Z[] = { "HOMA1002", "HOMA1004", "HOMA0019",
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

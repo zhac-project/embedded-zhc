@@ -14,6 +14,7 @@
 //   (control), the color_temp / color_x / color_y exposes, and the 0x0300
 //   binding.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::acuity_brands_lighting {
 namespace {
@@ -22,12 +23,14 @@ const FzConverter* const kFz_RB56AC[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_RB56AC[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_RB56AC[] = { "ABL-LIGHT-Z-202" };
 
@@ -40,6 +43,7 @@ constexpr Expose kAutoExposes[] = {
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 200, 370, 0},
     {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

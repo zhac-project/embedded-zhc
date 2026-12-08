@@ -4,16 +4,19 @@
 // LED strip light controller
 // z2m-source: jiawen.ts #JW-A04-CT.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::jiawen {
 namespace {
 const FzConverter* const kFz_JW_A04_CT[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_JW_A04_CT[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_JW_A04_CT[] = { "FB56-ZBW02KU1.5" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_JW_A04_CT[] = { "FB56-ZBW02KU1.5" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -6,6 +6,7 @@
 // only; rewrite restores the colorTemp axis.
 // z2m-source: icasa.ts #ICZB-B1FC60/B3FC64/B2FC95/B2FC125.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::icasa {
 namespace {
@@ -13,11 +14,15 @@ const FzConverter* const kFz_ICZB_B1FC60_B3FC64_B2FC95_B2FC125[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_ICZB_B1FC60_B3FC64_B2FC95_B2FC125[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_ICZB_B1FC60_B3FC64_B2FC95_B2FC125[] = { "ICZB-FC" };
 
@@ -25,6 +30,8 @@ constexpr Expose kExposes_ICZB_B1FC60_B3FC64_B2FC95_B2FC125[] = {
     {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_ICZB_B1FC60_B3FC64_B2FC95_B2FC125[] = {

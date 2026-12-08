@@ -48,6 +48,8 @@ const ::zhc::FzConverter* const kFzEcosmartColorCTLight[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 static_assert(kFzEcosmartColorCTLightCount == std::size(kFzEcosmartColorCTLight));
 
@@ -56,6 +58,8 @@ const ::zhc::TzConverter* const kTzEcosmartColorCTLight[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 static_assert(kTzEcosmartColorCTLightCount == std::size(kTzEcosmartColorCTLight));
 
@@ -67,6 +71,8 @@ const ::zhc::Expose kExposesEcosmartColorCTLight[] = {
     { "color_y",    ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "hue",        ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "saturation", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 static_assert(kExposesEcosmartColorCTLightCount == std::size(kExposesEcosmartColorCTLight));
 

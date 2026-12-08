@@ -12,16 +12,19 @@
 // z2m-source: nodon.ts #SIN-4-1-20.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/nodon/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
 const FzConverter* const kFz_SIN_4_1_20[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_SIN_4_1_20[] = {
     &::zhc::generic::kTzOnOff,
     &kTzNodonImpulseMode,
     &kTzNodonSwitchTypeOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_SIN_4_1_20[] = { "SIN-4-1-20" };
 
@@ -38,6 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"switch_type",                ExposeType::Enum,    Access::StateSet, nullptr,
         "Switch type: bistable, monostable or auto-detect.",
         nullptr, 0, ExposeCategory::Config},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

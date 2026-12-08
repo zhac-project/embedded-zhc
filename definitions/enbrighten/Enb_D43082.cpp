@@ -15,6 +15,7 @@
 // an `action` expose; light + energy surfaces unchanged.
 // z2m-source: enbrighten.ts #43082 (commandsOnOff + commandsLevelCtrl).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::enbrighten {
 namespace {
@@ -26,10 +27,12 @@ const FzConverter* const kFz_D43082[] = {
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandMove,
     &::zhc::generic::kFzCommandStop,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_D43082[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_D43082[] = { "43082" };
 
@@ -44,6 +47,8 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Enb_D43082, 5},
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

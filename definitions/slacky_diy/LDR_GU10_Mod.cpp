@@ -27,11 +27,17 @@ const FzConverter* const kFz_LDR_GU10_Mod[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_LDR_GU10_Mod[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_LDR_GU10_Mod[] = { "LDR-GU10-Mod" };
 
@@ -39,6 +45,13 @@ constexpr Expose kExposes_LDR_GU10_Mod[] = {
     {"state",      ExposeType::Binary,  Access::StateSet, nullptr,  nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr,  nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired",  nullptr, nullptr, 0, ExposeCategory::State, 153, 500, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kBindings_LDR_GU10_Mod[] = {

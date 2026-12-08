@@ -4,16 +4,21 @@
 // Wired switch without neutral
 // z2m-source: legrand.ts #067771.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
 const FzConverter* const kFz_D067771[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_D067771[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_D067771[] = { " Dimmer switch w/o neutral" };
 
@@ -24,6 +29,8 @@ constexpr const char* kModels_D067771[] = { " Dimmer switch w/o neutral" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeOnLevel,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

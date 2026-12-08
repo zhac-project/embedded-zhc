@@ -4,16 +4,19 @@
 // GU10 warm white
 // z2m-source: hive.ts #FWGU10Bulb03UK.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::hive {
 namespace {
 const FzConverter* const kFz_FWGU10Bulb03UK[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_FWGU10Bulb03UK[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_FWGU10Bulb03UK[] = { "FWGU10Bulb03UK" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_FWGU10Bulb03UK[] = { "FWGU10Bulb03UK" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

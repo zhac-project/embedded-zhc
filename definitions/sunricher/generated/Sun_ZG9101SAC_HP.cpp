@@ -4,16 +4,19 @@
 // Zigbee AC phase-cut dimmer
 // z2m-source: sunricher.ts #ZG9101SAC-HP.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
 const FzConverter* const kFz_ZG9101SAC_HP[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_ZG9101SAC_HP[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_ZG9101SAC_HP[] = { "ZG9101SAC-HP" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_ZG9101SAC_HP[] = { "ZG9101SAC-HP" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

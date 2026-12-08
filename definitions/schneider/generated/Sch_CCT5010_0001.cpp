@@ -5,6 +5,7 @@
 // z2m-source: schneider.ts #CCT5010-0001.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/schneider/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -12,11 +13,13 @@ const FzConverter* const kFz_CCT5010_0001[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::schneider::kFzSchneiderBallast,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_CCT5010_0001[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::schneider::kTzSchneiderDimmerMode,
+    &::zhc::generic::kTzLevelConfig,
 };
 constexpr const char* kModels_CCT5010_0001[] = { "PUCK/DIMMER/1" };
 
@@ -27,6 +30,12 @@ constexpr const char* kModels_CCT5010_0001[] = { "PUCK/DIMMER/1" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeOnOffTransitionTime,
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeExecuteIfOff,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

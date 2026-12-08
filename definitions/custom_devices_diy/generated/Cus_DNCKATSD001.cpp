@@ -4,16 +4,19 @@
 // DNCKAT single key wired wall dimmable light switch
 // z2m-source: custom_devices_diy.ts #DNCKATSD001.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
 const FzConverter* const kFz_DNCKATSD001[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_DNCKATSD001[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_DNCKATSD001[] = { "DNCKAT_D001" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_DNCKATSD001[] = { "DNCKAT_D001" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

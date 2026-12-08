@@ -4,6 +4,7 @@
 // z2m m.light({colorTemp: [153, 370], effect, powerOnBehavior, color: xy/hs}).
 // z2m-source: tuya.ts #CK-TLSR8258-L5PI-01(7009).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -13,6 +14,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
@@ -22,6 +24,7 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzEffect,
     &::zhc::generic::kTzEffectColorLoop,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kOpts7[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect", "colorloop", "stop_colorloop" };
 constexpr const char* kOpts8[] = { "off", "on", "toggle", "previous" };
@@ -35,6 +38,7 @@ constexpr Expose kExp[] = {
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"effect", ExposeType::Enum, Access::Set, nullptr, nullptr, kOpts7, 8},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kOpts8, 4, ExposeCategory::Config},
+    ::zhc::generic::kExposeColorTempStartup,
 };
 constexpr const char* kM[] = { "CK-TLSR8258-L5PI-01(7009)" };
 constexpr BindingSpec kBind[] = {

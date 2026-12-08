@@ -4,16 +4,19 @@
 // LED Controller 12/24v
 // z2m-source: lightsolutions.ts #91-943-PRO.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::lightsolutions {
 namespace {
 const FzConverter* const kFz_D91_943_PRO[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_D91_943_PRO[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_D91_943_PRO[] = { "91-943-PRO-SINGLE" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_D91_943_PRO[] = { "91-943-PRO-SINGLE" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

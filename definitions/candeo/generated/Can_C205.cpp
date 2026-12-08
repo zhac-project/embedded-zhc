@@ -5,21 +5,25 @@
 // z2m-source: candeo.ts #C205.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/candeo/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
 const FzConverter* const kFz_C205[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::candeo::kFzExternalSwitchType
+    &::zhc::candeo::kFzExternalSwitchType,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_C205[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::candeo::kTzExternalSwitchType
+    &::zhc::candeo::kTzExternalSwitchType,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 
 constexpr Expose kAutoExposes[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0}
+    {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

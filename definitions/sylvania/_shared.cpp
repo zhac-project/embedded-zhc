@@ -5,23 +5,27 @@
 // ledvanceLight()/ledvanceOnOff() feature combination seen in z2m's
 // sylvania.ts. Modelled after osram/_shared / ledvance/_shared.
 #include "definitions/sylvania/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::sylvania {
 
 // ── On/off only (ledvanceOnOff) ─────────────────────────────────────
 const ::zhc::FzConverter* const kFzSylvaniaOnOff[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 static_assert(kFzSylvaniaOnOffCount == std::size(kFzSylvaniaOnOff));
 
 const ::zhc::TzConverter* const kTzSylvaniaOnOff[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 static_assert(kTzSylvaniaOnOffCount == std::size(kTzSylvaniaOnOff));
 
 const ::zhc::Expose kExposesSylvaniaOnOff[] = {
     { "state", ::zhc::ExposeType::Binary, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 static_assert(kExposesSylvaniaOnOffCount == std::size(kExposesSylvaniaOnOff));
 

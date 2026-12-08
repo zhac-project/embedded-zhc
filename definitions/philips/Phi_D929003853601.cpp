@@ -15,6 +15,8 @@ const FzConverter* const kFz_D929003853601[] = {
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
     &kFzPhilips2State,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzColorTempStartup,
 };
 const TzConverter* const kTz_D929003853601[] = {
     &::zhc::generic::kTzOnOff,
@@ -25,6 +27,8 @@ const TzConverter* const kTz_D929003853601[] = {
     &::zhc::generic::kTzEffect,
     &kTzEffectSpeed,
     &kTzEffectColor,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColorTempStartup,
 };
 constexpr const char* kModels_D929003853601[] = { "LCA022" };
 
@@ -39,6 +43,8 @@ constexpr Expose kExposes_D929003853601[] = {
     kExposeHueEffectColor,
     kExposeEffectSpeed,
     kExposeEffectColor,
+    ::zhc::generic::kExposePowerOnBehavior,
+    ::zhc::generic::kExposeColorTempStartup,
 };
 
 constexpr BindingSpec kBindings_D929003853601[] = {

@@ -4,16 +4,19 @@
 // LED Schwaiger HAL400 GU10 dimmable, warm white
 // z2m-source: schwaiger.ts #HAL400.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::schwaiger {
 namespace {
 const FzConverter* const kFz_HAL400[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_HAL400[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kModels_HAL400[] = { "ZBT-DIMLight-GU100800" };
 
@@ -24,6 +27,7 @@ constexpr const char* kModels_HAL400[] = { "ZBT-DIMLight-GU100800" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

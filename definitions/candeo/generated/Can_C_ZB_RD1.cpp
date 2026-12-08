@@ -4,6 +4,7 @@
 // Zigbee rotary dimmer
 // z2m-source: candeo.ts #C-ZB-RD1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 
 namespace zhc::devices::candeo {
@@ -13,12 +14,14 @@ const FzConverter* const kFz_C_ZB_RD1[] = {
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzPowerOnBehavior1
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::generic::kFzLevelConfig,
 };
 const TzConverter* const kTz_C_ZB_RD1[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzLevelConfig,
 };
 
 constexpr Expose kAutoExposes[] = {
@@ -28,7 +31,11 @@ constexpr Expose kAutoExposes[] = {
     {"power",             ExposeType::Numeric, Access::State,    "W",     nullptr, nullptr, 0},
     {"voltage",           ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0},
     {"current",           ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0}
+    {"power_on_behavior", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeOnTransitionTime,
+    ::zhc::generic::kExposeOffTransitionTime,
+    ::zhc::generic::kExposeOnLevel,
+    ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
