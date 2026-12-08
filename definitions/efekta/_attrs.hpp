@@ -5,9 +5,24 @@
 // Converters of the efekta definitions written from z2m v26.139.0 modernExtend extends (W6-T5), shared by
 // content: one ZclAttrMap + zcl_attr_fz per (cluster, endpoint, rows), one ZclWriteSpec + zcl_write_tz per
 // attribute write. Names carry a content hash, so a definition lists exactly the rows z2m gives it.
-#include "definitions/efekta/_shared.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::efekta {
+
+using ::zhc::generic::kZclAttrFlagBool;
+using ::zhc::generic::kZclAttrFlagInvert;
+using ::zhc::generic::kZclWriteFlagInvertBool;
+using ::zhc::generic::odd_scale_fz;
+using ::zhc::generic::on_endpoint;
+using ::zhc::generic::OddScaleRow;
+using ::zhc::generic::precision_write_tz;
+using ::zhc::generic::PrecisionWrite;
+using ::zhc::generic::ZclAttrMap;
+using ::zhc::generic::ZclAttrRow;
+using ::zhc::generic::ZclWriteLookup;
+using ::zhc::generic::ZclWriteSpec;
+using ::zhc::generic::zcl_attr_fz;
+using ::zhc::generic::zcl_write_tz;
 
 inline constexpr ZclAttrRow kFz_Formaldehyde_bd1955_rows[] = {
     { 0x0000, "formaldehyde_concentration", 1, nullptr, 0, 0, -1 },

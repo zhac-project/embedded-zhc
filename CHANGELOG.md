@@ -10,6 +10,13 @@ across the ZHAC platform.
 
 ### Changed
 
+- **AsteroID, Bacchus, Pushok, SlackyDiy sensors from z2m's extends** (W6-T5 batch B). AsteroID Sensor Unit T1 Z /
+  TP1 Z: temperature / pressure offsets are writable (float32, z2m precision); sensor_status is a binary (true = OK)
+  as z2m exposes it. Bacchus Flower_Sensor_v2 (illuminance) / v4 (tx_radio_power, smart_sleep, thermal_compensation) /
+  Water level meter (alarm thresholds, battery), Pushok POK002/POK007 max_moisture, SlackyDiy CO2 sensors R01 / R02
+  (co2, formaldehyde, voc) and TS0201-z-SlD (offsets, read interval, temperature / humidity control): z2m's exposes,
+  decoders, writers and configure. Exposes z2m does not have (voltage, state, tamper on these models) are gone.
+
 - **EFEKTA sensors: every z2m setting and reading** (W6-T5 batch A, 85 definitions). Each EFEKTA / DIYRuZ AirSense
   Reloaded / MODKAM / Netuya / Egony / zFlora definition now carries z2m's exposes, decoders (scale and precision as z2m,
   pressure in psi too), writers (lux_factor and the other float32 settings included) and configure (binds, reporting,

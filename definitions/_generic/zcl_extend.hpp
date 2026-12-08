@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-// Helpers for the EFEKTA definitions (W6-T5). The definitions themselves are written from z2m v26.139.0's
-// modernExtend extends; their converters live in _attrs.hpp (shared by content). Booleans (m.binary) decode to
-// Bool and take ON / OFF or a bool; keys are bare and an endpoint_map def suffixes the per-endpoint ones.
+// Helpers for definitions written from z2m modernExtend extends (m.numeric / m.binary / m.enumLookup), W6-T5:
+// an endpoint-bound decoder (z2m endpointNames), a decoder for a scale that is not a whole number, and a float32
+// write rounded to z2m's precision first. Used by the vendors' generated _attrs.hpp.
 #include <cmath>
 #include <cstdio>
 #include <span>
@@ -12,17 +12,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/attr_store.hpp"
 
-namespace zhc::devices::efekta {
-
-using ::zhc::generic::kZclAttrFlagBool;
-using ::zhc::generic::ZclAttrMap;
-using ::zhc::generic::ZclAttrRow;
-using ::zhc::generic::ZclWriteLookup;
-using ::zhc::generic::ZclWriteSpec;
-using ::zhc::generic::zcl_attr_fz;
-using ::zhc::generic::zcl_write_tz;
-using ::zhc::generic::kZclAttrFlagInvert;
-using ::zhc::generic::kZclWriteFlagInvertBool;
+namespace zhc::generic {
 
 // An FzConverter that only takes frames from `ep` (z2m endpointName on a single endpoint).
 constexpr FzConverter on_endpoint(FzConverter c, std::uint8_t ep) {
@@ -92,7 +82,7 @@ inline bool tz_precision_write(std::string_view key, const Value& input, const T
     v.f = static_cast<float>(precision_round(d, p->precision));
     TzConverter inner = self;
     inner.user_config = &p->spec;
-    return ::zhc::generic::tz_zcl_write_attr(key, v, inner, def, ctx, out_frame, out_size);
+    return tz_zcl_write_attr(key, v, inner, def, ctx, out_frame, out_size);
 }
 constexpr TzConverter precision_write_tz(const char* cluster, std::uint16_t cluster_id, const PrecisionWrite* p) {
     TzConverter c = zcl_write_tz(cluster, cluster_id, &p->spec);
@@ -101,4 +91,4 @@ constexpr TzConverter precision_write_tz(const char* cluster, std::uint16_t clus
     return c;
 }
 
-}  // namespace zhc::devices::efekta
+}  // namespace zhc::generic

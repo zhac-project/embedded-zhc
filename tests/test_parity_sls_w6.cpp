@@ -2357,6 +2357,19 @@ void w6_t5_efekta() {
     check_t5_rows(rows, "w6_t5 efekta");
 }
 
+// Batch B: AsteroID Sensor Units (float32 offset writes), Bacchus Flower_Sensor_v2 / v4 / Water level meter, Pushok
+// POK002_POK007, SlackyDiy CO2 sensors R01 / R02 and TS0201-z-SlD — all extends of the supported kinds.
+void w6_t5_batch_b() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t5_b_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t5_b_models.inc"
+    };
+    check_t5_models(models, "w6_t5 b");
+    check_t5_rows(rows, "w6_t5 b");
+}
+
 }  // namespace
 
 int main() {
@@ -2395,6 +2408,7 @@ int main() {
     w6_t4_fix2();
     w6_t4b_attr_settings();
     w6_t5_efekta();
+    w6_t5_batch_b();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

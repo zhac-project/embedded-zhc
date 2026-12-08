@@ -1321,15 +1321,15 @@ void w4_asteroid() {
     const PreparedDefinition& t1 = def_for("Sensor Unit T1 Z", "AsteroID");
     check(t1.vendor && std::strcmp(t1.vendor, "AsteroID") == 0 &&
               approx(r_float(dispatch(t1, 0x0402, 1, t.span()), "temperature"), 21.5f) &&
-              r_str(dispatch(t1, 0x000F, 1, ok.span()), "sensor_status", "OK") &&
-              r_str(dispatch(t1, 0x000F, 1, err.span()), "sensor_status", "ERROR") &&
+              r_bool(dispatch(t1, 0x000F, 1, ok.span()), "sensor_status", true) &&
+              r_bool(dispatch(t1, 0x000F, 1, err.span()), "sensor_status", false) &&
               approx(r_float(dispatch(t1, 0x000D, 1, off.span()), "temperature_offset"), 1.5f),
-          "T1 Z: temperature, sensor_status OK/ERROR, temperature_offset read");
+          "T1 Z: temperature, sensor_status OK/ERROR (z2m binary: Bool, W6-T5), temperature_offset read");
     check(is_write(encode(t1, "reset_pairing", str("RESET")), 0x0010, 0x0055, 0x10, 1) &&
-              !encode(t1, "temperature_offset", num(1.5)).ok,
-          "T1 Z: reset_pairing RESET -> genBinaryOutput presentValue 1; temperature_offset write deferred (float32)");
+              is_write(encode(t1, "temperature_offset", num(1.5)), 0x000D, 0x0055, 0x39, 0x3FC00000u),
+          "T1 Z: reset_pairing RESET -> genBinaryOutput presentValue 1; temperature_offset float32 write (W6-T5)");
     check(w4_exposes(t1, {"temperature", "sensor_status", "temperature_offset", "reset_pairing"}) &&
-              find_expose(t1, "temperature_offset")->access == Access::State &&
+              find_expose(t1, "temperature_offset")->access == Access::StateSet &&
               find_expose(t1, "reset_pairing")->access == Access::Set &&
               has_report(t1, 1, 0x0402, 0x0000) && has_report(t1, 1, 0x000F, 0x0055),
           "T1 Z: exposes, temperature + sensor_status reporting");
@@ -1339,7 +1339,7 @@ void w4_asteroid() {
     const DispatchResult p_2 = dispatch(tp, 0x0403, 2, pr.span());
     const DispatchResult s_2 = dispatch(tp, 0x000F, 2, ok.span());
     check(approx(r_float(t_1, "temperature"), 21.5f) && w4_has(p_2, "pressure") && !w4_has(p_2, "pressure_2") &&
-              r_str(s_2, "sensor_status", "OK"),
+              r_bool(s_2, "sensor_status", true),
           "TP1 Z: temperature, pressure, sensor_status bare (no endpointNames upstream)");
     const DispatchResult o1 = dispatch(tp, 0x000D, 1, off.span());
     const DispatchResult o2 = dispatch(tp, 0x000D, 2, poff.span());

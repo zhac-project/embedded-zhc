@@ -1,74 +1,72 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Bacchus Flower_Sensor_v4 — generic converters + soil moisture.
-// Soil moisture / temperature / illuminance plant sensor.
-// z2m-source: bacchus.ts #Flower_Sensor_v4 (extend: [m.soilMoisture(),
-// m.temperature(), m.illuminance(), ..., m.battery()]).
-//
-// Coverage shape:
-//   - kFzSoilMoisture → msSoilMoisture (0x0408) measuredValue, u16 /100 → %.
-//   - kFzTemperature  → msTemperatureMeasurement (0x0402) — °C.
-//   - kFzIlluminance  → msIlluminanceMeasurement (0x0400) — lx.
-//   - kFzBattery      → genPowerCfg (0x0001) — battery + voltage.
-//
-// Bug fixed (parity pass): same as Flower_Sensor_v2 — `soil_moisture` is
-// the headline measurement (z2m `m.soilMoisture()` on 0x0408) but the
-// generated Tier-1 def dropped it. kFzSoilMoisture now exists in
-// _generic/_shared — wired here. Graduated generated/ → parent.
-//
-// Still not decoded (not a parity gap): report_delay/threshold are
-// msSoilMoisture manu write attrs 0x0202/0x0203; tx_radio_power /
-// smart_sleep / thermal_compensation are extra v4 manu attrs (0x0206 +
-// genOnOff manu). All write-side, need a vendor TZ helper. The v4 also
-// adds manu battery attrs 0x0204/0x0205 on genPowerCfg that the generic
-// kFzBattery does not surface. Listed in exposes for discoverability.
-#include "definitions/_generic/_shared.hpp"
+// Tier 3: EFEKTA Flower_Sensor_v4 (z2m v26.139.0, modernExtend only).
+// W6-T5: written from z2m's own extends (m.numeric / m.binary / m.enumLookup with their cluster, attribute,
+// type, scale and precision; m.battery / m.light / m.co2 / m.illuminance on the generic converters) and
+// configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: bacchus/_attrs.hpp.
+// z2m-source: bacchus.ts #Flower_Sensor_v4.
+#include "definitions/bacchus/_attrs.hpp"
 
 namespace zhc::devices::bacchus {
+
 namespace {
-const FzConverter* const kFz_Flower_Sensor_v4[] = {
-    &::zhc::generic::kFzSoilMoisture,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIlluminance,
+
+const FzConverter* const kFz[] = {
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzIlluminance,
+    &kFz_SoilMoisture_3b18f8,
+    &kFz_TemperatureMeasurement_babd5e,
+    &kFz_PowerCfg_e270b9,
 };
-
-constexpr const char* kModels_Flower_Sensor_v4[] = { "Flower_Sensor_v4" };
-
-constexpr Expose kExp_Flower_Sensor_v4[] = {
-    { "soil_moisture", ExposeType::Numeric, ::zhc::Access::State,    "%",   nullptr, nullptr, 0 },
-    { "temperature",   ExposeType::Numeric, ::zhc::Access::State,    "\xC2\xB0""C", nullptr, nullptr, 0 },
-    { "illuminance",   ExposeType::Numeric, ::zhc::Access::State,    "lx",  nullptr, nullptr, 0 },
-    { "report_delay",  ExposeType::Numeric, ::zhc::Access::StateSet, "min", "Reporting interval",  nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "threshold",     ExposeType::Numeric, ::zhc::Access::StateSet, "%",   "Reporting threshold", nullptr, 0,
-      ::zhc::ExposeCategory::Config },
-    { "battery",       ExposeType::Numeric, ::zhc::Access::State,    "%",   nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Diagnostic },
-    { "voltage",       ExposeType::Numeric, ::zhc::Access::State,    "mV",  nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Diagnostic },
+const TzConverter* const kTz[] = {
+    &kTz_report_delay_7312f5,
+    &kTz_threshold_97a3ee,
+    &kTz_tx_radio_power_2082f6,
+    &kTz_smart_sleep_99964c,
+    &kTz_thermal_compensation_60384f,
 };
-
-constexpr BindingSpec kBind_Flower_Sensor_v4[] = {
-    { 1, 0x0001 },
-    { 1, 0x0400 },
-    { 1, 0x0402 },
-    { 1, 0x0408 },
+constexpr Expose kExp[] = {
+    {"soil_moisture", ExposeType::Numeric, Access::State, "%", "Measured soil moisture value", nullptr, 0, ExposeCategory::State},
+    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
+    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
+    {"report_delay", ExposeType::Numeric, Access::StateSet, "min", "Reporting interval", nullptr, 0, ExposeCategory::Config, 1, 600, 0},
+    {"threshold", ExposeType::Numeric, Access::StateSet, "%", "Reporting interval", nullptr, 0, ExposeCategory::Config, 0, 100, 0},
+    {"tx_radio_power", ExposeType::Enum, Access::StateSet, nullptr, "Set TX Radio Power, dbm", kLb_10dbm_6231de, sizeof(kLb_10dbm_6231de) / sizeof(kLb_10dbm_6231de[0]), ExposeCategory::Config},
+    {"smart_sleep", ExposeType::Binary, Access::StateSet, nullptr, "Enable Smart Sleep, short wakeup every 6 seconds", nullptr, 0, ExposeCategory::Config},
+    {"thermal_compensation", ExposeType::Binary, Access::StateSet, nullptr, "Thermal compensation", nullptr, 0, ExposeCategory::Config},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts", nullptr, 0, ExposeCategory::Diagnostic},
 };
+constexpr BindingSpec kBind[] = { {1, 0x0408}, {1, 0x0402}, {1, 0x0400}, {1, 0x0001} };
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0408, 0x0000, 0x21, 0, 3600, 0, 0x0000},
+    {1, 0x0402, 0x0000, 0x29, 0, 3600, 0, 0x0000},
+    {1, 0x0400, 0x0000, 0x21, 0, 3600, 0, 0x0000},
+    {1, 0x0001, 0x0021, 0x20, 0, 3600, 0, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x02, 0x02, 0x03, 0x02, 0x06, 0x02 };
+constexpr std::uint8_t kRead1[] = { 0x04, 0x02, 0x05, 0x02, 0x21, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    { ConfigStepOp::Read, 0, 0x0408, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000 },
+    { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead1, sizeof(kRead1), 0, 0x0000 },
+};
+constexpr const char* kModels[] = { "Flower_Sensor_v4" };
 
 }  // namespace
 
 extern const PreparedDefinition kDef_Flower_Sensor_v4{
-    .zigbee_models=kModels_Flower_Sensor_v4, .zigbee_models_count=sizeof(kModels_Flower_Sensor_v4)/sizeof(kModels_Flower_Sensor_v4[0]),
+    .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="Flower_Sensor_v4", .vendor="Bacchus",
-    .meta=nullptr, .exposes=kExp_Flower_Sensor_v4, .exposes_count=sizeof(kExp_Flower_Sensor_v4)/sizeof(kExp_Flower_Sensor_v4[0]),
+    .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_Flower_Sensor_v4, .from_zigbee_count=sizeof(kFz_Flower_Sensor_v4)/sizeof(kFz_Flower_Sensor_v4[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
+    .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBind_Flower_Sensor_v4, .bindings_count=sizeof(kBind_Flower_Sensor_v4)/sizeof(kBind_Flower_Sensor_v4[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::bacchus
