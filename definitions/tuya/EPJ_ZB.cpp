@@ -9,7 +9,8 @@
 //   motor_direction {left 1, right 0}, DP110 slow_mode (onOffEnumOn1), DP112 fixed_window_sash {Up 1, Down 0},
 //   DP114 window_detection {Opened 0, Closed 1, Pending 2}.
 //   The lookups use plain numbers, so z2m writes them as value datapoints (type 2); the device may report them
-//   as value or enum, and z2m reads either — so each lookup has a Numeric and an Enum read row.
+//   as value or enum, and z2m reads either — so each lookup has a Numeric and an Enum read row; charge_state and
+//   slow_mode (z2m compares valueOf() with 1) have an Enum row and a Numeric row, both publishing true / false.
 // Deferred: the invert_cover option, the mcuVersionRequest tuyaBase sends at configure.
 // z2m-source: tuya.ts #EPJ-ZB
 #include "definitions/tuya/_shared.hpp"
@@ -33,16 +34,27 @@ constexpr t::TuyaEnumEntry kSlow[] = { {0, "OFF"}, {1, "ON"} };
 constexpr t::TuyaDpMapEntry lookup(std::uint8_t dp, const char* key, const t::TuyaEnumEntry* tbl, std::uint8_t n) {
     return { dp, key, TuyaDpType::Numeric, 1, tbl, n, t::kTuyaDpFlagNumericLookup };
 }
+// A value datapoint read as a binary: true when it equals the entry's single table value (z2m trueFalse1 /
+// onOffEnumOn1 over a type-2 datapoint; the Enum rows take type 4).
+bool expand_is(const t::TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.enum_table || !e.out_key) return false;
+    Value v{}; v.type = ValueType::Bool; v.b = raw.i == static_cast<std::int64_t>(e.enum_table[0].value);
+    out.put(e.out_key, v);
+    return true;
+}
+constexpr t::TuyaDpMapEntry is_value(std::uint8_t dp, const char* key, const t::TuyaEnumEntry* tbl, std::uint8_t n) {
+    return { dp, key, TuyaDpType::Numeric, 1, tbl, n, 0, 0.0f, &expand_is, nullptr };
+}
 constexpr t::TuyaDpMapEntry kRead[] = {
     t::dp::numeric(4, "battery"),
     lookup(102, "state", N(kState)), t::dp::enum_lookup(102, "state", N(kState)),
     t::dp::cover_position(104, "position"),
-    { 105, "charge_state", TuyaDpType::Enum, 1, N(kOne), t::kTuyaDpFlagEnumBool },
+    { 105, "charge_state", TuyaDpType::Enum, 1, N(kOne), t::kTuyaDpFlagEnumBool }, is_value(105, "charge_state", N(kOne)),
     lookup(106, "manual_mode", N(kManual)), t::dp::enum_lookup(106, "manual_mode", N(kManual)),
     lookup(107, "fault", N(kFault)), t::dp::enum_lookup(107, "fault", N(kFault)),
     t::dp::numeric(108, "countdown"),
     lookup(109, "motor_direction", N(kSide)), t::dp::enum_lookup(109, "motor_direction", N(kSide)),
-    { 110, "slow_mode", TuyaDpType::Enum, 1, N(kSlowOn), t::kTuyaDpFlagEnumBool },
+    { 110, "slow_mode", TuyaDpType::Enum, 1, N(kSlowOn), t::kTuyaDpFlagEnumBool }, is_value(110, "slow_mode", N(kSlowOn)),
     lookup(112, "fixed_window_sash", N(kSash)), t::dp::enum_lookup(112, "fixed_window_sash", N(kSash)),
     lookup(114, "window_detection", N(kWindow)), t::dp::enum_lookup(114, "window_detection", N(kWindow)),
 };

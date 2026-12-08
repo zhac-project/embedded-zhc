@@ -413,7 +413,7 @@ Phase 1 + Phase 2 parity work landed 2026-04-27 (see `docs/parity/MOES_PARITY.md
 **Status:** ✅ FULL  
 **z2m vendor:** `Moes`  
 **Fingerprints (3):** `_TZE200_vawy74yh`, `_TZE204_vawy74yh`, `_TZE284_vawy74yh`  
-**ZHC port files (5):** `Gen__TZE204_vawy74yh.cpp`, `Gen__TZE284_vawy74yh.cpp`, `Moe_ZSS_HM_SSD01.cpp`, `Moes__TZE204_vawy74yh.cpp`, `Moes__TZE284_vawy74yh.cpp`
+**ZHC port files (4):** `Gen__TZE204_vawy74yh.cpp`, `Gen__TZE284_vawy74yh.cpp`, `Moes__TZE204_vawy74yh.cpp`, `Moes__TZE284_vawy74yh.cpp`
 
 | Aspect | z2m | ZHC |
 |---|---|---|

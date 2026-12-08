@@ -2815,6 +2815,8 @@ void w5_t2c_fix2() {
 // pinned. Deferred, not in the tables: the Gledopto endpoint-layout fingerprints (W5-T1 ruling I-B, W6 class
 // item) and Trust ZYCT-202's all-NUL model id (the hub keeps it as "", which matches nothing).
 struct Lands { const char* zm; const char* manu; const char* sib_zm; const char* sib_manu; };
+// Every PreparedDefinition field is compared below: a new field changes the size (64-bit host) — add it here too.
+static_assert(sizeof(void*) != 8 || sizeof(PreparedDefinition) == 264, "PreparedDefinition changed: update same_behaviour");
 bool same_behaviour(const PreparedDefinition& a, const PreparedDefinition& b) {
     return std::strcmp(a.model, b.model) == 0 && std::strcmp(a.vendor, b.vendor) == 0 && a.meta == b.meta &&
            a.exposes == b.exposes && a.exposes_count == b.exposes_count && a.white_labels == b.white_labels &&
@@ -3015,7 +3017,7 @@ void w5_t3_batch_b() {
     check(resolves("TS0601", "_TZE200_y8jijhba", "ZG-204ZE"), "_TZE200_y8jijhba is ZG-204ZE");
     check(resolves("ZG-204ZV", "HOBEIAN", "ZG-204ZV") && resolves("TS0601", "_TZE200_uli8wasj", "ZG-204ZV"),
           "ZG-204ZV keeps its own ids");
-    // Nova Digital EPJ-ZB: the match-only stub became the z2m definition (TS0601 / _TZE210_emqmwtym lands on it).
+    // Nova Digital EPJ-ZB: the match-only stub became the z2m definition (TS0601 / _TZ3210_emqmwtym lands on it).
     const Row epj[] = {{"5rta89nj", "Nova Digital", "EPJ-ZB", {{"battery", S}, {"state", SS}, {"position", SS},
         {"charge_state", S}, {"manual_mode", SS}, {"fault", S}, {"countdown", SS}, {"motor_direction", SS},
         {"slow_mode", SS}, {"fixed_window_sash", SS}, {"window_detection", S}}}};
@@ -3030,6 +3032,11 @@ void w5_t3_batch_b() {
     const DispatchResult b = dispatch_dp(w, {dp_num(102, 2), dp_num(106, 1), dp_enum(110, 0), dp_num(112, 1)});
     check(r_str(b, "state", "STOP") && r_str(b, "manual_mode", "Disable") && r_bool(b, "slow_mode", false) &&
           r_str(b, "fixed_window_sash", "Up"), "EPJ-ZB value datapoints");
+    // z2m trueFalse1 / onOffEnumOn1 compare valueOf(): a value datapoint reads the same as an enum one.
+    check(r_bool(dispatch_dp(w, {dp_num(105, 1)}), "charge_state", true) &&
+          r_bool(dispatch_dp(w, {dp_num(105, 0)}), "charge_state", false), "EPJ-ZB charge_state from a value datapoint");
+    check(r_bool(dispatch_dp(w, {dp_num(110, 0)}), "slow_mode", false) &&
+          r_bool(dispatch_dp(w, {dp_num(110, 1)}), "slow_mode", true), "EPJ-ZB slow_mode from a value datapoint");
     check(r_str(dispatch_dp(w, {dp_num(104, 40)}), "state", "OPEN"), "EPJ-ZB position > 0 = OPEN");
     // sendData (0x04): [fc tsn 0x04 seq seq dp type len_hi len_lo value]
     const auto sent = [&](const char* key, const Value& v, std::uint8_t dp, std::uint8_t type,
