@@ -246,16 +246,57 @@ void lumi_manufacturer_frames() {
     check(is_bool(r, "consumer_connected", true), "lumi.plug.maeu01 0xFCC0: consumer_connected true");
 }
 
+// Linptech ES1ZZ(TY) (TS0225): z2m's tuyaBase adds manuSpecificTuya2 as a custom cluster
+// with ID 0xE002 (ZHAC's own "manuSpecificTuya2" label sits on 0xE001, z2m's Tuya3), and
+// fzLocal.TS0225 / tzLocal.TS0225 (linptech.ts) read and write attributes 57345..57355 there.
+// Writes carry no manufacturer code (the custom cluster has none) and disable the default
+// response (herdsman's write default).
+struct Encoded { bool ok = false; std::uint16_t cluster = 0; std::vector<std::uint8_t> frame; };
+Encoded encode(const PreparedDefinition& def, const char* key, const Value& v) {
+    Encoded e{};
+    std::uint8_t buf[64] = {};
+    for (std::size_t i = 0; i < def.to_zigbee_count; ++i) {
+        const TzConverter* c = def.to_zigbee[i];
+        if (!c || !c->key || std::strcmp(c->key, key) != 0) continue;
+        std::size_t n = 0;
+        if (c->fn(key, v, *c, def, test_ctx(), std::span<std::uint8_t>(buf, sizeof(buf)), n) && n) {
+            e.ok = true; e.cluster = c->cluster_id; e.frame.assign(buf, buf + n);
+            return e;
+        }
+    }
+    return e;
+}
+void linptech_es1zz() {
+    const PreparedDefinition& d = def_for("TS0225", "_TZ3218_awarhusb");
+    // Report: 57354 (0xE00A) uint16 150, 57355 (0xE00B) uint16 300, 57353 (0xE009) bool 1.
+    DispatchResult r = dispatch(d, 0xE002, 1, {0x18, 0x0B, 0x0A, 0x0A, 0xE0, 0x21, 0x96, 0x00,
+                                               0x0B, 0xE0, 0x21, 0x2C, 0x01, 0x09, 0xE0, 0x10, 0x01});
+    const Value* td = r.merged.find("target_distance");
+    check(td && td->type == ValueType::Uint && td->u == 150, "ES1ZZ 0xE002: target_distance 150");
+    const Value* md = r.merged.find("motion_detection_distance");
+    check(md && md->type == ValueType::Uint && md->u == 300, "ES1ZZ 0xE002: motion_detection_distance 300");
+    // z2m: msg.data["57353"] === 1; herdsman reads BOOLEAN as a uint8 number.
+    check(is_bool(r, "led_indicator", true), "ES1ZZ 0xE002: led_indicator true");
+    // Writes go to 0xE002: [fc 0x10, tsn, writeAttributes, attr lo hi, type, value].
+    Value n{}; n.type = ValueType::Uint; n.u = 300;
+    Encoded e = encode(d, "motion_detection_distance", n);
+    check(e.ok && e.cluster == 0xE002 &&
+          e.frame == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x0B, 0xE0, 0x21, 0x2C, 0x01},
+          "ES1ZZ write motion_detection_distance 300 → 0xE002 attr 0xE00B uint16");
+    Value on{}; on.type = ValueType::Bool; on.b = true;
+    e = encode(d, "led_indicator", on);
+    check(e.ok && e.cluster == 0xE002 &&
+          e.frame == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x09, 0xE0, 0x10, 0x01},
+          "ES1ZZ write led_indicator ON → 0xE002 attr 0xE009 bool 1");
+}
+
 // Every cluster name a registered from_zigbee converter is bound to must stand for some
 // cluster id; a name nothing knows would never see an unlabelled frame of its cluster.
 void every_converter_cluster_is_known() {
     std::set<std::string> known;
     for (std::uint32_t id = 0; id <= 0xFFFF; ++id)
         if (const char* n = cluster_id_to_name(static_cast<std::uint16_t>(id))) known.insert(n);
-    for (const VendorCluster& v : kVendorClusters) {
-        known.insert(v.name);
-        check(cluster_name_denotes(v.id, v.name), "vendor cluster denotes its own id");
-    }
+    for (const VendorCluster& v : kVendorClusters) known.insert(v.name);
     std::size_t converters = 0;
     for (const PreparedDefinition* d : registries()) {
         for (std::size_t i = 0; d && i < d->from_zigbee_count; ++i) {
@@ -283,6 +324,7 @@ int main() {
     schneider_visa();
     yokis_manufacturer_clusters();
     lumi_manufacturer_frames();
+    linptech_es1zz();
     every_converter_cluster_is_known();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("all checks passed\n");

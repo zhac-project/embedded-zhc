@@ -36,9 +36,10 @@
 namespace zhc::devices::linptech {
 namespace {
 
-// fzLocal.TS0225 — manuSpecificTuya2 (cluster 0xE001) attribute decoder.
+// fzLocal.TS0225 — manuSpecificTuya2 attribute decoder. z2m's manuSpecificTuya2 is cluster
+// 0xE002 (tuyaBase custom cluster), listed in kVendorClusters (zhc/cluster_names.hpp).
 // Attr ids: 57345 presence_keep_time, 57348 motion_detection_sensitivity,
-//           57349 static_detection_sensitivity, 57353 led_indicator (Bool),
+//           57349 static_detection_sensitivity, 57353 led_indicator (=== 1),
 //           57354 target_distance, 57355 motion_detection_distance.
 bool fz_es1zz_tuya2(const ::zhc::DecodedMessage& msg,
                      const ::zhc::FzConverter&,
@@ -60,8 +61,11 @@ bool fz_es1zz_tuya2(const ::zhc::DecodedMessage& msg,
     put_uint("static_detection_sensitivity",  57349);
     put_uint("target_distance",               57354);
     put_uint("motion_detection_distance",     57355);
-    if (const ::zhc::Value* v = msg.payload.find("57353"); v && v->type == ::zhc::ValueType::Uint) {
-        ::zhc::Value o{}; o.type = ::zhc::ValueType::Bool; o.b = v->u != 0;
+    // herdsman reads a BOOLEAN as a uint8, so z2m's `=== 1` holds for a bool 1 too.
+    if (const ::zhc::Value* v = msg.payload.find("57353");
+        v && (v->type == ::zhc::ValueType::Uint || v->type == ::zhc::ValueType::Bool)) {
+        ::zhc::Value o{}; o.type = ::zhc::ValueType::Bool;
+        o.b = v->type == ::zhc::ValueType::Bool ? v->b : v->u == 1;
         out.put("led_indicator", o);
         emitted = true;
     }
@@ -125,7 +129,7 @@ constexpr ::zhc::FzConverter kFzES1ZZIlluminance{
     .user_config       = nullptr,
 };
 
-// tzLocal.TS0225 — write 4 attrs on manuSpecificTuya2 (cluster 0xE001).
+// tzLocal.TS0225 — write 4 attrs on manuSpecificTuya2 (cluster 0xE002), no manufacturer code.
 constexpr ::zhc::generic::ZclWriteSpec kSpecMotionDetectionDistance{
     "motion_detection_distance",     57355, 0x21 /* UINT16 */, 0, nullptr, 0,
 };
@@ -143,7 +147,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndicator{
     constexpr ::zhc::TzConverter NAME{                                       \
         .key         = KEY,                                                  \
         .cluster     = "manuSpecificTuya2",                                  \
-        .cluster_id  = 0xE001,                                               \
+        .cluster_id  = 0xE002,                                               \
         .command_id  = 0x02,                                                 \
         .fn          = &::zhc::generic::tz_zcl_write_attr,                   \
         .user_config = &SPEC,                                                \

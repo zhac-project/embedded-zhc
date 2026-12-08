@@ -238,6 +238,11 @@ across the ZHAC platform.
   after their indicator settings were read or reported.
   Such frames now go only to the converters bound to that cluster id, as zigbee2mqtt does —
   also for Yokis, Niko, Sinope, Sber, Orvibo, LiXee, Coselig and Repenic devices.
+- Linptech ES1ZZ(TY) / Momax SL12S mmWave presence sensor: the radar settings are now written to
+  the cluster z2m uses (0xE002), so `motion_detection_distance`, the two sensitivities and
+  `led_indicator` can actually be changed. `target_distance`, `motion_detection_distance`, the
+  sensitivities, `presence_keep_time` and `led_indicator` keep decoding from that cluster, and
+  `led_indicator` now also decodes when the sensor reports it as a boolean.
 - **z2m v26.139.0 parity, wave 1 (Tuya, small ports).** zigbee-herdsman-converters
   v26.133.0 → v26.139.0, branch `feat/z2m-parity-v26.139`. Ledger:
   `zhac-tools/parity/catchup_26133_26139/PROGRESS.md`.

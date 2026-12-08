@@ -234,6 +234,12 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF16, "schneiderCycleTime"},
     // Never labelled.
     {0x0017, "manuSpecificOrvibo"},
+    // z2m's manuSpecificTuya2 is 0xE002 (tuya.ts tuyaBase custom cluster); ZHAC's label for
+    // that name is 0xE001 (z2m's Tuya3) for historical reasons. The Linptech TS0225 converter
+    // reads 0xE002. ponytail: the 0xE001 converters bound to the same name (switch type 0xD030,
+    // power-on 0xD010) also take 0xE002 frames, as before D1; renaming the 0xE001 label to
+    // manuSpecificTuya3 would separate them.
+    {0xE002, "manuSpecificTuya2"},
     {0xE003, "repenicPrivateE003"},
     {0xFC00, "manuSpecificNikoConfig"},
     {0xFC02, "manuSpecificYokisInput"},
