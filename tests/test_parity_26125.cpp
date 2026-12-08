@@ -1061,7 +1061,7 @@ void wave4_zcl_m() {
               r_float(x, "external_temperature_sensor_validity_period") == 30.0f, "onokom external sensor decode");
         check(is_write(encode(d, "allow_the_use_of_an_external_temperature_sensor", str("Yes")), 0x0201, 0x4750, 0x30, 1,
                        0x4703), "onokom allow write");
-        check(!has_expose(def_for("GR-1-ZB-S", "ONOKOM"), "external_air_temperature"), "GR-1 has no external sensor");
+        check(!has_expose(def_for("OK-AC-H-GR-1-ZB-S-A", "ONOKOM"), "external_air_temperature"), "GR-1 has no external sensor");   // W6-T6a2: z2m has only the -A model
     }
 }
 

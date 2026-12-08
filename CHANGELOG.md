@@ -9,6 +9,14 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Onokom AC adapters (AUX / DK / GR / HR / HS / HT / MD / ME / TCL) as z2m** (W6-T6a2). Every z2m setting and
+  reading: `ac_connected`, `state`, `current_temperature`, `target_temperature` (were `local_temperature` /
+  `current_heating_setpoint`), `system_mode` (off / auto / cool / heat / fan_only / dry, was a switch) and `mode`,
+  outdoor air temperature, fan speeds, vanes and swing, status LED, quiet / turbo / sleep / eco / ionization /
+  self-cleaning / mold protection / screen / beeper modes, fan rpm, compressor power and limit, heat exchanger
+  temperatures, external temperature sensor (base models) — per model as z2m lists them. The OK-AC-H-…-A models are
+  their own definitions now (as in z2m: no external sensor settings); GR-1 exists only as OK-AC-H-GR-1-ZB-S-A. Rules on
+  `local_temperature` / `current_heating_setpoint` need the new names; reconfigure to apply z2m's reporting.
 - **Lidl / Silvercrest 368308_2010 radiator valve as z2m** (W6-T6a2). `_TZE200_chyvmhay` was taken by a stray Tuya
   "TS0601_thermostat" definition (switch-only); both fingerprints now get the Lidl definition: setpoint / auto
   setpoint (half degrees, 0.5–29.5), local temperature and calibration, comfort / eco temperatures, `system_mode`
