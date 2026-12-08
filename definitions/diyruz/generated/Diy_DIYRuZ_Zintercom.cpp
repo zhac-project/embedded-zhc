@@ -19,6 +19,7 @@ using ::zhc::generic::ZclAttrRow;
 using ::zhc::generic::ZclWriteLookup;
 using ::zhc::generic::ZclWriteSpec;
 using ::zhc::generic::zcl_attr_fz;
+using ::zhc::generic::type_range_write_tz;
 using ::zhc::generic::zcl_write_tz;
 
 constexpr ZclWriteLookup kLk_0[] = { {"idle", 0}, {"ring", 1}, {"talk", 2}, {"open", 3}, {"drop", 4} };
@@ -31,16 +32,17 @@ constexpr ZclWriteSpec kSpec0{"mode", 0x0051, 0x30, 0x0000, kLk_1, sizeof(kLk_1)
 constexpr TzConverter kTzA0 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"sound", 0x0052, 0x10, 0x0000, kLk_3, sizeof(kLk_3) / sizeof(kLk_3[0])};
 constexpr TzConverter kTzA1 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec1);
+// time_* / time_report are UINT8 under z2m's 0..600 / 0..1440 exposes: herdsman throws above 255, so they are refused.
 constexpr ZclWriteSpec kSpec2{"time_ring", 0x0053, 0x20, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA2 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec2);
+constexpr TzConverter kTzA2 = type_range_write_tz("closuresDoorLock", 0x0101, &kSpec2);
 constexpr ZclWriteSpec kSpec3{"time_talk", 0x0054, 0x20, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA3 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec3);
+constexpr TzConverter kTzA3 = type_range_write_tz("closuresDoorLock", 0x0101, &kSpec3);
 constexpr ZclWriteSpec kSpec4{"time_open", 0x0055, 0x20, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA4 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec4);
+constexpr TzConverter kTzA4 = type_range_write_tz("closuresDoorLock", 0x0101, &kSpec4);
 constexpr ZclWriteSpec kSpec5{"time_bell", 0x0057, 0x20, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA5 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec5);
+constexpr TzConverter kTzA5 = type_range_write_tz("closuresDoorLock", 0x0101, &kSpec5);
 constexpr ZclWriteSpec kSpec6{"time_report", 0x0056, 0x20, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA6 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec6);
+constexpr TzConverter kTzA6 = type_range_write_tz("closuresDoorLock", 0x0101, &kSpec6);
 constexpr const char* kV_state[] = { "idle", "ring", "talk", "open", "drop" };
 constexpr const char* kV_mode[] = { "never", "once", "always", "drop" };
 const FzConverter* const kFz[] = {

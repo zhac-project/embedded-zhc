@@ -159,7 +159,10 @@ constexpr Expose kExp[] = {
     {"switch_type_button_8", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kV_switch_type_button_8, sizeof(kV_switch_type_button_8) / sizeof(kV_switch_type_button_8[0]), ExposeCategory::State},
     {"switch_actions_button_8", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kV_switch_actions_button_8, sizeof(kV_switch_actions_button_8) / sizeof(kV_switch_actions_button_8[0]), ExposeCategory::State},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0001} };
+// z2m binds genMultistateInput on every endpoint whose output clusters list it (the button endpoints, 1..8);
+// optional rows, so a pad with fewer keys does not abort the configure.
+constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0x0012}, {2, 0x0012}, {3, 0x0012}, {4, 0x0012}, {5, 0x0012}, {6, 0x0012}, {7, 0x0012}, {8, 0x0012} };
+constexpr std::uint8_t kBindOptional = sizeof(kBind) / sizeof(kBind[0]) - 1;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0001, 0x0021, 0x20, 0, 3600, 0, 0x0000},
     {1, 0x0001, 0x0020, 0x20, 0, 3600, 0, 0x0000},
@@ -180,7 +183,7 @@ extern const PreparedDefinition kDef_FreePad_LeTV_8{
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]), .bindings_optional_count=kBindOptional,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
     .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),

@@ -57,7 +57,17 @@ across the ZHAC platform.
   feature switches), b-parasite, Pushok POK003 / 006 / 008 / 009 / 010 / 021 (status, stall time, thermostat and
   voltage-monitor settings, pulse counters), Bacchus Mercury counters (`energy_all`), Sprut Bed.box (positions,
   massage, scenes), Easyiot ZB-LTH01. Keys z2m does not publish are gone (e.g. FreePad `state`); reconfigure to apply
-  z2m's reporting.
+  z2m's reporting. Renamed / removed keys — rules and dashboards on the old keys need the new names: `voltage` removed
+  on b-parasite, LYWSD03MMC, DIYRuZ_Flower, DIYRuZ_FreePad, FreePad_LeTV_8, DIYRuZ_Zintercom and ZB-LTH01; Mercury
+  counters `energy` removed (`energy_all`, `energy_t1` … stay); ACW02-ZB `state` removed, `current_heating_setpoint` →
+  `occupied_heating_setpoint`, `system_mode` is now the word (was a binary); DNCKATSW004 bare `state` →
+  `state_bottom_left` …; DIYRuZ_Flower `temperature` → `temperature_bme` / `temperature_ds`; Zintercom `time_mode`
+  removed; POK003 / POK010 `pulse_counter` → `pulse_count`; Sprut Bed.box `state` / `presentValue` removed.
+  Fix round 1: Mercury counters scale voltage / current / power by the device's multiplier / divisor again (as z2m;
+  the batch published raw values); FreePads bind every button endpoint as z2m (button actions reach the hub; reconfigure
+  a paired pad); Zintercom `time_*` / `time_report` above 255 are refused (one byte on the wire, as z2m) instead of
+  wrapping; settings no wire type holds (Lytko brightness, AirSense thresholds / offsets, Bed.box positions) are refused
+  instead of cut; ACW02-ZB setpoint rounds to half degrees as z2m.
 - **Lytko thermostats as z2m** (W6-T5b batch A, 13 models). L101Z-* publish per-endpoint keys as z2m
   (`local_temperature_l3`, `occupied_heating_setpoint_l3`, `system_mode_l3` = off / heat, `running_mode_l3`,
   `local_temperature_calibration_l3`, `min_setpoint_deadband_l3`, `sensor_type_l3`, `target_temp_first_l3`,
@@ -68,6 +78,8 @@ across the ZHAC platform.
   display brightness (`brigness_Active` / `brigness_Standby`, z2m's spelling) — all writable with z2m's frames
   (code 0x7777 on the custom attributes); L101Ze-SLM / DLM meters publish `current_3` / `energy_3` (EP1: `_1`).
   Reporting and reads as z2m's configure. Rules on the old bare keys need the new names; reconfigure to apply.
+  Also renamed / removed: L101Z-* bare `occupied_setback` removed; L101Ze-SLM bare `current` / `energy` /
+  `power_apparent` → `_3`; L101Ze-DBN `brightness` / `brightness_standby` → `brigness_Active` / `brigness_Standby`.
 
 - **AsteroID, Bacchus, Pushok, SlackyDiy sensors from z2m's extends** (W6-T5 batch B). AsteroID Sensor Unit T1 Z /
   TP1 Z: temperature / pressure offsets are writable (float32, z2m precision); sensor_status is a binary (true = OK)
@@ -77,8 +89,10 @@ across the ZHAC platform.
   decoders, writers and configure. Exposes z2m does not have (voltage, state, tamper on these models) are gone.
   Renamed / removed keys (update rules and dashboards): Bacchus Water level meter `min_threshold` / `max_threshold` →
   `alarm_min_threshold` / `alarm_max_threshold`, `pump_relay` removed; Pushok POK002_POK007 `soil_moisture_max` →
-  `max_moisture`. Reconfigure to get z2m's reporting; TP1 Z and TS0201-z-SlD also need a re-interview if their
-  configure fails (it reads on every endpoint the device lists). Fix round 1: Bacchus `tank_height` goes out as z2m
+  `max_moisture`. Reconfigure to get z2m's reporting. If a device's endpoint descriptors were never read (a sleepy
+  node whose interview failed), the configure of TP1 Z and TS0201-z-SlD fails on its bind / reporting rows, which go
+  to every endpoint the device lists; re-interview it first. Its initial reads are skipped in that case, not failed.
+  Fix round 1: Bacchus `tank_height` goes out as z2m
   rounds it (whole tenths of a cm).
 
 - **EFEKTA sensors: every z2m setting and reading** (W6-T5 batch A, 85 definitions). Each EFEKTA / DIYRuZ AirSense
@@ -87,11 +101,12 @@ across the ZHAC platform.
   reads). Two-sensor models (TH_DUO, PST_DUO, T2_v3, TH_Combo, T8_POW) publish per-probe keys (`temperature_1`,
   `pressure_2`, …) as z2m — rules on the old bare keys need updating. Formaldehyde (0x042B) and ozone (0x0415) reports
   now decode. Renamed / removed keys (update rules and dashboards): PST_DUO* `overheating` → `overheating_1` /
-  `overheating_2`; `voltage` removed on 25 EFEKTA definitions; `state` / `battery` / `voltage` removed on the 9 AQ / CO2
-  monitors (AQ_Smart_Monitor, Air_Quality_Station, CO2_Smart_Monitor, Pixel_Open_Air / II, Smart_AQ_Box_R3, iAQ, iAQ3,
-  iAQ_S_II / III); `tx_radio_power` removed on TH_Combo and TH_DUO_Max — all as z2m. The new reporting and reads apply
-  after a reconfigure; EFEKTA_iAQ / iAQ3 / iAQ_S_II need a re-interview first if their configure fails (it reads on
-  every endpoint the device lists). Fix round 1: MODKAM_Flower `tx_radio_power` -4 dBm decodes (was dropped);
+  `overheating_2`; `voltage` removed on 28 EFEKTA definitions, among them the 10 AQ / CO2 monitors, which also lose
+  `state` / `battery` (AQ_Smart_Monitor, Air_Quality_Station, CO2_Smart_Monitor, Pixel_Open_Air / II, Smart_AQ_Box_R3,
+  iAQ, iAQ3, iAQ_S_II / III); `tx_radio_power` removed on TH_Combo and TH_DUO_Max — all as z2m. Reconfigure to get
+  z2m's reporting. If a device's endpoint descriptors were never read (a sleepy node whose interview failed), the
+  configure of EFEKTA_iAQ / iAQ3 / iAQ_S_II fails on its bind / reporting rows, which go to every endpoint the device
+  lists; re-interview it first. Its initial reads are skipped in that case, not failed. Fix round 1: MODKAM_Flower `tx_radio_power` -4 dBm decodes (was dropped);
   EFEKTA_PST_V1 `reading_interval` above 127 s is refused (one signed byte on the wire, as z2m) instead of sending a
   wrapped value.
 
@@ -112,9 +127,10 @@ across the ZHAC platform.
   instead of wrapping. The Aqara curtain `automatic_calibration` added in batch A is withdrawn: alone it only erased the
   curtain's end positions (z2m runs a multi-step procedure). External switch type, Legrand / BTicino LED settings and
   the TS110E / QADZ1 switch type use the library's shared converters.
-  Fix round 2: Legrand / BTicino `led_in_dark` / `led_if_on` (all 11 models with the setting, 067772 / 067776A / WNP10
-  included) publish true / false like every other binary, so the hub page toggle, Home Assistant switch and rules
-  read them right; writes still take true / false and z2m's "ON" / "OFF".
+  Fix round 2: Legrand / BTicino `led_in_dark` / `led_if_on` (all 14 definitions with the setting) publish true / false
+  like every other binary, so the hub page toggle, Home Assistant switch and rules read them right; writes still take
+  true / false and z2m's "ON" / "OFF". Six of them (067772, 067776A, WNP10, WNRR15 / WNRR20, 067766, 281506) published
+  "ON" / "OFF" in released builds: rules like `#led_in_dark=ON` must change to `true`.
 
 - **Sirens, thermostats, locks: W6-T4 fixes** (fix round 1). Squawk goes out as ssIasWd command 0x01 (was 0x02,
   which sirens rejected: arm / disarm chirps on Bitron AV2010/29A, Climax SRAC-23B-ZBSR, Develco SIRZB-110 / 111,

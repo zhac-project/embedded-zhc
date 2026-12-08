@@ -65,8 +65,8 @@ inline constexpr ZclWriteSpec kSpecBrightnessStandby{"brightness_standby", 0x770
 inline constexpr TzConverter kTzLytkoSensorType = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSensorType);
 inline constexpr TzConverter kTzLytkoTargetTempFirst = zcl_write_tz("hvacThermostat", 0x0201, &kSpecTargetTempFirst);
 inline constexpr TzConverter kTzLytkoMinSetpointDeadband = zcl_write_tz("hvacThermostat", 0x0201, &kSpecMinSetpointDeadband);
-inline constexpr TzConverter kTzLytkoBrightness = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecBrightness);
-inline constexpr TzConverter kTzLytkoBrightnessStandby = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecBrightnessStandby);
+inline constexpr TzConverter kTzLytkoBrightness = ::zhc::generic::type_range_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecBrightness);
+inline constexpr TzConverter kTzLytkoBrightnessStandby = ::zhc::generic::type_range_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecBrightnessStandby);
 
 // ── L101Ze-* (lytkoExtend) ──
 inline constexpr ZclWriteLookup kLkSensorK[] = {
@@ -138,8 +138,8 @@ inline constexpr TzConverter kTzLytkoTargetFirst = zcl_write_tz("hvacThermostat"
 inline constexpr TzConverter kTzLytkoTargetFirst3 = zcl_write_tz("hvacThermostat", 0x0201, &kSpecTargetFirst3);
 inline constexpr TzConverter kTzLytkoTargetFirst4 = zcl_write_tz("hvacThermostat", 0x0201, &kSpecTargetFirst4);
 inline constexpr TzConverter kTzLytkoChildLock = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecChildLock);
-inline constexpr TzConverter kTzLytkoBrignessActive = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecBrignessActive);
-inline constexpr TzConverter kTzLytkoBrignessStandby = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecBrignessStandby);
+inline constexpr TzConverter kTzLytkoBrignessActive = ::zhc::generic::type_range_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecBrignessActive);
+inline constexpr TzConverter kTzLytkoBrignessStandby = ::zhc::generic::type_range_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecBrignessStandby);
 
 #undef ZHC_LYTKO_N
 

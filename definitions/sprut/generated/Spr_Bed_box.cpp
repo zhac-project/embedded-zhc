@@ -45,9 +45,9 @@ constexpr ZclAttrRow kRows6[] = { {0x0055, "massage_duration", 1, kLk_4, sizeof(
 constexpr ZclAttrMap kMap6{kRows6, sizeof(kRows6) / sizeof(kRows6[0]), 0x0000};
 constexpr FzConverter kFzA6 = on_endpoint(zcl_attr_fz("genMultistateInput", &kMap6), 6);
 constexpr ZclWriteSpec kSpec0{"head_position", 0x0055, 0x21, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA0 = zcl_write_tz("genMultistateInput", 0x0012, &kSpec0);
+constexpr TzConverter kTzA0 = ::zhc::generic::type_range_write_tz("genMultistateInput", 0x0012, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"foot_position", 0x0055, 0x21, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA1 = zcl_write_tz("genMultistateInput", 0x0012, &kSpec1);
+constexpr TzConverter kTzA1 = ::zhc::generic::type_range_write_tz("genMultistateInput", 0x0012, &kSpec1);
 constexpr ZclWriteSpec kSpec2{"head_massage_intensity", 0x0055, 0x21, 0x0000, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
 constexpr TzConverter kTzA2 = zcl_write_tz("genMultistateInput", 0x0012, &kSpec2);
 constexpr ZclWriteSpec kSpec3{"foot_massage_intensity", 0x0055, 0x21, 0x0000, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};

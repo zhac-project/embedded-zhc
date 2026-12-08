@@ -2897,6 +2897,83 @@ void w6_fix_t5() {
           "w6 fix t5: EFEKTA_PST_V1 reading_interval 127.6 refused (rounds to 128)");
 }
 
+// Fix round (W6-T5b I1 / I2 / I3): Mercury counters scale V / A / W by the device's multiplier / divisor pairs
+// (fz.electrical_measurement); FreePads bind genMultistateInput on every button endpoint (optional rows, z2m
+// configure dump); Zintercom UINT8 times are refused above 255 as herdsman's writeUInt8 throws.
+void w6_fix_t5b() {
+    RuntimeContext& ctx = test_ctx();
+    // acVoltage 1/10, acCurrent 1/1000, acPower 1/10 in the frame (herdsman keeps them before the converter runs).
+    const std::vector<std::uint8_t> em = {0x18, 0x01, 0x0A,
+        0x00, 0x06, 0x21, 0x01, 0x00,  0x01, 0x06, 0x21, 0x0A, 0x00,  0x05, 0x05, 0x21, 0xFD, 0x08,   // 2301 -> 230.1 V
+        0x02, 0x06, 0x21, 0x01, 0x00,  0x03, 0x06, 0x21, 0xE8, 0x03,  0x08, 0x05, 0x21, 0xDC, 0x05,   // 1500 -> 1.5 A
+        0x04, 0x06, 0x21, 0x01, 0x00,  0x05, 0x06, 0x21, 0x0A, 0x00,  0x0B, 0x05, 0x29, 0xD2, 0x04,   // 1234 -> 123.4 W
+        0x05, 0x09, 0x21, 0xFD, 0x08,  0x08, 0x09, 0x21, 0xDC, 0x05,  0x0B, 0x0A, 0x29, 0xD2, 0x04};  // phase B / C
+    for (const char* m : {"Mercury_Counter", "Mercury_3ph_Counter"}) {
+        const PreparedDefinition* d = resolve(m, nullptr);
+        char what[160];
+        std::snprintf(what, sizeof what, "w6 fix t5b: %s resolves", m);
+        if (!is(d, m)) { check(false, what); continue; }
+        ctx.ep_scratch_used = 0;
+        auto r = dispatch_zcl(*d, 0x0B04, 1, em, ctx);
+        std::snprintf(what, sizeof what, "w6 fix t5b: %s voltage / current / power scaled by the pairs", m);
+        check(t5_num(r, "voltage", 230.1) && t5_num(r, "current", 1.5) && t5_num(r, "power", 123.4), what);
+        if (std::strcmp(m, "Mercury_3ph_Counter") == 0)
+            check(t5_num(r, "voltage_phase_b", 230.1) && t5_num(r, "current_phase_b", 1.5) &&
+                      t5_num(r, "power_phase_c", 123.4),
+                  "w6 fix t5b: Mercury_3ph_Counter phase B / C scaled by the pairs");
+    }
+    struct Pad { const char* zm; const char* model; int eps; };
+    for (const Pad& p : {Pad{"DIYRuZ_FreePad", "DIYRuZ_FreePad", 20}, Pad{"FreePad_LeTV_8", "FreePad_LeTV_8", 8}}) {
+        const PreparedDefinition* d = resolve(p.zm, nullptr);
+        char what[160];
+        std::snprintf(what, sizeof what, "w6 fix t5b: %s binds genMultistateInput on eps 1..%d, optional", p.model, p.eps);
+        bool ok = is(d, p.model);
+        int n = 0;
+        for (std::size_t i = 0; ok && i < d->bindings_count; ++i) {
+            if (d->bindings[i].cluster_id != 0x0012) continue;
+            ok &= d->bindings[i].endpoint == n + 1 && i + d->bindings_optional_count >= d->bindings_count;
+            ++n;
+        }
+        check(ok && n == p.eps && binds(*d, 0x0001), what);
+    }
+    const PreparedDefinition* zi = resolve("DIY_Zintercom", nullptr);
+    if (!is(zi, "DIYRuZ_Zintercom")) { check(false, "w6 fix t5b: DIYRuZ_Zintercom resolves"); return; }
+    for (const char* k : {"time_ring", "time_talk", "time_open", "time_bell", "time_report"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "w6 fix t5b: Zintercom %s 256 / 300 / 600 refused (UINT8, herdsman throws)", k);
+        check(!encode(*zi, k, num(256), ctx).r.ok && !encode(*zi, k, num(300), ctx).r.ok &&
+                  !encode(*zi, k, num(600), ctx).r.ok, what);
+    }
+    // M3: integer inputs no wire type holds are refused (were cut: enum8 300 -> 44, uint16 70000 -> 0x1170).
+    Value minus1{}; minus1.type = ValueType::Int; minus1.i = -1;
+    Value huge{}; huge.type = ValueType::Uint; huge.u = 0x100000005ull;
+    struct Over { const char* zm; const char* model; const char* key; Value v; };
+    for (const Over& o : {Over{"L101Z-DBN", "L101Z-DBN", "brightness", num(300)},
+                          Over{"L101Z-DBN", "L101Z-DBN", "brightness_standby", minus1},
+                          Over{"L101Ze-DBN", "L101Ze-DBN", "brigness_Active", num(300)},
+                          Over{"L101Ze-DBN", "L101Ze-DBN", "brigness_Standby", minus1},
+                          Over{"DIYRuZ_AirSense", "DIYRuZ_AirSense", "threshold1", num(70000)},
+                          Over{"DIYRuZ_AirSense", "DIYRuZ_AirSense", "threshold2", num(70000)},
+                          Over{"DIYRuZ_AirSense", "DIYRuZ_AirSense", "pressure_offset", huge},
+                          Over{"Bed.box", "Bed.box", "head_position", num(70000)},
+                          Over{"Bed.box", "Bed.box", "foot_position", num(70000)}}) {
+        const PreparedDefinition* d = resolve(o.zm, nullptr);
+        char what[160];
+        std::snprintf(what, sizeof what, "w6 fix t5b: %s %s outside its wire type refused", o.model, o.key);
+        check(is(d, o.model) && !encode(*d, o.key, o.v, ctx).r.ok, what);
+    }
+    // M4: ACW02-ZB setpoint through tz.thermostat_occupied_heating_setpoint (half degrees): 17.37 -> 1750.
+    const PreparedDefinition* acw = resolve("acw02-z", nullptr);
+    if (is(acw, "ACW02-ZB")) {
+        Encoded e = encode(*acw, "occupied_heating_setpoint", real(17.37f), ctx);
+        const std::vector<std::uint8_t> want = {0x10, 0x00, 0x02, 0x12, 0x00, 0x29, 0xD6, 0x06};
+        if (e.bytes != want) { std::printf("  ACW02 got"); for (auto b : e.bytes) std::printf(" %02X", b); std::printf("\n"); }
+        check(e.r.ok && e.bytes == want, "w6 fix t5b: ACW02-ZB occupied_heating_setpoint 17.37 -> 1750 (half degrees)");
+    } else {
+        check(false, "w6 fix t5b: ACW02-ZB resolves");
+    }
+}
+
 int main() {
     w6_t1_overflow();
     w6_t1_registry_tuya_frames();
@@ -2938,6 +3015,7 @@ int main() {
     w6_t5b_lytko();
     w6_t5b_batch_b();
     w6_fix_t5();
+    w6_fix_t5b();
     w6_t6a_danfoss();
     w6_t6a_danfoss_ally();
     w6_t6a_trvzb();

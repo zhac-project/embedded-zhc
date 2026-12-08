@@ -46,15 +46,15 @@ constexpr TzConverter kTzA0 = zcl_write_tz("msCO2", 0x040D, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"enable_abc", 0x0202, 0x10, 0x0000, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
 constexpr TzConverter kTzA1 = zcl_write_tz("msCO2", 0x040D, &kSpec1);
 constexpr ZclWriteSpec kSpec2{"threshold1", 0x0204, 0x21, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA2 = zcl_write_tz("msCO2", 0x040D, &kSpec2);
+constexpr TzConverter kTzA2 = ::zhc::generic::type_range_write_tz("msCO2", 0x040D, &kSpec2);
 constexpr ZclWriteSpec kSpec3{"threshold2", 0x0205, 0x21, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA3 = zcl_write_tz("msCO2", 0x040D, &kSpec3);
+constexpr TzConverter kTzA3 = ::zhc::generic::type_range_write_tz("msCO2", 0x040D, &kSpec3);
 constexpr ZclWriteSpec kSpec4{"temperature_offset", 0x0210, 0x29, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA4 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kSpec4);
+constexpr TzConverter kTzA4 = ::zhc::generic::type_range_write_tz("msTemperatureMeasurement", 0x0402, &kSpec4);
 constexpr ZclWriteSpec kSpec5{"humidity_offset", 0x0210, 0x29, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA5 = zcl_write_tz("msRelativeHumidity", 0x0405, &kSpec5);
+constexpr TzConverter kTzA5 = ::zhc::generic::type_range_write_tz("msRelativeHumidity", 0x0405, &kSpec5);
 constexpr ZclWriteSpec kSpec6{"pressure_offset", 0x0210, 0x2B, 0x0000, nullptr, 0};
-constexpr TzConverter kTzA6 = zcl_write_tz("msPressureMeasurement", 0x0403, &kSpec6);
+constexpr TzConverter kTzA6 = ::zhc::generic::type_range_write_tz("msPressureMeasurement", 0x0403, &kSpec6);
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzCO2,
     &::zhc::generic::kFzTemperature,

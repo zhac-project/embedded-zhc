@@ -21,9 +21,8 @@ using ::zhc::generic::ZclWriteSpec;
 using ::zhc::generic::zcl_attr_fz;
 using ::zhc::generic::zcl_write_tz;
 
-constexpr ZclAttrRow kRows0[] = { {0x050B, "power"}, {0x0106, "power"}, {0x0505, "voltage"}, {0x0100, "voltage"}, {0x0508, "current"}, {0x0103, "current"} };
-constexpr ZclAttrMap kMap0{kRows0, sizeof(kRows0) / sizeof(kRows0[0]), 0x0000};
-constexpr FzConverter kFzA0 = zcl_attr_fz("haElectricalMeasurement", &kMap0);
+// haElectricalMeasurement: the library's pair-scaled decoder (z2m fz.electrical_measurement: V / A / W ×
+// multiplier ÷ divisor of the device's acVoltage / acCurrent / acPower / dc pairs), not plain rows.
 constexpr ZclAttrRow kRows1[] = { {0x0100, "energy_t1", 100}, {0x0102, "energy_t2", 100}, {0x0104, "energy_t3", 100}, {0x0106, "energy_t4", 100}, {0xF002, "measurement_period"}, {0xF001, "device_address"} };
 constexpr ZclAttrMap kMap1{kRows1, sizeof(kRows1) / sizeof(kRows1[0]), 0x0000};
 constexpr FzConverter kFzA1 = zcl_attr_fz("seMetering", &kMap1);
@@ -33,7 +32,7 @@ constexpr ZclWriteSpec kSpec1{"device_address", 0xF001, 0x23, 0x0000, nullptr, 0
 constexpr TzConverter kTzA1 = zcl_write_tz("seMetering", 0x0702, &kSpec1);
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzTemperature,
-    &kFzA0,
+    &::zhc::generic::kFzElectricalMeasurement,
     &kFzA1,
 };
 const TzConverter* const kTz[] = {

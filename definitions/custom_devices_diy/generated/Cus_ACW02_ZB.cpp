@@ -41,8 +41,6 @@ constexpr FzConverter kFzA3 = on_endpoint(zcl_attr_fz("genOnOff", &kMap3), 7);
 constexpr ZclAttrRow kRows4[] = { {0x0000, "fan_mode", 1, kLk_4, sizeof(kLk_4) / sizeof(kLk_4[0])} };
 constexpr ZclAttrMap kMap4{kRows4, sizeof(kRows4) / sizeof(kRows4[0]), 0x0000};
 constexpr FzConverter kFzA4 = zcl_attr_fz("hvacFanCtrl", &kMap4);
-constexpr ZclWriteSpec kSpec0{"occupied_heating_setpoint", 0x0012, 0x29, 0x0000, nullptr, 0, 0, 100, -32768, 32767};
-constexpr TzConverter kTzA0 = zcl_write_tz("hvacThermostat", 0x0201, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"system_mode", 0x001C, 0x30, 0x0000, kLk_1, sizeof(kLk_1) / sizeof(kLk_1[0])};
 constexpr TzConverter kTzA1 = zcl_write_tz("hvacThermostat", 0x0201, &kSpec1);
 constexpr ZclWriteSpec kSpec2{"fan_mode", 0x0000, 0x30, 0x0000, kLk_4, sizeof(kLk_4) / sizeof(kLk_4[0])};
@@ -60,7 +58,7 @@ const FzConverter* const kFz[] = {
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
-    &kTzA0,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,   // z2m tz.thermostat_occupied_heating_setpoint (half degrees)
     &kTzA1,
     &kTzA2,
 };
