@@ -3680,6 +3680,35 @@ void w6_t6b_yokis() {
     check_t5_rows(rows, "w6_t6b yokis");
 }
 
+// W6-T6b Shelly: shellyLightLevel (0xFC21, code 0x1490) on SBHT-103C (from z2m's run) and SBDW-203C (+ thresholds):
+// light_level lookup, dark / bright threshold UINT24 writes as z2m, configure bind / reporting / read.
+void w6_t6b_shelly() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t6b_shelly_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t6b_shelly_models.inc"
+    };
+    check_t5_models(models, "w6_t6b shelly");
+    check_t5_rows(rows, "w6_t6b shelly");
+    RuntimeContext& ctx = test_ctx();
+    for (const char* m : {"SBHT-103C", "SBDW-203C"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t6b shelly: %s light level + thresholds", m);
+        if (!d) { check(false, what); continue; }
+        const auto r = dispatch_zcl(*d, 0xFC21, 1, {0x1C, 0x90, 0x14, 0x01, 0x0A, 0x01, 0x00, 0x22, 0xF4, 0x01, 0x00}, ctx);
+        check(exposes_all(d, {{"light_level", Access::State}, {"dark_threshold", Access::StateSet},
+                              {"bright_threshold", Access::StateSet}}, m) &&
+              t5_num(r, "dark_threshold", 500) &&
+              r_str(dispatch_zcl(*d, 0xFC21, 1, report(0x0000, 0x20, {0x02}), ctx), "light_level", "bright") &&
+              encode(*d, "dark_threshold", num(500), ctx).bytes ==
+                  std::vector<std::uint8_t>{0x14, 0x90, 0x14, 0x00, 0x02, 0x01, 0x00, 0x22, 0xF4, 0x01, 0x00} &&
+              !encode(*d, "bright_threshold", num(16777216), ctx).r.ok &&
+              binds(*d, 0xFC21) && reports_attr(*d, 0xFC21, 0x0000, 60, 900) && reads(*d, 0xFC21, 0x0000), what);
+    }
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -3737,6 +3766,7 @@ int main() {
     w6_t6b_heiman();
     w6_t6b_inovelli();
     w6_t6b_yokis();
+    w6_t6b_shelly();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

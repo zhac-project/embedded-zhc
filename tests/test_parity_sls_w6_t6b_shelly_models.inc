@@ -1,0 +1,1 @@
+    {"BLU H&T Display ZB|Shelly", "SBHT-103C", "battery:n:1,temperature:n:1,humidity:n:1,light_level:e:1,dark_threshold:n:3,bright_threshold:n:3", "B0001,B0402,B0405,D0001.0021,D0402.0000,D0405.0000,R0001.0021.3600.65000,R0402.0000.10.3600,R0405.0000.10.3600"},

@@ -20,6 +20,7 @@
 // z2m-source: shelly.ts #SBDW-103C #SBMO-103Z
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -70,21 +71,25 @@ constexpr FzConverter kFzBluDoorWindow{
     .user_config       = nullptr,
 };
 
-// 0xFC21 is manufacturer-specific and unnamed in the cluster table, so the
-// converter matches any cluster and the map's manufacturer code gates it.
 constexpr ::zhc::generic::ZclWriteLookup kLightLevels[] = {
     {"dark", 0}, {"twilight", 1}, {"bright", 2} };
-constexpr ::zhc::generic::ZclAttrRow kRowsLightLevel[] = {
-    {0x0000, "light_level", 1, kLightLevels, 3},
+// shellyLightLevel with its two thresholds (SBDW-103C, SBMO-103Z, SBDW-203C, SBHT-103C).
+constexpr ::zhc::generic::ZclAttrRow kRowsLightLevelFull[] = {
+    {0x0000, "light_level", 1, kLightLevels, sizeof(kLightLevels) / sizeof(kLightLevels[0])},
+    {0x0001, "dark_threshold"},
+    {0x0002, "bright_threshold"},
 };
-constexpr ::zhc::generic::ZclAttrMap kMapLightLevel{
-    kRowsLightLevel, sizeof(kRowsLightLevel)/sizeof(kRowsLightLevel[0]), kShellyManufacturerCode };
-constexpr FzConverter kFzLightLevel = ::zhc::generic::zcl_attr_fz(nullptr, &kMapLightLevel);
+// W6-T6b: z2m decodes the custom cluster's attributes with or without the code (herdsman resolves the custom
+// cluster by id), so the map is not gated; 0xFC21 is named now (cluster_names.hpp shellyLightLevel). Shared with
+// SBHT-103C and SBDW-203C.
+constexpr ::zhc::generic::ZclAttrMap kMapLightLevelFull{
+    kRowsLightLevelFull, sizeof(kRowsLightLevelFull)/sizeof(kRowsLightLevelFull[0]), 0x0000 };
+constexpr FzConverter kFzLightLevelFull = ::zhc::generic::zcl_attr_fz("shellyLightLevel", &kMapLightLevelFull);
 
 const FzConverter* const kFz_SBDW_203C[] = {
     &kFzBluDoorWindow,
     &::zhc::generic::kFzBattery,
-    &kFzLightLevel,
+    &kFzLightLevelFull,   // W6-T6b: + dark / bright thresholds (z2m shellyLightLevel)
 };
 const FzConverter* const kFz_SBDW_302C[] = {
     &kFzBluDoorWindow,
@@ -92,19 +97,12 @@ const FzConverter* const kFz_SBDW_302C[] = {
 };
 
 
-// shellyLightLevel with its two thresholds (SBDW-103C, SBMO-103Z).
-constexpr ::zhc::generic::ZclAttrRow kRowsLightLevelFull[] = {
-    {0x0000, "light_level", 1, kLightLevels, sizeof(kLightLevels) / sizeof(kLightLevels[0])},
-    {0x0001, "dark_threshold"},
-    {0x0002, "bright_threshold"},
-};
-constexpr ::zhc::generic::ZclAttrMap kMapLightLevelFull{
-    kRowsLightLevelFull, sizeof(kRowsLightLevelFull)/sizeof(kRowsLightLevelFull[0]), kShellyManufacturerCode };
-constexpr FzConverter kFzLightLevelFull = ::zhc::generic::zcl_attr_fz(nullptr, &kMapLightLevelFull);
+
 constexpr ::zhc::generic::ZclWriteSpec kDarkSpec{ "dark_threshold", 0x0001, 0x22, kShellyManufacturerCode, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kBrightSpec{ "bright_threshold", 0x0002, 0x22, kShellyManufacturerCode, nullptr, 0 };
-constexpr TzConverter kTzDark = ::zhc::generic::zcl_write_tz("shellyLightLevel", 0xFC21, &kDarkSpec);
-constexpr TzConverter kTzBright = ::zhc::generic::zcl_write_tz("shellyLightLevel", 0xFC21, &kBrightSpec);
+// UINT24: herdsman refuses above 16777215 (type_range_write_tz).
+constexpr TzConverter kTzDark = ::zhc::generic::type_range_write_tz("shellyLightLevel", 0xFC21, &kDarkSpec);
+constexpr TzConverter kTzBright = ::zhc::generic::type_range_write_tz("shellyLightLevel", 0xFC21, &kBrightSpec);
 constexpr ::zhc::generic::IasZoneAlarmCfg kMotion{
     "occupancy", "occupancy", ::zhc::generic::kIasAlarm1 | ::zhc::generic::kIasBatteryLow, false };
 constexpr FzConverter kFzMotion = ::zhc::generic::ias_zone_alarm_fz(&kMotion);
@@ -130,6 +128,8 @@ constexpr Expose kExp_SBDW_203C[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"light_level", ExposeType::Enum, Access::State, nullptr, "Coarse light level", kLightLevelOpts, 3},
+    {"dark_threshold", ExposeType::Numeric, Access::StateSet, "lx", "Lux threshold below which light level is dark", nullptr, 0, ExposeCategory::State, 0, 65535, 0},
+    {"bright_threshold", ExposeType::Numeric, Access::StateSet, "lx", "Lux threshold above which light level is bright", nullptr, 0, ExposeCategory::State, 0, 65535, 0},
 };
 constexpr Expose kExp_SBDW_302C[] = {
     {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
@@ -183,6 +183,15 @@ constexpr ReportingSpec kReports_SBDW_203C[] = {
     {1, 0xFC21, 0x0000, 0x20, 60, 900, 0, kShellyManufacturerCode},
 };
 
+// z2m configure: battery read, the IAS zone type read, the light level (code 0x1490).
+constexpr std::uint8_t kReadBat_SBDW_203C[] = { 0x21, 0x00 };
+constexpr std::uint8_t kReadZone_SBDW_203C[] = { 0x02, 0x00 };
+constexpr std::uint8_t kReadLevel_SBDW_203C[] = { 0x00, 0x00 };
+constexpr ConfigStep kSteps_SBDW_203C[] = {
+    {ConfigStepOp::Read, 1, 0x0500, 0x00, 0, kReadZone_SBDW_203C, sizeof(kReadZone_SBDW_203C), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBat_SBDW_203C, sizeof(kReadBat_SBDW_203C), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFC21, 0x00, 0, kReadLevel_SBDW_203C, sizeof(kReadLevel_SBDW_203C), 0, 0x1490},
+};
 constexpr const char* kModels_SBDW_203C[] = { "BLU DoorWindow Mini ZB" };
 constexpr const char* kModels_SBDW_302C[] = { "BLU DoorWindow Outdoor ZB" };
 constexpr const char* kManus_Shelly[] = { "Shelly" };
@@ -197,10 +206,11 @@ extern const PreparedDefinition kDef_SBDW_203C{
     .meta=nullptr, .exposes=kExp_SBDW_203C, .exposes_count=sizeof(kExp_SBDW_203C)/sizeof(kExp_SBDW_203C[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SBDW_203C, .from_zigbee_count=sizeof(kFz_SBDW_203C)/sizeof(kFz_SBDW_203C[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz_SBDW_103C, .to_zigbee_count=sizeof(kTz_SBDW_103C)/sizeof(kTz_SBDW_103C[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SBDW_203C, .bindings_count=sizeof(kBindings_SBDW_203C)/sizeof(kBindings_SBDW_203C[0]),
     .reports=kReports_SBDW_203C, .reports_count=sizeof(kReports_SBDW_203C)/sizeof(kReports_SBDW_203C[0]),
+    .config_steps=kSteps_SBDW_203C, .config_steps_count=sizeof(kSteps_SBDW_203C)/sizeof(kSteps_SBDW_203C[0]),
 };
 
 extern const PreparedDefinition kDef_SBDW_302C{
@@ -245,5 +255,10 @@ extern const PreparedDefinition kDef_SBMO_103Z{
     .reports=kReports_BLU_LightLevel, .reports_count=sizeof(kReports_BLU_LightLevel)/sizeof(kReports_BLU_LightLevel[0]),
     .fingerprints=kFp_SBMO_103Z, .fingerprints_count=sizeof(kFp_SBMO_103Z)/sizeof(kFp_SBMO_103Z[0]),
 };
+
+// W6-T6b: the shellyLightLevel converters for SBHT-103C (She_SBHT_103C.cpp).
+extern const FzConverter kFzShellyLightLevel{kFzLightLevelFull};
+extern const TzConverter kTzShellyDarkThreshold{kTzDark};
+extern const TzConverter kTzShellyBrightThreshold{kTzBright};
 
 }  // namespace zhc::devices::shelly

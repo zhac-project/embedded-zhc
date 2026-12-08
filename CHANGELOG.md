@@ -9,6 +9,9 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Shelly BLU H&T Display (SBHT-103C) and BLU Door/Window Mini (SBDW-203C) light level as z2m** (W6-T6b):
+  `light_level` (dark / twilight / bright) with z2m's reporting, and the writable `dark_threshold` /
+  `bright_threshold` (lx). SBHT-103C no longer exposes `voltage`. Shelly Wi-Fi settings stay out (owner decision).
 - **Yokis settings as z2m** (W6-T6b). MTR500E / MTR1300E / MTR2000E / MTV300E / MVR500E receivers and the TLC1 / TLM1 /
   TLM2 / TLM4 / GALET4 thermostats expose and decode z2m's manuSpecificYokis* settings (power_failure_mode with z2m's
   words last_state / off / on / blink, timers, pre-on / pre-off delays, blink and announce options, input / contact

@@ -208,6 +208,9 @@ inline const char* cluster_name(std::uint16_t cluster_id,
             case 0xFC32:
                 if (manufacturer_code == 0x122F) return "manuSpecificInovelliMMWave";
                 break;
+            case 0xFC21:  // Shelly light level (code 0x1490, z2m shelly.ts shellyLightLevel)
+                if (manufacturer_code == 0x1490) return "shellyLightLevel";
+                break;
             case 0xFC40: return "manuSpecificLegrandDevices2";
             case 0xFC42: return "manuSpecificSiglisZigfred";
             case 0xFC7B: return "perenioSpecific";
@@ -282,6 +285,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF01, "3rMotionV2SpecialCluster"},          // Third Reality 3RMS26Z (code 0x1407)
     {0xFF65, "SlackyDiyCustomCluster"},            // Slacky-DIY router tx power (code 0x6565)
     {0xFF66, "liXeePrivate"},
+    {0xFC21, "shellyLightLevel"},                  // Shelly BLU H&T / door-window light level
     {0xFC31, "manuSpecificInovelli"},              // Inovelli (code 0x122F)
     {0xFC32, "manuSpecificInovelliMMWave"},
 };
