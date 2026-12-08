@@ -12,10 +12,10 @@
 //   wire endpoint -> water_leak_<endpoint>. floor_washing_mode = genOnOff onOff (written as an attribute) on the
 //   controller; valve groups = m.onOff (no power-on behaviour) on endpoints 2 / 3; water_leak = IAS alarm_1;
 //   seMetering currentSummDelivered / multiplier / divisor per meter endpoint. The binary settings publish Bool.
-//   Configure: bind + report onOff {0, 1 h, 0} on the valve endpoints; bind seMetering and report the three meter
-//   attributes {5, 1 h, 1} on each meter endpoint.
-// Deviation: z2m's floor_washing_mode converter has no endpoint name, so a valve group's onOff report also sets it;
-//   here it is decoded from the controller endpoint only.
+//   Configure: bind seMetering and report the three meter attributes {5, 1 h, 1} on each meter endpoint.
+//   floor_washing_mode is decoded from every endpoint's onOff report, as z2m's m.binary (no endpoint name) does: a
+//   valve group's report sets it too. m.onOff's configure is device-wide: bind + report onOff {0, MAX, 1} on every
+//   endpoint with genOnOff (controller included).
 // Deferred: OTA.
 // z2m-source: teploluxe.ts #Neptun.Smart
 #include <cstring>
@@ -86,7 +86,7 @@ constexpr FzConverter kFzLine = g::zcl_attr_fz("sprutLeakLine", &kLineMap);
 constexpr FzConverter kFzLeak = g::zcl_attr_fz("ensystecLeakProtect", &kLeakMap);
 constexpr FzConverter kFzValve1 = at_endpoint(g::zcl_attr_fz("genOnOff", &kStateMap), 2);
 constexpr FzConverter kFzValve2 = at_endpoint(g::zcl_attr_fz("genOnOff", &kStateMap), 3);
-constexpr FzConverter kFzWash = at_endpoint(g::zcl_attr_fz("genOnOff", &kWashMap), 1);
+constexpr FzConverter kFzWash = g::zcl_attr_fz("genOnOff", &kWashMap);
 constexpr FzConverter kFzMeter = g::zcl_attr_fz("seMetering", &kMeterMap);
 constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kLeakIas);
 const FzConverter* const kFz[] = {
@@ -197,12 +197,12 @@ constexpr Expose kExp[] = {
 constexpr EndpointLabel kEp[] = {
     {"valve_group_1", 2}, {"valve_group_2", 3}, {"both_zones", 4}, {"zone_1", 5}, {"zone_2", 6}, {"wire_1", 7},
     {"wire_2", 8}, {"wire_3", 9}, {"wire_4", 10}, {"meter_1", 11}, {"meter_2", 12}, {"meter_3", 13}, {"meter_4", 14} };
-constexpr BindingSpec kBind[] = {
-    {2, 0x0006}, {3, 0x0006}, {11, 0x0702}, {12, 0x0702}, {13, 0x0702}, {14, 0x0702} };
+constexpr const char* kSkip[] = { "floor_washing_mode" };   // z2m publishes it without an endpoint name
+constexpr BindingSpec kBind[] = { {0, 0x0006}, {11, 0x0702}, {12, 0x0702}, {13, 0x0702}, {14, 0x0702} };
 #define METER_REP(ep) {ep, 0x0702, 0x0000, 0x25, 5, 3600, 1, 0}, {ep, 0x0702, 0x0301, 0x22, 5, 3600, 1, 0}, \
     {ep, 0x0702, 0x0302, 0x22, 5, 3600, 1, 0}
 constexpr ReportingSpec kRep[] = {
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0}, {3, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
+    {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     METER_REP(11), METER_REP(12), METER_REP(13), METER_REP(14) };
 #undef METER_REP
 constexpr const char* kModels[] = { "Neptun.Smart" };
@@ -221,6 +221,7 @@ extern const PreparedDefinition kDef_Neptun_Smart{
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
     .endpoint_map=kEp, .endpoint_map_count=sizeof(kEp)/sizeof(kEp[0]),
+    .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
     .default_endpoint=1,
 };
 

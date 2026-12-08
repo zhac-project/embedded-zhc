@@ -11,6 +11,16 @@
 
 #include "zhc/runtime/definition.hpp"
 
+// The Lumi settings read-back converters listen on genBasic and manuSpecificLumi
+// alike and check the cluster per writer (lumi/_shared.cpp): the only converters
+// here allowed a null ("any") cluster. They still get every frame of the
+// definition: dispatch gives a null-cluster converter labelled and unlabelled
+// frames (dispatch.cpp cluster_match).
+namespace zhc::lumi {
+extern const FzConverter kFzLumiOperationMode;
+extern const FzConverter kFzLumiSettings;
+}  // namespace zhc::lumi
+
 namespace zhc::devices::lumi {
 extern const PreparedDefinition kDefRTCGQ12LM;
 extern const PreparedDefinition kDefRTCGQ13LM;
@@ -188,7 +198,9 @@ int main() {
         assert(r.def->from_zigbee != nullptr);
         for (std::uint8_t i = 0; i < r.def->from_zigbee_count; ++i) {
             assert(r.def->from_zigbee[i] != nullptr);
-            assert(r.def->from_zigbee[i]->cluster != nullptr);
+            const FzConverter* c = r.def->from_zigbee[i];
+            assert(c->cluster != nullptr || c == &zhc::lumi::kFzLumiOperationMode ||
+                   c == &zhc::lumi::kFzLumiSettings);
         }
     }
     return 0;

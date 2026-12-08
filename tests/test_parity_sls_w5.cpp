@@ -1698,6 +1698,14 @@ const Row kRowsT2C[] = {
 void w5_t2_batch_c() {
     std::printf("W5-T2 batch C\n");
     check_rows(kRowsT2C);
+    // Id moves (fix round 1, I1): before W5-T2 the hub's substring pass gave these ids the shorter model's
+    // definition; they now resolve exactly, as in z2m.
+    check(std::strcmp(model_of("SNZB-03PR2", "SONOFF"), "SNZB-03P") != 0 &&
+          std::strcmp(model_of("MINI-ZB1GSP", "SONOFF"), "MINI-ZB1GS") != 0 &&
+          std::strcmp(model_of("SNZB-06P24", "SONOFF"), "SNZB-06P") != 0 &&
+          std::strcmp(model_of("SNZB-03P", "SONOFF"), "SNZB-03P") == 0 &&
+          std::strcmp(model_of("MINI-ZB1GS", "SONOFF"), "MINI-ZB1GS") == 0 &&
+          std::strcmp(model_of("SNZB-06P", "SONOFF"), "SNZB-06P") == 0, "SONOFF ids moved off the substring pass");
     // TRV-ZBL: the TRV-ZBT converters + screen_orientation.
     const PreparedDefinition& zbl = def_for("TRV-ZBL", "SONOFF");
     check(r_str(dispatch(zbl, 0xFC11, 1, Report().u8(0x0021, 0x20, 2).span()), "screen_orientation", "flipped") &&
@@ -1830,7 +1838,7 @@ void w5_t2_batch_d() {
     const PreparedDefinition& nep = def_for("Neptun.Smart", "Sprut.device");
     check(r_bool(dispatch(nep, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "state_valve_group_1", true) &&
           r_bool(dispatch(nep, 0x0006, 1, Report().u8(0x0000, 0x10, 1).span()), "floor_washing_mode", true) &&
-          !r_has(dispatch(nep, 0x0006, 2, Report().u8(0x0000, 0x10, 1).span()), "floor_washing_mode"),
+          r_bool(dispatch(nep, 0x0006, 2, Report().u8(0x0000, 0x10, 0).span()), "floor_washing_mode", false),
           "Neptun.Smart valve groups / floor washing");
     check(r_str(dispatch(nep, 0x0416, 8, Report().u8(0x6600, 0x20, 1).span()), "type_wire_2",
                 "Button (falling edge trigger)") &&
@@ -1851,8 +1859,9 @@ void w5_t2_batch_d() {
           "Neptun.Smart wire type write");
     check(is_write(encode(nep, "floor_washing_mode", flag(true)), 0x0006, 0x0000, 0x10, 1) &&
           is_write(encode(nep, "alarm_duration", num(30)), 0x0415, 0x6609, 0x21, 30, 0x6666), "Neptun.Smart writes");
-    check(configure_is(nep, {{2, 0x0006}, {3, 0x0006}, {11, 0x0702}, {12, 0x0702}, {13, 0x0702}, {14, 0x0702}},
-                       {{2, 0x0006, 0x0000, 0x10, 0, 3600, 0}, {3, 0x0006, 0x0000, 0x10, 0, 3600, 0},
+    // z2m m.onOff (twice): bind + report onOff {0, MAX, 1} on every endpoint with genOnOff (endpoint-0 rows).
+    check(configure_is(nep, {{0, 0x0006}, {11, 0x0702}, {12, 0x0702}, {13, 0x0702}, {14, 0x0702}},
+                       {{0, 0x0006, 0x0000, 0x10, 0, 65000, 1},
                         {11, 0x0702, 0x0000, 0x25, 5, 3600, 1}, {11, 0x0702, 0x0301, 0x22, 5, 3600, 1},
                         {11, 0x0702, 0x0302, 0x22, 5, 3600, 1}, {12, 0x0702, 0x0000, 0x25, 5, 3600, 1},
                         {12, 0x0702, 0x0301, 0x22, 5, 3600, 1}, {12, 0x0702, 0x0302, 0x22, 5, 3600, 1},

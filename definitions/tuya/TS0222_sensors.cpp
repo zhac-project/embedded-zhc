@@ -50,12 +50,12 @@ constexpr BindingSpec kBindSolar[] = { {0, 0x0400}, {0, 0x0001} };
 constexpr ReportingSpec kRepSolar[] = {
     {0, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0}, {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
 
-constexpr FingerprintPair kFpTh[] = {
-    {"TS0222", "_TZ3000_kky16aay"}, {"TS0222", "_TZE204_myd45weu"}, {"TS0222", "_TZ3000_ceplrhnu"} };
-constexpr FingerprintPair kFpLight[] = {
-    {"TS0222", "_TZ3000_8uxxzz4b"}, {"TS0222", "_TZ3000_9kbbfeho"}, {"TS0222", "_TZ3000_l6rsaipj"} };
-constexpr FingerprintPair kFpThe[] = { {"TS0222", "_TZ3000_t9qqxn70"} };
-constexpr FingerprintPair kFpSolar[] = { {"TS0222", "_TZ3000_j6adk9id"} };
+// z2m tuya.fingerprint("TS0222", [...]): model TS0222 + an exact manufacturer list (the hub's Tuya pass).
+constexpr const char* kModelTs0222[] = { "TS0222" };
+constexpr const char* kManuTh[] = { "_TZ3000_kky16aay", "_TZE204_myd45weu", "_TZ3000_ceplrhnu" };
+constexpr const char* kManuLight[] = { "_TZ3000_8uxxzz4b", "_TZ3000_9kbbfeho", "_TZ3000_l6rsaipj" };
+constexpr const char* kManuThe[] = { "_TZ3000_t9qqxn70" };
+constexpr const char* kManuSolar[] = { "_TZ3000_j6adk9id" };
 constexpr WhiteLabel kWlTh[] = { {"Tuya", "QT-07S"} };
 constexpr WhiteLabel kWlLight[] = { {"Moes", "ZSS-QT-LS-C"} };
 }  // namespace
@@ -63,20 +63,19 @@ constexpr WhiteLabel kWlLight[] = { {"Moes", "ZSS-QT-LS-C"} };
 #define CNT(a) sizeof(a) / sizeof(a[0])
 #define TS0222_DEF(var, mdl, fp, exp, fz, wl, wln, bind, rep)                                               \
     extern const PreparedDefinition var{                                                                    \
-        .zigbee_models = nullptr, .zigbee_models_count = 0, .manufacturer_name_prefix = nullptr,            \
-        .manufacturer_names = nullptr, .manufacturer_names_count = 0, .model = mdl, .vendor = "Tuya",       \
+        .zigbee_models = kModelTs0222, .zigbee_models_count = 1, .manufacturer_name_prefix = nullptr,        \
+        .manufacturer_names = fp, .manufacturer_names_count = CNT(fp), .model = mdl, .vendor = "Tuya",      \
         .meta = nullptr, .exposes = exp, .exposes_count = CNT(exp), .white_labels = wl,                     \
         .white_labels_count = wln, .from_zigbee = fz, .from_zigbee_count = CNT(fz), .to_zigbee = nullptr,  \
         .to_zigbee_count = 0, .configure = nullptr, .on_event = nullptr, .bindings = bind,                  \
         .bindings_count = CNT(bind), .reports = rep, .reports_count = CNT(rep),                             \
         .config_steps = ::zhc::tuya::kConfigStepsTuyaMagicPacket,                                           \
-        .config_steps_count = ::zhc::tuya::kConfigStepsTuyaMagicPacketCount,                                \
-        .fingerprints = fp, .fingerprints_count = CNT(fp), };
-TS0222_DEF(kDefTS0222_temperature_humidity, "TS0222_temperature_humidity", kFpTh, kExpTh, kFzTh, kWlTh, 1,
+        .config_steps_count = ::zhc::tuya::kConfigStepsTuyaMagicPacketCount, };
+TS0222_DEF(kDefTS0222_temperature_humidity, "TS0222_temperature_humidity", kManuTh, kExpTh, kFzTh, kWlTh, 1,
            kBindLux, kRepLux)
-TS0222_DEF(kDefTS0222_light, "TS0222_light", kFpLight, kExpLight, kFzLight, kWlLight, 1, kBindLux, kRepLux)
-TS0222_DEF(kDefTHE01860A, "THE01860A", kFpThe, kExpTh, kFzThe, nullptr, 0, kBindLux, kRepLux)
-TS0222_DEF(kDefTS0222_solar_light, "TS0222_solar_light", kFpSolar, kExpSolar, kFzLight, nullptr, 0, kBindSolar,
+TS0222_DEF(kDefTS0222_light, "TS0222_light", kManuLight, kExpLight, kFzLight, kWlLight, 1, kBindLux, kRepLux)
+TS0222_DEF(kDefTHE01860A, "THE01860A", kManuThe, kExpTh, kFzThe, nullptr, 0, kBindLux, kRepLux)
+TS0222_DEF(kDefTS0222_solar_light, "TS0222_solar_light", kManuSolar, kExpSolar, kFzLight, nullptr, 0, kBindSolar,
            kRepSolar)
 #undef TS0222_DEF
 #undef CNT

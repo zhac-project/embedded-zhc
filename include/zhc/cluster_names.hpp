@@ -226,10 +226,6 @@ struct VendorCluster {
     const char*   name;
 };
 inline constexpr VendorCluster kVendorClusters[] = {
-    // Sprut.device Neptun.Smart (z2m teploluxe.ts deviceAddCustomCluster, manufacturerCode 0x6666).
-    {0x0415, "sprutLeakController"},
-    {0x0416, "sprutLeakLine"},
-    {0x6600, "sprutDevice"},
     // Labelled above with the vendor's manufacturer code only.
     {0x0000, "vsmartSwitchControl"},
     {0xFC01, "manuSpecificNikoState"},
@@ -253,6 +249,9 @@ inline constexpr VendorCluster kVendorClusters[] = {
     // Never labelled.
     {0x0017, "manuSpecificOrvibo"},
     {0x0080, "aqaraFp400Sensitivity"},             // Aqara FP400 (no manufacturer code)
+    {0x0415, "sprutLeakController"},               // Sprut.device Neptun.Smart (z2m teploluxe.ts custom
+    {0x0416, "sprutLeakLine"},                     //   clusters, code 0x6666; herdsman's msOzone /
+    {0x6600, "sprutDevice"},                       //   msSulfurDioxide ids, unlabelled here)
     {0x001B, "haApplianceControl"},                // Futurehome Charge (code 0x133D attributes)
     // z2m's manuSpecificTuya2 is 0xE002 (tuya.ts tuyaBase custom cluster); ZHAC's label for
     // that name is 0xE001 (z2m's Tuya3) for historical reasons. The Linptech TS0225 converter
