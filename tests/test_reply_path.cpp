@@ -57,6 +57,12 @@ bool clock(TimeAttrs& t) {
     t.local_time = kLocal;
     return true;
 }
+// The host clock before SNTP: what the hub's bridge fills (2000-01-01, its zone applied), and false.
+bool clock_unset(TimeAttrs& t) {
+    t = TimeAttrs{};
+    t.local_time = 7200;
+    return false;
+}
 std::map<std::string, std::string> g_kept;
 bool kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
     auto it = g_kept.find(key);
@@ -136,6 +142,27 @@ void test_salus() {
         check(run_configure(*d, ctx()) && g_sent.size() == 1 &&
               sent_is(g_sent[0], 9, 0xFC00, 0x81, kS2C, 0x1078, salus_payload()),
               "SQ610 configure (after the interview) sends syncResponse");
+        // Before SNTP (review C9 M1): no 2000-01-01 clock, from the decoder, on announce or after configure;
+        // the thermostat asks again and gets the time once the hub has it.
+        g_sent.clear();
+        {
+            InboundApsFrame raw{};
+            const Bytes req{0x1D, 0x78, 0x10, 0x33, 0x10, 0x20, 0x00};
+            raw.cluster_id = 0xFC00; raw.src_endpoint = 9; raw.dst_endpoint = 1;
+            raw.data = std::span<const std::uint8_t>(req.data(), req.size());
+            DecodedMessage msg{};
+            decode_frame(raw, {}, msg);
+            RuntimeContext& c = ctx();
+            c.wall_clock = clock_unset;
+            dispatch_from_zigbee(msg, {}, *d, raw, c);
+            RuntimeContext& c2 = ctx();
+            c2.wall_clock = clock_unset;
+            if (d->on_event) d->on_event(1, EventId::Announce, c2);
+            RuntimeContext& c3 = ctx();
+            c3.wall_clock = clock_unset;
+            check(run_configure(*d, c3) && g_sent.empty(),
+                  "SQ610 sends no time while the hub clock is unset (configure still completes)");
+        }
         // A status record still decodes, and sends nothing.
         g_sent.clear();
         Bytes rec{0x1D, 0x78, 0x10, 0x32, 0x31, 0x71};
@@ -204,6 +231,19 @@ void test_swv_gentime() {
         kStepFlagProfileWide | kStepFlagServerToClient | kStepFlagDisableDefaultResponse | kStepFlagReplyTsn;
     check(g_sent.size() == 1 && sent_is(g_sent[0], 1, 0x000A, 0x01, kFlags, 0, b) && g_sent[0].tsn == 0x42,
           "SWV-ZF2 genTime read answered as z2m (six attributes, the read's TSN)");
+    g_sent.clear();
+    {
+        const Bytes rd{0x00, 0x43, 0x00, 0x00, 0x00};
+        InboundApsFrame raw{};
+        raw.cluster_id = 0x000A; raw.src_endpoint = 1; raw.dst_endpoint = 1;
+        raw.data = std::span<const std::uint8_t>(rd.data(), rd.size());
+        DecodedMessage msg{};
+        decode_frame(raw, {}, msg);
+        RuntimeContext& c = ctx();
+        c.wall_clock = clock_unset;
+        dispatch_from_zigbee(msg, {}, kDef_SWV_ZF2, raw, c);
+    }
+    check(g_sent.empty(), "SWV-ZF2 sends no time while the hub clock is unset (review C9 I1)");
     check(answers_read(kDef_SWV_ZF2, 0x000A) && !answers_read(kDef_SWV_ZF2, 0x0006) &&
           !answers_read(zhc::devices::sonoff::kDef_SNZB_09P, 0x000A), "answers_read names SWV-ZF2's genTime only");
 }

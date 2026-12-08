@@ -1520,9 +1520,9 @@ constexpr TzConverter kTzPlan[] = {
 // response off).
 bool fz_gen_time(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
-    if (!ctx.configure_cmd || !ctx.wall_clock) return false;
+    // Before SNTP the hub sends its generic answer (all UNSUPPORTED) and the valve asks again (review C9 I1).
     TimeAttrs t{};
-    ctx.wall_clock(t);
+    if (!ctx.configure_cmd || !host_clock(ctx, t)) return false;
     const struct { std::uint8_t attr, type; std::uint32_t v; } rec[] = {
         {0x00, 0xE2, t.time}, {0x02, 0x2B, static_cast<std::uint32_t>(t.time_zone)}, {0x07, 0x23, t.local_time},
         {0x03, 0x23, t.dst_start}, {0x04, 0x23, t.dst_end}, {0x05, 0x2B, static_cast<std::uint32_t>(t.dst_shift)} };

@@ -14,7 +14,7 @@
 //   it600Sync(0x20, 9): the thermostat leaves the network unless its syncRequest (0x10) is answered with a
 //   syncResponse (0x81, a command response: server to client, Computime's code, default response off) carrying
 //   the local time; sent from the decoder (to the asking endpoint), on Device Announce and after the interview
-//   (the configure the hub runs then) to endpoint 9.
+//   (the configure the hub runs then) to endpoint 9; only once the hub clock is set (no 2000-01-01 clock).
 // Deferred, with the reason:
 //   - system_mode writes: heat / cool are two writes (B20 2 permanent hold, then B48 3 / 4) — multi-frame
 //     writes are deferred, so system_mode is read-only here.
@@ -77,11 +77,12 @@ constexpr FzConverter kFzStatus{
     .fn = { .zcl_fn = fz_it600_status }, .user_config = nullptr };
 
 // it600Sync: payload [device number 0x20, 0, local seconds since 2000 LE (4), 0x02 (24 h, no DST), 13 (UTC zone:
-// the time is local already), 0, 0xFF x 4, 0x31, 0]. z2m always answers; a hub whose clock is not set sends the
-// time it has rather than let the thermostat leave.
+// the time is local already), 0, 0xFF x 4, 0x31, 0]. z2m always answers (its host always has a clock).
+// Until SNTP sets the hub clock nothing is sent (review C9 M1): a 2000-01-01 clock would be worse than none; the
+// thermostat repeats its syncRequest, and the next one (or the next announce) gets the time.
 bool send_sync(RuntimeContext& ctx, std::uint8_t ep) {
     TimeAttrs t{};
-    if (ctx.wall_clock) ctx.wall_clock(t);
+    if (!ctx.wall_clock || !ctx.wall_clock(t)) return false;
     std::uint8_t p[15] = { 0x20, 0x00, 0, 0, 0, 0, 0x02, 13, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x31, 0x00 };
     for (int i = 0; i < 4; ++i) p[2 + i] = static_cast<std::uint8_t>(t.local_time >> (8 * i));
     return ctx.configure_cmd &&
@@ -100,7 +101,11 @@ constexpr FzConverter kFzSyncRequest{
 void on_event(std::uint16_t, EventId event, RuntimeContext& ctx) {
     if (event == EventId::Announce) send_sync(ctx, 9);
 }
-bool cfg_sync(std::uint16_t, std::uint8_t ep, RuntimeContext& ctx) { return send_sync(ctx, ep); }
+// A clock not yet set skips the step (the configure still completes); a send that fails fails it.
+bool cfg_sync(std::uint16_t, std::uint8_t ep, RuntimeContext& ctx) {
+    TimeAttrs t{};
+    return !(ctx.wall_clock && ctx.wall_clock(t)) || send_sync(ctx, ep);
+}
 constexpr ConfigCallbackFn kCallbacks[] = { cfg_sync };
 constexpr ConfigStep kSteps[] = { {ConfigStepOp::Callback, 9, 0, 0, 0, nullptr, 0, 0, 0} };
 

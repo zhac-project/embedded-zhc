@@ -1,36 +1,12 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Three shared bundles for Ecosmart ports — one per `m.light(...)` feature
+// Two shared bundles for Ecosmart ports — one per `m.light(...)` feature
 // combination seen in z2m's `ecosmart.ts`. Modelled on
 // definitions/aurora_lighting/_shared.cpp / definitions/gledopto/_shared.cpp.
 #include "definitions/ecosmart/_shared.hpp"
 
 namespace zhc::devices::ecosmart {
-
-// ── Plain dimmable (m.light()) ──────────────────────────────────────
-const ::zhc::FzConverter* const kFzEcosmartLight[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-};
-static_assert(kFzEcosmartLightCount == std::size(kFzEcosmartLight));
-
-const ::zhc::TzConverter* const kTzEcosmartLight[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-};
-static_assert(kTzEcosmartLightCount == std::size(kTzEcosmartLight));
-
-const ::zhc::Expose kExposesEcosmartLight[] = {
-    { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-};
-static_assert(kExposesEcosmartLightCount == std::size(kExposesEcosmartLight));
-
-const ::zhc::BindingSpec kBindingsEcosmartLight[] = {
-    { 1, 0x0006 }, { 1, 0x0008 },
-};
-static_assert(kBindingsEcosmartLightCount == std::size(kBindingsEcosmartLight));
 
 // ── CCT (m.light({colorTemp: ...})) ─────────────────────────────────
 const ::zhc::FzConverter* const kFzEcosmartCTLight[] = {

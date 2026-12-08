@@ -29,6 +29,7 @@
 //     re-sharing the reporting entries when zones change): the hub has no periodic read beyond meter_poll;
 //   - identify (round-level class), OTA, m.skipDefaultResponse (a hub-side reply policy).
 // z2m-source: lumi.ts #FP400 (lib/lumi.ts fp400*)
+#include <atomic>
 #include <cctype>
 #include <cstdint>
 #include <cstdio>
@@ -131,7 +132,11 @@ constexpr FzConverter kFzMasks = room(kFzMasksRaw);
 // The zone the last native_zone sent as updateZone, for the appendZone z2m sends when the sensor refuses it.
 // ponytail: one slot hub-wide (a zone is 50 bytes, past the 32-byte scratch); a second sensor's zone change
 // before the first one's reply takes it, and the first then gets no append. Per-device slots if that matters.
-struct PendingZone { std::uint16_t device = 0xFFFF; std::uint8_t zone[50]{}; };
+// The encoder (the sender's task) writes it, the reply's decoder (the radio task) takes it: `busy` guards it for
+// one 50-byte copy (review C9 M3). Neither side waits (a spin could starve a lower-priority holder on one core):
+// when the other side holds it, the decoder drops the stale append (a newer zone is being sent) and the encoder
+// sends its update without one.
+struct PendingZone { std::atomic_flag busy; std::uint16_t device = 0xFFFF; std::uint8_t zone[50]{}; };
 constinit PendingZone g_pending_zone{};
 
 // appendZone / updateZone / removeZone responses (0x05 / 0x07 / 0x09, status enum8).
@@ -139,12 +144,18 @@ bool fz_zone_reply(const DecodedMessage& msg, const FzConverter&, const Prepared
                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
     if (msg.raw_body.empty() || (msg.command_id != 0x05 && msg.command_id != 0x07 && msg.command_id != 0x09)) return false;
     const bool ok = msg.raw_body[0] == 0x00;
-    if (msg.command_id == 0x07 && g_pending_zone.device == ctx.device_index) {
-        g_pending_zone.device = 0xFFFF;
+    if (msg.command_id == 0x07 && !g_pending_zone.busy.test_and_set(std::memory_order_acquire)) {
+        std::uint8_t zone[sizeof(g_pending_zone.zone)];
+        const bool mine = g_pending_zone.device == ctx.device_index;
+        if (mine) {
+            std::memcpy(zone, g_pending_zone.zone, sizeof(zone));
+            g_pending_zone.device = 0xFFFF;
+        }
+        g_pending_zone.busy.clear(std::memory_order_release);
         // status = updateZone(...); if (status !== 0) status = appendZone(...)
-        if (!ok && ctx.configure_cmd)
-            ctx.configure_cmd(ctx.device_index, 1, 0xFC0A, 0x04, g_pending_zone.zone, sizeof(g_pending_zone.zone),
-                              kStepFlagDisableDefaultResponse, kLumiCode, 0);
+        if (mine && !ok && ctx.configure_cmd)
+            ctx.configure_cmd(ctx.device_index, 1, 0xFC0A, 0x04, zone, sizeof(zone), kStepFlagDisableDefaultResponse,
+                              kLumiCode, 0);
     }
     if (ok && ctx.configure_read) {
         static constexpr std::uint8_t kZoneList[] = { 0x10, 0x00 };
@@ -392,8 +403,11 @@ bool tz_native_zone(std::string_view, const Value& in, const TzConverter&, const
     f[p++] = 0x10;
     f[p++] = enabled ? 1 : 0;
     static_assert(sizeof(g_pending_zone.zone) == 50);
-    std::memcpy(g_pending_zone.zone, f.data() + 5, sizeof(g_pending_zone.zone));
-    g_pending_zone.device = ctx.device_index;
+    if (!g_pending_zone.busy.test_and_set(std::memory_order_acquire)) {
+        std::memcpy(g_pending_zone.zone, f.data() + 5, sizeof(g_pending_zone.zone));
+        g_pending_zone.device = ctx.device_index;
+        g_pending_zone.busy.clear(std::memory_order_release);
+    }
     n = p;
     return true;
 }
