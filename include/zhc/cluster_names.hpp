@@ -77,6 +77,7 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
         case 0x040C: return "msCarbonMonoxide";
         case 0x040D: return "msCO2";
         case 0x042A: return "pm25Measurement";
+        case 0x042B: return "msFormaldehyde";
 
         // Security & safety
         case 0x0500: return "ssIasZone";
@@ -253,6 +254,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0x0415, "sprutLeakController"},               // Sprut.device Neptun.Smart (z2m teploluxe.ts custom
     {0x0416, "sprutLeakLine"},                     //   clusters, code 0x6666; herdsman's msOzone /
     {0x6600, "sprutDevice"},                       //   msSulfurDioxide ids, unlabelled here)
+    {0x0415, "msOzone"},                           // herdsman msOzone (EFEKTA Air Quality Station 2o)
     {0x001B, "haApplianceControl"},                // Futurehome Charge (code 0x133D attributes)
     {0xE003, "repenicPrivateE003"},
     {0xFC00, "manuSpecificNikoConfig"},

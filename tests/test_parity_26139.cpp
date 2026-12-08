@@ -1560,9 +1560,9 @@ void w4_efekta() {
               is_write(encode(ms, "high_humidity", num(80)), 0x0405, 0x0221, 0x21, 80) &&
               is_write(encode(ms, "forced_recalibration", flag(true)), 0x040D, 0x0202, 0x10, 1) &&
               is_write(encode(ms, "high_illuminance", num(500)), 0x0400, 0x0221, 0x21, 500) &&
-              !encode(ms, "lux_factor", num(2)).ok && find_expose(ms, "lux_factor") &&
-              find_expose(ms, "lux_factor")->access == Access::State,
-          "EFEKTA_MS_V1_A: writes; lux_factor read-only (float32 write deferred)");
+              is_write(encode(ms, "lux_factor", num(2)), 0x0400, 0x0310, 0x39, 0x40000000u) && find_expose(ms, "lux_factor") &&
+              find_expose(ms, "lux_factor")->access == Access::StateSet,
+          "EFEKTA_MS_V1_A: writes; lux_factor float32 write (W6-T5: 2.0f)");
     check(w4_exposes(ms, {"co2", "temperature", "humidity", "illuminance", "pressure", "dew_point", "air_enthalpy",
                           "absolute_humidity", "vpd", "lifetime", "reporting_interval", "comparison_previous_data",
                           "temperature_offset", "humidity_offset", "forced_recalibration",

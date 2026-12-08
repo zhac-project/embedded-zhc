@@ -2,19 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-// Settings shared by the EFEKTA battery sensors new in z2m v26.139.0 (TH_Max, T2_v3, TH_Combo,
-// TH_DUO_Max and their LR twins), all m.numeric / m.binary / m.enumLookup on standard clusters
-// without a manufacturer code:
-//   genPowerCfg 0x0201 reading_interval (u16 s), 0x0216 smart_sleep, 0x0275 config_report_enable,
-//               0x0205 comparison_previous_data (booleans), 0x0236 tx_radio_power (int8 dBm);
-//   genTime standardTime (0x0006; 0x0007 is localTime) -> uptime / lifetime;
-//   msTemperatureMeasurement 0x0220 enable_temperature, 0x0225 invert_logic_temperature (booleans),
-//               0x0221 / 0x0222 high_ / low_temperature (int16 °C), 0x0520 resolution (u8 bits),
-//               0x0341 dew_point, 0x0343 air_enthalpy, 0x0340 vpd (int16 / 100);
-//   msRelativeHumidity: the same four controls for humidity (int16 %).
-// Booleans decode to Bool and take ON / OFF or a bool. Keys are bare: an endpoint_map def
-// suffixes the per-endpoint ones and skip-lists the device-level ones.
+// Helpers for the EFEKTA definitions (W6-T5). The definitions themselves are written from z2m v26.139.0's
+// modernExtend extends; their converters live in _attrs.hpp (shared by content). Booleans (m.binary) decode to
+// Bool and take ON / OFF or a bool; keys are bare and an endpoint_map def suffixes the per-endpoint ones.
+#include <cmath>
+#include <cstdio>
+#include <span>
+#include <string_view>
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/attr_store.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -25,111 +21,83 @@ using ::zhc::generic::ZclWriteLookup;
 using ::zhc::generic::ZclWriteSpec;
 using ::zhc::generic::zcl_attr_fz;
 using ::zhc::generic::zcl_write_tz;
-
-inline constexpr ZclWriteLookup kOnOffWords[] = { {"ON", 1}, {"OFF", 0} };
-inline constexpr std::uint8_t kOnOffWordsCount = sizeof(kOnOffWords) / sizeof(kOnOffWords[0]);
-inline constexpr ZclWriteLookup kTx0and4[] = { {"0dbm", 0}, {"4dbm", 4} };
-inline constexpr ZclWriteLookup kTx4and19[] = { {"4dbm", 4}, {"19dbm", 19} };
-inline constexpr ZclWriteLookup kResolutions[] = { {"9 bit", 9}, {"10 bit", 10}, {"11 bit", 11}, {"12 bit", 12} };
-inline constexpr const char* kTx0and4Labels[] = { "0dbm", "4dbm" };
-inline constexpr const char* kTx4and19Labels[] = { "4dbm", "19dbm" };
-inline constexpr const char* kResolutionLabels[] = { "9 bit", "10 bit", "11 bit", "12 bit" };
-
-// genPowerCfg device settings.
-inline constexpr ZclAttrRow kPowerCfgRows[] = {
-    { 0x0201, "reading_interval" },
-    { 0x0216, "smart_sleep", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0275, "config_report_enable", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0205, "comparison_previous_data", 1, nullptr, 0, kZclAttrFlagBool },
-};
-inline constexpr ZclAttrMap kPowerCfgMap{ kPowerCfgRows, sizeof(kPowerCfgRows) / sizeof(kPowerCfgRows[0]) };
-inline constexpr FzConverter kFzPowerCfgSettings = zcl_attr_fz("genPowerCfg", &kPowerCfgMap);
-
-inline constexpr ZclAttrRow kTx0and4Rows[] = {
-    { 0x0236, "tx_radio_power", 1, kTx0and4, sizeof(kTx0and4) / sizeof(kTx0and4[0]) } };
-inline constexpr ZclAttrMap kTx0and4Map{ kTx0and4Rows, sizeof(kTx0and4Rows) / sizeof(kTx0and4Rows[0]) };
-inline constexpr FzConverter kFzTx0and4 = zcl_attr_fz("genPowerCfg", &kTx0and4Map);
-inline constexpr ZclAttrRow kTx4and19Rows[] = {
-    { 0x0236, "tx_radio_power", 1, kTx4and19, sizeof(kTx4and19) / sizeof(kTx4and19[0]) } };
-inline constexpr ZclAttrMap kTx4and19Map{ kTx4and19Rows, sizeof(kTx4and19Rows) / sizeof(kTx4and19Rows[0]) };
-inline constexpr FzConverter kFzTx4and19 = zcl_attr_fz("genPowerCfg", &kTx4and19Map);
-
-// genTime standardTime (0x0006, u32 s): z2m `scale: 3600` -> hours, or the raw count.
-inline constexpr ZclAttrRow kUptimeHoursRows[] = { { 0x0006, "uptime", 3600 } };
-inline constexpr ZclAttrMap kUptimeHoursMap{ kUptimeHoursRows, sizeof(kUptimeHoursRows) / sizeof(kUptimeHoursRows[0]) };
-inline constexpr FzConverter kFzUptimeHours = zcl_attr_fz("genTime", &kUptimeHoursMap);
-
-// msTemperatureMeasurement / msRelativeHumidity threshold controls.
-inline constexpr ZclAttrRow kTempControlRows[] = {
-    { 0x0220, "enable_temperature", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0225, "invert_logic_temperature", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0221, "high_temperature" },
-    { 0x0222, "low_temperature" },
-};
-inline constexpr ZclAttrMap kTempControlMap{ kTempControlRows, sizeof(kTempControlRows) / sizeof(kTempControlRows[0]) };
-inline constexpr FzConverter kFzTempControls = zcl_attr_fz("msTemperatureMeasurement", &kTempControlMap);
-inline constexpr ZclAttrRow kHumControlRows[] = {
-    { 0x0220, "enable_humidity", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0225, "invert_logic_humidity", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0221, "high_humidity" },
-    { 0x0222, "low_humidity" },
-};
-inline constexpr ZclAttrMap kHumControlMap{ kHumControlRows, sizeof(kHumControlRows) / sizeof(kHumControlRows[0]) };
-inline constexpr FzConverter kFzHumControls = zcl_attr_fz("msRelativeHumidity", &kHumControlMap);
-
-// Values the device derives from temperature and humidity.
-inline constexpr ZclAttrRow kDerivedRows[] = {
-    { 0x0341, "dew_point", 100 }, { 0x0343, "air_enthalpy", 100 }, { 0x0340, "vpd", 100 },
-};
-inline constexpr ZclAttrMap kDerivedMap{ kDerivedRows, sizeof(kDerivedRows) / sizeof(kDerivedRows[0]) };
-inline constexpr FzConverter kFzDerived = zcl_attr_fz("msTemperatureMeasurement", &kDerivedMap);
-
-inline constexpr ZclAttrRow kResolutionRows[] = {
-    { 0x0520, "resolution", 1, kResolutions, sizeof(kResolutions) / sizeof(kResolutions[0]) } };
-inline constexpr ZclAttrMap kResolutionMap{ kResolutionRows, sizeof(kResolutionRows) / sizeof(kResolutionRows[0]) };
-
-// Writes (the dispatcher's endpoint suffix is stripped before these see the key).
-inline constexpr ZclWriteSpec kReadingIntervalSpec{ "reading_interval", 0x0201, 0x21, 0, nullptr, 0 };
-inline constexpr ZclWriteSpec kSmartSleepSpec{ "smart_sleep", 0x0216, 0x10, 0, kOnOffWords, kOnOffWordsCount };
-inline constexpr ZclWriteSpec kConfigReportSpec{ "config_report_enable", 0x0275, 0x10, 0, kOnOffWords, kOnOffWordsCount };
-inline constexpr ZclWriteSpec kComparisonSpec{ "comparison_previous_data", 0x0205, 0x10, 0, kOnOffWords,
-                                               kOnOffWordsCount };
-inline constexpr ZclWriteSpec kTx0and4Spec{ "tx_radio_power", 0x0236, 0x28, 0, kTx0and4,
-                                            sizeof(kTx0and4) / sizeof(kTx0and4[0]) };
-inline constexpr ZclWriteSpec kTx4and19Spec{ "tx_radio_power", 0x0236, 0x28, 0, kTx4and19,
-                                             sizeof(kTx4and19) / sizeof(kTx4and19[0]) };
-inline constexpr ZclWriteSpec kEnableTempSpec{ "enable_temperature", 0x0220, 0x10, 0, kOnOffWords, kOnOffWordsCount };
-inline constexpr ZclWriteSpec kInvertTempSpec{ "invert_logic_temperature", 0x0225, 0x10, 0, kOnOffWords,
-                                               kOnOffWordsCount };
-inline constexpr ZclWriteSpec kHighTempSpec{ "high_temperature", 0x0221, 0x29, 0, nullptr, 0 };
-inline constexpr ZclWriteSpec kLowTempSpec{ "low_temperature", 0x0222, 0x29, 0, nullptr, 0 };
-inline constexpr ZclWriteSpec kEnableHumSpec{ "enable_humidity", 0x0220, 0x10, 0, kOnOffWords, kOnOffWordsCount };
-inline constexpr ZclWriteSpec kInvertHumSpec{ "invert_logic_humidity", 0x0225, 0x10, 0, kOnOffWords,
-                                              kOnOffWordsCount };
-inline constexpr ZclWriteSpec kHighHumSpec{ "high_humidity", 0x0221, 0x29, 0, nullptr, 0 };
-inline constexpr ZclWriteSpec kLowHumSpec{ "low_humidity", 0x0222, 0x29, 0, nullptr, 0 };
-inline constexpr ZclWriteSpec kResolutionSpec{ "resolution", 0x0520, 0x20, 0, kResolutions,
-                                               sizeof(kResolutions) / sizeof(kResolutions[0]) };
-
-inline constexpr TzConverter kTzReadingInterval = zcl_write_tz("genPowerCfg", 0x0001, &kReadingIntervalSpec);
-inline constexpr TzConverter kTzSmartSleep = zcl_write_tz("genPowerCfg", 0x0001, &kSmartSleepSpec);
-inline constexpr TzConverter kTzConfigReport = zcl_write_tz("genPowerCfg", 0x0001, &kConfigReportSpec);
-inline constexpr TzConverter kTzComparison = zcl_write_tz("genPowerCfg", 0x0001, &kComparisonSpec);
-inline constexpr TzConverter kTzTx0and4 = zcl_write_tz("genPowerCfg", 0x0001, &kTx0and4Spec);
-inline constexpr TzConverter kTzTx4and19 = zcl_write_tz("genPowerCfg", 0x0001, &kTx4and19Spec);
-inline constexpr TzConverter kTzEnableTemp = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kEnableTempSpec);
-inline constexpr TzConverter kTzInvertTemp = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kInvertTempSpec);
-inline constexpr TzConverter kTzHighTemp = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kHighTempSpec);
-inline constexpr TzConverter kTzLowTemp = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kLowTempSpec);
-inline constexpr TzConverter kTzEnableHum = zcl_write_tz("msRelativeHumidity", 0x0405, &kEnableHumSpec);
-inline constexpr TzConverter kTzInvertHum = zcl_write_tz("msRelativeHumidity", 0x0405, &kInvertHumSpec);
-inline constexpr TzConverter kTzHighHum = zcl_write_tz("msRelativeHumidity", 0x0405, &kHighHumSpec);
-inline constexpr TzConverter kTzLowHum = zcl_write_tz("msRelativeHumidity", 0x0405, &kLowHumSpec);
-inline constexpr TzConverter kTzResolution = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kResolutionSpec);
+using ::zhc::generic::kZclAttrFlagInvert;
+using ::zhc::generic::kZclWriteFlagInvertBool;
 
 // An FzConverter that only takes frames from `ep` (z2m endpointName on a single endpoint).
 constexpr FzConverter on_endpoint(FzConverter c, std::uint8_t ep) {
     c.endpoint = ep;
+    return c;
+}
+
+// z2m precisionRound(v, p) = Math.round(v * 10^p) / 10^p (half up).
+inline double precision_round(double v, int p) {
+    const double k = std::pow(10.0, p);
+    return std::floor(v * k + 0.5) / k;
+}
+
+// z2m m.numeric with a scale that is not a whole number (pressure in psi = raw / 68.94757): the attribute as a
+// number divided by `scale`, then rounded to `precision` decimals (-1: none), published as Float.
+struct OddScaleRow {
+    std::uint16_t attr_id;
+    const char*   key;
+    double        scale;
+    std::int8_t   precision;
+};
+inline bool fz_odd_scale(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                         RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* r = static_cast<const OddScaleRow*>(self.user_config);
+    char id[8];
+    std::snprintf(id, sizeof(id), "%u", static_cast<unsigned>(r->attr_id));
+    const Value* v = msg.payload.find(id);
+    if (!v) return false;
+    double f = 0.0;
+    if (v->type == ValueType::Uint)       f = static_cast<double>(v->u);
+    else if (v->type == ValueType::Int)   f = static_cast<double>(v->i);
+    else if (v->type == ValueType::Float) f = v->f;
+    else return false;
+    f /= r->scale;
+    if (r->precision >= 0) f = precision_round(f, r->precision);
+    Value o{};
+    o.type = ValueType::Float;
+    o.f = static_cast<float>(f);
+    return out.put(r->key, o);
+}
+constexpr FzConverter odd_scale_fz(const char* cluster, const OddScaleRow* row, std::uint8_t ep) {
+    FzConverter c = zcl_attr_fz(cluster, nullptr);
+    c.fn = { .zcl_fn = fz_odd_scale };
+    c.user_config = row;
+    c.endpoint = ep;
+    return c;
+}
+
+// z2m m.numeric writing a single-float attribute with `precision`: the value is rounded to `precision` decimals
+// before it goes out (precisionRound in convertSet), then written as tz_zcl_write_attr writes it.
+struct PrecisionWrite {
+    ZclWriteSpec spec;
+    std::int8_t  precision;
+};
+inline bool tz_precision_write(std::string_view key, const Value& input, const TzConverter& self,
+                               const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
+                               std::size_t& out_size) {
+    out_size = 0;
+    const auto* p = static_cast<const PrecisionWrite*>(self.user_config);
+    double d = 0.0;
+    if (input.type == ValueType::Float)     d = input.f;
+    else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);
+    else if (input.type == ValueType::Uint) d = static_cast<double>(input.u);
+    else return false;   // z2m assertNumber
+    Value v{};
+    v.type = ValueType::Float;
+    v.f = static_cast<float>(precision_round(d, p->precision));
+    TzConverter inner = self;
+    inner.user_config = &p->spec;
+    return ::zhc::generic::tz_zcl_write_attr(key, v, inner, def, ctx, out_frame, out_size);
+}
+constexpr TzConverter precision_write_tz(const char* cluster, std::uint16_t cluster_id, const PrecisionWrite* p) {
+    TzConverter c = zcl_write_tz(cluster, cluster_id, &p->spec);
+    c.fn = tz_precision_write;
+    c.user_config = p;
     return c;
 }
 

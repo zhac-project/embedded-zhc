@@ -1,97 +1,90 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Efekta EFEKTA_TH_POW, graduated from the generated def for
-// z2m v26.115.1: dew_point / air_enthalpy / vpd (msTemperatureMeasurement 0x0341 / 0x0343 / 0x0340).
-// Temperature and humidity smart monitor with voltage detector
+// Tier 3: EFEKTA EFEKTA_TH_POW (z2m v26.139.0, modernExtend only).
+// W6-T5: written from z2m's own extends (m.numeric / m.binary / m.enumLookup with their cluster, attribute,
+// type, scale and precision; m.battery / m.light / m.co2 / m.illuminance on the generic converters) and
+// configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
+// identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: efekta.ts #EFEKTA_TH_POW.
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/efekta/_attrs.hpp"
 
 namespace zhc::devices::efekta {
+
 namespace {
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_TH_POW_reading_interval{ "reading_interval", 0x0201, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_TH_POW_reading_interval{
-    .key="reading_interval", .cluster="genPowerCfg",
-    .cluster_id=0x0001, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_TH_POW_reading_interval };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_TH_POW_high_temperature{ "high_temperature", 0x0221, 0x29, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_TH_POW_high_temperature{
-    .key="high_temperature", .cluster="msTemperatureMeasurement",
-    .cluster_id=0x0402, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_TH_POW_high_temperature };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_TH_POW_low_temperature{ "low_temperature", 0x0222, 0x29, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_TH_POW_low_temperature{
-    .key="low_temperature", .cluster="msTemperatureMeasurement",
-    .cluster_id=0x0402, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_TH_POW_low_temperature };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_TH_POW_high_humidity{ "high_humidity", 0x0221, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_TH_POW_high_humidity{
-    .key="high_humidity", .cluster="msRelativeHumidity",
-    .cluster_id=0x0405, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_TH_POW_high_humidity };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_TH_POW_low_humidity{ "low_humidity", 0x0222, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_TH_POW_low_humidity{
-    .key="low_humidity", .cluster="msRelativeHumidity",
-    .cluster_id=0x0405, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_TH_POW_low_humidity };
-// z2m m.numeric on msTemperatureMeasurement (int16, scale 100): vpd 0x0340
-// (kPa), dew_point 0x0341 (C), air_enthalpy 0x0343 (kJ/kg).
-constexpr ::zhc::generic::ZclAttrRow kTempExtraRows[] = {
-    { 0x0341, "dew_point", 100 }, { 0x0343, "air_enthalpy", 100 }, { 0x0340, "vpd", 100 },
-};
-constexpr ::zhc::generic::ZclAttrMap kTempExtraMap{ kTempExtraRows, 3 };
-constexpr FzConverter kFzTempExtra = ::zhc::generic::zcl_attr_fz("msTemperatureMeasurement", &kTempExtraMap);
-const FzConverter* const kFz_EFEKTA_TH_POW[] = {
-    &kFzTempExtra,
+
+const FzConverter* const kFz[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzTemperature,
+    &kFz_TemperatureMeasurement_58ce87,
+    &kFz_RelativeHumidity_46abb0,
+    &kFz_PowerCfg_1ffd06,
+    &kFz_Time_43f095,
 };
-const TzConverter* const kTz_EFEKTA_TH_POW[] = {
-    &kTzWrite_EFEKTA_TH_POW_reading_interval,
-    &kTzWrite_EFEKTA_TH_POW_high_temperature,
-    &kTzWrite_EFEKTA_TH_POW_low_temperature,
-    &kTzWrite_EFEKTA_TH_POW_high_humidity,
-    &kTzWrite_EFEKTA_TH_POW_low_humidity,
+const TzConverter* const kTz[] = {
+    &kTz_reading_interval_0cafb1,
+    &kTz_heater_309516,
+    &kTz_tx_radio_power_17b888,
+    &kTz_config_report_enable_f7f2a4,
+    &kTz_comparison_previous_data_d692fe,
+    &kTz_enabling_temperature_control_d1dafa,
+    &kTz_temperature_actions_3146eb,
+    &kTz_high_temperature_03f07d,
+    &kTz_low_temperature_ae7e21,
+    &kTz_enabling_humidity_control_9c408a,
+    &kTz_humidity_actions_e65e6d,
+    &kTz_high_humidity_2a33cb,
+    &kTz_low_humidity_79815c,
 };
-constexpr const char* kModels_EFEKTA_TH_POW[] = { "EFEKTA_TH_POW_E", "EFEKTA_TH_POW_R" };
+constexpr Expose kExp[] = {
+    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
+    {"mains_voltage", ExposeType::Numeric, Access::State, "V", "Mains voltage", nullptr, 0, ExposeCategory::State},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Empty battery indicator", nullptr, 0, ExposeCategory::Diagnostic},
+    {"lifetime", ExposeType::Numeric, Access::State, "Hours", "Uptime", nullptr, 0, ExposeCategory::State},
+    {"dew_point", ExposeType::Numeric, Access::State, "°C", "Dew point calculated from built-in sensor data", nullptr, 0, ExposeCategory::State},
+    {"air_enthalpy", ExposeType::Numeric, Access::State, "kJ/kg", "Air enthalpy derived from built-in sensor", nullptr, 0, ExposeCategory::State},
+    {"vpd", ExposeType::Numeric, Access::State, "kPa", "Vapor Pressure Deficit (VPD) from built-in sensor", nullptr, 0, ExposeCategory::State},
+    {"reading_interval", ExposeType::Numeric, Access::StateSet, "sec", "Setting the sensor reading interval in seconds, by default 5 seconds", nullptr, 0, ExposeCategory::Config, 3, 300, 0},
+    {"heater", ExposeType::Binary, Access::StateSet, nullptr, "Activation of the sensor heating service mode, 15 minutes", nullptr, 0, ExposeCategory::Config},
+    {"tx_radio_power", ExposeType::Enum, Access::StateSet, nullptr, "Set TX Radio Power, dbm", kLb_4dbm_4aa754, sizeof(kLb_4dbm_4aa754) / sizeof(kLb_4dbm_4aa754[0]), ExposeCategory::Config},
+    {"config_report_enable", ExposeType::Binary, Access::StateSet, nullptr, "Enable reporting based on reporting configuration", nullptr, 0, ExposeCategory::Config},
+    {"comparison_previous_data", ExposeType::Binary, Access::StateSet, nullptr, "Enable сontrol of comparison with previous data", nullptr, 0, ExposeCategory::Config},
+    {"enabling_temperature_control", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables Tempearure control", nullptr, 0, ExposeCategory::Config},
+    {"temperature_actions", ExposeType::Enum, Access::StateSet, nullptr, "Heat or cool", kLb_HEAT_697270, sizeof(kLb_HEAT_697270) / sizeof(kLb_HEAT_697270[0]), ExposeCategory::Config},
+    {"high_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Setting High Temperature Border", nullptr, 0, ExposeCategory::Config, -40, 90, 0},
+    {"low_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Setting Low Temperature Border", nullptr, 0, ExposeCategory::Config, -40, 90, 0},
+    {"enabling_humidity_control", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables Humidity control", nullptr, 0, ExposeCategory::Config},
+    {"humidity_actions", ExposeType::Enum, Access::StateSet, nullptr, "Wet or dry", kLb_WET_cb4112, sizeof(kLb_WET_cb4112) / sizeof(kLb_WET_cb4112[0]), ExposeCategory::Config},
+    {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "Setting High Humidity Border", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
+    {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Setting Low Humidity Border", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
+};
+constexpr BindingSpec kBind[] = { {1, 0x0402}, {1, 0x0405}, {1, 0x0001} };
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0402, 0x0000, 0x29, 0, 300, 0, 0x0000},
+    {1, 0x0405, 0x0000, 0x21, 0, 300, 0, 0x0000},
+    {1, 0x0001, 0x0021, 0x20, 10, 600, 1, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x00, 0x00, 0x21, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000 },
+};
+constexpr const char* kModels[] = { "EFEKTA_TH_POW_E", "EFEKTA_TH_POW_R" };
 
 }  // namespace
 
-
-// --- auto-generated by emit_expose_bindings.py ---
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"dew_point", ExposeType::Numeric, Access::State, "°C", "Dew point calculated from built-in sensor data", nullptr, 0},
-    {"air_enthalpy", ExposeType::Numeric, Access::State, "kJ/kg", "Air enthalpy derived from built-in sensor", nullptr, 0},
-    {"vpd", ExposeType::Numeric, Access::State, "kPa", "Vapor Pressure Deficit (VPD) from built-in sensor", nullptr, 0},
-};
-
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-};
-// --- end auto-generated block ---
-
 extern const PreparedDefinition kDefEfekta_TH_POW{
-    .zigbee_models=kModels_EFEKTA_TH_POW, .zigbee_models_count=sizeof(kModels_EFEKTA_TH_POW)/sizeof(kModels_EFEKTA_TH_POW[0]),
+    .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="EFEKTA_TH_POW", .vendor="Efekta",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_EFEKTA_TH_POW, .from_zigbee_count=sizeof(kFz_EFEKTA_TH_POW)/sizeof(kFz_EFEKTA_TH_POW[0]),
-    .to_zigbee=kTz_EFEKTA_TH_POW, .to_zigbee_count=sizeof(kTz_EFEKTA_TH_POW)/sizeof(kTz_EFEKTA_TH_POW[0]),
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
+    .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::efekta

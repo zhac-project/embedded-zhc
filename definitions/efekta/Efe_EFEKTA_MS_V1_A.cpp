@@ -1,180 +1,91 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 3: Efekta EFEKTA_MS_V1_A (new in z2m v26.139.0) — CO2, temperature, humidity, light and
-// pressure station. Every reading has `reporting: false` upstream (no binds or reports): the
-// device pushes on its own reporting_interval (genBasic 0x0201). Pressure is kPa (scale 10);
-// dew_point / air_enthalpy / absolute_humidity / vpd / lux_factor are float32 (0x39) attributes.
-// Threshold controls for CO2, light, temperature (scale 10) and humidity on their clusters.
-// Not ported: lux_factor write (float32 attribute write; exposed read-only), identify, OTA.
+// Tier 3: EFEKTA EFEKTA_MS_V1_A (z2m v26.139.0, modernExtend only).
+// W6-T5: written from z2m's own extends (m.numeric / m.binary / m.enumLookup with their cluster, attribute,
+// type, scale and precision; m.battery / m.light / m.co2 / m.illuminance on the generic converters) and
+// configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
+// identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: efekta.ts #EFEKTA_MS_V1_A.
-#include "definitions/efekta/_shared.hpp"
+#include "definitions/efekta/_attrs.hpp"
 
 namespace zhc::devices::efekta {
+
 namespace {
 
-constexpr ZclAttrRow kBasicRows[] = {
-    { 0x0201, "reporting_interval" },
-    { 0x0205, "comparison_previous_data", 1, nullptr, 0, kZclAttrFlagBool },
-};
-constexpr ZclAttrMap kBasicMap{ kBasicRows, sizeof(kBasicRows) / sizeof(kBasicRows[0]) };
-constexpr ZclAttrRow kTimeRows[] = { { 0x0006, "lifetime" } };   // genTime standardTime
-constexpr ZclAttrMap kTimeMap{ kTimeRows, sizeof(kTimeRows) / sizeof(kTimeRows[0]) };
-constexpr ZclAttrRow kTempRows[] = {
-    { 0x0450, "dew_point" },
-    { 0x0451, "air_enthalpy" },
-    { 0x0210, "temperature_offset", 10 },
-    { 0x0225, "invert_temperature_control", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0220, "enable_temperature_control", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0221, "high_temperature", 10 },
-    { 0x0222, "low_temperature", 10 },
-};
-constexpr ZclAttrMap kTempMap{ kTempRows, sizeof(kTempRows) / sizeof(kTempRows[0]) };
-constexpr ZclAttrRow kHumRows[] = {
-    { 0x0460, "absolute_humidity" },
-    { 0x0210, "humidity_offset" },
-    { 0x0225, "invert_humidity_control", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0220, "enable_humidity_control", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0221, "high_humidity" },
-    { 0x0222, "low_humidity" },
-};
-constexpr ZclAttrMap kHumMap{ kHumRows, sizeof(kHumRows) / sizeof(kHumRows[0]) };
-constexpr ZclAttrRow kPressRows[] = { { 0x0000, "pressure", 10 }, { 0x0461, "vpd" } };
-constexpr ZclAttrMap kPressMap{ kPressRows, sizeof(kPressRows) / sizeof(kPressRows[0]) };
-constexpr ZclAttrRow kLightRows[] = {
-    { 0x0310, "lux_factor" },
-    { 0x0225, "invert_illuminance_control", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0220, "enable_illuminance_control", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0221, "high_illuminance" },
-    { 0x0222, "low_illuminance" },
-};
-constexpr ZclAttrMap kLightMap{ kLightRows, sizeof(kLightRows) / sizeof(kLightRows[0]) };
-constexpr ZclAttrRow kCo2Rows[] = {
-    { 0x0202, "forced_recalibration", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0207, "manual_forced_recalibration" },
-    { 0x0402, "automatic_self_calibration", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0206, "factory_reset_co2", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0225, "invert_gas", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0220, "enable_co2_gas", 1, nullptr, 0, kZclAttrFlagBool },
-    { 0x0221, "high_co2_gas" },
-    { 0x0222, "low_co2_gas" },
-};
-constexpr ZclAttrMap kCo2Map{ kCo2Rows, sizeof(kCo2Rows) / sizeof(kCo2Rows[0]) };
-
-constexpr FzConverter kFzBasic = zcl_attr_fz("genBasic", &kBasicMap);
-constexpr FzConverter kFzTime = zcl_attr_fz("genTime", &kTimeMap);
-constexpr FzConverter kFzTemp = zcl_attr_fz("msTemperatureMeasurement", &kTempMap);
-constexpr FzConverter kFzHum = zcl_attr_fz("msRelativeHumidity", &kHumMap);
-constexpr FzConverter kFzPress = zcl_attr_fz("msPressureMeasurement", &kPressMap);
-constexpr FzConverter kFzLight = zcl_attr_fz("msIlluminanceMeasurement", &kLightMap);
-constexpr FzConverter kFzCo2 = zcl_attr_fz("msCO2", &kCo2Map);
-
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzCO2, &::zhc::generic::kFzTemperature, &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance, &kFzBasic, &kFzTime, &kFzTemp, &kFzHum, &kFzPress, &kFzLight, &kFzCo2,
+    &::zhc::generic::kFzCO2,
+    &::zhc::generic::kFzIlluminance,
+    &kFz_TemperatureMeasurement_a5f429,
+    &kFz_RelativeHumidity_e68a72,
+    &kFz_PressureMeasurement_d238f7,
+    &kFz_Time_2da76e,
+    &kFz_Basic_345439,
+    &kFz_IlluminanceMeasurement_29c588,
+    &kFz_CO2_b8e530,
 };
-
-// One ZclWriteSpec + TzConverter per writable key: MS_WRITE(key, cluster, cluster_id, attr, type, ...)
-// where the tail is the spec's lookup / flags / multiplier / range.
-#define MS_WRITE(KEY, CLUSTER, CID, ATTR, TYPE, ...)                                   \
-    constexpr ZclWriteSpec kSpec_##KEY{ #KEY, ATTR, TYPE, 0, __VA_ARGS__ };           \
-    constexpr TzConverter kTz_##KEY = zcl_write_tz(CLUSTER, CID, &kSpec_##KEY);
-#define MS_WRITE_BOOL(KEY, CLUSTER, CID, ATTR) MS_WRITE(KEY, CLUSTER, CID, ATTR, 0x10, kOnOffWords, kOnOffWordsCount)
-MS_WRITE(reporting_interval, "genBasic", 0x0000, 0x0201, 0x21, nullptr, 0)
-MS_WRITE_BOOL(comparison_previous_data, "genBasic", 0x0000, 0x0205)
-MS_WRITE(temperature_offset, "msTemperatureMeasurement", 0x0402, 0x0210, 0x29, nullptr, 0, 0, 10, -500, 500)
-MS_WRITE(humidity_offset, "msRelativeHumidity", 0x0405, 0x0210, 0x29, nullptr, 0)
-MS_WRITE_BOOL(forced_recalibration, "msCO2", 0x040D, 0x0202)
-MS_WRITE(manual_forced_recalibration, "msCO2", 0x040D, 0x0207, 0x21, nullptr, 0)
-MS_WRITE_BOOL(automatic_self_calibration, "msCO2", 0x040D, 0x0402)
-MS_WRITE_BOOL(factory_reset_co2, "msCO2", 0x040D, 0x0206)
-MS_WRITE_BOOL(invert_gas, "msCO2", 0x040D, 0x0225)
-MS_WRITE_BOOL(enable_co2_gas, "msCO2", 0x040D, 0x0220)
-MS_WRITE(high_co2_gas, "msCO2", 0x040D, 0x0221, 0x21, nullptr, 0)
-MS_WRITE(low_co2_gas, "msCO2", 0x040D, 0x0222, 0x21, nullptr, 0)
-MS_WRITE_BOOL(invert_illuminance_control, "msIlluminanceMeasurement", 0x0400, 0x0225)
-MS_WRITE_BOOL(enable_illuminance_control, "msIlluminanceMeasurement", 0x0400, 0x0220)
-MS_WRITE(high_illuminance, "msIlluminanceMeasurement", 0x0400, 0x0221, 0x21, nullptr, 0)
-MS_WRITE(low_illuminance, "msIlluminanceMeasurement", 0x0400, 0x0222, 0x21, nullptr, 0)
-MS_WRITE_BOOL(invert_temperature_control, "msTemperatureMeasurement", 0x0402, 0x0225)
-MS_WRITE_BOOL(enable_temperature_control, "msTemperatureMeasurement", 0x0402, 0x0220)
-MS_WRITE(high_temperature, "msTemperatureMeasurement", 0x0402, 0x0221, 0x29, nullptr, 0, 0, 10, -100, 600)
-MS_WRITE(low_temperature, "msTemperatureMeasurement", 0x0402, 0x0222, 0x29, nullptr, 0, 0, 10, -100, 600)
-MS_WRITE_BOOL(invert_humidity_control, "msRelativeHumidity", 0x0405, 0x0225)
-MS_WRITE_BOOL(enable_humidity_control, "msRelativeHumidity", 0x0405, 0x0220)
-MS_WRITE(high_humidity, "msRelativeHumidity", 0x0405, 0x0221, 0x21, nullptr, 0)
-MS_WRITE(low_humidity, "msRelativeHumidity", 0x0405, 0x0222, 0x21, nullptr, 0)
-#undef MS_WRITE_BOOL
-#undef MS_WRITE
-
 const TzConverter* const kTz[] = {
-    &kTz_reporting_interval, &kTz_comparison_previous_data, &kTz_temperature_offset, &kTz_humidity_offset,
-    &kTz_forced_recalibration, &kTz_manual_forced_recalibration, &kTz_automatic_self_calibration,
-    &kTz_factory_reset_co2, &kTz_invert_gas, &kTz_enable_co2_gas, &kTz_high_co2_gas, &kTz_low_co2_gas,
-    &kTz_invert_illuminance_control, &kTz_enable_illuminance_control, &kTz_high_illuminance,
-    &kTz_low_illuminance, &kTz_invert_temperature_control, &kTz_enable_temperature_control,
-    &kTz_high_temperature, &kTz_low_temperature, &kTz_invert_humidity_control, &kTz_enable_humidity_control,
-    &kTz_high_humidity, &kTz_low_humidity,
+    &kTz_reporting_interval_97697a,
+    &kTz_comparison_previous_data_8a21eb,
+    &kTz_temperature_offset_cbddd7,
+    &kTz_humidity_offset_d8c9cb,
+    &kTz_lux_factor_9bb460,
+    &kTz_forced_recalibration_753fbb,
+    &kTz_manual_forced_recalibration_08e745,
+    &kTz_automatic_self_calibration_2c8e2d,
+    &kTz_factory_reset_co2_8db2ec,
+    &kTz_invert_gas_240f2d,
+    &kTz_enable_co2_gas_a4e2d6,
+    &kTz_high_co2_gas_229df5,
+    &kTz_low_co2_gas_485b86,
+    &kTz_invert_illuminance_control_101b94,
+    &kTz_enable_illuminance_control_1a1f6f,
+    &kTz_high_illuminance_46d022,
+    &kTz_low_illuminance_475f20,
+    &kTz_invert_temperature_control_d0f0a3,
+    &kTz_enable_temperature_control_770bf4,
+    &kTz_high_temperature_b2efdd,
+    &kTz_low_temperature_1d7371,
+    &kTz_invert_humidity_control_928925,
+    &kTz_enable_humidity_control_6c2ff9,
+    &kTz_high_humidity_2a33cb,
+    &kTz_low_humidity_79815c,
 };
-
-constexpr auto kCfg = ExposeCategory::Config;
 constexpr Expose kExp[] = {
-    {"co2", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"pressure", ExposeType::Numeric, Access::State, "kPa", nullptr, nullptr, 0},
-    {"dew_point", ExposeType::Numeric, Access::State, "°C", "Dew point", nullptr, 0},
-    {"air_enthalpy", ExposeType::Numeric, Access::State, "kJ/kg", "Air enthalpy", nullptr, 0},
-    {"absolute_humidity", ExposeType::Numeric, Access::State, "g/m³", "Absolute humidity", nullptr, 0},
-    {"vpd", ExposeType::Numeric, Access::State, "kPa", "Vapor pressure deficit", nullptr, 0},
-    {"lifetime", ExposeType::Numeric, Access::State, "Hours", "Uptime", nullptr, 0, ExposeCategory::Diagnostic},
-    {"reporting_interval", ExposeType::Numeric, Access::StateSet, "sec", "Reporting interval", nullptr, 0, kCfg,
-     10, 300, 0},
-    {"comparison_previous_data", ExposeType::Binary, Access::StateSet, nullptr, "Report only changed values",
-     nullptr, 0, kCfg},
-    {"temperature_offset", ExposeType::Numeric, Access::StateSet, "°C", "Temperature offset", nullptr, 0, kCfg,
-     -50, 50, 0},
-    {"humidity_offset", ExposeType::Numeric, Access::StateSet, "%", "Humidity offset", nullptr, 0, kCfg, -50, 50,
-     0},
-    {"lux_factor", ExposeType::Numeric, Access::State, nullptr, "Illuminance factor (0.1-30)", nullptr, 0, kCfg},
-    {"forced_recalibration", ExposeType::Binary, Access::StateSet, nullptr, "Start FRC (perform if outdoors)",
-     nullptr, 0, kCfg},
-    {"manual_forced_recalibration", ExposeType::Numeric, Access::StateSet, "ppm", "Manual FRC target", nullptr,
-     0, kCfg, 400, 5000, 0},
-    {"automatic_self_calibration", ExposeType::Binary, Access::StateSet, nullptr, "Automatic self calibration",
-     nullptr, 0, kCfg},
-    {"factory_reset_co2", ExposeType::Binary, Access::StateSet, nullptr, "Factory reset CO2 sensor", nullptr, 0,
-     kCfg},
-    {"invert_gas", ExposeType::Binary, Access::StateSet, nullptr, "Invert CO2 control logic", nullptr, 0, kCfg},
-    {"enable_co2_gas", ExposeType::Binary, Access::StateSet, nullptr, "Enable CO2 control", nullptr, 0, kCfg},
-    {"high_co2_gas", ExposeType::Numeric, Access::StateSet, "ppm", "High CO2 threshold", nullptr, 0, kCfg, 400,
-     5000, 0},
-    {"low_co2_gas", ExposeType::Numeric, Access::StateSet, "ppm", "Low CO2 threshold", nullptr, 0, kCfg, 400,
-     5000, 0},
-    {"invert_illuminance_control", ExposeType::Binary, Access::StateSet, nullptr, "Invert light control logic",
-     nullptr, 0, kCfg},
-    {"enable_illuminance_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable light control",
-     nullptr, 0, kCfg},
-    {"high_illuminance", ExposeType::Numeric, Access::StateSet, "raw", "High light threshold", nullptr, 0, kCfg,
-     0, 65535, 0},
-    {"low_illuminance", ExposeType::Numeric, Access::StateSet, "raw", "Low light threshold", nullptr, 0, kCfg, 0,
-     65535, 0},
-    {"invert_temperature_control", ExposeType::Binary, Access::StateSet, nullptr,
-     "Invert temperature control logic", nullptr, 0, kCfg},
-    {"enable_temperature_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable temperature control",
-     nullptr, 0, kCfg},
-    {"high_temperature", ExposeType::Numeric, Access::StateSet, "°C", "High temperature threshold", nullptr, 0,
-     kCfg, -10, 60, 0},
-    {"low_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Low temperature threshold", nullptr, 0,
-     kCfg, -10, 60, 0},
-    {"invert_humidity_control", ExposeType::Binary, Access::StateSet, nullptr, "Invert humidity control logic",
-     nullptr, 0, kCfg},
-    {"enable_humidity_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable humidity control",
-     nullptr, 0, kCfg},
-    {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "High humidity threshold", nullptr, 0, kCfg, 0,
-     100, 0},
-    {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Low humidity threshold", nullptr, 0, kCfg, 0,
-     100, 0},
+    {"co2", ExposeType::Numeric, Access::State, "ppm", "Measured value", nullptr, 0, ExposeCategory::State},
+    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
+    {"dew_point", ExposeType::Numeric, Access::State, "°C", "Dew point calculated from built-in sensor", nullptr, 0, ExposeCategory::State},
+    {"air_enthalpy", ExposeType::Numeric, Access::State, "kJ/kg", "Air enthalpy derived from built-in sensor", nullptr, 0, ExposeCategory::State},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
+    {"absolute_humidity", ExposeType::Numeric, Access::State, "g/m³", "Absolute humidity calculated from built-in sensor", nullptr, 0, ExposeCategory::State},
+    {"vpd", ExposeType::Numeric, Access::State, "kPa", "Vapor Pressure Deficit (VPD) from built-in sensor", nullptr, 0, ExposeCategory::State},
+    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
+    {"pressure", ExposeType::Numeric, Access::State, "kPa", "Pressure in kPa", nullptr, 0, ExposeCategory::State},
+    {"lifetime", ExposeType::Numeric, Access::State, "Hours", "Uptime", nullptr, 0, ExposeCategory::State},
+    {"reporting_interval", ExposeType::Numeric, Access::StateSet, "sec", "Setting the time in minutes, by default 10 seconds", nullptr, 0, ExposeCategory::Config, 10, 300, 0},
+    {"comparison_previous_data", ExposeType::Binary, Access::StateSet, nullptr, "Enable сontrol of comparison with previous data", nullptr, 0, ExposeCategory::Config},
+    {"temperature_offset", ExposeType::Numeric, Access::StateSet, "°C", "Adjust temperature", nullptr, 0, ExposeCategory::Config, -50, 50, 0},
+    {"humidity_offset", ExposeType::Numeric, Access::StateSet, "%", "Adjust humidity", nullptr, 0, ExposeCategory::Config, -50, 50, 1},
+    {"lux_factor", ExposeType::Numeric, Access::StateSet, nullptr, "Lux factor", nullptr, 0, ExposeCategory::Config},
+    {"forced_recalibration", ExposeType::Binary, Access::StateSet, nullptr, "Start FRC (Perform Forced Recalibration of the CO2 Sensor)", nullptr, 0, ExposeCategory::Config},
+    {"manual_forced_recalibration", ExposeType::Numeric, Access::StateSet, "ppm", "Start Manual FRC (Perform Forced Recalibration of the CO2 Sensor)", nullptr, 0, ExposeCategory::Config, 400, 5000, 0},
+    {"automatic_self_calibration", ExposeType::Binary, Access::StateSet, nullptr, "Automatic self calibration", nullptr, 0, ExposeCategory::Config},
+    {"factory_reset_co2", ExposeType::Binary, Access::StateSet, nullptr, "Factory Reset CO2 sensor", nullptr, 0, ExposeCategory::Config},
+    {"invert_gas", ExposeType::Binary, Access::StateSet, nullptr, "Enable invert logic on gasostat", nullptr, 0, ExposeCategory::Config},
+    {"enable_co2_gas", ExposeType::Binary, Access::StateSet, nullptr, "Enable CO2 Gas Control", nullptr, 0, ExposeCategory::Config},
+    {"high_co2_gas", ExposeType::Numeric, Access::StateSet, "ppm", "Setting High CO2 Gas Border", nullptr, 0, ExposeCategory::Config, 400, 5000, 0},
+    {"low_co2_gas", ExposeType::Numeric, Access::StateSet, "ppm", "Setting Low CO2 Gas Border", nullptr, 0, ExposeCategory::Config, 400, 5000, 0},
+    {"invert_illuminance_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable invert logic on Illuminance", nullptr, 0, ExposeCategory::Config},
+    {"enable_illuminance_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable Illuminance Control", nullptr, 0, ExposeCategory::Config},
+    {"high_illuminance", ExposeType::Numeric, Access::StateSet, "raw", "Setting High Illuminance Border", nullptr, 0, ExposeCategory::Config, 0, 65535, 0},
+    {"low_illuminance", ExposeType::Numeric, Access::StateSet, "raw", "Setting Low Illuminance Border", nullptr, 0, ExposeCategory::Config, 0, 65535, 0},
+    {"invert_temperature_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable invert logic on Temperature", nullptr, 0, ExposeCategory::Config},
+    {"enable_temperature_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable Temperature Control", nullptr, 0, ExposeCategory::Config},
+    {"high_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Setting High Temperature Border", nullptr, 0, ExposeCategory::Config, -10, 60, 0},
+    {"low_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Setting Low Temperature Border", nullptr, 0, ExposeCategory::Config, -10, 60, 0},
+    {"invert_humidity_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable invert logic on Humidity", nullptr, 0, ExposeCategory::Config},
+    {"enable_humidity_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable Humidity Control", nullptr, 0, ExposeCategory::Config},
+    {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "Setting High Humidity Border", nullptr, 0, ExposeCategory::Config, 0, 100, 0},
+    {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Setting Low Humidity Border", nullptr, 0, ExposeCategory::Config, 0, 100, 0},
 };
 constexpr const char* kModels[] = { "EFEKTA_MS_V1_A" };
 

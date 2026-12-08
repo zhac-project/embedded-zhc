@@ -1,69 +1,77 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Efekta Egony_Flower — auto-generated.
-// Hand-fixed (z2m v26.139.0, efekta.ts #Egony_Flower): m.soilMoisture decode through the
-// generic converters (soil_moisture was exposed but never decoded).
-// Soil moisture sensor Egony_Flower, mod DIYRuZ Flower
+// Tier 3: EFEKTA Egony_Flower (z2m v26.139.0, modernExtend only).
+// W6-T5: written from z2m's own extends (m.numeric / m.binary / m.enumLookup with their cluster, attribute,
+// type, scale and precision; m.battery / m.light / m.co2 / m.illuminance on the generic converters) and
+// configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
+// identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: efekta.ts #Egony_Flower.
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/efekta/_attrs.hpp"
 
 namespace zhc::devices::efekta {
+
 namespace {
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_Egony_Flower_reading_interval{ "reading_interval", 0x0201, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_Egony_Flower_reading_interval{
-    .key="reading_interval", .cluster="genPowerCfg",
-    .cluster_id=0x0001, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_Egony_Flower_reading_interval };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_Egony_Flower_temperature_offset{ "temperature_offset", 0x0410, 0x29, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_Egony_Flower_temperature_offset{
-    .key="temperature_offset", .cluster="msTemperatureMeasurement",
-    .cluster_id=0x0402, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_Egony_Flower_temperature_offset };
-const FzConverter* const kFz_Egony_Flower[] = {
+
+const FzConverter* const kFz[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzSoilMoisture,
+    &kFz_SoilMoisture_001863,
+    &kFz_TemperatureMeasurement_444a61,
+    &kFz_PowerCfg_8bf74b,
+    &kFz_Time_2da76e,
 };
-const TzConverter* const kTz_Egony_Flower[] = {
-    &kTzWrite_Egony_Flower_reading_interval,
-    &kTzWrite_Egony_Flower_temperature_offset,
+const TzConverter* const kTz[] = {
+    &kTz_reading_interval_0cafb1,
+    &kTz_smart_sleep_785e0c,
+    &kTz_tx_radio_power_d05621,
+    &kTz_resolution_796a43,
+    &kTz_temperature_offset_8eda3f,
+    &kTz_temperature_compensation_4e69a1,
 };
-constexpr const char* kModels_Egony_Flower[] = { "Egony_Flower" };
+constexpr Expose kExp[] = {
+    {"soil_moisture", ExposeType::Numeric, Access::State, "%", "Measured soil moisture value", nullptr, 0, ExposeCategory::State},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts", nullptr, 0, ExposeCategory::Diagnostic},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Empty battery indicator", nullptr, 0, ExposeCategory::Diagnostic},
+    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
+    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
+    {"reading_interval", ExposeType::Numeric, Access::StateSet, "min.", "Setting the time in minutes, by default 3 minutes", nullptr, 0, ExposeCategory::Config, 1, 360, 0},
+    {"smart_sleep", ExposeType::Binary, Access::StateSet, nullptr, "Enable Smart Sleep, short wakeup every 7 seconds", nullptr, 0, ExposeCategory::Config},
+    {"tx_radio_power", ExposeType::Enum, Access::StateSet, nullptr, "Set TX Radio Power, dbm", kLb_0dbm_9a460e, sizeof(kLb_0dbm_9a460e) / sizeof(kLb_0dbm_9a460e[0]), ExposeCategory::Config},
+    {"lifetime", ExposeType::Numeric, Access::State, "Hours", "Device lifetime in hours", nullptr, 0, ExposeCategory::State},
+    {"resolution", ExposeType::Enum, Access::StateSet, nullptr, "Set Bit resolution DS18B20", kLb_9_bit_45c79f, sizeof(kLb_9_bit_45c79f) / sizeof(kLb_9_bit_45c79f[0]), ExposeCategory::Config},
+    {"temperature_offset", ExposeType::Numeric, Access::StateSet, "°C", "Adjust temperature", nullptr, 0, ExposeCategory::Config, -50, 50, 0},
+    {"temperature_compensation", ExposeType::Binary, Access::StateSet, nullptr, "Temperature compensation", nullptr, 0, ExposeCategory::Config},
+};
+constexpr BindingSpec kBind[] = { {1, 0x0408}, {1, 0x0001}, {1, 0x0402}, {1, 0x0400} };
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0408, 0x0000, 0x21, 120, 3600, 25, 0x0000},
+    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
+    {1, 0x0001, 0x0020, 0x20, 3600, 21600, 1, 0x0000},
+    {1, 0x0402, 0x0000, 0x29, 120, 3600, 25, 0x0000},
+    {1, 0x0400, 0x0000, 0x21, 120, 3600, 25, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x21, 0x00, 0x20, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000 },
+};
+constexpr const char* kModels[] = { "Egony_Flower" };
 
 }  // namespace
 
-
-// --- auto-generated by emit_expose_bindings.py ---
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"soil_moisture", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-};
-
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0400},
-    {1, 0x0402},
-    {1, 0x0408},
-};
-// --- end auto-generated block ---
-
 extern const PreparedDefinition kDef_Egony_Flower{
-    .zigbee_models=kModels_Egony_Flower, .zigbee_models_count=sizeof(kModels_Egony_Flower)/sizeof(kModels_Egony_Flower[0]),
+    .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="Egony_Flower", .vendor="Efekta",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_Egony_Flower, .from_zigbee_count=sizeof(kFz_Egony_Flower)/sizeof(kFz_Egony_Flower[0]),
-    .to_zigbee=kTz_Egony_Flower, .to_zigbee_count=sizeof(kTz_Egony_Flower)/sizeof(kTz_Egony_Flower[0]),
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
+    .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::efekta

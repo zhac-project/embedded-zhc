@@ -2244,6 +2244,119 @@ void w6_t4b_attr_settings() {
     }
 }
 
+// ── W6-T5: vendor bundles A (DIY firmwares) ─────────────────────────
+// Tables from z2m v26.139.0 itself (scratch probes run each model's own extends): per attribute the write frame z2m's
+// convertSet sends for a sample value and what its fromZigbee publishes for a sample raw report from the endpoint the
+// expose names; per model the oracle exposes (name:type:access) and the configure z2m runs (B bind, R report with
+// min / max, D read). Columns of T5Row: zigbee model, model, property, tz key, access (1 decode, 2 write), cluster,
+// source endpoint, write frame, report frame, kind (S word, N number, B bool), expected, written value.
+struct T5Row {
+    const char* zm; const char* model; const char* prop; const char* key; int access; std::uint16_t cluster;
+    std::uint8_t ep; std::vector<std::uint8_t> write; std::vector<std::uint8_t> report; char kind; const char* expect;
+    Value value;
+};
+struct T5Model { const char* zm; const char* model; const char* exposes; const char* configure; };
+
+bool t5_num(const DispatchResult& r, const char* key, double want) {
+    const Value* v = r.merged.find(key);
+    double got = 0;
+    bool ok = v != nullptr;
+    if (v && v->type == ValueType::Float) got = v->f;
+    else if (v && v->type == ValueType::Uint) got = static_cast<double>(v->u);
+    else if (v && v->type == ValueType::Int) got = static_cast<double>(v->i);
+    else ok = false;
+    ok = ok && std::fabs(got - want) <= 1e-3 + 1e-6 * std::fabs(want);   // float32 on the wire / in Value
+    if (!ok) std::printf("  %s: got %s %f (want %f)\n", key, v ? "value" : "nothing", got, want);
+    return ok;
+}
+
+void check_t5_rows(const std::vector<T5Row>& rows, const char* tag) {
+    RuntimeContext& ctx = test_ctx();
+    for (const T5Row& s : rows) {
+        const PreparedDefinition* d = resolve(s.zm, nullptr);
+        char what[200];
+        std::snprintf(what, sizeof what, "%s: %s resolves to its own definition", tag, s.model);
+        if (!is(d, s.model)) { check(false, what); continue; }
+        if ((s.access & 2) && !s.write.empty()) {
+            std::snprintf(what, sizeof what, "%s: %s %s write", tag, s.model, s.prop);
+            Encoded e = encode(*d, s.key, s.value, ctx);
+            const bool ok = e.r.ok && e.r.cluster_id == s.cluster && e.bytes == s.write;
+            if (!ok) { std::printf("  %s: got ok=%d %04X", what, int(e.r.ok), e.r.cluster_id); for (auto b : e.bytes) std::printf(" %02X", b); std::printf("\n"); }
+            check(ok, what);
+        }
+        if (s.access & 1) {
+            std::snprintf(what, sizeof what, "%s: %s %s decode from ep %u", tag, s.model, s.prop, s.ep);
+            ctx.ep_scratch_used = 0;   // the hub decodes each frame with a fresh context (suffix arena empty)
+            auto r = dispatch_zcl(*d, s.cluster, s.ep, s.report, ctx);
+            const Value* v = r.merged.find(s.prop);
+            const bool ok = s.kind == 'S' ? r_str(r, s.prop, s.expect)
+                          : s.kind == 'B' ? (v && v->type == ValueType::Bool && v->b == (s.expect[0] == '1'))
+                                          : t5_num(r, s.prop, std::atof(s.expect));
+            check(ok, what);
+        }
+    }
+}
+
+// Every oracle expose (identify excepted: the hub adds it from the descriptors) with z2m's type and access, and the
+// configure: each cluster z2m binds, each attribute it reports (min / max) or reads at configure.
+void check_t5_models(const std::vector<T5Model>& models, const char* tag) {
+    for (const T5Model& m : models) {
+        const PreparedDefinition* d = resolve(m.zm, nullptr);
+        char what[200];
+        std::snprintf(what, sizeof what, "%s: %s resolves to its own definition", tag, m.model);
+        if (!is(d, m.model)) { check(false, what); continue; }
+        std::string all = m.exposes;
+        for (std::size_t p = 0; p < all.size();) {
+            std::size_t q = all.find(',', p);
+            if (q == std::string::npos) q = all.size();
+            const std::string item = all.substr(p, q - p);
+            p = q + 1;
+            const std::size_t c1 = item.rfind(':', item.size() - 3);
+            const std::string name = item.substr(0, c1);
+            const char t = item[c1 + 1];
+            const int a = item.back() - '0';
+            const Expose* e = find_expose(*d, name.c_str());
+            const ExposeType want_t = t == 'n' ? ExposeType::Numeric : t == 'e' ? ExposeType::Enum
+                                    : t == 'b' ? ExposeType::Binary : ExposeType::String;
+            const Access want_a = a == 3 ? Access::StateSet : a == 2 ? Access::Set : Access::State;
+            std::snprintf(what, sizeof what, "%s: %s expose %s (%c, access %d)", tag, m.model, name.c_str(), t, a);
+            check(e && e->type == want_t && e->access == want_a, what);
+        }
+        std::string cf = m.configure;
+        for (std::size_t p = 0; p < cf.size();) {
+            std::size_t q = cf.find(',', p);
+            if (q == std::string::npos) q = cf.size();
+            const std::string item = cf.substr(p, q - p);
+            p = q + 1;
+            unsigned c = 0, at = 0, mn = 0, mx = 0;
+            bool ok = false;
+            if (item[0] == 'B' && std::sscanf(item.c_str() + 1, "%x", &c) == 1) {
+                ok = binds(*d, static_cast<std::uint16_t>(c));
+            } else if (item[0] == 'R' && std::sscanf(item.c_str() + 1, "%x.%x.%u.%u", &c, &at, &mn, &mx) == 4) {
+                for (std::size_t i = 0; i < d->reports_count; ++i) {
+                    const ReportingSpec& r = d->reports[i];
+                    ok |= r.cluster_id == c && r.attr_id == at && r.min_interval == mn && r.max_interval == mx;
+                }
+            } else if (item[0] == 'D' && std::sscanf(item.c_str() + 1, "%x.%x", &c, &at) == 2) {
+                ok = reads(*d, static_cast<std::uint16_t>(c), static_cast<std::uint16_t>(at));
+            }
+            std::snprintf(what, sizeof what, "%s: %s configure %s", tag, m.model, item.c_str());
+            check(ok, what);
+        }
+    }
+}
+
+void w6_t5_efekta() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t5_efekta_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t5_efekta_models.inc"
+    };
+    check_t5_models(models, "w6_t5 efekta");
+    check_t5_rows(rows, "w6_t5 efekta");
+}
+
 }  // namespace
 
 int main() {
@@ -2281,6 +2394,7 @@ int main() {
     w6_t4_fix1();
     w6_t4_fix2();
     w6_t4b_attr_settings();
+    w6_t5_efekta();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

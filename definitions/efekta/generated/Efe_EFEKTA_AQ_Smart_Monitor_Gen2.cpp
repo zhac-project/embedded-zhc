@@ -1,139 +1,116 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Efekta EFEKTA_AQ_Smart_Monitor_Gen2 — auto-generated.
-// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_AQ_Smart_Monitor_Gen2): m.co2 decode through the
-// generic converters (co2 was exposed but never decoded).
-// CO2, VOC Index, illuminance Smart Monitor, rgb indicator, binding, control the relays
+// Tier 3: EFEKTA EFEKTA_AQ_Smart_Monitor_Gen2 (z2m v26.139.0, modernExtend only).
+// W6-T5: written from z2m's own extends (m.numeric / m.binary / m.enumLookup with their cluster, attribute,
+// type, scale and precision; m.battery / m.light / m.co2 / m.illuminance on the generic converters) and
+// configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
+// identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: efekta.ts #EFEKTA_AQ_Smart_Monitor_Gen2.
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/efekta/_attrs.hpp"
 
 namespace zhc::devices::efekta {
+
 namespace {
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_night_on_backlight{ "night_on_backlight", 0x0405, 0x20, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_night_on_backlight{
-    .key="night_on_backlight", .cluster="msIlluminanceMeasurement",
-    .cluster_id=0x0400, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_night_on_backlight };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_night_off_backlight{ "night_off_backlight", 0x0406, 0x20, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_night_off_backlight{
-    .key="night_off_backlight", .cluster="msIlluminanceMeasurement",
-    .cluster_id=0x0400, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_night_off_backlight };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_reading_interval{ "reading_interval", 0x0201, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_reading_interval{
-    .key="reading_interval", .cluster="msCO2",
-    .cluster_id=0x040D, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_reading_interval };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_set_altitude{ "set_altitude", 0x0205, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_set_altitude{
-    .key="set_altitude", .cluster="msCO2",
-    .cluster_id=0x040D, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_set_altitude };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_temperature_offset{ "temperature_offset", 0x0210, 0x29, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_temperature_offset{
-    .key="temperature_offset", .cluster="msTemperatureMeasurement",
-    .cluster_id=0x0402, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_temperature_offset };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_humidity_offset{ "humidity_offset", 0x0210, 0x29, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_humidity_offset{
-    .key="humidity_offset", .cluster="msRelativeHumidity",
-    .cluster_id=0x0405, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_humidity_offset };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_manual_forced_recalibration{ "manual_forced_recalibration", 0x0207, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_manual_forced_recalibration{
-    .key="manual_forced_recalibration", .cluster="msCO2",
-    .cluster_id=0x040D, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_manual_forced_recalibration };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_high_co2_gas{ "high_co2_gas", 0x0221, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_high_co2_gas{
-    .key="high_co2_gas", .cluster="msCO2",
-    .cluster_id=0x040D, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_high_co2_gas };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_low_co2_gas{ "low_co2_gas", 0x0222, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_low_co2_gas{
-    .key="low_co2_gas", .cluster="msCO2",
-    .cluster_id=0x040D, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_low_co2_gas };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_high_voc{ "high_voc", 0x0221, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_high_voc{
-    .key="high_voc", .cluster="genAnalogInput",
-    .cluster_id=0x000C, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_high_voc };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_low_voc{ "low_voc", 0x0222, 0x21, 0, nullptr, 0 };
-constexpr TzConverter kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_low_voc{
-    .key="low_voc", .cluster="genAnalogInput",
-    .cluster_id=0x000C, .command_id=0x02,
-    .fn=::zhc::generic::tz_zcl_write_attr,
-    .user_config=&kWriteSpec_EFEKTA_AQ_Smart_Monitor_Gen2_low_voc };
-const FzConverter* const kFz_EFEKTA_AQ_Smart_Monitor_Gen2[] = {
+
+const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzCO2,
+    &::zhc::generic::kFzIlluminance,
+    &kFz_TemperatureMeasurement_9d590b,
+    &kFz_RelativeHumidity_5aa773,
+    &kFz_AnalogInput_21174c,
+    &kFz_Time_d9d494,
+    &kFz_IlluminanceMeasurement_e65e80,
+    &kFz_CO2_672cda,
 };
-const TzConverter* const kTz_EFEKTA_AQ_Smart_Monitor_Gen2[] = {
+const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_night_on_backlight,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_night_off_backlight,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_reading_interval,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_set_altitude,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_temperature_offset,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_humidity_offset,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_manual_forced_recalibration,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_high_co2_gas,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_low_co2_gas,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_high_voc,
-    &kTzWrite_EFEKTA_AQ_Smart_Monitor_Gen2_low_voc,
+    &kTz_lux_factor_9bb460,
+    &kTz_night_onoff_backlight_f05ee6,
+    &kTz_night_on_backlight_5e8b42,
+    &kTz_night_off_backlight_48c92d,
+    &kTz_reading_interval_033072,
+    &kTz_set_altitude_b10886,
+    &kTz_temperature_offset_cbddd7,
+    &kTz_humidity_offset_d8c9cb,
+    &kTz_automatic_calibrations_8a066e,
+    &kTz_forced_recalibration_753fbb,
+    &kTz_factory_reset_co2_8db2ec,
+    &kTz_manual_forced_recalibration_08e745,
+    &kTz_invert_logic_onoff_e7c86a,
+    &kTz_enable_co2_gas_a4e2d6,
+    &kTz_high_co2_gas_229df5,
+    &kTz_low_co2_gas_485b86,
+    &kTz_enable_voc_f3ef0d,
+    &kTz_high_voc_61ea16,
+    &kTz_low_voc_a1ecec,
 };
-constexpr const char* kModels_EFEKTA_AQ_Smart_Monitor_Gen2[] = { "EFEKTA_AQ_Smart_Monitor_Gen2" };
+constexpr Expose kExp[] = {
+    {"co2", ExposeType::Numeric, Access::State, "ppm", "Measured value", nullptr, 0, ExposeCategory::State},
+    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
+    {"voc_index", ExposeType::Numeric, Access::State, "VOC Index points", "VOC index", nullptr, 0, ExposeCategory::State},
+    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
+    {"lifetime", ExposeType::Numeric, Access::State, "Hours", "Uptime", nullptr, 0, ExposeCategory::State},
+    {"lux_factor", ExposeType::Numeric, Access::StateSet, nullptr, "Lux factor", nullptr, 0, ExposeCategory::Config, 0, 50, 0},
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of this light", nullptr, 0},
+    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Brightness of this light", nullptr, 0, ExposeCategory::State, 0, 254, 0},
+    {"night_onoff_backlight", ExposeType::Binary, Access::StateSet, nullptr, "Complete shutdown of the backlight at night mode", nullptr, 0, ExposeCategory::Config},
+    {"night_on_backlight", ExposeType::Numeric, Access::StateSet, "Hr", "Night mode activation time", nullptr, 0, ExposeCategory::Config, 0, 23, 0},
+    {"night_off_backlight", ExposeType::Numeric, Access::StateSet, "Hr", "Night mode deactivation time", nullptr, 0, ExposeCategory::Config, 0, 23, 0},
+    {"reading_interval", ExposeType::Numeric, Access::StateSet, "seconds", "Setting the sensor reading interval.", nullptr, 0, ExposeCategory::Config, 15, 300, 0},
+    {"set_altitude", ExposeType::Numeric, Access::StateSet, "meters", "Setting the altitude above sea level (for high accuracy of the CO2 sensor)", nullptr, 0, ExposeCategory::Config, 0, 3000, 0},
+    {"temperature_offset", ExposeType::Numeric, Access::StateSet, "°C", "Adjust temperature", nullptr, 0, ExposeCategory::Config, -10, 10, 0},
+    {"humidity_offset", ExposeType::Numeric, Access::StateSet, "%", "Adjust humidity", nullptr, 0, ExposeCategory::Config, -50, 50, 1},
+    {"automatic_calibrations", ExposeType::Binary, Access::StateSet, nullptr, "Automatic calibration of the CO2 sensor", nullptr, 0, ExposeCategory::Config},
+    {"forced_recalibration", ExposeType::Binary, Access::StateSet, nullptr, "Start FRC (Perform Forced Recalibration of the CO2 Sensor)", nullptr, 0, ExposeCategory::Config},
+    {"factory_reset_co2", ExposeType::Binary, Access::StateSet, nullptr, "Factory Reset CO2 sensor", nullptr, 0, ExposeCategory::Config},
+    {"manual_forced_recalibration", ExposeType::Numeric, Access::StateSet, "ppm", "Start Manual FRC (Perform Forced Recalibration of the CO2 Sensor)", nullptr, 0, ExposeCategory::Config, 0, 5000, 0},
+    {"invert_logic_onoff", ExposeType::Binary, Access::StateSet, nullptr, "Enable invert logic onoff", nullptr, 0, ExposeCategory::Config},
+    {"enable_co2_gas", ExposeType::Binary, Access::StateSet, nullptr, "Enable CO2 Gas Control", nullptr, 0, ExposeCategory::Config},
+    {"high_co2_gas", ExposeType::Numeric, Access::StateSet, "ppm", "Setting High CO2 Gas Border", nullptr, 0, ExposeCategory::Config, 400, 5000, 0},
+    {"low_co2_gas", ExposeType::Numeric, Access::StateSet, "ppm", "Setting Low CO2 Gas Border", nullptr, 0, ExposeCategory::Config, 400, 5000, 0},
+    {"enable_voc", ExposeType::Binary, Access::StateSet, nullptr, "Enable VOC Control", nullptr, 0, ExposeCategory::Config},
+    {"high_voc", ExposeType::Numeric, Access::StateSet, "VOC Index points", "Setting High VOC Border", nullptr, 0, ExposeCategory::Config, 0, 500, 0},
+    {"low_voc", ExposeType::Numeric, Access::StateSet, "VOC Index points", "Setting Low VOC Border", nullptr, 0, ExposeCategory::Config, 0, 500, 0},
+};
+constexpr BindingSpec kBind[] = { {1, 0x040D}, {1, 0x0402}, {1, 0x0405}, {1, 0x000C}, {1, 0x0400}, {1, 0x0006}, {1, 0x0008} };
+constexpr ReportingSpec kRep[] = {
+    {1, 0x040D, 0x0000, 0x39, 10, 600, 0x358637BDu /* 1e-06 */, 0x0000},
+    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
+    {1, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
+    {1, 0x000C, 0x0055, 0x39, 0, 300, 0x00000000u /* 0 */, 0x0000},
+    {1, 0x0400, 0x0000, 0x21, 30, 1800, 10, 0x0000},
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
+    {1, 0x0008, 0x0000, 0x20, 10, 600, 1, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x0A, 0x40, 0x0B, 0x40, 0x0C, 0x40 };
+constexpr std::uint8_t kRead1[] = { 0x00, 0x00 };
+constexpr std::uint8_t kRead2[] = { 0x00, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    { ConfigStepOp::Read, 0, 0x0300, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000 },
+    { ConfigStepOp::Read, 0, 0x0006, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead1, sizeof(kRead1), 0, 0x0000 },
+    { ConfigStepOp::Read, 0, 0x0008, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead2, sizeof(kRead2), 0, 0x0000 },
+};
+constexpr const char* kModels[] = { "EFEKTA_AQ_Smart_Monitor_Gen2" };
 
 }  // namespace
 
-
-// --- auto-generated by emit_expose_bindings.py ---
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"co2", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-};
-
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0400},
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x040D},
-};
-// --- end auto-generated block ---
-
 extern const PreparedDefinition kDef_EFEKTA_AQ_Smart_Monitor_Gen2{
-    .zigbee_models=kModels_EFEKTA_AQ_Smart_Monitor_Gen2, .zigbee_models_count=sizeof(kModels_EFEKTA_AQ_Smart_Monitor_Gen2)/sizeof(kModels_EFEKTA_AQ_Smart_Monitor_Gen2[0]),
+    .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="EFEKTA_AQ_Smart_Monitor_Gen2", .vendor="Efekta",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_EFEKTA_AQ_Smart_Monitor_Gen2, .from_zigbee_count=sizeof(kFz_EFEKTA_AQ_Smart_Monitor_Gen2)/sizeof(kFz_EFEKTA_AQ_Smart_Monitor_Gen2[0]),
-    .to_zigbee=kTz_EFEKTA_AQ_Smart_Monitor_Gen2, .to_zigbee_count=sizeof(kTz_EFEKTA_AQ_Smart_Monitor_Gen2)/sizeof(kTz_EFEKTA_AQ_Smart_Monitor_Gen2[0]),
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
+    .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::efekta

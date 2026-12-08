@@ -10,6 +10,13 @@ across the ZHAC platform.
 
 ### Changed
 
+- **EFEKTA sensors: every z2m setting and reading** (W6-T5 batch A, 85 definitions). Each EFEKTA / DIYRuZ AirSense
+  Reloaded / MODKAM / Netuya / Egony / zFlora definition now carries z2m's exposes, decoders (scale and precision as z2m,
+  pressure in psi too), writers (lux_factor and the other float32 settings included) and configure (binds, reporting,
+  reads). Two-sensor models (TH_DUO, PST_DUO, T2_v3, TH_Combo, T8_POW) publish per-probe keys (`temperature_1`,
+  `pressure_2`, …) as z2m — rules on the old bare keys need updating. Formaldehyde (0x042B) and ozone (0x0415) reports
+  now decode.
+
 - **Device settings: child lock, calibration, LED / occupancy, switch type** (W6-T4b batches A–B). z2m's
   single-attribute settings with their writers and decoders, frames from z2m's own converters: child lock on Namron
   4512737 / 4512758 / 4512776 / 540139X, Sunricher SR-ZG9092A / SR-ZG9093TRV / SR-ZG9095B, Schneider EKO07259 /
