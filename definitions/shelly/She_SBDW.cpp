@@ -12,7 +12,14 @@
 // Its dark/bright_threshold attributes are UINT24 writes, which ZclWriteSpec
 // cannot encode; deferred.
 // z2m-source: shelly.ts #SBDW-203C #SBDW-302C + fzLocal.blu_door_window.
+// W5-T1 adds SBDW-103C (fingerprint "BLU DoorWindow ZB" / Shelly) and SBMO-103Z ("BLU Motion ZB" / Shelly) with
+// shellyLightLevel complete: light_level (0xFC21 0x0000) plus dark_threshold / bright_threshold (0x0001 /
+// 0x0002, u24 lx, Shelly code 0x1490); binds genPowerCfg + 0xFC21, reports battery {1 h, MAX, 10} and
+// lightLevel {60, 900, 0}. SBMO-103Z: iasZoneAlarm occupancy alarm_1 + battery_low, motion_sensitivity =
+// ssIasZone currentZoneSensitivityLevel (low 1 / medium 2 / high 3). Deferred: identify; configure reads.
+// z2m-source: shelly.ts #SBDW-103C #SBMO-103Z
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -84,6 +91,36 @@ const FzConverter* const kFz_SBDW_302C[] = {
     &::zhc::generic::kFzBattery,
 };
 
+
+// shellyLightLevel with its two thresholds (SBDW-103C, SBMO-103Z).
+constexpr ::zhc::generic::ZclAttrRow kRowsLightLevelFull[] = {
+    {0x0000, "light_level", 1, kLightLevels, sizeof(kLightLevels) / sizeof(kLightLevels[0])},
+    {0x0001, "dark_threshold"},
+    {0x0002, "bright_threshold"},
+};
+constexpr ::zhc::generic::ZclAttrMap kMapLightLevelFull{
+    kRowsLightLevelFull, sizeof(kRowsLightLevelFull)/sizeof(kRowsLightLevelFull[0]), kShellyManufacturerCode };
+constexpr FzConverter kFzLightLevelFull = ::zhc::generic::zcl_attr_fz(nullptr, &kMapLightLevelFull);
+constexpr ::zhc::generic::ZclWriteSpec kDarkSpec{ "dark_threshold", 0x0001, 0x22, kShellyManufacturerCode, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kBrightSpec{ "bright_threshold", 0x0002, 0x22, kShellyManufacturerCode, nullptr, 0 };
+constexpr TzConverter kTzDark = ::zhc::generic::zcl_write_tz("shellyLightLevel", 0xFC21, &kDarkSpec);
+constexpr TzConverter kTzBright = ::zhc::generic::zcl_write_tz("shellyLightLevel", 0xFC21, &kBrightSpec);
+constexpr ::zhc::generic::IasZoneAlarmCfg kMotion{
+    "occupancy", "occupancy", ::zhc::generic::kIasAlarm1 | ::zhc::generic::kIasBatteryLow, false };
+constexpr FzConverter kFzMotion = ::zhc::generic::ias_zone_alarm_fz(&kMotion);
+constexpr ::zhc::generic::ZclWriteLookup kSensitivity[] = { {"low", 1}, {"medium", 2}, {"high", 3} };
+constexpr ::zhc::generic::ZclAttrRow kSensRows[] = {
+    {0x0013, "motion_sensitivity", 1, kSensitivity, sizeof(kSensitivity) / sizeof(kSensitivity[0])} };
+constexpr ::zhc::generic::ZclAttrMap kSensMap{ kSensRows, 1 };
+constexpr FzConverter kFzSensitivity = ::zhc::generic::zcl_attr_fz("ssIasZone", &kSensMap);
+constexpr ::zhc::generic::ZclWriteSpec kSensSpec{ "motion_sensitivity", 0x0013, 0x20, 0, kSensitivity,
+                                                  sizeof(kSensitivity) / sizeof(kSensitivity[0]) };
+constexpr TzConverter kTzSensitivity = ::zhc::generic::zcl_write_tz("ssIasZone", 0x0500, &kSensSpec);
+const FzConverter* const kFz_SBDW_103C[] = { &kFzBluDoorWindow, &::zhc::generic::kFzBattery, &kFzLightLevelFull };
+const FzConverter* const kFz_SBMO_103Z[] = {
+    &kFzMotion, &::zhc::generic::kFzBattery, &kFzLightLevelFull, &kFzSensitivity };
+const TzConverter* const kTz_SBDW_103C[] = { &kTzDark, &kTzBright };
+const TzConverter* const kTz_SBMO_103Z[] = { &kTzDark, &kTzBright, &kTzSensitivity };
 constexpr const char* kHandlePositions[] = { "closed", "tilted", "open" };
 constexpr const char* kLightLevelOpts[] = { "dark", "twilight", "bright" };
 constexpr Expose kExp_SBDW_203C[] = {
@@ -101,6 +138,39 @@ constexpr Expose kExp_SBDW_302C[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
+
+
+#define LIGHT_LEVEL_EXPOSES \
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, \
+     ExposeCategory::Diagnostic, 0, 100, 0}, \
+    {"light_level", ExposeType::Enum, Access::State, nullptr, "Coarse light level", kLightLevelOpts, \
+     sizeof(kLightLevelOpts) / sizeof(kLightLevelOpts[0])}, \
+    {"dark_threshold", ExposeType::Numeric, Access::StateSet, "lx", nullptr, nullptr, 0, ExposeCategory::State, 0, 65535, 0}, \
+    {"bright_threshold", ExposeType::Numeric, Access::StateSet, "lx", nullptr, nullptr, 0, ExposeCategory::State, 0, 65535, 0}
+constexpr Expose kExp_SBDW_103C[] = {
+    {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"handle_position", ExposeType::Enum, Access::State, nullptr,
+     "Handle position: closed, tilted (partly open), or open", kHandlePositions,
+     sizeof(kHandlePositions) / sizeof(kHandlePositions[0])},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
+    LIGHT_LEVEL_EXPOSES,
+};
+constexpr const char* kSensitivityOpts[] = { "low", "medium", "high" };
+constexpr Expose kExp_SBMO_103Z[] = {
+    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
+    LIGHT_LEVEL_EXPOSES,
+    {"motion_sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSensitivityOpts,
+     sizeof(kSensitivityOpts) / sizeof(kSensitivityOpts[0]), ExposeCategory::Config},
+};
+#undef LIGHT_LEVEL_EXPOSES
+constexpr BindingSpec kBindings_BLU_LightLevel[] = { {1, 0x0001}, {1, 0xFC21} };
+constexpr ReportingSpec kReports_BLU_LightLevel[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
+    {1, 0xFC21, 0x0000, 0x20, 60, 900, 0, kShellyManufacturerCode},
+};
+constexpr FingerprintPair kFp_SBDW_103C[] = { {"BLU DoorWindow ZB", "Shelly"} };
+constexpr FingerprintPair kFp_SBMO_103Z[] = { {"BLU Motion ZB", "Shelly"} };
 
 constexpr BindingSpec kBindings_SBDW_203C[] = {
     {1, 0x0001},
@@ -144,6 +214,36 @@ extern const PreparedDefinition kDef_SBDW_302C{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SBDW_302C, .bindings_count=sizeof(kBindings_SBDW_302C)/sizeof(kBindings_SBDW_302C[0]),
+};
+
+extern const PreparedDefinition kDef_SBDW_103C{
+    .zigbee_models=nullptr, .zigbee_models_count=0,
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="SBDW-103C", .vendor="Shelly",
+    .meta=nullptr, .exposes=kExp_SBDW_103C, .exposes_count=sizeof(kExp_SBDW_103C)/sizeof(kExp_SBDW_103C[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=kFz_SBDW_103C, .from_zigbee_count=sizeof(kFz_SBDW_103C)/sizeof(kFz_SBDW_103C[0]),
+    .to_zigbee=kTz_SBDW_103C, .to_zigbee_count=sizeof(kTz_SBDW_103C)/sizeof(kTz_SBDW_103C[0]),
+    .configure=nullptr, .on_event=nullptr,
+    .bindings=kBindings_BLU_LightLevel, .bindings_count=sizeof(kBindings_BLU_LightLevel)/sizeof(kBindings_BLU_LightLevel[0]),
+    .reports=kReports_BLU_LightLevel, .reports_count=sizeof(kReports_BLU_LightLevel)/sizeof(kReports_BLU_LightLevel[0]),
+    .fingerprints=kFp_SBDW_103C, .fingerprints_count=sizeof(kFp_SBDW_103C)/sizeof(kFp_SBDW_103C[0]),
+};
+
+extern const PreparedDefinition kDef_SBMO_103Z{
+    .zigbee_models=nullptr, .zigbee_models_count=0,
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="SBMO-103Z", .vendor="Shelly",
+    .meta=nullptr, .exposes=kExp_SBMO_103Z, .exposes_count=sizeof(kExp_SBMO_103Z)/sizeof(kExp_SBMO_103Z[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=kFz_SBMO_103Z, .from_zigbee_count=sizeof(kFz_SBMO_103Z)/sizeof(kFz_SBMO_103Z[0]),
+    .to_zigbee=kTz_SBMO_103Z, .to_zigbee_count=sizeof(kTz_SBMO_103Z)/sizeof(kTz_SBMO_103Z[0]),
+    .configure=nullptr, .on_event=nullptr,
+    .bindings=kBindings_BLU_LightLevel, .bindings_count=sizeof(kBindings_BLU_LightLevel)/sizeof(kBindings_BLU_LightLevel[0]),
+    .reports=kReports_BLU_LightLevel, .reports_count=sizeof(kReports_BLU_LightLevel)/sizeof(kReports_BLU_LightLevel[0]),
+    .fingerprints=kFp_SBMO_103Z, .fingerprints_count=sizeof(kFp_SBMO_103Z)/sizeof(kFp_SBMO_103Z[0]),
 };
 
 }  // namespace zhc::devices::shelly

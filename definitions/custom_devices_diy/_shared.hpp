@@ -18,6 +18,12 @@ namespace zhc::custom_devices_diy {
 // so a def with an endpoint map lists l1..lN in endpoint_skip_keys. (z2m's extra
 // `<unit>_lN` / `device_lN` keys from the description attribute are not ported.)
 extern const FzConverter kFzPtvoAnalogInput;
+// The same with z2m's description attribute (genAnalogInput 0x001C, "<unit>,<device id>") honoured:
+// `device_lN` = the id, `<name>_lN` = the value rounded to 1 decimal (3 for A / pf below 1, 2 for the
+// mcpm / ncpm particle units), name by z2m's unit lookup (C temperature, % humidity, V voltage, A current,
+// W power, Wh energy, …) or `val<unit>` for a numeric unit. (The brightness_lN branch for endpoints with a
+// genLevelCtrl cluster is not ported: a converter does not know an endpoint's clusters.)
+extern const FzConverter kFzPtvoAnalogInputDescribed;
 
 // fzLocal.ptvo_multistate_action: genMultistateInput presentValue
 // {0 release, 1 single, 2 double, 3 tripple, 4 hold} -> `action`; with

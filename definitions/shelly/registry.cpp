@@ -27,6 +27,12 @@ extern const PreparedDefinition kDef_SBHT_203C;
 extern const PreparedDefinition kDef_WS90;
 extern const PreparedDefinition kDef_SBDW_203C;
 extern const PreparedDefinition kDef_SBDW_302C;
+extern const PreparedDefinition kDef_SBDW_103C;
+extern const PreparedDefinition kDef_SBMO_103Z;
+extern const PreparedDefinition kDef_S4SW_0A1X1EUL;
+extern const PreparedDefinition kDef_S4SN_0A24X;
+extern const PreparedDefinition kDef_S4DM_0010WW;
+extern const PreparedDefinition kDef_S4EM_002CXCEU;
 
 const PreparedDefinition* const kShellyRegistry[] = {
     &kDef_S4DM_0A101WWL,
@@ -50,6 +56,12 @@ const PreparedDefinition* const kShellyRegistry[] = {
     &kDef_WS90,
     &kDef_SBDW_203C,
     &kDef_SBDW_302C,
+    &kDef_SBDW_103C,
+    &kDef_SBMO_103Z,
+    &kDef_S4SW_0A1X1EUL,
+    &kDef_S4SN_0A24X,
+    &kDef_S4DM_0010WW,
+    &kDef_S4EM_002CXCEU,
 };
 const std::size_t kShellyRegistryCount = sizeof(kShellyRegistry) / sizeof(kShellyRegistry[0]);
 

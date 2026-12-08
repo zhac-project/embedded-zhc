@@ -739,6 +739,121 @@ void w5_t1_batch_b() {
     check(zm.tuya_query_on_configure && has_magic_packet(zm), "ZM7LT3 queries on configure");
 }
 
+// Batch C: MySmartHouse DC meters, Shelly BLU + Gen4.
+#define S4_INPUT(sw) {"switch_type_" sw, S}, {"momentary_toggle_binding_" sw, SS}
+#define S4EM_CH(n) {"power_" n, S}, {"voltage_" n, S}, {"ac_frequency_" n, S}, {"current_" n, S}, {"energy_" n, S}, \
+    {"produced_energy_" n, S}
+#define BLU_LIGHT {"battery", S}, {"light_level", S}, {"dark_threshold", SS}, {"bright_threshold", SS}
+const Row kRowsT1c[] = {
+    {"msh.ina226", "x", "msh.ina226", {{"power_l2", S}, {"voltage_l2", S}, {"current_l2", S}, {"l4_l4", S}}},
+    {"msh.ina226m", "x", "msh.ina226m",
+        {{"power_l2", S}, {"voltage_l2", S}, {"current_l2", S}, {"temperature_l5", S}, {"l4_l4", S}}},
+    {"msh.pzem.dc", "x", "msh.pzem.dc", {{"val1_l2", S}, {"val2_l2", S}, {"val3_l2", S}, {"val5_l2", S}, {"l5", S}}},
+    {"BLU DoorWindow ZB", "Shelly", "SBDW-103C", {{"contact", S}, {"handle_position", S}, {"battery_low", S}, BLU_LIGHT}},
+    {"BLU Motion ZB", "Shelly", "SBMO-103Z",
+        {{"occupancy", S}, {"battery_low", S}, BLU_LIGHT, {"motion_sensitivity", SS}}},
+    {"1L", "Shelly", "S4SW-0A1X1EUL", {{"action", S}, S4_INPUT("sw1"), S4_INPUT("sw2"), {"state", SS}}},
+    {"I4", "Shelly", "S4SN-0A24X",
+        {{"action", S}, S4_INPUT("sw1"), S4_INPUT("sw2"), S4_INPUT("sw3"), S4_INPUT("sw4")}},
+    {"Dimmer 0-1/10", "Shelly", "S4DM-0010WW", {{"state", SS}, {"brightness", SS}, {"effect", W},
+        {"power_on_behavior", SS}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}, {"action", S}}},
+    {"EM", "Shelly", "S4EM-002CXCEU", {{"state_1", SS}, S4EM_CH("2"), S4EM_CH("3")}},
+};
+
+void w5_t1_batch_c() {
+    std::printf("W5-T1 batch C\n");
+    check_rows(kRowsT1c);
+
+    // MySmartHouse msh.ina226 / ina226m: DC meter on endpoint 2, uptime on 4, CPU temperature on 5.
+    const PreparedDefinition& ina = def_for("msh.ina226", "x");
+    const DispatchResult iv = dispatch(ina, 0x0B04, 2, Report().u16(0x0100, 0x29, 1234).u16(0x0106, 0x29, 56).span());
+    check(r_float(iv, "voltage_l2") == 1234 && r_float(iv, "power_l2") == 56 && !r_has(iv, "voltage"),
+          "msh.ina226 DC voltage / power on l2");
+    check(r_float(dispatch(ina, 0x000C, 4, Report().raw(0x0055, 0x39, {0x00, 0x00, 0x61, 0x45}).span()), "l4_l4") == 3600,
+          "msh.ina226 uptime l4_l4");
+    check(configure_is(ina, {}, {}), "msh.ina226 configure (none, as z2m)");
+    const PreparedDefinition& inm = def_for("msh.ina226m", "x");
+    check(approx(r_float(dispatch(inm, 0x0402, 5, Report().u16(0x0000, 0x29, 2345).span()), "temperature_l5"), 23.45f),
+          "msh.ina226m temperature_l5");
+    check(configure_is(inm, {{4, 0x000C}, {5, 0x0402}},
+                       {{4, 0x000C, 0x0055, 0x39, 1, 10, 0x41200000u}, {5, 0x0402, 0x0000, 0x29, 10, 3600, 100}}),
+          "msh.ina226m configure");
+    // msh.pzem.dc: ptvo analog input with its description "<unit>,<device id>".
+    const PreparedDefinition& pz = def_for("msh.pzem.dc", "x");
+    const DispatchResult pv = dispatch(pz, 0x000C, 2, Report().raw(0x0055, 0x39, {0xA4, 0x70, 0x45, 0x41})
+        .raw(0x001C, 0x42, {6, '1', ',', 'p', 'z', 'e', 'm'}).span());
+    check(approx(r_float(pv, "val1_l2"), 12.3f, 0.001f) && r_str(pv, "device_l2", "pzem") &&
+          approx(r_float(pv, "l2"), 12.34f, 0.001f), "msh.pzem.dc val1_l2 from the description");
+    check(r_float(dispatch(pz, 0x000C, 5, Report().raw(0x0055, 0x39, {0x00, 0x00, 0xC8, 0x42}).span()), "l5") == 100,
+          "msh.pzem.dc l5 uptime");
+
+    // Shelly SBDW-103C / SBMO-103Z: light level with thresholds, motion + sensitivity.
+    const PreparedDefinition& dw = def_for("BLU DoorWindow ZB", "Shelly");
+    const DispatchResult ll = dispatch(dw, 0xFC21, 1, Report(0x1490).u8(0x0000, 0x20, 2)
+        .raw(0x0001, 0x22, {0x10, 0x27, 0x00}).span());
+    check(r_str(ll, "light_level", "bright") && r_float(ll, "dark_threshold") == 10000, "SBDW-103C light level");
+    check(is_write(encode(dw, "dark_threshold", num(500)), 0xFC21, 0x0001, 0x22, 500, 0x1490) &&
+          is_write(encode(dw, "bright_threshold", num(65535)), 0xFC21, 0x0002, 0x22, 65535, 0x1490),
+          "SBDW-103C threshold writes");
+    const DispatchResult hp = dispatch(dw, 0x0500, 1, Report().u16(0x0002, 0x19, 0x0003).span());
+    check(r_str(hp, "handle_position", "open") && r_bool(hp, "contact", false), "SBDW-103C handle position");
+    check(configure_is(dw, {{1, 0x0001}, {1, 0xFC21}},
+                       {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 10}, {1, 0xFC21, 0x0000, 0x20, 60, 900, 0}}),
+          "SBDW-103C configure");
+    const PreparedDefinition& mo = def_for("BLU Motion ZB", "Shelly");
+    const DispatchResult mz = dispatch(mo, 0x0500, 1, {0x09, 0x01, 0x00, 0x09, 0x00, 0x00, 0x01, 0x00, 0x00});
+    check(r_bool(mz, "occupancy", true) && r_bool(mz, "battery_low", true) && !r_has(mz, "tamper"), "SBMO-103Z motion");
+    check(r_str(dispatch(mo, 0x0500, 1, Report().u8(0x0013, 0x20, 3).span()), "motion_sensitivity", "high") &&
+          is_write(encode(mo, "motion_sensitivity", str("low")), 0x0500, 0x0013, 0x20, 1), "SBMO-103Z sensitivity");
+    check(configure_is(mo, {{1, 0x0001}, {1, 0xFC21}},
+                       {{1, 0x0001, 0x0021, 0x20, 3600, 65000, 10}, {1, 0xFC21, 0x0000, 0x20, 60, 900, 0}}),
+          "SBMO-103Z configure");
+
+    // Shelly S4SW-0A1X1EUL ("1L"): inputs on endpoints 2 / 3, relay on 1.
+    const PreparedDefinition& l1 = def_for("1L", "Shelly");
+    check(r_str(dispatch(l1, 0x0006, 2, {0x01, 0x07, 0x01}), "action", "input_1_on") &&
+          r_str(dispatch(l1, 0x0006, 3, {0x01, 0x07, 0x02}), "action", "input_2_toggle") &&
+          r_str(dispatch(l1, 0x0005, 3, {0x01, 0x07, 0x05, 0x00, 0x00, 0x02}), "action", "input_2_double") &&
+          r_str(dispatch(l1, 0x0005, 2, {0x01, 0x07, 0x05, 0x00, 0x00, 0x0B}), "action", "input_1_hold"),
+          "S4SW-0A1X1EUL input actions");
+    check(r_bool(dispatch(l1, 0x0007, 2, Report().u8(0x0010, 0x30, 2).span()), "momentary_toggle_binding_sw1", true) &&
+          r_bool(dispatch(l1, 0x0007, 3, Report().u8(0x0010, 0x30, 0).span()), "momentary_toggle_binding_sw2", false) &&
+          r_str(dispatch(l1, 0x0007, 3, Report().u8(0x0000, 0x30, 1).span()), "switch_type_sw2", "momentary"),
+          "S4SW-0A1X1EUL input settings");
+    check(r_bool(dispatch(l1, 0x0006, 1, Report().u8(0x0000, 0x10, 1).span()), "state", true), "S4SW-0A1X1EUL state");
+    check(is_write(encode(l1, "momentary_toggle_binding", str("ON")), 0x0007, 0x0010, 0x30, 2) &&
+          is_write(encode(l1, "momentary_toggle_binding", flag(false)), 0x0007, 0x0010, 0x30, 0),
+          "S4SW-0A1X1EUL momentary_toggle_binding write");
+    check(!encode(l1, "switch_type", str("toggle")).ok, "S4SW-0A1X1EUL switch_type write deferred (RPC)");
+    check(configure_is(l1, {{0, 0x0006}, {2, 0x0006}, {2, 0x0005}, {3, 0x0006}, {3, 0x0005}},
+                       {{0, 0x0006, 0x0000, 0x10, 0, 65000, 1}}) && l1.bindings_optional_count == 4 &&
+          l1.config_steps_count == 1, "S4SW-0A1X1EUL configure");
+    // S4SN-0A24X ("I4"): four inputs on endpoints 1–4.
+    const PreparedDefinition& i4 = def_for("I4", "Shelly");
+    check(r_str(dispatch(i4, 0x0006, 4, {0x01, 0x07, 0x00}), "action", "input_4_off") &&
+          r_str(dispatch(i4, 0x0005, 1, {0x01, 0x07, 0x05, 0x00, 0x00, 0x03}), "action", "input_1_triple") &&
+          r_str(dispatch(i4, 0x0007, 3, Report().u8(0x0000, 0x30, 0).span()), "switch_type_sw3", "toggle"),
+          "S4SN-0A24X inputs");
+    check(i4.bindings_count == 8 && i4.bindings_optional_count == 8 && i4.reports_count == 0, "S4SN-0A24X configure");
+    // S4DM-0010WW: light on endpoint 1 under z2m's exposed names, actions from 2–4, meter bare.
+    const PreparedDefinition& dm = def_for("Dimmer 0-1/10", "Shelly");
+    const DispatchResult dl = dispatch(dm, 0x0008, 1, Report().u8(0x0000, 0x20, 128).span());
+    check(r_float(dl, "brightness") == 128 && !r_has(dl, "brightness_1"), "S4DM-0010WW brightness bare");
+    check(r_str(dispatch(dm, 0x0006, 3, {0x01, 0x07, 0x02}), "action", "toggle_3") &&
+          r_str(dispatch(dm, 0x0102, 4, {0x01, 0x07, 0x00}), "action", "open_4"), "S4DM-0010WW command actions");
+    check(r_float(dispatch(dm, 0x0B04, 1, Report().u16(0x050B, 0x29, 42).span()), "power") == 42, "S4DM-0010WW power");
+    check(is_write(encode(dm, "power_on_behavior", str("previous")), 0x0006, 0x4003, 0x30, 0xFF), "S4DM-0010WW pob write");
+    check(dm.reports_count == 4 && dm.config_steps_count == 4 && dm.bindings_count == 7, "S4DM-0010WW configure");
+    // S4EM-002CXCEU: relay state_1, channels 2 / 3.
+    const PreparedDefinition& em = def_for("EM", "Shelly");
+    const DispatchResult e3 = dispatch(em, 0x0B04, 3, Report().u16(0x0505, 0x21, 230).u16(0x0300, 0x21, 50).span());
+    check(r_float(e3, "voltage_3") == 230 && r_float(e3, "ac_frequency_3") == 50, "S4EM-002CXCEU channel 3");
+    check(r_bool(dispatch(em, 0x0006, 1, Report().u8(0x0000, 0x10, 0).span()), "state_1", false), "S4EM-002CXCEU state_1");
+    check(r_float(dispatch(em, 0x0702, 2, Report().raw(0x0001, 0x25, {0x64, 0, 0, 0, 0, 0}).span()), "produced_energy_2")
+              == 100, "S4EM-002CXCEU produced_energy_2");
+    check(em.reports_count == 7 && em.config_steps_count == 5, "S4EM-002CXCEU configure");
+}
+
 }  // namespace
 
 int main() {
@@ -747,6 +862,7 @@ int main() {
     w5_t1_recognition();
     w5_t1_batch_a();
     w5_t1_batch_b();
+    w5_t1_batch_c();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;
