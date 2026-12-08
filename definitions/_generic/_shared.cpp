@@ -254,7 +254,10 @@ extern const FzConverter kFzColorTemperature{
 // at a time and moveToColor needs both axes, so the last known values live in
 // the device's runtime scratch (bytes 24..31; the Tuya IR01 uses byte 0),
 // together with the light's colour mode (z2m keeps both in its state).
-// Without a store (host tests without one) memory is simply absent.
+// A definition with two colour endpoints (two lights, the Hue Dymera) keeps
+// one per light, as z2m keeps color_<endpoint>: the second light's at bytes
+// 8..15 (the generic light converters use only 20..31). Without a store (host
+// tests without one) memory is simply absent.
 namespace {
 struct ColorMem {
     std::uint16_t x{0}, y{0};
@@ -263,9 +266,11 @@ struct ColorMem {
     std::uint8_t  tag{0};    // kColorTag once written
 };
 constexpr std::size_t  kColorMemOff = 24;
+constexpr std::size_t  kColorMem2Off = 8;    // a second colour endpoint's
 constexpr std::uint8_t kColorTag = 0xC1;
 constexpr std::uint8_t kHaveX = 1, kHaveY = 2, kHaveHue = 4, kHaveSat = 8;
 static_assert(sizeof(ColorMem) == 8, "fits scratch[24..31]");
+static_assert(kColorMem2Off + sizeof(ColorMem) <= 20, "below the LevelMem at 20");
 
 // ZCL colorMode values, the index into kColorModes.
 constexpr std::uint8_t kModeHs = 0, kModeXy = 1, kModeColorTemp = 2;
@@ -277,16 +282,17 @@ const char* mode_name(const ColorMem& m) {
     return v ? kColorModes[v - 1] : nullptr;
 }
 
-bool color_mem_load(RuntimeContext& ctx, ColorMem& m) {
+// `off`: the memory's scratch offset (color_mem_off), -1 = none.
+bool color_mem_load(RuntimeContext& ctx, int off, ColorMem& m) {
     DeviceRuntimeState* st = ctx.device_state();
-    if (!st) return false;
-    std::memcpy(&m, st->scratch.data() + kColorMemOff, sizeof(m));
+    if (!st || off < 0) return false;
+    std::memcpy(&m, st->scratch.data() + off, sizeof(m));
     if (m.tag != kColorTag) { m = ColorMem{}; m.tag = kColorTag; }
     return true;
 }
-void color_mem_store(RuntimeContext& ctx, const ColorMem& m) {
-    if (DeviceRuntimeState* st = ctx.device_state())
-        std::memcpy(st->scratch.data() + kColorMemOff, &m, sizeof(m));
+void color_mem_store(RuntimeContext& ctx, int off, const ColorMem& m) {
+    if (DeviceRuntimeState* st = ctx.device_state(); st && off >= 0)
+        std::memcpy(st->scratch.data() + off, &m, sizeof(m));
 }
 // "x,y" / "h,s": two decimals separated by a comma, nothing else.
 bool parse_pair(const char* s, float& a, float& b) {
@@ -321,27 +327,41 @@ bool mem_hex(const ColorMem& mem, char (&hex)[8]) {
     return true;
 }
 
-// How many distinct endpoints of the def's endpoint_map carry colour, counted up to 2:
-// a mapped label with a colour expose (color_x_<l> / color_xy_<l> / color_<l> / hue_<l>).
-// Labels on one endpoint count once.
-int colour_endpoints(const PreparedDefinition& def) {
+// The distinct endpoints of the def's endpoint_map that carry colour, the first two in
+// expose order, into eps; their count: a mapped label with a colour expose (color_x_<l> /
+// color_xy_<l> / color_<l> / hue_<l>). Labels on one endpoint count once.
+int colour_endpoints(const PreparedDefinition& def, std::uint8_t (&eps)[2]) {
     if (def.endpoint_map_count < 2) return 0;
     constexpr const char* kPrefixes[] = { "color_x_", "color_xy_", "color_", "hue_" };
-    std::uint8_t first = 0;   // ZCL endpoints start at 1
+    int n = 0;
     for (std::size_t i = 0; i < def.exposes_count; ++i) {
-        const char* n = def.exposes[i].name;
+        const char* name = def.exposes[i].name;
         for (const char* p : kPrefixes) {
             const std::size_t len = std::strlen(p);
-            if (!n || std::strncmp(n, p, len) != 0) continue;
+            if (!name || std::strncmp(name, p, len) != 0) continue;
             for (std::uint8_t k = 0; k < def.endpoint_map_count; ++k) {
                 const EndpointLabel& l = def.endpoint_map[k];
-                if (!l.label || std::strcmp(l.label, n + len) != 0) continue;
-                if (first == 0) first = l.endpoint;
-                else if (l.endpoint != first) return 2;
+                if (!l.label || std::strcmp(l.label, name + len) != 0) continue;
+                if (n == 0 || (n == 1 && l.endpoint != eps[0])) eps[n++] = l.endpoint;
+                if (n == 2) return 2;
             }
         }
     }
-    return first ? 1 : 0;
+    return n;
+}
+// Where endpoint `ep`'s colour memory lives: the device's one memory (24), unless the def
+// has two colour endpoints — then the first one's at 24, the second one's at 8, and none
+// (-1) for any other endpoint, so one light's axis or mode never completes another's.
+int color_mem_off(const PreparedDefinition& def, std::uint8_t ep) {
+    std::uint8_t eps[2]{};
+    if (colour_endpoints(def, eps) < 2) return static_cast<int>(kColorMemOff);
+    if (ep == eps[0]) return static_cast<int>(kColorMemOff);
+    if (ep == eps[1]) return static_cast<int>(kColorMem2Off);
+    return -1;
+}
+// The endpoint a write goes to (the sender's tz_endpoint, else the def's default).
+std::uint8_t write_endpoint(const PreparedDefinition& def, const RuntimeContext& ctx) {
+    return ctx.tz_endpoint ? ctx.tz_endpoint : def.default_endpoint;
 }
 }  // namespace
 
@@ -362,11 +382,12 @@ bool fz_color(const DecodedMessage& msg,
     // hue + saturation in hs mode).
     bool emitted = false;
     ColorMem mem{};
-    // The memory is per device: a definition with two colour endpoints (two lights,
-    // the Hue Dymera) builds its pairs and colour only from what the frame carries,
-    // so one light's axis or mode never completes another's. One colour endpoint
-    // (next to white / relay labels) keeps the memory, as z2m keeps it per endpoint.
-    const bool have_mem = colour_endpoints(def) < 2 && color_mem_load(ctx, mem);
+    // The memory of the light that sent the frame: per device, or per light on a
+    // definition with two colour endpoints (the Hue Dymera), as z2m completes each
+    // endpoint from its own color_<endpoint>; a frame from any other endpoint of such a
+    // definition builds its pairs and colour only from what it carries.
+    const int mem_off = color_mem_off(def, msg.src_endpoint);
+    const bool have_mem = color_mem_load(ctx, mem_off, mem);
     bool xy_changed = false, hs_changed = false, mode_seen = false;
     // Attr 0x0000 currentHue (u8 [0,254]).
     if (const Value* v = msg.payload.find("0")) {
@@ -414,7 +435,7 @@ bool fz_color(const DecodedMessage& msg,
             mode_seen = emitted = true;
         }
     }
-    if (have_mem && (xy_changed || hs_changed || mode_seen)) color_mem_store(ctx, mem);
+    if (have_mem && (xy_changed || hs_changed || mode_seen)) color_mem_store(ctx, mem_off, mem);
     if (xy_changed && (mem.have & kHaveX) && (mem.have & kHaveY)) {
         char b[24];
         const int n = std::snprintf(b, sizeof(b), "%.4f,%.4f", mem.x / 65535.0f, mem.y / 65535.0f);
@@ -2913,7 +2934,8 @@ bool tz_color_temp(std::string_view key, const Value& input,
     // z2m tz.light_colortemp returns color_mode "color_temp" as state; here
     // the light's next colour report carries it (fz_color).
     ColorMem mem{};
-    if (color_mem_load(ctx, mem)) { set_mode(mem, kModeColorTemp); color_mem_store(ctx, mem); }
+    const int off = color_mem_off(def, write_endpoint(def, ctx));
+    if (color_mem_load(ctx, off, mem)) { set_mode(mem, kModeColorTemp); color_mem_store(ctx, off, mem); }
     return true;
 }
 
@@ -2995,9 +3017,11 @@ bool tz_color(std::string_view key, const Value& input,
     const std::uint16_t t = transition_time(ctx);    // 0 when none was given
     const std::uint8_t  tl = static_cast<std::uint8_t>(t & 0xFF);
     const std::uint8_t  th = static_cast<std::uint8_t>(t >> 8);
+    // The memory of the light the write goes to (per light on a two-colour-endpoint def).
     ColorMem mem{};
-    const bool have_mem = color_mem_load(ctx, mem);
-    auto remember = [&]() { if (have_mem) color_mem_store(ctx, mem); };
+    const int mem_off = color_mem_off(def, write_endpoint(def, ctx));
+    const bool have_mem = color_mem_load(ctx, mem_off, mem);
+    auto remember = [&]() { if (have_mem) color_mem_store(ctx, mem_off, mem); };
     auto move_to_color = [&](std::uint16_t x, std::uint16_t y) {
         // moveToColor (0x07): x u16 LE, y u16 LE, transition u16 LE.
         if (!write_header(out_frame, 0x07, /*payload_len=*/6, out_size)) return false;
@@ -3602,10 +3626,14 @@ ColorHexSupport color_hex_support(const PreparedDefinition& def) {
     return s;
 }
 
+// ponytail: reads the device's memory (24) — on a two-colour-endpoint def the first colour
+// light's, which is the bare key's on the Dymera (default endpoint 11). The hub mirrors only
+// bare / _lN colour keys, so no Dymera write reads it; pass the endpoint here if a two-colour
+// def with _lN labels arrives.
 ColorState color_state(RuntimeContext& ctx) {
     ColorState s{};
     ColorMem mem{};
-    if (!color_mem_load(ctx, mem)) return s;
+    if (!color_mem_load(ctx, static_cast<int>(kColorMemOff), mem)) return s;
     mem_hex(mem, s.hex);
     s.mode = mode_name(mem);
     return s;
@@ -3846,6 +3874,7 @@ std::size_t zcl_type_len(std::uint8_t t) {
         case 0x10: return 1;   // boolean
         case 0x18: return 1;   // 8-bit bitmap
         case 0x19: return 2;   // 16-bit bitmap
+        case 0x1B: return 4;   // 32-bit bitmap (Niko ledSyncMode)
         case 0x20: return 1;   // u8
         case 0x21: return 2;   // u16
         case 0x22: return 3;   // u24

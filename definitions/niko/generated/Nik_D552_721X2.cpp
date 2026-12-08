@@ -15,10 +15,10 @@
 // per-channel LED keys itself: led_state_l1 / _l2 (ledState bits 0 / 1) and led_sync_mode_l1 /
 // _l2 (ledSyncMode bits 0-3 / 4-7), so they skip the endpoint suffix too. action =
 // single / hold / release per left / left_ext / right / right_ext button.
-// DEFERRED: led_state_lN / led_sync_mode_lN writes. z2m merges the written channel with the
-// other channel's kept value into one bitmap and writes it to the key's endpoint; the hub's send
-// path strips the label before the converter runs, so a converter cannot tell l1 from l2 —
-// exposed read-only until it can. The configure reads are not ported (the reports carry them).
+// led_state_lN / led_sync_mode_lN writes as z2m: the written channel (the endpoint the send path
+// picked) merged with the other channel's kept value into the one bitmap, sent to that channel's
+// endpoint (kTzNikoSwitchLedState / kTzNikoSwitchLedSyncMode). The configure reads are not ported
+// (the reports carry them).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/niko/_shared.hpp"
 
@@ -35,6 +35,8 @@ const TzConverter* const kTz_D552_721X2[] = {
     &kTzNikoActionReporting,
     &kTzNikoLedEnable,
     &kTzNikoLedColor,
+    &kTzNikoSwitchLedState,
+    &kTzNikoSwitchLedSyncMode,
 };
 constexpr const char* kModels_D552_721X2[] = { "Double connectable switch,10A" };
 
@@ -60,11 +62,11 @@ constexpr Expose kExposes_D552_721X2[] = {
     {"led_enable", ExposeType::Binary, Access::StateSet, nullptr, "Enable LED", nullptr, 0},
     {"led_color", ExposeType::Enum, Access::StateSet, nullptr, "LED ambient color", kLedColors,
      sizeof(kLedColors) / sizeof(kLedColors[0])},
-    {"led_state_l1", ExposeType::Binary, Access::State, nullptr, "LED state", nullptr, 0},
-    {"led_state_l2", ExposeType::Binary, Access::State, nullptr, "LED state", nullptr, 0},
-    {"led_sync_mode_l1", ExposeType::Enum, Access::State, nullptr, "Sync LED with relay state", kLedSync,
+    {"led_state_l1", ExposeType::Binary, Access::StateSet, nullptr, "LED state", nullptr, 0},
+    {"led_state_l2", ExposeType::Binary, Access::StateSet, nullptr, "LED state", nullptr, 0},
+    {"led_sync_mode_l1", ExposeType::Enum, Access::StateSet, nullptr, "Sync LED with relay state", kLedSync,
      sizeof(kLedSync) / sizeof(kLedSync[0])},
-    {"led_sync_mode_l2", ExposeType::Enum, Access::State, nullptr, "Sync LED with relay state", kLedSync,
+    {"led_sync_mode_l2", ExposeType::Enum, Access::StateSet, nullptr, "Sync LED with relay state", kLedSync,
      sizeof(kLedSync) / sizeof(kLedSync[0])},
 };
 constexpr BindingSpec kBindings_D552_721X2[] = { {1, 0x0006}, {2, 0x0006} };

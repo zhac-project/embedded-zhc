@@ -1260,8 +1260,7 @@ void w2_t2_fix1() {
 
 // Every expose of the z2m oracle, per model (identify left out: round-level class;
 // NFZB-2 inching_* and 046677585235 effect_* deferred, see the report; 552-721X2
-// led_state_lN / led_sync_mode_lN read-only: the hub's write path hands a converter
-// no endpoint label to merge the per-endpoint bitmap with).
+// led_state_lN / led_sync_mode_lN writable since C6, encodes in test_channel_write.cpp).
 const Row kRowsT3[] = {
     {"TS011F", "_TZ3000_dd8wwzcy", "MG-AUZG01", {{"state_l1", SS}, {"state_l2", SS}, {"power_outage_memory", SS},
         {"indicator_mode", SS}, {"power", S}, {"current", S}, {"voltage", S}, {"energy", S}}},
@@ -1275,8 +1274,8 @@ const Row kRowsT3[] = {
         {"power_on_behavior_l2", SS}, {"power_l1", S}, {"power_l2", S}, {"voltage_l1", S}, {"voltage_l2", S},
         {"current_l1", S}, {"current_l2", S}, {"energy_l1", S}, {"energy_l2", S}}},
     {"Double connectable switch,10A", "x", "552-721X2", {{"state_l1", SS}, {"state_l2", SS}, {"operation_mode", SS},
-        {"action_reporting", SS}, {"led_enable", SS}, {"led_color", SS}, {"led_state_l1", S}, {"led_state_l2", S},
-        {"led_sync_mode_l1", S}, {"led_sync_mode_l2", S}, {"action", S}}},
+        {"action_reporting", SS}, {"led_enable", SS}, {"led_color", SS}, {"led_state_l1", SS}, {"led_state_l2", SS},
+        {"led_sync_mode_l1", SS}, {"led_sync_mode_l2", SS}, {"action", S}}},
     {"SIN-4-2-20", "x", "SIN-4-2-20", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
         {"power_on_behavior_l2", SS}}},
     {"SIN-4-2-20_PRO", "x", "SIN-4-2-20_PRO", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
@@ -1656,8 +1655,10 @@ void w2_t3_fix1() {
                                           Report().u16(0x0003, 0x21, 20000).u16(0x0004, 0x21, 20000).span());
     check(r_str(by, "color_xy_bottom", "0.3052,0.3052") && by.merged.find("color_hex_bottom"),
           "046677585235 bottom pair from its own frame");
+    // C6: each light keeps its own colour (z2m color_<endpoint>), so the top light's hue alone is
+    // completed from its own saturation 254 (100 %).
     const DispatchResult bh = dispatch_in(with_store(), dym, 0x0300, 11, Report().u8(0x0000, 0x20, 100).span());
-    check(!bh.merged.find("color_hs_top"), "046677585235 top hs pair not completed from memory");
+    check(r_str(bh, "color_hs_top", "141.7,100.0"), "046677585235 top hs pair from its own memory");
 
     // M4: HGZB-42 shares its fingerprint with NUE-AUWZO2 (endpoints 1 / 2): its 11 / 12 binds are optional.
     const PreparedDefinition& h42 = def_for("FNB56-ZSW02LX2.0", "x");

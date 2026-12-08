@@ -9,8 +9,11 @@
 // z2m-source: niko.ts `local.tz.*` / `local.fz.*`.
 #include "definitions/niko/_shared.hpp"
 
+#include <cstdio>
 #include <cstring>
 #include <string_view>
+
+#include "zhc/runtime/dispatch.hpp"   // RuntimeContext::tz_endpoint / state_text
 
 namespace zhc::devices::niko {
 
@@ -89,13 +92,6 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecLedState{
     kLkLedState, sizeof(kLkLedState)/sizeof(kLkLedState[0]),
 };
 
-// led_sync_mode: 0x0107 bitmap32. Generic `tz_zcl_write_attr` only
-// supports types up to 4 bytes via 0x23 (u32) and bitmap8/16 via
-// 0x18/0x19 — bitmap32 (0x1B) is not in `zcl_type_len`. We therefore
-// expose this attribute as `BLOCKED` in the parity doc and do not
-// register a tz converter for it. Adding bitmap32 to the generic
-// encoder is the correct upstream fix.
-
 constexpr ::zhc::generic::ZclWriteSpec kSpecActionReporting{
     "action_reporting", 0x0001, 0x18 /*bitmap8*/, 0x125F,
     kLkActionReporting, sizeof(kLkActionReporting)/sizeof(kLkActionReporting[0]),
@@ -121,6 +117,96 @@ ZHC_NIKO_TZ_FC00(kTzNikoLedColor,      kSpecLedColor,      "led_color")
 ZHC_NIKO_TZ_FC00(kTzNikoLedState,      kSpecLedState,      "led_state")
 #undef ZHC_NIKO_TZ_FC00
 
+// ── Tz: switch LED state / sync mode by channel (cluster 0xFC00) ───
+//
+// niko.ts local.tz.switch_led_state / switch_led_sync_mode. ledState (bitmap8,
+// l1 bit 0, l2 bit 1) and ledSyncMode (bitmap32, l1 bits 0-3, l2 bits 4-7)
+// carry both channels of a two-channel switch. A write to a channel (the
+// endpoint the send path picked, ctx.tz_endpoint, whose endpoint_map label is
+// l1 / l2 = z2m's meta.endpoint_name) sends its value merged with the other
+// channel's from the state (ctx.state_text: what the hub last published or
+// wrote for led_state_<l> / led_sync_mode_<l>, = z2m's meta.state); a channel
+// the state does not know takes the written value, as z2m does. Without a
+// channel the value is written as it is. A value outside z2m's map is refused.
+namespace {
+
+struct NikoLedField {
+    std::uint16_t      attr;
+    std::uint8_t       type;
+    std::uint8_t       bits;     // per channel
+    const char* const* labels;   // value = index
+    std::uint8_t       count;
+};
+constexpr const char* kLedStateLabels[] = {"OFF", "ON"};
+constexpr const char* kLedSyncLabels[]  = {"Off", "On", "Inverted"};
+constexpr NikoLedField kLedStateField{0x0105, 0x18 /*bitmap8*/, 1, kLedStateLabels,
+                                      sizeof(kLedStateLabels) / sizeof(kLedStateLabels[0])};
+constexpr NikoLedField kLedSyncField{0x0107, 0x1B /*bitmap32*/, 4, kLedSyncLabels,
+                                     sizeof(kLedSyncLabels) / sizeof(kLedSyncLabels[0])};
+constexpr const char* kChannels[] = {"l1", "l2"};   // z2m endpointOffsetMap
+
+int led_label_index(const NikoLedField& f, const char* s) {
+    for (std::uint8_t i = 0; s && i < f.count; ++i)
+        if (std::strcmp(s, f.labels[i]) == 0) return i;
+    return -1;
+}
+// A channel's kept text: its label, or the hub's "1" / "0" for a published Bool.
+int led_kept(const NikoLedField& f, const char* s) {
+    const int i = led_label_index(f, s);
+    if (i >= 0 || f.count != 2) return i;
+    return std::strcmp(s, "1") == 0 ? 1 : std::strcmp(s, "0") == 0 ? 0 : -1;
+}
+
+bool tz_niko_led_channel(std::string_view key, const Value& input, const TzConverter& self,
+                         const PreparedDefinition& def, RuntimeContext& ctx,
+                         std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    const auto* f = static_cast<const NikoLedField*>(self.user_config);
+    if (!f) return false;
+    int value = -1;
+    if (input.type == ValueType::Bool && f->count == 2) value = input.b ? 1 : 0;
+    else if (input.type == ValueType::StringRef) value = led_label_index(*f, input.str);
+    if (value < 0) return false;
+
+    int channel = -1;
+    for (std::uint8_t k = 0; ctx.tz_endpoint && k < def.endpoint_map_count; ++k) {
+        const ::zhc::EndpointLabel& l = def.endpoint_map[k];
+        if (l.endpoint != ctx.tz_endpoint || !l.label) continue;
+        for (int c = 0; c < 2; ++c)
+            if (std::strcmp(l.label, kChannels[c]) == 0) channel = c;
+    }
+    std::uint32_t result = static_cast<std::uint32_t>(value);
+    if (channel >= 0) {
+        result = 0;
+        for (int c = 0; c < 2; ++c) {
+            int v = value;
+            char k[32], kept[48];
+            std::snprintf(k, sizeof(k), "%.*s_%s", static_cast<int>(key.size()), key.data(), kChannels[c]);
+            if (c != channel && ctx.state_text && ctx.state_text(ctx.device_index, k, kept, sizeof(kept))) {
+                kept[sizeof(kept) - 1] = '\0';
+                if (const int known = led_kept(*f, kept); known >= 0) v = known;
+            }
+            result |= static_cast<std::uint32_t>(v) << (c * f->bits);
+        }
+    }
+    const ::zhc::generic::ZclWriteSpec spec{nullptr, f->attr, f->type, 0x125F, nullptr, 0};
+    TzConverter t = self;
+    t.user_config = &spec;
+    Value w{}; w.type = ValueType::Uint; w.u = result;
+    return ::zhc::generic::tz_zcl_write_attr(key, w, t, def, ctx, out_frame, out_size);
+}
+
+}  // namespace
+
+extern const TzConverter kTzNikoSwitchLedState{
+    .key = "led_state", .cluster = "manuSpecificNikoConfig", .cluster_id = 0xFC00, .command_id = 0x02,
+    .fn = &tz_niko_led_channel, .user_config = &kLedStateField,
+};
+extern const TzConverter kTzNikoSwitchLedSyncMode{
+    .key = "led_sync_mode", .cluster = "manuSpecificNikoConfig", .cluster_id = 0xFC00, .command_id = 0x02,
+    .fn = &tz_niko_led_channel, .user_config = &kLedSyncField,
+};
+
 // ── Tz macros — cluster 0xFC01 (NikoState) ─────────────────────────
 extern const TzConverter kTzNikoActionReporting{
     .key         = "action_reporting",
@@ -134,9 +220,8 @@ extern const TzConverter kTzNikoActionReporting{
 // ── Fz: NikoConfig (cluster 0xFC00) ────────────────────────────────
 //
 // Decodes whatever attributes are present in `msg.payload` (keyed by
-// decimal attr id string per the existing convention). For multi-
-// endpoint LED state/sync we only emit the raw uint — per-endpoint
-// fan-out happens in the consumer. PARTIAL parity for those attrs.
+// decimal attr id string per the existing convention). A two-channel
+// switch (user_config set) gets the LED state / sync mode per channel.
 
 namespace {
 

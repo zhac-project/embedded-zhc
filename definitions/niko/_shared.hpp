@@ -35,10 +35,14 @@ extern const TzConverter kTzNikoOperationMode;     // operation_mode
 extern const TzConverter kTzNikoChildLock;         // child_lock
 extern const TzConverter kTzNikoLedEnable;         // led_enable
 extern const TzConverter kTzNikoLedColor;          // led_color
-extern const TzConverter kTzNikoLedState;          // led_state
-// led_sync_mode (BITMAP32 0x0107): BLOCKED — generic tz_zcl_write_attr
-// only supports types up to 4 bytes (u32 0x23, bitmap8 0x18, bitmap16
-// 0x19). Adding bitmap32 (0x1B) to `zcl_type_len` is the upstream fix.
+extern const TzConverter kTzNikoLedState;          // led_state (single-channel switch)
+// led_state / led_sync_mode as niko.ts switch_led_state / switch_led_sync_mode:
+// on a two-channel switch a write names its channel (led_state_l1 → the l1
+// endpoint, ctx.tz_endpoint) and is merged with the other channel's kept value
+// (ctx.state_text) into the one ledState / ledSyncMode bitmap; without a
+// channel the value is written as it is.
+extern const TzConverter kTzNikoSwitchLedState;      // led_state
+extern const TzConverter kTzNikoSwitchLedSyncMode;   // led_sync_mode
 
 // ── Tz writes (cluster 0xFC01 — NikoState) ─────────────────────────
 extern const TzConverter kTzNikoActionReporting;   // action_reporting

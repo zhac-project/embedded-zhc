@@ -3432,6 +3432,9 @@ target_link_libraries(zhc_light_color_values_tests PRIVATE zhc_definitions)
 # Meters: one multiplier / divisor mechanism, read at configure, kept across a restart (D2).
 add_executable(zhc_meter_divisor_tests tests/test_meter_divisor.cpp)
 target_link_libraries(zhc_meter_divisor_tests PRIVATE zhc_definitions)
+# A converter learns which channel a write named: Niko 552-721X2 LED settings, Hue Dymera colour axes (C6).
+add_executable(zhc_channel_write_tests tests/test_channel_write.cpp)
+target_link_libraries(zhc_channel_write_tests PRIVATE zhc_definitions)
 # Covers: z2m position direction (100 = open; as is under meta.coverInverted) for windowCovering covers (C3).
 add_executable(zhc_cover_direction_tests tests/test_cover_direction.cpp)
 target_link_libraries(zhc_cover_direction_tests PRIVATE zhc_definitions)
@@ -3932,6 +3935,7 @@ add_test(NAME zhc_parity_sls_w5_tests       COMMAND zhc_parity_sls_w5_tests)
 add_test(NAME zhc_dispatch_cluster_match_tests COMMAND zhc_dispatch_cluster_match_tests)
 add_test(NAME zhc_light_color_values_tests   COMMAND zhc_light_color_values_tests)
 add_test(NAME zhc_meter_divisor_tests        COMMAND zhc_meter_divisor_tests)
+add_test(NAME zhc_channel_write_tests        COMMAND zhc_channel_write_tests)
 add_test(NAME zhc_cover_direction_tests      COMMAND zhc_cover_direction_tests)
 
 # Literal `_count` guard. Three consecutive z2m parity windows shipped a
