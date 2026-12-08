@@ -171,7 +171,8 @@ inline const char* cluster_name(std::uint16_t cluster_id,
                 if (manufacturer_code == 0x1021) return "manuSpecificLegrandDevices";
                 if (manufacturer_code == 0x10F2) return "manuSpecificUbisysDimmerSetup";
                 break;
-            case 0xFC03:  // Develco / Yandex share this id
+            case 0xFC03:  // Develco / Yandex / Philips share this id
+                if (manufacturer_code == 0x100B) return "manuSpecificPhilips2";   // Signify (Hue state, W4)
                 if (manufacturer_code == 0x1015) return "manuSpecificDevelcoAirQuality";
                 if (manufacturer_code == 0x132F) return "manuSpecificYandex";
                 if (manufacturer_code == 0x140A) return "manuSpecificYandex";   // Yandex "old" code (relays, switches)
@@ -233,6 +234,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC01, "manuSpecificUbisysDimmerSetup"},
     {0xFC03, "manuSpecificDevelcoAirQuality"},
     {0xFC03, "manuSpecificYandex"},
+    {0xFC03, "manuSpecificPhilips2"},              // Signify 0x100B (Hue state blob)
     {0xFC0A, "manuSpecificYokisPilotWire"},
     {0xFC0A, "aqaraFp400Config"},
     {0xFC0B, "aqaraFp400Radar"},
