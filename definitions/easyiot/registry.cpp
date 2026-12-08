@@ -33,6 +33,8 @@ extern const PreparedDefinition kDef_ZB_SW01_Lerlink;
 extern const PreparedDefinition kDef_ZB_SW02_Lerlink;
 extern const PreparedDefinition kDef_ZB_SW03_Lerlink;
 extern const PreparedDefinition kDef_ZB_SW04_Lerlink;
+extern const PreparedDefinition kDef_ZB_RS232;
+extern const PreparedDefinition kDef_ZB_24GMS02;
 
 const PreparedDefinition* const kEasyiotRegistry[] = {
     &kDef_ZB_IR01,
@@ -62,6 +64,8 @@ const PreparedDefinition* const kEasyiotRegistry[] = {
     &kDef_ZB_SW02_Lerlink,
     &kDef_ZB_SW03_Lerlink,
     &kDef_ZB_SW04_Lerlink,
+    &kDef_ZB_RS232,
+    &kDef_ZB_24GMS02,
 };
 const std::size_t kEasyiotRegistryCount = sizeof(kEasyiotRegistry) / sizeof(kEasyiotRegistry[0]);
 

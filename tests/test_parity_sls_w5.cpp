@@ -1472,6 +1472,183 @@ void w5_t2_batch_a() {
           has_read(pr, 0x0406, {0x0010}) && has_read(pr, 0xFC11, {0x2018}), "SNZB-03PR2 configure");
 }
 
+// Batch B: Sunricher, TERNCY, Candeo, DiY (ELECRAM / MakeDIY / AirWick), DAEWOO, DEVI, easyiot, EFEKTA, Ubisys.
+#define DALI(n) {"state_l" #n, SS}, {"brightness_l" #n, SS}, {"color_temp_l" #n, SS}
+#define WS07(n) {"operation_mode_l" #n, SS}, {"wireless_led_status_l" #n, SS}, {"led_feedback_mode_l" #n, S}, \
+    {"state_l" #n, SS}, {"power_on_behavior_l" #n, SS}
+#define AIRWICK_DAY(d) {"program_" d "_enabled", SS}, {"program_" d "_start", SS}, {"program_" d "_end", SS}, \
+    {"program_" d "_interval_min", SS}
+const Row kRowsT2B[] = {
+    {"HK-ZRC-K12&RS-TL", "Sunricher", "SR-ZG9002KR12-Z4", {{"battery", S}, {"action", S}}},
+    {"Light", "Sunricher", "SR-2421-Z2D8C", {DALI(1), DALI(2), DALI(3), DALI(4), DALI(5), DALI(6), DALI(7), DALI(8)}},
+    {"TERNCY-WS07-D3", "Xiaoyan", "TERNCY-WS07-D3", {WS07(1), WS07(2), WS07(3), {"action", S},
+        {"action_duration", S}}},
+    {"C-RFZB-HUB", "Candeo", "C-RFZB-HUB", {{"action", S}}},
+    {"Ramses_esp32c6", "ELECRAM", "Ramses_esp32c6", {}},
+    {"MD-GATE-ZB1", "MakeDIY", "MD-GATE-ZB1", {{"pulse", W}, {"pulse_duration", SS}, {"gate_state", S}, {"closed", S},
+        {"open", S}}},
+    {"AirWick_nRF52840", "DiY", "AirWick_nRF52840", {{"spray", W}, {"mode", S}, {"schedule_info", S}, {"battery_v", S},
+        {"battery", S}, {"spray_duration_ms", SS}, {"auto_interval_min", SS}, AIRWICK_DAY("mon"), AIRWICK_DAY("tue"),
+        AIRWICK_DAY("wed"), AIRWICK_DAY("thu"), AIRWICK_DAY("fri"), AIRWICK_DAY("sat"), AIRWICK_DAY("sun"),
+        {"timezone_hours", SS}, {"spray_count", S}, {"reset_counter", W}, {"last_spray_reason", S},
+        {"last_spray_time", S}, {"next_spray_time", S}, {"time_valid", S}}},
+    {"TS0601", "_TZE200_rt5dklro", "WKE502Z", {{"arm_mode", S}, {"armed", SS}, {"sos_alarm", S}, {"battery", S},
+        {"tamper", S}, {"user_id", S}, {"last_added_user_code", S}, {"admin_code", SS}, {"arm_delay_time", SS},
+        {"beep_sound_enabled", SS}, {"arm_delay_beep_sound", SS}, {"quick_home_enabled", SS},
+        {"quick_arm_enabled", SS}, {"quick_disarm_enabled", SS}, {"quick_sos_enabled", SS}, {"action", S}}},
+    {"devi_f", "Danfoss", "140F1170", {{"local_temperature", S}, {"occupied_heating_setpoint", SS},
+        {"system_mode", SS}, {"running_state", S}, {"local_temperature_calibration", SS}, {"floor_temperature", S},
+        {"room_temperature", S}, {"keypad_lockout", SS}}},
+    {"ZB-RS232", "easyiot", "ZB-RS232", {{"last_received_command", S}, {"send_command", W}, {"baud_rate", W},
+        {"parity", W}, {"stop_bits", W}}},
+    {"ZB-24GMS02", "easyiot", "ZB-24GMS02", {{"occupancy", S}, {"detection_range", SS}, {"pir_u2o_delay", SS},
+        {"ultrasonic_o2u_delay", SS}, {"ultrasonic_u2o_delay", SS}, {"motion_coef", W}, {"hold_coef", W},
+        {"micro_coef", W}, {"auto_calibration_progress", S}, {"work_mode", W}}},
+    {"EFEKTA_TDS_Monitor", "EfektaLab", "EFEKTA_TDS_Monitor", {{"temperature", S}, {"tds", S}, {"salinity", S},
+        {"sg", S}, {"ec", S}, {"osmotic_pressure", S}, {"osmotic_pressure_engineering", S}, {"water_type", SS},
+        {"tds_coefficient", SS}, {"reading_interval", SS}, {"tds_offset", SS}, {"tx_radio_power", SS}}},
+    {"LD6", "ubisys", "LD6", {{"state", SS}, {"brightness", SS}, {"color_temp", SS}, {"color_temp_startup", SS},
+        {"color_x", SS}, {"color_y", SS}, {"effect", W}, {"power_on_behavior", SS}, {"ballast_minimum_level", SS},
+        {"ballast_maximum_level", SS}, {"action", S}}},
+};
+#undef DALI
+#undef WS07
+#undef AIRWICK_DAY
+
+void w5_t2_batch_b() {
+    std::printf("W5-T2 batch B\n");
+    check_rows(kRowsT2B);
+    check(std::strcmp(model_of("C4-Zigbee", ""), "-") == 0, "C4-SR260 not ported (hub limits, see report)");
+
+    // Sunricher SR-ZG9002KR12-Z4: only the group copy of a command (z2m sunricherSrZG9002kr12z4GroupOnly).
+    const PreparedDefinition& kr = def_for("HK-ZRC-K12&RS-TL", "Sunricher");
+    const DispatchResult ks = dispatch(kr, 0x0008, 1, {0x01, 0x0A, 0x02, 0x00, 0x20, 0x05, 0x00}, 353);
+    check(r_str(ks, "action", "brightness_step_up") && r_float(ks, "action_group") == 353 &&
+          !r_has(dispatch(kr, 0x0008, 1, {0x01, 0x0B, 0x02, 0x00, 0x20, 0x05, 0x00}), "action"),
+          "KR12-Z4 step, group copy only");
+    const DispatchResult kc = dispatch(kr, 0x0300, 1, {0x01, 0x0C, 0x4C, 0x01, 0x0A, 0x00, 0x64, 0x00, 0, 0, 0, 0}, 354);
+    check(r_str(kc, "action", "color_temperature_step_down") && r_float(kc, "action_step_size") == 10 &&
+          approx(r_float(kc, "action_transition_time"), 1.0f), "KR12-Z4 colour temperature step");
+    check(r_str(dispatch(kr, 0x0300, 1, {0x01, 0x0D, 0x02, 0x01, 0x05, 0x0A}, 354), "action", "hue_step_up") &&
+          r_str(dispatch(kr, 0x0102, 1, {0x01, 0x0E, 0x01}, 355), "action", "curtain_close") &&
+          r_str(dispatch(kr, 0x0005, 1, {0x01, 0x0F, 0x05, 0x61, 0x01, 0x03}, 356), "action", "recall_3"),
+          "KR12-Z4 hue step / cover / scene recall");
+    check(configure_is(kr, {{0, 0x0006}, {0, 0x0008}, {0, 0x0300}, {0, 0x0102}, {0, 0x0001}, {0, 0x0005}},
+                       {{0, 0x0001, 0x0021, 0x20, 3600, 65000, 10}}), "KR12-Z4 configure");
+    // SR-2421-Z2D8C DALI controller.
+    const PreparedDefinition& dali = def_for("Light", "Sunricher");
+    check(r_bool(dispatch(dali, 0x0006, 5, Report().u8(0x0000, 0x10, 1).span()), "state_l5", true) &&
+          configure_is(dali, {{0, 0x0006}, {0, 0x0008}, {0, 0x0300}}, {}) && has_read(dali, 0x0006, {0x0000}),
+          "SR-2421-Z2D8C channel + configure");
+    check(std::strcmp(model_of("Light", "Other"), "SR-2421-Z2D8C") != 0, "Light of another maker is not the DALI controller");
+    // TERNCY-WS07-D3.
+    const PreparedDefinition& ws = def_for("TERNCY-WS07-D3", "Xiaoyan");
+    check(r_str(dispatch(ws, 0xFCCC, 2, {0x0D, 0x28, 0x12, 0x01, 0x00, 0x00, 0x02}), "action", "double_l2") &&
+          configure_is(ws, {{1, 0x0006}, {2, 0x0006}, {3, 0x0006}},
+                       {{1, 0x0006, 0x0000, 0x10, 0, 65000, 1}, {2, 0x0006, 0x0000, 0x10, 0, 65000, 1},
+                        {3, 0x0006, 0x0000, 0x10, 0, 65000, 1}}), "TERNCY-WS07-D3 action + configure");
+    // Candeo C-RFZB-HUB: z2m's default option (single only) publishes a single press per onOff report.
+    const PreparedDefinition& rf = def_for("C-RFZB-HUB", "Candeo");
+    check(r_str(dispatch(rf, 0x0006, 3, Report().u8(0x0000, 0x10, 1).span()), "action", "button_3_single_pressed") &&
+          find_expose(rf, "action")->enum_count == 50, "C-RFZB-HUB single press");
+    // ELECRAM: nativeMode on endpoint 10.
+    const PreparedDefinition& ra = def_for("Ramses_esp32c6", "ELECRAM");
+    check(ra.config_steps_count == 1 && ra.config_steps[0].op == ConfigStepOp::Cmd && ra.config_steps[0].endpoint == 10 &&
+          ra.config_steps[0].cluster_id == 0xFC01 && ra.config_steps[0].cmd_id == 0x03 &&
+          ra.config_steps[0].payload_len == 1 && ra.config_steps[0].payload[0] == 1, "Ramses nativeMode configure");
+    // MakeDIY MD-GATE-ZB1.
+    const PreparedDefinition& gate = def_for("MD-GATE-ZB1", "MakeDIY");
+    const DispatchResult gc = dispatch(gate, 0x000F, 2, Report().u8(0x0055, 0x10, 1).span());
+    check(r_bool(gc, "closed", true) && r_str(gc, "gate_state", "closed") &&
+          r_str(dispatch(gate, 0x000F, 2, Report().u8(0x0055, 0x10, 0).span()), "gate_state", "open") &&
+          r_bool(dispatch(gate, 0x000F, 3, Report().u8(0x0055, 0x10, 1).span()), "open", true), "MD-GATE contacts");
+    const Encoded gp = encode(gate, "pulse", str("PRESS"));
+    const Encoded gd = encode(gate, "pulse_duration", num(500));
+    check(is_cmd(gp, 0x0006, 0x01, {}) && gp.endpoint == 1 && !encode(gate, "pulse", str("x")).ok &&
+          is_write(gd, 0x000D, 0x0055, 0x39, fbits(500.0f)) && gd.endpoint == 4 && !encode(gate, "pulse_duration", num(1001)).ok,
+          "MD-GATE writes");
+    check(configure_is(gate, {{2, 0x000F}, {3, 0x000F}},
+                       {{2, 0x000F, 0x0055, 0x10, 0, 65535, 0}, {3, 0x000F, 0x0055, 0x10, 0, 65535, 0},
+                        {4, 0x000D, 0x0055, 0x39, 0, 65535, fbits(100.0f)}, {1, 0x0006, 0x0000, 0x10, 0, 65535, 0},
+                        {5, 0x0006, 0x0000, 0x10, 0, 65535, 0}}), "MD-GATE configure");
+    // AirWick.
+    const PreparedDefinition& aw = def_for("AirWick_nRF52840", "DiY");
+    const DispatchResult aa = dispatch(aw, 0xFC00, 10, Report().u8(0x0000, 0x30, 1).u16(0x0011, 0x21, 3900)
+        .u16(0x0022, 0x21, 450).raw(0x0009, 0xE2, {0x40, 0x2F, 0x07, 0x2F}).u8(0x000B, 0x10, 0).u8(0x0008, 0x20, 2)
+        .u8(0x0020, 0x10, 1).u16(0x0006, 0x29, 120).span());
+    check(r_str(aa, "mode", "AUTO") && r_has(aa, "schedule_info") && approx(r_float(aa, "battery"), 60.0f) &&
+          approx(r_float(aa, "battery_v"), 3.9f) && r_str(aa, "program_mon_start", "07:30") &&
+          r_str(aa, "last_spray_time", "01.01.2025 00:40") && r_bool(aa, "time_valid", false) &&
+          r_str(aa, "last_spray_reason", "Button") && r_bool(aa, "program_mon_enabled", true) &&
+          approx(r_float(aa, "timezone_hours"), 2.0f), "AirWick decode");
+    const Encoded as = encode(aw, "spray", str("SPRAY"));
+    check(is_cmd(as, 0x0006, 0x01, {}) && is_write(encode(aw, "program_tue_end", str("22:05")), 0xFC00, 0x002B, 0x21, 1325) &&
+          !encode(aw, "program_tue_end", str("25:00")).ok &&
+          is_write(encode(aw, "reset_counter", str("RESET")), 0xFC00, 0x000E, 0x10, 1) &&
+          is_write(encode(aw, "timezone_hours", real(2.5f)), 0xFC00, 0x0006, 0x29, 150), "AirWick writes");
+    check(aw.power_source_override == 0x03, "AirWick battery");
+    // DAEWOO WKE502Z.
+    const PreparedDefinition& kp = def_for("TS0601", "_TZE200_rt5dklro");
+    const DispatchResult ka = dispatch_dp(kp, {dp_enum(27, 0)});
+    check(r_str(ka, "action", "arm_away") && r_bool(ka, "armed", true) &&
+          r_bool(dispatch_dp(kp, {dp_enum(29, 0)}), "sos_alarm", true) &&
+          r_bool(dispatch_dp(kp, {dp_enum(26, 0)}), "sos_alarm", false) &&
+          r_bool(dispatch_dp(kp, {dp_bool(104, true)}), "beep_sound_enabled", true) &&
+          r_str(dispatch_dp(kp, {dp_num(112, 5)}), "user_id", "5") &&
+          r_float(dispatch_dp(kp, {dp_num(3, 80)}), "battery") == 80, "WKE502Z decode");
+    check(is_dp(encode(kp, "armed", flag(true)), 23, 0x01, {1}) && is_dp(encode(kp, "arm_delay_time", num(30)), 103, 0x02, {0, 0, 0, 30}) &&
+          is_dp(encode(kp, "quick_sos_enabled", str("ON")), 110, 0x01, {1}), "WKE502Z writes");
+    check(has_magic_packet(kp) && kp.config_steps_count == 2 && kp.config_steps[1].op == ConfigStepOp::Cmd &&
+          kp.config_steps[1].cluster_id == 0xEF00 && kp.config_steps[1].payload[2] == 101, "WKE502Z hub mode at configure");
+    // DEVI 140F1170.
+    const PreparedDefinition& dv = def_for("devi_f", "Danfoss");
+    const DispatchResult dt = dispatch(dv, 0x0201, 1, Report().u16(0x0000, 0x29, 2150).u16(0x0012, 0x29, 2000).span());
+    check(approx(r_float(dt, "floor_temperature"), 21.5f) && r_str(dt, "running_state", "idle") &&
+          approx(r_float(dispatch(dv, 0x0402, 1, Report().u16(0x0000, 0x29, 2300).span()), "room_temperature"), 23.0f),
+          "DEVI floor / running / room temperature");
+    check(configure_is(dv, {{1, 0x0201}, {1, 0x0204}, {1, 0x0402}},
+                       {{1, 0x0201, 0x0000, 0x29, 0, 3600, 10}, {1, 0x0201, 0x0012, 0x29, 0, 3600, 10},
+                        {1, 0x0204, 0x0001, 0x30, 10, 3600, 0}, {1, 0x0402, 0x0000, 0x29, 10, 3600, 100}}) &&
+          has_read(dv, 0x0201, {0x0000, 0x0012, 0x001C, 0x0015, 0x0016}) && has_read(dv, 0x0204, {0x0001}),
+          "DEVI configure");
+    // easyiot.
+    const PreparedDefinition& rs = def_for("ZB-RS232", "easyiot");
+    check(r_str(dispatch(rs, 0x0704, 1, {0x09, 0x0C, 0x01, 0x00, 0x00, 0xDE, 0xAD}), "last_received_command", "dead") &&
+          is_cmd(encode(rs, "send_command", str("0102ff")), 0x0704, 0x02, {0x00, 0x00, 0x01, 0x02, 0xFF}) &&
+          is_cmd(encode(rs, "baud_rate", str("9600")), 0x0704, 0x02, {0x01, 0x00, 0x01, 0x02, 0x04, 0x23, 0x80, 0x25, 0, 0}) &&
+          is_cmd(encode(rs, "stop_bits", str("1.5")), 0x0704, 0x02, {0x01, 0x00, 0x09, 0x02, 0x01, 0x30, 0x01}) &&
+          !encode(rs, "send_command", str("0g")).ok, "ZB-RS232");
+    const PreparedDefinition& rd = def_for("ZB-24GMS02", "easyiot");
+    check(r_bool(dispatch(rd, 0x0406, 1, Report().u8(0x0000, 0x18, 1).span()), "occupancy", true) &&
+          r_float(dispatch(rd, 0x0704, 1, {0x09, 0x0C, 0x01, 0x01, 0x00, 0x03, 0x06, 0x01, 0x20, 50}),
+                  "auto_calibration_progress") == 50, "ZB-24GMS02 decode");
+    check(is_cmd(encode(rd, "detection_range", real(2.5f)), 0x0704, 0x02, {0x01, 0x00, 0x07, 0x06, 0x01, 0x20, 25}) &&
+          is_write(encode(rd, "work_mode", str("radarOnly")), 0x0406, 0xFE01, 0x30, 2) &&
+          is_write(encode(rd, "pir_u2o_delay", num(30)), 0x0406, 0x0011, 0x21, 30) &&
+          is_cmd(encode(rd, "motion_coef", num(50)), 0x0704, 0x02,
+                 {0x01, 0x00, 0x01, 0x06, 0x06, 0x4C, 50, 0, 30, 0, 30, 0}), "ZB-24GMS02 writes");
+    // EFEKTA TDS.
+    const PreparedDefinition& tds = def_for("EFEKTA_TDS_Monitor", "EfektaLab");
+    const DispatchResult te = dispatch(tds, 0x0000, 1, Report().raw(0x0555, 0x39, {0x00, 0x00, 0xF7, 0x42})
+        .u8(0x055C, 0x20, 1).u16(0x0557, 0x21, 640).span());
+    check(approx(r_float(te, "tds"), 123.5f) && r_str(te, "water_type", "Sea Water") && r_str(te, "tds_coefficient", "640") &&
+          approx(r_float(dispatch(tds, 0x0403, 1, Report().u16(0x0571, 0x29, 1234).span()), "osmotic_pressure_engineering"),
+                 12.34f), "EFEKTA TDS decode");
+    check(is_write(encode(tds, "tx_radio_power", str("19dbm")), 0x0000, 0x0236, 0x28, 19) &&
+          is_write(encode(tds, "tds_offset", real(1.5f)), 0x0000, 0x0556, 0x39, fbits(1.5f)), "EFEKTA TDS writes");
+    check(tds.bindings_count == 3 && tds.reports_count == 7, "EFEKTA TDS configure");
+    // Ubisys LD6.
+    const PreparedDefinition& ld = def_for("LD6", "ubisys");
+    check(r_float(dispatch(ld, 0x0301, 1, Report().u8(0x0010, 0x20, 5).span()), "ballast_minimum_level") == 5 &&
+          r_str(dispatch(ld, 0x0006, 2, {0x01, 0x10, 0x01}), "action", "on_s1") &&
+          r_str(dispatch(ld, 0x0008, 4, {0x01, 0x11, 0x02, 0x01, 0x20, 0x05, 0x00}), "action", "brightness_step_down_s3") &&
+          is_write(encode(ld, "ballast_maximum_level", num(200)), 0x0301, 0x0011, 0x20, 200), "LD6 ballast / inputs");
+    check(configure_is(ld, {{1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {2, 0x0008}, {3, 0x0008},
+                            {4, 0x0008}, {2, 0x0005}, {3, 0x0005}, {4, 0x0005}},
+                       {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}, {1, 0x0008, 0x0000, 0x20, 1, 3600, 1}}) &&
+          has_read(ld, 0x0301, {0x0010, 0x0011}), "LD6 configure");
+}
+
 }  // namespace
 
 int main() {
@@ -1487,6 +1664,7 @@ int main() {
     w5_t1_batch_g();
     // W5-T2: 55 more.
     w5_t2_batch_a();
+    w5_t2_batch_b();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

@@ -84,6 +84,7 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
 
         // Smart energy
         case 0x0702: return "seMetering";
+        case 0x0704: return "seTunneling";
 
         // Home automation
         case 0x0B01: return "haMeterIdentification";

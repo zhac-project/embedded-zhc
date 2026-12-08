@@ -35,6 +35,7 @@ extern const PreparedDefinition kDef_C_ZB_SETE;
 extern const PreparedDefinition kDef_C_ZB_SEWA;
 extern const PreparedDefinition kDef_C_ZB_RD1Pv2_DIM;
 extern const PreparedDefinition kDef_C_ZB_SSFS;
+extern const PreparedDefinition kDef_C_RFZB_HUB;
 
 const PreparedDefinition* const kCandeoRegistry[] = {
     &kDef_C201,
@@ -66,6 +67,7 @@ const PreparedDefinition* const kCandeoRegistry[] = {
     &kDef_C_ZB_SEWA,
     &kDef_C_ZB_RD1Pv2_DIM,
     &kDef_C_ZB_SSFS,
+    &kDef_C_RFZB_HUB,
 };
 const std::size_t kCandeoRegistryCount = sizeof(kCandeoRegistry) / sizeof(kCandeoRegistry[0]);
 

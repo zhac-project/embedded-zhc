@@ -9,7 +9,7 @@
 //   TERNCY-WS01-S1..S4  no-neutral switches, 1..4 gang (S4 = kDef_TERNCY_WS01; it was a generated
 //                       copy named "TERNCY-WS01" with the relays only)
 //
-// z2m-source: terncy.ts #TERNCY-WS01-S1 .. #TERNCY-WS01-D4
+// z2m-source: terncy.ts #TERNCY-WS01-S1 .. #TERNCY-WS01-D4 #TERNCY-WS07-D3
 //   fromZigbee [fzLocal.ws01_action, fzLocal.ws01_switch_config],
 //   toZigbee [tzLocal.ws01_operation_mode, ws01_wireless_led_status, ws01_led_feedback_mode],
 //   exposes ws01Exposes(N), extend [addClusterAduroSmart, m.deviceEndpoints(WS01_ENDPOINTS),
@@ -68,6 +68,21 @@ constexpr Expose kExposes1[] = { GANG("l1"), BUTTONS };
 constexpr Expose kExposes2[] = { GANG("l1"), GANG("l2"), BUTTONS };
 constexpr Expose kExposes3[] = { GANG("l1"), GANG("l2"), GANG("l3"), BUTTONS };
 constexpr Expose kExposes4[] = { GANG("l1"), GANG("l2"), GANG("l3"), GANG("l4"), BUTTONS };
+// TERNCY-WS07-D3 (3 gangs): ws07_action decodes endpoints 1-3 only, so its action list stops at l3.
+constexpr const char* kWs07Actions[] = {
+    "single_l1", "double_l1", "triple_l1", "quadruple_l1", "5_click_l1", "6_click_l1", "7_click_l1", "hold_l1",
+    "release_l1",
+    "single_l2", "double_l2", "triple_l2", "quadruple_l2", "5_click_l2", "6_click_l2", "7_click_l2", "hold_l2",
+    "release_l2",
+    "single_l3", "double_l3", "triple_l3", "quadruple_l3", "5_click_l3", "6_click_l3", "7_click_l3", "hold_l3",
+    "release_l3",
+};
+constexpr Expose kExposesWs07[] = {
+    GANG("l1"), GANG("l2"), GANG("l3"),
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kWs07Actions,
+     sizeof(kWs07Actions) / sizeof(kWs07Actions[0])},
+    {"action_duration", ExposeType::Numeric, Access::State, "s", "Triggered action duration in seconds", nullptr, 0} };
+constexpr FingerprintPair kFpWs07[] = { {"TERNCY-WS07-D3", "Xiaoyan"} };
 constexpr BindingSpec kBindings1[] = { {1, 0x0006} };
 constexpr BindingSpec kBindings2[] = { {1, 0x0006}, {2, 0x0006} };
 constexpr BindingSpec kBindings3[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
@@ -115,5 +130,25 @@ WS01_DEF(kDef_TERNCY_WS01_S2, kModels_S2, "TERNCY-WS01-S2", 2)
 WS01_DEF(kDef_TERNCY_WS01_S3, kModels_S3, "TERNCY-WS01-S3", 3)
 WS01_DEF(kDef_TERNCY_WS01, kModels_S4, "TERNCY-WS01-S4", 4)
 #undef WS01_DEF
+
+// TERNCY-WS07-D3 (z2m: fingerprint TERNCY-WS07-D3 / Xiaoyan; fzLocal.ws07_action = ws01_action over endpoints
+// 1-3; tzLocal.ws07_* = the ws01 writers; m.onOff l1..l3). z2m decodes no switch-configuration report for it
+// (the settings' state comes from the writes); the ws01 decoder of the same attributes is kept so a report or
+// read keeps them right. led_feedback_mode_lN is read-only here, as on WS01 (write from source endpoint 110).
+extern const PreparedDefinition kDef_TERNCY_WS07_D3{
+    .zigbee_models=nullptr, .zigbee_models_count=0,
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="TERNCY-WS07-D3", .vendor="TERNCY",
+    .meta=nullptr, .exposes=kExposesWs07, .exposes_count=sizeof(kExposesWs07)/sizeof(kExposesWs07[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=kFz_WS01, .from_zigbee_count=sizeof(kFz_WS01)/sizeof(kFz_WS01[0]),
+    .to_zigbee=kTz_WS01, .to_zigbee_count=sizeof(kTz_WS01)/sizeof(kTz_WS01[0]),
+    .configure=nullptr, .on_event=nullptr,
+    .bindings=kBindings3, .bindings_count=sizeof(kBindings3)/sizeof(kBindings3[0]),
+    .reports=kReports3, .reports_count=sizeof(kReports3)/sizeof(kReports3[0]),
+    .endpoint_map=kEndpoints3, .endpoint_map_count=sizeof(kEndpoints3)/sizeof(kEndpoints3[0]),
+    .fingerprints=kFpWs07, .fingerprints_count=sizeof(kFpWs07)/sizeof(kFpWs07[0]),
+};
 
 }  // namespace zhc::devices::terncy

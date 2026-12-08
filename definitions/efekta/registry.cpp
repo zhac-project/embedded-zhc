@@ -90,6 +90,7 @@ extern const PreparedDefinition kDef_EFEKTA_TH_Combo_lr;
 extern const PreparedDefinition kDef_EFEKTA_TH_DUO_Max;
 extern const PreparedDefinition kDef_EFEKTA_TH_DUO_Max_LR;
 extern const PreparedDefinition kDef_EFEKTA_MS_V1_A;
+extern const PreparedDefinition kDef_EFEKTA_TDS_Monitor;
 
 const PreparedDefinition* const kEfektaRegistry[] = {
     &kDef_EFEKTA_AQ_Smart_Monitor_Gen2,
@@ -176,6 +177,7 @@ const PreparedDefinition* const kEfektaRegistry[] = {
     &kDef_EFEKTA_TH_DUO_Max,
     &kDef_EFEKTA_TH_DUO_Max_LR,
     &kDef_EFEKTA_MS_V1_A,
+    &kDef_EFEKTA_TDS_Monitor,
 };
 const std::size_t kEfektaRegistryCount = sizeof(kEfektaRegistry) / sizeof(kEfektaRegistry[0]);
 

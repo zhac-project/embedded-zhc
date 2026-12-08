@@ -13,6 +13,7 @@ extern const PreparedDefinition kDef_TERNCY_LS01;
 extern const PreparedDefinition kDef_TERNCY_PP01;
 extern const PreparedDefinition kDef_TERNCY_SD01;
 extern const PreparedDefinition kDef_TERNCY_WS01;
+extern const PreparedDefinition kDef_TERNCY_WS07_D3;
 extern const PreparedDefinition kDef_TERNCY_DC01;
 extern const PreparedDefinition kDef_TERNCY_WS01_D1;
 extern const PreparedDefinition kDef_TERNCY_WS01_D2;
@@ -30,6 +31,7 @@ const PreparedDefinition* const kTerncyRegistry[] = {
     &kDef_TERNCY_PP01,
     &kDef_TERNCY_SD01,
     &kDef_TERNCY_WS01,
+    &kDef_TERNCY_WS07_D3,
     &kDef_TERNCY_DC01,
     &kDef_TERNCY_WS01_D1,
     &kDef_TERNCY_WS01_D2,

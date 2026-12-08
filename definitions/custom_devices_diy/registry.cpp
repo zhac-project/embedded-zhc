@@ -35,6 +35,9 @@ extern const PreparedDefinition kDef_EFR32MG21_Router_2;
 extern const PreparedDefinition kDef_Silabs_series_2_router;
 extern const PreparedDefinition kDef_ti_router;
 extern const PreparedDefinition kDef_TLSR_DIY_ZR01_LIGHT_CCT;
+extern const PreparedDefinition kDef_Ramses_esp32c6;
+extern const PreparedDefinition kDef_MD_GATE_ZB1;
+extern const PreparedDefinition kDef_AirWick_nRF52840;
 
 const PreparedDefinition* const kCustomDevicesDiyRegistry[] = {
     &kDef_ACW02_ZB,
@@ -66,6 +69,9 @@ const PreparedDefinition* const kCustomDevicesDiyRegistry[] = {
     &kDef_Silabs_series_2_router,
     &kDef_ti_router,
     &kDef_TLSR_DIY_ZR01_LIGHT_CCT,
+    &kDef_Ramses_esp32c6,
+    &kDef_MD_GATE_ZB1,
+    &kDef_AirWick_nRF52840,
 };
 const std::size_t kCustomDevicesDiyRegistryCount = sizeof(kCustomDevicesDiyRegistry) / sizeof(kCustomDevicesDiyRegistry[0]);
 

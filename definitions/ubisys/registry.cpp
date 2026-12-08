@@ -15,6 +15,7 @@ extern const PreparedDefinition kDef_R0;
 extern const PreparedDefinition kDef_S1;
 extern const PreparedDefinition kDef_S1_R;
 extern const PreparedDefinition kDef_S2;
+extern const PreparedDefinition kDef_LD6;
 
 const PreparedDefinition* const kUbisysRegistry[] = {
     &kDef_C4,
@@ -26,6 +27,7 @@ const PreparedDefinition* const kUbisysRegistry[] = {
     &kDef_S1,
     &kDef_S1_R,
     &kDef_S2,
+    &kDef_LD6,
 };
 const std::size_t kUbisysRegistryCount = sizeof(kUbisysRegistry) / sizeof(kUbisysRegistry[0]);
 
