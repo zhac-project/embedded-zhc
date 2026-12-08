@@ -165,7 +165,7 @@ void check_color_hex(const PreparedDefinition& def) {
     assert(br && br->type == ValueType::Uint && br->u == 254);
     // color_hex is also a write: moveToColor; a string that is no colour sends nothing
     const Sent s = send(def, "color_hex", str_v("#ff0000"));
-    assert(s.cluster == 0x0300 && s.frame.size() == 9 && s.frame[2] == 0x07);
+    assert(s.cluster == 0x0300 && s.frame.size() == 11 && s.frame[2] == 0x07);
     assert(send(def, "color_hex", str_v("red")).frame.empty());
 }
 
@@ -199,7 +199,7 @@ void check_def(const PreparedDefinition& def, std::uint8_t brightness_cmd) {
 
     // Colour write: moveToColor.
     const Sent c = send(def, "color_xy", str_v("0.3,0.4"));
-    assert(c.cluster == 0x0300 && c.frame.size() == 9 && c.frame[2] == 0x07);
+    assert(c.cluster == 0x0300 && c.frame.size() == 11 && c.frame[2] == 0x07);
 
     // Brightness: moveToLevelWithOnOff, or moveToLevel for the six.
     const Sent b = send(def, "brightness", uint_v(100));

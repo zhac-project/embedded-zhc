@@ -2322,7 +2322,7 @@ void w1_t4_indicator() {
 
 // moveToColor (0x07) on lightingColorCtrl, endpoint `ep`, with these x / y.
 bool is_move_to_color(const Encoded& e, std::uint16_t x, std::uint16_t y, std::uint8_t ep) {
-    return e.ok && e.cluster == 0x0300 && e.endpoint == ep && e.frame.size() == 9 && e.frame[2] == 0x07 &&
+    return e.ok && e.cluster == 0x0300 && e.endpoint == ep && e.frame.size() == 11 && e.frame[2] == 0x07 &&
            (e.frame[3] | (e.frame[4] << 8)) == x && (e.frame[5] | (e.frame[6] << 8)) == y;
 }
 

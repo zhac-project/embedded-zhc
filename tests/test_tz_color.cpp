@@ -91,7 +91,7 @@ int main() {
     {   // color_x write keeps the remembered y (0.5 from the report above)
         RuntimeContext ctx = ctx_with_store();
         assert(generic::tz_color("color_x", floatv(0.25f), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
-        assert(n == 9 && frame[2] == 0x07);
+        assert(n == 11 && frame[2] == 0x07);
         assert(le16(frame + 3) == 16384 && le16(frame + 5) == 32768);
     }
     {   // and that write is now the memory: a y write keeps x = 0.25
@@ -102,7 +102,7 @@ int main() {
     {   // color_xy "x,y": one frame with both axes
         RuntimeContext ctx = ctx_with_store();
         assert(generic::tz_color("color_xy", strv("0.5,0.25"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
-        assert(n == 9 && frame[2] == 0x07 && le16(frame + 3) == 32768 && le16(frame + 5) == 16384);
+        assert(n == 11 && frame[2] == 0x07 && le16(frame + 3) == 32768 && le16(frame + 5) == 16384);
         assert(!generic::tz_color("color_xy", strv("0.5"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
         assert(!generic::tz_color("color_xy", strv("1.5,0.2"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
         assert(!generic::tz_color("color_xy", strv("abc,0.2"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
@@ -111,7 +111,7 @@ int main() {
     {   // color_hs "h,s" -> moveToHueAndSaturation with device units
         RuntimeContext ctx = ctx_with_store();
         assert(generic::tz_color("color_hs", strv("180,50"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
-        assert(n == 7 && frame[2] == 0x06 && frame[3] == 127 && frame[4] == 127);
+        assert(n == 9 && frame[2] == 0x06 && frame[3] == 127 && frame[4] == 127);
         assert(!generic::tz_color("color_hs", strv("400,50"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
     }
     {   // no store: color_x alone still writes, the other axis is centre
@@ -234,14 +234,14 @@ int main() {
     {   // color_hex on an xy light: moveToColor at the colour's chromaticity
         RuntimeContext ctx = ctx_fresh_light();
         assert(generic::tz_color("color_hex", strv("#ff0000"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
-        assert(n == 9 && frame[2] == 0x07);
+        assert(n == 11 && frame[2] == 0x07);
         // z2m's moveToColor for #ff0000: ColorRGB.fromHex(...).gammaCorrected().toXY().rounded(4) * 65535
         assert(le16(frame + 3) == 45914 && le16(frame + 5) == 19615);
         // upper case is the same colour: the same frame
         std::uint8_t lower[16];
         std::memcpy(lower, frame, n);
         assert(generic::tz_color("color_hex", strv("#FF0000"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n));
-        assert(n == 9 && std::memcmp(frame, lower, n) == 0);
+        assert(n == 11 && std::memcmp(frame, lower, n) == 0);
         assert(!generic::tz_color("color_hex", strv("ff0000"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n) && n == 0);
         assert(!generic::tz_color("color_hex", strv("#ff00"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n) && n == 0);
         assert(!generic::tz_color("color_hex", strv("#000000"), generic::kTzColor, def, ctx, std::span<std::uint8_t>(frame), n) && n == 0);
@@ -257,7 +257,7 @@ int main() {
         PreparedDefinition hs{}; hs.exposes = kHs; hs.exposes_count = 2;
         RuntimeContext ctx = ctx_fresh_light();
         assert(generic::tz_color("color_hex", strv("#00ff00"), generic::kTzColor, hs, ctx, std::span<std::uint8_t>(frame), n));
-        assert(n == 7 && frame[2] == 0x06 && frame[3] == 85 && frame[4] == 254);
+        assert(n == 9 && frame[2] == 0x06 && frame[3] == 85 && frame[4] == 254);
         // black is refused here too (rgb_to_hs would take it as hue 0, saturation 0)
         assert(!generic::tz_color("color_hex", strv("#000000"), generic::kTzColor, hs, ctx, std::span<std::uint8_t>(frame), n) && n == 0);
     }

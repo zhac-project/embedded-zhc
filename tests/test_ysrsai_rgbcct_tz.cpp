@@ -229,7 +229,7 @@ void check_takes_color_hex(const PreparedDefinition& def) {
     auto r = dispatch_to_zigbee(def, "color_hex", str_val("#ff0000"), ctx, frame);
     assert(r.ok);
     assert(r.cluster_id == 0x0300 && r.command_id == 0x07);
-    assert(r.frame_size == 9 && frame[0] == 0x11 && frame[2] == 0x07);
+    assert(r.frame_size == 11 && frame[0] == 0x11 && frame[2] == 0x07);
     const int x = frame[3] | (frame[4] << 8);
     const int y = frame[5] | (frame[6] << 8);
     assert(x == 45914 && y == 19615);   // z2m: gammaCorrected().toXY().rounded(4) * 65535 for #ff0000

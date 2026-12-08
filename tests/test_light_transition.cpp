@@ -116,46 +116,46 @@ void color_temp_with_transition() {
     Rig g; auto def = def_of(kTempTz);
     g.ctx.transition_ds = 25;
     auto r = g.send(def, "color_temp", uns(300));
-    CHECK(frame_is(r, g.buf, kColorCtrl, 0x0A, {0x2C, 0x01, 0x19, 0x00}));
+    CHECK(frame_is(r, g.buf, kColorCtrl, 0x0A, {0x2C, 0x01, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void color_temp_without_transition_unchanged() {
     Rig g; auto def = def_of(kTempTz);
     auto r = g.send(def, "color_temp", uns(300));
-    CHECK(frame_is(r, g.buf, kColorCtrl, 0x0A, {0x2C, 0x01, 0x00, 0x00}));
+    CHECK(frame_is(r, g.buf, kColorCtrl, 0x0A, {0x2C, 0x01, 0x00, 0x00, 0x00, 0x00}));
 }
 
 void color_xy_with_transition() {
     Rig g; auto def = def_of(kColorTz);
     g.ctx.transition_ds = 25;
     auto r = g.send(def, "color_xy", str("0.5,0.5"));       // 0.5 -> 0x8000
-    CHECK(frame_is(r, g.buf, kColorCtrl, 0x07, {0x00, 0x80, 0x00, 0x80, 0x19, 0x00}));
+    CHECK(frame_is(r, g.buf, kColorCtrl, 0x07, {0x00, 0x80, 0x00, 0x80, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void color_hs_with_transition() {
     Rig g; auto def = def_of(kColorTz);
     g.ctx.transition_ds = 25;
     auto r = g.send(def, "color_hs", str("180,100"));       // hue 127, sat 254
-    CHECK(frame_is(r, g.buf, kColorCtrl, 0x06, {0x7F, 0xFE, 0x19, 0x00}));
+    CHECK(frame_is(r, g.buf, kColorCtrl, 0x06, {0x7F, 0xFE, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void color_hue_and_saturation_with_transition() {
     Rig g; auto def = def_of(kColorTz);
     g.ctx.transition_ds = 25;
     auto h = g.send(def, "hue", uns(100));                  // moveToHue: hue, direction, transtime
-    CHECK(frame_is(h, g.buf, kColorCtrl, 0x00, {100, 0x00, 0x19, 0x00}));
+    CHECK(frame_is(h, g.buf, kColorCtrl, 0x00, {100, 0x00, 0x19, 0x00, 0x00, 0x00}));
     auto s = g.send(def, "saturation", uns(200));           // moveToSaturation: sat, transtime
-    CHECK(frame_is(s, g.buf, kColorCtrl, 0x03, {200, 0x19, 0x00}));
+    CHECK(frame_is(s, g.buf, kColorCtrl, 0x03, {200, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void color_without_transition_unchanged() {
     Rig g; auto def = def_of(kColorTz);
     CHECK(frame_is(g.send(def, "color_xy", str("0.5,0.5")), g.buf, kColorCtrl, 0x07,
-                   {0x00, 0x80, 0x00, 0x80, 0x00, 0x00}));
+                   {0x00, 0x80, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00}));
     CHECK(frame_is(g.send(def, "color_hs", str("180,100")), g.buf, kColorCtrl, 0x06,
-                   {0x7F, 0xFE, 0x00, 0x00}));
-    CHECK(frame_is(g.send(def, "hue", uns(100)), g.buf, kColorCtrl, 0x00, {100, 0x00, 0x00, 0x00}));
-    CHECK(frame_is(g.send(def, "saturation", uns(200)), g.buf, kColorCtrl, 0x03, {200, 0x00, 0x00}));
+                   {0x7F, 0xFE, 0x00, 0x00, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "hue", uns(100)), g.buf, kColorCtrl, 0x00, {100, 0x00, 0x00, 0x00, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "saturation", uns(200)), g.buf, kColorCtrl, 0x03, {200, 0x00, 0x00, 0x00, 0x00}));
 }
 
 // ── enhanced hue ─────────────────────────────────────────────────────
@@ -165,7 +165,7 @@ void enhanced_hue_hs() {
     g.ctx.transition_ds = 25;
     // enhancedHue = round(180 * 65535 / 360) = 32768, saturation 100 % = 254.
     auto r = g.send(def, "color_hs", str("180,100"));
-    CHECK(frame_is(r, g.buf, kColorCtrl, 0x43, {0x00, 0x80, 0xFE, 0x19, 0x00}));
+    CHECK(frame_is(r, g.buf, kColorCtrl, 0x43, {0x00, 0x80, 0xFE, 0x19, 0x00, 0x00, 0x00}));
     // The colour memory keeps the u8 hue and the hs mode for mirroring.
     const auto st = generic::color_state(g.ctx);
     CHECK(st.mode && std::strcmp(st.mode, "hs") == 0);
@@ -173,17 +173,17 @@ void enhanced_hue_hs() {
     CHECK(g.store.devices[0].scratch[24 + 5] == 254);       // ColorMem.sat
     // The ends of the hue range.
     CHECK(frame_is(g.send(def, "color_hs", str("360,0")), g.buf, kColorCtrl, 0x43,
-                   {0xFF, 0xFF, 0x00, 0x19, 0x00}));
+                   {0xFF, 0xFF, 0x00, 0x19, 0x00, 0x00, 0x00}));
     CHECK(frame_is(g.send(def, "color_hs", str("0,50")), g.buf, kColorCtrl, 0x43,
-                   {0x00, 0x00, 0x7F, 0x19, 0x00}));
+                   {0x00, 0x00, 0x7F, 0x19, 0x00, 0x00, 0x00}));
 }
 
 void enhanced_hue_other_keys_as_kTzColor() {
     Rig g; auto def = def_of(kEnhTz);
     CHECK(frame_is(g.send(def, "color_xy", str("0.5,0.5")), g.buf, kColorCtrl, 0x07,
-                   {0x00, 0x80, 0x00, 0x80, 0x00, 0x00}));
-    CHECK(frame_is(g.send(def, "hue", uns(100)), g.buf, kColorCtrl, 0x00, {100, 0x00, 0x00, 0x00}));
-    CHECK(frame_is(g.send(def, "saturation", uns(200)), g.buf, kColorCtrl, 0x03, {200, 0x00, 0x00}));
+                   {0x00, 0x80, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "hue", uns(100)), g.buf, kColorCtrl, 0x00, {100, 0x00, 0x00, 0x00, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "saturation", uns(200)), g.buf, kColorCtrl, 0x03, {200, 0x00, 0x00, 0x00, 0x00}));
     CHECK(!g.send(def, "color_hs", str("400,50")).ok);      // out of range, still refused
     CHECK(!g.send(def, "brightness", uns(100)).ok);
 }

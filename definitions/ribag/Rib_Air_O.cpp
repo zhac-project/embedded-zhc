@@ -6,14 +6,14 @@
 // z2m: `m.light({colorTemp: {range: [153, 500]}})` plus
 // `meta: {omitOptionalLevelAndColorParams: true}` — the lamp rejects
 // move-to-level / move-to-color-temp commands that carry the optional
-// transition and options fields, so those params must be omitted from
-// the outbound frame. ZHC's generic level/colour-temp tz emit the short
-// form already, so the meta flag needs no counterpart here; it is
-// recorded in this comment so a future long-form tz does not silently
-// break the lamp.
+// options fields, so those params must be omitted from the outbound
+// frame. The generic colour-temperature writer sends optionsMask /
+// optionsOverride as z2m does (W3), so this lamp takes the short form,
+// kTzColorTempShort; the brightness writer sends no options bytes.
 //
 // z2m-source: ribag.ts #Ribag Air O.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::ribag {
 namespace {
@@ -26,7 +26,7 @@ const FzConverter* const kFz_AirO[] = {
 const TzConverter* const kTz_AirO[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempShort,
 };
 
 constexpr const char* kModels_AirO[] = { "Ribag Air O" };

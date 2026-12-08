@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_generic/light.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -2758,6 +2759,29 @@ extern const TzConverter kTzBrightnessMoveToLevel{
     .user_config  = nullptr,
 };
 
+// z2m light_onoff_brightness: `if (brightness === 1 && turnsOffAtBrightness1) brightness = 2`. The
+// level is the one tz_brightness would send (a decimal rounds to the nearest level first).
+namespace {
+bool tz_brightness_turns_off_at_1(std::string_view key, const Value& input, const TzConverter& self,
+                                  const PreparedDefinition& def, RuntimeContext& ctx,
+                                  std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    const bool one = (input.type == ValueType::Uint && input.u == 1) ||
+                     (input.type == ValueType::Float && input.f >= 0.5f && input.f < 1.5f);
+    if (!one) return tz_brightness(key, input, self, def, ctx, out_frame, out_size);
+    Value two{}; two.type = ValueType::Uint; two.u = 2;
+    return tz_brightness(key, two, self, def, ctx, out_frame, out_size);
+}
+}  // namespace
+
+extern const TzConverter kTzBrightnessTurnsOffAt1{
+    .key          = "brightness",
+    .cluster      = "genLevelCtrl",
+    .cluster_id   = 0x0008,
+    .command_id   = 0x04,
+    .fn           = tz_brightness_turns_off_at_1,
+    .user_config  = nullptr,
+};
+
 // z2m `tz.effect`: the identify effects go out as genIdentify triggerEffect
 // [effect id, variant 0]; colorloop / stop_colorloop are `hue_move` on
 // lightingColorCtrl (below). Each converter abstains on the other's labels.
@@ -2926,7 +2950,7 @@ std::int32_t color_temp_to_send(const PreparedDefinition& def, const Value& inpu
 // Uint or Float mireds, or a Kelvin / preset text (color_temp_text); clamped to
 // the definition's color_temp range when declared.
 bool tz_color_temp(std::string_view key, const Value& input,
-                    const TzConverter&,
+                    const TzConverter& self,
                     const PreparedDefinition& def, RuntimeContext& ctx,
                     std::span<std::uint8_t> out_frame, std::size_t& out_size) {
     out_size = 0;
@@ -2934,8 +2958,10 @@ bool tz_color_temp(std::string_view key, const Value& input,
     const std::int32_t sent = color_temp_to_send(def, input);
     if (sent < 0) return false;
 
-    // moveToColorTemp (0x0A) — payload: colortemp u16 LE, transtime u16 LE.
-    if (!write_header(out_frame, 0x0A, /*payload_len=*/4, out_size)) {
+    // moveToColorTemp (0x0A) — payload: colortemp u16 LE, transtime u16 LE, then optionsMask and
+    // optionsOverride 0 (z2m optionalParams) unless the converter is kTzColorTempShort (user_config set).
+    const bool options = self.user_config == nullptr;
+    if (!write_header(out_frame, 0x0A, /*payload_len=*/options ? 6 : 4, out_size)) {
         return false;
     }
     const std::uint16_t mireds = static_cast<std::uint16_t>(sent);
@@ -2944,6 +2970,7 @@ bool tz_color_temp(std::string_view key, const Value& input,
     out_frame[4] = static_cast<std::uint8_t>((mireds >> 8) & 0xFF);
     out_frame[5] = static_cast<std::uint8_t>(t & 0xFF);
     out_frame[6] = static_cast<std::uint8_t>(t >> 8);
+    if (options) { out_frame[7] = 0x00; out_frame[8] = 0x00; }
     // z2m tz.light_colortemp returns color_mode "color_temp" as state; here
     // the light's next colour report carries it (fz_color).
     ColorMem mem{};
@@ -2961,6 +2988,17 @@ extern const TzConverter kTzColorTemp{
     .user_config  = nullptr,
 };
 
+// z2m meta.omitOptionalLevelAndColorParams: moveToColorTemp without optionsMask / optionsOverride.
+namespace { constexpr bool kShortColorTempFlag = true; }
+extern const TzConverter kTzColorTempShort{
+    .key          = "color_temp",
+    .cluster      = "lightingColorCtrl",
+    .cluster_id   = 0x0300,
+    .command_id   = 0x0A,
+    .fn           = tz_color_temp,
+    .user_config  = &kShortColorTempFlag,
+};
+
 // ── tz_color (lightingColorCtrl 0x0300, multi-key) ───────────────────
 //
 // Single wildcard TzConverter that claims `color_x` / `color_y` /
@@ -2974,6 +3012,20 @@ bool has_expose(const PreparedDefinition& def, const char* name) {
         if (def.exposes[i].name && std::strcmp(def.exposes[i].name, name) == 0) return true;
     return false;
 }
+
+// `name` or a per-endpoint `name_<label>` row (dispatch suffixes the key with the endpoint label).
+bool has_expose_or_suffixed(const PreparedDefinition& def, const char* name) {
+    if (!def.exposes) return false;
+    const std::size_t n = std::strlen(name);
+    for (std::uint8_t i = 0; i < def.exposes_count; i++) {
+        const char* e = def.exposes[i].name;
+        if (e && std::strncmp(e, name, n) == 0 && (e[n] == '\0' || e[n] == '_')) return true;
+    }
+    return false;
+}
+
+// tz_color's user_config: null = moveToHue/… with the options bytes, kTzColor.
+struct ColorTzFlags { bool enhanced; bool short_form; };
 
 // Convert a Value-shaped color axis to a u16 ZCL CIE x/y. Accepts
 // Float in [0,1] (z2m's normalised shape) or Uint already in [0,
@@ -3024,9 +3076,13 @@ bool tz_color(std::string_view key, const Value& input,
                const PreparedDefinition& def, RuntimeContext& ctx,
                std::span<std::uint8_t> out_frame, std::size_t& out_size) {
     out_size = 0;
-    // kTzColorEnhancedHue (user_config set) sends hue/saturation writes as
-    // enhancedMoveToHueAndSaturation; every key keeps its other command.
-    const bool enhanced = self.user_config != nullptr;
+    // user_config (ColorTzFlags): kTzColorEnhancedHue sends hue/saturation writes as
+    // enhancedMoveToHueAndSaturation (every key keeps its other command); kTzColorShort leaves out the
+    // optionsMask / optionsOverride bytes every other colour command ends with (z2m optionalParams).
+    const auto* flags = static_cast<const ColorTzFlags*>(self.user_config);
+    const bool enhanced = flags && flags->enhanced;
+    const std::size_t opt = (flags && flags->short_form) ? 0 : 2;
+    auto options = [&](std::size_t at) { if (opt) { out_frame[at] = 0x00; out_frame[at + 1] = 0x00; } };
     const std::uint16_t t = transition_time(ctx);    // 0 when none was given
     const std::uint8_t  tl = static_cast<std::uint8_t>(t & 0xFF);
     const std::uint8_t  th = static_cast<std::uint8_t>(t >> 8);
@@ -3037,13 +3093,14 @@ bool tz_color(std::string_view key, const Value& input,
     auto remember = [&]() { if (have_mem) color_mem_store(ctx, mem_off, mem); };
     auto move_to_color = [&](std::uint16_t x, std::uint16_t y) {
         // moveToColor (0x07): x u16 LE, y u16 LE, transition u16 LE.
-        if (!write_header(out_frame, 0x07, /*payload_len=*/6, out_size)) return false;
+        if (!write_header(out_frame, 0x07, /*payload_len=*/6 + opt, out_size)) return false;
         out_frame[3] = static_cast<std::uint8_t>(x & 0xFF);
         out_frame[4] = static_cast<std::uint8_t>((x >> 8) & 0xFF);
         out_frame[5] = static_cast<std::uint8_t>(y & 0xFF);
         out_frame[6] = static_cast<std::uint8_t>((y >> 8) & 0xFF);
         out_frame[7] = tl;
         out_frame[8] = th;
+        options(9);
         mem.x = x; mem.y = y; mem.have |= kHaveX | kHaveY;
         set_mode(mem, kModeXy);
         remember();
@@ -3056,20 +3113,22 @@ bool tz_color(std::string_view key, const Value& input,
             // enhancedMoveToHueAndSaturation (0x43): enhancedHue u16 LE
             // (round(h * 65535 / 360), as z2m's mapNumberRange), saturation u8,
             // transition u16 LE.
-            if (!write_header(out_frame, 0x43, /*payload_len=*/5, out_size)) return false;
+            if (!write_header(out_frame, 0x43, /*payload_len=*/5 + opt, out_size)) return false;
             const std::uint16_t eh = static_cast<std::uint16_t>(h * 65535.0f / 360.0f + 0.5f);
             out_frame[3] = static_cast<std::uint8_t>(eh & 0xFF);
             out_frame[4] = static_cast<std::uint8_t>(eh >> 8);
             out_frame[5] = sat8;
             out_frame[6] = tl;
             out_frame[7] = th;
+            options(8);
         } else {
             // moveToHueAndSaturation (0x06): hue u8, saturation u8, transition u16 LE.
-            if (!write_header(out_frame, 0x06, /*payload_len=*/4, out_size)) return false;
+            if (!write_header(out_frame, 0x06, /*payload_len=*/4 + opt, out_size)) return false;
             out_frame[3] = hue8;
             out_frame[4] = sat8;
             out_frame[5] = tl;
             out_frame[6] = th;
+            options(7);
         }
         mem.hue = hue8; mem.sat = sat8; mem.have |= kHaveHue | kHaveSat;
         set_mode(mem, kModeHs);
@@ -3125,12 +3184,13 @@ bool tz_color(std::string_view key, const Value& input,
     if (key == "hue") {
         std::uint8_t hue = 0;
         if (!color_u8_arg(input, hue)) return false;
-        // moveToHue (0x00): hue u8, direction u8 (0=shortest), transition u16 LE.
-        if (!write_header(out_frame, 0x00, /*payload_len=*/4, out_size)) return false;
+        // moveToHue (0x00): hue u8, direction u8 (0=shortest), transition u16 LE, options.
+        if (!write_header(out_frame, 0x00, /*payload_len=*/4 + opt, out_size)) return false;
         out_frame[3] = hue;
         out_frame[4] = 0x00;
         out_frame[5] = tl;
         out_frame[6] = th;
+        options(7);
         mem.hue = hue; mem.have |= kHaveHue;
         set_mode(mem, kModeHs);
         remember();
@@ -3139,11 +3199,12 @@ bool tz_color(std::string_view key, const Value& input,
     if (key == "saturation") {
         std::uint8_t sat = 0;
         if (!color_u8_arg(input, sat)) return false;
-        // moveToSaturation (0x03): saturation u8, transition u16 LE.
-        if (!write_header(out_frame, 0x03, /*payload_len=*/3, out_size)) return false;
+        // moveToSaturation (0x03): saturation u8, transition u16 LE, options.
+        if (!write_header(out_frame, 0x03, /*payload_len=*/3 + opt, out_size)) return false;
         out_frame[3] = sat;
         out_frame[4] = tl;
         out_frame[5] = th;
+        options(6);
         mem.sat = sat; mem.have |= kHaveSat;
         set_mode(mem, kModeHs);
         remember();
@@ -3161,16 +3222,27 @@ extern const TzConverter kTzColor{
     .user_config  = nullptr,
 };
 
-// kTzColor with hue/saturation writes as enhancedMoveToHueAndSaturation (0x43):
-// the same encoder, switched by a non-null user_config.
-namespace { constexpr bool kEnhancedHueFlag = true; }
+// kTzColor with hue/saturation writes as enhancedMoveToHueAndSaturation (0x43), and kTzColor without
+// the options bytes: the same encoder, switched by user_config (ColorTzFlags).
+namespace {
+constexpr ColorTzFlags kEnhancedHueFlags{.enhanced = true, .short_form = false};
+constexpr ColorTzFlags kShortColorFlags{.enhanced = false, .short_form = true};
+}  // namespace
 extern const TzConverter kTzColorEnhancedHue{
     .key          = nullptr,
     .cluster      = "lightingColorCtrl",
     .cluster_id   = 0x0300,
     .command_id   = 0x07,
     .fn           = tz_color,
-    .user_config  = &kEnhancedHueFlag,
+    .user_config  = &kEnhancedHueFlags,
+};
+extern const TzConverter kTzColorShort{
+    .key          = nullptr,
+    .cluster      = "lightingColorCtrl",
+    .cluster_id   = 0x0300,
+    .command_id   = 0x07,
+    .fn           = tz_color,
+    .user_config  = &kShortColorFlags,
 };
 
 // ── Light move / step converters, color_temp_startup ─────────────────
@@ -3480,7 +3552,9 @@ bool fz_color_temp_startup(const DecodedMessage& msg, const FzConverter&, const 
 // offTransitionTime 0x0013 in seconds (raw / 10; 65535 "disabled" on the last two),
 // onLevel 0x0011 (255 "previous"), startUpCurrentLevel 0x4000 (255 "previous",
 // 0 "minimum"), options 0x000F bit 0 execute_if_off.
-bool fz_level_config(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+// Publishes only the features the definition exposes (z2m's withLevelConfig(features) names them; its
+// fz.level_config output of a feature the light lacks never reaches an expose).
+bool fz_level_config(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition& def,
                      RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool any = false;
     auto get = [&](const char* id, std::uint64_t& n) {
@@ -3489,7 +3563,9 @@ bool fz_level_config(const DecodedMessage& msg, const FzConverter&, const Prepar
         n = v->type == ValueType::Bool ? (v->b ? 1 : 0) : v->u;
         return true;
     };
-    auto put = [&](const char* key, Value o) { any = out.put(key, o) || any; };
+    auto put = [&](const char* key, Value o) {
+        if (has_expose_or_suffixed(def, key)) any = out.put(key, o) || any;
+    };
     auto word = [](const char* w) { Value o{}; o.type = ValueType::StringRef; o.str = w; return o; };
     auto whole = [](std::uint64_t n) { Value o{}; o.type = ValueType::Uint; o.u = n; return o; };
     auto secs = [](std::uint64_t n) { Value o{}; o.type = ValueType::Float; o.f = static_cast<float>(n) / 10.0f; return o; };

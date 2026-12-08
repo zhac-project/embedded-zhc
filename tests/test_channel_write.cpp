@@ -95,7 +95,7 @@ bool niko_write(const Sent& s, std::uint16_t attr, std::uint8_t type, std::uint3
 }
 // lightingColorCtrl moveToColor [fc tsn 0x07 x lo hi y lo hi transition lo hi].
 bool move_to_color(const Sent& s, std::uint16_t x, std::uint16_t y) {
-    return s.ok && s.cluster == 0x0300 && s.frame.size() == 9 && s.frame[2] == 0x07 &&
+    return s.ok && s.cluster == 0x0300 && s.frame.size() == 11 && s.frame[2] == 0x07 &&
            (s.frame[3] | s.frame[4] << 8) == x && (s.frame[5] | s.frame[6] << 8) == y;
 }
 

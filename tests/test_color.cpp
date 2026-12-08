@@ -121,13 +121,15 @@ static void test_tz_color_x_emits_move_to_color() {
     RuntimeContext ctx{};
     assert(generic::tz_color("color_x", v, ::zhc::generic::kTzColor, def, ctx, buf, n));
 
-    // moveToColor (0x07): x u16 LE, y u16 LE (centre 0x8000), transition 0.
+    // moveToColor (0x07): x u16 LE, y u16 LE (centre 0x8000), transition 0,
+    // optionsMask / optionsOverride 0 (z2m optionalParams).
     // 0.5 * 65535 + 0.5 = 32767.5 → 0x8000.
     const std::uint8_t want[] = {
         0x11, 0x00, 0x07,
         0x00, 0x80,        // x = 0x8000
         0x00, 0x80,        // y = 0x8000 (centre default)
         0x00, 0x00,        // transition = 0
+        0x00, 0x00,        // optionsMask, optionsOverride
     };
     assert(n == sizeof(want));
     assert(std::memcmp(buf, want, n) == 0);
@@ -143,12 +145,13 @@ static void test_tz_color_hue_emits_move_to_hue() {
     RuntimeContext ctx{};
     assert(generic::tz_color("hue", v, ::zhc::generic::kTzColor, def, ctx, buf, n));
 
-    // moveToHue (0x00): hue u8, direction u8 (0=shortest), transition u16 LE.
+    // moveToHue (0x00): hue u8, direction u8 (0=shortest), transition u16 LE, options.
     const std::uint8_t want[] = {
         0x11, 0x00, 0x00,
         0x78,              // hue = 120
         0x00,              // direction = 0
         0x00, 0x00,        // transition = 0
+        0x00, 0x00,        // optionsMask, optionsOverride
     };
     assert(n == sizeof(want));
     assert(std::memcmp(buf, want, n) == 0);
@@ -164,11 +167,12 @@ static void test_tz_color_sat_emits_move_to_saturation() {
     RuntimeContext ctx{};
     assert(generic::tz_color("saturation", v, ::zhc::generic::kTzColor, def, ctx, buf, n));
 
-    // moveToSaturation (0x03): sat u8, transition u16 LE.
+    // moveToSaturation (0x03): sat u8, transition u16 LE, options.
     const std::uint8_t want[] = {
         0x11, 0x00, 0x03,
         0xC8,              // sat = 200
         0x00, 0x00,        // transition = 0
+        0x00, 0x00,        // optionsMask, optionsOverride
     };
     assert(n == sizeof(want));
     assert(std::memcmp(buf, want, n) == 0);

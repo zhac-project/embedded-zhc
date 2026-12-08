@@ -65,15 +65,16 @@ bool same_frame(const Sent& a, const Sent& b) {
 }
 std::uint16_t le16(const std::uint8_t* p) { return static_cast<std::uint16_t>(p[0] | (p[1] << 8)); }
 
-// moveToColor (0x07): 0x11 0x00 0x07, x u16 LE, y u16 LE, transition u16 LE.
+// moveToColor (0x07): 0x11 0x00 0x07, x u16 LE, y u16 LE, transition u16 LE, optionsMask /
+// optionsOverride 0 (z2m optionalParams).
 bool is_xy(const Sent& s, std::uint16_t x, std::uint16_t y) {
-    return s.ok && s.cluster == 0x0300 && s.n == 9 && s.b[0] == 0x11 && s.b[2] == 0x07 &&
-           le16(s.b + 3) == x && le16(s.b + 5) == y && le16(s.b + 7) == 0;
+    return s.ok && s.cluster == 0x0300 && s.n == 11 && s.b[0] == 0x11 && s.b[2] == 0x07 &&
+           le16(s.b + 3) == x && le16(s.b + 5) == y && le16(s.b + 7) == 0 && le16(s.b + 9) == 0;
 }
-// moveToColorTemp (0x0A): 0x11 0x00 0x0A, mireds u16 LE, transition u16 LE.
+// moveToColorTemp (0x0A): 0x11 0x00 0x0A, mireds u16 LE, transition u16 LE, options 0 0.
 bool is_ct(const Sent& s, std::uint16_t mireds) {
-    return s.ok && s.cluster == 0x0300 && s.n == 7 && s.b[0] == 0x11 && s.b[2] == 0x0A &&
-           le16(s.b + 3) == mireds && le16(s.b + 5) == 0;
+    return s.ok && s.cluster == 0x0300 && s.n == 9 && s.b[0] == 0x11 && s.b[2] == 0x0A &&
+           le16(s.b + 3) == mireds && le16(s.b + 5) == 0 && le16(s.b + 7) == 0;
 }
 
 const PreparedDefinition& xy_light() { return devices::philips::kDef_D929003693901; }   // xy + hs, CT 153-500
@@ -180,7 +181,7 @@ void color_on_hs_only_light() {
     const PreparedDefinition& d = hs_light();
     CHECK(generic::color_hex_support(d).write);
     const Sent red = send(d, "color", str("rgb(255,0,0)"));
-    CHECK(red.ok && red.cluster == 0x0300 && red.n == 7 && red.b[2] == 0x06);   // moveToHueAndSaturation
+    CHECK(red.ok && red.cluster == 0x0300 && red.n == 9 && red.b[2] == 0x06);   // moveToHueAndSaturation
     CHECK(same_frame(red, send(d, "color_hex", str("#FF0000"))));
     CHECK(same_frame(red, send(d, "color", str("#FF0000"))));
     const Sent amber = send(d, "color", str("RGB( 255 , 180 , 0 )"));
@@ -196,7 +197,7 @@ void color_on_hs_only_light() {
     };
     for (const auto& e : z2m_hs) {
         const Sent c = send(d, "color", str(e.hex)), h = send(d, "color_hex", str(e.hex));
-        if (!(c.ok && c.n == 7 && c.b[2] == 0x06 && c.b[3] == e.hue && c.b[4] == e.sat && same_frame(c, h))) {
+        if (!(c.ok && c.n == 9 && c.b[2] == 0x06 && c.b[3] == e.hue && c.b[4] == e.sat && same_frame(c, h))) {
             std::printf("  hs mismatch: %s -> %u,%u want %u,%u\n", e.hex, c.b[3], c.b[4], e.hue, e.sat);
             CHECK(false);
         }

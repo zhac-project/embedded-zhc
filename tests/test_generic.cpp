@@ -353,15 +353,15 @@ static void test_tz_brightness_z2m_rule() {
 }
 
 static void test_tz_color_temp_250_mireds() {
-    std::uint8_t buf[8]{};
+    std::uint8_t buf[16]{};
     std::size_t  n{};
     Value v{}; v.type = ValueType::Uint; v.u = 250;
     PreparedDefinition def{};
     RuntimeContext ctx{};
     assert(generic::tz_color_temp("color_temp", v, ::zhc::generic::kTzColorTemp, def, ctx, buf, n));
 
-    // moveToColorTemp (0x0A) : colortemp=250 LE, transition=0 LE
-    const std::uint8_t want[] = { 0x11, 0x00, 0x0A, 0xFA, 0x00, 0x00, 0x00 };
+    // moveToColorTemp (0x0A) : colortemp=250 LE, transition=0 LE, optionsMask / optionsOverride 0
+    const std::uint8_t want[] = { 0x11, 0x00, 0x0A, 0xFA, 0x00, 0x00, 0x00, 0x00, 0x00 };
     assert(n == sizeof(want));
     assert(std::memcmp(buf, want, n) == 0);
 }
@@ -372,7 +372,7 @@ static void test_tz_color_temp_clamps_to_the_light() {
     PreparedDefinition def{}; def.exposes = kEx; def.exposes_count = 1;
     PreparedDefinition bare{};
     RuntimeContext ctx{};
-    std::uint8_t buf[8]{}; std::size_t n{};
+    std::uint8_t buf[16]{}; std::size_t n{};
     auto mireds = [&]() { return static_cast<unsigned>(buf[3] | (buf[4] << 8)); };
     Value u{}; u.type = ValueType::Uint;
     u.u = 500; assert(generic::tz_color_temp("color_temp", u, generic::kTzColorTemp, def, ctx, buf, n) && mireds() == 370);
@@ -405,7 +405,7 @@ static void test_color_temp_to_send() {
     PreparedDefinition bare{};
     // [-1, 500] used to send 500 for every write and [70000, 80000] sent 4464
     RuntimeContext ctx{};
-    std::uint8_t buf[8]{}; std::size_t n{};
+    std::uint8_t buf[16]{}; std::size_t n{};
     auto mireds = [&]() { return static_cast<unsigned>(buf[3] | (buf[4] << 8)); };
     Value u{}; u.type = ValueType::Uint;
     u.u = 300;

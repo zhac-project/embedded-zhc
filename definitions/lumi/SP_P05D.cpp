@@ -147,8 +147,8 @@ bool tz_led_color(std::string_view key, const Value& input, const TzConverter& s
     const std::string_view base = key.substr(0, key.size() - kSuffix.size());
     if (base != "color_x" && base != "color_y" && base != "color_xy" && base != "color_hex") return false;
     if (!::zhc::generic::tz_color(base, input, self, def, ctx, out_frame, out_size)) return false;
-    // [fc, tsn, 0x07, x lo, x hi, y lo, y hi, transition lo, hi]
-    if (out_size != 9 || out_frame[2] != 0x07) { out_size = 0; return false; }
+    // [fc, tsn, 0x07, x lo, x hi, y lo, y hi, transition lo, hi, optionsMask, optionsOverride]
+    if (out_size != 11 || out_frame[2] != 0x07) { out_size = 0; return false; }
     double x = (out_frame[3] | (out_frame[4] << 8)) / 65535.0;
     double y = (out_frame[5] | (out_frame[6] << 8)) / 65535.0;
     const double x0 = x, y0 = y;
