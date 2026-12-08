@@ -1089,7 +1089,6 @@ extern const PreparedDefinition kDefTZE200_switch_countdown;
 extern const PreparedDefinition kDefTZE200_tank;
 extern const PreparedDefinition kDefTZE200_tds;
 extern const PreparedDefinition kDefTZE200_temp;
-extern const PreparedDefinition kDefTZE200_thermostat;
 extern const PreparedDefinition kDefTZE200_thermostat_v3;
 extern const PreparedDefinition kDefTZE200_tilt_blinds;
 extern const PreparedDefinition kDefTZE200_timer_switch;
@@ -2335,7 +2334,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_tank,
     &kDefTZE200_tds,
     &kDefTZE200_temp,
-    // kDefTZE200_thermostat: not registered (W6-T6a2) — it only took _TZE200_chyvmhay, which z2m gives Lidl 368308_2010.
+    // TZE200_thermostat removed (W6-T6a2 fix 1): it only took _TZE200_chyvmhay, which z2m gives Lidl 368308_2010.
     &kDefTZE200_thermostat_v3,
     &kDefTZE200_tilt_blinds,
     &kDefTZE200_timer_switch,

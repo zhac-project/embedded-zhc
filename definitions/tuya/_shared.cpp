@@ -717,50 +717,6 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
             return true;
         }
         default:
-            // Moes weekly Program (DP101 moesSchedule, BHT-002 family): a
-            // 36-byte Raw payload = 3 day-groups [weekdays, saturday, sunday],
-            // each 4 periods × [hour, minute, temp*2]. Emit ONE round-trippable
-            // string `program` = three 4-period groups joined by " | ", each
-            // period "HH:MM/T.t" (reuses the kTuyaDpFlagScheduleDay shape).
-            if (e.flags & kTuyaDpFlagMoesSchedule) {
-                if (raw.type != ValueType::BytesRef ||
-                    raw.bytes.size() < 36) {
-                    return false;  // wrong shape — abstain, no partial emit
-                }
-                const auto* b = raw.bytes.data();
-                // 12 periods: ~138 chars canonical, <=172 worst-case when
-                // garbage bytes widen %02u to 3 digits. tmp[192] keeps margin.
-                char tmp[192];
-                int off = 0;
-                bool ok = true;
-                for (int g = 0; g < 3 && ok; ++g) {
-                    if (g != 0) {
-                        const int n = std::snprintf(tmp + off,
-                            sizeof(tmp) - static_cast<std::size_t>(off), " | ");
-                        if (n <= 0 || static_cast<std::size_t>(off + n) >= sizeof(tmp)) { ok = false; break; }
-                        off += n;
-                    }
-                    for (int p = 0; p < 4 && ok; ++p) {
-                        const int base = (g * 4 + p) * 3;
-                        const int n = std::snprintf(tmp + off,
-                            sizeof(tmp) - static_cast<std::size_t>(off),
-                            p == 0 ? "%02u:%02u/%.1f" : " %02u:%02u/%.1f",
-                            b[base], b[base + 1], b[base + 2] / 2.0);
-                        if (n <= 0 ||
-                            static_cast<std::size_t>(off + n) >= sizeof(tmp)) {
-                            ok = false; break;
-                        }
-                        off += n;
-                    }
-                }
-                if (!ok || off <= 0) return false;
-                const char* s = ctx.alloc_str(tmp,
-                    static_cast<std::size_t>(off));
-                if (!s) return false;
-                Value v{}; v.type = ValueType::StringRef; v.str = s;
-                out.put(e.out_key, v);
-                return true;
-            }
             // Saswell day schedule (DP 123..129): [mode:1] + 4 × [minutes BE,
             // temp×10 BE]. Same "HH:MM/T.t" string as the other schedule
             // codecs; the tz side turns it back into the DP 109 frame. A day
@@ -1455,16 +1411,6 @@ bool encode_enum(const TuyaDpMapEntry& e, const Value& in,
     return false;
 }
 
-// Strict parser for the Moes weekly `program` string → packed 36 bytes.
-// Inverse of the kTuyaDpFlagMoesSchedule decode branch. Layout:
-//   3 day-groups [weekdays, saturday, sunday] joined by " | ", each group
-//   = exactly 4 periods joined by " " (single space), each period
-//   "HH:MM/T.t" → [hour, minute, round(temp*2)]. 12 periods → 36 bytes.
-// Returns false (writing nothing) on ANY deviation: wrong group/period
-// count, stray characters, bad numeric syntax, hour>23, minute>59, or a
-// temperature whose ×2 value falls outside 0..255. No locale / atof: ints
-// are parsed by hand and the temperature ×2 is computed with exact integer
-// rounding so a canonical decode→encode round-trip is byte-identical.
 // Parse an unsigned decimal integer of 1+ digits at p; advance p; cap the
 // accumulator so a long run of digits can't overflow (callers range-check).
 bool take_uint(const char*& p, std::uint32_t& v) {
@@ -1485,8 +1431,7 @@ bool take_char(const char*& p, char c) {
 }
 
 // One schedule period "HH:MM/T[.t…]" at p (advances p). The temperature comes
-// back multiplied by `scale` (2 for Moes' half degrees, 10 for Saswell's
-// tenths) with exact integer nearest-rounding and no locale / atof, so a
+// back multiplied by `scale` (10 for Saswell's tenths) with exact integer nearest-rounding and no locale / atof, so a
 // canonical decode → encode round trip is byte-identical. False on bad syntax
 // or hour > 23 / minute > 59; the caller range-checks the temperature.
 bool take_period(const char*& p, std::uint32_t scale,
@@ -1518,33 +1463,6 @@ bool take_period(const char*& p, std::uint32_t scale,
         (static_cast<std::uint64_t>(whole) * frac_den + frac_num) * scale;
     temp_scaled = (a + frac_den / 2ULL) / frac_den;
     return true;
-}
-
-bool parse_moes_schedule(const char* s, std::uint8_t out[36]) {
-    if (!s) return false;
-    const char* p = s;
-    for (int g = 0; g < 3; ++g) {
-        if (g != 0) {
-            // Group separator " | " (space-pipe-space), exactly.
-            if (!take_char(p, ' ') || !take_char(p, '|') || !take_char(p, ' ')) {
-                return false;
-            }
-        }
-        for (int prd = 0; prd < 4; ++prd) {
-            if (prd != 0 && !take_char(p, ' ')) return false;  // intra-group space
-            std::uint32_t hour = 0, minute = 0;
-            std::uint64_t temp_x2 = 0;
-            if (!take_period(p, 2, hour, minute, temp_x2)) return false;
-            if (temp_x2 > 255ULL) return false;
-
-            const int slot = (g * 4 + prd) * 3;
-            out[slot]     = static_cast<std::uint8_t>(hour);
-            out[slot + 1] = static_cast<std::uint8_t>(minute);
-            out[slot + 2] = static_cast<std::uint8_t>(temp_x2);
-        }
-    }
-    // Reject trailing garbage — the cursor must sit exactly on the NUL.
-    return *p == '\0';
 }
 
 // Saswell day program "HH:MM/T.t[ HH:MM/T.t …]" (1..4 periods, single spaces)
@@ -1634,40 +1552,10 @@ bool tz_tuya_datapoints(std::string_view key,
             val_len = 1;
             break;
         case TuyaDpType::Raw:
-            // Moes weekly Program (DP101 moesSchedule, BHT-002 family) — the
-            // write-path inverse of the decode branch above. Parse the
-            // round-trippable `program` string back into the packed 36-byte
-            // Raw payload and emit the full DP101 frame here (val[4] above is
-            // too small for a 36-byte body, so this path builds its own
-            // frame and returns directly). Any other Raw DP still abstains.
-            if (entry->flags & kTuyaDpFlagMoesSchedule) {
-                if (input.type != ValueType::StringRef || !input.str) {
-                    return false;  // not a string — abstain, emit nothing
-                }
-                std::uint8_t sched[36];
-                if (!parse_moes_schedule(input.str, sched)) {
-                    return false;  // malformed program — emit nothing
-                }
-                // 3 ZCL header + 2 tuya seq + 1 dp_id + 1 dp_type +
-                // 2 len_be + 36 payload = 45.
-                constexpr std::size_t kTotal = 9 + 36;
-                if (out.size() < kTotal) return false;
-                out[0] = 0x01;                       // fc: cluster-specific c→s
-                out[1] = 0x00;                       // tsn — platform patches
-                out[2] = 0x00;                       // cmd: setData
-                out[3] = 0x00; out[4] = 0x01;        // tuya seq (big-endian, 1)
-                out[5] = entry->dp_id;               // 101
-                out[6] = static_cast<std::uint8_t>(TuyaDpType::Raw);  // 0x00
-                out[7] = 0x00;                       // len_be high
-                out[8] = 36;                         // len_be low
-                for (std::size_t i = 0; i < 36; ++i) out[9 + i] = sched[i];
-                out_size = kTotal;
-                return true;
-            }
             // Saswell day program: the entry is the day's REPORT datapoint
             // (123..129 = Sunday..Saturday); the write goes to DP 109 as
-            // [day bitmap][mode 4] + 4 periods. Built here directly, like the
-            // Moes frame above (18 bytes do not fit val[4]).
+            // [day bitmap][mode 4] + 4 periods. Built here directly
+            // (18 bytes do not fit val[4]).
             if (entry->flags & kTuyaDpFlagSaswellSchedule) {
                 if (input.type != ValueType::StringRef || !input.str) return false;
                 if (entry->dp_id < kSaswellFirstDayDp || entry->dp_id > kSaswellFirstDayDp + 6) {

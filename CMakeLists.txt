@@ -105,7 +105,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_switch_2gang.cpp
     definitions/tuya/TZE200_switch_4gang.cpp
     definitions/tuya/TZE204_plug.cpp
-    definitions/tuya/TZE200_thermostat.cpp
     definitions/tuya/TZE200_trv_v2.cpp
     definitions/tuya/TZE200_radar_v2.cpp
     definitions/tuya/TZE204_radar.cpp
