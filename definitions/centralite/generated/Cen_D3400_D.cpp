@@ -22,6 +22,9 @@
 //   auto-generated bundle wired `kFzOnOff` + `kFzIasZone` which the device
 //   does not actually report — those have been removed.
 //   See docs/CENTRALITE_PARITY.md.
+// W6-T7a: kFzIasAceArmWithTransaction → action (z2m's words; z2m lists `emergency` but has no decoder for it); still not ported: the arm
+//   response / panel status the hub would have to send back (tz.arm_mode, getPanelStatus answer) and the
+//   occupancy derived from getPanelStatus.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::centralite {
@@ -29,11 +32,15 @@ namespace {
 const FzConverter* const kFz_D3400_D[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzIasAceArmWithTransaction,
 };
 
 constexpr const char* kModels_D3400_D[] = { "3400-D", "3400" };
 
+constexpr const char* kActions[] = { "disarm", "arm_day_zones", "arm_night_zones", "arm_all_zones", "exit_delay", "emergency" };
 constexpr Expose kAutoExposes[] = {
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions,
+     sizeof(kActions) / sizeof(kActions[0])},
     {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", nullptr, nullptr, 0},
     {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
     {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},

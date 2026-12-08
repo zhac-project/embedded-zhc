@@ -20,6 +20,8 @@
 // PIN-coded arm/disarm actions and the IAS-ACE panel-status reply path
 // remain unwired (INFRA — no generic converter exists). Binds reflect the
 // device's actual configure (genPowerCfg + ssIasZone + ssIasAce + genIdentify).
+// W6-T7a: kFzIasAceArmWithTransaction + kFzIasAcePanic → action (z2m's words); the panel-status reply path is
+// still not ported.
 // z2m-source: hive.ts #KEYPAD001 + fromZigbee.ts fz.ias_{occupancy,contact}_alarm_1.
 #include "definitions/_generic/_shared.hpp"
 
@@ -29,13 +31,18 @@ const FzConverter* const kFz_KEYPAD001[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasMotionAlarm,
     &::zhc::generic::kFzIasContactAlarm,
+    &::zhc::generic::kFzIasAceArmWithTransaction,
+    &::zhc::generic::kFzIasAcePanic,
 };
 constexpr const char* kModels_KEYPAD001[] = { "KEYPAD001" };
 
 }  // namespace
 
 
+constexpr const char* kActions[] = { "panic", "disarm", "arm_day_zones", "arm_all_zones", "exit_delay", "entry_delay" };
 constexpr Expose kAutoExposes[] = {
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions,
+     sizeof(kActions) / sizeof(kActions[0])},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
