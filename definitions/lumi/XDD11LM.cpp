@@ -8,9 +8,11 @@
 // lumiLight({colorTemp: true, powerOutageMemory: "switch"}): on/off, brightness,
 // color_temp, lumi_bulb_interval (0xFF01; no
 // lumi_basic), lumi_specific (0x00F7 heartbeat) and power_outage_memory (0xFCC0 0x0201,
-// read back). Not ported: meta turnsOffAtBrightness1 (the hub has no such option).
+// read back); turnsOffAtBrightness1 (kTzBrightnessTurnsOffAt1, W3-T1). Configure as lumiLight = m.light
+// (light.ts configure): read colorCapabilities and colorTempPhysicalMin / Max (W3-T3).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_generic/light_configure.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct X : ::zhc::lumi::factory::NoExtras {
@@ -57,6 +59,8 @@ extern const PreparedDefinition kDefXDD11LM{
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
+    .config_steps=::zhc::generic::kConfigReadLightColor,
+    .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 extern const PreparedDefinition kDefXDD12LM{
     .zigbee_models=kModels12,.zigbee_models_count=sizeof(kModels12)/sizeof(kModels12[0]),
@@ -67,6 +71,8 @@ extern const PreparedDefinition kDefXDD12LM{
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
+    .config_steps=::zhc::generic::kConfigReadLightColor,
+    .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 extern const PreparedDefinition kDefXDD13LM{
     .zigbee_models=kModels13,.zigbee_models_count=sizeof(kModels13)/sizeof(kModels13[0]),
@@ -77,5 +83,7 @@ extern const PreparedDefinition kDefXDD13LM{
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,
+    .config_steps=::zhc::generic::kConfigReadLightColor,
+    .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 }  // namespace zhc::devices::lumi

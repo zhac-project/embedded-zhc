@@ -2640,6 +2640,17 @@ void w3t3_colour_lights() {
           "tuyaBrightness 150");
 }
 
+void w3t3_xdd() {
+    std::printf("w3-t3: XDD configure read\n");
+    // lumiLight = m.light: XDD11LM / XDD12LM / XDD13LM read the colour attributes at configure.
+    for (const auto& [zm, model] : {std::pair{"lumi.light.cwopcn01", "XDD11LM"}, std::pair{"lumi.light.cwopcn02", "XDD12LM"},
+                                    std::pair{"lumi.light.cwopcn03", "XDD13LM"}})
+        if (!reads_light_color(def_for(zm, nullptr, model))) {
+            std::printf("  %s: no colour read\n", model);
+            check(false, "XDD configure reads lightingColorCtrl");
+        }
+}
+
 }  // namespace
 
 int main() {
@@ -2651,6 +2662,7 @@ int main() {
     w3t2_oracle_rows();
     w3t2_batch3();
     w3t3_colour_lights();
+    w3t3_xdd();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all w3 checks passed\n");
     return 0;
