@@ -74,8 +74,15 @@ bool kept_is(std::uint16_t idx, std::uint8_t ep, std::uint16_t cl, std::uint16_t
     auto it = g_kept.find({idx, ep, cl, attr});
     return it != g_kept.end() && it->second == want;
 }
+// The node's descriptors: both meter clusters on endpoints 1 and 2.
+int node_eps(std::uint16_t, std::uint16_t cluster, std::uint8_t* out, std::size_t cap) {
+    if ((cluster != 0x0B04 && cluster != 0x0702) || cap < 2) return 0;
+    out[0] = 1;
+    out[1] = 2;
+    return 2;
+}
 void use_store(bool on) {
-    zhc::g_cluster_attr_store = on ? ClusterAttrStore{&kept_get, &kept_save} : ClusterAttrStore{};
+    zhc::g_cluster_attr_store = on ? ClusterAttrStore{&kept_get, &kept_save, &node_eps} : ClusterAttrStore{};
 }
 
 // ── Frames ──────────────────────────────────────────────────────────
@@ -263,7 +270,11 @@ void pinned() {
 }
 
 // ── Configure: reads, reports, binds as z2m ─────────────────────────
-struct Rep { std::uint16_t cluster, attr; std::uint8_t type; std::uint16_t min, max; std::uint32_t change; };
+// `change` as the row carries it; `scaled`: a kReportFlagMeterChange row, whose change is z2m's base change in
+// thousandths, scaled by the endpoint's pair when it is sent (see meter_report_change below).
+struct Rep {
+    std::uint16_t cluster, attr; std::uint8_t type; std::uint16_t min, max; std::uint32_t change; bool scaled = false;
+};
 struct Rd { std::uint16_t cluster; std::initializer_list<std::uint8_t> ids; };
 
 bool has_read(const PreparedDefinition& d, std::uint8_t ep, std::uint8_t flags, const Rd& want) {
@@ -280,7 +291,8 @@ bool has_report(const PreparedDefinition& d, std::uint8_t ep, const Rep& w, bool
         const ReportingSpec& r = d.reports[i];
         if (r.endpoint == ep && r.cluster_id == w.cluster && r.attr_id == w.attr && r.attr_type == w.type &&
             r.min_interval == w.min && r.max_interval == w.max && r.reportable_change == w.change &&
-            ((r.flags & kReportFlagOptional) != 0) == optional)
+            ((r.flags & kReportFlagOptional) != 0) == optional &&
+            ((r.flags & kReportFlagMeterChange) != 0) == w.scaled)
             return true;
     }
     return false;
@@ -316,9 +328,10 @@ void check_meter(const char* name, const PreparedDefinition& d, std::initializer
 
 void configure_rows() {
     std::printf("configure rows (m.electricityMeter)\n");
+    // z2m's base changes 5 W, 0.05 A, 5 V, 0.1 kWh, scaled by the endpoint's pair when sent (I1).
     const std::initializer_list<Rep> kDefault = {
-        {0x0B04, 0x050B, 0x29, 10, 65000, 5}, {0x0B04, 0x0508, 0x21, 10, 65000, 0},
-        {0x0B04, 0x0505, 0x21, 10, 65000, 5}, {0x0702, 0x0000, 0x25, 10, 65000, 0}};
+        {0x0B04, 0x050B, 0x29, 10, 65000, 5000, true}, {0x0B04, 0x0508, 0x21, 10, 65000, 50, true},
+        {0x0B04, 0x0505, 0x21, 10, 65000, 5000, true}, {0x0702, 0x0000, 0x25, 10, 65000, 100, true}};
     const std::initializer_list<Rd> kReads = {kPower, kCurrent, kVoltage, kMeter};
     check_meter("ZGA003", devices::aeotec::kDef_ZGA003, kReads, kDefault);
     check_meter("4512768", devices::namron::kDef_D4512768, kReads, kDefault);
@@ -336,9 +349,9 @@ void configure_rows() {
                  {0x0B04, 0x0300, 0x21, 10, 65000, 125}, {0x0B04, 0x0505, 0x21, 10, 65000, 625},
                  {0x0702, 0x0000, 0x25, 10, 65000, 125000}});
     check_meter("3RDP01072Z", devices::third_reality::kDefThirdReality_3RDP01072Z, {kPower, kCurrent, kFreq, kVoltage},
-                {{0x0B04, 0x050B, 0x29, 10, 65000, 5}, {0x0B04, 0x0508, 0x21, 10, 65000, 0},
-                 {0x0B04, 0x0300, 0x21, 10, 65000, 1}, {0x0B04, 0x0510, 0x28, 10, 65000, 10},
-                 {0x0B04, 0x0505, 0x21, 10, 65000, 5}, {0x0702, 0x0000, 0x25, 10, 65000, 100}});
+                {{0x0B04, 0x050B, 0x29, 10, 65000, 5000, true}, {0x0B04, 0x0508, 0x21, 10, 65000, 50, true},
+                 {0x0B04, 0x0300, 0x21, 10, 65000, 1000, true}, {0x0B04, 0x0510, 0x28, 10, 65000, 10},
+                 {0x0B04, 0x0505, 0x21, 10, 65000, 5000, true}, {0x0702, 0x0000, 0x25, 10, 65000, 100}});
     check(!has_read(devices::third_reality::kDefThirdReality_3RDP01072Z, 0, kStepFlagEveryEndpoint, kMeter),
           "3RDP01072Z: the energy pair is pinned, not read");
     check_meter("ZigUSB_C6", devices::xyzroe::kDef_ZigUSB_C6,
@@ -403,6 +416,107 @@ void walker() {
     check(g_reads.size() == 2, "the steps after it still run");
 }
 
+// ── Meter report rows: z2m's change x divisor / multiplier (fix round 1, I1) ──
+// z2m (modernExtend.ts genericMeter) reads the pair, then configures reporting with change * (divisor / multiplier);
+// herdsman writes the integer part. Expected values from node: 5 * (10 / 1) = 50, 0.05 * (1000 / 1) = 50,
+// 0.1 * (1000 / 1) = 100; no pair: 5, 0.05 -> 0, 5, 0.1 -> 0 (the change for divisor 1).
+struct ReportCall { std::uint8_t ep; std::uint16_t cluster, attr; std::uint32_t change; };
+std::vector<ReportCall> g_reps;
+std::vector<char> g_order;   // 'r' read, 'p' report, in the order the walker sent them
+bool rec_report(std::uint16_t, std::uint8_t ep, std::uint16_t cluster, std::uint16_t attr, std::uint8_t,
+                std::uint16_t, std::uint16_t, std::uint32_t change, std::uint16_t) {
+    g_reps.push_back({ep, cluster, attr, change});
+    g_order.push_back('p');
+    return true;
+}
+bool rec_read_ok(std::uint16_t, std::uint8_t, std::uint16_t, const std::uint8_t*, std::uint8_t, std::uint16_t) {
+    g_order.push_back('r');
+    return true;
+}
+bool rec_bind(std::uint16_t, std::uint8_t, std::uint16_t) { return true; }
+int g_sleeps = 0;
+// The read answers come in while the configure waits: the decoder keeps the pairs of both endpoints.
+void sleep_answers(std::uint16_t) {
+    if (g_sleeps++ != 0) return;
+    for (std::uint8_t ep : {1, 2}) {
+        kept_save(12, ep, 0x0B04, 0x0605, 10);   kept_save(12, ep, 0x0B04, 0x0604, 1);
+        kept_save(12, ep, 0x0B04, 0x0603, 1000); kept_save(12, ep, 0x0B04, 0x0602, 1);
+        kept_save(12, ep, 0x0B04, 0x0601, 10);   kept_save(12, ep, 0x0B04, 0x0600, 1);
+        kept_save(12, ep, 0x0702, 0x0302, 1000); kept_save(12, ep, 0x0702, 0x0301, 1);
+    }
+}
+std::uint32_t sent(std::uint8_t ep, std::uint16_t cluster, std::uint16_t attr) {
+    for (const ReportCall& c : g_reps)
+        if (c.ep == ep && c.cluster == cluster && c.attr == attr) return c.change;
+    return 0xFFFFFFFFu;
+}
+bool meter_changes(std::uint8_t ep, std::uint32_t p, std::uint32_t i, std::uint32_t v, std::uint32_t e) {
+    return sent(ep, 0x0B04, 0x050B) == p && sent(ep, 0x0B04, 0x0508) == i && sent(ep, 0x0B04, 0x0505) == v &&
+           sent(ep, 0x0702, 0x0000) == e;
+}
+RuntimeContext& configure_ctx(std::uint16_t idx, bool sleep) {
+    RuntimeContext& ctx = test_ctx();
+    ctx.device_index = idx;
+    ctx.configure_bind = &rec_bind;
+    ctx.configure_report = &rec_report;
+    ctx.configure_read = &rec_read_ok;
+    ctx.configure_sleep = sleep ? &sleep_answers : nullptr;
+    g_reps.clear();
+    g_order.clear();
+    g_sleeps = 0;
+    return ctx;
+}
+
+void meter_report_change() {
+    std::printf("meter report rows: z2m's change from the pair\n");
+    const auto& d = devices::namron::kDef_D4512768;
+    use_store(true);
+
+    // Re-interview: endpoint 1's pairs already kept (current /1000, power /10, voltage /10, energy /1000);
+    // endpoint 2 none -> the change for divisor 1.
+    g_kept.clear();
+    kept_save(11, 1, 0x0B04, 0x0605, 10);   kept_save(11, 1, 0x0B04, 0x0604, 1);
+    kept_save(11, 1, 0x0B04, 0x0603, 1000); kept_save(11, 1, 0x0B04, 0x0602, 1);
+    kept_save(11, 1, 0x0B04, 0x0601, 10);   kept_save(11, 1, 0x0B04, 0x0600, 1);
+    kept_save(11, 1, 0x0702, 0x0302, 1000); kept_save(11, 1, 0x0702, 0x0301, 1);
+    check(run_configure(d, configure_ctx(11, false)), "configure ok");
+    check(meter_changes(1, 50, 50, 50, 100), "kept pair: activePower 50, rmsCurrent 50, rmsVoltage 50, energy 100");
+    check(meter_changes(2, 5, 0, 5, 0), "no pair: the change for divisor 1 (5, 0, 5, 0)");
+    check(sent(0, 0x0B04, 0x050B) == 0xFFFFFFFFu, "rows sent per endpoint the node lists, not endpoint 0");
+    check(sent(1, 0x0006, 0x0000) == 1 && sent(2, 0x0006, 0x0000) == 1, "the on/off rows as before");
+
+    // First configure: nothing kept; the reads go out, the answers arrive while the configure waits, then the
+    // meter rows are sent with z2m's change.
+    g_kept.clear();
+    check(run_configure(d, configure_ctx(12, true)), "first configure ok");
+    check(g_sleeps >= 1 && g_sleeps <= 20, "waited (bounded) for the read answers");
+    check(meter_changes(1, 50, 50, 50, 100) && meter_changes(2, 50, 50, 50, 100),
+          "answers in time: z2m's change on both endpoints");
+    std::size_t last_read = 0, first_meter = g_order.size();
+    for (std::size_t i = 0; i < g_order.size(); ++i) if (g_order[i] == 'r') last_read = i;
+    for (std::size_t i = 0; i < g_reps.size(); ++i)
+        if (g_reps[i].cluster == 0x0B04 || g_reps[i].cluster == 0x0702) { first_meter = i; break; }
+    // g_reps index i maps to the i-th 'p' in g_order.
+    std::size_t p = 0, first_meter_pos = g_order.size();
+    for (std::size_t i = 0; i < g_order.size(); ++i)
+        if (g_order[i] == 'p' && p++ == first_meter) { first_meter_pos = i; break; }
+    check(first_meter_pos > last_read, "meter rows after the pair reads (z2m reads, then configures)");
+
+    // Nobody answers: after the bounded wait, the change for divisor 1.
+    g_kept.clear();
+    RuntimeContext& quiet = configure_ctx(13, true);
+    g_sleeps = 1;   // sleep_answers stays silent
+    check(run_configure(d, quiet), "unanswered configure ok");
+    check(meter_changes(1, 5, 0, 5, 0) && meter_changes(2, 5, 0, 5, 0), "no answer: the change for divisor 1");
+    check(g_sleeps <= 21, "the wait is bounded");
+
+    // No host store: one endpoint-0 row each, the change for divisor 1 (the host fans it out).
+    use_store(false);
+    check(run_configure(d, configure_ctx(14, true)), "configure without a store ok");
+    check(meter_changes(0, 5, 0, 5, 0) && g_sleeps == 0, "no store: endpoint 0, divisor-1 change, no wait");
+    use_store(true);
+}
+
 }  // namespace
 
 int main() {
@@ -412,6 +526,7 @@ int main() {
     pinned();
     configure_rows();
     walker();
+    meter_report_change();
     if (g_failures) {
         std::printf("FAILED: %d check(s)\n", g_failures);
         return 1;

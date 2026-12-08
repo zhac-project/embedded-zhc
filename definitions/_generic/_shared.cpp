@@ -4582,12 +4582,22 @@ void meter_put(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, Value 
 bool meter_rows(const DecodedMessage& m, RuntimeContext& ctx, std::uint16_t cluster, const MeterRow* rows,
                 std::size_t n, const MeterPins* pins, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool emitted = false;
+    // Each pair looked up once per frame (a report carries several readings of one pair; 7 pairs at most).
+    std::uint16_t pair_attr[8] = {};
+    double pair_factor[8] = {};
+    std::size_t pairs = 0;
     for (std::size_t i = 0; i < n; ++i) {
         const MeterRow& row = rows[i];
         const Value* raw = m.payload.find(row.attr);
         double v = 0;
         if (!meter_num(raw, v)) continue;
-        const double factor = meter_factor(m, ctx, cluster, row.div_attr, pins);
+        std::size_t p = 0;
+        while (p < pairs && pair_attr[p] != row.div_attr) ++p;
+        if (p == pairs && pairs < sizeof(pair_attr) / sizeof(pair_attr[0])) {
+            pair_attr[pairs] = row.div_attr;
+            pair_factor[pairs++] = meter_factor(m, ctx, cluster, row.div_attr, pins);
+        }
+        const double factor = p < pairs ? pair_factor[p] : meter_factor(m, ctx, cluster, row.div_attr, pins);
         const bool kw = row.flags & kMeterKw;
         Value o{};
         if (factor == 0.0 || (factor == 1.0 && !kw)) {

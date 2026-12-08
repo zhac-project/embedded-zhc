@@ -314,6 +314,103 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     return result;
 }
 
+namespace {
+
+// ── Meter report rows (kReportFlagMeterChange) ──────────────────────
+// z2m's genericMeter reads a reading's multiplier / divisor pair, then configures its reporting with
+// change × (divisor / multiplier) (modernExtend.ts); herdsman writes the integer part. The rows wait for the
+// steps that read the pairs, then go out per endpoint with that endpoint's kept pair.
+
+// haElectricalMeasurement readings and the divisor of the pair each is scaled by (its multiplier is one less),
+// as metering.hpp's decoder rows.
+struct MeterPairOf { std::uint16_t attr; std::uint16_t divisor; };
+constexpr MeterPairOf kElectricalPairs[] = {
+    {0x050B, 0x0605}, {0x090B, 0x0605}, {0x0A0B, 0x0605},   // activePower (+ phase B / C)
+    {0x050F, 0x0605}, {0x090F, 0x0605}, {0x0A0F, 0x0605},   // apparentPower
+    {0x050E, 0x0605}, {0x090E, 0x0605}, {0x0A0E, 0x0605},   // reactivePower
+    {0x0508, 0x0603}, {0x0908, 0x0603}, {0x0A08, 0x0603},   // rmsCurrent
+    {0x0303, 0x0603},                                       // neutralCurrent
+    {0x0505, 0x0601}, {0x0905, 0x0601}, {0x0A05, 0x0601},   // rmsVoltage
+    {0x0300, 0x0401},                                       // acFrequency
+    {0x0106, 0x0205}, {0x0103, 0x0203}, {0x0100, 0x0201},   // dcPower, dcCurrent, dcVoltage
+};
+
+// The divisor of the pair a reading is scaled by; 0 = none (powerFactor).
+std::uint16_t meter_divisor_attr(std::uint16_t cluster, std::uint16_t attr) {
+    if (cluster == 0x0702) return 0x0302;   // every seMetering reading
+    if (cluster != 0x0B04) return 0;
+    for (const MeterPairOf& p : kElectricalPairs)
+        if (p.attr == attr) return p.divisor;
+    return 0;
+}
+
+// The endpoints a row goes to: its own, or every one that lists the cluster (none known: endpoint 0, the host's).
+std::size_t meter_row_endpoints(const ReportingSpec& r, const RuntimeContext& ctx, std::uint8_t* eps, std::size_t cap) {
+    eps[0] = r.endpoint;
+    if (r.endpoint != 0 || !g_cluster_attr_store.endpoints) return 1;
+    const int n = g_cluster_attr_store.endpoints(ctx.device_index, r.cluster_id, eps, cap);
+    if (n > 0) return static_cast<std::size_t>(n) < cap ? static_cast<std::size_t>(n) : cap;
+    eps[0] = 0;
+    return 1;
+}
+
+// The pair kept for the row's reading on `ep`; false when either is unknown or 0.
+bool meter_row_pair(const ReportingSpec& r, std::uint16_t idx, std::uint8_t ep, std::uint32_t& mul,
+                    std::uint32_t& div) {
+    const std::uint16_t d = meter_divisor_attr(r.cluster_id, r.attr_id);
+    const auto get = g_cluster_attr_store.get;
+    return d && ep && get && get(idx, ep, r.cluster_id, d, &div) && get(idx, ep, r.cluster_id, d - 1, &mul) &&
+           mul && div;
+}
+
+bool meter_pairs_known(const PreparedDefinition& def, const RuntimeContext& ctx) {
+    for (std::uint8_t i = 0; i < def.reports_count; ++i) {
+        const ReportingSpec& r = def.reports[i];
+        if (!(r.flags & kReportFlagMeterChange) || !meter_divisor_attr(r.cluster_id, r.attr_id)) continue;
+        std::uint8_t eps[8];
+        const std::size_t n = meter_row_endpoints(r, ctx, eps, sizeof(eps));
+        for (std::size_t e = 0; e < n; ++e) {
+            std::uint32_t mul = 0, div = 0;
+            if (eps[e] && !meter_row_pair(r, ctx.device_index, eps[e], mul, div)) return false;
+        }
+    }
+    return true;
+}
+
+// Up to kMeterPairWaitMs for the pair reads to be answered (z2m awaits each read before configuring the reporting).
+constexpr std::uint16_t kMeterPairPollMs = 250;
+constexpr std::uint16_t kMeterPairWaitMs = 5000;
+
+bool send_meter_reports(const PreparedDefinition& def, RuntimeContext& ctx) {
+    bool any = false;
+    for (std::uint8_t i = 0; i < def.reports_count && !any; ++i) any = def.reports[i].flags & kReportFlagMeterChange;
+    if (!any) return true;
+    if (g_cluster_attr_store.get && ctx.configure_sleep)
+        for (std::uint16_t w = 0; w < kMeterPairWaitMs && !meter_pairs_known(def, ctx); w += kMeterPairPollMs)
+            ctx.configure_sleep(kMeterPairPollMs);
+    for (std::uint8_t i = 0; i < def.reports_count; ++i) {
+        const ReportingSpec& r = def.reports[i];
+        if (!(r.flags & kReportFlagMeterChange)) continue;
+        std::uint8_t eps[8];
+        const std::size_t n = meter_row_endpoints(r, ctx, eps, sizeof(eps));
+        for (std::size_t e = 0; e < n; ++e) {
+            const double base = static_cast<double>(r.reportable_change) / 1000.0;
+            std::uint32_t mul = 0, div = 0;
+            double change = base;                                           // no pair: divisor = multiplier = 1
+            if (meter_row_pair(r, ctx.device_index, eps[e], mul, div))
+                change = base * (static_cast<double>(div) / static_cast<double>(mul));
+            const std::uint32_t raw = change >= 4294967295.0 ? 0xFFFFFFFFu : static_cast<std::uint32_t>(change);
+            if (!ctx.configure_report(ctx.device_index, eps[e], r.cluster_id, r.attr_id, r.attr_type, r.min_interval,
+                                      r.max_interval, raw, r.manufacturer_code) &&
+                !(r.flags & kReportFlagOptional))
+                return false;
+        }
+    }
+    return true;
+}
+
+}  // namespace
+
 bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     bool ok = true;
     if (ctx.configure_bind) {
@@ -331,6 +428,7 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     if (ok && ctx.configure_report) {
         for (std::uint8_t i = 0; i < def.reports_count; ++i) {
             const auto& r = def.reports[i];
+            if (r.flags & kReportFlagMeterChange) continue;   // after the steps (send_meter_reports)
             if (!ctx.configure_report(ctx.device_index, r.endpoint,
                                        r.cluster_id, r.attr_id,
                                        r.attr_type, r.min_interval,
@@ -421,6 +519,7 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
             if (!step_ok && !every) { ok = false; break; }
         }
     }
+    if (ok && ctx.configure_report) ok = send_meter_reports(def, ctx);
 
     // Legacy `def.configure` only runs when the declarative phases
     // succeeded. Devices in the transition period (config_steps + legacy

@@ -101,12 +101,13 @@ constexpr BindingSpec kBind[] = {
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),     // activePower 5 W
-    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 0),     // rmsCurrent 0.05 A
-    ZHC_METER_REPORT(0x0B04, 0x0300, 0x21, 10, 65000, 1),     // acFrequency 1 Hz
-    ZHC_METER_REPORT(0x0B04, 0x0510, 0x28, 10, 65000, 10),    // powerFactor 10 (no pair)
-    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 5),     // rmsVoltage 5 V
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),   // currentSummDelivered 0.1 kWh, divisor 1000
+    // Scaled by each outlet's kept pair when sent (z2m: change x divisor / multiplier after the read).
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),   // activePower 5 W
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),     // rmsCurrent 0.05 A
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),   // acFrequency 1 Hz
+    ZHC_METER_REPORT(0x0B04, 0x0510, 0x28, 10, 65000, 10),            // powerFactor 10 (no pair)
+    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),   // rmsVoltage 5 V
+    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),   // currentSummDelivered 0.1 kWh x pinned divisor 1000
 };
 // z2m runs this configure once per electricityMeter (once per outlet name): the same reads twice. Once here.
 constexpr ConfigStep kSteps[] = {

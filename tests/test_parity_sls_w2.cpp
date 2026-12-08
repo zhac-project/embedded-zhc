@@ -1562,8 +1562,7 @@ void w2_t3_misc() {
     std::printf("W2-T3 meters, IAS, Niko, Orvibo, Philips\n");
     // Namron 4512768: m.electricityMeter({endpointNames: ["l1", "l2"]}), voltage per endpoint too.
     const PreparedDefinition& nam = def_for("4512768", "x");
-    // Names only: z2m scales by the divisors it reads from each endpoint at configure (deferred to D2),
-    // so the values here are raw and not checked.
+    // Names only: the scaling by each endpoint's multiplier / divisor is pinned in zhc_meter_divisor_tests (D2).
     const DispatchResult ne = dispatch(nam, 0x0B04, 2, Report().u16(0x0505, 0x21, 231).u16(0x050B, 0x29, 50).span());
     check(ne.merged.find("voltage_l2") && ne.merged.find("power_l2") && !ne.merged.find("voltage") &&
           !ne.merged.find("power"), "4512768 voltage_l2 / power_l2 keys");
