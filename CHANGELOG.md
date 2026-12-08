@@ -32,6 +32,13 @@ across the ZHAC platform.
   off / brightness / colour / cover / scene words (ZG2858A names the channel: `on_1`, `recall_3_2`, `scene_3_2`); the
   remotes lose their meaningless `state` switch and binds are z2m's.
 - **Ubisys S1 / S1-R publish `action` for their switch inputs as z2m** (W6-T7a): on / off / brightness / colour words.
+- **Alarm keypads Centralite 3400-D, Develco / Frient KEYZB-110 and Hive KEYPAD001 publish `action` as z2m** (W6-T7a):
+  disarm / arm_day_zones / arm_night_zones / arm_all_zones, emergency (KEYZB-110), panic (KEYPAD001), with the PIN in
+  `action_code`. The keypad still gets no arm response / panel status from the hub (z2m sends them). KEYZB-110 binds
+  and talks on endpoint 44 as z2m and loses its meaningless `state` switch.
+- **Legrand 064873 / 752189 scene remotes, the 067775 / 741811 and BTicino L4531C switches and SmartThings
+  STS-PRS-251 publish `action` as z2m** (W6-T7a): enter / leave / sleep / wakeup (+ ambiance_I..III / default),
+  `center`, `identify`. The two remotes lose their meaningless `state` switch and `voltage`.
 - **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
   (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
   and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads

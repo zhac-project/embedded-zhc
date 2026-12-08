@@ -125,4 +125,11 @@ extern const FzConverter kFzCoverMovingState;
 // z2m-source: zigbee-herdsman-converters/src/lib/utils.ts batteryVoltageToPercentage.
 extern const FzConverter kFzBattery3V2100;
 
+// legrand.ts fz scenes (W6-T7a, shared from WNRL34): genScenes recall; the group id in the command body picks the
+// action — 65527 enter, 65526 leave, 65524 sleep, 65525 wakeup, 65518-65520 ambiance_I..III, else "default".
+extern const FzConverter kFzLegrandScenes;
+// The 064873 / 752189 center button: a raw manuSpecificLegrandDevices frame equal to {21, 33, 16, 0, 3, 255}
+// (z2m compares the whole frame, TSN 0 included) → "center".
+extern const FzConverter kFzLegrandCenter;
+
 }  // namespace zhc::legrand

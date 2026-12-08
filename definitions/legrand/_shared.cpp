@@ -333,4 +333,47 @@ constexpr ::zhc::generic::ZclAttrMap kBinaryInputMap{kBinaryInputRows, 1};
 
 extern const FzConverter kFzBinaryInputOnOff = ::zhc::generic::zcl_attr_fz("genBinaryInput", &kBinaryInputMap);
 
+// ── scenes / center (W6-T7a) ────────────────────────────────────────
+namespace {
+bool fz_legrand_scenes(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (msg.raw_body.size() < 2) return false;   // recall body: groupid u16, sceneid u8
+    const std::uint16_t group = static_cast<std::uint16_t>(
+        msg.raw_body[0] | (static_cast<std::uint16_t>(msg.raw_body[1]) << 8));
+    const char* label;
+    switch (group) {
+        case 65527: label = "enter";        break;
+        case 65526: label = "leave";        break;
+        case 65524: label = "sleep";        break;
+        case 65525: label = "wakeup";       break;
+        case 65518: label = "ambiance_I";   break;
+        case 65519: label = "ambiance_II";  break;
+        case 65520: label = "ambiance_III"; break;
+        default:    label = "default";      break;
+    }
+    Value v{}; v.type = ValueType::StringRef; v.str = label;
+    out.put("action", v);
+    return true;
+}
+bool fz_legrand_center(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    static constexpr std::uint8_t kSig[6] = {21, 33, 16, 0, 3, 255};
+    if (msg.raw_data.size() != sizeof(kSig) || std::memcmp(msg.raw_data.data(), kSig, sizeof(kSig)) != 0) return false;
+    Value v{}; v.type = ValueType::StringRef; v.str = "center";
+    out.put("action", v);
+    return true;
+}
+}  // namespace
+
+extern const FzConverter kFzLegrandScenes{
+    .family = FrameFamily::Zcl, .cluster = "genScenes", .type_mask = type_bit(MessageType::Command),
+    .command_id = 0x05, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = Direction::ClientToServer, .fn = {.zcl_fn = fz_legrand_scenes},
+    .user_config = nullptr};
+extern const FzConverter kFzLegrandCenter{
+    .family = FrameFamily::Zcl, .cluster = "manuSpecificLegrandDevices", .type_mask = type_bit(MessageType::Command),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = Direction::ClientToServer, .fn = {.zcl_fn = fz_legrand_center},
+    .user_config = nullptr};
+
 }  // namespace zhc::legrand

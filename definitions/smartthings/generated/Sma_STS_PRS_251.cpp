@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Smartthings STS-PRS-251 — hand-rewritten 2026-04-28.
 // Arrival sensor (Bluetooth-style key-fob tracker).
+// W6-T7a: fz.identify (genIdentify report -> action "identify"), binds = z2m configure.
 // z2m-source: smartthings.ts #STS-PRS-251.
 //
 // z2m bundle:
@@ -21,16 +22,20 @@
 //     attr 0x0000); generic `kTzIdentify` is also absent.
 // Until those land, only `battery`/`voltage` will be emitted.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/command_actions.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
 const FzConverter* const kFz_STS_PRS_251[] = {
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzIdentifyAction,
 };
 
 constexpr const char* kModels_STS_PRS_251[] = { "tagv4" };
 
+constexpr const char* kActions[] = { "identify" };
 constexpr Expose kAutoExposes[] = {
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions, 1},
     {"battery", ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     // presence (genBinaryInput 0x000F) + action:["identify"] — runtime gap.

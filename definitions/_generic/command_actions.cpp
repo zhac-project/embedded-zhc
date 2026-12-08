@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: generic command decoders z2m's commandsColorCtrl / commandsScenes extends use that _shared.cpp lacks (W6-T7a).
 // z2m-source: fromZigbee.ts command_step_hue / command_step_saturation / command_move_to_saturation /
-// command_move_to_hue / command_stop_move_step; modernExtend.ts commandsScenes.
+// command_move_to_hue / command_stop_move_step / identify; modernExtend.ts commandsScenes.
 #include "definitions/_generic/command_actions.hpp"
 
 namespace zhc::generic {
@@ -77,6 +77,12 @@ bool fz_scene_remove_all(const DecodedMessage&, const FzConverter&, const Prepar
     return true;
 }
 
+bool fz_identify_action(const DecodedMessage&, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    put_str(out, "action", "identify");
+    return true;
+}
+
 constexpr FzConverter cmd(const char* cluster, std::uint16_t id, FromZigbeeFn fn) {
     return FzConverter{.family = FrameFamily::Zcl, .cluster = cluster, .type_mask = type_bit(MessageType::Command),
                        .command_id = id, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
@@ -94,5 +100,12 @@ extern const FzConverter kFzCommandStopMoveStep = cmd("lightingColorCtrl", 0x47,
 extern const FzConverter kFzCommandSceneAdd = cmd("genScenes", 0x00, &fz_scene_add);
 extern const FzConverter kFzCommandSceneRemove = cmd("genScenes", 0x02, &fz_scene_remove);
 extern const FzConverter kFzCommandSceneRemoveAll = cmd("genScenes", 0x03, &fz_scene_remove_all);
+
+extern const FzConverter kFzIdentifyAction{
+    .family = FrameFamily::Zcl, .cluster = "genIdentify",
+    .type_mask = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = Direction::ServerToClient, .fn = {.zcl_fn = &fz_identify_action},
+    .user_config = nullptr};
 
 }  // namespace zhc::generic

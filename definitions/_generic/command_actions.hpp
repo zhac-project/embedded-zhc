@@ -26,6 +26,8 @@ extern const FzConverter kFzCommandStopMoveStep;       // 0x0300 / 0x47 -> stop_
 extern const FzConverter kFzCommandSceneAdd;           // 0x0005 / 0x00 -> add
 extern const FzConverter kFzCommandSceneRemove;        // 0x0005 / 0x02 -> remove
 extern const FzConverter kFzCommandSceneRemoveAll;     // 0x0005 / 0x03 -> remove_all
+// z2m fz.identify: any genIdentify attribute report / read response -> action "identify".
+extern const FzConverter kFzIdentifyAction;
 }  // namespace zhc::generic
 
 // Converter pointers, for a definition's from_zigbee list.

@@ -13,51 +13,14 @@
 // no attribute of it is read or exposed for this model.
 // z2m-source: legrand.ts #WNRL34.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/legrand/_shared.hpp"
 
 #include <cstdint>
 
 namespace zhc::devices::legrand {
 namespace {
 
-bool fz_wnrl34_scenes(const DecodedMessage& msg,
-                      const FzConverter&,
-                      const PreparedDefinition&,
-                      RuntimeContext&,
-                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (msg.raw_body.size() < 2) return false;   // recall body: groupid u16, sceneid u8
-    const std::uint16_t group = static_cast<std::uint16_t>(
-        msg.raw_body[0] | (static_cast<std::uint16_t>(msg.raw_body[1]) << 8));
-    const char* label;
-    switch (group) {
-        case 65527: label = "enter";        break;
-        case 65526: label = "leave";        break;
-        case 65524: label = "sleep";        break;
-        case 65525: label = "wakeup";       break;
-        case 65518: label = "ambiance_I";   break;
-        case 65519: label = "ambiance_II";  break;
-        case 65520: label = "ambiance_III"; break;
-        default:    label = "default";      break;
-    }
-    Value v{}; v.type = ValueType::StringRef; v.str = label;
-    out.put("action", v);
-    return true;
-}
-
-const FzConverter kFzWnrl34Scenes{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "genScenes",
-    .type_mask         = type_bit(MessageType::Command),
-    .command_id        = 0x05,   // recall
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_wnrl34_scenes },
-    .user_config       = nullptr,
-};
-
-const FzConverter* const kFz_WNRL34[] = { &kFzWnrl34Scenes };
+const FzConverter* const kFz_WNRL34[] = { &::zhc::legrand::kFzLegrandScenes };   // W6-T7a: shared (legrand/_shared)
 
 constexpr const char* kModels_WNRL34[] = { " Wired master SW Home / Away", "Wired master SW Home / Away" };
 
