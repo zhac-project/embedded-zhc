@@ -232,9 +232,13 @@ bool fz_eurotronic_thermostat(const DecodedMessage& msg,
                                msg.payload.find("0"), 100, true)) emitted = true;
     if (put_thermostat_celsius(out, "occupied_heating_setpoint",  // OccupiedHeatingSetpoint
                                msg.payload.find("18"), 100, true)) emitted = true;
-    if (const Value* v = msg.payload.find("28")) {       // SystemMode (enum8)
-        if (v->type == ValueType::Uint) {
-            Value o{}; o.type = ValueType::Uint; o.u = v->u;
+    // LocalTemperatureCalibration (int8, 0.1 °C) — W6-T6a: z2m fz.thermostat publishes it (exposed, writable).
+    if (put_thermostat_celsius(out, "local_temperature_calibration", msg.payload.find("16"), 10, false)) emitted = true;
+    if (const Value* v = msg.payload.find("28")) {       // SystemMode (enum8) → constants.thermostatSystemModes word
+        static constexpr const char* kModes[] = { "off", "auto", nullptr, "cool", "heat", "emergency_heating",
+                                                  "precooling", "fan_only", "dry", "sleep" };
+        if (v->type == ValueType::Uint && v->u < sizeof(kModes) / sizeof(kModes[0]) && kModes[v->u]) {
+            Value o{}; o.type = ValueType::StringRef; o.str = kModes[v->u];
             out.put("system_mode", o); emitted = true;
         }
     }

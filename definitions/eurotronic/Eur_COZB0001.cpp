@@ -25,6 +25,7 @@ const FzConverter* const kFz_COZB0001[] = {
 };
 
 const TzConverter* const kTz_COZB0001[] = {
+    &::zhc::generic::kTzThermostatLocalTemperatureCalibration,   // W6-T6a: tz.thermostat_local_temperature_calibration
     &::zhc::generic::kTzThermostat,
     &::zhc::eurotronic::kTzEurotronicTrvMode,
     &::zhc::eurotronic::kTzEurotronicValvePosition,
@@ -47,6 +48,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery",                ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
     {"voltage",                ExposeType::Numeric, Access::State,    "mV", nullptr, nullptr, 0},
     {"local_temperature",      ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Offset to add/subtract to the local temperature", nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C",
      "Setpoint range 8..28 °C (Comet revision).", nullptr, 0},
     {"current_heating_setpoint",  ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},

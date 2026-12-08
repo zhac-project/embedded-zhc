@@ -9,6 +9,8 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Eurotronic Spirit SPZB0001 / COZB0001 / CoZB_dha** (W6-T6a): `local_temperature_calibration` exposed, decoded and
+  writable (z2m's int8 0.1 °C write); `system_mode` now publishes z2m's word (off / auto / heat) instead of the number.
 - **Bosch thermostats BTH-RA / BTH-RM / BTH-RM230Z as z2m** (W6-T6a). `occupied_heating_setpoint` replaces
   `current_heating_setpoint` (RM / RM230Z also `occupied_cooling_setpoint`), `system_mode` words, plus
   `local_temperature_calibration`, `running_state`, `setpoint_change_source`, `error_state` ("ok" / "E01 - E03"),

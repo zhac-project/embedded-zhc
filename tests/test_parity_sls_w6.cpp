@@ -2845,6 +2845,27 @@ void w6_t6a_bosch() {
     check(encode(*rm230, "state", str("ON"), ctx).r.ok, "w6_t6a bosch: BTH-RM230Z relay state writable");
 }
 
+// Eurotronic SPZB0001 / COZB0001 / CoZB_dha: z2m's local_temperature_calibration (tz.thermostat_local_temperature_
+// calibration, int8 0.1 °C) and fz.thermostat's system_mode word.
+void w6_t6a_eurotronic() {
+    RuntimeContext& ctx = test_ctx();
+    for (const char* m : {"SPZB0001", "COZB0001", "CoZB_dha"}) {
+        const PreparedDefinition* d = named(m);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t6a eurotronic: %s registered", m);
+        if (!d) { check(false, what); continue; }
+        const Expose* e = find_expose(*d, "local_temperature_calibration");
+        std::snprintf(what, sizeof what, "w6_t6a eurotronic: %s local_temperature_calibration exposed (n, 3)", m);
+        check(e && e->type == ExposeType::Numeric && e->access == Access::StateSet, what);
+        std::snprintf(what, sizeof what, "w6_t6a eurotronic: %s calibration -2.5 → int8 -25", m);
+        bytes_are(encode(*d, "local_temperature_calibration", real(-2.5f), ctx), {0x10, 0x00, 0x02, 0x10, 0x00, 0x28, 0xE7}, what);
+        ctx.ep_scratch_used = 0;
+        auto r = dispatch_zcl(*d, 0x0201, 1, {0x18, 0x01, 0x0A, 0x10, 0x00, 0x28, 0xF4, 0x1C, 0x00, 0x30, 0x04}, ctx);
+        std::snprintf(what, sizeof what, "w6_t6a eurotronic: %s decodes calibration -1.2 and system_mode heat", m);
+        check(r_float(r, "local_temperature_calibration", -1.2) && r_str(r, "system_mode", "heat"), what);
+    }
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -2921,6 +2942,7 @@ int main() {
     w6_t6a_danfoss_ally();
     w6_t6a_trvzb();
     w6_t6a_bosch();
+    w6_t6a_eurotronic();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
