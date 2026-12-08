@@ -2041,18 +2041,12 @@ void w6_t4_fix2() {
     const char* const reverted[] = {
         "83633204",
         "BHI-US",
-        "C-ZB-RD1Pv2-DIM",
-        "C-ZB-SR5BR",
         "600087L",
         "SE21",
         "8718696743133",
         "E8332RWMZB",
         "E8334RWMZB",
         "SW2500ZB",
-        "SR-ZG2836D5-Pro",
-        "SR-ZG2856-Pro",
-        "SR-ZG9002K16-Pro",
-        "SR-ZG9002KR12-Pro",
         // W6-T7a: models with a real decoder now leave this list (w6_t7a_actions checks them).
         // W6-T6b: 3RSB01085Z / 3RSB22BZ decode action now (genMultistateInput from z2m's run): off this list.
         "TLSR82xx_2btn_remote",
@@ -3932,6 +3926,40 @@ void w6_t7a_actions() {
         check(r_str(r, "action", "color_loop_set") && r_str(r, "action_action", "activate_from_color_loop_start_enhanced_hue") &&
               r_str(r, "action_direction", "decrement") && r_uint(r, "action_time", 10),
               "w6_t7a: color_loop_set -> action_action / direction / time (z2m command_color_loop_set)");
+    }
+    // Sunricher Pro remotes: action_buttons as JSON text of z2m's list (z2m run on the same frames).
+    struct Btn { const char* model; std::vector<std::uint8_t> zcl; const char* want; };
+    const Btn btns[] = {
+        {"SR-ZG9002K16-Pro", {0x01, 0x31, 0x01, 0x01, 0x80, 0x00, 0x02}, "[\"k16\"]"},
+        {"SR-ZG9002KR12-Pro", {0x01, 0x32, 0x01, 0x01, 0x04, 0x01, 0x03}, "[\"k1\",\"k9\"]"},
+        {"SR-ZG2836D5-Pro", {0x01, 0x32, 0x01, 0x01, 0x00, 0x10, 0x03}, "[\"center\"]"},
+        {"SR-ZG2856-Pro", {0x01, 0x31, 0x01, 0x01, 0x00, 0x08, 0x02}, "[\"k4\"]"},
+        // worst case: every bit set (16 names) stays bounded and well-formed
+        {"SR-ZG9002KR12-Pro", {0x01, 0x33, 0x01, 0x01, 0xFF, 0xFF, 0x01},
+         "[\"k1\",\"k2\",\"k3\",\"k4\",\"k5\",\"k6\",\"k7\",\"k8\",\"knob\",\"k10\",\"k9\",\"k10\",\"k13\",\"k14\",\"k11\",\"k12\"]"},
+    };
+    for (const Btn& b : btns) {
+        const PreparedDefinition* d = named(b.model);
+        RuntimeContext& c = test_ctx();
+        std::snprintf(what, sizeof what, "w6_t7a: %s action_buttons %s", b.model, b.want);
+        check(d && r_str(dispatch_zcl(*d, 0xFF03, 1, b.zcl, c), "action_buttons", b.want), what);
+    }
+    // Candeo C-ZB-SR5BR ring: z2m keeps the last ring event / direction per endpoint (device scratch here).
+    if (const PreparedDefinition* cz = named("C-ZB-SR5BR")) {
+        RuntimeStore<1> store{};
+        struct Ring { std::uint8_t dir, ev, clicks; const char* want; };
+        const Ring seq[] = {{1, 2, 1, nullptr}, {1, 1, 1, "started_rotating_right"}, {1, 3, 1, "continued_rotating_right"},
+                            {1, 2, 1, "stopped_rotating_right"}, {2, 1, 3, "started_rotating_left"},
+                            {2, 3, 1, "continued_rotating_left"}};
+        std::uint8_t tsn = 0x40;
+        for (const Ring& s : seq) {
+            RuntimeContext& c = test_ctx();
+            c.store = &store; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+            const auto r = dispatch_zcl(*cz, 0xFF03, 1, {0x01, tsn++, 0x01, 0x03, s.dir, s.ev, s.clicks}, c);
+            std::snprintf(what, sizeof what, "w6_t7a: C-ZB-SR5BR ring dir %u ev %u -> %s", unsigned(s.dir), unsigned(s.ev),
+                          s.want ? s.want : "(nothing)");
+            check(s.want ? r_str(r, "action", s.want) : r.merged.find("action") == nullptr, what);
+        }
     }
 }
 

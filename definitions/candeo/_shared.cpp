@@ -7,6 +7,7 @@
 
 #include "definitions/candeo/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/dispatch.hpp"
 
 #include <cstring>
 
@@ -201,5 +202,60 @@ extern const FzConverter kFzRd1pKnobRotation{
     .fn                = { .zcl_fn = &fz_rd1p_knob_rotation },
     .user_config       = nullptr,
 };
+
+// ── C-ZB-SR5BR rotary remote (W6-T7a, see _shared.hpp) ──────────────
+namespace {
+constexpr const char* kSr5Buttons[5][4] = {
+    {"button_1_click", "button_1_double_click", "button_1_hold", "button_1_release"},
+    {"button_2_click", "button_2_double_click", "button_2_hold", "button_2_release"},
+    {"button_3_click", "button_3_double_click", "button_3_hold", "button_3_release"},
+    {"button_4_click", "button_4_double_click", "button_4_hold", "button_4_release"},
+    {"centre_button_click", "centre_button_double_click", "centre_button_hold", "centre_button_release"},
+};
+// [direction 1 right / 2 left][started, continued, stopped]
+constexpr const char* kSr5Ring[2][3] = {
+    {"started_rotating_right", "continued_rotating_right", "stopped_rotating_right"},
+    {"started_rotating_left", "continued_rotating_left", "stopped_rotating_left"},
+};
+constexpr std::uint8_t kEvStopped = 1, kEvStarted = 2, kEvContinued = 3;
+bool fz_candeo_rotary(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto b = msg.raw_body;
+    if (b.size() < 4) return false;
+    const char* action = nullptr;
+    if (b[0] == 1) {
+        int row = -1;
+        switch (b[2]) { case 1: row = 0; break; case 2: row = 1; break; case 4: row = 2; break;
+                        case 8: row = 3; break; case 16: row = 4; break; default: break; }
+        if (row >= 0 && b[3] >= 1 && b[3] <= 4) action = kSr5Buttons[row][b[3] - 1];
+    } else if (b[0] == 3) {
+        ::zhc::DeviceRuntimeState* st = ctx.device_state();
+        std::uint8_t ev = st ? st->scratch[0] : 0, dir = st ? st->scratch[1] : 0;
+        if (b[2] == 2) {                                  // stopped
+            if (dir == 1 || dir == 2) action = kSr5Ring[dir - 1][2];
+            ev = kEvStopped;
+        } else if ((b[2] == 1 || b[2] == 3) && (b[1] == 1 || b[1] == 2)) {
+            if (ev == kEvStopped) {
+                action = kSr5Ring[b[1] - 1][0];
+                ev = b[3] > 1 ? kEvContinued : kEvStarted;
+            } else if (ev == kEvStarted || ev == kEvContinued) {
+                action = kSr5Ring[b[1] - 1][1];
+                ev = kEvContinued;
+            }
+            dir = b[1];
+        }
+        if (st) { st->scratch[0] = ev; st->scratch[1] = dir; }
+    }
+    if (!action) return false;
+    Value v{}; v.type = ValueType::StringRef; v.str = action;
+    out.put("action", v);
+    return true;
+}
+}  // namespace
+extern const FzConverter kFzCandeoRotaryRemote{
+    .family = ::zhc::FrameFamily::Zcl, .cluster = "candeoRotaryRemoteControl", .type_mask = ::zhc::type_bit(::zhc::MessageType::Command),
+    .command_id = 0x01, .attr_id = ::zhc::WILDCARD_ATTR_ID, .endpoint = ::zhc::WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = ::zhc::Direction::ClientToServer, .fn = {.zcl_fn = fz_candeo_rotary},
+    .user_config = nullptr};
 
 }  // namespace zhc::candeo

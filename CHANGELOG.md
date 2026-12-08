@@ -39,6 +39,12 @@ across the ZHAC platform.
 - **Legrand 064873 / 752189 scene remotes, the 067775 / 741811 and BTicino L4531C switches and SmartThings
   STS-PRS-251 publish `action` as z2m** (W6-T7a): enter / leave / sleep / wakeup (+ ambiance_I..III / default),
   `center`, `identify`. The two remotes lose their meaningless `state` switch and `voltage`.
+- **Sunricher Pro remotes SR-ZG2836D5-Pro, SR-ZG9002K16-Pro, SR-ZG9002KR12-Pro and SR-ZG2856-Pro publish `action` as
+  z2m** (W6-T7a): short_press / double_press / hold / hold_released and the rotations, with the pressed buttons in
+  `action_buttons` (JSON text, e.g. `["k1","k9"]`).
+- **Candeo C-ZB-SR5BR rotary remote and C-ZB-RD1Pv2-DIM knob publish `action` as z2m** (W6-T7a): button_<n>_click …,
+  started / continued / stopped_rotating_<left|right>; double_pressed / held / released / pressed. One action per
+  frame: a fast multi-click ring frame publishes its first word only.
 - **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
   (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
   and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads

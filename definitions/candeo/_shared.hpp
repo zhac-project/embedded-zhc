@@ -76,4 +76,13 @@ extern const ::zhc::TzConverter kTzExternalSwitchType;
 extern const ::zhc::FzConverter kFzRd1pKnobPress;
 extern const ::zhc::FzConverter kFzRd1pKnobRotation;
 
+// ── C-ZB-SR5BR rotary remote (W6-T7a) ──────────────────────────────
+// z2m candeo.ts rotaryRemoteControl (0xFF03 cmd 0x01: field1 type, field2 direction, field3 button / ring
+// action, field4 press / clicks): buttons 1 / 2 / 4 / 8 / 16 → button_1_ .. button_4_ / centre_button_ +
+// click / double_click / hold / release; ring: started_ / continued_ / stopped_ + rotating_right / _left, kept in
+// the device's scratch[0] (last ring event) / scratch[1] (last direction) as z2m keeps them per endpoint.
+// z2m publishes one more continued_ per extra click in the same frame; the hub publishes one action per frame,
+// the first (the repeats are dropped).
+extern const ::zhc::FzConverter kFzCandeoRotaryRemote;
+
 }  // namespace zhc::candeo

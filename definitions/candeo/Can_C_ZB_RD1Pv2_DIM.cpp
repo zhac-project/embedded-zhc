@@ -21,15 +21,19 @@
 // custom-cluster codec with no ::zhc::generic counterpart; the dimming
 // function is fully covered without them.
 //
+// W6-T7a: the endpoint-2 knob presses (genOnOff on / off / toggle / release, kFzRd1pKnobPress) → action; z2m lists
+// double_pressed / held / released (it also publishes `pressed`); binds + genOnOff / genLevelCtrl on endpoint 2 as z2m.
 // z2m-source: candeo.ts #C-ZB-RD1Pv2-DIM.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/candeo/_shared.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
 
 const FzConverter* const kFz_C_ZB_RD1Pv2_DIM[] = {
+    &::zhc::candeo::kFzRd1pKnobPress,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzMetering,
@@ -47,6 +51,7 @@ const TzConverter* const kTz_C_ZB_RD1Pv2_DIM[] = {
 constexpr const char* kModels_C_ZB_RD1Pv2_DIM[] = { "C-ZB-RD1Pv2-DIM" };
 constexpr const char* kManu_C_ZB_RD1Pv2_DIM[]   = { "Candeo" };
 
+constexpr const char* kActions[] = { "double_pressed", "held", "released" };
 constexpr Expose kExposes_C_ZB_RD1Pv2_DIM[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -59,11 +64,15 @@ constexpr Expose kExposes_C_ZB_RD1Pv2_DIM[] = {
     ::zhc::generic::kExposeOffTransitionTime,
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions,
+     sizeof(kActions) / sizeof(kActions[0])},
 };
 
 constexpr BindingSpec kBindings_C_ZB_RD1Pv2_DIM[] = {
     {1, 0x0006},   // genOnOff
+    {2, 0x0006},   // genOnOff (knob)
     {1, 0x0008},   // genLevelCtrl
+    {2, 0x0008},   // genLevelCtrl (knob)
     ZHC_METER_BIND,
 };
 
