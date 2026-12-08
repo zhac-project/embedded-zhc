@@ -10,6 +10,11 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Remotes and buttons: `action` listed** (W6-T4 batch F). 73 definitions whose converters already published button
+  presses as `action` now expose it with z2m's list of actions (Adeo, Bosch, Bticino, Candeo, Centralite, Develco,
+  Hive, IKEA, Legrand, Lincukoo, Aqara, Namron, Orvibo, Philips, Schneider, Shinasystem, Sinopé, SmartThings,
+  Sunricher, Third Reality, Tuya, Ubisys, Zemismart, …), so the hub, automations and Home Assistant offer them.
+
 - **Tuya lights, switches, covers: listed fixes** (W6-T4 batch E). `do_not_disturb` (and `color_power_on_behavior`
   on colour lights) writable on Tuya TS0501A / TS0501B / TS0502A / TS0502B / TS0503A / TS0503B / TS0504A / TS0504B,
   TS0501B_dimmer / _2, CK-BL702-AL-01 ×2, Immax 07743L, Ajax AJ_RGBCCT_CTRL, Ecodim ED-10041 / ED-10042, Lonsonho

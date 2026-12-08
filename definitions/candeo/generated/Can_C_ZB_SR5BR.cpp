@@ -12,9 +12,11 @@ const FzConverter* const kFz_C_ZB_SR5BR[] = {
     &::zhc::generic::kFzBattery
 };
 
+constexpr const char* kW6V_C_ZB_SR5BR_action[] = {"button_1_click", "button_1_double_click", "button_1_hold", "button_1_release", "button_2_click", "button_2_double_click", "button_2_hold", "button_2_release", "button_3_click", "button_3_double_click", "button_3_hold", "button_3_release", "button_4_click", "button_4_double_click", "button_4_hold", "button_4_release", "centre_button_click", "centre_button_double_click", "centre_button_hold", "centre_button_release", "started_rotating_left", "continued_rotating_left", "stopped_rotating_left", "started_rotating_right", "continued_rotating_right", "stopped_rotating_right"};
 constexpr Expose kAutoExposes[] = {
     {"battery",           ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr, 0},
-    {"voltage",           ExposeType::Numeric, Access::State,    "mV",    nullptr, nullptr, 0}
+    {"voltage",           ExposeType::Numeric, Access::State,    "mV",    nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_C_ZB_SR5BR_action, sizeof(kW6V_C_ZB_SR5BR_action) / sizeof(kW6V_C_ZB_SR5BR_action[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

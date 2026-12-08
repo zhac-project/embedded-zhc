@@ -30,10 +30,12 @@ const FzConverter* const kFz_STS_PRS_251[] = {
 
 constexpr const char* kModels_STS_PRS_251[] = { "tagv4" };
 
+constexpr const char* kW6V_STS_PRS_251_action[] = {"identify"};
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    // presence (genBinaryInput 0x000F) + action:["identify"] — runtime gap.
+    // presence (genBinaryInput 0x000F) + action:["identify"] — runtime gap.,
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_STS_PRS_251_action, sizeof(kW6V_STS_PRS_251_action) / sizeof(kW6V_STS_PRS_251_action[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

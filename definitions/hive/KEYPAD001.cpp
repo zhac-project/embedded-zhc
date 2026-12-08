@@ -35,6 +35,7 @@ constexpr const char* kModels_KEYPAD001[] = { "KEYPAD001" };
 }  // namespace
 
 
+constexpr const char* kW6V_KEYPAD001_action[] = {"panic", "disarm", "arm_day_zones", "arm_all_zones", "exit_delay", "entry_delay"};
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
@@ -42,6 +43,7 @@ constexpr Expose kAutoExposes[] = {
     {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_KEYPAD001_action, sizeof(kW6V_KEYPAD001_action) / sizeof(kW6V_KEYPAD001_action[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

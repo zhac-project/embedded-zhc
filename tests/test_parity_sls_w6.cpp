@@ -1651,6 +1651,97 @@ void w6_t4_listed() {
     }
 }
 
+// Remotes / buttons whose converters already publish `action` (the audit finds the key in their decoders) but that
+// did not expose it: z2m's action enum (oracle values, count per model from z2m's own exposes). Yale locks: batch A
+// (w6_t4_locks); AwoX EBF_RGB_Zm / Eglo 300686 (shared expose arrays) deferred.
+void w6_t4_actions() {
+    struct A { const char* model; std::size_t values; };
+    const A rows[] = {
+        {"WXKG04LM", 15},
+        {"TLSR82xx_2btn_remote", 4},
+        {"ZG-101K", 9},
+        {"929003711201", 8},
+        {"8718699693985", 5},
+        {"8719514440937/8719514440999", 24},
+        {"929003017102", 12},
+        {"RDM005", 9},
+        {"8718696743133", 8},
+        {"550D6001", 12},
+        {"E8332RWMZB", 2},
+        {"E8334RWMZB", 4},
+        {"MEG5116-0300_MEG5151-0000", 3},
+        {"MEG5116-0300_MEG5162-0000", 3},
+        {"MEG5126-0300_MEG5152-0000", 6},
+        {"S520530W", 3},
+        {"W564100", 9},
+        {"WDE002906/MEG5001-0300", 18},
+        {"E1841", 2},
+        {"E2123", 17},
+        {"E2201", 5},
+        {"E2489", 7},
+        {"E2490", 5},
+        {"ICTC-G-1", 4},
+        {"E2213", 10},
+        {"SR-ZG2835RAC-NK4", 5},
+        {"SR-ZG2836D5", 36},
+        {"SR-ZG9030A-MW", 9},
+        {"SR-ZG9030F-PS", 3},
+        {"ZG2858A", 18},
+        {"SR-ZG2836D5-Pro", 7},
+        {"SR-ZG2856-Pro", 4},
+        {"SR-ZG9002K16-Pro", 4},
+        {"SR-ZG9002KR12-Pro", 6},
+        {"4512701", 5},
+        {"4512702", 7},
+        {"4512703", 20},
+        {"4512705", 21},
+        {"4512706", 12},
+        {"4512719", 10},
+        {"4512721", 20},
+        {"4512726", 5},
+        {"4512728", 5},
+        {"4512729", 10},
+        {"4512773", 20},
+        {"83633204", 3},
+        {"SIN-4-1-20_EQU", 3},
+        {"064873", 5},
+        {"067766", 1},
+        {"067775/741811", 1},
+        {"600087L", 3},
+        {"752189", 5},
+        {"WNRR15/WNRR20", 1},
+        {"DLM-300Z", 16},
+        {"3RSB02015Z", 3},
+        {"3RSB22BZ", 4},
+        {"3RTHS0324Z", 3},
+        {"3RSB01085Z", 12},
+        {"SE21", 4},
+        {"T40W4Z", 5},
+        {"KEYZB-110", 6},
+        {"KEYPAD001", 6},
+        {"STS-PRS-251", 1},
+        {"ZM-RM02", 18},
+        {"C-ZB-SR5BR", 26},
+        {"C-ZB-RD1Pv2-DIM", 3},
+        {"SW2500ZB", 6},
+        {"CZB01", 3},
+        {"BHI-US", 12},
+        {"EPIR_Zm", 9},
+        {"L4531C", 1},
+        {"3400-D", 6},
+        {"901471", 28},
+        {"S1", 28},
+        {"S1-R", 56},
+    };
+    for (const A& a : rows) {
+        const PreparedDefinition* d = named(a.model);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: %s action expose (%zu values)", a.model, a.values);
+        const Expose* e = d ? find_expose(*d, "action") : nullptr;
+        check(e && e->type == ExposeType::Enum && e->access == Access::State && e->enum_count == a.values, what);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -1682,6 +1773,7 @@ int main() {
     w6_t4_ballast();
     w6_t4_thermostats();
     w6_t4_listed();
+    w6_t4_actions();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

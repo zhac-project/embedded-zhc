@@ -17,6 +17,7 @@ namespace {
 constexpr const char* kModels_D901471[] = { "EBF-RGB-ZMB-CLB" };
 constexpr ::zhc::EndpointLabel kEndpoints_D901471[] = { {"white", 1}, {"rgb", 3} };
 
+constexpr const char* kW6V_901471_action[] = {"on", "off", "toggle", "brightness_move_to_level", "brightness_move_up", "brightness_move_down", "brightness_step_up", "brightness_step_down", "brightness_stop", "color_temperature_move_stop", "color_temperature_move_up", "color_temperature_move_down", "color_temperature_step_up", "color_temperature_step_down", "enhanced_move_to_hue_and_saturation", "move_to_hue_and_saturation", "color_hue_step_up", "color_hue_step_down", "color_saturation_step_up", "color_saturation_step_down", "color_loop_set", "color_temperature_move", "color_move", "hue_move", "hue_stop", "move_to_saturation", "move_to_hue", "stop_move_step"};
 constexpr Expose kExposes_D901471[] = {
     {"state_white",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness_white", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -31,6 +32,7 @@ constexpr Expose kExposes_D901471[] = {
     {"color_temp_startup_white", ExposeType::Numeric, Access::StateSet, "mired", "Color temperature after cold power on of this light", nullptr, 0},
     {"power_on_behavior_white", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
     {"power_on_behavior_rgb", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_901471_action, sizeof(kW6V_901471_action) / sizeof(kW6V_901471_action[0])},
 };
 
 constexpr BindingSpec kBindings_D901471[] = {

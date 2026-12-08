@@ -29,9 +29,11 @@ constexpr const char* kModels_SR_ZG9030F_PS[] = { "HK-SENSOR-PRE" };
 
 }  // namespace
 
+constexpr const char* kW6V_SR_ZG9030F_PS_action[] = {"on", "off", "toggle"};
 constexpr Expose kExposes_SR_ZG9030F_PS[] = {
     {"occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, "lx",    nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_SR_ZG9030F_PS_action, sizeof(kW6V_SR_ZG9030F_PS_action) / sizeof(kW6V_SR_ZG9030F_PS_action[0])},
 };
 
 constexpr BindingSpec kBindings_SR_ZG9030F_PS[] = {

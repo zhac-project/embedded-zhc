@@ -38,11 +38,13 @@ constexpr const char* kModels_EPIR_Zm[] = { "EPIR_Zm" };
 }  // namespace
 
 
+constexpr const char* kW6V_EPIR_Zm_action[] = {"on", "off", "toggle", "brightness_move_to_level", "brightness_move_up", "brightness_move_down", "brightness_step_up", "brightness_step_down", "brightness_stop"};
 constexpr Expose kAutoExposes[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_EPIR_Zm_action, sizeof(kW6V_EPIR_Zm_action) / sizeof(kW6V_EPIR_Zm_action[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

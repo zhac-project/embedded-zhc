@@ -25,6 +25,7 @@ constexpr ::zhc::EndpointLabel kEndpoints_T40W4Z[] = { {"left_up", 1}, {"left_do
 }  // namespace
 
 
+constexpr const char* kW6V_T40W4Z_action[] = {"recall", "store", "add", "remove", "remove_all"};
 constexpr Expose kAutoExposes[] = {
     {"state_left_up", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_left_down", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -32,6 +33,7 @@ constexpr Expose kAutoExposes[] = {
     {"state_center_down", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_right_up", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_right_down", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_T40W4Z_action, sizeof(kW6V_T40W4Z_action) / sizeof(kW6V_T40W4Z_action[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

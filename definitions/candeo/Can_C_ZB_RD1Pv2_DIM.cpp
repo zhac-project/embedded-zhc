@@ -47,6 +47,7 @@ const TzConverter* const kTz_C_ZB_RD1Pv2_DIM[] = {
 constexpr const char* kModels_C_ZB_RD1Pv2_DIM[] = { "C-ZB-RD1Pv2-DIM" };
 constexpr const char* kManu_C_ZB_RD1Pv2_DIM[]   = { "Candeo" };
 
+constexpr const char* kW6V_C_ZB_RD1Pv2_DIM_action[] = {"double_pressed", "held", "released"};
 constexpr Expose kExposes_C_ZB_RD1Pv2_DIM[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -59,6 +60,7 @@ constexpr Expose kExposes_C_ZB_RD1Pv2_DIM[] = {
     ::zhc::generic::kExposeOffTransitionTime,
     ::zhc::generic::kExposeOnLevel,
     ::zhc::generic::kExposeCurrentLevelStartup,
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_C_ZB_RD1Pv2_DIM_action, sizeof(kW6V_C_ZB_RD1Pv2_DIM_action) / sizeof(kW6V_C_ZB_RD1Pv2_DIM_action[0])},
 };
 
 constexpr BindingSpec kBindings_C_ZB_RD1Pv2_DIM[] = {

@@ -47,6 +47,7 @@ constexpr ConfigStep kMeterSteps_Def_WNRR15_WNRR20[] = {
 }  // namespace
 
 
+constexpr const char* kW6V_WNRR15_WNRR20_action[] = {"identify"};
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
@@ -58,6 +59,7 @@ constexpr Expose kAutoExposes[] = {
      kPowerOnBehaviors, sizeof(kPowerOnBehaviors)/sizeof(kPowerOnBehaviors[0]), ExposeCategory::Config},
     {"led_in_dark", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_if_on",   ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_WNRR15_WNRR20_action, sizeof(kW6V_WNRR15_WNRR20_action) / sizeof(kW6V_WNRR15_WNRR20_action[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
