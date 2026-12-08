@@ -3898,6 +3898,56 @@ void w6_t6b_awox_eglo() {
           "w6_t6b awox: EBF_RGB_Zm binds genOnOff only (z2m dump), light exposes kept");
 }
 
+// ══ W6-T7a — command actions (remotes) ═════════════════════════════
+// Rows from z2m v26.139.0 itself (zhac-tools parity/sls_2026_12_07/w6t7a/gen.js): the model's `action` values, the
+// word z2m's fromZigbee publishes for each real command frame (herdsman parses the bytes), the configure binds
+// (endpoint 0 in a definition = every endpoint).
+struct T7aList { const char* model; std::vector<const char*> values; };
+struct T7aFrame { const char* model; std::uint16_t cluster; std::uint8_t ep; std::vector<std::uint8_t> zcl; const char* want; };
+struct T7aBind { const char* model; std::uint8_t ep; std::uint16_t cluster; };
+void w6_t7a_actions() {
+    const T7aList lists[] = {
+#include "test_parity_sls_w6_t7a_lists.inc"
+    };
+    const T7aFrame frames[] = {
+#include "test_parity_sls_w6_t7a_frames.inc"
+    };
+    const T7aBind bind_rows[] = {
+#include "test_parity_sls_w6_t7a_binds.inc"
+    };
+    char what[200];
+    for (const T7aList& l : lists) {
+        const PreparedDefinition* d = named(l.model);
+        const Expose* e = d ? find_expose(*d, "action") : nullptr;
+        bool ok = e && e->type == ExposeType::Enum && e->access == Access::State && e->enum_count == l.values.size();
+        for (const char* v : l.values) {
+            bool in = false;
+            for (std::size_t i = 0; ok && i < e->enum_count; ++i) in = in || std::strcmp(e->enum_values[i], v) == 0;
+            ok = ok && in;
+        }
+        std::snprintf(what, sizeof what, "w6_t7a: %s action values = z2m's %zu", l.model, l.values.size());
+        check(ok, what);
+    }
+    for (const T7aFrame& f : frames) {
+        const PreparedDefinition* d = named(f.model);
+        std::snprintf(what, sizeof what, "w6_t7a: %s ep %u %04X frame cmd %02X -> action %s", f.model, unsigned(f.ep), f.cluster,
+                      f.zcl.size() > 2 ? f.zcl[(f.zcl[0] & 0x04) ? 4 : 2] : 0, f.want);
+        if (!d) { check(false, what); continue; }
+        RuntimeContext& ctx = test_ctx();
+        const auto r = dispatch_zcl(*d, f.cluster, f.ep, f.zcl, ctx);
+        const bool ok = r_str(r, "action", f.want);
+        check(ok, what);
+    }
+    for (const T7aBind& b : bind_rows) {
+        const PreparedDefinition* d = named(b.model);
+        bool ok = false;
+        for (std::size_t i = 0; d && i < d->bindings_count; ++i)
+            ok = ok || (d->bindings[i].cluster_id == b.cluster && (d->bindings[i].endpoint == b.ep || d->bindings[i].endpoint == 0));
+        std::snprintf(what, sizeof what, "w6_t7a: %s binds %04X on ep %u (z2m configure)", b.model, b.cluster, unsigned(b.ep));
+        check(ok, what);
+    }
+}
+
 // W6-T6b Lixee ZiPulses: fzZiPulses (multiplier / divisor / unitOfMeasure) + tzSeMetering, energy from fz.metering.
 void w6_t6b_lixee() {
     const std::vector<T5Row> rows = {
@@ -3985,6 +4035,7 @@ int main() {
     w6_t6b_gl_spi_206p();
     w6_t6b_awox_eglo();
     w6_t6b_lixee();
+    w6_t7a_actions();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

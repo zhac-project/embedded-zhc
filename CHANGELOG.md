@@ -9,6 +9,9 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Yokis TLC1-UP / TLM1-UP / TLM2-UP / TLM4-UP / GALET4-UP remotes publish `action` again** (W6-T7a): button presses
+  (on / off / toggle, brightness moves / steps, open / close / stop) were lost in the W6-T6b settings rewrite; restored
+  with z2m's values. The multi-button TLM2 / TLM4 / GALET4 add the button number as z2m does (`on_1`, `stop_3`).
 - **Lixee ZiPulses as z2m** (W6-T6b): temperature, the writable `multiplier` / `divisor` / `unitOfMeasure` pulse
   settings, energy scaled as z2m; the `power` expose z2m does not have is gone. ZLinky_TIC unchanged.
 - **AwoX EBF_RGB_Zm and EGLO 300686 publish `action` as z2m** (W6-T6b): commands the light sends from its own remote

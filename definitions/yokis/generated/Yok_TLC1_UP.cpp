@@ -5,8 +5,11 @@
 // name / type / access, decoded by the library converter z2m's key maps to or by an attribute row inferred from
 // z2m's own fromZigbee (raw sweep), written with the frame z2m's convertSet sends per value; configure = z2m's
 // configure (endpoint 0 = every endpoint with the cluster).
+// W6-T7a: m.commandsOnOff / commandsLevelCtrl / commandsWindowCovering restored (W6-T6b had dropped them): `action`
+// with z2m's values; z2m publishes the word with the endpoint name on a multi-endpoint model (on_1).
 // z2m-source: yokis.ts #TLC1-UP.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_generic/command_actions.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -43,6 +46,7 @@ constexpr TzConverter kTzA5 = type_range_write_tz("manuSpecificYokisTemperatureM
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzBattery,
+    ZHC_FZ_COMMANDS_ON_OFF, ZHC_FZ_COMMANDS_LEVEL_CTRL, ZHC_FZ_COMMANDS_WINDOW_COVERING,
     &kFzA0,
     &kFzA1,
 };
@@ -54,7 +58,12 @@ const TzConverter* const kTz[] = {
     &kTzA4,
     &kTzA5,
 };
+constexpr const char* kActions[] = {
+    "on", "off", "toggle", "brightness_move_to_level", "brightness_move_up", "brightness_move_down",
+    "brightness_step_up", "brightness_step_down", "brightness_stop", "open", "close", "stop" };
 constexpr Expose kExp[] = {
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions,
+     sizeof(kActions) / sizeof(kActions[0])},
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, "Empty battery indicator", nullptr, 0, ExposeCategory::Diagnostic},
     {"current_value", ExposeType::Numeric, Access::State, "°C", "This attribute represents the last value measured.", nullptr, 0, ExposeCategory::Diagnostic, -50, 120, 0},
