@@ -2974,6 +2974,72 @@ void w6_t6a2_sinope() {
           "w6_t6a2 sinope: RM3500ZB drConfigWaterTempMin 45 decodes");
 }
 
+// W6-T6a2 Moes BHT-002 `program` / ZHT-002 `programming_mode` (z2m composites as JSON text) and the 12-bit calibration.
+constexpr const char* kBhtProgram =
+    "{\"weekdays_p1_hour\":6,\"weekdays_p1_minute\":0,\"weekdays_p1_temperature\":20,\"weekdays_p2_hour\":7,\"weekdays_p2_minute\":5,\"weekdays_p2_temperature\":20.5,\"weekdays_p3_hour\":8,\"weekdays_p3_minute\":10,\"weekdays_p3_temperature\":21,\"weekdays_p4_hour\":9,\"weekdays_p4_minute\":15,\"weekdays_p4_temperature\":21.5,\"saturday_p1_hour\":10,\"saturday_p1_minute\":20,\"saturday_p1_temperature\":22,\"saturday_p2_hour\":11,\"saturday_p2_minute\":25,\"saturday_p2_temperature\":22.5,\"saturday_p3_hour\":12,\"saturday_p3_minute\":30,\"saturday_p3_temperature\":23,\"saturday_p4_hour\":13,\"saturday_p4_minute\":35,\"saturday_p4_temperature\":23.5,\"sunday_p1_hour\":14,\"sunday_p1_minute\":40,\"sunday_p1_temperature\":24,\"sunday_p2_hour\":15,\"sunday_p2_minute\":45,\"sunday_p2_temperature\":24.5,\"sunday_p3_hour\":16,\"sunday_p3_minute\":50,\"sunday_p3_temperature\":25,\"sunday_p4_hour\":17,\"sunday_p4_minute\":55,\"sunday_p4_temperature\":25.5}";
+bool moes_kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    const char* v = std::strcmp(key, "program") == 0 ? kBhtProgram
+                  : std::strcmp(key, "programming_mode") == 0
+                        ? "{\"type\":\"Buffer\",\"data\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]}"
+                        : nullptr;
+    if (!v || std::strlen(v) + 1 > cap) return false;
+    std::snprintf(out, cap, "%s", v);
+    return true;
+}
+DispatchResult tuya_dp(const PreparedDefinition& d, std::uint8_t dp, std::uint8_t type, std::vector<std::uint8_t> data) {
+    const TuyaDpRecord rec{dp, type, std::span<const std::uint8_t>(data.data(), data.size())};
+    DecodedMessage msg{};
+    msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya"; msg.type = MessageType::Command;
+    msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1;
+    InboundApsFrame raw{};
+    raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
+    return dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(&rec, 1), d, raw, test_ctx());
+}
+void w6_t6a2_moes() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* bht = resolve("TS0601", "_TZE200_aoclfnxz");
+    const PreparedDefinition* zht = resolve("TS0601", "_TZE204_xalsoe3m");
+    if (!is(bht, "BHT-002") || !is(zht, "ZHT-002")) { check(false, "w6_t6a2 moes: resolve"); return; }
+    const Expose* pe = find_expose(*bht, "program");
+    check(pe && pe->type == ExposeType::String && pe->access == Access::StateSet, "w6_t6a2 moes: BHT-002 program (composite, JSON text)");
+    const Expose* ze = find_expose(*zht, "programming_mode");
+    check(ze && ze->type == ExposeType::String && ze->access == Access::StateSet, "w6_t6a2 moes: ZHT-002 programming_mode");
+    // legacy.fz.moes_thermostat DP101 → program {weekdays_p1_hour, …, temperature = byte / 2}.
+    std::vector<std::uint8_t> sched = {0x06, 0x00, 0x28, 0x07, 0x05, 0x29, 0x08, 0x0A, 0x2A, 0x09, 0x0F, 0x2B, 0x0A, 0x14, 0x2C, 0x0B, 0x19, 0x2D,
+                                       0x0C, 0x1E, 0x2E, 0x0D, 0x23, 0x2F, 0x0E, 0x28, 0x30, 0x0F, 0x2D, 0x31, 0x10, 0x32, 0x32, 0x11, 0x37, 0x33};
+    const std::string want = std::string(1, '\x1D') + kBhtProgram;
+    check(r_str(tuya_dp(*bht, 101, 0x00, sched), "program", want.c_str()), "w6_t6a2 moes: BHT-002 DP101 → program object");
+    // moes_thermostat_program_schedule: merged into the kept program (z2m refuses without one), 36 bytes raw DP101.
+    check(!encode(*bht, "program", str("{\"weekdays_p1_hour\":7}"), ctx).r.ok, "w6_t6a2 moes: BHT-002 program refused without a kept program");
+    auto* saved = ctx.state_text;
+    ctx.state_text = moes_kept;
+    bytes_are(encode(*bht, "program", str("{\"weekdays_p1_hour\":7,\"sunday_p4_temperature\":22.5,\"saturday_p2_minute\":59.7}"), ctx),
+              {0x01, 0x00, 0x00, 0x00, 0x01, 0x65, 0x00, 0x00, 0x24,
+               0x07, 0x00, 0x28, 0x07, 0x05, 0x29, 0x08, 0x0A, 0x2A, 0x09, 0x0F, 0x2B, 0x0A, 0x14, 0x2C, 0x0B, 0x3B, 0x2D,
+               0x0C, 0x1E, 0x2E, 0x0D, 0x23, 0x2F, 0x0E, 0x28, 0x30, 0x0F, 0x2D, 0x31, 0x10, 0x32, 0x32, 0x11, 0x37, 0x2D},
+              "w6_t6a2 moes: BHT-002 program merge → DP101 (floor hours / minutes, round(t * 2))");
+    // ZHT-002 programming_mode (zht002ProgrammingModeConverter): merged into the kept value, 48 bytes, missing = 0.
+    std::vector<std::uint8_t> zf = {0x01, 0x00, 0x00, 0x00, 0x01, 0x44, 0x00, 0x00, 0x30, 0x07};
+    for (int i = 1; i < 48; ++i) zf.push_back(static_cast<std::uint8_t>(i));
+    Encoded zk = encode(*zht, "programming_mode", str("{\"0\":7}"), ctx);
+    check(zk.r.ok && zk.bytes == zf, "w6_t6a2 moes: ZHT-002 {0: 7} merged into the kept buffer (node: [7,1,2,…,47])");
+    ctx.state_text = saved;
+    std::vector<std::uint8_t> z0(48, 0);
+    z0[0] = 6; z0[1] = 30; z0[3] = 21;
+    std::vector<std::uint8_t> zw = {0x01, 0x00, 0x00, 0x00, 0x01, 0x44, 0x00, 0x00, 0x30};
+    zw.insert(zw.end(), z0.begin(), z0.end());
+    Encoded ze0 = encode(*zht, "programming_mode", str("{\"0\":6,\"1\":30,\"3\":21}"), ctx);
+    check(ze0.r.ok && ze0.bytes == zw, "w6_t6a2 moes: ZHT-002 programming_mode without a kept value (node: [6,30,0,21,0…])");
+    check(r_str(tuya_dp(*zht, 68, 0x00, {6, 0, 0, 40, 8, 30, 0, 42}), "programming_mode",
+                "\x1D{\"type\":\"Buffer\",\"data\":[6,0,0,40,8,30,0,42]}"),
+          "w6_t6a2 moes: ZHT-002 DP68 → the Buffer as z2m publishes it");
+    // localTemperatureCalibration: -3 ↔ 4093 (node: DP19 [0,0,15,253]).
+    bytes_are(encode(*zht, "local_temperature_calibration", real(-3.0f), ctx),
+              {0x01, 0x00, 0x00, 0x00, 0x01, 0x13, 0x02, 0x00, 0x04, 0x00, 0x00, 0x0F, 0xFD}, "w6_t6a2 moes: ZHT-002 calibration -3 → 4093");
+    check(t5_num(tuya_dp(*zht, 19, 0x02, {0x00, 0x00, 0x0F, 0xFD}), "local_temperature_calibration", -3),
+          "w6_t6a2 moes: ZHT-002 calibration 4093 → -3");
+}
+
 }  // namespace
 
 // Fix round (W6-T5 I1 / I2 / M2): a negative lookup value on a signed attribute decodes (MODKAM -4 dBm, z2m
@@ -3130,6 +3196,7 @@ int main() {
     w6_t6a_bosch();
     w6_t6a_eurotronic();
     w6_t6a2_sinope();
+    w6_t6a2_moes();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

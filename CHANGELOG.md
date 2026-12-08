@@ -9,6 +9,13 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Moes BHT-002 / ZHT-002 weekly schedules as z2m** (W6-T6a2). BHT-002 `program` is now z2m's object
+  (`weekdays_p1_hour`, `weekdays_p1_minute`, `weekdays_p1_temperature` … `sunday_p4_temperature`) instead of the
+  "HH:MM/T.t | …" string; a write is an object merged into the kept program (nothing is sent before the thermostat has
+  reported one, as z2m). ZHT-002 gains `programming_mode` (z2m publishes the raw 48-byte buffer; a write takes slots
+  "0".."47" merged into the kept value), and its `local_temperature_calibration` now reads / writes negatives as z2m
+  (4096 + offset; was 4093 for -3 on read and a 32-bit negative on write). Rules or scripts that set or match the old
+  `program` string need the object form.
 - **Sinopé thermostats TH1123ZB / TH1124ZB (+ G2) / TH1300ZB / TH1400ZB / TH1500ZB / HP6000ZB as z2m** (W6-T6a2).
   `occupied_heating_setpoint` / `unoccupied_heating_setpoint` replace `current_heating_setpoint`; `pi_heating_demand`
   + `running_state`, `thermostat_occupancy`, `main_cycle_output` / `aux_cycle_output` words, `backlight_auto_dim`

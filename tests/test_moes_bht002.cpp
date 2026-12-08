@@ -25,6 +25,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <span>
 #include <vector>
@@ -167,33 +168,28 @@ static void test_multi_dp_frame_decodes_all_keys() {
     assert(std::strcmp(s->str, "IN") == 0);
 }
 
-// ── DP101 moesSchedule weekly program codec ──────────────────────────
+// ── DP101 moesSchedule weekly program (W6-T6a2: z2m's composite) ─────
 //
-// DP101 is a 36-byte Raw payload = 3 day-groups [weekdays, saturday,
-// sunday], each 4 periods × [hour, minute, temp*2]. ZHC surfaces ONE
-// round-trippable `program` string: three 4-period groups joined by
-// " | ", each period "HH:MM/T.t" (temp = byte/2). The codec lives in
-// tuya/_shared.cpp behind kTuyaDpFlagMoesSchedule and is symmetric:
-// decode (fz) and encode (tz) must round-trip byte-identically. The
-// definition (kDef_BHT_002) carries both the DP101 map entry and a
-// read+write `program` expose, so the same def drives both directions.
+// DP101 is a 36-byte Raw payload = 3 day-groups [weekdays, saturday, sunday], each 4 periods × [hour, minute,
+// temp*2]. z2m (legacy.fz.moes_thermostat) publishes `program` as an object {weekdays_p1_hour, …_minute,
+// …_temperature (byte / 2), …}; ZHC publishes the same as JSON text (kJsonTextMark first). A write
+// (moes_thermostat_program_schedule) merges the object into the kept program — none kept: nothing sent — and sends
+// all 36 bytes (Math.floor hour / minute, Math.round(temperature * 2)).
 
-// Canonical fixture: 12 periods. byte triples [h, m, temp*2].
 static const std::uint8_t kSchedule36[36] = {
-    // weekdays
     6, 0, 40,   8, 0, 30,   11, 30, 30,   12, 30, 30,
-    // saturday
     6, 0, 40,   8, 0, 30,   11, 30, 30,   12, 30, 30,
-    // sunday (period 2 temp = 15.5 °C → 31, exercises the .5 half-step)
     6, 0, 40,   8, 0, 31,   11, 30, 30,   12, 30, 30,
 };
-// Decode of kSchedule36 (temp = byte/2, %.1f):
-static const char* const kScheduleStr =
-    "06:00/20.0 08:00/15.0 11:30/15.0 12:30/15.0 | "
-    "06:00/20.0 08:00/15.0 11:30/15.0 12:30/15.0 | "
-    "06:00/20.0 08:00/15.5 11:30/15.0 12:30/15.0";
 
-// (1) DECODE: a DP101 Raw frame (dp_type 0x00) → expected program string.
+static const char* g_kept = nullptr;
+static bool kept_program(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (!g_kept || std::strcmp(key, "program") != 0 || std::strlen(g_kept) + 1 > cap) return false;
+    std::memcpy(out, g_kept, std::strlen(g_kept) + 1);
+    return true;
+}
+
+// (1) DECODE: a DP101 Raw frame → the program object as JSON text.
 static void test_program_decode() {
     const TuyaDpRecord recs[] = {
         { 101, 0x00, std::span<const std::uint8_t>(kSchedule36, 36) },
@@ -205,36 +201,15 @@ static void test_program_decode() {
         msg, std::span<const TuyaDpRecord>(recs, 1),
         devices::moes::kDef_BHT_002, raw, ctx);
     assert(result.any_matched);
-
     const Value* prog = result.merged.find("program");
-    assert(prog && prog->type == ValueType::StringRef);
-    assert(prog->str && std::strcmp(prog->str, kScheduleStr) == 0);
+    assert(prog && prog->type == ValueType::StringRef && prog->str && prog->str[0] == '\x1D');
+    assert(std::strstr(prog->str, "{\"weekdays_p1_hour\":6,\"weekdays_p1_minute\":0,\"weekdays_p1_temperature\":20,"));
+    assert(std::strstr(prog->str, "\"sunday_p2_temperature\":15.5,"));
+    assert(std::strstr(prog->str, "\"sunday_p4_temperature\":15}"));
 }
 
-// (2) ENCODE: the program string → the exact 45-byte DP101 Raw frame.
-//   fc=01 tsn=00 cmd=00 seq=0001 dp=101(0x65) type=00(Raw) len=0x0024(36)
-//   then the 36-byte packed schedule (== kSchedule36).
-static void test_program_encode() {
-    RuntimeContext ctx{};
-    std::uint8_t frame[64]{};
-    Value v{}; v.type = ValueType::StringRef; v.str = kScheduleStr;
-    auto r = dispatch_to_zigbee(devices::moes::kDef_BHT_002, "program", v,
-                                ctx, frame);
-    assert(r.ok);
-    assert(r.cluster_id == 0xEF00);
-    assert(r.command_id == 0x00);
-    assert(r.frame_size == 45);
-
-    const std::uint8_t want_hdr[9] = {
-        0x01, 0x00, 0x00, 0x00, 0x01, 0x65, 0x00, 0x00, 0x24,
-    };
-    assert(std::memcmp(frame, want_hdr, 9) == 0);
-    assert(std::memcmp(frame + 9, kSchedule36, 36) == 0);
-}
-
-// (3) ROUND-TRIP: decode(bytes) → string, encode(string) → identical bytes.
+// (2) ROUND-TRIP: the decoded object kept, an empty object set → the same 36 bytes in the 45-byte DP101 frame.
 static void test_program_round_trip() {
-    // decode
     const TuyaDpRecord recs[] = {
         { 101, 0x00, std::span<const std::uint8_t>(kSchedule36, 36) },
     };
@@ -246,53 +221,37 @@ static void test_program_round_trip() {
         devices::moes::kDef_BHT_002, raw, dctx);
     const Value* prog = dec.merged.find("program");
     assert(prog && prog->type == ValueType::StringRef && prog->str);
-
-    // encode the decoded string back
+    static char kept[1100];
+    std::snprintf(kept, sizeof kept, "%s", prog->str);
+    g_kept = kept;
     RuntimeContext ectx{};
+    ectx.state_text = kept_program;
     std::uint8_t frame[64]{};
-    Value v{}; v.type = ValueType::StringRef; v.str = prog->str;
-    auto r = dispatch_to_zigbee(devices::moes::kDef_BHT_002, "program", v,
-                                ectx, frame);
-    assert(r.ok && r.frame_size == 45);
-    // payload bytes [9..44] must equal the original 36-byte buffer.
+    Value v{}; v.type = ValueType::StringRef; v.str = "{}";
+    auto r = dispatch_to_zigbee(devices::moes::kDef_BHT_002, "program", v, ectx, frame);
+    assert(r.ok && r.cluster_id == 0xEF00 && r.frame_size == 45);
+    const std::uint8_t want_hdr[9] = {0x01, 0x00, 0x00, 0x00, 0x01, 0x65, 0x00, 0x00, 0x24};
+    assert(std::memcmp(frame, want_hdr, 9) == 0);
     assert(std::memcmp(frame + 9, kSchedule36, 36) == 0);
+    // one period changed: sunday_p2_temperature 18.5 → 37
+    v.str = "{\"sunday_p2_temperature\":18.5}";
+    r = dispatch_to_zigbee(devices::moes::kDef_BHT_002, "program", v, ectx, frame);
+    assert(r.ok && frame[9 + 29] == 37 && frame[9 + 28] == 0);
+    g_kept = nullptr;
 }
 
-// (4) MALFORMED: bad program strings must abstain (ok=false, nothing written).
-static void test_program_encode_rejects_malformed() {
-    const char* const bad[] = {
-        "",                                                       // empty
-        "06:00/20.0 08:00/15.0 11:30/15.0",                       // 3 periods
-        "06:00/20.0 08:00/15.0 11:30/15.0 12:30/15.0",            // 1 group only
-        // wrong separator (pipe without surrounding spaces):
-        "06:00/20.0 08:00/15.0 11:30/15.0 12:30/15.0|"
-        "06:00/20.0 08:00/15.0 11:30/15.0 12:30/15.0|"
-        "06:00/20.0 08:00/15.5 11:30/15.0 12:30/15.0",
-        // hour out of range (25):
-        "25:00/20.0 08:00/15.0 11:30/15.0 12:30/15.0 | "
-        "06:00/20.0 08:00/15.0 11:30/15.0 12:30/15.0 | "
-        "06:00/20.0 08:00/15.5 11:30/15.0 12:30/15.0",
-        // temp*2 overflow (200.0 → 400 > 255):
-        "06:00/200.0 08:00/15.0 11:30/15.0 12:30/15.0 | "
-        "06:00/20.0 08:00/15.0 11:30/15.0 12:30/15.0 | "
-        "06:00/20.0 08:00/15.5 11:30/15.0 12:30/15.0",
-    };
-    for (const char* s : bad) {
-        RuntimeContext ctx{};
-        std::uint8_t frame[64]{};
-        Value v{}; v.type = ValueType::StringRef; v.str = s;
-        auto r = dispatch_to_zigbee(devices::moes::kDef_BHT_002, "program", v,
-                                    ctx, frame);
-        assert(!r.ok);
-        assert(r.frame_size == 0);
-    }
-
-    // Non-string input on the program key must also abstain.
+// (3) REFUSED: no kept program (z2m: "Existing program state not set"), not an object, not a string.
+static void test_program_encode_refused() {
     RuntimeContext ctx{};
+    ctx.state_text = kept_program;   // keeps nothing
     std::uint8_t frame[64]{};
+    for (const char* s : {"{\"weekdays_p1_hour\":7}", "[1,2]", "06:00/20.0"}) {
+        Value v{}; v.type = ValueType::StringRef; v.str = s;
+        auto r = dispatch_to_zigbee(devices::moes::kDef_BHT_002, "program", v, ctx, frame);
+        assert(!r.ok && r.frame_size == 0);
+    }
     Value vi{}; vi.type = ValueType::Int; vi.i = 42;
-    auto r = dispatch_to_zigbee(devices::moes::kDef_BHT_002, "program", vi,
-                                ctx, frame);
+    auto r = dispatch_to_zigbee(devices::moes::kDef_BHT_002, "program", vi, ctx, frame);
     assert(!r.ok);
 }
 
@@ -532,9 +491,16 @@ static void test_program_everywhere() {
         RuntimeContext ctx{};
         const auto r = dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(recs, 1), *def, raw, ctx);
         const Value* p = r.merged.find("program");
-        assert(p && p->type == ValueType::StringRef && std::strcmp(p->str, kScheduleStr) == 0);
-        const Bytes f = encode(*def, "program", str_v(kScheduleStr));
-        assert(f.size() == 45 && std::memcmp(f.data() + 9, kSchedule36, 36) == 0);
+        assert(p && p->type == ValueType::StringRef && std::strstr(p->str, "\"sunday_p2_temperature\":15.5,"));
+        static char kept[1100];
+        std::snprintf(kept, sizeof kept, "%s", p->str);
+        g_kept = kept;
+        RuntimeContext ectx{};
+        ectx.state_text = kept_program;
+        std::uint8_t frame[64]{};
+        const auto e = dispatch_to_zigbee(*def, "program", str_v("{}"), ectx, frame);
+        assert(e.ok && e.frame_size == 45 && std::memcmp(frame + 9, kSchedule36, 36) == 0);
+        g_kept = nullptr;
     }
 }
 
@@ -575,9 +541,8 @@ int main() {
     test_sensor_enum_decode();
     test_multi_dp_frame_decodes_all_keys();
     test_program_decode();
-    test_program_encode();
     test_program_round_trip();
-    test_program_encode_rejects_malformed();
+    test_program_encode_refused();
     test_running_state_inverted();
     test_dp1_true_decodes_system_mode_heat();
     test_dp1_false_decodes_system_mode_off();

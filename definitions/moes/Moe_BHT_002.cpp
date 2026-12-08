@@ -23,8 +23,10 @@
 //   36   running_state                  moesValve: truthy = idle, else heat
 //   40   child_lock
 //   43   sensor                         IN / AL / OU
-//  101   program                        weekly schedule string (kTuyaDpFlagMoesSchedule,
-//                                       3 day-groups × 4 periods "HH:MM/T.t")
+//  101   program                        z2m's composite as JSON text {weekdays_p1_hour, …_minute,
+//                                       …_temperature (byte / 2), … sunday_p4_temperature}; a write
+//                                       merges into the kept program (z2m: none kept → nothing sent)
+//                                       and sends all 36 bytes (W6-T6a2)
 //
 // preset writes DP2 and DP3 in one setData frame (z2m sends two frames).
 // Not ported: forceTimeUpdates (z2m pushes the time hourly), z2m's per-ID
@@ -33,10 +35,14 @@
 // integer, so 1 here), running_state `cool` (only BAC-002 reports it).
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/calibration_4096.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/json_text.hpp"
 
 namespace zhc::devices::moes {
 namespace {
@@ -72,10 +78,59 @@ bool local_temp_wrapped(const TuyaDpMapEntry& e, const Value& raw, RuntimeContex
     return local_temp(e, raw, true, out);
 }
 
-bool calibration(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Payload& out) {
-    if (raw.type != ValueType::Int) return false;
-    Value v{}; v.type = ValueType::Int; v.i = raw.i > 4000 ? raw.i - 4096 : raw.i;
-    out.put(e.out_key, v);
+// legacy.fz.moes_thermostat moesSchedule: the 36 bytes as z2m's program object (temperatures in half degrees).
+constexpr const char* kProgramKeys[36] = {
+    "weekdays_p1_hour", "weekdays_p1_minute", "weekdays_p1_temperature", "weekdays_p2_hour", "weekdays_p2_minute",
+    "weekdays_p2_temperature", "weekdays_p3_hour", "weekdays_p3_minute", "weekdays_p3_temperature", "weekdays_p4_hour",
+    "weekdays_p4_minute", "weekdays_p4_temperature", "saturday_p1_hour", "saturday_p1_minute", "saturday_p1_temperature",
+    "saturday_p2_hour", "saturday_p2_minute", "saturday_p2_temperature", "saturday_p3_hour", "saturday_p3_minute",
+    "saturday_p3_temperature", "saturday_p4_hour", "saturday_p4_minute", "saturday_p4_temperature", "sunday_p1_hour",
+    "sunday_p1_minute", "sunday_p1_temperature", "sunday_p2_hour", "sunday_p2_minute", "sunday_p2_temperature",
+    "sunday_p3_hour", "sunday_p3_minute", "sunday_p3_temperature", "sunday_p4_hour", "sunday_p4_minute",
+    "sunday_p4_temperature"};
+bool program_fz(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Payload& out) {
+    if (raw.type != ValueType::BytesRef || raw.bytes.size() < 36) return false;
+    static char buf[::zhc::kTextMax + 1];   // ~900 bytes; .bss (PSRAM on the hub)
+    std::size_t n = 0;
+    buf[n++] = ::zhc::kJsonTextMark;
+    buf[n++] = '{';
+    for (std::size_t i = 0; i < 36; ++i) {
+        const double v = i % 3 == 2 ? raw.bytes[i] / 2.0 : raw.bytes[i];
+        const int w = std::snprintf(buf + n, sizeof buf - n, "%s\"%s\":%g", i ? "," : "", kProgramKeys[i], v);
+        if (w < 0 || static_cast<std::size_t>(w) >= sizeof buf - n - 1) return false;
+        n += static_cast<std::size_t>(w);
+    }
+    buf[n++] = '}';
+    buf[n] = '\0';
+    Value t{}; t.type = ValueType::StringRef; t.str = buf;
+    out.put(e.out_key, t);
+    return true;
+}
+// moes_thermostat_program_schedule: {...meta.state.program, ...value}, then Math.floor(hour / minute),
+// Math.round(temperature * 2), Buffer.from (low byte; NaN → 0). No kept program → z2m sends nothing.
+bool tz_program(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (in.type != ValueType::StringRef || !in.str || !ctx.state_text) return false;
+    ::zhc::JsonSpan set{}, kept{};
+    if (!::zhc::json_parse(in.str, ::zhc::kTextMax + 1, set) || set.kind() != '{') return false;
+    static char k[::zhc::kTextMax + 2];
+    if (!ctx.state_text(ctx.device_index, "program", k, sizeof k)) return false;
+    const char* kt = k[0] == ::zhc::kJsonTextMark ? k + 1 : k;
+    if (!::zhc::json_parse(kt, sizeof k - static_cast<std::size_t>(kt - k), kept) || kept.kind() != '{') return false;
+    if (out.size() < 9 + 36) return false;
+    const std::uint8_t head[] = {0x01, 0x00, 0x00, 0x00, 0x01, 101, 0x00, 0x00, 36};
+    std::memcpy(out.data(), head, sizeof head);
+    for (std::size_t i = 0; i < 36; ++i) {
+        ::zhc::JsonSpan m{};
+        double d = NAN;
+        if (::zhc::json_member(set, kProgramKeys[i], m) || ::zhc::json_member(kept, kProgramKeys[i], m)) {
+            if (!::zhc::json_number(m, d)) d = ::zhc::json_is_null(m) ? 0 : NAN;
+        }
+        d = i % 3 == 2 ? std::floor(d * 2 + 0.5) : std::floor(d);
+        out[9 + i] = std::isfinite(d) ? static_cast<std::uint8_t>(static_cast<std::int64_t>(d)) : 0;
+    }
+    out_size = 9 + 36;
     return true;
 }
 
@@ -94,12 +149,11 @@ constexpr std::array<TuyaDpMapEntry, 14> entries(std::int32_t div, std::int32_t 
         { 20,  "deadzone_temperature",          TuyaDpType::Numeric, div,      nullptr,  0 },
         { 24,  "local_temperature",             TuyaDpType::Numeric, temp_div, nullptr,  0, 0, 0.0f, temp },
         { 26,  "min_temperature_limit",         TuyaDpType::Numeric, div,      nullptr,  0 },
-        { 27,  "local_temperature_calibration", TuyaDpType::Numeric, 1,        nullptr,  0, 0, 0.0f, &calibration },
+        { 27,  "local_temperature_calibration", TuyaDpType::Numeric, 1,        nullptr,  0, 0, 0.0f, &::zhc::tuya::fz_calibration_4096 },
         { 36,  "running_state",                 TuyaDpType::Bool,    1,        kValve,   2, kTuyaDpFlagBoolEnum },
         { 40,  "child_lock",                    TuyaDpType::Bool,    1,        nullptr,  0 },
         { 43,  "sensor",                        TuyaDpType::Enum,    1,        kSensor,  3 },
-        { 101, "program",                       TuyaDpType::Raw,     1,        nullptr,  0,
-               ::zhc::tuya::kTuyaDpFlagMoesSchedule },
+        { 101, "program",                       TuyaDpType::Raw,     1,        nullptr,  0, 0, 0.0f, &program_fz },
     }};
 }
 
@@ -146,25 +200,16 @@ constexpr TuyaDpMapEntry kCalibEntry[] = {
     { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },
 };
 constexpr TuyaDatapointMap kCalibMap{ kCalibEntry, sizeof(kCalibEntry)/sizeof(kCalibEntry[0]) };
-bool tz_calibration(std::string_view key, const Value& in, const TzConverter& self,
-                    const PreparedDefinition& def, RuntimeContext& ctx,
-                    std::span<std::uint8_t> out, std::size_t& out_size) {
-    double v = 0;
-    if      (in.type == ValueType::Int)   v = static_cast<double>(in.i);
-    else if (in.type == ValueType::Uint)  v = static_cast<double>(in.u);
-    else if (in.type == ValueType::Float) v = in.f;
-    else return false;
-    Value w{}; w.type = ValueType::Int; w.i = std::llround(v);
-    if (w.i < 0) w.i += 4096;
-    return ::zhc::tuya::tz_tuya_datapoints(key, w, self, def, ctx, out, out_size);
-}
 
 constexpr TzConverter kTzPreset{
     .key = "preset", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
     .command_id = 0x00, .fn = &tz_preset, .user_config = nullptr };
 constexpr TzConverter kTzCalibration{
     .key = "local_temperature_calibration", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
-    .command_id = 0x00, .fn = &tz_calibration, .user_config = &kCalibMap };
+    .command_id = 0x00, .fn = &::zhc::tuya::tz_calibration_4096, .user_config = &kCalibMap };
+constexpr TzConverter kTzProgram{
+    .key = "program", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+    .command_id = 0x00, .fn = &tz_program, .user_config = nullptr };
 
 constexpr FzConverter kFzDp_tenths_temp = fz_dp(&kMap_tenths_temp);
 constexpr FzConverter kFzDp_5toc8efa    = fz_dp(&kMap_5toc8efa);
@@ -177,9 +222,9 @@ const FzConverter* const kFz_tenths_temp[] = { &::zhc::tuya::kFzTuyaMcuSyncTime,
 const FzConverter* const kFz_5toc8efa[]    = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kFzDp_5toc8efa };
 const FzConverter* const kFz_raw_temp[]    = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kFzDp_raw_temp };
 // Keyed converters first: the DP writer would send a negative offset as s32.
-const TzConverter* const kTz_tenths_temp[] = { &kTzPreset, &kTzCalibration, &kTzDp_tenths_temp };
-const TzConverter* const kTz_5toc8efa[]    = { &kTzPreset, &kTzCalibration, &kTzDp_5toc8efa };
-const TzConverter* const kTz_raw_temp[]    = { &kTzPreset, &kTzCalibration, &kTzDp_raw_temp };
+const TzConverter* const kTz_tenths_temp[] = { &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_tenths_temp };
+const TzConverter* const kTz_5toc8efa[]    = { &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_5toc8efa };
+const TzConverter* const kTz_raw_temp[]    = { &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_raw_temp };
 
 constexpr const char* kPresetValues[]  = { "hold", "program" };
 constexpr const char* kRunningValues[] = { "idle", "heat" };
@@ -210,7 +255,8 @@ constexpr std::array<Expose, 12> exposes(std::int32_t setpoint_step) {
           kSensorValues, 3, ExposeCategory::Config },
         { "system_mode",                   ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSysModeValues, 2 },
         { "running_state",                 ExposeType::Enum,    Access::State,    nullptr, nullptr, kRunningValues, 2 },
-        { "program",                       ExposeType::String,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
+        { "program",                       ExposeType::String,  Access::StateSet, nullptr,
+          "Time of day and setpoint to use when in program mode", nullptr, 0 },
     }};
 }
 constexpr auto kExposes        = exposes(1);
