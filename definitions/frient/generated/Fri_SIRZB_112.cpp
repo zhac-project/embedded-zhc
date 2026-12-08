@@ -4,6 +4,7 @@
 // Customizable siren
 // z2m-source: frient.ts #SIRZB-112.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::frient {
 namespace {
@@ -14,6 +15,7 @@ const FzConverter* const kFz_SIRZB_112[] = {
 };
 const TzConverter* const kTz_SIRZB_112[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzIasWarning,
 };
 constexpr const char* kModels_SIRZB_112[] = { "SIRZB-112" };
 
@@ -28,6 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

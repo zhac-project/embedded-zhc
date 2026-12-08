@@ -9,6 +9,7 @@
 // Not ported: identify, battery-percentage reporting, the warning composite expose.
 // z2m-source: heiman.ts #HS-720ES-ZB
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -17,7 +18,7 @@ const FzConverter* const kFz_HS_720ES_ZB[] = {
     &::zhc::generic::kFzIasCoAlarm,
 };
 const TzConverter* const kTz_HS_720ES_ZB[] = {
-    &::zhc::generic::kTzWarning,
+    &::zhc::generic::kTzIasWarning,
 };
 constexpr const char* kModels_HS_720ES_ZB[] = { "JM720ES-EF-3.0" };
 constexpr Expose kExposes_HS_720ES_ZB[] = {
@@ -25,6 +26,7 @@ constexpr Expose kExposes_HS_720ES_ZB[] = {
     {"carbon_monoxide", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 constexpr BindingSpec kBindings_HS_720ES_ZB[] = {
     {1, 0x0001},

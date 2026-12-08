@@ -22,6 +22,7 @@
 // which lifts the "no generic converter, deferred" note this file used to
 // carry for fz.ias_wd.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::evology {
 namespace {
@@ -30,7 +31,7 @@ const FzConverter* const kFz_PSE03_V1_1_0[] = {
     &::zhc::generic::kFzIasWdMaxDuration,
 };
 const TzConverter* const kTz_PSE03_V1_1_0[] = {
-    &::zhc::generic::kTzWarning,
+    &::zhc::generic::kTzIasWarning,
     &::zhc::generic::kTzIasWdMaxDuration,
 };
 constexpr const char* kModels_PSE03_V1_1_0[] = { "PSE03-V1.1.0" };
@@ -46,6 +47,7 @@ constexpr Expose kAutoExposes[] = {
     {"max_duration", ExposeType::Numeric, Access::StateSet, "s",
      "Maximum time that the alarm will be active", nullptr, 0,
      ExposeCategory::Config, 0, 65534, 1},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

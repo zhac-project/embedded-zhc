@@ -1339,6 +1339,65 @@ void w6_t4_locks() {
     }
 }
 
+// IAS WD sirens: z2m's warning object per converter (tz.warning vs m.iasWarning, reversePayload), squawk object,
+// max_duration. Frames from z2m's own convertSet (scratchpad probe_tz.js): stop → m.iasWarning info 0 / 0 s,
+// tz.warning info 5 / 10 s (reversed 80); {burglar, high, strobe false, 5 s, strobe low, duty 5} → 18 (reversed 129),
+// duty 50, strobe level 0; squawk {disarmed, low, strobe} → 17.
+void w6_t4_ias_wd() {
+    RuntimeContext& ctx = test_ctx();
+    const char* kStop = "{\"mode\":\"stop\"}";
+    const char* kFull = "{\"mode\":\"burglar\",\"level\":\"high\",\"strobe\":false,\"duration\":5,"
+                        "\"strobe_level\":\"low\",\"strobe_duty_cycle\":5}";
+    struct Row { const char* model; std::uint8_t stop_info, stop_dur, full_info; bool expose; };
+    const Row rows[] = {
+        {"LDSENK06", 0, 0, 18, true}, {"FB56-DOS06HM1.1", 0, 0, 18, true}, {"SIRZB-112", 0, 0, 18, true},
+        {"SRHMP-I1", 0, 0, 18, true}, {"PSE03-V1.1.0", 0, 0, 18, true}, {"ZR1-EN", 0, 0, 18, true},
+        {"SR-ZG9050B-WS", 0, 0, 18, true}, {"SR-ZG9060A-GS", 0, 0, 18, true}, {"SR-ZG9060B-CS", 0, 0, 18, true},
+        {"SR-ZG9070A-SS", 0, 0, 18, true}, {"TS0224", 0, 0, 18, true}, {"81868", 0, 0, 18, true},
+        {"SRAC-23B-ZBSR", 0, 0, 18, true}, {"HS-720ES-ZB", 0, 0, 18, true}, {"HS2WD-E", 0, 0, 18, true},
+        {"HS2WD-EF", 0, 0, 18, true}, {"SMSZB-120", 0, 0, 129, true}, {"HESZB-120", 0, 0, 129, true},
+        {"SIRZB-110", 0, 0, 129, true}, {"SIRZB-111", 0, 0, 129, true},
+        {"LDSENK07", 5, 10, 18, true}, {"AV2010/24", 5, 10, 18, true}, {"AV2010/29", 5, 10, 18, true},
+        {"SZ-SRN12N", 5, 10, 18, true}, {"R7051", 5, 10, 18, true}, {"SA100", 5, 10, 18, true},
+        {"SD-8SCZBS", 5, 10, 18, true}, {"HT-INS-2", 5, 10, 18, true}, {"LH-09521", 5, 10, 18, true},
+        {"AV2010/24A", 80, 10, 129, true}, {"AV2010/29A", 80, 10, 129, true},
+        {"HS1SA-E-PLUS", 5, 10, 18, false},   // z2m sends tz.warning but exposes no warning
+    };
+    for (const Row& w : rows) {
+        const PreparedDefinition* d = named(w.model);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: %s warning expose", w.model);
+        if (!d) { check(false, what); continue; }
+        if (w.expose) check(access_is(*d, "warning", Access::Set), what);
+        std::snprintf(what, sizeof what, "w6_t4: %s warning stop", w.model);
+        bytes_are(encode(*d, "warning", str(kStop), ctx), {0x11, 0x00, 0x00, w.stop_info, w.stop_dur, 0x00, 0x00, 0x01}, what);
+        std::snprintf(what, sizeof what, "w6_t4: %s warning object", w.model);
+        bytes_are(encode(*d, "warning", str(kFull), ctx), {0x11, 0x00, 0x00, w.full_info, 0x05, 0x00, 50, 0x00}, what);
+    }
+    for (const char* m : {"AV2010/29A", "SRAC-23B-ZBSR", "SIRZB-110", "SIRZB-111"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: %s squawk object", m);
+        if (!d) { check(false, what); continue; }
+        check(find_expose(*d, "squawk") != nullptr, what);
+        bytes_are(encode(*d, "squawk", str("{\"state\":\"system_is_disarmed\",\"level\":\"low\",\"strobe\":true}"), ctx),
+                  {0x01, 0x00, 0x02, 17}, what);
+    }
+    for (const char* m : {"PSE03-V1.1.0", "HS2WD-E", "HS2WD-EF", "TS0224", "SRAC-23B-ZBSR", "SMSZB-120", "HESZB-120",
+                          "SIRZB-110", "SIRZB-111"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t4: %s max_duration", m);
+        check(d && access_is(*d, "max_duration", Access::StateSet), what);
+        if (d) bytes_are(encode(*d, "max_duration", num(600), ctx), {0x10, 0x00, 0x02, 0x00, 0x00, 0x21, 0x58, 0x02}, what);
+    }
+    const Expose* md = named("SIRZB-110") ? find_expose(*named("SIRZB-110"), "max_duration") : nullptr;
+    check(md && md->value_max == 900, "w6_t4: SIRZB-110 max_duration 0–900");
+    auto r = dispatch_zcl(*named("SIRZB-110"), 0x0502, 1, report(0x0000, 0x21, {0x58, 0x02}), ctx);
+    check(r_uint(r, "max_duration", 600), "w6_t4: SIRZB-110 maxDuration report → max_duration");
+    check(!encode(*named("SIRZB-110"), "warning", str("{\"mode\":\"siren\"}"), ctx).r.ok, "w6_t4: unknown warning mode refused");
+}
+
 }  // namespace
 
 int main() {
@@ -1366,6 +1425,7 @@ int main() {
     w6_t3b_meter_configure();
     w6_t2b_light_onoff_brightness();
     w6_t4_locks();
+    w6_t4_ias_wd();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -1730,7 +1730,31 @@ bool tz_ias_wd_squawk(std::string_view key, const Value& input,
                        RuntimeContext&,
                        std::span<std::uint8_t> out, std::size_t& n) {
     if (key != "squawk") return false;
-    // Pragmatic: accept Bool (true=armed-squawk default high) or
+    // z2m tz.squawk: the object {state (required), level = very_high, strobe = false}.
+    if (input.type == ValueType::StringRef && input.str && input.str[0] == '{') {
+        static constexpr const char* kLevels[] = {"low", "medium", "high", "very_high"};
+        JsonSpan obj, f;
+        char w[24];
+        if (!json_parse(input.str, kTextMax + 1, obj) || obj.kind() != '{') return false;
+        if (!json_member(obj, "state", f) || !json_string(f, w, sizeof w)) return false;
+        unsigned st = std::strcmp(w, "system_is_armed") == 0 ? 0u : std::strcmp(w, "system_is_disarmed") == 0 ? 1u : 9u;
+        if (st > 1) return false;
+        unsigned lv = 3;
+        if (json_member(obj, "level", f) && !json_is_null(f)) {
+            if (!json_string(f, w, sizeof w)) return false;
+            lv = 9;
+            for (unsigned i = 0; i < 4; ++i) if (std::strcmp(w, kLevels[i]) == 0) lv = i;
+            if (lv > 3) return false;
+        }
+        bool strobe = false;
+        if (json_member(obj, "strobe", f) && !json_is_null(f) && !json_bool(f, strobe)) return false;
+        if (out.size() < 4) return false;
+        out[0] = 0x01; out[1] = 0x00; out[2] = 0x02;
+        out[3] = static_cast<std::uint8_t>(st | (strobe ? 1u << 4 : 0u) | (lv << 6));
+        n = 4;
+        return true;
+    }
+    // ZHAC shorthand: accept Bool (true=armed-squawk default high) or
     // StringRef "system_is_armed"/"system_is_disarmed". Squawk
     // info: state(0=armed/1=disarmed) | strobe<<4 | level<<6.
     std::uint8_t state = 0;
@@ -4029,9 +4053,13 @@ extern const TzConverter kTzThermostat{
 //   Text       — z2m's warning object as "mode[,level[,strobe[,duration]]]",
 //                e.g. "burglar,high,1,180", each left-out field at the default
 //                above (rules and the alarm panel send it). Mode stop or 0 s stops.
-// Payload: info u8, duration u16 LE, strobe duty cycle 0, strobe level 1
-// (medium). info = (mode << 4) | (strobe << 2) | level, or with a non-null
-// user_config z2m's reversed byte mode | (strobe << 4) | (level << 6).
+//   Object     — z2m's composite as JSON text {mode, level, strobe, strobe_level, strobe_duty_cycle, duration},
+//                each field as z2m's converter fills it: tz.warning (kTzWarning / kTzWarningReversed: stop keeps
+//                level medium, strobe on, 10 s) or m.iasWarning (kTzIasWarning / kTzIasWarningReversed, ias_wd.hpp:
+//                stop defaults to level low, strobe off, 0 s); strobe_duty_cycle × 10, strobe_level default medium.
+// Payload: info u8, duration u16 LE, strobe duty cycle, strobe level (1 =
+// medium outside the object). info = (mode << 4) | (strobe << 2) | level, or
+// reversed (WarningStyle) mode | (strobe << 4) | (level << 6).
 bool warning_text(std::string_view s, unsigned& mode, unsigned& level, unsigned& strobe,
                   std::uint16_t& dur) {
     static constexpr std::string_view kLevels[] = {"low", "medium", "high", "very_high"};
@@ -4060,6 +4088,55 @@ bool warning_text(std::string_view s, unsigned& mode, unsigned& level, unsigned&
     }
 }
 
+struct WarningStyle { bool reversed; bool legacy; };   // legacy = tz.warning, else m.iasWarning
+constexpr WarningStyle kWarningLegacy{false, true};
+constexpr WarningStyle kWarningLegacyReversed{true, true};
+constexpr WarningStyle kWarningModern{false, false};
+constexpr WarningStyle kWarningModernReversed{true, false};
+
+// z2m's warning object. False = refuse (a field outside z2m's lookups).
+bool warning_object(const char* text, const WarningStyle& st, unsigned& mode, unsigned& level, unsigned& strobe,
+                    std::uint16_t& dur, unsigned& duty, unsigned& slevel) {
+    static constexpr const char* kModes[] = {"stop", "burglar", "fire", "emergency", "police_panic", "fire_panic",
+                                             "emergency_panic"};
+    static constexpr const char* kLevels[] = {"low", "medium", "high", "very_high"};
+    auto pick = [](const char* w, const char* const* lut, unsigned n, unsigned& out) {
+        for (unsigned i = 0; i < n; ++i) if (std::strcmp(w, lut[i]) == 0) { out = i; return true; }
+        return false;
+    };
+    JsonSpan obj, f;
+    char w[24];
+    if (!json_parse(text, kTextMax + 1, obj) || obj.kind() != '{') return false;
+    mode = 3;   // value.mode || "emergency"
+    if (json_member(obj, "mode", f) && !json_is_null(f)) {
+        if (!json_string(f, w, sizeof w)) return false;
+        if (*w && !pick(w, kModes, 7, mode)) return false;
+    }
+    const bool stop = !st.legacy && mode == 0;
+    level = stop ? 0 : 1;
+    if (json_member(obj, "level", f) && !json_is_null(f)) {
+        if (!json_string(f, w, sizeof w)) return false;
+        if (*w && !pick(w, kLevels, 4, level)) return false;
+    }
+    bool b = !stop;
+    if (json_member(obj, "strobe", f) && !json_is_null(f) && !json_bool(f, b)) return false;
+    strobe = b ? 1 : 0;
+    double d = stop ? 0 : 10;
+    if (json_member(obj, "duration", f) && !json_is_null(f) && (!json_number(f, d) || d < 0 || d > 0xFFFF))
+        return false;
+    dur = static_cast<std::uint16_t>(d);
+    d = 0;
+    if (json_member(obj, "strobe_duty_cycle", f) && !json_is_null(f) &&
+        (!json_number(f, d) || d < 0 || d * 10 > 0xFF))
+        return false;
+    duty = static_cast<unsigned>(d * 10 + 0.5);
+    slevel = 1;
+    if (json_member(obj, "strobe_level", f) && !json_is_null(f)) {
+        if (!json_string(f, w, sizeof w) || !pick(w, kLevels, 4, slevel)) return false;
+    }
+    return true;
+}
+
 bool tz_warning(std::string_view key, const Value& input,
                  const TzConverter& self,
                  const PreparedDefinition&, RuntimeContext&,
@@ -4067,8 +4144,21 @@ bool tz_warning(std::string_view key, const Value& input,
                  std::size_t& out_size) {
     out_size = 0;
     if (key != "warning") return false;
+    const WarningStyle& style = self.user_config ? *static_cast<const WarningStyle*>(self.user_config) : kWarningLegacy;
     unsigned mode = 3, level = 1, strobe = 1;   // emergency, medium, strobe on
+    unsigned duty = 0, slevel = 1;
     std::uint16_t dur = 10;
+    if (input.type == ValueType::StringRef && input.str && input.str[0] == '{') {
+        if (!warning_object(input.str, style, mode, level, strobe, dur, duty, slevel)) return false;
+        const unsigned info = style.reversed ? mode | (strobe << 4) | (level << 6) : (mode << 4) | (strobe << 2) | level;
+        if (!write_header(out_frame, 0x00, /*payload_len=*/5, out_size)) return false;
+        out_frame[3] = static_cast<std::uint8_t>(info);
+        out_frame[4] = static_cast<std::uint8_t>(dur & 0xFF);
+        out_frame[5] = static_cast<std::uint8_t>(dur >> 8);
+        out_frame[6] = static_cast<std::uint8_t>(duty);
+        out_frame[7] = static_cast<std::uint8_t>(slevel);
+        return true;
+    }
     if (input.type == ValueType::Bool) {
         if (!input.b) dur = 0;
     } else if (input.type == ValueType::Uint) {
@@ -4081,8 +4171,8 @@ bool tz_warning(std::string_view key, const Value& input,
         mode = level = strobe = 0;
         dur = 0;
     }
-    const unsigned info = self.user_config ? mode | (strobe << 4) | (level << 6)
-                                           : (mode << 4) | (strobe << 2) | level;
+    const unsigned info = style.reversed ? mode | (strobe << 4) | (level << 6)
+                                         : (mode << 4) | (strobe << 2) | level;
     if (!write_header(out_frame, 0x00, /*payload_len=*/5, out_size)) {
         return false;
     }
@@ -4100,18 +4190,24 @@ extern const TzConverter kTzWarning{
     .cluster_id   = 0x0502,
     .command_id   = 0x00,
     .fn           = tz_warning,
-    .user_config  = nullptr,
+    .user_config  = &kWarningLegacy,
 };
 
-constexpr bool kWarningReversed = true;
 extern const TzConverter kTzWarningReversed{
     .key          = "warning",
     .cluster      = "ssIasWd",
     .cluster_id   = 0x0502,
     .command_id   = 0x00,
     .fn           = tz_warning,
-    .user_config  = &kWarningReversed,
+    .user_config  = &kWarningLegacyReversed,
 };
+// m.iasWarning() / m.iasWarning({reversePayload: true}) (declared in ias_wd.hpp).
+extern const TzConverter kTzIasWarning{
+    .key = "warning", .cluster = "ssIasWd", .cluster_id = 0x0502, .command_id = 0x00,
+    .fn = tz_warning, .user_config = &kWarningModern};
+extern const TzConverter kTzIasWarningReversed{
+    .key = "warning", .cluster = "ssIasWd", .cluster_id = 0x0502, .command_id = 0x00,
+    .fn = tz_warning, .user_config = &kWarningModernReversed};
 
 // ── tz_cover_position (closuresWindowCovering 0x0102) ───────────────
 //

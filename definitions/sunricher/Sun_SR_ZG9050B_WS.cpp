@@ -9,6 +9,7 @@
 // with no rename layer. Wire the typed kFzIasWaterLeakAlarm (zoneStatus bit 0 ->
 // "water_leak", plus tamper + battery_low) and expose `water_leak`.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -29,6 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -36,6 +38,10 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
 };
 // --- end auto-generated block ---
+
+const TzConverter* const kTzW6_SR_ZG9050B_WS[] = {
+    &::zhc::generic::kTzIasWarning,
+};
 
 extern const PreparedDefinition kDef_SR_ZG9050B_WS{
     .zigbee_models=kModels_SR_ZG9050B_WS, .zigbee_models_count=sizeof(kModels_SR_ZG9050B_WS)/sizeof(kModels_SR_ZG9050B_WS[0]),
@@ -45,7 +51,7 @@ extern const PreparedDefinition kDef_SR_ZG9050B_WS{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SR_ZG9050B_WS, .from_zigbee_count=sizeof(kFz_SR_ZG9050B_WS)/sizeof(kFz_SR_ZG9050B_WS[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTzW6_SR_ZG9050B_WS, .to_zigbee_count=sizeof(kTzW6_SR_ZG9050B_WS)/sizeof(kTzW6_SR_ZG9050B_WS[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };

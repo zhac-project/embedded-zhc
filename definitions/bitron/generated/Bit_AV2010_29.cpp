@@ -16,6 +16,7 @@
 //   bit is reported via IAS Zone but the z2m converter is not wired.
 //   Removed the IAS converter to match z2m's exact decode bundle.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
@@ -34,6 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

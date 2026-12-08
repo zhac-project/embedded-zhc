@@ -4,15 +4,18 @@
 // Smart siren
 // z2m-source: heiman.ts #HS2WD-E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
 const FzConverter* const kFz_HS2WD_E[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasSmokeAlarm,
+    &::zhc::generic::kFzIasWdMaxDuration,
 };
 const TzConverter* const kTz_HS2WD_E[] = {
-    &::zhc::generic::kTzWarning,
+    &::zhc::generic::kTzIasWarning,
+    &::zhc::generic::kTzIasWdMaxDuration,
 };
 constexpr const char* kModels_HS2WD_E[] = { "WarningDevice", "WarningDevice-EF-3.0", "TS0216" };
 constexpr const char* kManus_HS2WD_E[] = { "_TYZB01_8scntis1", "_TYZB01_4obovpbi" };
@@ -26,6 +29,8 @@ constexpr Expose kAutoExposes[] = {
     {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
+    ::zhc::generic::kExposeMaxDuration,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -4,6 +4,7 @@
 // Siren
 // z2m-source: gs.ts #SRHMP-I1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::gs {
 namespace {
@@ -20,12 +21,17 @@ constexpr const char* kModels_SRHMP_I1[] = { "SRHMP-I1" };
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
 };
 // --- end auto-generated block ---
+
+const TzConverter* const kTzW6_SRHMP_I1[] = {
+    &::zhc::generic::kTzIasWarning,
+};
 
 extern const PreparedDefinition kDef_SRHMP_I1{
     .zigbee_models=kModels_SRHMP_I1, .zigbee_models_count=sizeof(kModels_SRHMP_I1)/sizeof(kModels_SRHMP_I1[0]),
@@ -35,7 +41,7 @@ extern const PreparedDefinition kDef_SRHMP_I1{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SRHMP_I1, .from_zigbee_count=sizeof(kFz_SRHMP_I1)/sizeof(kFz_SRHMP_I1[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTzW6_SRHMP_I1, .to_zigbee_count=sizeof(kTzW6_SRHMP_I1)/sizeof(kTzW6_SRHMP_I1[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };

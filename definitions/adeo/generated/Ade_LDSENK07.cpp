@@ -4,6 +4,7 @@
 // ENKI LEXMAN wireless smart outdoor siren
 // z2m-source: adeo.ts #LDSENK07.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -26,6 +27,7 @@ constexpr Expose kAutoExposes[] = {
     {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

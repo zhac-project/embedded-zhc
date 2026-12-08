@@ -17,6 +17,7 @@
 // siren() configures nothing, so there are no bindings. The old bundle's
 // battery, tamper, squawk, max_duration and `alarm` start command are gone.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::adurosmart {
 namespace {
@@ -30,7 +31,7 @@ const FzConverter* const kFz_D81868[] = {
 };
 
 const TzConverter* const kTz_D81868[] = {
-    &::zhc::generic::kTzWarning,
+    &::zhc::generic::kTzIasWarning,
 };
 
 constexpr Expose kExposes_D81868[] = {

@@ -23,6 +23,7 @@
 //
 // z2m-source: tuya.ts #TS0224.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -33,6 +34,7 @@ const FzConverter* const kFzGen_TS0224[] = {
 };
 const TzConverter* const kTzGen_TS0224[] = {
     &::zhc::generic::kTzIasWdMaxDuration,
+    &::zhc::generic::kTzIasWarning,
 };
 constexpr const char* kModelsGen_TS0224[] = { "TS0224" };
 }
@@ -43,6 +45,7 @@ constexpr Expose kAutoExposes[] = {
     {"max_duration", ExposeType::Numeric, Access::StateSet, "s",
      "Maximum time that the alarm will be active", nullptr, 0,
      ExposeCategory::Config, 0, 65534, 1},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

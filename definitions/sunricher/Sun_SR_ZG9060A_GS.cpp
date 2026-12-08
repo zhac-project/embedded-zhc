@@ -10,6 +10,7 @@
 // keyed on z2m's `gas`. Wire the typed kFzIasGasAlarm (zoneStatus bit 0 -> "gas",
 // plus tamper + battery_low) and expose `gas`.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -27,12 +28,17 @@ constexpr Expose kAutoExposes[] = {
     {"gas", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
 };
 // --- end auto-generated block ---
+
+const TzConverter* const kTzW6_SR_ZG9060A_GS[] = {
+    &::zhc::generic::kTzIasWarning,
+};
 
 extern const PreparedDefinition kDef_SR_ZG9060A_GS{
     .zigbee_models=kModels_SR_ZG9060A_GS, .zigbee_models_count=sizeof(kModels_SR_ZG9060A_GS)/sizeof(kModels_SR_ZG9060A_GS[0]),
@@ -42,7 +48,7 @@ extern const PreparedDefinition kDef_SR_ZG9060A_GS{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SR_ZG9060A_GS, .from_zigbee_count=sizeof(kFz_SR_ZG9060A_GS)/sizeof(kFz_SR_ZG9060A_GS[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTzW6_SR_ZG9060A_GS, .to_zigbee_count=sizeof(kTzW6_SR_ZG9060A_GS)/sizeof(kTzW6_SR_ZG9060A_GS[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };

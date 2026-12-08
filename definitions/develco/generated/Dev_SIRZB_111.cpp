@@ -4,15 +4,19 @@
 // Customizable siren
 // z2m-source: develco.ts #SIRZB-111.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::develco {
 namespace {
 const FzConverter* const kFz_SIRZB_111[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasZone,
+    &::zhc::generic::kFzIasWdMaxDuration,
 };
 const TzConverter* const kTz_SIRZB_111[] = {
-    &::zhc::generic::kTzWarningReversed,
+    &::zhc::generic::kTzIasWarningReversed,
+    &::zhc::generic::kTzIasWdMaxDuration,
+    &::zhc::generic::kTzIasWdSquawk,
 };
 constexpr const char* kModels_SIRZB_111[] = { "SIRZB-111" };
 
@@ -26,6 +30,9 @@ constexpr Expose kAutoExposes[] = {
     {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
+    ::zhc::generic::kExposeSquawk,
+    {"max_duration", ExposeType::Numeric, Access::StateSet, "s", "Max duration in seconds of the alarm", nullptr, 0, ExposeCategory::State, 0, 900},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -4,6 +4,7 @@
 // 3A / Nue Zigbee door sensor
 // z2m-source: feibit.ts #FB56-DOS06HM1.1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
@@ -21,12 +22,17 @@ constexpr Expose kAutoExposes[] = {
     {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
 };
 // --- end auto-generated block ---
+
+const TzConverter* const kTzW6_FB56_DOS06HM1_1[] = {
+    &::zhc::generic::kTzIasWarning,
+};
 
 extern const PreparedDefinition kDef_FB56_DOS06HM1_1{
     .zigbee_models=kModels_FB56_DOS06HM1_1, .zigbee_models_count=sizeof(kModels_FB56_DOS06HM1_1)/sizeof(kModels_FB56_DOS06HM1_1[0]),
@@ -36,7 +42,7 @@ extern const PreparedDefinition kDef_FB56_DOS06HM1_1{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_FB56_DOS06HM1_1, .from_zigbee_count=sizeof(kFz_FB56_DOS06HM1_1)/sizeof(kFz_FB56_DOS06HM1_1[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTzW6_FB56_DOS06HM1_1, .to_zigbee_count=sizeof(kTzW6_FB56_DOS06HM1_1)/sizeof(kTzW6_FB56_DOS06HM1_1[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };

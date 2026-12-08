@@ -17,6 +17,7 @@
 // the exposes were missing) + max_duration.
 // z2m-source: climax.ts #SRAC-23B-ZBSR.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::climax {
 namespace {
@@ -26,7 +27,7 @@ const FzConverter* const kFz_SRAC_23B_ZBSR[] = {
     &::zhc::generic::kFzIasWdMaxDuration,
 };
 const TzConverter* const kTz_SRAC_23B_ZBSR[] = {
-    &::zhc::generic::kTzWarning,
+    &::zhc::generic::kTzIasWarning,
     &::zhc::generic::kTzIasWdWarningSimple,
     &::zhc::generic::kTzIasWdMaxDuration,
     &::zhc::generic::kTzIasWdSquawk,

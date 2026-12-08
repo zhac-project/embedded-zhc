@@ -4,6 +4,7 @@
 // Indoor siren
 // z2m-source: heimgard_technologies.ts #HT-INS-2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::heimgard_technologies {
 namespace {
@@ -22,6 +23,7 @@ constexpr const char* kModels_HT_INS_2[] = { "HT-INS-2" };
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

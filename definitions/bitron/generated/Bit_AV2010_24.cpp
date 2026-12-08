@@ -11,6 +11,7 @@
 //   kFzIasSmokeAlarm — ssIasZone status → "smoke" + "tamper" + "battery_low".
 //   kTzWarning       — ssIasWd warning command.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
@@ -29,6 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

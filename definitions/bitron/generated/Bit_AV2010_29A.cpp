@@ -17,6 +17,7 @@
 //   NOTE: tz.squawk has no generic ZHC analogue yet; the squawk write path
 //         is unwired (see docs/BITRON_PARITY.md).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
@@ -25,6 +26,7 @@ const FzConverter* const kFz_AV2010_29A[] = {
 };
 const TzConverter* const kTz_AV2010_29A[] = {
     &::zhc::generic::kTzWarningReversed,
+    &::zhc::generic::kTzIasWdSquawk,
 };
 constexpr const char* kModels_AV2010_29A[] = { "AV2010/29A", "902010/29A" };
 
@@ -36,6 +38,8 @@ constexpr Expose kAutoExposes[] = {
     {"alarm_2", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
+    ::zhc::generic::kExposeSquawk,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

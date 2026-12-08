@@ -10,6 +10,19 @@ across the ZHAC platform.
 
 ### Changed
 
+- **Sirens: z2m's warning, squawk and max duration** (W6-T4 batch B). `warning` takes z2m's object
+  (`{"mode":"burglar","level":"high","strobe":true,"strobe_level":"low","strobe_duty_cycle":5,"duration":30}`) with
+  each field filled as the device's z2m converter does: tz.warning (a stop keeps level medium, strobe on, 10 s —
+  Bitron AV2010/24, /24A, /29, /29A, Adeo LDSENK07, SmartThings SZ-SRN12N, Woox R7051, Cleverio SA100, Climax
+  SD-8SCZBS, Heimgard HT-INS-2, iHorn LH-09521, Heiman smoke/gas sensors) or m.iasWarning (a stop is silent: level low,
+  strobe off, 0 s — the rest; reversed byte order on Develco SMSZB-120 / HESZB-120 / SIRZB-110 / SIRZB-111 and Bitron
+  AV2010/24A / 29A). Strobe duty cycle and strobe level are sent as given (were always 0 / medium). `squawk` takes
+  z2m's object `{state, level, strobe}`. Newly writable: warning on Adeo LDSENK06, Feibit FB56-DOS06HM1.1, Frient
+  SIRZB-112, GS SRHMP-I1, Imou ZR1-EN, Sunricher SR-ZG9050B-WS / 9060A-GS / 9060B-CS / 9070A-SS, Tuya TS0224;
+  `max_duration` on Heiman HS2WD-E / HS2WD-EF and Develco SIRZB-110 / 111 (0–900 s), squawk on SIRZB-110 / 111 and
+  Bitron AV2010/29A; the `warning` expose on every siren z2m lists it for. The true / seconds / false and
+  "mode,level,strobe,duration" shorthands are unchanged.
+
 - **Door locks: z2m's lock settings, PIN codes and events** (W6-T4 batch A). The 29 Yale locks (lockExtend / m.lock)
   now share one bundle (`definitions/_generic/lock.hpp`): `state` LOCK / UNLOCK next to `lock_state`, `action` /
   `action_source_name` / `action_user` from the lock's operation and programming events, `pin_code` (user, user_type,

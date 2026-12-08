@@ -793,7 +793,8 @@ void test_vendor_fixes() {
             approx(r_float(d, "action_user"), 3.f), "LIA operation event 0x20 -> unlock by fingerprint, user 3"); }
     { std::vector<std::uint8_t> f{0x09, 0x12, 0x21, 0x00, 0x02, 0x07, 0x00};
       auto d = dispatch(devices::yale::kDef_LIA, 0x0101, 1, std::span<const std::uint8_t>(f.data(), f.size()));
-      check(r_find(d, "action") == nullptr, "0x21 is not an operation event"); }
+      // W6-T4: LIA has z2m lockExtend's fz.lock_programming_event too — 0x21 code 2 is a programming event.
+      check(r_str(d, "action", "pin_code_added"), "0x21 is the programming event (pin_code_added), not an operation event"); }
     // ZNMHLDJ01LM: Lumi curtain attributes on 0xFCC0 (manufacturer 0x115F).
     { Report r(0x115F); r.u8(0x0401, 0x10, 0).u8(0x0421, 0x20, 2).u8(0x0426, 0x20, 2);
       auto d = dispatch(devices::lumi::kDefZNMHLDJ01LM, 0xFCC0, 1, r.span());

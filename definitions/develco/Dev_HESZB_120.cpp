@@ -21,6 +21,7 @@
 // z2m-source: develco.ts #HESZB-120 — fz.ias_smoke_alarm_1_develco +
 //             develcoModernExtend.temperature().
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 #include "definitions/develco/_shared.hpp"
 
 namespace zhc::devices::develco {
@@ -33,7 +34,7 @@ const FzConverter* const kFz_HESZB_120[] = {
     &::zhc::generic::kFzIasWdMaxDuration,
 };
 const TzConverter* const kTz_HESZB_120[] = {
-    &::zhc::generic::kTzWarningReversed,
+    &::zhc::generic::kTzIasWarningReversed,
     &::zhc::generic::kTzIasWdMaxDuration,
 };
 constexpr const char* kReliability[] = { "no_fault_detected", "unreliable_other", "process_error" };
@@ -62,6 +63,7 @@ constexpr Expose kAutoExposes[] = {
     {"fault", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device are in fault state", nullptr, 0},
     {"max_duration", ExposeType::Numeric, Access::StateSet, "s", "Max duration in seconds of the alarm", nullptr, 0,
      ExposeCategory::State, 0, 600, 1},
+    ::zhc::generic::kExposeWarning,
 };
 
 // Four bindings at most on this device: genBinaryInput (35), genPowerCfg

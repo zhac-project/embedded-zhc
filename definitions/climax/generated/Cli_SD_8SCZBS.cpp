@@ -4,6 +4,7 @@
 // Smoke detector — fz.ias_smoke_alarm_1 → kFzIasSmokeAlarm (semantic key).
 // z2m-source: climax.ts #SD-8SCZBS.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::climax {
 namespace {
@@ -26,6 +27,7 @@ constexpr Expose kAutoExposes[] = {
     {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

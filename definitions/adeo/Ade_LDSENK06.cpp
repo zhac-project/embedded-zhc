@@ -13,6 +13,7 @@
 // generic write converter — deferred (does not affect decode parity).
 // z2m-source: adeo.ts #LDSENK06.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_wd.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -30,12 +31,17 @@ constexpr Expose kAutoExposes[] = {
     {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    ::zhc::generic::kExposeWarning,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
 };
 // --- end auto-generated block ---
+
+const TzConverter* const kTzW6_LDSENK06[] = {
+    &::zhc::generic::kTzIasWarning,
+};
 
 extern const PreparedDefinition kDef_LDSENK06{
     .zigbee_models=kModels_LDSENK06, .zigbee_models_count=sizeof(kModels_LDSENK06)/sizeof(kModels_LDSENK06[0]),
@@ -45,7 +51,7 @@ extern const PreparedDefinition kDef_LDSENK06{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_LDSENK06, .from_zigbee_count=sizeof(kFz_LDSENK06)/sizeof(kFz_LDSENK06[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTzW6_LDSENK06, .to_zigbee_count=sizeof(kTzW6_LDSENK06)/sizeof(kTzW6_LDSENK06[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };
