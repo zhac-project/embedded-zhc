@@ -2277,11 +2277,11 @@ void w5_t2_fix1() {
     // inching_control_set flattened: protocolData 0x01 (code 0x1286) [01 17 07 80 mode ch time_lo time_hi 00 00 xor].
     g_kept = {};
     check(frame_is(encode_kept(basic, "inching_time", real(10)), 0xFC11,
-                   {0x15, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, 0x81, 0x00, 0x14, 0x00, 0x00, 0x00, 0x04}),
+                   {0x05, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, 0x81, 0x00, 0x14, 0x00, 0x00, 0x00, 0x04}),
           "BASIC-ZB1GSP inching time (enabled, mode ON by default)");
     g_kept = {{"inching_control", "0"}, {"inching_time", "10"}};
     check(frame_is(encode_kept(basic, "inching_mode", flag(false)), 0xFC11,
-                   {0x15, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x85}),
+                   {0x05, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x85}),
           "BASIC-ZB1GSP inching mode with kept control / time");
     g_kept = {};
     check(!encode_kept(basic, "inching_time", real(3600)).ok &&
@@ -2341,6 +2341,35 @@ void w5_t2_fix1() {
           r_bool(dispatch_kept(zbl, 0xFC11, 1, Report().raw(0x6030, 0x48, {0x20, 0x03, 0x00, 0x00, 0x01, 0x01}).v),
                  "open_window_detected", true), "TRV-ZBL temporary mode / schedule / open window");
 }
+
+// W5-T2 fix round 2.
+void w5_t2_fix2() {
+    std::printf("W5-T2 fix round 2\n");
+    // TRV-ZBL asks for its weekly schedule at configure, as TRV-ZBT (trvzbtReadScheduleOnConfigure).
+    const PreparedDefinition& zbl = def_for("TRV-ZBL", "SONOFF");
+    bool callback_before_read = false;
+    for (std::size_t i = 0; i + 1 < zbl.config_steps_count; ++i) {
+        const ConfigStep& c = zbl.config_steps[i];
+        const ConfigStep& r = zbl.config_steps[i + 1];
+        if (c.op != ConfigStepOp::Callback || r.op != ConfigStepOp::Read || !zbl.config_callbacks ||
+            c.cmd_id >= zbl.config_callbacks_count) continue;
+        for (std::size_t k = 0; k + 1 < r.payload_len; k += 2)
+            if (r.payload[k] == 0x1D && r.payload[k + 1] == 0x60)
+                callback_before_read = zbl.config_callbacks[c.cmd_id](0, 1, fix_ctx());
+    }
+    g_kept = {};
+    g_sent.clear();
+    const std::vector<std::uint8_t> active{0x18, 0x01, 0x01, 0x1D, 0x60, 0x00, 0x20, 0x01};   // group 2
+    dispatch_kept(zbl, 0xFC11, 1, active);
+    dispatch_kept(zbl, 0xFC11, 1, active);
+    check(callback_before_read && g_sent.size() == 1 && g_sent[0].cmd == 0x13 &&
+          g_sent[0].body == std::vector<std::uint8_t>{0x01, 0x00, 0x01}, "TRV-ZBL configure asks for the schedule once");
+    // An empty array (count 0) of any element type, 0x00 included, is a whole attribute: the next one decodes.
+    check(r_bool(dispatch_kept(zbl, 0xFC11, 1, Report().raw(0x6030, 0x48, {0x00, 0x00, 0x00}).u8(0x0000, 0x10, 1).v),
+                 "child_lock", true) &&
+          r_bool(dispatch_kept(zbl, 0xFC11, 1, Report().raw(0x6030, 0x48, {0x42, 0x00, 0x00}).u8(0x0000, 0x10, 0).v),
+                 "child_lock", false), "empty arrays do not drop the frame");
+}
 }  // namespace
 
 int main() {
@@ -2363,6 +2392,7 @@ int main() {
     w5_t2_batch_c();
     w5_t2_batch_d();
     w5_t2_fix1();
+    w5_t2_fix2();
     if (g_failures) { std::printf("%d failure(s)\n", g_failures); return 1; }
     std::printf("all wave-5 checks passed\n");
     return 0;

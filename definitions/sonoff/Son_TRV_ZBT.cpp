@@ -687,8 +687,10 @@ constexpr Expose kExp[] = {
     SCHED("weekly_schedule_wednesday"), SCHED("weekly_schedule_thursday"), SCHED("weekly_schedule_friday"),
     SCHED("weekly_schedule_saturday"),
     {"remote_temperature_linkage", ExposeType::Binary, Access::StateSet, nullptr,
-     "Follow a remote setpoint (remote_setpoint_temperature)", nullptr, 0},
-    {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG, "Setpoint of the remote linkage",
+     "Follow a remote setpoint (remote_setpoint_temperature). Linkage can only be switched on in the SONOFF app; "
+     "here it can be switched off", nullptr, 0},
+    {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG,
+     "Setpoint of the remote linkage (sent only while linkage is on: switch it on in the SONOFF app)",
      nullptr, 0, ExposeCategory::State, 5, 30, 0},
     {"open_window_detected", ExposeType::Binary, Access::State, nullptr, "An open window was detected", nullptr, 0},
     {"heat_percentage_hour", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic,
@@ -757,8 +759,10 @@ constexpr Expose kExpZbl[] = {
     SCHED("weekly_schedule_wednesday"), SCHED("weekly_schedule_thursday"), SCHED("weekly_schedule_friday"),
     SCHED("weekly_schedule_saturday"),
     {"remote_temperature_linkage", ExposeType::Binary, Access::StateSet, nullptr,
-     "Follow a remote setpoint (remote_setpoint_temperature)", nullptr, 0},
-    {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG, "Setpoint of the remote linkage",
+     "Follow a remote setpoint (remote_setpoint_temperature). Linkage can only be switched on in the SONOFF app; "
+     "here it can be switched off", nullptr, 0},
+    {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG,
+     "Setpoint of the remote linkage (sent only while linkage is on: switch it on in the SONOFF app)",
      nullptr, 0, ExposeCategory::State, 5, 30, 0},
     {"open_window_detected", ExposeType::Binary, Access::State, nullptr, "An open window was detected", nullptr, 0},
 };
@@ -825,6 +829,7 @@ constexpr std::uint8_t kReadZblC[] = { A(0x6014), A(0x6016), A(0x601C), A(0x601D
 constexpr ConfigStep kStepsZbl[] = {
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZblA, sizeof(kReadZblA), 0, 0},
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZblB, sizeof(kReadZblB), 0, 0},
+    {ConfigStepOp::Callback, 1, 0, 0, 0, nullptr, 0, 0, 0},   // cb_schedule_ask (trvzbtReadScheduleOnConfigure)
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZblC, sizeof(kReadZblC), 0, 0} };
 constexpr const char* kModelsZbl[] = { "TRV-ZBL" };
 constexpr const char* kModels[] = { "TRV-ZBT" };
@@ -859,6 +864,7 @@ extern const PreparedDefinition kDef_TRV_ZBL{
     .bindings=kBindZbl, .bindings_count=sizeof(kBindZbl)/sizeof(kBindZbl[0]),
     .reports=kRepZbl, .reports_count=sizeof(kRepZbl)/sizeof(kRepZbl[0]),
     .config_steps=kStepsZbl, .config_steps_count=sizeof(kStepsZbl)/sizeof(kStepsZbl[0]),
+    .config_callbacks=kCallbacks, .config_callbacks_count=sizeof(kCallbacks)/sizeof(kCallbacks[0]),
 };
 
 }  // namespace zhc::devices::sonoff

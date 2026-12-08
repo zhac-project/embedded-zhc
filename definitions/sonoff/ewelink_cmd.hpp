@@ -32,8 +32,11 @@ inline bool ewelink_cmd_frame(std::span<std::uint8_t> out, std::size_t& n, std::
     return true;
 }
 
-// protocolData (command 0x01, Coolkit code, default response off) carrying one record: `data` follows the
+// protocolData (command 0x01, Coolkit code) carrying one record: `data` follows the
 // sequence byte; the record length counts the sequence byte and the data (z2m: Length 0x07 for inching).
+// z2m passes no disableDefaultResponse and protocolData has no response of its own, so herdsman asks for a
+// default response (endpoint.ts command(): disableDefaultResponse defaults to false when the command has no
+// response): frame control 0x05.
 inline bool ewelink_protocol_frame(std::span<std::uint8_t> out, std::size_t& n, std::uint8_t sub,
                                    const std::uint8_t* data, std::size_t len) {
     std::uint8_t rec[32];
@@ -46,7 +49,7 @@ inline bool ewelink_protocol_frame(std::span<std::uint8_t> out, std::size_t& n, 
     std::uint8_t x = 0;
     for (std::size_t i = 0; i < len + 4; ++i) x ^= rec[i];
     rec[len + 4] = x;
-    return ewelink_cmd_frame(out, n, 0x01, rec, len + 5, false, kCoolkitManufacturerCode);
+    return ewelink_cmd_frame(out, n, 0x01, rec, len + 5, true, kCoolkitManufacturerCode);
 }
 
 }  // namespace zhc::sonoff

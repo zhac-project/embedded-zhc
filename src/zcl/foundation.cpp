@@ -202,15 +202,16 @@ int decode_value(std::span<const std::uint8_t> data,
     // value per field): BytesRef over the whole encoding, header included, for the converter to walk (SONOFF
     // TRV-ZBT 0x601E / 0x6030, Aqara FP400 zone list and absence-timeout bounds). The length comes from
     // walking the elements; a nested collection counts as one element. Refused: more than
-    // kMaxCollectionDepth levels, array elements that take no bytes (type 0x00), and a count the bytes left
+    // kMaxCollectionDepth levels, a non-empty array of elements that take no bytes (type 0x00), and a count the bytes left
     // cannot hold (every element or field takes at least one byte), so a hostile frame neither recurses deep
     // nor loops long.
     if (type == 0x48 || type == 0x50 || type == 0x51 || type == 0x4C) {
         const bool st = type == 0x4C;
         const std::size_t head = st ? 2 : 3;
         if (depth >= kMaxCollectionDepth || data.size() < head) return -1;
-        if (!st && zcl_type_fixed_size(data[0]) == 0) return -1;
         const std::uint16_t n = static_cast<std::uint16_t>(data[head - 2] | (data[head - 1] << 8));
+        // No-data elements (type 0x00) take no bytes; only an empty collection of them is accepted.
+        if (!st && data[0] == 0x00 && n != 0 && n != 0xFFFF) return -1;
         if (n != 0xFFFF && n > data.size() - head) return -1;
         std::size_t pos = head;
         for (std::uint16_t i = 0; i < n && n != 0xFFFF; ++i) {
