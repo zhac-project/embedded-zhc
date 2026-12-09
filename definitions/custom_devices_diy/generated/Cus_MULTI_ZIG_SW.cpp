@@ -1,54 +1,37 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: CustomDevicesDiy MULTI-ZIG-SW — auto-generated.
-// Multi switch from Smarthjemmet.dk
-// z2m-source: custom_devices_diy.ts #MULTI-ZIG-SW.
-#include "definitions/_generic/_shared.hpp"
+// Tier 2: CustomDevicesDiy MULTI-ZIG-SW — Multi switch from Smarthjemmet.dk.
+// W6-T7b2: z2m's whole surface from custom_devices_diy/_multi_zig_sw.hpp (shared with the twin definition): button
+// actions from genMultistateInput, the voltage battery formula, switch_type_<n>_button_<n> read + write on
+// genOnOffSwitchCfg. The generic kFzBattery (z2m does not use fz.battery here) is replaced by z2m's formula.
+// Configure: z2m reads genBasic only; the per-endpoint binds of the old port are kept (harmless, the reports are
+// what the decoders need).
+// z2m-source: custom_devices_diy.ts #MULTI-ZIG-SW
+#include "definitions/custom_devices_diy/_multi_zig_sw.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
-// z2m: fromZigbee=[fzLocal.multi_zig_sw_switch_buttons (genMultistateInput action),
-// fzLocal.multi_zig_sw_battery (custom voltage->% formula),
-// fzLocal.multi_zig_sw_switch_config (genOnOffSwitchCfg switchType per channel)],
-// toZigbee=[tzLocal.multi_zig_sw_switch_type]; multiEndpoint button_1..button_4 on EP 2..5.
-// exposes: switch_type_1..4 enum, action ["single","double","triple","hold","release"],
-// battery, battery_voltage.
-// TODO(parity): per-EP genMultistateInput action + per-EP switch_type_X enum read/write
-// require custom fz/tz converters not in shared helpers. Generic kFzOnOff/kTzOnOff give
-// nothing useful here (device exposes no on/off cluster).
-const FzConverter* const kFz_MULTI_ZIG_SW[] = {
-    &::zhc::generic::kFzBattery,
-};
-constexpr const char* kModels_MULTI_ZIG_SW[] = { "MULTI-ZIG-SW" };
-
-}  // namespace
-
-
-constexpr const char* kAutoOpts_MULTI_ZIG_SW_action[] = {"single", "double", "triple", "hold", "release"};
-// --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0): action ---
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts_MULTI_ZIG_SW_action, 5},
-};
-
-constexpr BindingSpec kAutoBindings[] = {
+namespace mz = multi_zig_sw;
+constexpr const char* kModels[] = { "MULTI-ZIG-SW" };
+constexpr BindingSpec kBind[] = {
     {1, 0x0001},
     {2, 0x0007}, {3, 0x0007}, {4, 0x0007}, {5, 0x0007},  // genOnOffSwitchCfg
     {2, 0x0012}, {3, 0x0012}, {4, 0x0012}, {5, 0x0012},  // genMultistateInput
 };
+}  // namespace
 
 extern const PreparedDefinition kDef_MULTI_ZIG_SW{
-    .zigbee_models=kModels_MULTI_ZIG_SW, .zigbee_models_count=sizeof(kModels_MULTI_ZIG_SW)/sizeof(kModels_MULTI_ZIG_SW[0]),
+    .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="MULTI-ZIG-SW", .vendor="CustomDevicesDiy",
-    .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr, .exposes=mz::kExp, .exposes_count=sizeof(mz::kExp)/sizeof(mz::kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=kFz_MULTI_ZIG_SW, .from_zigbee_count=sizeof(kFz_MULTI_ZIG_SW)/sizeof(kFz_MULTI_ZIG_SW[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .from_zigbee=mz::kFz, .from_zigbee_count=sizeof(mz::kFz)/sizeof(mz::kFz[0]),
+    .to_zigbee=mz::kTz, .to_zigbee_count=sizeof(mz::kTz)/sizeof(mz::kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .endpoint_map=mz::kEp, .endpoint_map_count=sizeof(mz::kEp)/sizeof(mz::kEp[0]),
 };
 
 }  // namespace zhc::devices::custom_devices_diy

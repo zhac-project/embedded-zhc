@@ -9,6 +9,11 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **CustomDevicesDiy (smarthjemmet.dk) MULTI-ZIG-SW / QUAD-ZIG-SW buttons work** (W6-T7b2): `action`
+  (`button_<n>_single` / `_double` / `_triple` / `_hold` / `_release`, as z2m publishes it), the battery from its
+  voltage with z2m's formula, and `switch_type_<n>_button_<n>` (switch / multi-click) read and set. **FanBee**: `speed`
+  (1-254) shows and sets the fan level as z2m; its old `fan_mode` setting is gone (z2m's FanBee has none; rules need
+  `speed`). **m5NanoC6** light: colour (xy / hue-saturation) and effects.
 - **Pushok valves, vent and router show and set their vendor settings** (W6-T7b2): POK001 `offline_action`,
   `end_lag` and `battery_low`; POK012 `battery_state`, `ac_status`, `battery_defect`; POK017 `thermostat_preset`
   (was listed as `heat_sensitivity`) and `status`; POK020 rod zero / length / position (position settable, in %),

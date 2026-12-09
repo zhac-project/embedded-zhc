@@ -4543,6 +4543,55 @@ void w6_t7b2_pushok() {
           "w6_t7b2 pushok: POK020 sensor_source external -> remoteSensing 1");
 }
 
+// CustomDevicesDiy MULTI- / QUAD-ZIG-SW (button actions, battery formula, switch_type per button), FanBee speed,
+// m5NanoC6 colour.
+void w6_t7b2_custom_diy() {
+    for (const char* m : {"MULTI-ZIG-SW", "QUAD-ZIG-SW"}) {
+        const PreparedDefinition* d = named(m);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t7b2 custom_diy: %s", m);
+        if (!d) { check(false, what); continue; }
+        RuntimeContext& c1 = test_ctx();
+        RuntimeContext& c2 = test_ctx();
+        RuntimeContext& c3 = test_ctx();
+        RuntimeContext& c4 = test_ctx();
+        const auto act = dispatch_zcl(*d, 0x0012, 3, report(0x0055, 0x21, {0x02, 0x00}), c1);
+        const auto rel = dispatch_zcl(*d, 0x0012, 5, report(0x0055, 0x21, {0x00, 0x00}), c2);
+        const auto st = dispatch_zcl(*d, 0x0007, 4, report(0x0000, 0x30, {0x02}), c3);
+        const auto bat = dispatch_zcl(*d, 0x0001, 1, report(0x0020, 0x20, {26}), c4);
+        RuntimeContext& c5 = test_ctx();
+        const Encoded w = encode(*d, "switch_type_1", str("multi-click"), c5);
+        RuntimeContext& c6 = test_ctx();
+        check(exposes_all(d, {{"switch_type_1_button_1", Access::StateSet}, {"switch_type_4_button_4", Access::StateSet},
+                              {"action", Access::State}, {"battery", Access::State}, {"voltage", Access::State}}, m) &&
+                  r_str(act, "action", "button_2_double") && r_str(rel, "action", "button_4_release") &&
+                  r_str(st, "switch_type_3_button_3", "multi-click") && r_num(bat, "voltage", 2600) && r_num(bat, "battery", 50) &&
+                  bytes_are(w, {0x10, 0x00, 0x02, 0x00, 0x00, 0x30, 0x02}, "switch_type_1") && w.r.cluster_id == 0x0007 &&
+                  !encode(*d, "switch_type_2", str("toggle"), c6).r.ok,
+              what);
+    }
+    const PreparedDefinition* fan = named("FanBee");
+    const PreparedDefinition* m5 = named("m5NanoC6");
+    if (!fan || !m5) { check(false, "w6_t7b2 custom_diy: FanBee / m5NanoC6 registered"); return; }
+    RuntimeContext& c1 = test_ctx();
+    RuntimeContext& c2 = test_ctx();
+    RuntimeContext& c3 = test_ctx();
+    const Encoded sp = encode(*fan, "speed", num(128), c2);
+    check(exposes_all(fan, {{"speed", Access::StateSet}}, "FanBee") && !find_expose(*fan, "fan_mode") &&
+              r_num(dispatch_zcl(*fan, 0x0008, 1, report(0x0000, 0x20, {0x80}), c1), "speed", 128) &&
+              bytes_are(sp, {0x01, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00}, "speed") && sp.r.cluster_id == 0x0008 &&
+              !encode(*fan, "speed", num(256), c3).r.ok,
+          "w6_t7b2 custom_diy: FanBee speed = genLevelCtrl currentLevel / moveToLevel");
+    RuntimeContext& c4 = test_ctx();
+    const auto col = dispatch_zcl(*m5, 0x0300, 1, {0x18, 0x01, 0x0A, 0x00, 0x00, 0x20, 0x7F, 0x01, 0x00, 0x20, 0xFE}, c4);
+    RuntimeContext& c5 = test_ctx();
+    check(exposes_all(m5, {{"hue", Access::StateSet}, {"saturation", Access::StateSet}, {"color_x", Access::StateSet},
+                           {"effect", Access::Set}}, "m5NanoC6") &&
+              col.merged.find("hue") != nullptr && col.merged.find("saturation") != nullptr &&
+              encode(*m5, "effect", str("colorloop"), c5).r.ok,
+          "w6_t7b2 custom_diy: m5NanoC6 colour decode + effect");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4622,6 +4671,7 @@ int main() {
     w6_t7b2_slacky_ias();
     w6_t7b2_shelly();
     w6_t7b2_pushok();
+    w6_t7b2_custom_diy();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
