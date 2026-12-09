@@ -1358,8 +1358,8 @@ void w6_t4_locks() {
     // Writers.
     bytes_are(encode(*y, "auto_relock_time", num(30), ctx), {0x10, 0x00, 0x02, 0x23, 0x00, 0x23, 0x1E, 0, 0, 0},
               "w6_t4: auto_relock_time 30 → closuresDoorLock 0x0023 u32");
-    bytes_are(encode(*y, "sound_volume", str("low_volume"), ctx), {0x10, 0x00, 0x02, 0x24, 0x00, 0x30, 0x01},
-              "w6_t4: sound_volume low_volume → 0x0024 enum8 1");
+    bytes_are(encode(*y, "sound_volume", str("low_volume"), ctx), {0x10, 0x00, 0x02, 0x24, 0x00, 0x20, 0x01},
+              "w6_t4: sound_volume low_volume → 0x0024 uint8 1 (z2m constants.lockSoundVolume, W6-H3)");
     bytes_are(encode(*y, "pin_code",
                      str("{\"user\":3,\"user_type\":\"master\",\"user_enabled\":false,\"pin_code\":1234}"), ctx),
               {0x01, 0x00, 0x05, 0x03, 0x00, 0x03, 0x03, 0x04, '1', '2', '3', '4'},
@@ -1592,7 +1592,9 @@ void w6_t4_thermostats() {
             check(access_is(*d, prop.c_str(), want), what);
             if (a & 2) {
                 std::snprintf(what, sizeof what, "w6_t4: %s writes %s", t.model, prop.c_str());
-                check(encode(*d, prop.c_str(), therm_sample(prop.c_str()), ctx).r.ok, what);
+                // plugwise 170-01's keypad_lockout words are no_lockout / level_1 / level_2 (z2m, W6-H3)
+                const bool plugwise = !std::strcmp(t.model, "170-01") && prop == "keypad_lockout";
+                check(encode(*d, prop.c_str(), plugwise ? str("no_lockout") : therm_sample(prop.c_str()), ctx).r.ok, what);
             }
         }
         if (list.find("occupied_heating_setpoint") != std::string::npos) {
@@ -1978,7 +1980,10 @@ void w6_t4_fix1() {
             check(r_str(r, "system_mode", "heat"), what);
             if (m.a == 3) {
                 std::snprintf(what, sizeof what, "w6_t4 fix: %s writes system_mode heat", m.model);
-                bytes_are(encode(*d, "system_mode", str("heat"), ctx), {0x10, 0x00, 0x02, 0x1C, 0x00, 0x30, 0x04}, what);
+                if (std::strcmp(m.model, "mTouch_One") == 0)   // z2m ctm: "heat" = ctmOperationMode (1058) UINT8 3 (W6-H3)
+                    bytes_are(encode(*d, "system_mode", str("heat"), ctx), {0x10, 0x00, 0x02, 0x22, 0x04, 0x20, 0x03}, what);
+                else
+                    bytes_are(encode(*d, "system_mode", str("heat"), ctx), {0x10, 0x00, 0x02, 0x1C, 0x00, 0x30, 0x04}, what);
             }
         }
     }
@@ -5598,6 +5603,7 @@ void w6_t7b3_third_reality() {
 #include "test_parity_sls_w6_t7c3.inc"
 #include "test_parity_sls_w6_h.inc"
 #include "test_parity_sls_w6_h2.inc"
+#include "test_parity_sls_w6_h3.inc"
 
 int main() {
     w6_t6a_fix1_audit();
@@ -5729,6 +5735,7 @@ int main() {
     w6_h2_minors();
     w6_h2_r06_setpoint();
     w6_h2_fix1();
+    w6_h3_rows();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

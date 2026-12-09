@@ -81,13 +81,16 @@ bool is(const char* got, const char* want) {
 }
 
 // Returns the written enum8 byte, or -1 if the key/label is refused.
-int encode(const PreparedDefinition& def, const char* key, const char* label) {
+// TS0001 (z2m v26.139.0 tuyaOnOff with powerOnBehavior2): tuyaTz.power_on_behavior_2 is registered first for
+// every manufacturer of the definition and the first converter wins, so power_on_behavior goes out on
+// manuSpecificTuya3 (0xE001) attribute 0xD010 (W6-H3).
+int encode(const PreparedDefinition& def, const char* key, const char* label, std::uint16_t cluster = 0x0006) {
     RuntimeContext ctx{};
     std::uint8_t frame[32]{};
     Value v{}; v.type = ValueType::StringRef; v.str = label;
     const auto r = dispatch_to_zigbee(def, key, v, ctx, frame);
     if (!r.ok) return -1;
-    assert(r.cluster_id == 0x0006);
+    assert(r.cluster_id == cluster);
     // fc tsn cmd attr_lo attr_hi type value
     assert(r.frame_size == 7 && frame[2] == 0x02 && frame[5] == 0x30);
     return frame[6];
@@ -109,14 +112,15 @@ int main() {
         &devices::moes::kDef_ZP_LZ_FR2U,
     };
     for (const auto* def : pob_defs) {
+        const bool ts0001 = def == &devices::tuya::kDefTS0001 || def == &devices::tuya::kDef_TS0001_bzzgvet0;
         assert(is(decode_attr(*def, 0x8002, 0, "power_on_behavior"), "off"));
         assert(is(decode_attr(*def, 0x8002, 1, "power_on_behavior"), "on"));
         assert(is(decode_attr(*def, 0x8002, 2, "power_on_behavior"), "previous"));
         assert(decode_attr(*def, 0x8002, 3, "power_on_behavior") == nullptr);
-        assert(encode(*def, "power_on_behavior", "off") == 0);
-        assert(encode(*def, "power_on_behavior", "on") == 1);
-        assert(encode(*def, "power_on_behavior", "previous") == 2);
-        assert(encode(*def, "power_on_behavior", "toggle") == -1);
+        assert(encode(*def, "power_on_behavior", "off", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == 0);
+        assert(encode(*def, "power_on_behavior", "on", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == 1);
+        assert(encode(*def, "power_on_behavior", "previous", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == 2);
+        assert(encode(*def, "power_on_behavior", "toggle", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == -1);
     }
 
     const PreparedDefinition* ind_defs[] = {

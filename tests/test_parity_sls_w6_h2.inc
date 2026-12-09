@@ -40,8 +40,14 @@ int w6_h2_rows(const H2Write* rows, std::size_t n, const char* tag, int show) {
     for (std::size_t k = 0; k < n; ++k) {
         const H2Write& w = rows[k];
         const PreparedDefinition* d = nth_named(w.model, w.nth);
-        const TzConverter* t = d && w.conv < d->to_zigbee_count ? d->to_zigbee[w.conv] : nullptr;
-        if (!t || !t->key || std::strcmp(t->key, w.key) != 0) {
+        // The probed converter: to_zigbee[conv], or the next one where W6-H3 split a converter in two before it.
+        auto is_key = [&](int q) {
+            return d && q >= 0 && q < d->to_zigbee_count && d->to_zigbee[q] && d->to_zigbee[q]->key &&
+                   std::strcmp(d->to_zigbee[q]->key, w.key) == 0;
+        };
+        const int c0 = is_key(w.conv) ? w.conv : is_key(w.conv + 1) ? w.conv + 1 : -1;
+        const TzConverter* t = c0 >= 0 ? d->to_zigbee[c0] : nullptr;
+        if (!t) {
             if (miss++ < show) std::printf("  %s: %s #%d to_zigbee[%d] is not %s\n", tag, w.model, w.nth, w.conv, w.key);
             continue;
         }
@@ -56,7 +62,12 @@ int w6_h2_rows(const H2Write* rows, std::size_t n, const char* tag, int show) {
         std::uint8_t out[64] = {};
         std::size_t len = 0;
         RuntimeContext& ctx = test_ctx();
-        const bool ok = t->fn && t->fn(t->key, v, *t, *d, ctx, std::span<std::uint8_t>(out, sizeof out), len);
+        bool ok = false;
+        for (int q = c0; !ok && is_key(q); ++q) {   // dispatch falls through to the next converter of the key
+            const TzConverter* tq = d->to_zigbee[q];
+            len = 0;
+            ok = tq->fn && tq->fn(tq->key, v, *tq, *d, ctx, std::span<std::uint8_t>(out, sizeof out), len) && len;
+        }
         std::string got;
         if (ok && len) {
             char h[3];

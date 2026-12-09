@@ -920,9 +920,9 @@
     {"TS0002", 0, 5, "indicator_mode", 's', "off", "01803000"},
     {"TS0002", 0, 5, "indicator_mode", 's', "off/on", "01803001"},
     // TS0001 backlight_mode (devices::tuya::(anonymous namespace)::kSpecBacklight)
-    {"TS0001", 1, 3, "backlight_mode", 'b', "true", "01803001"},   // house rule: on / off
-    {"TS0001", 1, 3, "backlight_mode", 'u', "0", "01803000"},   // house rule: on / off
-    {"TS0001", 1, 3, "backlight_mode", 'u', "1", "01803001"},   // house rule: on / off
+    {"TS0001", 1, 3, "backlight_mode", 'b', "true", "00503001"},   // house rule: on / off
+    {"TS0001", 1, 3, "backlight_mode", 'u', "0", "00503000"},   // house rule: on / off
+    {"TS0001", 1, 3, "backlight_mode", 'u', "1", "00503001"},   // house rule: on / off
     {"TS0001", 1, 3, "backlight_mode", 'u', "2", ""},
     {"TS0001", 1, 3, "backlight_mode", 'u', "5", ""},
     {"TS0001", 1, 3, "backlight_mode", 'u', "100", ""},
@@ -6004,9 +6004,9 @@
     {"4512795", 0, 39, "curing_time", 'u', "0", "3a80290000"},
     {"4512795", 0, 39, "curing_time", 'u', "1", "3a80290100"},
     // 064882 device_mode (legrand::(anonymous namespace)::kSpecDeviceMode)
-    {"064882", 0, 1, "device_mode", 'b', "true", "0000210100"},   // house rule: on / off
-    {"064882", 0, 1, "device_mode", 'u', "0", "0000210000"},   // house rule: on / off
-    {"064882", 0, 1, "device_mode", 'u', "1", "0000210100"},   // house rule: on / off
+    {"064882", 0, 1, "device_mode", 'b', "true", "0000090200"},   // house rule: on / off
+    {"064882", 0, 1, "device_mode", 'u', "0", "0000090100"},   // house rule: on / off
+    {"064882", 0, 1, "device_mode", 'u', "1", "0000090200"},   // house rule: on / off
     {"064882", 0, 1, "device_mode", 'u', "2", ""},
     {"064882", 0, 1, "device_mode", 'u', "5", ""},
     {"064882", 0, 1, "device_mode", 'u', "100", ""},
@@ -11412,9 +11412,9 @@
     {"FRZ1", 0, 7, "use_remote_temperature", 'b', "false", "01401000"},
     {"FRZ1", 0, 7, "use_remote_temperature", 'u', "0", "01401000"},
     // 170-33505/170-34605 child_lock (devices::niko::(anonymous namespace)::kSpecChildLock)
-    {"170-33505/170-34605", 0, 1, "child_lock", 'b', "true", "01012001"},   // house rule: on / off
-    {"170-33505/170-34605", 0, 1, "child_lock", 'u', "0", "01012000"},   // house rule: on / off
-    {"170-33505/170-34605", 0, 1, "child_lock", 'u', "1", "01012001"},   // house rule: on / off
+    {"170-33505/170-34605", 0, 1, "child_lock", 'b', "true", "01012000"},   // house rule: on / off
+    {"170-33505/170-34605", 0, 1, "child_lock", 'u', "0", "01012001"},   // house rule: on / off
+    {"170-33505/170-34605", 0, 1, "child_lock", 'u', "1", "01012000"},   // house rule: on / off
     {"170-33505/170-34605", 0, 1, "child_lock", 'u', "2", ""},
     {"170-33505/170-34605", 0, 1, "child_lock", 'u', "5", ""},
     {"170-33505/170-34605", 0, 1, "child_lock", 'u', "100", ""},
