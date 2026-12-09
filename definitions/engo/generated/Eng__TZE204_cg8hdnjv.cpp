@@ -11,12 +11,12 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_system_mode_dp2[] = 
     { 1, "cool" },
 };
 
-// z2m: lookup({heat: enum(2), cool: enum(3)}, "idle") — every other raw value is idle (read-only key, so the
-// duplicate words are harmless). ponytail: rows for raw 0..7 only; a table fallback word is a header-batch item.
+// z2m: lookup({heat: enum(2), cool: enum(3)}, "idle") — every other raw value is idle (read-only key).
+// The last row is the fallback word (kTuyaDpFlagLookupFallback, W6-H): any other raw value publishes idle.
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_running_state_dp3[] = {
     { 2, "heat" },
     { 3, "cool" },
-    { 0, "idle" }, { 1, "idle" }, { 4, "idle" }, { 5, "idle" }, { 6, "idle" }, { 7, "idle" },
+    { 0, "idle" },
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_preset_dp58[] = {
@@ -48,7 +48,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_device_pair_state_dp
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_cg8hdnjv[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cg8hdnjv_system_mode_dp2, sizeof(kEnum__TZE204_cg8hdnjv_system_mode_dp2)/sizeof(kEnum__TZE204_cg8hdnjv_system_mode_dp2[0]) },
-    { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cg8hdnjv_running_state_dp3, sizeof(kEnum__TZE204_cg8hdnjv_running_state_dp3)/sizeof(kEnum__TZE204_cg8hdnjv_running_state_dp3[0]) },
+    { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cg8hdnjv_running_state_dp3, sizeof(kEnum__TZE204_cg8hdnjv_running_state_dp3)/sizeof(kEnum__TZE204_cg8hdnjv_running_state_dp3[0]), ::zhc::tuya::kTuyaDpFlagLookupFallback },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

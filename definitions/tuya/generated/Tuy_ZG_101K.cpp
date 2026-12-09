@@ -16,7 +16,7 @@ constexpr const char* kOperationModes[] = { "command", "event" };
 // W6-T7a fix 1: z2m's local converter takes only tuyaAction (0xFD: single / double / hold) and tuyaAction2 (0xFC:
 // rotate_right / rotate_left); on / off come from fz.command_on / command_off and toggle publishes nothing.
 // W6-T7b fix 1: all four go through the library's kFzTuyaActionFlat (same words) for its retransmit dedup (same
-// TSN within 800 ms publishes once — z2m's hasAlreadyProcessedMessage in the local converter and command_on / off);
+// TSN within 10 s publishes once, five TSNs kept — z2m's hasAlreadyProcessedMessage in the local converter and command_on / off);
 // only toggle is kept from it, without touching the dedup state.
 bool fz_tuya_action(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition& def, RuntimeContext& ctx,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {

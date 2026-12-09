@@ -7,6 +7,7 @@ namespace zhc::devices::tuya {
 extern const PreparedDefinition kDefgq8b1uv;
 extern const PreparedDefinition kDefU86KWF_ZPSJ;
 extern const PreparedDefinition kDefU86KCJ_ZP;
+extern const PreparedDefinition kDefU86KCJ_ZP_005f;
 extern const PreparedDefinition kDefTT001ZAV20;
 extern const PreparedDefinition kDefSNTZ009;
 extern const PreparedDefinition kDefSNTZ007;
@@ -35,6 +36,7 @@ extern const PreparedDefinition kDefGen_TS0301;
 extern const PreparedDefinition kDefGen_TS0505;
 extern const PreparedDefinition kDefGen_TS0901;
 extern const PreparedDefinition kDefGen_ZG_101Z;
+extern const PreparedDefinition kDefGen_ZG_101Z_D;
 extern const PreparedDefinition kDefGen_ZG_101ZD;
 extern const PreparedDefinition kDefGen_ZG_102Z;
 extern const PreparedDefinition kDefGen_ZG_102ZL;
@@ -1286,6 +1288,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_TS0505,
     &kDefGen_TS0901,
     &kDefGen_ZG_101Z,
+    &kDefGen_ZG_101Z_D,   // before ZG-101ZD: z2m priority 1 (applicationVersion 145)
     &kDefGen_ZG_101ZD,
     &kDefGen_ZG_102Z,
     &kDefGen_ZG_102ZL,
@@ -2378,6 +2381,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefSNTZ009,
     &kDefTT001ZAV20,
     &kDefU86KCJ_ZP,
+    &kDefU86KCJ_ZP_005f,
     &kDefU86KWF_ZPSJ,
     &kDefgq8b1uv,
     &kDef_CK_BL702_AL_01,

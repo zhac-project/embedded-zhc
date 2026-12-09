@@ -7,11 +7,11 @@ namespace zhc::devices::engo {
 namespace {
 
 // z2m: lookup({heat: enum(1), cool: enum(3)}, "idle") — every other raw value is idle (read-only key).
-// ponytail: rows for raw 0..7 only; a table fallback word is a header-batch item.
+// The last row is the fallback word (kTuyaDpFlagLookupFallback, W6-H): any other raw value publishes idle.
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_djurk6p5_running_state_dp3[] = {
     { 1, "heat" },
     { 3, "cool" },
-    { 0, "idle" }, { 2, "idle" }, { 4, "idle" }, { 5, "idle" }, { 6, "idle" }, { 7, "idle" },
+    { 0, "idle" },
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_djurk6p5_sensor_choose_dp43[] = {
@@ -60,7 +60,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_djurk6p5_sensor_error_dp120[]
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_djurk6p5[] = {
-    { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_djurk6p5_running_state_dp3, sizeof(kEnum__TZE204_djurk6p5_running_state_dp3)/sizeof(kEnum__TZE204_djurk6p5_running_state_dp3[0]) },
+    { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_djurk6p5_running_state_dp3, sizeof(kEnum__TZE204_djurk6p5_running_state_dp3)/sizeof(kEnum__TZE204_djurk6p5_running_state_dp3[0]), ::zhc::tuya::kTuyaDpFlagLookupFallback },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

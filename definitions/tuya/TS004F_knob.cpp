@@ -161,8 +161,8 @@ constexpr ConfigStep kConfigSteps_TS004F_knob[] = {
 };
 
 // ZG-101ZD (hobeian.ts): the same knob surface under HOBEIAN's model; z2m puts _TZ3000_abrsvsou / _402vrq2i /
-// _gwkzibhs here (they sat on ERS-10TZBVK-AA before W6-T7c2). Not ported: z2m's ZG-101Z/D (abrsvsou with
-// applicationVersion 145 only — the matcher has no applicationVersion).
+// _gwkzibhs here (they sat on ERS-10TZBVK-AA before W6-T7c2). An abrsvsou knob with applicationVersion 145 is
+// z2m's ZG-101Z/D (priority 1, below) when the host passes the version (W6-H).
 constexpr const char* kModels_ZG_101ZD[] = { "ZG-101ZD", "HS101ZD", "HS101Z_D_1" };
 constexpr FingerprintPair kFp_ZG_101ZD[] = {
     {"TS004F", "_TZ3000_abrsvsou"}, {"TS004F", "_TZ3000_402vrq2i"}, {"TS004F", "_TZ3000_gwkzibhs"},
@@ -201,6 +201,48 @@ extern const PreparedDefinition kDefGen_ZG_101ZD{
     .config_steps_count       = sizeof(kConfigSteps_TS004F_knob)/sizeof(kConfigSteps_TS004F_knob[0]),
     .fingerprints             = kFp_ZG_101ZD,
     .fingerprints_count       = sizeof(kFp_ZG_101ZD)/sizeof(kFp_ZG_101ZD[0]),
+};
+
+// ZG-101Z/D (hobeian.ts, W6-H): only `TS004F` / `_TZ3000_abrsvsou` with applicationVersion 145 (z2m issue 25053:
+// version 66 is ERS-10TZBVK-AA's surface, here ZG-101ZD). tuya.fz.multi_action (genOnOff 0xFD single / double / hold,
+// 0xFC rotate), fz.battery, tuya.fz.operation_mode; tuyaBase, m.battery (bind genPowerCfg, batteryPercentageRemaining
+// {1 h, MAX, 10}), tuyaMagicPacket. ponytail: kFzTuyaActionFlat also names genOnOff on / off / toggle, which z2m's
+// multi_action leaves to no converter here.
+constexpr const char* kActions_ZG_101Z_D[] = { "rotate_left", "rotate_right" };
+constexpr Expose kExposes_ZG_101Z_D[] = {
+    { "action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions_ZG_101Z_D,
+      sizeof(kActions_ZG_101Z_D)/sizeof(kActions_ZG_101Z_D[0]) },
+    { "operation_mode", ExposeType::Enum, Access::StateSet, nullptr,
+      "Operation mode: \"command\" - for group control, \"event\" - for clicks", kOperationModes_TS004F_knob,
+      sizeof(kOperationModes_TS004F_knob)/sizeof(kOperationModes_TS004F_knob[0]) },
+    { "battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
+      ExposeCategory::Diagnostic, 0, 100, 0 },
+};
+const FzConverter* const kFz_ZG_101Z_D[] = {
+    &::zhc::tuya::kFzTuyaActionFlat, &::zhc::generic::kFzBattery, &::zhc::tuya::kFzTuyaOperationMode,
+};
+constexpr BindingSpec kBindings_ZG_101Z_D[] = { { 1, 0x0001 } };
+constexpr ReportingSpec kReports_ZG_101Z_D[] = { { 1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0 } };
+constexpr ConfigStep kConfigSteps_ZG_101Z_D[] = {
+    { ConfigStepOp::Read, 1, 0x0000, 0x00, 0, kMagicAttrs_TS004F_knob, sizeof(kMagicAttrs_TS004F_knob), 0 },
+};
+constexpr EndpointLayout kAppVersion145{ nullptr, 0, 145 };
+constexpr FingerprintPair kFp_ZG_101Z_D[] = { {"TS004F", "_TZ3000_abrsvsou", &kAppVersion145} };
+
+extern const PreparedDefinition kDefGen_ZG_101Z_D{
+    .zigbee_models = nullptr, .zigbee_models_count = 0,
+    .manufacturer_name_prefix = nullptr, .manufacturer_names = nullptr, .manufacturer_names_count = 0,
+    .model = "ZG-101Z/D", .vendor = "HOBEIAN", .meta = nullptr,
+    .exposes = kExposes_ZG_101Z_D, .exposes_count = sizeof(kExposes_ZG_101Z_D)/sizeof(kExposes_ZG_101Z_D[0]),
+    .white_labels = nullptr, .white_labels_count = 0,
+    .from_zigbee = kFz_ZG_101Z_D, .from_zigbee_count = sizeof(kFz_ZG_101Z_D)/sizeof(kFz_ZG_101Z_D[0]),
+    .to_zigbee = kTz_TS004F_knob, .to_zigbee_count = sizeof(kTz_TS004F_knob)/sizeof(kTz_TS004F_knob[0]),
+    .configure = nullptr, .on_event = nullptr,
+    .bindings = kBindings_ZG_101Z_D, .bindings_count = sizeof(kBindings_ZG_101Z_D)/sizeof(kBindings_ZG_101Z_D[0]),
+    .reports = kReports_ZG_101Z_D, .reports_count = sizeof(kReports_ZG_101Z_D)/sizeof(kReports_ZG_101Z_D[0]),
+    .config_steps = kConfigSteps_ZG_101Z_D,
+    .config_steps_count = sizeof(kConfigSteps_ZG_101Z_D)/sizeof(kConfigSteps_ZG_101Z_D[0]),
+    .fingerprints = kFp_ZG_101Z_D, .fingerprints_count = sizeof(kFp_ZG_101Z_D)/sizeof(kFp_ZG_101Z_D[0]),
 };
 
 extern const PreparedDefinition kDef_TS004F_knob{
