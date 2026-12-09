@@ -9,6 +9,17 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **SONOFF water valves: irrigation plans as z2m objects** (W6-T7b4): SWV-ZF2, SWV-ZFE and SWV-ZNE publish the plan
+  the valve reports as one `irrigation_plan_report` object (`irrigation_plan_report_1` / `_2` on SWV-ZF2) with z2m's
+  fields (plan_index, enable_state, loop_type_mode, loop_type_interval_days, loop_type_week_days {sunday..saturday},
+  enable_date, start_time, irrigation_mode, durations, amount fields with a flow meter, create_datetime);
+  `irrigation_plan_settings` now also shows the last plan sent. **Removed: the 21 flat keys `irrigation_plan_index`,
+  `irrigation_plan_enable_state`, `irrigation_plan_loop_type_mode`, `irrigation_plan_loop_type_interval_days`,
+  `irrigation_plan_sunday`..`_saturday`, `irrigation_plan_enable_date`, `irrigation_plan_start_time`,
+  `irrigation_plan_mode`, `irrigation_plan_total_duration`, `irrigation_plan_duration`,
+  `irrigation_plan_interval_duration`, `irrigation_plan_amount_unit`, `irrigation_plan_amount`,
+  `irrigation_plan_fail_safe`, `irrigation_plan_create_datetime` (each with `_1` / `_2` on SWV-ZF2)** — rules need the
+  new object key (z2m has no flat plan keys).
 - **Inovelli LED effects, fan control and the VZM36 canopy module** (W6-T7b4): VZM30-SN / VZM31-SN / VZM32-SN /
   VZM35-SN take `led_effect` and `individual_led_effect` as objects, like z2m (e.g. `{"effect": "chase", "color": 100,
   "level": 80, "duration": 30}`; individual adds `"led": "1"`..`"7"`) and report `notificationComplete` when a

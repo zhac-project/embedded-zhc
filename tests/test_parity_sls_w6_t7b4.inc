@@ -272,3 +272,27 @@ void w6_t7b3_fix1() {
         check(opt && d->bindings_optional_count == 1, "w6_t7b3 fix1 I-2: GWA1531 lift reporting + bind optional");
     } else check(false, "w6_t7b3 fix1: GWA1531 resolves");
 }
+
+// Sonoff SWV plans (W6-T7b4): irrigation_plan_report_<ep> is one object (z2m), irrigation_plan_settings is state + set.
+void w6_t7b4_sonoff_plans() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = named("SWV-ZF2");
+    if (!d) { check(false, "w6_t7b4: SWV-ZF2 resolves"); return; }
+    const Expose* st = find_expose(*d, "irrigation_plan_settings_1");
+    const Expose* rp = find_expose(*d, "irrigation_plan_report_2");
+    check(st && st->access == Access::StateSet && rp && rp->access == Access::State && rp->type == ExposeType::String &&
+              !find_expose(*d, "irrigation_plan_index_1"),
+          "w6_t7b4 SWV-ZF2: irrigation_plan_report_<ep> object, irrigation_plan_settings_<ep> state + set");
+    // Worst case: every byte 0xFF (unknown loop mode left out, all numbers at their widest) stays one valid object.
+    std::vector<std::uint8_t> f = {0x19, 0x01, 0x09};
+    f.insert(f.end(), 28, 0xFF);
+    const DispatchResult r = dispatch_zcl(*d, 0xFC11, 2, f, ctx);
+    const Value* v = r.merged.find("irrigation_plan_report_2");
+    JsonSpan o{};
+    check(v && v->type == ValueType::StringRef && v->str && v->str[0] == kJsonTextMark &&
+              json_parse(v->str + 1, kTextMax + 1, o) && o.kind() == '{' && !std::strstr(v->str, "loop_type_mode"),
+          "w6_t7b4 SWV-ZF2: worst-case plan report is one bounded JSON object");
+    f.resize(f.size() - 1);   // 27 bytes of plan: refused as z2m (payload.length < 28)
+    check(!dispatch_zcl(*d, 0xFC11, 2, f, ctx).merged.find("irrigation_plan_report_2"),
+          "w6_t7b4 SWV-ZF2: short plan report ignored");
+}

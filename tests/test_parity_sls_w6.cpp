@@ -72,6 +72,7 @@
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/json_text.hpp"
 #include "zhc/zcl/decoder.hpp"
 #include "zhc/zcl/foundation.hpp"
 #include "test_ctx.hpp"
@@ -3529,7 +3530,7 @@ void w6_t6b_sonoff() {
           is(resolve("SWV-ZFU", nullptr), "SWV-ZFE") && is(swv, "SWV"), "w6_t6b sonoff: SWV-ZNE / ZNU, SWV-ZFE / ZFU, SWV");
     if (!is(zne, "SWV-ZNE") || !is(zfe, "SWV-ZFE") || !is(swv, "SWV")) return;
     check(exposes_all(zne, {{"battery", S}, {"state", SW}, {"child_lock", SW}, {"irrigation_duration", SW},
-              {"irrigation_plan_index", S}, {"irrigation_plan_mode", S}, {"irrigation_plan_settings", W},
+              {"irrigation_plan_report", S}, {"irrigation_plan_settings", SW},
               {"irrigation_plan_remove", W}, {"schedule_status", S}, {"schedule_mode", S}, {"schedule_start_time", S},
               {"rain_delay", W}, {"rain_delay_end_datetime", S}, {"january", SW}, {"december", SW},
               {"real_time_irrigation_duration", S}, {"hour_irrigation_duration", S}}, "SWV-ZNE") &&
@@ -3537,9 +3538,9 @@ void w6_t6b_sonoff() {
           !find_expose(*zne, "voltage") && !find_expose(*zne, "valve_abnormal_state"),
           "w6_t6b sonoff: SWV-ZNE exposes (no flow-meter fields)");
     check(exposes_all(zfe, {{"valve_abnormal_state", S}, {"irrigation_mode", SW}, {"irrigation_amount", SW},
-              {"fail_safe", SW}, {"irrigation_amount_unit", SW}, {"water_flow_unit", SW}, {"irrigation_plan_amount", S},
+              {"fail_safe", SW}, {"irrigation_amount_unit", SW}, {"water_flow_unit", SW}, {"irrigation_plan_report", S},
               {"schedule_expected_amount", S}, {"actual_irrigation_amount", S}, {"enable_alarm_water_leak", SW},
-              {"real_time_irrigation_volume", S}, {"hour_irrigation_volume", S}, {"irrigation_plan_settings", W}},
+              {"real_time_irrigation_volume", S}, {"hour_irrigation_volume", S}, {"irrigation_plan_settings", SW}},
               "SWV-ZFE"), "w6_t6b sonoff: SWV-ZFE exposes");
     RuntimeContext& ctx = t6b_ctx();
     g_t6b_kept = {};
@@ -3558,10 +3559,17 @@ void w6_t6b_sonoff() {
     // Plan report (command 0x09), mode 1 (capacity) shown as duration without a flow meter, no amounts.
     auto pr = dispatch_zcl(*zne, 0xFC11, 1, {0x19, 0x01, 0x09, 0x02, 0x01, 0x03, 0x41, 0x32, 0xAA, 0x05, 0x00, 0x01, 0x00,
         0x00, 0x5B, 0x68, 0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17, 0xD5, 0x20}, ctx);
-    check(t5_num(pr, "irrigation_plan_index", 2) && r_str(pr, "irrigation_plan_mode", "duration") &&
-          r_str(pr, "irrigation_plan_start_time", "06:30") && t5_num(pr, "irrigation_plan_total_duration", 30) &&
-          !pr.merged.find("irrigation_plan_amount") && !pr.merged.find("irrigation_plan_index_1"),
-          "w6_t6b SWV-ZNE plan report: bare keys, no amounts");
+    // W6-T7b4: one irrigation_plan_report object (z2m), no flow-meter fields.
+    {
+        const Value* v = pr.merged.find("irrigation_plan_report");
+        const std::string t = v && v->type == ValueType::StringRef && v->str ? v->str : "";
+        check(t.rfind("\x1D{\"plan_index\":2,", 0) == 0 && t.find("\"irrigation_mode\":\"duration\"") != std::string::npos &&
+                  t.find("\"start_time\":\"06:30\"") != std::string::npos &&
+                  t.find("\"irrigation_total_duration\":30,") != std::string::npos &&
+                  t.find("irrigation_amount") == std::string::npos && t.find("fail_safe") == std::string::npos &&
+                  !pr.merged.find("irrigation_plan_index") && !pr.merged.find("irrigation_plan_report_1"),
+              "w6_t6b SWV-ZNE plan report: one bare object, no amounts");
+    }
     // Plan settings: no outlet needed; capacity -> duration, liter / 10 / 10 whatever the object holds.
     const char* full = "{\"plan_index\":3,\"enable_state\":true,\"loop_type_mode\":\"weekdays\","
         "\"loop_type_week_days\":{\"monday\":true,\"friday\":true,\"sunday\":\"yes\"},\"enable_date\":\"2026-12-08\","
@@ -3590,8 +3598,13 @@ void w6_t6b_sonoff() {
                  "real_time_irrigation_volume", 256), "w6_t6b SWV-ZFE abnormal state / volume (65536 swapped = 256)");
     auto pf = dispatch_zcl(*zfe, 0xFC11, 1, {0x19, 0x01, 0x09, 0x02, 0x01, 0x03, 0x41, 0x32, 0xAA, 0x05, 0x00, 0x01, 0x00,
         0x00, 0x5B, 0x68, 0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17, 0xD5, 0x20}, ctx);
-    check(r_str(pf, "irrigation_plan_mode", "capacity") && t5_num(pf, "irrigation_plan_amount", 100) &&
-          t5_num(pf, "irrigation_plan_fail_safe", 15), "w6_t6b SWV-ZFE plan report with amounts");
+    {   // W6-T7b4: one irrigation_plan_report object with the flow-meter fields.
+        const Value* v = pf.merged.find("irrigation_plan_report");
+        const std::string t = v && v->type == ValueType::StringRef && v->str ? v->str : "";
+        check(t.find("\"irrigation_mode\":\"capacity\"") != std::string::npos &&
+                  t.find("\"irrigation_amount\":100,\"fail_safe\":15") != std::string::npos,
+              "w6_t6b SWV-ZFE plan report with amounts");
+    }
     g_t6b_kept = {{"irrigation_duration", "10"}, {"irrigation_amount", "0"}, {"fail_safe", "0"},
                   {"irrigation_mode", "duration"}, {"irrigation_amount_unit", "liter"}};
     bytes_are(encode(*zfe, "irrigation_amount_unit", str("us_gallon"), ctx), {0x10, 0x00, 0x02, 0x1D, 0x50, 0x48, 0x20,
@@ -5670,6 +5683,7 @@ int main() {
     w6_t7b4_inovelli();
     w6_t7c2_fix2();
     w6_t7b3_fix1();
+    w6_t7b4_sonoff_plans();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -1426,65 +1426,59 @@ constexpr TzConverter kTzRainDelay = ew_cmd_tz("rain_delay", tz_rain_delay, 0x08
 // object value (z2m's atomic composite, C10 phase B; ruling I1: never send a plan the user did not fully specify).
 // Remove is one complete command, as in z2m.
 constexpr const char* kLoopModes[] = { "odd_days", "even_days", "day_interval", "weekdays" };
-// The plan keys with their outlet suffix, published as they are (listed in kSkipValve): 21 suffixed keys of ~33
-// bytes would not fit the dispatch's 512-byte suffix arena.
-#define PLAN_KEYS(sfx) { "irrigation_plan_index" sfx, "irrigation_plan_enable_state" sfx, \
-    "irrigation_plan_loop_type_mode" sfx, "irrigation_plan_loop_type_interval_days" sfx, "irrigation_plan_sunday" sfx, \
-    "irrigation_plan_monday" sfx, "irrigation_plan_tuesday" sfx, "irrigation_plan_wednesday" sfx, \
-    "irrigation_plan_thursday" sfx, "irrigation_plan_friday" sfx, "irrigation_plan_saturday" sfx, \
-    "irrigation_plan_enable_date" sfx, "irrigation_plan_start_time" sfx, "irrigation_plan_mode" sfx, \
-    "irrigation_plan_total_duration" sfx, "irrigation_plan_duration" sfx, "irrigation_plan_interval_duration" sfx, \
-    "irrigation_plan_amount_unit" sfx, "irrigation_plan_amount" sfx, "irrigation_plan_fail_safe" sfx, \
-    "irrigation_plan_create_datetime" sfx, "irrigation_plan_removed_report" sfx }
-enum PlanKey { kPkIndex, kPkEnable, kPkLoop, kPkInterval, kPkSunday, kPkEnableDate = kPkSunday + 7, kPkStart, kPkMode,
-               kPkTotal, kPkDuration, kPkIntervalDuration, kPkUnit, kPkAmount, kPkFailSafe, kPkCreate, kPkRemoved,
-               kPkCount };
+// The plan report and removed-report keys with their outlet suffix, published as they are (listed in kSkipValve).
 // Rows: outlet 1, outlet 2 (SWV-ZF2), the one outlet of SWV-ZFE / SWV-ZNE (no suffix, z2m's single-endpoint names).
-constexpr const char* kPlanKeys[3][kPkCount] = { PLAN_KEYS("_1"), PLAN_KEYS("_2"), PLAN_KEYS("") };
-#undef PLAN_KEYS
-// irrigationPlanReport (0x09): the plan, published under irrigation_plan_<field>_<ep> (one outlet: no suffix).
+constexpr const char* kPlanReportKeys[3] = { "irrigation_plan_report_1", "irrigation_plan_report_2", "irrigation_plan_report" };
+constexpr const char* kPlanRemovedKeys[3] = { "irrigation_plan_removed_report_1", "irrigation_plan_removed_report_2",
+                                              "irrigation_plan_removed_report" };
+constexpr const char* kWeekDays[] = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" };
+// irrigationPlanReport (0x09): the plan as z2m's irrigation_plan_report_<ep> object (W6-T7b4, C10: JSON text; was 21
+// flat irrigation_plan_<field> keys). Fields in z2m's order; loop_type_mode left out for a mode z2m does not know;
+// irrigation_amount_unit / amount / fail_safe with a flow meter; create_datetime only once the hub clock is set.
 bool fz_plan_report(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const SwvCfg& cfg = swv_cfg(self.user_config);
     const auto p = msg.raw_body;
     if ((!cfg.single && msg.src_endpoint != 1 && msg.src_endpoint != 2) || p.size() < 28) return false;
-    const char* const* k = kPlanKeys[cfg.single ? 2 : msg.src_endpoint - 1];
-    bool any = put_float(out, k[kPkIndex], p[0]);
-    any |= put_bool(out, k[kPkEnable], p[1] == 1);
-    if (p[2] < 4) any |= put_text(out, k[kPkLoop], kLoopModes[p[2]]);
-    any |= put_float(out, k[kPkInterval], p[2] == 2 ? p[3] : 0);
-    for (int d = 0; d < 7; ++d) any |= put_bool(out, k[kPkSunday + d], p[2] == 3 && (p[3] >> d & 1));
+    static char buf[640];   // worst case ~520 bytes; .bss (PSRAM on the hub)
+    std::size_t n = 0;
+    bool ok = true;
+    const auto add = [&](const char* fmt, auto... a) {
+        const int w = std::snprintf(buf + n, sizeof buf - n, fmt, a...);
+        if (w < 0 || n + std::size_t(w) >= sizeof buf) { ok = false; return; }
+        n += std::size_t(w);
+    };
+    add("%c{\"plan_index\":%u,\"enable_state\":%s", kJsonTextMark, unsigned(p[0]), p[1] == 1 ? "true" : "false");
+    if (p[2] < 4) add(",\"loop_type_mode\":\"%s\"", kLoopModes[p[2]]);
+    add(",\"loop_type_interval_days\":%u,\"loop_type_week_days\":{", unsigned(p[2] == 2 ? p[3] : 0));
+    for (int d = 0; d < 7; ++d) add("%s\"%s\":%s", d ? "," : "", kWeekDays[d], p[2] == 3 && (p[3] >> d & 1) ? "true" : "false");
     const std::uint32_t enable_dev = be32(p, 4);
     int y; unsigned mo, d;
     civil_from_days((std::int64_t(enable_dev) + kUnix2000) / 86400, y, mo, d);
-    char b[24];
-    int len = std::snprintf(b, sizeof b, "%04d-%02u-%02u", y, mo, d);
-    any |= put_text(out, k[kPkEnableDate], ctx.alloc_str(b, std::size_t(len)));
     const std::uint32_t start = be32(p, 9);
-    len = std::snprintf(b, sizeof b, "%02u:%02u", unsigned(start / 3600 % 100), unsigned(start % 3600 / 60));
-    any |= put_text(out, k[kPkStart], ctx.alloc_str(b, std::size_t(len)));
-    any |= put_text(out, k[kPkMode], swv_mode(cfg, p[8]));
-    any |= put_float(out, k[kPkTotal], be16(p, 13));
-    any |= put_float(out, k[kPkDuration], be16(p, 15));
-    any |= put_float(out, k[kPkIntervalDuration], be16(p, 17));
+    add("},\"enable_date\":\"%04d-%02u-%02u\",\"start_time\":\"%02u:%02u\",\"irrigation_mode\":\"%s\"", y, mo, d,
+        unsigned(start / 3600 % 100), unsigned(start % 3600 / 60), swv_mode(cfg, p[8]));
+    add(",\"irrigation_total_duration\":%u,\"irrigation_duration\":%u,\"interval_duration\":%u", unsigned(be16(p, 13)),
+        unsigned(be16(p, 15)), unsigned(be16(p, 17)));
     if (cfg.flow) {
-        if (const int unit = amount_unit_of(ctx, p[19]); unit >= 0) any |= put_text(out, k[kPkUnit], kFlowUnits[unit]);
-        any |= put_float(out, k[kPkAmount], be16(p, 20));
-        any |= put_float(out, k[kPkFailSafe], be16(p, 22));
+        if (const int unit = amount_unit_of(ctx, p[19]); unit >= 0) add(",\"irrigation_amount_unit\":\"%s\"", kFlowUnits[unit]);
+        add(",\"irrigation_amount\":%u,\"fail_safe\":%u", unsigned(be16(p, 20)), unsigned(be16(p, 22)));
     }
     TimeAttrs t{};
     if (host_clock(ctx, t)) {   // UTC seconds, printed with the offset at the enable date (z2m)
         const std::int32_t off = offset_at(t, enable_dev);
-        any |= put_text(out, k[kPkCreate], iso_local(ctx, std::int64_t(be32(p, 24)) + off, off));
+        if (const char* iso = iso_local(ctx, std::int64_t(be32(p, 24)) + off, off)) add(",\"create_datetime\":\"%s\"", iso);
     }
-    return any;
+    add("%s", "}");
+    if (!ok) return false;
+    return put_text(out, kPlanReportKeys[cfg.single ? 2 : msg.src_endpoint - 1], buf);
 }
 // irrigationPlanRemovedReport (0x0A): the index of a plan removed on the device.
 bool fz_plan_removed(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const auto p = msg.raw_body;
     if ((msg.src_endpoint != 1 && msg.src_endpoint != 2) || p.empty()) return false;
-    return put_float(out, kPlanKeys[msg.src_endpoint - 1][kPkRemoved], p[0]);
+    return put_float(out, kPlanRemovedKeys[msg.src_endpoint - 1], p[0]);
 }
 // irrigationPlanRemove (0x07, disableDefaultResponse): irrigation_plan_remove_<ep> = the plan index.
 bool tz_plan_remove(std::string_view, const Value& v, const TzConverter& self, const PreparedDefinition&,
@@ -1714,8 +1708,8 @@ constexpr const char* kAbnormalValues[] = {
     {"schedule_actual_amount" sfx, ExposeType::Numeric, Access::State, nullptr, "Actual irrigation amount", nullptr, 0}, \
     {"actual_irrigation_amount" sfx, ExposeType::Numeric, Access::State, "L", \
      "Water volume reported for the current irrigation session; resets at session start", nullptr, 0}
-// irrigation_plan_report_<ep> as flat state-only keys per outlet, irrigation_plan_settings_<ep> (one object, set
-// only: the plan comes back as the report), irrigation_plan_remove_<ep> (z2m's {plan_index}) and
+// irrigation_plan_report_<ep> (one object, state; W6-T7b4: was flat keys), irrigation_plan_settings_<ep> (one object,
+// state and set as z2m: the state is the object sent), irrigation_plan_remove_<ep> (z2m's {plan_index}) and
 // irrigation_plan_removed_report_<ep>.
 // sfx = "_1" / "_2" (SWV-ZF2) or "" (the one-outlet valves).
 #define PLAN_DAY(k, sfx) {"irrigation_plan_" k sfx, ExposeType::Binary, Access::State, nullptr, \
@@ -1741,10 +1735,13 @@ constexpr const char* kAbnormalValues[] = {
      N(kAmountUnits)}, \
     PLAN_NUM("amount", sfx, nullptr, 1, 10000, "Irrigation amount"), \
     PLAN_NUM("fail_safe", sfx, "min", 0, 719, "Fail-safe timeout")
+#define PLAN_REPORT(sfx) {"irrigation_plan_report" sfx, ExposeType::String, Access::State, nullptr, \
+    "Irrigation plan reported by the device: {plan_index, enable_state, loop_type_mode, loop_type_interval_days, " \
+    "loop_type_week_days {sunday..saturday}, enable_date, start_time, irrigation_mode, irrigation_total_duration, " \
+    "irrigation_duration, interval_duration, (irrigation_amount_unit, irrigation_amount, fail_safe,) create_datetime}", \
+    nullptr, 0}
 #define PLAN_TAIL(sfx, desc) \
-    {"irrigation_plan_create_datetime" sfx, ExposeType::String, Access::State, nullptr, \
-     "Create datetime in ISO format with timezone (e.g. YYYY-MM-DDTHH:mm:ss+08:00)", nullptr, 0}, \
-    {"irrigation_plan_settings" sfx, ExposeType::String, Access::Set, nullptr, desc, nullptr, 0}, \
+    {"irrigation_plan_settings" sfx, ExposeType::String, Access::StateSet, nullptr, desc, nullptr, 0}, \
     {"irrigation_plan_remove" sfx, ExposeType::Numeric, Access::Set, nullptr, \
      "The index of the irrigation plan to remove", nullptr, 0, ExposeCategory::State, 0, 5, 0}
 #define PLAN_DESC_FLOW \
@@ -1759,7 +1756,7 @@ constexpr const char* kAbnormalValues[] = {
      "YYYY-MM-DD, start_time HH:mm, irrigation_mode (duration / duration_with_interval), " \
      "irrigation_total_duration 0-719, irrigation_duration 1-60, interval_duration 1-60, create_datetime ISO 8601 " \
      "with offset}"
-#define PLAN(sfx) PLAN_HEAD(sfx, kIrrigationModes), PLAN_FLOW(sfx), PLAN_TAIL(sfx, PLAN_DESC_FLOW), \
+#define PLAN(sfx) PLAN_REPORT(sfx), PLAN_TAIL(sfx, PLAN_DESC_FLOW), \
     {"irrigation_plan_removed_report" sfx, ExposeType::Numeric, Access::State, nullptr, \
      "Local irrigation plan removed report", nullptr, 0, ExposeCategory::State, 0, 5, 0}
 constexpr Expose kExpValve[] = {
@@ -1831,7 +1828,7 @@ constexpr Expose kExpZfe[] = {
     CFG_NUM("irrigation_amount", nullptr, 0, 10000), CFG_NUM("fail_safe", "min", 0, 719),
     {"irrigation_amount_unit", ExposeType::Enum, Access::StateSet, nullptr, "Irrigation amount unit",
      N(kManualUnits), ExposeCategory::Config},
-    PLAN_HEAD("", kIrrigationModes), PLAN_FLOW(""), PLAN_TAIL("", PLAN_DESC_FLOW),
+    PLAN_REPORT(""), PLAN_TAIL("", PLAN_DESC_FLOW),
     SCHED_STATUS(""), ONE_RAIN, ONE_MONTHS,
     {"enable_alarm_water_shortage", ExposeType::Binary, Access::StateSet, nullptr, "Water shortage alarm", nullptr, 0},
     {"enable_alarm_water_leak", ExposeType::Binary, Access::StateSet, nullptr, "Water leak alarm", nullptr, 0},
@@ -1847,7 +1844,7 @@ constexpr Expose kExpZfe[] = {
 constexpr Expose kExpZne[] = {
     ONE_COMMON,
     CFG_NUM("irrigation_duration", "min", 1, 719),
-    PLAN_HEAD("", kIrrigationModesNoFlow), PLAN_TAIL("", PLAN_DESC_NOFLOW),
+    PLAN_REPORT(""), PLAN_TAIL("", PLAN_DESC_NOFLOW),
     SCHED_HEAD("", kIrrigationModesNoFlow), ONE_RAIN, ONE_MONTHS,
     RO("real_time_irrigation_duration", "min"), RO("hour_irrigation_duration", "min"),
 };
@@ -1866,10 +1863,7 @@ constexpr Expose kExpZne[] = {
 #undef SCHED_HEAD
 #undef MONTH
 constexpr EndpointLabel kEpValve[] = { {"1", 1}, {"2", 2} };
-#define PLAN_SKIP(e) kPlanKeys[e][0], kPlanKeys[e][1], kPlanKeys[e][2], kPlanKeys[e][3], kPlanKeys[e][4], \
-    kPlanKeys[e][5], kPlanKeys[e][6], kPlanKeys[e][7], kPlanKeys[e][8], kPlanKeys[e][9], kPlanKeys[e][10], \
-    kPlanKeys[e][11], kPlanKeys[e][12], kPlanKeys[e][13], kPlanKeys[e][14], kPlanKeys[e][15], kPlanKeys[e][16], \
-    kPlanKeys[e][17], kPlanKeys[e][18], kPlanKeys[e][19], kPlanKeys[e][20], kPlanKeys[e][21]
+#define PLAN_SKIP(e) kPlanReportKeys[e], kPlanRemovedKeys[e]
 constexpr const char* kSkipValve[] = {
     "flow", "battery", "voltage", "battery_low", "child_lock", "valve_abnormal_state", "real_time_irrigation_volume",
     "hour_irrigation_volume", "water_flow_unit", "irrigation_duration", "irrigation_mode", "irrigation_amount",

@@ -1673,16 +1673,10 @@ void w5_t2_batch_b() {
     {"schedule_mode_" ep, S}, {"schedule_start_time_" ep, S}, {"schedule_expected_end_time_" ep, S}, \
     {"schedule_actual_end_time_" ep, S}, {"schedule_amount_unit_" ep, S}, {"schedule_expected_amount_" ep, S}, \
     {"schedule_actual_amount_" ep, S}, {"actual_irrigation_amount_" ep, S}
-// SWV-ZF2 irrigation_plan_report_<ep>, flat state-only keys per outlet; the plan write is one object (C10 phase B).
-#define PLAN(ep) {"irrigation_plan_index_" ep, S}, {"irrigation_plan_enable_state_" ep, S}, \
-    {"irrigation_plan_loop_type_mode_" ep, S}, {"irrigation_plan_loop_type_interval_days_" ep, S}, \
-    {"irrigation_plan_sunday_" ep, S}, {"irrigation_plan_monday_" ep, S}, {"irrigation_plan_tuesday_" ep, S}, \
-    {"irrigation_plan_wednesday_" ep, S}, {"irrigation_plan_thursday_" ep, S}, {"irrigation_plan_friday_" ep, S}, \
-    {"irrigation_plan_saturday_" ep, S}, {"irrigation_plan_enable_date_" ep, S}, {"irrigation_plan_start_time_" ep, S}, \
-    {"irrigation_plan_mode_" ep, S}, {"irrigation_plan_total_duration_" ep, S}, {"irrigation_plan_duration_" ep, S}, \
-    {"irrigation_plan_interval_duration_" ep, S}, {"irrigation_plan_amount_unit_" ep, S}, \
-    {"irrigation_plan_amount_" ep, S}, {"irrigation_plan_fail_safe_" ep, S}, {"irrigation_plan_create_datetime_" ep, S}, \
-    {"irrigation_plan_settings_" ep, W}, {"irrigation_plan_remove_" ep, W}, {"irrigation_plan_removed_report_" ep, S}
+// SWV-ZF2 irrigation_plan_report_<ep> (one object, state; W6-T7b4), the plan write is one object (C10 phase B) kept as
+// state as z2m.
+#define PLAN(ep) {"irrigation_plan_report_" ep, S}, \
+    {"irrigation_plan_settings_" ep, SS}, {"irrigation_plan_remove_" ep, W}, {"irrigation_plan_removed_report_" ep, S}
 const Row kRowsT2C[] = {
     {"TRV-ZBL", "SONOFF", "TRV-ZBL", {TRV_ZBL}},
     {"BASIC-ZB1GSP", "SONOFF", "BASIC-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
@@ -2675,18 +2669,15 @@ void w5_t2c_valve_plans() {
     const DispatchResult pr = dispatch_kept(swv, 0xFC11, 1, {0x19, 0x01, 0x09, 0x02, 0x01, 0x03, 0x41, 0x32, 0xAA, 0x05,
         0x00, 0x01, 0x00, 0x00, 0x5B, 0x68, 0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17,
         0xD5, 0x20});
-    check(approx(r_float(pr, "irrigation_plan_index_1"), 2) && r_bool(pr, "irrigation_plan_enable_state_1", true) &&
-          r_str(pr, "irrigation_plan_loop_type_mode_1", "weekdays") &&
-          approx(r_float(pr, "irrigation_plan_loop_type_interval_days_1"), 0) &&
-          r_bool(pr, "irrigation_plan_sunday_1", true) && r_bool(pr, "irrigation_plan_saturday_1", true) &&
-          r_bool(pr, "irrigation_plan_monday_1", false) && r_str(pr, "irrigation_plan_enable_date_1", "2026-12-08") &&
-          r_str(pr, "irrigation_plan_start_time_1", "06:30") && r_str(pr, "irrigation_plan_mode_1", "capacity") &&
-          approx(r_float(pr, "irrigation_plan_total_duration_1"), 30) &&
-          approx(r_float(pr, "irrigation_plan_duration_1"), 5) &&
-          approx(r_float(pr, "irrigation_plan_interval_duration_1"), 10) &&
-          r_str(pr, "irrigation_plan_amount_unit_1", "liter") && approx(r_float(pr, "irrigation_plan_amount_1"), 100) &&
-          approx(r_float(pr, "irrigation_plan_fail_safe_1"), 15) &&
-          r_str(pr, "irrigation_plan_create_datetime_1", "2026-12-08T11:00:00+01:00"), "SWV-ZF2 irrigation plan report");
+    // W6-T7b4: z2m's irrigation_plan_report_1 object (was flat irrigation_plan_<field>_1 keys).
+    check(r_str(pr, "irrigation_plan_report_1",
+                "\x1D{\"plan_index\":2,\"enable_state\":true,\"loop_type_mode\":\"weekdays\",\"loop_type_interval_days\":0,"
+                "\"loop_type_week_days\":{\"sunday\":true,\"monday\":false,\"tuesday\":false,\"wednesday\":false,"
+                "\"thursday\":false,\"friday\":false,\"saturday\":true},\"enable_date\":\"2026-12-08\",\"start_time\":\"06:30\","
+                "\"irrigation_mode\":\"capacity\",\"irrigation_total_duration\":30,\"irrigation_duration\":5,"
+                "\"interval_duration\":10,\"irrigation_amount_unit\":\"liter\",\"irrigation_amount\":100,\"fail_safe\":15,"
+                "\"create_datetime\":\"2026-12-08T11:00:00+01:00\"}") &&
+          !pr.merged.find("irrigation_plan_index_1"), "SWV-ZF2 irrigation plan report");
     // W5-T2c fix round 1 (I1): plans are state only until C10 phase B (one object = z2m's atomic composite).
     g_tz_endpoint = 2;
     g_kept = {{"irrigation_plan_index_2", "1"}, {"irrigation_plan_enable_state_2", "1"},
