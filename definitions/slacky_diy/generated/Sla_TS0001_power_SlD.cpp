@@ -7,7 +7,8 @@
 // protection settings (protect_control 0xF005 / automatic_restart 0xF006 bool; voltage_min / voltage_max
 // rmsExtremeUnderVoltage 0x0808 / rmsExtremeOverVoltage 0x0807 and current_max 0xF002 scale 100; power_max 0xF003,
 // time_reload 0xF004), rows and writes as z2m's run gives them. The W6-T3b meter pins and reports are kept.
-// Deferred: energy_reset (energyResetExtend: a custom seMetering command 0x80, no command writer in the library).
+// W6-T7b2: energy_reset (energyResetExtend: "reset" -> the custom seMetering command resetEnergyMeters 0x80, no
+// payload, no manufacturer code).
 // z2m-source: slacky_diy.ts #TS0001_power-SlD.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
@@ -67,7 +68,21 @@ const FzConverter* const kFz_TS0001_power_SlD[] = {
     &kFzElectricalPinned_TS0001_power_SlD,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
+bool tz_energy_reset(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                     std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "energy_reset" || in.type != ValueType::StringRef || !in.str || std::string_view(in.str) != "reset" ||
+        out.size() < 3)
+        return false;
+    out[0] = 0x01; out[1] = 0x00; out[2] = 0x80;   // cluster-specific, client -> server, TSN patched by the adapter
+    out_size = 3;
+    return true;
+}
+constexpr TzConverter kTzEnergyReset{ .key = "energy_reset", .cluster = "seMetering", .cluster_id = 0x0702,
+                                      .command_id = 0x80, .fn = tz_energy_reset, .user_config = nullptr };
+constexpr const char* kEnergyReset[] = { "reset" };
 const TzConverter* const kTz_TS0001_power_SlD[] = {
+    &kTzEnergyReset,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzPowerOnBehavior1,
     &kTzSwitchActions, &kTzSwitchType, &kTzOperationMode, &kTzProtect, &kTzRestart, &kTzVoltageMin, &kTzVoltageMax,
@@ -97,6 +112,7 @@ constexpr const char* kVOperationMode[] = { "control_relay", "decoupled" };
 constexpr const char* kVAction[] = {
     "on", "off", "toggle", "hold", "single", "double", "triple", "quadruple", "quintuple", "release" };
 constexpr Expose kAutoExposes[] = {
+    {"energy_reset", ExposeType::Enum, Access::Set, nullptr, "Reset of accumulated energy", kEnergyReset, 1},
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},

@@ -4624,6 +4624,18 @@ void w6_t7b2_sber() {
           "w6_t7b2 sber: SBDV-00205 keypad_lockout (hvacUserInterfaceCfg keypadLockout)");
 }
 
+// SlackyDiy TS0001_power energy_reset: energyResetExtend's custom seMetering command 0x80, no payload.
+void w6_t7b2_energy_reset() {
+    const PreparedDefinition* d = named("TS0001_power-SlD");
+    if (!d) { check(false, "w6_t7b2 energy_reset: def registered"); return; }
+    RuntimeContext& c1 = test_ctx();
+    RuntimeContext& c2 = test_ctx();
+    const Encoded e = encode(*d, "energy_reset", str("reset"), c1);
+    check(access_is(*d, "energy_reset", Access::Set) && bytes_are(e, {0x01, 0x00, 0x80}, "energy_reset") && e.r.cluster_id == 0x0702 &&
+              !encode(*d, "energy_reset", str("now"), c2).r.ok,
+          "w6_t7b2 energy_reset: TS0001_power reset -> seMetering 0x80");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4705,6 +4717,7 @@ int main() {
     w6_t7b2_pushok();
     w6_t7b2_custom_diy();
     w6_t7b2_sber();
+    w6_t7b2_energy_reset();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
