@@ -9,6 +9,14 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Tuya-based thermostats, alarms, sensors and motors show their mode settings as lists** (W6-T7c): 260 settings
+  and states on 100 definitions (Engo, Lincukoo, Moes, Neo, Avatto, Zemismart, Futurehome, Nous, Nedis, …: preset,
+  system / running mode, running_state, alarm ringtone / volume, sensor choice, motor direction, …) were shown as
+  on / off switches although the device reports words; they are now lists with z2m's values. 58 of them (running_state,
+  status, battery_state, sensor_error, alarms, …) become read-only, as in z2m. Published words now match z2m on
+  Lincukoo CZF02 `mode` (`button` / `switch`, was `click` / `long_press`), Zemismart tubular motors
+  `motor_direction` (`reversed`, was `reverse`) and the Lincukoo vibration sensor `battery_state` (`medium`, was
+  `middle`) — rules need the new words.
 - **Sber SBDV-00202 socket and SBDV-00205 thermostat show their alarm flags** (W6-T7b2): emergency over- /
   under-voltage, over-current, overheat, no load, the thermostat's sensor errors (remote / wired disconnected, short
   circuit) and status (heating inefficient, antifrost, invalid time) as on / off states, as z2m; SBDV-00205's

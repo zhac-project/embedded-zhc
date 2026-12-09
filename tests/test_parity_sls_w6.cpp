@@ -3893,10 +3893,11 @@ void w6_t7a_binary_audit() {
     }
     // The 7 whose z2m expose is binary publish Bool now (below). The rest are keys z2m exposes as an enum (or a
     // per-manufacturer Tuya definition the oracle cannot name) that a generated definition declared Binary: the
-    // words are right, the expose type is not — listed in w6_t7a-report.md for a follow-up; the count must not grow.
+    // words are right, the expose type was not. W6-T7c turned the z2m enums into Enum exposes (348 -> 87); the rest are
+    // keys z2m exposes as binary (need kTuyaDpFlagEnumBool) or does not have. The count must not grow.
     char what[128];
-    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 348)", bad);
-    check(bad <= 348, what);
+    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 87, W6-T7c)", bad);
+    check(bad <= 87, what);
     // The 7 keys: decode with the DP type z2m's device sends (enum 0x04, R7067 child_lock bool 0x01, window_detection
     // raw 0x00), and every way a boolean arrives for a write (Bool, Int 1 / 0, "1" / "0", the old words) → the
     // datapoint and raw value z2m sends (fix round 1, I-1 / I-2).
@@ -4648,6 +4649,34 @@ void w6_t7b2_micasa_gas() {
           "w6_t7b2 micasa: currentSummDelivered 123456 / 1000 -> gas 123.46, no energy");
 }
 
+// W6-T7c batch 1: keys z2m exposes as an enum that a generated definition declared Binary (w6t7a audit class
+// z2m:enum) → Enum with z2m's values and access. Rows from z2m's run (w6t7c/binenum.py).
+struct T7cEnum { const char* zm; const char* manu; const char* model; const char* key; int access; const char* values; };
+void w6_t7c_binary_enums() {
+    const T7cEnum rows[] = {
+#include "test_parity_sls_w6_t7c_enums.inc"
+    };
+    for (const T7cEnum& r : rows) {
+        const PreparedDefinition* d = resolve(r.zm, r.manu);
+        char what[200];
+        std::snprintf(what, sizeof what, "w6_t7c enums: %s/%s %s enum [%s] access %d", r.model, r.manu, r.key, r.values, r.access);
+        const Expose* e = is(d, r.model) ? find_expose(*d, r.key) : nullptr;
+        std::string got;
+        for (std::size_t i = 0; e && i < e->enum_count; ++i) got += (i ? "|" : "") + std::string(e->enum_values[i]);
+        const Access want_a = r.access == 3 ? Access::StateSet : r.access == 2 ? Access::Set : Access::State;
+        check(e && e->type == ExposeType::Enum && e->access == want_a && got == r.values, what);
+    }
+    // Decoder words z2m publishes (tuya.valueConverterBasic.lookup): CZF02 dp 2 {button: 0, switch: 1};
+    // tubularMotorDirection dp 5 {normal: 0, reversed: 1}.
+    const PreparedDefinition* czf = resolve("TS0601", "_TZE284_gw05grph");
+    check(czf && r_str(tuya_dp(*czf, 2, 0x04, {0x01}), "mode", "switch"), "w6_t7c enums: CZF02 dp 2 = 1 -> mode switch");
+    const PreparedDefinition* zm = resolve("TS0601", "_TZE200_1vxgqfba");
+    check(zm && r_str(tuya_dp(*zm, 5, 0x04, {0x01}), "motor_direction", "reversed"), "w6_t7c enums: ZM25R1 dp 5 = 1 -> reversed");
+    // Lincukoo vibration sensor dp 3: tvc.batteryState {low: 0, medium: 1, high: 2}.
+    const PreparedDefinition* vib = resolve("TS0601", "_TZE284_aghfucwi");
+    check(vib && r_str(tuya_dp(*vib, 3, 0x04, {0x01}), "battery_state", "medium"), "w6_t7c enums: V04-Z10T dp 3 = 1 -> medium");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4731,6 +4760,7 @@ int main() {
     w6_t7b2_sber();
     w6_t7b2_energy_reset();
     w6_t7b2_micasa_gas();
+    w6_t7c_binary_enums();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

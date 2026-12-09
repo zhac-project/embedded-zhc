@@ -99,10 +99,11 @@ const TzConverter* const kTz_R7049[] = { &kTzDp_R7049 };
 constexpr const char* kModels_R7049[] = { "TS0601" };
 constexpr const char* kManus_R7049[] = { "_TZE200_aycxwiau", "_TZE200_bxdyeaa9", "_TZE200_ft523twt" };
 
+constexpr const char* kExp_R7049_test_alarm_result_values[] = { "checking", "check_success", "check_failure", "others" };
 constexpr Expose kExp_R7049[] = {
     {"smoke",             ExposeType::Binary, Access::State,    nullptr, nullptr, nullptr, 0},
     {"test_alarm",        ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"test_alarm_result", ExposeType::Binary, Access::State,    nullptr, nullptr, nullptr, 0},
+    {"test_alarm_result", ExposeType::Enum, Access::State, nullptr, nullptr, kExp_R7049_test_alarm_result_values, sizeof(kExp_R7049_test_alarm_result_values)/sizeof(kExp_R7049_test_alarm_result_values[0])},
     {"fault_alarm",       ExposeType::Binary, Access::State,    nullptr, nullptr, nullptr, 0},
     {"battery_level",     ExposeType::Binary, Access::State,    nullptr, nullptr, nullptr, 0},
     {"silence_siren",     ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
