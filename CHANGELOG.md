@@ -9,6 +9,15 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Slacky-DIY remotes and relays publish button actions as z2m** (W6-T7b): TS0041-M001 / TS0042-z / TS0043-z /
+  TS0044-z / TS0046-z remotes, QS-Zigbee-SEC01-Mod, TSM1 and TS0001_power relays report `action` (single / double /
+  hold / release from the multistate input, plus the on / off / brightness / colour / scene commands with the button
+  number, e.g. `single_2`, `recall_1`) and expose z2m's per-button settings (`switch_actions_<n>`, `switch_type_<n>`,
+  `scene_id_<n>`, `group_id_<n>`, `min_level_<n>`, `max_level_<n>`; relays: `operation_mode`, TSM1 `model_number`,
+  TS0001_power's protection limits). QS-Zigbee-SEC02-Mod and FreePad-08K gain the colour-step / scene words. The
+  Smoke Sensor TLSR8258 / ZG-222ZA water-leak sensor report `smoke` / `water_leak` (was `alarm`) and their switch
+  settings. The fake `state` switch and the remotes' `voltage` (z2m has neither) are gone; rules on `alarm` need
+  `smoke` / `water_leak`.
 - **W6-T6b fix round 1.** Yokis MVR500E-UP keeps its shutter `state` / `position` and MTV300E-UP its `brightness`
   (the z2m-parity rewrite had dropped them). Heiman HS1SA-E / HS3SA / HS2SA-EF-3.0 / HS2WL / HS15A-M keep the IAS
   zone bind; the smoke detectors also report `test` from zone-status reports; HS2WL's temperature unit reads "°C"

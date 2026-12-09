@@ -14,10 +14,11 @@
 // Every setting is per channel (`switch_type_1`, `scene_id_2`, …); actions carry the endpoint in the
 // value (`double_1`, `on_2`, `recall_3_1`). Configure binds what z2m binds on both endpoints and
 // reports onOff {0, 65000, 1} and customRelayControl {0, 65000, 0}.
-// Not ported: the color-command actions no generic decoder covers (color_hue_step_*,
-// color_saturation_step_*, move_to_hue, move_to_saturation, stop_move_step) and the scene
-// add / remove / remove_all actions; configure reads.
+// W6-T7b: the colour step / move-to and scene add / remove / remove_all actions decode too (W6-T7a decoders),
+// the local action is the shared slacky_diy/_actions.hpp converter. Not ported: configure reads.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/command_actions.hpp"
+#include "definitions/slacky_diy/_actions.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -29,10 +30,6 @@ constexpr g::ZclWriteLookup kSwitchTypes[] = {
     {"light_rgb_control_down", 8}, {"scene", 9},
 };
 constexpr g::ZclWriteLookup kOperationModes[] = { {"control_relay", 0}, {"decoupled", 1} };
-// localActionExtend actionPayloadLookup (300 = "N/A" is not an exposed value).
-constexpr g::ZclWriteLookup kLocalActions[] = {
-    {"hold", 0}, {"single", 1}, {"double", 2}, {"triple", 3}, {"quadruple", 4}, {"quintuple", 5}, {"release", 255},
-};
 
 constexpr g::ZclAttrRow kSwitchCfgRows[] = {
     { 0x0010, "switch_actions", 1, kSwitchActions, sizeof(kSwitchActions) / sizeof(kSwitchActions[0]) },
@@ -44,14 +41,9 @@ constexpr g::ZclAttrRow kSceneRows[] = { { 0xF000, "scene_id" }, { 0xF001, "grou
 constexpr g::ZclAttrMap kSceneMap{ kSceneRows, sizeof(kSceneRows) / sizeof(kSceneRows[0]) };
 constexpr g::ZclAttrRow kLevelRows[] = { { 0x0002, "min_level" }, { 0x0003, "max_level" } };
 constexpr g::ZclAttrMap kLevelMap{ kLevelRows, sizeof(kLevelRows) / sizeof(kLevelRows[0]) };
-constexpr g::ZclAttrRow kActionRows[] = {
-    { 0x0055, "action", 1, kLocalActions, sizeof(kLocalActions) / sizeof(kLocalActions[0]) },
-};
-constexpr g::ZclAttrMap kActionMap{ kActionRows, sizeof(kActionRows) / sizeof(kActionRows[0]) };
 constexpr FzConverter kFzSwitchCfg = g::zcl_attr_fz("genOnOffSwitchCfg", &kSwitchCfgMap);
 constexpr FzConverter kFzScenes = g::zcl_attr_fz("genScenes", &kSceneMap);
 constexpr FzConverter kFzLevels = g::zcl_attr_fz("genLevelCtrl", &kLevelMap);
-constexpr FzConverter kFzLocalAction = g::zcl_attr_fz("genMultistateInput", &kActionMap);
 
 constexpr g::ZclWriteSpec kSwitchActionsSpec{ "switch_actions", 0x0010, 0x30, 0, kSwitchActions,
                                               sizeof(kSwitchActions) / sizeof(kSwitchActions[0]) };
@@ -77,29 +69,8 @@ const FzConverter* const kFz_QS_Zigbee_SEC02_Mod[] = {
     &kFzSwitchCfg,
     &kFzScenes,
     &kFzLevels,
-    &kFzLocalAction,
-    &g::kFzCommandOn,
-    &g::kFzCommandOff,
-    &g::kFzCommandOffWithEffect,
-    &g::kFzCommandToggle,
-    &g::kFzCommandMoveToLevel,
-    &g::kFzCommandMoveToLevelWithOnOff,
-    &g::kFzCommandMove,
-    &g::kFzCommandMoveWithOnOff,
-    &g::kFzCommandStep,
-    &g::kFzCommandStepWithOnOff,
-    &g::kFzCommandStop,
-    &g::kFzCommandStopWithOnOff,
-    &g::kFzCommandMoveToColorTemp,
-    &g::kFzCommandMoveColorTemperature,
-    &g::kFzCommandStepColorTemp,
-    &g::kFzCommandMoveToColor,
-    &g::kFzCommandMoveHue,
-    &g::kFzCommandMoveToHueAndSaturation,
-    &g::kFzCommandEnhancedMoveToHueAndSat,
-    &g::kFzCommandColorLoopSet,
-    &g::kFzCommandRecall,
-    &g::kFzCommandStore,
+    &kFzSlackyLocalAction,
+    ZHC_FZ_COMMANDS_ON_OFF, ZHC_FZ_COMMANDS_LEVEL_CTRL, ZHC_FZ_COMMANDS_COLOR_CTRL, ZHC_FZ_COMMANDS_SCENES,
 };
 const TzConverter* const kTz_QS_Zigbee_SEC02_Mod[] = {
     &g::kTzOnOff,
@@ -122,15 +93,11 @@ constexpr const char* kSwitchTypeValues[] = {
     "light_rgb_control", "light_rgb_control_up", "light_rgb_control_down", "scene",
 };
 constexpr const char* kOperationModeValues[] = { "control_relay", "decoupled" };
-// z2m's action values per extend, `<action>_<endpoint>` (the decoded subset, see above).
+// z2m's action values per extend, `<action>_<endpoint>`.
 #define ACTIONS(e) \
     "hold_" e, "single_" e, "double_" e, "triple_" e, "quadruple_" e, "quintuple_" e, "release_" e, \
-    "on_" e, "off_" e, "toggle_" e, "brightness_move_to_level_" e, "brightness_move_up_" e, \
-    "brightness_move_down_" e, "brightness_step_up_" e, "brightness_step_down_" e, "brightness_stop_" e, \
-    "color_temperature_move_stop_" e, "color_temperature_move_up_" e, "color_temperature_move_down_" e, \
-    "color_temperature_step_up_" e, "color_temperature_step_down_" e, "enhanced_move_to_hue_and_saturation_" e, \
-    "move_to_hue_and_saturation_" e, "color_loop_set_" e, "color_temperature_move_" e, "color_move_" e, \
-    "hue_move_" e, "hue_stop_" e, "recall_" e, "store_" e
+    ZHC_ACTIONS_ON_OFF(e), ZHC_ACTIONS_LEVEL_CTRL(e), ZHC_ACTIONS_COLOR_CTRL(e), \
+    "recall_" e, "store_" e, "add_" e, "remove_" e, "remove_all_" e
 constexpr const char* kActionValues[] = { ACTIONS("1"), ACTIONS("2") };
 #undef ACTIONS
 #define CHANNEL(e) \

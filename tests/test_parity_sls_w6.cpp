@@ -3945,16 +3945,9 @@ void w6_t7a_binary_audit() {
 struct T7aList { const char* model; std::vector<const char*> values; };
 struct T7aFrame { const char* model; std::uint16_t cluster; std::uint8_t ep; std::vector<std::uint8_t> zcl; const char* want; };
 struct T7aBind { const char* model; std::uint8_t ep; std::uint16_t cluster; };
-void w6_t7a_actions() {
-    const T7aList lists[] = {
-#include "test_parity_sls_w6_t7a_lists.inc"
-    };
-    const T7aFrame frames[] = {
-#include "test_parity_sls_w6_t7a_frames.inc"
-    };
-    const T7aBind bind_rows[] = {
-#include "test_parity_sls_w6_t7a_binds.inc"
-    };
+// The rows' checks, shared by W6-T7a and W6-T7b (tag names the slice in each message).
+void check_action_rows(std::span<const T7aList> lists, std::span<const T7aFrame> frames, std::span<const T7aBind> bind_rows,
+                       const char* tag) {
     char what[200];
     for (const T7aList& l : lists) {
         const PreparedDefinition* d = named(l.model);
@@ -3965,12 +3958,12 @@ void w6_t7a_actions() {
             for (std::size_t i = 0; ok && i < e->enum_count; ++i) in = in || std::strcmp(e->enum_values[i], v) == 0;
             ok = ok && in;
         }
-        std::snprintf(what, sizeof what, "w6_t7a: %s action values = z2m's %zu", l.model, l.values.size());
+        std::snprintf(what, sizeof what, "%s: %s action values = z2m's %zu", tag, l.model, l.values.size());
         check(ok, what);
     }
     for (const T7aFrame& f : frames) {
         const PreparedDefinition* d = named(f.model);
-        std::snprintf(what, sizeof what, "w6_t7a: %s ep %u %04X frame cmd %02X -> action %s", f.model, unsigned(f.ep), f.cluster,
+        std::snprintf(what, sizeof what, "%s: %s ep %u %04X frame cmd %02X -> action %s", tag, f.model, unsigned(f.ep), f.cluster,
                       f.zcl.size() > 2 ? f.zcl[(f.zcl[0] & 0x04) ? 4 : 2] : 0, f.want);
         if (!d) { check(false, what); continue; }
         RuntimeContext& ctx = test_ctx();
@@ -3997,9 +3990,23 @@ void w6_t7a_actions() {
         bool ok = false;
         for (std::size_t i = 0; d && i < d->bindings_count; ++i)
             ok = ok || (d->bindings[i].cluster_id == b.cluster && (d->bindings[i].endpoint == b.ep || d->bindings[i].endpoint == 0));
-        std::snprintf(what, sizeof what, "w6_t7a: %s binds %04X on ep %u (z2m configure)", b.model, b.cluster, unsigned(b.ep));
+        std::snprintf(what, sizeof what, "%s: %s binds %04X on ep %u (z2m configure)", tag, b.model, b.cluster, unsigned(b.ep));
         check(ok, what);
     }
+}
+
+void w6_t7a_actions() {
+    const T7aList lists[] = {
+#include "test_parity_sls_w6_t7a_lists.inc"
+    };
+    const T7aFrame frames[] = {
+#include "test_parity_sls_w6_t7a_frames.inc"
+    };
+    const T7aBind bind_rows[] = {
+#include "test_parity_sls_w6_t7a_binds.inc"
+    };
+    check_action_rows(lists, frames, bind_rows, "w6_t7a");
+    char what[200];
     // The new colour decoders' extra keys, as z2m's command_move_to_hue / move_to_saturation / step_hue publish them.
     if (const PreparedDefinition* eg = named("300686")) {
         RuntimeContext& c1 = test_ctx();
@@ -4126,6 +4133,64 @@ void w6_t6b_fix1() {
           "w6_t6b fix1: 41ECSFWMZ-VW fan_state takes a mode word (M-6)");
 }
 
+// ══ W6-T7b — DIY / commercial leftovers ══════════════════════════════
+// Rows from z2m v26.139.0 itself (zhac-tools parity/sls_2026_12_07/w6t7b/gen.js): action lists / words / binds as
+// W6-T7a, plus every other key z2m publishes for a frame (value as JSON text; a Binary expose compares as Bool, z2m's
+// "ON" / "OFF" words included).
+struct T7bKv { const char* model; std::uint16_t cluster; std::uint8_t ep; std::vector<std::uint8_t> zcl; const char* key; const char* want; };
+bool kv_matches(const PreparedDefinition& d, const DispatchResult& r, const T7bKv& k) {
+    const Value* v = r.merged.find(k.key);
+    if (!v) { std::printf("  %s: nothing\n", k.key); return false; }
+    std::string w = k.want;
+    const Expose* e = find_expose(d, k.key);
+    if (e && e->type == ExposeType::Binary && (w == "\"ON\"" || w == "\"OFF\"")) w = w == "\"ON\"" ? "true" : "false";
+    if (w == "true" || w == "false") return v->type == ValueType::Bool && v->b == (w == "true");
+    if (!w.empty() && w[0] == '"') {
+        const std::string t = w.substr(1, w.size() - 2);
+        const bool ok = v->type == ValueType::StringRef && v->str && t == v->str;
+        if (!ok) std::printf("  %s: got %s\n", k.key, v->type == ValueType::StringRef && v->str ? v->str : "?");
+        return ok;
+    }
+    return r_num(r, k.key, std::strtod(w.c_str(), nullptr));
+}
+void check_kv_rows(std::span<const T7bKv> rows, const char* tag) {
+    char what[256];
+    for (const T7bKv& k : rows) {
+        const PreparedDefinition* d = named(k.model);
+        std::snprintf(what, sizeof what, "%s: %s ep %u %04X -> %s = %s", tag, k.model, unsigned(k.ep), k.cluster, k.key, k.want);
+        if (!d) { check(false, what); continue; }
+        RuntimeContext& ctx = test_ctx();
+        check(kv_matches(*d, dispatch_zcl(*d, k.cluster, k.ep, k.zcl, ctx), k), what);
+    }
+}
+void w6_t7b_rows() {
+    const T7aList lists[] = {
+#include "test_parity_sls_w6_t7b_lists.inc"
+    };
+    const T7aFrame frames[] = {
+#include "test_parity_sls_w6_t7b_frames.inc"
+    };
+    const T7aBind bind_rows[] = {
+#include "test_parity_sls_w6_t7b_binds.inc"
+    };
+    const T7bKv kv[] = {
+#include "test_parity_sls_w6_t7b_kv.inc"
+    };
+    check_action_rows(lists, frames, bind_rows, "w6_t7b");
+    check_kv_rows(kv, "w6_t7b");
+}
+// SlackyDiy settings rows (gen_full from z2m's run) and the remotes' / relays' exposes beside `action`.
+void w6_t7b_slacky() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t7b_slacky_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t7b_slacky_models.inc"
+    };
+    check_t5_models(models, "w6_t7b slacky");
+    check_t5_rows(rows, "w6_t7b slacky");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4194,6 +4259,8 @@ int main() {
     w6_t6b_fix1();
     w6_t7a_actions();
     w6_t7a_binary_audit();
+    w6_t7b_rows();
+    w6_t7b_slacky();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -11,25 +11,21 @@
 //   m.battery({percentageReportingConfig: {3600, 14400, 0}}). Configure: binds as z2m (the per-button ones
 //   skipped when a button endpoint is absent), battery report, the settings read on every endpoint.
 //   Every setting is written on its button's endpoint (the hub routes a key's _<N> to endpoint N).
-// Deferred: the colour command actions without a library decoder (color_hue_step_*, color_saturation_step_*,
-//   move_to_saturation, move_to_hue, stop_move_step: as in the library's command set); presentValue 300
+// W6-T7b: + m.commandsScenes (recall / store / add / remove / remove_all); the local action is the shared
+//   slacky_diy/_actions.hpp converter.
+// Deferred: presentValue 300
 //   (z2m publishes an unsuffixed "N/A"); OTA. FreePad-12K / 20K: the action value list (336 / 560 values)
 //   does not fit Expose::enum_count (8-bit), so `action` is exposed without a value list there.
 // z2m-source: slacky_diy.ts #FreePad-08K-SlD #FreePad-12K-SlD #FreePad-20K-SlD #Ledron-YK-16-Mod
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/slacky_diy/_actions.hpp"
 #include "zhc/runtime/attr_store.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
 namespace g = ::zhc::generic;
 
-constexpr g::ZclWriteLookup kLocalActions[] = {
-    {"hold", 0}, {"single", 1}, {"double", 2}, {"triple", 3}, {"quadruple", 4}, {"quintuple", 5}, {"release", 255} };
-constexpr g::ZclAttrRow kLocalActionRows[] = {
-    {0x0055, "action", 1, kLocalActions, sizeof(kLocalActions) / sizeof(kLocalActions[0])} };
-constexpr g::ZclAttrMap kLocalActionMap{ kLocalActionRows, sizeof(kLocalActionRows) / sizeof(kLocalActionRows[0]) };
-constexpr FzConverter kFzLocalAction = g::zcl_attr_fz("genMultistateInput", &kLocalActionMap);
 
 constexpr g::ZclWriteLookup kSwitchActions[] = { {"off", 0}, {"on", 1}, {"toggle", 2} };
 constexpr g::ZclWriteLookup kSwitchTypes[] = {
@@ -69,7 +65,7 @@ constexpr TzConverter kTzMaxLevel = g::zcl_write_tz("genLevelCtrl", 0x0008, &kMa
 constexpr TzConverter kTzNightLevel = g::zcl_write_tz("genLevelCtrl", 0x0008, &kNightLevelSpec);
 
 const FzConverter* const kFzFreePad[] = {
-    &g::kFzBattery, ZHC_FZ_COMMANDS_ON_OFF, &kFzLocalAction, ZHC_FZ_COMMANDS_LEVEL_CTRL, ZHC_FZ_COMMANDS_COLOR_CTRL,
+    &g::kFzBattery, ZHC_FZ_COMMANDS_ON_OFF, &kFzSlackyLocalAction, ZHC_FZ_COMMANDS_LEVEL_CTRL, ZHC_FZ_COMMANDS_COLOR_CTRL, ZHC_FZ_COMMANDS_SCENES,
     &kFzSwitchCfg, &kFzScene, &kFzLevel };
 const TzConverter* const kTzFreePad[] = {
     &kTzSwitchActions, &kTzSwitchType, &kTzSceneId, &kTzGroupId, &kTzMinLevel, &kTzMaxLevel };
@@ -82,6 +78,7 @@ constexpr const char* kSwitchTypeValues[] = {
     "toggle", "momentary", "multifunction", "brightness_level", "brightness_level_up", "brightness_level_down",
     "move_to_color_temperature", "move_to_color_temperature_up", "move_to_color_temperature_down", "scene" };
 #define N(a) a, sizeof(a) / sizeof(a[0])
+#define SCENE_ACTIONS(e) "recall_" e, "store_" e, "add_" e, "remove_" e, "remove_all_" e
 #define LOCAL_ACTIONS(e) "hold_" e, "single_" e, "double_" e, "triple_" e, "quadruple_" e, "quintuple_" e, "release_" e
 #define BATTERY_EXPOSE {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, \
     ExposeCategory::Diagnostic, 0, 100, 0}
@@ -105,14 +102,14 @@ constexpr ConfigStep kStepsLedron[] = { READ_ALL(0x0008, kReadLedronLevel) };
 // ── FreePad-08K-SlD ──
 constexpr ::zhc::EndpointLabel kEp_FreePad_08K[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6}, {"7", 7}, {"8", 8} };
 constexpr const char* kActions_FreePad_08K[] = {
-    ZHC_ACTIONS_ON_OFF("1"), LOCAL_ACTIONS("1"), ZHC_ACTIONS_LEVEL_CTRL("1"), ZHC_ACTIONS_COLOR_CTRL("1"),
-    ZHC_ACTIONS_ON_OFF("2"), LOCAL_ACTIONS("2"), ZHC_ACTIONS_LEVEL_CTRL("2"), ZHC_ACTIONS_COLOR_CTRL("2"),
-    ZHC_ACTIONS_ON_OFF("3"), LOCAL_ACTIONS("3"), ZHC_ACTIONS_LEVEL_CTRL("3"), ZHC_ACTIONS_COLOR_CTRL("3"),
-    ZHC_ACTIONS_ON_OFF("4"), LOCAL_ACTIONS("4"), ZHC_ACTIONS_LEVEL_CTRL("4"), ZHC_ACTIONS_COLOR_CTRL("4"),
-    ZHC_ACTIONS_ON_OFF("5"), LOCAL_ACTIONS("5"), ZHC_ACTIONS_LEVEL_CTRL("5"), ZHC_ACTIONS_COLOR_CTRL("5"),
-    ZHC_ACTIONS_ON_OFF("6"), LOCAL_ACTIONS("6"), ZHC_ACTIONS_LEVEL_CTRL("6"), ZHC_ACTIONS_COLOR_CTRL("6"),
-    ZHC_ACTIONS_ON_OFF("7"), LOCAL_ACTIONS("7"), ZHC_ACTIONS_LEVEL_CTRL("7"), ZHC_ACTIONS_COLOR_CTRL("7"),
-    ZHC_ACTIONS_ON_OFF("8"), LOCAL_ACTIONS("8"), ZHC_ACTIONS_LEVEL_CTRL("8"), ZHC_ACTIONS_COLOR_CTRL("8") };
+    ZHC_ACTIONS_ON_OFF("1"), LOCAL_ACTIONS("1"), ZHC_ACTIONS_LEVEL_CTRL("1"), ZHC_ACTIONS_COLOR_CTRL("1"), SCENE_ACTIONS("1"),
+    ZHC_ACTIONS_ON_OFF("2"), LOCAL_ACTIONS("2"), ZHC_ACTIONS_LEVEL_CTRL("2"), ZHC_ACTIONS_COLOR_CTRL("2"), SCENE_ACTIONS("2"),
+    ZHC_ACTIONS_ON_OFF("3"), LOCAL_ACTIONS("3"), ZHC_ACTIONS_LEVEL_CTRL("3"), ZHC_ACTIONS_COLOR_CTRL("3"), SCENE_ACTIONS("3"),
+    ZHC_ACTIONS_ON_OFF("4"), LOCAL_ACTIONS("4"), ZHC_ACTIONS_LEVEL_CTRL("4"), ZHC_ACTIONS_COLOR_CTRL("4"), SCENE_ACTIONS("4"),
+    ZHC_ACTIONS_ON_OFF("5"), LOCAL_ACTIONS("5"), ZHC_ACTIONS_LEVEL_CTRL("5"), ZHC_ACTIONS_COLOR_CTRL("5"), SCENE_ACTIONS("5"),
+    ZHC_ACTIONS_ON_OFF("6"), LOCAL_ACTIONS("6"), ZHC_ACTIONS_LEVEL_CTRL("6"), ZHC_ACTIONS_COLOR_CTRL("6"), SCENE_ACTIONS("6"),
+    ZHC_ACTIONS_ON_OFF("7"), LOCAL_ACTIONS("7"), ZHC_ACTIONS_LEVEL_CTRL("7"), ZHC_ACTIONS_COLOR_CTRL("7"), SCENE_ACTIONS("7"),
+    ZHC_ACTIONS_ON_OFF("8"), LOCAL_ACTIONS("8"), ZHC_ACTIONS_LEVEL_CTRL("8"), ZHC_ACTIONS_COLOR_CTRL("8"), SCENE_ACTIONS("8") };
 constexpr Expose kExp_FreePad_08K[] = {
     BATTERY_EXPOSE,
     {"switch_actions_1", ExposeType::Enum, Access::StateSet, nullptr, "Actions switch", N(kSwitchActionValues)},
@@ -337,6 +334,7 @@ constexpr ReportingSpec kRep_Ledron[] = { BATTERY_REPORT };
 constexpr const char* kModels_Ledron[] = { "Ledron-YK-16-Mod" };
 #undef N
 #undef LOCAL_ACTIONS
+#undef SCENE_ACTIONS
 #undef BATTERY_EXPOSE
 #undef LEVEL_EXPOSES
 #undef BATTERY_BIND
