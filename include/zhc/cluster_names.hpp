@@ -193,6 +193,9 @@ inline const char* cluster_name(std::uint16_t cluster_id,
             case 0xFD02:
                 if (manufacturer_code == 0x1201) return "haloSensors";
                 break;
+            case 0xFD03:
+                if (manufacturer_code == 0x1201) return "haloWeather";
+                break;
             case 0xFCA0:  // Bosch boschEnergyDevice (BMCT-RZ, BSP-FZ2, BSP-FD)
                 if (manufacturer_code == 0x1209) return "boschEnergyDevice";
                 break;
@@ -269,6 +272,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFD00, "haloDeviceStatus"},                  // HaloSmartLabs (code 0x1201, W6-T7b)
     {0xFD01, "haloControl"},
     {0xFD02, "haloSensors"},
+    {0xFD03, "haloWeather"},                       // HALO+ weather radio (W6-T7c3)
     // Never labelled.
     {0x0017, "manuSpecificOrvibo"},
     {0x0080, "aqaraFp400Sensitivity"},             // Aqara FP400 (no manufacturer code)

@@ -578,3 +578,68 @@ void w6_t7c3_t7b4_minors() {
     ctx.state_text = nullptr;
     ctx.wall_clock = nullptr;
 }
+
+// ── HaloSmartLabs HALO+ weather radio (z2m haloWeather: cluster 0xFD03, code 0x1201, endpoint 5) ──
+void w6_t7c3_halo_weather() {
+    constexpr Access S = Access::State, W = Access::Set, SW = Access::StateSet;
+    RuntimeContext& ctx = test_ctx();
+    static RuntimeStore<1> store;
+    store.reset(0);
+    ctx.store = &store;
+    ctx.store_get = &RuntimeStore<1>::get;
+    ctx.device_index = 0;
+    using B = std::vector<std::uint8_t>;
+    const PreparedDefinition* h = named("HALO+");
+    if (!h) { check(false, "w6_t7c3: HALO+ registered"); return; }
+    check(exposes_all(h, {{"current_weather_alert", S}, {"weather_alerts_interest", SW}, {"weather_location", SW},
+                          {"weather_station", SW}, {"weather_frequency", S}, {"weather_playing_state", S},
+                          {"weather_playback", W}, {"weather_alert", S}}, "HALO+") &&
+              binds_on(*h, 5, 0xFD03) && reads(*h, 0xFD03, 0x0006) && reads(*h, 0xFD03, 0x0005),
+          "w6_t7c3 HALO+: weather exposes, bind + reads on endpoint 5");
+    auto rep = [&](std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> v) {
+        B f = {0x1C, 0x01, 0x12, 0x01, 0x0A, std::uint8_t(attr), std::uint8_t(attr >> 8), type};
+        f.insert(f.end(), v);
+        return dispatch_zcl(*h, 0xFD03, 5, f, ctx);
+    };
+    const DispatchResult a = rep(0x0000, 0x30, {24});
+    check(r_str(a, "current_weather_alert", "SVR") && r_bool(a, "weather_alert", true) &&
+              r_str(rep(0x0000, 0x30, {0}), "current_weather_alert", "NONE") &&
+              r_bool(rep(0x0000, 0x30, {0}), "weather_alert", false) &&
+              r_str(rep(0x0000, 0x30, {200}), "current_weather_alert", "UNKNOWN") &&
+              r_str(rep(0x0001, 0x10, {1}), "weather_playing_state", "playing") &&
+              r_str(rep(0x0001, 0x10, {0}), "weather_playing_state", "quiet") &&
+              r_str(rep(0x0002, 0x23, {0xD2, 0x04, 0x00, 0x00}), "weather_location", "001234"),
+          "w6_t7c3 HALO+: alert status, playing state, location");
+    const DispatchResult st = rep(0x0006, 0x20, {3});
+    check(r_num(st, "weather_station", 3) && r_str(st, "weather_frequency", "162.450 MHz") &&
+              !rep(0x0006, 0x20, {8}).merged.find("weather_station"),
+          "w6_t7c3 HALO+: station 3 = 162.450 MHz, 8 ignored");
+    check(t7c3_text_is(rep(0x0003, 0x1B, {0x00, 0x00, 0x80, 0x04}), "weather_alerts_interest", "\x1D[\"SVR\",\"TOR\"]") &&
+              t7c3_text_is(rep(0x0005, 0x1B, {0x00, 0x00, 0x02, 0x00}), "weather_alerts_interest",
+                           "\x1D[\"SVR\",\"TOR\",\"SSW\"]"),
+          "w6_t7c3 HALO+: alert-interest bitmaps (kept across frames) -> sorted code list");
+    auto at5 = [](const Encoded& e) { return e.r.ok && e.r.endpoint == 5; };
+    const Encoded pl = encode(*h, "weather_playback", str("PLAY"), ctx);
+    check(at5(pl) && pl.bytes == B{0x15, 0x01, 0x12, 0x00, 0x03, 0x01} &&
+              encode(*h, "weather_playback", no(), ctx).bytes == B{0x15, 0x01, 0x12, 0x00, 0x03, 0x00} &&
+              !encode(*h, "weather_playback", str("pause"), ctx).r.ok,
+          "w6_t7c3 HALO+: weather_playback = weatherRadioPlay on endpoint 5");
+    const Encoded ws = encode(*h, "weather_station", num(3), ctx);
+    check(at5(ws) && ws.bytes == B{0x14, 0x01, 0x12, 0x00, 0x02, 0x06, 0x00, 0x20, 0x03} &&
+              encode(*h, "weather_station", str("7"), ctx).bytes == B{0x14, 0x01, 0x12, 0x00, 0x02, 0x06, 0x00, 0x20, 0x07} &&
+              !encode(*h, "weather_station", num(8), ctx).r.ok && !encode(*h, "weather_station", real(2.5f), ctx).r.ok,
+          "w6_t7c3 HALO+: weather_station write 1-7");
+    check(encode(*h, "weather_location", str("1234"), ctx).bytes ==
+                  B{0x14, 0x01, 0x12, 0x00, 0x02, 0x02, 0x00, 0x23, 0xD2, 0x04, 0x00, 0x00} &&
+              encode(*h, "weather_location", num(12), ctx).bytes ==
+                  B{0x14, 0x01, 0x12, 0x00, 0x02, 0x02, 0x00, 0x23, 0x0C, 0x00, 0x00, 0x00} &&
+              !encode(*h, "weather_location", str("1234567"), ctx).r.ok && !encode(*h, "weather_location", str("12a"), ctx).r.ok,
+          "w6_t7c3 HALO+: weather_location (up to 6 digits)");
+    const B ev = {0x14, 0x01, 0x12, 0x00, 0x02, 0x03, 0x00, 0x1B, 0x00, 0x00, 0x80, 0x04, 0x04, 0x00, 0x1B, 0, 0, 0, 0,
+                  0x05, 0x00, 0x1B, 0x00, 0x00, 0x02, 0x00};
+    check(encode(*h, "weather_alerts_interest", str("[\"svr\",\"TOR\",\"SSW\",\"svr\"]"), ctx).bytes == ev &&
+              encode(*h, "weather_alerts_interest", str("SVR, TOR ssw"), ctx).bytes == ev &&
+              !encode(*h, "weather_alerts_interest", str("[\"XYZ\"]"), ctx).r.ok &&
+              !encode(*h, "weather_alerts_interest", str("[5]"), ctx).r.ok,
+          "w6_t7c3 HALO+: weather_alerts_interest list / text -> three bitmaps; unknown codes refused");
+}

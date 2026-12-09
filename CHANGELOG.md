@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **HaloSmartLabs HALO+ weather radio** (W6-T7c3): the detector's NOAA weather radio now shows
+  `current_weather_alert`, `weather_playing_state`, `weather_location`, `weather_station` / `weather_frequency` and
+  `weather_alerts_interest` (the list of alert codes that sound the speaker), and the hub can start / stop the radio
+  (`weather_playback`) and set the station, location and alert list, as z2m does.
 - **Hub clock for three devices** (W6-T7c3): Namron 4512795 / 4512796 Simplify thermostats get their clock set when
   they ask for it (as z2m); Futurehome Charge shows `charging_start_datetime`, `charging_end_datetime`,
   `connected_start_datetime` and `connected_end_datetime` (the hub's local time when charging / the plug changes);
