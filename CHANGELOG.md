@@ -9,6 +9,16 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Easyiot: lock PINs, Dooya pass-through and serial / calibration settings as z2m objects** (W6-T7b5): the ZB-ZL01
+  door lock now sends `unlock_door` (PIN text), `unlock_door_with_timeout` {timeout, pin_code}, `ephemeral_pin_code`
+  {start_time, end_time, userid, valid_times, pincode}, `ephemeral_clear_pin_code` {userid} and
+  `ephemeral_clear_all_pin_code` as z2m does (they were shown but did nothing; PINs are never kept as state); the
+  ZB-WC02 curtain controller gains the Dooya serial pass-through `send_command` / `last_received_command`; ZB-RS485
+  now works (it had no converters) with `send_command`, `last_received_command` and `rs485_config`; ZB-RS232's serial
+  settings are one `rs232_config` object {baud_rate, parity, stop_bits} sent in one frame, and ZB-24GMS02's
+  calibration is one `auto_calibration` object {motion_coef, hold_coef, micro_coef}. **Removed: ZB-RS232 / ZB-RS485
+  `baud_rate`, `parity`, `stop_bits` and ZB-24GMS02 `motion_coef`, `hold_coef`, `micro_coef`** (z2m has only the
+  objects) — rules need the new object keys; `ephemeral_clear_all_pin_code` is text now (any value still clears).
 - **SONOFF water valves: irrigation plans as z2m objects** (W6-T7b4): SWV-ZF2, SWV-ZFE and SWV-ZNE publish the plan
   the valve reports as one `irrigation_plan_report` object (`irrigation_plan_report_1` / `_2` on SWV-ZF2) with z2m's
   fields (plan_index, enable_state, loop_type_mode, loop_type_interval_days, loop_type_week_days {sunday..saturday},

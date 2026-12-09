@@ -3,20 +3,27 @@
 // Tier 3: easyiot ZB-WC02 Dooya curtain motor controller (new in z2m v26.139.0, fingerprint
 // ZB-WC02 + easyiot). m.windowCovering lift: position from currentPositionLiftPercentage,
 // open / close / stop and go-to-position; lift reported 1 s .. MAX on change 1.
-// Not ported: the Dooya serial pass-through over seTunneling (send_command,
-// last_received_command) and the RS485 config write — no tunnel framing in this library.
+// The Dooya serial pass-through over seTunneling (W6-T7b5, easyiot/_shared.cpp): last_received_command (the device's
+// transferData as hex) and send_command (hex text, tunnel 0). Not exposed (z2m has the converter in toZigbee but no
+// expose): rs485_config.
 // z2m-source: easyiot.ts #ZB-WC02.
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/easyiot/_shared.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
-const FzConverter* const kFz[] = { &::zhc::generic::kFzCoverPositionTiltZ2m };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzCoverPositionZ2m, &::zhc::generic::kTzCoverState };
+const FzConverter* const kFz[] = { &::zhc::generic::kFzCoverPositionTiltZ2m, &kFzEasyiotTunnelReceived,
+                                   &kFzEasyiotTunnelReceivedC2S };
+const TzConverter* const kTz[] = { &::zhc::generic::kTzCoverPositionZ2m, &::zhc::generic::kTzCoverState,
+                                   &kTzEasyiotSendCommand };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,   // z2m e.cover_position(): state + set
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 0},
+    {"last_received_command", ExposeType::String, Access::State, nullptr, "Received dooya curtain command", nullptr, 0},
+    {"send_command", ExposeType::String, Access::Set, nullptr,
+     "Send the Dooya unified serial protocol to set non-standard functions, such as travel limits, etc. This protocol "
+     "is provided by Dooya.", nullptr, 0},
 };
 constexpr BindingSpec kBind[] = { {1, 0x0102} };
 constexpr ReportingSpec kRep[] = { {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0} };

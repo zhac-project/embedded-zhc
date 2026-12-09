@@ -26,4 +26,22 @@ namespace zhc::devices::easyiot {
 // identity for these devices.
 extern const ::zhc::FzConverter kFzEasyiotAction;
 
+// seTunneling (0x0704) data-point protocol (z2m easyiot_ir_recv_command / easyiot_ir_send_command /
+// easyiot_rs485_set_config), shared by ZB-RS232 / ZB-RS485 / ZB-WC02 / ZB-24GMS02:
+//   last_received_command <- transferData from the device (either direction), the data as lower-case hex;
+//   send_command (hex text) -> transferData tunnel 0;
+//   rs485_config / rs232_config (composite object: baud_rate / parity / stop_bits, any of them, at least one)
+//     -> one transferData tunnel 1 carrying each given setting's data point.
+extern const ::zhc::FzConverter kFzEasyiotTunnelReceived;
+extern const ::zhc::FzConverter kFzEasyiotTunnelReceivedC2S;
+extern const ::zhc::TzConverter kTzEasyiotSendCommand;
+extern const ::zhc::TzConverter kTzEasyiotRs485Config;
+extern const ::zhc::TzConverter kTzEasyiotRs232Config;
+extern const char* const kEasyiotBauds[11];
+extern const char* const kEasyiotParity[3];
+extern const char* const kEasyiotStopBits[3];
+// transferData frame [fc 0x11, tsn, 0x02, tunnel lo, tunnel hi, data...]; false when it does not fit.
+bool easyiot_tunnel_frame(std::uint16_t tunnel, const std::uint8_t* data, std::size_t len, std::span<std::uint8_t> out,
+                          std::size_t& n);
+
 }  // namespace zhc::devices::easyiot

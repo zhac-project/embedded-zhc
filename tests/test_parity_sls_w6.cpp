@@ -5581,6 +5581,7 @@ void w6_t7b3_third_reality() {
 }
 
 #include "test_parity_sls_w6_t7b4.inc"
+#include "test_parity_sls_w6_t7b5.inc"
 
 int main() {
     w6_t6a_fix1_audit();
@@ -5684,6 +5685,7 @@ int main() {
     w6_t7c2_fix2();
     w6_t7b3_fix1();
     w6_t7b4_sonoff_plans();
+    w6_t7b5_easyiot();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

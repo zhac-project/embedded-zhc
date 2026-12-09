@@ -1495,11 +1495,10 @@ const Row kRowsT2B[] = {
     {"devi_f", "Danfoss", "140F1170", {{"local_temperature", S}, {"occupied_heating_setpoint", SS},
         {"system_mode", SS}, {"running_state", S}, {"local_temperature_calibration", SS}, {"floor_temperature", S},
         {"room_temperature", S}, {"keypad_lockout", SS}}},
-    {"ZB-RS232", "easyiot", "ZB-RS232", {{"last_received_command", S}, {"send_command", W}, {"baud_rate", W},
-        {"parity", W}, {"stop_bits", W}}},
+    {"ZB-RS232", "easyiot", "ZB-RS232", {{"last_received_command", S}, {"send_command", W}, {"rs232_config", W}}},
     {"ZB-24GMS02", "easyiot", "ZB-24GMS02", {{"occupancy", S}, {"detection_range", SS}, {"pir_u2o_delay", SS},
-        {"ultrasonic_o2u_delay", SS}, {"ultrasonic_u2o_delay", SS}, {"motion_coef", W}, {"hold_coef", W},
-        {"micro_coef", W}, {"auto_calibration_progress", S}, {"work_mode", W}}},
+        {"ultrasonic_o2u_delay", SS}, {"ultrasonic_u2o_delay", SS}, {"auto_calibration", W},
+        {"auto_calibration_progress", S}, {"work_mode", W}}},
     {"EFEKTA_TDS_Monitor", "EfektaLab", "EFEKTA_TDS_Monitor", {{"temperature", S}, {"tds", S}, {"salinity", S},
         {"sg", S}, {"ec", S}, {"osmotic_pressure", S}, {"osmotic_pressure_engineering", S}, {"water_type", SS},
         {"tds_coefficient", SS}, {"reading_interval", SS}, {"tds_offset", SS}, {"tx_radio_power", SS}}},
@@ -1611,8 +1610,10 @@ void w5_t2_batch_b() {
     const PreparedDefinition& rs = def_for("ZB-RS232", "easyiot");
     check(r_str(dispatch(rs, 0x0704, 1, {0x09, 0x0C, 0x01, 0x00, 0x00, 0xDE, 0xAD}), "last_received_command", "dead") &&
           is_cmd(encode(rs, "send_command", str("0102ff")), 0x0704, 0x02, {0x00, 0x00, 0x01, 0x02, 0xFF}) &&
-          is_cmd(encode(rs, "baud_rate", str("9600")), 0x0704, 0x02, {0x01, 0x00, 0x01, 0x02, 0x04, 0x23, 0x80, 0x25, 0, 0}) &&
-          is_cmd(encode(rs, "stop_bits", str("1.5")), 0x0704, 0x02, {0x01, 0x00, 0x09, 0x02, 0x01, 0x30, 0x01}) &&
+          is_cmd(encode(rs, "rs232_config", str("{\"baud_rate\":\"9600\"}")), 0x0704, 0x02,
+                 {0x01, 0x00, 0x01, 0x02, 0x04, 0x23, 0x80, 0x25, 0, 0}) &&
+          is_cmd(encode(rs, "rs232_config", str("{\"stop_bits\":\"1.5\"}")), 0x0704, 0x02,
+                 {0x01, 0x00, 0x09, 0x02, 0x01, 0x30, 0x01}) &&
           !encode(rs, "send_command", str("0g")).ok, "ZB-RS232");
     const PreparedDefinition& rd = def_for("ZB-24GMS02", "easyiot");
     check(r_bool(dispatch(rd, 0x0406, 1, Report().u8(0x0000, 0x18, 1).span()), "occupancy", true) &&
@@ -1621,7 +1622,7 @@ void w5_t2_batch_b() {
     check(is_cmd(encode(rd, "detection_range", real(2.5f)), 0x0704, 0x02, {0x01, 0x00, 0x07, 0x06, 0x01, 0x20, 25}) &&
           is_write(encode(rd, "work_mode", str("radarOnly")), 0x0406, 0xFE01, 0x30, 2) &&
           is_write(encode(rd, "pir_u2o_delay", num(30)), 0x0406, 0x0011, 0x21, 30) &&
-          is_cmd(encode(rd, "motion_coef", num(50)), 0x0704, 0x02,
+          is_cmd(encode(rd, "auto_calibration", str("{\"motion_coef\":50}")), 0x0704, 0x02,
                  {0x01, 0x00, 0x01, 0x06, 0x06, 0x4C, 50, 0, 30, 0, 30, 0}), "ZB-24GMS02 writes");
     // EFEKTA TDS.
     const PreparedDefinition& tds = def_for("EFEKTA_TDS_Monitor", "EfektaLab");

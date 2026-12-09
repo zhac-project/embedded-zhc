@@ -1,34 +1,24 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Easyiot ZB-RS485 — auto-generated.
-// Zigbee to RS485 controller
-// z2m-source: easyiot.ts #ZB-RS485.
-//
-// RUNTIME BLOCKER: identical to ZB-IR01 — talks seTunneling
-// (0x1000) with the Easyiot data-point protocol. send_command and
-// rs485_config (composite: baud_rate / parity / stop_bits) need a
-// vendor-specific encoder. Exposed here as a contract; runtime path
-// is a v2 follow-up.
-#include "definitions/_generic/_shared.hpp"
+// Tier 2: Easyiot ZB-RS485 (Zigbee to RS485 controller).
+// z2m-source: easyiot.ts #ZB-RS485
+// seTunneling (0x0704) data-point protocol, the same converters as ZB-RS232 (easyiot/_shared.cpp):
+// last_received_command (the device's transferData as hex), send_command (hex text, tunnel 0), rs485_config (composite
+// object, C10: baud_rate / parity / stop_bits, the members given in one tunnel-1 frame). z2m binds nothing (no
+// configure). Deferred: OTA.
+#include "definitions/easyiot/_shared.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
 
-// TODO(easyiot/ZB-RS485): wire fz/tz against seTunneling cluster
-// data-point protocol (tunnelId 0x0001, attr-id|len|type|payload).
+const FzConverter* const kFz_ZB_RS485[] = { &kFzEasyiotTunnelReceived, &kFzEasyiotTunnelReceivedC2S };
+const TzConverter* const kTz_ZB_RS485[] = { &kTzEasyiotSendCommand, &kTzEasyiotRs485Config };
 
 constexpr Expose kExposes_ZB_RS485[] = {
-    {"last_received_command", ExposeType::String,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"send_command",          ExposeType::String,  Access::Set,   nullptr, nullptr, nullptr, 0},
-    // rs485_config composite is flattened into individual exposes —
-    // ZHC has no composite/struct expose type.
-    {"baud_rate",             ExposeType::Enum,    Access::Set,   nullptr, nullptr, nullptr, 0},
-    {"parity",                ExposeType::Enum,    Access::Set,   nullptr, nullptr, nullptr, 0},
-    {"stop_bits",             ExposeType::Enum,    Access::Set,   nullptr, nullptr, nullptr, 0},
-};
-
-constexpr BindingSpec kBindings_ZB_RS485[] = {
-    {1, 0x1000},  // seTunneling
+    {"last_received_command", ExposeType::String, Access::State, nullptr, "Received data", nullptr, 0},
+    {"send_command",          ExposeType::String, Access::Set,   nullptr, "Send data", nullptr, 0},
+    {"rs485_config",          ExposeType::String, Access::Set,   nullptr,
+     "RS485 serial port configuration: {baud_rate, parity (none / even / odd), stop_bits (1 / 1.5 / 2)}", nullptr, 0},
 };
 
 }  // namespace
@@ -42,10 +32,9 @@ extern const PreparedDefinition kDef_ZB_RS485{
     .model="ZB-RS485", .vendor="Easyiot",
     .meta=nullptr, .exposes=kExposes_ZB_RS485, .exposes_count=sizeof(kExposes_ZB_RS485)/sizeof(kExposes_ZB_RS485[0]),
     .white_labels=nullptr, .white_labels_count=0,
-    .from_zigbee=nullptr, .from_zigbee_count=0,
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .from_zigbee=kFz_ZB_RS485, .from_zigbee_count=sizeof(kFz_ZB_RS485)/sizeof(kFz_ZB_RS485[0]),
+    .to_zigbee=kTz_ZB_RS485, .to_zigbee_count=sizeof(kTz_ZB_RS485)/sizeof(kTz_ZB_RS485[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBindings_ZB_RS485, .bindings_count=sizeof(kBindings_ZB_RS485)/sizeof(kBindings_ZB_RS485[0]),
     .fingerprints=kFp_ZB_RS485, .fingerprints_count=sizeof(kFp_ZB_RS485)/sizeof(kFp_ZB_RS485[0]),
 };
 
