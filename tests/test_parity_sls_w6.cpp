@@ -416,7 +416,7 @@ void w6_t1_store_and_types() {
     Expose e{};
     e.enum_count = 300;
     check(e.enum_count == 300, "w6_t1: Expose::enum_count holds more than 255 values");
-    static_assert(sizeof(void*) != 8 || sizeof(Expose) == 56, "enum_count 16-bit takes padding: no growth");
+    static_assert(sizeof(void*) != 8 || sizeof(Expose) == 48, "enum_count 16-bit takes padding: no growth (48 packed, W6-S)");
     static_assert(sizeof(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>) == sizeof(std::array<KeyValue, 32>) + alignof(KeyValue),
                   "FixedPayload::dropped sits in padding");
 

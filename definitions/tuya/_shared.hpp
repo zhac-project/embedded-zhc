@@ -78,7 +78,7 @@ bool force_time_updates(const PreparedDefinition& def,
 //
 // z2m-source: tuya.ts `fz.datapoints`.
 
-struct TuyaEnumEntry {
+struct ZHC_PACKED_TABLE TuyaEnumEntry {
     std::uint64_t value;
     const char*   label;
 };
@@ -102,7 +102,7 @@ using TuyaDpExpandFn = bool (*)(const TuyaDpMapEntry& e,
                                  RuntimeContext& ctx,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
-struct TuyaDpMapEntry {
+struct ZHC_PACKED_TABLE TuyaDpMapEntry {
     std::uint8_t         dp_id;
     const char*          out_key;
     TuyaDpType           type;

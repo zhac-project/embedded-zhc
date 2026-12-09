@@ -149,7 +149,7 @@ inline constexpr std::uint8_t kStepFlagReplyTsn               = 0x10;
 // cluster-specific (frame control bit 0).
 inline constexpr std::uint8_t kStepFlagProfileWide            = 0x20;
 
-struct ConfigStep {
+struct ZHC_PACKED_TABLE ConfigStep {
     ConfigStepOp   op;
     std::uint8_t   endpoint;       // 0 → coerced to 1 by the walker
     std::uint16_t  cluster_id;     // unused for Callback/Wait
@@ -321,7 +321,7 @@ struct FingerprintPair {
     const EndpointLayout* layout = nullptr;
 };
 
-struct PreparedDefinition {
+struct ZHC_PACKED_TABLE PreparedDefinition {
     // zigbeeModels as they appear in z2m (a device can carry multiple —
     // e.g. a model and its `.aq2` revision — and each must match). Use
     // the ZHC_ZIGBEE_MODELS(...) helper in the device cpp to avoid

@@ -950,7 +950,7 @@ constexpr std::uint16_t kZclWriteFlagBoolLabelsOnly = 0x04;
 constexpr std::uint16_t kZclWriteFlagNumericStringOnly = 0x08;
 constexpr std::uint16_t kZclWriteOnSecond    = 0x40;     // Binary / BinaryBool: valueOn is lookup[1], valueOff lookup[0]
 
-struct ZclWriteSpec {
+struct ZHC_PACKED_TABLE ZclWriteSpec {
     const char*   key;                  // input payload key
     std::uint16_t attr_id;
     std::uint8_t  attr_type;            // ZCL data-type byte

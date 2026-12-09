@@ -12,6 +12,17 @@
 // Tuya frame whose datapoints fan out (tests/test_parity_sls_w6.cpp checks the
 // registry against it). Cost per step of 1: sizeof(KeyValue) (24 B on the
 // 32-bit targets) per FixedPayload; a decode holds three of them on its stack.
+// Flash tables: thousands of rows per type (~32k Expose rows, ~5.5k
+// PreparedDefinitions). `packed` drops the padding between members;
+// `aligned(4)` keeps every object and array element 4-aligned, so members at
+// 4-aligned offsets still load in one word and the rest load byte-wise.
+// W6-S (2026-12-09): ~0.3 MB of the P4 image was padding.
+#if defined(__GNUC__) || defined(__clang__)
+#define ZHC_PACKED_TABLE __attribute__((packed, aligned(4)))
+#else
+#define ZHC_PACKED_TABLE
+#endif
+
 #ifndef ZHC_FIXED_PAYLOAD_CAP
 #define ZHC_FIXED_PAYLOAD_CAP 32
 #endif

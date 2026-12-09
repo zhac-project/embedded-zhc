@@ -32,7 +32,7 @@ namespace zhc::generic {
 // A pair a definition pins. `divisor_attr` names it: seMetering 0x0302; haElectricalMeasurement acVoltage
 // 0x0601, acCurrent 0x0603, acPower 0x0605, acFrequency 0x0401, dcVoltage 0x0201, dcCurrent 0x0203,
 // dcPower 0x0205. `endpoint` 0 = every endpoint.
-struct MeterPin {
+struct ZHC_PACKED_TABLE MeterPin {
     std::uint16_t divisor_attr;
     std::uint32_t multiplier;
     std::uint32_t divisor;

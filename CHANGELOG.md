@@ -9,6 +9,11 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Flash tables packed: ~0.38 MB smaller firmware, same data** (W6-S). `Expose`, `PreparedDefinition`,
+  `ConfigStep`, `TuyaDpMapEntry`, `TuyaEnumEntry`, `ZclWriteSpec` and `MeterPin` carry
+  `ZHC_PACKED_TABLE` (`packed, aligned(4)`): the padding between members is gone, every row stays 4-aligned.
+  On the 32-bit targets `Expose` is 32 B (was 36) and `PreparedDefinition` 108 B (was 136). The P4 image went from
+  6,836,416 to 6,452,576 B. Values, order and every reader are unchanged.
 - **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT): its settings now take effect, as in Zigbee2MQTT** (W6-H4).
   The valve listens only for a few seconds after it reports, so z2m queues every setting and sends the queue when
   the valve next reports its thermostat; ZHAC now does the same (the hub keeps the setting, the definition builds the

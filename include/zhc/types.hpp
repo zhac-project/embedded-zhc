@@ -151,7 +151,7 @@ enum class Access     : std::uint8_t { State, Set, StateSet };
 //   Diagnostic — device health / debug (battery, linkquality).
 enum class ExposeCategory : std::uint8_t { State, Config, Diagnostic };
 
-struct Expose {
+struct ZHC_PACKED_TABLE Expose {
     const char*  name;
     ExposeType   type;
     Access       access;
@@ -181,7 +181,7 @@ struct Expose {
     // expose_min / expose_max / expose_step below.
     std::uint8_t value_decimals = 0;
 };
-static_assert(sizeof(Expose) == (sizeof(void*) == 8 ? 56 : 36), "Expose grew: ~32k rows in flash");
+static_assert(sizeof(Expose) == (sizeof(void*) == 8 ? 48 : 32), "Expose grew: ~32k rows in flash");
 
 // The expose's bounds and step in its own unit (value_decimals applied).
 inline double expose_scale(const Expose& e) {
