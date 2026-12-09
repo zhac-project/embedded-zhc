@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **MakeGood MG-GPO02Z / MG-AU03 / MG-AU01ZLMV01-XX: energy and backlight colours** (W6-T7b5): `energy` (kWh) adds up
+  the increments the device reports (DP 20), as z2m does, and `backlight_color` is z2m's object {mode single / multi,
+  socket1..N {on_brightness, on_hue, on_saturation, off_brightness, off_hue, off_saturation}} — shown from DP 107 and
+  written merged over the last known colours (missing features take z2m's defaults, values clamped).
 - **Slacky-DIY floor thermostats THERM_SLACKY_DIY_R01..R0D: the full z2m device** (W6-T7b5): the thirteen custom-
   firmware Tuya thermostats showed only temperature, setpoint and an on/off mode; they now have every z2m setting —
   child_lock, programming_operation_mode, sensor, deadzone / hysteresis, setpoint limits, frost / heat protection, eco

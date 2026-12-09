@@ -352,3 +352,92 @@ void w6_t7b5_slacky_therm() {
               r_bool(dispatch_zcl(*r09, 0x0201, 1, report(0xF00D, 0x10, {1}), ctx), "mode_child_lock", false),
           "w6_t7b5: relay_type / mode_child_lock value_on is the not-1 word; child_lock any non-zero LOCK");
 }
+
+// ── MakeGood MG-GPO02Z / MG-AU03 / MG-AU01ZLMV01-XX: backlight_color (DP 107) and accumulated energy (DP 20) ──
+const char* g_kept_backlight = nullptr;
+bool kept_backlight(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (!g_kept_backlight || std::strcmp(key, "backlight_color") != 0 || std::strlen(g_kept_backlight) >= cap) return false;
+    std::strcpy(out, g_kept_backlight);
+    return true;
+}
+void w6_t7b5_makegood() {
+    RuntimeContext& ctx = test_ctx();
+    static RuntimeStore<2> store;
+    store.reset(0);
+    ctx.store = &store;
+    ctx.store_get = &RuntimeStore<2>::get;
+    ctx.device_index = 0;
+    using B = std::vector<std::uint8_t>;
+    const PreparedDefinition* gpo = resolve("TS0601", "_TZE200_lq0ffndf");
+    const PreparedDefinition* au3 = resolve("TS0601", "_TZE200_4jvmbiph");
+    const PreparedDefinition* au1 = resolve("TS0601", "_TZE200_xnwxmj8z");
+    if (!is(gpo, "MG-GPO02Z") || !is(au3, "MG-AU03") || !is(au1, "MG-AU01ZLMV01-XX")) {
+        check(false, "w6_t7b5: MakeGood MG-GPO02Z / MG-AU03 / MG-AU01ZLMV01-XX resolve");
+        return;
+    }
+    for (const PreparedDefinition* d : {gpo, au3, au1}) {
+        const Expose* en = find_expose(*d, "energy");
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7b5 %s: energy (kWh, state) and backlight_color (object) exposed", d->model);
+        check(en && en->access == Access::State && en->unit && !std::strcmp(en->unit, "kWh") &&
+                  exp_is(*d, "backlight_color", ExposeType::String, Access::StateSet),
+              what);
+    }
+    // backlightColorConverter(2).from: mode byte, then per socket on_brightness u8, on_hue / on_saturation u16 BE,
+    // off_brightness u8, off_hue / off_saturation u16 BE.
+    const B two = {0x01, 100, 0x00, 0x00, 0x03, 0xE8, 10, 0x00, 0xF0, 0x03, 0xE8,
+                   50, 0x00, 0x78, 0x01, 0xF4, 5, 0x01, 0x2C, 0x00, 0x64};
+    check(r_str(tuya_dp(*gpo, 107, 0x00, two, &ctx), "backlight_color",
+                "\x1D{\"mode\":\"multi\",\"socket1\":{\"on_brightness\":100,\"on_hue\":0,\"on_saturation\":1000,"
+                "\"off_brightness\":10,\"off_hue\":240,\"off_saturation\":1000},\"socket2\":{\"on_brightness\":50,"
+                "\"on_hue\":120,\"on_saturation\":500,\"off_brightness\":5,\"off_hue\":300,\"off_saturation\":100}}"),
+          "w6_t7b5 MG-GPO02Z: DP 107 → backlight_color object");
+    const B one = {0x00, 255, 0xFF, 0xFF, 0xFF, 0xFF, 255, 0xFF, 0xFF, 0xFF, 0xFF};
+    check(r_str(tuya_dp(*au1, 107, 0x00, one, &ctx), "backlight_color",
+                "\x1D{\"mode\":\"single\",\"socket1\":{\"on_brightness\":255,\"on_hue\":65535,\"on_saturation\":65535,"
+                "\"off_brightness\":255,\"off_hue\":65535,\"off_saturation\":65535}}") &&
+              !tuya_dp(*gpo, 107, 0x00, one, &ctx).merged.find("backlight_color") &&
+              !tuya_dp(*au3, 107, 0x00, two, &ctx).merged.find("backlight_color"),
+          "w6_t7b5 MakeGood: DP 107 worst-case bytes; a blob of the wrong length publishes nothing");
+    // energyConverter: DP 20 is an increment in Wh; the total accumulates, zero / no growth keeps it.
+    store.reset(0);
+    const auto e1 = tuya_dp(*gpo, 20, 0x02, {0x00, 0x00, 0x04, 0xD2}, &ctx);
+    const auto e2 = tuya_dp(*gpo, 20, 0x02, {0x00, 0x00, 0x00, 0x05}, &ctx);
+    const auto e3 = tuya_dp(*gpo, 20, 0x02, {0x00, 0x00, 0x00, 0x00}, &ctx);
+    for (int i = 0; i < 1000; ++i) tuya_dp(*gpo, 20, 0x02, {0x00, 0x00, 0x00, 0x01}, &ctx);
+    const auto e4 = tuya_dp(*gpo, 20, 0x02, {0x00, 0x00, 0x00, 0x00}, &ctx);
+    check(r_float(e1, "energy", 1.234) && r_float(e2, "energy", 1.239) && r_float(e3, "energy", 1.239) &&
+              r_float(e4, "energy", 2.239),
+          "w6_t7b5 MG-GPO02Z: energy accumulates DP 20 increments (1000 × 1 Wh = 1 kWh, no rounding loss)");
+    // backlightColorConverter.to: merged over defaults (no kept state), clamped, Math.round, [...buffer] raw DP 107.
+    bytes_are(encode(*gpo, "backlight_color",
+                     str("{\"mode\":\"multi\",\"socket1\":{\"on_brightness\":80,\"on_hue\":120,\"on_saturation\":900,"
+                         "\"off_brightness\":20,\"off_hue\":200,\"off_saturation\":500},\"socket2\":{\"on_brightness\":"
+                         "100.4,\"on_hue\":400,\"on_saturation\":-5}}"), ctx),
+              {0x01, 0x00, 0x00, 0x00, 0x01, 107, 0x00, 0x00, 21, 0x01, 80, 0x00, 0x78, 0x03, 0x84, 20, 0x00, 0xC8,
+               0x01, 0xF4, 100, 0x01, 0x67, 0x00, 0x00, 10, 0x00, 0xF0, 0x03, 0xE8},
+              "w6_t7b5 MG-GPO02Z: backlight_color write, defaults for socket2's missing features, clamps");
+    bytes_are(encode(*au1, "backlight_color", str("{}"), ctx),
+              {0x01, 0x00, 0x00, 0x00, 0x01, 107, 0x00, 0x00, 11, 0x00, 100, 0x00, 0x00, 0x03, 0xE8, 10, 0x00, 0xF0, 0x03, 0xE8},
+              "w6_t7b5 MG-AU01ZLMV01-XX: backlight_color {} = single + defaults");
+    // Merged over the kept state: socket1 kept, socket2 written; kept mode multi.
+    g_kept_backlight = "{\"mode\":\"multi\",\"socket1\":{\"on_brightness\":7,\"on_hue\":8,\"on_saturation\":9,"
+                       "\"off_brightness\":1,\"off_hue\":2,\"off_saturation\":3}}";
+    ctx.state_text = &kept_backlight;
+    bytes_are(encode(*gpo, "backlight_color", str("{\"socket2\":{\"on_hue\":\"120\"},\"socket1\":{\"off_hue\":359.5}}"), ctx),
+              {0x01, 0x00, 0x00, 0x00, 0x01, 107, 0x00, 0x00, 21, 0x01, 7, 0x00, 0x08, 0x00, 0x09, 1, 0x01, 0x67,
+               0x00, 0x03, 100, 0x00, 0x78, 0x03, 0xE8, 10, 0x00, 0xF0, 0x03, 0xE8},
+              "w6_t7b5 MG-GPO02Z: backlight_color merged over the kept object (numeric text, 359.5 → 359)");
+    ctx.state_text = nullptr;
+    g_kept_backlight = nullptr;
+    const char* const bad[] = {
+        "{\"mode\":\"rainbow\"}", "{\"socket1\":\"red\"}", "{\"socket1\":{\"on_hue\":\"abc\"}}",
+        "{\"socket1\":{\"on_hue\":null}}", "{\"socket1\":{\"on_hue\":true}}", "{\"socket1\":{\"on_hue\":[1]}}",
+        "{\"mode\":\"single\"", "[1,2]",
+    };
+    bool all_bad = true;
+    for (const char* t : bad)
+        if (!encode(*gpo, "backlight_color", str(t), ctx).r.ok == false) { all_bad = false; std::printf("  accepted: %s\n", t); }
+    check(all_bad && !encode(*gpo, "backlight_color", num(1), ctx).r.ok,
+          "w6_t7b5 MG-GPO02Z: backlight_color malformed objects refused whole");
+}

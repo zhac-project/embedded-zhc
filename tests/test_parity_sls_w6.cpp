@@ -5687,6 +5687,7 @@ int main() {
     w6_t7b4_sonoff_plans();
     w6_t7b5_easyiot();
     w6_t7b5_slacky_therm();
+    w6_t7b5_makegood();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
