@@ -310,7 +310,16 @@ Bytes encode(const PreparedDefinition& def, const char* key, const Value& v) {
     const auto r = dispatch_to_zigbee(def, key, v, ctx, frame);
     if (!r.ok) return {};
     assert(r.cluster_id == 0xEF00 && r.command_id == 0x00);
-    return Bytes(frame, frame + r.frame_size);
+    Bytes b(frame, frame + r.frame_size);
+    // Extra frames (z2m sends preset's DP2 and DP3 as two dataRequests): their datapoints appended after frame 0's.
+    for (std::uint8_t f = 1; f <= r.frames_after; ++f) {
+        ctx.tz_frame = f;
+        std::uint8_t more[64]{};
+        const auto x = dispatch_to_zigbee(def, key, v, ctx, more);
+        assert(x.ok && x.frame_size > 5);
+        b.insert(b.end(), more + 5, more + x.frame_size);
+    }
+    return b;
 }
 
 Value str_v(const char* s) { Value v{}; v.type = ValueType::StringRef; v.str = s; return v; }

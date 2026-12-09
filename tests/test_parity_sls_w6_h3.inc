@@ -35,6 +35,38 @@ void w6_h3_rows() {
                   "w6_h3 fix4: SBTR-001AEU occupiedHeatingSetpoint 2150 reads as occupied_heating_setpoint 21.5");
         }
     }
+    // W6-H3 fix 5: the second datapoint frames z2m sends after its sleep(500), and legacy.fz.etop_thermostat.
+    {
+        const PreparedDefinition* im = named("07703L");
+        const PreparedDefinition* bht = named("BHT-002");
+        RuntimeContext& c = test_ctx();
+        if (!im || !bht) { check(false, "w6_h3 fix5: 07703L / BHT-002 registered"); }
+        else {
+            bytes_are(encode(*im, "system_mode", str("heat"), c), tuya_frame({1, 0x01, 0x00, 0x01, 0x01}), "w6_h3 fix5: 07703L heat → DP1 true");
+            check(c.tz_frames_after == 1, "w6_h3 fix5: 07703L heat has a second frame");
+            bytes_are(encode(*im, "system_mode", str("heat"), c, 1), tuya_frame({4, 0x04, 0x00, 0x01, 0x00}), "w6_h3 fix5: 07703L heat → then DP4 manual (0)");
+            bytes_are(encode(*im, "system_mode", str("auto"), c, 1), tuya_frame({4, 0x04, 0x00, 0x01, 0x02}), "w6_h3 fix5: 07703L auto → then DP4 auto (2)");
+            check(!encode(*im, "system_mode", str("off"), c, 1).r.ok, "w6_h3 fix5: 07703L off is one frame");
+            bytes_are(encode(*im, "away_mode", str("ON"), c), tuya_frame({1, 0x01, 0x00, 0x01, 0x01}), "w6_h3 fix5: 07703L away ON → DP1 true");
+            bytes_are(encode(*im, "away_mode", str("ON"), c, 1), tuya_frame({4, 0x04, 0x00, 0x01, 0x01}), "w6_h3 fix5: 07703L away ON → then DP4 away (1)");
+            check(r_float(tuya_dp(*im, 3, 0x02, {0, 0, 0, 0xD2}), "local_temperature", 21.0), "w6_h3 fix5: 07703L DP3 → local_temperature / 10");
+            check(r_float(tuya_dp(*im, 2, 0x02, {0, 0, 0, 0xC9}), "current_heating_setpoint", 20.1), "w6_h3 fix5: 07703L DP2 → setpoint / 10");
+            check(r_bool6(tuya_dp(*im, 7, 0x01, {1}), "child_lock", true), "w6_h3 fix5: 07703L DP7 → child_lock");
+            const DispatchResult away = tuya_dp(*im, 4, 0x04, {1});
+            check(r_bool6(away, "away_mode", true) && r_str(away, "system_mode", "heat"), "w6_h3 fix5: 07703L DP4 1 → heat, away");
+            check(r_str(tuya_dp(*im, 4, 0x04, {2}), "system_mode", "auto"), "w6_h3 fix5: 07703L DP4 2 → auto");
+            check(r_str(tuya_dp(*im, 1, 0x01, {0}), "system_mode", "off"), "w6_h3 fix5: 07703L DP1 false → off");
+            check(r_bool6(tuya_dp(*im, 13, 0x02, {0, 0, 0, 0x10}), "battery_low", true), "w6_h3 fix5: 07703L DP13 bit 4 → battery_low");
+            // ZM-CSW032-D: z2m's ZMCSW032D_cover_position sends nothing without time_close / time_open options.
+            const PreparedDefinition* zm = named("ZM-CSW032-D");
+            check(zm && !encode(*zm, "position", real(50.0f), c).r.ok, "w6_h3 fix5: ZM-CSW032-D position refused (no options)");
+            // moes_thermostat_mode: DP2 (hold) then DP3 (schedule), two dataRequests as z2m.
+            bytes_are(encode(*bht, "preset", str("hold"), c), tuya_frame({2, 0x04, 0x00, 0x01, 0x00}), "w6_h3 fix5: BHT-002 hold → DP2 0");
+            check(c.tz_frames_after == 1, "w6_h3 fix5: BHT-002 preset has a second frame");
+            bytes_are(encode(*bht, "preset", str("hold"), c, 1), tuya_frame({3, 0x04, 0x00, 0x01, 0x01}), "w6_h3 fix5: BHT-002 hold → then DP3 1");
+            bytes_are(encode(*bht, "preset", str("program"), c, 1), tuya_frame({3, 0x04, 0x00, 0x01, 0x00}), "w6_h3 fix5: BHT-002 program → then DP3 0");
+        }
+    }
     check(g_w6_shadowed == 33, "w6 rows: exactly the 33 known rows are won by an earlier converter of the key");
     check(m == 0, "w6_h3: dangerous / visible probes write (or refuse) as z2m; house rule = z2m's on / off words");
 }

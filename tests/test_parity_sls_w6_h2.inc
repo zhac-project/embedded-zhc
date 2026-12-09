@@ -53,6 +53,9 @@ int w6_h2_rows(const H2Write* rows, std::size_t n, const char* tag, int show) {
         int c0 = is_key(w.conv) ? w.conv : -1;
         for (int q = 0; d && c0 < 0 && q < d->to_zigbee_count; ++q)
             if (is_key(q)) c0 = q;
+        // No keyed converter: the first keyless one, which claims any key (W6-H3 fix 5: kTzCoverPosition covers).
+        for (int q = 0; d && c0 < 0 && q < d->to_zigbee_count; ++q)
+            if (d->to_zigbee[q] && !d->to_zigbee[q]->key) c0 = q;
         const TzConverter* t = c0 >= 0 ? d->to_zigbee[c0] : nullptr;
         if (!t) {
             if (miss++ < show) std::printf("  %s: %s #%d to_zigbee[%d] is not %s\n", tag, w.model, w.nth, w.conv, w.key);
@@ -70,10 +73,10 @@ int w6_h2_rows(const H2Write* rows, std::size_t n, const char* tag, int show) {
         std::size_t len = 0;
         RuntimeContext& ctx = test_ctx();
         bool ok = false;
-        for (int q = c0; !ok && is_key(q); ++q) {   // dispatch falls through to the next converter of the key
+        for (int q = c0; !ok && (q == c0 || is_key(q)); ++q) {   // dispatch falls through to the next converter of the key
             const TzConverter* tq = d->to_zigbee[q];
             len = 0;
-            ok = tq->fn && tq->fn(tq->key, v, *tq, *d, ctx, std::span<std::uint8_t>(out, sizeof out), len) && len;
+            ok = tq->fn && tq->fn(w.key, v, *tq, *d, ctx, std::span<std::uint8_t>(out, sizeof out), len) && len;
         }
         std::string got;
         if (ok && len) {
