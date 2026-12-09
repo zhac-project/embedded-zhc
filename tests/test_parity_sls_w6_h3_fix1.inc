@@ -67,3 +67,24 @@
     {"ZK03840", 0, -1, "keypad_lockout", 's', "lock3", "01003003"},   // I-1: constants.keypadLockoutMode, six words
     {"ZK03840", 0, -1, "keypad_lockout", 's', "lock4", "01003004"},   // I-1: constants.keypadLockoutMode, six words
     {"ZK03840", 0, -1, "keypad_lockout", 's', "lock5", "01003005"},   // I-1: constants.keypadLockoutMode, six words
+// W6-H3 fix 2: a Tuya datapoint catch-all never writes a key the definition's own converter refused (dispatch path).
+    {"BHT-002", 0, -1, "preset", 'b', "true", ""},   // fix 2: the keyed preset refuses; no Tuya DP catch-all behind it
+    {"BHT-002", 0, -1, "preset", 'b', "false", ""},   // fix 2: the keyed preset refuses; no Tuya DP catch-all behind it
+    {"BHT-002", 0, -1, "preset", 'u', "1", ""},   // fix 2: the keyed preset refuses; no Tuya DP catch-all behind it
+    {"BHT-002", 0, -1, "preset", 'u', "5", ""},   // fix 2: the keyed preset refuses; no Tuya DP catch-all behind it
+    {"BHT-002", 0, -1, "preset", 'i', "-1", ""},   // fix 2: the keyed preset refuses; no Tuya DP catch-all behind it
+    {"ST001", 0, -1, "system_mode", 'b', "true", ""},   // fix 2: the keyed system_mode refuses; no Tuya DP catch-all behind it
+    {"ST001", 0, -1, "system_mode", 'u', "1", ""},   // fix 2: the keyed system_mode refuses; no Tuya DP catch-all behind it
+    {"ST001", 0, -1, "system_mode", 'u', "100", ""},   // fix 2: the keyed system_mode refuses; no Tuya DP catch-all behind it
+    {"ST001", 0, -1, "system_mode", 's', "ON", ""},   // fix 2: the keyed system_mode refuses; no Tuya DP catch-all behind it
+    {"ST001", 0, -1, "system_mode", 's', "on", ""},   // fix 2: the keyed system_mode refuses; no Tuya DP catch-all behind it
+    {"ZC301", 0, -1, "state", 'u', "5", ""},   // fix 2: zc301State refuses; no Tuya DP catch-all behind it
+    {"ZC301", 0, -1, "state", 'u', "255", ""},   // fix 2: zc301State refuses; no Tuya DP catch-all behind it
+    {"ZC301", 0, -1, "state", 'i', "-1", ""},   // fix 2: zc301State refuses; no Tuya DP catch-all behind it
+    {"ZC301", 0, -1, "position", 'u', "255", ""},   // fix 2: zc301Position refuses; no Tuya DP catch-all behind it
+    {"ZC301", 0, -1, "position", 'u', "65535", ""},   // fix 2: zc301Position refuses; no Tuya DP catch-all behind it
+    {"ZC301", 0, -1, "position", 'i', "-1", ""},   // fix 2: zc301Position refuses; no Tuya DP catch-all behind it
+    {"ADCBZI01", 0, -1, "position", 'u', "255", ""},   // fix 2: cover_position_tilt refuses; no Tuya DP catch-all behind it
+    {"ADCBZI01", 0, -1, "position", 'u', "256", ""},   // fix 2: cover_position_tilt refuses; no Tuya DP catch-all behind it
+    {"ADCBZI01", 0, -1, "position", 'i', "-1", ""},   // fix 2: cover_position_tilt refuses; no Tuya DP catch-all behind it
+    {"ADCBZI01", 0, -1, "position", 'f', "0.5", ""},   // fix 2: cover_position_tilt refuses; no Tuya DP catch-all behind it
