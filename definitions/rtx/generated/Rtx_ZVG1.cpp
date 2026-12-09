@@ -104,6 +104,7 @@ extern const PreparedDefinition kDef_ZVG1{
     .to_zigbee=kTz_ZVG1, .to_zigbee_count=sizeof(kTz_ZVG1)/sizeof(kTz_ZVG1[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::rtx

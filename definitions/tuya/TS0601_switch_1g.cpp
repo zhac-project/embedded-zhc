@@ -33,5 +33,6 @@ extern const PreparedDefinition kDefTS0601_switch_1g{
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .bindings=kZ2mBinds,
     .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }  // namespace zhc::devices::tuya

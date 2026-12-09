@@ -78,6 +78,7 @@ extern const PreparedDefinition kDef_TB26_6{
     // Endpoints 2 … 6: z2m binds them only `if (device.getEndpoint(n))`.
     .bindings_optional_count=sizeof(kBindings_TB26_6)/sizeof(kBindings_TB26_6[0]) - 1,
     .power_source_override=0x01,
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::zemismart

@@ -50,6 +50,7 @@ extern const PreparedDefinition kDefTS0601_cover{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .fingerprints=kFp_TS0601_cover, .fingerprints_count=sizeof(kFp_TS0601_cover)/sizeof(kFp_TS0601_cover[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 // RINNconnect WSER40 roller controller (`_TZE200_pk0sfzvr`). z2m v26.113.0
@@ -107,5 +108,7 @@ extern const PreparedDefinition kDef_TS0601_cover_1_tilt{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FXTilt::fz_list,.from_zigbee_count=FXTilt::fz_count,
     .to_zigbee=FXTilt::tz_list,.to_zigbee_count=FXTilt::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
+};
 }  // namespace zhc::devices::tuya

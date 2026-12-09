@@ -82,6 +82,7 @@ extern const PreparedDefinition kDef_ZTS_EU_1gang{
     .to_zigbee=kTz_ZTS_EU_1gang, .to_zigbee_count=sizeof(kTz_ZTS_EU_1gang)/sizeof(kTz_ZTS_EU_1gang[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBind_ZTS_EU_1gang, .bindings_count=sizeof(kBind_ZTS_EU_1gang)/sizeof(kBind_ZTS_EU_1gang[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::moes

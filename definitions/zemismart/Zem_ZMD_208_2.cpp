@@ -53,6 +53,8 @@ extern const PreparedDefinition kDef_ZMD_208_2{
     .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
     .configure=nullptr, .on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount };
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
+};
 
 }  // namespace zhc::devices::zemismart

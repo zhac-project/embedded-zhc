@@ -76,6 +76,7 @@ extern const PreparedDefinition kDef_R7060{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_R7060,
     .bindings_count=sizeof(kBind_R7060)/sizeof(kBind_R7060[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::woox

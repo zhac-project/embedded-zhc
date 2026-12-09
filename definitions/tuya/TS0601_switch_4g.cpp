@@ -38,6 +38,7 @@ extern const PreparedDefinition kDefTS0601_switch_4g{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .fingerprints=kAnyManu_kDefTS0601_switch_4g, .fingerprints_count=sizeof(kAnyManu_kDefTS0601_switch_4g)/sizeof(kAnyManu_kDefTS0601_switch_4g[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::tuya

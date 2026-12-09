@@ -38,5 +38,7 @@ extern const PreparedDefinition kDefSNTZ009{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
-    .configure=nullptr,.on_event=nullptr };
+    .configure=nullptr,.on_event=nullptr,
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
+};
 }

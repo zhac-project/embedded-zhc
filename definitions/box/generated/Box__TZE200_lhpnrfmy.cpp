@@ -145,5 +145,6 @@ extern const PreparedDefinition kDefBox__TZE200_lhpnrfmy{
     .configure=::zhc::tuya::extend::tuya_base_configure(),
     .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }  // namespace zhc::devices::box

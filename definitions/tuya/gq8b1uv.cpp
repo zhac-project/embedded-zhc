@@ -95,5 +95,6 @@ extern const PreparedDefinition kDefgq8b1uv{
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=::zhc::tuya::extend::magic_packet(),.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }

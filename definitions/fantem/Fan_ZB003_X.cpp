@@ -211,6 +211,7 @@ extern const PreparedDefinition kDef_ZB003_X{
     .to_zigbee=kTz_ZB003_X,   .to_zigbee_count=sizeof(kTz_ZB003_X)/sizeof(kTz_ZB003_X[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBindings_ZB003_X, .bindings_count=sizeof(kBindings_ZB003_X)/sizeof(kBindings_ZB003_X[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::fantem

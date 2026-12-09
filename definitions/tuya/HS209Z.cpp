@@ -71,6 +71,7 @@ extern const PreparedDefinition kDef_HS209Z{
     .bindings=kBindings,.bindings_count=1,
     .reports=kReports,.reports_count=1,
     .fingerprints=kAnyManu_kDef_HS209Z, .fingerprints_count=sizeof(kAnyManu_kDef_HS209Z)/sizeof(kAnyManu_kDef_HS209Z[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::tuya

@@ -158,6 +158,7 @@ extern const PreparedDefinition kDef_NAS_AB02B0{
     .tuya_time_start=1,   // z2m: tuyaBase({forceTimeUpdates}) -- answer mcuSyncTime, 1970 epoch
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true}),
     .fingerprints=kAnyManu_kDef_NAS_AB02B0, .fingerprints_count=sizeof(kAnyManu_kDef_NAS_AB02B0)/sizeof(kAnyManu_kDef_NAS_AB02B0[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 

@@ -92,6 +92,7 @@ extern const PreparedDefinition kDef_JS_MC_SENSOR_ZB{
     .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
     .configure=nullptr, .on_event=nullptr,
     .fingerprints=kAnyManu_kDef_JS_MC_SENSOR_ZB, .fingerprints_count=sizeof(kAnyManu_kDef_JS_MC_SENSOR_ZB)/sizeof(kAnyManu_kDef_JS_MC_SENSOR_ZB[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 

@@ -47,6 +47,7 @@ extern const PreparedDefinition kDef_IFR_7001{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .fingerprints=kFp, .fingerprints_count=sizeof(kFp)/sizeof(kFp[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::intelbras

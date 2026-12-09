@@ -65,6 +65,7 @@ extern const PreparedDefinition kDef_ZM_RM02{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=nullptr, .bindings_count=0,
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::zemismart

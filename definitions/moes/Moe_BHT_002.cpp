@@ -288,6 +288,7 @@ constexpr WhiteLabel kWhiteLabels[] = { {"Moes", "BHT-002/BHT-006"} };   // z2m:
         .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,                              \
         .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,                   \
         .tuya_time_start=1,                                                                  \
+        .tuya_legacy_datapoints=true, /* z2m legacy fz: no datapoint retransmit filter */      \
     };
 ZHC_BHT_002_DEF(kDef_BHT_002, kManus_tenths_temp, kFz_tenths_temp, kTz_tenths_temp, kExposes,
                 kWhiteLabels, sizeof(kWhiteLabels)/sizeof(kWhiteLabels[0]))

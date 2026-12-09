@@ -74,5 +74,6 @@ extern const PreparedDefinition kDefTS0222{
     .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .fingerprints=kFp_TS0222, .fingerprints_count=sizeof(kFp_TS0222)/sizeof(kFp_TS0222[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }

@@ -106,6 +106,7 @@ extern const PreparedDefinition kDef_SZ_T04{
     .to_zigbee=kTz_SZ_T04, .to_zigbee_count=sizeof(kTz_SZ_T04)/sizeof(kTz_SZ_T04[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_SZ_T04, .bindings_count=sizeof(kBind_SZ_T04)/sizeof(kBind_SZ_T04[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::nous

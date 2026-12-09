@@ -146,5 +146,7 @@ extern const PreparedDefinition kDefGen__TZE284_dhke3p9w{
     .to_zigbee=kTz__TZE284_dhke3p9w,
     .to_zigbee_count=sizeof(kTz__TZE284_dhke3p9w)/sizeof(kTz__TZE284_dhke3p9w[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
+};
 }  // namespace zhc::devices::tuya

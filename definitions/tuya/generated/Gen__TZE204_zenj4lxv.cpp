@@ -76,5 +76,7 @@ extern const PreparedDefinition kDefGen__TZE204_zenj4lxv{
     .to_zigbee=kTz__TZE204_zenj4lxv,
     .to_zigbee_count=sizeof(kTz__TZE204_zenj4lxv)/sizeof(kTz__TZE204_zenj4lxv[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
+};
 }  // namespace zhc::devices::tuya

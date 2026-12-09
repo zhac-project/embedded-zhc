@@ -112,6 +112,7 @@ extern const PreparedDefinition kDef_QT_05M{
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings                 = kBind_QT_05M,
     .bindings_count           = sizeof(kBind_QT_05M)/sizeof(kBind_QT_05M[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::qoto

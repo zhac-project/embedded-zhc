@@ -118,6 +118,7 @@ extern const PreparedDefinition kDef_NAS_PD07{
     .to_zigbee=kTz_NAS_PD07, .to_zigbee_count=sizeof(kTz_NAS_PD07)/sizeof(kTz_NAS_PD07[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBindings_NAS_PD07, .bindings_count=sizeof(kBindings_NAS_PD07)/sizeof(kBindings_NAS_PD07[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::neo

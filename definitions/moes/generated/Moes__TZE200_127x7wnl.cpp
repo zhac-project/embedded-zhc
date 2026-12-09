@@ -90,5 +90,6 @@ extern const PreparedDefinition kDefMoes__TZE200_127x7wnl{
     .to_zigbee=kTz_EURC, .to_zigbee_count=sizeof(kTz_EURC)/sizeof(kTz_EURC[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBindings_EURC, .bindings_count=sizeof(kBindings_EURC)/sizeof(kBindings_EURC[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }  // namespace zhc::devices::moes

@@ -92,6 +92,7 @@ extern const PreparedDefinition kDef_NAS_AB02B2{
     .bindings=kBindings_NAS_AB02B2, .bindings_count=sizeof(kBindings_NAS_AB02B2)/sizeof(kBindings_NAS_AB02B2[0]),
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true}),
     .fingerprints=kAnyManu_kDef_NAS_AB02B2, .fingerprints_count=sizeof(kAnyManu_kDef_NAS_AB02B2)/sizeof(kAnyManu_kDef_NAS_AB02B2[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 

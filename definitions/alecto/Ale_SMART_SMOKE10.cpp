@@ -123,6 +123,7 @@ extern const PreparedDefinition kDef_SMART_SMOKE10{
     .to_zigbee=kTz_SMART_SMOKE10, .to_zigbee_count=sizeof(kTz_SMART_SMOKE10)/sizeof(kTz_SMART_SMOKE10[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBind_SMART_SMOKE10, .bindings_count=sizeof(kBind_SMART_SMOKE10)/sizeof(kBind_SMART_SMOKE10[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::alecto

@@ -37,5 +37,6 @@ extern const PreparedDefinition kDefTZE200_body{
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .fingerprints=kFp_TZE200_body, .fingerprints_count=sizeof(kFp_TZE200_body)/sizeof(kFp_TZE200_body[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }

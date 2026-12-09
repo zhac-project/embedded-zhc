@@ -102,6 +102,7 @@ extern const PreparedDefinition kDef_C10_3E_1_2{
     .to_zigbee=kTz_C10_3E_1_2, .to_zigbee_count=sizeof(kTz_C10_3E_1_2)/sizeof(kTz_C10_3E_1_2[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::novo

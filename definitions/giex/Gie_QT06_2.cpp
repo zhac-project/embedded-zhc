@@ -121,6 +121,7 @@ extern const PreparedDefinition kDef_QT06_2{
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings                 = kBind_QT06_2,
     .bindings_count           = sizeof(kBind_QT06_2)/sizeof(kBind_QT06_2[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::giex

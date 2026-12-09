@@ -85,6 +85,7 @@ extern const PreparedDefinition kDef_QAT44Z6H{
     .to_zigbee=kTz_QAT44Z6H, .to_zigbee_count=sizeof(kTz_QAT44Z6H)/sizeof(kTz_QAT44Z6H[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBind_QAT44Z6H, .bindings_count=sizeof(kBind_QAT44Z6H)/sizeof(kBind_QAT44Z6H[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::qa

@@ -79,6 +79,7 @@ extern const PreparedDefinition kDef_JS_MC_SENSOR_ZB_kagkgk0i{
     .from_zigbee=FXK::fz_list, .from_zigbee_count=FXK::fz_count,
     .to_zigbee=FXK::tz_list, .to_zigbee_count=FXK::tz_count,
     .configure=nullptr, .on_event=nullptr,
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
 }  // namespace zhc::devices::javis
