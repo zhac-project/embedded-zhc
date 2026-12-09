@@ -391,7 +391,7 @@ bool tz_lookup_write(std::string_view key, const Value& in, const TzConverter& s
                 ZclWriteSpec raw = *s;
                 raw.lookup = nullptr;
                 raw.lookup_count = 0;
-                raw.flags = static_cast<std::uint8_t>(raw.flags & ~(g::kZclWriteModeMask | g::kZclWriteOnSecond));
+                raw.flags = static_cast<std::uint16_t>(raw.flags & ~(g::kZclWriteModeMask | g::kZclWriteOnSecond));
                 TzConverter inner = self;
                 inner.user_config = &raw;
                 return g::tz_zcl_write_attr(key, v, inner, def, ctx, out, n);

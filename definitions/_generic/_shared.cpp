@@ -4411,6 +4411,10 @@ namespace {
 
 std::size_t zcl_type_len(std::uint8_t t) {
     switch (t) {
+        case 0x08: return 1;   // data8 (W6-H3)
+        case 0x09: return 2;   // data16 (Legrand deviceMode)
+        case 0x0A: return 3;   // data24
+        case 0x0B: return 4;   // data32
         case 0x10: return 1;   // boolean
         case 0x18: return 1;   // 8-bit bitmap
         case 0x19: return 2;   // 16-bit bitmap
@@ -4601,7 +4605,7 @@ bool binary_expose(const PreparedDefinition& def, std::string_view key) {
     return false;
 }
 
-// House rule on a binary key: Bool, Int / Uint 1 / 0 and "1" / "0" all mean on / off (HA payload_on "1", rule
+// House rule on a binary key: Bool, Int / Uint / Float 1 / 0 and "1" / "0" all mean on / off (HA payload_on "1", rule
 // `set … on`, the cloud's rules and zigbee.toggle send numbers). Anything else stays as given.
 Value binary_input(const Value& in) {
     Value b{};
@@ -4609,6 +4613,7 @@ Value binary_input(const Value& in) {
     if (in.type == ValueType::Bool) return in;
     if (in.type == ValueType::Uint && in.u <= 1) { b.b = in.u == 1; return b; }
     if (in.type == ValueType::Int && (in.i == 0 || in.i == 1)) { b.b = in.i == 1; return b; }
+    if (in.type == ValueType::Float && (in.f == 0.0f || in.f == 1.0f)) { b.b = in.f == 1.0f; return b; }
     if (in.type == ValueType::StringRef && in.str && (!std::strcmp(in.str, "1") || !std::strcmp(in.str, "0"))) {
         b.b = in.str[0] == '1';
         return b;
@@ -4621,17 +4626,19 @@ bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& 
     const double m = static_cast<double>(s.multiplier);
     std::uint8_t idx = 0;
     double d = 0;
-    const std::uint8_t mode = s.flags & kZclWriteModeMask;
+    const std::uint16_t mode = s.flags & kZclWriteModeMask;
     // ZHAC's binary exposes take true / false where z2m's take the expose's words (value_on / value_off): a Bool is
     // that word, not JavaScript's `true` — m.binary's valueOn / valueOff; on another binary key the label "true" /
     // "false" of its word list, else 1 / 0 (kZclWriteFlagInvertBool flips it), as before W6-H2. A Bool on a list
     // (enum) or numeric key is refused, as z2m's getFromLookup / assertNumber refuse it.
     if (in.type == ValueType::Bool) {
-        if (mode == kZclWriteBinary) {
+        if (mode == kZclWriteBinary || mode == kZclWriteBinaryLower) {
             if (has_lookup && s.lookup_count < 2) return false;
             // A "true" / "false" label names the value when the expose's on word is not the converter's (SR-ZG9092A:
             // expose UNLOCK / LOCK, converter "LOCK" → 1).
-            out = binary_key && label_index(s, in.b ? "true" : "false", idx) ? lookup_value(s, idx) : binary_value(s, in.b);
+            // On a key ZHAC does not expose as binary a Bool is just not the valueOn word: off, as z2m (W6-H3).
+            out = !binary_key ? binary_value(s, false)
+                : label_index(s, in.b ? "true" : "false", idx) ? lookup_value(s, idx) : binary_value(s, in.b);
             return true;
         }
         const bool takes_words = mode == 0 || mode == kZclWriteNum || mode == kZclWriteLookup || mode == kZclWriteExact ||
@@ -4717,6 +4724,71 @@ bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& 
             if (!std::isfinite(d) || d != std::floor(d)) return false;
             out = d;
             return true;
+        case kZclWriteLabelOrZero: {
+            char text[32];
+            const char* k = nullptr;
+            if (in.type == ValueType::StringRef) k = in.str;
+            else if (in.type == ValueType::Bool) k = in.b ? "true" : "false";
+            else if (number_of(in, d)) { js_string(d, text); k = text; }
+            out = k && label_index(s, k, idx) ? lookup_value(s, idx) : 0.0;
+            return true;
+        }
+        case kZclWriteLookupOrNumber:
+            if (in.type == ValueType::StringRef) return get_from_lookup(s, in, out);
+            if (in.type == ValueType::Bool || !number_of(in, d)) return false;
+            out = d;
+            return true;
+        case kZclWriteNumRaw:
+            if (!number_of(in, d) || std::isnan(d)) return false;
+            out = d * m;
+            return true;
+        case kZclWriteNumberRound:   // a NaN is refused (the converter's isNaN check) unless written as the non-value
+            d = js_coerce(in);
+            if (std::isnan(d) && !(s.flags & kZclWriteFlagNaNNonValue)) return false;
+            out = js_round(d * m);
+            return true;
+        case kZclWriteBinaryLower: {
+            if (in.type != ValueType::StringRef || !in.str) return false;
+            if (has_lookup && s.lookup_count < 2) return false;
+            const char* on_word = has_lookup ? s.lookup[(s.flags & kZclWriteOnSecond) ? 1 : 0].label : "on";
+            bool same = on_word != nullptr;
+            std::size_t q = 0;
+            for (; same && in.str[q] && on_word[q]; ++q)
+                same = std::tolower(static_cast<unsigned char>(in.str[q])) == std::tolower(static_cast<unsigned char>(on_word[q]));
+            out = binary_value(s, same && !in.str[q] && !on_word[q]);
+            return true;
+        }
+        case kZclWriteLookupElseNumber:
+            if (in.type == ValueType::Bool) return false;
+            if (in.type == ValueType::StringRef) {
+                if (get_from_lookup(s, in, out)) return true;
+                out = in.str ? js_number(in.str) : std::nan("");
+                return true;
+            }
+            if (!number_of(in, d)) return false;
+            out = d;
+            return true;
+        case kZclWriteConst:
+            out = has_lookup ? lookup_value(s, 0) : 1;
+            return true;
+        case kZclWriteStringLabelOrZero: {
+            if (in.type != ValueType::StringRef || !in.str) return false;
+            std::uint8_t idx = 0;
+            out = label_index(s, in.str, idx) ? lookup_value(s, idx) : 0;
+            return true;
+        }
+        case kZclWriteParseFloatRound:
+            if (in.type == ValueType::Bool) return false;
+            if (in.type == ValueType::StringRef) d = in.str ? js_parse_float(in.str) : std::nan("");
+            else if (!number_of(in, d)) return false;
+            if (std::isnan(d)) return false;
+            out = js_round(d * m);
+            return true;
+        case kZclWriteNumWhole:
+            if (in.type == ValueType::Bool || in.type == ValueType::StringRef || !number_of(in, d)) return false;
+            if (!std::isfinite(d) || d != std::floor(d)) return false;
+            out = d;
+            return true;
         default:
             return false;
     }
@@ -4725,10 +4797,10 @@ bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& 
 // herdsman Buffalo: the data type's range (refused outside), a fraction cut toward zero, NaN as 0.
 bool type_range(std::uint8_t t, double& lo, double& hi) {
     switch (t) {
-        case 0x10: case 0x18: case 0x20: case 0x30: lo = 0; hi = 255; return true;
-        case 0x19: case 0x21: case 0x31:            lo = 0; hi = 65535; return true;
-        case 0x22:                                  lo = 0; hi = 16777215; return true;
-        case 0x1B: case 0x23:                       lo = 0; hi = 4294967295.0; return true;
+        case 0x08: case 0x10: case 0x18: case 0x20: case 0x30: lo = 0; hi = 255; return true;
+        case 0x09: case 0x19: case 0x21: case 0x31:            lo = 0; hi = 65535; return true;
+        case 0x0A: case 0x22:                                  lo = 0; hi = 16777215; return true;
+        case 0x0B: case 0x1B: case 0x23:                       lo = 0; hi = 4294967295.0; return true;
         case 0x28: lo = -128; hi = 127; return true;
         case 0x29: lo = -32768; hi = 32767; return true;
         case 0x2B: lo = -2147483648.0; hi = 2147483647.0; return true;
@@ -4763,7 +4835,10 @@ bool tz_zcl_write_attr(std::string_view key,
         double lo = 0, hi = 0;
         if (!type_range(spec->attr_type, lo, hi)) return false;
         if (p > hi || p < lo) return false;
-        if (std::isnan(p)) p = 0;
+        if (std::isnan(p)) {
+            const bool sgn = spec->attr_type == 0x28 || spec->attr_type == 0x29 || spec->attr_type == 0x2B;
+            p = !(spec->flags & kZclWriteFlagNaNNonValue) ? 0.0 : sgn ? lo : hi;   // non-value: -2^(n-1) / 2^n - 1
+        }
         v = static_cast<std::uint32_t>(static_cast<std::int64_t>(std::trunc(p)));
     }
     const std::size_t vlen = zcl_type_len(spec->attr_type);
@@ -6065,7 +6140,7 @@ bool tz_lock_pin_code(std::string_view key, const Value& input,
 constexpr ZclWriteLookup kLockSoundVolumeLut[] = {   // constants.lockSoundVolume
     {"silent_mode", 0}, {"low_volume", 1}, {"high_volume", 2},
 };
-constexpr ZclWriteSpec kLockSoundVolumeSpec{"sound_volume", 0x0024, 0x30, 0, kLockSoundVolumeLut, sizeof(kLockSoundVolumeLut)/sizeof(kLockSoundVolumeLut[0]), kZclWriteExact};
+constexpr ZclWriteSpec kLockSoundVolumeSpec{"sound_volume", 0x0024, 0x20, 0, kLockSoundVolumeLut, sizeof(kLockSoundVolumeLut)/sizeof(kLockSoundVolumeLut[0]), kZclWriteExact};
 
 }  // namespace
 

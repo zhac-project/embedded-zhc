@@ -890,11 +890,11 @@ struct ZclWriteLookup {
 // encoding — matches z2m's `valueOn=[true,0]` / `valueOff=[false,1]`
 // pattern where the device's register is the opposite polarity from the
 // user-facing label (e.g. zigbeetlc enable_display: 0=on, 1=off).
-constexpr std::uint8_t kZclWriteFlagInvertBool = 0x01;
+constexpr std::uint16_t kZclWriteFlagInvertBool = 0x01;
 // `kZclWriteFlagDefaultResponse` sends the write with default responses
 // enabled (fc 0x00 / 0x04): z2m `disableDefaultResponse: false`, which some
 // firmwares (Namron Edge) need or they answer NOT_AUTHORIZED.
-constexpr std::uint8_t kZclWriteFlagDefaultResponse = 0x02;
+constexpr std::uint16_t kZclWriteFlagDefaultResponse = 0x02;
 
 // Flags bits 2..5: how the input becomes the number herdsman writes — the toZigbee converter z2m v26.139.0 uses for
 // the key (W6-H2, H7 = z2m; measured by running z2m's own converters, zhac-tools/parity/sls_2026_12_07/w6_h2-report.md).
@@ -903,25 +903,43 @@ constexpr std::uint8_t kZclWriteFlagDefaultResponse = 0x02;
 // After that, herdsman's write: refused outside [min_value, max_value] when max_value > min_value (the attribute's
 // min / max in herdsman's cluster table), refused outside the data type's range, a fraction cut toward zero, NaN
 // written as 0; a single float (0x39) as given.
-constexpr std::uint8_t kZclWriteModeMask    = 0x3C;
-constexpr std::uint8_t kZclWriteNum         = 1 << 2;   // m.numeric: numbers only; multiplier → Math.round(v * m)
-constexpr std::uint8_t kZclWriteLookup      = 2 << 2;   // getFromLookup: word as given / lower / upper case; a number
+constexpr std::uint16_t kZclWriteModeMask    = 0x3F00;   // bits 8..13 (W6-H3: was 0x3C, 16 modes)
+constexpr std::uint16_t kZclWriteNum         = 1 << 8;   // m.numeric: numbers only; multiplier → Math.round(v * m)
+constexpr std::uint16_t kZclWriteLookup      = 2 << 8;   // getFromLookup: word as given / lower / upper case; a number
                                                         // only names a label spelled as that number ("60")
-constexpr std::uint8_t kZclWriteBinary      = 3 << 2;   // m.binary: input === valueOn (lookup[0] label; "ON" → 1
+constexpr std::uint16_t kZclWriteBinary      = 3 << 8;   // m.binary: input === valueOn (lookup[0] label; "ON" → 1
                                                         // without a lookup) ? on : off — anything else is off
-constexpr std::uint8_t kZclWriteBinaryBool  = 4 << 2;   // m.binary with valueOn true: Bool true ? on : off
-constexpr std::uint8_t kZclWriteExact       = 5 << 2;   // validateValue / indexOf: one of the words, exactly
-constexpr std::uint8_t kZclWriteTruthy      = 6 << 2;   // `value ? 1 : 0` (JavaScript truthiness)
-constexpr std::uint8_t kZclWriteRaw         = 7 << 2;   // the value as given (Bool 1 / 0, "5" → 5, "abc" → 0)
-constexpr std::uint8_t kZclWriteGetKey      = 8 << 2;   // getKey(map, value, value): a word's value, else as given
-constexpr std::uint8_t kZclWriteRound       = 9 << 2;   // numbers only, Math.round(v * multiplier) (also with 1)
-constexpr std::uint8_t kZclWriteHalfStep    = 10 << 2;  // numbers only, Math.round((v * 2).toFixed(1)) / 2 * multiplier
-constexpr std::uint8_t kZclWriteOnOffTruthy = 11 << 2;  // "ON" → 1, "OFF" → 0, else truthiness
-constexpr std::uint8_t kZclWriteParseInt    = 12 << 2;  // words only: a word's value, else parseInt(value, 10)
-constexpr std::uint8_t kZclWriteBoolOnly    = 13 << 2;  // Bool only → 1 / 0
-constexpr std::uint8_t kZclWriteParseFloat  = 14 << 2;  // toNumber (parseFloat) * multiplier, no rounding; no Bool
-constexpr std::uint8_t kZclWriteWhole       = 15 << 2;  // Number(value) must be a whole number
-constexpr std::uint8_t kZclWriteOnSecond    = 0x40;     // Binary / BinaryBool: valueOn is lookup[1], valueOff lookup[0]
+constexpr std::uint16_t kZclWriteBinaryBool  = 4 << 8;   // m.binary with valueOn true: Bool true ? on : off
+constexpr std::uint16_t kZclWriteExact       = 5 << 8;   // validateValue / indexOf: one of the words, exactly
+constexpr std::uint16_t kZclWriteTruthy      = 6 << 8;   // `value ? 1 : 0` (JavaScript truthiness)
+constexpr std::uint16_t kZclWriteRaw         = 7 << 8;   // the value as given (Bool 1 / 0, "5" → 5, "abc" → 0)
+constexpr std::uint16_t kZclWriteGetKey      = 8 << 8;   // getKey(map, value, value): a word's value, else as given
+constexpr std::uint16_t kZclWriteRound       = 9 << 8;   // numbers only, Math.round(v * multiplier) (also with 1)
+constexpr std::uint16_t kZclWriteHalfStep    = 10 << 8;  // numbers only, Math.round((v * 2).toFixed(1)) / 2 * multiplier
+constexpr std::uint16_t kZclWriteOnOffTruthy = 11 << 8;  // "ON" → 1, "OFF" → 0, else truthiness
+constexpr std::uint16_t kZclWriteParseInt    = 12 << 8;  // words only: a word's value, else parseInt(value, 10)
+constexpr std::uint16_t kZclWriteBoolOnly    = 13 << 8;  // Bool only → 1 / 0
+constexpr std::uint16_t kZclWriteParseFloat  = 14 << 8;  // toNumber (parseFloat) * multiplier, no rounding; no Bool
+constexpr std::uint16_t kZclWriteWhole       = 15 << 8;  // Number(value) must be a whole number
+constexpr std::uint16_t kZclWriteLabelOrZero = 16 << 8;  // valueMap[value] (Inovelli, legacy lookups): the exact label
+                                                         // (a number as String(n), Bool "true" / "false"), else 0
+constexpr std::uint16_t kZclWriteLookupOrNumber = 17 << 8;  // a word → getFromLookup (refused if unknown), a number as
+                                                            // given, Bool refused (Aqara DJT11LM sensitivity)
+constexpr std::uint16_t kZclWriteNumRaw     = 18 << 8;   // numbers only, v * multiplier without rounding
+constexpr std::uint16_t kZclWriteNumberRound = 19 << 8;  // Math.round(Number(value) * multiplier): words / Bool coerced
+constexpr std::uint16_t kZclWriteBinaryLower = 20 << 8;  // words only: lower case === valueOn word (lower case) ? on : off
+constexpr std::uint16_t kZclWriteNumWhole   = 21 << 8;   // typeof number and a whole number (z2m Number.isInteger)
+constexpr std::uint16_t kZclWriteParseFloatRound = 22 << 8;  // toNumber (parseFloat; Bool refused) → Math.round(v * multiplier)
+constexpr std::uint16_t kZclWriteLookupElseNumber = 23 << 8;  // getFromLookup(value, map, Number(value)): a word, else
+                                                              // Number(value) (NaN allowed); Bool refused (DIYRuZ)
+constexpr std::uint16_t kZclWriteConst = 24 << 8;              // any input writes the lookup's first value (else 1):
+                                                              // a converter that writes a constant (AirWick resetCounter)
+constexpr std::uint16_t kZclWriteStringLabelOrZero = 25 << 8;  // strings only: an exact label's value, else 0 (z2m
+                                                              // lookup[val] undefined → herdsman writes 0); a non-string refused
+// herdsman writes a NaN as the attribute's default when it has one, else as the type's non-value (0xFF / 0x80 / 0xFFFF
+// / 0x8000 …): this flag picks the non-value (an attribute without a default); without it NaN is written as 0.
+constexpr std::uint16_t kZclWriteFlagNaNNonValue = 0x80;
+constexpr std::uint16_t kZclWriteOnSecond    = 0x40;     // Binary / BinaryBool: valueOn is lookup[1], valueOff lookup[0]
 
 struct ZclWriteSpec {
     const char*   key;                  // input payload key
@@ -930,7 +948,7 @@ struct ZclWriteSpec {
     std::uint16_t manufacturer_code;    // 0 = non-manu-specific
     const ZclWriteLookup* lookup;       // optional string-lookup
     std::uint8_t          lookup_count;
-    std::uint8_t          flags = 0;    // kZclWriteFlag*
+    std::uint16_t         flags = 0;    // kZclWriteFlag* | one kZclWrite* mode (16-bit since W6-H3)
     // Numeric inputs are multiplied by this (z2m `m.numeric({scale: N})` writes Math.round(value * N)). 1 = as-is.
     std::int32_t          multiplier = 1;
     // herdsman's min / max of the attribute: with max_value > min_value the value sent (after the multiplier) outside
