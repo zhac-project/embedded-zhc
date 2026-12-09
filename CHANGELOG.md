@@ -9,6 +9,7 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **MiCASAGasCounter: `gas_counter_set` sets the counter** (48-bit write as z2m) and `battery_low` shows (W6-T7b).
 - **EDFLab ZIGBEE_ERL (Linky TIC) shows its text and time attributes** (W6-T7b): point of delivery, supplier,
   serial numbers, meter model, tariff / tier / auxiliary-switch labels, the Tempo day colours and peak notices, the
   daily-schedule tier numbers, extended status (hex) and every meter timestamp as a number plus a readable

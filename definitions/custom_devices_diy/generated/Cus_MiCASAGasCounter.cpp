@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: CustomDevicesDiy MiCASAGasCounter — auto-generated.
 // Zigbee Gas counter
+// W6-T7b: + gas_counter_set (z2m m.numeric on the custom seMetering attribute setCurrentSummationDelivered
+// 0xF000, UINT48, manufacturer code 0x8888, SET only, 0..2^48-1) — a 48-bit write the library's uint32 writer
+// cannot carry, so a local writer; + battery_low (m.battery lowStatus: kFzBattery's batteryAlarmState decode).
+// Deferred: `gas` (m.gasMeter: the library's metering decoder publishes the summation as `energy`; a gas
+// variant is a metering-library change).
 // z2m-source: custom_devices_diy.ts #MiCASAGasCounter.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
@@ -22,6 +27,31 @@ const FzConverter* const kFz_MiCASAGasCounter[] = {
 
 constexpr const char* kModels_MiCASAGasCounter[] = { "MiCASAGasCounter" };
 
+// Write Attributes, manufacturer-specific (0x8888), attr 0xF000 type 0x25 (uint48): a whole number 0..2^48-1;
+// anything else is refused, as herdsman refuses it (a Float is taken only below 2^24, where it is exact).
+bool tz_gas_counter_set(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition&,
+                        RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    if (key != self.key) return false;
+    std::uint64_t v = 0;
+    if (in.type == ValueType::Uint) v = in.u;
+    else if (in.type == ValueType::Int && in.i >= 0) v = static_cast<std::uint64_t>(in.i);
+    else if (in.type == ValueType::Float && in.f >= 0.0f && in.f < 16777216.0f && in.f == static_cast<float>(static_cast<std::uint32_t>(in.f)))
+        v = static_cast<std::uint64_t>(in.f);
+    else return false;
+    if (v > 0xFFFFFFFFFFFFull || out.size() < 15) return false;
+    const std::uint8_t head[] = { 0x14, 0x88, 0x88, 0x00, 0x02, 0x00, 0xF0, 0x25 };   // fc, code, tsn, write, attr, type
+    for (std::size_t i = 0; i < sizeof(head); ++i) out[i] = head[i];
+    for (std::size_t i = 0; i < 6; ++i) out[8 + i] = static_cast<std::uint8_t>(v >> (8 * i));
+    n = 14;
+    return true;
+}
+constexpr TzConverter kTzGasCounterSet{
+    .key = "gas_counter_set", .cluster = "seMetering", .cluster_id = 0x0702, .command_id = 0x02,
+    .fn = tz_gas_counter_set, .user_config = nullptr,
+};
+const TzConverter* const kTz_MiCASAGasCounter[] = { &kTzGasCounterSet };
+
 constexpr ReportingSpec kMeterReports_Def_MiCASAGasCounter[] = {
     ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
     ZHC_METER_REPORT(0x0702, 0x0200, 0x18, 10, 65000, 1),
@@ -37,6 +67,9 @@ constexpr ConfigStep kMeterSteps_Def_MiCASAGasCounter[] = {
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Empty battery indicator", nullptr, 0, ExposeCategory::Diagnostic},
+    {"gas_counter_set", ExposeType::Numeric, Access::Set, nullptr, "Write absolute gas meter value", nullptr, 0,
+     ExposeCategory::State},   // z2m's max 2^48-1 does not fit the int32 range fields: left unset
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -53,7 +86,7 @@ extern const PreparedDefinition kDef_MiCASAGasCounter{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_MiCASAGasCounter, .from_zigbee_count=sizeof(kFz_MiCASAGasCounter)/sizeof(kFz_MiCASAGasCounter[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz_MiCASAGasCounter, .to_zigbee_count=sizeof(kTz_MiCASAGasCounter)/sizeof(kTz_MiCASAGasCounter[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 .bindings_optional_count=1,

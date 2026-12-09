@@ -4253,6 +4253,29 @@ void w6_t7b_edflab() {
     check(v && v->type == ValueType::StringRef && v->str && std::strlen(v->str) == 63, "w6_t7b edflab: 255-byte label cut to 63");
 }
 
+// MiCASAGasCounter gas_counter_set: herdsman's frame for a UINT48 write with code 0x8888 (z2m m.numeric SET).
+void w6_t7b_micasa() {
+    const PreparedDefinition* d = named("MiCASAGasCounter");
+    if (!d) { check(false, "w6_t7b micasa: def registered"); return; }
+    RuntimeContext& c1 = test_ctx();
+    check(bytes_are(encode(*d, "gas_counter_set", num(0x123456789ABCull), c1),
+                    {0x14, 0x88, 0x88, 0x00, 0x02, 0x00, 0xF0, 0x25, 0xBC, 0x9A, 0x78, 0x56, 0x34, 0x12}, "gas_counter_set"),
+          "w6_t7b micasa: gas_counter_set 0x123456789ABC -> uint48 write, code 0x8888");
+    RuntimeContext& c2 = test_ctx();
+    check(bytes_are(encode(*d, "gas_counter_set", num(0xFFFFFFFFFFFFull), c2),
+                    {0x14, 0x88, 0x88, 0x00, 0x02, 0x00, 0xF0, 0x25, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, "gas max"),
+          "w6_t7b micasa: 2^48-1 (z2m valueMax) written");
+    RuntimeContext& c3 = test_ctx();
+    check(!encode(*d, "gas_counter_set", num(0x1000000000000ull), c3).r.ok, "w6_t7b micasa: 2^48 refused (herdsman: out of uint48)");
+    RuntimeContext& c4 = test_ctx();
+    check(!encode(*d, "gas_counter_set", real(1.5f), c4).r.ok, "w6_t7b micasa: 1.5 refused (not a whole number)");
+    RuntimeContext& c5 = test_ctx();
+    check(find_expose(*d, "battery_low") && find_expose(*d, "gas_counter_set") &&
+              find_expose(*d, "gas_counter_set")->access == Access::Set &&
+              r_bool6(dispatch_zcl(*d, 0x0001, 1, {0x18, 0x01, 0x0A, 0x3E, 0x00, 0x1B, 0x01, 0x00, 0x00, 0x00}, c5), "battery_low", true),
+          "w6_t7b micasa: battery_low from batteryAlarmState, gas_counter_set SET-only");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4325,6 +4348,7 @@ int main() {
     w6_t7b_slacky();
     w6_t7b_bacchus();
     w6_t7b_edflab();
+    w6_t7b_micasa();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
