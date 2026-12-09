@@ -87,16 +87,23 @@ bool fz_text_attr_map(const DecodedMessage& msg, const FzConverter& self, const 
         char buf[24];
         std::uint64_t n = 0;
         switch (r.kind) {
-        case TextAttr::Chars: {
+        case TextAttr::Chars:
+        case TextAttr::Words: {
             if (v->type != ValueType::BytesRef) break;
+            auto blank = [](std::uint8_t c) { return c == ' ' || (c >= '\t' && c <= '\r'); };
+            const bool words = r.kind == TextAttr::Words;
             char text[64];   // ponytail: a longer string is cut to 63 bytes (the Linky labels are <= 32)
             std::size_t len = 0;
             for (std::uint8_t c : v->bytes) {
                 if (c == 0) continue;
+                if (words && blank(c)) {
+                    if (len == 0 || text[len - 1] == ' ') continue;   // leading blanks / a run -> one space
+                    c = ' ';
+                }
                 if (len + 1 >= sizeof(text)) break;
                 text[len++] = static_cast<char>(c);
             }
-            while (len > 0 && (text[len - 1] == ' ' || (text[len - 1] >= '\t' && text[len - 1] <= '\r'))) --len;
+            while (len > 0 && blank(static_cast<std::uint8_t>(text[len - 1]))) --len;
             put_text(out, ctx, r.key, text, len, any);
             break;
         }

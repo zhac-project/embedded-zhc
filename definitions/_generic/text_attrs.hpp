@@ -7,13 +7,15 @@
 // not name; these rows format whatever the device sends. Every string goes through ctx.alloc_str (bounded: a value
 // that does not fit the arena is not published).
 //
-// z2m-source: edflab.ts text() / timestamp() / zclUtcToText / extendedStatus; bacchus.ts timeHHMM.
+// z2m-source: edflab.ts text() / timestamp() / zclUtcToText / extendedStatus; bacchus.ts timeHHMM; lixee.ts
+// lixee_private_fz (strings).
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::generic {
 
 enum class TextAttr : std::uint8_t {
     Chars,        // octet / char string: NUL bytes dropped, trailing white space trimmed (edflab text())
+    Words,        // octet / char string: NUL bytes dropped, white-space runs -> one space, trimmed (lixee_private_fz)
     HourMinute,   // seconds -> "HH:MM" of the day (bacchus time_to_str_min: the day wraps)
     ZclUtc,       // seconds since 2000-01-01 UTC -> `key` = the number, `text_key` = "YYYY-MM-DD HH:MM:SS" in the
                   // hub's local time ("not_set" for 0 / 0xFFFFFFFF) (edflab timestamp())

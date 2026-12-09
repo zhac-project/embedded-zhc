@@ -9,6 +9,11 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Lixee ZLinky_TIC decodes every TIC value z2m does** (W6-T7b): the hand port read several attributes on wrong
+  ids and never decoded its text values; now the tier registers 1-10, injection / max-power values, three-phase
+  measurements, the standard-mode labels, messages, calendars and status register (text) arrive as in z2m (kWh with 2
+  decimals). Renamed to z2m's names: `tier1..4_summ_delivered` -> `current_tier1..4_summ_delivered`, `schedule_hphc`
+  -> `schedule_h_p_h_c` (rules need the new names); `active_register_tier` (a wrong id) is gone.
 - **MiCASAGasCounter: `gas_counter_set` sets the counter** (48-bit write as z2m) and `battery_low` shows (W6-T7b).
 - **EDFLab ZIGBEE_ERL (Linky TIC) shows its text and time attributes** (W6-T7b): point of delivery, supplier,
   serial numbers, meter model, tariff / tier / auxiliary-switch labels, the Tempo day colours and peak notices, the
