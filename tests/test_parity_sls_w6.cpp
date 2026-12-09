@@ -4677,6 +4677,64 @@ void w6_t7c_binary_enums() {
     check(vib && r_str(tuya_dp(*vib, 3, 0x04, {0x01}), "battery_state", "medium"), "w6_t7c enums: V04-Z10T dp 3 = 1 -> medium");
 }
 
+// W6-T7c batch 2: definitions that exposed nothing although z2m exposes keys (plan W6-T7 zero-expose list).
+void w6_t7c_zero_expose() {
+    RuntimeContext& ctx = test_ctx();
+    // SNTZ009: legacy tuya_water_leak, dataPoints.waterLeak = 101.
+    const PreparedDefinition* leak = named("SNTZ009");
+    check(leak && access_is(*leak, "water_leak", Access::State) && find_expose(*leak, "water_leak")->type == ExposeType::Binary &&
+          r_bool6(tuya_dp(*leak, 101, 0x01, {0x01}), "water_leak", true),
+          "w6_t7c zero: SNTZ009 water_leak (binary, state) <- dp 101 bool");
+    // TS0222: fz.battery + legacy TS0222 (dp 2 illuminance, dp 4 battery) + m.illuminance (lux formula).
+    const PreparedDefinition* lux = resolve("TS0222", "_TYZB01_4mdqxxnn");
+    check(is(lux, "TS0222") && access_is(*lux, "battery", Access::State) && access_is(*lux, "illuminance", Access::State),
+          "w6_t7c zero: TS0222 battery + illuminance (state)");
+    if (is(lux, "TS0222")) {
+        check(r_num(tuya_dp(*lux, 2, 0x02, {0x00, 0x00, 0x01, 0x2C}), "illuminance", 300), "w6_t7c zero: TS0222 dp 2 = 300 -> illuminance 300");
+        check(r_num(tuya_dp(*lux, 4, 0x02, {0x00, 0x00, 0x00, 0x57}), "battery", 87), "w6_t7c zero: TS0222 dp 4 = 87 -> battery 87");
+        check(r_num(dispatch_zcl(*lux, 0x0400, 1, report(0x0000, 0x21, {0x11, 0x27}), ctx), "illuminance", 10),
+              "w6_t7c zero: TS0222 measuredValue 10001 -> illuminance 10 lx");
+        check(r_num(dispatch_zcl(*lux, 0x0001, 1, report(0x0021, 0x20, {0xC8}), ctx), "battery", 100),
+              "w6_t7c zero: TS0222 batteryPercentageRemaining 200 -> battery 100");
+    }
+    // SM0001: tuyaOnOff() — fz.on_off + tuyaFz.power_on_behavior_1 (genOnOff 0x8002 {off, on, previous}).
+    const PreparedDefinition* sw = named("SM0001");
+    const Expose* pob = sw ? find_expose(*sw, "power_on_behavior") : nullptr;
+    check(sw && access_is(*sw, "state", Access::StateSet) && pob && pob->type == ExposeType::Enum && pob->access == Access::StateSet &&
+          pob->enum_count == 3 && binds(*sw, 0x0006), "w6_t7c zero: SM0001 state + power_on_behavior, binds genOnOff");
+    if (sw) {
+        check(r_str(dispatch_zcl(*sw, 0x0006, 1, report(0x8002, 0x30, {0x02}), ctx), "power_on_behavior", "previous"),
+              "w6_t7c zero: SM0001 0x8002 = 2 -> previous");
+        check(r_bool6(dispatch_zcl(*sw, 0x0006, 1, report(0x0000, 0x10, {0x01}), ctx), "state", true) ||
+              r_str(dispatch_zcl(*sw, 0x0006, 1, report(0x0000, 0x10, {0x01}), ctx), "state", "ON"), "w6_t7c zero: SM0001 onOff 1 -> state");
+        bytes_are(encode(*sw, "power_on_behavior", str("on"), ctx), {0x10, 0x00, 0x02, 0x02, 0x80, 0x30, 0x01},
+                  "w6_t7c zero: SM0001 power_on_behavior on -> write 0x8002 enum8 1");
+    }
+    // gq8b1uv: legacy tuya_dimmer (dp 1 state, dp 3 level 10..1000 -> brightness 0..254 + level) and
+    // tuya_dimmer_state / tuya_dimmer_level (brightness 0..254 -> dp 3 0..1000).
+    const PreparedDefinition* dim = named("gq8b1uv");
+    check(dim && access_is(*dim, "state", Access::StateSet) && access_is(*dim, "brightness", Access::StateSet) &&
+          binds(*dim, 0x0006) && binds(*dim, 0x0008), "w6_t7c zero: gq8b1uv state + brightness, binds genOnOff / genLevelCtrl");
+    if (dim) {
+        const DispatchResult r = tuya_dp(*dim, 3, 0x02, {0x00, 0x00, 0x01, 0xF4});
+        check(r_num(r, "brightness", 126) && r_num(r, "level", 500), "w6_t7c zero: gq8b1uv dp 3 = 500 -> brightness 126 (round(490*254/990)), level 500");
+        check(r_bool6(tuya_dp(*dim, 1, 0x01, {0x00}), "state", false), "w6_t7c zero: gq8b1uv dp 1 = 0 -> state off");
+        bytes_are(encode(*dim, "brightness", num(127), ctx), tuya_frame({3, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}),
+                  "w6_t7c zero: gq8b1uv brightness 127 -> dp 3 = 500");
+        bytes_are(encode(*dim, "state", str("ON"), ctx), tuya_frame({1, 0x01, 0x00, 0x01, 0x01}), "w6_t7c zero: gq8b1uv state ON -> dp 1 true");
+        check(!encode(*dim, "brightness", num(255), ctx).r.ok, "w6_t7c zero: gq8b1uv brightness 255 refused (z2m 0..254)");
+    }
+    // E1746 / ZREL: m.identify() + m.linkQuality({reporting: true}) (bind genBasic, report zclVersion).
+    for (const char* model : {"E1746", "ZREL"}) {
+        const PreparedDefinition* d = named(model);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7c zero: %s identify (enum, set) + genBasic bind", model);
+        const Expose* id = d ? find_expose(*d, "identify") : nullptr;
+        check(id && id->type == ExposeType::Enum && id->access == Access::Set && binds(*d, 0x0000) &&
+              encode(*d, "identify", str("identify"), ctx).r.ok, what);
+    }
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4761,6 +4819,7 @@ int main() {
     w6_t7b2_energy_reset();
     w6_t7b2_micasa_gas();
     w6_t7c_binary_enums();
+    w6_t7c_zero_expose();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

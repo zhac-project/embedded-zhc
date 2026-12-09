@@ -21,6 +21,9 @@ constexpr ReportingSpec kReports_ZREL[] = {
     {1, 0x0000, 0x0000, 0x20, 3600, 14400, 0, 0},
 };
 
+const TzConverter* const kTz_ZREL[] = { &::zhc::generic::kTzIdentify };
+constexpr Expose kExposes_ZREL[] = { ::zhc::generic::kExposeIdentify };
+
 }  // namespace
 
 extern const PreparedDefinition kDef_ZREL{
@@ -28,10 +31,10 @@ extern const PreparedDefinition kDef_ZREL{
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZREL", .vendor="Smlight",
-    .meta=nullptr, .exposes=nullptr, .exposes_count=0,
+    .meta=nullptr, .exposes=kExposes_ZREL, .exposes_count=sizeof(kExposes_ZREL)/sizeof(kExposes_ZREL[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=nullptr, .from_zigbee_count=0,
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz_ZREL, .to_zigbee_count=sizeof(kTz_ZREL)/sizeof(kTz_ZREL[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ZREL, .bindings_count=sizeof(kBindings_ZREL)/sizeof(kBindings_ZREL[0]),
     .reports=kReports_ZREL, .reports_count=sizeof(kReports_ZREL)/sizeof(kReports_ZREL[0]),

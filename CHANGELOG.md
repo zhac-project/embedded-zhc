@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Devices that showed nothing now show what z2m shows** (W6-T7c): SNTZ009 water leak sensor (`water_leak`),
+  TS0222 light sensor (`battery`, `illuminance` in lux — it showed the raw register before; Tuya datapoint reports
+  decoded too), SM0001 / Zemismart ZM-H7 switch (`state`, `power_on_behavior`), gq8b1uv dimmer (`state`,
+  `brightness`), IKEA E1746 repeater and SMLIGHT ZREL router (`identify`).
 - **Tuya-based thermostats, alarms, sensors and motors show their mode settings as lists** (W6-T7c): 260 settings
   and states on 100 definitions (Engo, Lincukoo, Moes, Neo, Avatto, Zemismart, Futurehome, Nous, Nedis, …: preset,
   system / running mode, running_state, alarm ringtone / volume, sensor choice, motor direction, …) were shown as

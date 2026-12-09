@@ -1670,7 +1670,8 @@ void w3_h1_zrel() {
     std::printf("W3h1 ZREL\n");
     resolves({"ZREL", "SMLIGHT", "ZREL"});
     const PreparedDefinition& d = def_for("ZREL", "SMLIGHT");
-    check(d.exposes_count == 0 && d.from_zigbee_count == 0, "ZREL router: no exposes, no converters (smlight.ts)");
+    check(d.exposes_count == 1 && std::strcmp(d.exposes[0].name, "identify") == 0 && d.from_zigbee_count == 0,
+          "ZREL router: identify only (m.identify, W6-T7c), no decoders (smlight.ts)");
     check(has_binding(d, 0x0000) && d.reports_count == 1 && d.reports[0].cluster_id == 0x0000 &&
               d.reports[0].min_interval == 3600 && d.reports[0].max_interval == 14400,
           "ZREL m.linkQuality reporting: genBasic zclVersion 1 h / 4 h");

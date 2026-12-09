@@ -1,25 +1,37 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: SM0001 — auto-generated stub.
-// z2m-source: tuya.ts #SM0001.
+// Tier 1: SM0001 switch (Zemismart ZM-H7 hand wave wall switch).
+// z2m-source: tuya.ts #SM0001 — tuyaBase() + tuyaOnOff(): fz.on_off / tz.on_off and tuyaFz / tuyaTz
+// power_on_behavior_1 (genOnOff 0x8002 {off, on, previous}); configure: magic packet + bind genOnOff.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr const char* kModels[] = { "SM0001" };
+const FzConverter* const kFz[] = { &::zhc::generic::kFzOnOff, &::zhc::tuya::kFzTuyaPowerOnBehavior };
+const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::tuya::kTzTuyaPowerOnBehavior };
+constexpr const char* kPob[] = { "off", "on", "previous" };
+constexpr Expose kExposes[] = {
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
+    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss",
+     kPob, sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
+};
+constexpr BindingSpec kBindings[] = { {1, 0x0006} };
 }
-
 constexpr WhiteLabel kWhiteLabels_SM0001[] = {
     {"Zemismart","ZM-H7"},
 };
 extern const PreparedDefinition kDefSM0001{
-    .zigbee_models=kModels,.zigbee_models_count=1,
+    .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="SM0001",.vendor="Tuya",
-    .meta=nullptr,.exposes=nullptr,.exposes_count=0,
+    .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=kWhiteLabels_SM0001, .white_labels_count=sizeof(kWhiteLabels_SM0001)/sizeof(kWhiteLabels_SM0001[0]),
-    // no FzConverters in stub — register for match only
-    .from_zigbee=nullptr,.from_zigbee_count=0,
-    .to_zigbee=nullptr,.to_zigbee_count=0,
-    .configure=nullptr,.on_event=nullptr };
+    .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
+    .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
+    .configure=::zhc::tuya::extend::magic_packet(),.on_event=nullptr,
+    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+};
 }

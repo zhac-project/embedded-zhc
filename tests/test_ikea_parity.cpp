@@ -162,9 +162,10 @@ static void test_vindstyrka_temp_humidity() {
 static void test_repeater_purifier_no_phantom_light() {
     const auto& rep = devices::ikea::kDef_E1746;
     assert_not_light(rep);
-    assert(rep.exposes_count == 0);
+    // m.identify() (W6-T7c): identify only, no decoders.
+    assert(rep.exposes_count == 1 && std::strcmp(rep.exposes[0].name, "identify") == 0);
     assert(rep.from_zigbee_count == 0);
-    assert(rep.to_zigbee_count == 0);
+    assert(rep.to_zigbee_count == 1);
 
     const auto& pur = devices::ikea::kDef_E2007;
     assert_not_light(pur);
