@@ -75,9 +75,12 @@ bool fz_session(const DecodedMessage& msg, const FzConverter&, const PreparedDef
         static char now[32];   // .bss
         if ((charging != was_charging || plugged != was_plugged) && g::local_iso_now(ctx, now, sizeof(now))) {
             Value t{}; t.type = ValueType::StringRef; t.str = now;
-            if (charging && !was_charging) out.put("charging_start_datetime", t);
+            // A start clears the previous end (z2m publishes null; the library's "none" text is "", as
+            // rain_delay_end_datetime; W6-T7c3 review M5).
+            Value none{}; none.type = ValueType::StringRef; none.str = "";
+            if (charging && !was_charging) { out.put("charging_start_datetime", t); out.put("charging_end_datetime", none); }
             if (!charging && was_charging) out.put("charging_end_datetime", t);
-            if (plugged && !was_plugged) out.put("connected_start_datetime", t);
+            if (plugged && !was_plugged) { out.put("connected_start_datetime", t); out.put("connected_end_datetime", none); }
             if (!plugged && was_plugged) out.put("connected_end_datetime", t);
         }
         Value b{}; b.type = ValueType::Bool;

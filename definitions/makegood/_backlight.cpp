@@ -23,15 +23,13 @@ constexpr Feature kFeatures[] = {   // backlightDefaults and the clamps of backl
     {"off_brightness", 5, false, 100, 10}, {"off_hue", 6, true, 359, 240},  {"off_saturation", 8, true, 1000, 1000},
 };
 
-// The running total in thousandths of a kWh (Wh), in the device's runtime slot, and the last frame's TSN / time for
-// the retransmit filter. ponytail: seeded once from the kept `energy` (the hub's shadow: 2 decimals, and value-only
+// The running total in thousandths of a kWh (Wh), in the device's runtime slot (the retransmit filter is the
+// library's already_processed, W6-H). ponytail: seeded once from the kept `energy` (the hub's shadow: 2 decimals, and value-only
 // changes reach its flash at most every 30 min) — a graceful restart drops < 0.01 kWh, a power cut or crash up to
 // 30 min of increments; a persisted counter would keep it exact.
-struct EnergySlot { std::uint8_t tag; std::uint8_t seen; std::uint8_t tsn; std::uint8_t pad; std::uint32_t last_ms;
-                    std::uint64_t wh; };
+struct EnergySlot { std::uint8_t tag; std::uint8_t pad[7]; std::uint64_t wh; };
 static_assert(sizeof(EnergySlot) <= sizeof(DeviceRuntimeState{}.scratch));
 constexpr std::uint8_t kEnergyTag = 0xE2;
-constexpr std::uint32_t kResendWindowMs = 800;   // the house Tuya action dedup's window (tuya/_shared.cpp)
 
 }  // namespace
 
@@ -45,7 +43,7 @@ bool expand_energy(const ::zhc::tuya::TuyaDpMapEntry&, const Value& raw, Runtime
     DeviceRuntimeState* st = ctx.device_state();
     if (st) std::memcpy(&slot, st->scratch.data(), sizeof slot);
     if (slot.tag != kEnergyTag) {   // previous = Number(meta.state.energy) || 0
-        slot.wh = 0;                 // the retransmit fields stay
+        slot.wh = 0;
         slot.tag = kEnergyTag;
         char b[32];
         if (ctx.state_text && ctx.state_text(ctx.device_index, "energy", b, sizeof b)) {
@@ -63,22 +61,14 @@ bool expand_energy(const ::zhc::tuya::TuyaDpMapEntry&, const Value& raw, Runtime
     return out.put("energy", v);
 }
 
-// z2m tuya.fz.datapoints starts with utils.hasAlreadyProcessedMessage: a frame whose TSN was just processed is
-// dropped. Tuya modules resend a dataReport with the same TSN, and DP 20 is an increment, so a resent one would be
-// counted twice. Same TSN within 800 ms (refreshed while the burst lasts): consumed, nothing published.
+// z2m tuya.fz.datapoints starts with utils.hasAlreadyProcessedMessage: a frame whose TSN the endpoint sent in the
+// last 10 s (five kept, not re-armed by a duplicate) is dropped. Tuya modules resend a dataReport with the same TSN,
+// and DP 20 is an increment, so a resent one would be counted twice: consumed, nothing published. Only the datapoint
+// commands reach this converter (FrameFamily::TuyaDp), as z2m's types are the data reports.
 bool fz_datapoints(std::span<const TuyaDpRecord> dps, const DecodedMessage& msg, const FzConverter& self,
                    const PreparedDefinition& def, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (DeviceRuntimeState* st = ctx.device_state()) {
-        EnergySlot slot{};
-        std::memcpy(&slot, st->scratch.data(), sizeof slot);
-        const std::uint32_t now = ctx.now();
-        const bool resent = slot.seen && slot.tsn == msg.transaction_sequence && now - slot.last_ms < kResendWindowMs;
-        slot.seen = 1;
-        slot.tsn = msg.transaction_sequence;
-        slot.last_ms = now;
-        std::memcpy(st->scratch.data(), &slot, sizeof slot);
-        if (resent) return true;
-    }
+    if (DeviceRuntimeState* st = ctx.device_state())
+        if (already_processed(*st, msg.src_endpoint, msg.transaction_sequence, ctx.now())) return true;
     return ::zhc::tuya::fz_tuya_datapoints(dps, msg, self, def, ctx, out);
 }
 

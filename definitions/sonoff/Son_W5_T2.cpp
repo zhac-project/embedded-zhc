@@ -203,6 +203,14 @@ bool object_of(const Value& v, JsonSpan& o) {
     const char* t = v.str[0] == kJsonTextMark ? v.str + 1 : v.str;
     return json_parse(t, kTextMax + 1, o) && o.kind() == '{';
 }
+// One buffer for the kept objects the composite writers merge (inching, power protector, seasonal adjustment, valve
+// alarm: the hub prints them in at most ~320 bytes). Writes run on the host's one send path, as MakeGood's kept_buf.
+// A kept text that does not fit counts as none (z2m's defaults) — W6-T7c3 review M4: 4 × 1 KB → 384 B of .bss.
+constexpr std::size_t kKeptCap = 384;
+char* kept_buf() {
+    static char buf[kKeptCap];   // .bss
+    return buf;
+}
 // The kept object of a composite key (z2m's meta.state[key]), parsed in `buf`.
 bool kept_object(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap, JsonSpan& o) {
     if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, buf, cap)) return false;
@@ -247,8 +255,8 @@ bool tz_inching(std::string_view, const Value& v, const TzConverter& self, const
     const double max_time = *static_cast<const double*>(self.user_config);
     JsonSpan w, k, f;
     if (!object_of(v, w)) return false;
-    static char kept[kTextMax + 1];   // .bss
-    const JsonSpan* kp = kept_object(ctx, "inching_control_set", kept, sizeof kept, k) ? &k : nullptr;
+    char* const kept = kept_buf();
+    const JsonSpan* kp = kept_object(ctx, "inching_control_set", kept, kKeptCap, k) ? &k : nullptr;
     const auto word = [&](const char* name, const char* on, const char* off) {   // 1 / 0, -1 refused
         bool b = true;
         char t[12];
@@ -260,7 +268,9 @@ bool tz_inching(std::string_view, const Value& v, const TzConverter& self, const
     double time = 0;
     if (control < 0 || mode < 0) return false;
     if (member_of(w, kp, "inching_time", f) && (!json_num_of(f, time) || time < 0.5 || time > max_time)) return false;
-    const long half = std::lround(time * 2);   // Math.round((time * 2).toFixed(1))
+    // Math.round(Number((time * 2).toFixed(1))): rounded twice, to tenths first (0.73 s -> 1.5 -> 2 half seconds).
+    const double tenths = std::floor(time * 20 + 0.5) / 10;
+    const long half = static_cast<long>(std::floor(tenths + 0.5));
     const std::uint8_t data[] = { std::uint8_t((control != 0 ? 0x80 : 0x00) | (mode != 0 ? 0x01 : 0x00)), 0x00,
                                   std::uint8_t(half & 0xFF), std::uint8_t((half >> 8) & 0xFF), 0x00, 0x00 };
     return ::zhc::sonoff::ewelink_protocol_frame(out, n, 0x17, data, sizeof(data));
@@ -335,8 +345,8 @@ bool tz_protector(std::string_view, const Value& v, const TzConverter& self, con
     for (int i = 0; i < 4; ++i)   // utils.isNumber + finite, then the range
         if (!json_member(o, kProtNums[i].key, f) || !json_number(f, num[i]) || !std::isfinite(num[i]) ||
             num[i] < kProtNums[i].min || num[i] > kProtNums[i].max) return false;
-    static char kept[kTextMax + 1];   // .bss
-    const bool has_k = !has_switch && kept_object(ctx, "power_protector", kept, sizeof kept, k);
+    char* const kept = kept_buf();
+    const bool has_k = !has_switch && kept_object(ctx, "power_protector", kept, kKeptCap, k);
     for (int i = 0; i < 4; ++i) {
         if (i < 2 || has_switch) {
             if (!json_member(o, kProtBools[i], f) || !json_bool(f, flag[i])) return false;
@@ -491,7 +501,8 @@ constexpr Expose kExpS61[] = {
     RO("energy_month", "kWh"), RO("energy_yesterday", "kWh"), PROTECT, INCHING("3599.5"), CLEAR };
 constexpr Expose kExpMiniGsp[] = {
     RELAY, CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), CFG_BOOL("delayed_power_on_state"),
-    CFG_NUM("delayed_power_on_time", "s", 0, 3600),
+    {"delayed_power_on_time", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::Config,
+     5, 35995, 5, 1},   // 0.5..3599.5 step 0.5
     {"external_trigger_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(s::kEwTriggerModeValues),
      ExposeCategory::Config},
     ZHC_EW_DETACH_EXPOSE("detach_relay_outlet1"),
@@ -1180,8 +1191,8 @@ bool tz_seasonal(std::string_view, const Value& v, const TzConverter&, const Pre
                  std::span<std::uint8_t> out, std::size_t& n) {
     JsonSpan w, k;
     if (!object_of(v, w)) return false;
-    static char kept[kTextMax + 1];   // .bss
-    const bool has_k = kept_object(ctx, "seasonal_watering_adjustment", kept, sizeof kept, k);
+    char* const kept = kept_buf();
+    const bool has_k = kept_object(ctx, "seasonal_watering_adjustment", kept, kKeptCap, k);
     std::uint8_t el[12];
     for (int m = 0; m < 12; ++m) {
         JsonSpan f;
@@ -1198,8 +1209,8 @@ bool tz_valve_alarm(std::string_view, const Value& v, const TzConverter&, const 
                     std::span<std::uint8_t> out, std::size_t& n) {
     JsonSpan w, k;
     if (!object_of(v, w)) return false;
-    static char kept[kTextMax + 1];   // .bss
-    const JsonSpan* kp = kept_object(ctx, "valve_alarm_settings", kept, sizeof kept, k) ? &k : nullptr;
+    char* const kept = kept_buf();
+    const JsonSpan* kp = kept_object(ctx, "valve_alarm_settings", kept, kKeptCap, k) ? &k : nullptr;
     static constexpr struct { const char* name; std::uint8_t bit; } kBits[] = {
         {"enable_alarm_water_shortage", 0x01}, {"enable_alarm_water_leak", 0x02}, {"enable_water_shortage_auto_close", 0x08} };
     std::uint8_t el[4] = {};
