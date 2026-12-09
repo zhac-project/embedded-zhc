@@ -12,10 +12,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_clrdrnya_breaker_mode_dp107[]
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_clrdrnya_breaker_status_dp108_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_clrdrnya_breaker_status_dp108[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_clrdrnya_status_indication_dp109[] = {
     { 0, "OFF" },
@@ -35,10 +31,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_clrdrnya_sensor_dp115[] = {
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_clrdrnya_distance_report_dp116_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_clrdrnya_distance_report_dp116[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_clrdrnya[] = {
     { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

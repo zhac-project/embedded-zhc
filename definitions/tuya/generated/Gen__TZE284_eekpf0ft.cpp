@@ -22,10 +22,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_running_state_dp3[] 
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_window_open_dp15_on[] = { { 1, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_window_open_dp15[] = {
-    { 0, "CLOSE" },
-    { 1, "OPEN" },
-};
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_eekpf0ft[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_eekpf0ft_preset_dp2, sizeof(kEnum__TZE284_eekpf0ft_preset_dp2)/sizeof(kEnum__TZE284_eekpf0ft_preset_dp2[0]) },

@@ -36,15 +36,7 @@ namespace zhc::devices::alecto {
 namespace {
 
 // z2m: child_lock = value ? "LOCK" : "UNLOCK" (bool DP fanned to string).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_HEAT10_child_lock_dp7[] = {
-    { 0, "UNLOCK" },
-    { 1, "LOCK" },
-};
 // z2m: window_detection = value ? "ON" : "OFF" (siterwellWindowDetection bool).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_HEAT10_window_detection_dp18[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
 // z2m: system_mode via preset -> presetToSystemMode (thermostatSystemModes4),
 // both keyed by the same DP-4 value: 0=off, 1=auto, 2=heat.
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_HEAT10_system_mode_dp4[] = {

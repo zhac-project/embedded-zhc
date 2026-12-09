@@ -4,6 +4,7 @@
 // z2m-source: tuya.ts #TS0001_fingerbot (C5D: fz.on_off + tz.on_off, genOnOff bind).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -15,10 +16,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_j4pdtz9v_mode_dp101[] = {
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_j4pdtz9v_reverse_dp104_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_j4pdtz9v_reverse_dp104[] = {
-    { 1, "ON" },
-    { 0, "OFF" },
-};
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3210_j4pdtz9v[] = {
     { 101, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ3210_j4pdtz9v_mode_dp101, sizeof(kEnum__TZ3210_j4pdtz9v_mode_dp101)/sizeof(kEnum__TZ3210_j4pdtz9v_mode_dp101[0]) },
@@ -52,8 +49,8 @@ constexpr TzConverter kTzDp__TZ3210_j4pdtz9v{
     .key         = nullptr,                // wildcard — claims any mapped key
     .cluster     = "manuSpecificTuya",
     .cluster_id  = 0xEF00,
-    .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
+    .command_id  = 0x04,   // z2m meta tuyaSendCommand "sendData" (W6-T7c2 fix round 1, T7c fix-1 review N-1)
+    .fn          = &::zhc::tuya::tz_tuya_send_data,
     .user_config = &kMap__TZ3210_j4pdtz9v,
 };
 const TzConverter* const kTz__TZ3210_j4pdtz9v[] = { &::zhc::generic::kTzOnOff, &kTzDp__TZ3210_j4pdtz9v };

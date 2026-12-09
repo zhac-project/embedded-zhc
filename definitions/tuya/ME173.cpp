@@ -42,8 +42,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kMe173SystemMode[] = {
 constexpr ::zhc::tuya::TuyaEnumEntry kMe173RunningState[] = { {0, "heat"}, {1, "idle"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kMe173WindowOpen[]   = { {0, "OPEN"} };   // W6-T7a: Binary → Bool (raw 0 = OPEN = true)
 constexpr ::zhc::tuya::TuyaEnumEntry kMe173Display[]      = { {0, "left"}, {1, "right"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMe173OnOff[]        = { {0, "OFF"}, {1, "ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMe173Lock[]         = { {0, "UNLOCK"}, {1, "LOCK"} };
 
 constexpr std::uint16_t kMe173BoolEnum = ::zhc::tuya::kTuyaDpFlagBoolEnum;
 

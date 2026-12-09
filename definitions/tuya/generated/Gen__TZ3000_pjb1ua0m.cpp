@@ -3,8 +3,8 @@
 // Tier 2: Tuya C3007 pressure pad sensor, TS0203 `_TZ3000_pjb1ua0m` (W6-T7c2; was a neutered stub, the device fell
 // to the bare TS0203).
 // z2m: m.iasZoneAlarm({zoneType: "pressure", zoneAttributes: ["alarm_1", "battery_low"]}) + m.battery({voltage: true}).
-// Configure as z2m's dump: bind genPowerCfg, report batteryPercentageRemaining {1 h, MAX, 10} and batteryVoltage
-// {1 h, MAX, 10}, read them.
+// Configure as z2m's dump: bind genPowerCfg, report and read batteryPercentageRemaining {1 h, MAX, 10} (m.battery
+// keeps voltage reporting off; W6-T7c2 fix round 1 m-1).
 // z2m-source: tuya.ts #C3007
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_extra.hpp"
@@ -28,9 +28,8 @@ constexpr const char* kManus[] = { "_TZ3000_pjb1ua0m" };
 constexpr BindingSpec kBindings[] = { {1, 0x0001} };
 constexpr ReportingSpec kReports[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-    {1, 0x0001, 0x0020, 0x20, 3600, 65000, 10, 0},
 };
-constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00, 0x20, 0x00 };
+constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0 },
 };

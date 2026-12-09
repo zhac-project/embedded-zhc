@@ -19,7 +19,6 @@
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaEnumEntry kBatteryState[] = { {0,"low"}, {1,"medium"}, {2,"high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kOnOff[] = { {0,"OFF"}, {1,"ON"} };
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(3, "battery_state", kBatteryState, 3),

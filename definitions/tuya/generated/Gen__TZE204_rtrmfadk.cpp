@@ -39,7 +39,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_rtrmfadk_preset_dp1[] = {
 // so a write would go out as a value DP, as upstream) plus an Enum row (R10 W2).
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_rtrmfadk_running_state_dp6[] = { { 0, "idle" }, { 1, "heat" } };
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_rtrmfadk_window_dp7_on[] = { { 1, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_rtrmfadk_window_dp7[] = { { 0, "CLOSE" }, { 1, "OPEN" } };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_rtrmfadk[] = {
     { 1, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_rtrmfadk_system_mode_dp1, 4 },

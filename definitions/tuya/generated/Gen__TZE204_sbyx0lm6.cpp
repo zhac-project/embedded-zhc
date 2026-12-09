@@ -12,10 +12,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_sbyx0lm6_breaker_mode_dp107[]
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_sbyx0lm6_breaker_status_dp108_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_sbyx0lm6_breaker_status_dp108[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_sbyx0lm6_status_indication_dp109[] = {
     { 0, "OFF" },

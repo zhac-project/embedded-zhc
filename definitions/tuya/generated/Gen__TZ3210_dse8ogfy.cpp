@@ -16,10 +16,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_dse8ogfy_mode_dp101[] = {
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_dse8ogfy_reverse_dp104_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_dse8ogfy_reverse_dp104[] = {
-    { 1, "ON" },
-    { 0, "OFF" },
-};
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3210_dse8ogfy[] = {
     { 101, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ3210_dse8ogfy_mode_dp101, sizeof(kEnum__TZ3210_dse8ogfy_mode_dp101)/sizeof(kEnum__TZ3210_dse8ogfy_mode_dp101[0]) },

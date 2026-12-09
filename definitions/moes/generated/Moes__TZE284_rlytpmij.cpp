@@ -36,10 +36,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_running_state_dp47[]
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_valve_state_dp47_on[] = { { 0, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_valve_state_dp47[] = {
-    { 0, "OPEN" },
-    { 1, "CLOSED" },
-};
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_program_mode_dp104[] = {
     { 0, "off" },

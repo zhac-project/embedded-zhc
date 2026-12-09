@@ -40,8 +40,6 @@ bool expand_battery_low(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw,
     return true;
 }
 
-constexpr ::zhc::tuya::TuyaEnumEntry kFonOnOff[]      = { {0, "OFF"}, {1, "ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kFonLock[]       = { {0, "UNLOCK"}, {1, "LOCK"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kFonSystemMode[] = { {0, "off"}, {1, "heat"} };
 
 constexpr std::uint16_t kBoolEnum = ::zhc::tuya::kTuyaDpFlagBoolEnum;

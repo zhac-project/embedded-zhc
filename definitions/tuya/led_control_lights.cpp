@@ -28,7 +28,9 @@
 // Deviations from z2m (W3-T3 rulings): a brightness write in colour mode carries the new level (z2m re-sends the
 // kept one: it reads `value` only from an object); an unknown mode (fresh pairing, nothing kept) counts as white,
 // so a first dim is moveToLevel and never the colour command (z2m falls to the colour command with hue /
-// saturation 100).
+// saturation 100). W6-T7c2: a genLevelCtrl currentLevel report refreshes the kept brightness (z2m's globalStore
+// ignores reports); a kept hue / saturation 0 stays 0 (z2m `|| 100` turns it into 100); an xy write keeps the
+// hue / saturation of the xy colour (z2m never sends xy on these lights: its `color` {x, y} maps to the kept h / s).
 // The keys the converter does not take (color_xy, color_x / color_y) fall to the generic colour writer, which
 // also makes the hub's colour card writable, as on Skydance WZ5_dim_2.
 // fromZigbee [fz.on_off, tuya.fz.led_controller, fz.brightness, …tuyaLight]: led_controller decodes
@@ -231,7 +233,22 @@ bool tz_led_xy(std::string_view key, const Value& in, const TzConverter&, const 
     if (!kTzColorRedFix.fn(key, in, kTzColorRedFix, def, ctx, out, out_size)) return false;
     LedMem m = led_load(ctx);
     m.mode = kModeColour;
-    led_store(ctx, m, 0);
+    // The kept hue / saturation become the xy colour sent (moveToColor 0x07 {x u16, y u16, …}), so a later dim
+    // carries this colour and not the previous HS pick (W6-T7c2 fix round 1, review I-2).
+    std::uint8_t bits = 0;
+    if (out_size >= 7 && out[2] == 0x07) {
+        const double x = ::zhc::color::xy_from_wire(static_cast<std::uint16_t>(out[3] | (out[4] << 8)));
+        const double y = ::zhc::color::xy_from_wire(static_cast<std::uint16_t>(out[5] | (out[6] << 8)));
+        ::zhc::color::Rgb rgb{};
+        if (::zhc::color::xy_to_rgb(x, y, rgb)) {
+            double hd = 0, s01 = 0;
+            ::zhc::color::rgb_to_hs(rgb, hd, s01);
+            m.hue = to_u8(hd * 254.0 / 360.0);
+            m.sat = to_u8(s01 * 254.0);
+            bits = kHaveHue | kHaveSat;
+        }
+    }
+    led_store(ctx, m, bits);
     return true;
 }
 constexpr TzConverter kTzLedXy{

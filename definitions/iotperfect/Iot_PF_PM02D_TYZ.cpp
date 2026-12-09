@@ -28,10 +28,6 @@ namespace zhc::devices::iotperfect {
 namespace {
 
 // z2m: state = value ? "ON" : "OFF" (e.switch() binary publishes the string).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PF_PM02D_state_dp1[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_PF_PM02D_TYZ[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_hue3yfsn).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/tv02_frost.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -10,12 +11,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_hue3yfsn_preset_dp2[] = {
     { 0, "schedule" },
     { 1, "manual" },
     { 2, "away" },
-};
-
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_hue3yfsn_frost_protection_dp10_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_hue3yfsn_frost_protection_dp10[] = {
-    { 0, "off" },
-    { 1, "on" },
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_hue3yfsn_working_day_dp31[] = {
@@ -40,7 +35,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_hue3yfsn_heating_stop_dp107[]
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_hue3yfsn[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_hue3yfsn_preset_dp2, sizeof(kEnum__TZE200_hue3yfsn_preset_dp2)/sizeof(kEnum__TZE200_hue3yfsn_preset_dp2[0]) },
     { 8, "open_window", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 10, "frost_protection", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_hue3yfsn_frost_protection_dp10_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
+    { 10, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },   // TV02FrostProtection: a bool DP (W6-T7c2 fix round 1)
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -88,7 +83,7 @@ constexpr TzConverter kTzDp__TZE200_hue3yfsn{
     .cluster     = "manuSpecificTuya",
     .cluster_id  = 0xEF00,
     .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
+    .fn          = &::zhc::tuya::tz_tv02_datapoints,   // frost_protection: TV02FrostProtection (W6-T7c2 fix round 1)
     .user_config = &kMap__TZE200_hue3yfsn,
 };
 const TzConverter* const kTz__TZE200_hue3yfsn[] = { &kTzDp__TZE200_hue3yfsn };

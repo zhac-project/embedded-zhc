@@ -62,10 +62,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_gate_enable_11_dp111
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_debug_switch_dp118_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_debug_switch_dp118[] = {
-    { 0, "off" },
-    { 1, "on" },
-};
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_led_mode_dp119[] = {
     { 0, "silence" },
@@ -115,28 +111,12 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_scene_mode_dp128[] =
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_illuminance_report_dp129_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_illuminance_report_dp129[] = {
-    { 0, "off" },
-    { 1, "on" },
-};
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_move_detect_dp130_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_move_detect_dp130[] = {
-    { 0, "off" },
-    { 1, "on" },
-};
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_distance_report_dp131_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_distance_report_dp131[] = {
-    { 0, "off" },
-    { 1, "on" },
-};
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_speed_report_dp132_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_aai5grix_speed_report_dp132[] = {
-    { 0, "off" },
-    { 1, "on" },
-};
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_aai5grix[] = {
     { 3, "min_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

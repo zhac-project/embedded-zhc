@@ -37,10 +37,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_QT06_1_mode_dp1[] = {
     { 1, "capacity" },
 };
 // z2m: state = value ? "ON" : "OFF" (binary expose publishes the string).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_QT06_1_state_dp2[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_QT06_1[] = {
     { 1,   "mode",                       ::zhc::TuyaDpType::Bool,    1, kEnum_QT06_1_mode_dp1,  sizeof(kEnum_QT06_1_mode_dp1)/sizeof(kEnum_QT06_1_mode_dp1[0]),  ::zhc::tuya::kTuyaDpFlagBoolEnum },

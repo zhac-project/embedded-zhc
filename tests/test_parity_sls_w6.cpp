@@ -5238,9 +5238,87 @@ void w6_t7c2_w5_carry() {
         const auto r = dispatch_zcl(*c3, 0x0500, 1, {0x19, 0x01, 0x00, 0x0D, 0x00, 0x00, 0x01, 0x00, 0x00}, ctx);
         check(r_bool6(r, "pressure", true) && r_bool6(r, "battery_low", true) && !r.merged.find("tamper"),
               "w6_t7c2 w5: C3007 zoneStatus 0x000D -> pressure, battery_low (tamper not published)");
-        check(access_is(*c3, "pressure", Access::State) && access_is(*c3, "voltage", Access::State) && binds(*c3, 0x0001) && c3->reports_count == 2,
+        check(access_is(*c3, "pressure", Access::State) && access_is(*c3, "voltage", Access::State) && binds(*c3, 0x0001) && c3->reports_count == 1 && !reads(*c3, 0x0001, 0x0020),
               "w6_t7c2 w5: C3007 exposes + battery configure");
     } else check(false, "w6_t7c2 w5: C3007 resolves");
+}
+
+// ── W6-T7c2 fix round 1 (w6_t7c2-review.md I-1 / I-2, w6_t7c-fix1-review.md N-1) ──
+void w6_t7c2_fix1() {
+    RuntimeContext& ctx = test_ctx();
+    // I-1: TV02 frost_protection = valueConverter.TV02FrostProtection: ON -> DP 10 bool true, OFF -> DP 2 enum 1
+    // (manual); a bool DP report decodes (the binbool rows feed type 1).
+    int bad = 0;
+    for (const char* id : {"_TZE200_7yoranx2", "_TZE200_e9ba97vf", "_TZE200_fsow0qsk", "_TZE200_hue3yfsn", "_TZE200_k1tumq4t",
+                           "_TZE200_kds0pmmv", "_TZE200_lhzapfg9", "_TZE200_lllliz3p", "_TZE200_lnbfnyxd", "_TZE200_py4cm3he",
+                           "_TZE200_sur6q7ko", "_TZE200_wsbfwodu", "_TZE200_x9axofse"}) {
+        const PreparedDefinition* d = resolve("TS0601", id);
+        bool ok = d != nullptr;
+        for (const Value& v : {no(), str("OFF"), num(0), str("false")}) {
+            const Encoded e = ok ? encode(*d, "frost_protection", v, ctx) : Encoded{};
+            ok = ok && e.r.ok && e.r.cluster_id == 0xEF00 && e.bytes.size() == 10 && e.bytes[2] == 0x00 && e.bytes[5] == 2 &&
+                 e.bytes[6] == 4 && e.bytes[9] == 1;
+        }
+        for (const Value& v : {yes(), str("ON"), num(1), str("1")}) {
+            const Encoded e = ok ? encode(*d, "frost_protection", v, ctx) : Encoded{};
+            ok = ok && e.r.ok && e.bytes.size() == 10 && e.bytes[5] == 10 && e.bytes[6] == 1 && e.bytes[9] == 1;
+        }
+        ok = ok && !encode(*d, "frost_protection", str("maybe"), ctx).r.ok && !encode(*d, "frost_protection", num(2), ctx).r.ok;
+        if (!ok) {
+            std::printf("  tv02 frost: %s", id);
+            for (const Value& v : {no(), yes()}) {
+                const Encoded e = d ? encode(*d, "frost_protection", v, ctx) : Encoded{};
+                std::printf(" | ok=%d:", int(e.r.ok));
+                for (auto x : e.bytes) std::printf(" %02X", x);
+            }
+            std::printf("\n");
+            ++bad;
+        }
+    }
+    check(bad == 0, "w6_t7c2 fix1 I-1: TV02 x13 frost_protection ON = DP 10 bool, OFF = DP 2 enum 1 (manual)");
+    // I-2: hs -> xy -> dim carries the xy colour (kept hue / saturation from the xy sent).
+    if (const PreparedDefinition* lidl = resolve("TS0505B", "_TZ3210_iystcadi")) {
+        RuntimeStore<1> store{};
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+        encode(*lidl, "color_hs", str("120,100"), c);   // green: hue 85, saturation 254
+        const Encoded xy = encode(*lidl, "color_xy", str("0.701,0.299"), c);   // red
+        const Encoded b = encode(*lidl, "brightness", num(50), c);
+        check(xy.r.ok && b.r.ok && b.bytes.size() == 8 && b.bytes[2] == 0x06 && (b.bytes[3] <= 3 || b.bytes[3] >= 251) &&
+                  b.bytes[4] >= 250 && b.bytes[7] == 50,
+              "w6_t7c2 fix1 I-2: Lidl hs green -> xy red -> brightness 50 = colour command with red's hue / saturation");
+    } else check(false, "w6_t7c2 fix1 I-2: Lidl resolves");
+    // N-1: every registered fingerprint of the 9 z2m tuyaSendCommand "sendData" definitions writes its datapoints with
+    // command 0x04 (each writable expose whose write goes to 0xEF00).
+    struct Fp { const char* zm; const char* manu; };
+    const Fp fps[] = {
+        {"TS000F", "_TZ3218_7fiyo3kv"}, {"TS0049", "_TZ3290_ixd9mvv4"}, {"TS0049", nullptr}, {"TS011F", "_TZ3218_kwht8j5m"},
+        {"TS0001", "_TZ3210_dse8ogfy"}, {"TS0001", "_TZ3210_j4pdtz9v"}, {"TS0001", "_TZ3210_7vgttna6"},
+        {"TS0001", "_TZ3210_a04acm9s"}, {"TS0001", "_TZ3210_cm9mbpr1"}, {"TS0225", "_TZ321C_fkzihax8"},
+        {"TS0225", "_TZ321C_4slreunp"}, {"5rta89nj", nullptr}, {"TS0601", "_TZ3210_emqmwtym"},
+        {"TS0601", "_TZ3210_5rta89nj"}, {"TS0225", "_TZ3210_eep3fewj"}, {"TS0225", "_TZ3210_ekjc2rzh"},
+    };
+    bad = 0;
+    for (const Fp& f : fps) {
+        const PreparedDefinition* d = resolve(f.zm, f.manu);
+        int dp_writes = 0, wrong = 0;
+        for (std::size_t i = 0; d && i < d->exposes_count; ++i) {
+            const Expose& e = d->exposes[i];
+            if (!e.name || !(e.access == Access::Set || e.access == Access::StateSet)) continue;
+            Value v = e.type == ExposeType::Binary ? yes()
+                    : e.type == ExposeType::Enum && e.enum_count ? str(e.enum_values[0])
+                    : e.type == ExposeType::Numeric ? num(e.value_max > e.value_min && e.value_min > 0 ? std::uint64_t(e.value_min) : 1)
+                    : str("1");
+            const Encoded w = encode(*d, e.name, v, ctx);
+            if (!w.r.ok || w.r.cluster_id != 0xEF00) continue;
+            ++dp_writes;
+            if (w.bytes.size() < 3 || w.bytes[2] != 0x04) { ++wrong; std::printf("  sendData: %s %s %s cmd %02X\n", f.zm, f.manu ? f.manu : "-", e.name, w.bytes.size() > 2 ? w.bytes[2] : 0xFF); }
+        }
+        if (!d || dp_writes == 0 || wrong) { std::printf("  sendData: %s %s def %s, %d dp writes, %d wrong\n", f.zm, f.manu ? f.manu : "-", d && d->model ? d->model : "none", dp_writes, wrong); ++bad; }
+    }
+    char what[128];
+    std::snprintf(what, sizeof what, "w6_t7c2 fix1 N-1: %zu sendData fingerprints write datapoints with 0x04 (%d bad)", sizeof(fps) / sizeof(fps[0]), bad);
+    check(bad == 0, what);
 }
 
 // ── W6-T7b3: Third Reality per-model custom clusters ──────────────────
@@ -5444,6 +5522,7 @@ int main() {
     w6_t7c2_fp400_hue();
     w6_t7c2_binbool();
     w6_t7b3_third_reality();
+    w6_t7c2_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

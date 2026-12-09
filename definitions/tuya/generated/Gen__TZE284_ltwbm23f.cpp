@@ -7,10 +7,6 @@ namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ltwbm23f_window_dp15_on[] = { { 1, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ltwbm23f_window_dp15[] = {
-    { 0, "CLOSE" },
-    { 1, "OPEN" },
-};
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ltwbm23f_motor_thrust_dp110[] = {
     { 0, "strong" },

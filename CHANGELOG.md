@@ -20,8 +20,13 @@ across the ZHAC platform.
   `alarm_1` (water shortage) and 3RWK0148Z / 3RWS18BZ no longer publish `tamper` (z2m has none) — rules need the new
   names (rule DSL bool = 1 / 0). 3RKS030Z `set_weight_button` is text (a number in text, 0..255) and
   `weight_pound_ounce` prints as z2m ("0lb 0oz", not "0lb 0.00oz").
+- **Lidl Livarno light bar keeps an xy colour when dimmed** (W6-T7c2 fix round 1): after a colour set as xy, the
+  next brightness change re-sent the previous hue / saturation pick; it now carries the xy colour. Tuya C3007 no
+  longer sets up battery-voltage reporting (z2m reports the percentage only).
 - **On / off settings of Tuya devices publish true / false** (W6-T7c2): 67 keys that z2m shows as on / off switches but
-  ZHAC published as words now publish a boolean, as every other on / off key — frost_protection (TV02 family ×15),
+  ZHAC published as words now publish a boolean, as every other on / off key — frost_protection (TV02 family ×13,
+  ME173, Fontastic; the TV02 reports it as a bool datapoint, now decoded, and turning it off switches to manual
+  mode as z2m does),
   breaker_status (MTG075 ×10), fingerbot `reverse` (×5), `window` / `window_open` / `window_detection`,
   child_lock, distance_report / speed_report / illuminance_report / move_detect / debug_switch (MTG radars),
   anti_scaling, scale_protection, indicator, keysound, handlesound, vacation, alarm_switch, valve_state, battery_low
@@ -41,12 +46,15 @@ across the ZHAC platform.
   (which now binds only genPowerCfg and reports battery); Moes ADCBZI01 gains battery, illuminance, work_state,
   charging_status, thresholds, situation_set and calibration (the `_TZ3210_sxtfesc6` unit was named
   `TS030F__TZ3210_sxtfesc6` — rules need the new name `ADCBZI01`); Tuya C3007 pressure pad (`_TZ3000_pjb1ua0m`)
-  shows `pressure`, `battery_low`, `battery`, `voltage`. Every colour-temperature step press now also carries
+  shows `pressure`, `battery_low`, `battery`, `voltage` (it was taken for the bare TS0203: rules need the new model
+  `C3007` and keys). Every colour-temperature step press now also carries
   `action_color_temperature_delta`. Re-interview the moved devices.
 - **Tuya and AduroSmart fixes from the W6-T7c review** (W6-T7c2): Engo E25-BATB / EONE `running_state` shows
   `idle` when the thermostat stops (it stayed on `heat`), E25-BATB `preset` takes and shows `frost protection`;
   datapoint writes go out with z2m's `sendData` command on TYZGTH1CH-D1RF, LYAI-14, TS0049, QASZP, the TS0001
-  fingerbot and MTD085-ZB, and TS0225_EKAZA `presence_delay` becomes writable; Moes ZC-LP01 is a real
+  fingerbot (`_TZ3210_dse8ogfy`, `_j4pdtz9v`, `_7vgttna6`, `_a04acm9s`, `_cm9mbpr1`), MTD085-ZB (`_TZ321C_fkzihax8`,
+  `_4slreunp`), EPJ-ZB and ZC-LP01 (the last four fingerprints in W6-T7c2 fix round 1; TS0049 now also shows z2m's
+  state / countdown / battery_state / error_status instead of a bare `action` — rules need the new names), and TS0225_EKAZA `presence_delay` becomes writable; Moes ZC-LP01 is a real
   window-pusher definition (state, position, charging, automatic_mode, slow_mode, button_position, battery; model
   name `TS0601__TZ3210_5rta89nj` → `ZC-LP01`, rules and automations that name the model need the new name);
   Avatto ZWSH16 `temperature_unit` and TRV26 `running_state` write value datapoints, Futurehome thermostats can
