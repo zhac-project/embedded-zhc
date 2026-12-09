@@ -496,6 +496,7 @@ bool answers_read(const PreparedDefinition& def, std::uint16_t cluster_id) {
 
 bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     bool ok = true;
+    if (def.configure_first && def.configure) def.configure(ctx.device_index, ctx);
     // To another hub endpoint when the definition names one and the host can (EER53000: z2m binds to coordinator
     // endpoint 11); else to the host's default endpoint.
     const bool bind_to = def.bind_dst_endpoint && ctx.configure_bind_to;
@@ -613,7 +614,8 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     // Legacy `def.configure` only runs when the declarative phases
     // succeeded. Devices in the transition period (config_steps + legacy
     // hook) would otherwise double-configure on every transport failure.
-    if (ok && def.configure) def.configure(ctx.device_index, ctx);
+    // (`configure_first` defs ran it above.)
+    if (ok && def.configure && !def.configure_first) def.configure(ctx.device_index, ctx);
     return ok;
 }
 

@@ -498,6 +498,10 @@ struct ZHC_PACKED_TABLE PreparedDefinition {
     // 11, ...): Schneider EER53000); 0 = the hub's default endpoint. Through RuntimeContext::configure_bind_to; a host
     // without that hook binds to its default endpoint. Sits in the tail padding (W6-H4 fix 1).
     std::uint8_t           bind_dst_endpoint = 0;
+    // `configure` runs first, before any bind or frame, and whatever the rest of the configure does: z2m keeps
+    // values at the top of its configure, before the first await (EER53000's defaults). Default false: `configure`
+    // runs last and only when the declarative phases succeeded. Tail padding (W6-H4 fix 3).
+    bool                   configure_first = false;
 };
 
 }  // namespace zhc

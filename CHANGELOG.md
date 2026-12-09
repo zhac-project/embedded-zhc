@@ -15,6 +15,8 @@ across the ZHAC platform.
   configure only the zone mode is). Saswell SEA801 `system_mode` is z2m's enum off / heat / auto (DP101 heat / off,
   DP108 on: auto) and is written as z2m (anything but "off" turns it on). DEVIreg 140F1170's setpoint has only z2m's
   converter (a non-number is refused). `kStepFlagSrcEndpoint11` moved to 0x80 (0x40 is `kStepFlagPoll`).
+  Fix 3: `PreparedDefinition::configure_first` runs a def's `configure` before any bind or frame, whatever the rest
+  does; EER53000 sets it, so its defaults are kept (and its reads answered) even when a bind or report fails, as z2m.
 - **Schneider EER53000: bound to the hub's endpoint 11 and its reads answered, as Zigbee2MQTT** (W6-H4 fix 1).
   Configure binds genBasic, genPowerCfg and hvacThermostat of the valve's endpoint 11 to the hub's endpoint 11
   (`PreparedDefinition::bind_dst_endpoint`, host hook `RuntimeContext::configure_bind_to`; a host without it binds to

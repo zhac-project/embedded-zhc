@@ -396,8 +396,8 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 11, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000},
 };
 // z2m's configure keeps these on endpoint 11 (saveClusterAttributeKeyValue, every configure): the custom read
-// response answers with them until the valve reports others. z2m keeps them before it binds; ZHAC once the binds,
-// reports and read went (a ConfigureFn runs last).
+// response answers with them until the valve reports others. z2m keeps them before it binds, so a configure that
+// fails later still has them: configure_first runs this before the binds (W6-H4 fix 3).
 static void vact_configure(std::uint16_t, RuntimeContext& ctx) {
     keep(ctx, 0x0015, 700);
     keep(ctx, 0x0016, 3000);
@@ -420,6 +420,7 @@ extern const PreparedDefinition kDef_EER53000{
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
     .default_endpoint=11,
     .bind_dst_endpoint=11,
+    .configure_first=true,
 };
 
 }  // namespace zhc::devices::schneider
