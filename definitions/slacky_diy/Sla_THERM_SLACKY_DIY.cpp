@@ -149,7 +149,7 @@ bool fz_weekly_schedule(const DecodedMessage& msg, const FzConverter&, const Pre
     std::uint8_t days = 0, mode = 0;
     std::size_t n = 0;
     if (!read_schedule(msg.raw_body, days, mode, t, kMaxTransitions, n)) return false;
-    static char buf[kTextMax + 1];   // .bss
+    ZHC_PSRAM_BSS static char buf[kTextMax + 1];   // .bss
     Text s{buf, sizeof buf};
     s.put(std::snprintf(s.at(), s.room(), "%c{\"days\":[", kJsonTextMark));
     bool first = true;
@@ -175,7 +175,7 @@ bool fz_schedule_text(const DecodedMessage& msg, const FzConverter& self, const 
     std::uint8_t days = 0, mode = 0;
     std::size_t n = 0;
     if (!read_schedule(msg.raw_body, days, mode, t, kMaxTransitions, n)) return false;
-    static char buf[kTextMax + 1];   // .bss
+    ZHC_PSRAM_BSS static char buf[kTextMax + 1];   // .bss
     Text s{buf, sizeof buf};
     buf[0] = '\0';
     for (std::size_t i = 0; i < n && s.ok; ++i) {

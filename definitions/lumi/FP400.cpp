@@ -154,7 +154,7 @@ bool fz_zones(const DecodedMessage& msg, const FzConverter&, const PreparedDefin
     if (!v || v->type != ValueType::BytesRef || v->bytes.size() < 3 || v->bytes[0] != 0x4C) return false;
     const auto b = v->bytes;
     const unsigned count = static_cast<unsigned>(b[1] | (b[2] << 8));
-    static char text[kTextMax + 1];   // no initialiser: .bss (PSRAM on the hub); only the radio task decodes
+    ZHC_PSRAM_BSS static char text[kTextMax + 1];   // no initialiser: .bss (PSRAM on the hub); only the radio task decodes
     std::size_t n = 0;
     text[n++] = kJsonTextMark;
     text[n++] = '[';

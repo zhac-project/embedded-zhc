@@ -29,7 +29,7 @@ namespace {
 
 // Single global session — multi-device IR-blasting unsupported in v1.
 // See header comment for trade-off rationale.
-Session g_session{};
+ZHC_PSRAM_BSS Session g_session{};
 
 // Outbound payload chunk size matches z2m's `0x32` (50 bytes) for
 // chunks the host sends to the device, and z2m requests up to `0x38`
@@ -125,7 +125,7 @@ void emit_string(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out,
 // Static buffer for `learned_ir_code` base64 strings. 256-byte
 // session buf → ~344 base64 chars + NUL. Fits comfortably.
 constexpr std::size_t kLearnedB64Cap = 384;
-char g_learned_b64[kLearnedB64Cap];
+ZHC_PSRAM_BSS char g_learned_b64[kLearnedB64Cap];
 
 // JSON envelope buffer for the `ir_code_to_send` send path. The
 // envelope is `{"key_num":1,"delay":300,"key1":{"num":1,"freq":38000,

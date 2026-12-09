@@ -218,7 +218,7 @@ struct KeptBuf {
     KeptBuf(const KeptBuf&) = delete;
     KeptBuf& operator=(const KeptBuf&) = delete;
     static char* storage() {
-        static char buf[kKeptCap];   // .bss
+        ZHC_PSRAM_BSS static char buf[kKeptCap];   // .bss
         return buf;
     }
 };
@@ -326,7 +326,7 @@ bool fz_protector(const DecodedMessage& msg, const FzConverter& self, const Prep
         i += len;
         if (type != 0x02 || len < 19) continue;
         const std::uint32_t mx = le32(val, 10), mn = le32(val, 14);
-        static char buf[320];   // ~280 bytes at most; .bss
+        ZHC_PSRAM_BSS static char buf[320];   // ~280 bytes at most; .bss
         int w = std::snprintf(buf, sizeof buf, "%c{\"max_current_protect\":%.15g,\"max_power_protect\":%.15g,"
             "\"max_voltage_protect_enabled\":%s,\"max_voltage_protect\":%.15g,\"min_voltage_protect_enabled\":%s,"
             "\"min_voltage_protect\":%.15g", kJsonTextMark, le32(val, 1) / 1000.0, le32(val, 5) / 1000.0,
@@ -1190,7 +1190,7 @@ bool put_seasonal(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const DecodedMessage
     const Value* v = attr_of(msg, "20510");
     if (!v || v->type != ValueType::BytesRef || v->bytes.size() < 3 + 12) return false;
     const auto a = v->bytes.subspan(3);
-    static char buf[256];   // 12 months of at most 19 bytes; .bss
+    ZHC_PSRAM_BSS static char buf[256];   // 12 months of at most 19 bytes; .bss
     std::size_t n = 0;
     for (int i = 0; i < 12; ++i) {
         const int w = std::snprintf(buf + n, sizeof buf - n, "%s\"%s\":%g", i ? "," : "\x1D{", kMonths[i], a[i] / 10.0);
@@ -1291,7 +1291,7 @@ bool fz_valve_settings(const DecodedMessage& msg, const FzConverter& self, const
     any |= put_seasonal(out, msg);
     if (const Value* v = attr_of(msg, "20512"); v && v->type == ValueType::BytesRef && v->bytes.size() >= 3 + 4) {
         const auto a = v->bytes.subspan(3);   // 0x5020 valveAlarmSettings as z2m's valve_alarm_settings object
-        static char buf[256];                 // ~210 bytes at most; .bss
+        ZHC_PSRAM_BSS static char buf[256];                 // ~210 bytes at most; .bss
         const int w = std::snprintf(buf, sizeof buf, "%c{\"enable_alarm_water_shortage\":%s,\"enable_alarm_water_leak\":%s,"
             "\"enable_water_shortage_auto_close\":%s,\"alarm_water_shortage_duration\":%u,\"alarm_water_leak_duration\":%u}",
             kJsonTextMark, a[0] & 0x01 ? "true" : "false", a[0] & 0x02 ? "true" : "false", a[0] & 0x08 ? "true" : "false",
@@ -1463,7 +1463,7 @@ bool fz_valve_status(const DecodedMessage& msg, const FzConverter& self, const P
     if (a.size() < (ended ? 21u : 15u)) return any;
     // z2m's irrigation_schedule_status object, fields in its order; start / standby carry null for the actual end
     // and amount. The times need the host clock (left out without it).
-    static char buf[512];   // ~400 bytes at most; .bss
+    ZHC_PSRAM_BSS static char buf[512];   // ~400 bytes at most; .bss
     std::size_t n = 0;
     bool ok = true;
     const auto add = [&](const char* fmt, auto... x) {
@@ -1535,7 +1535,7 @@ bool fz_plan_report(const DecodedMessage& msg, const FzConverter& self, const Pr
     const SwvCfg& cfg = swv_cfg(self.user_config);
     const auto p = msg.raw_body;
     if ((!cfg.single && msg.src_endpoint != 1 && msg.src_endpoint != 2) || p.size() < 28) return false;
-    static char buf[640];   // worst case ~520 bytes; .bss (PSRAM on the hub)
+    ZHC_PSRAM_BSS static char buf[640];   // worst case ~520 bytes; .bss (PSRAM on the hub)
     std::size_t n = 0;
     bool ok = true;
     const auto add = [&](const char* fmt, auto... a) {

@@ -37,7 +37,7 @@ using Payload = FixedPayload<ZHC_FIXED_PAYLOAD_CAP>;
 
 bool programming_fz(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Payload& out) {
     if (raw.type != ValueType::BytesRef) return false;
-    static char buf[::zhc::kTextMax + 1];   // .bss (PSRAM on the hub)
+    ZHC_PSRAM_BSS static char buf[::zhc::kTextMax + 1];   // .bss (PSRAM on the hub)
     int n = std::snprintf(buf, sizeof buf, "%c{\"type\":\"Buffer\",\"data\":[", ::zhc::kJsonTextMark);
     for (std::size_t i = 0; i < raw.bytes.size(); ++i) {
         const int w = std::snprintf(buf + n, sizeof buf - static_cast<std::size_t>(n), "%s%u", i ? "," : "",
@@ -68,7 +68,7 @@ bool tz_programming(std::string_view, const Value& in, const TzConverter&, const
     if (in.type != ValueType::StringRef || !in.str) return false;
     ::zhc::JsonSpan set{}, kept{};
     if (!::zhc::json_parse(in.str, ::zhc::kTextMax + 1, set) || set.kind() != '{') return false;
-    static char k[::zhc::kTextMax + 2];
+    ZHC_PSRAM_BSS static char k[::zhc::kTextMax + 2];
     const char* kt = nullptr;
     if (ctx.state_text && ctx.state_text(ctx.device_index, "programming_mode", k, sizeof k)) kt = k[0] == ::zhc::kJsonTextMark ? k + 1 : k;
     const bool have = kt && ::zhc::json_parse(kt, sizeof k - static_cast<std::size_t>(kt - k), kept) && kept.kind() == '{';

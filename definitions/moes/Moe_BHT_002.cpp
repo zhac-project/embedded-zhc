@@ -92,7 +92,7 @@ constexpr const char* kProgramKeys[36] = {
     "sunday_p4_temperature"};
 bool program_fz(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Payload& out) {
     if (raw.type != ValueType::BytesRef || raw.bytes.size() < 36) return false;
-    static char buf[::zhc::kTextMax + 1];   // ~900 bytes; .bss (PSRAM on the hub)
+    ZHC_PSRAM_BSS static char buf[::zhc::kTextMax + 1];   // ~900 bytes; .bss (PSRAM on the hub)
     std::size_t n = 0;
     buf[n++] = ::zhc::kJsonTextMark;
     buf[n++] = '{';
@@ -116,7 +116,7 @@ bool tz_program(std::string_view, const Value& in, const TzConverter&, const Pre
     if (in.type != ValueType::StringRef || !in.str || !ctx.state_text) return false;
     ::zhc::JsonSpan set{}, kept{};
     if (!::zhc::json_parse(in.str, ::zhc::kTextMax + 1, set) || set.kind() != '{') return false;
-    static char k[::zhc::kTextMax + 2];
+    ZHC_PSRAM_BSS static char k[::zhc::kTextMax + 2];
     if (!ctx.state_text(ctx.device_index, "program", k, sizeof k)) return false;
     const char* kt = k[0] == ::zhc::kJsonTextMark ? k + 1 : k;
     if (!::zhc::json_parse(kt, sizeof k - static_cast<std::size_t>(kt - k), kept) || kept.kind() != '{') return false;

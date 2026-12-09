@@ -74,7 +74,7 @@ bool expand_backlight(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, Ru
     const auto n = *static_cast<const std::uint8_t*>(e.expand_cfg);
     if (raw.type != ValueType::BytesRef || raw.bytes.size() != 1 + n * kChannel) return false;   // z2m: null
     const auto b = raw.bytes;
-    static char buf[512];   // 3 sockets: < 400 bytes; .bss
+    ZHC_PSRAM_BSS static char buf[512];   // 3 sockets: < 400 bytes; .bss
     int w = std::snprintf(buf, sizeof buf, "%c{\"mode\":\"%s\"", kJsonTextMark, b[0] == 1 ? "multi" : "single");
     for (std::size_t s = 0; s < n && w > 0 && static_cast<std::size_t>(w) < sizeof buf; ++s) {
         const std::size_t o = 1 + s * kChannel;
@@ -124,7 +124,7 @@ bool tz_backlight(std::string_view, const Value& in, const TzConverter& self, co
     static std::atomic_flag busy = ATOMIC_FLAG_INIT;
     if (busy.test_and_set(std::memory_order_acquire)) return false;
     struct Release { std::atomic_flag& f; ~Release() { f.clear(std::memory_order_release); } } release{busy};
-    static char kept_buf[kTextMax + 1];   // .bss
+    ZHC_PSRAM_BSS static char kept_buf[kTextMax + 1];   // .bss
     JsonSpan cur{};
     bool have_cur = false;
     if (ctx.state_text && ctx.state_text(ctx.device_index, "backlight_color", kept_buf, sizeof kept_buf)) {

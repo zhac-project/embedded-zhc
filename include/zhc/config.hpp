@@ -31,6 +31,17 @@
 #define ZHC_PACKED_TABLE
 #endif
 
+// A converter's static scratch buffer (a text it renders, a kept value): PSRAM on the hub, through ESP-IDF's
+// EXT_RAM_BSS_ATTR (empty unless the firmware lets .bss live in PSRAM); plain .bss on a host. The hub's linker
+// fragment for zhc_adapter's .bss never took effect on the P4, so without this they sat in internal RAM (W6 HW 1:
+// ~13 KB). Task-context buffers only: nothing an ISR or a flash operation touches, no atomics.
+#if defined(ESP_PLATFORM) && __has_include("esp_attr.h")
+#include "esp_attr.h"
+#define ZHC_PSRAM_BSS EXT_RAM_BSS_ATTR
+#else
+#define ZHC_PSRAM_BSS
+#endif
+
 #ifndef ZHC_FIXED_PAYLOAD_CAP
 #define ZHC_FIXED_PAYLOAD_CAP 32
 #endif

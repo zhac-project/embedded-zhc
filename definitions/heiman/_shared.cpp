@@ -43,7 +43,7 @@ bool emit_bitmap_text(const HeimanSpecificEntry& e,
     // attributes any one heiman report carries). Dispatch is single-threaded, so
     // the ring index needs no locking; we still synthesise + own the storage.
     constexpr std::size_t kScratchLen = 96;
-    static char          scratch_ring[8][kScratchLen];
+    ZHC_PSRAM_BSS static char          scratch_ring[8][kScratchLen];
     static std::uint8_t  ring_next = 0;
     char* scratch = scratch_ring[ring_next++ & 0x7u];
     std::size_t off = 0;

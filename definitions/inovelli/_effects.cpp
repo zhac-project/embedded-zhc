@@ -265,7 +265,7 @@ bool fz_breeze_mode(const DecodedMessage& msg, const FzConverter&, const Prepare
     std::uint64_t raw = 0;
     if (!uint_attr(msg, "129", raw)) return false;
     static constexpr const char* kModes[] = {"off", "low", "medium", "high"};
-    static char buf[256];   // 10 members: at most ~190 bytes; .bss
+    ZHC_PSRAM_BSS static char buf[256];   // 10 members: at most ~190 bytes; .bss
     int w = std::snprintf(buf, sizeof buf, "%c{", kJsonTextMark);
     for (int k = 0; k < 5 && w > 0 && static_cast<std::size_t>(w) < sizeof buf; ++k) {
         const unsigned word = static_cast<unsigned>((raw >> (6 * k)) & 0x3F);

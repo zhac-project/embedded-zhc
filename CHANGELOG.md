@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Converter scratch buffers in PSRAM on the hub** (W6 HW 1): `ZHC_PSRAM_BSS` (zhc/config.hpp) is ESP-IDF's
+  `EXT_RAM_BSS_ATTR` in a firmware build and nothing on a host. The 22 static text / kept-value buffers of 12
+  hand-written definition files carry it (~13 KB): the hub's linker fragment meant for them never took effect on
+  the P4, so they sat in internal RAM. Lixee ZLinky_TIC's two buffers (generated file, 800 B) stay.
 - **W6-H4 fix 2, as Zigbee2MQTT:** Schneider EER53000 configures reporting on endpoint 11 (battery voltage 1 h–65000 s,
   local temperature and setpoint 0–1 h / 0.1 °C, keypad lockout 1 min–1 h) and reads its battery voltage; its
   configure keeps 7 / 30 / 20 °C and heat, and the valve's reads of those are answered only once kept (before a

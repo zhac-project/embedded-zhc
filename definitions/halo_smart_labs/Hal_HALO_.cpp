@@ -111,7 +111,7 @@ bool fz_weather(const DecodedMessage& msg, const FzConverter&, const PreparedDef
     if (!events) return any;
     if (st) std::memcpy(st->scratch.data(), &slot, sizeof slot);
     // decodeWeatherAlertBitmaps: event1 bit n = id n + 1, event2 = id n + 33, event3 = id n + 63; ids sorted.
-    static char buf[512];   // 80 codes of at most 7 bytes; .bss
+    ZHC_PSRAM_BSS static char buf[512];   // 80 codes of at most 7 bytes; .bss
     std::size_t n = 0;
     buf[n++] = kJsonTextMark;
     buf[n++] = '[';

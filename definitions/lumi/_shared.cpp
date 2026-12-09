@@ -1078,7 +1078,7 @@ extern const FzConverter kFzLumiCTPR01Multistate{
 namespace {
 constexpr std::size_t kOppleScratchCount = 4;
 constexpr std::size_t kOppleScratchLen   = 32;
-char g_opple_scratch[kOppleScratchCount][kOppleScratchLen];
+ZHC_PSRAM_BSS char g_opple_scratch[kOppleScratchCount][kOppleScratchLen];
 std::uint8_t g_opple_scratch_head = 0;
 
 const char* opple_compose(std::uint8_t endpoint, const char* label) {

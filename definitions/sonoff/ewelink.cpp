@@ -83,7 +83,7 @@ bool fz_ewelink_switch(const DecodedMessage& msg, const FzConverter& self, const
         any |= put_str(out, "device_work_mode", kEwDeviceWorkModeValues[v]);
     if ((f & kEwDetachRelay) && as_int(attr(msg, 0x0019), v)) {
         // z2m's detach_relay_mode object: all three outlets, ENABLE / DISABLE, whatever the relay count.
-        static char buf[128];   // 118 bytes; .bss
+        ZHC_PSRAM_BSS static char buf[128];   // 118 bytes; .bss
         const auto word = [&](int i) { return (v >> i) & 1 ? "ENABLE" : "DISABLE"; };
         const int w = std::snprintf(buf, sizeof buf, "%c{\"detach_relay_outlet1\":\"%s\",\"detach_relay_outlet2\":\"%s\","
                                     "\"detach_relay_outlet3\":\"%s\"}", kJsonTextMark, word(0), word(1), word(2));
