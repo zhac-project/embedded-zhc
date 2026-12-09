@@ -642,7 +642,9 @@ void w2_danfoss() {
                          "adaptation_run_settings 0x404e BITMAP8, mfg 0x1246");
         }
     }
-    check(!encode(d, "regulation_setpoint_offset", num(3)).ok, "regulation_setpoint_offset refuses 3 (z2m -2.5..2.5)");
+    // W6-H2 (H7 = z2m): z2m's numeric converter checks no range — 3 goes out as 30 (herdsman run: 0x1E).
+    check(is_write(encode(d, "regulation_setpoint_offset", num(3)), 0x0201, 0x404B, 0x28, 0x1E, 0x1246),
+          "regulation_setpoint_offset 3 written as z2m");
     check(!encode(d, "adaption_run_control", num(1)).ok, "old adaption_run_control key gone (it wrote 0x404e)");
     Report st(0x1246); st.u8(0x404D, 0x18, 4);
     check(r_str(dispatch(d, 0x0201, 1, st.span()), "adaptation_run_status", "lost"),
@@ -741,7 +743,7 @@ void w2_plugwise() {
               is_write(encode(d, "weather_icon", str("snow")), 0x0201, 0x0048, 0x30, 0x11, 0x1172) &&
               is_write(encode(d, "preset", str("vacation")), 0x0201, 0x0051, 0x30, 3, 0x1172) &&
               is_write(encode(d, "away_cooling_setpoint", num(24.5)), 0x0201, 0x0057, 0x29, 2450, 0x1172) &&
-              !encode(d, "home_heating_setpoint", num(31)).ok,
+              is_write(encode(d, "home_heating_setpoint", num(31)), 0x0201, 0x0052, 0x29, 3100, 0x1172),   // W6-H2: z2m, no range
           "Plugwise home-screen / preset writes, mfg 0x1172");
     int setpoints = 0;
     for (const char* k : {"home_heating_setpoint", "home_cooling_setpoint", "asleep_heating_setpoint",
@@ -855,7 +857,7 @@ void w2_custom_cluster_controls() {
         const bool ok = r_bool(dispatch(d, 0xFCA0, 1, en.span()), "auto_off_enabled", true) &&
                         approx(r_float(dispatch(d, 0xFCA0, 1, tm.span()), "auto_off_time"), 10.0f) &&
                         is_write(encode(d, "auto_off_time", num(15)), 0xFCA0, 0x0007, 0x21, 900, 0x1209) &&
-                        !encode(d, "auto_off_time", num(721)).ok &&
+                        is_write(encode(d, "auto_off_time", num(721)), 0xFCA0, 0x0007, 0x21, 43260, 0x1209) &&   // W6-H2: z2m
                         is_write(encode(d, "auto_off_enabled", str("ON")), 0xFCA0, 0x0006, 0x10, 1, 0x1209) &&
                         has_bind(d, 1, 0xFCA0) && has_expose(d, "auto_off_enabled") && has_expose(d, "auto_off_time");
         if (!ok) { std::printf("  %s\n", zm); check(false, "Bosch auto_off_enabled / auto_off_time (0xFCA0, mfg 0x1209)"); }
@@ -1085,7 +1087,7 @@ void w3_w100() {
             std::printf("  %s\n", w.key); check(false, "W100 setting expose (StateSet, Config)");
         }
     }
-    // Each bound is accepted and the value just past it refused (z2m valueMin..valueMax x scale).
+    // Each bound is accepted, and the value just past it too: z2m's numeric converter checks no range (W6-H2, H7).
     const struct { const char* key; double lo, hi, step; } ranges[] = {
         {"high_temperature", 26, 60, 0.5}, {"low_temperature", -20, 20, 0.5}, {"high_humidity", 65, 100, 1},
         {"low_humidity", 0, 30, 1},        {"period", 0.5, 600, 0.5},        {"temp_period", 1, 600, 1},
@@ -1093,8 +1095,8 @@ void w3_w100() {
     };
     for (const auto& g : ranges) {
         if (!(encode(d, g.key, num(g.lo)).ok && encode(d, g.key, num(g.hi)).ok &&
-              !encode(d, g.key, num(g.lo - g.step)).ok && !encode(d, g.key, num(g.hi + g.step)).ok)) {
-            std::printf("  %s\n", g.key); check(false, "W100 setting takes z2m's range, refuses past it");
+              encode(d, g.key, num(g.lo - g.step)).ok && encode(d, g.key, num(g.hi + g.step)).ok)) {
+            std::printf("  %s\n", g.key); check(false, "W100 setting writes past z2m's expose range, as z2m");
         }
     }
     check(encode(d, "sampling", str("low")).ok && !encode(d, "sampling", str("fast")).ok,

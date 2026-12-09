@@ -151,7 +151,9 @@ void test_system_mode_write() {
                    {0x10, 0x00, 0x02, 0x1C, 0x00, 0x30, 0x04}), "heat -> writeAttributes 0x001C enum8 4");
     Value u{}; u.type = ValueType::Uint; u.u = 0;
     check(frame_is(write("system_mode", u), {0x10, 0x00, 0x02, 0x1C, 0x00, 0x30, 0x00}), "0 -> off");
-    check(!write("system_mode", str("boost")).ok, "unknown mode refused");
+    // W6-H2 (H7 = z2m): tz.thermostat_system_mode's getKey falls back to the value itself — an unknown word goes
+    // out as 0 (off), as herdsman writes NaN.
+    check(frame_is(write("system_mode", str("boost")), {0x10, 0x00, 0x02, 0x1C, 0x00, 0x30, 0x00}), "unknown mode -> 0 as z2m");
 }
 
 void test_report_round_trip() {

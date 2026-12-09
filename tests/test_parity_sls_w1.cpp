@@ -2384,14 +2384,16 @@ void w1_t4_fix1() {
         }
     }
 
-    // M3: a single-float write outside the definition's expose range is refused.
+    // M3, W6-H2 (H7 = z2m): z2m's numeric / lumi_overload_protection converters check no range and herdsman's float
+    // write checks none — a value outside the expose's range goes out as given.
     {
         const PreparedDefinition& eu = def_for("lumi.plug.maeu01", "LUMI");   // 100..2300
         const PreparedDefinition& p9 = def_for("lumi.plug.aeu002", "LUMI");   // 100..3250
-        check(!encode(eu, "overload_protection", num(2400)).ok && !encode(eu, "overload_protection", num(50)).ok &&
-                  !encode(p9, "overload_protection", real(3300.0f)).ok &&
+        check(is_write(encode(eu, "overload_protection", num(2400)), 0xFCC0, 0x020B, 0x39, f32(2400.0f), 0x115F) &&
+                  encode(eu, "overload_protection", num(50)).ok &&
+                  is_write(encode(p9, "overload_protection", real(3300.0f)), 0xFCC0, 0x020B, 0x39, f32(3300.0f), 0x115F) &&
                   is_write(encode(p9, "overload_protection", real(3250.0f)), 0xFCC0, 0x020B, 0x39, f32(3250.0f), 0x115F),
-              "overload_protection: a float outside the expose's range is refused");
+              "overload_protection: a float outside the expose's range goes out as z2m");
     }
 
     // N1 (W1-T3 re-review): DS-K02D's cover endpoint is assumed to be 1, so the lift row is

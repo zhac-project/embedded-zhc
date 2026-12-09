@@ -24,13 +24,10 @@ void w6_h1_exposes_count() {
     d.exposes_count = static_cast<std::uint16_t>(many.size());
     d.to_zigbee = kTz; d.to_zigbee_count = 1;
     RuntimeContext& ctx = test_ctx();
-    check(d.exposes_count == 300 && encode(d, "far", real(5.f), ctx).r.ok && !encode(d, "far", real(20.f), ctx).r.ok,
-          "w6_h1: a definition with 300 exposes — the 300th expose's range is checked");
-    // Guard until the hub's exposes loops (zhc_adapter.cpp, zhc_adapter_fallback.cpp) take a 16-bit count: no
-    // registered definition lists more than 255 exposes (Danfoss Icon2's 30 extra rows wait for that).
-    std::size_t biggest = 0;
-    for (const PreparedDefinition* r : registries()) biggest = std::max<std::size_t>(biggest, r->exposes_count);
-    check(biggest <= 255, "w6_h1: no registered definition exposes more than 255 keys yet (hub loops are 8-bit)");
+    // W6-H2 (H7 = z2m): z2m checks no expose range on a write, so 20 goes out too (the library's own range check on
+    // single-float writes is gone). The guard on the count moved to w6_h2_icon2 (hub loops are 16-bit since bb10b71).
+    check(d.exposes_count == 300 && encode(d, "far", real(5.f), ctx).r.ok && encode(d, "far", real(20.f), ctx).r.ok,
+          "w6_h1: a definition with 300 exposes — the 300th expose is reached");
 }
 
 // ── H2: fractional expose bounds ──
@@ -72,12 +69,13 @@ void w6_h2_fractional_bounds() {
           "w6_h2: SONOFF delayed_power_on_time 0.5..3599.5 step 0.5");
     check(frac_is(named("THERM_SLACKY_DIY_R06"), "local_temperature_calibration", -9.9, 9.9, 0.1),
           "w6_h2: Slacky R06 local_temperature_calibration -9.9..9.9 step 0.1");
-    // The library's own range check takes the decimals: lux_factor (float) on zFlora_Pro.
+    // W6-H2 (H7 = z2m): no range check of ZHAC's own on a write — z2m's m.numeric and herdsman's float write send
+    // lux_factor 0.05 / 30.5 on zFlora_Pro as given.
     const PreparedDefinition* zp = named("zFlora_Pro");
     RuntimeContext& ctx = test_ctx();
     check(zp && encode(*zp, "lux_factor", real(0.1f), ctx).r.ok && encode(*zp, "lux_factor", real(30.f), ctx).r.ok &&
-              !encode(*zp, "lux_factor", real(0.05f), ctx).r.ok && !encode(*zp, "lux_factor", real(30.5f), ctx).r.ok,
-          "w6_h2: zFlora_Pro lux_factor write inside 0.1..30 only");
+              encode(*zp, "lux_factor", real(0.05f), ctx).r.ok && encode(*zp, "lux_factor", real(30.5f), ctx).r.ok,
+          "w6_h2: zFlora_Pro lux_factor 0.05 / 30.5 written as z2m");
 }
 
 // ── H3: the write's APS profile — Shelly RPC (txCtl, then 40-byte data chunks on 0xFC01, mfr 0x1490, EP 239) ──
@@ -192,8 +190,8 @@ void w6_h4_action_group() {
           "w6_h4: ZYCT-202 on to group 0x1234 -> action_group 4660");
     const DispatchResult u = dispatch_group(*trust, 0x0006, 1, 0, {0x01, 0x22, 0x01}, ctx);
     check(u.merged.find("action") && !u.merged.find("action_group"), "w6_h4: a unicast command has no action_group");
-    // meta.disableActionGroup: IKEA E1743, E1841, E1812, E2001/E2002/E2313, Fantem ZB006-X, Calex 421782, 3RKS030Z.
-    for (const char* m : {"E1743", "E1841", "E1812", "E2001/E2002/E2313", "ZB006-X", "421782", "3RKS030Z"}) {
+    // meta.disableActionGroup: IKEA E1743, E1841, E1812, Fantem ZB006-X, Calex 421782, 3RKS030Z (not STYRBAR: W6-H2).
+    for (const char* m : {"E1743", "E1841", "E1812", "ZB006-X", "421782", "3RKS030Z"}) {
         const PreparedDefinition* d = named(m);
         char what[96];
         std::snprintf(what, sizeof what, "w6_h4: %s disables action_group (z2m meta)", m);
@@ -248,11 +246,15 @@ void w6_h6_app_version() {
     const PreparedDefinition* f5 = find_definition("005f0c3b", nullptr, all());
     check(is(hy, "U86KCJ-ZP") && is(f5, "U86KCJ-ZP"), "w6_h6: U86KCJ-ZP resolves for HY0017 and 005f0c3b");
     if (hy && f5) {
+        // Only cluster-specific frames reach z2m as `raw` (W6-H2, review M7): a global frame on 65029 parses to an
+        // attributeReport there, whose data is no buffer — no scene.
         check(r_str(dispatch_zcl(*hy, 0xFE05, 1, {0x01, 0x10, 0x00, 0x05}, ctx), "action", "scene_5") &&
-                  r_str(dispatch_zcl(*hy, 0xFE05, 1, {0x18, 0x11, 0x0A, 0x00, 0x00, 0x20, 0x03}, ctx), "action",
-                        "scene_3") &&
-                  r_str(dispatch_zcl(*f5, 0xFE05, 1, {0x04, 0x00, 0x00, 0x00, 0x00}, ctx), "action", "scene_4"),
-              "w6_h6: U86KCJ-ZP cluster 65029 frames -> scene_N");
+                  r_str(dispatch_zcl(*hy, 0xFE05, 1, {0x11, 0x11, 0x00, 0x03}, ctx), "action", "scene_3") &&
+                  r_str(dispatch_zcl(*f5, 0xFE05, 1, {0x01, 0x00, 0x00, 0x00}, ctx), "action", "scene_1"),
+              "w6_h6: U86KCJ-ZP cluster 65029 cluster-specific frames -> scene_N");
+        check(!dispatch_zcl(*hy, 0xFE05, 1, {0x18, 0x11, 0x0A, 0x00, 0x00, 0x20, 0x03}, ctx).merged.find("action") &&
+                  !dispatch_zcl(*f5, 0xFE05, 1, {0x04, 0x00, 0x00, 0x00, 0x00}, ctx).merged.find("action"),
+              "w6_h2 (M7): U86KCJ-ZP global frames on 65029 publish no scene");
         check(!dispatch_zcl(*hy, 0x0006, 1, {0x01, 0x12, 0x01}, ctx).merged.find("action"),
               "w6_h6: U86KCJ-ZP: frames of other clusters publish no scene");
         const PreparedDefinition* gen = find_definition("TS0026", nullptr, all());

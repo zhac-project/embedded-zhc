@@ -128,7 +128,7 @@ static void test_zcl_write_enum_manu_specific() {
 
 // A number on a key whose labels are numbers maps through the label, as z2m's
 // getFromLookup does: keep_time 60 is lookup index 1 on the wire, not 60. A
-// number no label names still goes out as-is.
+// number no label names is refused, as getFromLookup throws (W6-H2, H7 = z2m).
 static void test_zcl_write_number_through_numeric_label() {
     using namespace zhc::generic;
     static constexpr ZclWriteLookup lut[] = { {"30", 0}, {"60", 1}, {"120", 2} };
@@ -149,14 +149,12 @@ static void test_zcl_write_number_through_numeric_label() {
     v.type = ValueType::Int; v.i = 120;
     assert(tz_zcl_write_attr("keep_time", v, cvt, PreparedDefinition{}, ctx, frame, n));
     assert(frame[6] == 2);
-    v.type = ValueType::Uint; v.u = 1;   // no label "1": the raw index
-    assert(tz_zcl_write_attr("keep_time", v, cvt, PreparedDefinition{}, ctx, frame, n));
-    assert(frame[6] == 1);
+    v.type = ValueType::Uint; v.u = 1;   // no label "1": refused
+    assert(!tz_zcl_write_attr("keep_time", v, cvt, PreparedDefinition{}, ctx, frame, n));
 }
 
-// A decimal on a raw attribute write is rounded, not refused or truncated:
-// 21.6 -> 22 on an int16 attribute (the wire unit is whatever the attribute
-// uses; the caller chose the value).
+// A decimal on an unscaled attribute write is cut toward zero, as herdsman's
+// Buffalo writes it (W6-H2, H7 = z2m): 21.6 -> 21 on an int16 attribute.
 static void test_zcl_write_float_rounds() {
     using namespace zhc::generic;
     static constexpr ZclWriteSpec spec{
@@ -176,10 +174,10 @@ static void test_zcl_write_float_rounds() {
     std::size_t n = 0;
     Value v{}; v.type = ValueType::Float; v.f = 21.6f;
     assert(tz_zcl_write_attr("level", v, cvt, PreparedDefinition{}, ctx, frame, n));
-    const std::uint8_t want[] = {0x10, 0x00, 0x02, 0x10, 0x00, 0x29, 22, 0x00};
+    const std::uint8_t want[] = {0x10, 0x00, 0x02, 0x10, 0x00, 0x29, 21, 0x00};
     assert(n == sizeof(want));
     assert(std::memcmp(frame, want, n) == 0);
-    v.f = -0.4f;   // rounds toward zero at |x| < 0.5
+    v.f = -0.4f;   // cut toward zero
     assert(tz_zcl_write_attr("level", v, cvt, PreparedDefinition{}, ctx, frame, n));
     assert(frame[6] == 0 && frame[7] == 0);
 }

@@ -95,6 +95,8 @@ DispatchResult dispatch_dp(const PreparedDefinition& def, std::initializer_list<
     DecodedMessage msg{};
     msg.family = FrameFamily::TuyaDp; msg.type = MessageType::Command; msg.cluster = "manuSpecificTuya";
     msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1; msg.dst_endpoint = 1;
+    static std::uint8_t tsn = 0;
+    msg.transaction_sequence = ++tsn;   // a fresh TSN per frame: z2m drops a repeated one (W6-H2)
     InboundApsFrame raw{}; raw.cluster_id = 0xEF00; raw.src_endpoint = 1; raw.dst_endpoint = 1;
     std::vector<TuyaDpRecord> recs;
     for (const Dp& d : dps)

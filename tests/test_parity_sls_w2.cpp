@@ -2641,12 +2641,13 @@ void w2_t5_exposes() {
     check(has_options(find_expose(def_for("MINI-ZB2GS", "x"), "external_trigger_mode_l2"),
                       {"edge", "pulse", "following(off)", "following(on)"}),
           "MINI-ZB2GS external_trigger_mode options");
-    // z2m 0.5-3599.5 s in 0.5 s steps: the expose holds them as tenths (value_decimals 1, W6-H), the writer refuses
-    // outside z2m's range.
+    // z2m 0.5-3599.5 s in 0.5 s steps: the expose holds them as tenths (value_decimals 1, W6-H); the writer checks no
+    // range, as z2m's (W6-H2, H7 = z2m: 0 -> 0, 3600 -> 7200).
     const PreparedDefinition& minil = def_for("MINI-ZB2GS-L", "x");
     const Expose* dt = find_expose(minil, "delayed_power_on_time_l1");
-    check(dt && dt->value_min == 5 && dt->value_max == 35995 && dt->value_step == 5 && dt->value_decimals == 1 && !encode(minil, "delayed_power_on_time", num(0)).ok &&
-              !encode(minil, "delayed_power_on_time", num(3600)).ok &&
+    check(dt && dt->value_min == 5 && dt->value_max == 35995 && dt->value_step == 5 && dt->value_decimals == 1 &&
+              is_write(encode(minil, "delayed_power_on_time", num(0)), 0xFC11, 0x0015, 0x21, 0) &&
+              is_write(encode(minil, "delayed_power_on_time", num(3600)), 0xFC11, 0x0015, 0x21, 7200) &&
               is_write(encode(minil, "delayed_power_on_time", flt(3599.5f)), 0xFC11, 0x0015, 0x21, 7199),
           "MINI-ZB2GS-L delayed_power_on_time 0.5-3599.5");
     check(has_options(find_expose(def_for("MINI-ZB2GS", "x"), "action"),
