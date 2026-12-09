@@ -55,7 +55,7 @@ namespace zhc::devices::tuya        { extern const PreparedDefinition kDef_TS060
                                       extern const PreparedDefinition kDef_TS0601_cover_13;
                                       extern const PreparedDefinition kDef_TS0601_cover_14;
                                       extern const PreparedDefinition kDef_TZE200_mlglxwp3;
-                                      extern const PreparedDefinition kDefTS0601_cover;
+                                      extern const PreparedDefinition kDefTS0601_cover; extern const PreparedDefinition kDefTS0601_cover_2;
                                       extern const PreparedDefinition kDef_WSER40;
                                       extern const PreparedDefinition kDef_TS0601_heat_meter;
                                       extern const PreparedDefinition kDef_TS0601_fan_5_levels_and_light_switch;
@@ -384,7 +384,9 @@ void test_tuya_covers() {
       check(approx(float_of(o, "position"), 55.f), "WSER40 DP103 position"); }
     { FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o{}; dp_enum(kDef_WSER40, 1, 1, ctx, o);
       check(str_is(o, "state", "CLOSE"), "WSER40 DP1 1 = CLOSE"); }
-    check(has_manu(kDefTS0601_cover, "_TZE200_fu14oapz"), "TS0601_cover_2 + _TZE200_fu14oapz (#13208)");
+    // W6-H5 fix 1: the TS0601_cover_2 makers have their own definition (no tuya_cover_options there).
+    check(has_manu(kDefTS0601_cover_2, "_TZE200_fu14oapz") && !has_manu(kDefTS0601_cover, "_TZE200_fu14oapz"),
+          "TS0601_cover_2 + _TZE200_fu14oapz (#13208)");
     check(has_manu(kDefTS0601_cover, "_TZE284_zuq5xxib"), "ZMS1-TYZ + _TZE284_zuq5xxib (#13222)");
 }
 

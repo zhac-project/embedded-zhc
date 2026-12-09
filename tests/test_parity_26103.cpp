@@ -248,7 +248,8 @@ void test_fingerprints() {
     // +_TZE204_zuq5xxib / _TZE284_zuq5xxib.
     // W5-T3 batch C (2de047e7) added z2m v26.139.0's _TZE200_m6lwazh9 / _TZE200_swlgvdlh / _TZE200_2jwrgrro
     // (tuya.ts TS0601_cover_1): 17.
-    check(devices::tuya::kDefTS0601_cover.manufacturer_names_count == 17, "TS0601_cover count is sizeof-derived (17)");
+    // W6-H5 fix 1: the three TS0601_cover_2 makers (eegnwoyw, fu14oapz, ogyg1y6b) moved to their own definition: 14.
+    check(devices::tuya::kDefTS0601_cover.manufacturer_names_count == 14, "TS0601_cover count is sizeof-derived (14)");
     check(has_manu(devices::tuya::kDefTS0601_cover, "_TZE200_m6lwazh9") &&
           has_manu(devices::tuya::kDefTS0601_cover, "_TZE200_swlgvdlh") &&
           has_manu(devices::tuya::kDefTS0601_cover, "_TZE200_2jwrgrro"), "TS0601_cover carries z2m's v26.139.0 names");

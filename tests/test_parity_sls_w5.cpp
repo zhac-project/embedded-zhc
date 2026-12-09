@@ -3044,7 +3044,7 @@ const Lands kLandsT3c[] = {
     {"kjintbl", nullptr, "TS0601", "_TZE200_js3mgbjb"},  // TS0601_switch
     {"TS0601", "_TZE28C1000000_lbhh5o6z", "TS0601", "_TZE284_lbhh5o6z"},  // = TS0601_switch_4_gang_1
     {"TS0601", "_TZE28C1000000_gxbdnfrh", "TS0601", "_TZE204_gxbdnfrh"},  // = TS0601_switch_6_gang
-    {"owvfni3", nullptr, "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
+    {"owvfni3", nullptr, "TS0601", "_TZE200_cowvfni3"},  // TS0601_cover_1; the _TYST11_cowvfni3 modules share cowvfni3's state enums (W6-H5 fix 1)
     {"u1rkty3", nullptr, "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
     {"aabybja", nullptr, "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
     {"mcdj3aq", nullptr, "TS0601", "_TZE200_5zbp6j0u"},  // TS0601_cover_1
