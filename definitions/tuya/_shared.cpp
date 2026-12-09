@@ -1529,13 +1529,25 @@ constexpr std::uint8_t kSaswellModeSevenDay   = 4;
 bool tz_tuya_datapoints(std::string_view key,
                          const Value& input,
                          const TzConverter& self,
-                         const PreparedDefinition&,
+                         const PreparedDefinition& def,
                          RuntimeContext&,
                          std::span<std::uint8_t> out,
                          std::size_t& out_size) {
     out_size = 0;
     const auto* map = static_cast<const TuyaDatapointMap*>(self.user_config);
     if (!map) return false;
+    // Registered as the definition's catch-all (key nullptr, this fn), it leaves a key to the definition's own
+    // converter of that key: never a value that converter refused, nor ahead of it (W6-H3 fix 2; z2m uses the
+    // first converter listing the key). A wrapper that calls this with its own converter is not the catch-all.
+    if (!self.key && self.fn == &tz_tuya_datapoints) {
+        bool registered = false, owned = false;
+        for (std::uint8_t i = 0; i < def.to_zigbee_count; ++i) {
+            const TzConverter* c = def.to_zigbee[i];
+            registered |= c == &self;
+            owned |= c && c->key && key == c->key;
+        }
+        if (registered && owned) return false;
+    }
     const TuyaDpMapEntry* entry = find_entry_by_key(*map, key);
     if (!entry) return false;
 

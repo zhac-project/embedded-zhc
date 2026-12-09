@@ -70,6 +70,10 @@ across the ZHAC platform.
     SR-ZG9093TRV `"Sleep"` as 9, mTouch One `"OFF"` as `systemMode`) nor ahead of it (Elko 4523430 `system_mode`
     numbers went to `systemMode`; now its own converter writes them, as z2m; SR-ZG9093TRV `current_heating_setpoint`
     100 °C and up is now refused). `state` words on genOnOff take any case (`on`, `Off`, `toggle`), as z2m's on_off.
+  - *Tuya datapoint catch-alls* likewise leave a key to the device's own converter: BHT-002 `preset`, Gluon ST001
+    `system_mode`, Moes ZC301 `state` / `position` and ADCBZI01 `position` no longer send a datapoint for a value
+    their converter refuses (`true` / numbers on preset and mode, out-of-range positions), as z2m (its first
+    converter with the key decides).
   - Tuya PJ-1203A (`_TZE204_81yrt3lo`, `_TZE284_81yrt3lo`) no longer skips the repeated-datapoint filter (its z2m
     converter wraps the standard datapoint decoder).
 - **Settings now write exactly what Zigbee2MQTT writes** (W6-H2, owner rule "exactly as z2m"): every attribute
