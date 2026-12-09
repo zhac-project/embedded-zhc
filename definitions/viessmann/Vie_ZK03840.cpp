@@ -22,7 +22,7 @@ const FzConverter* const kFz_ZK03840[] = {
     &kFzKeypadLockout,
 };
 const TzConverter* const kTz_ZK03840[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &kTzViessmannWindowOpenForce,
     &kTzKeypadLockout,
 };

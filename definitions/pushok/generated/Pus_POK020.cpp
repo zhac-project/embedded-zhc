@@ -76,9 +76,13 @@ const FzConverter* const kFz_POK020[] = {
     &::zhc::generic::kFzBattery,
     &kFzRod, &kFzRodPosition, &kFzExtTemp, &kFzPreset, &kFzAlarm, &kFzSensorSource,
 };
+// z2m-source: v26.139.0 pushok.ts POK020 setpoint: Math.round(Number(value) * 100) to occupiedHeatingSetpoint (W6-H3
+// fix 3: a string number and true are taken as z2m's Number() takes them; no 0.5 °C step).
+constexpr g::ZclWriteSpec kSpecH3PokSetpoint{"occupied_heating_setpoint", 0x0012, 0x29, 0, nullptr, 0, g::kZclWriteNumberRound, 100};
+constexpr TzConverter kTzH3PokSetpoint = g::zcl_write_tz("hvacThermostat", 0x0201, &kSpecH3PokSetpoint);
 const TzConverter* const kTz_POK020[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostat,
+    &kTzH3PokSetpoint, &::zhc::generic::kTzThermostat,
     &kTzRodPosition, &kTzExtTemp, &kTzPreset, &kTzSensorSource,
 };
 constexpr const char* kModels_POK020[] = { "POK020" };

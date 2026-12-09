@@ -49,8 +49,11 @@ bool tz_current_heating_setpoint(std::string_view key, const Value& in, const Tz
     else if (in.type == ValueType::Int) v = static_cast<double>(in.i);
     else if (in.type == ValueType::Uint) v = static_cast<double>(in.u);
     else return false;
-    if (!(v > -100.0 && v < 100.0)) return false;
-    const auto raw = static_cast<std::int16_t>(std::lround(std::round(v * 2.0) / 2.0 * 100.0));
+    // z2m-source: v26.139.0 sunricher.ts: assertNumber, Math.round(v * 2) / 2 * 100; herdsman's INT16 is the only
+    // bound (W6-H3 fix 3: was ±100 °C).
+    const double r = std::floor(std::floor(v * 2.0 + 0.5) / 2.0 * 100.0 + 0.5);
+    if (!(r >= -32768.0 && r <= 32767.0)) return false;
+    const auto raw = static_cast<std::int16_t>(r);
     const std::uint16_t attr = kept_away(ctx) ? 0x0014 : 0x0012;
     const std::uint8_t f[] = {0x10, 0x00, 0x02, static_cast<std::uint8_t>(attr), 0x00, 0x29,
                               static_cast<std::uint8_t>(raw & 0xFF), static_cast<std::uint8_t>((raw >> 8) & 0xFF)};

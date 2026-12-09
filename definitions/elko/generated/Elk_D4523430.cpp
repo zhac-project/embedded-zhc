@@ -237,7 +237,9 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecMaxFloorTemp{
     "max_floor_temp", 0x0414, 0x20, 0, nullptr, 0,
 };
 // z2m writes round(°C * 10) into the i8 (cluster def range -128..127).
-constexpr ::zhc::generic::ZclWriteSpec kSpecCalibration{"local_temperature_calibration", 0x0417, 0x28, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagNaNNonValue | ::zhc::generic::kZclWriteNumberRound, 10, -128, 127};
+// Owner ruling 2026-12-09 (the one approved deviation from z2m): a word or a blank string is refused — z2m writes
+// Number("word") = NaN as 0x80 (-12.8 °C); numbers and numeric strings stay z2m's Math.round(Number(v) * 10).
+constexpr ::zhc::generic::ZclWriteSpec kSpecCalibration{"local_temperature_calibration", 0x0417, 0x28, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagNaNNonValue | ::zhc::generic::kZclWriteFlagNumericStringOnly | ::zhc::generic::kZclWriteNumberRound, 10, -128, 127};
 
 }  // namespace
 
@@ -276,7 +278,7 @@ const FzConverter* const kFz_D4523430[] = {
 };
 
 const TzConverter* const kTz_D4523430[] = {
-    &::zhc::generic::kTzThermostat,   // occupied_heating_setpoint
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,   // occupied_heating_setpoint
     &kTzElkoSystemMode,               // overrides system_mode → 0x0406
     &kTzElkoCalibration,              // local_temperature_calibration → 0x0417
     &kTzElkoLoad,

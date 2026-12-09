@@ -942,6 +942,9 @@ constexpr std::uint16_t kZclWriteFlagNaNNonValue = 0x80;
 // The lookup's "true" / "false" labels carry the house rule's Bool only: the string "true" / "false" (any case) is
 // refused, as z2m refuses it on a key whose converter takes words (Legrand device_mode, W6-H3 fix 1).
 constexpr std::uint16_t kZclWriteFlagBoolLabelsOnly = 0x04;
+// A string must be a number (owner ruling 2026-12-09, Elko 4523430 calibration): a word or a blank string is refused
+// where z2m's Number() makes NaN / 0 of it; a numeric string and real numbers keep z2m's handling.
+constexpr std::uint16_t kZclWriteFlagNumericStringOnly = 0x08;
 constexpr std::uint16_t kZclWriteOnSecond    = 0x40;     // Binary / BinaryBool: valueOn is lookup[1], valueOff lookup[0]
 
 struct ZclWriteSpec {

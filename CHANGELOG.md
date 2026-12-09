@@ -34,7 +34,7 @@ across the ZHAC platform.
     (any text; before refused); AirWick `reset_counter` (any value writes `true`) and interval minutes 0; HT-SLM-2
     `off` / `low` / `medium` / `high`; L101Z `min_setpoint_deadband` as a numeric string; Inovelli VZM30/31 numbers
     that are no list value (written as 0, z2m's valueMap); Elko 4523430 `local_temperature_calibration` `true` and
-    words (a word goes out as herdsman's NaN value 0x80, as z2m); Perenio PEHPL0X `default_on_off_state`: a word that
+    numeric strings (a word or a blank string is refused — the one owner-approved deviation, below); Perenio PEHPL0X `default_on_off_state`: a word that
     is not `on` / `off` / `previous` writes 0 (z2m's lookup miss).
   - *On / off settings with z2m's binary converter* (Aqara `flip_indicator_light` on QBKG17/18/19/20/33/34LM, WS-K0xE,
     KD-R01D, SP-P05D/P06D/P06E, WP-P09D; `button_lock` on WP-P01D / ZNQBCZ11LM; AirWick `program_*_enabled`; Neptun
@@ -68,12 +68,34 @@ across the ZHAC platform.
   - *Thermostats*: the generic thermostat writer no longer writes a key that the device's own converter owns —
     neither a value that converter refused (before, e.g. HQM-300Z `system_mode` `"abc"` went out as 0 = **off**,
     SR-ZG9093TRV `"Sleep"` as 9, mTouch One `"OFF"` as `systemMode`) nor ahead of it (Elko 4523430 `system_mode`
-    numbers went to `systemMode`; now its own converter writes them, as z2m; SR-ZG9093TRV `current_heating_setpoint`
-    100 °C and up is now refused). `state` words on genOnOff take any case (`on`, `Off`, `toggle`), as z2m's on_off.
-  - *Tuya datapoint catch-alls* likewise leave a key to the device's own converter: BHT-002 `preset`, Gluon ST001
-    `system_mode`, Moes ZC301 `state` / `position` and ADCBZI01 `position` no longer send a datapoint for a value
-    their converter refuses (`true` / numbers on preset and mode, out-of-range positions), as z2m (its first
-    converter with the key decides).
+    numbers went to `systemMode`; now its own converter writes them, as z2m). `state` words on genOnOff take any case
+    (`on`, `Off`, `toggle`), as z2m's on_off.
+  - *Heating setpoints round as z2m*: SONOFF TRV-ZBT / TRV-ZBL / TP-WGZBA and 24 thermostats whose only setpoint
+    writer was the generic catch-all (Stelpro SMT402 / SMT402AD / ST218 / STZB402 / SORB / HT402, Stello STLO-34,
+    Viessmann ZK03840, Elko 4523430, Plugwise 158-01 / 170-01, Acova ×3, Schneider EER50000 / S520619 / WDE011680,
+    Nobo SPC-IZ / SWT-IZ, Namron 4512758 / 4512783, Centralite 3156105, Imhotep BRI4P, Intuis) now write
+    `occupied_heating_setpoint` through z2m's converter, rounded to 0.5 °C: 21.3 °C is sent as 21.5 °C (before
+    21.30 °C), and a string is refused. Schneider EER51000 / EER53000 (battery devices) round the same way; z2m only
+    keeps that value for the device's next read, ZHAC writes it. Shelly SBTR-001AEU takes 4–30 °C rounded to 0.1 °C;
+    Pushok POK020 writes `Math.round(Number(v) × 100)` (a numeric string and `true` included), as z2m.
+  - SR-ZG9093TRV `current_heating_setpoint`: any number within the 16-bit range is written (before, ±100 °C and
+    beyond was refused), rounded to 0.5 °C as z2m (half-way negatives round up).
+  - ShinaSystem HQM-300Z gains `preset` (off / cool / heat / away / schedule, written as `system_mode`) and a working
+    `occupied_cooling_setpoint` writer, as z2m.
+  - Tuya TS0001 `_TZ3000_bzzgvet0` / `_TZ3000_p26flek3` read `power_on_behavior` from manuSpecificTuya3 0xD010,
+    where it is now written (before from genOnOff 0x8002).
+  - Window coverings with z2m's position converter take a fractional position, cut toward zero as herdsman writes
+    it (97.75 → 97; before refused or rounded); a position that is out of 0..100 after the open / close flip is
+    refused (Moes ZC301 `-0.25` sent 100 before).
+  - *Tuya datapoint catch-alls* likewise leave a key to the device's own converter (z2m uses the first converter
+    with the key): Moes ZC301 `state` / `position` and ADCBZI01 `position` no longer send a datapoint for a value
+    their cover converter refuses (out-of-range positions). Gluon ST001 `system_mode` now does what z2m's gluon.ts
+    does: only `"off"` powers off; **any other value — `false`, `0`, `"OFF"`, any word — powers on** (DP1 true), with
+    the mode only for exact `cool` / `heat` / `fan_only`. BHT-002 `preset` sends z2m's pair for any value: `hold` =
+    DP2 0 + DP3 1, `program` = DP2 1 + DP3 0, **anything else (`true`, numbers, `HOLD`) DP2 1 + DP3 1**.
+  - *Owner ruling (2026-12-09), the one approved deviation from z2m*: Elko 4523430 `local_temperature_calibration`
+    refuses a word or a blank string (z2m writes it as 0x80 = −12.8 °C); numbers and numeric strings keep z2m's
+    `Math.round(Number(v) × 10)`.
   - Tuya PJ-1203A (`_TZE204_81yrt3lo`, `_TZE284_81yrt3lo`) no longer skips the repeated-datapoint filter (its z2m
     converter wraps the standard datapoint decoder).
 - **Settings now write exactly what Zigbee2MQTT writes** (W6-H2, owner rule "exactly as z2m"): every attribute

@@ -26,7 +26,7 @@ const FzConverter* const kFz_D4512758[] = {
 const TzConverter* const kTz_D4512758[] = {
     &kW6b_4512758_0_tz,
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_D4512758[] = { "4512758", "4512759" };
 

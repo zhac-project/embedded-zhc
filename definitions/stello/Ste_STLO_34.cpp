@@ -21,7 +21,7 @@ const FzConverter* const kFz_STLO_34[] = {
     &::zhc::stelpro::kFzStelproEnergy,
 };
 const TzConverter* const kTz_STLO_34[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &::zhc::stelpro::kTzStelproKeypadLockout,  // z2m tz.thermostat_keypad_lockout
     &::zhc::stelpro::kTzStelproOutdoorTemp,
     &::zhc::stelpro::kTzStelproPeakDemandIcon,

@@ -38,7 +38,7 @@ const FzConverter* const kFz_TAFFETAS2_PERCALE2[] = {
     &::zhc::generic::kFzOccupancy,
 };
 const TzConverter* const kTz_TAFFETAS2_PERCALE2[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_TAFFETAS2_PERCALE2[] = { "PERCALE2 D1.00P1.01Z1.00", "PERCALE2 D1.00P1.02Z1.00", "PERCALE2 D1.00P1.03Z1.00", "TAFFETAS2 D1.00P1.01Z1.00", "TAFFETAS2 D1.00P1.02Z1.00", "TAFFETAS2 D1.00P1.03Z1.00", "TAFFETAS2 D1.00P1.63Z1.19" };
 

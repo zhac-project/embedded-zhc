@@ -18,7 +18,7 @@ const FzConverter* const kFz_SORB[] = {
     &::zhc::stelpro::kFzStelproKeypadLockout,
 };
 const TzConverter* const kTz_SORB[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &::zhc::stelpro::kTzStelproKeypadLockout,
 };
 constexpr const char* kModels_SORB[] = { "SORB" };

@@ -52,7 +52,7 @@ const FzConverter* const kFz_S520619[] = {
     &kFzPilotMode,
 };
 const TzConverter* const kTz_S520619[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &kTzBrightnessActive,
     &kTzBrightnessInactive,
     &kTzActiveTimeout,

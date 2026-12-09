@@ -172,7 +172,7 @@ const TzConverter* const kTz_D170_01[] = {
     &::zhc::generic::kTzMinHeatSetpointLimit,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
     &kTzH3KeypadLockout,
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &kTzPlugwiseMaxDhwSetpoint,
     &kTzPlugwiseMaxBoilerSetpoint,
     &kTzPlugwiseExternalHeatDemand,

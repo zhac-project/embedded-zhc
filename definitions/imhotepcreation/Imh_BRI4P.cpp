@@ -27,7 +27,7 @@ const FzConverter* const kFz_BRI4P[] = {
     &::zhc::imhotepcreation::kFzImhotepThermostatExtras,
 };
 const TzConverter* const kTz_BRI4P[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzMinHeatSetpointLimit,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
     &::zhc::generic::kTzMinCoolSetpointLimit,

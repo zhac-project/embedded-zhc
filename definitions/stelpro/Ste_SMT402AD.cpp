@@ -19,7 +19,7 @@ const FzConverter* const kFz_SMT402AD[] = {
     &::zhc::generic::kFzHumidity,
 };
 const TzConverter* const kTz_SMT402AD[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &::zhc::stelpro::kTzStelproKeypadLockout,
     &::zhc::stelpro::kTzStelproOutdoorTemp,
 };

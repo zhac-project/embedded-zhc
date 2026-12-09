@@ -30,7 +30,7 @@ const FzConverter* const kFz_ALCANTARA2[] = {
     &kFzAcovaThermostatExtras,
 };
 const TzConverter* const kTz_ALCANTARA2[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_ALCANTARA2[] = { "ALCANTARA2 D1.00P1.01Z1.00", "ALCANTARA2 D1.00P1.02Z1.00" };
 

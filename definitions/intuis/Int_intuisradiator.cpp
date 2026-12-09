@@ -49,7 +49,7 @@ const FzConverter* const kFz_intuisradiator[] = {
     &::zhc::generic::kFzOccupancy,
 };
 const TzConverter* const kTz_intuisradiator[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_intuisradiator[] = { "intuisradiator                 " };
 

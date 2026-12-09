@@ -110,15 +110,17 @@ std::size_t put_dp(std::span<std::uint8_t> out, std::size_t o, std::uint8_t dp, 
 }
 bool tz_system_mode(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&,
                     RuntimeContext&, std::span<std::uint8_t> out, std::size_t& out_size) {
+    // z2m-source: v26.139.0 gluon.ts:100-126 (W6-H3 fix 3, F2-1): v === "off" sends DP1 false; any other value — Bool,
+    // number, "OFF", any word — sends DP1 true, then DP2 for an exact "cool" / "heat" / "fan_only".
     out_size = 0;
-    if (input.type != ValueType::StringRef || !input.str || out.size() < 15) return false;
+    if (out.size() < 15) return false;
+    const bool str = input.type == ValueType::StringRef && input.str;
     int mode = -1;
-    for (int i = 0; i < 3; ++i) if (std::strcmp(input.str, kModes[i]) == 0) mode = i;
-    const bool off = std::strcmp(input.str, "off") == 0;
-    if (!off && mode < 0) return false;
+    for (int i = 0; str && i < 3; ++i) if (std::strcmp(input.str, kModes[i]) == 0) mode = i;
+    const bool off = str && std::strcmp(input.str, "off") == 0;
     const std::uint8_t power = off ? 0 : 1;
     std::size_t o = put_dp(out, put_header(out), 1, TuyaDpType::Bool, &power, 1);
-    if (!off) {
+    if (mode >= 0) {
         const std::uint8_t m = static_cast<std::uint8_t>(mode);
         o = put_dp(out, o, 2, TuyaDpType::Enum, &m, 1);
     }

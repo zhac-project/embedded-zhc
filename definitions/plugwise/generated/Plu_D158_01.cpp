@@ -14,7 +14,7 @@ const FzConverter* const kFz_D158_01[] = {
     &::zhc::generic::kFzThermostat,
 };
 const TzConverter* const kTz_D158_01[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 
 constexpr const char* kModels_D158_01[] = { "158-01" };

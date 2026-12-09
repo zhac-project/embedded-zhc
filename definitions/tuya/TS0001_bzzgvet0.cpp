@@ -67,7 +67,7 @@ constexpr TzConverter kTzBacklightOffOn{
 
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
+    &::zhc::tuya::kFzTuyaPowerOnBehavior2,   // z2m tuyaFz.power_on_behavior_2: read where it is written (W6-H3 fix 3, N-1)
     &::zhc::tuya::kFzTuyaSwitchType,
     &kFzBacklightOffOn,
 };
@@ -112,7 +112,7 @@ extern const PreparedDefinition kDef_TS0001_bzzgvet0{
 namespace {
 const FzConverter* const kFzP26[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
+    &::zhc::tuya::kFzTuyaPowerOnBehavior2,   // z2m tuyaFz.power_on_behavior_2: read where it is written (W6-H3 fix 3, N-1)
     &::zhc::tuya::kFzTuyaSwitchType,
     &kFzBacklightOffOn,
     &::zhc::tuya::kFzTuyaIndicatorMode,

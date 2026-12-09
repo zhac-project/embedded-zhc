@@ -2505,15 +2505,19 @@ bool tz_cover_lift(std::string_view key, const Value& input,
                     RuntimeContext&, std::span<std::uint8_t> out_frame,
                     std::size_t& out_size) {
     if (key != "position") return false;
-    if (input.type != ValueType::Uint && input.type != ValueType::Int) return false;
-    std::int64_t pct = (input.type == ValueType::Uint)
-                        ? static_cast<std::int64_t>(input.u)
-                        : input.i;
-    if (pct < 0 || pct > 100) return false;
+    // z2m tz.cover_position_tilt: assertNumber, 100 - value unless coverInverted; herdsman takes the percentage
+    // 0..100 and writes the uint8 cut toward zero (97.75 → 97) (W6-H3 fix 3: a fraction was refused).
+    double v = 0;
+    if (input.type == ValueType::Uint) v = static_cast<double>(input.u);
+    else if (input.type == ValueType::Int) v = static_cast<double>(input.i);
+    else if (input.type == ValueType::Float) v = input.f;
+    else return false;
+    const double pct = self.user_config ? 100 - v : v;
+    if (!(pct >= 0 && pct <= 100)) return false;
 
     if (out_frame.size() < 4) return false;
     out_frame[0] = 0x11; out_frame[1] = 0; out_frame[2] = 0x05;
-    out_frame[3] = static_cast<std::uint8_t>(self.user_config ? 100 - pct : pct);
+    out_frame[3] = static_cast<std::uint8_t>(pct);
     out_size = 4;
     return true;
 }
@@ -2525,15 +2529,19 @@ bool tz_cover_tilt(std::string_view key, const Value& input,
                     RuntimeContext&, std::span<std::uint8_t> out_frame,
                     std::size_t& out_size) {
     if (key != "tilt") return false;
-    if (input.type != ValueType::Uint && input.type != ValueType::Int) return false;
-    std::int64_t pct = (input.type == ValueType::Uint)
-                        ? static_cast<std::int64_t>(input.u)
-                        : input.i;
-    if (pct < 0 || pct > 100) return false;
+    // z2m tz.cover_position_tilt: assertNumber, 100 - value unless coverInverted; herdsman takes the percentage
+    // 0..100 and writes the uint8 cut toward zero (97.75 → 97) (W6-H3 fix 3: a fraction was refused).
+    double v = 0;
+    if (input.type == ValueType::Uint) v = static_cast<double>(input.u);
+    else if (input.type == ValueType::Int) v = static_cast<double>(input.i);
+    else if (input.type == ValueType::Float) v = input.f;
+    else return false;
+    const double pct = self.user_config ? 100 - v : v;
+    if (!(pct >= 0 && pct <= 100)) return false;
 
     if (out_frame.size() < 4) return false;
     out_frame[0] = 0x11; out_frame[1] = 0; out_frame[2] = 0x08;
-    out_frame[3] = static_cast<std::uint8_t>(self.user_config ? 100 - pct : pct);
+    out_frame[3] = static_cast<std::uint8_t>(pct);
     out_size = 4;
     return true;
 }
@@ -4764,6 +4772,11 @@ bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& 
             out = d * m;
             return true;
         case kZclWriteNumberRound:   // a NaN is refused (the converter's isNaN check) unless written as the non-value
+            if ((s.flags & kZclWriteFlagNumericStringOnly) && in.type == ValueType::StringRef) {
+                bool blank = true;
+                for (const char* c = in.str; c && *c && blank; ++c) blank = std::isspace(static_cast<unsigned char>(*c)) != 0;
+                if (blank || std::isnan(js_coerce(in))) return false;
+            }
             d = js_coerce(in);
             if (std::isnan(d) && !(s.flags & kZclWriteFlagNaNNonValue)) return false;
             out = js_round(d * m);

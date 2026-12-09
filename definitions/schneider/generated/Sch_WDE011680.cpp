@@ -12,7 +12,7 @@ const FzConverter* const kFz_WDE011680[] = {
     &::zhc::generic::kFzThermostat,
 };
 const TzConverter* const kTz_WDE011680[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_WDE011680[] = { "WDE011680" };
 

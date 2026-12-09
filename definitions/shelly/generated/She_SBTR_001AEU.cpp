@@ -4,6 +4,9 @@
 // Thermostatic radiator valve
 // z2m-source: shelly.ts #SBTR-001AEU.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
+
+#include <cmath>
 
 namespace zhc::devices::shelly {
 namespace {
@@ -11,8 +14,29 @@ const FzConverter* const kFz_SBTR_001AEU[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzThermostat,
 };
+// z2m-source: v26.139.0 shelly.ts shellyTRVNormalizeSetting (W6-H3 fix 3): occupied_heating_setpoint is a number in
+// 4..30 °C, rounded to 0.1 °C (precisionRound), then × 100; anything else is refused.
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3ShellySetpoint{"occupied_heating_setpoint", 0x0012, 0x29, 0, nullptr, 0};
+bool tz_h3_shelly_setpoint(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
+                           RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    double v = 0;
+    if (in.type == ValueType::Float) v = ::zhc::generic::float_as_decimal(in.f);
+    else if (in.type == ValueType::Int) v = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint) v = static_cast<double>(in.u);
+    else return false;
+    if (!std::isfinite(v) || v < 4 || v > 30) return false;
+    const double requested = std::floor(v * 10 + 0.5) / 10;   // JS Math.round
+    Value raw{}; raw.type = ValueType::Int; raw.i = static_cast<std::int64_t>(std::floor(requested * 100 + 0.5));
+    TzConverter inner = self;
+    inner.user_config = &kSpecH3ShellySetpoint;
+    return ::zhc::generic::tz_zcl_write_attr(key, raw, inner, def, ctx, out, n);
+}
+constexpr TzConverter kTzH3ShellySetpoint{.key = "occupied_heating_setpoint", .cluster = "hvacThermostat",
+                                          .cluster_id = 0x0201, .command_id = 0x02, .fn = &tz_h3_shelly_setpoint,
+                                          .user_config = nullptr};
 const TzConverter* const kTz_SBTR_001AEU[] = {
-    &::zhc::generic::kTzThermostat,
+    &kTzH3ShellySetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_SBTR_001AEU[] = { "BLU TRV" };
 

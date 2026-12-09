@@ -32,7 +32,7 @@ const FzConverter* const kFz_IHC_Enki[] = {
     &kFzAcovaThermostatExtras,
 };
 const TzConverter* const kTz_IHC_Enki[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 
 constexpr Expose kExp_IHC_Enki[] = {

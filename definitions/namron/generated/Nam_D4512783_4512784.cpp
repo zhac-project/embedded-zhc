@@ -180,7 +180,7 @@ const FzConverter* const kFz_D4512783_4512784[] = {
 };
 const TzConverter* const kTz_D4512783_4512784[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &kTzWrites[0], &kTzWrites[1], &kTzWrites[2], &kTzWrites[3], &kTzWrites[4], &kTzWrites[5],
     &kTzWrites[6], &kTzWrites[7], &kTzWrites[8], &kTzWrites[9], &kTzWrites[10], &kTzWrites[11],
 };

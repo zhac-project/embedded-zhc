@@ -18,7 +18,7 @@ const FzConverter* const kFz_EER50000[] = {
     &::zhc::generic::kFzThermostat,
 };
 const TzConverter* const kTz_EER50000[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_EER50000[] = { "EH-ZB-HACT" };
 

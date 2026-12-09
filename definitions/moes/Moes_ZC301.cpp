@@ -85,13 +85,17 @@ bool tz_zc301_position(std::string_view key, const Value& input,
                        RuntimeContext&, std::span<std::uint8_t> out_frame,
                        std::size_t& out_size) {
     if (key != "position") return false;
-    std::int64_t pct = -1;
-    if (input.type == ValueType::Uint) pct = static_cast<std::int64_t>(input.u);
-    else if (input.type == ValueType::Int) pct = input.i;
-    else if (input.type == ValueType::Float) pct = std::lround(input.f);
-    if (pct < 0 || pct > 100 || out_frame.size() < 4) return false;
+    // z2m zc301Position = tz.cover_position_tilt: 100 - value, kept 0..100 by herdsman, cut toward zero (W6-H3 fix 3:
+    // a fraction was rounded, and -0.25 sent 100).
+    double v = 0;
+    if (input.type == ValueType::Uint) v = static_cast<double>(input.u);
+    else if (input.type == ValueType::Int) v = static_cast<double>(input.i);
+    else if (input.type == ValueType::Float) v = input.f;
+    else return false;
+    const double pct = 100 - v;
+    if (!(pct >= 0 && pct <= 100) || out_frame.size() < 4) return false;
     out_frame[0] = 0x11; out_frame[1] = 0; out_frame[2] = 0x05;
-    out_frame[3] = static_cast<std::uint8_t>(100 - pct);
+    out_frame[3] = static_cast<std::uint8_t>(pct);
     out_size = 4;
     return true;
 }

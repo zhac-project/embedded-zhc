@@ -21,7 +21,7 @@ const FzConverter* const kFz_HT402[] = {
     &::zhc::stelpro::kFzStelproEnergy,
 };
 const TzConverter* const kTz_HT402[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &::zhc::stelpro::kTzStelproKeypadLockout,
     &::zhc::stelpro::kTzStelproOutdoorTemp,
     &::zhc::stelpro::kTzStelproPeakDemandIcon,

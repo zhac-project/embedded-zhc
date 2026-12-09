@@ -34,7 +34,7 @@ const FzConverter* const kFz_SPC_IZ[] = {
     &kFzNoboThermostat,
 };
 const TzConverter* const kTz_SPC_IZ[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr Expose kExp_SPC_IZ[] = {
     {"local_temperature",           ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},

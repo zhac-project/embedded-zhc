@@ -63,7 +63,7 @@ const FzConverter* const kFz_EER53000[] = {
 };
 const TzConverter* const kTz_EER53000[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_EER53000[] = { "EH-ZB-VACT" };
 

@@ -13,7 +13,7 @@ const FzConverter* const kFz_D3156105[] = {
     &::zhc::generic::kFzFanMode,
 };
 const TzConverter* const kTz_D3156105[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_D3156105[] = { "3156105" };
 

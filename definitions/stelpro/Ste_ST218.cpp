@@ -19,7 +19,7 @@ const FzConverter* const kFz_ST218[] = {
     &::zhc::stelpro::kFzStelproKeypadLockout,
 };
 const TzConverter* const kTz_ST218[] = {
-    &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
     &::zhc::stelpro::kTzStelproKeypadLockout,
     &::zhc::stelpro::kTzStelproOutdoorTemp,
 };

@@ -176,17 +176,19 @@ constexpr TzConverter tz_dp(const TuyaDatapointMap* map) {
              .command_id = 0x00, .fn = &::zhc::tuya::tz_tuya_datapoints, .user_config = map };
 }
 
-// preset → DP2 (hold 0 / program 1) and DP3 (program 0 / hold 1), both enums.
+// preset → DP2 = (value === "hold" ? 0 : 1), DP3 = (value === "program" ? 0 : 1), both enums (z2m moes_thermostat_mode).
 bool tz_preset(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
                RuntimeContext&, std::span<std::uint8_t> out, std::size_t& out_size) {
+    // z2m-source: v26.139.0 legacy.ts moes_thermostat_mode (W6-H3 fix 3, F2-2): hold = value === "hold" ? 0 : 1,
+    // schedule = value === "program" ? 0 : 1, both sent as enums — any other value (Bool, number, "HOLD") sends 1 / 1.
     out_size = 0;
-    if (in.type != ValueType::StringRef || !in.str) return false;
-    const bool program = std::strcmp(in.str, "program") == 0;
-    if (!program && std::strcmp(in.str, "hold") != 0) return false;
+    const bool str = in.type == ValueType::StringRef && in.str;
+    const bool hold = str && std::strcmp(in.str, "hold") == 0;
+    const bool program = str && std::strcmp(in.str, "program") == 0;
     constexpr auto kEnum = static_cast<std::uint8_t>(::zhc::TuyaDpType::Enum);
     const std::uint8_t frame[] = {
         0x01, 0x00, 0x00, 0x00, 0x01,              // fc, tsn (platform patches), setData, seq
-        2, kEnum, 0x00, 0x01, static_cast<std::uint8_t>(program ? 1 : 0),
+        2, kEnum, 0x00, 0x01, static_cast<std::uint8_t>(hold ? 0 : 1),
         3, kEnum, 0x00, 0x01, static_cast<std::uint8_t>(program ? 0 : 1),
     };
     if (out.size() < sizeof(frame)) return false;
