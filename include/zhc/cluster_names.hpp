@@ -317,6 +317,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFFF2, "3rWateringSpecialCluster"},          // 3RWK0148Z (code 0x1407)
     {0xFF04, "3rColorLightSpecialCluster"},        // 3RCB01057Z (code 0x1407)
     {0xFC00, "r3Specialcluster"},                  // 3RSNL02043Z (code 0x130D)
+    {0xFD79, "gewissLed"},                         // Gewiss GWA1201 / GWA1231 / GWA1221 LED (code 0x1994, W6-T7b3)
     {0xFF65, "SlackyDiyCustomCluster"},            // Slacky-DIY router tx power (code 0x6565)
     {0xFF66, "liXeePrivate"},
     {0xFC21, "shellyLightLevel"},                  // Shelly BLU H&T / door-window light level

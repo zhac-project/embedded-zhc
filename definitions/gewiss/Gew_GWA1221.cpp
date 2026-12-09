@@ -6,12 +6,13 @@
 // m.deviceTemperature + m.light (power_on_behavior, no effect) +
 // m.lightingBallast (lightingBallastCfg minLevel 0x0010 / maxLevel 0x0011, uint8) +
 // m.electricityMeter current only (rmsCurrent / 1000).
-// Not ported: the gewissLed cluster 0xFD79 led_standby_brightness /
-// led_moving_brightness (percent written as value * 255 / 100), identify.
+// W6-T7b3: the gewissLed cluster 0xFD79 led_standby_brightness / led_moving_brightness (percent written as
+// Math.round(value * 255 / 100) with code 0x1994, reports / 2.55) and their configure read. Not ported: identify (hub).
 // z2m-source: gewiss.ts #GWA1221.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/gewiss/_led.hpp"
 
 namespace zhc::devices::gewiss {
 namespace {
@@ -38,6 +39,8 @@ const FzConverter* const kFz_GWA1221[] = {
     &::zhc::generic::kFzDeviceTemperature,
     &kFzCurrent,
     &kFzBallast,
+    &kFzLedStandby,
+    &kFzLedMoving,
 };
 const TzConverter* const kTz_GWA1221[] = {
     &::zhc::generic::kTzOnOff,
@@ -45,6 +48,8 @@ const TzConverter* const kTz_GWA1221[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &kTzBallastMin,
     &kTzBallastMax,
+    &kTzLedStandby,
+    &kTzLedMoving,
 };
 
 constexpr const char* kModels_GWA1221[] = { "GWA1221_DIMMER" };
@@ -60,6 +65,13 @@ constexpr Expose kExposes_GWA1221[] = {
      "Specifies the minimum light output of the ballast", nullptr, 0, ExposeCategory::Config, 1, 254, 0},
     {"ballast_maximum_level", ExposeType::Numeric, Access::StateSet, nullptr,
      "Specifies the maximum light output of the ballast", nullptr, 0, ExposeCategory::Config, 1, 254, 0},
+    {"led_standby_brightness", ExposeType::Numeric, Access::StateSet, "%", "LED brightness when load is off", nullptr, 0,
+     ExposeCategory::Config, 0, 100, 1},
+    {"led_moving_brightness", ExposeType::Numeric, Access::StateSet, "%", "LED brightness when load is on", nullptr, 0,
+     ExposeCategory::Config, 0, 100, 1},
+};
+constexpr ConfigStep kSteps_GWA1221[] = {
+    {ConfigStepOp::Read, 1, 0xFD79, 0x00, 0, kReadLedBoth, sizeof(kReadLedBoth), 0, kGewissCode},
 };
 
 constexpr BindingSpec kBindings_GWA1221[] = {
@@ -88,6 +100,7 @@ extern const PreparedDefinition kDef_GWA1221{
     .bindings=kBindings_GWA1221, .bindings_count=sizeof(kBindings_GWA1221)/sizeof(kBindings_GWA1221[0]),
     .bindings_optional_count=1,
     .reports=kReports_GWA1221, .reports_count=sizeof(kReports_GWA1221)/sizeof(kReports_GWA1221[0]),
+    .config_steps=kSteps_GWA1221, .config_steps_count=sizeof(kSteps_GWA1221)/sizeof(kSteps_GWA1221[0]),
 };
 
 }  // namespace zhc::devices::gewiss

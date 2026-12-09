@@ -20,6 +20,9 @@ across the ZHAC platform.
   `alarm_1` (water shortage) and 3RWK0148Z / 3RWS18BZ no longer publish `tamper` (z2m has none) — rules need the new
   names (rule DSL bool = 1 / 0). 3RKS030Z `set_weight_button` is text (a number in text, 0..255) and
   `weight_pound_ounce` prints as z2m ("0lb 0oz", not "0lb 0.00oz").
+- **Gewiss Chorus LED brightness and shutter times** (W6-T7b3): GWA1201 switch, GWA1231 / GWA1531 shutter and
+  GWA1221 dimmer gain the button LED brightness settings (standby, and while moving / load on), the shutter its
+  opening and closing times, GWA1201 its power-on behaviour; configure as z2m.
 - **Third Reality lights and the R3 presence sensor complete** (W6-T7b3): bulbs 3RSL011Z / 3RSL012Z and colour lights
   3RCB01057Z / 3RSNL02043Z gain `effect` (colour lights with colorloop), 3RCB01057Z `start_bind`; the night light
   3RSNL02043Z gains colour, illuminance and occupancy from its private motion attribute and zoneStatus reports;

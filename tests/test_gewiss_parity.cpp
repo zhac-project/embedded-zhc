@@ -109,7 +109,7 @@ void test_gwa1201_electrical() {
     assert(def_exposes(def, "power"));
     assert(def_exposes(def, "voltage"));   // electrical half added
     assert(def_exposes(def, "current"));   // electrical half added
-    assert(def.to_zigbee_count == 1);      // tz.on_off kept
+    assert(def.to_zigbee_count == 3);      // tz.on_off kept + power_on_behavior + led_standby_brightness (W6-T7b3)
     assert(def_binds(def, 1, 0x0006));
     assert(def_binds(def, 1, 0x0702));
     assert(def_binds(def, 1, 0x0B04));     // electrical-measurement bind added

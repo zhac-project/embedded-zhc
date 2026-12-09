@@ -148,6 +148,43 @@ constexpr TzConverter type_range_write_tz(const char* cluster, std::uint16_t clu
     return c;
 }
 
+// z2m m.numeric with a scale that is not a whole number, written (W6-T7b3, Gewiss LED brightness % → 0..255 =
+// scale 255 / 100): Math.round(value * scale) (half up), then the wire integer; refused outside the wire type
+// (herdsman's writeUInt8 … throws) and for anything that is not a number (assertNumber).
+struct OddScaleWrite {
+    ZclWriteSpec spec;
+    double       scale;
+};
+inline bool tz_odd_scale_write(std::string_view key, const Value& input, const TzConverter& self,
+                               const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
+                               std::size_t& out_size) {
+    out_size = 0;
+    const auto* p = static_cast<const OddScaleWrite*>(self.user_config);
+    double d = 0.0;
+    if (input.type == ValueType::Float)     d = float_as_decimal(input.f);
+    else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);
+    else if (input.type == ValueType::Uint) d = static_cast<double>(input.u);
+    else return false;
+    d = std::floor(d * p->scale + 0.5);
+    const std::uint8_t t = p->spec.attr_type;
+    double hi = 0.0;
+    if (t >= 0x20 && t <= 0x23) hi = std::ldexp(1.0, 8 * (t - 0x1F)) - 1;
+    else return false;   // unsigned integer attributes only
+    if (!(d >= 0.0 && d <= hi)) return false;
+    Value v{};
+    v.type = ValueType::Uint;
+    v.u = static_cast<std::uint64_t>(d);
+    TzConverter inner = self;
+    inner.user_config = &p->spec;
+    return tz_zcl_write_attr(key, v, inner, def, ctx, out_frame, out_size);
+}
+constexpr TzConverter odd_scale_write_tz(const char* cluster, std::uint16_t cluster_id, const OddScaleWrite* p) {
+    TzConverter c = zcl_write_tz(cluster, cluster_id, &p->spec);
+    c.fn = tz_odd_scale_write;
+    c.user_config = p;
+    return c;
+}
+
 // z2m m.binary write (W6-T7b3): spec.lookup = {valueOn word, raw}, {valueOff word, raw}. Takes the words and every
 // form the hub stores for a Bool — true / false, 1 / 0, "1" / "0", "true" / "false", "on" / "off" (any case) — and
 // writes the raw value z2m sends for it (ir_remote: ON = 0). Anything else is refused.

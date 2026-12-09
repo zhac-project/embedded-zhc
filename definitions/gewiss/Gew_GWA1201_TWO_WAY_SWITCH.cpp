@@ -9,17 +9,35 @@
 // exposes power/voltage/current (electrical) + energy (metering).
 // The auto-port wired ONLY kFzMetering (0x0702 → energy/power) and
 // dropped the 0x0B04 half (voltage/current) plus its binding — add both.
+// W6-T7b3 (z2m v26.139.0 GWA1201 = m.onOff({powerOnBehavior: true}), m.identify, gewissLed led_standby_brightness):
+// power_on_behavior (startUpOnOff), led_standby_brightness (scale 255 / 100), z2m's configure (onOff reporting, reads).
+// The metering keys above stay (z2m v26.139.0 has none; they decode what a device sends).
+#include "definitions/_generic/light.hpp"
+#include "definitions/gewiss/_led.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::gewiss {
 namespace {
+namespace g = ::zhc::generic;
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
+};
+constexpr std::uint8_t kReadOnOff[] = { 0x00, 0x00, 0x03, 0x40 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kReadOnOff, sizeof(kReadOnOff), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFD79, 0x00, 0, kReadLedStandby, sizeof(kReadLedStandby), 0, kGewissCode},
+};
 const FzConverter* const kFz_GWA1201_TWO_WAY_SWITCH[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzLedStandby,
 };
 const TzConverter* const kTz_GWA1201_TWO_WAY_SWITCH[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzLedStandby,
 };
 constexpr const char* kModels_GWA1201_TWO_WAY_SWITCH[] = { "GWA1201_TWO_WAY_SWITCH" };
 
@@ -33,6 +51,8 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    ::zhc::generic::kExposePowerOnBehavior,
+    {"led_standby_brightness", ExposeType::Numeric, Access::StateSet, "%", "LED standby brightness", nullptr, 0, ExposeCategory::State, 0, 100, 1},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -53,6 +73,8 @@ extern const PreparedDefinition kDef_GWA1201_TWO_WAY_SWITCH{
     .to_zigbee=kTz_GWA1201_TWO_WAY_SWITCH, .to_zigbee_count=sizeof(kTz_GWA1201_TWO_WAY_SWITCH)/sizeof(kTz_GWA1201_TWO_WAY_SWITCH[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::gewiss

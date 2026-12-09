@@ -5380,6 +5380,54 @@ void w6_t7b3_third_reality_lights() {
     else check(false, "w6_t7b3: 3RCB01057Z resolves");
 }
 
+// W6-T7b3 Gewiss GWA1201 / GWA1231 (GWA1531) / GWA1221: gewissLed (0xFD79, code 0x1994) LED brightness with scale
+// 255 / 100 (frames from z2m's run: 50 % -> 127, 100 % -> 255; raw 1 -> 0.392…), shutter opening / closing time
+// (closuresWindowCovering 0x0101 / 0x0102 with the code), GWA1201 power_on_behavior.
+void w6_t7b3_gewiss() {
+    const std::vector<T5Model> models = {
+        {"GWA1201_TWO_WAY_SWITCH", "GWA1201_TWO_WAY_SWITCH", "state:b:3,power_on_behavior:e:3,led_standby_brightness:n:3",
+         "B0006,R0006.0000.0.65000,D0006.0000,D0006.4003,DFD79.0001"},
+        {"GWA1231_SHUTTER", "GWA1531", "state:e:3,position:n:3,opening_time:n:3,closing_time:n:3,led_standby_brightness:n:3,led_moving_brightness:n:3",
+         "B0102,R0102.0008.1.600,D0102.0101,D0102.0102,DFD79.0001,DFD79.0003"},
+        {"GWA1221_DIMMER", "GWA1221", "device_temperature:n:1,state:b:3,brightness:n:3,power_on_behavior:e:3,ballast_minimum_level:n:3,"
+         "ballast_maximum_level:n:3,current:n:1,led_standby_brightness:n:3,led_moving_brightness:n:3", "DFD79.0001,DFD79.0003"},
+    };
+    check_t5_models(models, "w6_t7b3 gewiss");
+    RuntimeContext& ctx = test_ctx();
+    using B = std::vector<std::uint8_t>;
+    for (const char* zm : {"GWA1201_TWO_WAY_SWITCH", "GWA1231_SHUTTER", "GWA1221_DIMMER"}) {
+        const PreparedDefinition* d = resolve(zm, nullptr);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t7b3 gewiss %s: led_standby 50 -> 127, 100 -> 255, 101 refused, raw 1 -> 0.392", zm);
+        const auto r = d ? dispatch_zcl(*d, 0xFD79, 1, {0x1C, 0x94, 0x19, 0x01, 0x0A, 0x01, 0x00, 0x20, 0x01}, ctx) : DispatchResult{};
+        const auto r2 = d ? dispatch_zcl(*d, 0xFD79, 1, {0x18, 0x01, 0x0A, 0x01, 0x00, 0x20, 0xFF}, ctx) : DispatchResult{};
+        check(d && encode(*d, "led_standby_brightness", num(50), ctx).bytes == B({0x14, 0x94, 0x19, 0x00, 0x02, 0x01, 0x00, 0x20, 0x7F}) &&
+              encode(*d, "led_standby_brightness", num(100), ctx).bytes == B({0x14, 0x94, 0x19, 0x00, 0x02, 0x01, 0x00, 0x20, 0xFF}) &&
+              !encode(*d, "led_standby_brightness", num(101), ctx).r.ok && !encode(*d, "led_standby_brightness", str("50"), ctx).r.ok &&
+              t5_num(r, "led_standby_brightness", 1.0 / 2.55) && t5_num(r2, "led_standby_brightness", 100), what);
+    }
+    for (const char* zm : {"GWA1231_SHUTTER", "GWA1221_DIMMER"}) {
+        const PreparedDefinition* d = resolve(zm, nullptr);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7b3 gewiss %s: led_moving_brightness 50 -> 127 (attr 3)", zm);
+        check(d && encode(*d, "led_moving_brightness", num(50), ctx).bytes == B({0x14, 0x94, 0x19, 0x00, 0x02, 0x03, 0x00, 0x20, 0x7F}) &&
+              t5_num(dispatch_zcl(*d, 0xFD79, 1, {0x1C, 0x94, 0x19, 0x01, 0x0A, 0x03, 0x00, 0x20, 0x02}, ctx), "led_moving_brightness", 2.0 / 2.55), what);
+    }
+    if (const PreparedDefinition* d = resolve("GWA1531_Shutter", nullptr)) {
+        check(encode(*d, "opening_time", num(150), ctx).bytes == B({0x14, 0x94, 0x19, 0x00, 0x02, 0x01, 0x01, 0x21, 0x96, 0x00}) &&
+              encode(*d, "closing_time", num(300), ctx).bytes == B({0x14, 0x94, 0x19, 0x00, 0x02, 0x02, 0x01, 0x21, 0x2C, 0x01}) &&
+              !encode(*d, "closing_time", num(65536), ctx).r.ok &&
+              t5_num(dispatch_zcl(*d, 0x0102, 1, {0x1C, 0x94, 0x19, 0x01, 0x0A, 0x01, 0x01, 0x21, 0x02, 0x00}, ctx), "opening_time", 2) &&
+              t5_num(dispatch_zcl(*d, 0x0102, 1, {0x18, 0x01, 0x0A, 0x02, 0x01, 0x21, 0x01, 0x00}, ctx), "closing_time", 1),
+              "w6_t7b3 gewiss GWA1531_Shutter: opening / closing time with the code, decode with or without it");
+    } else check(false, "w6_t7b3 gewiss: GWA1531_Shutter resolves");
+    if (const PreparedDefinition* d = resolve("GWA1201_TWO_WAY_SWITCH", nullptr))
+        check(encode(*d, "power_on_behavior", str("toggle"), ctx).bytes == B({0x10, 0x00, 0x02, 0x03, 0x40, 0x30, 0x02}) &&
+              r_str(dispatch_zcl(*d, 0x0006, 1, report(0x4003, 0x30, {0xFF}), ctx), "power_on_behavior", "previous"),
+              "w6_t7b3 gewiss GWA1201: power_on_behavior");
+    else check(false, "w6_t7b3 gewiss: GWA1201 resolves");
+}
+
 // ── W6-T7b3: Third Reality per-model custom clusters ──────────────────
 // Rows from z2m v26.139.0's run per model (w6t5b/run.js: convertSet frames per value, fromZigbee per report; custom
 // clusters resolved as herdsman does), exposes from the oracle, configure from z2m's configure (custom reads added).
@@ -5582,6 +5630,7 @@ int main() {
     w6_t7c2_binbool();
     w6_t7b3_third_reality();
     w6_t7b3_third_reality_lights();
+    w6_t7b3_gewiss();
     w6_t7c2_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);

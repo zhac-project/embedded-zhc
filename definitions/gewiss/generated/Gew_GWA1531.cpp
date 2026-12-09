@@ -3,15 +3,43 @@
 // Tier 1: Gewiss GWA1531 — auto-generated.
 // Shutter actuator
 // z2m-source: gewiss.ts #GWA1531.
+// W6-T7b3 (z2m GWA1231, white label GWA1531): opening_time / closing_time (closuresWindowCovering 0x0101 / 0x0102
+// UINT16, written with code 0x1994), led_standby_brightness / led_moving_brightness (gewissLed, scale 255 / 100),
+// gewissShutterConfigure (lift reporting 1 / 600 / 1) and the reads of z2m's configure.
+#include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/gewiss/_led.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::gewiss {
 namespace {
+namespace g = ::zhc::generic;
+constexpr g::ZclAttrRow kTimeRows[] = { {0x0101, "opening_time"}, {0x0102, "closing_time"} };
+constexpr g::ZclAttrMap kTimeMap{kTimeRows, sizeof(kTimeRows) / sizeof(kTimeRows[0]), 0};
+constexpr FzConverter kFzTimes = g::zcl_attr_fz("closuresWindowCovering", &kTimeMap);
+constexpr g::ZclWriteSpec kSpecOpen{"opening_time", 0x0101, 0x21, kGewissCode, nullptr, 0};
+constexpr TzConverter kTzOpen = g::type_range_write_tz("closuresWindowCovering", 0x0102, &kSpecOpen);
+constexpr g::ZclWriteSpec kSpecClose{"closing_time", 0x0102, 0x21, kGewissCode, nullptr, 0};
+constexpr TzConverter kTzClose = g::type_range_write_tz("closuresWindowCovering", 0x0102, &kSpecClose);
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0102, 0x0008, 0x20, 1, 600, 1, 0x0000},
+};
+constexpr std::uint8_t kReadTimes[] = { 0x01, 0x01, 0x02, 0x01 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0102, 0x00, 0, kReadTimes, sizeof(kReadTimes), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFD79, 0x00, 0, kReadLedBoth, sizeof(kReadLedBoth), 0, kGewissCode},
+};
 const FzConverter* const kFz_GWA1531[] = {
     &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
+    &kFzTimes,
+    &kFzLedStandby,
+    &kFzLedMoving,
 };
 const TzConverter* const kTz_GWA1531[] = {
     &::zhc::generic::kTzCoverPosition,
+    &kTzOpen,
+    &kTzClose,
+    &kTzLedStandby,
+    &kTzLedMoving,
 };
 constexpr const char* kModels_GWA1531[] = { "GWA1531_Shutter", "GWA1231_SHUTTER" };
 
@@ -24,6 +52,10 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
+    {"opening_time", ExposeType::Numeric, Access::StateSet, "s", "Opening/ascent time in seconds", nullptr, 0, ExposeCategory::State, 0, 300, 1},
+    {"closing_time", ExposeType::Numeric, Access::StateSet, "s", "Closing/descent time in seconds", nullptr, 0, ExposeCategory::State, 0, 300, 1},
+    {"led_standby_brightness", ExposeType::Numeric, Access::StateSet, "%", "LED standby brightness", nullptr, 0, ExposeCategory::State, 0, 100, 1},
+    {"led_moving_brightness", ExposeType::Numeric, Access::StateSet, "%", "LED brightness while moving", nullptr, 0, ExposeCategory::State, 0, 100, 1},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -42,6 +74,8 @@ extern const PreparedDefinition kDef_GWA1531{
     .to_zigbee=kTz_GWA1531, .to_zigbee_count=sizeof(kTz_GWA1531)/sizeof(kTz_GWA1531[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::gewiss
