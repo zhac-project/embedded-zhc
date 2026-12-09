@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **EDFLab ZIGBEE_ERL (Linky TIC) shows its text and time attributes** (W6-T7b): point of delivery, supplier,
+  serial numbers, meter model, tariff / tier / auxiliary-switch labels, the Tempo day colours and peak notices, the
+  daily-schedule tier numbers, extended status (hex) and every meter timestamp as a number plus a readable
+  `_text` twin in the hub's local time ("not_set" when unset), as z2m.
 - **Bacchus Water_Station and Presence_Sensor_v2 / v2.6 can be controlled** (W6-T7b): pumps, beeper and the
   presence `sensor` switch on / off / toggle with the device's own command (then read back), the pump durations,
   `beeper_on_leak`, day start / end (`min_time` / `max_time` as HH:MM) and the v2.6 target distance / type decode and

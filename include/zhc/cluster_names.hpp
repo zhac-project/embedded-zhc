@@ -260,6 +260,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     // Never labelled.
     {0x0017, "manuSpecificOrvibo"},
     {0x0080, "aqaraFp400Sensitivity"},             // Aqara FP400 (no manufacturer code)
+    {0x070D, "dailySchedule"},                     // EDFLab ZIGBEE_ERL (z2m edflab.ts custom cluster, W6-T7b)
     {0x0415, "sprutLeakController"},               // Sprut.device Neptun.Smart (z2m teploluxe.ts custom
     {0x0416, "sprutLeakLine"},                     //   clusters, code 0x6666, on herdsman's msOzone /
     {0x6600, "sprutDevice"},                       //   msSulfurDioxide ids; 0x0415 also msOzone below)

@@ -2085,9 +2085,9 @@ void w3_h3_ZIGBEE_ERL() {
     check(encode(d, "state", str("OFF")).ok, "ZIGBEE_ERL state OFF encodes");
     check(has_expose(d, "current_summ_delivered") && has_expose(d, "current_reactive_summation_q4") &&
           has_expose(d, "previous_day_max_demand_received") && has_expose(d, "apparent_power_ph_c") &&
-          has_expose(d, "dst_shift") && has_expose(d, "power_threshold") && !has_expose(d, "pod") &&
-          !has_expose(d, "time_text"),
-          "ZIGBEE_ERL exposes the plain numerics; text / timestamp attrs deferred");
+          has_expose(d, "dst_shift") && has_expose(d, "power_threshold") && has_expose(d, "pod") &&
+          has_expose(d, "time_text"),
+          "ZIGBEE_ERL exposes the plain numerics and (W6-T7b) the text / timestamp attrs");
 }
 
 void w3_h3_RS_T03AZG() {

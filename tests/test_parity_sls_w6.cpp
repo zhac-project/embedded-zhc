@@ -76,6 +76,7 @@
 #include "zhc/zcl/foundation.hpp"
 #include "test_ctx.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/text_attrs.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
@@ -4228,6 +4229,30 @@ void w6_t7b_bacchus() {
     check(!encode(*ws, "pump_1", str("blink"), c7).r.ok, "w6_t7b bacchus: pump_1 blink refused (z2m validateValue)");
 }
 
+// EDFLab: the ZCL timestamp text follows the hub's clock offset (z2m: the process time zone).
+void w6_t7b_edflab() {
+    const PreparedDefinition* d = named("ZIGBEE_ERL");
+    if (!d) { check(false, "w6_t7b edflab: def registered"); return; }
+    RuntimeContext& ctx = test_ctx();
+    ctx.wall_clock = t6b_clock_utc1;
+    // genTime time 818000000 = 2025-12-02 14:13:20 UTC
+    const auto r = dispatch_zcl(*d, 0x000A, 1, {0x18, 0x01, 0x0A, 0x00, 0x00, 0xE2, 0x80, 0xB0, 0xC1, 0x30}, ctx);
+    check(r_uint(r, "time", 818000000) && r_str(r, "time_text", "2025-12-02 15:13:20"), "w6_t7b edflab: time_text in local time (UTC+1)");
+    char buf[24];
+    using namespace ::zhc::generic;
+    check(format_hour_minute(86399, buf) == 5 && std::strcmp(buf, "23:59") == 0, "w6_t7b: 86399 s -> 23:59");
+    check(format_hour_minute(90000, buf) == 5 && std::strcmp(buf, "01:00") == 0, "w6_t7b: 25 h -> 01:00 (day wraps)");
+    check(std::strcmp((format_zcl_utc(0xFFFFFFFFull, 0, buf), buf), "not_set") == 0, "w6_t7b: 0xFFFFFFFF -> not_set");
+    check(std::strcmp((format_zcl_utc(1, -7200, buf), buf), "1999-12-31 22:00:01") == 0, "w6_t7b: negative offset crosses the year");
+    check(std::strcmp((format_hex64(~0ull, buf), buf), "0xffffffffffffffff") == 0, "w6_t7b: hex64 worst case");
+    // A label longer than the decoder's buffer is cut, not overflowed (worst case: 255 bytes).
+    std::vector<std::uint8_t> f = {0x18, 0x02, 0x0A, 0x06, 0x01, 0x41, 0xFF};
+    f.insert(f.end(), 255, 'x');
+    RuntimeContext& c2 = test_ctx();
+    const Value* v = dispatch_zcl(*d, 0x070D, 1, f, c2).merged.find("current_tariff_label");
+    check(v && v->type == ValueType::StringRef && v->str && std::strlen(v->str) == 63, "w6_t7b edflab: 255-byte label cut to 63");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4299,6 +4324,7 @@ int main() {
     w6_t7b_rows();
     w6_t7b_slacky();
     w6_t7b_bacchus();
+    w6_t7b_edflab();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
