@@ -4611,9 +4611,10 @@ bool fz_zcl_attr_map(const DecodedMessage& msg,
         }
         if (r.flags & kZclAttrFlagBool) {
             Value o{}; o.type = ValueType::Bool;
+            const bool exact = (r.flags & kZclAttrFlagBoolExact) != 0;   // zcl_extend.hpp: only 1 is true
             if (v->type == ValueType::Bool)      o.b = v->b;
-            else if (v->type == ValueType::Uint) o.b = v->u != 0;
-            else if (v->type == ValueType::Int)  o.b = v->i != 0;
+            else if (v->type == ValueType::Uint) o.b = exact ? v->u == 1 : v->u != 0;
+            else if (v->type == ValueType::Int)  o.b = exact ? v->i == 1 : v->i != 0;
             else continue;
             if (r.flags & kZclAttrFlagInvert) o.b = !o.b;
             any |= out.put(r.key, o);

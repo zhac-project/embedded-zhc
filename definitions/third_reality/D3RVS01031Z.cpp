@@ -8,34 +8,15 @@
 // typed kFzIasVibrationAlarm (zoneStatus bit 0 → "vibration", + tamper/
 // battery_low) and renamed the expose key.
 // W6-T7b3: 3rVirationSpecialcluster (0xFFF1, code 0x1233) cool_down_time (uint16, max 7200) and the x / y / z
-// axis readings (int16, published as z2m's fzLocal: a zero axis is left out), z2m's configure.
+// axis readings (int16, z2m m.numeric: every reading published, 0 included — T7b3 fix round 1), z2m's configure.
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
 namespace g = ::zhc::generic;
-// thirdreality_acceleration: "if (msg.data.xAxis)" — an axis reading of 0 publishes nothing.
-struct Axis { std::uint16_t attr; const char* key; };
-constexpr Axis kAxes[] = { {0x0001, "x_axis"}, {0x0002, "y_axis"}, {0x0003, "z_axis"} };
-bool fz_axes(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
-             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool any = false;
-    for (const Axis& a : kAxes) {
-        char id[8];
-        std::snprintf(id, sizeof id, "%u", static_cast<unsigned>(a.attr));
-        const Value* v = msg.payload.find(id);
-        if (!v || !((v->type == ValueType::Int && v->i != 0) || (v->type == ValueType::Uint && v->u != 0))) continue;
-        any |= out.put(a.key, *v);
-    }
-    return any;
-}
-constexpr FzConverter kFzAxes = [] {
-    FzConverter c = g::zcl_attr_fz("3rVirationSpecialcluster", nullptr);
-    c.fn = { .zcl_fn = fz_axes };
-    return c;
-}();
-constexpr g::ZclAttrRow kRows[] = { {0x0004, "cool_down_time"} };
+// x / y / z_axis: z2m m.numeric (INT16, every reading published, 0 included; T7b3 fix round 1 I-1).
+constexpr g::ZclAttrRow kRows[] = { {0x0004, "cool_down_time"}, {0x0001, "x_axis"}, {0x0002, "y_axis"}, {0x0003, "z_axis"} };
 constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
 constexpr FzConverter kFzCool = g::zcl_attr_fz("3rVirationSpecialcluster", &kMap);
 constexpr g::ZclWriteSpec kSpecCool{"cool_down_time", 0x0004, 0x21, 0x1233, nullptr, 0, 0, 1, 0, 7200};
@@ -53,7 +34,6 @@ const FzConverter* const kFz_D3RVS01031Z[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasVibrationAlarm,
     &kFzCool,
-    &kFzAxes,
 };
 const TzConverter* const kTz_D3RVS01031Z[] = {
     &kTzCool,

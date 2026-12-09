@@ -5,6 +5,7 @@
 // z2m-source: third_reality.ts #3RTHS0324Z.
 // W6-T7b3: temperature / humidity (m.temperature / m.humidity) and the 3rSpecialCluster (0xFF01, code 0x1407)
 // calibrations (int16, scale 100) as z2m, with z2m's configure (battery / temperature / humidity reporting, reads).
+// T7b3 fix round 1: calibration writes round as z2m's Math.round (-0.125 -> -12, was -13).
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 
@@ -15,12 +16,12 @@ constexpr g::ZclAttrRow kRows[] = { {0x0031, "celsius_degree_calibration", 100},
     {0x0033, "fahrenheit_degree_calibration", 100} };
 constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
 constexpr FzConverter kFzCal = g::zcl_attr_fz("3rSpecialCluster", &kMap);
-constexpr g::ZclWriteSpec kSpecC{"celsius_degree_calibration", 0x0031, 0x29, 0x1407, nullptr, 0, 0, 100, -32768, 32767};
-constexpr TzConverter kTzC = g::zcl_write_tz("3rSpecialCluster", 0xFF01, &kSpecC);
-constexpr g::ZclWriteSpec kSpecH{"humidity_calibration", 0x0032, 0x29, 0x1407, nullptr, 0, 0, 100, -32768, 32767};
-constexpr TzConverter kTzH = g::zcl_write_tz("3rSpecialCluster", 0xFF01, &kSpecH);
-constexpr g::ZclWriteSpec kSpecF{"fahrenheit_degree_calibration", 0x0033, 0x29, 0x1407, nullptr, 0, 0, 100, -32768, 32767};
-constexpr TzConverter kTzF = g::zcl_write_tz("3rSpecialCluster", 0xFF01, &kSpecF);
+constexpr g::OddScaleWrite kSpecC{{"celsius_degree_calibration", 0x0031, 0x29, 0x1407, nullptr, 0}, 100};
+constexpr TzConverter kTzC = g::odd_scale_write_tz("3rSpecialCluster", 0xFF01, &kSpecC);
+constexpr g::OddScaleWrite kSpecH{{"humidity_calibration", 0x0032, 0x29, 0x1407, nullptr, 0}, 100};
+constexpr TzConverter kTzH = g::odd_scale_write_tz("3rSpecialCluster", 0xFF01, &kSpecH);
+constexpr g::OddScaleWrite kSpecF{{"fahrenheit_degree_calibration", 0x0033, 0x29, 0x1407, nullptr, 0}, 100};
+constexpr TzConverter kTzF = g::odd_scale_write_tz("3rSpecialCluster", 0xFF01, &kSpecF);
 constexpr ReportingSpec kRep[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
     {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0x0000},

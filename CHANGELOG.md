@@ -23,6 +23,12 @@ across the ZHAC platform.
   now `<name>_1` (light) and `<name>_2` (fan)**; `smartBulbMode_*` / `outputMode_*` take z2m's words. Rules need the
   new names (rule DSL bool = 1 / 0). Configure as z2m (binds, onOff reporting on both endpoints, parameter reads) —
   re-configure a paired VZM36.
+- **Third Reality / Gewiss fixes from the W6-T7b3 review** (T7b3 fix round 1): vibration sensor 3RVS01031Z now also
+  reports an x / y / z axis reading of 0 (it kept the last non-zero value); the Gewiss GWA1231 / GWA1531 shutter
+  finishes pairing even when it refuses the position reporting z2m asks for; plug 3RSP02064Z settings (metering-only
+  mode, countdowns, power thresholds, overload protection) update whatever manufacturer code the report carries;
+  3RTHS0324Z negative calibrations round as z2m (-0.125 → -12); 3RKS030Z refuses a weight above 255 g (255.5 too);
+  water_leak_buzzer / metering_only_mode / tvoc_alert_enable show OFF for a device value other than 0 / 1, as z2m.
 - **Third Reality settings on the per-model custom clusters** (W6-T7b3): water sensor 3RWS18BZ buzzer on / off and
   beep minutes; door sensor 3RDS17BZ delay_open; blind 3RSB02015Z IR remote, bottom balance, bottom limit, curtain
   cycles, last battery level; temperature / humidity sensor 3RTHS0324Z temperature, humidity and the three

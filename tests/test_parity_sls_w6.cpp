@@ -5518,13 +5518,17 @@ void w6_t7b3_third_reality() {
               bytes(*d, "watering_times", num(1800)) == B({0x14, 0x07, 0x14, 0x00, 0x02, 0x00, 0x00, 0x21, 0x08, 0x07}),
               "w6_t7b3 3RWK0148Z: alarm_1, watering 1..1800 / 0..30");
     } else check(false, "w6_t7b3: 3RWK0148Z resolves");
-    // 3RVS01031Z: fzLocal publishes an axis only when non-zero; cool_down_time max 7200.
+    // 3RVS01031Z: z2m m.numeric axes publish every reading, 0 included (T7b3 fix round 1, I-1: was fzLocal's
+    // "non-zero only", a converter v26.139.0 no longer uses); cool_down_time max 7200.
     if (const PreparedDefinition* d = named("3RVS01031Z")) {
+        const auto r0 = dispatch_zcl(*d, 0xFFF1, 1, {0x18, 0x01, 0x0A, 0x01, 0x00, 0x29, 0x07, 0x00}, ctx);
         const auto r = dispatch_zcl(*d, 0xFFF1, 1, {0x18, 0x01, 0x0A, 0x01, 0x00, 0x29, 0x00, 0x00, 0x02, 0x00, 0x29, 0xFB, 0xFF}, ctx);
+        const Value* x0 = r0.merged.find("x_axis");
+        const Value* x = r.merged.find("x_axis");
         const Value* y = r.merged.find("y_axis");
-        check(!r.merged.find("x_axis") && y && y->type == ValueType::Int && y->i == -5 &&
-              refused(*d, "cool_down_time", num(7201)),
-              "w6_t7b3 3RVS01031Z: x 0 left out, y -5, cool_down_time 7201 refused");
+        check(x0 && x0->type == ValueType::Int && x0->i == 7 && x && x->type == ValueType::Int && x->i == 0 && y &&
+                  y->type == ValueType::Int && y->i == -5 && refused(*d, "cool_down_time", num(7201)),
+              "w6_t7b3 3RVS01031Z: x 7 then x 0 published (z2m), y -5, cool_down_time 7201 refused");
     } else check(false, "w6_t7b3: 3RVS01031Z resolves");
     // 3RPS01083Z: enumLookup takes its word only.
     if (const PreparedDefinition* d = named("3RPS01083Z"))
@@ -5665,6 +5669,7 @@ int main() {
     w6_t7c2_fix1();
     w6_t7b4_inovelli();
     w6_t7c2_fix2();
+    w6_t7b3_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

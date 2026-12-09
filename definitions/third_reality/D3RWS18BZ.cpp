@@ -22,7 +22,7 @@ namespace g = ::zhc::generic;
 constexpr g::IasZoneAlarmCfg kIas{"water_leak", nullptr, g::kIasAlarm1 | g::kIasBatteryLow, false};
 constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
 // herdsman resolves the custom cluster by id whatever code a report carries: the rows take any.
-constexpr g::ZclAttrRow kRows[] = { {0x0010, "water_leak_buzzer", 1, nullptr, 0, g::kZclAttrFlagBool},
+constexpr g::ZclAttrRow kRows[] = { {0x0010, "water_leak_buzzer", 1, nullptr, 0, static_cast<std::uint8_t>(g::kZclAttrFlagBool | g::kZclAttrFlagBoolExact)},
                                     {0x0011, "water_leak_buzzer_alarm_mode"} };
 constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
 constexpr FzConverter kFzSiren = g::zcl_attr_fz("3rWaterSensorcluster", &kMap);

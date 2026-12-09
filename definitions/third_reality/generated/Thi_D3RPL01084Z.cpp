@@ -23,7 +23,7 @@ constexpr g::ZclAttrRow kRadarRows[] = {
     {0x0000, "total_volatile_organic_compounds"},
     {0xF001, "tvoc_sensor_calibration", 1, kReset, sizeof(kReset) / sizeof(kReset[0])},
     {0xF002, "presence_sensor_sensitivity"}, {0xF003, "tvoc_alert_threshold"},
-    {0xF007, "tvoc_alert_enable", 1, nullptr, 0, g::kZclAttrFlagBool},
+    {0xF007, "tvoc_alert_enable", 1, nullptr, 0, static_cast<std::uint8_t>(g::kZclAttrFlagBool | g::kZclAttrFlagBoolExact)},
     {0xF004, "motion_detect_sensitivity_level"}, {0xF005, "presence_detect_sensitivity_level"},
     {0xF006, "presence_hold_time_level"} };
 constexpr g::ZclAttrMap kRadarMap{kRadarRows, sizeof(kRadarRows) / sizeof(kRadarRows[0]), 0};

@@ -21,7 +21,9 @@ constexpr TzConverter kTzOpen = g::type_range_write_tz("closuresWindowCovering",
 constexpr g::ZclWriteSpec kSpecClose{"closing_time", 0x0102, 0x21, kGewissCode, nullptr, 0};
 constexpr TzConverter kTzClose = g::type_range_write_tz("closuresWindowCovering", 0x0102, &kSpecClose);
 constexpr ReportingSpec kRep[] = {
-    {1, 0x0102, 0x0008, 0x20, 1, 600, 1, 0x0000},
+    // T7b3 fix round 1 (I-2): optional — z2m wraps the bind + reporting in try / catch (a shutter that refuses
+    // them still finishes configure).
+    {1, 0x0102, 0x0008, 0x20, 1, 600, 1, 0x0000, kReportFlagOptional},
 };
 constexpr std::uint8_t kReadTimes[] = { 0x01, 0x01, 0x02, 0x01 };
 constexpr ConfigStep kSteps[] = {
@@ -74,6 +76,7 @@ extern const PreparedDefinition kDef_GWA1531{
     .to_zigbee=kTz_GWA1531, .to_zigbee_count=sizeof(kTz_GWA1531)/sizeof(kTz_GWA1531[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=1,
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };

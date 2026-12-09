@@ -45,12 +45,13 @@ constexpr std::uint8_t kReadPlug[] = { 0x00, 0x00, 0x50, 0x00, 0x60, 0x00, 0x01,
 constexpr std::uint16_t kThirdManu = 0x1407;
 constexpr ::zhc::generic::ZclAttrRow kPlugRows[] = {
     { 0x0060, "overload_protection", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool },
-    { 0x0050, "metering_only_mode", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool },
+    { 0x0050, "metering_only_mode", 1, nullptr, 0, static_cast<std::uint8_t>(::zhc::generic::kZclAttrFlagBool | ::zhc::generic::kZclAttrFlagBoolExact) },
     { 0x0000, "reset_total_energy", 1, kReset3, sizeof(kReset3) / sizeof(kReset3[0]) },
     { 0x0001, "countdown_to_turn_off" }, { 0x0002, "countdown_to_turn_on" },
     { 0x0040, "power_rise_threshold" }, { 0x0041, "power_drop_threshold" },
 };
-constexpr ::zhc::generic::ZclAttrMap kPlugMap{ kPlugRows, sizeof(kPlugRows) / sizeof(kPlugRows[0]), kThirdManu };
+// Any manufacturer code (herdsman resolves the custom cluster by id; T7b3 fix round 1, review m-4).
+constexpr ::zhc::generic::ZclAttrMap kPlugMap{ kPlugRows, sizeof(kPlugRows) / sizeof(kPlugRows[0]), 0 };
 constexpr FzConverter kFzPlug = ::zhc::generic::zcl_attr_fz("3rDualPlugSpecialcluster", &kPlugMap);
 constexpr ::zhc::generic::ZclWriteSpec kOverloadSpec{
     "overload_protection", 0x0060, 0x20, kThirdManu, kOnOff3, sizeof(kOnOff3) / sizeof(kOnOff3[0]) };

@@ -17,6 +17,10 @@
 
 namespace zhc::generic {
 
+// With kZclAttrFlagBool: only raw 1 is true, anything else false — z2m m.binary publishes valueOff for every value
+// that is not valueOn (water_leak_buzzer / metering_only_mode / tvoc_alert_enable raw 2 -> OFF; T7b3 fix round 1).
+inline constexpr std::uint8_t kZclAttrFlagBoolExact = 0x04;
+
 // An FzConverter that only takes frames from `ep` (z2m endpointName on a single endpoint).
 constexpr FzConverter on_endpoint(FzConverter c, std::uint8_t ep) {
     c.endpoint = ep;
@@ -150,7 +154,8 @@ constexpr TzConverter type_range_write_tz(const char* cluster, std::uint16_t clu
 
 // z2m m.numeric with a scale that is not a whole number, written (W6-T7b3, Gewiss LED brightness % → 0..255 =
 // scale 255 / 100): Math.round(value * scale) (half up), then the wire integer; refused outside the wire type
-// (herdsman's writeUInt8 … throws) and for anything that is not a number (assertNumber).
+// (herdsman's writeUInt8 … throws) and for anything that is not a number (assertNumber). Signed integer attributes
+// too (T7b3 fix round 1: 3RTHS0324Z calibrations, scale 100, -0.125 -> -12 as z2m).
 struct OddScaleWrite {
     ZclWriteSpec spec;
     double       scale;
@@ -165,15 +170,16 @@ inline bool tz_odd_scale_write(std::string_view key, const Value& input, const T
     else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);
     else if (input.type == ValueType::Uint) d = static_cast<double>(input.u);
     else return false;
-    d = std::floor(d * p->scale + 0.5);
+    d = std::floor(d * p->scale + 0.5);   // Math.round: halves towards +inf (-12.5 -> -12)
     const std::uint8_t t = p->spec.attr_type;
-    double hi = 0.0;
-    if (t >= 0x20 && t <= 0x23) hi = std::ldexp(1.0, 8 * (t - 0x1F)) - 1;
-    else return false;   // unsigned integer attributes only
-    if (!(d >= 0.0 && d <= hi)) return false;
+    double lo = 0.0, hi = 0.0;
+    if (t >= 0x20 && t <= 0x23)      hi = std::ldexp(1.0, 8 * (t - 0x1F)) - 1;
+    else if (t >= 0x28 && t <= 0x2B) { hi = std::ldexp(1.0, 8 * (t - 0x27) - 1) - 1; lo = -hi - 1; }   // T7b3 fix round 1
+    else return false;   // integer attributes only
+    if (!(d >= lo && d <= hi)) return false;
     Value v{};
-    v.type = ValueType::Uint;
-    v.u = static_cast<std::uint64_t>(d);
+    if (d < 0) { v.type = ValueType::Int; v.i = static_cast<std::int64_t>(d); }
+    else       { v.type = ValueType::Uint; v.u = static_cast<std::uint64_t>(d); }
     TzConverter inner = self;
     inner.user_config = &p->spec;
     return tz_zcl_write_attr(key, v, inner, def, ctx, out_frame, out_size);

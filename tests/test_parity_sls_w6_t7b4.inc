@@ -217,3 +217,58 @@ void w6_t7c2_fix2() {
           "w6_t7c2 fix2 m-C: TS0049 error_status / state / countdown / battery_state decode");
     check(!binds(*d, 0x0006), "w6_t7c2 fix2 m-C: TS0049 no genOnOff bind (z2m dump: none)");
 }
+
+// W6-T7b3 fix round 1 (w6_t7b3-review.md I-1 / I-2 / m-1 / m-2 / m-4 / m-5).
+void w6_t7b3_fix1() {
+    RuntimeContext& ctx = test_ctx();
+    // m-5: z2m m.binary publishes valueOff for anything but valueOn (raw 2 -> OFF).
+    struct Bin { const char* model; std::uint16_t cluster; std::vector<std::uint8_t> head; const char* key; };
+    for (const Bin& b : {Bin{"3RWS18BZ", 0xFF01, {0x1C, 0x33, 0x12, 0x01, 0x0A, 0x10, 0x00, 0x20}, "water_leak_buzzer"},
+                         Bin{"3RPL01084Z", 0x042E, {0x1C, 0x07, 0x14, 0x01, 0x0A, 0x07, 0xF0, 0x20}, "tvoc_alert_enable"},
+                         Bin{"3RSP02064Z", 0xFF03, {0x1C, 0x07, 0x14, 0x01, 0x0A, 0x50, 0x00, 0x20}, "metering_only_mode"}}) {
+        const PreparedDefinition* d = named(b.model);
+        char what[120];
+        std::snprintf(what, sizeof what, "w6_t7b3 fix1 m-5: %s %s raw 1 ON, raw 2 OFF", b.model, b.key);
+        if (!d) { check(false, what); continue; }
+        std::vector<std::uint8_t> f1 = b.head, f2 = b.head;
+        f1.push_back(0x01);
+        f2.push_back(0x02);
+        check(r_bool(dispatch_zcl(*d, b.cluster, 1, f1, ctx), b.key, true) &&
+                  r_bool(dispatch_zcl(*d, b.cluster, 1, f2, ctx), b.key, false),
+              what);
+    }
+    // m-4: 3RSP02064Z settings reports with any code or none (herdsman resolves the custom cluster by id).
+    if (const PreparedDefinition* d = named("3RSP02064Z")) {
+        check(r_bool(dispatch_zcl(*d, 0xFF03, 1, {0x18, 0x01, 0x0A, 0x50, 0x00, 0x20, 0x01}, ctx), "metering_only_mode", true) &&
+                  r_bool(dispatch_zcl(*d, 0xFF03, 1, {0x1C, 0x34, 0x12, 0x01, 0x0A, 0x50, 0x00, 0x20, 0x01}, ctx),
+                         "metering_only_mode", true) &&
+                  r_uint(dispatch_zcl(*d, 0xFF03, 1, {0x18, 0x01, 0x0A, 0x01, 0x00, 0x21, 0x3C, 0x00}, ctx),
+                         "countdown_to_turn_off", 60) &&
+                  r_uint(dispatch_zcl(*d, 0xFF03, 1, {0x1C, 0x07, 0x14, 0x01, 0x0A, 0x40, 0x00, 0x21, 0x0A, 0x00}, ctx),
+                         "power_rise_threshold", 10),
+              "w6_t7b3 fix1 m-4: 3RSP02064Z settings decode without the code / with another code / with 0x1407");
+    } else check(false, "w6_t7b3 fix1: 3RSP02064Z resolves");
+    // m-1: 3RTHS0324Z calibration -0.125 -> Math.round(-12.5) = -12 (0xFFF4), 0.125 -> 13.
+    if (const PreparedDefinition* d = named("3RTHS0324Z")) {
+        bytes_are(encode(*d, "celsius_degree_calibration", real(-0.125f), ctx),
+                  {0x14, 0x07, 0x14, 0x00, 0x02, 0x31, 0x00, 0x29, 0xF4, 0xFF}, "w6_t7b3 fix1 m-1: 3RTHS0324Z -0.125 -> -12");
+        bytes_are(encode(*d, "humidity_calibration", real(0.125f), ctx),
+                  {0x14, 0x07, 0x14, 0x00, 0x02, 0x32, 0x00, 0x29, 0x0D, 0x00}, "w6_t7b3 fix1 m-1: 3RTHS0324Z 0.125 -> 13");
+        bytes_are(encode(*d, "fahrenheit_degree_calibration", num(1), ctx),
+                  {0x14, 0x07, 0x14, 0x00, 0x02, 0x33, 0x00, 0x29, 0x64, 0x00}, "w6_t7b3 fix1 m-1: 3RTHS0324Z 1 -> 100");
+        check(!encode(*d, "celsius_degree_calibration", real(400.0f), ctx).r.ok, "w6_t7b3 fix1 m-1: 3RTHS0324Z 400 refused (int16)");
+    } else check(false, "w6_t7b3 fix1: 3RTHS0324Z resolves");
+    // m-2: 3RKS030Z set_weight_button 255.5 refused (Node writeUInt8 throws above 255).
+    if (const PreparedDefinition* d = named("3RKS030Z"))
+        check(!encode(*d, "set_weight_button", real(255.5f), ctx).r.ok && !encode(*d, "set_weight_button", str("255.2"), ctx).r.ok &&
+                  encode(*d, "set_weight_button", num(255), ctx).r.ok,
+              "w6_t7b3 fix1 m-2: 3RKS030Z set_weight_button 255.x refused, 255 taken");
+    else check(false, "w6_t7b3 fix1: 3RKS030Z resolves");
+    // I-2: GWA1531 lift reporting (and the bind) optional, as z2m's try / catch.
+    if (const PreparedDefinition* d = resolve("GWA1531_Shutter", nullptr)) {
+        bool opt = false;
+        for (std::size_t i = 0; i < d->reports_count; ++i)
+            if (d->reports[i].cluster_id == 0x0102 && d->reports[i].attr_id == 0x0008) opt = (d->reports[i].flags & kReportFlagOptional) != 0;
+        check(opt && d->bindings_optional_count == 1, "w6_t7b3 fix1 I-2: GWA1531 lift reporting + bind optional");
+    } else check(false, "w6_t7b3 fix1: GWA1531 resolves");
+}

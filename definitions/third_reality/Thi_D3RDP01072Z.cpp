@@ -16,6 +16,7 @@
 //   energy (its change 0.1 kWh x 1000 = 100 from the pinned divisor) on every endpoint that lists the
 //   cluster; the decoders scale each outlet by its pairs (metering.hpp), power_factor / 100.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/metering.hpp"
 
 namespace zhc::devices::third_reality {
@@ -25,7 +26,7 @@ constexpr ::zhc::generic::ZclWriteLookup kReset[] = { {"Reset", 1} };
 constexpr ::zhc::generic::ZclWriteLookup kOnOffWords[] = { {"ON", 1}, {"OFF", 0} };
 constexpr ::zhc::generic::ZclAttrRow kPlugRows[] = {
     { 0x0000, "reset_total_energy", 1, kReset, 1 },
-    { 0x0050, "metering_only_mode", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool },
+    { 0x0050, "metering_only_mode", 1, nullptr, 0, static_cast<std::uint8_t>(::zhc::generic::kZclAttrFlagBool | ::zhc::generic::kZclAttrFlagBoolExact) },
     { 0x0001, "countdown_time_on_to_off" },
     { 0x0002, "countdown_time_off_to_on" },
 };

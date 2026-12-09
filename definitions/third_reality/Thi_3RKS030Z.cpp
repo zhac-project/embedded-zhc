@@ -143,7 +143,7 @@ bool tz_scale_command(std::string_view,
             while (end && (*end == ' ' || *end == '\t')) ++end;
             if (!end || *end != '\0') return false;
         } else return false;
-        if (!(grams >= 0.0 && grams < 256.0)) return false;
+        if (!(grams >= 0.0 && grams <= 255.0)) return false;   // Node writeUInt8 throws above 255 (255.5 too)
         out_frame[3] = static_cast<std::uint8_t>(grams);
     }
     out_size = need;
