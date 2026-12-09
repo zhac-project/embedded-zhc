@@ -4727,6 +4727,21 @@ void w6_t7c_t7b2_fix1() {
           "w6_t7c t7b2 m-3: POK001 offline_action 99 / 0 refused (no such label value)");
 }
 
+// W6-T7c batch 6: W6-T7a review deferrals m-6 / m-7.
+void w6_t7c_t7a_deferred() {
+    RuntimeContext& ctx = test_ctx();
+    // m-7: command_color_loop_set publishes action_update_flags as an object of four booleans.
+    const PreparedDefinition* eg = named("300686");
+    const auto r = eg ? dispatch_zcl(*eg, 0x0300, 1, {0x01, 0x39, 0x44, 0x05, 0x01, 0x00, 0x0A, 0x00, 0x00, 0x00}, ctx) : DispatchResult{};
+    const std::string want = std::string(1, '\x1D') + "{\"action\":true,\"direction\":false,\"time\":true,\"start_hue\":false}";
+    check(r_str(r, "action", "color_loop_set") && r_str(r, "action_update_flags", want.c_str()),
+          "w6_t7c t7a m-7: colorLoopSet updateflags 0x05 -> action_update_flags {action, time}");
+    // m-6: 929003711201 binds what z2m's configure dump binds: genOnOff + 0xFC00.
+    const PreparedDefinition* hue = named("929003711201");
+    check(hue && hue->bindings_count == 2 && binds(*hue, 0x0006) && binds(*hue, 0xFC00),
+          "w6_t7c t7a m-6: 929003711201 binds genOnOff + 0xFC00 only (z2m dump)");
+}
+
 // W6-T7c batch 4: per-device ledger fixes.
 void w6_t7c_ledger() {
     RuntimeContext& ctx = test_ctx();
@@ -4935,6 +4950,7 @@ int main() {
     w6_t7c_t7b2_fix1();
     w6_t7c_renames();
     w6_t7c_ledger();
+    w6_t7c_t7a_deferred();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

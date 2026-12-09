@@ -1855,7 +1855,13 @@ bool fz_cmd_color_loop_set(const DecodedMessage& msg, const FzConverter&,
     Value cls{}; cls.type = ValueType::StringRef; cls.str = "color_loop_set";
     out.put("action", cls);
     const std::uint8_t flags = msg.raw_data[off];
-    Value f{}; f.type = ValueType::Uint; f.u = flags;
+    // z2m: action_update_flags {action, direction, time, start_hue} = bits 0..3, an object (JSON text, C10).
+    // Bounded: four booleans fit the buffer; .bss (no initialiser) per json_text.hpp.
+    static char flags_json[80];
+    auto tf = [](bool b) { return b ? "true" : "false"; };
+    std::snprintf(flags_json, sizeof flags_json, "%c{\"action\":%s,\"direction\":%s,\"time\":%s,\"start_hue\":%s}",
+                  ::zhc::kJsonTextMark, tf(flags & 0x01), tf(flags & 0x02), tf(flags & 0x04), tf(flags & 0x08));
+    Value f{}; f.type = ValueType::StringRef; f.str = flags_json;
     out.put("action_update_flags", f);
 
     if (msg.raw_data.size() >= off + 2) {

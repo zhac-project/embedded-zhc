@@ -3,7 +3,7 @@
 // Tier 1: Philips 929003711201 — auto-generated.
 // Hue Twilight sleep and wake-up light white
 // W6-T7a: the switch's hueNotification (dot / hue × press / hold / press_release / hold_release) → action, bind
-// manuSpecificPhilips as z2m (the light binds stay). Not ported: action_duration (press-start memory).
+// manuSpecificPhilips as z2m (binds = z2m dump, W6-T7c). Not ported: action_duration (press-start memory).
 // z2m-source: philips.ts #929003711201.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
@@ -32,7 +32,8 @@ const ::zhc::Expose kExposes_D929003711201[] = {
     { "action",     ::zhc::ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Triggered action (e.g. a button click)",
       kActions, sizeof(kActions) / sizeof(kActions[0]) },
 };
-constexpr ::zhc::BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0008}, {1, 0x0300}, {1, 0xFC00} };
+// z2m configure dump: genOnOff + 0xFC00 (W6-T7a review m-6; the light binds were not z2m's).
+constexpr ::zhc::BindingSpec kBind[] = { {1, 0x0006}, {1, 0xFC00} };
 constexpr const char* kSwitchLabels[8] = {"dot_press", "dot_hold", "dot_press_release", "dot_hold_release",
                                           "hue_press", "hue_hold", "hue_press_release", "hue_hold_release"};
 constexpr HueNotifyConfig kNotifyCfg{kSwitchLabels, 2, 1, false};

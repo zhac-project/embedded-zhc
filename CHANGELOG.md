@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Colour-loop remote presses and the Hue 929003711201 binds follow z2m** (W6-T7c): `action_update_flags` of a
+  `color_loop_set` press is now an object `{action, direction, time, start_hue}` of on / off values, as z2m (it was a
+  number) — rules that read it need the new form; Philips 929003711201 binds only on / off and the Hue button
+  cluster, as z2m (the light binds are gone).
 - **Perenio PEHWE20, LYAI-14 and Mumubiz TYZGTH1CH-D1RF fixes** (W6-T7c): Perenio `switch_type` writes now reach the
   device (they went to the wrong cluster); LYAI-14 `state` can be switched; TYZGTH1CH-D1RF shows `temperature`,
   `humidity`, `child_lock`, `power_outage_memory` and `manual_mode` (they were listed but never filled), and its
