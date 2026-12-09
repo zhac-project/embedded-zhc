@@ -109,7 +109,7 @@ std::size_t put_dp(std::span<std::uint8_t> out, std::size_t o, std::uint8_t dp, 
     return o + 4 + n;
 }
 bool tz_system_mode(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&,
-                    RuntimeContext&, std::span<std::uint8_t> out, std::size_t& out_size) {
+                    RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     // z2m-source: v26.139.0 gluon.ts:100-126 (W6-H3 fix 3, F2-1): v === "off" sends DP1 false; any other value — Bool,
     // number, "OFF", any word — sends DP1 true, then DP2 for an exact "cool" / "heat" / "fan_only".
     out_size = 0;
@@ -118,13 +118,16 @@ bool tz_system_mode(std::string_view, const Value& input, const TzConverter&, co
     int mode = -1;
     for (int i = 0; str && i < 3; ++i) if (std::strcmp(input.str, kModes[i]) == 0) mode = i;
     const bool off = str && std::strcmp(input.str, "off") == 0;
-    const std::uint8_t power = off ? 0 : 1;
-    std::size_t o = put_dp(out, put_header(out), 1, TuyaDpType::Bool, &power, 1);
-    if (mode >= 0) {
-        const std::uint8_t m = static_cast<std::uint8_t>(mode);
-        o = put_dp(out, o, 2, TuyaDpType::Enum, &m, 1);
+    // Two dataRequests, as z2m: DP1 in frame 0, the mode's DP2 in the frame after it (W6-H3 fix 6, F5-3).
+    if (ctx.tz_frame == 0) {
+        const std::uint8_t power = off ? 0 : 1;
+        out_size = put_dp(out, put_header(out), 1, TuyaDpType::Bool, &power, 1);
+        if (mode >= 0) ctx.tz_frames_after = 1;
+        return true;
     }
-    out_size = o;
+    if (ctx.tz_frame > 1 || mode < 0) return false;
+    const std::uint8_t m = static_cast<std::uint8_t>(mode);
+    out_size = put_dp(out, put_header(out), 2, TuyaDpType::Enum, &m, 1);
     return true;
 }
 // 12 space-separated "HH:MM/T" segments, T whole or .5 (.0 accepted) degrees, 0..39.5.

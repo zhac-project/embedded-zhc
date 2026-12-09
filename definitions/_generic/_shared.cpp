@@ -3183,35 +3183,6 @@ extern const TzConverter kTzEffectColorLoop{
     .user_config  = nullptr,
 };
 
-bool tz_cover_via_brightness(std::string_view key, const Value& input,
-                              const TzConverter&,
-                              const PreparedDefinition&, RuntimeContext&,
-                              std::span<std::uint8_t> out_frame,
-                              std::size_t& out_size) {
-    out_size = 0;
-    if (key != "position") return false;
-    if (input.type != ValueType::Uint || input.u > 100) return false;
-
-    // z2m `tz.cover_via_brightness`: position (0-100 %) → level (0-255),
-    // moveToLevelWithOnOff (cmd 0x04) — payload: level u8, transtime u16 LE.
-    const std::uint32_t level = (static_cast<std::uint32_t>(input.u) * 255u + 50u) / 100u;
-    if (!write_header(out_frame, 0x04, /*payload_len=*/3, out_size)) {
-        return false;
-    }
-    out_frame[3] = static_cast<std::uint8_t>(level);
-    out_frame[4] = 0x00;     // transition time LSB
-    out_frame[5] = 0x00;     // transition time MSB
-    return true;
-}
-
-extern const TzConverter kTzCoverViaBrightness{
-    .key          = "position",
-    .cluster      = "genLevelCtrl",
-    .cluster_id   = 0x0008,
-    .command_id   = 0x04,
-    .fn           = tz_cover_via_brightness,
-    .user_config  = nullptr,
-};
 
 // z2m tz.cover_via_brightness, whole (keys position and state; W6-H3 fix 5, Heiman HS2CM-N-DC): a non-number must be
 // a string — lower-cased, "stop" → genLevelCtrl stop {optionsMask 0, optionsOverride 0}, else getFromLookup

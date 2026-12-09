@@ -42,8 +42,5 @@ extern const ::zhc::FzConverter kFzNsav061PositionViaBrightness;
 // Mirrors z2m fz.cover_state_via_onoff.
 extern const ::zhc::FzConverter kFzNsav061StateViaOnOff;
 
-// `position` (0..100) -> genLevelCtrl moveToLevelWithOnOff (cmd 0x04,
-// level 0..255). Mirrors z2m tz.cover_via_brightness (numeric path).
-extern const ::zhc::TzConverter kTzNsav061PositionViaBrightness;
 
 }  // namespace zhc::devices::profalux

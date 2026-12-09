@@ -102,7 +102,8 @@ constexpr TzConverter kTzChildLockDp_D07703L{
     .fn = &tz_child_lock_dp, .user_config = nullptr };
 // legacy.fz.etop_thermostat (the message's first datapoint only, as firstDpValue): DP1 false → system_mode off; DP7
 // child lock; DP2 setpoint / 10; DP3 local temperature / 10; DP4 mode 0 manual (heat, away off) / 1 away (heat,
-// away on) / 2 auto; DP13 error bits (battery_low = bit 4); DP14 running state. Binary keys publish true / false.
+// away on) / 2 auto, with preset none / away; DP13 error bits (six keys, battery_low = bit 4); DP14 running state.
+// Exposed binary keys publish true / false; checked against z2m's converter with fzoracle.js (fix 6).
 bool fz_etop_d07703l(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter&,
                      const PreparedDefinition&, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (dps.empty()) return false;
@@ -118,17 +119,24 @@ bool fz_etop_d07703l(std::span<const TuyaDpRecord> dps, const DecodedMessage&, c
     };
     if (r.dp_id >= 101 && r.dp_id <= 107) return false;   // weekly schedule
     switch (r.dp_id) {
-        case 1: return v == 0 && str("system_mode", "off");
+        case 1: if (v == 0) str("system_mode", "off"); return true;
         case 7: return boo("child_lock", v != 0);
         case 2: return tenth("current_heating_setpoint");
         case 3: return tenth("local_temperature");
         case 4:
-            if (v > 2) return false;
+            if (v > 2) return true;   // z2m logs it, publishes nothing
             str("system_mode", v == 2 ? "auto" : "heat");
+            str("preset", v == 1 ? "away" : "none");
             return boo("away_mode", v == 1);
-        case 13: return boo("battery_low", (v & (1u << 4)) != 0);
+        case 13: {   // etopErrorStatus: bits 0..5, the ON / OFF words z2m publishes; battery_low a Bool
+            static constexpr const char* kBits[] = {"high_temperature", "low_temperature", "internal_sensor_error",
+                                                    "external_sensor_error", nullptr, "device_offline"};
+            for (unsigned b = 0; b < 6; ++b)
+                if (kBits[b]) str(kBits[b], (v & (1u << b)) ? "ON" : "OFF");
+            return boo("battery_low", (v & (1u << 4)) != 0);
+        }
         case 14: return str("running_state", v ? "heat" : "idle");
-        default: return false;
+        default: return true;   // claimed: z2m's converter publishes nothing for it (no dp_N diagnostic key)
     }
 }
 constexpr FzConverter kFzEtop_D07703L{

@@ -13,23 +13,59 @@
 
 // HAND-EDITED (W6-H3 fix 5): z2m moes.ts is tuyaBase({dp: true}) with tuyaDatapoints [1 state coverAction
 // {OPEN 0, STOP 1, CLOSE 2, CONTINUE 3}], [9 / 8 position coverPositionInverted (100 - v)], [11 motor_direction];
-// the generator had given it the ZCL window-covering converters a Tuya motor never answers. motor_direction
-// (tubularMotorDirection) is not ported. Owner ruling: state 0 / 1 / 2 = open / close / stop.
+// the generator had given it the ZCL window-covering converters a Tuya motor never answers. Owner ruling: state
+// 0 / 1 / 2 = open / close / stop. Fix 6: motor_direction (tubularMotorDirection) read and write; the read side is
+// z2m's tuya.fz.datapoints, checked against z2m's own converter (fzoracle.js).
 namespace zhc::devices::moes {
 namespace {
 namespace t = ::zhc::tuya;
 constexpr t::TuyaEnumEntry kGmState[] = { {0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"}, {3, "CONTINUE"} };
+constexpr t::TuyaEnumEntry kGmDirection[] = { {0, "normal"}, {1, "reversed"} };
 constexpr t::TuyaDpMapEntry kGmDp[] = {
     t::dp::enum_lookup(1, "state", kGmState, 4),
     t::dp::position_inv(9, "position"),
     t::dp::position_inv(8, "position"),
+    t::dp::enum_lookup(11, "motor_direction", kGmDirection, 2),
 };
 constexpr t::TuyaDatapointMap kGmDpMap{ kGmDp, sizeof(kGmDp) / sizeof(kGmDp[0]) };
+// tuya.fz.datapoints with z2m's converters, per datapoint: DP1 coverAction lookup (0..3, else nothing); DP9 / DP8
+// coverPositionInverted.from = 100 - v (signed, unclamped) plus state CLOSE at 0 else OPEN; DP11
+// tubularMotorDirection.from: a number by the lookup (0 normal, 1 reversed, else nothing), a string "back" →
+// reversed, any other string → normal.
+bool fz_gm_dp(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter&, const PreparedDefinition&,
+              RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    for (const TuyaDpRecord& r : dps) {
+        std::uint32_t v = 0;
+        for (std::uint8_t b : r.value) v = (v << 8) | b;
+        Value x{};
+        if (r.dp_id == 1 && r.dp_type != 3) {
+            if (v > 3) continue;
+            x.type = ValueType::StringRef; x.str = kGmState[v].label;
+            out.put("state", x);
+        } else if ((r.dp_id == 9 || r.dp_id == 8) && r.dp_type != 3) {
+            const std::int64_t pos = 100 - static_cast<std::int64_t>(static_cast<std::int32_t>(v));
+            x.type = ValueType::StringRef; x.str = pos == 0 ? "CLOSE" : "OPEN";
+            out.put("state", x);
+            Value p{}; p.type = ValueType::Int; p.i = pos;
+            out.put("position", p);
+        } else if (r.dp_id == 11) {
+            x.type = ValueType::StringRef;
+            if (r.dp_type == 3) {
+                x.str = r.value.size() == 4 && std::memcmp(r.value.data(), "back", 4) == 0 ? "reversed" : "normal";
+            } else {
+                if (v > 1) continue;
+                x.str = kGmDirection[v].label;
+            }
+            out.put("motor_direction", x);
+        }
+    }
+    return true;   // z2m's datapoint converter took the message, whatever it published (no dp_N diagnostic key)
+}
 constexpr FzConverter kFzGmDp{
     .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya", .type_mask = type_bit(MessageType::Command),
     .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
     .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
-    .fn = { .tuya_fn = &t::fz_tuya_datapoints }, .user_config = &kGmDpMap };
+    .fn = { .tuya_fn = &fz_gm_dp }, .user_config = nullptr };
 // tuya.tz.datapoints on DP9 (the first `position` datapoint): coverPositionInverted.to = 100 - value (JS: Bool 1 /
 // 0, a string by Number), then convertDecimalValueTo4ByteHexArray: Math.round, a negative as 2^32 + value, hex
 // chunks. No range check (W6-H3 fix 5).
@@ -54,13 +90,16 @@ constexpr TzConverter kTzGmPosition{ .key = "position", .cluster = "manuSpecific
                                      .command_id = 0x00, .fn = &tz_gm_position, .user_config = nullptr };
 constexpr TzConverter kTzGmState{ .key = "state", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
                                   .command_id = 0x00, .fn = &t::tz_tuya_cover_state_ruling, .user_config = &kGmDpMap };
+// motor_direction: tubularMotorDirection.to = getFromLookup (word as given / lower / upper; anything else throws).
+constexpr TzConverter kTzGmDirection{ .key = "motor_direction", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+                                      .command_id = 0x00, .fn = &t::tz_tuya_cover_state_ruling, .user_config = &kGmDpMap };
 constexpr TzConverter kTzGmDp{ .key = nullptr, .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
                                .command_id = 0x00, .fn = &t::tz_tuya_datapoints, .user_config = &kGmDpMap };
 const FzConverter* const kFz_GM25TEQ_TYZ_2_25[] = {
     &kFzGmDp,
 };
 const TzConverter* const kTz_GM25TEQ_TYZ_2_25[] = {
-    &kTzGmPosition, &kTzGmState, &kTzGmDp,
+    &kTzGmPosition, &kTzGmState, &kTzGmDirection, &kTzGmDp,
 };
 constexpr const char* kModels_GM25TEQ_TYZ_2_25[] = { "TS0601" };
 constexpr const char* kManus_GM25TEQ_TYZ_2_25[] = { "_TZE204_xtrnjaoz", "_TZE200_xtrnjaoz", "_TZE284_8whfphjv" };
@@ -68,8 +107,11 @@ constexpr const char* kManus_GM25TEQ_TYZ_2_25[] = { "_TZE204_xtrnjaoz", "_TZE200
 
 
 // --- auto-generated by emit_expose_bindings.py ---
+constexpr const char* kGmDirectionValues[] = {"normal", "reversed"};
 constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
+    {"motor_direction", ExposeType::Enum, Access::StateSet, nullptr, "Motor rotation direction", kGmDirectionValues, 2,
+     ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

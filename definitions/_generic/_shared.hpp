@@ -816,11 +816,8 @@ ColorState color_state(RuntimeContext& ctx);
 // closuresWindowCovering (0x0102) position/state setter.
 extern const TzConverter kTzCoverPosition;
 
-// genLevelCtrl (0x0008) position setter for position-via-brightness covers.
-// Accepts input key `position` (0-100 %), scales to a 0-255 level and emits
-// moveToLevelWithOnOff (cmd 0x04). Mirrors z2m `tz.cover_via_brightness`
-// (Climax SCM-5ZBS). Pair with kFzCoverPositionViaBrightness on decode.
-extern const TzConverter kTzCoverViaBrightness;
+// genLevelCtrl (0x0008) covers: z2m `tz.cover_via_brightness` (Climax SCM-5ZBS, Blaupunkt SCM-S1, Lupus, Profalux
+// NSAV061, Heiman HS2CM-N-DC). Pair with kFzCoverPositionViaBrightness on decode.
 // z2m tz.cover_via_brightness, whole: position and state, strings, fractions, stop (W6-H3 fix 5).
 extern const TzConverter kTzCoverViaBrightnessPositionZ2m;
 extern const TzConverter kTzCoverViaBrightnessStateZ2m;

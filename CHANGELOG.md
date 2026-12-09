@@ -78,7 +78,8 @@ across the ZHAC platform.
     21.30 °C), and a string is refused. Schneider EER51000 / EER53000 (battery devices) round the same way; z2m only
     keeps that value for the device's next read, ZHAC writes it. Shelly SBTR-001AEU takes 4–30 °C rounded to 0.1 °C;
     Pushok POK020 writes `Math.round(Number(v) × 100)` (a numeric string and `true` included), as z2m, and **a word
-    writes 20.00 °C** (herdsman writes the attribute's default for NaN; before refused). Known gap, not fixed:
+    writes 20.00 °C** (herdsman writes the attribute's default for NaN, JS `Number()` rules: `"inf"`, `"-0x10"` are
+    words; before refused). Known gap, not fixed:
     EER53000's valve never reads attribute 0x0012 — z2m pushes the setpoint with Schneider's queued
     `wiserSmartSetSetpoint` command from coordinator endpoint 11, which the hub cannot send yet (only endpoint 1 is
     registered, and its send-when-awake queue holds no cluster commands); the setpoint control still has no effect.
@@ -100,22 +101,29 @@ across the ZHAC platform.
     - Lumi curtains ZNCLDJ11LM / 12LM / 14LM, ZNGZDJ11LM / 16LM, ZNJLBL01LM, ZNCLBL01LM: a number on `state` is a
       position as in z2m, a position is not clamped to 0..100 (z2m writes it as given), ZNCLBL01LM cuts a fraction
       instead of rounding.
-    - Tuya TS0601_cover_1 / TS0601_cover_2 (and M3TYW-2.0-13 on the same definition) and Zemismart ZM-AM02_cover:
+    - Tuya TS0601_cover_1 / TS0601_cover_2 (and M3TYW-2.0-13 on the same definition; also the TS0601_cover_1 makers
+      on their own definitions: `_TZE200_nogaemzt` / `_xuzcvlku` / `_r0jdjrvi` with z2m's inverted position, and
+      `_TZE200_cowvfni3` with its own state enums, which had no writer at all) and Zemismart ZM-AM02_cover:
       z2m's legacy `tuya_cover_control` — position 0..100 as datapoint 2 (`true` = 1, a numeric string by value,
       fractions in z2m's legacy encoding), `state` `OPEN` / `close` / `Stop` in any case as datapoint 1 (before an
       upper-case word was refused and a number went out as that raw enum: `1` meant stop). ZM-AM02_cover now also
-      reads position / state / running from datapoints 2 / 3.
-    - Moes GM25TEQ-TYZ-2/25: z2m's datapoints — state datapoint 1, position datapoint 9 as `100 − value` — read and
-      write.
+      reads position / state / running from datapoints 2 / 3, and gains z2m's `mode`, `motor_direction`, `border`,
+      `motor_working_mode` (read and write; as z2m, a value that is not one of the words sends the first one) and
+      `motor_speed`.
+    - Moes GM25TEQ-TYZ-2/25: z2m's datapoints — state datapoint 1, position datapoint 9 as `100 − value`, and
+      `motor_direction` (normal / reversed) datapoint 11 — read and write.
     - Heiman HS2CM-N-DC: z2m's `cover_via_brightness` (genLevelCtrl moveToLevelWithOnOff, level = position × 2.55;
-      stop = level stop), read from currentLevel, bound to genLevelCtrl + genPowerCfg.
-    - Zemismart ZM-CSW032-D: `state` through z2m's cover_state; **`position` is refused**, as z2m does without its
-      `time_close` / `time_open` options (ZHAC has no such options).
+      stop = level stop), read from currentLevel, bound to genLevelCtrl + genPowerCfg. The other covers on that
+      converter (Climax SCM-5ZBS, Blaupunkt SCM-S1, Lupus 12031 / LS12128, Profalux NSAV061) now take `state` (open /
+      close / stop) and fractional positions too; the level command carries z2m's option fields.
+    - Zemismart ZM-CSW032-D: `state` through z2m's cover_state. *Ruling (2026-12-09)*: `position` keeps its
+      goToLiftPercentage (z2m moves it only with `time_close` / `time_open` options ZHAC does not have, and no working
+      control may regress).
   - *Tuya datapoint catch-alls* likewise leave a key to the device's own converter (z2m uses the first converter
     with the key): Moes ZC301 `state` / `position` and ADCBZI01 `position` no longer send a datapoint for a value
     their cover converter refuses (out-of-range positions). Gluon ST001 `system_mode` now does what z2m's gluon.ts
     does: only `"off"` powers off; **any other value — `false`, `0`, `"OFF"`, any word — powers on** (DP1 true), with
-    the mode only for exact `cool` / `heat` / `fan_only`. BHT-002 `preset` sends z2m's pair for any value: `hold` =
+    the mode only for exact `cool` / `heat` / `fan_only` — in a second datapoint frame, as z2m. BHT-002 `preset` sends z2m's pair for any value: `hold` =
     DP2 0 + DP3 1, `program` = DP2 1 + DP3 0, **anything else (`true`, numbers, `HOLD`) DP2 1 + DP3 1** — as two
     datapoint frames, as z2m (before both in one frame).
   - BHT-002 `system_mode` sends DP1 `value === "heat"` and Gluon ST001 `preset` DP103 `value === "manual"`, as z2m:
@@ -125,7 +133,9 @@ across the ZHAC platform.
     take): `current_heating_setpoint` datapoint 2 (`Math.round(v × 10)` of the decimal value: 20.05 → 201), and
     `system_mode` (`off` = DP1 off; `heat` / `auto` = DP1 on, then DP4 manual / auto), `away_mode` (`ON` = DP1 on,
     then DP4 away; `OFF` = DP4 manual), `child_lock` (DP7) — read back from z2m's etop decoder with
-    `local_temperature`, `running_state` and `battery_low`. `system_mode` is now the enum `off` / `heat` / `auto`.
+    `local_temperature`, `running_state`, `preset` and the error flags (`battery_low`, `high_temperature`, …).
+    `system_mode` is now the enum `off` / `heat` / `auto`. Known difference: z2m waits 500 ms between the two
+    datapoints of `heat` / `auto` / away `ON`; the hub sends them back to back.
   - **Shelly SBTR-001AEU uses z2m's key `occupied_heating_setpoint`** (expose, read and write; before
     `current_heating_setpoint`), and its `system_mode` is an enum `off` / `auto` / `heat` as z2m reports it. Rules,
     device timers and dashboards that use `current_heating_setpoint` on this valve need updating. **Its

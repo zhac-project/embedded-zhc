@@ -19,6 +19,12 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::position_inv(2,"position")};         // DP2 0-100 inverted
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,2}; };
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
+// z2m TS0601_cover_1 writes position / state with legacy.tz.tuya_cover_control; these three are in its
+// coverPositionInvert list, so position goes out as 100 - value after the 0..100 check (W6-H3 fix 6, F5-1).
+constexpr ::zhc::tuya::LegacyTuyaCoverCfg kInvCfg{true, 0, 1, 2};
+constexpr TzConverter kTzInvPosition{ .key = "position", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+    .command_id = 0x00, .fn = &::zhc::tuya::tz_legacy_tuya_cover, .user_config = &kInvCfg };
+const TzConverter* const kTzInv[] = { &kTzInvPosition, &::zhc::tuya::kTzLegacyTuyaCoverState, FX::tz_list[0] };
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_nogaemzt","_TZE200_xuzcvlku","_TZE200_r0jdjrvi"};
 constexpr const char* kStateOpts[]={"open","stop","close"};
@@ -32,7 +38,7 @@ extern const PreparedDefinition kDefTS0601_cover_inv{
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=2,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
+    .to_zigbee=kTzInv,.to_zigbee_count=sizeof(kTzInv)/sizeof(kTzInv[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };

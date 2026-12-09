@@ -22,7 +22,8 @@ const FzConverter* const kFz_SCM_S1[] = {
     &::zhc::generic::kFzCoverStateViaOnOff,
 };
 const TzConverter* const kTz_SCM_S1[] = {
-    &::zhc::generic::kTzCoverViaBrightness,
+    // z2m tz.cover_via_brightness, whole: position and state (W6-H3 fix 6; before position only, whole numbers).
+    &::zhc::generic::kTzCoverViaBrightnessPositionZ2m, &::zhc::generic::kTzCoverViaBrightnessStateZ2m,
 };
 constexpr const char* kModels_SCM_S1[] = { "SCM-2_00.00.03.15", "SCM-R_00.00.03.15TC", "SCM_00.00.03.14TC", "SCM_00.00.03.05TC" };
 

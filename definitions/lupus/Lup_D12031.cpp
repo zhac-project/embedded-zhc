@@ -21,7 +21,8 @@ const FzConverter* const kFz_D12031[] = {
     &::zhc::generic::kFzCoverStateViaOnOff,
 };
 const TzConverter* const kTz_D12031[] = {
-    &::zhc::generic::kTzCoverViaBrightness,
+    // z2m tz.cover_via_brightness, whole: position and state (W6-H3 fix 6; before position only, whole numbers).
+    &::zhc::generic::kTzCoverViaBrightnessPositionZ2m, &::zhc::generic::kTzCoverViaBrightnessStateZ2m,
 };
 constexpr const char* kModels_D12031[] = { "SCM_00.00.03.11TC" };
 

@@ -22,7 +22,7 @@
 //   - kFzNsav061PositionViaBrightness: currentLevel(0..255) -> position(0..100)
 //     + derived OPEN/CLOSE state,
 //   - kFzNsav061StateViaOnOff:         onOff -> state OPEN/CLOSE,
-//   - kTzNsav061PositionViaBrightness: position(0..100) -> genLevelCtrl
+//   - generic kTzCoverViaBrightness*Z2m: position / state -> genLevelCtrl (W6-H3 fix 6)
 //     moveToLevelWithOnOff(level 0..255).
 // `state` is reported (read) only here: z2m's state-write path drives the
 // cover via genLevelCtrl level / stop, which the position writer already
@@ -39,7 +39,8 @@ const FzConverter* const kFz_NSAV061[] = {
     &kFzNsav061StateViaOnOff,           // genOnOff     -> state
 };
 const TzConverter* const kTz_NSAV061[] = {
-    &kTzNsav061PositionViaBrightness,   // position -> genLevelCtrl level
+    // z2m tz.cover_via_brightness, whole: position and state (W6-H3 fix 6; before position only, whole numbers).
+    &::zhc::generic::kTzCoverViaBrightnessPositionZ2m, &::zhc::generic::kTzCoverViaBrightnessStateZ2m,
 };
 
 // e.cover_position().setAccess("state", ea.ALL) ⇒ state (OPEN/CLOSE) +

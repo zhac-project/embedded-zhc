@@ -2512,14 +2512,18 @@ bool put_legacy_dp(std::span<std::uint8_t> out, std::size_t& n, std::uint8_t dp,
     n = sizeof h + len;
     return true;
 }
-bool tz_legacy_tuya_cover(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+}  // namespace
+
+bool tz_legacy_tuya_cover(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition&,
                           RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
+    static constexpr LegacyTuyaCoverCfg kDefault{false, 0, 1, 2};
+    const LegacyTuyaCoverCfg& cfg = self.user_config ? *static_cast<const LegacyTuyaCoverCfg*>(self.user_config) : kDefault;
     if (key == "position") {
         const double v = ::zhc::generic::js_coerce_decimal(in);   // `value >= 0`: ToNumber; NaN fails both
         if (!(v >= 0 && v <= 100)) return false;
         std::uint8_t b[4];
-        return legacy_dp_value_bytes(v, b) && put_legacy_dp(out, n, 2, TuyaDpType::Numeric, b, 4);
+        return legacy_dp_value_bytes(cfg.invert ? 100 - v : v, b) && put_legacy_dp(out, n, 2, TuyaDpType::Numeric, b, 4);
     }
     if (key != "state") return false;
     const char* w = nullptr;
@@ -2531,13 +2535,12 @@ bool tz_legacy_tuya_cover(std::string_view key, const Value& in, const TzConvert
     if (len >= sizeof low) return false;
     for (std::size_t i = 0; i < len; ++i) low[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(w[i])));
     std::uint8_t e = 0;
-    if (!std::strcmp(low, "close")) e = 2;
-    else if (!std::strcmp(low, "open")) e = 0;
-    else if (!std::strcmp(low, "stop")) e = 1;
+    if (!std::strcmp(low, "close")) e = cfg.close;
+    else if (!std::strcmp(low, "open")) e = cfg.open;
+    else if (!std::strcmp(low, "stop")) e = cfg.stop;
     else return false;
     return put_legacy_dp(out, n, 1, TuyaDpType::Enum, &e, 1);
 }
-}  // namespace
 
 bool legacy_dp_value_bytes(double v, std::uint8_t out[4]) {
     if (!std::isfinite(v)) return false;
@@ -2563,7 +2566,7 @@ bool tz_tuya_cover_state_ruling(std::string_view key, const Value& in, const TzC
     inner.key = nullptr;
     inner.fn = &tz_tuya_datapoints;
     Value word = in;
-    if (in.type == ValueType::Uint && in.u <= 2) {
+    if (key == "state" && in.type == ValueType::Uint && in.u <= 2) {
         word = Value{}; word.type = ValueType::StringRef; word.str = in.u == 0 ? "open" : in.u == 1 ? "close" : "stop";
     }
     if (word.type != ValueType::StringRef || !word.str) return false;   // getFromLookup: a number names no label

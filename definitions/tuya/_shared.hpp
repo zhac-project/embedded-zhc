@@ -383,7 +383,14 @@ bool legacy_dp_value_bytes(double v, std::uint8_t out[4]);
 //             close / stop; any other value refused. (W6-H3 fix 5)
 extern const TzConverter kTzLegacyTuyaCoverPosition;
 extern const TzConverter kTzLegacyTuyaCoverState;
-// `state` on a datapoint-map cover with the owner ruling: Uint 0 / 1 / 2 = "open" / "close" / "stop", passed to
+// The per-manufacturer variants (user_config): isCoverInverted (coverPositionInvert: position sent as 100 - value)
+// and getCoverStateEnums (coverStateOverride). nullptr = no inversion, {open 0, stop 1, close 2}. (W6-H3 fix 6)
+struct LegacyTuyaCoverCfg { bool invert; std::uint8_t open, stop, close; };
+bool tz_legacy_tuya_cover(std::string_view key, const Value& input, const TzConverter& self,
+                          const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out,
+                          std::size_t& out_size);
+// z2m getFromLookup on a datapoint-map lookup key (the word as given, lower-cased, upper-cased; a number or a Bool
+// refused). On `state` the owner ruling first: Uint 0 / 1 / 2 = "open" / "close" / "stop", passed to
 // tz_tuya_datapoints with self.user_config (the map); a string goes to the map as given; any other value is
 // refused (z2m getFromLookup). (W6-H3 fix 5)
 bool tz_tuya_cover_state_ruling(std::string_view key, const Value& input, const TzConverter& self,

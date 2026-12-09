@@ -7,20 +7,10 @@
 namespace zhc::devices::profalux {
 namespace {
 
-// ZCL frame-control for a cluster-specific c->s command, default-response
-// suppressed (same convention as the iluminize / keen_home encoders).
-constexpr std::uint8_t kCmdFc = 0x11;
-
 // 0..255 -> 0..100 (round-half-up). Matches z2m mapNumberRange semantics.
 constexpr std::uint32_t level_to_pct(std::uint32_t lvl) {
     if (lvl > 255) lvl = 255;
     return (lvl * 100u + 127u) / 255u;
-}
-
-// 0..100 -> 0..255.
-constexpr std::uint32_t pct_to_level(std::uint32_t pct) {
-    if (pct > 100) pct = 100;
-    return (pct * 255u + 50u) / 100u;
 }
 
 // ── fz.cover_position_via_brightness ─────────────────────────────────
@@ -64,29 +54,6 @@ bool fz_state_via_onoff(const ::zhc::DecodedMessage& msg,
     return true;
 }
 
-// ── tz.cover_via_brightness (numeric path) ───────────────────────────
-// `position` (0..100) -> genLevelCtrl moveToLevelWithOnOff (cmd 0x04):
-// level u8, transtime u16 LE.
-bool tz_position_via_brightness(std::string_view key, const ::zhc::Value& input,
-                                const ::zhc::TzConverter&,
-                                const ::zhc::PreparedDefinition&, ::zhc::RuntimeContext&,
-                                std::span<std::uint8_t> out_frame,
-                                std::size_t& out_size) {
-    out_size = 0;
-    if (key != "position") return false;
-    if (input.type != ::zhc::ValueType::Uint || input.u > 100) return false;
-
-    if (out_frame.size() < 6) return false;
-    out_frame[0] = kCmdFc;
-    out_frame[1] = 0x00;   // TSN — adapter patches.
-    out_frame[2] = 0x04;
-    out_frame[3] = static_cast<std::uint8_t>(pct_to_level(static_cast<std::uint32_t>(input.u)));
-    out_frame[4] = 0x00;   // transtime LSB
-    out_frame[5] = 0x00;   // transtime MSB
-    out_size = 6;
-    return true;
-}
-
 }  // namespace
 
 extern const ::zhc::FzConverter kFzNsav061PositionViaBrightness{
@@ -119,13 +86,5 @@ extern const ::zhc::FzConverter kFzNsav061StateViaOnOff{
     .user_config       = nullptr,
 };
 
-extern const ::zhc::TzConverter kTzNsav061PositionViaBrightness{
-    .key          = "position",
-    .cluster      = "genLevelCtrl",
-    .cluster_id   = 0x0008,
-    .command_id   = 0x04,   // moveToLevelWithOnOff
-    .fn           = tz_position_via_brightness,
-    .user_config  = nullptr,
-};
 
 }  // namespace zhc::devices::profalux

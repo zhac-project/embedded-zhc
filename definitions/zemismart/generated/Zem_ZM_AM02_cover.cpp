@@ -5,20 +5,41 @@
 // z2m-source: zemismart.ts #ZM-AM02_cover.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "zhc/runtime/dispatch.hpp"
+
+#include <cstring>
 
 // HAND-EDITED (W6-H3 fix 5): z2m writes position / state with legacy.tz.ZMAM02_cover (datapoint 2 position, datapoint
 // 1 state enum {open 0, stop 1, close 2}; same code as tuya_cover_control) and reads legacy.fz.ZMAM02_cover; the
-// generator had given it the ZCL window-covering converters the motor never answers. Only position / state /
-// running are read here (motor_speed, working mode and border datapoints are not ported).
+// generator had given it the ZCL window-covering converters the motor never answers. Fix 6: motor_speed, mode,
+// motor_direction, border and motor_working_mode as z2m, read and write (fz checked with fzoracle.js).
 namespace zhc::devices::zemismart {
 namespace {
 // legacy.fz.ZMAM02_cover, first datapoint of the message: DP2 (moving to) / DP3 (arrived) → running = DP2,
 // position = value & 0xFF; 1..100 → state OPEN, 0 → CLOSE, else running only. No listed manufacturer inverts.
+// legacy ZMLookups (lib/legacy.ts:350): datapoint, key, labels by enum value.
+struct Am02Enum { std::uint8_t dp; const char* key; const char* labels[3]; std::uint8_t count; };
+constexpr Am02Enum kAm02Enums[] = {
+    {4, "mode", {"morning", "night"}, 2},
+    {5, "motor_direction", {"forward", "back"}, 2},
+    {16, "border", {"up", "down", "down_delete"}, 3},
+    {20, "motor_working_mode", {"continuous", "intermittently"}, 2},
+};
 bool fz_zmam02_cover(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter&,
                      const PreparedDefinition&, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (dps.empty() || (dps[0].dp_id != 2 && dps[0].dp_id != 3)) return false;
+    if (dps.empty()) return false;
     std::uint64_t v = 0;
     for (std::uint8_t b : dps[0].value) v = (v << 8) | b;
+    // DP105 coverSpeed → motor_speed; DP4 / 16 / 20 by the lookup, an unknown value nothing. DP5 (AM02Direction)
+    // is never read: z2m's switch takes dataPoints.coverChange (5) first and ignores it.
+    if (dps[0].dp_id == 105) { Value m{}; m.type = ValueType::Uint; m.u = v; return out.put("motor_speed", m); }
+    for (const Am02Enum& e : kAm02Enums) {
+        if (e.dp != dps[0].dp_id || e.dp == 5) continue;
+        if (v >= e.count) return true;   // z2m logs it, publishes nothing
+        Value w{}; w.type = ValueType::StringRef; w.str = e.labels[v];
+        return out.put(e.key, w);
+    }
+    if (dps[0].dp_id != 2 && dps[0].dp_id != 3) return true;   // ignored by z2m: claimed, no dp_N key
     const std::uint64_t pos = v & 0xFF;
     Value r{}; r.type = ValueType::Bool; r.b = dps[0].dp_id == 2;
     out.put("running", r);
@@ -29,6 +50,30 @@ bool fz_zmam02_cover(std::span<const TuyaDpRecord> dps, const DecodedMessage&, c
     out.put("state", st);
     return true;
 }
+// legacy.tz.ZMAM02_cover mode / motor_direction / border / motor_working_mode: utils.getKey (exact ===) gives the
+// enum, and no match sends Buffer.from([undefined]) = enum 0.
+bool tz_zmam02_enum(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                    RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    for (const Am02Enum& e : kAm02Enums) {
+        if (key != e.key) continue;
+        std::uint8_t idx = 0;
+        for (std::uint8_t i = 0; i < e.count; ++i)
+            if (in.type == ValueType::StringRef && in.str && std::strcmp(in.str, e.labels[i]) == 0) idx = i;
+        const std::uint8_t f[] = {0x01, 0x00, 0x00, 0x00, 0x01, e.dp, static_cast<std::uint8_t>(TuyaDpType::Enum), 0x00, 0x01, idx};
+        if (out.size() < sizeof f) return false;
+        std::memcpy(out.data(), f, sizeof f);
+        n = sizeof f;
+        return true;
+    }
+    return false;
+}
+constexpr TzConverter am02_tz(const char* key) {
+    return TzConverter{ .key = key, .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+                        .fn = &tz_zmam02_enum, .user_config = nullptr };
+}
+constexpr TzConverter kTzAm02Mode = am02_tz("mode"), kTzAm02Direction = am02_tz("motor_direction"),
+                      kTzAm02Border = am02_tz("border"), kTzAm02WorkingMode = am02_tz("motor_working_mode");
 constexpr FzConverter kFzZmam02Cover{
     .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya", .type_mask = type_bit(MessageType::Command),
     .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
@@ -39,6 +84,7 @@ const FzConverter* const kFz_ZM_AM02_cover[] = {
 };
 const TzConverter* const kTz_ZM_AM02_cover[] = {
     &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState,
+    &kTzAm02Mode, &kTzAm02Direction, &kTzAm02Border, &kTzAm02WorkingMode,
 };
 constexpr const char* kModels_ZM_AM02_cover[] = { "TS0601" };
 constexpr const char* kManus_ZM_AM02_cover[] = { "_TZE200_iossyxra", "_TZE200_cxu0jkjk" };
@@ -46,8 +92,19 @@ constexpr const char* kManus_ZM_AM02_cover[] = { "_TZE200_iossyxra", "_TZE200_cx
 
 
 // --- auto-generated by emit_expose_bindings.py ---
+// z2m zemismart.ts exposes (fix 6): motor_speed (inside z2m's options composite), percent_state, the four enums.
+constexpr const char* kAm02Mode[] = {"morning", "night"};
+constexpr const char* kAm02Dir[] = {"forward", "back"};
+constexpr const char* kAm02Border[] = {"up", "down", "down_delete"};
+constexpr const char* kAm02Working[] = {"continuous", "intermittently"};
 constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
+    {"motor_speed", ExposeType::Numeric, Access::State, nullptr, "Motor speed", nullptr, 0},
+    {"motor_working_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAm02Working, 2},
+    {"percent_state", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAm02Mode, 2},
+    {"motor_direction", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAm02Dir, 2},
+    {"border", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAm02Border, 3},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
