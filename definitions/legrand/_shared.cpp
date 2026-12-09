@@ -146,7 +146,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecLedIfOn{"led_if_on", /*attr_id=*/0x0
 
 // device_mode → DATA16 (0x09) on attr 0x0000, as z2m's legrand_device_mode writes it (W6-H3: was UINT16 0x21,
 // a different type byte on the wire). The binary expose's value_on / value_off are pilot_on / pilot_off: the
-// house rule's true / false (and 1 / 0) map to them.
+// house rule's true / false (and 1 / 0) map to them; the strings "true" / "false" do not (W6-H3 fix 1).
 constexpr ::zhc::generic::ZclWriteLookup kDeviceModeLookup[] = {
     { "dimmer_off", 0x0100 },
     { "dimmer_on",  0x0101 },
@@ -165,6 +165,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecDeviceMode{
     kMfgLegrand,
     kDeviceModeLookup,
     static_cast<std::uint8_t>(sizeof(kDeviceModeLookup) / sizeof(kDeviceModeLookup[0])),
+    ::zhc::generic::kZclWriteFlagBoolLabelsOnly,   // the string "true" / "false" is refused (z2m assertString + validateValue)
 };
 
 }  // namespace

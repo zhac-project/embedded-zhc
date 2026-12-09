@@ -939,6 +939,9 @@ constexpr std::uint16_t kZclWriteStringLabelOrZero = 25 << 8;  // strings only: 
 // herdsman writes a NaN as the attribute's default when it has one, else as the type's non-value (0xFF / 0x80 / 0xFFFF
 // / 0x8000 …): this flag picks the non-value (an attribute without a default); without it NaN is written as 0.
 constexpr std::uint16_t kZclWriteFlagNaNNonValue = 0x80;
+// The lookup's "true" / "false" labels carry the house rule's Bool only: the string "true" / "false" (any case) is
+// refused, as z2m refuses it on a key whose converter takes words (Legrand device_mode, W6-H3 fix 1).
+constexpr std::uint16_t kZclWriteFlagBoolLabelsOnly = 0x04;
 constexpr std::uint16_t kZclWriteOnSecond    = 0x40;     // Binary / BinaryBool: valueOn is lookup[1], valueOff lookup[0]
 
 struct ZclWriteSpec {

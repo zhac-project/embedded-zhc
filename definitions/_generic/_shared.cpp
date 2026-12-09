@@ -2767,7 +2767,11 @@ int on_off_cmd(const Value& input) {
     if (input.type == ValueType::Uint) return (input.u == 2) ? 0x02 : (input.u ? 0x01 : 0x00);
     if (input.type == ValueType::Int) return (input.i == 2) ? 0x02 : (input.i != 0 ? 0x01 : 0x00);
     if (input.type == ValueType::StringRef && input.str) {
-        const char* s = input.str;
+        // z2m tz.on_off: value.toLowerCase() in ["toggle", "off", "on"] — any case (W6-H3 fix 1).
+        char s[8] = {};
+        for (std::size_t i = 0; i + 1 < sizeof s && input.str[i]; ++i)
+            s[i] = static_cast<char>(std::toupper(static_cast<unsigned char>(input.str[i])));
+        if (std::strlen(input.str) >= sizeof s) return -1;
         if (std::strcmp(s, "ON") == 0) return 0x01;
         if (std::strcmp(s, "OFF") == 0) return 0x00;
         if (std::strcmp(s, "TOGGLE") == 0) return 0x02;
@@ -4167,6 +4171,13 @@ bool tz_thermostat(std::string_view key, const Value& input,
                     std::span<std::uint8_t> out_frame,
                     std::size_t& out_size) {
     out_size = 0;
+    // As a catch-all (key == nullptr) it leaves a key to the definition's own converter of that key: never a value
+    // that converter refused (dispatch falls through to the next converter), nor ahead of it (W6-H3 fix 1, C-1: a
+    // word-only system_mode refused "away" and this wrote it as 0 = off). z2m uses the first converter with the key.
+    if (!self.key) {
+        for (std::uint8_t i = 0; i < def.to_zigbee_count; ++i)
+            if (def.to_zigbee[i] && def.to_zigbee[i]->key && key == def.to_zigbee[i]->key) return false;
+    }
     TzConverter attr = self;
     if (key == "occupied_heating_setpoint" || key == "current_heating_setpoint") {
         attr.user_config = &kSpecHeatingSetpoint;
@@ -4583,6 +4594,13 @@ double bit(const ZclWriteSpec& s, bool on) {
 
 // m.binary: valueOn / valueOff from the first two lookup rows (kZclWriteOnSecond: the second row is on); without
 // a lookup 1 / 0 (kZclWriteFlagInvertBool: 0 / 1).
+int strcasecmp_ascii(const char* a, const char* b) {
+    for (; *a && *b; ++a, ++b) {
+        const int d = std::tolower(static_cast<unsigned char>(*a)) - std::tolower(static_cast<unsigned char>(*b));
+        if (d) return d;
+    }
+    return static_cast<unsigned char>(*a) - static_cast<unsigned char>(*b);
+}
 double binary_value(const ZclWriteSpec& s, bool on) {
     const std::uint8_t k = (s.flags & kZclWriteOnSecond) ? 1 : 0;
     if (s.lookup && s.lookup_count >= 2) return lookup_value(s, on ? k : static_cast<std::uint8_t>(1 - k));
@@ -4622,6 +4640,9 @@ Value binary_input(const Value& in) {
 }
 
 bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& out) {
+    if ((s.flags & kZclWriteFlagBoolLabelsOnly) && in.type == ValueType::StringRef && in.str &&
+        (!strcasecmp_ascii(in.str, "true") || !strcasecmp_ascii(in.str, "false")))
+        return false;
     const bool has_lookup = s.lookup && s.lookup_count;
     const double m = static_cast<double>(s.multiplier);
     std::uint8_t idx = 0;
