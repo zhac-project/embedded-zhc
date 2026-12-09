@@ -30,6 +30,9 @@ across the ZHAC platform.
   then DP4 half a second later). Library: `TzDispatchResult::gap_ms` (the hub's sender waits it, also when it resends
   the frames to a sleeping device). Other z2m pauses between two frames of one write (Saswell SEA801 system_mode 3 s,
   AE-720K double ON, DEVIreg below-15 °C pre-write, …) are in definitions that do not send both frames yet.
+- **Three definitions the P4 firmware build refused** (W6-H4): Danfoss D014G2461's time sync wrote 39 bytes into a
+  34-byte buffer (memory overrun on every configure / announce), SONOFF TRV-ZBT's schedule sort and Moes ZM7LT3's
+  fault-bit text tripped -Werror on riscv32.
 - **Legacy Tuya curtain motors: `running` goes back to false 3 s after the last movement report**, as z2m's
   `legacy.fz.tuya_cover` timer (a motor that never reports "arrived" no longer shows running for ever).
   `FzConverter::running_reset_s` (in padding); the hub's timer does it.
