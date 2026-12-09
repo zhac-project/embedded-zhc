@@ -112,7 +112,7 @@ int main() {
         &devices::moes::kDef_ZP_LZ_FR2U,
     };
     for (const auto* def : pob_defs) {
-        const bool ts0001 = def == &devices::tuya::kDefTS0001 || def == &devices::tuya::kDef_TS0001_bzzgvet0;
+        const bool ts0001 = def == &devices::tuya::kDef_TS0001_bzzgvet0;   // the generic TS0001 keeps 0x8002 (W6-H3 fix 1 ruling)
         assert(is(decode_attr(*def, 0x8002, 0, "power_on_behavior"), "off"));
         assert(is(decode_attr(*def, 0x8002, 1, "power_on_behavior"), "on"));
         assert(is(decode_attr(*def, 0x8002, 2, "power_on_behavior"), "previous"));

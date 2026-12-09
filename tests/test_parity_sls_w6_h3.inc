@@ -9,8 +9,17 @@ const H2Write kW6H3Rows[] = {
 #include "test_parity_sls_w6_h3_rows.inc"
 };
 
+const H2Write kW6H3Fix1[] = {
+#include "test_parity_sls_w6_h3_fix1.inc"
+};
+
 void w6_h3_rows() {
     const int m = w6_h2_rows(kW6H3Rows, sizeof(kW6H3Rows) / sizeof(kW6H3Rows[0]), "w6_h3", 40);
     std::printf("w6_h3: %d of %zu rows differ from z2m\n", m, sizeof(kW6H3Rows) / sizeof(kW6H3Rows[0]));
+    const int f = w6_h2_rows(kW6H3Fix1, sizeof(kW6H3Fix1) / sizeof(kW6H3Fix1[0]), "w6_h3 fix1", 40);
+    std::printf("w6_h3 fix1: %d of %zu explicit rows wrong\n", f, sizeof(kW6H3Fix1) / sizeof(kW6H3Fix1[0]));
+    check(f == 0, "w6_h3 fix1: full z2m tables, no wildcard behind a refused system_mode, \"true\" is no Bool");
+    std::printf("w6 rows: %d shadowed by an earlier converter of the key on the dispatch path (z2m\'s order)\n",
+                g_w6_shadowed);
     check(m == 0, "w6_h3: dangerous / visible probes write (or refuse) as z2m; house rule = z2m's on / off words");
 }

@@ -34,7 +34,10 @@ const PreparedDefinition* nth_named(const char* model, int nth) {
     return nullptr;
 }
 
-// Runs every row; prints the first `show` misses; returns the number of misses.
+int g_w6_shadowed = 0;   // rows whose key an earlier keyed converter claims on the dispatch path
+
+// Runs every row (the probed converter, then the hub's dispatch path); prints the first `show` misses; returns the
+// number of misses.
 int w6_h2_rows(const H2Write* rows, std::size_t n, const char* tag, int show) {
     int miss = 0;
     for (std::size_t k = 0; k < n; ++k) {
@@ -45,7 +48,9 @@ int w6_h2_rows(const H2Write* rows, std::size_t n, const char* tag, int show) {
             return d && q >= 0 && q < d->to_zigbee_count && d->to_zigbee[q] && d->to_zigbee[q]->key &&
                    std::strcmp(d->to_zigbee[q]->key, w.key) == 0;
         };
-        const int c0 = is_key(w.conv) ? w.conv : is_key(w.conv + 1) ? w.conv + 1 : -1;
+        int c0 = is_key(w.conv) ? w.conv : is_key(w.conv + 1) ? w.conv + 1 : -1;
+        for (int q = 0; w.conv < 0 && d && c0 < 0 && q < d->to_zigbee_count; ++q)   // conv -1: the key's first converter
+            if (is_key(q)) c0 = q;
         const TzConverter* t = c0 >= 0 ? d->to_zigbee[c0] : nullptr;
         if (!t) {
             if (miss++ < show) std::printf("  %s: %s #%d to_zigbee[%d] is not %s\n", tag, w.model, w.nth, w.conv, w.key);
@@ -76,6 +81,29 @@ int w6_h2_rows(const H2Write* rows, std::size_t n, const char* tag, int show) {
         if (got != w.want) {
             if (miss++ < show)
                 std::printf("  %s: %s %s %c:%s -> got \"%s\", z2m \"%s\"\n", tag, w.model, w.key, w.type, w.in, got.c_str(),
+                            w.want);
+        }
+        // The hub's path (W6-H3 fix 1, I-5): dispatch_to_zigbee runs every converter that claims the key, wildcards
+        // (key == nullptr) included, and the first that encodes wins. It must give the row's frame, or no frame where
+        // z2m refuses. An earlier keyed converter of the same key that wins is z2m's order too (its first converter
+        // with the key is used): counted as shadowed, not as a miss.
+        std::uint8_t dout[64] = {};
+        ctx.tz_frame = 0;
+        ctx.tz_converter = nullptr;
+        const TzDispatchResult r = dispatch_to_zigbee(*d, w.key, v, ctx, std::span<std::uint8_t>(dout, sizeof dout));
+        int won = -1;
+        for (int q = 0; r.ok && q < d->to_zigbee_count; ++q)
+            if (d->to_zigbee[q] == ctx.tz_converter) won = q;
+        if (r.ok && won >= 0 && won < c0 && d->to_zigbee[won]->key) { ++g_w6_shadowed; continue; }
+        std::string dgot;
+        if (r.ok && r.frame_size) {
+            char h[3];
+            for (std::size_t b = (dout[0] & 0x04) ? 5 : 3; b < r.frame_size; ++b) { std::snprintf(h, sizeof h, "%02x", dout[b]); dgot += h; }
+        }
+        if (dgot != w.want) {
+            if (miss++ < show)
+                std::printf("  %s via dispatch: %s %s %c:%s -> got \"%s\" (to_zigbee[%d]%s), z2m \"%s\"\n", tag, w.model,
+                            w.key, w.type, w.in, dgot.c_str(), won, won >= 0 && !d->to_zigbee[won]->key ? " wildcard" : "",
                             w.want);
         }
     }

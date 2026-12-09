@@ -1149,9 +1149,9 @@
     {"ZG-305Z", 0, 2, "child_lock", 'b', "true", "00801001"},   // house rule: on = LOCK
     {"ZG-305Z", 0, 2, "child_lock", 'b', "false", "00801000"},   // house rule: off = UNLOCK
     // Tuya TS0001 power_on_behavior
-    {"TS0001", 0, 1, "power_on_behavior", 's', "on", "10d03001"},   // dangerous
-    {"TS0001", 0, 1, "power_on_behavior", 's', "off", "10d03000"},   // dangerous
-    {"TS0001", 0, 1, "power_on_behavior", 's', "previous", "10d03002"},   // dangerous
+    {"TS0001", 0, 1, "power_on_behavior", 's', "on", "02803001"},   // W6-H3 fix 1 ruling (I-4): the generic TS0001 keeps genOnOff 0x8002
+    {"TS0001", 0, 1, "power_on_behavior", 's', "off", "02803000"},   // W6-H3 fix 1 ruling (I-4): the generic TS0001 keeps genOnOff 0x8002
+    {"TS0001", 0, 1, "power_on_behavior", 's', "previous", "02803002"},   // W6-H3 fix 1 ruling (I-4): the generic TS0001 keeps genOnOff 0x8002
     // Tuya TS0002 backlight_mode
     {"TS0002", 0, 4, "backlight_mode", 'b', "true", "00503001"},   // house rule: on = ON
     {"TS0002", 0, 4, "backlight_mode", 'b', "false", "00503000"},   // house rule: off = OFF
