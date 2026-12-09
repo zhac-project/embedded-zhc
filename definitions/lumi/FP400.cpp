@@ -54,8 +54,10 @@ constexpr std::uint16_t kLumiCode = 0x115F;
 bool zone_ep(std::uint8_t ep) { return ep >= 3 && ep <= 10; }
 // Runtime-store bytes (DeviceRuntimeState::scratch), zone masks with bit i = endpoint 3 + i: the zones that got a
 // reporting entry (the sensor has five: room presence, the light and three zones), the zones last listed, the
-// fp400_zones cursor, and the last childEndpointList answer (its zones, and the first three in its order).
-enum : std::uint8_t { kScKnown = 0, kScReported = 1, kScListed = 2, kScCursor = 3, kScZones = 4, kScFirst3 = 5 };
+// fp400_zones cursor, and the last childEndpointList answer (its zones, and the three lowest of them).
+// kScTried: zones whose bind + report went out since the zones last changed (one try each, as z2m's configure).
+enum : std::uint8_t { kScKnown = 0, kScReported = 1, kScListed = 2, kScCursor = 3, kScZones = 4, kScFirst3 = 5,
+                      kScTried = 6 };
 constexpr std::uint8_t kKnownListed = 0x02, kKnownZones = 0x04;
 constexpr int kZoneEntries = 3;   // reporting entries left for zones
 constexpr int kPollFrames = 5;    // frames one fp400_zones call sends at most
@@ -277,15 +279,16 @@ bool fz_radar(const DecodedMessage& msg, const FzConverter&, const PreparedDefin
         const int size = zcl_type_fixed_size(b[0]);
         const unsigned count = static_cast<unsigned>(b[1] | (b[2] << 8));
         std::uint8_t zones = 0, first3 = 0;
-        int n = 0;
         for (unsigned i = 0; size > 0 && i < count && 3 + (i + 1) * static_cast<unsigned>(size) <= b.size(); ++i) {
             const std::uint32_t zone = le(b.subspan(3 + i * static_cast<unsigned>(size)), size);
-            if (zone < 3 || zone > 10) continue;
-            const std::uint8_t bit = static_cast<std::uint8_t>(1u << (zone - 3));
-            if (!(zones & bit) && n < kZoneEntries) { first3 |= bit; ++n; }
-            zones |= bit;
+            if (zone >= 3 && zone <= 10) zones |= static_cast<std::uint8_t>(1u << (zone - 3));
         }
+        // z2m fp400ReadZoneEndpoints: FP400_ZONE_ENDPOINTS.filter(listed) — endpoint order, so the first three are
+        // the three lowest zone endpoints, whatever order the sensor lists them in (C10 ledger, W6-T7c2).
+        for (std::uint8_t i = 0, n = 0; i < 8 && n < kZoneEntries; ++i)
+            if (zones & (1u << i)) { first3 |= static_cast<std::uint8_t>(1u << i); ++n; }
         if (DeviceRuntimeState* st = ctx.device_state()) {
+            if (!(st->scratch[kScKnown] & kKnownZones) || st->scratch[kScZones] != zones) st->scratch[kScTried] = 0;
             st->scratch[kScZones] = zones;
             st->scratch[kScFirst3] = first3;
             st->scratch[kScKnown] |= kKnownZones;
@@ -614,7 +617,7 @@ constexpr std::uint8_t kReadActivity[] = { A(0x0007) };
 #undef A
 // Configure shares the reporting entries again (fp400ConfigureReporting): the next fp400_zones call does.
 bool cb_reshare(std::uint16_t, std::uint8_t, RuntimeContext& ctx) {
-    if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kScReported] = 0;
+    if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kScReported] = st->scratch[kScTried] = 0;
     return true;
 }
 bool poll_read(RuntimeContext& ctx, std::uint8_t ep, std::uint16_t cluster, const std::uint8_t* ids, std::uint8_t n,
@@ -629,7 +632,7 @@ bool cb_poll_room(std::uint16_t, std::uint8_t, RuntimeContext& ctx) {
 }
 // fp400_zones, paced (z2m awaits each endpoint): every 15 s one call of at most kPollFrames frames.
 // - After a childEndpointList answer that changed the zones (fp400ShareReporting): first the entries of zones gone
-//   are freed (max 0xFFFF stops a report), then the first three listed zones get a bind and an occupancy report
+//   are freed (max 0xFFFF stops a report), then the three lowest zone endpoints get a bind and an occupancy report
 //   {0, 3600, 0} (the sensor's table holds three zone entries; a later zone stays polled), then the zone list is read
 //   (on the first answer and on each change). Such a call does only that.
 // - Otherwise the sweep: cursor 0 reads childEndpointList; each call reads zone id and people on two zone endpoints,
@@ -651,11 +654,15 @@ bool cb_poll_zones(std::uint16_t, std::uint8_t, RuntimeContext& ctx) {
         }
         for (std::uint8_t i = 0; i < 8 && budget >= 2; ++i) {
             const std::uint8_t bit = static_cast<std::uint8_t>(1u << i);
-            if (!(sc[kScFirst3] & ~sc[kScReported] & bit) || std::popcount(sc[kScReported]) >= kZoneEntries) continue;
-            if (ctx.configure_bind) ctx.configure_bind(ctx.device_index, std::uint8_t(3 + i), 0x0406);
-            if (ctx.configure_report)
+            if (!(sc[kScFirst3] & ~sc[kScReported] & ~sc[kScTried] & bit) || std::popcount(sc[kScReported]) >= kZoneEntries)
+                continue;
+            // A zone counts as reported only when both the bind and the report went out (z2m: a failed configure
+            // leaves the endpoint polled); one try per zones change.
+            sc[kScTried] |= bit;
+            const bool bound = ctx.configure_bind && ctx.configure_bind(ctx.device_index, std::uint8_t(3 + i), 0x0406);
+            const bool reported = bound && ctx.configure_report &&
                 ctx.configure_report(ctx.device_index, std::uint8_t(3 + i), 0x0406, 0x0000, 0x18, 0, 3600, 0, 0);
-            sc[kScReported] |= bit;
+            if (reported) sc[kScReported] |= bit;
             budget -= 2;
         }
         if (budget > 0 && (!(sc[kScKnown] & kKnownListed) || sc[kScListed] != zones)) {

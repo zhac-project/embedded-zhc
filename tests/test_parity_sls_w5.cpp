@@ -4234,8 +4234,9 @@ void c10b_polls() {
     for (const Sent& x : g_sent) freed5 |= x.kind == 'p' && x.ep == 5 && x.body[5] == 0xFF && x.body[6] == 0xFF;
     check(freed5 && count_sent('b', 0x0406) == 0 && count_sent('r', 0xFC0A) == 1 && g_sent.size() == 2,
           "FP400 zone 5 gone: its entry freed, the list read");
-    // I1: six zones (list order 8, 3, 4, 5, 6, 7): the first three listed take the sensor's three zone entries, the
-    // others stay polled for occupancy; the share spreads over calls of at most 5 frames.
+    // I1: six zones (list order 8, 3, 4, 5, 6, 7): the three lowest zone endpoints (z2m fp400ReadZoneEndpoints
+    // filters its endpoint list, W6-T7c2) take the sensor's three zone entries, the others stay polled for
+    // occupancy; the share spreads over calls of at most 5 frames.
     dispatch_kept(fp, 0xFC0B, 1, {0x1C, 0x5F, 0x11, 0x01, 0x01, 0x00, 0x00, 0x00, 0x48, 0x20, 0x06, 0x00,
                                   0x08, 0x03, 0x04, 0x05, 0x06, 0x07});
     std::vector<std::uint8_t> bound;
@@ -4245,14 +4246,14 @@ void c10b_polls() {
         for (const Sent& x : g_sent) if (x.kind == 'b') bound.push_back(x.ep);
     }
     std::sort(bound.begin(), bound.end());
-    check(bound == std::vector<std::uint8_t>{4, 8}, "FP400 3 already reported; 8 and 4 complete the first three");
+    check(bound == std::vector<std::uint8_t>{4, 5}, "FP400 3 already reported; 4 and 5 complete the lowest three");
     occread.clear();
     for (int call = 0; call < 4; ++call) {
         run(polls[1]);
         for (const Sent& x : g_sent) if (x.kind == 'r' && x.cluster == 0x0406) occread.push_back(x.ep);
     }
     std::sort(occread.begin(), occread.end());
-    check(occread == std::vector<std::uint8_t>{5, 6, 7, 9, 10}, "FP400 zones past the reporting table polled (I1)");
+    check(occread == std::vector<std::uint8_t>{6, 7, 8, 9, 10}, "FP400 zones past the reporting table polled (I1)");
     // run_configure: no poll reads; the next call shares the first three again.
     g_sent.clear();
     run_configure(fp, fix_ctx());

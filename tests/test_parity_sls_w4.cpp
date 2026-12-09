@@ -362,9 +362,8 @@ void w4_wire() {
     const Encoded blink = encode(c, "effect", str("blink"));
     check(blink.ok && blink.cluster == 0x0003 && blink.frame == std::vector<std::uint8_t>({0x11, 0x00, 0x40, 0x00, 0x00}),
           "effect blink -> identify triggerEffect 0");
-    const Encoded stop = encode(c, "effect", str("stop_effect"));
-    check(stop.ok && stop.cluster == 0x0003 && stop.frame == std::vector<std::uint8_t>({0x11, 0x00, 0x40, 0xFF, 0x00}),
-          "effect stop_effect -> identify triggerEffect 0xFF");
+    // Nothing kept: the one frame is the Hue stop (an effect the hub did not start may be a Hue one; W4 tail, W6-T7c2).
+    expect_mc(encode(c, "effect", str("stop_effect")), {0x20, 0x00, 0x00}, "effect stop_effect, nothing kept -> Hue stop");
     check(!encode(c, "effect", str("rainbow")).ok, "unknown effect refused");
     // effect_speed: one byte, v * 255 truncated, clamped to 0..1.
     expect_mc(encode(c, "effect_speed", real(0.5f)), {0x80, 0x00, 0x7F}, "effect_speed 0.5 = 80007f");
@@ -388,8 +387,8 @@ void w4_wire() {
     expect_mc(encode(c, "effect_color", str("{\"x\":0.6,\"y\":0.3}"), kept_ctx()), {0x08, 0x00, 0x99, 0x99, 0xCC, 0x4C},
               "effect_color with an identify effect: colour only");
     // Fix round 1 (review I1): finish_effect / stop_effect stop a running Hue effect with the Hue stop (z2m
-    // philips.ts:976-990 sends it for all four stop words); with an identify effect (or nothing kept) the
-    // identify stop. One frame per write: the one that stops what runs.
+    // philips.ts:976-990 sends it for all four stop words); with an identify effect kept the identify stop
+    // (nothing kept: the Hue stop, W6-T7c2). One frame per write: the one that stops what runs.
     g_kept_effect = "candle";
     expect_mc(encode(c, "effect", str("stop_effect"), kept_ctx()), {0x20, 0x00, 0x00}, "stop_effect with candle running = 200000");
     g_kept_effect = "sunrise";

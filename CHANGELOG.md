@@ -9,6 +9,11 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Aqara FP400 zone reporting and Hue effect stops follow z2m** (W6-T7c2): the FP400 gives its three zone reporting
+  entries to the three lowest zone endpoints (z2m's order), and a zone whose bind or report the sensor refused stays
+  polled instead of being counted as reported; Hue lights end an effect the hub did not start (nothing kept) with
+  the Hue stop first, and a multi-light Hue (Dymera, LWM007) reads the running effect only from that light's own
+  `effect_<light>`.
 - **Tuya / Moes remotes, IR blaster, curtain robot and pressure pad follow z2m** (W6-T7c2): the HOBEIAN knobs
   (`_TZ3000_402vrq2i`, `_TZ3000_abrsvsou`, `_TZ3000_gwkzibhs`, HYSYIOT HS101ZD) are now `ZG-101ZD` (were
   ERS-10TZBVK-AA) — rules and automations that name the model need the new name; ERS-10TZBVK-AA / ZG-101ZD publish

@@ -94,26 +94,38 @@ std::uint16_t scale_pow2(double x, int bits) {
 // Math.round for the non-negative values here.
 long round_half_up(double x) { return static_cast<long>(std::floor(x + 0.5)); }
 
-// The Hue effect the light runs (z2m meta.state.effect: the hub's kept `effect`), nullptr when none or an identify
-// effect. A light of a multi-light definition (Dymera top / bottom, LWM007 l1) keeps it under its label: the
-// write's endpoint (ctx.tz_endpoint) names the label, `effect_<label>` is tried first.
-const HueFx* running_hue_fx(const PreparedDefinition& def, const RuntimeContext& ctx) {
-    if (!ctx.state_text) return nullptr;
-    char v[24];
+// The effect the light was last given (z2m meta.state.effect: the hub's kept `effect`) into v, false when none kept.
+// A light of a multi-light definition (Dymera top / bottom, LWM007 l1) keeps it under its label: the write's endpoint
+// (ctx.tz_endpoint) names the label and only `effect_<label>` counts; the bare `effect` is the fallback for the
+// default / an unknown endpoint only (W4 tail, W6-T7c2).
+bool kept_effect(const PreparedDefinition& def, const RuntimeContext& ctx, char (&v)[24]) {
+    if (!ctx.state_text) return false;
     auto kept = [&](const char* key) {
-        if (!ctx.state_text(ctx.device_index, key, v, sizeof v)) return static_cast<const HueFx*>(nullptr);
+        if (!ctx.state_text(ctx.device_index, key, v, sizeof v)) return false;
         v[sizeof v - 1] = '\0';
-        return hue_fx(v);
+        return true;
     };
     for (std::size_t i = 0; ctx.tz_endpoint && i < def.endpoint_map_count; ++i) {
         const EndpointLabel& l = def.endpoint_map[i];
         if (l.endpoint != ctx.tz_endpoint || !l.label) continue;
         char key[32];
         const int k = std::snprintf(key, sizeof key, "effect_%s", l.label);
-        if (k > 0 && static_cast<std::size_t>(k) < sizeof key)
-            if (const HueFx* f = kept(key)) return f;
+        return k > 0 && static_cast<std::size_t>(k) < sizeof key && kept(key);
     }
     return kept("effect");
+}
+// The Hue effect the light runs, nullptr when none or an identify effect.
+const HueFx* running_hue_fx(const PreparedDefinition& def, const RuntimeContext& ctx) {
+    char v[24];
+    return kept_effect(def, ctx, v) ? hue_fx(v) : nullptr;
+}
+// The light runs an identify effect (kept effect is one of the identify names).
+bool identify_runs(const PreparedDefinition& def, const RuntimeContext& ctx) {
+    char v[24];
+    if (!kept_effect(def, ctx, v)) return false;
+    for (const char* e : generic::kIdentifyEffectValues)
+        if (std::strcmp(e, v) == 0) return true;
+    return false;
 }
 
 // The state read z2m makes 1 s after a Hue effect starts (the effect sets its own brightness):
@@ -140,9 +152,9 @@ bool put_hue_stop(std::span<std::uint8_t> out, std::size_t& n) {
 // philipsTz.effect: none / stop_hue_effect = the Hue stop (200000); a Hue effect = {onOff: true, effectType}
 // (+ effectSpeed when the message carries effect_speed), then a read of the state 1 s later.
 // finish_effect / stop_effect: z2m sends the Hue stop and then the identify stop, so either kind of effect
-// ends. Two frames: the main one (what a one-frame sender sends) is the one that stops what runs — the Hue stop
-// while a Hue effect runs, else (an identify effect, or nothing kept) generic::kTzEffect's identify stop on
-// genIdentify —, the other goes before / after it so the order stays z2m's.
+// ends. Two frames: the main one (what a one-frame sender sends) is the one that stops what runs — the identify
+// stop on genIdentify (generic::kTzEffect) while an identify effect is kept, else the Hue stop —, the other goes
+// before / after it so the order stays z2m's.
 // The plain identify effects are kTzEffect's (this converter declines them).
 bool tz_hue_effect(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def,
                    RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
@@ -150,7 +162,9 @@ bool tz_hue_effect(std::string_view key, const Value& in, const TzConverter&, co
     if (key != "effect" || in.type != ValueType::StringRef || !in.str) return false;
     const bool zcl_stop = std::strcmp(in.str, "finish_effect") == 0 || std::strcmp(in.str, "stop_effect") == 0;
     if (zcl_stop) {
-        const bool hue_runs = running_hue_fx(def, ctx) != nullptr;
+        // The Hue stop leads unless an identify effect runs: an effect ZHAC did not start (nothing kept, another
+        // word) may be a Hue one (W4 tail, W6-T7c2).
+        const bool hue_runs = !identify_runs(def, ctx);
         if (ctx.tz_frame == 0) (hue_runs ? ctx.tz_frames_after : ctx.tz_frames_before) = 1;
         const bool hue_frame = (ctx.tz_frame == 0) == hue_runs;
         if (hue_frame) return put_hue_stop(out, n);

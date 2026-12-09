@@ -534,17 +534,25 @@ void w6_t1_hue() {
         check(x.r.cluster_id == 0x0003, "w6_t1: the extra frame goes to genIdentify");
         bytes_are(x, {0x11, 0x00, 0x40, 0xFF, 0x00}, "w6_t1: extra frame = identify stop_effect");
     }
-    // finish_effect with nothing kept: main = identify finish, before = Hue stop.
+    // finish_effect with nothing kept (an effect ZHAC did not start may be a Hue one — W4 tail, W6-T7c2): main =
+    // Hue stop, after = identify finish; with an identify effect kept: main = identify finish, before = Hue stop.
     {
         g_kept_effect = nullptr;
         RuntimeContext& ctx = test_ctx();
         ctx.state_text = &kept;
         const Encoded m = encode(*hue, "effect", str("finish_effect"), ctx, 0);
-        check(m.r.cluster_id == 0x0003, "w6_t1: finish_effect main frame on genIdentify");
-        bytes_are(m, {0x11, 0x00, 0x40, 0xFE, 0x00}, "w6_t1: finish_effect main frame = identify finish");
-        check(m.r.frames_before == 1 && m.r.frames_after == 0, "w6_t1: the Hue stop goes before it");
-        bytes_are(encode(*hue, "effect", str("finish_effect"), ctx, 1), {0x05, 0x0B, 0x10, 0x00, 0x00, 0x20, 0x00, 0x00},
-                  "w6_t1: extra frame = Hue stop");
+        bytes_are(m, {0x05, 0x0B, 0x10, 0x00, 0x00, 0x20, 0x00, 0x00}, "w6_t1: finish_effect, nothing kept: main frame = Hue stop");
+        check(m.r.frames_before == 0 && m.r.frames_after == 1, "w6_t1: nothing kept: the identify finish goes after it");
+        const Encoded x = encode(*hue, "effect", str("finish_effect"), ctx, 1);
+        check(x.r.cluster_id == 0x0003, "w6_t1: nothing kept: extra frame on genIdentify");
+        bytes_are(x, {0x11, 0x00, 0x40, 0xFE, 0x00}, "w6_t1: nothing kept: extra frame = identify finish");
+        g_kept_effect = "breathe";
+        RuntimeContext& c2 = test_ctx();
+        c2.state_text = &kept;
+        const Encoded i = encode(*hue, "effect", str("finish_effect"), c2, 0);
+        check(i.r.cluster_id == 0x0003 && i.r.frames_before == 1 && i.r.frames_after == 0,
+              "w6_t1: breathe kept: main frame = identify finish, the Hue stop before it");
+        g_kept_effect = nullptr;
     }
 }
 
@@ -5078,6 +5086,66 @@ void w6_t7c_fix1() {
     check(p1 && !encode(*p1, "offline_action", num(4), ctx).r.ok, "w6_t7c fix1 m-6: POK001 offline_action 4 refused");
 }
 
+// W6-T7c2 batch 3: FP400 zone reporting order (ledger C10), Hue kept effect per endpoint (W4 tail).
+std::vector<std::uint8_t> g_fp_bound;
+bool fp_bind_ok(std::uint16_t, std::uint8_t ep, std::uint16_t) { g_fp_bound.push_back(ep); return true; }
+bool fp_bind_fail(std::uint16_t, std::uint8_t ep, std::uint16_t) { g_fp_bound.push_back(ep); return false; }
+bool fp_report(std::uint16_t, std::uint8_t, std::uint16_t, std::uint16_t, std::uint8_t, std::uint16_t, std::uint16_t,
+               std::uint32_t, std::uint16_t) { return true; }
+bool fp_read(std::uint16_t, std::uint8_t, std::uint16_t, const std::uint8_t*, std::uint8_t, std::uint16_t) { return true; }
+void w6_t7c2_fp400_hue() {
+    // Dymera top light (endpoint 11) with only the bare `effect` kept: the labelled light runs nothing.
+    if (const PreparedDefinition* dy = resolve("LCW004", "Signify Netherlands B.V.")) {
+        g_kept_effect = "candle";
+        RuntimeContext& ctx = test_ctx();
+        ctx.state_text = &kept;
+        ctx.tz_endpoint = 11;
+        const Encoded e = encode(*dy, "effect_color", str("{\"x\":0.6,\"y\":0.3}"), ctx);
+        check(e.r.ok && e.bytes.size() == 11 && e.bytes[5] == 0x08,
+              "w6_t7c2 w4: Dymera top, only bare effect kept -> effect_color colour only (no fallback)");
+        RuntimeContext& c2 = test_ctx();
+        c2.state_text = &kept;
+        const Encoded b = encode(*dy, "effect_color", str("{\"x\":0.6,\"y\":0.3}"), c2);
+        check(b.r.ok && b.bytes.size() == 12 && b.bytes[5] == 0x28, "w6_t7c2 w4: Dymera default endpoint -> bare effect (candle re-sent)");
+        g_kept_effect = nullptr;
+    } else check(false, "w6_t7c2 w4: Dymera resolves");
+    // FP400: zones listed 9, 4, 7, 3 -> the three lowest endpoints (3, 4, 7) get bind + report, in endpoint order.
+    const PreparedDefinition* fp = named("FP400");
+    if (!fp) { check(false, "w6_t7c2 fp400: FP400"); return; }
+    std::size_t poll = fp->config_steps_count;
+    for (std::size_t i = 0; i < fp->config_steps_count; ++i)
+        if (fp->config_steps[i].op == ConfigStepOp::Callback && fp->config_steps[i].flags & kStepFlagPoll &&
+            fp->config_steps[i].wait_ms == 15) poll = i;
+    if (poll == fp->config_steps_count || !fp->config_callbacks) { check(false, "w6_t7c2 fp400: zones poll step"); return; }
+    const auto cb = fp->config_callbacks[fp->config_steps[poll].cmd_id];
+    // childEndpointList answer: 0xFC0B attr 0x0000, array (0x48) of uint8 (0x20), 4 entries.
+    const std::vector<std::uint8_t> answer = {0x1C, 0x5F, 0x11, 0x01, 0x0A, 0x00, 0x00, 0x48, 0x20, 0x04, 0x00, 0x09, 0x04, 0x07, 0x03};
+    for (bool ok : {true, false}) {
+        RuntimeStore<1> store{};
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+        c.configure_bind = ok ? &fp_bind_ok : &fp_bind_fail;
+        c.configure_report = &fp_report;
+        c.configure_read = &fp_read;
+        dispatch_zcl(*fp, 0xFC0B, 1, answer, c);
+        g_fp_bound.clear();
+        cb(0, 1, c);
+        if (ok) {
+            check(g_fp_bound == std::vector<std::uint8_t>({3, 4}) || g_fp_bound == std::vector<std::uint8_t>({3, 4, 7}),
+                  "w6_t7c2 fp400: zones 9, 4, 7, 3 listed -> binds go to the lowest endpoints first (3, 4, …)");
+            g_fp_bound.clear();
+            cb(0, 1, c);
+            cb(0, 1, c);
+            const auto* st = c.device_state();
+            check(st && st->scratch[1] == 0x13, "w6_t7c2 fp400: reported zones = endpoints 3, 4, 7 (mask 0x13)");
+        } else {
+            cb(0, 1, c);
+            const auto* st = c.device_state();
+            check(st && st->scratch[1] == 0, "w6_t7c2 fp400: a refused bind leaves the zone unreported (polled)");
+        }
+    }
+}
+
 // W6-T7c2 batch 2: W5-T5 carry-overs.
 void w6_t7c2_w5_carry() {
     RuntimeContext& ctx = test_ctx();
@@ -5237,6 +5305,7 @@ int main() {
     w6_t7c2_w3_tail();
     w6_t7c_fix1();
     w6_t7c2_w5_carry();
+    w6_t7c2_fp400_hue();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
