@@ -15,9 +15,10 @@
 // Every thermostat key stays bare through the skip list (z2m multiEndpointSkip, and the modern
 // numeric / enumLookup keys declared without endpointNames). House key current_heating_setpoint
 // stands for z2m's occupied_heating_setpoint (both are accepted on write).
-// Not ported: weekly_schedule, OTA.
+// weekly_schedule (m.thermostat weeklySchedule: fz / tz.thermostat_weekly_schedule) from slacky_diy/_therm.hpp
+// (W6-T7b5). Not ported: tz.thermostat_clear_weekly_schedule (no expose), the weekly-transition reads, OTA.
 // z2m-source: slacky_diy.ts #OS_Thermostat_r01, #OS_Thermostat_rK1, #OS_Thermostat_r0b.
-#include "definitions/_generic/_shared.hpp"
+#include "definitions/slacky_diy/_therm.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -89,25 +90,27 @@ constexpr TzConverter kTzKeypad = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &
 
 const FzConverter* const kFzR01[] = {
     &::zhc::generic::kFzThermostat, &kFzTherm4, &kFzUi, &::zhc::generic::kFzBrightness, &kFzAlarmCount,
+    &kFzSlackyWeeklySchedule,
 };
 const FzConverter* const kFzRK1[] = {
     &::zhc::generic::kFzThermostat, &kFzTherm4, &kFzUi, &::zhc::generic::kFzBrightness, &kFzAlarmCount,
+    &kFzSlackyWeeklySchedule,
     &::zhc::generic::kFzOnOff,
 };
 const FzConverter* const kFzR0b[] = {
-    &::zhc::generic::kFzThermostat, &kFzTherm2, &kFzUi, &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzThermostat, &kFzTherm2, &kFzUi, &::zhc::generic::kFzBrightness, &kFzSlackyWeeklySchedule,
 };
 const TzConverter* const kTzR01[] = {
     &kTzModes4, &kTzCalibration, &kTzMinLimit, &kTzMaxLimit, &kTzDeadBand, &kTzExtCalibration, &kTzSensor,
-    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzThermostat,
+    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
 };
 const TzConverter* const kTzRK1[] = {
     &kTzModes4, &kTzCalibration, &kTzMinLimit, &kTzMaxLimit, &kTzDeadBand, &kTzExtCalibration, &kTzSensor,
-    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzOnOff, &::zhc::generic::kTzThermostat,
+    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzOnOff, &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
 };
 const TzConverter* const kTzR0b[] = {
     &kTzModes2, &kTzCalibration, &kTzMinLimit, &kTzMaxLimit, &kTzDeadBand, &kTzExtCalibration, &kTzSensor,
-    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzThermostat,
+    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
 };
 
 constexpr auto kCfg = ExposeCategory::Config;
@@ -138,7 +141,9 @@ constexpr auto kCfg = ExposeCategory::Config;
     {"brightness_1", ExposeType::Numeric, Access::StateSet, nullptr, "Display brightness", nullptr, 0, kCfg,   \
      0, 8, 0},                                                                                                  \
     {"brightness_2", ExposeType::Numeric, Access::StateSet, nullptr, "Display brightness (standby)", nullptr,  \
-     0, kCfg, 0, 8, 0}
+     0, kCfg, 0, 8, 0},                                                                                         \
+    {"weekly_schedule", ExposeType::String, Access::StateSet, nullptr,                                         \
+     "Weekly schedule: {dayofweek: [days], transitions: [{transitionTime, heatSetpoint}]}", nullptr, 0}
 #define OS_ALARM_COUNT_EXPOSE                                                                                   \
     {"alarm_count", ExposeType::Numeric, Access::State, nullptr, "Alarm count", nullptr, 0,                    \
      ExposeCategory::Diagnostic}
@@ -160,7 +165,7 @@ constexpr const char* kSkip[] = {
     "local_temperature", "current_heating_setpoint", "occupied_heating_setpoint", "system_mode", "running_state",
     "programming_operation_mode", "local_temperature_calibration", "min_heat_setpoint_limit",
     "max_heat_setpoint_limit", "outdoor_temperature", "keypad_lockout", "sensor_used", "dead_band",
-    "external_temperature_calibration", "alarm_count",
+    "external_temperature_calibration", "alarm_count", "weekly_schedule",
 };
 constexpr BindingSpec kBind[] = { {1, 0x0201}, {1, 0x0008}, {2, 0x0008} };
 constexpr BindingSpec kBindRK1[] = { {1, 0x0201}, {1, 0x0008}, {2, 0x0008}, {1, 0x0006}, {2, 0x0006} };

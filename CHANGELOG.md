@@ -9,6 +9,16 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Slacky-DIY floor thermostats THERM_SLACKY_DIY_R01..R0D: the full z2m device** (W6-T7b5): the thirteen custom-
+  firmware Tuya thermostats showed only temperature, setpoint and an on/off mode; they now have every z2m setting —
+  child_lock, programming_operation_mode, sensor, deadzone / hysteresis, setpoint limits, frost / heat protection, eco
+  mode and its temperatures, display brightness day / night or level, sound, relay type, schedule mode, external
+  calibration, fan control / mode (R07), humidity and its offset (R0C), settings reset, running_state, outdoor
+  temperature — plus `weekly_schedule` (object, read and write) and the per-day `schedule_<day>` texts, with z2m's
+  configure (binds, reporting, reads). OS_Thermostat_r01 / rK1 / r0b gain `weekly_schedule` too. **Renamed on
+  R01..R0D: `current_heating_setpoint` → `occupied_heating_setpoint`; `system_mode` is now the word `off` / `heat`
+  (R07 also `cool` / `fan_only`) instead of an on/off value** — rules need the new names (rule DSL bool = 1/0 no
+  longer applies to system_mode).
 - **Easyiot: lock PINs, Dooya pass-through and serial / calibration settings as z2m objects** (W6-T7b5): the ZB-ZL01
   door lock now sends `unlock_door` (PIN text), `unlock_door_with_timeout` {timeout, pin_code}, `ephemeral_pin_code`
   {start_time, end_time, userid, valid_times, pincode}, `ephemeral_clear_pin_code` {userid} and

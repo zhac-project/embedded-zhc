@@ -184,3 +184,171 @@ void w6_t7b5_easyiot() {
               "w6_t7b5 ZB-24GMS02: auto_calibration out of range / malformed refused");
     } else check(false, "w6_t7b5: ZB-24GMS02 resolves");
 }
+
+// ── Slacky-DIY THERM_SLACKY_DIY_R01..R0D ──
+#include "test_parity_sls_w6_t7b5_slacky.inc"
+
+void w6_t7b5_slacky_therm() {
+    RuntimeContext& ctx = test_ctx();
+    auto refused = [&](const PreparedDefinition& d, const char* key, const Value& v) { return !encode(d, key, v, ctx).r.ok; };
+    auto bytes = [&](const PreparedDefinition& d, const char* key, const Value& v) { return encode(d, key, v, ctx).bytes; };
+    char what[200];
+    // Generated rows (z2m's run): exposes, convertSet samples, fromZigbee results.
+    int bad_exp = 0, bad_w = 0, bad_d = 0;
+    for (const ThermExp& e : kThermExp) {
+        const PreparedDefinition* d = named(e.model);
+        if (!d || !exp_is(*d, e.name, e.type, e.access)) { ++bad_exp; std::printf("    (%s)\n", e.model); }
+    }
+    for (const ThermWrite& w : kThermWrites) {
+        const PreparedDefinition* d = named(w.model);
+        if (!d) { ++bad_w; continue; }
+        const Encoded e = encode(*d, w.key, w.v, ctx);
+        const bool ok = e.r.ok && e.bytes == w.frame && e.r.cluster_id == w.cluster &&
+                        (e.r.endpoint == w.ep || (w.ep == 1 && e.r.endpoint == 0));
+        if (!ok) {
+            ++bad_w;
+            std::printf("  %s %s: ok=%d cluster %04X ep %u:", w.model, w.key, int(e.r.ok), e.r.cluster_id, e.r.endpoint);
+            for (auto b : e.bytes) std::printf(" %02X", b);
+            std::printf("\n");
+        }
+    }
+    for (const ThermDecode& t : kThermDecodes) {
+        const PreparedDefinition* d = named(t.model);
+        if (!d) { ++bad_d; continue; }
+        const DispatchResult r = dispatch_zcl(*d, t.cluster, t.ep, t.frame, ctx);
+        const Value* v = r.merged.find(t.key);
+        bool ok = v != nullptr;
+        if (ok && t.kind == DK::Bool) ok = v->type == ValueType::Bool && v->b == t.b;
+        if (ok && t.kind == DK::Str) ok = v->type == ValueType::StringRef && v->str && !std::strcmp(v->str, t.s);
+        if (ok && t.kind == DK::Num) {
+            const double got = v->type == ValueType::Float ? v->f : v->type == ValueType::Uint ? double(v->u)
+                             : v->type == ValueType::Int ? double(v->i) : 1e300;
+            ok = std::fabs(got - t.n) < 1e-4;
+        }
+        if (!ok && ++bad_d <= 20) std::printf("  decode %s %04X ep %u %s: %s\n", t.model, t.cluster, t.ep, t.key, v ? "wrong" : "nothing");
+    }
+    std::snprintf(what, sizeof what, "w6_t7b5 THERM_SLACKY_DIY: %d / %zu exposes, %d / %zu writes, %d / %zu decodes wrong",
+                  bad_exp, std::size(kThermExp), bad_w, std::size(kThermWrites), bad_d, std::size(kThermDecodes));
+    check(bad_exp == 0 && bad_w == 0 && bad_d == 0, what);
+
+    const PreparedDefinition* d = named("THERM_SLACKY_DIY_R02");
+    const PreparedDefinition* r06 = named("THERM_SLACKY_DIY_R06");
+    const PreparedDefinition* r09 = named("THERM_SLACKY_DIY_R09");
+    if (!d || !r06 || !r09) { check(false, "w6_t7b5: THERM_SLACKY_DIY_R02 / R06 / R09 resolve"); return; }
+    check(resolve("Tuya_Thermostat_r02", nullptr) == d && !find_expose(*d, "current_heating_setpoint"),
+          "w6_t7b5 R02: resolves by zigbeeModel; current_heating_setpoint renamed to occupied_heating_setpoint");
+    // getWeeklyScheduleRsp: 3 heat transitions Mon..Fri.
+    const std::vector<std::uint8_t> rsp = {0x09, 0x05, 0x00, 3, 0x3E, 0x01, 0x68, 0x01, 0x34, 0x08,
+                                           0xE0, 0x01, 0x72, 0x06, 0x38, 0x04, 0x66, 0x08};
+    const DispatchResult rr = dispatch_zcl(*d, 0x0201, 1, rsp, ctx);
+    check(r_str(rr, "weekly_schedule",
+                "\x1D{\"days\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\"],\"transitions\":["
+                "{\"time\":360,\"heating_setpoint\":21},{\"time\":480,\"heating_setpoint\":16.5},"
+                "{\"time\":1080,\"heating_setpoint\":21.5}]}") &&
+              r_str(rr, "schedule_monday", "06:00/21°C 08:00/16.5°C 18:00/21.5°C") &&
+              r_str(rr, "schedule_friday", "06:00/21°C 08:00/16.5°C 18:00/21.5°C") && !rr.merged.find("schedule_sunday"),
+          "w6_t7b5 R02: getWeeklyScheduleRsp → weekly_schedule + schedule_<day>");
+    // setWeeklySchedule from the device: schedule text only; Sunday + Saturday; heat + cool.
+    const DispatchResult rs = dispatch_zcl(*d, 0x0201, 1, {0x01, 0x06, 0x01, 1, 0x41, 0x03, 0x00, 0x00, 0xD0, 0x07, 0xC4, 0x09}, ctx);
+    check(r_str(rs, "schedule_sunday", "00:00/20°C") && r_str(rs, "schedule_saturday", "00:00/20°C") &&
+              !rs.merged.find("weekly_schedule"),
+          "w6_t7b5 R02: setWeeklySchedule from the device → schedule_sunday / _saturday");
+    // No heat bit: z2m prints NaN; cool kept in weekly_schedule; away bit named.
+    const DispatchResult rc = dispatch_zcl(*d, 0x0201, 1, {0x09, 0x07, 0x00, 1, 0x82, 0x02, 0x3C, 0x00, 0x06, 0xFF}, ctx);
+    check(r_str(rc, "schedule_monday", "01:00/NaN°C") &&
+              r_str(rc, "weekly_schedule", "\x1D{\"days\":[\"monday\",\"away_or_vacation\"],\"transitions\":[{\"time\":60,\"cooling_setpoint\":-2.5}]}"),
+          "w6_t7b5 R02: cool-only transition, away_or_vacation day");
+    // A short frame (3 transitions announced, 1 carried) publishes nothing; 64 worst-case transitions stay bounded.
+    const DispatchResult rshort = dispatch_zcl(*d, 0x0201, 1, {0x09, 0x08, 0x00, 3, 0x02, 0x01, 0x00, 0x00, 0xD0, 0x07}, ctx);
+    std::vector<std::uint8_t> big = {0x09, 0x09, 0x00, 64, 0xFF, 0x03};
+    for (int i = 0; i < 64; ++i) big.insert(big.end(), {0xFF, 0xFF, 0x00, 0x80, 0x00, 0x80});
+    const DispatchResult rbig = dispatch_zcl(*d, 0x0201, 1, big, ctx);
+    std::vector<std::uint8_t> ten = {0x09, 0x0A, 0x00, 10, 0x7F, 0x03};
+    for (int i = 0; i < 10; ++i) ten.insert(ten.end(), {0xFF, 0xFF, 0x00, 0x80, 0x00, 0x80});
+    const DispatchResult rten = dispatch_zcl(*d, 0x0201, 1, ten, ctx);
+    const Value* wten = rten.merged.find("weekly_schedule");
+    check(!rshort.merged.find("weekly_schedule") && !rshort.merged.find("schedule_monday") &&
+              !rbig.merged.find("weekly_schedule") && !rbig.merged.find("schedule_monday") && wten &&
+              std::strlen(wten->str) < kTextMax && rten.merged.find("schedule_sunday"),
+          "w6_t7b5 R02: short frame nothing, 64 transitions refused (text bound), 10 worst-case transitions published");
+    // tz.thermostat_weekly_schedule.
+    bytes_are(encode(*d, "weekly_schedule",
+                     str("{\"dayofweek\":[\"monday\",\"tuesday\"],\"transitions\":[{\"heatSetpoint\":16,\"transitionTime\":"
+                         "\"0:00\"},{\"heatSetpoint\":20,\"transitionTime\":\"18:00\"},{\"heatSetpoint\":16,"
+                         "\"transitionTime\":\"19:30\"}]}"), ctx),
+              {0x01, 0x00, 0x01, 3, 0x06, 0x01, 0x00, 0x00, 0x40, 0x06, 0x38, 0x04, 0xD0, 0x07, 0x92, 0x04, 0x40, 0x06},
+              "w6_t7b5 R02: weekly_schedule simple form");
+    bytes_are(encode(*d, "weekly_schedule",
+                     str("{\"dayofweek\":[{\"day\":\"Monday\"}],\"transitions\":[{\"heat_setpoint\":21.5,"
+                         "\"transitionTime\":{\"hour\":6,\"minute\":30}}]}"), ctx),
+              {0x01, 0x00, 0x01, 1, 0x02, 0x01, 0x86, 0x01, 0x66, 0x08}, "w6_t7b5 R02: weekly_schedule verbose form");
+    bytes_are(encode(*d, "weekly_schedule",
+                     str("{\"dayofweek\":\"saturday\",\"transitions\":[{\"time\":1439.9,\"cool_setpoint\":20.15,"
+                         "\"heatSetpoint\":18}]}"), ctx),
+              {0x01, 0x00, 0x01, 1, 0x40, 0x03, 0x9F, 0x05, 0x08, 0x07, 0xDF, 0x07},
+              "w6_t7b5 R02: weekly_schedule heat + cool, day text, minutes cut");
+    bytes_are(encode(*d, "weekly_schedule", str("{\"transitions\":[]}"), ctx), {0x01, 0x00, 0x01, 0, 0x00, 0x00},
+              "w6_t7b5 R02: weekly_schedule empty, no days");
+    const char* const bad_ws[] = {
+        "{\"dayofweek\":[\"monday\"]}",
+        "{\"transitions\":{\"heatSetpoint\":16,\"transitionTime\":0}}",
+        "{\"transitions\":[{\"heatSetpoint\":16,\"transitionTime\":0},{\"heatSetpoint\":16,\"transitionTime\":1},"
+        "{\"heatSetpoint\":16,\"transitionTime\":2},{\"heatSetpoint\":16,\"transitionTime\":3},{\"heatSetpoint\":16,"
+        "\"transitionTime\":4},{\"heatSetpoint\":16,\"transitionTime\":5},{\"heatSetpoint\":16,\"transitionTime\":6},"
+        "{\"heatSetpoint\":16,\"transitionTime\":7},{\"heatSetpoint\":16,\"transitionTime\":8},{\"heatSetpoint\":16,"
+        "\"transitionTime\":9},{\"heatSetpoint\":16,\"transitionTime\":10}]}",
+        "{\"transitions\":[{\"heatSetpoint\":\"20\",\"transitionTime\":0}]}",
+        "{\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":0},{\"transitionTime\":60}]}",
+        "{\"dayofweek\":[\"funday\"],\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":0}]}",
+        "{\"dayofweek\":[3],\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":0}]}",
+        "{\"dayofweek\":5,\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":0}]}",
+        "{\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":\"25\"}]}",
+        "{\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":\"a:b\"}]}",
+        "{\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":{\"hour\":6}}]}",
+        "{\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":70000}]}",
+        "{\"transitions\":[{\"heatSetpoint\":400,\"transitionTime\":0}]}",
+        "{\"transitions\":[{\"heatSetpoint\":20}]}",
+        "{\"transitions\":[5]}",
+        "{\"transitions\":[{\"heatSetpoint\":20,\"transitionTime\":0}]",
+    };
+    bool all_bad = true;
+    for (const char* t : bad_ws)
+        if (!refused(*d, "weekly_schedule", str(t))) { all_bad = false; std::printf("  accepted: %s\n", t); }
+    check(all_bad && refused(*d, "weekly_schedule", num(1)), "w6_t7b5 R02: weekly_schedule malformed objects refused whole");
+    // Writer edge cases from tzLocal.
+    check(bytes(*r06, "hysteresis_temperature", real(0.55f)) == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x19, 0x00, 0x28, 0x05} &&
+              bytes(*d, "deadzone_temperature", real(2.5f)) == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x19, 0x00, 0x28, 0x03} &&
+              bytes(*d, "frost_protect", real(4.4f)) == std::vector<std::uint8_t>{0x10, 0x00, 0x02, 0x01, 0xF0, 0x29, 0x90, 0x01} &&
+              refused(*r06, "hysteresis_temperature", real(12.8f)) && refused(*d, "heat_protect", num(400)) &&
+              refused(*d, "frost_protect", str("5")),
+          "w6_t7b5: hysteresis cut, Math.round half up, wire range and assertNumber refusals");
+    using B = std::vector<std::uint8_t>;
+    check(bytes(*d, "child_lock", yes()) == B{0x10, 0x00, 0x02, 0x01, 0x00, 0x30, 0x01}, "w6_t7b5: child_lock true = LOCK");
+    check(bytes(*r06, "relay_type", yes()) == B{0x10, 0x00, 0x02, 0x0A, 0xF0, 0x10, 0x00}, "w6_t7b5: relay_type true = NC = 0");
+    check(bytes(*r09, "mode_child_lock", str("all")) == B{0x10, 0x00, 0x02, 0x0D, 0xF0, 0x10, 0x01}, "w6_t7b5: mode_child_lock all = 1");
+    check(bytes(*r06, "schedule_mode", str("OFF")) == B{0x10, 0x00, 0x02, 0x07, 0xF0, 0x30, 0x00} &&
+              bytes(*r06, "schedule_mode", str("oFf")) == B{0x10, 0x00, 0x02, 0x07, 0xF0, 0x30, 0x00} &&
+              bytes(*r06, "schedule_mode", num(7)) == B{0x10, 0x00, 0x02, 0x07, 0xF0, 0x30, 0x03},
+          "w6_t7b5: schedule_mode getFromLookup: upper / lower case of the text, a number naming a label");
+    check(refused(*r06, "schedule_mode", str("Weekly")) && refused(*r06, "brightness_level", str("LoW")) && refused(*r06, "settings_reset", str("default")) &&
+              refused(*d, "eco_mode", str("maybe")) && refused(*d, "fan_mode", num(2)) && refused(*d, "sensor", num(5)),
+          "w6_t7b5: lookup / binary refusals");
+    // OS_Thermostat_r01 / rK1 / r0b: m.thermostat weeklySchedule (bare key on the two-endpoint defs).
+    for (const char* m : {"OS_Thermostat_r01", "OS_Thermostat_rK1", "OS_Thermostat_r0b"}) {
+        const PreparedDefinition* os = named(m);
+        std::snprintf(what, sizeof what, "w6_t7b5 %s: weekly_schedule expose, write, decode (bare key)", m);
+        if (!os) { check(false, what); continue; }
+        const DispatchResult ro = dispatch_zcl(*os, 0x0201, 2, {0x09, 0x05, 0x00, 1, 0x01, 0x01, 0x00, 0x00, 0xD0, 0x07}, ctx);
+        check(exp_is(*os, "weekly_schedule", ExposeType::String, Access::StateSet) &&
+                  bytes(*os, "weekly_schedule", str("{\"dayofweek\":\"sunday\",\"transitions\":[{\"heatSetpoint\":20,"
+                                                    "\"transitionTime\":0}]}")) ==
+                      std::vector<std::uint8_t>({0x01, 0x00, 0x01, 1, 0x01, 0x01, 0x00, 0x00, 0xD0, 0x07}) &&
+                  r_str(ro, "weekly_schedule", "\x1D{\"days\":[\"sunday\"],\"transitions\":[{\"time\":0,\"heating_setpoint\":20}]}"),
+              what);
+    }
+    // Decode classes z2m's run does not sample: relay_type raw 2 (≠ 1 → NC = true), child_lock raw 5 (LOCK).
+    check(r_bool(dispatch_zcl(*r06, 0x0201, 1, report(0xF00A, 0x20, {2}), ctx), "relay_type", true) &&
+              r_bool(dispatch_zcl(*d, 0x0204, 1, report(0x0001, 0x30, {5}), ctx), "child_lock", true) &&
+              r_bool(dispatch_zcl(*r09, 0x0201, 1, report(0xF00D, 0x10, {1}), ctx), "mode_child_lock", false),
+          "w6_t7b5: relay_type / mode_child_lock value_on is the not-1 word; child_lock any non-zero LOCK");
+}

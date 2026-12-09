@@ -19,16 +19,15 @@
 // matches the 13 sibling THERM defs: kFzThermostat / kTzThermostat on the
 // custom hvacThermostat cluster (0x0201), surfacing the three standard ZCL
 // thermostat attributes z2m's fz.thermostat covers. These tests pin that
-// the override now (a) exposes local_temperature / current_heating_setpoint
+// the override now (a) exposes local_temperature / occupied_heating_setpoint
 // / system_mode and NOT the phantom switch/battery, (b) binds 0x0201 and
 // NOT genOnOff/genPowerCfg, and (c) decodes those attributes from real
 // hvacThermostat report wire shapes.
 //
-// kFzThermostat copies the raw s16/enum values straight through (no
-// scaling) — see definitions/_generic/_shared.cpp fz_thermostat:
-//   attr 0x0000 LocalTemperature        (s16) -> local_temperature  (Int)
-//   attr 0x0012 OccupiedHeatingSetpoint (s16) -> current_heating_setpoint (Int)
-//   attr 0x001C SystemMode              (enum8) -> system_mode (Uint)
+// W6-T7b5: the definition is the full z2m port (Sla_THERM_SLACKY_DIY.cpp); kFzThermostatZ2m decodes
+//   attr 0x0000 LocalTemperature        (s16) -> local_temperature  (Float °C)
+//   attr 0x0012 OccupiedHeatingSetpoint (s16) -> occupied_heating_setpoint (Float °C)
+//   attr 0x001C SystemMode              (enum8) -> system_mode (z2m word)
 
 #include <cassert>
 #include <cstdint>
@@ -108,7 +107,7 @@ static void test_r08_exposes_thermostat_not_switch() {
         const char* n = def.exposes[i].name;
         if (!n) continue;
         if (std::strcmp(n, "local_temperature") == 0)        has_local_temp = true;
-        if (std::strcmp(n, "current_heating_setpoint") == 0) has_setpoint   = true;
+        if (std::strcmp(n, "occupied_heating_setpoint") == 0) has_setpoint  = true;
         if (std::strcmp(n, "system_mode") == 0)              has_mode       = true;
         if (std::strcmp(n, "state") == 0)                    has_state      = true;
         if (std::strcmp(n, "battery") == 0)                  has_battery    = true;
@@ -193,7 +192,7 @@ static void test_r08_decodes_setpoint() {
         devices::slacky_diy::kDef_THERM_SLACKY_DIY_R08, raw, ctx);
 
     assert(result.any_matched);
-    const Value* s = result.merged.find("current_heating_setpoint");
+    const Value* s = result.merged.find("occupied_heating_setpoint");   // z2m name (W6-T7b5)
     assert(s && s->type == ValueType::Float);
     assert(s->f == 30.0f);
 }
@@ -211,8 +210,8 @@ static void test_r08_decodes_system_mode() {
 
     assert(result.any_matched);
     const Value* m = result.merged.find("system_mode");
-    assert(m && m->type == ValueType::Uint);
-    assert(m->u == 4);
+    assert(m && m->type == ValueType::StringRef);   // z2m word (W6-T7b5)
+    assert(std::strcmp(m->str, "heat") == 0);
 }
 
 int main() {
