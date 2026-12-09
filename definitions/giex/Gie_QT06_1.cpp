@@ -44,7 +44,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_QT06_1_state_dp2[] = {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_QT06_1[] = {
     { 1,   "mode",                       ::zhc::TuyaDpType::Bool,    1, kEnum_QT06_1_mode_dp1,  sizeof(kEnum_QT06_1_mode_dp1)/sizeof(kEnum_QT06_1_mode_dp1[0]),  ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 2,   "state",                      ::zhc::TuyaDpType::Bool,    1, kEnum_QT06_1_state_dp2, sizeof(kEnum_QT06_1_state_dp2)/sizeof(kEnum_QT06_1_state_dp2[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
+    { 2, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 101, "irrigation_start_time",      ::zhc::TuyaDpType::String,  1, nullptr, 0, 0 },
     { 102, "irrigation_end_time",        ::zhc::TuyaDpType::String,  1, nullptr, 0, 0 },
     { 103, "cycle_irrigation_num_times", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

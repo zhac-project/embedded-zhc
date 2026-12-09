@@ -9,6 +9,13 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **On / off settings of Tuya devices publish true / false** (W6-T7c2): 67 keys that z2m shows as on / off switches but
+  ZHAC published as words now publish a boolean, as every other on / off key — frost_protection (TV02 family ×15),
+  breaker_status (MTG075 ×10), fingerbot `reverse` (×5), `window` / `window_open` / `window_detection`,
+  child_lock, distance_report / speed_report / illuminance_report / move_detect / debug_switch (MTG radars),
+  anti_scaling, scale_protection, indicator, keysound, handlesound, vacation, alarm_switch, valve_state, battery_low
+  and the QT06 / IOT Perfect `state`. Writes take true / false (and the old words). Rules that compared these keys
+  with "ON" / "LOCK" / "OPEN" need the boolean form (in the rule DSL: 1 / 0).
 - **Aqara FP400 zone reporting and Hue effect stops follow z2m** (W6-T7c2): the FP400 gives its three zone reporting
   entries to the three lowest zone endpoints (z2m's order), and a zone whose bind or report the sensor refused stays
   polled instead of being counted as reported; Hue lights end an effect the hub did not start (nothing kept) with

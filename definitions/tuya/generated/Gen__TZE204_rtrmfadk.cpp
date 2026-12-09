@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_rtrmfadk).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -37,6 +38,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_rtrmfadk_preset_dp1[] = {
 // numbers, which decode a value DP and an enum DP alike, so each gets a NumericLookup row (first,
 // so a write would go out as a value DP, as upstream) plus an Enum row (R10 W2).
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_rtrmfadk_running_state_dp6[] = { { 0, "idle" }, { 1, "heat" } };
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_rtrmfadk_window_dp7_on[] = { { 1, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_rtrmfadk_window_dp7[] = { { 0, "CLOSE" }, { 1, "OPEN" } };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_rtrmfadk[] = {
@@ -46,8 +48,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_rtrmfadk[] = {
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 6, "running_state", ::zhc::TuyaDpType::Numeric, 1, kEnum__TZE204_rtrmfadk_running_state_dp6, 2, ::zhc::tuya::kTuyaDpFlagNumericLookup },
     { 6, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_rtrmfadk_running_state_dp6, 2 },
-    { 7, "window", ::zhc::TuyaDpType::Numeric, 1, kEnum__TZE204_rtrmfadk_window_dp7, 2, ::zhc::tuya::kTuyaDpFlagNumericLookup },
-    { 7, "window", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_rtrmfadk_window_dp7, 2 },
+    ::zhc::tuya::dp::value_is(7, "window", kEnum__TZE204_rtrmfadk_window_dp7_on, 1),   // value report -> Bool (W6-T7c2)
+    { 7, "window", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_rtrmfadk_window_dp7_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 8, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 12, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 13, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

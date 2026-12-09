@@ -11,6 +11,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_dtzziy1e_breaker_mode_dp107[]
     { 1, "local" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_dtzziy1e_breaker_status_dp108_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_dtzziy1e_breaker_status_dp108[] = {
     { 0, "OFF" },
     { 1, "ON" },
@@ -33,6 +34,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_dtzziy1e_sensor_dp115[] = {
     { 3, "unoccupied" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_dtzziy1e_distance_report_dp116_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_dtzziy1e_distance_report_dp116[] = {
     { 0, "OFF" },
     { 1, "ON" },
@@ -52,7 +54,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_dtzziy1e[] = {
     { 105, "entry_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 106, "entry_distance_indentation", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 107, "breaker_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dtzziy1e_breaker_mode_dp107, sizeof(kEnum__TZE204_dtzziy1e_breaker_mode_dp107)/sizeof(kEnum__TZE204_dtzziy1e_breaker_mode_dp107[0]) },
-    { 108, "breaker_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dtzziy1e_breaker_status_dp108, sizeof(kEnum__TZE204_dtzziy1e_breaker_status_dp108)/sizeof(kEnum__TZE204_dtzziy1e_breaker_status_dp108[0]) },
+    { 108, "breaker_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dtzziy1e_breaker_status_dp108_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 109, "status_indication", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dtzziy1e_status_indication_dp109, sizeof(kEnum__TZE204_dtzziy1e_status_indication_dp109)/sizeof(kEnum__TZE204_dtzziy1e_status_indication_dp109[0]) },
     { 110, "illuminance_threshold", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 111, "breaker_polarity", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dtzziy1e_breaker_polarity_dp111, sizeof(kEnum__TZE204_dtzziy1e_breaker_polarity_dp111)/sizeof(kEnum__TZE204_dtzziy1e_breaker_polarity_dp111[0]) },
@@ -60,7 +62,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_dtzziy1e[] = {
     { 113, "parameter_setting_result", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 114, "factory_parameters", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 115, "sensor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dtzziy1e_sensor_dp115, sizeof(kEnum__TZE204_dtzziy1e_sensor_dp115)/sizeof(kEnum__TZE204_dtzziy1e_sensor_dp115[0]) },
-    { 116, "distance_report", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dtzziy1e_distance_report_dp116, sizeof(kEnum__TZE204_dtzziy1e_distance_report_dp116)/sizeof(kEnum__TZE204_dtzziy1e_distance_report_dp116[0]) },
+    { 116, "distance_report", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dtzziy1e_distance_report_dp116_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_dtzziy1e{ kEntries__TZE204_dtzziy1e, 22 };
 constexpr FzConverter kFzDp__TZE204_dtzziy1e{

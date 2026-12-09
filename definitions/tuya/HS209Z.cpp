@@ -26,7 +26,7 @@ struct cfg {
         ::zhc::tuya::dp::numeric(12, "pir_delay", 1),
         ::zhc::tuya::dp::numeric(103, "detection_distance", 1),
         ::zhc::tuya::dp::numeric(104, "static_sensitivity", 1),
-        { 107, "indicator", ::zhc::TuyaDpType::Bool, 1, kOnOff, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
+        { 107, "indicator", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
         ::zhc::tuya::dp::numeric(123, "detection_sensitivity", 1),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };

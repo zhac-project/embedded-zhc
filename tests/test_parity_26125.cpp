@@ -761,7 +761,7 @@ void wave4_tuya() {
     for (const char* m : {"_TZE204_clrdrnya", "_TZE204_dtzziy1e"}) {   // MTG distance_report
         const PreparedDefinition& d = def_for("TS0601", m);
         RuntimeContext ctx{}; FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
-        check(dp_enum(d, 116, 1, ctx, out) && str_is(out, "distance_report", "ON"), "MTG DP116 1 -> ON");
+        check(dp_enum(d, 116, 1, ctx, out) && bool_is(out, "distance_report", true), "MTG DP116 1 -> true (Bool, W6-T7c2)");
         const Encoded e = encode(d, "distance_report", str("OFF"));
         check(e.ok && e.frame[5] == 116 && tz_value(e) == 0, "MTG distance_report OFF -> DP116 0");
         check(has_expose(d, "distance_report"), "MTG distance_report exposed");

@@ -144,10 +144,8 @@ static void test_child_lock_words() {
     expect_refused(gang, "state_l1", str("LOCK"));
 }
 
-// A boolean datapoint with its own word table (kTuyaDpFlagBoolEnum) takes
-// exactly those words. Alecto SMART-HEAT10 reports child_lock "LOCK"/"UNLOCK"
-// and window_detection "ON"/"OFF"; z2m writes them with legacy converters
-// that compare the word as written (`value === "LOCK"`), so "lock" is refused.
+// Alecto SMART-HEAT10 child_lock / window_detection: plain boolean datapoints since W6-T7c2 (they were
+// kTuyaDpFlagBoolEnum word tables publishing "LOCK" / "ON"; Binary exposes publish Bool).
 static void test_bool_enum_labels() {
     const std::span<const PreparedDefinition* const> reg(devices::alecto::kAlectoRegistry,
                                                          devices::alecto::kAlectoRegistryCount);
@@ -156,8 +154,10 @@ static void test_bool_enum_labels() {
     expect_bool_dp(*heat10, "child_lock", boolean(false), 7, false);   // unchanged
     expect_bool_dp(*heat10, "child_lock", str("LOCK"),    7, true);
     expect_bool_dp(*heat10, "child_lock", str("UNLOCK"),  7, false);
-    expect_refused(*heat10, "child_lock", str("lock"));
-    expect_refused(*heat10, "child_lock", str("ON"));   // not this datapoint's word
+    // W6-T7c2: a plain boolean datapoint now (publishes Bool, house rule for Binary exposes); it takes the shared
+    // on / off and lock / unlock words like every child_lock.
+    expect_bool_dp(*heat10, "child_lock", str("lock"),    7, true);
+    expect_bool_dp(*heat10, "child_lock", str("ON"),      7, true);
     expect_bool_dp(*heat10, "window_detection", str("ON"),  18, true);
     expect_bool_dp(*heat10, "window_detection", str("OFF"), 18, false);
     expect_refused(*heat10, "window_detection", str("LOCK"));

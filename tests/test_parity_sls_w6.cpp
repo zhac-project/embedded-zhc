@@ -3909,10 +3909,12 @@ void w6_t7a_binary_audit() {
     // keys z2m exposes as binary (need kTuyaDpFlagEnumBool) or does not have. The count must not grow.
     // W6-T7c2 (T7c review m-1): Bool rows fanned to words (kTuyaDpFlagBoolEnum) are counted too: +16 seen (TYST11
     // frost_protection / child_lock / anti_scaling …, Essentials window_open, HS209Z indicator), Futurehome
-    // running_state fixed (Enum) -> 102.
+    // running_state fixed (Enum) -> 102. W6-T7c2 batch 4: the 67 keys z2m exposes as binary publish Bool -> 35 (left:
+    // TV02 heating_stop ×13 — z2m TV02SystemMode writes dp 107 bool / dp 2 enum, a composite; NAS-WV03B weather_delay
+    // ×10, V04-Z10T / W04-Z10T keys, R7067 / R7049, ZM16B border, ivdc0kwl window CLOSED / OPENED, robot_vac state).
     char what[128];
-    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 102, W6-T7c2)", bad);
-    check(bad <= 102, what);
+    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 35, W6-T7c2)", bad);
+    check(bad <= 35, what);
     // The 7 keys: decode with the DP type z2m's device sends (enum 0x04, R7067 child_lock bool 0x01, window_detection
     // raw 0x00), and every way a boolean arrives for a write (Bool, Int 1 / 0, "1" / "0", the old words) → the
     // datapoint and raw value z2m sends (fix round 1, I-1 / I-2).
@@ -5086,6 +5088,34 @@ void w6_t7c_fix1() {
     check(p1 && !encode(*p1, "offline_action", num(4), ctx).r.ok, "w6_t7c fix1 m-6: POK001 offline_action 4 refused");
 }
 
+// W6-T7c2 batch 4: the binary-audit keys z2m exposes as binary publish Bool (EnumBool / plain bool rows).
+void w6_t7c2_binbool() {
+    struct Row { const char* zm; const char* manu; const char* model; const char* key; std::uint8_t dp, type, on; };
+    static const Row rows[] = {
+#include "test_parity_sls_w6_t7c2_binbool.inc"
+    };
+    int bad = 0;
+    for (const Row& r : rows) {
+        const PreparedDefinition* d = resolve(r.zm, r.manu);
+        if (!is(d, r.model)) d = named(r.model);
+        if (!d) { std::printf("  binbool: %s missing\n", r.model); ++bad; continue; }
+        const auto t = tuya_dp(*d, r.dp, r.type, {r.on});
+        const auto f = tuya_dp(*d, r.dp, r.type, {static_cast<std::uint8_t>(1 - r.on)});
+        bool ok = r_bool6(t, r.key, true) && r_bool6(f, r.key, false);
+        const Expose* e = find_expose(*d, r.key);
+        if (ok && e && e->access != Access::State) {
+            RuntimeContext& ctx = test_ctx();
+            const Encoded w = encode(*d, r.key, yes(), ctx);
+            ok = w.r.ok && w.bytes.size() >= 10 && w.bytes[5] == r.dp && w.bytes[6] == r.type && w.bytes.back() == r.on;
+        }
+        if (!ok) { std::printf("  binbool: %s %s dp %u\n", r.model, r.key, unsigned(r.dp)); ++bad; }
+    }
+    char what[96];
+    std::snprintf(what, sizeof what, "w6_t7c2 binbool: %zu z2m-binary keys publish Bool / write the boolean (%d bad)",
+                  sizeof(rows) / sizeof(rows[0]), bad);
+    check(bad == 0, what);
+}
+
 // W6-T7c2 batch 3: FP400 zone reporting order (ledger C10), Hue kept effect per endpoint (W4 tail).
 std::vector<std::uint8_t> g_fp_bound;
 bool fp_bind_ok(std::uint16_t, std::uint8_t ep, std::uint16_t) { g_fp_bound.push_back(ep); return true; }
@@ -5306,6 +5336,7 @@ int main() {
     w6_t7c_fix1();
     w6_t7c2_w5_carry();
     w6_t7c2_fp400_hue();
+    w6_t7c2_binbool();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

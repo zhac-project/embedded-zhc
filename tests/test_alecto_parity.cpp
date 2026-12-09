@@ -203,9 +203,9 @@ static void test_heat10_bool_enums_and_battery() {
     const auto r = dispatch_dp(*h, std::span<const TuyaDpRecord>(recs, 3));
     assert(r.any_matched);
     const Value* cl = r.merged.find("child_lock");
-    assert(cl && cl->type == ValueType::StringRef && std::strcmp(cl->str, "LOCK") == 0);
+    assert(cl && cl->type == ValueType::Bool && cl->b);   // Binary publishes Bool (W6-T7c2)
     const Value* wd = r.merged.find("window_detection");
-    assert(wd && wd->type == ValueType::StringRef && std::strcmp(wd->str, "ON") == 0);
+    assert(wd && wd->type == ValueType::Bool && wd->b);
     const Value* bat = r.merged.find("battery");
     assert(bat && bat->type == ValueType::Int && bat->i == 75);
 }

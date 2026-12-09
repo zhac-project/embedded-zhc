@@ -34,9 +34,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PF_PM02D_state_dp1[] = {
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_PF_PM02D_TYZ[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, kEnum_PF_PM02D_state_dp1,
-      sizeof(kEnum_PF_PM02D_state_dp1)/sizeof(kEnum_PF_PM02D_state_dp1[0]),
-      ::zhc::tuya::kTuyaDpFlagBoolEnum },
+    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     // z2m v26.77.0: [26, "fault", tvc.fault] (Bitmap -> !!v). te.fault() is a
     // read-only diagnostic binary that publishes a plain boolean (true/false),
     // so decode to a bare Bool (no ON/OFF string fan-out).

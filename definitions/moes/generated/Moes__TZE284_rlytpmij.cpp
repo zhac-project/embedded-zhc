@@ -35,6 +35,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_running_state_dp47[]
     { 1, "idle" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_valve_state_dp47_on[] = { { 0, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_valve_state_dp47[] = {
     { 0, "OPEN" },
     { 1, "CLOSED" },
@@ -56,7 +57,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_rlytpmij[] = {
     { 39, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 46, "temperature_scale", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_rlytpmij_temperature_scale_dp46, sizeof(kEnum__TZE284_rlytpmij_temperature_scale_dp46)/sizeof(kEnum__TZE284_rlytpmij_temperature_scale_dp46[0]) },
     { 47, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_rlytpmij_running_state_dp47, sizeof(kEnum__TZE284_rlytpmij_running_state_dp47)/sizeof(kEnum__TZE284_rlytpmij_running_state_dp47[0]) },
-    { 47, "valve_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_rlytpmij_valve_state_dp47, sizeof(kEnum__TZE284_rlytpmij_valve_state_dp47)/sizeof(kEnum__TZE284_rlytpmij_valve_state_dp47[0]) },
+    { 47, "valve_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_rlytpmij_valve_state_dp47_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 117, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 101, "floor_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 104, "program_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_rlytpmij_program_mode_dp104, sizeof(kEnum__TZE284_rlytpmij_program_mode_dp104)/sizeof(kEnum__TZE284_rlytpmij_program_mode_dp104[0]) },

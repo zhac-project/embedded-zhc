@@ -48,17 +48,17 @@ constexpr std::uint16_t kBoolEnum = ::zhc::tuya::kTuyaDpFlagBoolEnum;
 
 struct cfg_yfmeg60f {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        { 8,   "window_detection", ::zhc::TuyaDpType::Bool, 1, kFonOnOff, 2, kBoolEnum },
-        { 10,  "frost_protection", ::zhc::TuyaDpType::Bool, 1, kFonOnOff, 2, kBoolEnum },
+        { 8, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+        { 10, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
         ::zhc::tuya::dp::numeric(27, "local_temperature_calibration", 1),
-        { 40,  "child_lock",       ::zhc::TuyaDpType::Bool, 1, kFonLock, 2, kBoolEnum },
+        { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
         { 101, "system_mode",      ::zhc::TuyaDpType::Bool, 1, kFonSystemMode, 2, kBoolEnum },
         ::zhc::tuya::dp::numeric(102, "local_temperature", 10),
         ::zhc::tuya::dp::numeric(103, "current_heating_setpoint", 10),
         { 105, "battery_low", ::zhc::TuyaDpType::Bitmap, 1, nullptr, 0, 0, 0.0f, &expand_battery_low, nullptr },
         ::zhc::tuya::dp::binary(106, "away_mode"),
         ::zhc::tuya::dp::binary(108, "schedule_mode"),
-        { 130, "anti_scaling",     ::zhc::TuyaDpType::Bool, 1, kFonOnOff, 2, kBoolEnum },
+        { 130, "anti_scaling", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };

@@ -33,6 +33,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_button_right_dp106[]
     { 1, "pressed" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_vacation_dp107_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_vacation_dp107[] = {
     { 0, "OFF" },
     { 1, "ON" },
@@ -46,21 +47,25 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_sensitivity_dp108[] 
     { 4, "max" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_alarm_switch_dp109_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_alarm_switch_dp109[] = {
     { 0, "OFF" },
     { 1, "ON" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_keysound_dp111_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_keysound_dp111[] = {
     { 0, "OFF" },
     { 1, "ON" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_battery_low_dp112_on[] = { { 0, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_battery_low_dp112[] = {
     { 0, "ON" },
     { 1, "OFF" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_handlesound_dp114_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_handlesound_dp114[] = {
     { 0, "OFF" },
     { 1, "ON" },
@@ -80,14 +85,14 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_j7sgd8po[] = {
     { 104, "position", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_position_dp104, sizeof(kEnum__TZE200_j7sgd8po_position_dp104)/sizeof(kEnum__TZE200_j7sgd8po_position_dp104[0]) },
     { 105, "button_left", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_button_left_dp105, sizeof(kEnum__TZE200_j7sgd8po_button_left_dp105)/sizeof(kEnum__TZE200_j7sgd8po_button_left_dp105[0]) },
     { 106, "button_right", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_button_right_dp106, sizeof(kEnum__TZE200_j7sgd8po_button_right_dp106)/sizeof(kEnum__TZE200_j7sgd8po_button_right_dp106[0]) },
-    { 107, "vacation", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_vacation_dp107, sizeof(kEnum__TZE200_j7sgd8po_vacation_dp107)/sizeof(kEnum__TZE200_j7sgd8po_vacation_dp107[0]) },
+    { 107, "vacation", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_vacation_dp107_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 108, "sensitivity", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_sensitivity_dp108, sizeof(kEnum__TZE200_j7sgd8po_sensitivity_dp108)/sizeof(kEnum__TZE200_j7sgd8po_sensitivity_dp108[0]) },
-    { 109, "alarm_switch", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_alarm_switch_dp109, sizeof(kEnum__TZE200_j7sgd8po_alarm_switch_dp109)/sizeof(kEnum__TZE200_j7sgd8po_alarm_switch_dp109[0]) },
+    { 109, "alarm_switch", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_alarm_switch_dp109_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 110, "update_frequency", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "keysound", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_keysound_dp111, sizeof(kEnum__TZE200_j7sgd8po_keysound_dp111)/sizeof(kEnum__TZE200_j7sgd8po_keysound_dp111[0]) },
-    { 112, "battery_low", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_battery_low_dp112, sizeof(kEnum__TZE200_j7sgd8po_battery_low_dp112)/sizeof(kEnum__TZE200_j7sgd8po_battery_low_dp112[0]) },
+    { 111, "keysound", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_keysound_dp111_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
+    { 112, "battery_low", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_battery_low_dp112_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 113, "duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "handlesound", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_handlesound_dp114, sizeof(kEnum__TZE200_j7sgd8po_handlesound_dp114)/sizeof(kEnum__TZE200_j7sgd8po_handlesound_dp114[0]) },
+    { 114, "handlesound", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_handlesound_dp114_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 120, "calibrate", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_calibrate_dp120, sizeof(kEnum__TZE200_j7sgd8po_calibrate_dp120)/sizeof(kEnum__TZE200_j7sgd8po_calibrate_dp120[0]) },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_j7sgd8po{ kEntries__TZE200_j7sgd8po, 17 };

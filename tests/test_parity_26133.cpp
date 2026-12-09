@@ -796,8 +796,8 @@ void w2_ledgered() {
         const PreparedDefinition& d = def_for("TS0601", manu);
         // Upstream lookups are plain numbers: enum or value DPs decode alike.
         const bool ok = str_is(dp_enum(d, 6, 1), "running_state", "heat") && str_is(dp_num(d, 6, 0), "running_state", "idle") &&
-                        str_is(dp_enum(d, 7, 1), "window", "OPEN") && str_is(dp_num(d, 7, 0), "window", "CLOSE");
-        if (!ok) { std::printf("  %s\n", manu); check(false, "TRV601 DP6 running_state {idle 0, heat 1}, DP7 window {CLOSE 0, OPEN 1}"); }
+                        bool_is(dp_enum(d, 7, 1), "window", true) && bool_is(dp_num(d, 7, 0), "window", false);   // Bool (W6-T7c2)
+        if (!ok) { std::printf("  %s\n", manu); check(false, "TRV601 DP6 running_state {idle 0, heat 1}, DP7 window {false 0, true 1}"); }
         check(str_is(dp_enum(d, 1, 1), "preset", "manual"), "TRV601 DP1 unchanged");
     }
     const PreparedDefinition& s = def_for("TS0601", "_TZE284_t88bjhfu");
@@ -977,7 +977,7 @@ void w2_b1_hs209z() {
     check(r_bool(z, "occupancy", true) && r_bool(z, "battery_low", true),
           "HS209Z iasZoneAlarm occupancy {alarm_1, battery_low}");
     check(str_is(dp_enum(d, 3, 1), "battery_state", "medium"), "HS209Z dpBatteryState DP3 1 -> medium");
-    check(str_is(dp_bool(d, 107, true), "indicator", "ON"), "HS209Z dpBinary DP107 true -> indicator ON");
+    check(bool_is(dp_bool(d, 107, true), "indicator", true), "HS209Z dpBinary DP107 true -> indicator true (Bool, W6-T7c2)");
     check(float_of(dp_num(d, 103, 250), "detection_distance") == 250.0f, "HS209Z DP103 detection_distance raw");
     check(is_dp(encode(d, "indicator", str("OFF")), 107, 0x01, 0), "HS209Z indicator OFF -> DP107 false");
     Value v{}; v.type = ValueType::Int; v.i = 300;
@@ -1159,8 +1159,8 @@ void w2_d1_fontastic() {
     check(claims("_TYST11_yfmeg60f") == 1, "_TYST11_yfmeg60f listed by exactly one def");
     const PreparedDefinition& d = def_for("fmeg60f", "_TYST11_yfmeg60f");
     check(str_is(dp_bool(d, 101, true), "system_mode", "heat"), "fontastic DP101 true -> system_mode heat (lookup heat:true)");
-    check(str_is(dp_bool(d, 40, true), "child_lock", "LOCK"), "fontastic DP40 true -> child_lock LOCK (lockUnlock)");
-    check(str_is(dp_bool(d, 130, true), "anti_scaling", "ON"), "fontastic DP130 true -> anti_scaling ON (onOff)");
+    check(bool_is(dp_bool(d, 40, true), "child_lock", true), "fontastic DP40 true -> child_lock true (Bool, W6-T7c2)");
+    check(bool_is(dp_bool(d, 130, true), "anti_scaling", true), "fontastic DP130 true -> anti_scaling true (Bool, W6-T7c2)");
     check(approx(float_of(dp_num(d, 102, 215), "local_temperature"), 21.5f), "fontastic DP102 215 -> local_temperature 21.5 (divideBy10)");
     check(approx(float_of(dp_num(d, 27, -3), "local_temperature_calibration"), -3.0f), "fontastic DP27 -3 -> local_temperature_calibration -3 (raw)");
     const std::uint8_t odd[] = { 0x03 };
@@ -1189,7 +1189,7 @@ void w2_d1_me173() {
     check(approx(float_of(dp_num(d, 105, 175), "eco_temperature"), 17.5f), "ME173 DP105 175 -> eco_temperature 17.5 (divideBy10)");
     check(approx(float_of(dp_num(d, 47, 253), "local_temperature_calibration"), -3.0f), "ME173 DP47 253 (int8) -> local_temperature_calibration -3");
     check(approx(float_of(dp_num(d, 47, -3), "local_temperature_calibration"), -3.0f), "ME173 DP47 0xFFFFFFFD (int32) -> local_temperature_calibration -3");
-    check(str_is(dp_bool(d, 7, true), "child_lock", "LOCK"), "ME173 DP7 true -> child_lock LOCK (lockUnlock)");
+    check(bool_is(dp_bool(d, 7, true), "child_lock", true), "ME173 DP7 true -> child_lock true (Bool, W6-T7c2)");
     check(bool_is(dp_enum(d, 15, 0), "window_open", true) && bool_is(dp_enum(d, 15, 1), "window_open", false),
           "ME173 DP15 0 -> window_open true (Binary: Bool, W6-T7a)");
     check(is_dp(encode(d, "system_mode", str("heat")), 2, 0x04, 1), "ME173 system_mode heat -> DP2 enum 1 (toMap)");

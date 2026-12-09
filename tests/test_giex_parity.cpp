@@ -132,7 +132,7 @@ static void test_restored_exposes_declared() {
     assert(!def_exposes(*d, "voltage"));
 }
 
-// DP 2 state = bool -> "ON"/"OFF" (z2m e.binary publishes the string).
+// DP 2 state = bool -> Bool (z2m e.binary publishes "ON"/"OFF"; the house publishes Bool, W6-T7c2).
 static void test_state_dp2_bool_enum() {
     const auto* d = qt06_1();
 
@@ -141,16 +141,14 @@ static void test_state_dp2_bool_enum() {
     const auto rOn = dispatch_dp(*d, std::span<const TuyaDpRecord>(recsOn, 1));
     assert(rOn.any_matched);
     const Value* sOn = rOn.merged.find("state");
-    assert(sOn && sOn->type == ValueType::StringRef);
-    assert(sOn->str && std::strcmp(sOn->str, "ON") == 0);
+    assert(sOn && sOn->type == ValueType::Bool && sOn->b);   // Binary publishes Bool (W6-T7c2)
 
     const std::uint8_t kOff[] = { 0x00 };
     const TuyaDpRecord recsOff[] = { { 2, 0x01, std::span<const std::uint8_t>(kOff, 1) } };
     const auto rOff = dispatch_dp(*d, std::span<const TuyaDpRecord>(recsOff, 1));
     assert(rOff.any_matched);
     const Value* sOff = rOff.merged.find("state");
-    assert(sOff && sOff->type == ValueType::StringRef);
-    assert(sOff->str && std::strcmp(sOff->str, "OFF") == 0);
+    assert(sOff && sOff->type == ValueType::Bool && !sOff->b);
 }
 
 // DP 1 mode = bool -> "duration"/"capacity" (z2m value ? CAPACITY : DURATION).

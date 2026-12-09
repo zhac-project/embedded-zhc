@@ -124,16 +124,14 @@ static void test_state_dp1_bool_enum() {
     const auto rOn = dispatch_dp(*d, std::span<const TuyaDpRecord>(recsOn, 1));
     assert(rOn.any_matched);
     const Value* sOn = rOn.merged.find("state");
-    assert(sOn && sOn->type == ValueType::StringRef);
-    assert(sOn->str && std::strcmp(sOn->str, "ON") == 0);
+    assert(sOn && sOn->type == ValueType::Bool && sOn->b);   // Binary publishes Bool (W6-T7c2)
 
     const std::uint8_t kOff[] = { 0x00 };
     const TuyaDpRecord recsOff[] = { { 1, 0x01, std::span<const std::uint8_t>(kOff, 1) } };
     const auto rOff = dispatch_dp(*d, std::span<const TuyaDpRecord>(recsOff, 1));
     assert(rOff.any_matched);
     const Value* sOff = rOff.merged.find("state");
-    assert(sOff && sOff->type == ValueType::StringRef);
-    assert(sOff->str && std::strcmp(sOff->str, "OFF") == 0);
+    assert(sOff && sOff->type == ValueType::Bool && !sOff->b);
 }
 
 // An unmapped DP produces no output and is silently skipped (no genOnOff key

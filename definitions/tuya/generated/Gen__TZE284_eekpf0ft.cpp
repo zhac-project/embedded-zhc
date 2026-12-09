@@ -21,6 +21,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_running_state_dp3[] 
     { 1, "heat" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_window_open_dp15_on[] = { { 1, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_window_open_dp15[] = {
     { 0, "CLOSE" },
     { 1, "OPEN" },
@@ -34,7 +35,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_eekpf0ft[] = {
     { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 7, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 14, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 15, "window_open", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_eekpf0ft_window_open_dp15, sizeof(kEnum__TZE284_eekpf0ft_window_open_dp15)/sizeof(kEnum__TZE284_eekpf0ft_window_open_dp15[0]) },
+    { 15, "window_open", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_eekpf0ft_window_open_dp15_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 21, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 28, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
     { 29, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },

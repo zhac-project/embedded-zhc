@@ -34,6 +34,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_preset_dp2[] = {
     { 7, "thermostat" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_window_open_dp17_on[] = { { 1, "open" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_window_open_dp17[] = {
     { 0, "close" },
     { 1, "open" },
@@ -58,7 +59,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_x9usygq1[] = {
     { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_x9usygq1_system_mode_dp2, sizeof(kEnum__TZE204_x9usygq1_system_mode_dp2)/sizeof(kEnum__TZE204_x9usygq1_system_mode_dp2[0]) },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_x9usygq1_preset_dp2, sizeof(kEnum__TZE204_x9usygq1_preset_dp2)/sizeof(kEnum__TZE204_x9usygq1_preset_dp2[0]) },
     { 16, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 17, "window_open", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_x9usygq1_window_open_dp17, sizeof(kEnum__TZE204_x9usygq1_window_open_dp17)/sizeof(kEnum__TZE204_x9usygq1_window_open_dp17[0]) },
+    { 17, "window_open", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_x9usygq1_window_open_dp17_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 18, "lower_temp", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 19, "temp_correction", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

@@ -14,6 +14,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_7vgttna6_mode_dp101[] = {
     { 2, "program" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_7vgttna6_reverse_dp104_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_7vgttna6_reverse_dp104[] = {
     { 1, "ON" },
     { 0, "OFF" },
@@ -23,7 +24,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3210_7vgttna6[] = {
     { 101, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ3210_7vgttna6_mode_dp101, sizeof(kEnum__TZ3210_7vgttna6_mode_dp101)/sizeof(kEnum__TZ3210_7vgttna6_mode_dp101[0]) },
     { 102, "lower", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "reverse", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ3210_7vgttna6_reverse_dp104, sizeof(kEnum__TZ3210_7vgttna6_reverse_dp104)/sizeof(kEnum__TZ3210_7vgttna6_reverse_dp104[0]) },
+    { 104, "reverse", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ3210_7vgttna6_reverse_dp104_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 105, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 106, "upper", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 109, "program", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
