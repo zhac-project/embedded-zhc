@@ -20,7 +20,8 @@ const FzConverter* const kFz_mTouch_One[] = {
     &::zhc::generic::kFzThermostatZ2m,
 };
 const TzConverter* const kTz_mTouch_One[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
+    &::zhc::ctm::kTzCtmSystemModeOff,    // W6-H3: z2m writes power status / operation mode, not systemMode
+    &::zhc::ctm::kTzCtmSystemModeHeat,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::ctm::kTzCtmLoad,

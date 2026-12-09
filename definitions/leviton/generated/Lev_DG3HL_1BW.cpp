@@ -15,13 +15,20 @@ const FzConverter* const kFz_DG3HL_1BW[] = {
     &::zhc::generic::kFzLevelConfig,
     &::zhc::generic::kFzLightingBallast,
 };
+// z2m-source: v26.139.0 (W6-H3): leviton's own ballast converters write the value as given (no rounding), within herdsman's bounds.
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3BallastMin{"ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0, 0, 1, 1, 254};
+constexpr TzConverter kTzH3BallastMin = ::zhc::generic::zcl_write_tz("lightingBallastCfg", 0x0301, &kSpecH3BallastMin);
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3BallastMax{"ballast_maximum_level", 0x0011, 0x20, 0, nullptr, 0, 0, 1, 1, 254};
+constexpr TzConverter kTzH3BallastMax = ::zhc::generic::zcl_write_tz("lightingBallastCfg", 0x0301, &kSpecH3BallastMax);
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3BallastPowerOn{"ballast_power_on_level", 0x0012, 0x20, 0, nullptr, 0};
+constexpr TzConverter kTzH3BallastPowerOn = ::zhc::generic::zcl_write_tz("lightingBallastCfg", 0x0301, &kSpecH3BallastPowerOn);
 const TzConverter* const kTz_DG3HL_1BW[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzLevelConfig,
-    &::zhc::generic::kTzBallastMinimumLevel,
-    &::zhc::generic::kTzBallastMaximumLevel,
-    &::zhc::generic::kTzBallastPowerOnLevel,
+    &kTzH3BallastMin,
+    &kTzH3BallastMax,
+    &kTzH3BallastPowerOn,
 };
 constexpr const char* kModels_DG3HL_1BW[] = { "DG3HL" };
 

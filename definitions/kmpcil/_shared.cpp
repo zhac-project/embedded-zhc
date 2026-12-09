@@ -131,13 +131,14 @@ bool fz_kmpcil_presence_power(const DecodedMessage& msg,
     return true;
 }
 
+constexpr ::zhc::generic::ZclWriteLookup kH3LkRES005OnOff[] = {{"ON", 1}, {"OFF", 0}};   // W6-H3: z2m getFromLookup ON / OFF
 constexpr ZclWriteSpec kSpecRES005OnOff{
     .key               = "state",
     .attr_id           = 0x0055,         // genBinaryOutput presentValue
     .attr_type         = 0x10,           // BOOLEAN
     .manufacturer_code = 0,
-    .lookup            = nullptr,
-    .lookup_count      = 0,
+    .lookup            = kH3LkRES005OnOff,
+    .lookup_count      = sizeof(kH3LkRES005OnOff) / sizeof(kH3LkRES005OnOff[0]),
     .flags             = 0,
 };
 

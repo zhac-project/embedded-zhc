@@ -10,6 +10,8 @@
 #include "definitions/ctm/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"   // ZclWriteSpec / tz_zcl_write_attr
 
+#include <cstring>
+
 namespace zhc::ctm {
 
 namespace {
@@ -25,25 +27,21 @@ constexpr std::uint8_t kZclCharStr= 0x42;
 constexpr ::zhc::generic::ZclWriteSpec kSpecDeviceEnabled{
     "device_enabled", 0x4002, kZclBool, kCtmMfgCode, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecRelayState{
-    "state",          0x5001, kZclBool, kCtmMfgCode, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpecRelayState_0[] = {{"ON", 1}, {"OFF", 0}};   // W6-H3: z2m's words / values
+constexpr ::zhc::generic::ZclWriteSpec kSpecRelayState{"state", 0x5001, kZclBool, kCtmMfgCode, kH3Lk_kSpecRelayState_0, sizeof(kH3Lk_kSpecRelayState_0) / sizeof(kH3Lk_kSpecRelayState_0[0])};
 
 // ── hvacThermostat manuSpec writeable attrs (cluster 0x0201, mfg 0x1337) ─
-constexpr ::zhc::generic::ZclWriteSpec kSpecCtmLoad{"load", 0x0401, kZclUint16, kCtmMfgCode, nullptr, 0, ::zhc::generic::kZclWriteRaw};
-constexpr ::zhc::generic::ZclWriteSpec kSpecCtmDisplayText{
-    "display_text",   0x0402, kZclCharStr, kCtmMfgCode, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecCtmFrostGuard{
-    "frost_guard",    0x0412, kZclBool, kCtmMfgCode, nullptr, 0,
-};
+// z2m-source: v26.139.0 (W6-H3): tzLocal.ctm_thermostat writes load / display_text / frost_guard / system_mode by
+// numeric attribute id, which herdsman sends without a manufacturer code.
+constexpr ::zhc::generic::ZclWriteSpec kSpecCtmLoad{"load", 0x0401, kZclUint16, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpecCtmFrostGuard_0[] = {{"ON", 1}, {"OFF", 0}};   // W6-H3: z2m's words / values
+constexpr ::zhc::generic::ZclWriteSpec kSpecCtmFrostGuard{"frost_guard", 0x0412, kZclBool, 0, kH3Lk_kSpecCtmFrostGuard_0, sizeof(kH3Lk_kSpecCtmFrostGuard_0) / sizeof(kH3Lk_kSpecCtmFrostGuard_0[0])};
 // child_lock: ts uses {1043: BOOLEAN}. 1043 == 0x0413. NOTE: z2m's
 // ctm_thermostat_child_lock writes WITHOUT a manufacturer code — the
 // attribute spec doesn't carry one in `addCtmToHvacThermostatCluster`
 // either. Pass mfg=0 so we send fc=0x10.
-constexpr ::zhc::generic::ZclWriteSpec kSpecCtmChildLockThermo{
-    "child_lock",     0x0413, kZclBool, 0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpecCtmChildLockThermo_0[] = {{"LOCK", 1}, {"UNLOCK", 0}};   // W6-H3: z2m's words / values
+constexpr ::zhc::generic::ZclWriteSpec kSpecCtmChildLockThermo{"child_lock", 0x0413, kZclBool, 0, kH3Lk_kSpecCtmChildLockThermo_0, sizeof(kH3Lk_kSpecCtmChildLockThermo_0) / sizeof(kH3Lk_kSpecCtmChildLockThermo_0[0])};
 // preset → ctmOperationMode. ts writes attr 1058 == 0x0422 as UINT8
 // without manufacturer code.
 constexpr ::zhc::generic::ZclWriteLookup kPresetLookup[] = {
@@ -53,6 +51,41 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecCtmPreset{
     "preset",         0x0422, kZclUint8, 0,
     kPresetLookup, sizeof(kPresetLookup)/sizeof(kPresetLookup[0]),
 };
+
+// system_mode: value === "off" writes ctmPowerStatus (1030) = 0, value === "heat" ctmOperationMode (1058) = 3;
+// any other value writes nothing.
+constexpr ::zhc::generic::ZclWriteLookup kSystemModeOff[] = {{"off", 0}};
+constexpr ::zhc::generic::ZclWriteLookup kSystemModeHeat[] = {{"heat", 3}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecCtmSystemModeOff{
+    "system_mode", 0x0406, kZclBool, 0, kSystemModeOff, sizeof(kSystemModeOff) / sizeof(kSystemModeOff[0]),
+    ::zhc::generic::kZclWriteExact,
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecCtmSystemModeHeat{
+    "system_mode", 0x0422, kZclUint8, 0, kSystemModeHeat, sizeof(kSystemModeHeat) / sizeof(kSystemModeHeat[0]),
+    ::zhc::generic::kZclWriteExact,
+};
+
+// display_text: { 1026: { value, type: CHAR_STR } } — the string as given (herdsman refuses a number or a
+// boolean for a CHAR_STR), length-prefixed, no manufacturer code.
+bool tz_ctm_display_text(std::string_view key, const Value& input, const TzConverter&, const PreparedDefinition&,
+                         RuntimeContext&, std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "display_text" || input.type != ValueType::StringRef || !input.str) return false;
+    const std::size_t n = std::strlen(input.str);
+    const std::size_t total = 3 + 3 + 1 + n;   // fc, tsn, cmd | attr id, type | length, text
+    if (n > 254 || out_frame.size() < total) return false;
+    std::size_t i = 0;
+    out_frame[i++] = 0x10;                     // global, client→server, disable default response
+    out_frame[i++] = 0x00;                     // tsn placeholder
+    out_frame[i++] = 0x02;                     // writeAttributes
+    out_frame[i++] = 0x02;                     // attr 0x0402 (1026)
+    out_frame[i++] = 0x04;
+    out_frame[i++] = kZclCharStr;
+    out_frame[i++] = static_cast<std::uint8_t>(n);
+    std::memcpy(&out_frame[i], input.str, n);
+    out_size = total;
+    return true;
+}
 
 }  // namespace
 
@@ -75,8 +108,18 @@ ZHC_CTM_TZ(kTzCtmRelayState,    kSpecRelayState,    "state",
 // hvacThermostat (0x0201) manuSpec / std writes
 ZHC_CTM_TZ(kTzCtmLoad,                kSpecCtmLoad,
            "load",         "hvacThermostat", 0x0201)
-ZHC_CTM_TZ(kTzCtmDisplayText,         kSpecCtmDisplayText,
-           "display_text", "hvacThermostat", 0x0201)
+extern const TzConverter kTzCtmDisplayText{
+    .key         = "display_text",
+    .cluster     = "hvacThermostat",
+    .cluster_id  = 0x0201,
+    .command_id  = 0x02,
+    .fn          = &tz_ctm_display_text,
+    .user_config = nullptr,
+};
+ZHC_CTM_TZ(kTzCtmSystemModeOff,       kSpecCtmSystemModeOff,
+           "system_mode",  "hvacThermostat", 0x0201)
+ZHC_CTM_TZ(kTzCtmSystemModeHeat,      kSpecCtmSystemModeHeat,
+           "system_mode",  "hvacThermostat", 0x0201)
 ZHC_CTM_TZ(kTzCtmFrostGuard,          kSpecCtmFrostGuard,
            "frost_guard",  "hvacThermostat", 0x0201)
 ZHC_CTM_TZ(kTzCtmChildLockThermostat, kSpecCtmChildLockThermo,

@@ -25,7 +25,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
     }};
     static constexpr std::array<const TzConverter*, 2> tz{{
         &::zhc::lumi::kTzLumiOperationMode,
-        &::zhc::lumi::kTzLumiFlipIndicatorLight,
+        &::zhc::lumi::kTzLumiFlipIndicatorLightBinary,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiOnOff<E, X>;

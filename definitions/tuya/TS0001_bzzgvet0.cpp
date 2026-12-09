@@ -60,8 +60,7 @@ constexpr FzConverter kFzBacklightOffOn{
     .user_config       = nullptr,
 };
 constexpr ::zhc::generic::ZclWriteLookup kBacklightLut[] = { {"OFF", 0}, {"ON", 1} };
-constexpr ::zhc::generic::ZclWriteSpec kSpecBacklight{
-    "backlight_mode", 0x8001, 0x30, 0, kBacklightLut, 2 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecBacklight{"backlight_mode", 0x5000, 0x30, 0, kBacklightLut, 2};
 constexpr TzConverter kTzBacklightOffOn{
     "backlight_mode", "genOnOff", 0x0006, 0x02,
     &::zhc::generic::tz_zcl_write_attr, &kSpecBacklight };
@@ -74,7 +73,7 @@ const FzConverter* const kFz[] = {
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior2,   // W6-H3: z2m writes manuSpecificTuya3 0xD010
     &::zhc::tuya::kTzTuyaSwitchType,
     &kTzBacklightOffOn,
     &::zhc::tuya::kTzTuyaChildLock,
@@ -120,7 +119,7 @@ const FzConverter* const kFzP26[] = {
 };
 const TzConverter* const kTzP26[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior2,   // W6-H3: z2m writes manuSpecificTuya3 0xD010
     &::zhc::tuya::kTzTuyaSwitchType,
     &kTzBacklightOffOn,
     &::zhc::tuya::kTzTuyaIndicatorMode,

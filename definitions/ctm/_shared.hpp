@@ -46,6 +46,8 @@ extern const TzConverter kTzCtmRelayState;
 //   0x0422 ctmOperationMode    (e8 ) — "preset"        [off/away/sleep/home]
 extern const TzConverter kTzCtmLoad;
 extern const TzConverter kTzCtmDisplayText;
+extern const TzConverter kTzCtmSystemModeOff;    // "off"  → ctmPowerStatus 0 (W6-H3)
+extern const TzConverter kTzCtmSystemModeHeat;   // "heat" → ctmOperationMode 3 (W6-H3)
 extern const TzConverter kTzCtmFrostGuard;
 extern const TzConverter kTzCtmChildLockThermostat;
 extern const TzConverter kTzCtmPreset;

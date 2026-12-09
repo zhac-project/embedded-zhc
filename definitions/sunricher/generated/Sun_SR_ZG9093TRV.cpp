@@ -82,10 +82,14 @@ const FzConverter* const kFz_SR_ZG9093TRV[] = {
     &::zhc::generic::kFzHvacUserInterface,
     &kW6b_SR_ZG9093TRV_m0_fz,
 };
+// z2m-source: v26.139.0 (W6-H3): tz.thermostat_system_mode with the plain constants (no legacy "Sleep" / "emergency heating"), exact words.
+constexpr ::zhc::generic::ZclWriteLookup kH3SystemModes[] = {{"off", 0}, {"auto", 1}, {"cool", 3}, {"heat", 4}, {"emergency_heating", 5}, {"precooling", 6}, {"fan_only", 7}, {"dry", 8}, {"sleep", 9}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3SystemMode{"system_mode", 0x001C, 0x30, 0, kH3SystemModes, sizeof(kH3SystemModes) / sizeof(kH3SystemModes[0]), ::zhc::generic::kZclWriteExact};
+constexpr TzConverter kTzH3SystemMode = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kSpecH3SystemMode);
 const TzConverter* const kTz_SR_ZG9093TRV[] = {
     &kTzCurrentHeatingSetpoint,
     &kW6b_SR_ZG9093TRV_0_tz,
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
+    &kTzH3SystemMode,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzTemperatureDisplayMode,
     &::zhc::generic::kTzThermostat,

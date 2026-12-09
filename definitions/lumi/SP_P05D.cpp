@@ -198,7 +198,7 @@ const FzConverter* const kFz_SP_P05D[] = {
 };
 const TzConverter* const kTz_SP_P05D[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::lumi::kTzLumiFlipIndicatorLight,
+    &::zhc::lumi::kTzLumiFlipIndicatorLightBinary,
     &kTzLed,
     &kTzLedMode,
     &kTzChildLock,

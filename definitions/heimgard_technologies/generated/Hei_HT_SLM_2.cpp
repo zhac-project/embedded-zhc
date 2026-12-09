@@ -13,10 +13,14 @@ const FzConverter* const kFz_HT_SLM_2[] = {
     &::zhc::generic::kFzLock,
     &::zhc::generic::kFzLockUserStatusResponse,
 };
+// z2m-source: v26.139.0 (W6-H3): heimgard sound_volume words off / low / medium / high, UINT8.
+constexpr ::zhc::generic::ZclWriteLookup kH3SoundVolume[] = {{"off", 0}, {"low", 1}, {"medium", 2}, {"high", 3}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3SoundVolume{"sound_volume", 0x0024, 0x20, 0, kH3SoundVolume, sizeof(kH3SoundVolume) / sizeof(kH3SoundVolume[0])};
+constexpr TzConverter kTzH3SoundVolume = ::zhc::generic::zcl_write_tz("closuresDoorLock", 0x0101, &kSpecH3SoundVolume);
 const TzConverter* const kTz_HT_SLM_2[] = {
     &::zhc::generic::kTzLock,
     &::zhc::generic::kTzLockPinCode,
-    &::zhc::generic::kTzLockSoundVolume,
+    &kTzH3SoundVolume,
     &::zhc::generic::kTzLockAutoRelockTime,
 };
 constexpr const char* kModels_HT_SLM_2[] = { "HT-SLM-2" };

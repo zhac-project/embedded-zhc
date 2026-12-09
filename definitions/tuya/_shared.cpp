@@ -2366,7 +2366,7 @@ constexpr ZclWriteSpec kCalibrationSpec{"calibration", 0xF001, 0x30, 0, kCalibra
 constexpr ZclWriteLookup kReversalLut[] = { {"ON", 1}, {"OFF", 0}, {"on", 1}, {"off", 0} };
 constexpr ZclWriteSpec kReversalSpec{"motor_reversal", 0xF002, 0x30, 0, kReversalLut,
                                      sizeof(kReversalLut) / sizeof(kReversalLut[0])};
-constexpr ZclWriteSpec kCalibrationTimeSpec{"calibration_time", 0xF003, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteParseFloat, 10, 0, 65535};
+constexpr ZclWriteSpec kCalibrationTimeSpec{"calibration_time", 0xF003, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteNumRaw, 10, 0, 65535};
 constexpr ZclWriteLookup kCoverSwitchTypeLut[] = { {"momentary", 0}, {"toggle", 1} };
 constexpr ZclAttrRow kCoverSwitchTypeRows[] = { {0x8000, "switch_type", 1, kCoverSwitchTypeLut, 2} };
 constexpr ZclAttrMap kCoverSwitchTypeMap{kCoverSwitchTypeRows, 1};

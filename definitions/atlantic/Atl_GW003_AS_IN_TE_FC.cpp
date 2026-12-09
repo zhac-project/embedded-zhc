@@ -72,9 +72,8 @@ constexpr ::zhc::generic::ZclWriteLookup kLookupLouverPos[] = {
 
 constexpr ZclWriteSpec kSpecQuietFan{"quiet_fan", kAttrQuietFan, 0x10, kAtlanticMfgCode, nullptr, 0, ::zhc::generic::kZclWriteBoolOnly};
 constexpr ZclWriteSpec kSpecLouverPos{"ac_louver_position", kAttrLouverPos, 0x30, kAtlanticMfgCode, kLookupLouverPos, sizeof(kLookupLouverPos)/sizeof(kLookupLouverPos[0]), ::zhc::generic::kZclWriteExact};
-constexpr ZclWriteSpec kSpecSwingMode{
-    "swing_mode",        kAttrSwingMode,   0x10, kAtlanticMfgCode, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpecSwingMode_0[] = {{"on", 1}, {"off", 0}};   // W6-H3: z2m's words / values
+constexpr ZclWriteSpec kSpecSwingMode{"swing_mode", kAttrSwingMode, 0x10, kAtlanticMfgCode, kH3Lk_kSpecSwingMode_0, sizeof(kH3Lk_kSpecSwingMode_0) / sizeof(kH3Lk_kSpecSwingMode_0[0])};
 constexpr ZclWriteSpec kSpecPresetBoost{
     "preset_boost",      kAttrPresetBoost, 0x10, kAtlanticMfgCode, nullptr, 0,
 };

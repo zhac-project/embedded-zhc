@@ -41,7 +41,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &::zhc::lumi::kTzLumiPowerOnBehavior,
         &::zhc::lumi::kTzLumiLockRelayUp,
         &::zhc::lumi::kTzLumiLockRelayDown,
-        &::zhc::lumi::kTzLumiFlipIndicatorLight,
+        &::zhc::lumi::kTzLumiFlipIndicatorLightBinary,
         &::zhc::lumi::kTzLumiModeSwitch,
     }};
 };

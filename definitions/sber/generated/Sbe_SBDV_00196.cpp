@@ -50,7 +50,7 @@ constexpr ZclAttrMap kMap6{kRows6, sizeof(kRows6) / sizeof(kRows6[0]), 0x0000};
 constexpr FzConverter kFzA6 = zcl_attr_fz("genMultistateInput", &kMap6);
 constexpr ZclWriteSpec kSpec0{"allow_double_click", 0x1002, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzA0 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec0);
-constexpr ZclWriteSpec kSpec1{"led_indicator_on_enable", 0x2001, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
+constexpr ZclWriteSpec kSpec1{"led_indicator_on_enable", 0x2001, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0]), ::zhc::generic::kZclWriteBinaryLower};
 constexpr TzConverter kTzA1 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec1);
 constexpr ZclWriteSpec kSpec2{"led_indicator_on_h", 0x2002, 0x21, 0x152F, nullptr, 0};
 constexpr TzConverter kTzA2 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec2);
@@ -58,7 +58,7 @@ constexpr ZclWriteSpec kSpec3{"led_indicator_on_s", 0x2003, 0x20, 0x152F, nullpt
 constexpr TzConverter kTzA3 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec3);
 constexpr ZclWriteSpec kSpec4{"led_indicator_on_b", 0x2004, 0x20, 0x152F, nullptr, 0};
 constexpr TzConverter kTzA4 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec4);
-constexpr ZclWriteSpec kSpec5{"led_indicator_off_enable", 0x2005, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
+constexpr ZclWriteSpec kSpec5{"led_indicator_off_enable", 0x2005, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0]), ::zhc::generic::kZclWriteBinaryLower};
 constexpr TzConverter kTzA5 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec5);
 constexpr ZclWriteSpec kSpec6{"led_indicator_off_h", 0x2006, 0x21, 0x152F, nullptr, 0};
 constexpr TzConverter kTzA6 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec6);

@@ -84,7 +84,7 @@ bool fz_easycode_sound_volume(const ::zhc::DecodedMessage& msg,
 constexpr ::zhc::generic::ZclWriteLookup kSoundVolumeLut[] = {
     {"silent_mode", 0}, {"low_volume", 1}, {"high_volume", 2},
 };
-constexpr ::zhc::generic::ZclWriteSpec kSoundVolumeSpec{"sound_volume", 0x0024, 0x30, 0, kSoundVolumeLut, sizeof(kSoundVolumeLut) / sizeof(kSoundVolumeLut[0]), ::zhc::generic::kZclWriteExact};
+constexpr ::zhc::generic::ZclWriteSpec kSoundVolumeSpec{"sound_volume", 0x0024, 0x20, 0, kSoundVolumeLut, sizeof(kSoundVolumeLut) / sizeof(kSoundVolumeLut[0]), ::zhc::generic::kZclWriteExact};
 
 // ── auto_relock writer: bool → autoRelockTime (0x0023) 1/0 ──────────
 // 0x23 = UINT32, z2m tz.easycode_auto_relock writes autoRelockTime = value ? 1 : 0.

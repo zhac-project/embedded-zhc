@@ -164,14 +164,13 @@ bool fz_stelpro_keypad_lockout(const ::zhc::DecodedMessage& msg,
 
 // keypad_lockout: non-manu ENUM8 write to hvacUserInterfaceCfg attr
 // 0x0001 (mfg=0). Mirrors z2m tz.thermostat_keypad_lockout.
-constexpr ::zhc::generic::ZclWriteSpec kSpecStelproKeypadLockout{"keypad_lockout", 0x0001, 0x30, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 1, INT32_MIN, 5};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpecStelproKeypadLockout_0[] = {{"unlock", 0}, {"lock1", 1}, {"lock2", 2}};   // W6-H3: z2m's words / values
+constexpr ::zhc::generic::ZclWriteSpec kSpecStelproKeypadLockout{"keypad_lockout", 0x0001, 0x30, 0, kH3Lk_kSpecStelproKeypadLockout_0, sizeof(kH3Lk_kSpecStelproKeypadLockout_0) / sizeof(kH3Lk_kSpecStelproKeypadLockout_0[0]), ::zhc::generic::kZclWriteGetKey, 1, INT32_MIN, 5};
 
 // peak_demand_icon: HT402 only. Standard manu-write to attr 0x4012
 // (u8) at mfgcode 0x1185. The TS calls this "stelpro_peak_demand_
 // event_icon" — encoded as a writeAttributes here for v1.
-constexpr ::zhc::generic::ZclWriteSpec kSpecStelproPeakDemandIcon{
-    "peak_demand_icon", 0x4012, 0x20, kStelproMfg, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecStelproPeakDemandIcon{"peak_demand_icon", 0x4105, 0x21, kStelproMfg, nullptr, 0, ::zhc::generic::kZclWriteFlagNaNNonValue | ::zhc::generic::kZclWriteRaw, 3600};
 
 }  // namespace
 

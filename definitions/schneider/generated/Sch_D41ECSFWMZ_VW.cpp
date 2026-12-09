@@ -41,8 +41,8 @@ constexpr ZclAttrMap kFanMap{kFanRows, sizeof(kFanRows) / sizeof(kFanRows[0])};
 constexpr FzConverter kFzFan = zcl_attr_fz("hvacFanCtrl", &kFanMap);
 constexpr ZclWriteSpec kFanModeSpec{"fan_mode", 0x0000, 0x30, 0, kFanModeWrite,
                                     sizeof(kFanModeWrite) / sizeof(kFanModeWrite[0])};
-constexpr ZclWriteSpec kFanStateSpec{"fan_state", 0x0000, 0x30, 0, kFanStateWrite,
-                                     sizeof(kFanStateWrite) / sizeof(kFanStateWrite[0])};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kFanStateSpec_0[] = {{"ON", 1}, {"OFF", 0}, {"off", 0}, {"low", 1}, {"medium", 2}, {"high", 3}, {"on", 1}, {"auto", 5}, {"smart", 6}, {"LOW", 1}, {"MEDIUM", 2}, {"HIGH", 3}, {"AUTO", 5}, {"SMART", 6}};   // W6-H3: z2m's words / values
+constexpr ZclWriteSpec kFanStateSpec{"fan_state", 0x0000, 0x30, 0, kH3Lk_kFanStateSpec_0, sizeof(kH3Lk_kFanStateSpec_0) / sizeof(kH3Lk_kFanStateSpec_0[0])};
 constexpr TzConverter kTzFanMode = zcl_write_tz("hvacFanCtrl", 0x0202, &kFanModeSpec);
 constexpr TzConverter kTzFanState = zcl_write_tz("hvacFanCtrl", 0x0202, &kFanStateSpec);
 

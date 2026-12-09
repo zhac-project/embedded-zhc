@@ -69,10 +69,7 @@ constexpr ::zhc::generic::ZclWriteLookup kLkActionReporting[] = {
 
 constexpr ::zhc::generic::ZclWriteSpec kSpecOperationMode{"operation_mode", 0x0000, 0x30 /*enum8*/, 0x125F, kLkOperationMode, sizeof(kLkOperationMode)/sizeof(kLkOperationMode[0]), ::zhc::generic::kZclWriteExact};
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecChildLock{
-    "child_lock", 0x0101, 0x20 /*u8*/, 0x125F,
-    kLkChildLock, sizeof(kLkChildLock)/sizeof(kLkChildLock[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecChildLock{"child_lock", 0x0101, 0x20 /*u8*/, 0x125F, kLkChildLock, sizeof(kLkChildLock)/sizeof(kLkChildLock[0]), ::zhc::generic::kZclWriteBinaryLower};
 
 constexpr ::zhc::generic::ZclWriteSpec kSpecLedEnable{"led_enable", 0x0104, 0x20 /*u8*/, 0x125F, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 

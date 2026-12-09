@@ -39,13 +39,17 @@ const FzConverter* const kFz_WDE002497[] = {
     &::zhc::generic::kFzHvacUserInterface,
     &kW6b_WDE002497_m0_fz,
 };
+// z2m-source: v26.139.0 (W6-H3): the device's lookup is {celsius: 0} only; "fahrenheit" is refused.
+constexpr ::zhc::generic::ZclWriteLookup kH3TempDisplay[] = {{"celsius", 0}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3TempDisplay{"temperature_display_mode", 0x0000, 0x30, 0, kH3TempDisplay, sizeof(kH3TempDisplay) / sizeof(kH3TempDisplay[0]), 0, 1, INT32_MIN, 1};
+constexpr TzConverter kTzH3TempDisplay = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecH3TempDisplay);
 const TzConverter* const kTz_WDE002497[] = {
     &kW6b_WDE002497_0_tz,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
     &::zhc::generic::kTzMinHeatSetpointLimit,
-    &::zhc::generic::kTzTemperatureDisplayMode,
+    &kTzH3TempDisplay,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_WDE002497[] = { "WDE002497" };

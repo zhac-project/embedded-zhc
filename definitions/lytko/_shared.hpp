@@ -58,7 +58,7 @@ inline constexpr FzConverter kFzLytkoThermostatUi = zcl_attr_fz("hvacUserInterfa
 inline constexpr ZclWriteSpec kSpecSensorType{"sensor_type", 0x7700, 0x30, kManuLytko, kLkSensorTypes, ZHC_LYTKO_N(kLkSensorTypes), ::zhc::generic::kZclWriteExact};
 inline constexpr ZclWriteSpec kSpecTargetTempFirst{"target_temp_first", 0x7701, 0x10, kManuLytko, nullptr, 0, ::zhc::generic::kZclWriteRaw};
 // Math.round(value * 10) into the int8 minSetpointDeadBand.
-inline constexpr ZclWriteSpec kSpecMinSetpointDeadband{"min_setpoint_deadband", 0x0019, 0x28, 0, nullptr, 0, 0, 10, 10, 25};
+inline constexpr ZclWriteSpec kSpecMinSetpointDeadband{"min_setpoint_deadband", 0x0019, 0x28, 0, nullptr, 0, ::zhc::generic::kZclWriteParseFloatRound, 10, 10, 25};
 inline constexpr ZclWriteSpec kSpecBrightness{"brightness", 0x7700, 0x30, kManuLytko, nullptr, 0};
 inline constexpr ZclWriteSpec kSpecBrightnessStandby{"brightness_standby", 0x7701, 0x30, kManuLytko, nullptr, 0};
 inline constexpr TzConverter kTzLytkoSensorType = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSensorType);

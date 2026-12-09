@@ -76,9 +76,9 @@ constexpr ZclWriteSpec kSpec0{"power_on_behavior", 0x4003, 0x30, 0x0000, kLk_24,
 constexpr TzConverter kTzA0 = zcl_write_tz("genOnOff", 0x0006, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"relay_mode", 0x10DC, 0x10, 0x152F, kLk_26, sizeof(kLk_26) / sizeof(kLk_26[0])};
 constexpr TzConverter kTzA1 = zcl_write_tz("genOnOff", 0x0006, &kSpec1);
-constexpr ZclWriteSpec kSpec2{"allow_double_click", 0x1002, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0])};
+constexpr ZclWriteSpec kSpec2{"allow_double_click", 0x1002, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0]), ::zhc::generic::kZclWriteBinaryLower};
 constexpr TzConverter kTzA2 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec2);
-constexpr ZclWriteSpec kSpec3{"led_indicator_on_enable", 0x2001, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0])};
+constexpr ZclWriteSpec kSpec3{"led_indicator_on_enable", 0x2001, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0]), ::zhc::generic::kZclWriteBinaryLower};
 constexpr TzConverter kTzA3 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec3);
 constexpr ZclWriteSpec kSpec4{"led_indicator_on_h", 0x2002, 0x21, 0x152F, nullptr, 0};
 constexpr TzConverter kTzA4 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec4);
@@ -86,7 +86,7 @@ constexpr ZclWriteSpec kSpec5{"led_indicator_on_s", 0x2003, 0x20, 0x152F, nullpt
 constexpr TzConverter kTzA5 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec5);
 constexpr ZclWriteSpec kSpec6{"led_indicator_on_b", 0x2004, 0x20, 0x152F, nullptr, 0};
 constexpr TzConverter kTzA6 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec6);
-constexpr ZclWriteSpec kSpec7{"led_indicator_off_enable", 0x2005, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0])};
+constexpr ZclWriteSpec kSpec7{"led_indicator_off_enable", 0x2005, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0]), ::zhc::generic::kZclWriteBinaryLower};
 constexpr TzConverter kTzA7 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec7);
 constexpr ZclWriteSpec kSpec8{"led_indicator_off_h", 0x2006, 0x21, 0x152F, nullptr, 0};
 constexpr TzConverter kTzA8 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec8);

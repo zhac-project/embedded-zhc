@@ -144,10 +144,9 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecLedInDark{"led_in_dark", /*attr_id=*
 
 constexpr ::zhc::generic::ZclWriteSpec kSpecLedIfOn{"led_if_on", /*attr_id=*/0x0002, /*attr_type=*/0x10, kMfgLegrand, kOnOffLookup, static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])), ::zhc::generic::kZclWriteOnOffTruthy};
 
-// device_mode → DATA16 on attr 0x0000. z2m treats DATA16 like a u16
-// LUT; ZclWriteSpec uses 0x21 (UINT16) which encodes identically on
-// the wire (LE byte pair, no semantic difference for these fixed
-// values).
+// device_mode → DATA16 (0x09) on attr 0x0000, as z2m's legrand_device_mode writes it (W6-H3: was UINT16 0x21,
+// a different type byte on the wire). The binary expose's value_on / value_off are pilot_on / pilot_off: the
+// house rule's true / false (and 1 / 0) map to them.
 constexpr ::zhc::generic::ZclWriteLookup kDeviceModeLookup[] = {
     { "dimmer_off", 0x0100 },
     { "dimmer_on",  0x0101 },
@@ -155,12 +154,14 @@ constexpr ::zhc::generic::ZclWriteLookup kDeviceModeLookup[] = {
     { "pilot_on",   0x0002 },
     { "switch",     0x0003 },
     { "auto",       0x0004 },
+    { "true",       0x0002 },
+    { "false",      0x0001 },
 };
 
 constexpr ::zhc::generic::ZclWriteSpec kSpecDeviceMode{
     "device_mode",
     /*attr_id=*/0x0000,
-    /*attr_type=*/0x21,  // UINT16 (wire-compatible with DATA16)
+    /*attr_type=*/0x09,  // DATA16
     kMfgLegrand,
     kDeviceModeLookup,
     static_cast<std::uint8_t>(sizeof(kDeviceModeLookup) / sizeof(kDeviceModeLookup[0])),

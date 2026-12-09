@@ -57,7 +57,7 @@ const FzConverter* const kFz_SP_P06E[] = {
 };
 const TzConverter* const kTz_SP_P06E[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::lumi::kTzLumiFlipIndicatorLight,
+    &::zhc::lumi::kTzLumiFlipIndicatorLightBinary,
     &kTzLed,
     &kTzChildLock,
     &kTzCharging,

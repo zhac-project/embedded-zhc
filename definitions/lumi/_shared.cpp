@@ -1470,6 +1470,16 @@ constexpr ::zhc::generic::ZclWriteLookup kFlipIndicatorLut[] = {{"ON", 1}, {"OFF
 constexpr ::zhc::generic::ZclWriteSpec kSpecFlipIndicator{
     "flip_indicator_light", 0x00F0, 0x20, 0x115F, kFlipIndicatorLut, 2,
 };
+// W6-H3: devices whose z2m flip_indicator_light / button_lock is m.binary (lumiFlipIndicatorLight /
+// lumiButtonLock modern extends) take the expose words only: a number or a stray word is refused.
+constexpr ::zhc::generic::ZclWriteSpec kSpecFlipIndicatorBinary{
+    "flip_indicator_light", 0x00F0, 0x20, 0x115F, kFlipIndicatorLut, sizeof(kFlipIndicatorLut) / sizeof(kFlipIndicatorLut[0]),
+    ::zhc::generic::kZclWriteBinary,
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecButtonLockBinary{
+    "button_lock",         0x0200, 0x20, 0x115F, kButtonLockLut, sizeof(kButtonLockLut) / sizeof(kButtonLockLut[0]),
+    ::zhc::generic::kZclWriteBinary,
+};
 // z2m lumi_switch_mode_switch.
 constexpr ::zhc::generic::ZclWriteLookup kModeSwitchLut[] = {{"anti_flicker_mode", 4}, {"quick_mode", 1}};
 constexpr ::zhc::generic::ZclWriteSpec kSpecModeSwitch{
@@ -1500,6 +1510,8 @@ ZHC_LUMI_TZ(kTzLumiPowerOutageMemory,  kSpecPowerOutageMemory,  "power_outage_me
 ZHC_LUMI_TZ(kTzLumiLedDisabledNight,   kSpecLedDisabledNight,   "led_disabled_night")
 ZHC_LUMI_TZ(kTzLumiButtonLock,         kSpecButtonLock,         "button_lock")
 ZHC_LUMI_TZ(kTzLumiFlipIndicatorLight, kSpecFlipIndicator,      "flip_indicator_light")
+ZHC_LUMI_TZ(kTzLumiFlipIndicatorLightBinary, kSpecFlipIndicatorBinary, "flip_indicator_light")
+ZHC_LUMI_TZ(kTzLumiButtonLockBinary,   kSpecButtonLockBinary,   "button_lock")
 ZHC_LUMI_TZ(kTzLumiModeSwitch,         kSpecModeSwitch,         "mode_switch")
 ZHC_LUMI_TZ(kTzLumiPowerOnBehavior,    kSpecPowerOnBehavior,    "power_on_behavior")
 ZHC_LUMI_TZ(kTzLumiPowerOnBehaviorLight, kSpecPowerOnBehaviorLight, "power_on_behavior")
@@ -2503,7 +2515,7 @@ bool fz_lumi_setting(const DecodedMessage& msg, const TzConverter& t,
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const bool by_lookup = s == &kSpecModeSwitch || s == &kSpecPowerOnBehavior || s == &kSpecPowerOnBehaviorLight;
     if (s != &kSpecPowerOutageMemory && s != &kSpecLedDisabledNight && s != &kSpecFlipIndicator &&
-        s != &kSpecButtonLock && !by_lookup) {
+        s != &kSpecButtonLock && s != &kSpecFlipIndicatorBinary && s != &kSpecButtonLockBinary && !by_lookup) {
         return false;
     }
     if (msg.cluster && std::strcmp(msg.cluster, t.cluster) != 0) return false;
@@ -2525,7 +2537,7 @@ bool fz_lumi_setting(const DecodedMessage& msg, const TzConverter& t,
         o.str  = label;
     } else {
         o.type = ValueType::Bool;
-        o.b    = s == &kSpecButtonLock ? n != 1 : n == 1;
+        o.b    = s == &kSpecButtonLock || s == &kSpecButtonLockBinary ? n != 1 : n == 1;
     }
     out.put(t.key, o);
     return true;

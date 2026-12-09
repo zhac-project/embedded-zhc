@@ -24,7 +24,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &::zhc::lumi::kFzLumiPowerAnalog,
     }};
     static constexpr std::array<const TzConverter*, 6> tz{{
-        &::zhc::lumi::kTzLumiButtonLock,
+        &::zhc::lumi::kTzLumiButtonLockBinary,
         &::zhc::lumi::kTzLumiPowerOnBehavior,   // lumiOnOff powerOutageMemory: "enum"
         &::zhc::lumi::kTzLumiOverloadProtection,
         &::zhc::lumi::kTzLumiLedIndicator,

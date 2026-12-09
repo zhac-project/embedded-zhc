@@ -92,11 +92,11 @@ constexpr ZclWriteSpec kSpec11{"defaultLevelRemote", 0x000E, 0x20, 0x122F, nullp
 constexpr TzConverter kTzA11 = type_range_write_tz("manuSpecificInovelli", 0xFC31, &kSpec11);
 constexpr ZclWriteSpec kSpec12{"stateAfterPowerRestored", 0x000F, 0x20, 0x122F, nullptr, 0};
 constexpr TzConverter kTzA12 = type_range_write_tz("manuSpecificInovelli", 0xFC31, &kSpec12);
-constexpr ZclWriteSpec kSpec13{"loadLevelIndicatorTimeout", 0x0011, 0x20, 0x122F, kLk_3, sizeof(kLk_3) / sizeof(kLk_3[0]), ::zhc::generic::kZclWriteGetKey};
+constexpr ZclWriteSpec kSpec13{"loadLevelIndicatorTimeout", 0x0011, 0x20, 0x122F, kLk_3, sizeof(kLk_3) / sizeof(kLk_3[0]), ::zhc::generic::kZclWriteLabelOrZero};
 constexpr TzConverter kTzA13 = zcl_write_tz("manuSpecificInovelli", 0xFC31, &kSpec13);
 constexpr ZclWriteSpec kSpec14{"switchType", 0x0016, 0x20, 0x122F, kLk_4, sizeof(kLk_4) / sizeof(kLk_4[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr TzConverter kTzA14 = zcl_write_tz("manuSpecificInovelli", 0xFC31, &kSpec14);
-constexpr ZclWriteSpec kSpec15{"buttonDelay", 0x0032, 0x20, 0x122F, kLk_7, sizeof(kLk_7) / sizeof(kLk_7[0]), ::zhc::generic::kZclWriteGetKey};
+constexpr ZclWriteSpec kSpec15{"buttonDelay", 0x0032, 0x20, 0x122F, kLk_7, sizeof(kLk_7) / sizeof(kLk_7[0]), ::zhc::generic::kZclWriteLabelOrZero};
 constexpr TzConverter kTzA15 = zcl_write_tz("manuSpecificInovelli", 0xFC31, &kSpec15);
 constexpr ZclWriteSpec kSpec16{"smartBulbMode", 0x0034, 0x10, 0x122F, kLk_9, sizeof(kLk_9) / sizeof(kLk_9[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr TzConverter kTzA16 = zcl_write_tz("manuSpecificInovelli", 0xFC31, &kSpec16);
@@ -116,9 +116,9 @@ constexpr ZclWriteSpec kSpec23{"ledIntensityWhenOn", 0x0061, 0x20, 0x122F, nullp
 constexpr TzConverter kTzA23 = type_range_write_tz("manuSpecificInovelli", 0xFC31, &kSpec23);
 constexpr ZclWriteSpec kSpec24{"ledIntensityWhenOff", 0x0062, 0x20, 0x122F, nullptr, 0};
 constexpr TzConverter kTzA24 = type_range_write_tz("manuSpecificInovelli", 0xFC31, &kSpec24);
-constexpr ZclWriteSpec kSpec25{"singleTapBehavior", 0x0078, 0x20, 0x122F, kLk_15, sizeof(kLk_15) / sizeof(kLk_15[0]), ::zhc::generic::kZclWriteGetKey};
+constexpr ZclWriteSpec kSpec25{"singleTapBehavior", 0x0078, 0x20, 0x122F, kLk_15, sizeof(kLk_15) / sizeof(kLk_15[0]), ::zhc::generic::kZclWriteLabelOrZero};
 constexpr TzConverter kTzA25 = zcl_write_tz("manuSpecificInovelli", 0xFC31, &kSpec25);
-constexpr ZclWriteSpec kSpec26{"fanControlMode", 0x0082, 0x20, 0x122F, kLk_17, sizeof(kLk_17) / sizeof(kLk_17[0]), ::zhc::generic::kZclWriteGetKey};
+constexpr ZclWriteSpec kSpec26{"fanControlMode", 0x0082, 0x20, 0x122F, kLk_17, sizeof(kLk_17) / sizeof(kLk_17[0]), ::zhc::generic::kZclWriteLabelOrZero};
 constexpr TzConverter kTzA26 = zcl_write_tz("manuSpecificInovelli", 0xFC31, &kSpec26);
 constexpr ZclWriteSpec kSpec27{"lowLevelForFanControlMode", 0x0083, 0x20, 0x122F, nullptr, 0};
 constexpr TzConverter kTzA27 = type_range_write_tz("manuSpecificInovelli", 0xFC31, &kSpec27);

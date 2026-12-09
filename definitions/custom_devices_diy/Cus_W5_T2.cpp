@@ -61,7 +61,7 @@ constexpr TzConverter kTzPulse{ .key = "pulse", .cluster = "genOnOff", .cluster_
 constexpr TzConverter kTzWalk{ .key = "walk", .cluster = "genOnOff", .cluster_id = 0x0006, .command_id = 0x01,
     .fn = tz_press, .user_config = nullptr, .endpoint = 5 };
 // z2m tz pulse_duration: an integer 0..1000 ms, else refused (W6-H2).
-constexpr g::ZclWriteSpec kDurationSpec{"pulse_duration", 0x0055, 0x39, 0, nullptr, 0, g::kZclWriteWhole, 1, 0, 1000};
+constexpr g::ZclWriteSpec kDurationSpec{"pulse_duration", 0x0055, 0x39, 0, nullptr, 0, ::zhc::generic::kZclWriteNumWhole, 1, 0, 1000};
 constexpr TzConverter kTzDuration = g::zcl_write_tz("genAnalogOutput", 0x000D, &kDurationSpec, 4);
 // sensor_mode: kept by the hub (state only), contacts heard so far forgotten (mdGateContacts.delete).
 constexpr const char* kSensorModes[] = { "one", "two" };
@@ -327,13 +327,13 @@ constexpr g::ZclWriteLookup kOnOff[] = { {"ON", 1}, {"OFF", 0}, {"true", 1}, {"f
 constexpr g::ZclWriteLookup kReset[] = { {"RESET", 1} };
 #define LK(t) t, sizeof(t) / sizeof(t[0])
 #define DAY_SPECS(d, n) \
-    {"program_" d "_enabled", static_cast<std::uint16_t>(0x0020 + 8 * (n)), 0x10, 0, LK(kOnOff)}, \
-    {"program_" d "_interval_min", static_cast<std::uint16_t>(0x0024 + 8 * (n)), 0x21, 0, nullptr, 0, 0, 1, 1, 1440}
+    {"program_" d "_enabled", static_cast<std::uint16_t>(0x0020 + 8 * (n)), 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary}, \
+    {"program_" d "_interval_min", static_cast<std::uint16_t>(0x0024 + 8 * (n)), 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 1440}
 constexpr g::ZclWriteSpec kAwSpecs[] = {
     {"spray_duration_ms", 0x0012, 0x21, 0, nullptr, 0, 0, 1, 300, 1000},
-    {"auto_interval_min", 0x0001, 0x21, 0, nullptr, 0, 0, 1, 1, 1440},
+    {"auto_interval_min", 0x0001, 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 1440},
     {"timezone_hours", 0x0006, 0x29, 0, nullptr, 0, 0, 60, -720, 840},
-    {"reset_counter", 0x000E, 0x10, 0, LK(kReset)},
+    {"reset_counter", 0x000E, 0x10, 0, LK(kReset), ::zhc::generic::kZclWriteConst},   // z2m writes resetCounter: true
     DAY_SPECS("mon", 0), DAY_SPECS("tue", 1), DAY_SPECS("wed", 2), DAY_SPECS("thu", 3), DAY_SPECS("fri", 4),
     DAY_SPECS("sat", 5), DAY_SPECS("sun", 6),
 };

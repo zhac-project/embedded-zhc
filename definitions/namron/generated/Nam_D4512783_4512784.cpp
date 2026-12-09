@@ -153,12 +153,12 @@ constexpr ZclWriteSpec kWrites[] = {
     {"window_open_check", 0x8000, 0x10, 0, kOnOff, 2, kDR | ::zhc::generic::kZclWriteExact},
     {"frost", 0x8001, 0x10, 0, kOnOff, 2, kDR | ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond},
     {"sensor_mode", 0x8004, 0x30, 0, kSensorMode, 7, kDR | ::zhc::generic::kZclWriteExact},
-    {"panel_brightness", 0x8005, 0x20, 0, nullptr, 0, kDR | ::zhc::generic::kZclWriteRound},
-    {"holiday_temp_set",              0x8013, 0x29, 0, nullptr, 0, kDR, 100},
+    {"panel_brightness", 0x8005, 0x20, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagDefaultResponse | ::zhc::generic::kZclWriteNumberRound, 1, 1, 100},
+    {"holiday_temp_set", 0x8013, 0x29, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagDefaultResponse | ::zhc::generic::kZclWriteParseFloat, 100, 500, 4000},
     {"regulator_percentage",          0x801d, 0x29, 0, nullptr, 0, kDR},
     {"vacation_mode", 0x801f, 0x10, 0, kOnOff, 2, kDR | ::zhc::generic::kZclWriteExact},
     {"auto_time", 0x8022, 0x10, 0, kOnOff, 2, kDR | ::zhc::generic::kZclWriteExact},
-    {"max_heat_temp",                 0x8025, 0x29, 0, nullptr, 0, kDR, 10},
+    {"max_heat_temp", 0x8025, 0x29, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagDefaultResponse, 10, 150, 350},
     {"screen_on_time", 0x8029, 0x30, 0, kScreenOnTime, 4, kDR | ::zhc::generic::kZclWriteExact},
 };
 #define ZHC_EDGE_TZ(i) ::zhc::generic::zcl_write_tz("hvacThermostat", kClusterThermostat, &kWrites[i])

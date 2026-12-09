@@ -13,7 +13,7 @@ const FzConverter* const kFz[] = {
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior2,   // W6-H3: z2m writes manuSpecificTuya3 0xD010
     &::zhc::tuya::kTzTuyaChildLock,
 };
 constexpr const char* kModels[] = { "TS0001" };

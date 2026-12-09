@@ -122,9 +122,9 @@ constexpr ZclWriteLookup kLookup_KeepTime[] = {
 
 // std attr 0x0013 currentZoneSensitivityLevel (UINT8 in zigbee-herdsman;
 // z2m legacy tz.ZB003X writes it untyped, so herdsman sends 0x20).
-constexpr ZclWriteSpec kSpec_Sensitivity{"sensitivity", 0x0013, 0x20 /* UINT8 */, 0, kLookup_Sensitivity, sizeof(kLookup_Sensitivity) / sizeof(kLookup_Sensitivity[0]), ::zhc::generic::kZclWriteGetKey};
+constexpr ZclWriteSpec kSpec_Sensitivity{"sensitivity", 0x0013, 0x20 /* UINT8 */, 0, kLookup_Sensitivity, sizeof(kLookup_Sensitivity) / sizeof(kLookup_Sensitivity[0]), ::zhc::generic::kZclWriteLabelOrZero};
 // custom attr 0xF001 (61441); z2m writes {value, type: 0x20}.
-constexpr ZclWriteSpec kSpec_KeepTime{"keep_time", 0xF001, 0x20 /* UINT8 */, 0, kLookup_KeepTime, sizeof(kLookup_KeepTime) / sizeof(kLookup_KeepTime[0])};
+constexpr ZclWriteSpec kSpec_KeepTime{"keep_time", 0xF001, 0x20 /* UINT8 */, 0, kLookup_KeepTime, sizeof(kLookup_KeepTime) / sizeof(kLookup_KeepTime[0]), ::zhc::generic::kZclWriteLabelOrZero};
 
 extern const TzConverter kTz_Sensitivity{
     .key         = "sensitivity",

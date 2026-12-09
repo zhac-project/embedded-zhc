@@ -45,7 +45,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &::zhc::lumi::kTzLumiEventMode,
         &::zhc::lumi::kTzLumiModeSwitch,
         &::zhc::lumi::kTzLumiLedIndicator,
-        &::zhc::lumi::kTzLumiFlipIndicatorLight,
+        &::zhc::lumi::kTzLumiFlipIndicatorLightBinary,
         &::zhc::lumi::kTzLumiPowerOnBehavior,
         &::zhc::lumi::kTzLumiMultiClick,
         &::zhc::lumi::kTzLumiRotationSensitivity,

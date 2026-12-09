@@ -15,8 +15,12 @@ const FzConverter* const kFz_HQM_300Z[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzHumidity,
 };
+// z2m-source: v26.139.0 (W6-H3): the device's own system_mode lookup (off / cool / heat); other words and numbers are refused as in z2m.
+constexpr ::zhc::generic::ZclWriteLookup kH3SystemModes[] = {{"off", 0}, {"cool", 3}, {"heat", 4}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3SystemMode{"system_mode", 0x001C, 0x30, 0, kH3SystemModes, sizeof(kH3SystemModes) / sizeof(kH3SystemModes[0])};
+constexpr TzConverter kTzH3SystemMode = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kSpecH3SystemMode);
 const TzConverter* const kTz_HQM_300Z[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
+    &kTzH3SystemMode,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostat,
     &::zhc::shinasystem::kTzSihasScheduleTime,

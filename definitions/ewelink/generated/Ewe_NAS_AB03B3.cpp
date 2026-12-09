@@ -30,9 +30,8 @@ constexpr ::zhc::generic::ZclWriteSpec kSpec_AlarmDuration{
 constexpr ::zhc::generic::ZclWriteSpec kSpec_Volume{
     "volume",         0x2022, 0x20 /*UINT8*/,  0, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpec_Melody{
-    "melody",         0x2021, 0x20 /*UINT8*/,  0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpec_Melody_0[] = {{"1", 0}, {"2", 1}, {"3", 2}, {"4", 3}, {"5", 4}, {"6", 5}, {"7", 6}, {"8", 7}, {"9", 8}, {"10", 9}, {"11", 10}};   // W6-H3: z2m's words / values
+constexpr ::zhc::generic::ZclWriteSpec kSpec_Melody{"melody", 0x2021, 0x20 /*UINT8*/, 0, kH3Lk_kSpec_Melody_0, sizeof(kH3Lk_kSpec_Melody_0) / sizeof(kH3Lk_kSpec_Melody_0[0])};
 
 extern const TzConverter kTz_AlarmDuration{
     .key         = "alarm_duration",

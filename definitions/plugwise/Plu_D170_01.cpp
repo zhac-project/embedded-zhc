@@ -161,13 +161,17 @@ const FzConverter* const kFz_D170_01[] = {
     &kFzEmma,
     &::zhc::generic::kFzHvacUserInterface,
 };
+// z2m-source: v26.139.0 (W6-H3): plugwise keypad_lockout words no_lockout / level_1 / level_2; a fraction or a bare number is refused.
+constexpr ::zhc::generic::ZclWriteLookup kH3KeypadLockout[] = {{"no_lockout", 0}, {"level_1", 1}, {"level_2", 2}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3KeypadLockout{"keypad_lockout", 0x0001, 0x30, 0, kH3KeypadLockout, sizeof(kH3KeypadLockout) / sizeof(kH3KeypadLockout[0]), 0, 1, INT32_MIN, 5};
+constexpr TzConverter kTzH3KeypadLockout = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecH3KeypadLockout);
 const TzConverter* const kTz_D170_01[] = {
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzMinCoolSetpointLimit,
     &::zhc::generic::kTzMaxCoolSetpointLimit,
     &::zhc::generic::kTzMinHeatSetpointLimit,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
-    &::zhc::generic::kTzKeypadLockout,
+    &kTzH3KeypadLockout,
     &::zhc::generic::kTzThermostat,
     &kTzPlugwiseMaxDhwSetpoint,
     &kTzPlugwiseMaxBoilerSetpoint,

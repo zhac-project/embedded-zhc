@@ -163,7 +163,8 @@ bool fz_keypad_lockout(const DecodedMessage& msg, const FzConverter&,
 constexpr ::zhc::generic::ZclWriteSpec kSpecWindowOpenForce{"window_open_force", 0x4003, 0x10, kViessmannMfg, nullptr, 0, ::zhc::generic::kZclWriteBoolOnly};
 
 // Non-manu writeAttributes spec for keypadLockout (mfg=0).
-constexpr ::zhc::generic::ZclWriteSpec kSpecKeypadLockout{"keypad_lockout", 0x0001, 0x30, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 1, INT32_MIN, 5};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpecKeypadLockout_0[] = {{"unlock", 0}, {"lock1", 1}, {"lock2", 2}};   // W6-H3: z2m's words / values
+constexpr ::zhc::generic::ZclWriteSpec kSpecKeypadLockout{"keypad_lockout", 0x0001, 0x30, 0, kH3Lk_kSpecKeypadLockout_0, sizeof(kH3Lk_kSpecKeypadLockout_0) / sizeof(kH3Lk_kSpecKeypadLockout_0[0]), ::zhc::generic::kZclWriteGetKey, 1, INT32_MIN, 5};
 
 }  // namespace
 

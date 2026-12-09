@@ -237,9 +237,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecMaxFloorTemp{
     "max_floor_temp", 0x0414, 0x20, 0, nullptr, 0,
 };
 // z2m writes round(°C * 10) into the i8 (cluster def range -128..127).
-constexpr ::zhc::generic::ZclWriteSpec kSpecCalibration{
-    "local_temperature_calibration", 0x0417, 0x28, 0, nullptr, 0, 0, 10, -128, 127,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecCalibration{"local_temperature_calibration", 0x0417, 0x28, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagNaNNonValue | ::zhc::generic::kZclWriteNumberRound, 10, -128, 127};
 
 }  // namespace
 

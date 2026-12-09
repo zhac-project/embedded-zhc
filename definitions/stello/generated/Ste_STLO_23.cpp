@@ -16,9 +16,13 @@ const FzConverter* const kFz_STLO_23[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
 };
+// W6-H3: STLO-34 / HT402's peak_demand_icon moved to z2m's attribute (0x4105 UINT16, hours × 3600); z2m has no
+// writer for STLO-23 (every value refused there), so STLO-23 keeps the converter it had.
+constexpr ::zhc::generic::ZclWriteSpec kSpecPeakDemandIcon23{"peak_demand_icon", 0x4012, 0x20, 0x1185, nullptr, 0};
+constexpr TzConverter kTzPeakDemandIcon23 = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kSpecPeakDemandIcon23);
 const TzConverter* const kTz_STLO_23[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::stelpro::kTzStelproPeakDemandIcon,
+    &kTzPeakDemandIcon23,
 };
 constexpr const char* kModels_STLO_23[] = { "STLO-23" };
 

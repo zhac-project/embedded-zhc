@@ -61,7 +61,7 @@ const TzConverter* const kTz_WP_P09D[] = {
     &::zhc::lumi::kTzLumiPowerOnBehavior,
     &::zhc::lumi::kTzLumiOverloadProtection,
     &::zhc::lumi::kTzLumiLedIndicator,
-    &::zhc::lumi::kTzLumiFlipIndicatorLight,
+    &::zhc::lumi::kTzLumiFlipIndicatorLightBinary,
     &kTzMultiClick1,
     &kTzMultiClick2,
     &kTzChildLock1,

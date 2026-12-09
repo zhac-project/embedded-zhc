@@ -361,12 +361,8 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecOverheatMode{
     "overheat_mode", 0x9005, 0x20, 0,
     kLkOverheat, sizeof(kLkOverheat)/sizeof(kLkOverheat[0]),
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecCloseTimeout{
-    "close_timeout", 0x9006, 0x21, 0, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecCloseRemainTimeout{
-    "close_remain_timeout", 0x9007, 0x21, 0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecCloseTimeout{"close_timeout", 0x9006, 0x21, 0, nullptr, 0, 0, 60};
+constexpr ::zhc::generic::ZclWriteSpec kSpecCloseRemainTimeout{"close_remain_timeout", 0x9007, 0x21, 0, nullptr, 0, 0, 60};
 constexpr ::zhc::generic::ZclWriteSpec kSpecVolume{
     "volume", 0x9008, 0x20, 0,
     kLkVolume, sizeof(kLkVolume)/sizeof(kLkVolume[0]),

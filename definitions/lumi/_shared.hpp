@@ -212,6 +212,8 @@ extern const TzConverter kTzLumiPowerOutageMemory;
 extern const TzConverter kTzLumiLedDisabledNight;
 extern const TzConverter kTzLumiButtonLock;
 extern const TzConverter kTzLumiFlipIndicatorLight;
+extern const TzConverter kTzLumiFlipIndicatorLightBinary;   // m.binary: ON / OFF only (W6-H3)
+extern const TzConverter kTzLumiButtonLockBinary;           // m.binary: ON / OFF only (W6-H3)
 // z2m lumiPowerOnBehavior() (lumiOnOff / lumiLight powerOutageMemory: "enum"):
 // 0x0517 u8 {on 0, previous 1, off 2, inverted 3}; the Light variant takes the
 // lumiLight lookup without inverted. Read back through kFzLumiSettings.

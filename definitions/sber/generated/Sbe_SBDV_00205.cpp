@@ -63,7 +63,8 @@ constexpr ZclAttrMap kMap7{kRows7, sizeof(kRows7) / sizeof(kRows7[0]), 0x152F};
 constexpr FzConverter kFzA7 = zcl_attr_fz("haDiagnostic", &kMap7);
 constexpr ZclWriteSpec kSpec0{"occupied_heating_setpoint", 0x0012, 0x29, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteHalfStep, 100, -32768, 32767};
 constexpr TzConverter kTzA0 = zcl_write_tz("hvacThermostat", 0x0201, &kSpec0);
-constexpr ZclWriteSpec kSpec1{"system_mode", 0x001C, 0x30, 0x0000, kLk_1, sizeof(kLk_1) / sizeof(kLk_1[0]), ::zhc::generic::kZclWriteGetKey};
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpec1_0[] = {{"heat", 4}, {"off", 0}, {"sleep", 9}, {"Sleep", 9}, {"emergency heating", 5}};   // W6-H3: z2m's words / values
+constexpr ZclWriteSpec kSpec1{"system_mode", 0x001C, 0x30, 0x0000, kH3Lk_kSpec1_0, sizeof(kH3Lk_kSpec1_0) / sizeof(kH3Lk_kSpec1_0[0]), ::zhc::generic::kZclWriteGetKey};
 constexpr TzConverter kTzA1 = zcl_write_tz("hvacThermostat", 0x0201, &kSpec1);
 constexpr ZclWriteSpec kSpec2{"local_temperature_calibration", 0x0010, 0x28, 0x0000, nullptr, 0, 0, 10, -25, 25};
 constexpr TzConverter kTzA2 = zcl_write_tz("hvacThermostat", 0x0201, &kSpec2);

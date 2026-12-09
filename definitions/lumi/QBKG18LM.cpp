@@ -24,7 +24,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
         &::zhc::lumi::kTzLumiStateRight,
         &::zhc::lumi::kTzLumiOperationModeLeft,
         &::zhc::lumi::kTzLumiOperationModeRight2,
-        &::zhc::lumi::kTzLumiFlipIndicatorLight,
+        &::zhc::lumi::kTzLumiFlipIndicatorLightBinary,
     }};
 };
 using FX = ::zhc::lumi::factory::LumiOnOff<E, X>;

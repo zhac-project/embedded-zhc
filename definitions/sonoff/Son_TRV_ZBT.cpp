@@ -126,6 +126,7 @@ constexpr FzConverter kFzCustomFlags{
     .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
     .fn = { .zcl_fn = fz_custom_flags }, .user_config = nullptr };
 
+constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSpecs_11[] = {{"calibrate", 1}};   // W6-H3: z2m's words / values
 constexpr g::ZclWriteSpec kSpecs[] = {
     {"screen_direction", 0x0021, 0x20, 0, LK(kScreen)},
     {"child_lock", 0x0000, 0x10, 0, LK(kLock), ::zhc::generic::kZclWriteBinary},
@@ -138,7 +139,7 @@ constexpr g::ZclWriteSpec kSpecs[] = {
     {"temperature_accuracy", 0x6011, 0x29, 0, nullptr, 0, 0, 100},
     {"smart_temperature_control", 0x6013, 0x30, 0, LK(kSmart), ::zhc::generic::kZclWriteBinary},
     {"low_battery_valve_state", 0x601C, 0x20, 0, LK(kLowBattery)},
-    {"valve_travel_calibration", 0x6036, 0x10, 0, LK(kCalibrate)},
+    {"valve_travel_calibration", 0x6036, 0x10, 0, kH3Lk_kSpecs_11, sizeof(kH3Lk_kSpecs_11) / sizeof(kH3Lk_kSpecs_11[0])},
 };
 #undef LK
 constexpr TzConverter kTzCustom[] = {
@@ -724,10 +725,13 @@ const TzConverter kTzExtra[] = {
 };
 #undef TZ
 
+// z2m-source: v26.139.0 (W6-H3): TRV-ZBT's valve_travel_calibration writes {calibrate: 0}; TRV-ZBL's writes 1.
+constexpr g::ZclWriteSpec kSpecCalibrateZbt{"valve_travel_calibration", 0x6036, 0x10, 0, kCalibrate, sizeof(kCalibrate) / sizeof(kCalibrate[0])};
+constexpr TzConverter kTzCalibrateZbt = g::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kSpecCalibrateZbt);
 const TzConverter* const kTz[] = {
     &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibrationPm10,
     &kTzCustom[0], &kTzCustom[1], &kTzCustom[2], &kTzCustom[3], &kTzCustom[4], &kTzCustom[5], &kTzCustom[6],
-    &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCustom[11],
+    &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCalibrateZbt,
     &kTzExtra[0], &kTzExtra[1], &kTzExtra[2], &kTzExtra[3], &kTzExtra[4], &kTzExtra[5], &kTzExtra[6], &kTzExtra[7],
     &kTzExtra[8], &kTzExtra[9], &kTzExtra[10], &kTzExtra[11], &kTzExtra[12], &kTzExtra[13], &kTzExtra[14] };
 const FzConverter* const kFz[] = { &g::kFzThermostatZ2m, &g::kFzBattery, &kFzFaultStatus, &kFzCustom, &kFzCustomFlags,

@@ -20,9 +20,13 @@ const FzConverter* const kFz_mTouch_Astro[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
 };
+// z2m-source: v26.139.0 (W6-H3): mTouch Astro device_enabled is genOnOff attribute 8705 (0x2201), BOOLEAN, no manufacturer code, ON / OFF.
+constexpr ::zhc::generic::ZclWriteLookup kH3OnOff[] = {{"ON", 1}, {"OFF", 0}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3DeviceEnabled{"device_enabled", 0x2201, 0x10, 0, kH3OnOff, sizeof(kH3OnOff) / sizeof(kH3OnOff[0])};
+constexpr TzConverter kTzH3DeviceEnabled = ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kSpecH3DeviceEnabled);
 const TzConverter* const kTz_mTouch_Astro[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::ctm::kTzCtmDeviceEnabled,
+    &kTzH3DeviceEnabled,
 };
 constexpr const char* kModels_mTouch_Astro[] = { "mTouch Astro" };
 

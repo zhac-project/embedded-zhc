@@ -27,13 +27,16 @@ const FzConverter* const kFz_D540139X[] = {
     &::zhc::generic::kFzHvacUserInterface,
     &kW6b_540139X_m0_fz,
 };
+// z2m-source: v26.139.0 (W6-H3): temperature_display_mode by getFromLookup: a number is written as given.
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3TempDisplay{"temperature_display_mode", 0x0000, 0x30, 0, ::zhc::generic::kTemperatureDisplayModes, sizeof(::zhc::generic::kTemperatureDisplayModes) / sizeof(::zhc::generic::kTemperatureDisplayModes[0]), 0, 1, INT32_MIN, 1};
+constexpr TzConverter kTzH3TempDisplay = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecH3TempDisplay);
 const TzConverter* const kTz_D540139X[] = {
     &kW6b_540139X_0_tz,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
     &::zhc::generic::kTzThermostat,
-    &::zhc::generic::kTzTemperatureDisplayMode,
+    &kTzH3TempDisplay,
 };
 constexpr const char* kModels_D540139X[] = { "5401392", "5401396", "5401393", "5401397", "5401394", "5401398", "5401395", "5401399" };
 

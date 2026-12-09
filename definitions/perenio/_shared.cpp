@@ -189,10 +189,7 @@ constexpr ::zhc::generic::ZclWriteLookup kDefaultStateLookup[] = {
     {"on",       1},
     {"previous", 2},
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecDefaultState{
-    "default_on_off_state", 0x0000, 0x30 /* enum8 */, kPerenioManuf,
-    kDefaultStateLookup, sizeof(kDefaultStateLookup) / sizeof(kDefaultStateLookup[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecDefaultState{"default_on_off_state", 0x0000, 0x20, kPerenioManuf, kDefaultStateLookup, sizeof(kDefaultStateLookup) / sizeof(kDefaultStateLookup[0]), ::zhc::generic::kZclWriteStringLabelOrZero};   // W6-H3: z2m lookup[val], undefined → 0
 // Numeric uint16 limits (perenioSpecific manu).
 constexpr ::zhc::generic::ZclWriteSpec kSpecVoltageMin{"voltage_min", 0x0004, 0x21, kPerenioManuf, nullptr, 0, ::zhc::generic::kZclWriteRaw};
 constexpr ::zhc::generic::ZclWriteSpec kSpecVoltageMax{"voltage_max", 0x0005, 0x21, kPerenioManuf, nullptr, 0, ::zhc::generic::kZclWriteRaw};

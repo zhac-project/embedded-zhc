@@ -18,6 +18,9 @@ const FzConverter* const kFz_MEG5779[] = {
     &::zhc::schneider::kFzSchneiderThermostat,
     &::zhc::generic::kFzHvacUserInterface,
 };
+// z2m-source: v26.139.0 (W6-H3): temperature_display_mode by getFromLookup: a number is written as given.
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3TempDisplay{"temperature_display_mode", 0x0000, 0x30, 0, ::zhc::generic::kTemperatureDisplayModes, sizeof(::zhc::generic::kTemperatureDisplayModes) / sizeof(::zhc::generic::kTemperatureDisplayModes[0]), 0, 1, INT32_MIN, 1};
+constexpr TzConverter kTzH3TempDisplay = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecH3TempDisplay);
 const TzConverter* const kTz_MEG5779[] = {
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
@@ -28,7 +31,7 @@ const TzConverter* const kTz_MEG5779[] = {
     &::zhc::generic::kTzMinHeatSetpointLimit,
     &::zhc::generic::kTzMaxCoolSetpointLimit,
     &::zhc::generic::kTzMinCoolSetpointLimit,
-    &::zhc::generic::kTzTemperatureDisplayMode,
+    &kTzH3TempDisplay,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_MEG5779[] = { "MEG5779" };
