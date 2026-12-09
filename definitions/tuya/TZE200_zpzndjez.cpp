@@ -51,12 +51,23 @@ constexpr WhiteLabel kWhiteLabels_TZE200_zpzndjez[] = {
     {"Alutech","AM/R-Sm"},
     {"Quoya","AT8510-TY"},
 };
+// W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with
+// legacy.tz.tuya_cover_control.
+// Cover exposes (state, position) as z2m's te.coverPosition(); the earlier converters here were not z2m's.
+namespace {
+constexpr ::zhc::tuya::LegacyTuyaCoverCfg kH5Cfg{false, 0, 1, 2};
+constexpr FzConverter kH5Fz = ::zhc::tuya::legacy_tuya_cover_fz(&kH5Cfg);
+constexpr TzConverter kH5Pos = ::zhc::tuya::legacy_tuya_cover_tz("position", &kH5Cfg);
+constexpr TzConverter kH5State = ::zhc::tuya::legacy_tuya_cover_tz("state", &kH5Cfg);
+const FzConverter* const kH5FzList[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kH5Fz };
+const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State };
+}  // namespace
 extern const PreparedDefinition kDefTZE200_zpzndjez{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_zpzndjez",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),.white_labels=kWhiteLabels_TZE200_zpzndjez, .white_labels_count=sizeof(kWhiteLabels_TZE200_zpzndjez)/sizeof(kWhiteLabels_TZE200_zpzndjez[0]),
-    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
+    .meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverExposes[0]),.white_labels=kWhiteLabels_TZE200_zpzndjez, .white_labels_count=sizeof(kWhiteLabels_TZE200_zpzndjez)/sizeof(kWhiteLabels_TZE200_zpzndjez[0]),
+    .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),
+    .to_zigbee=kH5TzList, .to_zigbee_count=sizeof(kH5TzList)/sizeof(kH5TzList[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

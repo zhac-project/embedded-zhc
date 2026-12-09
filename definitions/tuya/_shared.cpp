@@ -2542,6 +2542,73 @@ bool tz_legacy_tuya_cover(std::string_view key, const Value& in, const TzConvert
     return put_legacy_dp(out, n, 1, TuyaDpType::Enum, &e, 1);
 }
 
+bool fz_legacy_tuya_cover(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter& self,
+                          const PreparedDefinition&, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const bool invert = self.user_config && static_cast<const LegacyTuyaCoverCfg*>(self.user_config)->invert;
+    bool has_pos = false, has_running = false, running = false, has_speed = false;
+    std::int64_t pos = 0;
+    double speed = 0;
+    const char* state = nullptr;
+    for (const TuyaDpRecord& r : dps) {
+        // getDataValue: bool data[0] === 1; enum data[0]; value / bitmap: JS `value << 8` + byte (int32 shifts);
+        // raw / string: not a number (& 0xFF → 0).
+        double v = 0;
+        if (r.dp_type == 0x01) v = (!r.value.empty() && r.value[0] == 1) ? 1 : 0;
+        else if (r.dp_type == 0x04) v = r.value.empty() ? 0 : r.value[0];
+        else if (r.dp_type == 0x02 || r.dp_type == 0x05) {
+            for (std::uint8_t b : r.value) {
+                const std::int32_t sh = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(v)) << 8);
+                v = static_cast<double>(sh) + b;
+            }
+        } else v = std::nan("");
+        if (r.dp_id == 2 || r.dp_id == 3) {
+            const std::int64_t low = std::isnan(v) ? 0 : (static_cast<std::int64_t>(v) & 0xFF);
+            const std::int64_t p = invert ? 100 - low : low;
+            running = r.dp_id == 2; has_running = true;
+            if (p >= 0 && p <= 100) { pos = p; has_pos = true; state = p == 0 ? "CLOSE" : "OPEN"; }
+        } else if (r.dp_id == 105) {
+            speed = v; has_speed = true;
+        }
+    }
+    if (has_running) { Value x{}; x.type = ValueType::Bool; x.b = running; out.put("running", x); }
+    if (has_pos) {
+        Value p{}; p.type = ValueType::Int; p.i = pos; out.put("position", p);
+        Value st{}; st.type = ValueType::StringRef; st.str = state; out.put("state", st);
+    }
+    if (has_speed) {
+        Value m{};
+        if (std::isnan(speed)) { m.type = ValueType::Float; m.f = std::nanf(""); }
+        else { m.type = ValueType::Int; m.i = static_cast<std::int64_t>(speed); }
+        out.put("motor_speed", m);
+    }
+    return true;
+}
+extern const FzConverter kFzLegacyTuyaCover = legacy_tuya_cover_fz(nullptr);
+bool fz_tuya_tubular_motor_direction(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter& self,
+                                     const PreparedDefinition&, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const std::uint8_t want = self.user_config ? *static_cast<const std::uint8_t*>(self.user_config) : 0;
+    bool any = false;
+    for (const TuyaDpRecord& r : dps) {
+        if (r.dp_id != want) continue;
+        Value x{}; x.type = ValueType::StringRef;
+        if (r.dp_type == 0x02 || r.dp_type == 0x04 || r.dp_type == 0x05) {
+            std::uint64_t v = 0;
+            for (std::uint8_t b : r.value) v = (v << 8) | b;
+            if (v > 1) continue;
+            x.str = v ? "reversed" : "normal";
+        } else {
+            x.str = r.dp_type == 0x03 && r.value.size() == 4 && std::memcmp(r.value.data(), "back", 4) == 0 ? "reversed" : "normal";
+        }
+        any |= out.put("motor_direction", x);
+    }
+    return any;
+}
+namespace { constexpr const char* kLegacyCoverStates[] = {"open", "stop", "close"}; }
+extern const Expose kLegacyTuyaCoverExposes[2] = {
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kLegacyCoverStates, 3},
+    {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
+};
+
 bool legacy_dp_value_bytes(double v, std::uint8_t out[4]) {
     if (!std::isfinite(v)) return false;
     std::string h = js_hex_string(v);

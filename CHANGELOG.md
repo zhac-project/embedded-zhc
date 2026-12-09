@@ -9,6 +9,21 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Tuya curtain motors on z2m's legacy cover converter now read (and write) as Zigbee2MQTT** (W6-H5): all 61
+  registered definitions whose z2m reader is `legacy.fz.tuya_cover` — TS0601_cover_1 / _2 makers, M3TYW-2.0-13,
+  BSEED_TS0601_cover, Novo C10-3E-1.2, Somgoms SM-1CTW-EU / ZSTY-SM-1CTZG-US-W, Zemismart ZM25R1:
+  - position comes from datapoint 2 (moving) and **datapoint 3 (arrived; before ignored, so the position stayed at
+    the target)**, `value & 0xFF`, flipped for z2m's inverted makers; `state` is OPEN / CLOSE from that position
+    (no longer the echoed command on datapoint 1, which z2m ignores, as it ignores 5 and 7); `running` is published;
+    datapoint 105 gives `motor_speed`. Several datapoints in one message are all read.
+  - `_TZE200_cowvfni3` no longer publishes `motor_state` with the wrong labels; its `state` now has a value.
+  - **41 per-maker placeholder definitions and 7 misported ones** (TS0601_door2 "contact", TS0601_multi_outlet,
+    TS0601_relay_power, TS0601_bqcqqjpb "humidity", TS0601_roller_shade, TS0601_nueqqe6k, TS0601_zpzndjez — z2m
+    lists all of them as TS0601_cover_1 curtain motors) are now covers: z2m's reader, z2m's `tuya_cover_control`
+    writer (with `_TZE200_rmymn92d` / `_wmcdj3aq` / `_xaabybja` inverted and `_wmcdj3aq` / `_rddyvrci` state enums),
+    and the cover expose (state, position). Rules or dashboards that used their old keys (`contact`, `humidity`,
+    `power`, `state` true / false, …) need updating.
+  - Not ported: z2m's 3-second timer that publishes `running: false` when no arrival report comes.
 - **The last setting writes that differed from Zigbee2MQTT now match it** (W6-H3): every remaining probe where ZHAC
   wrote another value than z2m v26.139.0 + herdsman 11.3.0, or refused where z2m writes (or the reverse), was
   fixed — 3,513 probes on 191 device keys, plus z2m's lookup words the probes never sent. One owner ruling keeps

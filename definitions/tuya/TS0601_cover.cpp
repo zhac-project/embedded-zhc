@@ -13,6 +13,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "zhc/runtime/dispatch.hpp"
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaEnumEntry kCovSt[]={ {0,"open"},{1,"stop"},{2,"close"} };
@@ -23,6 +24,9 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 // z2m TS0601_cover_1 / TS0601_cover_2 / M3TYW-2.0-13 (option off) write position and state with
 // legacy.tz.tuya_cover_control (W6-H3 fix 5): keyed ahead of the datapoint catch-all, which still writes the rest.
+// z2m reads them with legacy.fz.tuya_cover (W6-H5): DP2 / DP3 position, running, OPEN / CLOSE from the position;
+// DP1 (the echoed command) is ignored.
+const FzConverter* const kFzCover[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &::zhc::tuya::kFzLegacyTuyaCover };
 const TzConverter* const kTzCover[] = {
     &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState, FX::tz_list[0],
 };
@@ -51,7 +55,7 @@ extern const PreparedDefinition kDefTS0601_cover{
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
+    .from_zigbee=kFzCover,.from_zigbee_count=sizeof(kFzCover)/sizeof(kFzCover[0]),
     .to_zigbee=kTzCover,.to_zigbee_count=sizeof(kTzCover)/sizeof(kTzCover[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .fingerprints=kFp_TS0601_cover, .fingerprints_count=sizeof(kFp_TS0601_cover)/sizeof(kFp_TS0601_cover[0]),
@@ -102,6 +106,32 @@ using FXTilt=::zhc::tuya::factory::TuyaRw<cfg_tilt>;
 const TzConverter* const kTzTiltCover[] = {
     &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState, FXTilt::tz_list[0],
 };
+// fzLocal.TS0601_cover_1_tilt: DP21 (1..4 bytes) → angle = min(180, value), tilt = round(angle × 100 / 180),
+// flip_angle = angle; next to legacy.fz.tuya_cover (W6-H5).
+bool fz_cover_1_tilt(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter&,
+                     const PreparedDefinition&, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    for (const TuyaDpRecord& r : dps) {
+        if (r.dp_id != 21) continue;
+        if (r.value.empty() || r.value.size() > 4) return false;
+        std::uint64_t a = 0;
+        for (std::uint8_t b : r.value) a = (a << 8) | b;
+        if (a > 180) a = 180;
+        Value t{}; t.type = ValueType::Int; t.i = static_cast<std::int64_t>((a * 100 + 90) / 180);   // Math.round, a >= 0
+        Value f{}; f.type = ValueType::Int; f.i = static_cast<std::int64_t>(a);
+        out.put("tilt", t);
+        out.put("flip_angle", f);
+        return true;
+    }
+    return false;
+}
+constexpr FzConverter kFzCover1Tilt{
+    .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya", .type_mask = type_bit(MessageType::Command),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .tuya_fn = &fz_cover_1_tilt }, .user_config = nullptr };
+const FzConverter* const kFzTiltCover[] = {
+    &::zhc::tuya::kFzTuyaMcuSyncTime, &::zhc::tuya::kFzLegacyTuyaCover, &kFzCover1Tilt,
+};
 constexpr const char* kTiltN[]={"_TZE204_wzre8hu2"};
 constexpr Expose kTiltExp[]={
     {"state",      ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStateOpts, 3},
@@ -115,7 +145,7 @@ extern const PreparedDefinition kDef_TS0601_cover_1_tilt{
     .manufacturer_names=kTiltN,.manufacturer_names_count=sizeof(kTiltN)/sizeof(kTiltN[0]),.model="TS0601_cover_1",
     .vendor="Tuya",.meta=nullptr,.exposes=kTiltExp,.exposes_count=sizeof(kTiltExp)/sizeof(kTiltExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=FXTilt::fz_list,.from_zigbee_count=FXTilt::fz_count,
+    .from_zigbee=kFzTiltCover,.from_zigbee_count=sizeof(kFzTiltCover)/sizeof(kFzTiltCover[0]),
     .to_zigbee=kTzTiltCover,.to_zigbee_count=sizeof(kTzTiltCover)/sizeof(kTzTiltCover[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

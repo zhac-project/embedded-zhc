@@ -24,6 +24,9 @@ using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr ::zhc::tuya::LegacyTuyaCoverCfg kInvCfg{true, 0, 1, 2};
 constexpr TzConverter kTzInvPosition{ .key = "position", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
     .command_id = 0x00, .fn = &::zhc::tuya::tz_legacy_tuya_cover, .user_config = &kInvCfg };
+// legacy.fz.tuya_cover with isCoverInverted: position 100 - (value & 0xFF) (W6-H5).
+constexpr FzConverter kFzInvCover = ::zhc::tuya::legacy_tuya_cover_fz(&kInvCfg);
+const FzConverter* const kFzInv[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kFzInvCover };
 const TzConverter* const kTzInv[] = { &kTzInvPosition, &::zhc::tuya::kTzLegacyTuyaCoverState, FX::tz_list[0] };
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_nogaemzt","_TZE200_xuzcvlku","_TZE200_r0jdjrvi"};
@@ -37,7 +40,7 @@ extern const PreparedDefinition kDefTS0601_cover_inv{
     .manufacturer_names=kN,.manufacturer_names_count=3,.model="TS0601_cover",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=2,
     .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
+    .from_zigbee=kFzInv,.from_zigbee_count=sizeof(kFzInv)/sizeof(kFzInv[0]),
     .to_zigbee=kTzInv,.to_zigbee_count=sizeof(kTzInv)/sizeof(kTzInv[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

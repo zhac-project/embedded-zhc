@@ -58,16 +58,28 @@ constexpr WhiteLabel kWhiteLabels_Gen_TZE200_xu4a5rhj[] = {
     {"Alutech","AM/R-Sm"},
     {"Quoya","AT8510-TY"},
 };
+// W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with
+// legacy.tz.tuya_cover_control.
+// Cover exposes (state, position) as z2m's te.coverPosition(); the earlier converters here were not z2m's.
+namespace {
+constexpr ::zhc::tuya::LegacyTuyaCoverCfg kH5Cfg{false, 0, 1, 2};
+constexpr FzConverter kH5Fz = ::zhc::tuya::legacy_tuya_cover_fz(&kH5Cfg);
+constexpr TzConverter kH5Pos = ::zhc::tuya::legacy_tuya_cover_tz("position", &kH5Cfg);
+constexpr TzConverter kH5State = ::zhc::tuya::legacy_tuya_cover_tz("state", &kH5Cfg);
+const FzConverter* const kH5FzList[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kH5Fz };
+const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State };
+}  // namespace
 extern const PreparedDefinition kDefGen__TZE200_xu4a5rhj{
     .zigbee_models=kMGen__TZE200_xu4a5rhj,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNGen__TZE200_xu4a5rhj,.manufacturer_names_count=1,
     .model="TS0601__TZE200_xu4a5rhj",.vendor="Tuya",
-    .meta=nullptr,.exposes=kExp_min_TS0601__TZE200_xu4a5rhj_Gen__TZE200_xu4a5rhj, .exposes_count=sizeof(kExp_min_TS0601__TZE200_xu4a5rhj_Gen__TZE200_xu4a5rhj)/sizeof(kExp_min_TS0601__TZE200_xu4a5rhj_Gen__TZE200_xu4a5rhj[0]),
+    .meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverExposes[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_xu4a5rhj, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_xu4a5rhj)/sizeof(kWhiteLabels_Gen_TZE200_xu4a5rhj[0]),
-    .from_zigbee=kFz_min_TS0601__TZE200_xu4a5rhj_Gen__TZE200_xu4a5rhj, .from_zigbee_count=sizeof(kFz_min_TS0601__TZE200_xu4a5rhj_Gen__TZE200_xu4a5rhj)/sizeof(kFz_min_TS0601__TZE200_xu4a5rhj_Gen__TZE200_xu4a5rhj[0]),
-    .to_zigbee=nullptr,.to_zigbee_count=0,
+    .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),
+    .to_zigbee=kH5TzList, .to_zigbee_count=sizeof(kH5TzList)/sizeof(kH5TzList[0]),
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H5)
 };
 }
