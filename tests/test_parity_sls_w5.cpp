@@ -1669,11 +1669,8 @@ void w5_t2_batch_b() {
     {"ac_power_max_overload_enable", SS}, {"ac_power_max_overload", SS}
 #define METER {"power", S}, {"current", S}, {"voltage", S}
 #define OUTPUT {"output_energy_today", S}, {"output_energy_month", S}, {"total_output_energy", S}
-// SWV-ZF2 irrigation_schedule_status_<ep>, flattened (W5-T2c), and z2m's actual_irrigation_amount_<ep>.
-#define SCHED_STATUS(ep) {"schedule_status_" ep, S}, {"schedule_index_" ep, S}, {"schedule_type_" ep, S}, \
-    {"schedule_mode_" ep, S}, {"schedule_start_time_" ep, S}, {"schedule_expected_end_time_" ep, S}, \
-    {"schedule_actual_end_time_" ep, S}, {"schedule_amount_unit_" ep, S}, {"schedule_expected_amount_" ep, S}, \
-    {"schedule_actual_amount_" ep, S}, {"actual_irrigation_amount_" ep, S}
+// SWV-ZF2 irrigation_schedule_status_<ep> (one object since W6-T7c3) and z2m's actual_irrigation_amount_<ep>.
+#define SCHED_STATUS(ep) {"irrigation_schedule_status_" ep, S}, {"actual_irrigation_amount_" ep, S}
 // SWV-ZF2 irrigation_plan_report_<ep> (one object, state; W6-T7b4), the plan write is one object (C10 phase B) kept as
 // state as z2m.
 #define PLAN(ep) {"irrigation_plan_report_" ep, S}, \
@@ -1722,10 +1719,7 @@ const Row kRowsT2C[] = {
         {"real_time_irrigation_duration_2", S}, {"real_time_irrigation_volume", S}, {"hour_irrigation_duration_1", S},
         {"hour_irrigation_duration_2", S}, {"hour_irrigation_volume", S}, {"water_flow_unit", SS},
         {"irrigation_duration", SS}, {"irrigation_mode", SS}, {"irrigation_amount", SS}, {"fail_safe", SS},
-        {"january", SS}, {"february", SS}, {"march", SS}, {"april", SS}, {"may", SS}, {"june", SS}, {"july", SS},
-        {"august", SS}, {"september", SS}, {"october", SS}, {"november", SS}, {"december", SS},
-        {"enable_alarm_water_shortage", SS}, {"enable_alarm_water_leak", SS}, {"enable_water_shortage_auto_close", SS},
-        {"alarm_water_shortage_duration", SS}, {"alarm_water_leak_duration", SS}, SCHED_STATUS("1"), SCHED_STATUS("2"),
+        {"seasonal_watering_adjustment", SS}, {"valve_alarm_settings", SS}, SCHED_STATUS("1"), SCHED_STATUS("2"),
         {"rain_delay", W}, {"rain_delay_end_datetime", S}, PLAN("1"), PLAN("2")}},
 };
 #undef SCHED_STATUS
@@ -2580,31 +2574,23 @@ void w5_t2c_valve_settings() {
           "SWV-ZF2 manual defaults write");
     g_kept = {{"water_flow_unit", "liter"}, {"irrigation_mode", "capacity"}, {"irrigation_amount", "50"}};
     check(!encode_kept(swv, "fail_safe", num(5)).ok, "SWV-ZF2 manual defaults write refused while a value is unknown");
+    // W6-T7c3: seasonal_watering_adjustment / valve_alarm_settings are z2m's objects (w6_t7c3_swv checks them whole).
     const DispatchResult sw = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x501E, 0x48, {0x20, 0x0C, 0x00, 10, 20, 5,
         10, 10, 10, 10, 10, 10, 10, 10, 12}).v);
-    check(approx(r_float(sw, "january"), 1) && approx(r_float(sw, "february"), 2) && approx(r_float(sw, "march"), 0.5f) &&
-          approx(r_float(sw, "december"), 1.2f), "SWV-ZF2 seasonal adjustment report");
-    g_kept = {{"january", "2"}};
-    check(!encode_kept(swv, "march", real(1.5f)).ok, "SWV-ZF2 seasonal write refused while a month is unknown");
-    g_kept = {{"january", "2"}, {"february", "1"}, {"march", "1"}, {"april", "1"}, {"may", "1"}, {"june", "1"},
-              {"july", "1"}, {"august", "1"}, {"september", "1"}, {"october", "1"}, {"november", "1"}, {"december", "1"}};
-    check(frame_is(encode_kept(swv, "march", real(1.5f)), 0xFC11,
-                   {0x10, 0x00, 0x02, 0x1E, 0x50, 0x48, 0x20, 0x0C, 0x00, 20, 10, 15, 10, 10, 10, 10, 10, 10, 10, 10, 10}) &&
-          frame_is(encode_kept(swv, "april", real(5)), 0xFC11,
-                   {0x10, 0x00, 0x02, 0x1E, 0x50, 0x48, 0x20, 0x0C, 0x00, 20, 10, 10, 20, 10, 10, 10, 10, 10, 10, 10, 10}),
-          "SWV-ZF2 seasonal adjustment write (others kept, clamped)");
+    const Value* swo = sw.merged.find("seasonal_watering_adjustment");
+    check(swo && swo->type == ValueType::StringRef && std::strstr(swo->str, "\"february\":2,\"march\":0.5,") &&
+          std::strstr(swo->str, "\"december\":1.2}") && !r_has(sw, "january"), "SWV-ZF2 seasonal adjustment report");
+    g_kept = {{"seasonal_watering_adjustment", "{\"january\":2}"}};
+    check(frame_is(encode_kept(swv, "seasonal_watering_adjustment", str("{\"march\":1.5,\"april\":5}")), 0xFC11,
+                   {0x10, 0x00, 0x02, 0x1E, 0x50, 0x48, 0x20, 0x0C, 0x00, 20, 10, 15, 20, 10, 10, 10, 10, 10, 10, 10, 10}),
+          "SWV-ZF2 seasonal adjustment write (kept month, others 1, clamped)");
     const DispatchResult al = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5020, 0x48, {0x20, 0x04, 0x00, 0x0B, 5, 2, 0}).v);
-    check(r_bool(al, "enable_alarm_water_shortage", true) && r_bool(al, "enable_alarm_water_leak", true) &&
-          r_bool(al, "enable_water_shortage_auto_close", true) && approx(r_float(al, "alarm_water_shortage_duration"), 5) &&
-          approx(r_float(al, "alarm_water_leak_duration"), 2), "SWV-ZF2 valve alarm report");
-    g_kept = {{"enable_alarm_water_shortage", "1"}, {"enable_water_shortage_auto_close", "0"},
-              {"alarm_water_shortage_duration", "5"}, {"alarm_water_leak_duration", "2"}};
-    check(frame_is(encode_kept(swv, "enable_alarm_water_leak", flag(false)), 0xFC11,
-                   {0x10, 0x00, 0x02, 0x20, 0x50, 0x48, 0x20, 0x04, 0x00, 0x01, 5, 2, 0}) &&
-          !encode_kept(swv, "enable_water_shortage_auto_close", flag(true)).ok, "SWV-ZF2 valve alarm refused while unknown");
-    g_kept.push_back({"enable_alarm_water_leak", "0"});
-    check(
-          frame_is(encode_kept(swv, "enable_water_shortage_auto_close", flag(true)), 0xFC11,
+    const Value* alo = al.merged.find("valve_alarm_settings");
+    check(alo && alo->type == ValueType::StringRef && std::strstr(alo->str, "\"enable_alarm_water_leak\":true") &&
+          std::strstr(alo->str, "\"alarm_water_leak_duration\":2}"), "SWV-ZF2 valve alarm report");
+    g_kept = {{"valve_alarm_settings", "{\"enable_alarm_water_shortage\":true,\"alarm_water_shortage_duration\":5,"
+               "\"alarm_water_leak_duration\":2}"}};
+    check(frame_is(encode_kept(swv, "valve_alarm_settings", str("{\"enable_water_shortage_auto_close\":true}")), 0xFC11,
                    {0x10, 0x00, 0x02, 0x20, 0x50, 0x48, 0x20, 0x04, 0x00, 0x09, 5, 2, 0}), "SWV-ZF2 valve alarm write");
     g_kept = {};
 }
@@ -2625,20 +2611,18 @@ void w5_t2c_valve_status() {
     const DispatchResult rn = dispatch_kept(swv, 0xFC11, 2, Report().raw(0x501F, 0x48, {0x20, 0x15, 0x00, 0x02, 0x03,
         0x00, 0x01, 0x32, 0xAA, 0x59, 0x60, 0x32, 0xAA, 0x6E, 0x78, 0x32, 0xAA, 0x6C, 0x20, 0x01, 0x00, 0x64, 0x00,
         0x32}).v);
-    check(r_str(rn, "schedule_status_2", "running") && approx(r_float(rn, "schedule_index_2"), 3) &&
-          r_str(rn, "schedule_type_2", "automatic") && r_str(rn, "schedule_mode_2", "capacity") &&
-          r_str(rn, "schedule_start_time_2", "2026-12-08T06:00:00+01:00") &&
-          r_str(rn, "schedule_expected_end_time_2", "2026-12-08T07:30:00+01:00") &&
-          r_str(rn, "schedule_actual_end_time_2", "2026-12-08T07:20:00+01:00") &&
-          r_str(rn, "schedule_amount_unit_2", "liter") && approx(r_float(rn, "schedule_expected_amount_2"), 100) &&
-          approx(r_float(rn, "schedule_actual_amount_2"), 50) && approx(r_float(rn, "actual_irrigation_amount_2"), 50),
+    // W6-T7c3: one irrigation_schedule_status_<ep> object (w6_t7c3_swv checks it whole).
+    const Value* rno = rn.merged.find("irrigation_schedule_status_2");
+    check(rno && rno->type == ValueType::StringRef && std::strstr(rno->str, "\"schedule_status\":\"running\"") &&
+          std::strstr(rno->str, "\"start_time\":\"2026-12-08T06:00:00+01:00\"") &&
+          std::strstr(rno->str, "\"actual_irrigation_amount\":50}") && approx(r_float(rn, "actual_irrigation_amount_2"), 50),
           "SWV-ZF2 schedule status (running)");
     const DispatchResult sb = dispatch_kept(swv, 0xFC11, 1, Report().raw(0x501F, 0x48, {0x20, 0x0F, 0x00, 0x00, 0x01,
         0x01, 0x07, 0x32, 0xAA, 0x59, 0x60, 0x32, 0xAA, 0x6E, 0x78, 0x00, 0x00, 0x0A}).v);
-    check(r_str(sb, "schedule_status_1", "start") && r_str(sb, "schedule_type_1", "manual") &&
-          r_str(sb, "schedule_mode_1", "duration") && r_str(sb, "schedule_amount_unit_1", "us_gallon") &&
-          approx(r_float(sb, "schedule_expected_amount_1"), 10) && !r_has(sb, "actual_irrigation_amount_1") &&
-          !r_has(sb, "schedule_actual_end_time_1"), "SWV-ZF2 schedule status (start)");
+    const Value* sbo = sb.merged.find("irrigation_schedule_status_1");
+    check(sbo && sbo->type == ValueType::StringRef && std::strstr(sbo->str, "\"schedule_status\":\"start\"") &&
+          std::strstr(sbo->str, "\"actual_end_time\":null") && !r_has(sb, "actual_irrigation_amount_1"),
+          "SWV-ZF2 schedule status (start)");
     check(r_str(dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5014, 0x23, {0x80, 0x18, 0xAD, 0x32}).v),
                 "rain_delay_end_datetime", "2026-12-10T08:00:00+01:00") &&
           r_str(dispatch_kept(swv, 0xFC11, 1, Report().raw(0x5014, 0x23, {0, 0, 0, 0}).v), "rain_delay_end_datetime", ""),
@@ -2656,7 +2640,8 @@ void w5_t2c_valve_status() {
     const DispatchResult nc = dispatch_kept(swv, 0xFC11, 2, Report().raw(0x501F, 0x48, {0x20, 0x15, 0x00, 0x02, 0x03,
         0x00, 0x01, 0x32, 0xAA, 0x59, 0x60, 0x32, 0xAA, 0x6E, 0x78, 0x32, 0xAA, 0x6C, 0x20, 0x01, 0x00, 0x64, 0x00,
         0x32}).v);
-    check(r_str(nc, "schedule_status_2", "running") && !r_has(nc, "schedule_start_time_2") &&
+    const Value* nco = nc.merged.find("irrigation_schedule_status_2");
+    check(nco && nco->type == ValueType::StringRef && !std::strstr(nco->str, "start_time") &&
           !encode_kept(swv, "rain_delay", str("2026-12-10T07:00:00Z")).ok &&
           encode_kept(swv, "rain_delay", str("0")).ok, "SWV-ZF2 no wall clock: no times, no dated rain delay");
 }

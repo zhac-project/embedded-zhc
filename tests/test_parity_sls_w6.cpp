@@ -3531,15 +3531,15 @@ void w6_t6b_sonoff() {
     if (!is(zne, "SWV-ZNE") || !is(zfe, "SWV-ZFE") || !is(swv, "SWV")) return;
     check(exposes_all(zne, {{"battery", S}, {"state", SW}, {"child_lock", SW}, {"irrigation_duration", SW},
               {"irrigation_plan_report", S}, {"irrigation_plan_settings", SW},
-              {"irrigation_plan_remove", W}, {"schedule_status", S}, {"schedule_mode", S}, {"schedule_start_time", S},
-              {"rain_delay", W}, {"rain_delay_end_datetime", S}, {"january", SW}, {"december", SW},
+              {"irrigation_plan_remove", W}, {"irrigation_schedule_status", S},   // W6-T7c3: objects
+              {"rain_delay", W}, {"rain_delay_end_datetime", S}, {"seasonal_watering_adjustment", SW},
               {"real_time_irrigation_duration", S}, {"hour_irrigation_duration", S}}, "SWV-ZNE") &&
           !find_expose(*zne, "irrigation_amount") && !find_expose(*zne, "irrigation_plan_amount") &&
           !find_expose(*zne, "voltage") && !find_expose(*zne, "valve_abnormal_state"),
           "w6_t6b sonoff: SWV-ZNE exposes (no flow-meter fields)");
     check(exposes_all(zfe, {{"valve_abnormal_state", S}, {"irrigation_mode", SW}, {"irrigation_amount", SW},
               {"fail_safe", SW}, {"irrigation_amount_unit", SW}, {"water_flow_unit", SW}, {"irrigation_plan_report", S},
-              {"schedule_expected_amount", S}, {"actual_irrigation_amount", S}, {"enable_alarm_water_leak", SW},
+              {"irrigation_schedule_status", S}, {"actual_irrigation_amount", S}, {"valve_alarm_settings", SW},
               {"real_time_irrigation_volume", S}, {"hour_irrigation_volume", S}, {"irrigation_plan_settings", SW}},
               "SWV-ZFE"), "w6_t6b sonoff: SWV-ZFE exposes");
     RuntimeContext& ctx = t6b_ctx();
@@ -3584,9 +3584,15 @@ void w6_t6b_sonoff() {
     // Schedule status from endpoint 1, running, mode 1 -> duration, no amounts.
     auto st = dispatch_zcl(*zne, 0xFC11, 1, report(0x501F, 0x48, {0x20, 0x15, 0x00, 0x02, 0x03, 0x00, 0x01, 0x32, 0xAA,
         0x59, 0x60, 0x32, 0xAA, 0x6E, 0x78, 0x32, 0xAA, 0x6C, 0x20, 0x01, 0x00, 0x64, 0x00, 0x32}), ctx);
-    check(r_str(st, "schedule_status", "running") && r_str(st, "schedule_mode", "duration") &&
-          r_str(st, "schedule_start_time", "2026-12-08T06:00:00+01:00") && !st.merged.find("schedule_expected_amount") &&
-          !st.merged.find("actual_irrigation_amount"), "w6_t6b SWV-ZNE schedule status");
+    {   // W6-T7c3: one irrigation_schedule_status object (w6_t7c3_swv checks it whole)
+        const Value* v = st.merged.find("irrigation_schedule_status");
+        const std::string t = v && v->type == ValueType::StringRef && v->str ? v->str : "";
+        check(t.find("\"schedule_status\":\"running\"") != std::string::npos &&
+                  t.find("\"irrigation_mode\":\"duration\"") != std::string::npos &&
+                  t.find("\"start_time\":\"2026-12-08T06:00:00+01:00\"") != std::string::npos &&
+                  t.find("expected_irrigation_amount") == std::string::npos && !st.merged.find("actual_irrigation_amount"),
+              "w6_t6b SWV-ZNE schedule status");
+    }
     check(binds(*zne, 0x0006) && binds(*zne, 0x0001) && binds(*zne, 0x0020) && reports_attr(*zne, 0x0001, 0x0021, 3600, 65000) &&
           reads(*zne, 0x0006, 0x0000) && reads(*zne, 0xFC11, 0x0000) && reads(*zne, 0xFC11, 0x5006) &&
           reads(*zne, 0xFC11, 0x501C), "w6_t6b SWV-ZNE configure (z2m)");
@@ -5691,6 +5697,7 @@ int main() {
     w6_t7b5_makegood();
     w6_t7b5_lixee();
     w6_t7c3_os_thermostat();
+    w6_t7c3_swv();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

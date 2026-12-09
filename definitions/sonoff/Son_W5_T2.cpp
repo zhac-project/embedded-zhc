@@ -63,7 +63,8 @@
 //     rain delay and the irrigation plan report are ported below (the report as flat keys; C10 phase B adds the plan
 //     write irrigation_plan_settings_<ep> as one object value, z2m's atomic composite); the unified-unit
 //     firmware gate is a kept water_flow_unit; no null is published (z2m's nulls on start / standby, plan removal);
-//     irrigation_schedule_status GET (no get access in the library);
+//     irrigation_schedule_status GET (no get access in the library). W6-T7c3: seasonal_watering_adjustment,
+//     valve_alarm_settings and irrigation_schedule_status_<ep> are z2m's objects (were flat keys);
 //   - (fix round 2) TP-WGZBA temporary mode (setTemporaryMode 0x11 and its answer) and remote temperature source
 //     (0x601E) are ported in Son_TRV_ZBT.cpp, sharing TRV-ZBT's state rules; a duration / temperature changed while
 //     the mode is disabled is a state-only write (C10 phase B), as z2m keeps it in its state;
@@ -1120,17 +1121,107 @@ bool write_u8_array(std::uint16_t attr, const std::uint8_t* el, std::size_t len,
 }
 // The set value for `name` when it is the key written, else the kept one. z2m fills an unknown field with a default
 // (its user sends the whole composite); with flat keys the write is refused instead (fix round 1, I3) — configure
-// reads the three arrays, so the kept values exist once the valve has answered.
+// reads the manual-defaults array, so the kept values exist once the valve has answered.
 bool field_num(std::string_view key, const char* name, const Value& v, const RuntimeContext& ctx, double& out) {
     return key == name ? num_of(v, out) : kept_num(ctx, name, out);
-}
-int field_bool(std::string_view key, const char* name, const Value& v, const RuntimeContext& ctx) {
-    return key == name ? bool_word(v, "true", "false") : kept_word(ctx, name, "true", "false");
 }
 bool is_u16(double d) { return d >= 0 && d <= 0xFFFF && d == std::floor(d); }
 constexpr const char* kMonths[] = { "january", "february", "march", "april", "may", "june", "july", "august",
                                     "september", "october", "november", "december" };
 constexpr const char* kManualModes[] = { "duration", "capacity" };
+bool put_text(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const char* s);
+// seasonalWateringAdjustment (0x501E) as z2m's seasonal_watering_adjustment object {january..december: tenths}; an
+// array of fewer than 12 months publishes nothing (z2m logs an error).
+bool put_seasonal(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const DecodedMessage& msg) {
+    const Value* v = attr_of(msg, "20510");
+    if (!v || v->type != ValueType::BytesRef || v->bytes.size() < 3 + 12) return false;
+    const auto a = v->bytes.subspan(3);
+    static char buf[256];   // 12 months of at most 19 bytes; .bss
+    std::size_t n = 0;
+    for (int i = 0; i < 12; ++i) {
+        const int w = std::snprintf(buf + n, sizeof buf - n, "%s\"%s\":%g", i ? "," : "\x1D{", kMonths[i], a[i] / 10.0);
+        if (w < 0 || n + std::size_t(w) + 1 >= sizeof buf) return false;
+        n += std::size_t(w);
+    }
+    buf[n++] = '}';
+    buf[n] = '\0';
+    return put_text(out, "seasonal_watering_adjustment", buf);
+}
+// A written composite (the set value's JSON text; a leading text mark, as the hub keeps it, is skipped).
+bool object_of(const Value& v, JsonSpan& o) {
+    if (v.type != ValueType::StringRef || !v.str) return false;
+    const char* t = v.str[0] == kJsonTextMark ? v.str + 1 : v.str;
+    return json_parse(t, kTextMax + 1, o) && o.kind() == '{';
+}
+// The kept object of a composite key (z2m's meta.state[key]), parsed in `buf`.
+bool kept_object(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap, JsonSpan& o) {
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, buf, cap)) return false;
+    buf[cap - 1] = '\0';
+    Value v{}; v.type = ValueType::StringRef; v.str = buf;
+    return object_of(v, o);
+}
+// A composite member: the written object's, else the kept object's.
+bool member_of(JsonSpan w, const JsonSpan* kept, const char* name, JsonSpan& v) {
+    return json_member(w, name, v) || (kept && json_member(*kept, name, v));
+}
+// Number(v) of a JSON number or numeric text; null, bools and other text are refused (house rule: z2m would coerce
+// them to 0 / 1 / NaN).
+bool json_num_of(JsonSpan v, double& d) {
+    if (json_number(v, d)) return std::isfinite(d);
+    char b[32];
+    char* end = nullptr;
+    return json_string(v, b, sizeof b) && *b && ((d = std::strtod(b, &end)), *end == '\0') && std::isfinite(d);
+}
+bool truthy(JsonSpan v) {   // JavaScript truthiness of a JSON value
+    double d = 0;
+    switch (v.kind()) {
+        case 't': case '{': case '[': return true;
+        case 'f': case 'n': case '\0': return false;
+        case '"': return v.n > 2;
+        default: return json_number(v, d) && d != 0;
+    }
+}
+// seasonal_watering_adjustment (0x501E): Math.round(clamp(Number(month), 0.1, 2) * 10) per month; a month the object
+// does not give comes from the kept object, else z2m's 1.
+bool tz_seasonal(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                 std::span<std::uint8_t> out, std::size_t& n) {
+    JsonSpan w, k;
+    if (!object_of(v, w)) return false;
+    static char kept[kTextMax + 1];   // .bss
+    const bool has_k = kept_object(ctx, "seasonal_watering_adjustment", kept, sizeof kept, k);
+    std::uint8_t el[12];
+    for (int m = 0; m < 12; ++m) {
+        JsonSpan f;
+        double d = 1;
+        if (member_of(w, has_k ? &k : nullptr, kMonths[m], f) && !json_num_of(f, d)) return false;
+        el[m] = std::uint8_t(std::lround(std::min(2.0, std::max(0.1, d)) * 10));
+    }
+    return write_u8_array(0x501E, el, sizeof(el), out, n);
+}
+// valve_alarm_settings (0x5020): [enable bits 0x01 shortage / 0x02 leak / 0x08 auto close, shortage minutes, leak
+// minutes, 0]. A field the object does not give comes from the kept object, else z2m's false / 0; bits by JavaScript
+// truthiness (!!value), minutes cut to a byte as Uint8Array does (outside 0..255 refused).
+bool tz_valve_alarm(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                    std::span<std::uint8_t> out, std::size_t& n) {
+    JsonSpan w, k;
+    if (!object_of(v, w)) return false;
+    static char kept[kTextMax + 1];   // .bss
+    const JsonSpan* kp = kept_object(ctx, "valve_alarm_settings", kept, sizeof kept, k) ? &k : nullptr;
+    static constexpr struct { const char* name; std::uint8_t bit; } kBits[] = {
+        {"enable_alarm_water_shortage", 0x01}, {"enable_alarm_water_leak", 0x02}, {"enable_water_shortage_auto_close", 0x08} };
+    std::uint8_t el[4] = {};
+    JsonSpan f;
+    for (const auto& b : kBits)
+        if (member_of(w, kp, b.name, f) && truthy(f)) el[0] |= b.bit;
+    static constexpr const char* kMinutes[] = { "alarm_water_shortage_duration", "alarm_water_leak_duration" };
+    for (int i = 0; i < 2; ++i) {
+        double d = 0;
+        if (member_of(w, kp, kMinutes[i], f) && !json_num_of(f, d)) return false;
+        if (d < 0 || d >= 256) return false;
+        el[1 + i] = std::uint8_t(d);
+    }
+    return write_u8_array(0x5020, el, sizeof(el), out, n);
+}
 bool fz_valve_settings(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool any = false;
@@ -1140,11 +1231,7 @@ bool fz_valve_settings(const DecodedMessage& msg, const FzConverter& self, const
             const std::uint16_t total = be16(a, 1), duration = be16(a, 3);
             any |= put_float(out, "irrigation_duration", duration ? duration : total);
         }
-        if (const Value* v = attr_of(msg, "20510"); v && v->type == ValueType::BytesRef && v->bytes.size() >= 3 + 12) {
-            const auto a = v->bytes.subspan(3);
-            for (int i = 0; i < 12; ++i) any |= put_float(out, kMonths[i], a[i] / 10.0f);
-        }
-        return any;
+        return any | put_seasonal(out, msg);
     }
     // The flow unit this frame reports (configure reads 0x5021 and 0x501D together): it, not the one kept before the
     // frame, is the unit the manual amount is shown in (z2m reads 0x5021 first).
@@ -1177,17 +1264,15 @@ bool fz_valve_settings(const DecodedMessage& msg, const FzConverter& self, const
         }
         any |= put_float(out, "fail_safe", be16(a, 10));
     }
-    if (const Value* v = attr_of(msg, "20510"); v && v->type == ValueType::BytesRef && v->bytes.size() >= 3 + 12) {
-        const auto a = v->bytes.subspan(3);   // 0x501E seasonalWateringAdjustment, tenths
-        for (int i = 0; i < 12; ++i) any |= put_float(out, kMonths[i], a[i] / 10.0f);
-    }
+    any |= put_seasonal(out, msg);
     if (const Value* v = attr_of(msg, "20512"); v && v->type == ValueType::BytesRef && v->bytes.size() >= 3 + 4) {
-        const auto a = v->bytes.subspan(3);   // 0x5020 valveAlarmSettings
-        any |= put_bool(out, "enable_alarm_water_shortage", a[0] & 0x01);
-        any |= put_bool(out, "enable_alarm_water_leak", a[0] & 0x02);
-        any |= put_bool(out, "enable_water_shortage_auto_close", a[0] & 0x08);
-        any |= put_float(out, "alarm_water_shortage_duration", a[1]);
-        any |= put_float(out, "alarm_water_leak_duration", a[2]);
+        const auto a = v->bytes.subspan(3);   // 0x5020 valveAlarmSettings as z2m's valve_alarm_settings object
+        static char buf[256];                 // ~210 bytes at most; .bss
+        const int w = std::snprintf(buf, sizeof buf, "%c{\"enable_alarm_water_shortage\":%s,\"enable_alarm_water_leak\":%s,"
+            "\"enable_water_shortage_auto_close\":%s,\"alarm_water_shortage_duration\":%u,\"alarm_water_leak_duration\":%u}",
+            kJsonTextMark, a[0] & 0x01 ? "true" : "false", a[0] & 0x02 ? "true" : "false", a[0] & 0x08 ? "true" : "false",
+            unsigned(a[1]), unsigned(a[2]));
+        if (w > 0 && std::size_t(w) < sizeof buf) any |= put_text(out, "valve_alarm_settings", buf);
     }
     return any;
 }
@@ -1207,16 +1292,6 @@ bool tz_valve_settings(std::string_view key, const Value& v, const TzConverter& 
     if (key == "water_flow_unit") {   // z2m skips the write on firmware < 1.0.9 (the stand-in gate: a reported unit)
         const int unit = v.type == ValueType::StringRef ? flow_unit_of(v.str) : -1;
         return unit >= 0 && kept_flow_unit(ctx) >= 0 && write_frame(0x5021, 0x20, std::uint32_t(unit), 1, out, n);
-    }
-    for (int i = 0; i < 12; ++i) {
-        if (key != kMonths[i]) continue;
-        std::uint8_t el[12];
-        for (int m = 0; m < 12; ++m) {
-            double d = 1;
-            if (!field_num(key, kMonths[m], v, ctx, d)) return false;
-            el[m] = std::uint8_t(std::lround(std::min(2.0, std::max(0.1, d)) * 10));
-        }
-        return write_u8_array(0x501E, el, sizeof(el), out, n);
     }
     if (key == "irrigation_duration" || key == "irrigation_mode" || key == "irrigation_amount" || key == "fail_safe" ||
         key == "irrigation_amount_unit") {
@@ -1242,28 +1317,13 @@ bool tz_valve_settings(std::string_view key, const Value& v, const TzConverter& 
             std::uint8_t(f >> 8), std::uint8_t(f) };
         return write_u8_array(0x501D, el, sizeof(el), out, n);
     }
-    // valve_alarm_settings: the bits and durations not written come from the kept state.
-    const int shortage = field_bool(key, "enable_alarm_water_shortage", v, ctx);
-    const int leak = field_bool(key, "enable_alarm_water_leak", v, ctx);
-    const int close = field_bool(key, "enable_water_shortage_auto_close", v, ctx);
-    double short_min = 0, leak_min = 0;
-    if (shortage < 0 || leak < 0 || close < 0 || !field_num(key, "alarm_water_shortage_duration", v, ctx, short_min) ||
-        !field_num(key, "alarm_water_leak_duration", v, ctx, leak_min) || short_min < 0 || short_min > 255 ||
-        leak_min < 0 || leak_min > 255) return false;
-    const std::uint8_t el[4] = { std::uint8_t((shortage ? 0x01 : 0) | (leak ? 0x02 : 0) | (close ? 0x08 : 0)),
-                                 std::uint8_t(std::lround(short_min)), std::uint8_t(std::lround(leak_min)), 0x00 };
-    return write_u8_array(0x5020, el, sizeof(el), out, n);
+    return false;
 }
 constexpr TzConverter kTzValveSettings[] = {
     ew_tz("water_flow_unit", tz_valve_settings), ew_tz("irrigation_duration", tz_valve_settings),
     ew_tz("irrigation_mode", tz_valve_settings), ew_tz("irrigation_amount", tz_valve_settings),
-    ew_tz("fail_safe", tz_valve_settings), ew_tz("january", tz_valve_settings), ew_tz("february", tz_valve_settings),
-    ew_tz("march", tz_valve_settings), ew_tz("april", tz_valve_settings), ew_tz("may", tz_valve_settings),
-    ew_tz("june", tz_valve_settings), ew_tz("july", tz_valve_settings), ew_tz("august", tz_valve_settings),
-    ew_tz("september", tz_valve_settings), ew_tz("october", tz_valve_settings), ew_tz("november", tz_valve_settings),
-    ew_tz("december", tz_valve_settings), ew_tz("enable_alarm_water_shortage", tz_valve_settings),
-    ew_tz("enable_alarm_water_leak", tz_valve_settings), ew_tz("enable_water_shortage_auto_close", tz_valve_settings),
-    ew_tz("alarm_water_shortage_duration", tz_valve_settings), ew_tz("alarm_water_leak_duration", tz_valve_settings) };
+    ew_tz("fail_safe", tz_valve_settings), ew_tz("seasonal_watering_adjustment", tz_seasonal),
+    ew_tz("valve_alarm_settings", tz_valve_alarm) };
 constexpr TzConverter kTzAmountUnit = ew_tz("irrigation_amount_unit", tz_valve_settings);           // SWV-ZFE
 constexpr TzConverter kTzZneDuration = ew_cmd_tz("irrigation_duration", tz_valve_settings, 0x02, &kSwvZne);
 // ── SWV-ZF2 times (W5-T2c). The valve counts local seconds since 2000-01-01; z2m converts with its host's UTC offset
@@ -1351,8 +1411,8 @@ constexpr const char* kScheduleStatus[] = { "start", "end", "running", "standby"
 constexpr const char* kScheduleTypes[] = { "automatic", "manual" };
 constexpr const char* kIrrigationModes[] = { "duration", "capacity", "duration_with_interval" };
 constexpr const char* kAmountUnits[] = { "us_gallon", "liter", "imperial_gallon" };   // by amount-unit code
-// irrigationScheduleStatus (0x501F, per endpoint, flattened as schedule_*; the dispatch adds _<ep>) and
-// rainDelayEndDatetime (0x5014: 0 = ended, "").
+// irrigationScheduleStatus (0x501F, per endpoint: irrigation_schedule_status object, the dispatch adds _<ep>; W6-T7c3,
+// was flat schedule_* keys) and rainDelayEndDatetime (0x5014: 0 = ended, "").
 // The plan / schedule irrigation mode: without a flow meter z2m shows duration_with_interval or duration.
 const char* swv_mode(const SwvCfg& c, std::uint8_t m) {
     return c.flow ? kIrrigationModes[m < 3 ? m : 0] : kIrrigationModes[m == 2 ? 2 : 0];
@@ -1378,26 +1438,38 @@ bool fz_valve_status(const DecodedMessage& msg, const FzConverter& self, const P
     if (a.empty() || a[0] > 3) return any;
     const bool ended = a[0] == 1 || a[0] == 2;   // end / running carry the actual end and amount
     if (a.size() < (ended ? 21u : 15u)) return any;
-    any |= put_text(out, "schedule_status", kScheduleStatus[a[0]]);
-    any |= put_float(out, "schedule_index", a[1]);
-    if (a[2] < 2) any |= put_text(out, "schedule_type", kScheduleTypes[a[2]]);
-    any |= put_text(out, "schedule_mode", swv_mode(cfg, a[3]));
-    if (clock) {   // the offset now (z2m), applied to the device's local times
-        const std::int32_t off = offset_at(t, std::int64_t(t.time));
-        any |= put_text(out, "schedule_start_time", iso_local(ctx, std::int64_t(be32(a, 4)) + kUnix2000, off));
-        any |= put_text(out, "schedule_expected_end_time", iso_local(ctx, std::int64_t(be32(a, 8)) + kUnix2000, off));
-        if (ended)
-            any |= put_text(out, "schedule_actual_end_time", iso_local(ctx, std::int64_t(be32(a, 12)) + kUnix2000, off));
-    }
-    if (!cfg.flow) return any;
+    // z2m's irrigation_schedule_status object, fields in its order; start / standby carry null for the actual end
+    // and amount. The times need the host clock (left out without it).
+    static char buf[512];   // ~400 bytes at most; .bss
+    std::size_t n = 0;
+    bool ok = true;
+    const auto add = [&](const char* fmt, auto... x) {
+        const int w = std::snprintf(buf + n, sizeof buf - n, fmt, x...);
+        if (w < 0 || n + std::size_t(w) >= sizeof buf) { ok = false; return; }
+        n += std::size_t(w);
+    };
+    add("%c{\"schedule_status\":\"%s\",\"schedule_index\":%u", kJsonTextMark, kScheduleStatus[a[0]], unsigned(a[1]));
+    if (a[2] < 2) add(",\"schedule_type\":\"%s\"", kScheduleTypes[a[2]]);
+    add(",\"irrigation_mode\":\"%s\"", swv_mode(cfg, a[3]));
+    const std::int32_t off = clock ? offset_at(t, std::int64_t(t.time)) : 0;   // the offset now (z2m)
+    const auto when = [&](const char* name, std::size_t at) {
+        if (const char* iso = iso_local(ctx, std::int64_t(be32(a, at)) + kUnix2000, off)) add(",\"%s\":\"%s\"", name, iso);
+    };
+    if (clock) { when("start_time", 4); when("expected_end_time", 8); }
+    if (!ended) add("%s", ",\"actual_end_time\":null");
+    else if (clock) when("actual_end_time", 12);
     const std::size_t u = ended ? 16 : 12;
-    const int unit = amount_unit_of(ctx, a[u]);
-    if (unit >= 0) any |= put_text(out, "schedule_amount_unit", kFlowUnits[unit]);
-    any |= put_float(out, "schedule_expected_amount", be16(a, u + 1));
-    if (ended) {
-        any |= put_float(out, "schedule_actual_amount", be16(a, u + 3));
-        if (unit >= 0) any |= put_float(out, "actual_irrigation_amount", float(be16(a, u + 3) * kLitersPer[unit]));
+    const int unit = cfg.flow ? amount_unit_of(ctx, a[u]) : -1;
+    if (cfg.flow) {
+        if (unit >= 0) add(",\"irrigation_amount_unit\":\"%s\"", kFlowUnits[unit]);
+        add(",\"expected_irrigation_amount\":%u", unsigned(be16(a, u + 1)));
+        if (ended) add(",\"actual_irrigation_amount\":%u", unsigned(be16(a, u + 3)));
+        else add("%s", ",\"actual_irrigation_amount\":null");
     }
+    add("%s", "}");
+    if (ok) any |= put_text(out, "irrigation_schedule_status", buf);
+    if (cfg.flow && ended && unit >= 0)   // z2m's actual_irrigation_amount (L) beside the object
+        any |= put_float(out, "actual_irrigation_amount", float(be16(a, u + 3) * kLitersPer[unit]));
     return any;
 }
 constexpr FzConverter kFzValveStatus = ew_fz(fz_valve_status);
@@ -1526,15 +1598,6 @@ bool plan_text(JsonSpan o, const char* key, char* b, std::size_t cap) {
     JsonSpan v;
     return json_member(o, key, v) && json_string(v, b, cap);
 }
-bool truthy(JsonSpan v) {   // JavaScript truthiness of a JSON value
-    double d = 0;
-    switch (v.kind()) {
-        case 't': case '{': case '[': return true;
-        case 'f': case 'n': case '\0': return false;
-        case '"': return v.n > 2;
-        default: return json_number(v, d) && d != 0;
-    }
-}
 bool digits(const char* s, int n) {
     for (int i = 0; i < n; ++i) if (!std::isdigit(static_cast<unsigned char>(s[i]))) return false;
     return true;
@@ -1651,10 +1714,7 @@ const FzConverter* const kFzValveList[] = { &g::kFzOnOff, &kFzFlow, &g::kFzBatte
                                             &kFzPlanReport, &kFzPlanReportC, &kFzPlanRemoved, &kFzPlanRemovedC };
 const TzConverter* const kTzValveList[] = { &g::kTzOnOff, &kTzValveLock, &kTzValveSettings[0], &kTzValveSettings[1],
     &kTzValveSettings[2], &kTzValveSettings[3], &kTzValveSettings[4], &kTzValveSettings[5], &kTzValveSettings[6],
-    &kTzValveSettings[7], &kTzValveSettings[8], &kTzValveSettings[9], &kTzValveSettings[10], &kTzValveSettings[11],
-    &kTzValveSettings[12], &kTzValveSettings[13], &kTzValveSettings[14], &kTzValveSettings[15], &kTzValveSettings[16],
-    &kTzValveSettings[17], &kTzValveSettings[18], &kTzValveSettings[19], &kTzValveSettings[20],
-    &kTzValveSettings[21], &kTzRainDelay, &kTzPlanRemove, &kTzPlanSettings };
+    &kTzRainDelay, &kTzPlanRemove, &kTzPlanSettings };
 constexpr const char* kAbnormalValues[] = {
     "normal",
     "water_shortage_channel_1",
@@ -1689,25 +1749,25 @@ constexpr const char* kAbnormalValues[] = {
     "water_leakage,fail_safe_channel_1,water_shortage_channel_2,fail_safe_channel_2",
     "water_shortage_channel_1,water_leakage,fail_safe_channel_1,water_shortage_channel_2,fail_safe_channel_2",
 };
-// Adjustment multiplier 0.1-2 (step 0.1; the library's bounds are whole numbers: 0-2, the write clamps to 0.1).
-#define MONTH(k) {k, ExposeType::Numeric, Access::StateSet, nullptr, "Adjustment multiplier (1.0 = 100%)", nullptr, 0, \
-    ExposeCategory::State, 0, 2, 0}
-// irrigation_schedule_status_<ep> flattened (schedule_*_<ep>) and z2m's actual_irrigation_amount_<ep> (L).
-#define SCHED_HEAD(sfx, modes) \
-    {"schedule_status" sfx, ExposeType::Enum, Access::State, nullptr, "Schedule status", N(kScheduleStatus)}, \
-    {"schedule_index" sfx, ExposeType::Numeric, Access::State, nullptr, "Schedule index", nullptr, 0}, \
-    {"schedule_type" sfx, ExposeType::Enum, Access::State, nullptr, "Schedule type", N(kScheduleTypes)}, \
-    {"schedule_mode" sfx, ExposeType::Enum, Access::State, nullptr, "Irrigation mode", N(modes)}, \
-    {"schedule_start_time" sfx, ExposeType::String, Access::State, nullptr, "Schedule start time", nullptr, 0}, \
-    {"schedule_expected_end_time" sfx, ExposeType::String, Access::State, nullptr, "Expected end time", nullptr, 0}, \
-    {"schedule_actual_end_time" sfx, ExposeType::String, Access::State, nullptr, "Actual end time", nullptr, 0}
-#define SCHED_STATUS(sfx) SCHED_HEAD(sfx, kIrrigationModes), \
-    {"schedule_amount_unit" sfx, ExposeType::Enum, Access::State, nullptr, "Irrigation amount unit", N(kAmountUnits)}, \
-    {"schedule_expected_amount" sfx, ExposeType::Numeric, Access::State, nullptr, "Expected irrigation amount", \
-     nullptr, 0}, \
-    {"schedule_actual_amount" sfx, ExposeType::Numeric, Access::State, nullptr, "Actual irrigation amount", nullptr, 0}, \
+// z2m composites (W6-T7c3; were flat keys): seasonal_watering_adjustment, valve_alarm_settings and
+// irrigation_schedule_status_<ep> (state; z2m STATE_GET, the library has no get access) with z2m's
+// actual_irrigation_amount_<ep> (L) beside it.
+#define SEASONAL {"seasonal_watering_adjustment", ExposeType::String, Access::StateSet, nullptr, \
+    "Monthly watering adjustment multiplier (1.0 = 100%, 2.0 = 200%): {january..december: 0.1-2, step 0.1}", nullptr, 0}
+#define VALVE_ALARM {"valve_alarm_settings", ExposeType::String, Access::StateSet, nullptr, \
+    "Valve alarm settings: {enable_alarm_water_shortage, enable_alarm_water_leak, enable_water_shortage_auto_close, " \
+    "alarm_water_shortage_duration 1-10 min, alarm_water_leak_duration 1-3 min}", nullptr, 0}
+#define SCHED_STATUS(sfx) {"irrigation_schedule_status" sfx, ExposeType::String, Access::State, nullptr, \
+    "Irrigation schedule execution status: {schedule_status (start / end / running / standby), schedule_index, " \
+    "schedule_type (automatic / manual), irrigation_mode (duration / capacity / duration_with_interval), start_time, " \
+    "expected_end_time, actual_end_time, irrigation_amount_unit, expected_irrigation_amount, " \
+    "actual_irrigation_amount}", nullptr, 0}, \
     {"actual_irrigation_amount" sfx, ExposeType::Numeric, Access::State, "L", \
      "Water volume reported for the current irrigation session; resets at session start", nullptr, 0}
+#define SCHED_STATUS_NOFLOW {"irrigation_schedule_status", ExposeType::String, Access::State, nullptr, \
+    "Irrigation schedule execution status: {schedule_status (start / end / running / standby), schedule_index, " \
+    "schedule_type (automatic / manual), irrigation_mode (duration / duration_with_interval), start_time, " \
+    "expected_end_time, actual_end_time}", nullptr, 0}
 // irrigation_plan_report_<ep> (one object, state; W6-T7b4: was flat keys), irrigation_plan_settings_<ep> (one object,
 // state and set as z2m: the state is the object sent), irrigation_plan_remove_<ep> (z2m's {plan_index}) and
 // irrigation_plan_removed_report_<ep>.
@@ -1777,17 +1837,7 @@ constexpr Expose kExpValve[] = {
     {"irrigation_mode", ExposeType::Enum, Access::StateSet, nullptr, "Default mode for manual irrigation",
      N(kManualModes), ExposeCategory::Config},
     CFG_NUM("irrigation_amount", nullptr, 0, 10000), CFG_NUM("fail_safe", "min", 0, 719),
-    MONTH("january"), MONTH("february"), MONTH("march"), MONTH("april"), MONTH("may"), MONTH("june"), MONTH("july"),
-    MONTH("august"), MONTH("september"), MONTH("october"), MONTH("november"), MONTH("december"),
-    {"enable_alarm_water_shortage", ExposeType::Binary, Access::StateSet, nullptr, "Water shortage alarm", nullptr, 0},
-    {"enable_alarm_water_leak", ExposeType::Binary, Access::StateSet, nullptr, "Water leak alarm", nullptr, 0},
-    {"enable_water_shortage_auto_close", ExposeType::Binary, Access::StateSet, nullptr,
-     "Auto close valve on water shortage", nullptr, 0},
-    {"alarm_water_shortage_duration", ExposeType::Numeric, Access::StateSet, "min",
-     "Water shortage trigger alarm duration", nullptr, 0, ExposeCategory::State, 1, 10, 0},
-    {"alarm_water_leak_duration", ExposeType::Numeric, Access::StateSet, "min", "Water leak trigger alarm duration",
-     nullptr, 0, ExposeCategory::State, 1, 3, 0},
-    SCHED_STATUS("_1"), SCHED_STATUS("_2"),
+    SEASONAL, VALVE_ALARM, SCHED_STATUS("_1"), SCHED_STATUS("_2"),
     {"rain_delay", ExposeType::String, Access::Set, nullptr,
      "Schedule delay end time in ISO format with timezone (e.g. YYYY-MM-DDTHH:mm:ss+08:00), or \"0\" to disable",
      nullptr, 0},
@@ -1798,7 +1848,6 @@ constexpr Expose kExpValve[] = {
 // W6-T6b one-outlet valves (z2m sonoff.ts SWV-ZFE / SWV-ZNE): the same keys without the outlet suffix; ZNE has no
 // flow meter (no amounts, units, fail-safe, alarms or abnormal state; irrigation mode duration /
 // duration_with_interval). Both answer the genTime read as SWV-ZF2.
-constexpr const char* kIrrigationModesNoFlow[] = { "duration", "duration_with_interval" };
 constexpr const char* kManualUnits[] = { "us_gallon", "liter" };
 constexpr const char* kAbnormalSingleValues[] = {
     "normal", "water_shortage", "water_leakage", "water_shortage,water_leakage", "fail_safe",
@@ -1813,8 +1862,6 @@ constexpr const char* kAbnormalSingleValues[] = {
      "Schedule delay end time in ISO format with timezone (e.g. YYYY-MM-DDTHH:mm:ss+08:00), or \"0\" to disable", \
      nullptr, 0}, \
     {"rain_delay_end_datetime", ExposeType::String, Access::State, nullptr, "User triggered delay end time.", nullptr, 0}
-#define ONE_MONTHS MONTH("january"), MONTH("february"), MONTH("march"), MONTH("april"), MONTH("may"), MONTH("june"), \
-    MONTH("july"), MONTH("august"), MONTH("september"), MONTH("october"), MONTH("november"), MONTH("december")
 constexpr Expose kExpZfe[] = {
     ONE_COMMON,
     {"valve_abnormal_state", ExposeType::Enum, Access::State, nullptr, "Valve abnormal state", N(kAbnormalSingleValues)},
@@ -1829,15 +1876,7 @@ constexpr Expose kExpZfe[] = {
     {"irrigation_amount_unit", ExposeType::Enum, Access::StateSet, nullptr, "Irrigation amount unit",
      N(kManualUnits), ExposeCategory::Config},
     PLAN_REPORT(""), PLAN_TAIL("", PLAN_DESC_FLOW),
-    SCHED_STATUS(""), ONE_RAIN, ONE_MONTHS,
-    {"enable_alarm_water_shortage", ExposeType::Binary, Access::StateSet, nullptr, "Water shortage alarm", nullptr, 0},
-    {"enable_alarm_water_leak", ExposeType::Binary, Access::StateSet, nullptr, "Water leak alarm", nullptr, 0},
-    {"enable_water_shortage_auto_close", ExposeType::Binary, Access::StateSet, nullptr,
-     "Auto close valve on water shortage", nullptr, 0},
-    {"alarm_water_shortage_duration", ExposeType::Numeric, Access::StateSet, "min",
-     "Water shortage trigger alarm duration", nullptr, 0, ExposeCategory::State, 1, 10, 0},
-    {"alarm_water_leak_duration", ExposeType::Numeric, Access::StateSet, "min", "Water leak trigger alarm duration",
-     nullptr, 0, ExposeCategory::State, 1, 3, 0},
+    SCHED_STATUS(""), ONE_RAIN, SEASONAL, VALVE_ALARM,
     RO("real_time_irrigation_duration", "min"), RO("real_time_irrigation_volume", "L"),
     RO("hour_irrigation_duration", "min"), RO("hour_irrigation_volume", "L"),
 };
@@ -1845,12 +1884,11 @@ constexpr Expose kExpZne[] = {
     ONE_COMMON,
     CFG_NUM("irrigation_duration", "min", 1, 719),
     PLAN_REPORT(""), PLAN_TAIL("", PLAN_DESC_NOFLOW),
-    SCHED_HEAD("", kIrrigationModesNoFlow), ONE_RAIN, ONE_MONTHS,
+    SCHED_STATUS_NOFLOW, ONE_RAIN, SEASONAL,
     RO("real_time_irrigation_duration", "min"), RO("hour_irrigation_duration", "min"),
 };
 #undef ONE_COMMON
 #undef ONE_RAIN
-#undef ONE_MONTHS
 #undef PLAN
 #undef PLAN_HEAD
 #undef PLAN_FLOW
@@ -1860,16 +1898,16 @@ constexpr Expose kExpZne[] = {
 #undef PLAN_DAY
 #undef PLAN_NUM
 #undef SCHED_STATUS
-#undef SCHED_HEAD
-#undef MONTH
+#undef SCHED_STATUS_NOFLOW
+#undef SEASONAL
+#undef VALVE_ALARM
 constexpr EndpointLabel kEpValve[] = { {"1", 1}, {"2", 2} };
 #define PLAN_SKIP(e) kPlanReportKeys[e], kPlanRemovedKeys[e]
 constexpr const char* kSkipValve[] = {
     "flow", "battery", "voltage", "battery_low", "child_lock", "valve_abnormal_state", "real_time_irrigation_volume",
     "hour_irrigation_volume", "water_flow_unit", "irrigation_duration", "irrigation_mode", "irrigation_amount",
-    "fail_safe", "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
-    "november", "december", "enable_alarm_water_shortage", "enable_alarm_water_leak", "enable_water_shortage_auto_close",
-    "alarm_water_shortage_duration", "alarm_water_leak_duration", "rain_delay_end_datetime", "irrigation_amount_unit",
+    "fail_safe", "seasonal_watering_adjustment", "valve_alarm_settings", "rain_delay_end_datetime",
+    "irrigation_amount_unit",
     PLAN_SKIP(0),
     PLAN_SKIP(1) };
 #undef PLAN_SKIP
@@ -1896,14 +1934,9 @@ const FzConverter* const kFzZneList[] = { &g::kFzOnOff, &g::kFzBattery, &kFzRtZn
                                           &kFzPlanReportZneC };
 const TzConverter* const kTzZfeList[] = { &g::kTzOnOff, &kTzValveLock, &kTzValveSettings[0], &kTzValveSettings[1],
     &kTzValveSettings[2], &kTzValveSettings[3], &kTzValveSettings[4], &kTzValveSettings[5], &kTzValveSettings[6],
-    &kTzValveSettings[7], &kTzValveSettings[8], &kTzValveSettings[9], &kTzValveSettings[10], &kTzValveSettings[11],
-    &kTzValveSettings[12], &kTzValveSettings[13], &kTzValveSettings[14], &kTzValveSettings[15], &kTzValveSettings[16],
-    &kTzValveSettings[17], &kTzValveSettings[18], &kTzValveSettings[19], &kTzValveSettings[20],
-    &kTzValveSettings[21], &kTzAmountUnit, &kTzRainDelay, &kTzPlanRemoveOne, &kTzPlanSettingsZfe };
+    &kTzAmountUnit, &kTzRainDelay, &kTzPlanRemoveOne, &kTzPlanSettingsZfe };
 const TzConverter* const kTzZneList[] = { &g::kTzOnOff, &kTzValveLock, &kTzZneDuration, &kTzValveSettings[5],
-    &kTzValveSettings[6], &kTzValveSettings[7], &kTzValveSettings[8], &kTzValveSettings[9], &kTzValveSettings[10],
-    &kTzValveSettings[11], &kTzValveSettings[12], &kTzValveSettings[13], &kTzValveSettings[14], &kTzValveSettings[15],
-    &kTzValveSettings[16], &kTzRainDelay, &kTzPlanRemoveOne, &kTzPlanSettingsZne };
+    &kTzRainDelay, &kTzPlanRemoveOne, &kTzPlanSettingsZne };
 // Configure (z2m): bind genOnOff, read onOff; m.battery binds genPowerCfg, reports and reads the percentage; bind
 // genPollCtrl; m.binary child_lock and the STATE_GET numerics read at configure. Also read, as SWV-ZF2 (fix round 1,
 // I3), the arrays a one-field write merges with (manual defaults, seasonal adjustment, alarms) and the unified unit.

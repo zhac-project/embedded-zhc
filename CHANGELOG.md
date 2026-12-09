@@ -9,6 +9,18 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **SONOFF SWV-ZF2 / SWV-ZFE / SWV-ZNE water valves: z2m's setting and status objects** (W6-T7c3): the seasonal
+  adjustment is one `seasonal_watering_adjustment` object {january..december}, the alarms one `valve_alarm_settings`
+  object {enable_alarm_water_shortage, enable_alarm_water_leak, enable_water_shortage_auto_close,
+  alarm_water_shortage_duration, alarm_water_leak_duration} (SWV-ZF2 / ZFE), both read and written as z2m does (a
+  field left out keeps its last known value), and the schedule status is one `irrigation_schedule_status(_1 / _2)`
+  object {schedule_status, schedule_index, schedule_type, irrigation_mode, start_time, expected_end_time,
+  actual_end_time, irrigation_amount_unit, expected_irrigation_amount, actual_irrigation_amount}. **Removed: the
+  twelve month keys `january`..`december`, `enable_alarm_water_shortage`, `enable_alarm_water_leak`,
+  `enable_water_shortage_auto_close`, `alarm_water_shortage_duration`, `alarm_water_leak_duration` and
+  `schedule_status`, `schedule_index`, `schedule_type`, `schedule_mode`, `schedule_start_time`,
+  `schedule_expected_end_time`, `schedule_actual_end_time`, `schedule_amount_unit`, `schedule_expected_amount`,
+  `schedule_actual_amount` (with their `_1` / `_2`) — rules and device timers need the new names** (the object keys).
 - **Slacky-DIY OS_Thermostat_r01 / rK1 / r0b: z2m's thermostat names** (W6-T7c3): **renamed
   `current_heating_setpoint` → `occupied_heating_setpoint` — rules and device timers need the new name** (a write to
   the old key is still taken). The setpoint is rounded to half a degree on write, as z2m does, and `system_mode` now
