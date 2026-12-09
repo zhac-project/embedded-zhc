@@ -149,8 +149,8 @@ inline constexpr std::uint8_t kStepFlagReplyTsn               = 0x10;
 // cluster-specific (frame control bit 0).
 inline constexpr std::uint8_t kStepFlagProfileWide            = 0x20;
 // Send from the hub's endpoint 11 instead of its default one (z2m srcEndpoint: 11: the Schneider Wiser devices answer
-// and are answered there; W6-H4 fix 1).
-inline constexpr std::uint8_t kStepFlagSrcEndpoint11          = 0x40;
+// and are answered there; W6-H4 fix 1). Its own bit: 0x40 is kStepFlagPoll (poll.hpp; W6-H4 fix 2).
+inline constexpr std::uint8_t kStepFlagSrcEndpoint11          = 0x80;
 
 struct ZHC_PACKED_TABLE ConfigStep {
     ConfigStepOp   op;

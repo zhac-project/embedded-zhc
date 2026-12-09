@@ -257,15 +257,15 @@ constexpr FzConverter kFzVact{
 // Answered from the hub's endpoint 11 with the request's TSN and manufacturer code (none when it had none), default
 // response off: occupiedHeatingSetpoint (18), minHeatSetpointLimit (21), maxHeatSetpointLimit (22) as int16,
 // systemMode (28) as enum8 -- each the value kept for the valve's endpoint 11 (reported, or set: herdsman keeps
-// both), else what z2m's configure keeps: 2000, 700, 3000, 4 -- and 0xE010 (wiserSmartZoneMode, asked with or
-// without a manufacturer code) as enum8, the kept zone mode or 1. 0xE010 comes first whatever the order asked (a JS
-// object puts an integer key before the named ones); a name asked twice is answered once, in its first place. Any
-// other attribute: no answer at all (customReadResponse returns false). ZHAC answers before a configure too (z2m
-// has no kept values then and does not answer).
+// both, and configure keeps 2000, 700, 3000, 4: vact_configure); one not kept (before a configure) -> no answer --
+// and 0xE010 (wiserSmartZoneMode, asked with or without a manufacturer code) as enum8, the kept zone mode or 1.
+// 0xE010 comes first whatever the order asked (a JS object puts an integer key before the named ones); a name asked
+// twice is answered once, in its first place. Any other attribute: no answer at all (customReadResponse returns
+// false).
 bool fz_vact_read(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                   FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
-    static constexpr struct { std::uint16_t attr, dflt; std::uint8_t type; } kNamed[] = {
-        {kHeatSetpoint, 2000, 0x29}, {0x0015, 700, 0x29}, {0x0016, 3000, 0x29}, {0x001C, 4, 0x30}};
+    static constexpr struct { std::uint16_t attr; std::uint8_t type; } kNamed[] = {
+        {kHeatSetpoint, 0x29}, {0x0015, 0x29}, {0x0016, 0x29}, {0x001C, 0x30}};
     if (!ctx.configure_cmd) return false;
     const auto& body = msg.raw_body;
     std::uint8_t named[std::size(kNamed)];
@@ -296,7 +296,8 @@ bool fz_vact_read(const DecodedMessage& msg, const FzConverter&, const PreparedD
     if (zone) put(kZoneMode, 0x30, kept(ctx, kZoneMode, v) ? v : 1);
     for (std::size_t j = 0; j < n_named; ++j) {
         const auto& m = kNamed[named[j]];
-        put(m.attr, m.type, kept(ctx, m.attr, v) ? v : m.dflt);
+        if (!kept(ctx, m.attr, v)) return false;   // z2m: typeof value === "number", else no answer at all
+        put(m.attr, m.type, v);
     }
     return ctx.configure_cmd(ctx.device_index, msg.src_endpoint, 0x0201, 0x01, b, static_cast<std::uint8_t>(n),
                              kStepFlagProfileWide | kStepFlagServerToClient | kStepFlagDisableDefaultResponse |
@@ -381,6 +382,28 @@ constexpr Expose kAutoExposes[] = {
 
 // z2m: reporting.bind(endpoint 11, coordinator endpoint 11, ["genBasic", "genPowerCfg", "hvacThermostat"]).
 constexpr BindingSpec kBindings[] = { {11, 0x0000}, {11, 0x0001}, {11, 0x0201} };
+// z2m: reporting.batteryVoltage {HOUR, MAX, 0} (+ read), thermostatTemperature / thermostatOccupiedHeatingSetpoint
+// {0, HOUR, 10}, hvacUserInterfaceCfg keypadLockout {MINUTE, HOUR, 1}, all on endpoint 11 (W6-H4 fix 2). The read
+// goes after the reporting rows (ZHAC runs every report before its steps; z2m reads right after batteryVoltage).
+constexpr ReportingSpec kReports[] = {
+    {11, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0},
+    {11, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},
+    {11, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},
+    {11, 0x0204, 0x0001, 0x30, 60, 3600, 1, 0},
+};
+constexpr std::uint8_t kReadBattery[] = { 0x20, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 11, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000},
+};
+// z2m's configure keeps these on endpoint 11 (saveClusterAttributeKeyValue, every configure): the custom read
+// response answers with them until the valve reports others. z2m keeps them before it binds; ZHAC once the binds,
+// reports and read went (a ConfigureFn runs last).
+static void vact_configure(std::uint16_t, RuntimeContext& ctx) {
+    keep(ctx, 0x0015, 700);
+    keep(ctx, 0x0016, 3000);
+    keep(ctx, kHeatSetpoint, 2000);
+    keep(ctx, 0x001C, 4);
+}
 
 extern const PreparedDefinition kDef_EER53000{
     .zigbee_models=kModels_EER53000, .zigbee_models_count=sizeof(kModels_EER53000)/sizeof(kModels_EER53000[0]),
@@ -391,8 +414,10 @@ extern const PreparedDefinition kDef_EER53000{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_EER53000, .from_zigbee_count=sizeof(kFz_EER53000)/sizeof(kFz_EER53000[0]),
     .to_zigbee=kTz_EER53000, .to_zigbee_count=sizeof(kTz_EER53000)/sizeof(kTz_EER53000[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=&vact_configure, .on_event=nullptr,
 .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
     .default_endpoint=11,
     .bind_dst_endpoint=11,
 };

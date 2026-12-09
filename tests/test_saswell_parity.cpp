@@ -190,7 +190,7 @@ static void test_calibration_identity_signed() {
 }
 
 // --- Bool DPs surface their semantic keys -----------------------------------
-// child_lock (40), away_mode (106), battery_low (105), system_mode (101).
+// child_lock (40), away_mode (106), battery_low (105), system_mode (101, as z2m's enum).
 static void test_bool_dps_surface_keys() {
     const auto& d = resolve("TS0601", "_TZE284_0dvm9mva");
     bool found = false;
@@ -204,8 +204,15 @@ static void test_bool_dps_surface_keys() {
     decode_bool(d, 105, 1, "battery_low", found);
     assert(found && "DP105 must surface battery_low");
 
-    decode_bool(d, 101, 1, "system_mode", found);
-    assert(found && "DP101 must surface system_mode");
+    // z2m's enum since W6-H4 fix 2: DP101 on -> "heat" (legacy saswell_thermostat).
+    {
+        const std::uint8_t b[] = { 1 };
+        const TuyaDpRecord recs[] = { { 101, 0x01, std::span<const std::uint8_t>(b, 1) } };
+        const auto r = dispatch_dp(d, std::span<const TuyaDpRecord>(recs, 1));
+        const Value* v = r.merged.find("system_mode");
+        assert(v && v->type == ValueType::StringRef && std::string_view(v->str) == "heat" &&
+               "DP101 must surface system_mode heat");
+    }
 
     decode_bool(d, 3, 1, "heating", found);
     assert(found && "DP3 must surface heating");

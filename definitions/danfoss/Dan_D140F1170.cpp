@@ -118,7 +118,7 @@ constexpr TzConverter kTzDeviSetpoint{
     .key = "occupied_heating_setpoint", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
     .fn = &tz_devi_setpoint, .user_config = nullptr };
 const TzConverter* const kTz[] = {
-    &kTzDeviSetpoint, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration, &g::kTzThermostat,
+    &kTzDeviSetpoint, &g::kTzThermostatLocalTemperatureCalibration, &g::kTzThermostat,
     &g::kTzMinHeatSetpointLimit, &g::kTzMaxHeatSetpointLimit, &g::kTzKeypadLockout };
 constexpr const char* kModes[] = { "heat" };
 constexpr const char* kRunning[] = { "idle", "heat" };
