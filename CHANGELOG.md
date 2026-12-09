@@ -28,6 +28,8 @@ across the ZHAC platform.
   (`input_1_on` / `_off` / `_toggle` / `_single` / `_double` / `_triple` / `_hold`) and `switch_type_sw1`** as z2m,
   with z2m's input binds, switchType read and onOff reporting (re-pair or reconfigure to get them). `switch_type` is
   read-only on the hub: z2m sets it over Shelly's RPC channel, which the hub cannot send yet (W6-T7b2).
+- **MiCASAGasCounter shows `gas` (m³)** as z2m (W6-T7b2); the meter reading was published before as an unlisted
+  `energy` (rules need `gas`).
 - **SlackyDiy TS0001_power: `energy_reset` resets the energy counters** (z2m's custom seMetering command, W6-T7b2).
 - **SlackyDiy Smoke Sensor TLSR8258 / ZG-222ZA water-leak sensor: alarm states also from zoneStatus reports and
   reads** (z2m m.iasZoneAlarm), and ZG-222ZA no longer publishes a `tamper` key z2m does not have (W6-T7b2).

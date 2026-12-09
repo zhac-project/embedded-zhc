@@ -4636,6 +4636,18 @@ void w6_t7b2_energy_reset() {
           "w6_t7b2 energy_reset: TS0001_power reset -> seMetering 0x80");
 }
 
+// MiCASAGasCounter gas: fz.gas_metering = currentSummDelivered x multiplier / divisor (2 decimals) as `gas`.
+void w6_t7b2_micasa_gas() {
+    const PreparedDefinition* d = named("MiCASAGasCounter");
+    if (!d) { check(false, "w6_t7b2 micasa: def registered"); return; }
+    RuntimeContext& c1 = test_ctx();
+    // multiplier 1 (0x0301 uint24), divisor 1000 (0x0302 uint24), currentSummDelivered 123456 (uint48)
+    const auto r = dispatch_zcl(*d, 0x0702, 1, {0x18, 0x01, 0x0A, 0x01, 0x03, 0x22, 0x01, 0x00, 0x00, 0x02, 0x03, 0x22, 0xE8, 0x03, 0x00,
+                                               0x00, 0x00, 0x25, 0x40, 0xE2, 0x01, 0x00, 0x00, 0x00}, c1);
+    check(access_is(*d, "gas", Access::State) && r_num(r, "gas", 123.46) && !r.merged.find("energy"),
+          "w6_t7b2 micasa: currentSummDelivered 123456 / 1000 -> gas 123.46, no energy");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4718,6 +4730,7 @@ int main() {
     w6_t7b2_custom_diy();
     w6_t7b2_sber();
     w6_t7b2_energy_reset();
+    w6_t7b2_micasa_gas();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
