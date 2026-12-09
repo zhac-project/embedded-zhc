@@ -5078,6 +5078,73 @@ void w6_t7c_fix1() {
     check(p1 && !encode(*p1, "offline_action", num(4), ctx).r.ok, "w6_t7c fix1 m-6: POK001 offline_action 4 refused");
 }
 
+// W6-T7c2 batch 2: W5-T5 carry-overs.
+void w6_t7c2_w5_carry() {
+    RuntimeContext& ctx = test_ctx();
+    // ZP01 / ZG-204Z: the shared ZM35HQ writers (UINT8 0x20, ssIasZone 0x0013 / 0xF001).
+    for (const char* m : {"ZP01", "ZG-204Z"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7c2 w5: %s sensitivity high / keep_time 120 (shared writers)", m);
+        const Encoded s = d ? encode(*d, "sensitivity", str("high"), ctx) : Encoded{};
+        const Encoded k = d ? encode(*d, "keep_time", str("120"), ctx) : Encoded{};
+        check(s.r.ok && s.bytes == std::vector<std::uint8_t>({0x10, 0x00, 0x02, 0x13, 0x00, 0x20, 0x02}) && k.r.ok &&
+                  k.bytes == std::vector<std::uint8_t>({0x10, 0x00, 0x02, 0x01, 0xF0, 0x20, 0x02}), what);
+    }
+    // Extra voltage exposes gone, configure = z2m dump (W5-T5 review M2 / M3).
+    const PreparedDefinition* zs05 = resolve("TS1201", "_TZ3290_lidgqyzu");
+    check(is(zs05, "ZS05") && !find_expose(*zs05, "voltage") && zs05->bindings_count == 1 && binds(*zs05, 0x0001) && zs05->reports_count == 1,
+          "w6_t7c2 w5: ZS05 no voltage, binds genPowerCfg only, battery % report");
+    const PreparedDefinition* vb = resolve("TS004F", "_TZ3000_wc3gjyp3");
+    const Expose* vba = is(vb, "ERS-10TZBVB-AA") ? find_expose(*vb, "action") : nullptr;
+    check(vba && vba->enum_count == 9 && !find_expose(*vb, "voltage") && vb->reports_count == 1 && vb->bindings_count == 2 &&
+              vb->config_steps_count >= 2 && vb->config_steps[1].op == ConfigStepOp::Write && vb->config_steps[1].attr_id == 0x8004,
+          "w6_t7c2 w5: ERS-10TZBVB-AA action list, no voltage, battery report, operation_mode event write");
+    const PreparedDefinition* zt = resolve("TS0043", "_TZ3000_sj7jbgks");
+    const Expose* zta = is(zt, "ZT-B-EU3") ? find_expose(*zt, "action") : nullptr;
+    check(zta && zta->enum_count == 9 && !find_expose(*zt, "voltage") && zt->bindings_count == 0,
+          "w6_t7c2 w5: ZT-B-EU3 action list, no voltage, no binds (z2m dump)");
+    // ERS-10TZBVK-AA: z2m's 6 ids, action_color_temperature_delta, binds genPowerCfg / genOnOff + battery report.
+    const PreparedDefinition* vk = resolve("TS004F", "_TZ3000_4fjiwweb");
+    if (is(vk, "ERS-10TZBVK-AA")) {
+        check(access_is(*vk, "action_color_temperature_delta", Access::State) && !find_expose(*vk, "voltage") && vk->bindings_count == 2 &&
+                  !binds(*vk, 0x0008) && vk->reports_count == 1,
+              "w6_t7c2 w5: ERS-10TZBVK-AA action_color_temperature_delta, no voltage, binds / report = z2m");
+        const auto r = dispatch_zcl(*vk, 0x0300, 1, {0x01, 0x05, 0x4C, 0x03, 0x0A, 0x00, 0x05, 0x00}, ctx);
+        check(r_str(r, "action", "color_temperature_step_down") && r_num(r, "action_color_temperature_delta", -10),
+              "w6_t7c2 w5: stepColorTemp down 10 -> action_color_temperature_delta -10");
+    } else check(false, "w6_t7c2 w5: ERS-10TZBVK-AA resolves");
+    // ZG-101ZD: the three HOBEIAN ids + HYSYIOT model ids.
+    check(is(resolve("TS004F", "_TZ3000_402vrq2i"), "ZG-101ZD") && is(resolve("TS004F", "_TZ3000_gwkzibhs"), "ZG-101ZD") &&
+              is(resolve("HS101ZD", "HYSYIOT"), "ZG-101ZD") && is(resolve("ZG-101ZD", "x"), "ZG-101ZD"),
+          "w6_t7c2 w5: _TZ3000_402vrq2i / _gwkzibhs / HS101ZD -> ZG-101ZD");
+    if (const PreparedDefinition* zd = resolve("TS004F", "_TZ3000_402vrq2i"); is(zd, "ZG-101ZD"))
+        check(access_is(*zd, "operation_mode", Access::StateSet) && find_expose(*zd, "action")->enum_count == 13,
+              "w6_t7c2 w5: ZG-101ZD knob surface (13 actions, operation_mode)");
+    // ADCBZI01: z2m's datapoints + calibration.
+    if (const PreparedDefinition* ad = resolve("TS030F", "_TZ3210_sxtfesc6"); is(ad, "ADCBZI01")) {
+        check(r_num(tuya_dp(*ad, 13, 0x02, {0, 0, 0, 77}), "battery", 77) && r_str(tuya_dp(*ad, 7, 0x04, {0x01}), "work_state", "opening") &&
+                  r_str(tuya_dp(*ad, 101, 0x02, {0, 0, 0, 2}), "charging_status", "charging") &&
+                  r_num(tuya_dp(*ad, 3, 0x02, {0, 0, 0, 30}), "position", 70),
+              "w6_t7c2 w5: ADCBZI01 battery / work_state / charging_status / inverted position datapoints");
+        bytes_are(encode(*ad, "situation_set", str("fully_close"), ctx), tuya_frame({11, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01}),
+                  "w6_t7c2 w5: ADCBZI01 situation_set fully_close -> dp 11 value 1");
+        const Encoded c = encode(*ad, "calibration", str("calibrate"), ctx);
+        check(c.r.ok && c.r.cluster_id == 0x0102 && c.bytes == std::vector<std::uint8_t>({0x10, 0x00, 0x02, 0x02, 0xF0, 0x30, 0x01}),
+              "w6_t7c2 w5: ADCBZI01 calibration calibrate -> closuresWindowCovering 0xF002 = 1");
+        check(r_str(dispatch_zcl(*ad, 0x0102, 1, report(0xF002, 0x30, {0x02}), ctx), "calibration", "calibrate_reverse"),
+              "w6_t7c2 w5: ADCBZI01 0xF002 = 2 -> calibrate_reverse");
+    } else check(false, "w6_t7c2 w5: ADCBZI01 resolves");
+    // C3007: IAS zone pressure + battery_low (no tamper), m.battery({voltage}).
+    if (const PreparedDefinition* c3 = resolve("TS0203", "_TZ3000_pjb1ua0m"); is(c3, "C3007")) {
+        const auto r = dispatch_zcl(*c3, 0x0500, 1, {0x19, 0x01, 0x00, 0x0D, 0x00, 0x00, 0x01, 0x00, 0x00}, ctx);
+        check(r_bool6(r, "pressure", true) && r_bool6(r, "battery_low", true) && !r.merged.find("tamper"),
+              "w6_t7c2 w5: C3007 zoneStatus 0x000D -> pressure, battery_low (tamper not published)");
+        check(access_is(*c3, "pressure", Access::State) && access_is(*c3, "voltage", Access::State) && binds(*c3, 0x0001) && c3->reports_count == 2,
+              "w6_t7c2 w5: C3007 exposes + battery configure");
+    } else check(false, "w6_t7c2 w5: C3007 resolves");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -5169,6 +5236,7 @@ int main() {
     w6_t7c_t7a_deferred();
     w6_t7c2_w3_tail();
     w6_t7c_fix1();
+    w6_t7c2_w5_carry();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

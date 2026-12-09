@@ -49,21 +49,23 @@ constexpr const char* kManus_ZS05[] = { "_TZ3290_u9xac5rv", "_TZ3290_lidgqyzu" }
 // learn_ir_code   — binary Set,   write triggers learn-mode magic.
 // learned_ir_code — string State, populated when device returns code.
 // ir_code_to_send — string Set,   base64 IR blob to transmit.
-// battery, voltage — std genPowerCfg (m.battery()).
+// battery — std genPowerCfg (m.battery(); no voltage expose, as z2m — W6-T7c2, W5-T5 review M3).
 constexpr Expose kAutoExposes[] = {
     {"learn_ir_code",   ExposeType::Binary,  ::zhc::Access::Set,   nullptr, nullptr, nullptr, 0},
     {"learned_ir_code", ExposeType::String,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0},
     {"ir_code_to_send", ExposeType::String,  ::zhc::Access::Set,   nullptr, nullptr, nullptr, 0},
     {"battery",         ExposeType::Numeric, ::zhc::Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage",         ExposeType::Numeric, ::zhc::Access::State, "mV",    nullptr, nullptr, 0},
 };
 
-// Bind genPowerCfg for battery reports + both Zosung clusters so the
-// device can emit IRTransmit / IRControl frames to the coordinator.
+// m.battery() configure (z2m dump): bind genPowerCfg, report batteryPercentageRemaining {1 h, MAX, 10}, read it.
+// z2m binds no Zosung cluster (ZS06 neither) (W6-T7c2, W5-T5 review M2).
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
-    {1, ::zhc::zosung::kZosungIRTransmitCluster},
-    {1, ::zhc::zosung::kZosungIRControlCluster},
+};
+constexpr ReportingSpec kReports[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    { ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0 },
 };
 // --- end block ---
 
@@ -78,6 +80,8 @@ extern const PreparedDefinition kDef_ZS05{
     .to_zigbee=kTz_ZS05,   .to_zigbee_count=sizeof(kTz_ZS05)/sizeof(kTz_ZS05[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::wmun

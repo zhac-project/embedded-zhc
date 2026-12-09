@@ -31,12 +31,11 @@
 // is in private zhac-tools.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/zm35hq.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-using ::zhc::generic::ZclWriteLookup;
-using ::zhc::generic::ZclWriteSpec;
 
 const FzConverter* const kFzGen_ZG_204Z[] = {
     &::zhc::generic::kFzBattery,         // genPowerCfg → battery + voltage
@@ -106,56 +105,11 @@ constexpr ::zhc::ConfigStep kConfigSteps_ZG_204Z[] = {
     },
 };
 
-// ── ssIasZone writes for sensitivity + keep_time ────────────────────
-//
-// String labels match what the FZ emits and what the SPA enum picker
-// surfaces; the device-side value is the lookup index, written as UINT8.
-
-constexpr ZclWriteLookup kLookup_Sensitivity[] = {
-    {"low",    0},
-    {"medium", 1},
-    {"high",   2},
-};
-constexpr ZclWriteLookup kLookup_KeepTime[] = {
-    {"30",  0},
-    {"60",  1},
-    {"120", 2},
-};
-
-// std attr 0x0013 currentZoneSensitivityLevel (UINT8 in zigbee-herdsman).
-constexpr ZclWriteSpec kSpec_Sensitivity{
-    "sensitivity", 0x0013, 0x20 /* UINT8 */, 0,
-    kLookup_Sensitivity, sizeof(kLookup_Sensitivity) / sizeof(kLookup_Sensitivity[0]),
-};
-// manuSpec attr 0xF001 (61441); z2m writes {value, type: 0x20}.
-constexpr ZclWriteSpec kSpec_KeepTime{
-    "keep_time", 0xF001, 0x20 /* UINT8 */, 0,
-    kLookup_KeepTime, sizeof(kLookup_KeepTime) / sizeof(kLookup_KeepTime[0]),
-};
-
-}  // namespace
-
-extern const TzConverter kTz_ZG_204Z_Sensitivity{
-    .key         = "sensitivity",
-    .cluster     = "ssIasZone",
-    .cluster_id  = 0x0500,
-    .command_id  = 0x02,
-    .fn          = &::zhc::generic::tz_zcl_write_attr,
-    .user_config = &kSpec_Sensitivity,
-};
-extern const TzConverter kTz_ZG_204Z_KeepTime{
-    .key         = "keep_time",
-    .cluster     = "ssIasZone",
-    .cluster_id  = 0x0500,
-    .command_id  = 0x02,
-    .fn          = &::zhc::generic::tz_zcl_write_attr,
-    .user_config = &kSpec_KeepTime,
-};
-
-namespace {
+// ── ssIasZone writes for sensitivity + keep_time: the shared ZM35HQ pair (tuya/zm35hq.hpp, UINT8 writes;
+// W5-T5 review M4, W6-T7c2).
 const TzConverter* const kTzGen_ZG_204Z[] = {
-    &kTz_ZG_204Z_Sensitivity,
-    &kTz_ZG_204Z_KeepTime,
+    &::zhc::tuya::kTzTuyaZm35hqSensitivity,
+    &::zhc::tuya::kTzTuyaZm35hqKeepTime,
 };
 }  // namespace
 

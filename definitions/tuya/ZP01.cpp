@@ -18,11 +18,10 @@
 //
 // z2m-source: tuya.ts #ZP01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/zm35hq.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-using ::zhc::generic::ZclWriteLookup;
-using ::zhc::generic::ZclWriteSpec;
 
 // z2m fz.ias_occupancy_alarm_1_report: zoneStatus attribute (0x0002).
 bool fz_zone_status_report(const ::zhc::DecodedMessage& msg, const FzConverter&,
@@ -51,12 +50,6 @@ constexpr FzConverter kFzZoneStatusReport{
     .user_config       = nullptr,
 };
 
-constexpr ZclWriteLookup kSensitivityLut[] = { {"low", 0}, {"medium", 1}, {"high", 2} };
-constexpr ZclWriteLookup kKeepTimeLut[]    = { {"30", 0}, {"60", 1}, {"120", 2} };
-constexpr ZclWriteSpec kSpecSensitivity{ "sensitivity", 0x0013, 0x20, 0, kSensitivityLut, 3 };
-constexpr ZclWriteSpec kSpecKeepTime{ "keep_time", 0xF001, 0x20, 0, kKeepTimeLut, 3 };
-constexpr TzConverter kTzSensitivity = ::zhc::generic::zcl_write_tz("ssIasZone", 0x0500, &kSpecSensitivity);
-constexpr TzConverter kTzKeepTime    = ::zhc::generic::zcl_write_tz("ssIasZone", 0x0500, &kSpecKeepTime);
 
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasMotionAlarm,   // cmd 0x00 → occupancy + tamper + battery_low
@@ -64,7 +57,8 @@ const FzConverter* const kFz[] = {
     &kFzZoneStatusReport,
     &::zhc::generic::kFzIasZoneConfig,    // 0x0013 / 0xF001 → sensitivity / keep_time
 };
-const TzConverter* const kTz[] = { &kTzSensitivity, &kTzKeepTime };
+// The shared ZM35HQ writes (tuya/zm35hq.hpp; W5-T5 review M4, W6-T7c2).
+const TzConverter* const kTz[] = { &::zhc::tuya::kTzTuyaZm35hqSensitivity, &::zhc::tuya::kTzTuyaZm35hqKeepTime };
 
 constexpr const char* kSensitivityOpts[] = { "low", "medium", "high" };
 constexpr const char* kKeepTimeOpts[]    = { "30", "60", "120" };

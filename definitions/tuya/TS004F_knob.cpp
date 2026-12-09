@@ -14,9 +14,12 @@
 // names remain in `zhac-tools ::HAND_PORTED_MANUS`, so the generator keeps
 // skipping per-manu stubs for them.
 //
-// Full z2m expose parity — see extra/docs/TS004F_KNOB_PARITY_TICKET.md.
-// z2m-source: zigbee-herdsman-converters/src/devices/tuya.ts
-//             (ERS-10TZBVK-AA + ZG-101Z/D entries).
+// Full z2m expose parity — see extra/docs/TS004F_KNOB_PARITY_TICKET.md. W6-T7c2: z2m's 6 manufacturers (the three
+// HOBEIAN ids → ZG-101ZD below, same surface), action_color_temperature_delta, configure = z2m (binds genPowerCfg /
+// genOnOff, battery % report, operation_mode + battery read-backs), voltage expose dropped (z2m has none).
+// Not ported: action_brightness_delta (z2m publishes it only with the simulated_brightness option),
+// fzLocal.command_stop_move_raw (lightingColorCtrl 0x47 → hue_stop), the 0xE001 0xD011 read.
+// z2m-source: tuya.ts #ERS-10TZBVK-AA; hobeian.ts #ZG-101ZD
 //
 // Actions:
 //   - single / double / hold            (genOnOff cmd 0xFD tuyaAction)
@@ -54,9 +57,6 @@ constexpr const char* kManus_TS004F_knob[] = {
     "_TZ3000_uri7ongn",
     "_TZ3000_ixla93vd",
     "_TZ3000_qja6nq5z",
-    "_TZ3000_402vrq2i",
-    "_TZ3000_abrsvsou",
-    "_TZ3000_gwkzibhs",
     "_TZ3000_ugi8ky6u",
     "_TZ3000_1fqpj6qz",   // z2m v26.139.0 (Moes SYT-ZB01)
 };
@@ -88,15 +88,15 @@ constexpr Expose kExposes_TS004F_knob[] = {
       kActions_TS004F_knob,
       sizeof(kActions_TS004F_knob)/sizeof(kActions_TS004F_knob[0]) },
     { "action_step_size",       ExposeType::Numeric, Access::State,
-      nullptr, nullptr, nullptr, 0 },
+      nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 255, 0 },
+    { "action_color_temperature_delta", ExposeType::Numeric, Access::State,
+      nullptr, nullptr, nullptr, 0, ExposeCategory::State, -65535, 65535, 0 },
     { "action_transition_time", ExposeType::Numeric, Access::State,
       "s",     nullptr, nullptr, 0 },
     { "action_rate",            ExposeType::Numeric, Access::State,
-      nullptr, nullptr, nullptr, 0 },
+      nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 255, 0 },
     { "battery", ExposeType::Numeric, Access::State,
       "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, Access::State,
-      "mV", nullptr, nullptr, 0 },
     { "operation_mode", ExposeType::Enum, Access::StateSet,
       nullptr, "command = group control, event = clicks",
       kOperationModes_TS004F_knob,
@@ -119,17 +119,17 @@ const TzConverter* const kTz_TS004F_knob[] = {
 };
 
 constexpr WhiteLabel kWhiteLabels_TS004F_knob[] = {
-    { "Tuya",  "ZG-101Z_D_1" },
-    { "Moes",  "ZG-101ZD"    },
     { "Immax", "07768L"      },
     { "Moes",  "SYT-ZB01"    },
 };
 
+// z2m configure: bind genPowerCfg + genOnOff, reporting.batteryPercentageRemaining (1 h, MAX, 0).
 constexpr BindingSpec kBindings_TS004F_knob[] = {
     { 1, 0x0001 },   // genPowerCfg — battery reports
     { 1, 0x0006 },   // genOnOff — action events + operation_mode attr
-    { 1, 0x0008 },   // genLevelCtrl — cmd-mode brightness step
-    { 1, 0x0300 },   // lightingColorCtrl — cmd-mode rotate (step/move-hue)
+};
+constexpr ReportingSpec kReports_TS004F_knob[] = {
+    { 1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0 },
 };
 
 // Tuya magic-packet attrs (genBasic).
@@ -141,6 +141,8 @@ constexpr std::uint8_t kMagicAttrs_TS004F_knob[] = {
 // operation_mode = "event" (1). genOnOff attr 0x8004 (tuyaOperationMode),
 // enum8 0x30 — see kSpecOperationMode in tuya/_shared.cpp.
 constexpr std::uint8_t kOpModeEvent_TS004F_knob[] = { 0x01 };
+constexpr std::uint8_t kReadOpMode_TS004F_knob[] = { 0x04, 0x80 };
+constexpr std::uint8_t kReadBattery_TS004F_knob[] = { 0x20, 0x00, 0x21, 0x00 };
 
 // Configure pipeline — bind-settle, magic packet, then force operation_mode
 // to "event" (z2m ERS-10TZBVK-AA: write tuyaOperationMode:1 then read back).
@@ -153,9 +155,53 @@ constexpr ConfigStep kConfigSteps_TS004F_knob[] = {
     { ConfigStepOp::Write, 1, 0x0006, 0, 0,
       kOpModeEvent_TS004F_knob, sizeof(kOpModeEvent_TS004F_knob),
       0, /*manu_code=*/0, /*attr_id=*/0x8004, /*attr_type=*/0x30 },
+    // Read-backs (z2m: tuyaOperationMode, then genPowerCfg batteryVoltage + batteryPercentageRemaining).
+    { ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kReadOpMode_TS004F_knob, sizeof(kReadOpMode_TS004F_knob), 0 },
+    { ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery_TS004F_knob, sizeof(kReadBattery_TS004F_knob), 0 },
+};
+
+// ZG-101ZD (hobeian.ts): the same knob surface under HOBEIAN's model; z2m puts _TZ3000_abrsvsou / _402vrq2i /
+// _gwkzibhs here (they sat on ERS-10TZBVK-AA before W6-T7c2). Not ported: z2m's ZG-101Z/D (abrsvsou with
+// applicationVersion 145 only — the matcher has no applicationVersion).
+constexpr const char* kModels_ZG_101ZD[] = { "ZG-101ZD", "HS101ZD", "HS101Z_D_1" };
+constexpr FingerprintPair kFp_ZG_101ZD[] = {
+    {"TS004F", "_TZ3000_abrsvsou"}, {"TS004F", "_TZ3000_402vrq2i"}, {"TS004F", "_TZ3000_gwkzibhs"},
+    {"HS101ZD", nullptr}, {"HS101ZD", "HYSYIOT"}, {"HS101Z_D_1", nullptr}, {"HS101Z_D_1", "HYSYIOT"},
+};
+constexpr WhiteLabel kWhiteLabels_ZG_101ZD[] = {
+    { "HOBEIAN", "ZG-101Z_D_1" }, { "HYSYIOT", "HS101ZD" }, { "HYSYIOT", "HS101Z_D_1" },
 };
 
 }  // namespace
+
+extern const PreparedDefinition kDefGen_ZG_101ZD{
+    .zigbee_models            = kModels_ZG_101ZD,
+    .zigbee_models_count      = sizeof(kModels_ZG_101ZD)/sizeof(kModels_ZG_101ZD[0]),
+    .manufacturer_name_prefix = nullptr,
+    .manufacturer_names       = nullptr,
+    .manufacturer_names_count = 0,
+    .model                    = "ZG-101ZD",
+    .vendor                   = "HOBEIAN",
+    .meta                     = nullptr,
+    .exposes                  = kExposes_TS004F_knob,
+    .exposes_count            = sizeof(kExposes_TS004F_knob)/sizeof(kExposes_TS004F_knob[0]),
+    .white_labels             = kWhiteLabels_ZG_101ZD,
+    .white_labels_count       = sizeof(kWhiteLabels_ZG_101ZD)/sizeof(kWhiteLabels_ZG_101ZD[0]),
+    .from_zigbee              = kFz_TS004F_knob,
+    .from_zigbee_count        = sizeof(kFz_TS004F_knob)/sizeof(kFz_TS004F_knob[0]),
+    .to_zigbee                = kTz_TS004F_knob,
+    .to_zigbee_count          = sizeof(kTz_TS004F_knob)/sizeof(kTz_TS004F_knob[0]),
+    .configure                = nullptr,
+    .on_event                 = nullptr,
+    .bindings                 = kBindings_TS004F_knob,
+    .bindings_count           = sizeof(kBindings_TS004F_knob)/sizeof(kBindings_TS004F_knob[0]),
+    .reports                  = kReports_TS004F_knob,
+    .reports_count            = sizeof(kReports_TS004F_knob)/sizeof(kReports_TS004F_knob[0]),
+    .config_steps             = kConfigSteps_TS004F_knob,
+    .config_steps_count       = sizeof(kConfigSteps_TS004F_knob)/sizeof(kConfigSteps_TS004F_knob[0]),
+    .fingerprints             = kFp_ZG_101ZD,
+    .fingerprints_count       = sizeof(kFp_ZG_101ZD)/sizeof(kFp_ZG_101ZD[0]),
+};
 
 extern const PreparedDefinition kDef_TS004F_knob{
     .zigbee_models            = kModels_TS004F_knob,
@@ -178,8 +224,8 @@ extern const PreparedDefinition kDef_TS004F_knob{
     .on_event                 = nullptr,
     .bindings                 = kBindings_TS004F_knob,
     .bindings_count           = sizeof(kBindings_TS004F_knob)/sizeof(kBindings_TS004F_knob[0]),
-    .reports                  = nullptr,
-    .reports_count            = 0,
+    .reports                  = kReports_TS004F_knob,
+    .reports_count            = sizeof(kReports_TS004F_knob)/sizeof(kReports_TS004F_knob[0]),
     .config_steps             = kConfigSteps_TS004F_knob,
     .config_steps_count       = sizeof(kConfigSteps_TS004F_knob)/sizeof(kConfigSteps_TS004F_knob[0]),
 };

@@ -1397,7 +1397,9 @@ namespace {
 // `alarm_only`: publish the alarm key alone, for z2m zoneAttributes that leave
 // out tamper / battery_low (a device that reports tamper elsewhere would
 // otherwise see the zone's always-clear bit overwrite it).
-struct IasAlarmLabel { const char* alarm_1; std::uint8_t bit = 0; bool invert = false; bool alarm_only = false; };
+// `no_tamper`: zoneAttributes [alarm_1, battery_low] — the alarm key and battery_low, no tamper (C3007).
+struct IasAlarmLabel { const char* alarm_1; std::uint8_t bit = 0; bool invert = false; bool alarm_only = false;
+                       bool no_tamper = false; };
 
 bool fz_ias_typed(const DecodedMessage& msg, const FzConverter& self,
                    const PreparedDefinition&, RuntimeContext&,
@@ -1415,7 +1417,8 @@ bool fz_ias_typed(const DecodedMessage& msg, const FzConverter& self,
     const bool raw_bit = (status & (1u << cfg->bit)) != 0;
     v.b = cfg->invert ? !raw_bit : raw_bit; out.put(cfg->alarm_1,  v);
     if (cfg->alarm_only) return true;
-    v.b = (status & 0x0004) != 0; out.put("tamper",      v);
+    v.b = (status & 0x0004) != 0;
+    if (!cfg->no_tamper) out.put("tamper", v);
     v.b = (status & 0x0008) != 0; out.put("battery_low", v);
     return true;
 }
@@ -1474,6 +1477,8 @@ constexpr IasAlarmLabel kLbl_AlarmOnly   { "alarm",           0, false, true };
 // z2m lumi_smoke: `test` = zoneStatus bit 1 (test mode), next to the
 // smoke alarm (Xiaomi JTYJ-GD-01LM/BW).
 constexpr IasAlarmLabel kLbl_Test        { "test",            1 };
+// zoneType "pressure", zoneAttributes ["alarm_1", "battery_low"] (Tuya C3007 pressure pad, W6-T7c2).
+constexpr IasAlarmLabel kLbl_Pressure    { "pressure",        0, false, false, true };
 
 }  // namespace
 
@@ -1519,6 +1524,7 @@ ZHC_IAS_TYPED_CVT(kFzIasMotionAlarmOnly,  &kLbl_MotionOnly);
 ZHC_IAS_TYPED_CVT(kFzIasWaterLeakAlarmOnly, &kLbl_WaterLeakOnly);
 ZHC_IAS_TYPED_CVT(kFzIasGenericAlarmOnly, &kLbl_AlarmOnly);
 ZHC_IAS_TYPED_CVT(kFzIasTestBit,        &kLbl_Test);
+ZHC_IAS_TYPED_CVT(kFzIasPressureAlarm,  &kLbl_Pressure);   // declared in _generic/ias_extra.hpp
 
 // ── ssIasAce arm / panic command decoders ───────────────────────────
 //
@@ -2279,6 +2285,9 @@ bool fz_cmd_step_color_temp(const DecodedMessage& msg, const FzConverter&,
 
     Value sz{}; sz.type = ValueType::Uint; sz.u = size;
     out.put("action_step_size", sz);
+    // z2m: action_color_temperature_delta = up ? stepsize : -stepsize (W6-T7c2).
+    Value dl{}; dl.type = ValueType::Int; dl.i = mode == 0x01 ? size : -static_cast<std::int64_t>(size);
+    out.put("action_color_temperature_delta", dl);
 
     Value tf{}; tf.type = ValueType::Float; tf.f = static_cast<float>(tt) / 10.0f;
     out.put("action_transition_time", tf);

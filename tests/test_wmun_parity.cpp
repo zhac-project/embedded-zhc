@@ -85,7 +85,7 @@ int main() {
 
     // ── Battery channel preserved (z2m m.battery()). ─────────────────
     assert(has_expose(d, "battery"));
-    assert(has_expose(d, "voltage"));
+    assert(!has_expose(d, "voltage"));   // z2m exposes no voltage (W6-T7c2)
 
     // ── IR exposes restored (were dropped by the auto-port). ─────────
     assert(has_expose(d, "learn_ir_code"));
@@ -106,10 +106,11 @@ int main() {
     assert(has_tz_key(d, "ir_code_to_send"));
     assert(has_tz_key(d, "learn_ir_code"));
 
-    // ── Both Zosung clusters bound + battery cluster. ────────────────
+    // ── Binds = z2m's configure dump: genPowerCfg only (W6-T7c2; the Zosung replies answer the hub's own
+    //    commands, z2m binds neither cluster). ───────────────────────────
     assert(has_binding(d, 0x0001));  // genPowerCfg
-    assert(has_binding(d, kZosungIRTransmitCluster));  // 0xED00
-    assert(has_binding(d, kZosungIRControlCluster));   // 0xE004
+    assert(!has_binding(d, kZosungIRTransmitCluster));  // 0xED00
+    assert(!has_binding(d, kZosungIRControlCluster));   // 0xE004
 
     // ── Manufacturer fingerprint restored (z2m _TZ3290_u9xac5rv). ────
     bool found_manu = false;

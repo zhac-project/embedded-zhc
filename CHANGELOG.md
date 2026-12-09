@@ -9,6 +9,17 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Tuya / Moes remotes, IR blaster, curtain robot and pressure pad follow z2m** (W6-T7c2): the HOBEIAN knobs
+  (`_TZ3000_402vrq2i`, `_TZ3000_abrsvsou`, `_TZ3000_gwkzibhs`, HYSYIOT HS101ZD) are now `ZG-101ZD` (were
+  ERS-10TZBVK-AA) — rules and automations that name the model need the new name; ERS-10TZBVK-AA / ZG-101ZD publish
+  `action_color_temperature_delta`, bind and report battery as z2m (the genLevelCtrl / colour binds are gone);
+  ERS-10TZBVB-AA lists its actions, reports battery and is put in event mode at pairing; ZT-B-EU3 lists its
+  actions and binds nothing (z2m); the extra `voltage` tile is gone on these remotes and on the ZS05 IR blaster
+  (which now binds only genPowerCfg and reports battery); Moes ADCBZI01 gains battery, illuminance, work_state,
+  charging_status, thresholds, situation_set and calibration (the `_TZ3210_sxtfesc6` unit was named
+  `TS030F__TZ3210_sxtfesc6` — rules need the new name `ADCBZI01`); Tuya C3007 pressure pad (`_TZ3000_pjb1ua0m`)
+  shows `pressure`, `battery_low`, `battery`, `voltage`. Every colour-temperature step press now also carries
+  `action_color_temperature_delta`. Re-interview the moved devices.
 - **Tuya and AduroSmart fixes from the W6-T7c review** (W6-T7c2): Engo E25-BATB / EONE `running_state` shows
   `idle` when the thermostat stops (it stayed on `heat`), E25-BATB `preset` takes and shows `frost protection`;
   datapoint writes go out with z2m's `sendData` command on TYZGTH1CH-D1RF, LYAI-14, TS0049, QASZP, the TS0001
