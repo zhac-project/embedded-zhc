@@ -225,28 +225,12 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecSensor{
 constexpr ::zhc::generic::ZclWriteSpec kSpecRegulatorTime{
     "regulator_time", 0x0404, 0x20, 0, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecRegulatorMode{
-    "regulator_mode", 0x0405, 0x10, 0,
-    kLookupRegulatorMode,
-    sizeof(kLookupRegulatorMode)/sizeof(kLookupRegulatorMode[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecRegulatorMode{"regulator_mode", 0x0405, 0x10, 0, kLookupRegulatorMode, sizeof(kLookupRegulatorMode)/sizeof(kLookupRegulatorMode[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 // system_mode override → elkoPowerStatus (0x0406) bool.
-constexpr ::zhc::generic::ZclWriteSpec kSpecSystemMode{
-    "system_mode",    0x0406, 0x10, 0,
-    kLookupPowerStatus,
-    sizeof(kLookupPowerStatus)/sizeof(kLookupPowerStatus[0]),
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecNightSwitching{
-    "night_switching", 0x0411, 0x10, 0,
-    kLookupOnOff, sizeof(kLookupOnOff)/sizeof(kLookupOnOff[0]),
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecFrostGuard{
-    "frost_guard",    0x0412, 0x10, 0,
-    kLookupOnOff, sizeof(kLookupOnOff)/sizeof(kLookupOnOff[0]),
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecChildLock{
-    "child_lock",     0x0413, 0x10, 0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecSystemMode{"system_mode", 0x0406, 0x10, 0, kLookupPowerStatus, sizeof(kLookupPowerStatus)/sizeof(kLookupPowerStatus[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
+constexpr ::zhc::generic::ZclWriteSpec kSpecNightSwitching{"night_switching", 0x0411, 0x10, 0, kLookupOnOff, sizeof(kLookupOnOff)/sizeof(kLookupOnOff[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
+constexpr ::zhc::generic::ZclWriteSpec kSpecFrostGuard{"frost_guard", 0x0412, 0x10, 0, kLookupOnOff, sizeof(kLookupOnOff)/sizeof(kLookupOnOff[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
+constexpr ::zhc::generic::ZclWriteSpec kSpecChildLock{"child_lock", 0x0413, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr ::zhc::generic::ZclWriteSpec kSpecMaxFloorTemp{
     "max_floor_temp", 0x0414, 0x20, 0, nullptr, 0,
 };

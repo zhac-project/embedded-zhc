@@ -79,7 +79,7 @@ inline constexpr PrecisionWrite kTz_pressure_offset_2ed5cd_spec{ { "pressure_off
 inline constexpr TzConverter kTz_pressure_offset_2ed5cd = precision_write_tz("genAnalogOutput", 0x000D, &kTz_pressure_offset_2ed5cd_spec);
 inline constexpr ZclWriteLookup kLk_ON_5c4247[] = { {"ON", 1}, {"OFF", 0} };
 inline constexpr const char* kLb_ON_d86daf[] = { "ON", "OFF" };
-inline constexpr ZclWriteSpec kTz_display_e2977a_spec{ "display", 0x0055, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_display_e2977a_spec{"display", 0x0055, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_display_e2977a = zcl_write_tz("genBinaryOutput", 0x0010, &kTz_display_e2977a_spec);
 
 }  // namespace zhc::devices::asteroid

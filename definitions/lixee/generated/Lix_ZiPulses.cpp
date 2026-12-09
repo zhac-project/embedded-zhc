@@ -36,7 +36,7 @@ constexpr ZclWriteSpec kSpec0{"multiplier", 0x0301, 0x22, 0x0000, nullptr, 0};
 constexpr TzConverter kTzA0 = type_range_write_tz("seMetering", 0x0702, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"divisor", 0x0302, 0x22, 0x0000, nullptr, 0};
 constexpr TzConverter kTzA1 = type_range_write_tz("seMetering", 0x0702, &kSpec1);
-constexpr ZclWriteSpec kSpecUnit{"unitOfMeasure", 0x0300, 0x30, 0x0000, kUnits, sizeof(kUnits) / sizeof(kUnits[0])};
+constexpr ZclWriteSpec kSpecUnit{"unitOfMeasure", 0x0300, 0x30, 0x0000, kUnits, sizeof(kUnits) / sizeof(kUnits[0]), ::zhc::generic::kZclWriteExact};
 constexpr TzConverter kTzUnit = zcl_write_tz("seMetering", 0x0702, &kSpecUnit);
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzBattery,

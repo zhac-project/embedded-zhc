@@ -23,9 +23,9 @@ constexpr g::ZclAttrMap kMap{ kRows, sizeof(kRows) / sizeof(kRows[0]), kCode };
 constexpr FzConverter kFzSettings = g::zcl_attr_fz("3rMotionV2SpecialCluster", &kMap);
 constexpr g::ZclWriteLookup kOnOff[] = { {"ON", 1}, {"OFF", 0}, {"true", 1}, {"false", 0} };
 constexpr g::ZclWriteSpec kSpecs[] = {
-    {"sensitivity", 0x0000, 0x20, kCode, nullptr, 0},
-    {"cooldown", 0x0001, 0x21, kCode, nullptr, 0},
-    {"led_indicator", 0x0002, 0x20, kCode, kOnOff, sizeof(kOnOff) / sizeof(kOnOff[0])},
+    {"sensitivity", 0x0000, 0x20, kCode, nullptr, 0, 0, 1, 1, 5},
+    {"cooldown", 0x0001, 0x21, kCode, nullptr, 0, 0, 1, 0, 3600},
+    {"led_indicator", 0x0002, 0x20, kCode, kOnOff, sizeof(kOnOff) / sizeof(kOnOff[0]), ::zhc::generic::kZclWriteBinary},
 };
 constexpr TzConverter kTzSettings[] = {
     g::zcl_write_tz("3rMotionV2SpecialCluster", 0xFF01, &kSpecs[0]),

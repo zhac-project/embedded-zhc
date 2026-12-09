@@ -58,9 +58,9 @@ constexpr ZclWriteSpec kComfortTMaxSpec{ "comfort_temperature_max", 0x0003, 0x29
 constexpr ZclWriteSpec kComfortHMinSpec{ "comfort_humidity_min", 0x0005, 0x21, 0, nullptr, 0, 0, 100 };
 constexpr ZclWriteSpec kComfortHMaxSpec{ "comfort_humidity_max", 0x0006, 0x21, 0, nullptr, 0, 0, 100 };
 constexpr ZclWriteSpec kFrostSpec{ "frost_protection_temperature", 0x6002, 0x29, 0, nullptr, 0, 0, 100 };
-constexpr ZclWriteSpec kTempThrSpec{ "temperature_threshold_enable", 0x202A, 0x20, 0, kOnOffLut, sizeof(kOnOffLut)/sizeof(kOnOffLut[0]) };
-constexpr ZclWriteSpec kHumThrSpec{ "humidity_threshold_enable", 0x202B, 0x20, 0, kOnOffLut, sizeof(kOnOffLut)/sizeof(kOnOffLut[0]) };
-constexpr ZclWriteSpec kFrostThrSpec{ "frost_threshold_enable", 0x202C, 0x20, 0, kOnOffLut, sizeof(kOnOffLut)/sizeof(kOnOffLut[0]) };
+constexpr ZclWriteSpec kTempThrSpec{"temperature_threshold_enable", 0x202A, 0x20, 0, kOnOffLut, sizeof(kOnOffLut)/sizeof(kOnOffLut[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
+constexpr ZclWriteSpec kHumThrSpec{"humidity_threshold_enable", 0x202B, 0x20, 0, kOnOffLut, sizeof(kOnOffLut)/sizeof(kOnOffLut[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
+constexpr ZclWriteSpec kFrostThrSpec{"frost_threshold_enable", 0x202C, 0x20, 0, kOnOffLut, sizeof(kOnOffLut)/sizeof(kOnOffLut[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr TzConverter kTzTempCal = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kTempCalSpec);
 constexpr TzConverter kTzHumCal = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kHumCalSpec);
 constexpr TzConverter kTzInterval = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kIntervalSpec);

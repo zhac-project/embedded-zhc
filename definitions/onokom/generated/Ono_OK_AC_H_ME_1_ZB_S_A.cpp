@@ -53,7 +53,7 @@ constexpr ZclWriteSpec kSpec8{"vanes_swing", 0x4702, 0x30, 0x4703, nullptr, 0};
 constexpr TzConverter kTzA8 = type_range_write_tz("hvacThermostat", 0x0201, &kSpec8);
 constexpr ZclWriteSpec kSpec9{"status_led", 0x4704, 0x30, 0x4703, kLk_5, sizeof(kLk_5) / sizeof(kLk_5[0])};
 constexpr TzConverter kTzA9 = zcl_write_tz("hvacThermostat", 0x0201, &kSpec9);
-constexpr ZclWriteSpec kSpec10{"quiet_mode", 0x4710, 0x10, 0x4703, kLk_7, sizeof(kLk_7) / sizeof(kLk_7[0])};
+constexpr ZclWriteSpec kSpec10{"quiet_mode", 0x4710, 0x10, 0x4703, kLk_7, sizeof(kLk_7) / sizeof(kLk_7[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzA10 = zcl_write_tz("hvacFanCtrl", 0x0202, &kSpec10);
 constexpr const char* kV_ac_connected[] = { "disconnected", "invalid_data_recieved", "connected_with_issues", "connected" };
 constexpr const char* kV_system_mode[] = { "off", "auto", "cool", "heat", "fan_only", "dry" };

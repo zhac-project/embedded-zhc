@@ -34,7 +34,7 @@ constexpr ::zhc::generic::ZclAttrMap kOptionMap{
     kOptionRows, sizeof(kOptionRows)/sizeof(kOptionRows[0]), kLumiManu };
 constexpr FzConverter kFzOptions = ::zhc::generic::zcl_attr_fz("manuSpecificLumi", &kOptionMap);
 
-constexpr ::zhc::generic::ZclWriteSpec kReverseSpec{ "reverse_direction", 0x0400, 0x10, kLumiManu, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kReverseSpec{"reverse_direction", 0x0400, 0x10, kLumiManu, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 constexpr ::zhc::generic::ZclWriteSpec kSpeedSpec{ "motor_speed", 0x0408, 0x20, kLumiManu, kSpeeds, 3 };
 constexpr TzConverter kTzReverse = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kReverseSpec);
 constexpr TzConverter kTzSpeed   = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kSpeedSpec);

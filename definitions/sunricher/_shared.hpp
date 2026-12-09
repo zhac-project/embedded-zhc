@@ -34,9 +34,7 @@ inline constexpr ::zhc::generic::ZclAttrRow kExternalSwitchTypeRows[] = {
 inline constexpr ::zhc::generic::ZclAttrMap kExternalSwitchTypeMap{
     kExternalSwitchTypeRows, sizeof(kExternalSwitchTypeRows) / sizeof(kExternalSwitchTypeRows[0]) };
 inline constexpr FzConverter kFzExternalSwitchType = ::zhc::generic::zcl_attr_fz("genBasic", &kExternalSwitchTypeMap);
-inline constexpr ::zhc::generic::ZclWriteSpec kExternalSwitchTypeSpec{
-    "external_switch_type", 0x8803, 0x20, kManufacturerCode, kExternalSwitchTypes,
-    sizeof(kExternalSwitchTypes) / sizeof(kExternalSwitchTypes[0]) };
+inline constexpr ::zhc::generic::ZclWriteSpec kExternalSwitchTypeSpec{"external_switch_type", 0x8803, 0x20, kManufacturerCode, kExternalSwitchTypes, sizeof(kExternalSwitchTypes) / sizeof(kExternalSwitchTypes[0]), ::zhc::generic::kZclWriteParseInt};
 inline constexpr TzConverter kTzExternalSwitchType =
     ::zhc::generic::zcl_write_tz("genBasic", 0x0000, &kExternalSwitchTypeSpec);
 inline constexpr Expose kExternalSwitchTypeExpose{

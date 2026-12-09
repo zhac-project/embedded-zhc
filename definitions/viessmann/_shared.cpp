@@ -160,14 +160,10 @@ bool fz_keypad_lockout(const DecodedMessage& msg, const FzConverter&,
 }
 
 // ── ZclWriteSpec — manuSpec writes ────────────────────────────────
-constexpr ::zhc::generic::ZclWriteSpec kSpecWindowOpenForce{
-    "window_open_force", 0x4003, 0x10, kViessmannMfg, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecWindowOpenForce{"window_open_force", 0x4003, 0x10, kViessmannMfg, nullptr, 0, ::zhc::generic::kZclWriteBoolOnly};
 
 // Non-manu writeAttributes spec for keypadLockout (mfg=0).
-constexpr ::zhc::generic::ZclWriteSpec kSpecKeypadLockout{
-    "keypad_lockout", 0x0001, 0x30, 0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecKeypadLockout{"keypad_lockout", 0x0001, 0x30, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 1, INT32_MIN, 5};
 
 }  // namespace
 

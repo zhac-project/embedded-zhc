@@ -32,8 +32,7 @@ constexpr ::zhc::generic::ZclAttrMap kLevelMap{ kLevelRows, sizeof(kLevelRows) /
 constexpr FzConverter kFzElec = ::zhc::generic::zcl_attr_fz("haElectricalMeasurement", &kElecMap);
 constexpr FzConverter kFzMeter = ::zhc::generic::zcl_attr_fz("seMetering", &kMeterMap);
 constexpr FzConverter kFzLevelConfig = ::zhc::generic::zcl_attr_fz("genLevelCtrl", &kLevelMap);
-constexpr ::zhc::generic::ZclWriteSpec kDimmingSpeedSpec{
-    "dimming_speed", 0x0014, 0x20, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagDefaultResponse };
+constexpr ::zhc::generic::ZclWriteSpec kDimmingSpeedSpec{"dimming_speed", 0x0014, 0x20, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagDefaultResponse, 1, INT32_MIN, 254};
 constexpr ::zhc::generic::ZclWriteSpec kDimmerModeSpec{
     "dimmer_mode", 0xB000, 0x30, 0, kDimmerModes, kDimmerModesCount, ::zhc::generic::kZclWriteFlagDefaultResponse };
 constexpr TzConverter kTzDimmingSpeed = ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kDimmingSpeedSpec);

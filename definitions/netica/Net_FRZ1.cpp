@@ -126,9 +126,7 @@ constexpr ::zhc::FzConverter kFzNeticaThermostatExtras{
 // remote_temperature is written in °C (z2m scale 100), like it reads.
 constexpr ::zhc::generic::ZclWriteSpec kSpecRemoteTemperature =
     ::zhc::generic::thermostat_celsius_spec("remote_temperature", 0x4000, kNeticaMfgCode);
-constexpr ::zhc::generic::ZclWriteSpec kSpecUseRemoteTemperature{
-    "use_remote_temperature",  0x4001, 0x10 /* BOOL */,  kNeticaMfgCode, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecUseRemoteTemperature{"use_remote_temperature", 0x4001, 0x10 /* BOOL */, kNeticaMfgCode, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 
 constexpr ::zhc::TzConverter kTzRemoteTemperature{
     .key="remote_temperature", .cluster="hvacThermostat",

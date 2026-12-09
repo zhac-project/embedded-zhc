@@ -356,21 +356,21 @@ constexpr TzConverter tz(const char* key, std::uint16_t cluster_id, ::zhc::ToZig
                        .cluster_id = cluster_id, .command_id = 0x02, .fn = fn, .user_config = cfg};
 }
 // m.binary / m.numeric / m.enumLookup writes (code 0x1246); keypad_lockout (enumLookup unlock 0 / lock 1, no code).
-constexpr ZclWriteSpec kSpecMountedModeControl{"mounted_mode_control", 0x4013, 0x10, kMfg, nullptr, 0};
-constexpr ZclWriteSpec kSpecOrientation{"thermostat_orientation", 0x4014, 0x10, kMfg, kLkOrientation, ZHC_N(kLkOrientation)};
-constexpr ZclWriteSpec kSpecViewing{"viewing_direction", 0x4000, 0x30, kMfg, kLkViewing, ZHC_N(kLkViewing)};
-constexpr ZclWriteSpec kSpecHeatAvailable{"heat_available", 0x4030, 0x10, kMfg, nullptr, 0};
+constexpr ZclWriteSpec kSpecMountedModeControl{"mounted_mode_control", 0x4013, 0x10, kMfg, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+constexpr ZclWriteSpec kSpecOrientation{"thermostat_orientation", 0x4014, 0x10, kMfg, kLkOrientation, ZHC_N(kLkOrientation), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
+constexpr ZclWriteSpec kSpecViewing{"viewing_direction", 0x4000, 0x30, kMfg, kLkViewing, ZHC_N(kLkViewing), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
+constexpr ZclWriteSpec kSpecHeatAvailable{"heat_available", 0x4030, 0x10, kMfg, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 constexpr ZclWriteSpec kSpecExternalSensor{"external_measured_room_sensor", 0x4015, 0x29, kMfg, nullptr, 0};
-constexpr ZclWriteSpec kSpecRadiatorCovered{"radiator_covered", 0x4016, 0x10, kMfg, nullptr, 0};
-constexpr ZclWriteSpec kSpecWindowFeature{"window_open_feature", 0x4051, 0x10, kMfg, nullptr, 0};
-constexpr ZclWriteSpec kSpecWindowExternal{"window_open_external", 0x4003, 0x10, kMfg, nullptr, 0};
+constexpr ZclWriteSpec kSpecRadiatorCovered{"radiator_covered", 0x4016, 0x10, kMfg, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+constexpr ZclWriteSpec kSpecWindowFeature{"window_open_feature", 0x4051, 0x10, kMfg, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+constexpr ZclWriteSpec kSpecWindowExternal{"window_open_external", 0x4003, 0x10, kMfg, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 constexpr ZclWriteSpec kSpecDayOfWeek{"day_of_week", 0x4010, 0x30, kMfg, kLkDayOfWeek, ZHC_N(kLkDayOfWeek)};
 constexpr ZclWriteSpec kSpecScaleFactor{"algorithm_scale_factor", 0x4020, 0x20, kMfg, nullptr, 0};
-constexpr ZclWriteSpec kSpecLoadBalancing{"load_balancing_enable", 0x4032, 0x10, kMfg, nullptr, 0};
+constexpr ZclWriteSpec kSpecLoadBalancing{"load_balancing_enable", 0x4032, 0x10, kMfg, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 constexpr ZclWriteSpec kSpecLoadRoomMean{"load_room_mean", 0x4040, 0x29, kMfg, nullptr, 0};
-constexpr ZclWriteSpec kSpecRunSettings{"adaptation_run_settings", 0x404E, 0x18, kMfg, nullptr, 0};
+constexpr ZclWriteSpec kSpecRunSettings{"adaptation_run_settings", 0x404E, 0x18, kMfg, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 constexpr ZclWriteSpec kSpecRunControl{"adaptation_run_control", 0x404C, 0x30, kMfg, kLkRunControl, ZHC_N(kLkRunControl)};
-constexpr ZclWriteSpec kSpecOffset{"regulation_setpoint_offset", 0x404B, 0x28, kMfg, nullptr, 0, 0, 10, -25, 25};
+constexpr ZclWriteSpec kSpecOffset{"regulation_setpoint_offset", 0x404B, 0x28, kMfg, nullptr, 0, 0, 10};
 constexpr ZclWriteSpec kSpecHeatingSystem{"heating_system_mode", 0x4059, 0x20, kMfg, kLkHeatingSystem, ZHC_N(kLkHeatingSystem)};
 constexpr ZclWriteSpec kSpecKeypad{"keypad_lockout", 0x0001, 0x30, 0, kLkKeypad, ZHC_N(kLkKeypad)};
 #define ZHC_W(name, spec, cl) constexpr TzConverter name = ::zhc::generic::zcl_write_tz(cl == 0x0204 ? "hvacUserInterfaceCfg" : "hvacThermostat", cl, &spec);

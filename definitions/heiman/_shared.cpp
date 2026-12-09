@@ -212,15 +212,11 @@ constexpr ZclWriteSpec kSpecHeimanFaultState{
 constexpr ZclWriteSpec kSpecHeimanMuted{
     "muted", 0x0009, 0x19 /* BITMAP16 */, kHeimanMfgCode, nullptr, 0,
 };
-constexpr ZclWriteSpec kSpecHeimanIndicatorLight{
-    "heartbeat_indicator", 0x1004, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0,
-};
+constexpr ZclWriteSpec kSpecHeimanIndicatorLight{"heartbeat_indicator", 0x1004, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 constexpr ZclWriteSpec kSpecHeimanInterconnectable{
     "interconnectable", 0x1007, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0,
 };
-constexpr ZclWriteSpec kSpecHeimanTemporaryMute{
-    "temporary_mute", 0x0008, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0,
-};
+constexpr ZclWriteSpec kSpecHeimanTemporaryMute{"temporary_mute", 0x0008, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 // heimanClusterRadar (0xFC8B) enableIndicator — same mfg code.
 constexpr ZclWriteSpec kSpecHeimanRadarEnableIndicator{
     "enable_indicator", 0xF001, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0,

@@ -47,7 +47,7 @@ constexpr ::zhc::generic::ZclAttrRow kManuRows[] = {
 };
 constexpr ::zhc::generic::ZclAttrMap kManuMap{ kManuRows, sizeof(kManuRows)/sizeof(kManuRows[0]), kAtlanticMfgCode };
 constexpr FzConverter kFzManu = ::zhc::generic::zcl_attr_fz("hvacThermostat", &kManuMap);
-constexpr ::zhc::generic::ZclWriteSpec kWindowDetectionSpec{ "window_detection", 0x428A, 0x10, kAtlanticMfgCode, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kWindowDetectionSpec{"window_detection", 0x428A, 0x10, kAtlanticMfgCode, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzWindowDetection = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kWindowDetectionSpec);
 
 // currentSummDelivered is in Wh (z2m forces multiplier 1 / divisor 1000).

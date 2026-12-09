@@ -312,7 +312,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecUnit       { "temperature_unit",    
 constexpr ::zhc::generic::ZclWriteSpec kSpecHumDisplay { "humidity_display",           0x0441, 0x30, 0, kShownLut,    2 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecCo2Display { "co2_display",                0x0442, 0x30, 0, kShownLut,    2 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecSource     { "display_temperature_source", 0x0461, 0x30, 0, kSourceLut,   2 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecOnlyUi     { "setpoint_only_ui",           0x0471, 0x30, 0, kOnOffLut,    2 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecOnlyUi     {"setpoint_only_ui", 0x0471, 0x30, 0, kOnOffLut, 2, ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr ::zhc::generic::ZclWriteSpec kSpecProfile    { "profile",                    0x0473, 0x30, 0, kProfileLut,  4 };
 
 #define HEIWA_TZ(NAME, KEY, FN, CFG) \

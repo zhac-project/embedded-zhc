@@ -60,7 +60,8 @@ constexpr TzConverter kTzPulse{ .key = "pulse", .cluster = "genOnOff", .cluster_
     .fn = tz_press, .user_config = nullptr, .endpoint = 1 };
 constexpr TzConverter kTzWalk{ .key = "walk", .cluster = "genOnOff", .cluster_id = 0x0006, .command_id = 0x01,
     .fn = tz_press, .user_config = nullptr, .endpoint = 5 };
-constexpr g::ZclWriteSpec kDurationSpec{"pulse_duration", 0x0055, 0x39, 0, nullptr, 0};
+// z2m tz pulse_duration: an integer 0..1000 ms, else refused (W6-H2).
+constexpr g::ZclWriteSpec kDurationSpec{"pulse_duration", 0x0055, 0x39, 0, nullptr, 0, g::kZclWriteWhole, 1, 0, 1000};
 constexpr TzConverter kTzDuration = g::zcl_write_tz("genAnalogOutput", 0x000D, &kDurationSpec, 4);
 // sensor_mode: kept by the hub (state only), contacts heard so far forgotten (mdGateContacts.delete).
 constexpr const char* kSensorModes[] = { "one", "two" };

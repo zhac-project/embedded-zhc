@@ -112,21 +112,21 @@ bool tz_baud(std::string_view, const Value& v, const TzConverter&, const Prepare
     return false;
 }
 constexpr g::ZclWriteSpec kControllerSpecs[] = {
-    {"wireless_sensor_pairing", 0x6600, 0x10, kManu, LK(kOnOff)},
+    {"wireless_sensor_pairing", 0x6600, 0x10, kManu, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"zone_count", 0x6601, 0x20, kManu, LK(kZones)},
-    {"close_valves_if_sensor_lost", 0x6602, 0x10, kManu, LK(kOnOff)},
-    {"child_lock", 0x6603, 0x10, kManu, LK(kOnOff)},
+    {"close_valves_if_sensor_lost", 0x6602, 0x10, kManu, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
+    {"child_lock", 0x6603, 0x10, kManu, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"switch_relay_on_alarm", 0x6604, 0x20, kManu, LK(kRelayAlarm)},
     {"switch_relay_on_valve_closing", 0x6605, 0x20, kManu, LK(kRelayClosing)},
-    {"wired_sensor_feedback", 0x6607, 0x10, kManu, LK(kOnOff)},
-    {"count_wired_sensors", 0x6608, 0x10, kManu, LK(kOnOff)},
+    {"wired_sensor_feedback", 0x6607, 0x10, kManu, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
+    {"count_wired_sensors", 0x6608, 0x10, kManu, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"alarm_duration", 0x6609, 0x21, kManu, nullptr, 0},
 };
 constexpr g::ZclWriteSpec kLineSpecs[] = {
     {"type", 0x6600, 0x20, kManu, LK(kLineType)},
     {"zone_assignment", 0x6601, 0x20, kManu, LK(kLineZone)},
 };
-constexpr g::ZclWriteSpec kWashSpec{"floor_washing_mode", 0x0000, 0x10, 0, LK(kOnOff)};
+constexpr g::ZclWriteSpec kWashSpec{"floor_washing_mode", 0x0000, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary};
 #undef LK
 #define DEV(i) g::zcl_write_tz("sprutDevice", 0x6600, &kDeviceSpecs[i])
 #define CTL(i) g::zcl_write_tz("sprutLeakController", 0x0415, &kControllerSpecs[i])

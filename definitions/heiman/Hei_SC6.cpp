@@ -105,10 +105,10 @@ constexpr FzConverter kFzOcc = ::zhc::generic::zcl_attr_fz("msOccupancySensing",
 constexpr ZclWriteSpec kSirenSpec{ "siren_for_automation_only", 0x0012, 0x30, kHeimanMfgCode, kSirenLut,
                                    sizeof(kSirenLut)/sizeof(kSirenLut[0]) };
 constexpr ZclWriteSpec kTempOffsetSpec{ "temperature_offset", 0x100D, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100 };
-constexpr ZclWriteSpec kIllumThresholdSpec{ "illuminance_threshold", 0x002A, 0x21, kHeimanMfgCode, nullptr, 0 };
+constexpr ZclWriteSpec kIllumThresholdSpec{"illuminance_threshold", 0x002A, 0x21, kHeimanMfgCode, nullptr, 0, ::zhc::generic::kZclWriteRound};
 constexpr ZclWriteSpec kSensitivitySpec{ "sensitivity_level", 0x0004, 0x20, kHeimanMfgCode, kSensitivityLut,
                                          sizeof(kSensitivityLut)/sizeof(kSensitivityLut[0]) };
-constexpr ZclWriteSpec kUnoccupiedDelaySpec{ "unoccupied_delay", 0x0010, 0x21, 0, nullptr, 0 };
+constexpr ZclWriteSpec kUnoccupiedDelaySpec{"unoccupied_delay", 0x0010, 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 65534};
 constexpr TzConverter kTzSiren = ::zhc::generic::zcl_write_tz("heimanClusterSpecial", 0xFC90, &kSirenSpec);
 constexpr TzConverter kTzTempOffset = ::zhc::generic::zcl_write_tz("heimanClusterSpecial", 0xFC90, &kTempOffsetSpec);
 constexpr TzConverter kTzIllumThreshold = ::zhc::generic::zcl_write_tz("heimanClusterSpecial", 0xFC90, &kIllumThresholdSpec);

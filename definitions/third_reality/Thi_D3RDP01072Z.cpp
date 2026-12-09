@@ -36,10 +36,10 @@ constexpr ::zhc::generic::ZclAttrRow kLedRows[] = { { 0xFF01, "red_led_brightnes
 constexpr ::zhc::generic::ZclAttrMap kLedMap{ kLedRows, 1 };
 constexpr FzConverter kFzLed = ::zhc::generic::zcl_attr_fz("genBasic", &kLedMap);
 constexpr ::zhc::generic::ZclWriteSpec kResetSpec{ "reset_total_energy", 0x0000, 0x20, kThirdManu, kReset, 1 };
-constexpr ::zhc::generic::ZclWriteSpec kMeteringOnlySpec{ "metering_only_mode", 0x0050, 0x20, kThirdManu, kOnOffWords, 2 };
+constexpr ::zhc::generic::ZclWriteSpec kMeteringOnlySpec{"metering_only_mode", 0x0050, 0x20, kThirdManu, kOnOffWords, 2, ::zhc::generic::kZclWriteBinary};
 constexpr ::zhc::generic::ZclWriteSpec kOffSpec{ "countdown_time_on_to_off", 0x0001, 0x21, kThirdManu, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kOnSpec{ "countdown_time_off_to_on", 0x0002, 0x21, kThirdManu, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kLedSpec{ "red_led_brightness", 0xFF01, 0x20, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kLedSpec{"red_led_brightness", 0xFF01, 0x20, 0, nullptr, 0, 0, 1, 0, 100};
 constexpr TzConverter kTzReset = ::zhc::generic::zcl_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kResetSpec);
 constexpr TzConverter kTzMeteringOnly = ::zhc::generic::zcl_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kMeteringOnlySpec);
 constexpr TzConverter kTzCountdownOff = ::zhc::generic::zcl_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kOffSpec);

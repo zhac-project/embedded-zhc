@@ -82,8 +82,8 @@ constexpr ::zhc::generic::ZclAttrMap kMapS{ kRowsS, sizeof(kRowsS)/sizeof(kRowsS
 constexpr FzConverter kFzAttrsV = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kMapV);
 constexpr FzConverter kFzAttrsS = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kMapS);
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecFadingTime{ "fading_time", 0x0010, 0x21, 0, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecSensitivity{ "motion_detection_sensitivity", 0x0011, 0x20, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecFadingTime{"fading_time", 0x0010, 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 65534};
+constexpr ::zhc::generic::ZclWriteSpec kSpecSensitivity{"motion_detection_sensitivity", 0x0011, 0x20, 0, nullptr, 0, 0, 1, 1, 254};
 constexpr ::zhc::generic::ZclWriteSpec kSpecZone1Motion{ "zone1_motion_threshold", 0x5101, 0x20, 0, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecZone1Still{ "zone1_still_threshold", 0x5102, 0x20, 0, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecZone2Motion{ "zone2_motion_threshold", 0x5103, 0x20, 0, nullptr, 0 };

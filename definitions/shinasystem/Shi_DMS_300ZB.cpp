@@ -21,7 +21,7 @@
 namespace zhc::devices::shinasystem {
 namespace {
 // W6-T4b: z2m settings (occupancy_timeout) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_DMS_300ZB_0_spec{"occupancy_timeout", 0x0010, 0x21, 0x0000, nullptr, 0, 0, 1};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_DMS_300ZB_0_spec{"occupancy_timeout", 0x0010, 0x21, 0x0000, nullptr, 0, 0, 1, INT32_MIN, 65534};
 constexpr TzConverter kW6b_DMS_300ZB_0_tz = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kW6b_DMS_300ZB_0_spec);
 constexpr ::zhc::generic::ZclAttrRow kW6b_DMS_300ZB_m0_rows[] = {{0x0010, "occupancy_timeout", 1, nullptr, static_cast<std::uint8_t>(0), 0}};
 constexpr ::zhc::generic::ZclAttrMap kW6b_DMS_300ZB_m0{kW6b_DMS_300ZB_m0_rows, sizeof(kW6b_DMS_300ZB_m0_rows) / sizeof(kW6b_DMS_300ZB_m0_rows[0]), 0x0000};

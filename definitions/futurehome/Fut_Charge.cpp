@@ -177,10 +177,10 @@ constexpr TzConverter kTzPause{ .key = "charging_pause", .cluster = "haAppliance
                                 .command_id = 0x00, .fn = tz_charging, .user_config = nullptr };
 constexpr TzConverter kTzUnlock{ .key = "state", .cluster = "closuresDoorLock", .cluster_id = 0x0101,
                                  .command_id = 0x01, .fn = tz_unlock, .user_config = nullptr };
-constexpr g::ZclWriteSpec kAutoChargeSpec{ "auto_charge", 0xEF0C, 0x20, kCode, LK(kOnOff) };
+constexpr g::ZclWriteSpec kAutoChargeSpec{"auto_charge", 0xEF0C, 0x20, kCode, LK(kOnOff), ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kSetpointSpec{ "setpoint_charging_current", 0x0055, 0x39, kCode, nullptr, 0 };
 constexpr g::ZclWriteSpec kLimitSpec{ "charging_current_limit", 0x0041, 0x39, kCode, nullptr, 0 };
-constexpr g::ZclWriteSpec kLockModeSpec{ "plug_locked_permanently", 0x0025, 0x30, kCode, LK(kLockMode) };
+constexpr g::ZclWriteSpec kLockModeSpec{"plug_locked_permanently", 0x0025, 0x30, kCode, LK(kLockMode), ::zhc::generic::kZclWriteBinary};
 #undef LK
 constexpr TzConverter kTzAutoCharge = g::zcl_write_tz("haApplianceControl", 0x001B, &kAutoChargeSpec);
 constexpr TzConverter kTzSetpoint = g::zcl_write_tz("genAnalogOutput", 0x000D, &kSetpointSpec);

@@ -10,7 +10,7 @@
 namespace zhc::devices::schneider {
 namespace {
 // W6-T4b: z2m settings (occupancy_timeout, occupancy_sensitivity) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_NHMOTION_UNIDIM_1_0_spec{"occupancy_timeout", 0x0010, 0x21, 0x0000, nullptr, 0, 0, 1};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_NHMOTION_UNIDIM_1_0_spec{"occupancy_timeout", 0x0010, 0x21, 0x0000, nullptr, 0, 0, 1, INT32_MIN, 65534};
 constexpr TzConverter kW6b_NHMOTION_UNIDIM_1_0_tz = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kW6b_NHMOTION_UNIDIM_1_0_spec);
 constexpr ::zhc::generic::ZclWriteLookup kW6b_NHMOTION_UNIDIM_1_1_lut[] = {{"Low", 50}, {"Medium", 75}, {"High", 100}};
 constexpr ::zhc::generic::ZclWriteSpec kW6b_NHMOTION_UNIDIM_1_1_spec{"occupancy_sensitivity", 0xE003, 0x20, 0x105E, kW6b_NHMOTION_UNIDIM_1_1_lut, sizeof(kW6b_NHMOTION_UNIDIM_1_1_lut) / sizeof(kW6b_NHMOTION_UNIDIM_1_1_lut[0]), 0, 1};

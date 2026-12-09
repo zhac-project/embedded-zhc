@@ -38,7 +38,7 @@ const FzConverter* const kFz[] = {
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
-    &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
+    &::zhc::generic::kTzThermostatLocalTemperatureCalibrationPm5,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &kTzBoschOperatingMode,
     &kTzBoschCableSensorMode,

@@ -45,8 +45,8 @@ constexpr FzConverter kFzSettings = ::zhc::generic::zcl_attr_fz("manuSpecificLum
 
 constexpr ::zhc::generic::ZclWriteSpec kLedSpec{ "state_led", 0x0203, 0x10, kLumiManu, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kLedModeSpec{ "led_color_mode", 0x02DF, 0x20, kLumiManu, kLedColorMode, 4 };
-constexpr ::zhc::generic::ZclWriteSpec kChildLockSpec{ "child_lock", 0x0285, 0x20, kLumiManu, kChildLock, 2 };
-constexpr ::zhc::generic::ZclWriteSpec kChargingSpec{ "charging_protection", 0x0202, 0x10, kLumiManu, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kChildLockSpec{"child_lock", 0x0285, 0x20, kLumiManu, kChildLock, 2, ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
+constexpr ::zhc::generic::ZclWriteSpec kChargingSpec{"charging_protection", 0x0202, 0x10, kLumiManu, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr ::zhc::generic::ZclWriteSpec kPowerOnSpec{ "power_on_behavior", 0x0517, 0x20, kLumiManu, kPowerOnBehavior, 4 };
 constexpr TzConverter kTzLed = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kLedSpec);
 constexpr TzConverter kTzLedMode = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kLedModeSpec);

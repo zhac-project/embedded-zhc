@@ -58,7 +58,7 @@ inline constexpr FzConverter kFzTuyaTs110e{
 inline constexpr ::zhc::generic::ZclWriteLookup kTs110eLightTypeLut[] = { {"led", 0}, {"incandescent", 1}, {"halogen", 2} };
 inline constexpr ::zhc::generic::ZclAttrRow kTs110eLightTypeRows[] = { {0xFC02, "light_type", 1, kTs110eLightTypeLut, 3} };
 inline constexpr ::zhc::generic::ZclAttrMap kTs110eLightTypeMap{kTs110eLightTypeRows, 1};
-inline constexpr ::zhc::generic::ZclWriteSpec kTs110eLightTypeSpec{"light_type", 0xFC02, 0x20, 0, kTs110eLightTypeLut, 3};
+inline constexpr ::zhc::generic::ZclWriteSpec kTs110eLightTypeSpec{"light_type", 0xFC02, 0x20, 0, kTs110eLightTypeLut, 3, ::zhc::generic::kZclWriteParseInt};
 inline constexpr FzConverter kFzTuyaTs110eLightType = ::zhc::generic::zcl_attr_fz("genLevelCtrl", &kTs110eLightTypeMap);
 inline constexpr TzConverter kTzTuyaTs110eLightType = ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kTs110eLightTypeSpec);
 

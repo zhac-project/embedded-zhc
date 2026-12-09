@@ -47,7 +47,7 @@ constexpr ZclAttrMap kMap5{kRows5, sizeof(kRows5) / sizeof(kRows5[0]), 0x152F};
 constexpr FzConverter kFzA5 = zcl_attr_fz("haDiagnostic", &kMap5);
 constexpr ZclWriteSpec kSpec0{"power_on_behavior", 0x4003, 0x30, 0x0000, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
 constexpr TzConverter kTzA0 = zcl_write_tz("genOnOff", 0x0006, &kSpec0);
-constexpr ZclWriteSpec kSpec1{"child_lock", 0x1003, 0x10, 0x152F, kLk_2, sizeof(kLk_2) / sizeof(kLk_2[0])};
+constexpr ZclWriteSpec kSpec1{"child_lock", 0x1003, 0x10, 0x152F, kLk_2, sizeof(kLk_2) / sizeof(kLk_2[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzA1 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec1);
 constexpr ZclWriteSpec kSpec2{"led_indicator_on_enable", 0x2001, 0x10, 0x152F, kLk_2, sizeof(kLk_2) / sizeof(kLk_2[0])};
 constexpr TzConverter kTzA2 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec2);

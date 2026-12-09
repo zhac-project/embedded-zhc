@@ -870,6 +870,7 @@ constexpr LumiOnOffActionOpts kOnOffLR{&kMapOnOff, 0, false};
 constexpr FzConverter lumi_onoff_action_converter(const LumiOnOffActionOpts* opts) {
     return FzConverter{
         .family            = FrameFamily::Zcl,
+        .no_action_group   = true,
         .cluster           = "genOnOff",
         .type_mask         = type_bit(MessageType::AttributeReport),
         .command_id        = WILDCARD_CMD_ID,
@@ -1455,12 +1456,8 @@ ZHC_LUMI_MANU_CONVERTER(kFzLumiManuWaterLeak, kLumiManuMapWaterLeak)
 
 // Canonical tz specs + TzConverters for Lumi manu-specific writes.
 namespace {
-constexpr ::zhc::generic::ZclWriteSpec kSpecPowerOutageMemory{
-    "power_outage_memory", 0x0201, 0x10, 0x115F, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedDisabledNight{
-    "led_disabled_night",  0x0203, 0x10, 0x115F, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecPowerOutageMemory{"power_outage_memory", 0x0201, 0x10, 0x115F, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedDisabledNight{"led_disabled_night", 0x0203, 0x10, 0x115F, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 // z2m lumi_socket_button_lock / lumiButtonLock: ON = 0, OFF = 1 (a boolean
 // true is ON).
 constexpr ::zhc::generic::ZclWriteLookup kButtonLockLut[] = {{"ON", 0}, {"OFF", 1}};
@@ -1777,7 +1774,7 @@ constexpr ::zhc::generic::ZclAttrRow kDurationRows[] = {{0x0012, "off_on_duratio
 constexpr ::zhc::generic::ZclAttrMap kDurationMap{kDurationRows, sizeof(kDurationRows) / sizeof(kDurationRows[0])};
 constexpr ::zhc::generic::ZclWriteSpec kSpecOffOnDuration{"off_on_duration", 0x0012, 0x21, 0, nullptr, 0, 0, 10};
 constexpr ::zhc::generic::ZclWriteSpec kSpecOnOffDuration{"on_off_duration", 0x0013, 0x21, 0, nullptr, 0, 0, 10};
-constexpr ::zhc::generic::ZclWriteSpec kSpecLightPowerOutageMemory{"power_outage_memory", 0xFF19, 0x10, 0x115F, nullptr, 0};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLightPowerOutageMemory{"power_outage_memory", 0xFF19, 0x10, 0x115F, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 
 // One genBasic 0xFFF0 octet-string write: aa 80 05 d1 47 {00 true, 01 false}
 // <setting> 10 <value>, where true's value byte is `on_value` and false's the other.
@@ -3288,7 +3285,7 @@ constexpr LumiStateReads kCurtainStateReads{kCurtainStateRows, std::size(kCurtai
 constexpr ::zhc::generic::ZclAttrRow kCoverModeRows[] = {
     {0x0017, "reverse_direction", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool}};
 constexpr ::zhc::generic::ZclAttrMap kCoverModeMap{kCoverModeRows, std::size(kCoverModeRows)};
-constexpr ::zhc::generic::ZclWriteSpec kCoverModeSpec{"reverse_direction", 0x0017, 0x18, 0, nullptr, 0};
+constexpr ::zhc::generic::ZclWriteSpec kCoverModeSpec{"reverse_direction", 0x0017, 0x18, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 }  // namespace
 
 extern const TzConverter kTzLumiCurtainSpeed = lumi_setting_tz("curtain_speed", &kCurtainSpeed);

@@ -30,7 +30,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecSwitchType      { "switch_type",    
 constexpr ::zhc::generic::ZclWriteSpec kSpecPowerType       { "power_type",      0x0003, kZclEnum8, kManuOld, nullptr, 0 };
 // m.binary led_indicator: valueOn ["ON", 1] / valueOff ["OFF", 0] (a Bool still writes 1 / 0).
 constexpr ::zhc::generic::ZclWriteLookup kOnOffWords[] = { {"ON", 1}, {"OFF", 0} };
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndicator    { "led_indicator",   0x0005, kZclBool,  kManuOld, kOnOffWords, 2 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndicator    {"led_indicator", 0x0005, kZclBool, kManuOld, kOnOffWords, 2, ::zhc::generic::kZclWriteBinary};
 constexpr ::zhc::generic::ZclWriteSpec kSpecInterlock       { "interlock",       0x0007, kZclBool,  kManuOld, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecButtonMode      { "button_mode",     0x0008, kZclEnum8, kManuOld, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecDisplayFlip     { "display_flip",    0x0009, kZclBool,  kManuNew, nullptr, 0 };

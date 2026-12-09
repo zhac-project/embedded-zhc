@@ -80,9 +80,9 @@ inline constexpr ZclWriteSpec kTz_read_interval_47f1c2_spec{ "read_interval", 0x
 inline constexpr TzConverter kTz_read_interval_47f1c2 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_read_interval_47f1c2_spec);
 inline constexpr ZclWriteLookup kLk_ON_5c4247[] = { {"ON", 1}, {"OFF", 0} };
 inline constexpr const char* kLb_ON_d86daf[] = { "ON", "OFF" };
-inline constexpr ZclWriteSpec kTz_enabling_repeat_command_8eba95_spec{ "enabling_repeat_command", 0xF009, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enabling_repeat_command_8eba95_spec{"enabling_repeat_command", 0xF009, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enabling_repeat_command_8eba95 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_enabling_repeat_command_8eba95_spec);
-inline constexpr ZclWriteSpec kTz_enabling_temperature_control_a4dea9_spec{ "enabling_temperature_control", 0xF002, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enabling_temperature_control_a4dea9_spec{"enabling_temperature_control", 0xF002, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enabling_temperature_control_a4dea9 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_enabling_temperature_control_a4dea9_spec);
 inline constexpr ZclWriteSpec kTz_low_temperature_6e92f6_spec{ "low_temperature", 0xF003, 0x29, 0x0000, nullptr, 0, 0, 100, -32768, 32767 };
 inline constexpr TzConverter kTz_low_temperature_6e92f6 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_low_temperature_6e92f6_spec);
@@ -90,7 +90,7 @@ inline constexpr ZclWriteSpec kTz_high_temperature_8268f0_spec{ "high_temperatur
 inline constexpr TzConverter kTz_high_temperature_8268f0 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_high_temperature_8268f0_spec);
 inline constexpr ZclWriteSpec kTz_temperature_actions_783176_spec{ "temperature_actions", 0x0010, 0x30, 0x0000, kLk_heat_704504, sizeof(kLk_heat_704504) / sizeof(kLk_heat_704504[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_temperature_actions_783176 = zcl_write_tz("genOnOffSwitchCfg", 0x0007, &kTz_temperature_actions_783176_spec);
-inline constexpr ZclWriteSpec kTz_enabling_humidity_control_eddb12_spec{ "enabling_humidity_control", 0xF006, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enabling_humidity_control_eddb12_spec{"enabling_humidity_control", 0xF006, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enabling_humidity_control_eddb12 = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_enabling_humidity_control_eddb12_spec);
 inline constexpr ZclWriteSpec kTz_low_humidity_89b765_spec{ "low_humidity", 0xF007, 0x29, 0x0000, nullptr, 0, 0, 100, -32768, 32767 };
 inline constexpr TzConverter kTz_low_humidity_89b765 = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_low_humidity_89b765_spec);

@@ -177,12 +177,8 @@ extern const FzConverter kFzLedOnMotion{
 namespace {
 
 // ID Lock manuSpec write specs.
-constexpr ::zhc::generic::ZclWriteSpec kSpecMasterPinMode{
-    "master_pin_mode", 0x4000, 0x10 /*BOOLEAN*/, kMfgDatek, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecRfidEnable{
-    "rfid_enable",     0x4001, 0x10, kMfgDatek, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecMasterPinMode{"master_pin_mode", 0x4000, 0x10 /*BOOLEAN*/, kMfgDatek, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+constexpr ::zhc::generic::ZclWriteSpec kSpecRfidEnable{"rfid_enable", 0x4001, 0x10, kMfgDatek, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 
 // service_mode: lookup → UINT8. z2m only emits the canonical numeric
 // values (1/5/6) on writes; readback may also see 9. We mirror z2m's
@@ -211,9 +207,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecLockMode{
     static_cast<std::uint8_t>(sizeof(kLockModeLookup) / sizeof(kLockModeLookup[0])),
 };
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecRelockEnabled{
-    "relock_enabled", 0x4005, 0x10, kMfgDatek, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecRelockEnabled{"relock_enabled", 0x4005, 0x10, kMfgDatek, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 
 // Standard write: closuresDoorLock soundVolume (UINT8, mfg=0).
 // z2m's lockSoundVolume table is index-based (silent_mode=0,
@@ -224,21 +218,13 @@ constexpr ::zhc::generic::ZclWriteLookup kSoundVolumeLookup[] = {
     { "low_volume",  1 },
     { "high_volume", 2 },
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecLockSoundVolume{
-    "sound_volume", 0x0024, 0x20 /*UINT8*/, /*mfg=*/0,
-    kSoundVolumeLookup,
-    static_cast<std::uint8_t>(sizeof(kSoundVolumeLookup) / sizeof(kSoundVolumeLookup[0])),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLockSoundVolume{"sound_volume", 0x0024, 0x20 /*UINT8*/, /*mfg=*/0, kSoundVolumeLookup, static_cast<std::uint8_t>(sizeof(kSoundVolumeLookup) / sizeof(kSoundVolumeLookup[0])), ::zhc::generic::kZclWriteExact};
 
 // Motion sensor manuSpec write spec (ssIasZone 0x4000 BOOLEAN).
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedOnMotion{
-    "led_on_motion", 0x4000, 0x10, kMfgDatek, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedOnMotion{"led_on_motion", 0x4000, 0x10, kMfgDatek, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 
 // Non-mfg-spec write: msOccupancySensing pirOToUDelay (UINT16).
-constexpr ::zhc::generic::ZclWriteSpec kSpecOccupancyTimeout{
-    "occupancy_timeout", 0x0010, 0x21 /*UINT16*/, /*mfg=*/0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecOccupancyTimeout{"occupancy_timeout", 0x0010, 0x21 /*UINT16*/, /*mfg=*/0, nullptr, 0, 0, 1, INT32_MIN, 65534};
 
 }  // namespace
 

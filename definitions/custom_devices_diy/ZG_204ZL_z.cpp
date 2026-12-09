@@ -26,7 +26,7 @@ constexpr ::zhc::generic::ZclAttrRow kPirRows_ZG_204ZL_z[] = { { 0x0010, "pir_ti
 constexpr ::zhc::generic::ZclAttrMap kPirMap_ZG_204ZL_z{
     kPirRows_ZG_204ZL_z, sizeof(kPirRows_ZG_204ZL_z)/sizeof(kPirRows_ZG_204ZL_z[0]) };
 constexpr FzConverter kFzPir_ZG_204ZL_z = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kPirMap_ZG_204ZL_z);
-constexpr ::zhc::generic::ZclWriteSpec kPirSpec_ZG_204ZL_z{ "pir_timeout", 0x0010, 0x21, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kPirSpec_ZG_204ZL_z{"pir_timeout", 0x0010, 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 65534};
 constexpr TzConverter kTzPir_ZG_204ZL_z = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kPirSpec_ZG_204ZL_z);
 
 // msIlluminanceLevelSensing (0x0401).

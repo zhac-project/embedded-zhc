@@ -391,6 +391,7 @@ bool tz_lookup_write(std::string_view key, const Value& in, const TzConverter& s
                 ZclWriteSpec raw = *s;
                 raw.lookup = nullptr;
                 raw.lookup_count = 0;
+                raw.flags = static_cast<std::uint8_t>(raw.flags & ~(g::kZclWriteModeMask | g::kZclWriteOnSecond));
                 TzConverter inner = self;
                 inner.user_config = &raw;
                 return g::tz_zcl_write_attr(key, v, inner, def, ctx, out, n);
@@ -516,7 +517,7 @@ const FzConverter* const kFzR0D[] = {THERM_FZ(kFzCustomR0D)};
 #undef THERM_FZ
 #define THERM_TZ(SENSOR)                                                                                         \
     &::zhc::generic::kTzThermostatSystemModeZ2m, &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,           \
-    &::zhc::generic::kTzThermostatLocalTemperatureCalibration, &::zhc::generic::kTzMinHeatSetpointLimit,          \
+    &::zhc::generic::kTzThermostatLocalTemperatureCalibrationInt8, &::zhc::generic::kTzMinHeatSetpointLimit,          \
     &::zhc::generic::kTzMaxHeatSetpointLimit, &::zhc::generic::kTzThermostatProgrammingOperationMode,             \
     &kTzChildLock, &kTzSlackyWeeklySchedule, &kTzLookup[5], &kTzBrightness[0], &kTzBrightness[1], &SENSOR,       \
     &kTzNum[0], &kTzNum[1], &kTzNum[2], &kTzNum[3], &kTzBinary[0], &kTzNum[4], &kTzNum[5], &kTzBinary[1],          \

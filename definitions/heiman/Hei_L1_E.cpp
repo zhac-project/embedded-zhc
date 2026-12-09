@@ -21,8 +21,7 @@ constexpr ::zhc::generic::ZclAttrRow kSpecialRows[] = {
 constexpr ::zhc::generic::ZclAttrMap kSpecialMap{ kSpecialRows, sizeof(kSpecialRows) / sizeof(kSpecialRows[0]),
                                                   kHeimanMfgCode };
 constexpr FzConverter kFzSpecial = ::zhc::generic::zcl_attr_fz("heimanClusterSpecial", &kSpecialMap);
-constexpr ::zhc::generic::ZclWriteSpec kAlarmIndicatorSpec{ "alarm_indicator", 0x1004, 0x20, kHeimanMfgCode, nullptr,
-                                                             0, ::zhc::generic::kZclWriteFlagDefaultResponse };
+constexpr ::zhc::generic::ZclWriteSpec kAlarmIndicatorSpec{"alarm_indicator", 0x1004, 0x20, kHeimanMfgCode, nullptr, 0, ::zhc::generic::kZclWriteFlagDefaultResponse | ::zhc::generic::kZclWriteTruthy};
 constexpr TzConverter kTzAlarmIndicator = ::zhc::generic::zcl_write_tz("heimanClusterSpecial", 0xFC90,
                                                                        &kAlarmIndicatorSpec);
 const FzConverter* const kFz[] = {

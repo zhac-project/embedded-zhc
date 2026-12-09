@@ -216,7 +216,7 @@ inline bool tz_binary_write(std::string_view key, const Value& input, const TzCo
     ZclWriteSpec raw = *s;
     raw.lookup = nullptr;
     raw.lookup_count = 0;
-    raw.flags = static_cast<std::uint8_t>(raw.flags & ~kZclWriteFlagInvertBool);
+    raw.flags = static_cast<std::uint8_t>(raw.flags & ~(kZclWriteFlagInvertBool | kZclWriteModeMask | kZclWriteOnSecond));   // the value is resolved
     Value v{};
     v.type = ValueType::Uint;
     v.u = on ? s->lookup[0].value : s->lookup[1].value;

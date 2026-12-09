@@ -28,17 +28,13 @@ const FzConverter* const kFz_ND_01[] = {
 constexpr ::zhc::generic::ZclWriteLookup kSensitivityLookup_ND_01[] = {
     {"low", 0}, {"medium", 1}, {"high", 2},
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedBrightness_ND_01{
-    "led_brightness", 0x0001, 0x20, 0x0000, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecVolume_ND_01{
-    "volume", 0x0002, 0x20, 0x0000, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedBrightness_ND_01{"led_brightness", 0x0001, 0x20, 0x0000, nullptr, 0, 0, 1, INT32_MIN, 100};
+constexpr ::zhc::generic::ZclWriteSpec kSpecVolume_ND_01{"volume", 0x0002, 0x20, 0x0000, nullptr, 0, 0, 1, INT32_MIN, 100};
 constexpr ::zhc::generic::ZclWriteSpec kSpecSensitivity_ND_01{
     "sensitivity", 0x0003, 0x20, 0x0000, kSensitivityLookup_ND_01,
     sizeof(kSensitivityLookup_ND_01)/sizeof(kSensitivityLookup_ND_01[0]) };
-constexpr ::zhc::generic::ZclWriteSpec kSpecAlarmDuration_ND_01{
-    "alarm_duration", 0x0004, 0x21, 0x0000, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecAlarmDelay_ND_01{
-    "alarm_delay", 0x0005, 0x20, 0x0000, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecAlarmDuration_ND_01{"alarm_duration", 0x0004, 0x21, 0x0000, nullptr, 0, 0, 1, INT32_MIN, 300};
+constexpr ::zhc::generic::ZclWriteSpec kSpecAlarmDelay_ND_01{"alarm_delay", 0x0005, 0x20, 0x0000, nullptr, 0, 0, 1, INT32_MIN, 120};
 
 constexpr TzConverter kTzLedBrightness_ND_01{
     "led_brightness", "nodiebyConfig", 0xFC00, 0x02,

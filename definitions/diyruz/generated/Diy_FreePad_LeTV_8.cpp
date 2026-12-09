@@ -97,7 +97,7 @@ constexpr ZclAttrMap kMap15{kRows15, sizeof(kRows15) / sizeof(kRows15[0]), 0x000
 constexpr FzConverter kFzA15 = on_endpoint(zcl_attr_fz("genOnOffSwitchCfg", &kMap15), 8);
 constexpr ZclWriteSpec kSpec0{"switch_type", 0x0000, 0x30, 0x0000, kLk_8, sizeof(kLk_8) / sizeof(kLk_8[0])};
 constexpr TzConverter kTzA0 = zcl_write_tz("genOnOffSwitchCfg", 0x0007, &kSpec0);
-constexpr ZclWriteSpec kSpec1{"switch_actions", 0x0010, 0x30, 0x0000, kLk_10, sizeof(kLk_10) / sizeof(kLk_10[0])};
+constexpr ZclWriteSpec kSpec1{"switch_actions", 0x0010, 0x30, 0x0000, kLk_10, sizeof(kLk_10) / sizeof(kLk_10[0]), ::zhc::generic::kZclWriteGetKey, 1, 0, 2};
 constexpr TzConverter kTzA1 = zcl_write_tz("genOnOffSwitchCfg", 0x0007, &kSpec1);
 constexpr const char* kV_action[] = { "*_single", "*_double", "*_triple", "*_quadruple", "*_release" };
 constexpr const char* kV_switch_type_button_1[] = { "toggle", "momentary", "multifunction" };

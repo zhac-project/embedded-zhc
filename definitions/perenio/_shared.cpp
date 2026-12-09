@@ -194,18 +194,10 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecDefaultState{
     kDefaultStateLookup, sizeof(kDefaultStateLookup) / sizeof(kDefaultStateLookup[0]),
 };
 // Numeric uint16 limits (perenioSpecific manu).
-constexpr ::zhc::generic::ZclWriteSpec kSpecVoltageMin{
-    "voltage_min",           0x0004, 0x21, kPerenioManuf, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecVoltageMax{
-    "voltage_max",           0x0005, 0x21, kPerenioManuf, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecPowerMax{
-    "power_max",             0x000B, 0x21, kPerenioManuf, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecEnergyLimit{
-    "consumed_energy_limit", 0x000F, 0x21, kPerenioManuf, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecVoltageMin{"voltage_min", 0x0004, 0x21, kPerenioManuf, nullptr, 0, ::zhc::generic::kZclWriteRaw};
+constexpr ::zhc::generic::ZclWriteSpec kSpecVoltageMax{"voltage_max", 0x0005, 0x21, kPerenioManuf, nullptr, 0, ::zhc::generic::kZclWriteRaw};
+constexpr ::zhc::generic::ZclWriteSpec kSpecPowerMax{"power_max", 0x000B, 0x21, kPerenioManuf, nullptr, 0, ::zhc::generic::kZclWriteRaw};
+constexpr ::zhc::generic::ZclWriteSpec kSpecEnergyLimit{"consumed_energy_limit", 0x000F, 0x21, kPerenioManuf, nullptr, 0, ::zhc::generic::kZclWriteRaw};
 // alarms_reset: z2m always writes attr 1 := 0 regardless of input.
 // Custom encoder — ignores `input` entirely, gates on `key`.
 constexpr const char* kAlarmResetKeys[] = {

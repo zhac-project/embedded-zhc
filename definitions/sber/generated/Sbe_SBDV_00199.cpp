@@ -94,7 +94,7 @@ constexpr ZclWriteSpec kSpec9{"led_indicator_off_s", 0x2007, 0x20, 0x152F, nullp
 constexpr TzConverter kTzA9 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec9);
 constexpr ZclWriteSpec kSpec10{"led_indicator_off_b", 0x2008, 0x20, 0x152F, nullptr, 0};
 constexpr TzConverter kTzA10 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec10);
-constexpr ZclWriteSpec kSpec11{"child_lock", 0x1003, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0])};
+constexpr ZclWriteSpec kSpec11{"child_lock", 0x1003, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzA11 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec11);
 constexpr const char* kV_action[] = { "hold_switch_1", "hold_switch_2", "single_switch_1", "single_switch_2", "double_switch_1", "double_switch_2" };
 constexpr const char* kV_power_on_behavior_switch_1[] = { "off", "on", "toggle", "previous" };

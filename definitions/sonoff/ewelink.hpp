@@ -67,16 +67,12 @@ inline constexpr FzConverter kFzEwelinkMiniZb2gsL = ewelink_fz(&kEwMiniZb2gsL);
 inline constexpr ::zhc::generic::ZclWriteLookup kEwTurboValues[] = { {"true", 0x14}, {"false", 0x09} };
 inline constexpr ::zhc::generic::ZclWriteLookup kEwTriggerModes[] = {
     {"edge", 0}, {"pulse", 1}, {"following(off)", 2}, {"following(on)", 130} };
-inline constexpr ::zhc::generic::ZclWriteSpec kEwNetworkIndicatorSpec{ "network_indicator", 0x0001, 0x10, 0, nullptr, 0 };
-inline constexpr ::zhc::generic::ZclWriteSpec kEwTurboModeSpec{ "turbo_mode", 0x0012, 0x29, 0, kEwTurboValues,
-                                                                sizeof(kEwTurboValues) / sizeof(kEwTurboValues[0]) };
-inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedState1Spec{ "delayed_power_on_state_channel_1", 0x0014, 0x10, 0,
-                                                                     nullptr, 0 };
-inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedState2Spec{ "delayed_power_on_state_channel_2", 0x0014, 0x10, 0,
-                                                                     nullptr, 0 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwNetworkIndicatorSpec{"network_indicator", 0x0001, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+inline constexpr ::zhc::generic::ZclWriteSpec kEwTurboModeSpec{"turbo_mode", 0x0012, 0x29, 0, kEwTurboValues, sizeof(kEwTurboValues) / sizeof(kEwTurboValues[0]), ::zhc::generic::kZclWriteBinaryBool};
+inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedState1Spec{"delayed_power_on_state_channel_1", 0x0014, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedState2Spec{"delayed_power_on_state_channel_2", 0x0014, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 // 0.5 .. 3599.5 s in half seconds.
-inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedTimeSpec{ "delayed_power_on_time", 0x0015, 0x21, 0, nullptr, 0,
-                                                                   0, 2, 1, 7199 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedTimeSpec{"delayed_power_on_time", 0x0015, 0x21, 0, nullptr, 0, 0, 2};
 inline constexpr ::zhc::generic::ZclWriteSpec kEwTriggerModeSpec{ "external_trigger_mode", 0x0016, 0x20, 0,
                                                                    kEwTriggerModes,
                                                                    sizeof(kEwTriggerModes) / sizeof(kEwTriggerModes[0]) };

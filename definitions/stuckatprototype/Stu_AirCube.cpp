@@ -20,7 +20,7 @@ constexpr FzConverter kFzAir = g::zcl_attr_fz("aircubeAirQuality", &kAirMap);
 constexpr g::ZclAttrRow kBrightRows[] = { {0x0055, "brightness", 1, nullptr, 0, 0, 0} };   // z2m precision: 0
 constexpr g::ZclAttrMap kBrightMap{ kBrightRows, 1 };
 constexpr FzConverter kFzBright = g::zcl_attr_fz("genAnalogOutput", &kBrightMap);
-constexpr g::ZclWriteSpec kBrightSpec{"brightness", 0x0055, 0x39, 0, nullptr, 0};
+constexpr g::ZclWriteSpec kBrightSpec{"brightness", 0x0055, 0x39, 0, nullptr, 0, ::zhc::generic::kZclWriteRound};
 constexpr TzConverter kTzBright = g::zcl_write_tz("genAnalogOutput", 0x000D, &kBrightSpec);
 
 const FzConverter* const kFz[] = {

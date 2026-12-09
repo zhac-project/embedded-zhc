@@ -26,9 +26,9 @@ constexpr ::zhc::generic::ZclAttrRow kDisplayRows[] = {
 };
 constexpr ::zhc::generic::ZclAttrMap kDisplayMap{ kDisplayRows, 3, kSchneiderManu };
 constexpr FzConverter kFzDisplay = ::zhc::generic::zcl_attr_fz("hvacUserInterfaceCfg", &kDisplayMap);
-constexpr ::zhc::generic::ZclWriteSpec kBrightnessActiveSpec{ "display_brightness_active", 0xE000, 0x20, kSchneiderManu, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kBrightnessInactiveSpec{ "display_brightness_inactive", 0xE001, 0x20, kSchneiderManu, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kActiveTimeoutSpec{ "display_active_timeout", 0xE002, 0x21, kSchneiderManu, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kBrightnessActiveSpec{"display_brightness_active", 0xE000, 0x20, kSchneiderManu, nullptr, 0, 0, 1, 0, 100};
+constexpr ::zhc::generic::ZclWriteSpec kBrightnessInactiveSpec{"display_brightness_inactive", 0xE001, 0x20, kSchneiderManu, nullptr, 0, 0, 1, 0, 100};
+constexpr ::zhc::generic::ZclWriteSpec kActiveTimeoutSpec{"display_active_timeout", 0xE002, 0x21, kSchneiderManu, nullptr, 0, 0, 1, 5, 600};
 constexpr TzConverter kTzBrightnessActive = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kBrightnessActiveSpec);
 constexpr TzConverter kTzBrightnessInactive = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kBrightnessInactiveSpec);
 constexpr TzConverter kTzActiveTimeout = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kActiveTimeoutSpec);

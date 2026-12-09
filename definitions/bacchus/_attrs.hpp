@@ -53,7 +53,7 @@ inline constexpr ZclWriteSpec kTz_alarm_max_threshold_85d33e_spec{ "alarm_max_th
 inline constexpr TzConverter kTz_alarm_max_threshold_85d33e = zcl_write_tz("genAnalogInput", 0x000C, &kTz_alarm_max_threshold_85d33e_spec);
 inline constexpr ZclWriteLookup kLk_True_e154b9[] = { {"True", 1}, {"False", 0} };
 inline constexpr const char* kLb_True_1cfe35[] = { "True", "False" };
-inline constexpr ZclWriteSpec kTz_invert_threshold_9ff8c6_spec{ "invert_threshold", 0xF008, 0x10, 0x0000, kLk_True_e154b9, sizeof(kLk_True_e154b9) / sizeof(kLk_True_e154b9[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_threshold_9ff8c6_spec{"invert_threshold", 0xF008, 0x10, 0x0000, kLk_True_e154b9, sizeof(kLk_True_e154b9) / sizeof(kLk_True_e154b9[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_threshold_9ff8c6 = zcl_write_tz("genOnOff", 0x0006, &kTz_invert_threshold_9ff8c6_spec);
 inline constexpr ZclWriteSpec kTz_measurment_period_65437c_spec{ "measurment_period", 0xF007, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_measurment_period_65437c = zcl_write_tz("genAnalogInput", 0x000C, &kTz_measurment_period_65437c_spec);
@@ -88,9 +88,9 @@ inline constexpr ZclWriteSpec kTz_tx_radio_power_2082f6_spec{ "tx_radio_power", 
 inline constexpr TzConverter kTz_tx_radio_power_2082f6 = zcl_write_tz("genPowerCfg", 0x0001, &kTz_tx_radio_power_2082f6_spec);
 inline constexpr ZclWriteLookup kLk_ON_5c4247[] = { {"ON", 1}, {"OFF", 0} };
 inline constexpr const char* kLb_ON_d86daf[] = { "ON", "OFF" };
-inline constexpr ZclWriteSpec kTz_smart_sleep_99964c_spec{ "smart_sleep", 0x0205, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_smart_sleep_99964c_spec{"smart_sleep", 0x0205, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_smart_sleep_99964c = zcl_write_tz("genPowerCfg", 0x0001, &kTz_smart_sleep_99964c_spec);
-inline constexpr ZclWriteSpec kTz_thermal_compensation_60384f_spec{ "thermal_compensation", 0x0206, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_thermal_compensation_60384f_spec{"thermal_compensation", 0x0206, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_thermal_compensation_60384f = zcl_write_tz("msSoilMoisture", 0x0408, &kTz_thermal_compensation_60384f_spec);
 
 }  // namespace zhc::devices::bacchus

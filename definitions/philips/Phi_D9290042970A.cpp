@@ -26,7 +26,7 @@ constexpr g::ZclWriteLookup kModes[] = {
 constexpr g::ZclAttrRow kModeRows[] = { {0x0034, "device_mode", 1, kModes, sizeof(kModes) / sizeof(kModes[0])} };
 constexpr g::ZclAttrMap kModeMap{ kModeRows, 1 };
 constexpr FzConverter kFzDeviceMode = g::zcl_attr_fz("genBasic", &kModeMap);
-constexpr g::ZclWriteSpec kModeSpec{ "device_mode", 0x0034, 0x30, kSignify, kModes, sizeof(kModes) / sizeof(kModes[0]) };
+constexpr g::ZclWriteSpec kModeSpec{"device_mode", 0x0034, 0x30, kSignify, kModes, sizeof(kModes) / sizeof(kModes[0]), ::zhc::generic::kZclWriteExact};
 constexpr TzConverter kTzDeviceMode = g::zcl_write_tz("genBasic", 0x0000, &kModeSpec);
 
 const FzConverter* const kFz[] = {

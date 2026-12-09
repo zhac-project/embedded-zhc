@@ -138,23 +138,11 @@ constexpr ::zhc::generic::ZclWriteLookup kOnOffLookup[] = {
     { "ON",  1 },
 };
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedInDark{
-    "led_in_dark",
-    /*attr_id=*/0x0001,
-    /*attr_type=*/0x10,                 // BOOLEAN
-    /*manufacturer_code=*/kMfgLegrand,  // 0x1021
-    kOnOffLookup,
-    static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedInDark{"led_in_dark", /*attr_id=*/0x0001, /*attr_type=*/0x10, // BOOLEAN
+    /*manufacturer_code=*/kMfgLegrand, // 0x1021
+    kOnOffLookup, static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])), ::zhc::generic::kZclWriteOnOffTruthy};
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedIfOn{
-    "led_if_on",
-    /*attr_id=*/0x0002,
-    /*attr_type=*/0x10,
-    kMfgLegrand,
-    kOnOffLookup,
-    static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedIfOn{"led_if_on", /*attr_id=*/0x0002, /*attr_type=*/0x10, kMfgLegrand, kOnOffLookup, static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])), ::zhc::generic::kZclWriteOnOffTruthy};
 
 // device_mode → DATA16 on attr 0x0000. z2m treats DATA16 like a u16
 // LUT; ZclWriteSpec uses 0x21 (UINT16) which encodes identically on

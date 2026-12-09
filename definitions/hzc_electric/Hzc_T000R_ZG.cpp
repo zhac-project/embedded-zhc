@@ -94,20 +94,20 @@ constexpr FzConverter kFzWindow = gated(&kFzWindowRaw);
 
 // Writes. Scaled ones are refused outside the attribute's wire range.
 constexpr g::ZclWriteSpec kCalibrationSpec{ "local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10, -90, 90 };
-constexpr g::ZclWriteSpec kFrostSpec{ "frost", 0x8001, 0x10, 0, nullptr, 0 };
+constexpr g::ZclWriteSpec kFrostSpec{"frost", 0x8001, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kFrostTempSpec{ "frost_temp", 0x9000, 0x20, 0, nullptr, 0, 0, 10, 0, 255 };
-constexpr g::ZclWriteSpec kKeypadSpec{ "keypad_lockout", 0x0001, 0x30, 0, nullptr, 0 };
+constexpr g::ZclWriteSpec kKeypadSpec{"keypad_lockout", 0x0001, 0x30, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kDisplayModeSpec{ "display_mode", 0x8000, 0x30, 0, kDisplayModes, sizeof(kDisplayModes)/sizeof(kDisplayModes[0]) };
 constexpr g::ZclWriteSpec kHolidayTimeSpec{ "holiday_time", 0x8002, 0x20, 0, nullptr, 0 };
-constexpr g::ZclWriteSpec kAutoTimeSpec{ "auto_time", 0x8004, 0x10, 0, nullptr, 0 };
-constexpr g::ZclWriteSpec kValueSwitchSpec{ "value_switch", 0x0001, 0x10, 0, nullptr, 0 };
+constexpr g::ZclWriteSpec kAutoTimeSpec{"auto_time", 0x8004, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kValueSwitchSpec{"value_switch", 0x0001, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kControlTypeSpec{ "control_type", 0x0002, 0x30, 0, kControlTypes, sizeof(kControlTypes)/sizeof(kControlTypes[0]) };
 constexpr g::ZclWriteSpec kValueOpeningSpec{ "value_opening", 0x0003, 0x20, 0, nullptr, 0, 0, 10, 0, 255 };
-constexpr g::ZclWriteSpec kScaleSwitchSpec{ "scale_switch", 0x0004, 0x10, 0, nullptr, 0 };
-constexpr g::ZclWriteSpec kBoostSwitchSpec{ "boost_switch", 0x0005, 0x10, 0, nullptr, 0 };
+constexpr g::ZclWriteSpec kScaleSwitchSpec{"scale_switch", 0x0004, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kBoostSwitchSpec{"boost_switch", 0x0005, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kBoostCountdownSpec{ "boost_countdown", 0x0006, 0x20, 0, nullptr, 0 };
 constexpr g::ZclWriteSpec kWorkModeSpec{ "work_mode", 0x0007, 0x30, 0, kWorkModes, sizeof(kWorkModes)/sizeof(kWorkModes[0]) };
-constexpr g::ZclWriteSpec kWindowCheckSpec{ "window_check", 0x0000, 0x10, 0, nullptr, 0 };
+constexpr g::ZclWriteSpec kWindowCheckSpec{"window_check", 0x0000, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzCalibration    = g::zcl_write_tz("hvacThermostat", 0x0201, &kCalibrationSpec);
 constexpr TzConverter kTzFrost          = g::zcl_write_tz("hvacThermostat", 0x0201, &kFrostSpec);
 constexpr TzConverter kTzFrostTemp      = g::zcl_write_tz("hvacThermostat", 0x0201, &kFrostTempSpec);

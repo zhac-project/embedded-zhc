@@ -57,13 +57,8 @@ constexpr ZclWriteLookup kLkTrvMode[] = {
 // `nodon.ts`. ZCL data-type codes:
 //   0x20 u8, 0x21 u16, 0x28 i8, 0x30 enum8.
 
-extern const ZclWriteSpec kSpecImpulseMode{
-    "impulse_mode_configuration",
-    /*attr_id*/ 0x0001,
-    /*attr_type*/ 0x21,            // u16 (ms)
-    /*manu*/ kNodonManu,
-    /*lookup*/ nullptr, 0,
-};
+extern const ZclWriteSpec kSpecImpulseMode{"impulse_mode_configuration", /*attr_id*/ 0x0001, /*attr_type*/ 0x21, // u16 (ms)
+    /*manu*/ kNodonManu, /*lookup*/ nullptr, 0, ::zhc::generic::kZclWriteRound};
 
 extern const ZclWriteSpec kSpecSwitchTypeOnOff{
     "switch_type",
@@ -73,22 +68,10 @@ extern const ZclWriteSpec kSpecSwitchTypeOnOff{
     kLkSwitchTypeOnOff, sizeof(kLkSwitchTypeOnOff)/sizeof(kLkSwitchTypeOnOff[0]),
 };
 
-extern const ZclWriteSpec kSpecCalibVertUp{
-    "calibration_vertical_run_time_up",
-    /*attr_id*/ 0x0001, 0x21, kNodonManu, nullptr, 0,
-};
-extern const ZclWriteSpec kSpecCalibVertDown{
-    "calibration_vertical_run_time_down",
-    /*attr_id*/ 0x0002, 0x21, kNodonManu, nullptr, 0,
-};
-extern const ZclWriteSpec kSpecCalibRotUp{
-    "calibration_rotation_run_time_up",
-    /*attr_id*/ 0x0003, 0x21, kNodonManu, nullptr, 0,
-};
-extern const ZclWriteSpec kSpecCalibRotDown{
-    "calibration_rotation_run_time_down",
-    /*attr_id*/ 0x0004, 0x21, kNodonManu, nullptr, 0,
-};
+extern const ZclWriteSpec kSpecCalibVertUp{"calibration_vertical_run_time_up", /*attr_id*/ 0x0001, 0x21, kNodonManu, nullptr, 0, ::zhc::generic::kZclWriteRound};
+extern const ZclWriteSpec kSpecCalibVertDown{"calibration_vertical_run_time_down", /*attr_id*/ 0x0002, 0x21, kNodonManu, nullptr, 0, ::zhc::generic::kZclWriteRound};
+extern const ZclWriteSpec kSpecCalibRotUp{"calibration_rotation_run_time_up", /*attr_id*/ 0x0003, 0x21, kNodonManu, nullptr, 0, ::zhc::generic::kZclWriteRound};
+extern const ZclWriteSpec kSpecCalibRotDown{"calibration_rotation_run_time_down", /*attr_id*/ 0x0004, 0x21, kNodonManu, nullptr, 0, ::zhc::generic::kZclWriteRound};
 extern const ZclWriteSpec kSpecSwitchTypeWindowCovering{
     "switch_type",
     /*attr_id*/ 0x1001, 0x30, kNodonManu,

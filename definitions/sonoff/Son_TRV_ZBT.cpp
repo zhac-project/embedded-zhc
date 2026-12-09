@@ -128,15 +128,15 @@ constexpr FzConverter kFzCustomFlags{
 
 constexpr g::ZclWriteSpec kSpecs[] = {
     {"screen_direction", 0x0021, 0x20, 0, LK(kScreen)},
-    {"child_lock", 0x0000, 0x10, 0, LK(kLock)},
-    {"open_window", 0x6000, 0x10, 0, LK(kOnOff)},
+    {"child_lock", 0x0000, 0x10, 0, LK(kLock), ::zhc::generic::kZclWriteBinary},
+    {"open_window", 0x6000, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"frost_protection_temperature", 0x6002, 0x29, 0, nullptr, 0, 0, 100},
     {"temperature_sensor_select", 0x600E, 0x20, 0, LK(kSensor)},
     {"external_temperature_input", 0x600D, 0x29, 0, nullptr, 0, 0, 100},
     {"heating_valve_position", 0x600B, 0x20, 0, nullptr, 0},
     {"idle_valve_position", 0x600C, 0x20, 0, nullptr, 0},
     {"temperature_accuracy", 0x6011, 0x29, 0, nullptr, 0, 0, 100},
-    {"smart_temperature_control", 0x6013, 0x30, 0, LK(kSmart)},
+    {"smart_temperature_control", 0x6013, 0x30, 0, LK(kSmart), ::zhc::generic::kZclWriteBinary},
     {"low_battery_valve_state", 0x601C, 0x20, 0, LK(kLowBattery)},
     {"valve_travel_calibration", 0x6036, 0x10, 0, LK(kCalibrate)},
 };
@@ -725,7 +725,7 @@ const TzConverter kTzExtra[] = {
 #undef TZ
 
 const TzConverter* const kTz[] = {
-    &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
+    &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibrationPm10,
     &kTzCustom[0], &kTzCustom[1], &kTzCustom[2], &kTzCustom[3], &kTzCustom[4], &kTzCustom[5], &kTzCustom[6],
     &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCustom[11],
     &kTzExtra[0], &kTzExtra[1], &kTzExtra[2], &kTzExtra[3], &kTzExtra[4], &kTzExtra[5], &kTzExtra[6], &kTzExtra[7],
@@ -927,7 +927,7 @@ const FzConverter* const kFzZbl[] = {
     &g::kFzThermostatZ2m, &g::kFzBattery, &kFzFaultStatus, &kFzCustom, &kFzCustomFlags, &kFzOrientation,
     &kFzTemporaryMode, &kFzScheduleActive, &kFzScheduleCmd, &kFzScheduleCmdC, &kFzRemoteLinkage, &kFzZblRemoteSource };
 const TzConverter* const kTzZbl[] = {
-    &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
+    &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibrationPm10,
     &kTzOrientation, &kTzCustom[1], &kTzCustom[2], &kTzCustom[3], &kTzZblRemoteSource[0], &kTzZblRemoteSource[1],
     &kTzCustom[6], &kTzCustom[7], &kTzCustom[8], &kTzCustom[9], &kTzCustom[10], &kTzCustom[11],
     &kTzExtra[0], &kTzExtra[1], &kTzExtra[2], &kTzExtra[3], &kTzExtra[4], &kTzExtra[5], &kTzExtra[6], &kTzExtra[7],

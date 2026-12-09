@@ -65,8 +65,7 @@ constexpr ::zhc::generic::ZclAttrRow kCalibrationRows[] = {
     {0xF002, "calibration", 1, kCalibrationLut, sizeof(kCalibrationLut) / sizeof(kCalibrationLut[0])} };
 constexpr ::zhc::generic::ZclAttrMap kCalibrationMap{ kCalibrationRows, 1 };
 constexpr FzConverter kFzCalibration = ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kCalibrationMap);
-constexpr ::zhc::generic::ZclWriteSpec kCalibrationSpec{ "calibration", 0xF002, 0x30, 0, kCalibrationLut,
-                                                         sizeof(kCalibrationLut) / sizeof(kCalibrationLut[0]) };
+constexpr ::zhc::generic::ZclWriteSpec kCalibrationSpec{"calibration", 0xF002, 0x30, 0, kCalibrationLut, sizeof(kCalibrationLut) / sizeof(kCalibrationLut[0]), ::zhc::generic::kZclWriteExact};
 constexpr TzConverter kTzCalibration = ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kCalibrationSpec);
 
 const FzConverter* const kFz_ADCBZI01[] = {

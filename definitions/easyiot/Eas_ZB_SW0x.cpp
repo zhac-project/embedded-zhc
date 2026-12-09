@@ -19,10 +19,8 @@ constexpr ::zhc::generic::ZclAttrRow kRelayRows[] = {
 constexpr ::zhc::generic::ZclAttrMap kRelayMap{ kRelayRows, sizeof(kRelayRows) / sizeof(kRelayRows[0]) };
 constexpr FzConverter kFzRelay = ::zhc::generic::zcl_attr_fz("genOnOff", &kRelayMap);
 constexpr ::zhc::generic::ZclWriteLookup kOnOffWords[] = { {"ON", 1}, {"OFF", 0} };
-constexpr ::zhc::generic::ZclWriteSpec kLockSpec{ "child_safety_lock", 0x8010, 0x10, 0, kOnOffWords,
-                                                  sizeof(kOnOffWords) / sizeof(kOnOffWords[0]) };
-constexpr ::zhc::generic::ZclWriteSpec kModeSpec{ "switch_mode", 0x8011, 0x10, 0, kOnOffWords,
-                                                  sizeof(kOnOffWords) / sizeof(kOnOffWords[0]) };
+constexpr ::zhc::generic::ZclWriteSpec kLockSpec{"child_safety_lock", 0x8010, 0x10, 0, kOnOffWords, sizeof(kOnOffWords) / sizeof(kOnOffWords[0]), ::zhc::generic::kZclWriteBinary};
+constexpr ::zhc::generic::ZclWriteSpec kModeSpec{"switch_mode", 0x8011, 0x10, 0, kOnOffWords, sizeof(kOnOffWords) / sizeof(kOnOffWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzLock = ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kLockSpec);
 constexpr TzConverter kTzMode = ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kModeSpec);
 

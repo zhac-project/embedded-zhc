@@ -79,25 +79,25 @@ constexpr ::zhc::generic::ZclAttrRow kSettingRows[] = {
 constexpr ::zhc::generic::ZclAttrMap kSettingMap{ kSettingRows, std::size(kSettingRows), kLumiManu };
 constexpr FzConverter kFzSettings = ::zhc::generic::zcl_attr_fz("manuSpecificLumi", &kSettingMap);
 
-// m.numeric scale N writes value x N; a wire value outside z2m's valueMin..valueMax x N is refused.
-constexpr ::zhc::generic::ZclWriteSpec scaled(const char* key, std::uint16_t attr, std::uint8_t type,
-                                              std::int32_t scale, std::int32_t lo, std::int32_t hi) {
-    return ::zhc::generic::ZclWriteSpec{key, attr, type, kLumiManu, nullptr, 0, 0, scale, lo, hi};
+// m.numeric scale N writes Math.round(value x N); z2m refuses no value outside valueMin..valueMax (W6-H2, H7 = z2m:
+// only the data type's range).
+constexpr ::zhc::generic::ZclWriteSpec scaled(const char* key, std::uint16_t attr, std::uint8_t type, std::int32_t scale) {
+    return ::zhc::generic::ZclWriteSpec{key, attr, type, kLumiManu, nullptr, 0, 0, scale};
 }
 constexpr ::zhc::generic::ZclWriteSpec kSettingSpecs[] = {
-    {"auto_hide_middle_line", 0x0173, 0x10, kLumiManu, nullptr, 0, ::zhc::generic::kZclWriteFlagInvertBool},
-    scaled("high_temperature", 0x0167, 0x29, 100, 2600, 6000),
-    scaled("low_temperature", 0x0166, 0x29, 100, -2000, 2000),
-    scaled("high_humidity", 0x016E, 0x29, 100, 6500, 10000),
-    scaled("low_humidity", 0x016D, 0x29, 100, 0, 3000),
+    {"auto_hide_middle_line", 0x0173, 0x10, kLumiManu, nullptr, 0, ::zhc::generic::kZclWriteFlagInvertBool | ::zhc::generic::kZclWriteBinaryBool},
+    scaled("high_temperature", 0x0167, 0x29, 100),
+    scaled("low_temperature", 0x0166, 0x29, 100),
+    scaled("high_humidity", 0x016E, 0x29, 100),
+    scaled("low_humidity", 0x016D, 0x29, 100),
     {"sampling", 0x0170, 0x20, kLumiManu, kSampling, std::size(kSampling)},
-    scaled("period", 0x0162, 0x23, 1000, 500, 600000),
+    scaled("period", 0x0162, 0x23, 1000),
     {"temp_report_mode", 0x0165, 0x20, kLumiManu, kReportModes, std::size(kReportModes)},
-    scaled("temp_period", 0x0163, 0x23, 1000, 1000, 600000),
-    scaled("temp_threshold", 0x0164, 0x21, 100, 20, 300),
+    scaled("temp_period", 0x0163, 0x23, 1000),
+    scaled("temp_threshold", 0x0164, 0x21, 100),
     {"humi_report_mode", 0x016C, 0x20, kLumiManu, kReportModes, std::size(kReportModes)},
-    scaled("humi_period", 0x016A, 0x23, 1000, 1000, 600000),
-    scaled("humi_threshold", 0x016B, 0x21, 100, 200, 1000),
+    scaled("humi_period", 0x016A, 0x23, 1000),
+    scaled("humi_threshold", 0x016B, 0x21, 100),
 };
 #define ZHC_W100_TZ(i) ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kSettingSpecs[i])
 constexpr TzConverter kTzSettings[] = {

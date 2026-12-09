@@ -350,21 +350,15 @@ extern const TzConverter kTzAminaChargeLimitWithOnOff{
 // declaration: singlePhase u8, offlineCurrent u8, offlineSinglePhase u8,
 // timeToOffline u16, enableOffline u8.
 
-constexpr ZclWriteSpec kSpecSinglePhase{
-    "single_phase",         kAttrSinglePhase,        0x20, kAminaMfgCode, nullptr, 0,
-};
+constexpr ZclWriteSpec kSpecSinglePhase{"single_phase", kAttrSinglePhase, 0x20, kAminaMfgCode, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr ZclWriteSpec kSpecOfflineCurrent{
     "offline_current",      kAttrOfflineCurrent,     0x20, kAminaMfgCode, nullptr, 0,
 };
-constexpr ZclWriteSpec kSpecOfflineSinglePhase{
-    "offline_single_phase", kAttrOfflineSinglePhase, 0x20, kAminaMfgCode, nullptr, 0,
-};
+constexpr ZclWriteSpec kSpecOfflineSinglePhase{"offline_single_phase", kAttrOfflineSinglePhase, 0x20, kAminaMfgCode, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr ZclWriteSpec kSpecTimeToOffline{
     "time_to_offline",      kAttrTimeToOffline,      0x21, kAminaMfgCode, nullptr, 0,
 };
-constexpr ZclWriteSpec kSpecEnableOffline{
-    "enable_offline",       kAttrEnableOffline,      0x20, kAminaMfgCode, nullptr, 0,
-};
+constexpr ZclWriteSpec kSpecEnableOffline{"enable_offline", kAttrEnableOffline, 0x20, kAminaMfgCode, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 
 #define ZHC_AMINA_TZ(var, spec_ref, key_str)                          \
     extern const TzConverter var{                                     \

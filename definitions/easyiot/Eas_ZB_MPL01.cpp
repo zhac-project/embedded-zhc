@@ -18,8 +18,7 @@ constexpr ::zhc::generic::ZclAttrRow kLockRows[] = {
 constexpr ::zhc::generic::ZclAttrMap kLockMap{ kLockRows, sizeof(kLockRows) / sizeof(kLockRows[0]) };
 constexpr FzConverter kFzLock = ::zhc::generic::zcl_attr_fz("genOnOff", &kLockMap);
 constexpr ::zhc::generic::ZclWriteLookup kOnOffWords[] = { {"ON", 1}, {"OFF", 0} };
-constexpr ::zhc::generic::ZclWriteSpec kLockSpec{ "child_safety_lock", 0x8010, 0x10, 0, kOnOffWords,
-                                                  sizeof(kOnOffWords) / sizeof(kOnOffWords[0]) };
+constexpr ::zhc::generic::ZclWriteSpec kLockSpec{"child_safety_lock", 0x8010, 0x10, 0, kOnOffWords, sizeof(kOnOffWords) / sizeof(kOnOffWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzLock = ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kLockSpec);
 
 const FzConverter* const kFz[] = {

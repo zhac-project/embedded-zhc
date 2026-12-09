@@ -37,7 +37,7 @@ constexpr ::zhc::generic::ZclAttrRow kAutoAdjustRows[] = {
 constexpr ::zhc::generic::ZclAttrMap kAutoAdjustMap{ kAutoAdjustRows, 1 };
 constexpr FzConverter kFzAutoAdjust = ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kAutoAdjustMap);
 constexpr ::zhc::generic::ZclWriteLookup kOnOff[] = { {"OFF", 0}, {"ON", 1} };
-constexpr ::zhc::generic::ZclWriteSpec kAutoAdjustSpec{ "calibration_auto_adjust", 0x1002, 0x10, kNodonMfg, kOnOff, 2 };
+constexpr ::zhc::generic::ZclWriteSpec kAutoAdjustSpec{"calibration_auto_adjust", 0x1002, 0x10, kNodonMfg, kOnOff, 2, ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr TzConverter kTzAutoAdjust = ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kAutoAdjustSpec);
 
 const FzConverter* const kFz_SIN_4_RS_20[] = {

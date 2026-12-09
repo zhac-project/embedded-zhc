@@ -11,6 +11,7 @@
 #include "definitions/_generic/zcl_extend.hpp"   // precision_round
 
 #include <algorithm>
+#include <cctype>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
@@ -18,6 +19,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <string>
 
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::alloc_str
@@ -715,6 +717,21 @@ extern const FzConverter kFzCommandOn{
     .cluster           = "genOnOff",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0x01,   // ZCL genOnOff cmd On
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .zcl_fn = fz_cmd_on },
+    .user_config       = nullptr,
+};
+// z2m ikea styrbarCommandOn: the same "on" from STYRBAR's own converter, which does not call addActionGroup (W6-H2).
+extern const FzConverter kFzStyrbarCommandOn{
+    .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
+    .cluster           = "genOnOff",
+    .type_mask         = type_bit(MessageType::Command),
+    .command_id        = 0x01,
     .attr_id           = WILDCARD_ATTR_ID,
     .endpoint          = WILDCARD_ENDPOINT,
     .frame_flags_mask  = 0,
@@ -2134,7 +2151,7 @@ constexpr ZclWriteLookup kAcLouver[] = {
     {"three_quarters_open", 5}, {"fully_closed", 0} };
 constexpr ZclAttrRow kAcLouverRows[] = { {0x0045, "ac_louver_position", 1, kAcLouver, 6} };
 constexpr ZclAttrMap kAcLouverMap{ kAcLouverRows, 1 };
-constexpr ZclWriteSpec kAcLouverSpec{ "ac_louver_position", 0x0045, 0x30, 0, kAcLouver, 6 };
+constexpr ZclWriteSpec kAcLouverSpec{"ac_louver_position", 0x0045, 0x30, 0, kAcLouver, 6, kZclWriteGetKey};
 }  // namespace
 
 extern const FzConverter kFzAcLouverPosition = zcl_attr_fz("hvacThermostat", &kAcLouverMap);
@@ -2161,6 +2178,7 @@ bool fz_ewelink_action(const DecodedMessage& msg, const FzConverter&,
 
 extern const FzConverter kFzEwelinkAction{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = WILDCARD_CMD_ID,
@@ -2218,6 +2236,7 @@ bool fz_ikea_arrow_release(const DecodedMessage& msg, const FzConverter&,
 
 extern const FzConverter kFzIkeaArrowClick{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genScenes",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0x07,
@@ -2232,6 +2251,7 @@ extern const FzConverter kFzIkeaArrowClick{
 
 extern const FzConverter kFzIkeaArrowHold{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genScenes",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0x08,
@@ -2246,6 +2266,7 @@ extern const FzConverter kFzIkeaArrowHold{
 
 extern const FzConverter kFzIkeaArrowRelease{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genScenes",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0x09,
@@ -4122,17 +4143,21 @@ extern const TzConverter kTzLock{
 //          21.5 → 2150, 21 → 2100, rounded to 0.01 °C. Refused outside
 //          kThermostatTempMin..Max — a reading already in 0.01 °C
 //          (2150) used to go out as 2150 × 100 cut to 16 bits = 183.92 °C.
-//   "system_mode" → attr 0x001C, enum8 (off=0/auto=1/cool=3/heat=4, or
-//          the number as Uint).
+//   "system_mode" → attr 0x001C, enum8 (z2m's mode words, or the number
+//          as Uint; an unknown word writes 0 = off, as z2m).
 // Both are profile-wide writeAttributes (fc 0x10) built by
 // tz_zcl_write_attr. This used to emit fc 0x11 (cluster-specific), which
 // on hvacThermostat is command 0x02 GetWeeklySchedule, not a write.
 namespace {
 constexpr ZclWriteSpec kSpecHeatingSetpoint = thermostat_celsius_spec(nullptr, 0x0012);
+// z2m tz.thermostat_system_mode: getKey(constants.thermostatSystemModes) — a mode word, else the value as given
+// (a number goes out as is, an unknown word as 0), W6-H2.
 constexpr ZclWriteLookup kSystemModes[] = {
-    {"off", 0}, {"auto", 1}, {"cool", 3}, {"heat", 4},
+    {"off", 0}, {"auto", 1}, {"cool", 3}, {"heat", 4}, {"emergency_heating", 5}, {"precooling", 6},
+    {"fan_only", 7}, {"dry", 8}, {"sleep", 9},
 };
-constexpr ZclWriteSpec kSpecSystemMode{nullptr, 0x001C, 0x30, 0, kSystemModes, 4};
+constexpr ZclWriteSpec kSpecSystemMode{nullptr, 0x001C, 0x30, 0, kSystemModes, sizeof(kSystemModes) / sizeof(kSystemModes[0]),
+                                       kZclWriteGetKey};
 }  // namespace
 
 bool tz_thermostat(std::string_view key, const Value& input,
@@ -4403,93 +4428,289 @@ std::size_t zcl_type_len(std::uint8_t t) {
     }
 }
 
-// A single-float attribute (0x39) takes the number itself as its IEEE 754 bits
-// (z2m writes the value as given); with a multiplier, the number times it
-// rounded half up (z2m m.numeric `scale`: Math.round(value * scale), Bacchus
-// tank_height). Anything that is not a finite number is refused.
-bool zcl_coerce_float(const Value& in, const ZclWriteSpec& s, std::uint32_t& out) {
-    double d = 0.0;
-    if (in.type == ValueType::StringRef && in.str && s.lookup) {   // an enumLookup on a single-float attribute (W6-T7b2)
-        bool found = false;
-        for (std::uint8_t i = 0; i < s.lookup_count && !found; ++i)
-            if (s.lookup[i].label && std::strcmp(s.lookup[i].label, in.str) == 0) { d = s.lookup[i].value; found = true; }
-        if (!found) return false;
-    } else if (in.type == ValueType::Float) d = static_cast<double>(in.f);
-    else if (in.type == ValueType::Int)  d = static_cast<double>(in.i);
-    else if (in.type == ValueType::Uint) d = static_cast<double>(in.u);
-    else return false;
-    // A number on an enumLookup key: z2m's getFromLookup matches it against the label keys and throws, so every
-    // number is refused (W6-T7b2 fix round 1 m-3, W6-T7c2 T7c review m-6: offline_action 4 went out as CLOSE).
-    if (s.lookup && in.type != ValueType::StringRef) return false;
-    if (s.multiplier != 1) d = precision_round(d * static_cast<double>(s.multiplier), 0);
-    const float f = static_cast<float>(d);
-    if (!std::isfinite(f)) return false;
-    std::memcpy(&out, &f, sizeof(out));
+// ── H7 = z2m (W6-H2): the input → the number herdsman writes, per z2m converter type ──
+// z2m-source: lib/modernExtend.ts numeric / binary / enumLookup, lib/utils.ts getFromLookup / getKey,
+// herdsman 11.3.0 src/zspec/zcl/utils.ts processAttributeWrite, src/buffalo/buffalo.ts write*.
+// JavaScript's own conversions, for the values a hub sends: Number(text) (decimal, 0x hex, blank = 0, else NaN),
+// parseFloat / parseInt (a leading number, else NaN), String(number) (a whole number without ".0", else the
+// shortest form that reads back) and truthiness.
+bool js_blank(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v'; }
+
+double js_number(const char* s) {
+    while (*s && js_blank(*s)) ++s;
+    const char* e = s + std::strlen(s);
+    while (e > s && js_blank(e[-1])) --e;
+    if (s == e) return 0.0;
+    std::string t(s, static_cast<std::size_t>(e - s));
+    if (t.size() > 2 && t[0] == '0' && (t[1] == 'x' || t[1] == 'X')) {
+        double v = 0;
+        for (std::size_t i = 2; i < t.size(); ++i) {
+            const char c = t[i];
+            const int d = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10
+                        : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+            if (d < 0) return std::nan("");
+            v = v * 16 + d;
+        }
+        return v;
+    }
+    if (t == "Infinity" || t == "+Infinity") return HUGE_VAL;
+    if (t == "-Infinity") return -HUGE_VAL;
+    // ponytail: decimal / exponent only; JS's 0b / 0o prefixes read as NaN here.
+    for (char c : t)
+        if (!((c >= '0' && c <= '9') || c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-')) return std::nan("");
+    char* end = nullptr;
+    const double v = std::strtod(t.c_str(), &end);
+    return end && *end == '\0' ? v : std::nan("");
+}
+
+double js_parse_float(const char* s) {
+    while (*s && js_blank(*s)) ++s;
+    const char* p = s;
+    if (*p == '+' || *p == '-') ++p;
+    const char* digits = p;
+    while (*p >= '0' && *p <= '9') ++p;
+    if (*p == '.') { ++p; while (*p >= '0' && *p <= '9') ++p; }
+    if (p == digits || (p == digits + 1 && *digits == '.')) return std::nan("");
+    if (*p == 'e' || *p == 'E') {
+        const char* q = p + 1;
+        if (*q == '+' || *q == '-') ++q;
+        if (*q >= '0' && *q <= '9') { while (*q >= '0' && *q <= '9') ++q; p = q; }
+    }
+    return std::strtod(std::string(s, static_cast<std::size_t>(p - s)).c_str(), nullptr);
+}
+
+double js_parse_int(const char* s) {
+    while (*s && js_blank(*s)) ++s;
+    const bool neg = *s == '-';
+    if (*s == '+' || *s == '-') ++s;
+    if (!(*s >= '0' && *s <= '9')) return std::nan("");
+    double v = 0;
+    while (*s >= '0' && *s <= '9') v = v * 10 + (*s++ - '0');
+    return neg ? -v : v;
+}
+
+// String(number) as JavaScript spells it, for a label that names a number ("60", "0.5").
+void js_string(double d, char (&buf)[32]) {
+    if (d == std::floor(d) && std::fabs(d) < 1e21) { std::snprintf(buf, sizeof buf, "%.0f", d); return; }
+    for (int p = 1; p <= 17; ++p) {
+        std::snprintf(buf, sizeof buf, "%.*g", p, d);
+        if (std::strtod(buf, nullptr) == d) return;
+    }
+}
+
+// Math.round: half up, and -0 for -0.5 <= x < 0 (a single float sends that sign).
+double js_round(double x) {
+    const double r = std::floor(x + 0.5);
+    return r == 0 && std::signbit(x) ? -0.0 : r;
+}
+
+bool number_of(const Value& in, double& d) {
+    if (in.type == ValueType::Uint)  { d = static_cast<double>(in.u); return true; }
+    if (in.type == ValueType::Int)   { d = static_cast<double>(in.i); return true; }
+    if (in.type == ValueType::Float) { d = static_cast<double>(in.f); return true; }
+    return false;
+}
+
+// herdsman's `+value` on what a converter passes through as given.
+double js_coerce(const Value& in) {
+    double d = 0;
+    if (number_of(in, d)) return d;
+    if (in.type == ValueType::Bool) return in.b ? 1.0 : 0.0;
+    if (in.type == ValueType::StringRef && in.str) return js_number(in.str);
+    return std::nan("");
+}
+
+bool js_truthy(const Value& in) {
+    double d = 0;
+    if (number_of(in, d)) return d != 0 && !std::isnan(d);
+    if (in.type == ValueType::Bool) return in.b;
+    if (in.type == ValueType::StringRef) return in.str && in.str[0];
+    return false;
+}
+
+bool signed_type(std::uint8_t t) { return t == 0x28 || t == 0x29 || t == 0x2B; }
+
+// A lookup value: a signed attribute keeps a negative value as its uint32 bit pattern (MODKAM "-4dbm").
+double lookup_value(const ZclWriteSpec& s, std::uint8_t i) {
+    return signed_type(s.attr_type) ? static_cast<double>(static_cast<std::int32_t>(s.lookup[i].value))
+                                    : static_cast<double>(s.lookup[i].value);
+}
+
+bool label_index(const ZclWriteSpec& s, const char* w, std::uint8_t& idx) {
+    for (std::uint8_t i = 0; w && s.lookup && i < s.lookup_count; ++i)
+        if (s.lookup[i].label && std::strcmp(s.lookup[i].label, w) == 0) { idx = i; return true; }
+    return false;
+}
+
+// z2m utils.getFromLookup: a word as given, lower-cased, upper-cased; a number names the label spelled as it; a Bool
+// (or anything else) is refused.
+bool get_from_lookup(const ZclWriteSpec& s, const Value& in, double& out) {
+    std::uint8_t idx = 0;
+    if (in.type == ValueType::StringRef && in.str) {
+        const std::size_t n = std::strlen(in.str);
+        if (n < 64) {
+            char lo[64], up[64];
+            for (std::size_t i = 0; i <= n; ++i) {
+                lo[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(in.str[i])));
+                up[i] = static_cast<char>(std::toupper(static_cast<unsigned char>(in.str[i])));
+            }
+            for (const char* w : {in.str, static_cast<const char*>(lo), static_cast<const char*>(up)})
+                if (label_index(s, w, idx)) { out = lookup_value(s, idx); return true; }
+        } else if (label_index(s, in.str, idx)) {
+            out = lookup_value(s, idx); return true;
+        }
+        return false;
+    }
+    double d = 0;
+    if (!number_of(in, d) || std::isnan(d)) return false;
+    char buf[32];
+    js_string(d, buf);
+    if (!label_index(s, buf, idx)) return false;
+    out = lookup_value(s, idx);
     return true;
 }
 
-// The definition's own bounds for `key`: its Numeric expose's value_min..value_max,
-// when it declares them. ponytail: exact name only; a suffixed (per-endpoint) expose
-// goes unchecked.
-bool in_expose_range(const PreparedDefinition& def, std::string_view key, double v) {
+// 1 / 0, flipped by kZclWriteFlagInvertBool on a key without a lookup.
+double bit(const ZclWriteSpec& s, bool on) {
+    if (!(s.lookup && s.lookup_count) && (s.flags & kZclWriteFlagInvertBool)) on = !on;
+    return on ? 1.0 : 0.0;
+}
+
+// m.binary: valueOn / valueOff from the first two lookup rows (kZclWriteOnSecond: the second row is on); without
+// a lookup 1 / 0 (kZclWriteFlagInvertBool: 0 / 1).
+double binary_value(const ZclWriteSpec& s, bool on) {
+    const std::uint8_t k = (s.flags & kZclWriteOnSecond) ? 1 : 0;
+    if (s.lookup && s.lookup_count >= 2) return lookup_value(s, on ? k : static_cast<std::uint8_t>(1 - k));
+    return bit(s, on);
+}
+
+// The converter step: false = refused; `out` may be NaN (herdsman writes it as 0).
+// The key's expose is Binary (the name, or the name with an endpoint suffix): ZHAC publishes it as true / false.
+bool binary_expose(const PreparedDefinition& def, std::string_view key) {
     for (std::size_t i = 0; def.exposes && i < def.exposes_count; ++i) {
         const Expose& e = def.exposes[i];
-        if (e.type != ExposeType::Numeric || !e.name || key != e.name || e.value_max <= e.value_min) continue;
-        // value_decimals (W6-H): fractional bounds; a tiny slack keeps 0.1f (0.100000001) inside 0.1.
-        return v >= expose_min(e) - 1e-6 && v <= expose_max(e) + 1e-6;
-    }
-    return true;
-}
-
-bool zcl_coerce(const Value& in, const ZclWriteSpec& s,
-                 std::uint32_t& out) {
-    // A whole number on a key whose labels are numbers names the label, as
-    // z2m's getFromLookup does (keep_time 60 -> index 1). A number no label
-    // names goes out as-is below.
-    if (s.lookup && (in.type == ValueType::Uint || in.type == ValueType::Int)) {
-        char num[24];
-        if (in.type == ValueType::Uint) {
-            std::snprintf(num, sizeof(num), "%llu", static_cast<unsigned long long>(in.u));
-        } else {
-            std::snprintf(num, sizeof(num), "%lld", static_cast<long long>(in.i));
-        }
-        for (std::uint8_t i = 0; i < s.lookup_count; ++i) {
-            if (s.lookup[i].label && std::strcmp(s.lookup[i].label, num) == 0) {
-                out = s.lookup[i].value; return true;
-            }
-        }
-    }
-    // Likewise a Bool on a key whose labels are "true" / "false" (Niko
-    // action_reporting {false: 0x01, true: 0x1F}).
-    if (s.lookup && in.type == ValueType::Bool) {
-        for (std::uint8_t i = 0; i < s.lookup_count; ++i) {
-            if (s.lookup[i].label && std::strcmp(s.lookup[i].label, in.b ? "true" : "false") == 0) {
-                out = s.lookup[i].value; return true;
-            }
-        }
-    }
-    if (in.type == ValueType::Bool) { out = in.b ? 1 : 0; return true; }
-    if (in.type == ValueType::Uint) { out = static_cast<std::uint32_t>(in.u); return true; }
-    if (in.type == ValueType::Int)  { out = static_cast<std::uint32_t>(in.i); return true; }
-    if (in.type == ValueType::Float) {
-        // Raw attribute writes carry the wire unit as-is; a decimal is
-        // rounded to the nearest integer rather than refused or truncated.
-        // NaN, inf and anything no 32-bit wire value holds are refused
-        // (casting them is undefined behaviour).
-        if (!(in.f >= -2147483648.0f && in.f <= 4294967295.0f)) return false;
-        out = static_cast<std::uint32_t>(static_cast<std::int64_t>(
-                  in.f + (in.f >= 0.0f ? 0.5f : -0.5f)));
-        return true;
-    }
-    if (in.type == ValueType::StringRef && in.str && s.lookup) {
-        for (std::uint8_t i = 0; i < s.lookup_count; ++i) {
-            if (s.lookup[i].label &&
-                std::strcmp(s.lookup[i].label, in.str) == 0) {
-                out = s.lookup[i].value; return true;
-            }
-        }
+        if (e.type != ExposeType::Binary || !e.name) continue;
+        const std::string_view n = e.name;
+        if (n == key || (n.size() > key.size() + 1 && n.substr(0, key.size()) == key && n[key.size()] == '_')) return true;
     }
     return false;
+}
+
+bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& out) {
+    const bool has_lookup = s.lookup && s.lookup_count;
+    const double m = static_cast<double>(s.multiplier);
+    std::uint8_t idx = 0;
+    double d = 0;
+    const std::uint8_t mode = s.flags & kZclWriteModeMask;
+    // ZHAC's binary exposes take true / false where z2m's take the expose's words (value_on / value_off): a Bool is
+    // that word, not JavaScript's `true` — m.binary's valueOn / valueOff; on another binary key the label "true" /
+    // "false" of its word list, else 1 / 0 (kZclWriteFlagInvertBool flips it), as before W6-H2. A Bool on a list
+    // (enum) or numeric key is refused, as z2m's getFromLookup / assertNumber refuse it.
+    if (in.type == ValueType::Bool) {
+        if (mode == kZclWriteBinary) {
+            if (has_lookup && s.lookup_count < 2) return false;
+            out = binary_value(s, in.b);
+            return true;
+        }
+        const bool takes_words = mode == 0 || mode == kZclWriteNum || mode == kZclWriteLookup || mode == kZclWriteExact ||
+                                 mode == kZclWriteGetKey || mode == kZclWriteParseInt;
+        if (takes_words && binary_key) {
+            const bool labelled = has_lookup && label_index(s, in.b ? "true" : "false", idx);
+            const bool on = labelled ? lookup_value(s, idx) != 0 : in.b;
+            out = labelled ? lookup_value(s, idx) : (on ? 1.0 : 0.0);
+            if (s.flags & kZclWriteFlagInvertBool) out = out != 0 ? 0.0 : 1.0;
+            return true;
+        }
+    }
+    switch (mode) {
+        case 0:
+            if (has_lookup) return get_from_lookup(s, in, out);
+            if (s.attr_type == 0x10) {
+                if (in.type == ValueType::Bool) { out = (in.b != ((s.flags & kZclWriteFlagInvertBool) != 0)) ? 1 : 0; return true; }
+                return number_of(in, out);
+            }
+            [[fallthrough]];
+        case kZclWriteNum:
+            if (!number_of(in, d) || std::isnan(d)) return false;
+            out = s.multiplier != 1 ? js_round(d * m) : d;
+            return true;
+        case kZclWriteLookup:
+            return get_from_lookup(s, in, out);
+        case kZclWriteBinary: {
+            if (has_lookup && s.lookup_count < 2) return false;
+            const char* on_word = has_lookup ? s.lookup[(s.flags & kZclWriteOnSecond) ? 1 : 0].label : "ON";
+            out = binary_value(s, in.type == ValueType::StringRef && in.str && on_word && !std::strcmp(in.str, on_word));
+            return true;
+        }
+        case kZclWriteBinaryBool:
+            out = binary_value(s, in.type == ValueType::Bool && in.b);
+            return true;
+        case kZclWriteExact:
+            if (in.type != ValueType::StringRef || !label_index(s, in.str, idx)) return false;
+            out = lookup_value(s, idx);
+            return true;
+        case kZclWriteTruthy:
+            out = bit(s, js_truthy(in));
+            return true;
+        case kZclWriteRaw:
+            out = js_coerce(in) * (s.multiplier != 1 ? m : 1.0);
+            return true;
+        case kZclWriteGetKey:
+            if (in.type == ValueType::StringRef && label_index(s, in.str, idx)) { out = lookup_value(s, idx); return true; }
+            out = js_coerce(in);
+            return true;
+        case kZclWriteRound:
+            if (!number_of(in, d) || std::isnan(d)) return false;
+            out = js_round(d * m);
+            return true;
+        case kZclWriteHalfStep: {
+            if (!number_of(in, d) || std::isnan(d)) return false;
+            const double fixed = std::floor(d * 2 * 10 + 0.5) / 10;   // (v * 2).toFixed(1)
+            out = std::floor(std::floor(fixed + 0.5) / 2 * m + 0.5);
+            return true;
+        }
+        case kZclWriteOnOffTruthy: {
+            const bool word = in.type == ValueType::StringRef && in.str;
+            out = bit(s, word && !std::strcmp(in.str, "ON") ? true : word && !std::strcmp(in.str, "OFF") ? false : js_truthy(in));
+            return true;
+        }
+        case kZclWriteParseInt:
+            if (in.type != ValueType::StringRef || !in.str) return false;
+            out = label_index(s, in.str, idx) ? lookup_value(s, idx) : js_parse_int(in.str);
+            return true;
+        case kZclWriteBoolOnly:
+            if (in.type != ValueType::Bool) return false;
+            out = bit(s, in.b);
+            return true;
+        case kZclWriteParseFloat:
+            if (in.type == ValueType::Bool) return false;
+            if (in.type == ValueType::StringRef) d = in.str ? js_parse_float(in.str) : std::nan("");
+            else if (!number_of(in, d)) return false;
+            if (std::isnan(d)) return false;
+            out = d * m;
+            return true;
+        case kZclWriteWhole:
+            d = js_coerce(in);
+            if (!std::isfinite(d) || d != std::floor(d)) return false;
+            out = d;
+            return true;
+        default:
+            return false;
+    }
+}
+
+// herdsman Buffalo: the data type's range (refused outside), a fraction cut toward zero, NaN as 0.
+bool type_range(std::uint8_t t, double& lo, double& hi) {
+    switch (t) {
+        case 0x10: case 0x18: case 0x20: case 0x30: lo = 0; hi = 255; return true;
+        case 0x19: case 0x21: case 0x31:            lo = 0; hi = 65535; return true;
+        case 0x22:                                  lo = 0; hi = 16777215; return true;
+        case 0x1B: case 0x23:                       lo = 0; hi = 4294967295.0; return true;
+        case 0x28: lo = -128; hi = 127; return true;
+        case 0x29: lo = -32768; hi = 32767; return true;
+        case 0x2B: lo = -2147483648.0; hi = 2147483647.0; return true;
+        default: return false;
+    }
 }
 
 }  // namespace
@@ -4505,36 +4726,20 @@ bool tz_zcl_write_attr(std::string_view key,
     const auto* spec = static_cast<const ZclWriteSpec*>(self.user_config);
     if (!spec) return false;
     if (spec->key && key != spec->key) return false;
-
+    double p = 0;
+    if (!z2m_value(*spec, input, input.type == ValueType::Bool && binary_expose(def, key), p)) return false;
+    // herdsman processAttributeWrite: the attribute's min / max (a NaN compares false and passes, as in JavaScript).
+    if (spec->max_value > spec->min_value && (p < spec->min_value || p > spec->max_value)) return false;
     std::uint32_t v = 0;
     if (spec->attr_type == 0x39) {
-        if (!zcl_coerce_float(input, *spec, v)) return false;
-        // Refused outside the spec's range (on the value sent) and outside the
-        // definition's expose range (on the value given).
-        float f = 0.0f;
-        std::memcpy(&f, &v, sizeof(f));
-        if (spec->max_value > spec->min_value && (f < spec->min_value || f > spec->max_value)) return false;
-        if (!in_expose_range(def, key, static_cast<double>(f) / spec->multiplier)) return false;
-    } else if (!zcl_coerce(input, *spec, v)) {
-        return false;
-    }
-    if ((spec->flags & kZclWriteFlagInvertBool) &&
-        input.type == ValueType::Bool) {
-        v = v ? 0 : 1;
-    }
-    if (spec->multiplier != 1 && spec->attr_type != 0x39) {
-        double d = 0.0;
-        if (input.type == ValueType::Float)     d = static_cast<double>(input.f);
-        else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);
-        else if (input.type == ValueType::Uint) d = static_cast<double>(input.u);
-        else return false;   // a scaled attribute takes numbers only
-        d = std::round(d * static_cast<double>(spec->multiplier));
-        // Refused rather than cut to the attribute's width: NaN / inf, a value
-        // no 32-bit wire integer holds, and one outside the spec's range.
-        if (!(d >= -2147483648.0 && d <= 4294967295.0)) return false;
-        if (spec->max_value > spec->min_value &&
-            (d < spec->min_value || d > spec->max_value)) return false;
-        v = static_cast<std::uint32_t>(static_cast<std::int64_t>(d));
+        const float f = static_cast<float>(p);
+        std::memcpy(&v, &f, sizeof(v));
+    } else {
+        double lo = 0, hi = 0;
+        if (!type_range(spec->attr_type, lo, hi)) return false;
+        if (p > hi || p < lo) return false;
+        if (std::isnan(p)) p = 0;
+        v = static_cast<std::uint32_t>(static_cast<std::int64_t>(std::trunc(p)));
     }
     const std::size_t vlen = zcl_type_len(spec->attr_type);
     if (vlen == 0) return false;
@@ -4546,19 +4751,19 @@ bool tz_zcl_write_attr(std::string_view key,
     const std::size_t total = 1 + (manu ? 2 : 0) + 1 + 1 + 2 + 1 + vlen;
     if (out_frame.size() < total) return false;
 
-    std::size_t p = 0;
-    out_frame[p++] = fc;
+    std::size_t i = 0;
+    out_frame[i++] = fc;
     if (manu) {
-        out_frame[p++] = static_cast<std::uint8_t>(spec->manufacturer_code & 0xFF);
-        out_frame[p++] = static_cast<std::uint8_t>((spec->manufacturer_code >> 8) & 0xFF);
+        out_frame[i++] = static_cast<std::uint8_t>(spec->manufacturer_code & 0xFF);
+        out_frame[i++] = static_cast<std::uint8_t>((spec->manufacturer_code >> 8) & 0xFF);
     }
-    out_frame[p++] = 0x00;                  // tsn placeholder
-    out_frame[p++] = 0x02;                  // cmd = writeAttributes
-    out_frame[p++] = static_cast<std::uint8_t>(spec->attr_id & 0xFF);
-    out_frame[p++] = static_cast<std::uint8_t>((spec->attr_id >> 8) & 0xFF);
-    out_frame[p++] = spec->attr_type;
-    for (std::size_t i = 0; i < vlen; ++i) {
-        out_frame[p++] = static_cast<std::uint8_t>((v >> (i * 8)) & 0xFF);
+    out_frame[i++] = 0x00;                  // tsn placeholder
+    out_frame[i++] = 0x02;                  // cmd = writeAttributes
+    out_frame[i++] = static_cast<std::uint8_t>(spec->attr_id & 0xFF);
+    out_frame[i++] = static_cast<std::uint8_t>((spec->attr_id >> 8) & 0xFF);
+    out_frame[i++] = spec->attr_type;
+    for (std::size_t b = 0; b < vlen; ++b) {
+        out_frame[i++] = static_cast<std::uint8_t>((v >> (b * 8)) & 0xFF);
     }
     out_size = total;
     return true;
@@ -5558,14 +5763,14 @@ extern const FzConverter kFzThermostatZ2mUnmapped{
 namespace {
 // z2m tz.thermostat_occupied_heating_setpoint (°C): rounded to half a degree,
 // round((value * 2).toFixed(1)) / 2, sent in 0.01 °C.
-constexpr ZclWriteSpec kSpecOccupiedHeatingSetpoint = thermostat_celsius_spec("occupied_heating_setpoint", 0x0012);
+// herdsman's occupied / unoccupied heating / cooling setpoints have no min / max: only INT16 bounds them (W6-H2).
+constexpr ZclWriteSpec kSpecOccupiedHeatingSetpoint{"occupied_heating_setpoint", 0x0012, 0x29, 0, nullptr, 0, 0, 100};
 // tz.thermostat_unoccupied_heating_setpoint: the same half-degree rounding on 0x0014.
-constexpr ZclWriteSpec kSpecUnoccupiedHeatingSetpoint = thermostat_celsius_spec("unoccupied_heating_setpoint", 0x0014);
-constexpr ZclWriteSpec kSpecOccupiedCoolingSetpoint = thermostat_celsius_spec("occupied_cooling_setpoint", 0x0011);
-constexpr ZclWriteSpec kSpecUnoccupiedCoolingSetpoint = thermostat_celsius_spec("unoccupied_cooling_setpoint", 0x0013);
-constexpr ZclWriteSpec kSpecSystemModeZ2m{"system_mode", 0x001C, 0x30, 0, kZ2mSystemModes, std::size(kZ2mSystemModes)};
-constexpr ZclWriteSpec kSpecProgrammingMode{"programming_operation_mode", 0x0025, 0x18, 0, kZ2mProgrammingModes,
-                                            std::size(kZ2mProgrammingModes)};
+constexpr ZclWriteSpec kSpecUnoccupiedHeatingSetpoint{"unoccupied_heating_setpoint", 0x0014, 0x29, 0, nullptr, 0, 0, 100};
+constexpr ZclWriteSpec kSpecOccupiedCoolingSetpoint{"occupied_cooling_setpoint", 0x0011, 0x29, 0, nullptr, 0, 0, 100};
+constexpr ZclWriteSpec kSpecUnoccupiedCoolingSetpoint{"unoccupied_cooling_setpoint", 0x0013, 0x29, 0, nullptr, 0, 0, 100};
+constexpr ZclWriteSpec kSpecSystemModeZ2m{"system_mode", 0x001C, 0x30, 0, kZ2mSystemModes, std::size(kZ2mSystemModes), kZclWriteGetKey};
+constexpr ZclWriteSpec kSpecProgrammingMode{"programming_operation_mode", 0x0025, 0x18, 0, kZ2mProgrammingModes, std::size(kZ2mProgrammingModes), kZclWriteExact};
 }  // namespace
 bool tz_thermostat_half_degree(std::string_view key, const Value& input, const TzConverter& self,
                                const PreparedDefinition& def, RuntimeContext& ctx,
@@ -5576,16 +5781,22 @@ bool tz_thermostat_half_degree(std::string_view key, const Value& input, const T
     else if (input.type == ValueType::Uint) d = static_cast<double>(input.u);
     else return false;
     if (!std::isfinite(d)) return false;
+    // Number((Math.round(Number((v * 2).toFixed(1))) / 2).toFixed(1)): toFixed rounds a tie up, as Math.round.
     Value r{}; r.type = ValueType::Float;
-    r.f = static_cast<float>(std::floor(std::round(d * 2 * 10) / 10 + 0.5) / 2);
+    r.f = static_cast<float>(std::floor(std::floor(d * 2 * 10 + 0.5) / 10 + 0.5) / 2);
     return tz_zcl_write_attr(key, r, self, def, ctx, out_frame, out_size);
 }
 namespace {
 // tz.thermostat_local_temperature_calibration: round(value * 10) as int8.
-constexpr ZclWriteSpec kSpecLocalTempCalibration{"local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0,
-                                                 10, -128, 127};
+constexpr ZclWriteSpec kSpecLocalTempCalibration{"local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10, -25, 25};
+// The same write where z2m's attribute keeps other limits (W6-H2, measured per model): ±5 °C (Bosch BTH-RA / RM /
+// RM230Z, Aqara WT-A03E), ±10 °C (SONOFF TRV-ZBT / TRV-ZBL / TP-WGZBA, Namron 4512795), only int8 (SONOFF TRVZB,
+// Slacky thermostats).
+constexpr ZclWriteSpec kSpecLocalTempCalibrationPm5{"local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10, -50, 50};
+constexpr ZclWriteSpec kSpecLocalTempCalibrationPm10{"local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10, -100, 100};
+constexpr ZclWriteSpec kSpecLocalTempCalibrationInt8{"local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10};
 // tz.thermostat_temperature_setpoint_hold (enum8) / _hold_duration (u16, minutes).
-constexpr ZclWriteSpec kSpecSetpointHold{"temperature_setpoint_hold", 0x0023, 0x30, 0, nullptr, 0};
+constexpr ZclWriteSpec kSpecSetpointHold{"temperature_setpoint_hold", 0x0023, 0x30, 0, nullptr, 0, kZclWriteRaw};
 // herdsman tempSetpointHoldDuration: UINT16, min 0, max 1440 (z2m refuses above).
 constexpr ZclWriteSpec kSpecSetpointHoldDuration{"temperature_setpoint_hold_duration", 0x0024, 0x21, 0, nullptr, 0, 0, 1, 0,
                                                  1440};
@@ -5608,6 +5819,12 @@ extern const TzConverter kTzThermostatProgrammingOperationMode =
     zcl_write_tz("hvacThermostat", 0x0201, &kSpecProgrammingMode);
 extern const TzConverter kTzThermostatLocalTemperatureCalibration =
     zcl_write_tz("hvacThermostat", 0x0201, &kSpecLocalTempCalibration);
+extern const TzConverter kTzThermostatLocalTemperatureCalibrationPm5 =
+    zcl_write_tz("hvacThermostat", 0x0201, &kSpecLocalTempCalibrationPm5);
+extern const TzConverter kTzThermostatLocalTemperatureCalibrationPm10 =
+    zcl_write_tz("hvacThermostat", 0x0201, &kSpecLocalTempCalibrationPm10);
+extern const TzConverter kTzThermostatLocalTemperatureCalibrationInt8 =
+    zcl_write_tz("hvacThermostat", 0x0201, &kSpecLocalTempCalibrationInt8);
 extern const TzConverter kTzThermostatTemperatureSetpointHold = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSetpointHold);
 extern const TzConverter kTzThermostatTemperatureSetpointHoldDuration =
     type_range_write_tz("hvacThermostat", 0x0201, &kSpecSetpointHoldDuration);
@@ -5822,11 +6039,7 @@ bool tz_lock_pin_code(std::string_view key, const Value& input,
 constexpr ZclWriteLookup kLockSoundVolumeLut[] = {   // constants.lockSoundVolume
     {"silent_mode", 0}, {"low_volume", 1}, {"high_volume", 2},
 };
-constexpr ZclWriteSpec kLockSoundVolumeSpec{
-    "sound_volume", 0x0024, 0x30, 0,
-    kLockSoundVolumeLut,
-    sizeof(kLockSoundVolumeLut)/sizeof(kLockSoundVolumeLut[0]),
-};
+constexpr ZclWriteSpec kLockSoundVolumeSpec{"sound_volume", 0x0024, 0x30, 0, kLockSoundVolumeLut, sizeof(kLockSoundVolumeLut)/sizeof(kLockSoundVolumeLut[0]), kZclWriteExact};
 
 }  // namespace
 
@@ -5881,9 +6094,7 @@ extern const TzConverter kTzLockSoundVolume{
 // this attribute (the latter as bool→0/1; tz_zcl_write_attr's Bool
 // coercion handles that automatically).
 namespace {
-constexpr ZclWriteSpec kLockAutoRelockTimeSpec{
-    "auto_relock_time", 0x0023, 0x23 /* UINT32 */, 0, nullptr, 0,
-};
+constexpr ZclWriteSpec kLockAutoRelockTimeSpec{"auto_relock_time", 0x0023, 0x23 /* UINT32 */, 0, nullptr, 0, kZclWriteRaw};
 }  // namespace
 
 extern const TzConverter kTzLockAutoRelockTime{
@@ -5952,9 +6163,7 @@ extern const FzConverter kFzLockUserStatusResponse{
 // z2m tz.ias_max_duration / tz.ts0216_duration both write here.
 // Also wire a read-side decoder for the same attribute.
 namespace {
-constexpr ZclWriteSpec kIasWdMaxDurationSpec{
-    "max_duration", 0x0000, 0x21 /* UINT16 */, 0, nullptr, 0,
-};
+constexpr ZclWriteSpec kIasWdMaxDurationSpec{"max_duration", 0x0000, 0x21 /* UINT16 */, 0, nullptr, 0, kZclWriteRaw, 1, INT32_MIN, 65534};
 
 bool fz_ias_wd_max_duration(const DecodedMessage& msg,
                               const FzConverter&,

@@ -17,7 +17,7 @@ constexpr std::uint16_t kSchneiderManu = 0x105E;
 constexpr ::zhc::generic::ZclAttrRow kCycleRows[] = { { 0x0000, "demand_percentage" }, { 0x0010, "cycle_time" } };
 constexpr ::zhc::generic::ZclAttrMap kCycleMap{ kCycleRows, 2, kSchneiderManu };
 constexpr FzConverter kFzCycle = ::zhc::generic::zcl_attr_fz("schneiderCycleTime", &kCycleMap);
-constexpr ::zhc::generic::ZclWriteSpec kDemandSpec{ "demand_percentage", 0x0000, 0x20, kSchneiderManu, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kDemandSpec{"demand_percentage", 0x0000, 0x20, kSchneiderManu, nullptr, 0, 0, 1, INT32_MIN, 100};
 constexpr ::zhc::generic::ZclWriteSpec kCycleSpec{ "cycle_time", 0x0010, 0x21, kSchneiderManu, nullptr, 0 };
 constexpr TzConverter kTzDemand = ::zhc::generic::zcl_write_tz("schneiderCycleTime", 0xFF16, &kDemandSpec);
 constexpr TzConverter kTzCycle = ::zhc::generic::zcl_write_tz("schneiderCycleTime", 0xFF16, &kCycleSpec);

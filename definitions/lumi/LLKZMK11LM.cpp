@@ -15,7 +15,7 @@ namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_l1"}, {2,"state_l2"}};
           static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
 // z2m lumi_interlock: genBinaryOutput 65286 (0xFF06) bool, code 0x115F.
-constexpr ::zhc::generic::ZclWriteSpec kInterlockSpec{"interlock", 0xFF06, 0x10, 0x115F, nullptr, 0};
+constexpr ::zhc::generic::ZclWriteSpec kInterlockSpec{"interlock", 0xFF06, 0x10, 0x115F, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 constexpr TzConverter kTzInterlock = ::zhc::generic::zcl_write_tz("genBinaryOutput", 0x0010, &kInterlockSpec);
 // What z2m adds on top of the factory bundle (factories.hpp NoExtras).
 struct X : ::zhc::lumi::factory::NoExtras {

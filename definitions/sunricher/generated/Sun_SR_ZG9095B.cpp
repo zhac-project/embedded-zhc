@@ -26,9 +26,9 @@ constexpr ::zhc::generic::ZclWriteSpec kFanModeSpec{ "fan_mode", 0x0000, 0x30, 0
 constexpr TzConverter kTzFanMode = ::zhc::generic::zcl_write_tz("hvacFanCtrl", 0x0202, &kFanModeSpec);
 
 // W6-T4b: z2m settings (child_lock, floor_sensor_calibration) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9095B_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteFlagInvertBool, 1};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9095B_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteFlagInvertBool | ::zhc::generic::kZclWriteTruthy};
 constexpr TzConverter kW6b_SR_ZG9095B_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_SR_ZG9095B_0_spec);
-constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9095B_1_spec{"floor_sensor_calibration", 0x1005, 0x28, 0x1224, nullptr, 0, 0, 10, -25, 25};   // wire ×10 INT8: z2m's range, no wrap
+constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9095B_1_spec{"floor_sensor_calibration", 0x1005, 0x28, 0x1224, nullptr, 0, 0, 10};   // wire ×10 INT8: z2m's range, no wrap
 constexpr TzConverter kW6b_SR_ZG9095B_1_tz = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kW6b_SR_ZG9095B_1_spec);
 constexpr ::zhc::generic::ZclAttrRow kW6b_SR_ZG9095B_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool | ::zhc::generic::kZclAttrFlagInvert}};
 constexpr ::zhc::generic::ZclAttrMap kW6b_SR_ZG9095B_m0{kW6b_SR_ZG9095B_m0_rows, sizeof(kW6b_SR_ZG9095B_m0_rows) / sizeof(kW6b_SR_ZG9095B_m0_rows[0]), 0x0000};

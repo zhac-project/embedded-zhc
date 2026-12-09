@@ -40,13 +40,13 @@ constexpr ::zhc::generic::ZclAttrMap kOccMap{ kOccRows, sizeof(kOccRows)/sizeof(
 constexpr FzConverter kFzSihas = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kOccMap);
 
 constexpr ZclWriteSpec kMovementSensSpec{ "movement_sensitivity", 0x9001, 0x21, 0, nullptr, 0 };
-constexpr ZclWriteSpec kLeavingHoldSpec{ "leaving_hold_time", 0x9002, 0x21, 0, nullptr, 0 };
+constexpr ZclWriteSpec kLeavingHoldSpec{"leaving_hold_time", 0x9002, 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 60000};
 constexpr ZclWriteSpec kOccupancySensSpec{ "occupancy_sensitivity", 0x9003, 0x21, 0, nullptr, 0 };
-constexpr ZclWriteSpec kLedSpec{ "led_brightness", 0x9004, 0x20, 0, nullptr, 0 };
+constexpr ZclWriteSpec kLedSpec{"led_brightness", 0x9004, 0x20, 0, nullptr, 0, 0, 1, INT32_MIN, 100};
 constexpr ZclWriteSpec kEntrySensSpec{ "entry_sensitivity", 0x9005, 0x21, 0, nullptr, 0 };
 constexpr ZclWriteSpec kPeakClearSpec{ "peak_clear", 0x900A, 0x21, 0, kPeakClearLut, sizeof(kPeakClearLut)/sizeof(kPeakClearLut[0]) };
-constexpr ZclWriteSpec kMovementHoldSpec{ "movement_hold_time", 0x900B, 0x21, 0, nullptr, 0 };
-constexpr ZclWriteSpec kOccupancyHoldSpec{ "occupancy_hold_time", 0x900C, 0x21, 0, nullptr, 0 };
+constexpr ZclWriteSpec kMovementHoldSpec{"movement_hold_time", 0x900B, 0x21, 0, nullptr, 0, 0, 1, 5, 60000};
+constexpr ZclWriteSpec kOccupancyHoldSpec{"occupancy_hold_time", 0x900C, 0x21, 0, nullptr, 0, 0, 1, 5, 60000};
 constexpr TzConverter kTzMovementSens = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kMovementSensSpec);
 constexpr TzConverter kTzLeavingHold = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kLeavingHoldSpec);
 constexpr TzConverter kTzOccupancySens = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kOccupancySensSpec);

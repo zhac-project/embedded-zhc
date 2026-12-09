@@ -61,11 +61,11 @@ inline constexpr ZclAttrMap kFz_CO2_e374d4_map{ kFz_CO2_e374d4_rows, sizeof(kFz_
 inline constexpr FzConverter kFz_CO2_e374d4 = zcl_attr_fz("msCO2", &kFz_CO2_e374d4_map);
 inline constexpr ZclWriteLookup kLk_ON_5c4247[] = { {"ON", 1}, {"OFF", 0} };
 inline constexpr const char* kLb_ON_d86daf[] = { "ON", "OFF" };
-inline constexpr ZclWriteSpec kTz_co2_accurate_measurement_5b9e17_spec{ "co2_accurate_measurement", 0xF111, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_co2_accurate_measurement_5b9e17_spec{"co2_accurate_measurement", 0xF111, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_co2_accurate_measurement_5b9e17 = zcl_write_tz("msCO2", 0x040D, &kTz_co2_accurate_measurement_5b9e17_spec);
-inline constexpr ZclWriteSpec kTz_co2_automatic_calibration_f2454d_spec{ "co2_automatic_calibration", 0x0202, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_co2_automatic_calibration_f2454d_spec{"co2_automatic_calibration", 0x0202, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_co2_automatic_calibration_f2454d = zcl_write_tz("msCO2", 0x040D, &kTz_co2_automatic_calibration_f2454d_spec);
-inline constexpr ZclWriteSpec kTz_led_indication_509026_spec{ "led_indication", 0x0203, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_led_indication_509026_spec{"led_indication", 0x0203, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_led_indication_509026 = zcl_write_tz("msCO2", 0x040D, &kTz_led_indication_509026_spec);
 inline constexpr ZclWriteSpec kTz_co2_moderate_threshold_997e33_spec{ "co2_moderate_threshold", 0x0204, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_co2_moderate_threshold_997e33 = zcl_write_tz("msCO2", 0x040D, &kTz_co2_moderate_threshold_997e33_spec);
@@ -108,13 +108,13 @@ inline constexpr ZclWriteSpec kTz_report_delay_3efd37_spec{ "report_delay", 0x02
 inline constexpr TzConverter kTz_report_delay_3efd37 = zcl_write_tz("genPowerCfg", 0x0001, &kTz_report_delay_3efd37_spec);
 inline constexpr ZclWriteSpec kTz_power_mode_9d7949_spec{ "power_mode", 0x0201, 0x21, 0x0000, kLk_Fast_955cb6, sizeof(kLk_Fast_955cb6) / sizeof(kLk_Fast_955cb6[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_power_mode_9d7949 = zcl_write_tz("genPowerCfg", 0x0001, &kTz_power_mode_9d7949_spec);
-inline constexpr ZclWriteSpec kTz_forced_recalibration_753fbb_spec{ "forced_recalibration", 0x0202, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_forced_recalibration_753fbb_spec{"forced_recalibration", 0x0202, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_forced_recalibration_753fbb = zcl_write_tz("msCO2", 0x040D, &kTz_forced_recalibration_753fbb_spec);
 inline constexpr ZclWriteSpec kTz_manual_forced_recalibration_08e745_spec{ "manual_forced_recalibration", 0x0207, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_manual_forced_recalibration_08e745 = zcl_write_tz("msCO2", 0x040D, &kTz_manual_forced_recalibration_08e745_spec);
-inline constexpr ZclWriteSpec kTz_automatic_scal_a0472f_spec{ "automatic_scal", 0x0402, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_automatic_scal_a0472f_spec{"automatic_scal", 0x0402, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_automatic_scal_a0472f = zcl_write_tz("msCO2", 0x040D, &kTz_automatic_scal_a0472f_spec);
-inline constexpr ZclWriteSpec kTz_factory_reset_co2_8db2ec_spec{ "factory_reset_co2", 0x0206, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_factory_reset_co2_8db2ec_spec{"factory_reset_co2", 0x0206, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_factory_reset_co2_8db2ec = zcl_write_tz("msCO2", 0x040D, &kTz_factory_reset_co2_8db2ec_spec);
 inline constexpr ZclAttrRow kFz_pm25Measurement_e83edc_rows[] = {
     { 0x0601, "pm1", 1, nullptr, 0, 0, 1 },
@@ -153,9 +153,9 @@ inline constexpr ZclAttrMap kFz_CO2_36efe1_map{ kFz_CO2_36efe1_rows, sizeof(kFz_
 inline constexpr FzConverter kFz_CO2_36efe1 = zcl_attr_fz("msCO2", &kFz_CO2_36efe1_map);
 inline constexpr ZclWriteSpec kTz_report_delay_73305a_spec{ "report_delay", 0x0201, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_report_delay_73305a = zcl_write_tz("pm25Measurement", 0x042A, &kTz_report_delay_73305a_spec);
-inline constexpr ZclWriteSpec kTz_auto_brightness_2031f9_spec{ "auto_brightness", 0x0203, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_auto_brightness_2031f9_spec{"auto_brightness", 0x0203, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_auto_brightness_2031f9 = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_auto_brightness_2031f9_spec);
-inline constexpr ZclWriteSpec kTz_night_onoff_backlight_f05ee6_spec{ "night_onoff_backlight", 0x0401, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_night_onoff_backlight_f05ee6_spec{"night_onoff_backlight", 0x0401, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_night_onoff_backlight_f05ee6 = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_night_onoff_backlight_f05ee6_spec);
 inline constexpr ZclWriteSpec kTz_night_on_backlight_5e8b42_spec{ "night_on_backlight", 0x0405, 0x20, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_night_on_backlight_5e8b42 = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_night_on_backlight_5e8b42_spec);
@@ -163,11 +163,11 @@ inline constexpr ZclWriteSpec kTz_night_off_backlight_48c92d_spec{ "night_off_ba
 inline constexpr TzConverter kTz_night_off_backlight_48c92d = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_night_off_backlight_48c92d_spec);
 inline constexpr ZclWriteSpec kTz_auto_clean_interval_08ab60_spec{ "auto_clean_interval", 0x0330, 0x20, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_auto_clean_interval_08ab60 = zcl_write_tz("pm25Measurement", 0x042A, &kTz_auto_clean_interval_08ab60_spec);
-inline constexpr ZclWriteSpec kTz_manual_clean_561ab5_spec{ "manual_clean", 0x0331, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_manual_clean_561ab5_spec{"manual_clean", 0x0331, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_manual_clean_561ab5 = zcl_write_tz("pm25Measurement", 0x042A, &kTz_manual_clean_561ab5_spec);
 inline constexpr ZclWriteSpec kTz_set_altitude_b10886_spec{ "set_altitude", 0x0205, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_set_altitude_b10886 = zcl_write_tz("msCO2", 0x040D, &kTz_set_altitude_b10886_spec);
-inline constexpr ZclWriteSpec kTz_automatic_self_calibration_2c8e2d_spec{ "automatic_self_calibration", 0x0402, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_automatic_self_calibration_2c8e2d_spec{"automatic_self_calibration", 0x0402, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_automatic_self_calibration_2c8e2d = zcl_write_tz("msCO2", 0x040D, &kTz_automatic_self_calibration_2c8e2d_spec);
 inline constexpr ZclAttrRow kFz_pm25Measurement_e18be0_rows[] = {
     { 0x0601, "pm1", 1, nullptr, 0, 0, 0 },
@@ -237,21 +237,21 @@ inline constexpr ZclAttrMap kFz_CO2_7dc158_map{ kFz_CO2_7dc158_rows, sizeof(kFz_
 inline constexpr FzConverter kFz_CO2_7dc158 = zcl_attr_fz("msCO2", &kFz_CO2_7dc158_map);
 inline constexpr ZclWriteSpec kTz_reading_interval_033072_spec{ "reading_interval", 0x0201, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_reading_interval_033072 = zcl_write_tz("msCO2", 0x040D, &kTz_reading_interval_033072_spec);
-inline constexpr ZclWriteSpec kTz_light_indicator_7db38f_spec{ "light_indicator", 0x0211, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_light_indicator_7db38f_spec{"light_indicator", 0x0211, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_light_indicator_7db38f = zcl_write_tz("msCO2", 0x040D, &kTz_light_indicator_7db38f_spec);
 inline constexpr ZclWriteSpec kTz_light_indicator_level_aa3307_spec{ "light_indicator_level", 0x0209, 0x20, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_light_indicator_level_aa3307 = zcl_write_tz("msCO2", 0x040D, &kTz_light_indicator_level_aa3307_spec);
 inline constexpr ZclWriteSpec kTz_temperature_offset_8eda3f_spec{ "temperature_offset", 0x0410, 0x29, 0x0000, nullptr, 0, 0, 10, -32768, 32767 };
 inline constexpr TzConverter kTz_temperature_offset_8eda3f = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_temperature_offset_8eda3f_spec);
-inline constexpr ZclWriteSpec kTz_automatic_calibrations_8a066e_spec{ "automatic_calibrations", 0x0402, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_automatic_calibrations_8a066e_spec{"automatic_calibrations", 0x0402, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_automatic_calibrations_8a066e = zcl_write_tz("msCO2", 0x040D, &kTz_automatic_calibrations_8a066e_spec);
-inline constexpr ZclWriteSpec kTz_enable_co2_gas_a4e2d6_spec{ "enable_co2_gas", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_co2_gas_a4e2d6_spec{"enable_co2_gas", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_co2_gas_a4e2d6 = zcl_write_tz("msCO2", 0x040D, &kTz_enable_co2_gas_a4e2d6_spec);
 inline constexpr ZclWriteSpec kTz_high_co2_gas_229df5_spec{ "high_co2_gas", 0x0221, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_high_co2_gas_229df5 = zcl_write_tz("msCO2", 0x040D, &kTz_high_co2_gas_229df5_spec);
 inline constexpr ZclWriteSpec kTz_low_co2_gas_485b86_spec{ "low_co2_gas", 0x0222, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_low_co2_gas_485b86 = zcl_write_tz("msCO2", 0x040D, &kTz_low_co2_gas_485b86_spec);
-inline constexpr ZclWriteSpec kTz_enable_voc_f3ef0d_spec{ "enable_voc", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_voc_f3ef0d_spec{"enable_voc", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_voc_f3ef0d = zcl_write_tz("genAnalogInput", 0x000C, &kTz_enable_voc_f3ef0d_spec);
 inline constexpr ZclWriteSpec kTz_high_voc_61ea16_spec{ "high_voc", 0x0221, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_high_voc_61ea16 = zcl_write_tz("genAnalogInput", 0x000C, &kTz_high_voc_61ea16_spec);
@@ -294,7 +294,7 @@ inline constexpr ZclAttrMap kFz_CO2_672cda_map{ kFz_CO2_672cda_rows, sizeof(kFz_
 inline constexpr FzConverter kFz_CO2_672cda = zcl_attr_fz("msCO2", &kFz_CO2_672cda_map);
 inline constexpr ZclWriteSpec kTz_lux_factor_9bb460_spec{ "lux_factor", 0x0310, 0x39, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_lux_factor_9bb460 = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_lux_factor_9bb460_spec);
-inline constexpr ZclWriteSpec kTz_invert_logic_onoff_e7c86a_spec{ "invert_logic_onoff", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_logic_onoff_e7c86a_spec{"invert_logic_onoff", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_logic_onoff_e7c86a = zcl_write_tz("genAnalogInput", 0x000C, &kTz_invert_logic_onoff_e7c86a_spec);
 inline constexpr ZclAttrRow kFz_CO2_1ea2d0_rows[] = {
     { 0x0201, "reading_interval", 1, nullptr, 0, 0, -1 },
@@ -312,9 +312,9 @@ inline constexpr ZclAttrRow kFz_CO2_1ea2d0_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_CO2_1ea2d0_map{ kFz_CO2_1ea2d0_rows, sizeof(kFz_CO2_1ea2d0_rows) / sizeof(kFz_CO2_1ea2d0_rows[0]) };
 inline constexpr FzConverter kFz_CO2_1ea2d0 = zcl_attr_fz("msCO2", &kFz_CO2_1ea2d0_map);
-inline constexpr ZclWriteSpec kTz_enable_gas_b97166_spec{ "enable_gas", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_gas_b97166_spec{"enable_gas", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_gas_b97166 = zcl_write_tz("msCO2", 0x040D, &kTz_enable_gas_b97166_spec);
-inline constexpr ZclWriteSpec kTz_invert_logic_gas_8bb281_spec{ "invert_logic_gas", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_logic_gas_8bb281_spec{"invert_logic_gas", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_logic_gas_8bb281 = zcl_write_tz("msCO2", 0x040D, &kTz_invert_logic_gas_8bb281_spec);
 inline constexpr ZclWriteSpec kTz_high_gas_d3aafc_spec{ "high_gas", 0x0221, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_high_gas_d3aafc = zcl_write_tz("msCO2", 0x040D, &kTz_high_gas_d3aafc_spec);
@@ -334,7 +334,7 @@ inline constexpr ZclAttrRow kFz_CO2_fffb1e_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_CO2_fffb1e_map{ kFz_CO2_fffb1e_rows, sizeof(kFz_CO2_fffb1e_rows) / sizeof(kFz_CO2_fffb1e_rows[0]) };
 inline constexpr FzConverter kFz_CO2_fffb1e = zcl_attr_fz("msCO2", &kFz_CO2_fffb1e_map);
-inline constexpr ZclWriteSpec kTz_invert_logic_onoff_d76072_spec{ "invert_logic_onoff", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_logic_onoff_d76072_spec{"invert_logic_onoff", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_logic_onoff_d76072 = zcl_write_tz("msCO2", 0x040D, &kTz_invert_logic_onoff_d76072_spec);
 inline constexpr ZclWriteLookup kLk_Barometer_a3a926[] = { {"Barometer", 0}, {"T&H", 1} };
 inline constexpr const char* kLb_Barometer_98e414[] = { "Barometer", "T&H" };
@@ -429,7 +429,7 @@ inline constexpr ZclWriteSpec kTz_upper_level_f940f1_spec{ "upper_level", 0x0503
 inline constexpr TzConverter kTz_upper_level_f940f1 = zcl_write_tz("msSoilMoisture", 0x0408, &kTz_upper_level_f940f1_spec);
 inline constexpr ZclWriteSpec kTz_invert_4b6b40_spec{ "invert", 0x0210, 0x10, 0x0000, kLk_BW_168f0d, sizeof(kLk_BW_168f0d) / sizeof(kLk_BW_168f0d[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_invert_4b6b40 = zcl_write_tz("genPowerCfg", 0x0001, &kTz_invert_4b6b40_spec);
-inline constexpr ZclWriteSpec kTz_temperature_compensation_bb0d10_spec{ "temperature_compensation", 0x0505, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_temperature_compensation_bb0d10_spec{"temperature_compensation", 0x0505, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_temperature_compensation_bb0d10 = zcl_write_tz("msSoilMoisture", 0x0408, &kTz_temperature_compensation_bb0d10_spec);
 inline constexpr ZclWriteLookup kLk_4dbm_84abdd[] = { {"4dbm", 4}, {"19dbm", 19} };
 inline constexpr const char* kLb_4dbm_4aa754[] = { "4dbm", "19dbm" };
@@ -493,7 +493,7 @@ inline constexpr ZclAttrMap kFz_PowerCfg_31e0f2_map{ kFz_PowerCfg_31e0f2_rows, s
 inline constexpr FzConverter kFz_PowerCfg_31e0f2 = zcl_attr_fz("genPowerCfg", &kFz_PowerCfg_31e0f2_map);
 inline constexpr ZclWriteSpec kTz_raw_temperature_calibration_9cad52_spec{ "raw_temperature_calibration", 0x0008, 0x29, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_raw_temperature_calibration_9cad52 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_raw_temperature_calibration_9cad52_spec);
-inline constexpr ZclWriteSpec kTz_comparison_previous_data_d692fe_spec{ "comparison_previous_data", 0x0205, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_comparison_previous_data_d692fe_spec{"comparison_previous_data", 0x0205, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_comparison_previous_data_d692fe = zcl_write_tz("genPowerCfg", 0x0001, &kTz_comparison_previous_data_d692fe_spec);
 inline constexpr ZclWriteLookup kLk_4_6427a9[] = { {"4", 4}, {"19", 19} };
 inline constexpr const char* kLb_4_446b6c[] = { "4", "19" };
@@ -551,11 +551,11 @@ inline constexpr ZclAttrRow kFz_PowerCfg_90e788_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_PowerCfg_90e788_map{ kFz_PowerCfg_90e788_rows, sizeof(kFz_PowerCfg_90e788_rows) / sizeof(kFz_PowerCfg_90e788_rows[0]) };
 inline constexpr FzConverter kFz_PowerCfg_90e788 = zcl_attr_fz("genPowerCfg", &kFz_PowerCfg_90e788_map);
-inline constexpr ZclWriteSpec kTz_config_report_enable_f7f2a4_spec{ "config_report_enable", 0x0275, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_config_report_enable_f7f2a4_spec{"config_report_enable", 0x0275, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_config_report_enable_f7f2a4 = zcl_write_tz("genPowerCfg", 0x0001, &kTz_config_report_enable_f7f2a4_spec);
 inline constexpr ZclWriteSpec kTz_invert_color_4bb69a_spec{ "invert_color", 0xF004, 0x10, 0x0000, kLk_BW_168f0d, sizeof(kLk_BW_168f0d) / sizeof(kLk_BW_168f0d[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_invert_color_4bb69a = zcl_write_tz("genPowerCfg", 0x0001, &kTz_invert_color_4bb69a_spec);
-inline constexpr ZclWriteSpec kTz_enabling_temperature_control_d1dafa_spec{ "enabling_temperature_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enabling_temperature_control_d1dafa_spec{"enabling_temperature_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enabling_temperature_control_d1dafa = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_enabling_temperature_control_d1dafa_spec);
 inline constexpr ZclWriteSpec kTz_temperature_actions_3146eb_spec{ "temperature_actions", 0x0225, 0x10, 0x0000, kLk_HEAT_90a0d4, sizeof(kLk_HEAT_90a0d4) / sizeof(kLk_HEAT_90a0d4[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_temperature_actions_3146eb = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_temperature_actions_3146eb_spec);
@@ -563,7 +563,7 @@ inline constexpr ZclWriteSpec kTz_high_temperature_03f07d_spec{ "high_temperatur
 inline constexpr TzConverter kTz_high_temperature_03f07d = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_high_temperature_03f07d_spec);
 inline constexpr ZclWriteSpec kTz_low_temperature_ae7e21_spec{ "low_temperature", 0x0222, 0x29, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_low_temperature_ae7e21 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_low_temperature_ae7e21_spec);
-inline constexpr ZclWriteSpec kTz_enabling_humidity_control_9c408a_spec{ "enabling_humidity_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enabling_humidity_control_9c408a_spec{"enabling_humidity_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enabling_humidity_control_9c408a = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_enabling_humidity_control_9c408a_spec);
 inline constexpr ZclWriteSpec kTz_humidity_actions_e65e6d_spec{ "humidity_actions", 0x0225, 0x10, 0x0000, kLk_WET_0c573f, sizeof(kLk_WET_0c573f) / sizeof(kLk_WET_0c573f[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_humidity_actions_e65e6d = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_humidity_actions_e65e6d_spec);
@@ -585,7 +585,7 @@ inline constexpr ZclAttrRow kFz_TemperatureMeasurement_a068dd_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_TemperatureMeasurement_a068dd_map{ kFz_TemperatureMeasurement_a068dd_rows, sizeof(kFz_TemperatureMeasurement_a068dd_rows) / sizeof(kFz_TemperatureMeasurement_a068dd_rows[0]) };
 inline constexpr FzConverter kFz_TemperatureMeasurement_a068dd = zcl_attr_fz("msTemperatureMeasurement", &kFz_TemperatureMeasurement_a068dd_map);
-inline constexpr ZclWriteSpec kTz_heater_309516_spec{ "heater", 0x0525, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_heater_309516_spec{"heater", 0x0525, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_heater_309516 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_heater_309516_spec);
 inline constexpr ZclWriteLookup kLk_0_9d89aa[] = { {"0", 0}, {"90", 90}, {"180", 180}, {"270", 270} };
 inline constexpr const char* kLb_0_6ec23c[] = { "0", "90", "180", "270" };
@@ -639,9 +639,9 @@ inline constexpr ZclAttrRow kFz_RelativeHumidity_ddffe4_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_RelativeHumidity_ddffe4_map{ kFz_RelativeHumidity_ddffe4_rows, sizeof(kFz_RelativeHumidity_ddffe4_rows) / sizeof(kFz_RelativeHumidity_ddffe4_rows[0]) };
 inline constexpr FzConverter kFz_RelativeHumidity_ddffe4 = zcl_attr_fz("msRelativeHumidity", &kFz_RelativeHumidity_ddffe4_map);
-inline constexpr ZclWriteSpec kTz_auto_brightness_b79b18_spec{ "auto_brightness", 0x0203, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_auto_brightness_b79b18_spec{"auto_brightness", 0x0203, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_auto_brightness_b79b18 = zcl_write_tz("msCO2", 0x040D, &kTz_auto_brightness_b79b18_spec);
-inline constexpr ZclWriteSpec kTz_night_onoff_backlight_c571c6_spec{ "night_onoff_backlight", 0x0401, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_night_onoff_backlight_c571c6_spec{"night_onoff_backlight", 0x0401, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_night_onoff_backlight_c571c6 = zcl_write_tz("msCO2", 0x040D, &kTz_night_onoff_backlight_c571c6_spec);
 inline constexpr ZclWriteSpec kTz_night_on_backlight_e7b9f3_spec{ "night_on_backlight", 0x0405, 0x20, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_night_on_backlight_e7b9f3 = zcl_write_tz("msCO2", 0x040D, &kTz_night_on_backlight_e7b9f3_spec);
@@ -649,7 +649,7 @@ inline constexpr ZclWriteSpec kTz_night_off_backlight_e8bc8b_spec{ "night_off_ba
 inline constexpr TzConverter kTz_night_off_backlight_e8bc8b = zcl_write_tz("msCO2", 0x040D, &kTz_night_off_backlight_e8bc8b_spec);
 inline constexpr ZclWriteSpec kTz_rotate_aa32b9_spec{ "rotate", 0x0285, 0x21, 0x0000, kLk_0_9d89aa, sizeof(kLk_0_9d89aa) / sizeof(kLk_0_9d89aa[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_rotate_aa32b9 = zcl_write_tz("msCO2", 0x040D, &kTz_rotate_aa32b9_spec);
-inline constexpr ZclWriteSpec kTz_long_chart_period_2b4d1f_spec{ "long_chart_period", 0x0204, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_long_chart_period_2b4d1f_spec{"long_chart_period", 0x0204, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_long_chart_period_2b4d1f = zcl_write_tz("msCO2", 0x040D, &kTz_long_chart_period_2b4d1f_spec);
 inline constexpr ZclWriteLookup kLk_1H_99033c[] = { {"1H", 0}, {"24H", 1} };
 inline constexpr const char* kLb_1H_13e252[] = { "1H", "24H" };
@@ -767,15 +767,15 @@ inline constexpr ZclAttrMap kFz_CO2_0b7bc8_map{ kFz_CO2_0b7bc8_rows, sizeof(kFz_
 inline constexpr FzConverter kFz_CO2_0b7bc8 = zcl_attr_fz("msCO2", &kFz_CO2_0b7bc8_map);
 inline constexpr ZclWriteSpec kTz_internal_or_external_40b200_spec{ "internal_or_external", 0x0288, 0x10, 0x0000, kLk_INTERNAL_5b1187, sizeof(kLk_INTERNAL_5b1187) / sizeof(kLk_INTERNAL_5b1187[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_internal_or_external_40b200 = zcl_write_tz("msCO2", 0x040D, &kTz_internal_or_external_40b200_spec);
-inline constexpr ZclWriteSpec kTz_enable_co2_cb139b_spec{ "enable_co2", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_co2_cb139b_spec{"enable_co2", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_co2_cb139b = zcl_write_tz("msCO2", 0x040D, &kTz_enable_co2_cb139b_spec);
-inline constexpr ZclWriteSpec kTz_invert_logic_co2_446c39_spec{ "invert_logic_co2", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_logic_co2_446c39_spec{"invert_logic_co2", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_logic_co2_446c39 = zcl_write_tz("msCO2", 0x040D, &kTz_invert_logic_co2_446c39_spec);
 inline constexpr ZclWriteSpec kTz_high_co2_521c65_spec{ "high_co2", 0x0221, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_high_co2_521c65 = zcl_write_tz("msCO2", 0x040D, &kTz_high_co2_521c65_spec);
 inline constexpr ZclWriteSpec kTz_low_co2_7459bf_spec{ "low_co2", 0x0222, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_low_co2_7459bf = zcl_write_tz("msCO2", 0x040D, &kTz_low_co2_7459bf_spec);
-inline constexpr ZclWriteSpec kTz_invert_logic_voc_9e8c4d_spec{ "invert_logic_voc", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_logic_voc_9e8c4d_spec{"invert_logic_voc", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_logic_voc_9e8c4d = zcl_write_tz("genAnalogInput", 0x000C, &kTz_invert_logic_voc_9e8c4d_spec);
 inline constexpr ZclAttrRow kFz_PowerCfg_8c34fe_rows[] = {
     { 0x0201, "report_delay", 1, nullptr, 0, 0, -1 },
@@ -840,29 +840,29 @@ inline constexpr ZclAttrMap kFz_CO2_b8e530_map{ kFz_CO2_b8e530_rows, sizeof(kFz_
 inline constexpr FzConverter kFz_CO2_b8e530 = zcl_attr_fz("msCO2", &kFz_CO2_b8e530_map);
 inline constexpr ZclWriteSpec kTz_reporting_interval_97697a_spec{ "reporting_interval", 0x0201, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_reporting_interval_97697a = zcl_write_tz("genBasic", 0x0000, &kTz_reporting_interval_97697a_spec);
-inline constexpr ZclWriteSpec kTz_comparison_previous_data_8a21eb_spec{ "comparison_previous_data", 0x0205, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_comparison_previous_data_8a21eb_spec{"comparison_previous_data", 0x0205, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_comparison_previous_data_8a21eb = zcl_write_tz("genBasic", 0x0000, &kTz_comparison_previous_data_8a21eb_spec);
-inline constexpr ZclWriteSpec kTz_invert_gas_240f2d_spec{ "invert_gas", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_gas_240f2d_spec{"invert_gas", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_gas_240f2d = zcl_write_tz("msCO2", 0x040D, &kTz_invert_gas_240f2d_spec);
-inline constexpr ZclWriteSpec kTz_invert_illuminance_control_101b94_spec{ "invert_illuminance_control", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_illuminance_control_101b94_spec{"invert_illuminance_control", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_illuminance_control_101b94 = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_invert_illuminance_control_101b94_spec);
-inline constexpr ZclWriteSpec kTz_enable_illuminance_control_1a1f6f_spec{ "enable_illuminance_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_illuminance_control_1a1f6f_spec{"enable_illuminance_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_illuminance_control_1a1f6f = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_enable_illuminance_control_1a1f6f_spec);
 inline constexpr ZclWriteSpec kTz_high_illuminance_46d022_spec{ "high_illuminance", 0x0221, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_high_illuminance_46d022 = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_high_illuminance_46d022_spec);
 inline constexpr ZclWriteSpec kTz_low_illuminance_475f20_spec{ "low_illuminance", 0x0222, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_low_illuminance_475f20 = zcl_write_tz("msIlluminanceMeasurement", 0x0400, &kTz_low_illuminance_475f20_spec);
-inline constexpr ZclWriteSpec kTz_invert_temperature_control_d0f0a3_spec{ "invert_temperature_control", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_temperature_control_d0f0a3_spec{"invert_temperature_control", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_temperature_control_d0f0a3 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_invert_temperature_control_d0f0a3_spec);
-inline constexpr ZclWriteSpec kTz_enable_temperature_control_770bf4_spec{ "enable_temperature_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_temperature_control_770bf4_spec{"enable_temperature_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_temperature_control_770bf4 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_enable_temperature_control_770bf4_spec);
 inline constexpr ZclWriteSpec kTz_high_temperature_b2efdd_spec{ "high_temperature", 0x0221, 0x29, 0x0000, nullptr, 0, 0, 10, -32768, 32767 };
 inline constexpr TzConverter kTz_high_temperature_b2efdd = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_high_temperature_b2efdd_spec);
 inline constexpr ZclWriteSpec kTz_low_temperature_1d7371_spec{ "low_temperature", 0x0222, 0x29, 0x0000, nullptr, 0, 0, 10, -32768, 32767 };
 inline constexpr TzConverter kTz_low_temperature_1d7371 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_low_temperature_1d7371_spec);
-inline constexpr ZclWriteSpec kTz_invert_humidity_control_928925_spec{ "invert_humidity_control", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_humidity_control_928925_spec{"invert_humidity_control", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_humidity_control_928925 = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_invert_humidity_control_928925_spec);
-inline constexpr ZclWriteSpec kTz_enable_humidity_control_6c2ff9_spec{ "enable_humidity_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_humidity_control_6c2ff9_spec{"enable_humidity_control", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_humidity_control_6c2ff9 = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_enable_humidity_control_6c2ff9_spec);
 inline constexpr ZclWriteSpec kTz_high_humidity_2a33cb_spec{ "high_humidity", 0x0221, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_high_humidity_2a33cb = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_high_humidity_2a33cb_spec);
@@ -884,11 +884,11 @@ inline constexpr ZclAttrRow kFz_CO2_0ce82c_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_CO2_0ce82c_map{ kFz_CO2_0ce82c_rows, sizeof(kFz_CO2_0ce82c_rows) / sizeof(kFz_CO2_0ce82c_rows[0]) };
 inline constexpr FzConverter kFz_CO2_0ce82c = zcl_attr_fz("msCO2", &kFz_CO2_0ce82c_map);
-inline constexpr ZclWriteSpec kTz_backlight_1d8ff4_spec{ "backlight", 0x0211, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_backlight_1d8ff4_spec{"backlight", 0x0211, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_backlight_1d8ff4 = zcl_write_tz("msCO2", 0x040D, &kTz_backlight_1d8ff4_spec);
 inline constexpr ZclWriteSpec kTz_contrast_806184_spec{ "contrast", 0x0445, 0x20, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_contrast_806184 = zcl_write_tz("msCO2", 0x040D, &kTz_contrast_806184_spec);
-inline constexpr ZclWriteSpec kTz_forced_recalibration_on_air_1a7bc1_spec{ "forced_recalibration_on_air", 0x0202, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_forced_recalibration_on_air_1a7bc1_spec{"forced_recalibration_on_air", 0x0202, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_forced_recalibration_on_air_1a7bc1 = zcl_write_tz("msCO2", 0x040D, &kTz_forced_recalibration_on_air_1a7bc1_spec);
 inline constexpr ZclAttrRow kFz_CO2_f9f175_rows[] = {
     { 0x0211, "backlight", 1, nullptr, 0, kZclAttrFlagBool, -1 },
@@ -922,7 +922,7 @@ inline constexpr ZclAttrRow kFz_PowerCfg_48c8ab_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_PowerCfg_48c8ab_map{ kFz_PowerCfg_48c8ab_rows, sizeof(kFz_PowerCfg_48c8ab_rows) / sizeof(kFz_PowerCfg_48c8ab_rows[0]) };
 inline constexpr FzConverter kFz_PowerCfg_48c8ab = zcl_attr_fz("genPowerCfg", &kFz_PowerCfg_48c8ab_map);
-inline constexpr ZclWriteSpec kTz_smart_sleep_785e0c_spec{ "smart_sleep", 0x0216, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_smart_sleep_785e0c_spec{"smart_sleep", 0x0216, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_smart_sleep_785e0c = zcl_write_tz("genPowerCfg", 0x0001, &kTz_smart_sleep_785e0c_spec);
 inline constexpr OddScaleRow kFzOdd_psi_eb8361_row{ 0x0000, "psi", 68.94757, 2 };
 inline constexpr FzConverter kFzOdd_psi_eb8361 = odd_scale_fz("msPressureMeasurement", &kFzOdd_psi_eb8361_row, 1);
@@ -1085,9 +1085,9 @@ inline constexpr ZclAttrMap kFz_CO2_da3923_map{ kFz_CO2_da3923_rows, sizeof(kFz_
 inline constexpr FzConverter kFz_CO2_da3923 = zcl_attr_fz("msCO2", &kFz_CO2_da3923_map);
 inline constexpr ZclWriteSpec kTz_reading_delay_dd01c3_spec{ "reading_delay", 0x0201, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_reading_delay_dd01c3 = zcl_write_tz("msCO2", 0x040D, &kTz_reading_delay_dd01c3_spec);
-inline constexpr ZclWriteSpec kTz_alarm_416644_spec{ "alarm", 0x0240, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_alarm_416644_spec{"alarm", 0x0240, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_alarm_416644 = zcl_write_tz("msCO2", 0x040D, &kTz_alarm_416644_spec);
-inline constexpr ZclWriteSpec kTz_enable_pm25_874928_spec{ "enable_pm25", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_pm25_874928_spec{"enable_pm25", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_pm25_874928 = zcl_write_tz("pm25Measurement", 0x042A, &kTz_enable_pm25_874928_spec);
 inline constexpr ZclWriteSpec kTz_high_pm25_57ec9d_spec{ "high_pm25", 0x0221, 0x21, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_high_pm25_57ec9d = zcl_write_tz("pm25Measurement", 0x042A, &kTz_high_pm25_57ec9d_spec);
@@ -1179,9 +1179,9 @@ inline constexpr ZclAttrMap kFz_PowerCfg_0fda8f_map{ kFz_PowerCfg_0fda8f_rows, s
 inline constexpr FzConverter kFz_PowerCfg_0fda8f = zcl_attr_fz("genPowerCfg", &kFz_PowerCfg_0fda8f_map);
 inline constexpr ZclWriteSpec kTz_tx_radio_power_d05621_spec{ "tx_radio_power", 0x0236, 0x28, 0x0000, kLk_0dbm_47c976, sizeof(kLk_0dbm_47c976) / sizeof(kLk_0dbm_47c976[0]), 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_tx_radio_power_d05621 = zcl_write_tz("genPowerCfg", 0x0001, &kTz_tx_radio_power_d05621_spec);
-inline constexpr ZclWriteSpec kTz_enable_temperature_199cb2_spec{ "enable_temperature", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_temperature_199cb2_spec{"enable_temperature", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_temperature_199cb2 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_enable_temperature_199cb2_spec);
-inline constexpr ZclWriteSpec kTz_invert_logic_temperature_fdd30f_spec{ "invert_logic_temperature", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_logic_temperature_fdd30f_spec{"invert_logic_temperature", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_logic_temperature_fdd30f = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_invert_logic_temperature_fdd30f_spec);
 inline constexpr ZclAttrRow kFz_PowerCfg_0af98b_rows[] = {
     { 0x0201, "reading_interval", 1, nullptr, 0, 0, -1 },
@@ -1298,9 +1298,9 @@ inline constexpr ZclAttrRow kFz_RelativeHumidity_72088a_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_RelativeHumidity_72088a_map{ kFz_RelativeHumidity_72088a_rows, sizeof(kFz_RelativeHumidity_72088a_rows) / sizeof(kFz_RelativeHumidity_72088a_rows[0]) };
 inline constexpr FzConverter kFz_RelativeHumidity_72088a = zcl_attr_fz("msRelativeHumidity", &kFz_RelativeHumidity_72088a_map);
-inline constexpr ZclWriteSpec kTz_enable_humidity_b0f764_spec{ "enable_humidity", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_enable_humidity_b0f764_spec{"enable_humidity", 0x0220, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_enable_humidity_b0f764 = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_enable_humidity_b0f764_spec);
-inline constexpr ZclWriteSpec kTz_invert_logic_humidity_a423d3_spec{ "invert_logic_humidity", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_invert_logic_humidity_a423d3_spec{"invert_logic_humidity", 0x0225, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_invert_logic_humidity_a423d3 = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_invert_logic_humidity_a423d3_spec);
 inline constexpr ZclAttrRow kFz_TemperatureMeasurement_a07944_rows[] = {
     { 0x0220, "enabling_temperature_control", 1, nullptr, 0, kZclAttrFlagBool, -1 },
@@ -1320,9 +1320,9 @@ inline constexpr ZclAttrRow kFz_RelativeHumidity_65cac9_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_RelativeHumidity_65cac9_map{ kFz_RelativeHumidity_65cac9_rows, sizeof(kFz_RelativeHumidity_65cac9_rows) / sizeof(kFz_RelativeHumidity_65cac9_rows[0]) };
 inline constexpr FzConverter kFz_RelativeHumidity_65cac9 = zcl_attr_fz("msRelativeHumidity", &kFz_RelativeHumidity_65cac9_map);
-inline constexpr ZclWriteSpec kTz_switching_temperature_sensor_2c802f_spec{ "switching_temperature_sensor", 0x0229, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_switching_temperature_sensor_2c802f_spec{"switching_temperature_sensor", 0x0229, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_switching_temperature_sensor_2c802f = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_switching_temperature_sensor_2c802f_spec);
-inline constexpr ZclWriteSpec kTz_switching_humidity_sensor_8ca760_spec{ "switching_humidity_sensor", 0x0229, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_switching_humidity_sensor_8ca760_spec{"switching_humidity_sensor", 0x0229, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_switching_humidity_sensor_8ca760 = zcl_write_tz("msRelativeHumidity", 0x0405, &kTz_switching_humidity_sensor_8ca760_spec);
 inline constexpr ZclAttrRow kFz_TemperatureMeasurement_ep1_34a2dc_rows[] = {
     { 0x0000, "temperature", 100, nullptr, 0, 0, -1 },
@@ -1428,7 +1428,7 @@ inline constexpr ZclAttrRow kFz_PowerCfg_8bf74b_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_PowerCfg_8bf74b_map{ kFz_PowerCfg_8bf74b_rows, sizeof(kFz_PowerCfg_8bf74b_rows) / sizeof(kFz_PowerCfg_8bf74b_rows[0]) };
 inline constexpr FzConverter kFz_PowerCfg_8bf74b = zcl_attr_fz("genPowerCfg", &kFz_PowerCfg_8bf74b_map);
-inline constexpr ZclWriteSpec kTz_temperature_compensation_4e69a1_spec{ "temperature_compensation", 0x0504, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_temperature_compensation_4e69a1_spec{"temperature_compensation", 0x0504, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_temperature_compensation_4e69a1 = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTz_temperature_compensation_4e69a1_spec);
 inline constexpr ZclAttrRow kFz_PowerCfg_2f77f2_rows[] = {
     { 0x0201, "reading_interval", 1, nullptr, 0, 0, -1 },
@@ -1478,7 +1478,7 @@ inline constexpr ZclAttrRow kFz_CO2_b2856e_rows[] = {
 };
 inline constexpr ZclAttrMap kFz_CO2_b2856e_map{ kFz_CO2_b2856e_rows, sizeof(kFz_CO2_b2856e_rows) / sizeof(kFz_CO2_b2856e_rows[0]) };
 inline constexpr FzConverter kFz_CO2_b2856e = zcl_attr_fz("msCO2", &kFz_CO2_b2856e_map);
-inline constexpr ZclWriteSpec kTz_night_onoff_backlight_ecbb53_spec{ "night_onoff_backlight", 0x0401, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_night_onoff_backlight_ecbb53_spec{"night_onoff_backlight", 0x0401, 0x10, 0x0000, kLk_ON_5c4247, sizeof(kLk_ON_5c4247) / sizeof(kLk_ON_5c4247[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_night_onoff_backlight_ecbb53 = zcl_write_tz("genLevelCtrl", 0x0008, &kTz_night_onoff_backlight_ecbb53_spec);
 inline constexpr ZclWriteSpec kTz_night_on_backlight_9a386c_spec{ "night_on_backlight", 0x0405, 0x20, 0x0000, nullptr, 0, 0, 1, 0, 0 };
 inline constexpr TzConverter kTz_night_on_backlight_9a386c = zcl_write_tz("genLevelCtrl", 0x0008, &kTz_night_on_backlight_9a386c_spec);
@@ -1490,7 +1490,7 @@ inline constexpr ZclWriteSpec kTz_alarm_level_39a4d1_spec{ "alarm_level", 0x0241
 inline constexpr TzConverter kTz_alarm_level_39a4d1 = zcl_write_tz("msCO2", 0x040D, &kTz_alarm_level_39a4d1_spec);
 inline constexpr ZclWriteLookup kLk_Auto_723438[] = { {"Auto", 1}, {"Manual", 0} };
 inline constexpr const char* kLb_Auto_9c6f41[] = { "Auto", "Manual" };
-inline constexpr ZclWriteSpec kTz_calibration_mode_a54ceb_spec{ "calibration_mode", 0x0402, 0x10, 0x0000, kLk_Auto_723438, sizeof(kLk_Auto_723438) / sizeof(kLk_Auto_723438[0]), 0, 1, 0, 0 };
+inline constexpr ZclWriteSpec kTz_calibration_mode_a54ceb_spec{"calibration_mode", 0x0402, 0x10, 0x0000, kLk_Auto_723438, sizeof(kLk_Auto_723438) / sizeof(kLk_Auto_723438[0]), ::zhc::generic::kZclWriteBinary};
 inline constexpr TzConverter kTz_calibration_mode_a54ceb = zcl_write_tz("msCO2", 0x040D, &kTz_calibration_mode_a54ceb_spec);
 inline constexpr ZclWriteLookup kLk_WB_d129ba[] = { {"WB", 0}, {"BW", 1} };
 inline constexpr const char* kLb_WB_9f1aaf[] = { "WB", "BW" };

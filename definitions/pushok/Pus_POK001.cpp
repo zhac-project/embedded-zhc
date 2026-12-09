@@ -153,8 +153,7 @@ const FzConverter* const kFz_POK001[] = {
 constexpr ::zhc::generic::ZclWriteLookup kOnOffLut[] = { {"OFF", 0}, {"ON", 1} };
 constexpr ::zhc::generic::ZclWriteLookup kBatteryTypeLut[] = {
     {"LIION", 0}, {"ALKALINE", 1}, {"NIMH", 2} };
-constexpr ::zhc::generic::ZclWriteSpec kSpecInverted{
-    "inverted", 0x0055, 0x10, 0, kOnOffLut, 2 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecInverted{"inverted", 0x0055, 0x10, 0, kOnOffLut, 2, ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr ::zhc::generic::ZclWriteSpec kSpecKamikaze{
     "kamikaze", 0x0055, 0x10, 0, kOnOffLut, 2 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecBatteryType{

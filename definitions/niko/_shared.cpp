@@ -67,35 +67,20 @@ constexpr ::zhc::generic::ZclWriteLookup kLkActionReporting[] = {
 // ── ZclWriteSpec instances ─────────────────────────────────────────
 // Manu code = 0x125F (NIKO_NV).
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecOperationMode{
-    "operation_mode", 0x0000, 0x30 /*enum8*/, 0x125F,
-    kLkOperationMode, sizeof(kLkOperationMode)/sizeof(kLkOperationMode[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecOperationMode{"operation_mode", 0x0000, 0x30 /*enum8*/, 0x125F, kLkOperationMode, sizeof(kLkOperationMode)/sizeof(kLkOperationMode[0]), ::zhc::generic::kZclWriteExact};
 
 constexpr ::zhc::generic::ZclWriteSpec kSpecChildLock{
     "child_lock", 0x0101, 0x20 /*u8*/, 0x125F,
     kLkChildLock, sizeof(kLkChildLock)/sizeof(kLkChildLock[0]),
 };
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedEnable{
-    "led_enable", 0x0104, 0x20 /*u8*/, 0x125F,
-    nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedEnable{"led_enable", 0x0104, 0x20 /*u8*/, 0x125F, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedColor{
-    "led_color", 0x0100, 0x22 /*u24*/, 0x125F,
-    kLkLedColor, sizeof(kLkLedColor)/sizeof(kLkLedColor[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedColor{"led_color", 0x0100, 0x22 /*u24*/, 0x125F, kLkLedColor, sizeof(kLkLedColor)/sizeof(kLkLedColor[0]), ::zhc::generic::kZclWriteExact};
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedState{
-    "led_state", 0x0105, 0x18 /*bitmap8*/, 0x125F,
-    kLkLedState, sizeof(kLkLedState)/sizeof(kLkLedState[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedState{"led_state", 0x0105, 0x18 /*bitmap8*/, 0x125F, kLkLedState, sizeof(kLkLedState)/sizeof(kLkLedState[0]), ::zhc::generic::kZclWriteExact};
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecActionReporting{
-    "action_reporting", 0x0001, 0x18 /*bitmap8*/, 0x125F,
-    kLkActionReporting, sizeof(kLkActionReporting)/sizeof(kLkActionReporting[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecActionReporting{"action_reporting", 0x0001, 0x18 /*bitmap8*/, 0x125F, kLkActionReporting, sizeof(kLkActionReporting)/sizeof(kLkActionReporting[0]), ::zhc::generic::kZclWriteExact};
 
 }  // namespace
 

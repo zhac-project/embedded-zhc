@@ -149,8 +149,9 @@ constexpr ::zhc::FzConverter kFzPurmoThermostatExtras{
 //   tz.thermostat_local_temperature_calibration 0x0010 INT8  (°C × 10,
 //                                                ZCL range -2.5..2.5 °C)
 //   tz.thermostat_occupancy                      0x0002 BITMAP8
-constexpr ::zhc::generic::ZclWriteSpec kSpecUnoccupiedHeatingSetpoint =
-    ::zhc::generic::thermostat_celsius_spec("unoccupied_heating_setpoint", 0x0014);
+constexpr ::zhc::generic::ZclWriteSpec kSpecUnoccupiedHeatingSetpoint{
+    "unoccupied_heating_setpoint", 0x0014, 0x29, 0, nullptr, 0, ::zhc::generic::kZclWriteHalfStep, 100,
+    ::zhc::generic::kThermostatTempMin, ::zhc::generic::kThermostatTempMax};
 constexpr ::zhc::generic::ZclWriteSpec kSpecLocalTemperatureCalibration{
     "local_temperature_calibration", 0x0010, 0x28 /* INT8 */, 0, nullptr, 0, 0,
     10, -25, 25,

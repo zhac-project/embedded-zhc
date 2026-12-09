@@ -56,12 +56,12 @@ constexpr FzConverter kFzHumActions = on_endpoint(g::zcl_attr_fz("genOnOffSwitch
     constexpr g::ZclWriteSpec var{ key, attr, type, 0, nullptr, 0, 0, mult }
 SPEC(kReadIntervalSpec, "read_interval", 0xF000, 0x21, 1);
 SPEC(kTempOffsetSpec, "temperature_offset", 0xF001, 0x29, 100);
-SPEC(kTempControlSpec, "enabling_temperature_control", 0xF002, 0x10, 1);
+constexpr g::ZclWriteSpec kTempControlSpec{"enabling_temperature_control", 0xF002, 0x10, 0, nullptr, 0, g::kZclWriteBinary};   // m.binary "ON"
 SPEC(kLowTempSpec, "low_temperature", 0xF003, 0x29, 100);
 SPEC(kHighTempSpec, "high_temperature", 0xF004, 0x29, 100);
-SPEC(kRepeatSpec, "enabling_repeat_command", 0xF009, 0x10, 1);
+constexpr g::ZclWriteSpec kRepeatSpec{"enabling_repeat_command", 0xF009, 0x10, 0, nullptr, 0, g::kZclWriteBinary};   // m.binary "ON"
 SPEC(kHumOffsetSpec, "humidity_offset", 0xF005, 0x29, 100);
-SPEC(kHumControlSpec, "enabling_humidity_control", 0xF006, 0x10, 1);
+constexpr g::ZclWriteSpec kHumControlSpec{"enabling_humidity_control", 0xF006, 0x10, 0, nullptr, 0, g::kZclWriteBinary};   // m.binary "ON"
 SPEC(kLowHumSpec, "low_humidity", 0xF007, 0x29, 100);
 SPEC(kHighHumSpec, "high_humidity", 0xF008, 0x29, 100);
 #undef SPEC

@@ -29,10 +29,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecTempDisplayMode{
     "temperature_display_mode", 0x0000, 0x30, 0,
     kTempDisplayModeLut, sizeof(kTempDisplayModeLut)/sizeof(kTempDisplayModeLut[0]),
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecComfortSmiley{
-    "comfort_smiley",           0x0002, 0x30, 0, nullptr, 0,
-    ::zhc::generic::kZclWriteFlagInvertBool,  // valueOn=[true,0]
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecComfortSmiley{"comfort_smiley", 0x0002, 0x30, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagInvertBool | ::zhc::generic::kZclWriteBinaryBool};   // valueOn=[true,0]
 constexpr ::zhc::generic::ZclWriteSpec kSpecTemperatureCalibration{
     "temperature_calibration",  0x0100, 0x29, 0, nullptr, 0, 0, 100,
 };
@@ -51,10 +48,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecComfortHumidityMin{
 constexpr ::zhc::generic::ZclWriteSpec kSpecComfortHumidityMax{
     "comfort_humidity_max",     0x0105, 0x21, 0, nullptr, 0, 0, 100,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecEnableDisplay{
-    "enable_display",           0x0106, 0x30, 0, nullptr, 0,
-    ::zhc::generic::kZclWriteFlagInvertBool,  // valueOn=[true,0]
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecEnableDisplay{"enable_display", 0x0106, 0x30, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagInvertBool | ::zhc::generic::kZclWriteBinaryBool};   // valueOn=[true,0]
 constexpr ::zhc::generic::ZclWriteSpec kSpecMeasurementInterval{
     "measurement_interval",     0x0107, 0x20, 0, nullptr, 0,
 };

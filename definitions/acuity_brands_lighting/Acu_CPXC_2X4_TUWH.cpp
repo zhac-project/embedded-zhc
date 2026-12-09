@@ -26,9 +26,9 @@ constexpr ::zhc::generic::ZclAttrRow kPirRows[] = {
 constexpr ::zhc::generic::ZclAttrMap kPirMap{ kPirRows, sizeof(kPirRows)/sizeof(kPirRows[0]) };
 constexpr FzConverter kFzPir = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kPirMap);
 
-constexpr ::zhc::generic::ZclWriteSpec kOtuDelaySpec{ "occupancy_timeout", 0x0010, 0x21, 0, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kUtoDelaySpec{ "pir_uto_delay", 0x0011, 0x21, 0, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kUtoThresholdSpec{ "pir_uto_threshold", 0x0012, 0x20, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kOtuDelaySpec{"occupancy_timeout", 0x0010, 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 65534};
+constexpr ::zhc::generic::ZclWriteSpec kUtoDelaySpec{"pir_uto_delay", 0x0011, 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 65534};
+constexpr ::zhc::generic::ZclWriteSpec kUtoThresholdSpec{"pir_uto_threshold", 0x0012, 0x20, 0, nullptr, 0, 0, 1, 1, 254};
 constexpr TzConverter kTzOtuDelay = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kOtuDelaySpec);
 constexpr TzConverter kTzUtoDelay = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kUtoDelaySpec);
 constexpr TzConverter kTzUtoThreshold = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kUtoThresholdSpec);

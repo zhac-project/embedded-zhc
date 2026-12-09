@@ -243,7 +243,7 @@ const FzConverter* const kFz[] = {
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
+    &::zhc::generic::kTzThermostatLocalTemperatureCalibrationInt8,
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &kTzCustom[0],
     &kTzCustom[1],

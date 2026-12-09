@@ -37,8 +37,7 @@ constexpr ::zhc::generic::ZclAttrRow kCurtainRows[] = {
 };
 constexpr ::zhc::generic::ZclAttrMap kCurtainMap{ kCurtainRows, sizeof(kCurtainRows)/sizeof(kCurtainRows[0]), kLumiManu };
 constexpr FzConverter kFzCurtain = ::zhc::generic::zcl_attr_fz("manuSpecificLumi", &kCurtainMap);
-constexpr ::zhc::generic::ZclWriteSpec kManualSpec{ "manual_open_close", 0x0401, 0x10, kLumiManu, kManualWords, 2,
-                                                    ::zhc::generic::kZclWriteFlagInvertBool };
+constexpr ::zhc::generic::ZclWriteSpec kManualSpec{"manual_open_close", 0x0401, 0x10, kLumiManu, kManualWords, 2, ::zhc::generic::kZclWriteFlagInvertBool | ::zhc::generic::kZclWriteBinary};
 constexpr ::zhc::generic::ZclWriteSpec kBeepSpec{ "identify_beep", 0x0404, 0x20, kLumiManu, kBeep, 3 };
 constexpr TzConverter kTzManual = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kManualSpec);
 constexpr TzConverter kTzBeep = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kBeepSpec);

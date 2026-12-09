@@ -162,6 +162,7 @@ extern const FzConverter kFzIgnoreIlluminanceReport;
 //             command_move_to_level / command_move_to_color_temp /
 //             command_move_to_hue_and_saturation in fromZigbee.ts.
 extern const FzConverter kFzCommandOn;
+extern const FzConverter kFzStyrbarCommandOn;   // kFzCommandOn without action_group (z2m styrbarCommandOn)
 extern const FzConverter kFzCommandOff;
 // `genOnOff.commandOffWithEffect` (cluster 0x0006, cmd 0x40) — same
 // semantics as plain command_off for the action stream (z2m emits
@@ -867,6 +868,10 @@ extern const TzConverter kTzThermostat;
 // converter first.
 extern const TzConverter kTzThermostatOccupiedHeatingSetpoint;
 extern const TzConverter kTzThermostatLocalTemperatureCalibration;
+// The same with the limits z2m's attribute has for those models (W6-H2): ±5 °C, ±10 °C, only int8.
+extern const TzConverter kTzThermostatLocalTemperatureCalibrationPm5;
+extern const TzConverter kTzThermostatLocalTemperatureCalibrationPm10;
+extern const TzConverter kTzThermostatLocalTemperatureCalibrationInt8;
 extern const TzConverter kTzThermostatTemperatureSetpointHold;
 extern const TzConverter kTzThermostatTemperatureSetpointHoldDuration;
 
@@ -891,6 +896,33 @@ constexpr std::uint8_t kZclWriteFlagInvertBool = 0x01;
 // firmwares (Namron Edge) need or they answer NOT_AUTHORIZED.
 constexpr std::uint8_t kZclWriteFlagDefaultResponse = 0x02;
 
+// Flags bits 2..5: how the input becomes the number herdsman writes — the toZigbee converter z2m v26.139.0 uses for
+// the key (W6-H2, H7 = z2m; measured by running z2m's own converters, zhac-tools/parity/sls_2026_12_07/w6_h2-report.md).
+// 0 = auto: a key with a lookup = getFromLookup (kZclWriteLookup); a boolean attribute (0x10) takes a Bool (1 / 0,
+// kZclWriteFlagInvertBool flips it) or a number as given; any other = m.numeric (kZclWriteNum).
+// After that, herdsman's write: refused outside [min_value, max_value] when max_value > min_value (the attribute's
+// min / max in herdsman's cluster table), refused outside the data type's range, a fraction cut toward zero, NaN
+// written as 0; a single float (0x39) as given.
+constexpr std::uint8_t kZclWriteModeMask    = 0x3C;
+constexpr std::uint8_t kZclWriteNum         = 1 << 2;   // m.numeric: numbers only; multiplier → Math.round(v * m)
+constexpr std::uint8_t kZclWriteLookup      = 2 << 2;   // getFromLookup: word as given / lower / upper case; a number
+                                                        // only names a label spelled as that number ("60")
+constexpr std::uint8_t kZclWriteBinary      = 3 << 2;   // m.binary: input === valueOn (lookup[0] label; "ON" → 1
+                                                        // without a lookup) ? on : off — anything else is off
+constexpr std::uint8_t kZclWriteBinaryBool  = 4 << 2;   // m.binary with valueOn true: Bool true ? on : off
+constexpr std::uint8_t kZclWriteExact       = 5 << 2;   // validateValue / indexOf: one of the words, exactly
+constexpr std::uint8_t kZclWriteTruthy      = 6 << 2;   // `value ? 1 : 0` (JavaScript truthiness)
+constexpr std::uint8_t kZclWriteRaw         = 7 << 2;   // the value as given (Bool 1 / 0, "5" → 5, "abc" → 0)
+constexpr std::uint8_t kZclWriteGetKey      = 8 << 2;   // getKey(map, value, value): a word's value, else as given
+constexpr std::uint8_t kZclWriteRound       = 9 << 2;   // numbers only, Math.round(v * multiplier) (also with 1)
+constexpr std::uint8_t kZclWriteHalfStep    = 10 << 2;  // numbers only, Math.round((v * 2).toFixed(1)) / 2 * multiplier
+constexpr std::uint8_t kZclWriteOnOffTruthy = 11 << 2;  // "ON" → 1, "OFF" → 0, else truthiness
+constexpr std::uint8_t kZclWriteParseInt    = 12 << 2;  // words only: a word's value, else parseInt(value, 10)
+constexpr std::uint8_t kZclWriteBoolOnly    = 13 << 2;  // Bool only → 1 / 0
+constexpr std::uint8_t kZclWriteParseFloat  = 14 << 2;  // toNumber (parseFloat) * multiplier, no rounding; no Bool
+constexpr std::uint8_t kZclWriteWhole       = 15 << 2;  // Number(value) must be a whole number
+constexpr std::uint8_t kZclWriteOnSecond    = 0x40;     // Binary / BinaryBool: valueOn is lookup[1], valueOff lookup[0]
+
 struct ZclWriteSpec {
     const char*   key;                  // input payload key
     std::uint16_t attr_id;
@@ -899,20 +931,17 @@ struct ZclWriteSpec {
     const ZclWriteLookup* lookup;       // optional string-lookup
     std::uint8_t          lookup_count;
     std::uint8_t          flags = 0;    // kZclWriteFlag*
-    // Numeric inputs are multiplied by this before rounding to the wire
-    // integer: z2m `m.numeric({scale: N})` writes `value * N`. 1 = as-is.
+    // Numeric inputs are multiplied by this (z2m `m.numeric({scale: N})` writes Math.round(value * N)). 1 = as-is.
     std::int32_t          multiplier = 1;
-    // With max_value > min_value, a scaled write (multiplier != 1) whose
-    // wire integer falls outside [min_value, max_value] is refused instead
-    // of being cut to the attribute's width. 0/0 = unchecked. A single-float
-    // (0x39) write is checked on the value sent, and also against the
-    // definition's Numeric expose of the key when it declares a range.
+    // herdsman's min / max of the attribute: with max_value > min_value the value sent (after the multiplier) outside
+    // [min_value, max_value] is refused. 0/0 = only the data type's range (see the kZclWrite* modes above).
     std::int32_t          min_value = 0;
     std::int32_t          max_value = 0;
 };
 
 // An int16 0.01 °C hvacThermostat attribute written in °C (z2m
-// tz.thermostat_* / `scale: 100`), refused outside the ZCL range.
+// tz.thermostat_* / `scale: 100`), refused outside the ZCL range (a spec whose
+// herdsman attribute has no min / max says 0, 0 itself).
 constexpr ZclWriteSpec thermostat_celsius_spec(const char* key, std::uint16_t attr_id,
                                                std::uint16_t manufacturer_code = 0) {
     return ZclWriteSpec{key, attr_id, 0x29, manufacturer_code, nullptr, 0, 0, 100,
@@ -1066,8 +1095,8 @@ extern const TzConverter kTzTemperatureDisplayMode;
 inline constexpr ZclWriteLookup kKeypadLockoutModes[] = {
     {"unlock", 0}, {"lock1", 1}, {"lock2", 2}, {"lock3", 3}, {"lock4", 4}, {"lock5", 5} };
 inline constexpr ZclWriteLookup kTemperatureDisplayModes[] = { {"celsius", 0}, {"fahrenheit", 1} };
-inline constexpr ZclWriteSpec kKeypadLockoutSpec{ "keypad_lockout", 0x0001, 0x30, 0, kKeypadLockoutModes, 6 };
-inline constexpr ZclWriteSpec kTemperatureDisplayModeSpec{ "temperature_display_mode", 0x0000, 0x30, 0, kTemperatureDisplayModes, 2 };
+inline constexpr ZclWriteSpec kKeypadLockoutSpec{"keypad_lockout", 0x0001, 0x30, 0, kKeypadLockoutModes, 6, kZclWriteGetKey, 1, INT32_MIN, 5};
+inline constexpr ZclWriteSpec kTemperatureDisplayModeSpec{"temperature_display_mode", 0x0000, 0x30, 0, kTemperatureDisplayModes, 2, kZclWriteGetKey, 1, INT32_MIN, 1};
 
 // closuresDoorLock command 0x21 (programming-event notification; ZCL /
 // herdsman programmingEventNotification — R8 found 0x20 / 0x21 swapped).

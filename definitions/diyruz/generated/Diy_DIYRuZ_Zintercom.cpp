@@ -28,9 +28,9 @@ constexpr ZclWriteLookup kLk_3[] = { {"ON", 1}, {"OFF", 0} };
 constexpr ZclAttrRow kRows0[] = { {0x0050, "state", 1, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])}, {0x0051, "mode", 1, kLk_1, sizeof(kLk_1) / sizeof(kLk_1[0])}, {0x0052, "sound", 1, nullptr, 0, kZclAttrFlagBool}, {0x0053, "time_ring"}, {0x0054, "time_talk"}, {0x0055, "time_open"}, {0x0057, "time_bell"}, {0x0056, "time_report"} };
 constexpr ZclAttrMap kMap0{kRows0, sizeof(kRows0) / sizeof(kRows0[0]), 0x0000};
 constexpr FzConverter kFzA0 = zcl_attr_fz("closuresDoorLock", &kMap0);
-constexpr ZclWriteSpec kSpec0{"mode", 0x0051, 0x30, 0x0000, kLk_1, sizeof(kLk_1) / sizeof(kLk_1[0])};
+constexpr ZclWriteSpec kSpec0{"mode", 0x0051, 0x30, 0x0000, kLk_1, sizeof(kLk_1) / sizeof(kLk_1[0]), ::zhc::generic::kZclWriteGetKey};
 constexpr TzConverter kTzA0 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec0);
-constexpr ZclWriteSpec kSpec1{"sound", 0x0052, 0x10, 0x0000, kLk_3, sizeof(kLk_3) / sizeof(kLk_3[0])};
+constexpr ZclWriteSpec kSpec1{"sound", 0x0052, 0x10, 0x0000, kLk_3, sizeof(kLk_3) / sizeof(kLk_3[0]), ::zhc::generic::kZclWriteGetKey};
 constexpr TzConverter kTzA1 = zcl_write_tz("closuresDoorLock", 0x0101, &kSpec1);
 // time_* / time_report are UINT8 under z2m's 0..600 / 0..1440 exposes: herdsman throws above 255, so they are refused.
 constexpr ZclWriteSpec kSpec2{"time_ring", 0x0053, 0x20, 0x0000, nullptr, 0};

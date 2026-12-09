@@ -20,8 +20,7 @@ namespace {
 constexpr ::zhc::generic::ZclWriteLookup kEffectLut[] = {
     {"flow1", 0}, {"flow2", 1}, {"fading", 2}, {"hopping", 3}, {"breathing", 4}, {"rolling", 5}};
 constexpr const char* kEffects[] = {"flow1", "flow2", "fading", "hopping", "breathing", "rolling"};
-constexpr ::zhc::generic::ZclWriteSpec kEffectSpec{"effect", 0x051F, 0x23, 0x115F, kEffectLut,
-                                                   sizeof(kEffectLut) / sizeof(kEffectLut[0])};
+constexpr ::zhc::generic::ZclWriteSpec kEffectSpec{"effect", 0x051F, 0x23, 0x115F, kEffectLut, sizeof(kEffectLut) / sizeof(kEffectLut[0]), ::zhc::generic::kZclWriteExact};
 constexpr TzConverter kTzT1MEffect = ::zhc::generic::zcl_write_tz("manuSpecificLumi", 0xFCC0, &kEffectSpec);
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,

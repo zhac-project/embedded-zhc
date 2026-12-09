@@ -41,7 +41,7 @@ constexpr FzConverter kFzA3 = on_endpoint(zcl_attr_fz("genOnOff", &kMap3), 7);
 constexpr ZclAttrRow kRows4[] = { {0x0000, "fan_mode", 1, kLk_4, sizeof(kLk_4) / sizeof(kLk_4[0])} };
 constexpr ZclAttrMap kMap4{kRows4, sizeof(kRows4) / sizeof(kRows4[0]), 0x0000};
 constexpr FzConverter kFzA4 = zcl_attr_fz("hvacFanCtrl", &kMap4);
-constexpr ZclWriteSpec kSpec1{"system_mode", 0x001C, 0x30, 0x0000, kLk_1, sizeof(kLk_1) / sizeof(kLk_1[0])};
+constexpr ZclWriteSpec kSpec1{"system_mode", 0x001C, 0x30, 0x0000, kLk_1, sizeof(kLk_1) / sizeof(kLk_1[0]), ::zhc::generic::kZclWriteGetKey};
 constexpr TzConverter kTzA1 = zcl_write_tz("hvacThermostat", 0x0201, &kSpec1);
 constexpr ZclWriteSpec kSpec2{"fan_mode", 0x0000, 0x30, 0x0000, kLk_4, sizeof(kLk_4) / sizeof(kLk_4[0])};
 constexpr TzConverter kTzA2 = zcl_write_tz("hvacFanCtrl", 0x0202, &kSpec2);

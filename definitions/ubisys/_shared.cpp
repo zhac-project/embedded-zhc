@@ -28,9 +28,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecDimmerMode{
 constexpr ::zhc::generic::ZclWriteSpec kSpecLocalTempOffset{
     "local_temperature_offset", 0x0010, 0x28, kMfgCode, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecVacationMode{
-    "vacation_mode",            0x0012, 0x10, kMfgCode, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecVacationMode{"vacation_mode", 0x0012, 0x10, kMfgCode, nullptr, 0, ::zhc::generic::kZclWriteBoolOnly};
 constexpr ::zhc::generic::ZclWriteSpec kSpecRemoteTemperature{
     "remote_temperature",       0x0013, 0x29, kMfgCode, nullptr, 0,
 };

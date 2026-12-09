@@ -81,6 +81,7 @@
 //   (z2m picks one by firmware version, which the library does not know).
 // z2m-source: sonoff.ts #BASIC-ZB1GSP #S61SZBTPB #MINI-ZB1GSP #MINI-ZB1GP #SNZB-09P #SNZB-06P24 #TP-WGZBA #SWV-ZF2
 //   #SWV-ZFE #SWV-ZNE
+#include <atomic>
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -204,13 +205,22 @@ bool object_of(const Value& v, JsonSpan& o) {
     return json_parse(t, kTextMax + 1, o) && o.kind() == '{';
 }
 // One buffer for the kept objects the composite writers merge (inching, power protector, seasonal adjustment, valve
-// alarm: the hub prints them in at most ~320 bytes). Writes run on the host's one send path, as MakeGood's kept_buf.
-// A kept text that does not fit counts as none (z2m's defaults) — W6-T7c3 review M4: 4 × 1 KB → 384 B of .bss.
+// alarm: the hub prints them in at most ~320 bytes). A kept text that does not fit counts as none (z2m's defaults) —
+// W6-T7c3 review M4: 4 × 1 KB → 384 B of .bss. Leased (W6-H2, review M8): a writer that finds it in use on another
+// task refuses its write instead of sharing the bytes (the hub sends from one task today, so it never waits).
 constexpr std::size_t kKeptCap = 384;
-char* kept_buf() {
-    static char buf[kKeptCap];   // .bss
-    return buf;
-}
+std::atomic_flag g_kept_busy = ATOMIC_FLAG_INIT;
+struct KeptBuf {
+    char* p;
+    KeptBuf() : p(g_kept_busy.test_and_set(std::memory_order_acquire) ? nullptr : storage()) {}
+    ~KeptBuf() { if (p) g_kept_busy.clear(std::memory_order_release); }
+    KeptBuf(const KeptBuf&) = delete;
+    KeptBuf& operator=(const KeptBuf&) = delete;
+    static char* storage() {
+        static char buf[kKeptCap];   // .bss
+        return buf;
+    }
+};
 // The kept object of a composite key (z2m's meta.state[key]), parsed in `buf`.
 bool kept_object(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap, JsonSpan& o) {
     if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, buf, cap)) return false;
@@ -255,7 +265,9 @@ bool tz_inching(std::string_view, const Value& v, const TzConverter& self, const
     const double max_time = *static_cast<const double*>(self.user_config);
     JsonSpan w, k, f;
     if (!object_of(v, w)) return false;
-    char* const kept = kept_buf();
+    const KeptBuf lease;
+    char* const kept = lease.p;
+    if (!kept) return false;
     const JsonSpan* kp = kept_object(ctx, "inching_control_set", kept, kKeptCap, k) ? &k : nullptr;
     const auto word = [&](const char* name, const char* on, const char* off) {   // 1 / 0, -1 refused
         bool b = true;
@@ -345,7 +357,9 @@ bool tz_protector(std::string_view, const Value& v, const TzConverter& self, con
     for (int i = 0; i < 4; ++i)   // utils.isNumber + finite, then the range
         if (!json_member(o, kProtNums[i].key, f) || !json_number(f, num[i]) || !std::isfinite(num[i]) ||
             num[i] < kProtNums[i].min || num[i] > kProtNums[i].max) return false;
-    char* const kept = kept_buf();
+    const KeptBuf lease;
+    char* const kept = lease.p;
+    if (!kept) return false;
     const bool has_k = !has_switch && kept_object(ctx, "power_protector", kept, kKeptCap, k);
     for (int i = 0; i < 4; ++i) {
         if (i < 2 || has_switch) {
@@ -438,14 +452,14 @@ constexpr FzConverter kFzSumm = g::zcl_attr_fz("seMetering", &kSummMap);
 
 constexpr g::ZclWriteLookup kOnOff[] = { {"ON", 1}, {"OFF", 0}, {"true", 1}, {"false", 0} };
 constexpr g::ZclWriteSpec kProtSpecs[] = {
-    {"outlet_control_protect", 0x7007, 0x20, 0, LK(kOnOff)},
-    {"ac_current_max_overload_enable", 0x700C, 0x20, 0, LK(kOnOff)},
+    {"outlet_control_protect", 0x7007, 0x20, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinaryBool},
+    {"ac_current_max_overload_enable", 0x700C, 0x20, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"ac_current_max_overload", 0x700D, 0x23, 0, nullptr, 0, 0, 1000},
-    {"ac_voltage_max_overload_enable", 0x700E, 0x20, 0, LK(kOnOff)},
+    {"ac_voltage_max_overload_enable", 0x700E, 0x20, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"ac_voltage_max_overload", 0x700F, 0x23, 0, nullptr, 0, 0, 1000},
-    {"ac_power_max_overload_enable", 0x7010, 0x20, 0, LK(kOnOff)},
+    {"ac_power_max_overload_enable", 0x7010, 0x20, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"ac_power_max_overload", 0x7011, 0x23, 0, nullptr, 0, 0, 1000},
-    {"delayed_power_on_state", 0x0014, 0x10, 0, LK(kOnOff)},
+    {"delayed_power_on_state", 0x0014, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinaryBool},
 };
 #define W(i) g::zcl_write_tz(kEw, 0xFC11, &kProtSpecs[i])
 constexpr TzConverter kTzProt[] = { W(0), W(1), W(2), W(3), W(4), W(5), W(6), W(7) };
@@ -589,8 +603,8 @@ bool fz_supply_read(const DecodedMessage& msg, const FzConverter&, const Prepare
 }
 constexpr FzConverter kFzSirenSupply = ew_fz(fz_supply_read, nullptr, kEw);
 constexpr g::ZclWriteSpec kSirenSpecs[] = {
-    {"alarm_sound_enable", 0x2026, 0x10, 0, LK(kOnOff)},
-    {"alarm_light_enable", 0x2022, 0x10, 0, LK(kOnOff)},
+    {"alarm_sound_enable", 0x2026, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
+    {"alarm_light_enable", 0x2022, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"alarm_sound_type", 0x2023, 0x30, 0, LK(kSound)},
     {"alarm_volume_level", 0x2024, 0x30, 0, LK(kVolume)},
     {"alarm_duration", 0x2025, 0x21, 0, nullptr, 0},
@@ -693,9 +707,9 @@ constexpr g::ZclAttrRow kDelayRows[] = { {0x0010, "pir_o_to_u_delay"} };
 constexpr g::ZclAttrMap kDelayMap{ kDelayRows, 1 };
 constexpr FzConverter kFzDelay = g::zcl_attr_fz("msOccupancySensing", &kDelayMap);
 constexpr g::ZclWriteSpec kPresenceSpecs[] = {
-    {"illuminance_calibration", 0x2018, 0x29, 0, nullptr, 0},
-    {"radar_sensitivity", 0x2021, 0x28, 0, nullptr, 0},
-    {"pir_o_to_u_delay", 0x0010, 0x21, 0, nullptr, 0},
+    {"illuminance_calibration", 0x2018, 0x29, 0, nullptr, 0, 0, 1, -1000, 1000},
+    {"radar_sensitivity", 0x2021, 0x28, 0, nullptr, 0, 0, 1, -6, 6},
+    {"pir_o_to_u_delay", 0x0010, 0x21, 0, nullptr, 0, 0, 1, INT32_MIN, 65534},
 };
 constexpr TzConverter kTzPresence[] = {
     g::zcl_write_tz(kEw, 0xFC11, &kPresenceSpecs[0]), g::zcl_write_tz(kEw, 0xFC11, &kPresenceSpecs[1]),
@@ -823,19 +837,19 @@ bool tz_relay(std::string_view key, const Value& v, const TzConverter&, const Pr
     return write_frame(0x6028, 0x18, bits, 1, out, n);
 }
 constexpr g::ZclWriteSpec kPanelSpecs[] = {
-    {"child_lock", 0x0000, 0x10, 0, LK(kLock)},
-    {"bluetooth_pairing", 0x0029, 0x20, 0, LK(kStart)},
-    {"open_window", 0x6000, 0x10, 0, LK(kOnOff)},
+    {"child_lock", 0x0000, 0x10, 0, LK(kLock), ::zhc::generic::kZclWriteBinary},
+    {"bluetooth_pairing", 0x0029, 0x20, 0, LK(kStart), ::zhc::generic::kZclWriteBinary},
+    {"open_window", 0x6000, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"frost_protection_temperature", 0x6002, 0x29, 0, nullptr, 0, 0, 100},
     {"radar_sensitivity", 0x6020, 0x20, 0, LK(kRadarLevels)},
-    {"radar_do_not_disturb", 0x6021, 0x10, 0, LK(kEnable)},
+    {"radar_do_not_disturb", 0x6021, 0x10, 0, LK(kEnable), ::zhc::generic::kZclWriteBinary},
     {"active_brightness", 0x6023, 0x20, 0, nullptr, 0},
     {"standby_brightness", 0x6024, 0x20, 0, nullptr, 0},
     {"night_brightness", 0x6025, 0x20, 0, nullptr, 0},
-    {"night_mode", 0x6026, 0x10, 0, LK(kEnable)},
+    {"night_mode", 0x6026, 0x10, 0, LK(kEnable), ::zhc::generic::kZclWriteBinary},
     {"ntc_overheat_protection_temperature", 0x6032, 0x29, 0, nullptr, 0, 0, 100},
-    {"ntc_overheat_protection", 0x6034, 0x10, 0, LK(kOnOff)},
-    {"radar_detection", 0x6035, 0x10, 0, LK(kEnable)},
+    {"ntc_overheat_protection", 0x6034, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
+    {"radar_detection", 0x6035, 0x10, 0, LK(kEnable), ::zhc::generic::kZclWriteBinary},
 };
 #define W(i) g::zcl_write_tz(kEw, 0xFC11, &kPanelSpecs[i])
 constexpr TzConverter kTzPanel[] = { W(0), W(1), W(2), W(3), W(4), W(5), W(6), W(7), W(8), W(9), W(10), W(11), W(12),
@@ -948,7 +962,7 @@ const FzConverter* const kFzPanelList[] = { &g::kFzThermostatZ2m, &kFzPanel, &kF
     &kFzSonoffTemporaryModeReport, &kFzTpWgzbaTemporaryAnswer, &kFzTpWgzbaTemporaryAnswerC, &kFzTpWgzbaRemoteSource,
     &kFzSonoffScheduleActive, &kFzSonoffScheduleCmd, &kFzSonoffScheduleCmdC };
 const TzConverter* const kTzPanelList[] = {
-    &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration,
+    &g::kTzThermostat, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibrationPm10,
     &kTzPanel[0], &kTzPanel[1], &kTzPanel[2], &kTzPanel[3], &kTzPanel[4], &kTzPanel[5], &kTzPanel[6], &kTzPanel[7],
     &kTzPanel[8], &kTzPanel[9], &kTzPanel[10], &kTzPanel[11], &kTzPanel[12], &kTzPanel[13], &kTzPanel[14],
     &kTzPanelStruct[0], &kTzPanelStruct[1], &kTzPanelStruct[2], &kTzPanelStruct[3], &kTzPanelStruct[4],
@@ -1118,7 +1132,7 @@ constexpr g::ZclAttrRow kZneRows[] = {
     {0x0000, "child_lock", 1, nullptr, 0, g::kZclAttrFlagBool}, {0x501C, "hour_irrigation_duration"} };
 constexpr g::ZclAttrMap kZneMap{ kZneRows, sizeof(kZneRows) / sizeof(kZneRows[0]) };
 constexpr FzConverter kFzZneAttrs = g::zcl_attr_fz(kEw, &kZneMap);
-constexpr g::ZclWriteSpec kValveLockSpec{"child_lock", 0x0000, 0x10, 0, LK(kLock)};
+constexpr g::ZclWriteSpec kValveLockSpec{"child_lock", 0x0000, 0x10, 0, LK(kLock), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzValveLock = g::zcl_write_tz(kEw, 0xFC11, &kValveLockSpec);
 // ── SWV-ZF2 settings (W5-T2c): waterFlowUnit, manualDefaultSettings, seasonalWateringAdjustment, valveAlarmSettings.
 // z2m gates the unified units (0x5021 and imperial gallon in the amount-unit codes) on firmware >= 1.0.9 through
@@ -1191,7 +1205,9 @@ bool tz_seasonal(std::string_view, const Value& v, const TzConverter&, const Pre
                  std::span<std::uint8_t> out, std::size_t& n) {
     JsonSpan w, k;
     if (!object_of(v, w)) return false;
-    char* const kept = kept_buf();
+    const KeptBuf lease;
+    char* const kept = lease.p;
+    if (!kept) return false;
     const bool has_k = kept_object(ctx, "seasonal_watering_adjustment", kept, kKeptCap, k);
     std::uint8_t el[12];
     for (int m = 0; m < 12; ++m) {
@@ -1209,7 +1225,9 @@ bool tz_valve_alarm(std::string_view, const Value& v, const TzConverter&, const 
                     std::span<std::uint8_t> out, std::size_t& n) {
     JsonSpan w, k;
     if (!object_of(v, w)) return false;
-    char* const kept = kept_buf();
+    const KeptBuf lease;
+    char* const kept = lease.p;
+    if (!kept) return false;
     const JsonSpan* kp = kept_object(ctx, "valve_alarm_settings", kept, kKeptCap, k) ? &k : nullptr;
     static constexpr struct { const char* name; std::uint8_t bit; } kBits[] = {
         {"enable_alarm_water_shortage", 0x01}, {"enable_alarm_water_leak", 0x02}, {"enable_water_shortage_auto_close", 0x08} };

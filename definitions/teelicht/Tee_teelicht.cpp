@@ -36,8 +36,8 @@ constexpr ::zhc::generic::ZclAttrRow kRowsFlicker[] = {
 constexpr ::zhc::generic::ZclAttrMap kMapFlicker{ kRowsFlicker, sizeof(kRowsFlicker)/sizeof(kRowsFlicker[0]) };
 constexpr FzConverter kFzFlicker = ::zhc::generic::zcl_attr_fz("manuSpecificPhilips", &kMapFlicker);
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecDepth{ "flicker_depth", 0x0000, 0x20, 0, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecSpeed{ "flicker_speed", 0x0001, 0x20, 0, nullptr, 0, 0, 10 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecDepth{"flicker_depth", 0x0000, 0x20, 0, nullptr, 0, 0, 1, INT32_MIN, 100};
+constexpr ::zhc::generic::ZclWriteSpec kSpecSpeed{"flicker_speed", 0x0001, 0x20, 0, nullptr, 0, 0, 10, 3, 40};
 constexpr ::zhc::generic::ZclWriteSpec kSpecEffect{ "flicker_effect", 0x0002, 0x30, 0, kFlickerEffects, 2 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecRadio{ "radio_power", 0x0004, 0x30, 0, kRadioPowers, std::size(kRadioPowers) };
 constexpr TzConverter kTzDepth = ::zhc::generic::zcl_write_tz("manuSpecificPhilips", kClusterFlicker, &kSpecDepth);

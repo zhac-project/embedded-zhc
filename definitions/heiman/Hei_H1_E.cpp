@@ -51,20 +51,14 @@ constexpr FzConverter kFzComfortTemp = zcl_attr_fz("msTemperatureMeasurement", &
 constexpr FzConverter kFzComfortHum = zcl_attr_fz("msRelativeHumidity", &kComfortHumMap);
 constexpr FzConverter kFzSpecial = zcl_attr_fz("heimanClusterSpecial", &kSpecialMap);
 
-constexpr ZclWriteSpec kTempMinSpec{ "comfort_temperature_min", 0xF000, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100,
-                                     -5000, 12000 };
-constexpr ZclWriteSpec kTempMaxSpec{ "comfort_temperature_max", 0xF001, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100,
-                                     -5000, 12000 };
-constexpr ZclWriteSpec kHumMinSpec{ "comfort_humidity_min", 0xF000, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100, 0,
-                                    10000 };
-constexpr ZclWriteSpec kHumMaxSpec{ "comfort_humidity_max", 0xF001, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100, 0,
-                                    10000 };
+constexpr ZclWriteSpec kTempMinSpec{"comfort_temperature_min", 0xF000, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100};
+constexpr ZclWriteSpec kTempMaxSpec{"comfort_temperature_max", 0xF001, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100};
+constexpr ZclWriteSpec kHumMinSpec{"comfort_humidity_min", 0xF000, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100};
+constexpr ZclWriteSpec kHumMaxSpec{"comfort_humidity_max", 0xF001, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100};
 constexpr ZclWriteSpec kDisplaySpec{ "temperature_display_mode", 0xF002, 0x20, kHeimanMfgCode, kDisplay,
                                      sizeof(kDisplay) / sizeof(kDisplay[0]) };
-constexpr ZclWriteSpec kTempOffsetSpec{ "temperature_offset", 0x100D, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100,
-                                        -1500, 1500 };
-constexpr ZclWriteSpec kHumOffsetSpec{ "humidity_offset", 0x1012, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100, -1500,
-                                       1500 };
+constexpr ZclWriteSpec kTempOffsetSpec{"temperature_offset", 0x100D, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100};
+constexpr ZclWriteSpec kHumOffsetSpec{"humidity_offset", 0x1012, 0x29, kHeimanMfgCode, nullptr, 0, 0, 100};
 constexpr TzConverter kTzTempMin = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTempMinSpec);
 constexpr TzConverter kTzTempMax = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTempMaxSpec);
 // msRelativeHumidity lives on endpoint 2 (z2m determineEndpoint picks it), so these writes go there.

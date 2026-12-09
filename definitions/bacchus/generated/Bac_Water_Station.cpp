@@ -43,7 +43,7 @@ constexpr ZclWriteSpec kSpec0{"pump_1_duration", 0xF003, 0x21, 0x0000, nullptr, 
 constexpr TzConverter kTzA0 = type_range_write_tz("genOnOff", 0x0006, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"pump_3_duration", 0xF003, 0x21, 0x0000, nullptr, 0};
 constexpr TzConverter kTzA1 = type_range_write_tz("genOnOff", 0x0006, &kSpec1);
-constexpr ZclWriteSpec kSpec2{"beeper_on_leak", 0xF005, 0x10, 0x0000, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
+constexpr ZclWriteSpec kSpec2{"beeper_on_leak", 0xF005, 0x10, 0x0000, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzA2 = zcl_write_tz("genOnOff", 0x0006, &kSpec2);
 constexpr ZclAttrRow kPumpRows1[] = { {0x0000, "pump_1", 1, nullptr, 0, kZclAttrFlagBool} };
 constexpr ZclAttrRow kPumpRows2[] = { {0x0000, "pump_2", 1, nullptr, 0, kZclAttrFlagBool} };

@@ -20,15 +20,9 @@ constexpr ::zhc::generic::ZclWriteLookup kPowerOnBehaviorLookup[] = {
     {"previous", 2},
 };
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecPowerOnBehavior{
-    "power_on_behavior",
-    /* attr_id           = */ 0x0001,
-    /* attr_type         = */ 0x20,            // ZCL uint8
-    /* manufacturer_code = */ 0x0000,
-    /* lookup            = */ kPowerOnBehaviorLookup,
-    /* lookup_count      = */ sizeof(kPowerOnBehaviorLookup) /
-                              sizeof(kPowerOnBehaviorLookup[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecPowerOnBehavior{"power_on_behavior", /* attr_id           = */ 0x0001, /* attr_type         = */ 0x20, // ZCL uint8
+    /* manufacturer_code = */ 0x0000, /* lookup            = */ kPowerOnBehaviorLookup, /* lookup_count      = */ sizeof(kPowerOnBehaviorLookup) /
+                              sizeof(kPowerOnBehaviorLookup[0]), ::zhc::generic::kZclWriteGetKey};
 
 constexpr const char* kPowerOnBehaviorEnum[] = {"off", "previous"};
 

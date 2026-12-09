@@ -124,12 +124,13 @@ constexpr ::zhc::generic::ZclAttrRow kEmmaRows[] = {
 constexpr ::zhc::generic::ZclAttrMap kEmmaMap{ kEmmaRows, sizeof(kEmmaRows) / sizeof(kEmmaRows[0]) };
 constexpr FzConverter kFzEmma = ::zhc::generic::zcl_attr_fz("hvacThermostat", &kEmmaMap);
 
-// The override is -50..50 °C, the preset setpoints 5..30 °C, both sent x100.
+// The override and the preset setpoints are sent x100; z2m refuses no value outside its expose range (W6-H2, H7 = z2m:
+// only the data type's range).
 constexpr ::zhc::generic::ZclWriteSpec setpoint_spec(const char* key, std::uint16_t attr) {
-    return ::zhc::generic::ZclWriteSpec{key, attr, 0x29, kEmmaMfg, nullptr, 0, 0, 100, 500, 3000};
+    return ::zhc::generic::ZclWriteSpec{key, attr, 0x29, kEmmaMfg, nullptr, 0, 0, 100};
 }
 constexpr ::zhc::generic::ZclWriteSpec kEmmaSpecs[] = {
-    {"override_outdoor_temperature", 0x0050, 0x29, kEmmaMfg, nullptr, 0, 0, 100, -5000, 5000},
+    {"override_outdoor_temperature", 0x0050, 0x29, kEmmaMfg, nullptr, 0, 0, 100},
     {"weather_icon", 0x0048, 0x30, kEmmaMfg, kWeatherIcons, kWeatherIconsCount},
     {"preset", 0x0051, 0x30, kEmmaMfg, kPresets, kPresetsCount},
     setpoint_spec("home_heating_setpoint", 0x0052),

@@ -622,7 +622,7 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                     return true;
                 }
             }
-            if (e.flags & kTuyaDpFlagLookupFallback) {   // z2m lookup(..., fallback): the last row's word
+            if ((e.flags & kTuyaDpFlagLookupFallback) && e.enum_table && e.enum_count) {   // z2m lookup(..., fallback): the last row's word
                 Value v{}; v.type = ValueType::StringRef;
                 v.str = e.enum_table[e.enum_count - 1].label;
                 out.put(e.out_key, v);
@@ -642,7 +642,7 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                         return true;
                     }
                 }
-                if (e.flags & kTuyaDpFlagLookupFallback) {
+                if ((e.flags & kTuyaDpFlagLookupFallback) && e.enum_table && e.enum_count) {
                     Value v{}; v.type = ValueType::StringRef;
                     v.str = e.enum_table[e.enum_count - 1].label;
                     out.put(e.out_key, v);
@@ -1147,6 +1147,7 @@ ZHC_TUYA_ATTR_CVT(kFzTuyaOperationMode,   "genOnOff", fz_tuya_operation_mode);
 #define ZHC_TUYA_ACTION_CVT(var, cfg_ptr)                                 \
     extern const FzConverter var{                                          \
         .family            = FrameFamily::Zcl,                             \
+        .no_action_group   = true,                                  \
         .cluster           = "genOnOff",                                   \
         .type_mask         = type_bit(MessageType::Command),               \
         .command_id        = WILDCARD_CMD_ID,                              \
@@ -1182,9 +1183,11 @@ ZHC_TUYA_ACTION_CVT(kFzTuyaButtonAction, &kCfgActPerEp);
 bool fz_tuya_switch_scene(const DecodedMessage& msg,
                            const FzConverter&,
                            const PreparedDefinition&,
-                           RuntimeContext&,
+                           RuntimeContext& ctx,
                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (msg.command_id != 0xFD) return false;
+    // z2m tuya.fz.switch_scene starts with hasAlreadyProcessedMessage (W6-H2, review M3).
+    if (is_action_retransmit(ctx, msg.src_endpoint, msg.transaction_sequence, ctx.now())) return true;
     // Skip ZCL header: 3 bytes (fc,tsn,cmd) + 2 for manu-code when set.
     const std::size_t hdr = msg.manufacturer_specific ? 5 : 3;
     if (msg.raw_data.size() < hdr + 1) return false;
@@ -1200,6 +1203,7 @@ bool fz_tuya_switch_scene(const DecodedMessage& msg,
 
 extern const FzConverter kFzTuyaSwitchScene{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0xFD,                 // tuyaAction
@@ -2362,7 +2366,7 @@ constexpr ZclWriteSpec kCalibrationSpec{"calibration", 0xF001, 0x30, 0, kCalibra
 constexpr ZclWriteLookup kReversalLut[] = { {"ON", 1}, {"OFF", 0}, {"on", 1}, {"off", 0} };
 constexpr ZclWriteSpec kReversalSpec{"motor_reversal", 0xF002, 0x30, 0, kReversalLut,
                                      sizeof(kReversalLut) / sizeof(kReversalLut[0])};
-constexpr ZclWriteSpec kCalibrationTimeSpec{"calibration_time", 0xF003, 0x21, 0, nullptr, 0, 0, 10, 0, 65535};
+constexpr ZclWriteSpec kCalibrationTimeSpec{"calibration_time", 0xF003, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteParseFloat, 10, 0, 65535};
 constexpr ZclWriteLookup kCoverSwitchTypeLut[] = { {"momentary", 0}, {"toggle", 1} };
 constexpr ZclAttrRow kCoverSwitchTypeRows[] = { {0x8000, "switch_type", 1, kCoverSwitchTypeLut, 2} };
 constexpr ZclAttrMap kCoverSwitchTypeMap{kCoverSwitchTypeRows, 1};
@@ -2386,7 +2390,7 @@ constexpr ZclWriteSpec kSwitchTypeButtonSpec{"switch_type_button", 0xD030, 0x30,
 constexpr ZclWriteLookup kTs110eSwitchTypeLut[] = { {"momentary", 0}, {"toggle", 1}, {"state", 2} };
 constexpr ZclAttrRow kTs110eSwitchTypeRows[] = { {0xFC02, "switch_type", 1, kTs110eSwitchTypeLut, 3} };
 constexpr ZclAttrMap kTs110eSwitchTypeMap{kTs110eSwitchTypeRows, 1};
-constexpr ZclWriteSpec kTs110eSwitchTypeSpec{"switch_type", 0xFC02, 0x20, 0, kTs110eSwitchTypeLut, 3};
+constexpr ZclWriteSpec kTs110eSwitchTypeSpec{"switch_type", 0xFC02, 0x20, 0, kTs110eSwitchTypeLut, 3, ::zhc::generic::kZclWriteParseInt};
 
 constexpr FzConverter meter_fz(const char* cluster, FromZigbeeFn fn, const void* cal) {
     return FzConverter{

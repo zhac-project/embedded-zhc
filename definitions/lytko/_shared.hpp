@@ -55,11 +55,10 @@ inline constexpr ZclAttrRow kRowsLegacyUi[] = {
 inline constexpr ZclAttrMap kMapLegacyUi{kRowsLegacyUi, ZHC_LYTKO_N(kRowsLegacyUi)};
 inline constexpr FzConverter kFzLytkoThermostatUi = zcl_attr_fz("hvacUserInterfaceCfg", &kMapLegacyUi);
 
-inline constexpr ZclWriteSpec kSpecSensorType{"sensor_type", 0x7700, 0x30, kManuLytko, kLkSensorTypes,
-                                              ZHC_LYTKO_N(kLkSensorTypes)};
-inline constexpr ZclWriteSpec kSpecTargetTempFirst{"target_temp_first", 0x7701, 0x10, kManuLytko, nullptr, 0};
+inline constexpr ZclWriteSpec kSpecSensorType{"sensor_type", 0x7700, 0x30, kManuLytko, kLkSensorTypes, ZHC_LYTKO_N(kLkSensorTypes), ::zhc::generic::kZclWriteExact};
+inline constexpr ZclWriteSpec kSpecTargetTempFirst{"target_temp_first", 0x7701, 0x10, kManuLytko, nullptr, 0, ::zhc::generic::kZclWriteRaw};
 // Math.round(value * 10) into the int8 minSetpointDeadBand.
-inline constexpr ZclWriteSpec kSpecMinSetpointDeadband{"min_setpoint_deadband", 0x0019, 0x28, 0, nullptr, 0, 0, 10, -128, 127};
+inline constexpr ZclWriteSpec kSpecMinSetpointDeadband{"min_setpoint_deadband", 0x0019, 0x28, 0, nullptr, 0, 0, 10, 10, 25};
 inline constexpr ZclWriteSpec kSpecBrightness{"brightness", 0x7700, 0x30, kManuLytko, nullptr, 0};
 inline constexpr ZclWriteSpec kSpecBrightnessStandby{"brightness_standby", 0x7701, 0x30, kManuLytko, nullptr, 0};
 inline constexpr TzConverter kTzLytkoSensorType = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSensorType);
@@ -128,7 +127,7 @@ inline constexpr ZclWriteSpec kSpecSensorK{"sensor_type", 0xFF00, 0x30, kManuLyt
 inline constexpr ZclWriteSpec kSpecTargetFirst{"target_first", 0xFF01, 0x10, kManuLytko, kLkTargetFirst, ZHC_LYTKO_N(kLkTargetFirst)};
 inline constexpr ZclWriteSpec kSpecTargetFirst3{"target_first_3", 0xFF01, 0x10, kManuLytko, kLkTargetFirst, ZHC_LYTKO_N(kLkTargetFirst)};
 inline constexpr ZclWriteSpec kSpecTargetFirst4{"target_first_4", 0xFF01, 0x10, kManuLytko, kLkTargetFirst, ZHC_LYTKO_N(kLkTargetFirst)};
-inline constexpr ZclWriteSpec kSpecChildLock{"child_lock", 0x0001, 0x30, 0, kLkChildLock, ZHC_LYTKO_N(kLkChildLock)};
+inline constexpr ZclWriteSpec kSpecChildLock{"child_lock", 0x0001, 0x30, 0, kLkChildLock, ZHC_LYTKO_N(kLkChildLock), ::zhc::generic::kZclWriteBinary};
 inline constexpr ZclWriteSpec kSpecBrignessActive{"brigness_Active", 0xFF00, 0x30, kManuLytko, nullptr, 0};
 inline constexpr ZclWriteSpec kSpecBrignessStandby{"brigness_Standby", 0xFF01, 0x30, kManuLytko, nullptr, 0};
 inline constexpr TzConverter kTzLytkoOccupiedSetback = zcl_write_tz("hvacThermostat", 0x0201, &kSpecOccupiedSetback);

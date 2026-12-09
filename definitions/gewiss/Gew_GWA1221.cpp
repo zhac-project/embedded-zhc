@@ -27,8 +27,8 @@ constexpr ::zhc::generic::ZclAttrRow kBallastRows[] = {
 };
 constexpr ::zhc::generic::ZclAttrMap kBallastMap{ kBallastRows, 2, 0 };
 constexpr FzConverter kFzBallast = ::zhc::generic::zcl_attr_fz("lightingBallastCfg", &kBallastMap);
-constexpr ::zhc::generic::ZclWriteSpec kBallastMinSpec{ "ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kBallastMaxSpec{ "ballast_maximum_level", 0x0011, 0x20, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kBallastMinSpec{"ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 1, 1, 254};
+constexpr ::zhc::generic::ZclWriteSpec kBallastMaxSpec{"ballast_maximum_level", 0x0011, 0x20, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 1, 1, 254};
 constexpr TzConverter kTzBallastMin = ::zhc::generic::zcl_write_tz("lightingBallastCfg", 0x0301, &kBallastMinSpec);
 constexpr TzConverter kTzBallastMax = ::zhc::generic::zcl_write_tz("lightingBallastCfg", 0x0301, &kBallastMaxSpec);
 

@@ -70,13 +70,8 @@ constexpr ::zhc::generic::ZclWriteLookup kLookupLouverPos[] = {
 
 // ── ZclWriteSpec table ──────────────────────────────────────────────
 
-constexpr ZclWriteSpec kSpecQuietFan{
-    "quiet_fan",         kAttrQuietFan,    0x10, kAtlanticMfgCode, nullptr, 0,
-};
-constexpr ZclWriteSpec kSpecLouverPos{
-    "ac_louver_position", kAttrLouverPos,  0x30, kAtlanticMfgCode,
-    kLookupLouverPos, sizeof(kLookupLouverPos)/sizeof(kLookupLouverPos[0]),
-};
+constexpr ZclWriteSpec kSpecQuietFan{"quiet_fan", kAttrQuietFan, 0x10, kAtlanticMfgCode, nullptr, 0, ::zhc::generic::kZclWriteBoolOnly};
+constexpr ZclWriteSpec kSpecLouverPos{"ac_louver_position", kAttrLouverPos, 0x30, kAtlanticMfgCode, kLookupLouverPos, sizeof(kLookupLouverPos)/sizeof(kLookupLouverPos[0]), ::zhc::generic::kZclWriteExact};
 constexpr ZclWriteSpec kSpecSwingMode{
     "swing_mode",        kAttrSwingMode,   0x10, kAtlanticMfgCode, nullptr, 0,
 };

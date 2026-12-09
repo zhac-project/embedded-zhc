@@ -100,7 +100,7 @@ constexpr ZclWriteSpec kSpec9{"led_indicator_off_s", 0x2007, 0x20, 0x152F, nullp
 constexpr TzConverter kTzA9 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec9);
 constexpr ZclWriteSpec kSpec10{"led_indicator_off_b", 0x2008, 0x20, 0x152F, nullptr, 0};
 constexpr TzConverter kTzA10 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec10);
-constexpr ZclWriteSpec kSpec11{"child_lock", 0x1003, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0])};
+constexpr ZclWriteSpec kSpec11{"child_lock", 0x1003, 0x10, 0x152F, kLk_28, sizeof(kLk_28) / sizeof(kLk_28[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzA11 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec11);
 constexpr ZclWriteSpec kSpec12{"power_profile", 0x4100, 0x30, 0x152F, kLk_41, sizeof(kLk_41) / sizeof(kLk_41[0])};
 constexpr TzConverter kTzA12 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec12);

@@ -33,14 +33,14 @@ constexpr std::uint16_t kSchneiderManu = 0x105E;
 constexpr ::zhc::generic::ZclAttrRow kRegulatorRows[] = { { 0x0000, "regulator_level" } };
 constexpr ::zhc::generic::ZclAttrMap kRegulatorMap{ kRegulatorRows, 1, kSchneiderManu };
 constexpr FzConverter kFzRegulator = ::zhc::generic::zcl_attr_fz("schneiderCycleTime", &kRegulatorMap);
-constexpr ::zhc::generic::ZclWriteSpec kRegulatorSpec{ "regulator_level", 0x0000, 0x20, kSchneiderManu, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kRegulatorSpec{"regulator_level", 0x0000, 0x20, kSchneiderManu, nullptr, 0, 0, 1, INT32_MIN, 100};
 constexpr TzConverter kTzRegulator = ::zhc::generic::zcl_write_tz("schneiderCycleTime", 0xFF16, &kRegulatorSpec);
 
 constexpr ::zhc::generic::MeterPin kMeterPinRows_EKO07259[] = { {0x0302, 1, 1000, 0} };
 constexpr ::zhc::generic::MeterPins kMeterPins_EKO07259{kMeterPinRows_EKO07259, sizeof(kMeterPinRows_EKO07259) / sizeof(kMeterPinRows_EKO07259[0])};
 constexpr FzConverter kFzMeteringPinned_EKO07259 = ::zhc::generic::metering_fz(&kMeterPins_EKO07259);
 // W6-T4b: z2m settings (child_lock) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_EKO07259_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, 0, 1};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_EKO07259_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kW6b_EKO07259_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_EKO07259_0_spec);
 constexpr ::zhc::generic::ZclAttrRow kW6b_EKO07259_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
 constexpr ::zhc::generic::ZclAttrMap kW6b_EKO07259_m0{kW6b_EKO07259_m0_rows, sizeof(kW6b_EKO07259_m0_rows) / sizeof(kW6b_EKO07259_m0_rows[0]), 0x0000};

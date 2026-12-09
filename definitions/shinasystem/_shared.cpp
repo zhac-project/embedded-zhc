@@ -91,6 +91,7 @@ bool fz_sihas_action(const ::zhc::DecodedMessage& msg,
 
 extern const ::zhc::FzConverter kFzSihasAction{
     .family            = ::zhc::FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = ::zhc::type_bit(::zhc::MessageType::Command),
     .command_id        = ::zhc::WILDCARD_CMD_ID,
@@ -104,6 +105,7 @@ extern const ::zhc::FzConverter kFzSihasAction{
 
 extern const ::zhc::FzConverter kFzSihasActionMulti{
     .family            = ::zhc::FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = ::zhc::type_bit(::zhc::MessageType::Command),
     .command_id        = ::zhc::WILDCARD_CMD_ID,
@@ -380,10 +382,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecDiType{
 constexpr ::zhc::generic::ZclWriteSpec kSpecDoPulseTime{
     "do_pulse_time", 0x900b, 0x21, 0, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecButtonLockMode{
-    "button_lock_mode", 0x900e, 0x20, 0,
-    kLkButtonLock, sizeof(kLkButtonLock)/sizeof(kLkButtonLock[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecButtonLockMode{"button_lock_mode", 0x900e, 0x20, 0, kLkButtonLock, sizeof(kLkButtonLock)/sizeof(kLkButtonLock[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr ::zhc::generic::ZclWriteSpec kSpecSwitch3Way{
     "switch_3way_mode", 0x900f, 0x20, 0,
     kLk3way, sizeof(kLk3way)/sizeof(kLk3way[0]),

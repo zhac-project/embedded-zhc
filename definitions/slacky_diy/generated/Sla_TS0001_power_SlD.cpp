@@ -44,8 +44,8 @@ constexpr FzConverter kFzProtect = g::zcl_attr_fz("haElectricalMeasurement", &kP
 constexpr g::ZclWriteSpec kSwitchActionsSpec{"switch_actions", 0x0010, 0x30, 0, kSwitchActions, sizeof(kSwitchActions) / sizeof(kSwitchActions[0])};
 constexpr g::ZclWriteSpec kSwitchTypeSpec{"switch_type", 0xF000, 0x30, 0, kSwitchTypes, sizeof(kSwitchTypes) / sizeof(kSwitchTypes[0])};
 constexpr g::ZclWriteSpec kOperationModeSpec{"operation_mode", 0xF001, 0x30, 0, kOperationModes, sizeof(kOperationModes) / sizeof(kOperationModes[0])};
-constexpr g::ZclWriteSpec kProtectSpec{"protect_control", 0xF005, 0x10, 0, kOnOffWords, sizeof(kOnOffWords) / sizeof(kOnOffWords[0])};
-constexpr g::ZclWriteSpec kRestartSpec{"automatic_restart", 0xF006, 0x10, 0, kOnOffWords, sizeof(kOnOffWords) / sizeof(kOnOffWords[0])};
+constexpr g::ZclWriteSpec kProtectSpec{"protect_control", 0xF005, 0x10, 0, kOnOffWords, sizeof(kOnOffWords) / sizeof(kOnOffWords[0]), ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kRestartSpec{"automatic_restart", 0xF006, 0x10, 0, kOnOffWords, sizeof(kOnOffWords) / sizeof(kOnOffWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kVoltageMinSpec{"voltage_min", 0x0808, 0x29, 0, nullptr, 0, 0, 100, -32768, 32767};
 constexpr g::ZclWriteSpec kVoltageMaxSpec{"voltage_max", 0x0807, 0x29, 0, nullptr, 0, 0, 100, -32768, 32767};
 constexpr g::ZclWriteSpec kCurrentMaxSpec{"current_max", 0xF002, 0x21, 0, nullptr, 0, 0, 100, 0, 65535};

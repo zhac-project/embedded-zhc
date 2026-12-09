@@ -119,8 +119,7 @@ constexpr TzConverter kTzSaveLimit{
 };
 constexpr ::zhc::generic::ZclWriteLookup kCalibrationActions[] = {
     {"enter_mode", 0}, {"up_start", 1}, {"down_start", 2} };
-constexpr ::zhc::generic::ZclWriteSpec kSpecCalibration{
-    "calibration", 0xF002, 0x30, 0, kCalibrationActions, 3 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecCalibration{"calibration", 0xF002, 0x30, 0, kCalibrationActions, 3, ::zhc::generic::kZclWriteExact};
 constexpr TzConverter kTzCalibration = ::zhc::generic::zcl_write_tz(
     "closuresWindowCovering", kClusterWindowCovering, &kSpecCalibration);
 

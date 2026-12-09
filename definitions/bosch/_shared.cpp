@@ -436,8 +436,7 @@ constexpr ::zhc::generic::ZclAttrRow kAutoOffRows[] = {
 constexpr ::zhc::generic::ZclAttrMap kAutoOffMap{ kAutoOffRows, std::size(kAutoOffRows), 0x1209 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecAutoOffEnabled{
     "auto_off_enabled", 0x0006, 0x10, 0x1209, kAutoOffWords, std::size(kAutoOffWords) };
-constexpr ::zhc::generic::ZclWriteSpec kSpecAutoOffTime{
-    "auto_off_time", 0x0007, 0x21, 0x1209, nullptr, 0, 0, 60, 0, 43200 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecAutoOffTime{"auto_off_time", 0x0007, 0x21, 0x1209, nullptr, 0, ::zhc::generic::kZclWriteParseFloat, 60};
 }  // namespace
 extern const ::zhc::FzConverter kFzBoschAutoOff = ::zhc::generic::zcl_attr_fz("boschEnergyDevice", &kAutoOffMap);
 extern const ::zhc::TzConverter kTzBoschAutoOffEnabled =

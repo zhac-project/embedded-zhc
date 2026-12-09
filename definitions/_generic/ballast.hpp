@@ -27,9 +27,9 @@ inline constexpr ZclAttrRow kBallastRows[] = {
 inline constexpr ZclAttrMap kBallastMap{kBallastRows, sizeof(kBallastRows) / sizeof(kBallastRows[0]), 0};
 inline constexpr FzConverter kFzLightingBallast = zcl_attr_fz("lightingBallastCfg", &kBallastMap);
 
-inline constexpr ZclWriteSpec kBallastMinimumLevelSpec{"ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0};
-inline constexpr ZclWriteSpec kBallastMaximumLevelSpec{"ballast_maximum_level", 0x0011, 0x20, 0, nullptr, 0};
-inline constexpr ZclWriteSpec kBallastPowerOnLevelSpec{"ballast_power_on_level", 0x0012, 0x20, 0, nullptr, 0};
+inline constexpr ZclWriteSpec kBallastMinimumLevelSpec{"ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0, kZclWriteRaw, 1, 1, 254};
+inline constexpr ZclWriteSpec kBallastMaximumLevelSpec{"ballast_maximum_level", 0x0011, 0x20, 0, nullptr, 0, kZclWriteRaw, 1, 1, 254};
+inline constexpr ZclWriteSpec kBallastPowerOnLevelSpec{"ballast_power_on_level", 0x0012, 0x20, 0, nullptr, 0, kZclWriteRaw, 1, INT32_MIN, 254};
 inline constexpr TzConverter kTzBallastMinimumLevel = zcl_write_tz("lightingBallastCfg", 0x0301, &kBallastMinimumLevelSpec);
 inline constexpr TzConverter kTzBallastMaximumLevel = zcl_write_tz("lightingBallastCfg", 0x0301, &kBallastMaximumLevelSpec);
 inline constexpr TzConverter kTzBallastPowerOnLevel = zcl_write_tz("lightingBallastCfg", 0x0301, &kBallastPowerOnLevelSpec);

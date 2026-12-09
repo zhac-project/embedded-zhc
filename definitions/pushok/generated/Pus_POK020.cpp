@@ -66,7 +66,7 @@ constexpr FzConverter kFzSensorSource{
     .fn = { .zcl_fn = fz_sensor_source }, .user_config = nullptr };
 constexpr g::ZclWriteLookup kSourceLut[] = { {"internal", 0}, {"external", 1} };
 constexpr const char* kSources[] = { "internal", "external" };
-constexpr g::ZclWriteSpec kSourceSpec{ "sensor_source", 0x001A, 0x18, 0, kSourceLut, sizeof(kSourceLut) / sizeof(kSourceLut[0]) };
+constexpr g::ZclWriteSpec kSourceSpec{"sensor_source", 0x001A, 0x18, 0, kSourceLut, sizeof(kSourceLut) / sizeof(kSourceLut[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr TzConverter kTzSensorSource = g::zcl_write_tz("hvacThermostat", 0x0201, &kSourceSpec);
 constexpr const char* kSystemModes[] = { "off", "heat" };
 

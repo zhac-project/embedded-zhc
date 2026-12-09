@@ -164,9 +164,7 @@ bool fz_stelpro_keypad_lockout(const ::zhc::DecodedMessage& msg,
 
 // keypad_lockout: non-manu ENUM8 write to hvacUserInterfaceCfg attr
 // 0x0001 (mfg=0). Mirrors z2m tz.thermostat_keypad_lockout.
-constexpr ::zhc::generic::ZclWriteSpec kSpecStelproKeypadLockout{
-    "keypad_lockout", 0x0001, 0x30, 0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecStelproKeypadLockout{"keypad_lockout", 0x0001, 0x30, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 1, INT32_MIN, 5};
 
 // peak_demand_icon: HT402 only. Standard manu-write to attr 0x4012
 // (u8) at mfgcode 0x1185. The TS calls this "stelpro_peak_demand_

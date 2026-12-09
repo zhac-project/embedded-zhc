@@ -126,13 +126,13 @@ constexpr TzConverter kTzSystemMode{
     .user_config = nullptr };
 
 constexpr g::ZclWriteSpec kSpecPreset{ "preset", 0x001C, 0x30, 0, LK(kPreset), 0, 1 };
-constexpr g::ZclWriteSpec kSpecSystemLock{ "system_lock", 0x803E, 0x30, 0, LK(kOnOff), 0, 1 };
-constexpr g::ZclWriteSpec kSpecWindowOpenCheck{ "window_open_check", 0x8000, 0x10, 0, LK(kOnOff), 0, 1 };
-constexpr g::ZclWriteSpec kSpecFrostProtection{ "frost_protection", 0x8001, 0x10, 0, LK(kOnOff), 0, 1 };
-constexpr g::ZclWriteSpec kSpecAutoTime{ "auto_time", 0x8022, 0x10, 0, LK(kOnOff), 0, 1 };
-constexpr g::ZclWriteSpec kSpecAdaptiveFunction{ "adaptive_function", 0x8035, 0x10, 0, LK(kOnOff), 0, 1 };
-constexpr g::ZclWriteSpec kSpecIdleScreen{ "idle_screen", 0x803D, 0x10, 0, LK(kOnOff), 0, 1 };
-constexpr g::ZclWriteSpec kSpecSchedule{ "schedule", 0x803F, 0x10, 0, LK(kOnOff), 0, 1 };
+constexpr g::ZclWriteSpec kSpecSystemLock{"system_lock", 0x803E, 0x30, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary, 1 | ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kSpecWindowOpenCheck{"window_open_check", 0x8000, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary, 1 | ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kSpecFrostProtection{"frost_protection", 0x8001, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary, 1 | ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kSpecAutoTime{"auto_time", 0x8022, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary, 1 | ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kSpecAdaptiveFunction{"adaptive_function", 0x8035, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary, 1 | ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kSpecIdleScreen{"idle_screen", 0x803D, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary, 1 | ::zhc::generic::kZclWriteBinary};
+constexpr g::ZclWriteSpec kSpecSchedule{"schedule", 0x803F, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary, 1 | ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kSpecWorkDays{ "work_days", 0x8003, 0x30, 0, LK(kWorkDays), 0, 1 };
 constexpr g::ZclWriteSpec kSpecSensorMode{ "sensor_mode", 0x8004, 0x30, 0, LK(kSensorMode), 0, 1 };
 constexpr g::ZclWriteSpec kSpecScheduleSnooze{ "schedule_snooze", 0x8040, 0x30, 0, LK(kScheduleSnooze), 0, 1 };
@@ -160,7 +160,7 @@ constexpr g::ZclWriteSpec kSpecScreenOnTime{ "screen_on_time", 0x8029, 0x30, 0, 
 constexpr g::ZclWriteSpec kSpecRegulatorCycle{ "regulator_cycle", 0x8007, 0x20, 0, nullptr, 0, 0, 1 };
 constexpr g::ZclWriteSpec kSpecRegulatorPercentage{ "regulator_percentage", 0x801D, 0x29, 0, nullptr, 0, 0, 1 };
 constexpr g::ZclWriteSpec kSpecCuringTime{ "curing_time", 0x803A, 0x29, 0, nullptr, 0, 0, 1 };
-constexpr g::ZclWriteSpec kSpecChildLock{ "child_lock", 0x0001, 0x30, 0, LK(kLock) };
+constexpr g::ZclWriteSpec kSpecChildLock{"child_lock", 0x0001, 0x30, 0, LK(kLock), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzSimplify[] = {
     g::zcl_write_tz("hvacThermostat", 0x0201, &kSpecPreset),
     g::zcl_write_tz("hvacThermostat", 0x0201, &kSpecSystemLock),
@@ -201,7 +201,7 @@ constexpr TzConverter kTzSimplify[] = {
 constexpr TzConverter kTzChildLock = g::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecChildLock);
 const TzConverter* const kTz[] = {
     &kTzSystemMode, &g::kTzOnOff, &g::kTzThermostatOccupiedHeatingSetpoint,
-    &g::kTzThermostatLocalTemperatureCalibration, &kTzChildLock,
+    &g::kTzThermostatLocalTemperatureCalibrationPm10, &kTzChildLock,
     &kTzSimplify[0], &kTzSimplify[1], &kTzSimplify[2], &kTzSimplify[3], &kTzSimplify[4], &kTzSimplify[5], &kTzSimplify[6], &kTzSimplify[7], &kTzSimplify[8], &kTzSimplify[9], &kTzSimplify[10], &kTzSimplify[11], &kTzSimplify[12], &kTzSimplify[13], &kTzSimplify[14], &kTzSimplify[15], &kTzSimplify[16], &kTzSimplify[17], &kTzSimplify[18], &kTzSimplify[19], &kTzSimplify[20], &kTzSimplify[21], &kTzSimplify[22], &kTzSimplify[23], &kTzSimplify[24], &kTzSimplify[25], &kTzSimplify[26], &kTzSimplify[27], &kTzSimplify[28], &kTzSimplify[29], &kTzSimplify[30], &kTzSimplify[31], &kTzSimplify[32], &kTzSimplify[33], &kTzSimplify[34] };
 static_assert(sizeof(kTz) / sizeof(kTz[0]) == 5 + sizeof(kTzSimplify) / sizeof(kTzSimplify[0]));
 // fzSimplifyThermostat: the device asks for the time with 0x800A = 1.

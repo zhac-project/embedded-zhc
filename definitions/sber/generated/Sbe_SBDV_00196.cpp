@@ -48,7 +48,7 @@ constexpr FzConverter kFzA5 = zcl_attr_fz("haDiagnostic", &kMap5);
 constexpr ZclAttrRow kRows6[] = { {0x0055, "action", 1, kLk_9, sizeof(kLk_9) / sizeof(kLk_9[0])} };
 constexpr ZclAttrMap kMap6{kRows6, sizeof(kRows6) / sizeof(kRows6[0]), 0x0000};
 constexpr FzConverter kFzA6 = zcl_attr_fz("genMultistateInput", &kMap6);
-constexpr ZclWriteSpec kSpec0{"allow_double_click", 0x1002, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
+constexpr ZclWriteSpec kSpec0{"allow_double_click", 0x1002, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzA0 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec0);
 constexpr ZclWriteSpec kSpec1{"led_indicator_on_enable", 0x2001, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
 constexpr TzConverter kTzA1 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec1);
@@ -70,7 +70,7 @@ constexpr ZclWriteSpec kSpec9{"power_on_behavior", 0x4003, 0x30, 0x0000, kLk_3, 
 constexpr TzConverter kTzA9 = zcl_write_tz("genOnOff", 0x0006, &kSpec9);
 constexpr ZclWriteSpec kSpec10{"relay_mode", 0x10DC, 0x10, 0x152F, kLk_5, sizeof(kLk_5) / sizeof(kLk_5[0])};
 constexpr TzConverter kTzA10 = zcl_write_tz("genOnOff", 0x0006, &kSpec10);
-constexpr ZclWriteSpec kSpec11{"child_lock", 0x1003, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0])};
+constexpr ZclWriteSpec kSpec11{"child_lock", 0x1003, 0x10, 0x152F, kLk_0, sizeof(kLk_0) / sizeof(kLk_0[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzA11 = zcl_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec11);
 constexpr const char* kV_power_on_behavior[] = { "off", "on", "toggle", "previous" };
 constexpr const char* kV_relay_mode[] = { "control_relay", "decoupled" };

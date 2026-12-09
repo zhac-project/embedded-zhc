@@ -92,8 +92,7 @@ constexpr FzConverter kFzVibration{
 };
 // lumi_vibration_sensitivity: genBasic 0xFF0D (65293) u8 with the Lumi code.
 constexpr ::zhc::generic::ZclWriteLookup kSensitivityLut[] = {{"low", 0x15}, {"medium", 0x0B}, {"high", 0x01}};
-constexpr ::zhc::generic::ZclWriteSpec kSensitivityWrite{
-    "sensitivity", 0xFF0D, 0x20, 0x115F, kSensitivityLut, sizeof(kSensitivityLut) / sizeof(kSensitivityLut[0])};
+constexpr ::zhc::generic::ZclWriteSpec kSensitivityWrite{"sensitivity", 0xFF0D, 0x20, 0x115F, kSensitivityLut, sizeof(kSensitivityLut) / sizeof(kSensitivityLut[0]), ::zhc::generic::kZclWriteGetKey};
 constexpr TzConverter kTzSensitivity{
     .key         = "sensitivity",
     .cluster     = "genBasic",

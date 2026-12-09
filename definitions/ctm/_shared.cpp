@@ -30,9 +30,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecRelayState{
 };
 
 // ── hvacThermostat manuSpec writeable attrs (cluster 0x0201, mfg 0x1337) ─
-constexpr ::zhc::generic::ZclWriteSpec kSpecCtmLoad{
-    "load",           0x0401, kZclUint16, kCtmMfgCode, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecCtmLoad{"load", 0x0401, kZclUint16, kCtmMfgCode, nullptr, 0, ::zhc::generic::kZclWriteRaw};
 constexpr ::zhc::generic::ZclWriteSpec kSpecCtmDisplayText{
     "display_text",   0x0402, kZclCharStr, kCtmMfgCode, nullptr, 0,
 };

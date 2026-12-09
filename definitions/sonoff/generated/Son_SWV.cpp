@@ -80,8 +80,7 @@ constexpr FzConverter kFzSwv{
 
 // m.binary write: ENABLE -> 30, DISABLE -> 0 (UINT16, no default response).
 constexpr g::ZclWriteLookup kAutoClose[] = { {"ENABLE", 30}, {"DISABLE", 0}, {"true", 30}, {"false", 0} };
-constexpr g::ZclWriteSpec kAutoCloseSpec{"auto_close_when_water_shortage", 0x5011, 0x21, 0x0000, kAutoClose,
-                                         sizeof(kAutoClose) / sizeof(kAutoClose[0])};
+constexpr g::ZclWriteSpec kAutoCloseSpec{"auto_close_when_water_shortage", 0x5011, 0x21, 0x0000, kAutoClose, sizeof(kAutoClose) / sizeof(kAutoClose[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzAutoClose = g::zcl_write_tz(kEw, 0xFC11, &kAutoCloseSpec);
 
 // JavaScript `x & 0xff` / `x >> n` of a field: ToInt32 of the number (absent or not a number = 0).

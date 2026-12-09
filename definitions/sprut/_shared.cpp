@@ -310,23 +310,11 @@ constexpr ::zhc::generic::ZclWriteSpec kSpec_Speed{
     nullptr, 0,
 };
 
-constexpr ::zhc::generic::ZclWriteSpec kSpec_Calibrate{
-    "calibrate",
-    /*attr_id=*/0x6605,
-    /*attr_type=*/0x10,                         // BOOLEAN
-    /*manufacturer_code=*/kSprutMfgCode,
-    kOnOffLookup,
-    static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpec_Calibrate{"calibrate", /*attr_id=*/0x6605, /*attr_type=*/0x10, // BOOLEAN
+    /*manufacturer_code=*/kSprutMfgCode, kOnOffLookup, static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 
-constexpr ::zhc::generic::ZclWriteSpec kSpec_Wifi{
-    "wifi",
-    /*attr_id=*/0x6600,
-    /*attr_type=*/0x10,                         // BOOLEAN
-    /*manufacturer_code=*/kSprutMfgCode,
-    kOnOffLookup,
-    static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpec_Wifi{"wifi", /*attr_id=*/0x6600, /*attr_type=*/0x10, // BOOLEAN
+    /*manufacturer_code=*/kSprutMfgCode, kOnOffLookup, static_cast<std::uint8_t>(sizeof(kOnOffLookup) / sizeof(kOnOffLookup[0])), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 
 }  // namespace
 

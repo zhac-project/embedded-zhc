@@ -8,7 +8,7 @@
 namespace zhc::devices::jxuan {
 namespace {
 // W6-T4b: z2m settings (power_outage_memory) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_SPZ01_0_spec{"power_outage_memory", 0x2000, 0x20, 0x0000, nullptr, 0, 0, 1};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_SPZ01_0_spec{"power_outage_memory", 0x2000, 0x20, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 constexpr TzConverter kW6b_SPZ01_0_tz = ::zhc::generic::zcl_write_tz("genOnOff", 0x0006, &kW6b_SPZ01_0_spec);
 constexpr ::zhc::generic::ZclAttrRow kW6b_SPZ01_m0_rows[] = {{0x2000, "power_outage_memory", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
 constexpr ::zhc::generic::ZclAttrMap kW6b_SPZ01_m0{kW6b_SPZ01_m0_rows, sizeof(kW6b_SPZ01_m0_rows) / sizeof(kW6b_SPZ01_m0_rows[0]), 0x0000};

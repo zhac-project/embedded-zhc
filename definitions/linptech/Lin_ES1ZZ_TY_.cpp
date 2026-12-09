@@ -139,9 +139,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecMotionDetectionSensitivity{
 constexpr ::zhc::generic::ZclWriteSpec kSpecStaticDetectionSensitivity{
     "static_detection_sensitivity",  57349, 0x20 /* UINT8  */, 0, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndicator{
-    "led_indicator",                 57353, 0x10 /* BOOL   */, 0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndicator{"led_indicator", 57353, 0x10 /* BOOL   */, 0, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 
 #define ZHC_ES1ZZ_TZ(NAME, KEY, SPEC)                                        \
     constexpr ::zhc::TzConverter NAME{                                       \

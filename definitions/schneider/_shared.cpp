@@ -547,27 +547,17 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecWiserHactConfig{
 };
 
 // lightingBallastCfg (0x0301) — mfg 0x105E
-constexpr ::zhc::generic::ZclWriteSpec kSpecDimmerMode{
-    "dimmer_mode", 0xE000, 0x30, kSchneiderMfgCode,
-    kLookupDimmerMode,
-    sizeof(kLookupDimmerMode) / sizeof(kLookupDimmerMode[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecDimmerMode{"dimmer_mode", 0xE000, 0x30, kSchneiderMfgCode, kLookupDimmerMode, sizeof(kLookupDimmerMode) / sizeof(kLookupDimmerMode[0]), ::zhc::generic::kZclWriteGetKey};
 constexpr ::zhc::generic::ZclWriteSpec kSpecDimmerModeLk{
     "dimmer_mode", 0xE000, 0x30, kSchneiderMfgCode,
     kLookupDimmerModeLk,
     sizeof(kLookupDimmerModeLk) / sizeof(kLookupDimmerModeLk[0]),
 };
 // tz.ballast_config: minLevel / maxLevel (uint8, profile-wide).
-constexpr ::zhc::generic::ZclWriteSpec kSpecBallastMin{
-    "ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecBallastMax{
-    "ballast_maximum_level", 0x0011, 0x20, 0, nullptr, 0,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecBallastMin{"ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 1, 1, 254};
+constexpr ::zhc::generic::ZclWriteSpec kSpecBallastMax{"ballast_maximum_level", 0x0011, 0x20, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 1, 1, 254};
 // visaWiserCurtain: transition writes onOffTransitionTime = value * 10.
-constexpr ::zhc::generic::ZclWriteSpec kSpecWiserCurtainTransition{
-    "transition", 0x0010, 0x21, 0, nullptr, 0, 0, 10, 0, 3000,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecWiserCurtainTransition{"transition", 0x0010, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteRaw, 10};
 
 }  // namespace
 

@@ -332,7 +332,7 @@ const FzConverter* const kFz[] = {
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostatLocalTemperatureCalibration,
+    &::zhc::generic::kTzThermostatLocalTemperatureCalibrationPm5,
     &kTzHoldDuration,
     &kTzPreset, &kTzCalibrate, &kTzAbnormal, &kTzDisplayFlip, &kTzWindowDetection, &kTzChildLock, &kTzAntiFreeze,
     &kTzPresetTemperatures[0], &kTzPresetTemperatures[1], &kTzPresetTemperatures[2], &kTzPresetTemperatures[3],

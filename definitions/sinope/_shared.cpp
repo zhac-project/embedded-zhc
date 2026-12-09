@@ -257,10 +257,10 @@ constexpr ZclWriteSpec kSpecFloorSensor{"floor_temperature_sensor", 0x010B, 0x30
 constexpr ZclWriteSpec kSpecPumpProtection{"pump_protection", 0x0128, 0x20, kSinopeMfgCode, nullptr, 0};
 constexpr ZclWriteSpec kSpecLowWaterTemp{"low_water_temp_protection", 0x0076, 0x20, kSinopeMfgCode, nullptr, 0};
 // hvacThermostat (0x0201) attributes the custom cluster gives the Sinope code
-constexpr ZclWriteSpec kSpecOccupancy{"thermostat_occupancy", 0x0400, 0x30, kSinopeMfgCode, kLookupOccupancy, ZHC_N(kLookupOccupancy)};
+constexpr ZclWriteSpec kSpecOccupancy{"thermostat_occupancy", 0x0400, 0x30, kSinopeMfgCode, kLookupOccupancy, ZHC_N(kLookupOccupancy), ::zhc::generic::kZclWriteGetKey};
 constexpr ZclWriteSpec kSpecMainCycleOutput{"main_cycle_output", 0x0401, 0x21, kSinopeMfgCode, kLookupMainCycle, ZHC_N(kLookupMainCycle)};
-constexpr ZclWriteSpec kSpecBacklightAutoDim{"backlight_auto_dim", 0x0402, 0x30, kSinopeMfgCode, kLookupBacklight, ZHC_N(kLookupBacklight)};
-constexpr ZclWriteSpec kSpecBacklightAutoDimAlt{"backlight_auto_dim", 0x0402, 0x30, kSinopeMfgCode, kLookupBacklightAlt, ZHC_N(kLookupBacklightAlt)};
+constexpr ZclWriteSpec kSpecBacklightAutoDim{"backlight_auto_dim", 0x0402, 0x30, kSinopeMfgCode, kLookupBacklight, ZHC_N(kLookupBacklight), ::zhc::generic::kZclWriteGetKey};
+constexpr ZclWriteSpec kSpecBacklightAutoDimAlt{"backlight_auto_dim", 0x0402, 0x30, kSinopeMfgCode, kLookupBacklightAlt, ZHC_N(kLookupBacklightAlt), ::zhc::generic::kZclWriteGetKey};
 constexpr ZclWriteSpec kSpecAuxCycleOutput{"aux_cycle_output", 0x0404, 0x21, kSinopeMfgCode, kLookupAuxCycle, ZHC_N(kLookupAuxCycle)};
 #undef ZHC_N
 

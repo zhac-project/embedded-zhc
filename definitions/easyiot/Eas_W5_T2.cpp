@@ -100,10 +100,10 @@ constexpr TzConverter kTzRadarTunnel[] = {
 constexpr g::ZclWriteLookup kWorkModes[] = {
     {"pirOnly", 1}, {"radarOnly", 2}, {"pirRadarAnd", 3}, {"occupied_first", 4}, {"unoccupied_first", 5} };
 constexpr g::ZclWriteSpec kRadarSpecs[] = {
-    {"work_mode", 0xFE01, 0x30, 0, kWorkModes, sizeof(kWorkModes) / sizeof(kWorkModes[0])},
-    {"pir_u2o_delay", 0x0011, 0x21, 0, nullptr, 0},
-    {"ultrasonic_o2u_delay", 0x0020, 0x21, 0, nullptr, 0},
-    {"ultrasonic_u2o_delay", 0x0021, 0x21, 0, nullptr, 0},
+    {"work_mode", 0xFE01, 0x30, 0, kWorkModes, sizeof(kWorkModes) / sizeof(kWorkModes[0]), ::zhc::generic::kZclWriteExact},
+    {"pir_u2o_delay", 0x0011, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteWhole},
+    {"ultrasonic_o2u_delay", 0x0020, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteWhole},
+    {"ultrasonic_u2o_delay", 0x0021, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteWhole},
 };
 constexpr TzConverter kTzRadarAttrs[] = {
     g::zcl_write_tz("msOccupancySensing", 0x0406, &kRadarSpecs[0]),

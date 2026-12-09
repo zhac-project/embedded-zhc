@@ -68,16 +68,13 @@ constexpr ZclAttrMap kAlarmMap{ kAlarmRows, sizeof(kAlarmRows) / sizeof(kAlarmRo
 constexpr FzConverter kFzAlarmCount = zcl_attr_fz("genAlarms", &kAlarmMap);
 
 constexpr ZclWriteSpec kCalibrationSpec{ "local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10, -90, 90 };
-constexpr ZclWriteSpec kMinLimitSpec{ "min_heat_setpoint_limit", 0x0015, 0x29, 0, nullptr, 0, 0, 100, 500, 1500 };
-constexpr ZclWriteSpec kMaxLimitSpec{ "max_heat_setpoint_limit", 0x0016, 0x29, 0, nullptr, 0, 0, 100, 2000, 4500 };
+constexpr ZclWriteSpec kMinLimitSpec{"min_heat_setpoint_limit", 0x0015, 0x29, 0, nullptr, 0, ::zhc::generic::kZclWriteHalfStep, 100};
+constexpr ZclWriteSpec kMaxLimitSpec{"max_heat_setpoint_limit", 0x0016, 0x29, 0, nullptr, 0, ::zhc::generic::kZclWriteHalfStep, 100};
 constexpr ZclWriteSpec kDeadBandSpec{ "dead_band", 0x0019, 0x28, 0, nullptr, 0, 0, 10, 5, 25 };
-constexpr ZclWriteSpec kExtCalibrationSpec{ "external_temperature_calibration", 0xF00C, 0x28, 0, nullptr, 0, 0, 10,
-                                            -90, 90 };
+constexpr ZclWriteSpec kExtCalibrationSpec{"external_temperature_calibration", 0xF00C, 0x28, 0, nullptr, 0, 0, 10};
 constexpr ZclWriteSpec kSensorSpec{ "sensor_used", 0xF000, 0x30, 0, kSensor, sizeof(kSensor) / sizeof(kSensor[0]) };
-constexpr ZclWriteSpec kModes4Spec{ "programming_operation_mode", 0x0025, 0x18, 0, kModes4,
-                                    sizeof(kModes4) / sizeof(kModes4[0]) };
-constexpr ZclWriteSpec kModes2Spec{ "programming_operation_mode", 0x0025, 0x18, 0, kModes2,
-                                    sizeof(kModes2) / sizeof(kModes2[0]) };
+constexpr ZclWriteSpec kModes4Spec{"programming_operation_mode", 0x0025, 0x18, 0, kModes4, sizeof(kModes4) / sizeof(kModes4[0]), ::zhc::generic::kZclWriteExact};
+constexpr ZclWriteSpec kModes2Spec{"programming_operation_mode", 0x0025, 0x18, 0, kModes2, sizeof(kModes2) / sizeof(kModes2[0]), ::zhc::generic::kZclWriteExact};
 constexpr ZclWriteSpec kKeypadSpec{ "keypad_lockout", 0x0001, 0x30, 0, kKeypad, sizeof(kKeypad) / sizeof(kKeypad[0]) };
 constexpr TzConverter kTzCalibration = zcl_write_tz("hvacThermostat", 0x0201, &kCalibrationSpec);
 constexpr TzConverter kTzMinLimit = zcl_write_tz("hvacThermostat", 0x0201, &kMinLimitSpec);

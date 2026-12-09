@@ -42,32 +42,18 @@ constexpr ::zhc::generic::ZclWriteLookup kRadioStrengthLookup[] = {
 // ZCL data type bytes:
 //   0x10 BOOLEAN, 0x20 UINT8, 0x21 UINT16, 0x23 UINT32,
 //   0x29 INT16.
-constexpr ::zhc::generic::ZclWriteSpec kSpecValvePosition{
-    "valve_position", 0x4001, 0x20, kPlugwiseMfg, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecPushForce{
-    "force", 0x4012, 0x23, kPlugwiseMfg,
-    kForceLookup, sizeof(kForceLookup) / sizeof(kForceLookup[0]),
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecRadioStrength{
-    "radio_strength", 0x4014, 0x10, kPlugwiseMfg,
-    kRadioStrengthLookup, sizeof(kRadioStrengthLookup) / sizeof(kRadioStrengthLookup[0]),
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecValvePosition{"valve_position", 0x4001, 0x20, kPlugwiseMfg, nullptr, 0, ::zhc::generic::kZclWriteRaw};
+constexpr ::zhc::generic::ZclWriteSpec kSpecPushForce{"force", 0x4012, 0x23, kPlugwiseMfg, kForceLookup, sizeof(kForceLookup) / sizeof(kForceLookup[0]), ::zhc::generic::kZclWriteGetKey};
+constexpr ::zhc::generic::ZclWriteSpec kSpecRadioStrength{"radio_strength", 0x4014, 0x10, kPlugwiseMfg, kRadioStrengthLookup, sizeof(kRadioStrengthLookup) / sizeof(kRadioStrengthLookup[0]), ::zhc::generic::kZclWriteGetKey};
 // The OpenTherm temperatures are written in °C (z2m `scale: 100`), refused
 // outside z2m's ranges: external_heat_demand 0..90 °C, the max setpoints
 // 0..100 °C.
-constexpr ::zhc::generic::ZclWriteSpec kSpecExternalHeatDemand{
-    "external_heat_demand", 0xF000, 0x21, kPlugwiseMfg, nullptr, 0, 0, 100, 0, 9000,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecExternalHeatDemand{"external_heat_demand", 0xF000, 0x21, kPlugwiseMfg, nullptr, 0, 0, 100};
 constexpr ::zhc::generic::ZclWriteSpec kSpecExternalHeatDemandTo{
     "external_heat_demand_timeout", 0xF001, 0x21, kPlugwiseMfg, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecMaxDhwSetpoint{
-    "max_dhw_setpoint", 0xF007, 0x29, kPlugwiseMfg, nullptr, 0, 0, 100, 0, 10000,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecMaxBoilerSetpoint{
-    "max_boiler_setpoint", 0xF008, 0x29, kPlugwiseMfg, nullptr, 0, 0, 100, 0, 10000,
-};
+constexpr ::zhc::generic::ZclWriteSpec kSpecMaxDhwSetpoint{"max_dhw_setpoint", 0xF007, 0x29, kPlugwiseMfg, nullptr, 0, 0, 100};
+constexpr ::zhc::generic::ZclWriteSpec kSpecMaxBoilerSetpoint{"max_boiler_setpoint", 0xF008, 0x29, kPlugwiseMfg, nullptr, 0, 0, 100};
 
 // ── fz_plugwise_thermostat — manuSpec attribute decoder ──────────
 //

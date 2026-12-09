@@ -44,8 +44,7 @@ constexpr ::zhc::generic::ZclAttrMap kSceneMap_RD_250ZG{
     kSceneRows_RD_250ZG, sizeof(kSceneRows_RD_250ZG)/sizeof(kSceneRows_RD_250ZG[0]) };
 constexpr FzConverter kFzSceneMode_RD_250ZG =
     ::zhc::generic::zcl_attr_fz("repenicPrivateE003", &kSceneMap_RD_250ZG);   // 0xE003, unnamed
-constexpr ::zhc::generic::ZclWriteSpec kSceneModeSpec_RD_250ZG{
-    "scene_mode", 0x0003, 0x30, 0, kOnOff_RD_250ZG, sizeof(kOnOff_RD_250ZG)/sizeof(kOnOff_RD_250ZG[0]) };
+constexpr ::zhc::generic::ZclWriteSpec kSceneModeSpec_RD_250ZG{"scene_mode", 0x0003, 0x30, 0, kOnOff_RD_250ZG, sizeof(kOnOff_RD_250ZG)/sizeof(kOnOff_RD_250ZG[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kTzSceneMode_RD_250ZG =
     ::zhc::generic::zcl_write_tz("repenicPrivateE003", 0xE003, &kSceneModeSpec_RD_250ZG);
 
