@@ -14,19 +14,14 @@ namespace {
 namespace g = ::zhc::generic;
 constexpr const char* kOperationModes[] = { "command", "event" };
 // W6-T7a fix 1: z2m's local converter takes only tuyaAction (0xFD: single / double / hold) and tuyaAction2 (0xFC:
-// rotate_right / rotate_left); on / off come from fz.command_on / command_off and toggle publishes nothing —
-// kFzTuyaActionFlat would publish `toggle` too.
-bool fz_tuya_action(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+// rotate_right / rotate_left); on / off come from fz.command_on / command_off and toggle publishes nothing.
+// W6-T7b fix 1: all four go through the library's kFzTuyaActionFlat (same words) for its retransmit dedup (same
+// TSN within 800 ms publishes once — z2m's hasAlreadyProcessedMessage in the local converter and command_on / off);
+// only toggle is kept from it, without touching the dedup state.
+bool fz_tuya_action(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition& def, RuntimeContext& ctx,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    static constexpr const char* kPress[3] = {"single", "double", "hold"};
-    static constexpr const char* kRotate[2] = {"rotate_right", "rotate_left"};
-    if (msg.raw_body.empty()) return false;
-    const std::uint8_t v = msg.raw_body[0];
-    const char* a = msg.command_id == 0xFD ? (v < 3 ? kPress[v] : nullptr) : (v < 2 ? kRotate[v] : nullptr);
-    if (!a) return false;
-    Value x{}; x.type = ValueType::StringRef; x.str = a;
-    out.put("action", x);
-    return true;
+    const FzConverter& flat = ::zhc::tuya::kFzTuyaActionFlat;
+    return flat.fn.zcl_fn(msg, flat, def, ctx, out);
 }
 constexpr FzConverter tuya_action_cvt(std::uint16_t cmd) {
     return FzConverter{.family = FrameFamily::Zcl, .cluster = "genOnOff", .type_mask = type_bit(MessageType::Command),
@@ -36,8 +31,10 @@ constexpr FzConverter tuya_action_cvt(std::uint16_t cmd) {
 }
 constexpr FzConverter kFzTuyaAction = tuya_action_cvt(0xFD);
 constexpr FzConverter kFzTuyaAction2 = tuya_action_cvt(0xFC);
+constexpr FzConverter kFzActionOff = tuya_action_cvt(0x00);
+constexpr FzConverter kFzActionOn = tuya_action_cvt(0x01);
 const FzConverter* const kFz[] = {
-    &kFzTuyaAction, &kFzTuyaAction2, &g::kFzCommandOn, &g::kFzCommandOff, &g::kFzCommandStep, &g::kFzCommandStepWithOnOff, &g::kFzCommandMoveToLevel,
+    &kFzTuyaAction, &kFzTuyaAction2, &kFzActionOn, &kFzActionOff, &g::kFzCommandStep, &g::kFzCommandStepWithOnOff, &g::kFzCommandMoveToLevel,
     &g::kFzCommandMoveToLevelWithOnOff, &g::kFzCommandMoveToColorTemp, &::zhc::tuya::kFzTuyaOperationMode,
     &g::kFzBattery,
 };

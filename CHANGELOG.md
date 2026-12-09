@@ -95,7 +95,8 @@ across the ZHAC platform.
   Sinope SW2500ZB (up / down × single / double / hold), Tuya TLSR82xx 2-button (`on_1` …), Tuya ZG-101K (single /
   double / hold / rotate + dimming commands, plus `operation_mode`) and Zemismart ZM-RM02 (`button_<n>_<single|double|
   hold>`, battery). The remotes lose their meaningless `state` switch (ADEO 83633204 and TLSR82xx also `voltage`,
-  which z2m does not show); binds are z2m's. ZG-101K publishes nothing for a toggle command, as z2m.
+  which z2m does not show); binds are z2m's. ZG-101K publishes nothing for a toggle command, as z2m. A retransmitted ZG-101K press (same
+  transaction number within 800 ms) fires once again (W6-T7b fix round 1).
 - **On / off settings and states shown as switches now publish true / false** (W6-T7a, house rule for Binary
   exposes): Ecobuy Well ME173 `window_open`, TS130F `_TZE20C_xbexmf8h` `calibration` / `backlight_mode`, Weten PCI E
   `rf_remote_control`, Woox R7067 `child_lock` / `window_detection` and R7049 `alarm` published words ("ON", "LOCK",

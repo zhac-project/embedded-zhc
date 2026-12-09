@@ -4326,6 +4326,38 @@ void w6_t7b_halo() {
     check(rt && rt->endpoint == 4 && rt->cluster_id == 0xFD00, "w6_t7b halo: room written on endpoint 4");
 }
 
+// W6-T7b fix round 1: ZG-101K retransmit dedup (z2m hasAlreadyProcessedMessage): the library's Tuya action slot.
+RuntimeStore<4> g_fix1_store{};
+std::uint32_t g_fix1_ms = 0;
+std::uint32_t fix1_now() { return g_fix1_ms; }
+const Value* zg101k_action(const PreparedDefinition& d, std::uint8_t tsn, std::uint8_t cmd, std::initializer_list<std::uint8_t> body,
+                           std::uint32_t at_ms) {
+    std::vector<std::uint8_t> f = {0x01, tsn, cmd};
+    f.insert(f.end(), body.begin(), body.end());
+    RuntimeContext& ctx = test_ctx();
+    ctx.device_index = 1;
+    ctx.store = &g_fix1_store;
+    ctx.store_get = &decltype(g_fix1_store)::get;
+    ctx.now_ms = fix1_now;
+    g_fix1_ms = at_ms;
+    return dispatch_zcl(d, 0x0006, 1, f, ctx).merged.find("action");
+}
+bool action_is(const Value* v, const char* want) { return v && v->type == ValueType::StringRef && v->str && std::strcmp(v->str, want) == 0; }
+void w6_t7b_fix1_zg101k() {
+    const PreparedDefinition* d = named("ZG-101K");
+    if (!d) { check(false, "w6_t7b fix1: ZG-101K registered"); return; }
+    g_fix1_store = {};
+    check(action_is(zg101k_action(*d, 5, 0xFD, {0x00}, 1000), "single"), "w6_t7b fix1: ZG-101K tsn 5 single");
+    check(!zg101k_action(*d, 5, 0xFD, {0x00}, 1500), "w6_t7b fix1: ZG-101K same tsn within 800 ms -> nothing");
+    check(action_is(zg101k_action(*d, 6, 0xFD, {0x01}, 1600), "double"), "w6_t7b fix1: ZG-101K new tsn -> double");
+    check(action_is(zg101k_action(*d, 7, 0x01, {}, 1700), "on"), "w6_t7b fix1: ZG-101K on");
+    check(!zg101k_action(*d, 7, 0x01, {}, 1800), "w6_t7b fix1: ZG-101K on retransmit -> nothing");
+    check(action_is(zg101k_action(*d, 8, 0x00, {}, 1900), "off"), "w6_t7b fix1: ZG-101K off");
+    check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 2000), "rotate_left"), "w6_t7b fix1: ZG-101K rotate_left");
+    check(!zg101k_action(*d, 10, 0x02, {}, 2100), "w6_t7b fix1: ZG-101K toggle publishes nothing (z2m)");
+    check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 3000), "rotate_left"), "w6_t7b fix1: ZG-101K same tsn after 800 ms -> again");
+}
+
 // W6-T7b fix round 1: worst-case frames for the text decoders, the 0xFF string length, Bacchus 1 / 0, HALO co_ppm.
 void w6_t7b_fix1() {
     using namespace ::zhc::generic;
@@ -4476,6 +4508,7 @@ int main() {
     w6_t7b_micasa();
     w6_t7b_halo();
     w6_t7b_fix1();
+    w6_t7b_fix1_zg101k();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
