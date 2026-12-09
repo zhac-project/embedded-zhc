@@ -5606,6 +5606,7 @@ void w6_t7b3_third_reality() {
 #include "test_parity_sls_w6_h3.inc"
 #include "test_parity_sls_w6_h5.inc"
 #include "test_parity_sls_w6_h4.inc"
+#include "test_parity_sls_w6_h4_fix1.inc"
 
 int main() {
     w6_t6a_fix1_audit();
@@ -5741,6 +5742,7 @@ int main() {
     w6_h5_rows();
     w6h4_vact();
     w6h4_gap();
+    w6h4_fix1();
     w6h4_running_reset();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);

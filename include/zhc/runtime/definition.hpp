@@ -148,6 +148,9 @@ inline constexpr std::uint8_t kStepFlagReplyTsn               = 0x10;
 // A profile-wide (foundation) command, e.g. Read Attributes Response 0x01; without it the frame is
 // cluster-specific (frame control bit 0).
 inline constexpr std::uint8_t kStepFlagProfileWide            = 0x20;
+// Send from the hub's endpoint 11 instead of its default one (z2m srcEndpoint: 11: the Schneider Wiser devices answer
+// and are answered there; W6-H4 fix 1).
+inline constexpr std::uint8_t kStepFlagSrcEndpoint11          = 0x40;
 
 struct ZHC_PACKED_TABLE ConfigStep {
     ConfigStepOp   op;
@@ -491,6 +494,10 @@ struct ZHC_PACKED_TABLE PreparedDefinition {
     // drops a repeated TSN on them: dispatch skips its datapoint retransmit filter (W6-H2 fix 1; list derived from
     // z2m v26.139.0 in zhac-tools/parity/sls_2026_12_07/w6_h2_oracle/tuya_legacy_fz.tsv). Tail padding.
     bool                   tuya_legacy_datapoints = false;
+    // The hub endpoint every `bindings` row binds the device to (z2m reporting.bind(endpoint, coordinator endpoint
+    // 11, ...): Schneider EER53000); 0 = the hub's default endpoint. Through RuntimeContext::configure_bind_to; a host
+    // without that hook binds to its default endpoint. Sits in the tail padding (W6-H4 fix 1).
+    std::uint8_t           bind_dst_endpoint = 0;
 };
 
 }  // namespace zhc

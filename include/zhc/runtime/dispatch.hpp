@@ -34,6 +34,11 @@ using TuyaSyncTimeReplyFn = void (*)(std::uint16_t device_index,
 using ConfigureBindFn = bool (*)(std::uint16_t device_index,
                                   std::uint8_t  endpoint,
                                   std::uint16_t cluster_id);
+// The same to the hub's endpoint `dst_endpoint` (PreparedDefinition::bind_dst_endpoint; W6-H4 fix 1).
+using ConfigureBindToFn = bool (*)(std::uint16_t device_index,
+                                    std::uint8_t  endpoint,
+                                    std::uint16_t cluster_id,
+                                    std::uint8_t  dst_endpoint);
 
 // Platform hook for configureReporting. One attribute per call — the
 // radio layer coalesces if needed.
@@ -265,6 +270,9 @@ struct RuntimeContext {
     DeviceRuntimeState* device_state() {
         return (store && store_get) ? store_get(store, device_index) : nullptr;
     }
+
+    // optional -- join-time bind to another hub endpoint than its default (def.bind_dst_endpoint; W6-H4 fix 1)
+    ConfigureBindToFn     configure_bind_to = nullptr;
 
     std::uint32_t now() const { return now_ms ? now_ms() : 0; }
 
