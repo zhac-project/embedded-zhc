@@ -16,13 +16,22 @@
 // schedule_hphc -> schedule_h_p_h_c, avg_rms_voltage_period -> average_rms_voltage_meas_period. The hand port's
 // rows on wrong ids are gone (z2m has no such keys): linky_mode (0x0008 is warnDIR3), active_register_tier (0x0020),
 // and site_id / meter_serial_number swapped ids are fixed.
-// Deferred: relais_breakout / status_register_breakout (composites), z2m's current_summ_delivered fallback to
+// W6-T7b5: relais_breakout and status_register_breakout (objects, published as z2m publishes them, not exposed).
+// Deferred: z2m's current_summ_delivered fallback to
 // tier1 + tier2 when the meter sends 0, the kWh_precision / linky_mode / tarif options and the measurement poll
 // loop (z2m polls the attributes that do not report; the option-driven reporting setup), the expose named
 // MOTDETAT (z2m publishes mot_d_etat for it).
 // z2m-source: lixee.ts #ZLinky_TIC.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/text_attrs.hpp"
+
+#include <cctype>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
+#include "zhc/runtime/json_text.hpp"
 
 namespace zhc::devices::lixee {
 namespace {
@@ -97,8 +106,84 @@ constexpr TextAttrRow kPrivateText[] = {
 constexpr TextAttrMap kPrivateTextMap{kPrivateText, sizeof(kPrivateText) / sizeof(kPrivateText[0])};
 constexpr FzConverter kFzPrivateText = g::text_attr_fz("liXeePrivate", &kPrivateTextMap);
 
+// lixee_private_fz breakouts. relais (UINT16): bit i -> relais<i+1>. statusRegister (OCTET_STR, NULs dropped, blanks
+// collapsed and trimmed): Number(`0x${val}`) — not all hex digits gives NaN, which every bit test reads as 0; a huge
+// value goes through ToUint32 (modulo 2^32 of the double, 0 for one too long to hold low bits).
+std::uint32_t status_bits(std::span<const std::uint8_t> bytes) {
+    char t[2 + 300];
+    std::size_t n = 2;
+    t[0] = '0'; t[1] = 'x';
+    auto blank = [](std::uint8_t c) { return c == ' ' || (c >= '\t' && c <= '\r'); };
+    for (std::uint8_t c : bytes) {
+        if (c == 0) continue;
+        if (blank(c)) { if (n == 2 || t[n - 1] == ' ') continue; c = ' '; }
+        if (n + 1 >= sizeof t) return 0;
+        t[n++] = static_cast<char>(c);
+    }
+    while (n > 2 && t[n - 1] == ' ') --n;
+    t[n] = '\0';
+    if (n == 2) return 0;
+    for (std::size_t i = 2; i < n; ++i)
+        if (!std::isxdigit(static_cast<unsigned char>(t[i]))) return 0;
+    const double d = std::strtod(t, nullptr);
+    if (!std::isfinite(d)) return 0;
+    return static_cast<std::uint32_t>(std::fmod(d, 4294967296.0));
+}
+bool fz_breakouts(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    if (const Value* v = msg.payload.find("548"); v && v->type == ValueType::Uint) {   // 0x0224 relais
+        static char buf[160];   // .bss
+        int w = std::snprintf(buf, sizeof buf, "%c{", kJsonTextMark);
+        for (int i = 0; i < 8 && w > 0; ++i)
+            w += std::snprintf(buf + w, sizeof buf - static_cast<std::size_t>(w), "%s\"relais%d\":%u", i ? "," : "",
+                               i + 1, static_cast<unsigned>((v->u >> i) & 1));
+        if (w > 0 && static_cast<std::size_t>(w) + 2 <= sizeof buf) {
+            buf[w++] = '}'; buf[w] = '\0';
+            Value o{}; o.type = ValueType::StringRef; o.str = buf;
+            any |= out.put("relais_breakout", o);
+        }
+    }
+    if (const Value* v = msg.payload.find("535"); v && v->type == ValueType::BytesRef) {   // 0x0217 statusRegister
+        const std::uint32_t x = status_bits(v->bytes);
+        static constexpr const char* kCoupure[] = {"ferme", "surpuissance", "surtension", "delestage", "ordre_CPL_Euridis",
+                                                   "surchauffe_surcourant", "surchauffe_simple", nullptr};
+        static constexpr const char* kEuridis[] = {"desactivee", "activee sans securite", nullptr, "activee avec securite"};
+        static constexpr const char* kCpl[] = {"nouveau_deverrouille", "nouveau_verrouille", "enregistre", nullptr};
+        static constexpr const char* kTempo[] = {"UNDEF", "BLEU", "BLANC", "ROUGE"};
+        static constexpr const char* kPointe[] = {"AUCUN", "PM1", "PM2", "PM3"};
+        static char buf[640];   // .bss; the longest object is < 560 bytes
+        int w = std::snprintf(buf, sizeof buf, "%c{\"contact_sec\":\"%s\"", kJsonTextMark, (x & 1) ? "ouvert" : "ferme");
+        auto add = [&](const char* fmt, auto... a) {
+            if (w > 0 && static_cast<std::size_t>(w) < sizeof buf) w += std::snprintf(buf + w, sizeof buf - std::size_t(w), fmt, a...);
+        };
+        if (const char* c = kCoupure[(x >> 1) & 7]) add(",\"organe_coupure\":\"%s\"", c);
+        add(",\"cache_borne_dist\":\"%s\",\"surtension_phase\":%u,\"depassement_ref_pow\":%u,\"producteur\":%u,"
+            "\"sens_energie_active\":\"%s\",\"tarif_four\":\"index_%u\",\"tarif_dist\":\"index_%u\",\"horloge\":\"%s\","
+            "\"type_tic\":\"%s\"", ((x >> 4) & 1) ? "ouvert" : "ferme", unsigned((x >> 6) & 1), unsigned((x >> 7) & 1),
+            unsigned((x >> 8) & 1), ((x >> 9) & 1) ? "negative" : "positive", unsigned(((x >> 10) & 0xF) + 1),
+            unsigned(((x >> 14) & 3) + 1), ((x >> 16) & 1) ? "degradee" : "correcte",
+            ((x >> 17) & 1) ? "standard" : "historique");
+        if (const char* c = kEuridis[(x >> 19) & 3]) add(",\"comm_euridis\":\"%s\"", c);
+        if (const char* c = kCpl[(x >> 21) & 3]) add(",\"etat_cpl\":\"%s\"", c);
+        add(",\"sync_cpl\":\"%s\",\"tempo_jour\":\"%s\",\"tempo_demain\":\"%s\",\"preavis_pointe_mobile\":\"%s\","
+            "\"pointe_mobile\":\"%s\"}", ((x >> 23) & 1) ? "synchronise" : "non_synchronise", kTempo[(x >> 24) & 3],
+            kTempo[(x >> 26) & 3], kPointe[(x >> 28) & 3], kPointe[(x >> 30) & 3]);
+        if (w > 0 && static_cast<std::size_t>(w) < sizeof buf) {
+            Value o{}; o.type = ValueType::StringRef; o.str = buf;
+            any |= out.put("status_register_breakout", o);
+        }
+    }
+    return any;
+}
+constexpr FzConverter kFzBreakouts = [] {
+    FzConverter c = g::zcl_attr_fz("liXeePrivate", nullptr);
+    c.fn = {.zcl_fn = fz_breakouts};
+    return c;
+}();
+
 const FzConverter* const kFz_ZLinky_TIC[] = {
-    &kFzMeter, &kFzMeterText, &kFzIdent, &kFzIdentText, &kFzElec, &kFzPrivate, &kFzPrivateText,
+    &kFzMeter, &kFzMeterText, &kFzIdent, &kFzIdentText, &kFzElec, &kFzPrivate, &kFzPrivateText, &kFzBreakouts,
 };
 
 #define N(key, unit) {key, ExposeType::Numeric, ::zhc::Access::State, unit, nullptr, nullptr, 0}

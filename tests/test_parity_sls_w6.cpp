@@ -5688,6 +5688,7 @@ int main() {
     w6_t7b5_easyiot();
     w6_t7b5_slacky_therm();
     w6_t7b5_makegood();
+    w6_t7b5_lixee();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

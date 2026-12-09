@@ -9,6 +9,9 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Lixee ZLinky_TIC: relay and status-register breakdowns** (W6-T7b5): the meter's `relais` value is also published
+  as `relais_breakout` {relais1..relais8: 0 / 1} and its status register as `status_register_breakout` (contact_sec,
+  organe_coupure, tarif_four / tarif_dist, tempo_jour / tempo_demain, pointe_mobile, …), decoded as z2m does.
 - **MakeGood MG-GPO02Z / MG-AU03 / MG-AU01ZLMV01-XX: energy and backlight colours** (W6-T7b5): `energy` (kWh) adds up
   the increments the device reports (DP 20), as z2m does, and `backlight_color` is z2m's object {mode single / multi,
   socket1..N {on_brightness, on_hue, on_saturation, off_brightness, off_hue, off_saturation}} — shown from DP 107 and

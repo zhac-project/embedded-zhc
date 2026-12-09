@@ -441,3 +441,48 @@ void w6_t7b5_makegood() {
     check(all_bad && !encode(*gpo, "backlight_color", num(1), ctx).r.ok,
           "w6_t7b5 MG-GPO02Z: backlight_color malformed objects refused whole");
 }
+
+// ── Lixee ZLinky_TIC: relais_breakout / status_register_breakout (lixee_private_fz), published as z2m does ──
+std::vector<std::uint8_t> octet_report(std::uint16_t attr, const char* s) {
+    std::vector<std::uint8_t> f = {0x18, 0x01, 0x0A, static_cast<std::uint8_t>(attr), static_cast<std::uint8_t>(attr >> 8),
+                                   0x41, static_cast<std::uint8_t>(std::strlen(s))};
+    f.insert(f.end(), s, s + std::strlen(s));
+    return f;
+}
+void w6_t7b5_lixee() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = named("ZLinky_TIC");
+    if (!d) { check(false, "w6_t7b5: ZLinky_TIC resolves"); return; }
+    const DispatchResult rr = dispatch_zcl(*d, 0xFF66, 1, report(0x0224, 0x21, {0x85, 0x00}), ctx);
+    check(r_str(rr, "relais_breakout", "\x1D{\"relais1\":1,\"relais2\":0,\"relais3\":1,\"relais4\":0,\"relais5\":0,"
+                                       "\"relais6\":0,\"relais7\":0,\"relais8\":1}") && rr.merged.find("relais"),
+          "w6_t7b5 ZLinky_TIC: relais 0x85 → relais_breakout, relais kept");
+    // Expected objects computed by z2m's own breakout code (statusRegister → Number(`0x${val}`)).
+    check(r_str(dispatch_zcl(*d, 0xFF66, 1, octet_report(0x0217, "003A4301"), ctx), "status_register_breakout",
+                "\x1D{\"contact_sec\":\"ouvert\",\"organe_coupure\":\"ferme\",\"cache_borne_dist\":\"ferme\","
+                "\"surtension_phase\":0,\"depassement_ref_pow\":0,\"producteur\":1,\"sens_energie_active\":\"negative\","
+                "\"tarif_four\":\"index_1\",\"tarif_dist\":\"index_2\",\"horloge\":\"correcte\",\"type_tic\":\"standard\","
+                "\"comm_euridis\":\"activee avec securite\",\"etat_cpl\":\"nouveau_verrouille\",\"sync_cpl\":"
+                "\"non_synchronise\",\"tempo_jour\":\"UNDEF\",\"tempo_demain\":\"UNDEF\",\"preavis_pointe_mobile\":"
+                "\"AUCUN\",\"pointe_mobile\":\"AUCUN\"}"),
+          "w6_t7b5 ZLinky_TIC: statusRegister 003A4301 → status_register_breakout");
+    static const char* const kNaN =
+        "\x1D{\"contact_sec\":\"ferme\",\"organe_coupure\":\"ferme\",\"cache_borne_dist\":\"ferme\","
+        "\"surtension_phase\":0,\"depassement_ref_pow\":0,\"producteur\":0,\"sens_energie_active\":"
+        "\"positive\",\"tarif_four\":\"index_1\",\"tarif_dist\":\"index_1\",\"horloge\":\"correcte\","
+        "\"type_tic\":\"historique\",\"comm_euridis\":\"desactivee\",\"etat_cpl\":\"nouveau_deverrouille\","
+        "\"sync_cpl\":\"non_synchronise\",\"tempo_jour\":\"UNDEF\",\"tempo_demain\":\"UNDEF\","
+        "\"preavis_pointe_mobile\":\"AUCUN\",\"pointe_mobile\":\"AUCUN\"}";
+    check(r_str(dispatch_zcl(*d, 0xFF66, 1, octet_report(0x0217, " FFFFFFFF "), ctx), "status_register_breakout",
+                "\x1D{\"contact_sec\":\"ouvert\",\"cache_borne_dist\":\"ouvert\",\"surtension_phase\":1,"
+                "\"depassement_ref_pow\":1,\"producteur\":1,\"sens_energie_active\":\"negative\",\"tarif_four\":"
+                "\"index_16\",\"tarif_dist\":\"index_4\",\"horloge\":\"degradee\",\"type_tic\":\"standard\","
+                "\"comm_euridis\":\"activee avec securite\",\"sync_cpl\":\"synchronise\",\"tempo_jour\":\"ROUGE\","
+                "\"tempo_demain\":\"ROUGE\",\"preavis_pointe_mobile\":\"PM3\",\"pointe_mobile\":\"PM3\"}") &&
+              r_str(dispatch_zcl(*d, 0xFF66, 1, octet_report(0x0217, "FFFFFFFF\x01"), ctx), "status_register_breakout", kNaN) &&
+              r_str(dispatch_zcl(*d, 0xFF66, 1, octet_report(0x0217, "zz"), ctx), "status_register_breakout", kNaN),
+          "w6_t7b5 ZLinky_TIC: blanks trimmed; a control byte or no hex makes NaN = 0 as z2m");
+    std::string longhex(200, 'F');
+    const DispatchResult rl = dispatch_zcl(*d, 0xFF66, 1, octet_report(0x0217, longhex.c_str()), ctx);
+    check(rl.merged.find("status_register_breakout") != nullptr, "w6_t7b5 ZLinky_TIC: 200-digit register bounded");
+}
