@@ -9,6 +9,55 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Settings now write exactly what Zigbee2MQTT writes** (W6-H2, owner rule "exactly as z2m"): every attribute
+  setting (1,390 write specs, 3,653 device keys) was run through z2m v26.139.0's own converter and herdsman 11.3.0's
+  write path, and each key now follows the converter z2m uses for it. **What owners will notice:**
+  - *Values now refused* (nothing is sent; before, the value was cut to fit or sent as given):
+    - a number outside the attribute's range — 256 on an 8-bit setting, -1 on an unsigned one, 70000 on a 16-bit one
+      (before: wrapped, e.g. 256 went out as 0);
+    - a number outside the limits herdsman keeps for a standard attribute, e.g. `local_temperature_calibration`
+      beyond ±2.5 °C on thermostats that use z2m's standard converter, `keypad_lockout` above 5, ballast levels
+      outside 1..254, siren `max_duration` above 65534;
+    - `true` / `false` on a numeric setting (z2m's numeric settings take numbers only);
+    - a number on a list setting (`sensitivity: 1`) unless one of its words is that number (`keep_time: 60`);
+      `true` / `false` on a list setting (on / off settings still take them, see below);
+    - a word that is not exactly one of the list on keys whose z2m converter compares exactly (lock `sound_volume`,
+      some Tuya modes).
+  - *Thermostat `system_mode`* (z2m's standard thermostat converter): an unknown word, or a mode word in another
+    case (`HEAT`), now writes 0 = **off**, and any number goes out as given — z2m's own behaviour (before: refused).
+  - *Values now accepted*: a list word in upper or lower case (`LOW` for `low`, `on` for `ON`) on keys whose z2m
+    converter tries both.
+  - *Rounding*: a fraction on an integer setting is cut toward zero (2.7 → 2; before 3); scaled settings round half
+    up as z2m (-0.25 × 10 → -2; before -3); thermostat setpoints round to 0.5 °C exactly as z2m.
+  - *On / off settings with z2m's binary converter*: `true` / `false` (what ZHAC's UIs and Home Assistant send)
+    write z2m's on / off value as before; of the words only the exact "on" word turns it on and **anything else
+    writes OFF** — `"on"` in lower case on an `ON` / `OFF` key, `"lock"` on a `LOCK` / `UNLOCK` child lock (writes
+    UNLOCK), a number. Some keys take truthiness instead (Aqara `power_outage_memory`: any non-empty word or non-zero
+    number is on).
+  - *Limits as z2m's attribute has them*: thermostat `local_temperature_calibration` ±2.5 °C (z2m's standard
+    attribute), ±5 °C on Bosch BTH-RA / BTH-RM / BTH-RM230Z and Aqara WT-A03E, ±10 °C on SONOFF TRV-ZBT / TRV-ZBL /
+    TP-WGZBA and Namron 4512795, ±12.7 °C on SONOFF TRVZB and Slacky thermostats; Philips Hue `occupancy_timeout`
+    up to 65534 s (65535 refused).
+  - *Limits ZHAC added on its own are gone*: Aqara TH-S04D thresholds and periods, Aqara `overload_protection`,
+    Plugwise Emma setpoints, Bosch `auto_off_time`, Danfoss `regulation_setpoint_offset`, SONOFF
+    `delayed_power_on_time` 0.5..3599.5 s, the expose range on decimal settings (EFEKTA `lux_factor`), the 5..45 °C
+    of a thermostat setpoint (z2m sends 50 °C; the bound is the attribute's −327.68..327.67 °C) — the UIs and Home
+    Assistant still offer only the expose's range. Kept where z2m's converter checks itself: MakeDIY MD-GATE
+    `pulse_duration` (whole 0..1000 ms).
+  - **Rules and device timers that send such values need updating**: a rule that sets a list key with a number, a
+    numeric key with `true`, an on/off key with a lower-case word, a thermostat mode in upper case, or a value
+    outside the ranges above now has no effect (refused) or, on on/off keys and `system_mode`, switches it off.
+  - Not changed where z2m itself cannot write the key (herdsman refuses a read-only attribute: Yokis settings and a
+    few others — 130 keys, listed in the W6-H2 report) and keys where the converter z2m uses for one device differs
+    from another sharing ZHAC's setting (majority kept; listed in the report).
+- **Danfoss Icon2**: `running_state_1..15` and `icon2_pre_heat_status_1..15` exposed (276 keys, as z2m).
+- **`action_group`** only where z2m adds it: IKEA STYRBAR now carries it on off / dim commands sent to a group (not
+  on "on" or the arrows); Tuya scene / button converters, eWeLink, IKEA arrows, Aqara wall-switch actions and other
+  vendor converters whose z2m twin does not add it no longer do.
+- **Tuya retransmits**: a `switch_scene` frame and **every Tuya datapoint frame** whose transaction number the device
+  sent in the last 10 s is dropped, as z2m (except Tuya BAC-002-ALZB / TYBAC-006 / TS0601_thermostat_thermosphere,
+  z2m `publishDuplicateTransaction`). A device that always sends the same number reports at most once per 10 s.
+- **U86KCJ-ZP**: only cluster-specific frames on cluster 65029 publish a scene (global frames no longer do).
 - **Library header batch** (W6-H):
   - **Fractional setting ranges**: a numeric setting can now carry z2m's decimal bounds and step
     (`Expose::value_decimals`). Used on SR-ZG9095B `floor_sensor_calibration` (-2.5..2.5 step 0.1), EFEKTA
