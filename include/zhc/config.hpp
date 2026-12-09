@@ -14,9 +14,12 @@
 // 32-bit targets) per FixedPayload; a decode holds three of them on its stack.
 // Flash tables: thousands of rows per type (~32k Expose rows, ~5.5k
 // PreparedDefinitions). `packed` drops the padding between members;
-// `aligned(4)` keeps every object and array element 4-aligned, so members at
-// 4-aligned offsets still load in one word and the rest load byte-wise.
-// W6-S (2026-12-09): ~0.3 MB of the P4 image was padding.
+// `aligned(4)` keeps every object and array element 4-aligned. Members then sit
+// at unaligned offsets: GCC reads them with a misaligned load unless the code is
+// built with -mstrict-align, which makes it assemble them from aligned loads.
+// The firmware builds zhc_adapter (the only component reading these structs)
+// with -mstrict-align on RISC-V; a host build may load misaligned (x86 allows it).
+// W6-S (2026-12-09): ~0.38 MB of the P4 image was padding.
 #if defined(__GNUC__) || defined(__clang__)
 #define ZHC_PACKED_TABLE __attribute__((packed, aligned(4)))
 #else
