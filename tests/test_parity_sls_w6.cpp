@@ -4727,6 +4727,35 @@ void w6_t7c_t7b2_fix1() {
           "w6_t7c t7b2 m-3: POK001 offline_action 99 / 0 refused (no such label value)");
 }
 
+// W6-T7c batch 4: per-device ledger fixes.
+void w6_t7c_ledger() {
+    RuntimeContext& ctx = test_ctx();
+    // Perenio PEHWE20 switch_type: tzPerenio.switch_type writes genMultistateValue (0x0014), not 0x0012.
+    const PreparedDefinition* per = named("PEHWE20");
+    const Encoded pw = per ? encode(*per, "switch_type", str("maintained_toggle"), ctx) : Encoded{};
+    check(pw.r.ok && pw.r.cluster_id == 0x0014 && pw.bytes.size() == 8 && pw.bytes[3] == 0x55 && pw.bytes[5] == 0x21 && pw.bytes[6] == 0xCC && pw.bytes[7] == 0x00,
+          "w6_t7c ledger: PEHWE20 switch_type maintained_toggle -> genMultistateValue 0x0014 presentValue 0x00CC");
+    // LYAI-14 (TS0049 _TZ3290_ixd9mvv4): m.onOff -> tz.on_off writes genOnOff.
+    const PreparedDefinition* ly = resolve("TS0049", "_TZ3290_ixd9mvv4");
+    const Encoded lw = ly ? encode(*ly, "state", str("ON"), ctx) : Encoded{};
+    check(lw.r.ok && lw.r.cluster_id == 0x0006, "w6_t7c ledger: LYAI-14 state ON -> genOnOff on");
+    // TYZGTH1CH-D1RF (TS000F _TZ3218_7fiyo3kv): tuyaOnOff({powerOutageMemory}) + dpChildLock 0x6f + dpTemperature 0x66
+    // (scale 10) + dpHumidity 0x67 + calibration / sensitivity scale 10 + manual_mode enum dp 0x65.
+    const PreparedDefinition* th = resolve("TS000F", "_TZ3218_7fiyo3kv");
+    if (!th) { check(false, "w6_t7c ledger: TYZGTH1CH-D1RF resolves"); return; }
+    check(r_str(dispatch_zcl(*th, 0x0006, 1, report(0x8002, 0x30, {0x02}), ctx), "power_outage_memory", "restore"),
+          "w6_t7c ledger: TYZGTH1CH-D1RF 0x8002 = 2 -> power_outage_memory restore");
+    check(encode(*th, "power_outage_memory", str("on"), ctx).r.ok, "w6_t7c ledger: TYZGTH1CH-D1RF power_outage_memory write");
+    check(r_num(tuya_dp(*th, 102, 0x02, {0x00, 0x00, 0x00, 0xE7}), "temperature", 23.1) &&
+              r_num(tuya_dp(*th, 103, 0x02, {0x00, 0x00, 0x00, 0x2D}), "humidity", 45) &&
+              r_bool6(tuya_dp(*th, 111, 0x01, {0x01}), "child_lock", true) &&
+              r_num(tuya_dp(*th, 108, 0x02, {0xFF, 0xFF, 0xFF, 0xF1}), "temperature_calibration", -1.5) &&
+              r_num(tuya_dp(*th, 113, 0x02, {0x00, 0x00, 0x00, 0x05}), "temperature_sensitivity", 0.5) &&
+              r_bool6(tuya_dp(*th, 101, 0x04, {0x01}), "manual_mode", true),
+          "w6_t7c ledger: TYZGTH1CH-D1RF datapoints temperature / humidity / child_lock / calibration / sensitivity / manual_mode");
+    bytes_are(encode(*th, "manual_mode", yes(), ctx), tuya_frame({101, 0x04, 0x00, 0x01, 0x01}), "w6_t7c ledger: TYZGTH1CH-D1RF manual_mode ON -> dp 101 enum 1");
+}
+
 // W6-T7c batch 3: model names as z2m (ruling W5-T3) and the renamed definitions' z2m surface.
 void w6_t7c_renames() {
     RuntimeContext& ctx = test_ctx();
@@ -4905,6 +4934,7 @@ int main() {
     w6_t7c_zero_expose();
     w6_t7c_t7b2_fix1();
     w6_t7c_renames();
+    w6_t7c_ledger();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

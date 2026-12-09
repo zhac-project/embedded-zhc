@@ -8,14 +8,20 @@
 namespace zhc::devices::tuya {
 namespace {
 
+// W6-T7c: z2m dpTemperature 0x66 (scale 10), dpHumidity 0x67, dpChildLock 0x6f, temperature_calibration /
+// temperature_sensitivity scale 10, manual_mode dpBinary on an enum datapoint (valueOn 1).
+constexpr ::zhc::tuya::TuyaEnumEntry kManualModeOn[] = { { 1, "ON" } };
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3218_7fiyo3kv[] = {
-    { 108, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 102, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 103, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 111, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 108, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 109, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 113, "temperature_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 113, "temperature_sensitivity", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 112, "humidity_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "manual_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 101, "manual_mode", ::zhc::TuyaDpType::Enum, 1, kManualModeOn, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3218_7fiyo3kv{ kEntries__TZ3218_7fiyo3kv, 5 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3218_7fiyo3kv{ kEntries__TZ3218_7fiyo3kv, sizeof(kEntries__TZ3218_7fiyo3kv) / sizeof(kEntries__TZ3218_7fiyo3kv[0]) };
 constexpr FzConverter kFzDp__TZ3218_7fiyo3kv{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -33,6 +39,7 @@ const FzConverter* const kFz__TZ3218_7fiyo3kv[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZ3218_7fiyo3kv,
     &::zhc::generic::kFzOnOff,
+    &::zhc::tuya::kFzTuyaPowerOutageMemory,   // tuyaOnOff({powerOutageMemory: true}) (W6-T7c)
 };
 constexpr TzConverter kTzDp__TZ3218_7fiyo3kv{
     .key         = nullptr,                // wildcard — claims any mapped key
@@ -42,7 +49,7 @@ constexpr TzConverter kTzDp__TZ3218_7fiyo3kv{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZ3218_7fiyo3kv,
 };
-const TzConverter* const kTz__TZ3218_7fiyo3kv[] = { &::zhc::generic::kTzOnOff, &kTzDp__TZ3218_7fiyo3kv };
+const TzConverter* const kTz__TZ3218_7fiyo3kv[] = { &::zhc::generic::kTzOnOff, &::zhc::tuya::kTzTuyaPowerOutageMemory, &kTzDp__TZ3218_7fiyo3kv };
 constexpr const char* kM__TZ3218_7fiyo3kv[] = { "TS000F" };
 constexpr const char* kN__TZ3218_7fiyo3kv[] = { "_TZ3218_7fiyo3kv" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---

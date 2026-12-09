@@ -55,7 +55,8 @@ constexpr TzConverter kTzDp__TZ3290_ixd9mvv4{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZ3290_ixd9mvv4,
 };
-const TzConverter* const kTz__TZ3290_ixd9mvv4[] = { &kTzDp__TZ3290_ixd9mvv4 };
+// LYAI-14: m.onOff + tz.on_off — `state` writes genOnOff (W6-T7c; it was decoded with no writer).
+const TzConverter* const kTz__TZ3290_ixd9mvv4[] = { &::zhc::generic::kTzOnOff, &kTzDp__TZ3290_ixd9mvv4 };
 constexpr const char* kM__TZ3290_ixd9mvv4[] = { "TS0049" };
 constexpr const char* kN__TZ3290_ixd9mvv4[] = { "_TZ3290_ixd9mvv4" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---

@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Perenio PEHWE20, LYAI-14 and Mumubiz TYZGTH1CH-D1RF fixes** (W6-T7c): Perenio `switch_type` writes now reach the
+  device (they went to the wrong cluster); LYAI-14 `state` can be switched; TYZGTH1CH-D1RF shows `temperature`,
+  `humidity`, `child_lock`, `power_outage_memory` and `manual_mode` (they were listed but never filled), and its
+  temperature calibration / sensitivity read and write in °C (they were off by ×10).
 - **Renamed to z2m's model names** (W6-T7c): Namron Edge Dimmer `4512782` → **`4566700`**, AduroSmart ERIA mini relay
   `81998` → **`83839`**. Rules and automations that name the model need the new names. The Namron Edge Dimmer gains
   its settings as in z2m: `min_brightness`, `max_brightness`, `dimming_speed`, `move_rate_zigbee`,

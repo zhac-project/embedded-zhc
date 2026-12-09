@@ -298,7 +298,7 @@ extern const FzConverter kFzPerenioDiagnostic{
 extern const TzConverter kTzPerenioSwitchType{
     .key         = "switch_type",
     .cluster     = "genMultistateValue",
-    .cluster_id  = 0x0012,
+    .cluster_id  = 0x0014,   // genMultistateValue (was 0x0012 genMultistateOutput by mistake; W6-T7c)
     .command_id  = 0x02,
     .fn          = &::zhc::generic::tz_zcl_write_attr,
     .user_config = &kSpecSwitchType,
