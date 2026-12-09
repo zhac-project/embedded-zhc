@@ -11,13 +11,14 @@
 //   occupiedHeatingSetpoint {0, 1 h, 10}, keypadLockout {10, 1 h}, measuredValue {10, 1 h, 100} (may fail when no
 //   external sensor is fitted: optional); read localTemp, occupiedHeatingSetpoint, systemMode, the setpoint limits
 //   and keypadLockout.
-// Deferred: OTA; the display-clamp workaround of devi_occupied_heating_setpoint (below 15 °C z2m first writes 15 °C,
-//   waits 3 s, then writes the value: a timed two-frame write; one write is sent); room_temperature null for the
+// Deferred: OTA; room_temperature null for the
 //   "no sensor" value -32768 (the hub publishes no null: nothing is published).
 // z2m-source: danfoss.ts #140F1170
+#include <cmath>
 #include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
 
@@ -88,8 +89,36 @@ constexpr FzConverter kFzRoom{
     .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
     .fn = { .zcl_fn = fz_room }, .user_config = nullptr };
 const FzConverter* const kFz[] = { &kFzDeviThermostat, &g::kFzHvacUserInterface, &kFzRoom };
+// danfoss devi_occupied_heating_setpoint: utils.assertNumber; below 15 first write occupiedHeatingSetpoint 1500
+// ("Work around the thermostat display clamp when crossing below 15C"), utils.sleep(3000); then write
+// Math.round(value * 100) (int16, default response off). No read after (W6-H4 fix 1).
+bool tz_devi_setpoint(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                      std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    double d = 0;
+    if (in.type == ValueType::Float) d = g::float_as_decimal(in.f);
+    else if (in.type == ValueType::Int) d = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint) d = static_cast<double>(in.u);
+    else return false;
+    const double sp = std::floor(d * 100 + 0.5);   // Math.round
+    if (!std::isfinite(sp) || sp < -32768 || sp > 32767) return false;
+    const bool low = d < 15;
+    if (ctx.tz_frame == 0 && low) ctx.tz_frames_after = 1;
+    else if (ctx.tz_frame == 1 && low) ctx.tz_gap_ms = 3000;
+    else if (ctx.tz_frame != 0) return false;
+    const auto v = static_cast<std::int16_t>(ctx.tz_frame == 0 && low ? 1500 : sp);
+    const std::uint8_t f[] = {0x10, 0x00, 0x02, 0x12, 0x00, 0x29, static_cast<std::uint8_t>(v),
+                              static_cast<std::uint8_t>(static_cast<std::uint16_t>(v) >> 8)};
+    if (out.size() < sizeof f) return false;
+    std::memcpy(out.data(), f, sizeof f);
+    n = sizeof f;
+    return true;
+}
+constexpr TzConverter kTzDeviSetpoint{
+    .key = "occupied_heating_setpoint", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
+    .fn = &tz_devi_setpoint, .user_config = nullptr };
 const TzConverter* const kTz[] = {
-    &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration, &g::kTzThermostat,
+    &kTzDeviSetpoint, &g::kTzThermostatOccupiedHeatingSetpoint, &g::kTzThermostatLocalTemperatureCalibration, &g::kTzThermostat,
     &g::kTzMinHeatSetpointLimit, &g::kTzMaxHeatSetpointLimit, &g::kTzKeypadLockout };
 constexpr const char* kModes[] = { "heat" };
 constexpr const char* kRunning[] = { "idle", "heat" };

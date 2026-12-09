@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_mul9abs3).
+#include <cstring>
+
 #include "definitions/tuya/_shared.hpp"
+#include "zhc/runtime/dispatch.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -38,7 +41,28 @@ constexpr TzConverter kTzDp__TZE284_mul9abs3{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZE284_mul9abs3,
 };
-const TzConverter* const kTz__TZE284_mul9abs3[] = { &kTzDp__TZE284_mul9abs3 };
+// tuya acmelec_ae720k_state_double_on (z2m toZigbee of this device): String(value).toLowerCase() === "on" -> DP1 true,
+// utils.sleep(220), DP1 true again ("AE-720K requires ON twice, similar to pressing ON twice on device"); any other
+// value -> DP1 false (W6-H4 fix 1). Ahead of the datapoint writer, which would send DP1 once.
+bool tz_ae720k_state(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                     std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    bool on = in.type == ValueType::StringRef && in.str && std::strlen(in.str) == 2;
+    on = on && (in.str[0] | 0x20) == 'o' && (in.str[1] | 0x20) == 'n';
+    if (ctx.tz_frame == 0 && on) ctx.tz_frames_after = 1;
+    else if (ctx.tz_frame != 0 && (!on || ctx.tz_frame != 1)) return false;
+    if (ctx.tz_frame == 1) ctx.tz_gap_ms = 220;
+    const std::uint8_t f[] = {0x01, 0x00, 0x00, 0x00, 0x01, 1, static_cast<std::uint8_t>(::zhc::TuyaDpType::Bool), 0x00, 0x01,
+                              static_cast<std::uint8_t>(on)};
+    if (out.size() < sizeof f) return false;
+    std::memcpy(out.data(), f, sizeof f);
+    n = sizeof f;
+    return true;
+}
+constexpr TzConverter kTzState__TZE284_mul9abs3{
+    .key = "state", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+    .fn = &tz_ae720k_state, .user_config = nullptr };
+const TzConverter* const kTz__TZE284_mul9abs3[] = { &kTzState__TZE284_mul9abs3, &kTzDp__TZE284_mul9abs3 };
 constexpr const char* kM__TZE284_mul9abs3[] = { "TS0601" };
 constexpr const char* kN__TZE284_mul9abs3[] = { "_TZE284_mul9abs3" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---

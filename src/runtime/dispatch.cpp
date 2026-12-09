@@ -496,11 +496,16 @@ bool answers_read(const PreparedDefinition& def, std::uint16_t cluster_id) {
 
 bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     bool ok = true;
-    if (ctx.configure_bind) {
+    // To another hub endpoint when the definition names one and the host can (EER53000: z2m binds to coordinator
+    // endpoint 11); else to the host's default endpoint.
+    const bool bind_to = def.bind_dst_endpoint && ctx.configure_bind_to;
+    if (ctx.configure_bind || bind_to) {
         for (std::uint8_t i = 0; i < def.bindings_count; ++i) {
             const auto& b = def.bindings[i];
-            if (!ctx.configure_bind(ctx.device_index, b.endpoint,
-                                     b.cluster_id)) {
+            const bool bound = bind_to ? ctx.configure_bind_to(ctx.device_index, b.endpoint, b.cluster_id,
+                                                               def.bind_dst_endpoint)
+                                       : ctx.configure_bind(ctx.device_index, b.endpoint, b.cluster_id);
+            if (!bound) {
                 // The trailing optional rows, as kReportFlagOptional below.
                 if (i + def.bindings_optional_count >= def.bindings_count) continue;
                 ok = false;

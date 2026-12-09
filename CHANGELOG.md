@@ -9,6 +9,19 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Schneider EER53000: bound to the hub's endpoint 11 and its reads answered, as Zigbee2MQTT** (W6-H4 fix 1).
+  Configure binds genBasic, genPowerCfg and hvacThermostat of the valve's endpoint 11 to the hub's endpoint 11
+  (`PreparedDefinition::bind_dst_endpoint`, host hook `RuntimeContext::configure_bind_to`; a host without it binds to
+  its default endpoint). The valve's own hvacThermostat reads (setpoint, setpoint limits, system mode, zone mode
+  0xE010) are answered from endpoint 11 with z2m's custom read response: its TSN and manufacturer code, the kept
+  values (reported or set) or z2m's configure defaults (20 °C, 7 °C, 30 °C, heat, manual); any other attribute is not
+  answered. New frame flag `kStepFlagSrcEndpoint11`.
+- **z2m's pauses inside one write, with the frames ZHAC did not send** (W6-H4 fix 1):
+  - Tuya AE-720K (`_TZE284_mul9abs3`) `state` ON sends DP1 on twice, 220 ms apart ("ON twice"); anything else DP1 off.
+  - Saswell SEA801 `system_mode` sends DP101 (on unless "off"), then after 3 s DP108 (schedule: "auto"). "heat" and
+    "auto" did nothing before.
+  - DEVIreg 140F1170 `occupied_heating_setpoint` below 15 °C writes 15 °C first, then the value 3 s later (the
+    display clamp); no read after, as z2m.
 - **Identical tables kept once: ~0.53 MB smaller firmware, same data** (W6-S). 12,861 tables spelled the same in two
   or more definition files (expose lists, bindings, reports, Tuya datapoint and enum maps, converter lists, meter
   configure steps) now live once in `definitions/_shared_tables/` (1,388 tables); each file's table name is a

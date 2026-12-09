@@ -28,8 +28,9 @@
 //     from endpoint 11; keypad_lockout -> write hvacUserInterfaceCfg keypadLockout (enum8 0..5), from endpoint 11;
 //   open_window_detection -> write 0xE013 uint8 (4 when the value is JS-truthy, else 0) + 0xE014 uint16 600,
 //     manufacturer 0x105E, from the hub's default endpoint.
-// Not ported: the bind of the valve to the hub's endpoint 11 (z2m binds to coordinator endpoint 11; the hub binds to
-// its endpoint 1) and z2m's custom read responses for the valve's own reads (wiserRtsInstallCustomReadResponse).
+// Configure binds genBasic, genPowerCfg, hvacThermostat of endpoint 11 to the hub's endpoint 11 ("VACT needs binding
+// to endpoint 11 due to some hardcoding in the device"). The valve's own hvacThermostat reads are answered as z2m's
+// wiserRtsInstallCustomReadResponse (W6-H4 fix 1, below).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/schneider/_shared.hpp"
@@ -38,7 +39,6 @@
 
 #include <cmath>
 #include <cstring>
-#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -216,8 +216,12 @@ constexpr TzConverter kTzVactOpenWindow  = vact_tz("open_window_detection", 0x02
 // attribute), send the queue, and the valve's manufacturer attributes.
 bool fz_vact(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (const Value* sp = msg.payload.find("18"); sp && (sp->type == ValueType::Int || sp->type == ValueType::Uint))
-        keep(ctx, kHeatSetpoint, static_cast<std::uint32_t>(sp->type == ValueType::Int ? sp->i : static_cast<std::int64_t>(sp->u)));
+    // What the custom read response answers with: setpoint, the setpoint limits, system mode (W6-H4 fix 1).
+    static constexpr struct { const char* id; std::uint16_t attr; } kKeep[] = {
+        {"18", kHeatSetpoint}, {"21", 0x0015}, {"22", 0x0016}, {"28", 0x001C}};
+    for (const auto& k : kKeep)
+        if (const Value* v = msg.payload.find(k.id); v && (v->type == ValueType::Int || v->type == ValueType::Uint))
+            keep(ctx, k.attr, static_cast<std::uint32_t>(v->type == ValueType::Int ? v->i : static_cast<std::int64_t>(v->u)));
     ctx.flush_queue = true;
     bool any = false;
     if (const Value* v = msg.payload.find("57392"); v && v->type == ValueType::Uint && v->u <= 100)   // 0xE030
@@ -246,6 +250,70 @@ constexpr FzConverter kFzVact{
     .frame_flags_value = 0,
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_vact },
+    .user_config       = nullptr,
+};
+
+// wiserRtsInstallCustomReadResponse (z2m onEvent "start"): the valve reads hvacThermostat attributes of the hub.
+// Answered from the hub's endpoint 11 with the request's TSN and manufacturer code (none when it had none), default
+// response off: occupiedHeatingSetpoint (18), minHeatSetpointLimit (21), maxHeatSetpointLimit (22) as int16,
+// systemMode (28) as enum8 -- each the value kept for the valve's endpoint 11 (reported, or set: herdsman keeps
+// both), else what z2m's configure keeps: 2000, 700, 3000, 4 -- and 0xE010 (wiserSmartZoneMode, asked with or
+// without a manufacturer code) as enum8, the kept zone mode or 1. 0xE010 comes first whatever the order asked (a JS
+// object puts an integer key before the named ones); a name asked twice is answered once, in its first place. Any
+// other attribute: no answer at all (customReadResponse returns false). ZHAC answers before a configure too (z2m
+// has no kept values then and does not answer).
+bool fz_vact_read(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
+    static constexpr struct { std::uint16_t attr, dflt; std::uint8_t type; } kNamed[] = {
+        {kHeatSetpoint, 2000, 0x29}, {0x0015, 700, 0x29}, {0x0016, 3000, 0x29}, {0x001C, 4, 0x30}};
+    if (!ctx.configure_cmd) return false;
+    const auto& body = msg.raw_body;
+    std::uint8_t named[std::size(kNamed)];
+    std::size_t n_named = 0;
+    bool zone = false;
+    for (std::size_t i = 0; i + 1 < body.size(); i += 2) {
+        const auto attr = static_cast<std::uint16_t>(body[i] | (body[i + 1] << 8));
+        if (attr == kZoneMode) { zone = true; continue; }
+        std::size_t k = 0;
+        while (k < std::size(kNamed) && kNamed[k].attr != attr) ++k;
+        if (k == std::size(kNamed)) return false;
+        bool seen = false;
+        for (std::size_t j = 0; j < n_named; ++j) seen |= named[j] == k;
+        if (!seen) named[n_named++] = static_cast<std::uint8_t>(k);
+    }
+    if (!zone && !n_named) return false;
+    std::uint8_t b[5 + std::size(kNamed) * 6];
+    std::size_t n = 0;
+    auto put = [&](std::uint16_t attr, std::uint8_t type, std::uint32_t v) {
+        b[n++] = static_cast<std::uint8_t>(attr);
+        b[n++] = static_cast<std::uint8_t>(attr >> 8);
+        b[n++] = 0x00;   // SUCCESS
+        b[n++] = type;
+        b[n++] = static_cast<std::uint8_t>(v);
+        if (type == 0x29) b[n++] = static_cast<std::uint8_t>(v >> 8);
+    };
+    std::uint32_t v = 0;
+    if (zone) put(kZoneMode, 0x30, kept(ctx, kZoneMode, v) ? v : 1);
+    for (std::size_t j = 0; j < n_named; ++j) {
+        const auto& m = kNamed[named[j]];
+        put(m.attr, m.type, kept(ctx, m.attr, v) ? v : m.dflt);
+    }
+    return ctx.configure_cmd(ctx.device_index, msg.src_endpoint, 0x0201, 0x01, b, static_cast<std::uint8_t>(n),
+                             kStepFlagProfileWide | kStepFlagServerToClient | kStepFlagDisableDefaultResponse |
+                                 kStepFlagReplyTsn | kStepFlagSrcEndpoint11,
+                             msg.manufacturer_specific ? msg.manufacturer_code : 0, msg.transaction_sequence);
+}
+constexpr FzConverter kFzVactRead{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "hvacThermostat",
+    .type_mask         = type_bit(MessageType::Read),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .zcl_fn = fz_vact_read },
     .user_config       = nullptr,
 };
 
@@ -280,6 +348,7 @@ const FzConverter* const kFz_EER53000[] = {
     &::zhc::schneider::kFzSchneiderThermostat,
     &kFzVact,
     &kFzVactSetpointCmd,
+    &kFzVactRead,
 };
 const TzConverter* const kTz_EER53000[] = {
     &kTzVactCalibration, &kTzVactSetpoint, &kTzVactZoneMode, &kTzVactKeypad, &kTzVactCalibrate, &kTzVactOpenWindow,
@@ -310,7 +379,8 @@ constexpr Expose kAutoExposes[] = {
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", "Position of the valve (= demanded heat) where 0% is fully closed and 100% is fully open", nullptr, 0},
 };
 
-static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_6d636004d1a6;
+// z2m: reporting.bind(endpoint 11, coordinator endpoint 11, ["genBasic", "genPowerCfg", "hvacThermostat"]).
+constexpr BindingSpec kBindings[] = { {11, 0x0000}, {11, 0x0001}, {11, 0x0201} };
 
 extern const PreparedDefinition kDef_EER53000{
     .zigbee_models=kModels_EER53000, .zigbee_models_count=sizeof(kModels_EER53000)/sizeof(kModels_EER53000[0]),
@@ -322,8 +392,9 @@ extern const PreparedDefinition kDef_EER53000{
     .from_zigbee=kFz_EER53000, .from_zigbee_count=sizeof(kFz_EER53000)/sizeof(kFz_EER53000[0]),
     .to_zigbee=kTz_EER53000, .to_zigbee_count=sizeof(kTz_EER53000)/sizeof(kTz_EER53000[0]),
     .configure=nullptr, .on_event=nullptr,
-.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .default_endpoint=11,
+    .bind_dst_endpoint=11,
 };
 
 }  // namespace zhc::devices::schneider
