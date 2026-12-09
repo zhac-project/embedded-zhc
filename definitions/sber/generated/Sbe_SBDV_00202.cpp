@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: sber.ts #SBDV-00202.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_generic/bit_flags.hpp"
 
 namespace zhc::devices::sber {
 namespace {
@@ -76,7 +77,14 @@ constexpr ZclWriteSpec kSpec14{"temperature_threshold", 0x3014, 0x29, 0x152F, nu
 constexpr TzConverter kTzA14 = type_range_write_tz("manuSpecificSDevices", 0xFCCF, &kSpec14);
 constexpr const char* kV_power_on_behavior[] = { "off", "on", "toggle", "previous" };
 constexpr const char* kV_emergency_shutoff_recovery[] = { "disabled", "voltage_is_good" };
+// W6-T7b2: sdevices.fz.emergency_shutoff_state — emergencyShutoffState (0x3001, bitmap16) split into Bools.
+constexpr ::zhc::generic::BitFlagRow kEmergencyRows[] = {
+    {0x3001, 0x01, "emergency_overvoltage"}, {0x3001, 0x02, "emergency_undervoltage"},
+    {0x3001, 0x04, "emergency_overcurrent"}, {0x3001, 0x08, "emergency_overheat"} };
+constexpr ::zhc::generic::BitFlagMap kEmergencyMap{ kEmergencyRows, sizeof(kEmergencyRows) / sizeof(kEmergencyRows[0]), 0x152F };
+constexpr FzConverter kFzEmergency = ::zhc::generic::bit_flags_fz("manuSpecificSDevices", &kEmergencyMap);
 const FzConverter* const kFz[] = {
+    &kFzEmergency,
     &::zhc::generic::kFzOnOff,
     &kFzA0,
     &kFzA1,
@@ -104,6 +112,10 @@ const TzConverter* const kTz[] = {
     &kTzA14,
 };
 constexpr Expose kExp[] = {
+    {"emergency_overvoltage", ExposeType::Binary, Access::State, nullptr, "Overvoltage alarm is triggered", nullptr, 0, ExposeCategory::Diagnostic},
+    {"emergency_undervoltage", ExposeType::Binary, Access::State, nullptr, "Undervoltage alarm is triggered", nullptr, 0, ExposeCategory::Diagnostic},
+    {"emergency_overcurrent", ExposeType::Binary, Access::State, nullptr, "Overcurrent alarm is triggered", nullptr, 0, ExposeCategory::Diagnostic},
+    {"emergency_overheat", ExposeType::Binary, Access::State, nullptr, "Overheat alarm is triggered", nullptr, 0, ExposeCategory::Diagnostic},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", "Temperature of the device", nullptr, 0, ExposeCategory::Diagnostic},
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kV_power_on_behavior, sizeof(kV_power_on_behavior) / sizeof(kV_power_on_behavior[0]), ExposeCategory::Config},

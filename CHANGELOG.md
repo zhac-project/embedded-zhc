@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Sber SBDV-00202 socket and SBDV-00205 thermostat show their alarm flags** (W6-T7b2): emergency over- /
+  under-voltage, over-current, overheat, no load, the thermostat's sensor errors (remote / wired disconnected, short
+  circuit) and status (heating inefficient, antifrost, invalid time) as on / off states, as z2m; SBDV-00205's
+  `keypad_lockout` shows and can be set.
 - **CustomDevicesDiy (smarthjemmet.dk) MULTI-ZIG-SW / QUAD-ZIG-SW buttons work** (W6-T7b2): `action`
   (`button_<n>_single` / `_double` / `_triple` / `_hold` / `_release`, as z2m publishes it), the battery from its
   voltage with z2m's formula, and `switch_type_<n>_button_<n>` (switch / multi-click) read and set. **FanBee**: `speed`

@@ -4592,6 +4592,38 @@ void w6_t7b2_custom_diy() {
           "w6_t7b2 custom_diy: m5NanoC6 colour decode + effect");
 }
 
+// Sber SBDV-00202 / 00205: bitmap16 attributes split into z2m's Bool keys (code 0x152F frames).
+void w6_t7b2_sber() {
+    const PreparedDefinition* s2 = named("SBDV-00202");
+    const PreparedDefinition* s5 = named("SBDV-00205");
+    if (!s2 || !s5) { check(false, "w6_t7b2 sber: defs registered"); return; }
+    RuntimeContext& c1 = test_ctx();
+    RuntimeContext& c2 = test_ctx();
+    RuntimeContext& c3 = test_ctx();
+    const auto e2 = dispatch_zcl(*s2, 0xFCCF, 1, {0x1C, 0x2F, 0x15, 0x01, 0x0A, 0x01, 0x30, 0x19, 0x05, 0x00}, c1);
+    check(r_bool6(e2, "emergency_overvoltage", true) && r_bool6(e2, "emergency_undervoltage", false) &&
+              r_bool6(e2, "emergency_overcurrent", true) && r_bool6(e2, "emergency_overheat", false),
+          "w6_t7b2 sber: SBDV-00202 emergencyShutoffState 0x0005");
+    const auto e5 = dispatch_zcl(*s5, 0xFCCF, 1, {0x1C, 0x2F, 0x15, 0x01, 0x0A, 0x01, 0x30, 0x19, 0x14, 0x00}, c2);
+    check(r_bool6(e5, "emergency_overcurrent", true) && r_bool6(e5, "emergency_overheat", false) &&
+              r_bool6(e5, "emergency_no_load", true) && !e5.merged.find("emergency_overvoltage"),
+          "w6_t7b2 sber: SBDV-00205 emergencyShutoffState 0x0014 (v2 bits only)");
+    const auto t5 = dispatch_zcl(*s5, 0x0201, 1,
+                                 {0x1C, 0x2F, 0x15, 0x01, 0x0A, 0x02, 0x41, 0x19, 0x06, 0x00, 0x03, 0x41, 0x19, 0x0A, 0x00}, c3);
+    check(r_bool6(t5, "sensor_error_remote_disconnected", false) && r_bool6(t5, "sensor_error_local_disconnected", true) &&
+              r_bool6(t5, "sensor_error_short_circuit", true) && r_bool6(t5, "status_heat_inefficient", false) &&
+              r_bool6(t5, "status_antifrost", true) && r_bool6(t5, "status_invalid_time", true),
+          "w6_t7b2 sber: SBDV-00205 sensor error 0x0006 / event status 0x000A");
+    check(exposes_all(s5, {{"emergency_no_load", Access::State}, {"status_invalid_time", Access::State}}, "SBDV-00205") &&
+              exposes_all(s2, {{"emergency_overvoltage", Access::State}}, "SBDV-00202"),
+          "w6_t7b2 sber: flag exposes");
+    RuntimeContext& c4 = test_ctx();
+    RuntimeContext& c5 = test_ctx();
+    check(r_str(dispatch_zcl(*s5, 0x0204, 1, report(0x0001, 0x30, {0x01}), c4), "keypad_lockout", "lock1") &&
+              bytes_are(encode(*s5, "keypad_lockout", str("lock1"), c5), {0x10, 0x00, 0x02, 0x01, 0x00, 0x30, 0x01}, "keypad_lockout"),
+          "w6_t7b2 sber: SBDV-00205 keypad_lockout (hvacUserInterfaceCfg keypadLockout)");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4672,6 +4704,7 @@ int main() {
     w6_t7b2_shelly();
     w6_t7b2_pushok();
     w6_t7b2_custom_diy();
+    w6_t7b2_sber();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

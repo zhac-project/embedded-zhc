@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: sber.ts #SBDV-00205.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_generic/bit_flags.hpp"
 
 namespace zhc::devices::sber {
 namespace {
@@ -108,7 +109,22 @@ constexpr const char* kV_programming_operation_mode[] = { "setpoint", "schedule"
 constexpr const char* kV_sensor_type[] = { "4p7K", "6p8K", "10K", "12K", "15K", "33K", "47K" };
 constexpr const char* kV_sensor_mode[] = { "local", "remote", "both" };
 constexpr const char* kV_output_mode[] = { "normal", "inverted" };
+// W6-T7b2: sdevices.fz.emergency_shutoff_state_v2 (0x3001) / sensor_error (hvacThermostat 0x4102) / event_status
+// (0x4103) — bitmap16 attributes split into Bools.
+constexpr ::zhc::generic::BitFlagRow kEmergencyRows[] = {
+    {0x3001, 0x04, "emergency_overcurrent"}, {0x3001, 0x08, "emergency_overheat"}, {0x3001, 0x10, "emergency_no_load"} };
+constexpr ::zhc::generic::BitFlagMap kEmergencyMap{ kEmergencyRows, sizeof(kEmergencyRows) / sizeof(kEmergencyRows[0]), 0x152F };
+constexpr FzConverter kFzEmergency = ::zhc::generic::bit_flags_fz("manuSpecificSDevices", &kEmergencyMap);
+constexpr ::zhc::generic::BitFlagRow kThermoFlagRows[] = {
+    {0x4102, 0x01, "sensor_error_remote_disconnected"}, {0x4102, 0x02, "sensor_error_local_disconnected"},
+    {0x4102, 0x04, "sensor_error_short_circuit"}, {0x4103, 0x01, "status_heat_inefficient"},
+    {0x4103, 0x02, "status_antifrost"}, {0x4103, 0x08, "status_invalid_time"} };
+constexpr ::zhc::generic::BitFlagMap kThermoFlagMap{ kThermoFlagRows, sizeof(kThermoFlagRows) / sizeof(kThermoFlagRows[0]), 0x152F };
+constexpr FzConverter kFzThermoFlags = ::zhc::generic::bit_flags_fz("hvacThermostat", &kThermoFlagMap);
 const FzConverter* const kFz[] = {
+    &kFzEmergency,
+    &::zhc::generic::kFzHvacUserInterface,   // W6-T7b2: fz.hvac_user_interface -> keypad_lockout
+    &kFzThermoFlags,
     &::zhc::generic::kFzTemperature,
     &kFzA0,
     &kFzA1,
@@ -120,6 +136,7 @@ const FzConverter* const kFz[] = {
     &kFzA7,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzKeypadLockout,   // W6-T7b2: tz.thermostat_keypad_lockout
     &kTzA0,
     &kTzA1,
     &kTzA2,
@@ -141,7 +158,18 @@ const TzConverter* const kTz[] = {
     &kTzA18,
     &kTzA19,
 };
+constexpr const char* kKeypadLockout[] = { "unlock", "lock1" };
 constexpr Expose kExp[] = {
+    {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, "Enables/disables physical input on the device", kKeypadLockout, 2},
+    {"emergency_overcurrent", ExposeType::Binary, Access::State, nullptr, "Overcurrent alarm is triggered", nullptr, 0, ExposeCategory::Diagnostic},
+    {"emergency_overheat", ExposeType::Binary, Access::State, nullptr, "Overheat alarm is triggered", nullptr, 0, ExposeCategory::Diagnostic},
+    {"emergency_no_load", ExposeType::Binary, Access::State, nullptr, "No load alarm is triggered", nullptr, 0, ExposeCategory::Diagnostic},
+    {"sensor_error_remote_disconnected", ExposeType::Binary, Access::State, nullptr, "Remote sensor is disconnected", nullptr, 0, ExposeCategory::Diagnostic},
+    {"sensor_error_local_disconnected", ExposeType::Binary, Access::State, nullptr, "Wired sensor is disconnected", nullptr, 0, ExposeCategory::Diagnostic},
+    {"sensor_error_short_circuit", ExposeType::Binary, Access::State, nullptr, "Wired sensor short circuit", nullptr, 0, ExposeCategory::Diagnostic},
+    {"status_heat_inefficient", ExposeType::Binary, Access::State, nullptr, "Heating is inefficient", nullptr, 0, ExposeCategory::Diagnostic},
+    {"status_antifrost", ExposeType::Binary, Access::State, nullptr, "Antifrost mode is active", nullptr, 0, ExposeCategory::Diagnostic},
+    {"status_invalid_time", ExposeType::Binary, Access::State, nullptr, "Time is invalid", nullptr, 0, ExposeCategory::Diagnostic},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 1, 50, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", "Current temperature value used by thermostat", nullptr, 0, ExposeCategory::State},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
