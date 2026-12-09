@@ -4,14 +4,41 @@
 // Zigbee/RF curtain converter
 // z2m-source: zemismart.ts #ZM-AM02_cover.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
 
+// HAND-EDITED (W6-H3 fix 5): z2m writes position / state with legacy.tz.ZMAM02_cover (datapoint 2 position, datapoint
+// 1 state enum {open 0, stop 1, close 2}; same code as tuya_cover_control) and reads legacy.fz.ZMAM02_cover; the
+// generator had given it the ZCL window-covering converters the motor never answers. Only position / state /
+// running are read here (motor_speed, working mode and border datapoints are not ported).
 namespace zhc::devices::zemismart {
 namespace {
+// legacy.fz.ZMAM02_cover, first datapoint of the message: DP2 (moving to) / DP3 (arrived) → running = DP2,
+// position = value & 0xFF; 1..100 → state OPEN, 0 → CLOSE, else running only. No listed manufacturer inverts.
+bool fz_zmam02_cover(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter&,
+                     const PreparedDefinition&, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (dps.empty() || (dps[0].dp_id != 2 && dps[0].dp_id != 3)) return false;
+    std::uint64_t v = 0;
+    for (std::uint8_t b : dps[0].value) v = (v << 8) | b;
+    const std::uint64_t pos = v & 0xFF;
+    Value r{}; r.type = ValueType::Bool; r.b = dps[0].dp_id == 2;
+    out.put("running", r);
+    if (pos > 100) return true;
+    Value p{}; p.type = ValueType::Uint; p.u = pos;
+    out.put("position", p);
+    Value st{}; st.type = ValueType::StringRef; st.str = pos == 0 ? "CLOSE" : "OPEN";
+    out.put("state", st);
+    return true;
+}
+constexpr FzConverter kFzZmam02Cover{
+    .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya", .type_mask = type_bit(MessageType::Command),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .tuya_fn = &fz_zmam02_cover }, .user_config = nullptr };
 const FzConverter* const kFz_ZM_AM02_cover[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &kFzZmam02Cover,
 };
 const TzConverter* const kTz_ZM_AM02_cover[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState,
 };
 constexpr const char* kModels_ZM_AM02_cover[] = { "TS0601" };
 constexpr const char* kManus_ZM_AM02_cover[] = { "_TZE200_iossyxra", "_TZE200_cxu0jkjk" };

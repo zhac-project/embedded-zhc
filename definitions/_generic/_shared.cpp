@@ -3213,6 +3213,50 @@ extern const TzConverter kTzCoverViaBrightness{
     .user_config  = nullptr,
 };
 
+// z2m tz.cover_via_brightness, whole (keys position and state; W6-H3 fix 5, Heiman HS2CM-N-DC): a non-number must be
+// a string — lower-cased, "stop" → genLevelCtrl stop {optionsMask 0, optionsOverride 0}, else getFromLookup
+// {open 100, close 0}; a number as given. Level = Math.round(position × 255 / 100) in moveToLevelWithOnOff {level,
+// transtime 0, optionsMask 0, optionsOverride 0}; herdsman's uint8 refuses a level outside 0..255. No coverInverted.
+// Owner ruling: on `state` the numbers 0 / 1 / 2 are open / close / stop.
+bool tz_cover_via_brightness_z2m(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                                 RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    auto ieq = [](const char* a, const char* b) {
+        for (; *a && *b; ++a, ++b)
+            if (std::tolower(static_cast<unsigned char>(*a)) != *b) return false;
+        return *a == *b;
+    };
+    double pos = 0;
+    const char* word = nullptr;
+    if (key == "state" && in.type == ValueType::Uint && in.u <= 2) word = in.u == 0 ? "open" : in.u == 1 ? "close" : "stop";
+    else if (in.type == ValueType::StringRef && in.str) word = in.str;
+    if (word) {
+        if (ieq(word, "stop")) {
+            if (!write_header(out, 0x03, 2, n)) return false;
+            out[3] = 0x00; out[4] = 0x00;
+            return true;
+        }
+        if (ieq(word, "open")) pos = 100;
+        else if (ieq(word, "close")) pos = 0;
+        else return false;
+    } else if (in.type == ValueType::Uint) pos = static_cast<double>(in.u);
+    else if (in.type == ValueType::Int) pos = static_cast<double>(in.i);
+    else if (in.type == ValueType::Float) pos = float_as_decimal(in.f);
+    else return false;
+    const double level = std::floor(pos * 255.0 / 100.0 + 0.5);
+    if (!(level >= 0 && level <= 255)) return false;
+    if (!write_header(out, 0x04, 5, n)) return false;
+    out[3] = static_cast<std::uint8_t>(level);
+    out[4] = 0x00; out[5] = 0x00; out[6] = 0x00; out[7] = 0x00;
+    return true;
+}
+extern const TzConverter kTzCoverViaBrightnessPositionZ2m{
+    .key = "position", .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x04,
+    .fn = tz_cover_via_brightness_z2m, .user_config = nullptr };
+extern const TzConverter kTzCoverViaBrightnessStateZ2m{
+    .key = "state", .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x04,
+    .fn = tz_cover_via_brightness_z2m, .user_config = nullptr };
+
 namespace {
 
 // The light's own colour-temperature range, when its definition declares one
@@ -4387,19 +4431,31 @@ bool tz_cover_position(std::string_view key, const Value& input,
                         std::size_t& out_size) {
     out_size = 0;
     if (key == "position") {
-        if (input.type != ValueType::Uint || input.u > 100) return false;
+        // z2m tz.cover_position_tilt on a coverInverted definition (no flip): assertNumber; herdsman keeps 0..100 and
+        // cuts the uint8 toward zero (W6-H3 fix 5, F3-4: an Int or a fraction was refused).
+        double v = 0;
+        if (input.type == ValueType::Uint) v = static_cast<double>(input.u);
+        else if (input.type == ValueType::Int) v = static_cast<double>(input.i);
+        else if (input.type == ValueType::Float) v = input.f;
+        else return false;
+        if (!(v >= 0 && v <= 100)) return false;
         if (!write_header(out_frame, 0x05, /*payload_len=*/1, out_size)) {
             return false;
         }
-        out_frame[3] = static_cast<std::uint8_t>(input.u);
+        out_frame[3] = static_cast<std::uint8_t>(v);
         return true;
     }
     if (key == "state") {
         std::uint8_t cmd;
         if (input.type == ValueType::StringRef && input.str) {
-            if      (std::strcmp(input.str, "OPEN")  == 0) cmd = 0x00;
-            else if (std::strcmp(input.str, "CLOSE") == 0) cmd = 0x01;
-            else if (std::strcmp(input.str, "STOP")  == 0) cmd = 0x02;
+            // z2m tz.cover_state: value.toLowerCase() in {open, close, stop, on → open, off → close} (W6-H3 fix 5).
+            char w[8] = {};
+            for (std::size_t i = 0; i + 1 < sizeof w && input.str[i]; ++i)
+                w[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(input.str[i])));
+            if (std::strlen(input.str) >= sizeof w) return false;
+            if      (!std::strcmp(w, "open") || !std::strcmp(w, "on"))   cmd = 0x00;
+            else if (!std::strcmp(w, "close") || !std::strcmp(w, "off")) cmd = 0x01;
+            else if (!std::strcmp(w, "stop"))  cmd = 0x02;
             else return false;
         } else if (input.type == ValueType::Uint) {
             // SPA path: 0=OPEN, 1=CLOSE, 2=STOP — matches ZCL cmd IDs.
@@ -4843,6 +4899,10 @@ bool type_range(std::uint8_t t, double& lo, double& hi) {
 }
 
 }  // namespace
+
+double js_coerce_decimal(const Value& in) {
+    return in.type == ValueType::Float ? float_as_decimal(in.f) : js_coerce(in);
+}
 
 bool tz_zcl_write_attr(std::string_view key,
                         const Value& input,

@@ -10,8 +10,11 @@ namespace {
 const FzConverter* const kFz_ZM_CSW032_D[] = {
     &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
+// HAND-EDITED (W6-H3 fix 5): z2m zemismart.ts toZigbee [tz.cover_state, tzLocal.ZMCSW032D_cover_position]. The
+// position converter moves only with the time_close / time_open options set (upOpen / downClose, then stop after
+// the timed delta); without them it sends nothing — ZHAC has no such options, so position is refused, as z2m.
 const TzConverter* const kTz_ZM_CSW032_D[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverState,
 };
 constexpr const char* kModels_ZM_CSW032_D[] = { "TS0302" };
 

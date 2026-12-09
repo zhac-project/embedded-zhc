@@ -371,6 +371,25 @@ bool tz_tuya_datapoints(std::string_view key,
                          std::size_t& out_size);
 extern const TzConverter kTzTuyaDatapointsProto;
 
+// legacy.ts convertDecimalValueTo4ByteHexArray, as z2m runs it: Number(v).toString(16) (V8's radix form, fraction
+// and sign kept), padStart(8, "0"), chunks [0,2) [2,4) [4,6) and the whole tail, each Number.parseInt(…, 16), each
+// byte & 0xFF (a chunk with no hex digit is NaN → 0). False for a non-finite v. (W6-H3 fix 5)
+bool legacy_dp_value_bytes(double v, std::uint8_t out[4]);
+// legacy.tz.tuya_cover_control / legacy.tz.ZMAM02_cover with the default state enums {open 0, stop 1, close 2} and
+// no inversion (no definition using them lists a coverStateOverride or coverPositionInvert manufacturer):
+//   position: JS `value >= 0 && value <= 100` (Bool 1 / 0, a numeric string), then DP2 as a legacy 4-byte value of
+//             Number(value);
+//   state:    value.toLowerCase() open / close / stop → DP1 enum; owner ruling: the numbers 0 / 1 / 2 are open /
+//             close / stop; any other value refused. (W6-H3 fix 5)
+extern const TzConverter kTzLegacyTuyaCoverPosition;
+extern const TzConverter kTzLegacyTuyaCoverState;
+// `state` on a datapoint-map cover with the owner ruling: Uint 0 / 1 / 2 = "open" / "close" / "stop", passed to
+// tz_tuya_datapoints with self.user_config (the map); a string goes to the map as given; any other value is
+// refused (z2m getFromLookup). (W6-H3 fix 5)
+bool tz_tuya_cover_state_ruling(std::string_view key, const Value& input, const TzConverter& self,
+                                const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out,
+                                std::size_t& out_size);
+
 // ── Tuya non-DP attribute writes ─────────────────────────────────
 //
 // Aqara-style attribute writes on `genOnOff` for Tuya devices that

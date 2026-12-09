@@ -21,6 +21,11 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::numeric(2,"position",1)};         // DP2 0-100
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,2}; };
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
+// z2m TS0601_cover_1 / TS0601_cover_2 / M3TYW-2.0-13 (option off) write position and state with
+// legacy.tz.tuya_cover_control (W6-H3 fix 5): keyed ahead of the datapoint catch-all, which still writes the rest.
+const TzConverter* const kTzCover[] = {
+    &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState, FX::tz_list[0],
+};
 constexpr const char* kM[]={"TS0601","TS0105"};
 constexpr const char* kN[]={
     "_TZE200_4vobcgd3","_TZE284_4vobcgd3","_TZE200_5zbp6j0u","_TZE200_eegnwoyw",
@@ -47,7 +52,7 @@ extern const PreparedDefinition kDefTS0601_cover{
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
+    .to_zigbee=kTzCover,.to_zigbee_count=sizeof(kTzCover)/sizeof(kTzCover[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .fingerprints=kFp_TS0601_cover, .fingerprints_count=sizeof(kFp_TS0601_cover)/sizeof(kFp_TS0601_cover[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
@@ -93,6 +98,10 @@ struct cfg_tilt { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::numeric(21,"flip_angle",1)};
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,sizeof(e)/sizeof(e[0])}; };
 using FXTilt=::zhc::tuya::factory::TuyaRw<cfg_tilt>;
+// z2m TS0601_cover_1: legacy.tz.tuya_cover_control for position / state (W6-H3 fix 5); tilt stays a datapoint.
+const TzConverter* const kTzTiltCover[] = {
+    &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState, FXTilt::tz_list[0],
+};
 constexpr const char* kTiltN[]={"_TZE204_wzre8hu2"};
 constexpr Expose kTiltExp[]={
     {"state",      ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStateOpts, 3},
@@ -107,7 +116,7 @@ extern const PreparedDefinition kDef_TS0601_cover_1_tilt{
     .vendor="Tuya",.meta=nullptr,.exposes=kTiltExp,.exposes_count=sizeof(kTiltExp)/sizeof(kTiltExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FXTilt::fz_list,.from_zigbee_count=FXTilt::fz_count,
-    .to_zigbee=FXTilt::tz_list,.to_zigbee_count=FXTilt::tz_count,
+    .to_zigbee=kTzTiltCover,.to_zigbee_count=sizeof(kTzTiltCover)/sizeof(kTzTiltCover[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };

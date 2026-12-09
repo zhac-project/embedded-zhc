@@ -4,14 +4,17 @@
 // Gear window shade motor
 // z2m-source: heiman.ts #HS2CM-N-DC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/profalux/_shared.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
+// HAND-EDITED (W6-H3 fix 5): z2m heiman.ts HS2CM-N-DC is fz.cover_position_via_brightness +
+// tz.cover_via_brightness (genLevelCtrl); the generator had given it the ZCL window-covering converters.
 const FzConverter* const kFz_HS2CM_N_DC[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &::zhc::devices::profalux::kFzNsav061PositionViaBrightness,
 };
 const TzConverter* const kTz_HS2CM_N_DC[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &::zhc::generic::kTzCoverViaBrightnessPositionZ2m, &::zhc::generic::kTzCoverViaBrightnessStateZ2m,
 };
 constexpr const char* kModels_HS2CM_N_DC[] = { "CurtainMo-EF-3.0", "CurtainMo-EF" };
 
@@ -24,7 +27,7 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
+    {1, 0x0008}, {1, 0x0001},   // z2m configure binds genLevelCtrl + genPowerCfg (W6-H3 fix 5)
 };
 // --- end auto-generated block ---
 

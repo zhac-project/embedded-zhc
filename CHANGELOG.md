@@ -77,30 +77,61 @@ across the ZHAC platform.
     `occupied_heating_setpoint` through z2m's converter, rounded to 0.5 °C: 21.3 °C is sent as 21.5 °C (before
     21.30 °C), and a string is refused. Schneider EER51000 / EER53000 (battery devices) round the same way; z2m only
     keeps that value for the device's next read, ZHAC writes it. Shelly SBTR-001AEU takes 4–30 °C rounded to 0.1 °C;
-    Pushok POK020 writes `Math.round(Number(v) × 100)` (a numeric string and `true` included), as z2m.
+    Pushok POK020 writes `Math.round(Number(v) × 100)` (a numeric string and `true` included), as z2m, and **a word
+    writes 20.00 °C** (herdsman writes the attribute's default for NaN; before refused). Known gap, not fixed:
+    EER53000's valve never reads attribute 0x0012 — z2m pushes the setpoint with Schneider's queued
+    `wiserSmartSetSetpoint` command from coordinator endpoint 11, which the hub cannot send yet (only endpoint 1 is
+    registered, and its send-when-awake queue holds no cluster commands); the setpoint control still has no effect.
   - SR-ZG9093TRV `current_heating_setpoint`: any number within the 16-bit range is written (before, ±100 °C and
-    beyond was refused), rounded to 0.5 °C as z2m (half-way negatives round up).
+    beyond was refused), rounded to 0.5 °C as z2m, with z2m's one-decimal step first (21.24 → 21.5 °C; half-way
+    negatives round up).
   - ShinaSystem HQM-300Z gains `preset` (off / cool / heat / away / schedule, written as `system_mode`) and a working
     `occupied_cooling_setpoint` writer, as z2m.
   - Tuya TS0001 `_TZ3000_bzzgvet0` / `_TZ3000_p26flek3` read `power_on_behavior` from manuSpecificTuya3 0xD010,
     where it is now written (before from genOnOff 0x8002).
-  - Window coverings with z2m's position converter take a fractional position, cut toward zero as herdsman writes
-    it (97.75 → 97; before refused or rounded); a position that is out of 0..100 after the open / close flip is
-    refused (Moes ZC301 `-0.25` sent 100 before).
+  - Window coverings take a fractional position, cut toward zero as herdsman writes it (97.75 → 97; before refused
+    or rounded), and a signed whole number: both the flipping converter (a position out of 0..100 after the flip is
+    refused; Moes ZC301 `-0.25` sent 100 before) and the plain one the `coverInverted` covers use (eWeLink, Legrand
+    067776_inverted, Niko 552-72301, ROBB, Schneider, Sunricher SR-ZG9080A, Vesternet, …: before only a whole
+    number 0..100 typed as unsigned). Their `state` takes z2m's words in any case and `on` / `off`. Owner ruling,
+    kept on every cover: `state` 0 / 1 / 2 = open / close / stop.
+  - **13 covers now use z2m's own converter for `position` and `state`** (before a ZCL window-covering command these
+    motors do not act on, or a datapoint z2m does not send):
+    - Lumi curtains ZNCLDJ11LM / 12LM / 14LM, ZNGZDJ11LM / 16LM, ZNJLBL01LM, ZNCLBL01LM: a number on `state` is a
+      position as in z2m, a position is not clamped to 0..100 (z2m writes it as given), ZNCLBL01LM cuts a fraction
+      instead of rounding.
+    - Tuya TS0601_cover_1 / TS0601_cover_2 (and M3TYW-2.0-13 on the same definition) and Zemismart ZM-AM02_cover:
+      z2m's legacy `tuya_cover_control` — position 0..100 as datapoint 2 (`true` = 1, a numeric string by value,
+      fractions in z2m's legacy encoding), `state` `OPEN` / `close` / `Stop` in any case as datapoint 1 (before an
+      upper-case word was refused and a number went out as that raw enum: `1` meant stop). ZM-AM02_cover now also
+      reads position / state / running from datapoints 2 / 3.
+    - Moes GM25TEQ-TYZ-2/25: z2m's datapoints — state datapoint 1, position datapoint 9 as `100 − value` — read and
+      write.
+    - Heiman HS2CM-N-DC: z2m's `cover_via_brightness` (genLevelCtrl moveToLevelWithOnOff, level = position × 2.55;
+      stop = level stop), read from currentLevel, bound to genLevelCtrl + genPowerCfg.
+    - Zemismart ZM-CSW032-D: `state` through z2m's cover_state; **`position` is refused**, as z2m does without its
+      `time_close` / `time_open` options (ZHAC has no such options).
   - *Tuya datapoint catch-alls* likewise leave a key to the device's own converter (z2m uses the first converter
     with the key): Moes ZC301 `state` / `position` and ADCBZI01 `position` no longer send a datapoint for a value
     their cover converter refuses (out-of-range positions). Gluon ST001 `system_mode` now does what z2m's gluon.ts
     does: only `"off"` powers off; **any other value — `false`, `0`, `"OFF"`, any word — powers on** (DP1 true), with
     the mode only for exact `cool` / `heat` / `fan_only`. BHT-002 `preset` sends z2m's pair for any value: `hold` =
-    DP2 0 + DP3 1, `program` = DP2 1 + DP3 0, **anything else (`true`, numbers, `HOLD`) DP2 1 + DP3 1**.
+    DP2 0 + DP3 1, `program` = DP2 1 + DP3 0, **anything else (`true`, numbers, `HOLD`) DP2 1 + DP3 1** — as two
+    datapoint frames, as z2m (before both in one frame).
   - BHT-002 `system_mode` sends DP1 `value === "heat"` and Gluon ST001 `preset` DP103 `value === "manual"`, as z2m:
     any other value — `true`, a number, `"HEAT"` — sends **false** (before: `true` / numbers sent true, other words
     were refused).
-  - Immax 07703L `current_heating_setpoint` goes out as z2m's Tuya datapoint 2 (`Math.round(v × 10)`, z2m's 4-byte
-    encoding) and is read back from it; before, a ZCL setpoint write the valve does not take.
+  - **Immax 07703L now runs entirely on z2m's Tuya datapoints** (before ZCL thermostat writes the valve does not
+    take): `current_heating_setpoint` datapoint 2 (`Math.round(v × 10)` of the decimal value: 20.05 → 201), and
+    `system_mode` (`off` = DP1 off; `heat` / `auto` = DP1 on, then DP4 manual / auto), `away_mode` (`ON` = DP1 on,
+    then DP4 away; `OFF` = DP4 manual), `child_lock` (DP7) — read back from z2m's etop decoder with
+    `local_temperature`, `running_state` and `battery_low`. `system_mode` is now the enum `off` / `heat` / `auto`.
   - **Shelly SBTR-001AEU uses z2m's key `occupied_heating_setpoint`** (expose, read and write; before
     `current_heating_setpoint`), and its `system_mode` is an enum `off` / `auto` / `heat` as z2m reports it. Rules,
-    device timers and dashboards that use `current_heating_setpoint` on this valve need updating.
+    device timers and dashboards that use `current_heating_setpoint` on this valve need updating. **Its
+    `system_mode` is now published as the word `off` / `auto` / `heat`, not the number 0 / 1 / 4: rules and timers
+    that compare it with a number must be updated.** Writes take only those three exact words (z2m: anything else,
+    a raw number included, is an error; before, ZHAC passed numbers through).
   - *Owner ruling (2026-12-09), the one approved deviation from z2m*: Elko 4523430 `local_temperature_calibration`
     refuses a word or a blank string (z2m writes it as 0x80 = −12.8 °C); numbers and numeric strings keep z2m's
     `Math.round(Number(v) × 10)`.

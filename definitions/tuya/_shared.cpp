@@ -14,6 +14,10 @@
 #include "definitions/lumi/_shared.hpp"     // fz_lumi_power (TS011F meter)
 
 #include <cctype>
+#include <string>
+#include <cstdlib>
+#include <cmath>
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -2450,5 +2454,133 @@ extern const TzConverter kTzTuyaSwitchTypeButton =
 extern const FzConverter kFzTuyaTs110eSwitchType = ::zhc::generic::zcl_attr_fz("genLevelCtrl", &kTs110eSwitchTypeMap);
 extern const TzConverter kTzTuyaTs110eSwitchType =
     ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kTs110eSwitchTypeSpec);
+
+namespace {
+// V8 DoubleToRadixCString (radix 16) for a finite double: the integer digits, then the fraction digits until the
+// remainder is under half the gap to the next double, rounding the last digit as V8 does.
+std::string js_hex_string(double value) {
+    static constexpr char kChars[] = "0123456789abcdef";
+    const bool neg = value < 0;
+    if (neg) value = -value;
+    double integer = std::floor(value);
+    double fraction = value - integer;
+    double delta = 0.5 * (std::nextafter(value, INFINITY) - value);
+    delta = std::max(std::nextafter(0.0, 1.0), delta);
+    std::string frac;
+    if (fraction >= delta) {
+        frac += '.';
+        do {
+            fraction *= 16;
+            delta *= 16;
+            const int digit = static_cast<int>(fraction);
+            frac += kChars[digit];
+            fraction -= digit;
+            if (fraction > 0.5 || (fraction == 0.5 && (digit & 1))) {
+                if (fraction + delta > 1) {
+                    std::size_t cur = frac.size();
+                    while (true) {
+                        --cur;
+                        if (cur == 0) { integer += 1; frac.clear(); break; }
+                        const char c = frac[cur];
+                        const int d = c > '9' ? (c - 'a' + 10) : (c - '0');
+                        if (d + 1 < 16) { frac[cur] = kChars[d + 1]; frac.resize(cur + 1); break; }
+                    }
+                    break;
+                }
+            }
+        } while (fraction >= delta);
+    }
+    std::string ip;
+    do {
+        const double rem = std::fmod(integer, 16.0);
+        ip.insert(ip.begin(), kChars[static_cast<int>(rem)]);
+        integer = (integer - rem) / 16;
+    } while (integer > 0);
+    return (neg ? "-" : "") + ip + frac;
+}
+std::uint8_t legacy_hex_chunk(const std::string& c) {
+    char* end = nullptr;
+    const long long v = std::strtoll(c.c_str(), &end, 16);   // parseInt: sign and leading hex digits; none → NaN → 0
+    return end == c.c_str() ? 0 : static_cast<std::uint8_t>(static_cast<unsigned long long>(v) & 0xFF);
+}
+bool put_legacy_dp(std::span<std::uint8_t> out, std::size_t& n, std::uint8_t dp, TuyaDpType type, const std::uint8_t* d,
+            std::uint8_t len) {
+    if (out.size() < 9u + len) return false;
+    const std::uint8_t h[] = {0x01, 0x00, 0x00, 0x00, 0x01, dp, static_cast<std::uint8_t>(type), 0x00, len};
+    std::memcpy(out.data(), h, sizeof h);
+    std::memcpy(out.data() + sizeof h, d, len);
+    n = sizeof h + len;
+    return true;
+}
+bool tz_legacy_tuya_cover(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                          RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    if (key == "position") {
+        const double v = ::zhc::generic::js_coerce_decimal(in);   // `value >= 0`: ToNumber; NaN fails both
+        if (!(v >= 0 && v <= 100)) return false;
+        std::uint8_t b[4];
+        return legacy_dp_value_bytes(v, b) && put_legacy_dp(out, n, 2, TuyaDpType::Numeric, b, 4);
+    }
+    if (key != "state") return false;
+    const char* w = nullptr;
+    if (in.type == ValueType::Uint && in.u <= 2) w = in.u == 0 ? "open" : in.u == 1 ? "close" : "stop";
+    else if (in.type == ValueType::StringRef && in.str) w = in.str;
+    else return false;
+    char low[8] = {};
+    const std::size_t len = std::strlen(w);
+    if (len >= sizeof low) return false;
+    for (std::size_t i = 0; i < len; ++i) low[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(w[i])));
+    std::uint8_t e = 0;
+    if (!std::strcmp(low, "close")) e = 2;
+    else if (!std::strcmp(low, "open")) e = 0;
+    else if (!std::strcmp(low, "stop")) e = 1;
+    else return false;
+    return put_legacy_dp(out, n, 1, TuyaDpType::Enum, &e, 1);
+}
+}  // namespace
+
+bool legacy_dp_value_bytes(double v, std::uint8_t out[4]) {
+    if (!std::isfinite(v)) return false;
+    std::string h = js_hex_string(v);
+    if (h.size() < 8) h.insert(0, 8 - h.size(), '0');
+    out[0] = legacy_hex_chunk(h.substr(0, 2));
+    out[1] = legacy_hex_chunk(h.substr(2, 2));
+    out[2] = legacy_hex_chunk(h.substr(4, 2));
+    out[3] = legacy_hex_chunk(h.substr(6));
+    return true;
+}
+extern const TzConverter kTzLegacyTuyaCoverPosition{
+    .key = "position", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+    .fn = &tz_legacy_tuya_cover, .user_config = nullptr };
+extern const TzConverter kTzLegacyTuyaCoverState{
+    .key = "state", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+    .fn = &tz_legacy_tuya_cover, .user_config = nullptr };
+
+bool tz_tuya_cover_state_ruling(std::string_view key, const Value& in, const TzConverter& self,
+                                const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out,
+                                std::size_t& n) {
+    TzConverter inner = self;
+    inner.key = nullptr;
+    inner.fn = &tz_tuya_datapoints;
+    Value word = in;
+    if (in.type == ValueType::Uint && in.u <= 2) {
+        word = Value{}; word.type = ValueType::StringRef; word.str = in.u == 0 ? "open" : in.u == 1 ? "close" : "stop";
+    }
+    if (word.type != ValueType::StringRef || !word.str) return false;   // getFromLookup: a number names no label
+    // getFromLookup tries the word as given, lower-cased, upper-cased.
+    if (tz_tuya_datapoints(key, word, inner, def, ctx, out, n)) return true;
+    char buf[2][24] = {};
+    const std::size_t len = std::strlen(word.str);
+    if (len >= sizeof buf[0]) return false;
+    for (std::size_t i = 0; i < len; ++i) {
+        buf[0][i] = static_cast<char>(std::tolower(static_cast<unsigned char>(word.str[i])));
+        buf[1][i] = static_cast<char>(std::toupper(static_cast<unsigned char>(word.str[i])));
+    }
+    for (const char* w : {buf[0], buf[1]}) {
+        Value x{}; x.type = ValueType::StringRef; x.str = w;
+        if (tz_tuya_datapoints(key, x, inner, def, ctx, out, n)) return true;
+    }
+    return false;
+}
 
 }  // namespace zhc::tuya

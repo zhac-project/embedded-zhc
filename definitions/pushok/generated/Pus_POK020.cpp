@@ -14,6 +14,9 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 
+#include <cctype>
+#include <cstdlib>
+
 namespace zhc::devices::pushok {
 namespace {
 namespace g = ::zhc::generic;
@@ -79,7 +82,32 @@ const FzConverter* const kFz_POK020[] = {
 // z2m-source: v26.139.0 pushok.ts POK020 setpoint: Math.round(Number(value) * 100) to occupiedHeatingSetpoint (W6-H3
 // fix 3: a string number and true are taken as z2m's Number() takes them; no 0.5 °C step).
 constexpr g::ZclWriteSpec kSpecH3PokSetpoint{"occupied_heating_setpoint", 0x0012, 0x29, 0, nullptr, 0, g::kZclWriteNumberRound, 100};
-constexpr TzConverter kTzH3PokSetpoint = g::zcl_write_tz("hvacThermostat", 0x0201, &kSpecH3PokSetpoint);
+// A word: Number("abc") is NaN, Math.round keeps it, and herdsman's processAttributeWrite writes the attribute's
+// default instead — occupiedHeatingSetpoint 2000 (20.00 °C) (W6-H3 fix 5, F3-3). A blank string is Number("") = 0.
+constexpr g::ZclWriteSpec kSpecH3PokDefault{"occupied_heating_setpoint", 0x0012, 0x29, 0, nullptr, 0};
+bool js_number_is_nan(const char* str) {
+    const char* b = str;
+    while (*b && std::isspace(static_cast<unsigned char>(*b))) ++b;
+    if (!*b) return false;   // "" / "  " → 0
+    char* end = nullptr;
+    (void)std::strtod(b, &end);
+    while (end && *end && std::isspace(static_cast<unsigned char>(*end))) ++end;
+    return end == b || (end && *end);
+}
+bool tz_h3_pok_setpoint(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
+                        RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    TzConverter inner = self;
+    if (in.type == ValueType::StringRef && in.str && js_number_is_nan(in.str)) {
+        inner.user_config = &kSpecH3PokDefault;
+        Value d{}; d.type = ValueType::Int; d.i = 2000;
+        return g::tz_zcl_write_attr(key, d, inner, def, ctx, out, n);
+    }
+    inner.user_config = &kSpecH3PokSetpoint;
+    return g::tz_zcl_write_attr(key, in, inner, def, ctx, out, n);
+}
+constexpr TzConverter kTzH3PokSetpoint{.key = "occupied_heating_setpoint", .cluster = "hvacThermostat",
+                                       .cluster_id = 0x0201, .command_id = 0x02, .fn = &tz_h3_pok_setpoint,
+                                       .user_config = nullptr};
 const TzConverter* const kTz_POK020[] = {
     &::zhc::generic::kTzOnOff,
     &kTzH3PokSetpoint, &::zhc::generic::kTzThermostat,

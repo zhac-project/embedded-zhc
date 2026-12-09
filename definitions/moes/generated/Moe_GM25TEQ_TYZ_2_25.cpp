@@ -4,14 +4,63 @@
 // Roller Shade Blinds Motor for 38mm Tube
 // z2m-source: moes.ts #GM25TEQ-TYZ-2/25.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "zhc/runtime/dispatch.hpp"
 
+#include <cmath>
+#include <cstring>
+
+// HAND-EDITED (W6-H3 fix 5): z2m moes.ts is tuyaBase({dp: true}) with tuyaDatapoints [1 state coverAction
+// {OPEN 0, STOP 1, CLOSE 2, CONTINUE 3}], [9 / 8 position coverPositionInverted (100 - v)], [11 motor_direction];
+// the generator had given it the ZCL window-covering converters a Tuya motor never answers. motor_direction
+// (tubularMotorDirection) is not ported. Owner ruling: state 0 / 1 / 2 = open / close / stop.
 namespace zhc::devices::moes {
 namespace {
+namespace t = ::zhc::tuya;
+constexpr t::TuyaEnumEntry kGmState[] = { {0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"}, {3, "CONTINUE"} };
+constexpr t::TuyaDpMapEntry kGmDp[] = {
+    t::dp::enum_lookup(1, "state", kGmState, 4),
+    t::dp::position_inv(9, "position"),
+    t::dp::position_inv(8, "position"),
+};
+constexpr t::TuyaDatapointMap kGmDpMap{ kGmDp, sizeof(kGmDp) / sizeof(kGmDp[0]) };
+constexpr FzConverter kFzGmDp{
+    .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya", .type_mask = type_bit(MessageType::Command),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .tuya_fn = &t::fz_tuya_datapoints }, .user_config = &kGmDpMap };
+// tuya.tz.datapoints on DP9 (the first `position` datapoint): coverPositionInverted.to = 100 - value (JS: Bool 1 /
+// 0, a string by Number), then convertDecimalValueTo4ByteHexArray: Math.round, a negative as 2^32 + value, hex
+// chunks. No range check (W6-H3 fix 5).
+bool tz_gm_position(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                    std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    const double x = 100.0 - ::zhc::generic::js_coerce_decimal(in);
+    std::uint8_t b[4] = {0, 0, 0, 0x0a};   // NaN: "NaN".padStart(8, "0") → chunks 00 00 "0N" "aN" → 0 0 0 10
+    if (!std::isnan(x)) {
+        double r = std::floor(x + 0.5);
+        if (r < 0) r += 4294967296.0;
+        if (!t::legacy_dp_value_bytes(r, b)) return false;
+    }
+    const std::uint8_t f[] = {0x01, 0x00, 0x00, 0x00, 0x01, 9, static_cast<std::uint8_t>(TuyaDpType::Numeric), 0x00, 0x04,
+                              b[0], b[1], b[2], b[3]};
+    if (out.size() < sizeof f) return false;
+    std::memcpy(out.data(), f, sizeof f);
+    n = sizeof f;
+    return true;
+}
+constexpr TzConverter kTzGmPosition{ .key = "position", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+                                     .command_id = 0x00, .fn = &tz_gm_position, .user_config = nullptr };
+constexpr TzConverter kTzGmState{ .key = "state", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+                                  .command_id = 0x00, .fn = &t::tz_tuya_cover_state_ruling, .user_config = &kGmDpMap };
+constexpr TzConverter kTzGmDp{ .key = nullptr, .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+                               .command_id = 0x00, .fn = &t::tz_tuya_datapoints, .user_config = &kGmDpMap };
 const FzConverter* const kFz_GM25TEQ_TYZ_2_25[] = {
-    &::zhc::generic::kFzCoverPosition,
+    &kFzGmDp,
 };
 const TzConverter* const kTz_GM25TEQ_TYZ_2_25[] = {
-    &::zhc::generic::kTzCoverPosition,
+    &kTzGmPosition, &kTzGmState, &kTzGmDp,
 };
 constexpr const char* kModels_GM25TEQ_TYZ_2_25[] = { "TS0601" };
 constexpr const char* kManus_GM25TEQ_TYZ_2_25[] = { "_TZE204_xtrnjaoz", "_TZE200_xtrnjaoz", "_TZE284_8whfphjv" };

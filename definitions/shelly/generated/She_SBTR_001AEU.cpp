@@ -35,8 +35,14 @@ bool tz_h3_shelly_setpoint(std::string_view key, const Value& in, const TzConver
 constexpr TzConverter kTzH3ShellySetpoint{.key = "occupied_heating_setpoint", .cluster = "hvacThermostat",
                                           .cluster_id = 0x0201, .command_id = 0x02, .fn = &tz_h3_shelly_setpoint,
                                           .user_config = nullptr};
+// z2m-source: v26.139.0 shelly.ts:3067 shellyTRVNormalizeSetting: system_mode must be the string off / auto / heat
+// (Object.hasOwn, exact case) → systemMode 0 / 1 / 4; anything else throws (W6-H3 fix 5, F4-2).
+constexpr ::zhc::generic::ZclWriteLookup kH3ShellyModes[] = {{"off", 0}, {"auto", 1}, {"heat", 4}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecH3ShellyMode{"system_mode", 0x001C, 0x30, 0, kH3ShellyModes,
+    sizeof(kH3ShellyModes) / sizeof(kH3ShellyModes[0]), ::zhc::generic::kZclWriteExact};
+constexpr TzConverter kTzH3ShellyMode = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kSpecH3ShellyMode);
 const TzConverter* const kTz_SBTR_001AEU[] = {
-    &kTzH3ShellySetpoint, &::zhc::generic::kTzThermostat,
+    &kTzH3ShellySetpoint, &kTzH3ShellyMode, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_SBTR_001AEU[] = { "BLU TRV" };
 

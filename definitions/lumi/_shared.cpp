@@ -3171,7 +3171,9 @@ bool tz_lumi_curtain(std::string_view key, const Value& in, const TzConverter& s
                      RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
     const bool is_str = in.type == ValueType::StringRef && in.str;
-    const bool stop = key == "state" && is_str && ieq(in.str, "stop");
+    // Owner ruling: on `state` the numbers 0 / 1 / 2 are open / close / stop (z2m would take them as positions).
+    const bool ruling = key == "state" && in.type == ValueType::Uint && in.u <= 2;
+    const bool stop = key == "state" && ((is_str && ieq(in.str, "stop")) || (ruling && in.u == 2));
     const bool lift = self.cluster_id == 0x0102 && self.command_id == 0x05;
     if (self.cluster_id == 0x0013 || (self.cluster_id == 0x0102 && !lift)) {   // STOP only
         if (!stop || out.size() < 8) return false;
@@ -3192,33 +3194,36 @@ bool tz_lumi_curtain(std::string_view key, const Value& in, const TzConverter& s
         return true;
     }
     if (stop) return false;
-    float pos = 0.0f;
-    if (key == "state") {
-        if (!is_str) return false;
-        if (ieq(in.str, "open") || ieq(in.str, "on"))        pos = 100.0f;
-        else if (ieq(in.str, "close") || ieq(in.str, "off")) pos = 0.0f;
+    // z2m: both keys take a word (lower-cased, getFromLookup {open 100, close 0, on 100, off 0}) or a number
+    // (assertNumber), unclamped; invert_cover off (W6-H3 fix 5: a number on `state` was refused, a position outside
+    // 0..100 was clamped, a fraction rounded on goToLiftPercentage).
+    double pos = 0.0;
+    if (ruling) {
+        pos = in.u == 0 ? 100.0 : 0.0;
+    } else if (is_str) {
+        if (ieq(in.str, "open") || ieq(in.str, "on"))        pos = 100.0;
+        else if (ieq(in.str, "close") || ieq(in.str, "off")) pos = 0.0;
         else return false;
     } else if (in.type == ValueType::Float) {
         pos = in.f;
     } else if (in.type == ValueType::Uint) {
-        pos = static_cast<float>(in.u);
+        pos = static_cast<double>(in.u);
     } else if (in.type == ValueType::Int) {
-        pos = static_cast<float>(in.i);
+        pos = static_cast<double>(in.i);
     } else {
         return false;
     }
-    if (!(pos >= 0.0f)) pos = 0.0f;
-    if (pos > 100.0f) pos = 100.0f;
-    if (lift) {   // goToLiftPercentage
-        if (out.size() < 4) return false;
-        const std::uint8_t f[] = {0x11, 0x00, 0x05, static_cast<std::uint8_t>(std::lround(pos))};
+    if (lift) {   // goToLiftPercentage: herdsman's uint8 max 100; writeUInt8 refuses a negative, cuts a fraction
+        if (!(pos >= 0.0 && pos <= 100.0) || out.size() < 4) return false;
+        const std::uint8_t f[] = {0x11, 0x00, 0x05, static_cast<std::uint8_t>(pos)};
         std::memcpy(out.data(), f, sizeof(f));
         out_size = sizeof(f);
         return true;
     }
-    if (out.size() < 10) return false;
+    if (out.size() < 10 || !std::isfinite(pos)) return false;
+    const float pf = static_cast<float>(pos);   // presentValue: single precision
     std::uint32_t bits = 0;
-    std::memcpy(&bits, &pos, sizeof(bits));
+    std::memcpy(&bits, &pf, sizeof(bits));
     const std::uint8_t f[] = {0x10, 0x00, 0x02, 0x55, 0x00, 0x39,
                               std::uint8_t(bits), std::uint8_t(bits >> 8), std::uint8_t(bits >> 16),
                               std::uint8_t(bits >> 24)};

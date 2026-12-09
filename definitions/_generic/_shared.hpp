@@ -821,6 +821,12 @@ extern const TzConverter kTzCoverPosition;
 // moveToLevelWithOnOff (cmd 0x04). Mirrors z2m `tz.cover_via_brightness`
 // (Climax SCM-5ZBS). Pair with kFzCoverPositionViaBrightness on decode.
 extern const TzConverter kTzCoverViaBrightness;
+// z2m tz.cover_via_brightness, whole: position and state, strings, fractions, stop (W6-H3 fix 5).
+extern const TzConverter kTzCoverViaBrightnessPositionZ2m;
+extern const TzConverter kTzCoverViaBrightnessStateZ2m;
+// JS Number(value) of a Value (a Float as its shortest decimal, as z2m's JSON double): Bool 1 / 0, a string by
+// JS rules ("" → 0, a word → NaN).
+double js_coerce_decimal(const Value& in);
 
 // ssIasWd (0x0502) warning/siren startWarning (cmd 0x00) encoder: `warning`
 // true = z2m's default warning, a number = that many seconds, false = stop.
