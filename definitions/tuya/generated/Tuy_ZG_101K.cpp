@@ -13,8 +13,31 @@ namespace zhc::devices::tuya {
 namespace {
 namespace g = ::zhc::generic;
 constexpr const char* kOperationModes[] = { "command", "event" };
+// W6-T7a fix 1: z2m's local converter takes only tuyaAction (0xFD: single / double / hold) and tuyaAction2 (0xFC:
+// rotate_right / rotate_left); on / off come from fz.command_on / command_off and toggle publishes nothing —
+// kFzTuyaActionFlat would publish `toggle` too.
+bool fz_tuya_action(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    static constexpr const char* kPress[3] = {"single", "double", "hold"};
+    static constexpr const char* kRotate[2] = {"rotate_right", "rotate_left"};
+    if (msg.raw_body.empty()) return false;
+    const std::uint8_t v = msg.raw_body[0];
+    const char* a = msg.command_id == 0xFD ? (v < 3 ? kPress[v] : nullptr) : (v < 2 ? kRotate[v] : nullptr);
+    if (!a) return false;
+    Value x{}; x.type = ValueType::StringRef; x.str = a;
+    out.put("action", x);
+    return true;
+}
+constexpr FzConverter tuya_action_cvt(std::uint16_t cmd) {
+    return FzConverter{.family = FrameFamily::Zcl, .cluster = "genOnOff", .type_mask = type_bit(MessageType::Command),
+                       .command_id = cmd, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+                       .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ClientToServer,
+                       .fn = {.zcl_fn = &fz_tuya_action}, .user_config = nullptr};
+}
+constexpr FzConverter kFzTuyaAction = tuya_action_cvt(0xFD);
+constexpr FzConverter kFzTuyaAction2 = tuya_action_cvt(0xFC);
 const FzConverter* const kFz[] = {
-    &::zhc::tuya::kFzTuyaActionFlat, &g::kFzCommandStep, &g::kFzCommandStepWithOnOff, &g::kFzCommandMoveToLevel,
+    &kFzTuyaAction, &kFzTuyaAction2, &g::kFzCommandOn, &g::kFzCommandOff, &g::kFzCommandStep, &g::kFzCommandStepWithOnOff, &g::kFzCommandMoveToLevel,
     &g::kFzCommandMoveToLevelWithOnOff, &g::kFzCommandMoveToColorTemp, &::zhc::tuya::kFzTuyaOperationMode,
     &g::kFzBattery,
 };

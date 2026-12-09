@@ -17,10 +17,8 @@
 //   brightness_stop, brightness_move_down, brightness_move_up,
 //   color_loop_set, enhanced_move_to_hue_and_saturation, scene_*]).
 //
-// Coverage caveat: `fz.tint_scene` is a Tint-specific genBasic *write*
-// recall (the scene_* actions) and has no generic ZHC equivalent today —
-// same situation as innr's rc_110_level_to_scene. All other presses are
-// fully decoded. Single endpoint, so `action` is emitted bare (no suffix).
+// `fz.tint_scene` (mullerLicht fzLocal, a genBasic write of 0x4005 → scene_<n>) is kFzTintScene since W6-T7a
+// fix 1. Single endpoint, so `action` is emitted bare (no suffix).
 //
 // z2m-source: paulmann.ts #500.67.
 #include "definitions/_generic/_shared.hpp"
@@ -28,6 +26,7 @@
 namespace zhc::devices::paulmann {
 namespace {
 const FzConverter* const kFz_D500_67[] = {
+    &::zhc::generic::kFzTintScene,
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandToggle,

@@ -1391,11 +1391,29 @@ bool encode_numeric(const TuyaDpMapEntry& e, const Value& in,
 
 bool encode_enum(const TuyaDpMapEntry& e, const Value& in,
                   std::uint8_t out_val[1]) {
-    // kTuyaDpFlagEnumBool (W6-T7a): a Binary expose writes Bool; the table lists the true raw value of a 0 / 1
-    // enum, false is the other one. ponytail: 0 / 1 enums only — a wider enum needs the false value in the entry.
-    if (in.type == ValueType::Bool && (e.flags & kTuyaDpFlagEnumBool)) {
+    // kTuyaDpFlagEnumBool (W6-T7a): a Binary expose writes its boolean; the table lists the true raw value of a
+    // 0 / 1 enum, false is the other one. The boolean arrives as Bool (SPA, MQTT), Int / Uint 1 / 0 (HA switch
+    // payload, rules, Lua), "1" / "0" / "true" / "false", or the words the key used to publish (the table's true
+    // word, or a known on / off pair word). ponytail: 0 / 1 enums only — a wider enum needs the false value.
+    if (e.flags & kTuyaDpFlagEnumBool) {
         if (!e.enum_table || e.enum_count != 1 || e.enum_table[0].value > 1) return false;
-        const bool b = (e.flags & kTuyaDpFlagInvertBool) ? !in.b : in.b;
+        bool b = false;
+        if (in.type == ValueType::Bool) b = in.b;
+        else if (in.type == ValueType::Uint && in.u <= 1) b = in.u == 1;
+        else if (in.type == ValueType::Int && (in.i == 0 || in.i == 1)) b = in.i == 1;
+        else if (in.type == ValueType::StringRef && in.str) {
+            static constexpr TuyaEnumEntry kWords[] = {
+                {1, "1"}, {0, "0"}, {1, "true"}, {0, "false"}, {1, "ON"}, {0, "OFF"}, {1, "LOCK"}, {0, "UNLOCK"},
+                {1, "OPEN"}, {0, "CLOSE"}, {0, "CLOSED"} };
+            const TuyaEnumEntry* w = lookup_label(e.enum_table, 1, in.str, 3);
+            if (!w) w = lookup_label(kWords, static_cast<std::uint8_t>(sizeof(kWords) / sizeof(kWords[0])), in.str, 3);
+            else w = &kWords[0];   // the table's own (true) word
+            if (!w) return false;
+            b = w->value != 0;
+        } else {
+            return false;
+        }
+        if (e.flags & kTuyaDpFlagInvertBool) b = !b;
         const std::uint8_t on = static_cast<std::uint8_t>(e.enum_table[0].value);
         out_val[0] = b ? on : static_cast<std::uint8_t>(1 - on);
         return true;

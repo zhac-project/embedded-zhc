@@ -65,10 +65,12 @@ across the ZHAC platform.
   (W6-T7a): `on_top`, `on_left_sw`, `brightness_move_up_right` …; the Merten inserts' switch inputs are endpoints
   21 / 22 as z2m. The remotes lose their meaningless `state` switch.
 - **Scene buttons that write genBasic 0x4005 publish `scene_<n>` as z2m** (W6-T7a): Müller Licht tint remotes
-  (404011 / 404022), Paul Neuhaus 100.462.31 and Sunricher ZG2858A — the frame was never decoded before.
+  (404011 / 404022), Paulmann 500.67, Paul Neuhaus 100.462.31 and Sunricher ZG2858A — the frame was never decoded
+  before.
 - **Sunricher SR-ZG2836D5, ZG2858A remotes and the SR-ZG2835RAC-NK4 dimmer publish `action` as z2m** (W6-T7a): on /
   off / brightness / colour / cover / scene words (ZG2858A names the channel: `on_1`, `recall_3_2`, `scene_3_2`); the
-  remotes lose their meaningless `state` switch and binds are z2m's.
+  remotes lose their meaningless `state` switch (and SR-ZG2836D5 its `voltage`, which z2m does not show) and binds
+  are z2m's.
 - **Ubisys S1 / S1-R publish `action` for their switch inputs as z2m** (W6-T7a): on / off / brightness / colour words.
 - **Alarm keypads Centralite 3400-D, Develco / Frient KEYZB-110 and Hive KEYPAD001 publish `action` as z2m** (W6-T7a):
   disarm / arm_day_zones / arm_night_zones / arm_all_zones, emergency (KEYZB-110), panic (KEYPAD001), with the PIN in
@@ -79,20 +81,25 @@ across the ZHAC platform.
   `center`, `identify`. The two remotes lose their meaningless `state` switch and `voltage`.
 - **Sunricher Pro remotes SR-ZG2836D5-Pro, SR-ZG9002K16-Pro, SR-ZG9002KR12-Pro and SR-ZG2856-Pro publish `action` as
   z2m** (W6-T7a): short_press / double_press / hold / hold_released and the rotations, with the pressed buttons in
-  `action_buttons` (JSON text, e.g. `["k1","k9"]`).
+  `action_buttons` (JSON text, e.g. `["k1","k9"]`). They lose `voltage` (z2m does not show it).
 - **Candeo C-ZB-SR5BR rotary remote and C-ZB-RD1Pv2-DIM knob publish `action` as z2m** (W6-T7a): button_<n>_click …,
   started / continued / stopped_rotating_<left|right>; double_pressed / held / released / pressed. One action per
-  frame: a fast multi-click ring frame publishes its first word only.
+  frame: a fast multi-click ring frame publishes its first word only. C-ZB-SR5BR loses `voltage` (z2m does not show
+  it).
 - **More remotes publish `action` as z2m** (W6-T7a): ADEO 83633204 (single / double / hold), Orvibo SE21 (off /
   single / double / hold), Schneider Wiser AvatarOn E8332RWMZB / E8334RWMZB (`scene_<n>`, as z2m publishes them),
   Sinope SW2500ZB (up / down × single / double / hold), Tuya TLSR82xx 2-button (`on_1` …), Tuya ZG-101K (single /
   double / hold / rotate + dimming commands, plus `operation_mode`) and Zemismart ZM-RM02 (`button_<n>_<single|double|
-  hold>`, battery). The remotes lose their meaningless `state` switch; binds are z2m's.
+  hold>`, battery). The remotes lose their meaningless `state` switch (ADEO 83633204 and TLSR82xx also `voltage`,
+  which z2m does not show); binds are z2m's. ZG-101K publishes nothing for a toggle command, as z2m.
 - **On / off settings and states shown as switches now publish true / false** (W6-T7a, house rule for Binary
   exposes): Ecobuy Well ME173 `window_open`, TS130F `_TZE20C_xbexmf8h` `calibration` / `backlight_mode`, Weten PCI E
   `rf_remote_control`, Woox R7067 `child_lock` / `window_detection` and R7049 `alarm` published words ("ON", "LOCK",
-  "OPEN", "true") that switch cards and rules read wrongly; their writes from a switch (true / false) work now. Rules
-  comparing these keys to the words need `1` / `0`.
+  "OPEN", "true") that switch cards and rules read wrongly. Writes accept true / false, 1 / 0 (HA switch, rules, Lua)
+  and the old words, and send what z2m sends; R7067 `child_lock` / `window_detection` now decode the device's real
+  bool / raw datapoints. Rules comparing these keys to the words need `1` / `0`.
+- **Sber SBDV-00199 / SBDV-00200: the cover-mode binds on endpoint 3 are optional** (W6-T7a fix): a relay in switch
+  mode that refuses them no longer aborts the whole set-up (z2m binds them only in cover mode).
 - **Remote colour and scene commands as z2m** (W6-T7a): new decoders for hue / saturation steps
   (`color_hue_step_up/down`, `color_saturation_step_up/down`), `move_to_hue`, `move_to_saturation`, `stop_move_step`
   and the scene `add` / `remove` / `remove_all` commands. EGLO 300686, Heimgard HC-BPW4-1 and the Slacky FreePad pads

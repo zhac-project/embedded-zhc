@@ -89,10 +89,12 @@ bool fz_raw(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter&, const :
 // commandPress: the parsed body (messageType, button2, button1, pressType) sits at [3..6] of a plain frame.
 bool fz_press(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter&, const ::zhc::PreparedDefinition&,
               ::zhc::RuntimeContext& ctx, ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    std::uint8_t d[7] = {};
+    // A body shorter than the 4 parameters: herdsman cannot parse it, z2m publishes nothing (W6-T7a fix 1).
     const auto b = msg.raw_body;
-    for (std::size_t i = 0; i < 4 && i < b.size(); ++i) d[3 + i] = b[i];
-    return decode(ProRemote::ZG2856Pro, std::span<const std::uint8_t>(d, 3 + (b.size() < 4 ? b.size() : 4)), ctx, out);
+    if (b.size() < 4) return false;
+    std::uint8_t d[7] = {};
+    for (std::size_t i = 0; i < 4; ++i) d[3 + i] = b[i];
+    return decode(ProRemote::ZG2856Pro, std::span<const std::uint8_t>(d, 7), ctx, out);
 }
 constexpr ::zhc::FzConverter cvt(const char* cluster, std::uint16_t cmd, ::zhc::FromZigbeeFn fn) {
     return ::zhc::FzConverter{.family = ::zhc::FrameFamily::Zcl, .cluster = cluster,

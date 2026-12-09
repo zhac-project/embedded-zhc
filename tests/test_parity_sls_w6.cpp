@@ -3897,45 +3897,73 @@ void w6_t7a_binary_audit() {
     char what[128];
     std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 348)", bad);
     check(bad <= 348, what);
-    // Tuya datapoint, raw value, expected Bool; then a write of true → the raw enum value (z2m's binary lookups).
-    struct Row { const char* zm; const char* manu; std::uint8_t dp; const char* key; std::uint8_t raw; bool want; bool settable; };
-    const Row rows[] = {
-        {"TS0601", "_TZE200_nhxzhga5", 15, "window_open", 0, true, false},        // ME173 OPEN = 0
-        {"TS130F", "_TZE20C_xbexmf8h", 3, "calibration", 0, true, true},          // ON = 0
-        {"TS130F", "_TZE20C_xbexmf8h", 14, "backlight_mode", 1, false, true},     // OFF = 1
-        {"TS0601", "_TZE284_6fk3gewc", 102, "rf_remote_control", 0, true, true},  // PCI E ON = 0
+    // The 7 keys: decode with the DP type z2m's device sends (enum 0x04, R7067 child_lock bool 0x01, window_detection
+    // raw 0x00), and every way a boolean arrives for a write (Bool, Int 1 / 0, "1" / "0", the old words) → the
+    // datapoint and raw value z2m sends (fix round 1, I-1 / I-2).
+    struct Dec { const char* zm; const char* manu; const char* model; std::uint8_t dp, type, raw; const char* key; bool want; };
+    const Dec decs[] = {
+        {"TS0601", "_TZE200_nhxzhga5", nullptr, 15, 0x04, 0, "window_open", true},     // ME173 OPEN = 0
+        {"TS0601", "_TZE200_nhxzhga5", nullptr, 15, 0x04, 1, "window_open", false},
+        {"TS130F", "_TZE20C_xbexmf8h", nullptr, 3, 0x04, 0, "calibration", true},      // ON = 0
+        {"TS130F", "_TZE20C_xbexmf8h", nullptr, 14, 0x04, 1, "backlight_mode", false},  // OFF = 1
+        {"TS0601", "_TZE284_6fk3gewc", nullptr, 102, 0x04, 0, "rf_remote_control", true},  // PCI E ON = 0
+        {nullptr, nullptr, "R7067", 30, 0x01, 1, "child_lock", true},                     // value ? LOCK : UNLOCK
+        {nullptr, nullptr, "R7067", 30, 0x01, 0, "child_lock", false},
+        {nullptr, nullptr, "R7067", 107, 0x00, 1, "window_detection", true},              // value[0] ? OPEN : CLOSED
+        {nullptr, nullptr, "R7067", 107, 0x00, 0, "window_detection", false},
+        {nullptr, nullptr, "R7049", 20, 0x04, 0, "alarm", true},                          // {0: true, 1: false}
+        {nullptr, nullptr, "R7049", 20, 0x04, 1, "alarm", false},
     };
-    for (const Row& r : rows) {
-        const PreparedDefinition* d = resolve(r.zm, r.manu);
-        std::snprintf(what, sizeof what, "w6_t7a: %s dp %u %u -> %s %s (Bool)", r.manu, unsigned(r.dp), unsigned(r.raw), r.key,
-                      r.want ? "true" : "false");
+    for (const Dec& r : decs) {
+        const PreparedDefinition* d = r.model ? named(r.model) : resolve(r.zm, r.manu);
+        std::snprintf(what, sizeof what, "w6_t7a: %s dp %u type %u %u -> %s %s (Bool)", r.model ? r.model : r.manu,
+                      unsigned(r.dp), unsigned(r.type), unsigned(r.raw), r.key, r.want ? "true" : "false");
         if (!d) { check(false, what); continue; }
-        const DispatchResult res = tuya_dp(*d, r.dp, 0x04, {r.raw});
+        const DispatchResult res = tuya_dp(*d, r.dp, r.type, {r.raw});
         const Value* v = res.merged.find(r.key);
         check(v && v->type == ValueType::Bool && v->b == r.want, what);
-        if (!r.settable) continue;
-        RuntimeContext& c = test_ctx();
-        const Encoded e = encode(*d, r.key, r.want ? yes() : no(), c);
-        std::snprintf(what, sizeof what, "w6_t7a: %s write %s %s -> dp %u enum %u", r.manu, r.key, r.want ? "true" : "false",
-                      unsigned(r.dp), unsigned(r.raw));
-        check(e.r.ok && e.bytes.size() == 10 && e.bytes[5] == r.dp && e.bytes[6] == 0x04 && e.bytes[9] == r.raw, what);
     }
-    // Woox R7067 / R7049 (registered by model).
-    struct W { const char* model; std::uint8_t dp; const char* key; std::uint8_t raw; bool want; bool settable; };
-    const W ws[] = {{"R7067", 30, "child_lock", 1, true, true}, {"R7067", 107, "window_detection", 1, true, false},
-                    {"R7049", 20, "alarm", 0, true, true}, {"R7049", 20, "alarm", 1, false, true}};
-    for (const W& w : ws) {
-        const PreparedDefinition* d = named(w.model);
-        std::snprintf(what, sizeof what, "w6_t7a: %s dp %u %u -> %s (Bool)", w.model, unsigned(w.dp), unsigned(w.raw), w.key);
-        if (!d) { check(false, what); continue; }
-        const DispatchResult res = tuya_dp(*d, w.dp, 0x04, {w.raw});
-        const Value* v = res.merged.find(w.key);
-        check(v && v->type == ValueType::Bool && v->b == w.want, what);
-        if (!w.settable) continue;
-        RuntimeContext& c = test_ctx();
-        const Encoded e = encode(*d, w.key, w.want ? yes() : no(), c);
-        std::snprintf(what, sizeof what, "w6_t7a: %s write %s -> dp %u enum %u", w.model, w.key, unsigned(w.dp), unsigned(w.raw));
-        check(e.r.ok && e.bytes.size() == 10 && e.bytes[5] == w.dp && e.bytes[9] == w.raw, what);
+    struct Wr { const char* zm; const char* manu; const char* model; const char* key; std::uint8_t dp, type, on;
+                const char* on_word; const char* off_word; };
+    const Wr wrs[] = {
+        {"TS130F", "_TZE20C_xbexmf8h", nullptr, "calibration", 3, 0x04, 0, "ON", "OFF"},
+        {"TS130F", "_TZE20C_xbexmf8h", nullptr, "backlight_mode", 14, 0x04, 0, "ON", "OFF"},
+        {"TS0601", "_TZE284_6fk3gewc", nullptr, "rf_remote_control", 102, 0x04, 0, "ON", "OFF"},
+        {nullptr, nullptr, "R7067", "child_lock", 30, 0x01, 1, "LOCK", "UNLOCK"},
+        {nullptr, nullptr, "R7049", "alarm", 20, 0x04, 0, "true", "false"},
+    };
+    auto int_v = [](std::int64_t n) { Value v{}; v.type = ValueType::Int; v.i = n; return v; };
+    for (const Wr& w : wrs) {
+        const PreparedDefinition* d = w.model ? named(w.model) : resolve(w.zm, w.manu);
+        if (!d) { check(false, "w6_t7a: write row resolves"); continue; }
+        struct In { Value v; bool b; const char* how; };
+        const In ins[] = {{yes(), true, "Bool true"}, {no(), false, "Bool false"}, {int_v(1), true, "Int 1"},
+                          {int_v(0), false, "Int 0"}, {num(1), true, "Uint 1"}, {num(0), false, "Uint 0"},
+                          {str("1"), true, "\"1\""}, {str("0"), false, "\"0\""}, {str(w.on_word), true, w.on_word},
+                          {str(w.off_word), false, w.off_word}};
+        for (const In& in : ins) {
+            // A plain Bool datapoint (R7067 child_lock) takes only z2m's words as text: "1" / "0" stay refused there,
+            // as on every Tuya bool DP (test_tuya_dp_onoff_words); numbers and Bool work.
+            if (w.type == 0x01 && in.v.type == ValueType::StringRef && (in.v.str[0] == '1' || in.v.str[0] == '0')) continue;
+            RuntimeContext& c = test_ctx();
+            const Encoded e = encode(*d, w.key, in.v, c);
+            const std::uint8_t raw = in.b ? w.on : static_cast<std::uint8_t>(1 - w.on);
+            std::snprintf(what, sizeof what, "w6_t7a: %s write %s %s -> dp %u type %u raw %u", w.model ? w.model : w.manu,
+                          w.key, in.how, unsigned(w.dp), unsigned(w.type), unsigned(raw));
+            check(e.r.ok && e.bytes.size() == 10 && e.bytes[5] == w.dp && e.bytes[6] == w.type && e.bytes[9] == raw, what);
+        }
+    }
+    // Sber SBDV-00199 / 00200: the endpoint-3 cover binds (z2m binds them only in cover mode) are the optional tail.
+    for (const char* m : {"SBDV-00199", "SBDV-00200"}) {
+        const PreparedDefinition* d = named(m);
+        bool ok = d && d->bindings_optional_count == 2 && d->bindings_count >= 2;
+        if (ok) {
+            const BindingSpec& a = d->bindings[d->bindings_count - 2];
+            const BindingSpec& b = d->bindings[d->bindings_count - 1];
+            ok = a.endpoint == 3 && a.cluster_id == 0x0102 && b.endpoint == 3 && b.cluster_id == 0xFCCF;
+        }
+        std::snprintf(what, sizeof what, "w6_t7a fix1: %s endpoint-3 cover binds optional (last 2 rows)", m);
+        check(ok, what);
     }
 }
 
@@ -3965,7 +3993,7 @@ void check_action_rows(std::span<const T7aList> lists, std::span<const T7aFrame>
     for (const T7aFrame& f : frames) {
         const PreparedDefinition* d = named(f.model);
         std::snprintf(what, sizeof what, "%s: %s ep %u %04X frame cmd %02X -> action %s", tag, f.model, unsigned(f.ep), f.cluster,
-                      f.zcl.size() > 2 ? f.zcl[(f.zcl[0] & 0x04) ? 4 : 2] : 0, f.want);
+                      f.zcl.size() > 2 ? f.zcl[(f.zcl[0] & 0x04) ? 4 : 2] : 0, f.want ? f.want : "(none)");
         if (!d) { check(false, what); continue; }
         RuntimeContext& ctx = test_ctx();
         DispatchResult r{};
@@ -3983,7 +4011,8 @@ void check_action_rows(std::span<const T7aList> lists, std::span<const T7aFrame>
         } else {
             r = dispatch_zcl(*d, f.cluster, f.ep, f.zcl, ctx);
         }
-        const bool ok = r_str(r, "action", f.want);
+        // want nullptr: z2m publishes no action for this frame, so the hub must not either.
+        const bool ok = f.want ? r_str(r, "action", f.want) : r.merged.find("action") == nullptr;
         check(ok, what);
     }
     for (const T7aBind& b : bind_rows) {

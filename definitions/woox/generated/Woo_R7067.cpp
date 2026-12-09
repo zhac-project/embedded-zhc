@@ -50,13 +50,15 @@ constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode_R7067[] = {
     { 2, "auto" },   // value 2 == away_mode ON; system_mode stays "auto"
     { 3, "off" },
 };
-// W6-T7a: Binary → Bool (kTuyaDpFlagEnumBool: the table lists the raw value that is true).
-constexpr ::zhc::tuya::TuyaEnumEntry kChildLock_R7067[] = {
-    { 1, "LOCK" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kWindowStatus_R7067[] = {
-    { 1, "OPEN" },
-};
+// W6-T7a fix 1: z2m legacy woox_thermostat — dp 30 child_lock is a Bool datapoint (value ? LOCK : UNLOCK, written
+// with sendDataPointBool), dp 107 window_detection a raw one (value[0] ? OPEN : CLOSED). Binary exposes → Bool.
+bool expand_window_detection(const ::zhc::tuya::TuyaDpMapEntry& e, const ::zhc::Value& raw, ::zhc::RuntimeContext&,
+                             ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ::zhc::ValueType::BytesRef || raw.bytes.empty()) return false;
+    ::zhc::Value v{}; v.type = ::zhc::ValueType::Bool; v.b = raw.bytes[0] != 0;
+    out.put(e.out_key, v);
+    return true;
+}
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kDps_R7067[] = {
     // dp_id, key,                                type,                       divisor, enum_table,                count, flags
@@ -64,16 +66,14 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kDps_R7067[] = {
         sizeof(kSystemMode_R7067)/sizeof(kSystemMode_R7067[0]), 0 },
     {  16, "current_heating_setpoint",       ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // /2
     {  24, "local_temperature",              ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },    // /10
-    {  30, "child_lock",                     ::zhc::TuyaDpType::Enum,    1, kChildLock_R7067,
-        sizeof(kChildLock_R7067)/sizeof(kChildLock_R7067[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
+    {  30, "child_lock",                     ::zhc::TuyaDpType::Bool,    1, nullptr, 0, 0 },
     {  34, "battery",                        ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "comfort_temperature",            ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // /2
     { 102, "eco_temperature",                ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // /2
     { 104, "local_temperature_calibration",  ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },    // /10
     { 105, "current_heating_setpoint",       ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // auto-mode /2
     { 106, "boost_heating",                  ::zhc::TuyaDpType::Bool,    1, nullptr, 0, 0 },
-    { 107, "window_detection",               ::zhc::TuyaDpType::Enum,    1, kWindowStatus_R7067,
-        sizeof(kWindowStatus_R7067)/sizeof(kWindowStatus_R7067[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
+    { 107, "window_detection",               ::zhc::TuyaDpType::Raw,     1, nullptr, 0, 0, 0.0f, &expand_window_detection, nullptr },
     { 116, "window_detection_temperature",   ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },     // /2
     { 117, "window_detection_time",          ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 118, "boost_heating_countdown",        ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

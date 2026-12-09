@@ -176,9 +176,11 @@ constexpr Expose kExp[] = {
     {"relay_switches_count_2", ExposeType::Numeric, Access::State, nullptr, "(telemetry) Total toggle count of relay 2", nullptr, 0, ExposeCategory::Diagnostic},
 };
 constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0012}, {2, 0x0006}, {2, 0x0012}, {1, 0xFCCF}, {1, 0x0B05},
-    // Cover mode (endpoint 3): z2m binds these after a genBasic deviceEnabled read; the hub cannot branch on
-    // the read, so they stay unconditionally (as before W6-T6b; harmless in switch mode).
+    // Cover mode (endpoint 3): z2m binds these only after a genBasic deviceEnabled read shows cover mode; the
+    // hub cannot branch on the read, so they are the last 2 rows and optional (W6-T7a fix 1): a device in
+    // switch mode may refuse them without aborting the configure. {3, 0x0102} predates W6-T6b, {3, 0xFCCF} is new.
     {3, 0x0102}, {3, 0xFCCF} };
+constexpr std::uint8_t kOptionalBinds = 2;   // the two endpoint-3 rows above
 constexpr std::uint8_t kRead0[] = { 0x12, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x0D, 0x00 };
 constexpr std::uint8_t kRead2[] = { 0x00, 0x00, 0x03, 0x40 };
@@ -213,7 +215,7 @@ extern const PreparedDefinition kDef_SBDV_00199{
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]), .bindings_optional_count=kOptionalBinds,
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
     .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
