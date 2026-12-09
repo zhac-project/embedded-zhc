@@ -113,18 +113,19 @@
     {"EER51000", 0, -1, "occupied_heating_setpoint", 'b', "true", ""},   // z2m stores this for the device's read; ZHAC writes it
     {"EER51000", 0, -1, "occupied_heating_setpoint", 'i', "-5", "1200290cfe"},   // z2m stores this for the device's read; ZHAC writes it
     {"EER51000", 0, -1, "occupied_heating_setpoint", 'u', "400", ""},   // z2m stores this for the device's read; ZHAC writes it
-    // EER53000 occupied_heating_setpoint — O-1: z2m's occupied_heating_setpoint converter ahead of the thermostat catch-all
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "21.3", "1200296608"},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "21.25", "1200296608"},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "21.75", "1200299808"},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "20.1", "120029d007"},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'u', "21", "1200293408"},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "5.5", "1200292602"},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "35.5", "120029de0d"},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 's', "21.3", ""},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'b', "true", ""},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'i', "-5", "1200290cfe"},   // z2m stores this for the device's read; ZHAC writes it
-    {"EER53000", 0, -1, "occupied_heating_setpoint", 'u', "400", ""},   // z2m stores this for the device's read; ZHAC writes it
+    // EER53000 occupied_heating_setpoint — O-1; W6-H4: z2m queues it (wiserVactQueue) and sends nothing at set time,
+    // the valve gets the setpoint command on its next report (test_parity_sls_w6_h4.inc)
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "21.3", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "21.25", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "21.75", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "20.1", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'u', "21", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "5.5", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'f', "35.5", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 's', "21.3", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'b', "true", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'i', "-5", ""},   // queued, no frame now
+    {"EER53000", 0, -1, "occupied_heating_setpoint", 'u', "400", ""},   // queued, no frame now
     // S520619 occupied_heating_setpoint — O-1: z2m's occupied_heating_setpoint converter ahead of the thermostat catch-all
     {"S520619", 0, -1, "occupied_heating_setpoint", 'f', "21.3", "1200296608"},
     {"S520619", 0, -1, "occupied_heating_setpoint", 'f', "21.25", "1200296608"},

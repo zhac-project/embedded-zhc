@@ -121,8 +121,8 @@ static void test_eer53000_exposes_and_bindings_cover_thermostat() {
     const auto& def = devices::schneider::kDef_EER53000;
     // The gap this override fixes: a battery TRV must surface a climate.
     assert(has_expose(def, "local_temperature"));
-    assert(has_expose(def, "current_heating_setpoint"));
-    assert(has_expose(def, "system_mode"));
+    assert(has_expose(def, "occupied_heating_setpoint"));   // z2m's climate setpoint (W6-H4)
+    assert(!has_expose(def, "system_mode"));               // z2m exposes none
     assert(has_expose(def, "battery"));
     assert(has_fz_cluster(def, "hvacThermostat"));
     assert(has_binding(def, 0x0201));  // hvacThermostat bound

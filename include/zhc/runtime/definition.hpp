@@ -227,6 +227,10 @@ struct FzConverter {
     // A legacy Tuya converter in a definition that also reads tuya.fz.datapoints (Zemismart ZM25R1): z2m's
     // duplicate-TSN filter is inside fz.datapoints only, so this one still sees a repeated TSN (W6-H5). In padding.
     bool          no_duplicate_filter = false;
+    // The `running` this converter publishes goes back to false this many seconds after its last `running` = true,
+    // unless a newer `running` comes first (legacy.fz.tuya_cover's 3 s timer). The host's timer does it; 0 = none.
+    // In padding (W6-H4).
+    std::uint8_t  running_reset_s = 0;
     const char*   cluster;              // nullptr = any cluster
     std::uint32_t type_mask;            // type_bit(MessageType::…) | …
     std::uint16_t command_id;           // WILDCARD_CMD_ID for any
@@ -254,6 +258,9 @@ struct TzConverter {
     // endpoint the caller asked for. Non-zero wins over the endpoint the
     // adapter would take from an endpoint_map suffix or default_endpoint.
     std::uint8_t  endpoint = 0;
+    // The hub's own endpoint the frame goes out from, for a write z2m sends with `srcEndpoint` (Schneider EER53000:
+    // 11). 0 = the host's default (1). Sits in padding: no size change (W6-H4).
+    std::uint8_t  src_endpoint = 0;
     // The APS profile the frame goes out with, for a write z2m sends with `profileId` (Shelly RPC: 0xC001 on
     // endpoint 239). 0 = the host's default (Home Automation 0x0104). Sits in padding: no size change.
     std::uint16_t profile_id = 0;

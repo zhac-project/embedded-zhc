@@ -224,6 +224,23 @@ struct RuntimeContext {
     std::uint8_t          tz_frames_before = 0;
     std::uint8_t          tz_frames_after  = 0;
     const TzConverter*    tz_converter     = nullptr;   // dispatch_to_zigbee's own: the main frame's converter
+    // The pause z2m makes before this frame (utils.sleep between two commands of one convertSet: Immax 07703L's
+    // 500 ms between its datapoints), in ms; set by the converter for the frame it encodes, reset before every
+    // converter call, copied into TzDispatchResult::gap_ms (W6-H4).
+    std::uint16_t         tz_gap_ms        = 0;
+
+    // ── Writes z2m queues until the device next reports (Schneider EER53000, wiserVactQueue; W6-H4) ──
+    // A converter that sends nothing now sets `tz_queue_key` (a static text: z2m's queue key) on its set and makes
+    // no frame: the host keeps (key, value) under that key for the device, a newer entry with the same queue key
+    // replacing the older one in its place, and sends them in order when a from-zigbee dispatch of the device says
+    // `flush_queue`. For that send the host calls dispatch_to_zigbee again with the same key and value and
+    // `tz_flush` set: the converter then builds the frame from what it kept, as z2m builds it when it sends.
+    // tz_queue_key is reset before every converter call and copied into TzDispatchResult::queue_key.
+    const char*           tz_queue_key     = nullptr;
+    bool                  tz_flush         = false;   // set by the sender
+    // Set by a from-zigbee converter: the device just reported and listens now, send its queued writes. Copied into
+    // DispatchResult::flush_queue.
+    bool                  flush_queue      = false;
 
     // Copy `len` bytes from `src` into the per-dispatch arena and NUL-
     // terminate. Returns a stable C-string pointer valid until the
@@ -294,6 +311,7 @@ struct DispatchResult {
     bool any_matched{false};
     std::uint8_t dropped_keys{0};
     std::uint8_t unsuffixed_keys{0};
+    bool flush_queue{false};   // RuntimeContext::flush_queue: send the device's queued writes now (W6-H4)
     FixedPayload<ZHC_FIXED_PAYLOAD_CAP> merged{};
 };
 
@@ -322,6 +340,9 @@ struct TzDispatchResult {
     std::uint8_t  frames_before{0};  // extra frames to send before this one (tz_frame 0 call only)
     std::uint8_t  frames_after{0};   // extra frames to send after it
     std::uint16_t profile_id{0};     // the converter's TzConverter::profile_id: APS profile, 0 = host default (HA)
+    std::uint8_t  src_endpoint{0};   // the converter's TzConverter::src_endpoint: the hub's endpoint, 0 = host default
+    std::uint16_t gap_ms{0};         // RuntimeContext::tz_gap_ms: wait this long before sending this frame
+    const char*   queue_key{nullptr};  // RuntimeContext::tz_queue_key: keep it for the device's next report
 };
 
 // Walk `def.to_zigbee` looking for a TzConverter that claims `key`.
@@ -341,6 +362,10 @@ struct TzDispatchResult {
 //      cluster (r.cluster_id); the endpoint is the main frame's.
 //   3. Read-back (r.read_back, with manu_code) after the main frame.
 //   4. Every frame of the key goes out with APS profile r.profile_id when it is non-zero (Shelly RPC 0xC001).
+//   5. ... and from the hub's endpoint r.src_endpoint when it is non-zero (Schneider EER53000: 11).
+//   6. A frame with r.gap_ms waits that long after the frame before it (also when the host sends it again later).
+//   7. r.queue_key non-null (frame_size 0): nothing goes now; keep (key, value) for the device under that queue key
+//      and send it when its from-zigbee dispatch sets DispatchResult::flush_queue, re-encoded with ctx.tz_flush.
 // A host that ignores all this sends the main frame of each key: what it did
 // before the hooks existed.
 TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
