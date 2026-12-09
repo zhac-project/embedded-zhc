@@ -68,7 +68,9 @@ constexpr FzConverter kFzCurrentHeatingSetpoint{
     .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
     .fn = {.zcl_fn = fz_current_heating_setpoint}, .user_config = nullptr};
 // W6-T4b: z2m settings (child_lock) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9093TRV_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteBinary};
+// z2m expose / converter words (W6-H2 fix 1): the converter writes 1 only for its on word.
+constexpr ::zhc::generic::ZclWriteLookup kW6b_SR_ZG9093TRV_0_specWords[] = {{"LOCK", 1}, {"UNLOCK", 0}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9093TRV_0_spec{"child_lock", 0x0001, 0x30, 0x0000, kW6b_SR_ZG9093TRV_0_specWords, sizeof(kW6b_SR_ZG9093TRV_0_specWords) / sizeof(kW6b_SR_ZG9093TRV_0_specWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kW6b_SR_ZG9093TRV_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_SR_ZG9093TRV_0_spec);
 constexpr ::zhc::generic::ZclAttrRow kW6b_SR_ZG9093TRV_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
 constexpr ::zhc::generic::ZclAttrMap kW6b_SR_ZG9093TRV_m0{kW6b_SR_ZG9093TRV_m0_rows, sizeof(kW6b_SR_ZG9093TRV_m0_rows) / sizeof(kW6b_SR_ZG9093TRV_m0_rows[0]), 0x0000};

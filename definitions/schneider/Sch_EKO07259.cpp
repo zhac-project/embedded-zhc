@@ -40,7 +40,9 @@ constexpr ::zhc::generic::MeterPin kMeterPinRows_EKO07259[] = { {0x0302, 1, 1000
 constexpr ::zhc::generic::MeterPins kMeterPins_EKO07259{kMeterPinRows_EKO07259, sizeof(kMeterPinRows_EKO07259) / sizeof(kMeterPinRows_EKO07259[0])};
 constexpr FzConverter kFzMeteringPinned_EKO07259 = ::zhc::generic::metering_fz(&kMeterPins_EKO07259);
 // W6-T4b: z2m settings (child_lock) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_EKO07259_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteBinary};
+// z2m expose / converter words (W6-H2 fix 1): the converter writes 1 only for its on word.
+constexpr ::zhc::generic::ZclWriteLookup kW6b_EKO07259_0_specWords[] = {{"LOCK", 1}, {"UNLOCK", 0}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_EKO07259_0_spec{"child_lock", 0x0001, 0x30, 0x0000, kW6b_EKO07259_0_specWords, sizeof(kW6b_EKO07259_0_specWords) / sizeof(kW6b_EKO07259_0_specWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kW6b_EKO07259_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_EKO07259_0_spec);
 constexpr ::zhc::generic::ZclAttrRow kW6b_EKO07259_m0_rows[] = {{0x0001, "child_lock", 1, nullptr, static_cast<std::uint8_t>(0), ::zhc::generic::kZclAttrFlagBool}};
 constexpr ::zhc::generic::ZclAttrMap kW6b_EKO07259_m0{kW6b_EKO07259_m0_rows, sizeof(kW6b_EKO07259_m0_rows) / sizeof(kW6b_EKO07259_m0_rows[0]), 0x0000};

@@ -24,7 +24,9 @@
 namespace zhc::devices::yandex {
 namespace {
 // W6-T4b: z2m settings (child_lock, auto_calibration) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_YNDX_00518_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteBinary};
+// z2m expose / converter words (W6-H2 fix 1): the converter writes 1 only for its on word.
+constexpr ::zhc::generic::ZclWriteLookup kW6b_YNDX_00518_0_specWords[] = {{"LOCK", 1}, {"UNLOCK", 0}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_YNDX_00518_0_spec{"child_lock", 0x0001, 0x30, 0x0000, kW6b_YNDX_00518_0_specWords, sizeof(kW6b_YNDX_00518_0_specWords) / sizeof(kW6b_YNDX_00518_0_specWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kW6b_YNDX_00518_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_YNDX_00518_0_spec);
 constexpr ::zhc::generic::ZclWriteSpec kW6b_YNDX_00518_1_spec{"auto_calibration", 0x000F, 0x10, 0x132F, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kW6b_YNDX_00518_1_tz = ::zhc::generic::zcl_write_tz("manuSpecificYandex", 0xFC03, &kW6b_YNDX_00518_1_spec);

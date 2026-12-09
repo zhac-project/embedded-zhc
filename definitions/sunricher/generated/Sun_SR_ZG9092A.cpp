@@ -11,7 +11,9 @@
 namespace zhc::devices::sunricher {
 namespace {
 // W6-T4b: z2m settings (child_lock, floor_sensor_calibration) — attribute writes / reports as z2m's converters.
-constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9092A_0_spec{"child_lock", 0x0001, 0x30, 0x0000, nullptr, 0, ::zhc::generic::kZclWriteFlagInvertBool | ::zhc::generic::kZclWriteTruthy};
+// z2m expose / converter words (W6-H2 fix 1): the converter writes 1 only for its on word.
+constexpr ::zhc::generic::ZclWriteLookup kW6b_SR_ZG9092A_0_specWords[] = {{"LOCK", 1}, {"UNLOCK", 0}, {"true", 0}, {"false", 1}};
+constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9092A_0_spec{"child_lock", 0x0001, 0x30, 0x0000, kW6b_SR_ZG9092A_0_specWords, sizeof(kW6b_SR_ZG9092A_0_specWords) / sizeof(kW6b_SR_ZG9092A_0_specWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr TzConverter kW6b_SR_ZG9092A_0_tz = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kW6b_SR_ZG9092A_0_spec);
 constexpr ::zhc::generic::ZclWriteSpec kW6b_SR_ZG9092A_1_spec{"floor_sensor_calibration", 0x1005, 0x28, 0x1224, nullptr, 0, 0, 10};   // wire ×10 INT8: z2m's range, no wrap
 constexpr TzConverter kW6b_SR_ZG9092A_1_tz = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kW6b_SR_ZG9092A_1_spec);

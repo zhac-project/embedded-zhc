@@ -230,7 +230,9 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecRegulatorMode{"regulator_mode", 0x04
 constexpr ::zhc::generic::ZclWriteSpec kSpecSystemMode{"system_mode", 0x0406, 0x10, 0, kLookupPowerStatus, sizeof(kLookupPowerStatus)/sizeof(kLookupPowerStatus[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr ::zhc::generic::ZclWriteSpec kSpecNightSwitching{"night_switching", 0x0411, 0x10, 0, kLookupOnOff, sizeof(kLookupOnOff)/sizeof(kLookupOnOff[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
 constexpr ::zhc::generic::ZclWriteSpec kSpecFrostGuard{"frost_guard", 0x0412, 0x10, 0, kLookupOnOff, sizeof(kLookupOnOff)/sizeof(kLookupOnOff[0]), ::zhc::generic::kZclWriteBinary | ::zhc::generic::kZclWriteOnSecond};
-constexpr ::zhc::generic::ZclWriteSpec kSpecChildLock{"child_lock", 0x0413, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
+// z2m expose / converter words (W6-H2 fix 1): the converter writes 1 only for its on word.
+constexpr ::zhc::generic::ZclWriteLookup kSpecChildLockWords[] = {{"lock", 1}, {"unlock", 0}};
+constexpr ::zhc::generic::ZclWriteSpec kSpecChildLock{"child_lock", 0x0413, 0x10, 0, kSpecChildLockWords, sizeof(kSpecChildLockWords) / sizeof(kSpecChildLockWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr ::zhc::generic::ZclWriteSpec kSpecMaxFloorTemp{
     "max_floor_temp", 0x0414, 0x20, 0, nullptr, 0,
 };

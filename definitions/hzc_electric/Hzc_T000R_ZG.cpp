@@ -96,7 +96,9 @@ constexpr FzConverter kFzWindow = gated(&kFzWindowRaw);
 constexpr g::ZclWriteSpec kCalibrationSpec{ "local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10, -90, 90 };
 constexpr g::ZclWriteSpec kFrostSpec{"frost", 0x8001, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kFrostTempSpec{ "frost_temp", 0x9000, 0x20, 0, nullptr, 0, 0, 10, 0, 255 };
-constexpr g::ZclWriteSpec kKeypadSpec{"keypad_lockout", 0x0001, 0x30, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};
+// z2m expose / converter words (W6-H2 fix 1): the converter writes 1 only for its on word.
+constexpr ::zhc::generic::ZclWriteLookup kKeypadSpecWords[] = {{"LOCK", 1}, {"UNLOCK", 0}};
+constexpr g::ZclWriteSpec kKeypadSpec{"keypad_lockout", 0x0001, 0x30, 0, kKeypadSpecWords, sizeof(kKeypadSpecWords) / sizeof(kKeypadSpecWords[0]), ::zhc::generic::kZclWriteBinary};
 constexpr g::ZclWriteSpec kDisplayModeSpec{ "display_mode", 0x8000, 0x30, 0, kDisplayModes, sizeof(kDisplayModes)/sizeof(kDisplayModes[0]) };
 constexpr g::ZclWriteSpec kHolidayTimeSpec{ "holiday_time", 0x8002, 0x20, 0, nullptr, 0 };
 constexpr g::ZclWriteSpec kAutoTimeSpec{"auto_time", 0x8004, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinary};

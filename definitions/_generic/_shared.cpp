@@ -4155,6 +4155,7 @@ constexpr ZclWriteSpec kSpecHeatingSetpoint = thermostat_celsius_spec(nullptr, 0
 constexpr ZclWriteLookup kSystemModes[] = {
     {"off", 0}, {"auto", 1}, {"cool", 3}, {"heat", 4}, {"emergency_heating", 5}, {"precooling", 6},
     {"fan_only", 7}, {"dry", 8}, {"sleep", 9},
+    {"emergency heating", 5}, {"Sleep", 9},   // z2m legacy.thermostatSystemModes (getKey's second table)
 };
 constexpr ZclWriteSpec kSpecSystemMode{nullptr, 0x001C, 0x30, 0, kSystemModes, sizeof(kSystemModes) / sizeof(kSystemModes[0]),
                                        kZclWriteGetKey};
@@ -4585,15 +4586,34 @@ double binary_value(const ZclWriteSpec& s, bool on) {
 }
 
 // The converter step: false = refused; `out` may be NaN (herdsman writes it as 0).
-// The key's expose is Binary (the name, or the name with an endpoint suffix): ZHAC publishes it as true / false.
+// The key's expose is Binary (the name, or the name + "_" + one of the definition's endpoint labels): ZHAC
+// publishes it as true / false.
 bool binary_expose(const PreparedDefinition& def, std::string_view key) {
     for (std::size_t i = 0; def.exposes && i < def.exposes_count; ++i) {
         const Expose& e = def.exposes[i];
         if (e.type != ExposeType::Binary || !e.name) continue;
         const std::string_view n = e.name;
-        if (n == key || (n.size() > key.size() + 1 && n.substr(0, key.size()) == key && n[key.size()] == '_')) return true;
+        if (n == key) return true;
+        if (n.size() <= key.size() + 1 || n.substr(0, key.size()) != key || n[key.size()] != '_') continue;
+        for (std::uint8_t l = 0; def.endpoint_map && l < def.endpoint_map_count; ++l)
+            if (def.endpoint_map[l].label && n.substr(key.size() + 1) == def.endpoint_map[l].label) return true;
     }
     return false;
+}
+
+// House rule on a binary key: Bool, Int / Uint 1 / 0 and "1" / "0" all mean on / off (HA payload_on "1", rule
+// `set … on`, the cloud's rules and zigbee.toggle send numbers). Anything else stays as given.
+Value binary_input(const Value& in) {
+    Value b{};
+    b.type = ValueType::Bool;
+    if (in.type == ValueType::Bool) return in;
+    if (in.type == ValueType::Uint && in.u <= 1) { b.b = in.u == 1; return b; }
+    if (in.type == ValueType::Int && (in.i == 0 || in.i == 1)) { b.b = in.i == 1; return b; }
+    if (in.type == ValueType::StringRef && in.str && (!std::strcmp(in.str, "1") || !std::strcmp(in.str, "0"))) {
+        b.b = in.str[0] == '1';
+        return b;
+    }
+    return in;
 }
 
 bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& out) {
@@ -4609,7 +4629,9 @@ bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& 
     if (in.type == ValueType::Bool) {
         if (mode == kZclWriteBinary) {
             if (has_lookup && s.lookup_count < 2) return false;
-            out = binary_value(s, in.b);
+            // A "true" / "false" label names the value when the expose's on word is not the converter's (SR-ZG9092A:
+            // expose UNLOCK / LOCK, converter "LOCK" → 1).
+            out = binary_key && label_index(s, in.b ? "true" : "false", idx) ? lookup_value(s, idx) : binary_value(s, in.b);
             return true;
         }
         const bool takes_words = mode == 0 || mode == kZclWriteNum || mode == kZclWriteLookup || mode == kZclWriteExact ||
@@ -4665,7 +4687,8 @@ bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& 
             return true;
         case kZclWriteHalfStep: {
             if (!number_of(in, d) || std::isnan(d)) return false;
-            const double fixed = std::floor(d * 2 * 10 + 0.5) / 10;   // (v * 2).toFixed(1)
+            // (v * 2).toFixed(1); toFixed rounds the magnitude, so -0.05 .. 0 °C differs from z2m by a 0.5 step (nit).
+            const double fixed = std::floor(d * 2 * 10 + 0.5) / 10;
             out = std::floor(std::floor(fixed + 0.5) / 2 * m + 0.5);
             return true;
         }
@@ -4727,7 +4750,9 @@ bool tz_zcl_write_attr(std::string_view key,
     if (!spec) return false;
     if (spec->key && key != spec->key) return false;
     double p = 0;
-    if (!z2m_value(*spec, input, input.type == ValueType::Bool && binary_expose(def, key), p)) return false;
+    const bool binary_key = binary_expose(def, key);
+    const Value in = binary_key ? binary_input(input) : input;
+    if (!z2m_value(*spec, in, binary_key && in.type == ValueType::Bool, p)) return false;
     // herdsman processAttributeWrite: the attribute's min / max (a NaN compares false and passes, as in JavaScript).
     if (spec->max_value > spec->min_value && (p < spec->min_value || p > spec->max_value)) return false;
     std::uint32_t v = 0;
@@ -5661,7 +5686,8 @@ namespace {
 // constants.thermostatSystemModes / thermostatRunningStates (numeric keys).
 constexpr ZclWriteLookup kZ2mSystemModes[] = {
     {"off", 0}, {"auto", 1}, {"cool", 3}, {"heat", 4}, {"emergency_heating", 5}, {"precooling", 6},
-    {"fan_only", 7}, {"dry", 8}, {"sleep", 9}};
+    {"fan_only", 7}, {"dry", 8}, {"sleep", 9},
+    {"emergency heating", 5}, {"Sleep", 9}};   // z2m legacy.thermostatSystemModes; decode keeps the first label
 constexpr ZclWriteLookup kZ2mRunningStates[] = {
     {"idle", 0}, {"heat", 1}, {"cool", 2}, {"fan_only", 4}, {"heat", 5}, {"cool", 6}, {"heat", 8}, {"heat", 9},
     {"cool", 10}, {"cool", 12}, {"cool", 14}, {"cool", 15}, {"cool", 22}, {"heat", 33}, {"cool", 34},
