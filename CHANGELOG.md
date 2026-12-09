@@ -9,6 +9,12 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Bacchus Water_Station and Presence_Sensor_v2 / v2.6 can be controlled** (W6-T7b): pumps, beeper and the
+  presence `sensor` switch on / off / toggle with the device's own command (then read back), the pump durations,
+  `beeper_on_leak`, day start / end (`min_time` / `max_time` as HH:MM) and the v2.6 target distance / type decode and
+  write as z2m; the tank `full` flag reports. Names follow z2m with the endpoint (`pump_1_1`, `beeper_5`, `sensor_1`,
+  `occupancy_1`, `led_mode_3`) — rules need the new names; the presence sensors' `battery` / `voltage` / `state`
+  (z2m has none) are gone. New shared text decoders (time of day, ZCL timestamps, strings, hex flags).
 - **Easyiot ZB-WB01 / 02 / 03 / 08 remotes: `action` is a list of z2m's values** (`1_single`, `2_long`, …; it was
   free text) and battery reporting follows z2m; the `voltage` entry (z2m has none) is gone. **Yokis MVR500E-UP**
   publishes `action` open / close / stop from its window-covering commands (W6-T7b).

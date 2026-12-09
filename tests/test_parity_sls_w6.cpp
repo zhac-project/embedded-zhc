@@ -4191,6 +4191,43 @@ void w6_t7b_slacky() {
     check_t5_rows(rows, "w6_t7b slacky");
 }
 
+// Bacchus: settings rows from z2m's run, and the hand writers (binaryWithOnOffCommand, timeHHMM) with z2m's frames.
+void w6_t7b_bacchus() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t7b_bacchus_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t7b_bacchus_models.inc"
+    };
+    check_t5_models(models, "w6_t7b bacchus");
+    check_t5_rows(rows, "w6_t7b bacchus");
+    const PreparedDefinition* ps = named("Presence_Sensor_v2");
+    const PreparedDefinition* ws = named("Water_Station");
+    if (!ps || !ws) { check(false, "w6_t7b bacchus: defs registered"); return; }
+    RuntimeContext& c1 = test_ctx();
+    // z2m str_min_to_time("08:20") = 30000 s, genTime dstStart (uint32).
+    check(bytes_are(encode(*ps, "min_time", str("08:20"), c1), {0x10, 0x00, 0x02, 0x03, 0x00, 0x23, 0x30, 0x75, 0x00, 0x00},
+                    "min_time"), "w6_t7b bacchus: min_time 08:20 -> dstStart 30000");
+    RuntimeContext& c2 = test_ctx();
+    check(bytes_are(encode(*ps, "max_time", str("23:59"), c2), {0x10, 0x00, 0x02, 0x04, 0x00, 0x23, 0x44, 0x51, 0x01, 0x00},
+                    "max_time"), "w6_t7b bacchus: max_time 23:59 -> dstEnd 86340");
+    RuntimeContext& c3 = test_ctx();
+    check(!encode(*ps, "min_time", str("8:20"), c3).r.ok, "w6_t7b bacchus: min_time 8:20 refused (z2m: NaN)");
+    // binaryWithOnOffCommand: the command (lower-cased word), then onOff read back.
+    RuntimeContext& c4 = test_ctx();
+    const Encoded on = encode(*ps, "sensor", str("ON"), c4);
+    check(bytes_are(on, {0x01, 0x00, 0x01}, "sensor") && on.r.cluster_id == 0x0006 && c4.read_back.count == 1 &&
+              c4.read_back.cluster[0] == 0x0006 && c4.read_back.attr[0] == 0x0000,
+          "w6_t7b bacchus: sensor ON -> genOnOff on + onOff read-back");
+    RuntimeContext& c5 = test_ctx();
+    check(bytes_are(encode(*ws, "pump_all", str("toggle"), c5), {0x01, 0x00, 0x02}, "pump_all"),
+          "w6_t7b bacchus: pump_all toggle -> genOnOff toggle");
+    RuntimeContext& c6 = test_ctx();
+    check(bytes_are(encode(*ws, "beeper", yes(), c6), {0x01, 0x00, 0x01}, "beeper"), "w6_t7b bacchus: beeper true -> on");
+    RuntimeContext& c7 = test_ctx();
+    check(!encode(*ws, "pump_1", str("blink"), c7).r.ok, "w6_t7b bacchus: pump_1 blink refused (z2m validateValue)");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4261,6 +4298,7 @@ int main() {
     w6_t7a_binary_audit();
     w6_t7b_rows();
     w6_t7b_slacky();
+    w6_t7b_bacchus();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
