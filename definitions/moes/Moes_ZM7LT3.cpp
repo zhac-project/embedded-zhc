@@ -77,7 +77,7 @@ bool expand_alarm_status(const t::TuyaDpMapEntry& e, const Value& raw, RuntimeCo
     if (bits & 0x08) add("under_voltage_alarm");
     if (const std::uint32_t unknown = bits & ~0x0Du) {
         char u[40];
-        std::snprintf(u, sizeof(u), "unknown_fault_bits_0x%x", unknown);
+        std::snprintf(u, sizeof(u), "unknown_fault_bits_0x%x", static_cast<unsigned>(unknown));
         add(u);
     }
     const char* s = ctx.alloc_str(buf, off);

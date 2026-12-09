@@ -530,8 +530,11 @@ constexpr FzConverter kFzScheduleActive{
     .fn = { .zcl_fn = fz_schedule_active }, .user_config = nullptr };
 // formatSonoffTrvzbtScheduleTransitions: valid transitions by time, "HH:mm/temperature" (JS number text).
 std::size_t format_schedule(Transition* tr, int n, char* buf, std::size_t cap) {
-    std::sort(tr, tr + n, [](const Transition& a, const Transition& b) {
-        return a.time != b.time ? a.time < b.time : a.setpoint < b.setpoint; });
+    // An insertion sort (at most 12): std::sort's insertion pass trips -Warray-bounds on the P4 build (W6-H4).
+    auto before = [](const Transition& a, const Transition& b) {
+        return a.time != b.time ? a.time < b.time : a.setpoint < b.setpoint; };
+    for (int i = 1; i < n; ++i)
+        for (int j = i; j > 0 && before(tr[j], tr[j - 1]); --j) std::swap(tr[j], tr[j - 1]);
     std::size_t off = 0;
     for (int i = 0; i < n; ++i) {
         const int sp = tr[i].setpoint;

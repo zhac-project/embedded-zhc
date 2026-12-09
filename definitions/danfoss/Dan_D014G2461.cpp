@@ -321,7 +321,7 @@ bool tz_ally_schedule(std::string_view key, const Value& input, const TzConverte
 bool send_time(RuntimeContext& ctx) {
     ::zhc::TimeAttrs t{};
     if (!ctx.wall_clock || !ctx.wall_clock(t) || !ctx.configure_cmd) return false;
-    std::uint8_t p[34];
+    std::uint8_t p[39];   // 5 records of 7 bytes + timeStatus 4 (was 34: the last record overran it; W6-H4 P4 build)
     std::size_t n = 0;
     auto rec = [&](std::uint16_t attr, std::uint8_t type, std::uint32_t v, int len) {
         p[n++] = static_cast<std::uint8_t>(attr & 0xFF); p[n++] = static_cast<std::uint8_t>(attr >> 8); p[n++] = type;
