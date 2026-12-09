@@ -287,9 +287,10 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     bool group_action = false;   // an `action` from a converter whose z2m twin calls addActionGroup
     // z2m tuya.fz.datapoints starts with utils.hasAlreadyProcessedMessage: a datapoint frame whose TSN the endpoint
     // sent in the last 10 s (five kept, not re-armed) is dropped whole — checked once per frame here, so the
-    // datapoint converters of one definition do not see each other's TSN — unless meta.publishDuplicateTransaction.
+    // datapoint converters of one definition do not see each other's TSN — unless meta.publishDuplicateTransaction,
+    // or the z2m definition reads datapoints with legacy fz converters (no filter there).
     bool dp_duplicate = false;
-    if (msg.family == FrameFamily::TuyaDp && !def.publish_duplicate_transaction)
+    if (msg.family == FrameFamily::TuyaDp && !def.publish_duplicate_transaction && !def.tuya_legacy_datapoints)
         if (DeviceRuntimeState* st = ctx.device_state())
             dp_duplicate = already_processed(*st, msg.src_endpoint, msg.transaction_sequence, ctx.now());
     if (dp_duplicate) result.any_matched = true;   // handled: dropped, as z2m

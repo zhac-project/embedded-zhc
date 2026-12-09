@@ -477,6 +477,10 @@ struct PreparedDefinition {
     // z2m `meta.publishDuplicateTransaction`: the retransmit filter (5 TSNs / 10 s, already_processed) lets every
     // frame through (Tuya BAC-002-ALZB, TYBAC-006, TS0601_thermostat_thermosphere). Tail padding too.
     bool                   publish_duplicate_transaction = false;
+    // The z2m definition reads its datapoints with legacy fz converters, not tuya.fz.datapoints, so z2m never
+    // drops a repeated TSN on them: dispatch skips its datapoint retransmit filter (W6-H2 fix 1; list derived from
+    // z2m v26.139.0 in zhac-tools/parity/sls_2026_12_07/w6_h2_oracle/tuya_legacy_fz.tsv). Tail padding.
+    bool                   tuya_legacy_datapoints = false;
 };
 
 }  // namespace zhc
