@@ -9,6 +9,9 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Easyiot ZB-WB01 / 02 / 03 / 08 remotes: `action` is a list of z2m's values** (`1_single`, `2_long`, …; it was
+  free text) and battery reporting follows z2m; the `voltage` entry (z2m has none) is gone. **Yokis MVR500E-UP**
+  publishes `action` open / close / stop from its window-covering commands (W6-T7b).
 - **Slacky-DIY remotes and relays publish button actions as z2m** (W6-T7b): TS0041-M001 / TS0042-z / TS0043-z /
   TS0044-z / TS0046-z remotes, QS-Zigbee-SEC01-Mod, TSM1 and TS0001_power relays report `action` (single / double /
   hold / release from the multistate input, plus the on / off / brightness / colour / scene commands with the button

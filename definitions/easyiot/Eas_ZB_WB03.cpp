@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Easyiot ZB-WB03 — graduated from generated/ for the action remap.
 // 3-button remote control
+// W6-T7b: `action` is an enum with z2m's values (was text), battery as z2m (no `voltage`, z2m exposes none) with
+// z2m's battery reporting.
 // z2m-source: easyiot.ts #ZB-WB03 (+ fzLocal.easyiot_action).
 //
 // Three-endpoint button remote (ep1..ep3). Same notes as ZB-WB01:
@@ -17,12 +19,11 @@ const FzConverter* const kFz_ZB_WB03[] = {
 };
 constexpr const char* kModels_ZB_WB03[] = { "ZB-WB03" };
 
+constexpr const char* kActions_ZB_WB03[] = { "1_single", "1_double", "1_long", "2_single", "2_double", "2_long", "3_single", "3_double", "3_long" };
 constexpr Expose kExposes_ZB_WB03[] = {
-    // z2m: e.action(["1_single".."3_long"]). String/State here;
-    // kFzEasyiotAction emits "<button>_<verb>" at runtime.
-    {"action",  ExposeType::String,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions_ZB_WB03,
+     sizeof(kActions_ZB_WB03) / sizeof(kActions_ZB_WB03[0])},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
 };
 
 constexpr BindingSpec kBindings_ZB_WB03[] = {
@@ -31,6 +32,8 @@ constexpr BindingSpec kBindings_ZB_WB03[] = {
     {2, 0x0006},
     {3, 0x0006},
 };
+// z2m configure: batteryPercentageRemaining {30, 1800, 1}.
+constexpr ReportingSpec kReports_ZB_WB03[] = { {1, 0x0001, 0x0021, 0x20, 30, 1800, 1, 0x0000} };
 
 }  // namespace
 
@@ -45,6 +48,7 @@ extern const PreparedDefinition kDef_ZB_WB03{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ZB_WB03, .bindings_count=sizeof(kBindings_ZB_WB03)/sizeof(kBindings_ZB_WB03[0]),
+    .reports=kReports_ZB_WB03, .reports_count=sizeof(kReports_ZB_WB03)/sizeof(kReports_ZB_WB03[0]),
 };
 
 }  // namespace zhc::devices::easyiot

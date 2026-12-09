@@ -5,9 +5,11 @@
 // name / type / access, decoded by the library converter z2m's key maps to or by an attribute row inferred from
 // z2m's own fromZigbee (raw sweep), written with the frame z2m's convertSet sends per value; configure = z2m's
 // configure (endpoint 0 = every endpoint with the cluster).
+// W6-T7b: + m.commandsWindowCovering action (open / close / stop) from the library decoders (W6-T7a).
 // z2m-source: yokis.ts #MVR500E-UP.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_generic/command_actions.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -62,6 +64,7 @@ constexpr const char* kV_input_mode[] = { "unknown", "push_button", "switch", "r
 constexpr const char* kV_contact_mode[] = { "nc", "no" };
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzCoverPositionTiltZ2m,   // m.windowCovering({controls: ["lift"]}) — kept from before W6-T6b
+    ZHC_FZ_COMMANDS_WINDOW_COVERING,           // W6-T7b: m.commandsWindowCovering -> action open / close / stop
     &kFzA0,
     &kFzA1,
     &kFzA2,
@@ -81,6 +84,7 @@ const TzConverter* const kTz[] = {
     &kTzA8,
 };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state
+constexpr const char* kActions[] = { "open", "close", "stop" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates, sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100, 0},
@@ -95,6 +99,8 @@ constexpr Expose kExp[] = {
     {"time_between_press", ExposeType::Numeric, Access::StateSet, "ms", "Define the maximum time between 2 press to keep in a sequence (In milliseconds)", nullptr, 0, ExposeCategory::Config, 100, 600, 1},
     {"enable_R12M_long_press", ExposeType::Binary, Access::StateSet, nullptr, "Enable R12M Long Press action", nullptr, 0, ExposeCategory::Config},
     {"enable_local_config_lock", ExposeType::Binary, Access::StateSet, nullptr, "Disable local configuration", nullptr, 0, ExposeCategory::Config},
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions,
+     sizeof(kActions) / sizeof(kActions[0])},
 };
 constexpr BindingSpec kBind[] = { {1, 0x0102} };
 constexpr ReportingSpec kRep[] = {
