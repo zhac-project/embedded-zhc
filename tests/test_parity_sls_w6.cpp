@@ -4274,8 +4274,9 @@ void w6_t7b_edflab() {
     check(std::strcmp((format_zcl_utc(0xFFFFFFFFull, 0, buf), buf), "not_set") == 0, "w6_t7b: 0xFFFFFFFF -> not_set");
     check(std::strcmp((format_zcl_utc(1, -7200, buf), buf), "1999-12-31 22:00:01") == 0, "w6_t7b: negative offset crosses the year");
     check(std::strcmp((format_hex64(~0ull, buf), buf), "0xffffffffffffffff") == 0, "w6_t7b: hex64 worst case");
-    // A label longer than the decoder's buffer is cut, not overflowed (worst case: 255 bytes).
-    std::vector<std::uint8_t> f = {0x18, 0x02, 0x0A, 0x06, 0x01, 0x41, 0xFF};
+    // A label longer than the decoder's buffer is cut, not overflowed (255 bytes; a long string, since a short one's
+    // 0xFF length is the non-value since fix round 1).
+    std::vector<std::uint8_t> f = {0x18, 0x02, 0x0A, 0x06, 0x01, 0x44, 0xFF, 0x00};
     f.insert(f.end(), 255, 'x');
     RuntimeContext& c2 = test_ctx();
     const Value* v = dispatch_zcl(*d, 0x070D, 1, f, c2).merged.find("current_tariff_label");
@@ -4323,6 +4324,81 @@ void w6_t7b_halo() {
     const TzConverter* rt = nullptr;
     for (std::size_t i = 0; i < d->to_zigbee_count; ++i) if (d->to_zigbee[i] && d->to_zigbee[i]->key && std::strcmp(d->to_zigbee[i]->key, "room") == 0) rt = d->to_zigbee[i];
     check(rt && rt->endpoint == 4 && rt->cluster_id == 0xFD00, "w6_t7b halo: room written on endpoint 4");
+}
+
+// W6-T7b fix round 1: worst-case frames for the text decoders, the 0xFF string length, Bacchus 1 / 0, HALO co_ppm.
+void w6_t7b_fix1() {
+    using namespace ::zhc::generic;
+    const PreparedDefinition* erl = named("ZIGBEE_ERL");
+    const PreparedDefinition* ws = named("Water_Station");
+    const PreparedDefinition* ps = named("Presence_Sensor_v2");
+    const PreparedDefinition* halo = named("HALO");
+    const PreparedDefinition* halop = named("HALO+");
+    if (!erl || !ws || !ps || !halo || !halop) { check(false, "w6_t7b fix1: defs registered"); return; }
+    // I-1: genTime time typed uint64 / uint48: no number and no text (z2m's type is uint32), no read past buf.
+    const std::vector<std::vector<std::uint8_t>> wide = {
+        {0x18, 0x01, 0x0A, 0x00, 0x00, 0x27, 0xF0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F},   // INT64_MAX - 15
+        {0x18, 0x01, 0x0A, 0x00, 0x00, 0x27, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},   // 2^64 - 1
+        {0x18, 0x01, 0x0A, 0x00, 0x00, 0x25, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01},               // 2^40 (uint48)
+        {0x18, 0x01, 0x0A, 0x00, 0x00, 0x2F, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F},   // INT64_MAX (int64)
+    };
+    for (const auto& f : wide) {
+        RuntimeContext& ctx = test_ctx();
+        ctx.wall_clock = t6b_clock_utc1;
+        const auto r = dispatch_zcl(*erl, 0x000A, 1, f, ctx);
+        check(!r.merged.find("time") && !r.merged.find("time_text"), "w6_t7b fix1: a > 32-bit time publishes nothing");
+    }
+    char buf[24];
+    check(format_zcl_utc(0x7FFFFFFFFFFFFFF0ull, 3600, buf) == 0 && buf[0] == '\0', "w6_t7b fix1: format_zcl_utc refuses > uint32");
+    check(format_zcl_utc(0xFFFFFFFEull, 50400, buf) == 19, "w6_t7b fix1: largest uint32 + 14 h formats in 19 bytes");
+    // m-7: a cut text ends on a UTF-8 character boundary (62 x + "é" = 64 bytes -> 62 x).
+    std::vector<std::uint8_t> u = {0x18, 0x02, 0x0A, 0x06, 0x01, 0x44, 64, 0x00};
+    u.insert(u.end(), 62, 'x');
+    u.push_back(0xC3); u.push_back(0xA9);
+    RuntimeContext& c1 = test_ctx();
+    const Value* lbl = dispatch_zcl(*erl, 0x070D, 1, u, c1).merged.find("current_tariff_label");
+    check(lbl && lbl->type == ValueType::StringRef && lbl->str && std::strlen(lbl->str) == 62,
+          "w6_t7b fix1: a cut label drops the split UTF-8 character");
+    // m-5: a 0xFF / 0xFFFF string length is the non-value (herdsman: empty) and the frame goes on.
+    Value v{};
+    const std::uint8_t ff[] = {0xFF};
+    const std::uint8_t ffff[] = {0xFF, 0xFF};
+    check(parse_zcl_value(ff, 0x42, v) == 1 && v.type == ValueType::BytesRef && v.bytes.empty(), "w6_t7b fix1: char string 0xFF -> empty, 1 byte");
+    check(parse_zcl_value(ffff, 0x44, v) == 2 && v.type == ValueType::BytesRef && v.bytes.empty(), "w6_t7b fix1: long string 0xFFFF -> empty, 2 bytes");
+    RuntimeContext& c2 = test_ctx();
+    check(r_uint(dispatch_zcl(*erl, 0x070D, 1, {0x18, 0x04, 0x0A, 0x06, 0x01, 0x41, 0xFF, 0x04, 0x01, 0xE2, 0xD0, 0xAF, 0xAB, 0x2E}, c2),
+                 "peak_start_time", 783003600),
+          "w6_t7b fix1: the attribute after a 0xFF-length label still decodes");
+    // I-2: the Bacchus switches take 1 / 0 (HA, rules, Lua) and "1" / "0" / "true" / "false".
+    struct In { const PreparedDefinition* d; const char* key; Value v; std::uint8_t cmd; const char* what; };
+    Value i1{}; i1.type = ValueType::Int; i1.i = 1;
+    Value i0{}; i0.type = ValueType::Int; i0.i = 0;
+    const In ins[] = {
+        {ws, "pump_1", i1, 1, "pump_1 Int 1 -> on"}, {ws, "pump_2", i0, 0, "pump_2 Int 0 -> off"},
+        {ws, "pump_3", num(1), 1, "pump_3 Uint 1 -> on"}, {ws, "pump_all", num(0), 0, "pump_all Uint 0 -> off"},
+        {ws, "beeper", str("1"), 1, "beeper \"1\" -> on"}, {ws, "beeper", str("false"), 0, "beeper \"false\" -> off"},
+        {ps, "sensor", i1, 1, "sensor Int 1 -> on"}, {ps, "sensor", str("TRUE"), 1, "sensor \"TRUE\" -> on"},
+    };
+    char what[96];
+    for (const In& in : ins) {
+        RuntimeContext& ctx = test_ctx();
+        std::snprintf(what, sizeof what, "w6_t7b fix1: %s", in.what);
+        const Encoded e = encode(*in.d, in.key, in.v, ctx);
+        check(bytes_are(e, {0x01, 0x00, in.cmd}, in.what) && ctx.read_back.count == 1, what);
+    }
+    RuntimeContext& c3 = test_ctx();
+    check(!encode(*ws, "pump_1", num(2), c3).r.ok, "w6_t7b fix1: pump_1 Uint 2 refused");
+    // m-4: HALO / HALO+ co_ppm reporting as z2m (10 s / 1 h / 1, code 0x1201, endpoint 4).
+    for (const PreparedDefinition* d : {halo, halop}) {
+        bool ok = false;
+        for (std::size_t i = 0; i < d->reports_count; ++i) {
+            const ReportingSpec& r = d->reports[i];
+            if (r.endpoint == 4 && r.cluster_id == 0xFD02 && r.attr_id == 0x0002 && r.attr_type == 0x29 && r.min_interval == 10 &&
+                r.max_interval == 3600 && r.reportable_change == 1 && r.manufacturer_code == 0x1201)
+                ok = true;
+        }
+        check(ok, d == halo ? "w6_t7b fix1: HALO co_ppm reporting" : "w6_t7b fix1: HALO+ co_ppm reporting");
+    }
 }
 
 int main() {
@@ -4399,6 +4475,7 @@ int main() {
     w6_t7b_edflab();
     w6_t7b_micasa();
     w6_t7b_halo();
+    w6_t7b_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

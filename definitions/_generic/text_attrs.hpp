@@ -57,7 +57,7 @@ constexpr FzConverter text_attr_fz(const char* cluster, const TextAttrMap* map) 
 // The text forms, for tests and other converters. Each writes a NUL-terminated string into `out` (cap >= 24) and
 // returns its length.
 std::size_t format_hour_minute(std::uint64_t seconds, char* out);
-std::size_t format_zcl_utc(std::uint64_t seconds, std::int64_t offset_s, char* out);   // "not_set" for 0 / ~0u
+std::size_t format_zcl_utc(std::uint64_t seconds, std::int64_t offset_s, char* out);   // "not_set" for 0 / ~0u; 0 (no text) above uint32
 std::size_t format_hex64(std::uint64_t value, char* out);
 
 // z2m bacchus str_min_to_time: "HH:MM" -> HH * 3600 + MM * 60, written as `attr_type` (an unsigned type).

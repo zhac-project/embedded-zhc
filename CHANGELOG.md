@@ -10,21 +10,25 @@ across the ZHAC platform.
 
 ### Changed
 - **HaloSmartLabs HALO / HALO+ smoke & CO detectors: alert, self-test and hush states, CO ppm and the spoken room
-  name** decode as z2m; `room` can be set and `hush` / `test_cycle` started or cancelled from the hub (W6-T7b). The
+  name** decode as z2m (CO ppm reporting configured as z2m, 10 s - 1 h); `room` can be set and `hush` / `test_cycle` started or cancelled from the hub (W6-T7b). The
   night light's controls are listed under z2m's names (`state_light`, `brightness_light`, …; the published keys are
   unchanged).
 - **Lixee ZLinky_TIC decodes every TIC value z2m does** (W6-T7b): the hand port read several attributes on wrong
   ids and never decoded its text values; now the tier registers 1-10, injection / max-power values, three-phase
   measurements, the standard-mode labels, messages, calendars and status register (text) arrive as in z2m (kWh with 2
   decimals). Renamed to z2m's names: `tier1..4_summ_delivered` -> `current_tier1..4_summ_delivered`, `schedule_hphc`
-  -> `schedule_h_p_h_c` (rules need the new names); `active_register_tier` (a wrong id) is gone.
+  -> `schedule_h_p_h_c`, `start_notice_ejp` -> `start_notice_e_j_p`, `warn_dps` -> `warn_d_p_s`,
+  `avg_rms_voltage_period` -> `average_rms_voltage_meas_period`, `linky_mode` (which carried warnDIR3) ->
+  `warn_d_i_r3`, `active_register_tier` (a wrong id) -> `active_register_tier_delivered` (rules need the new names).
 - **MiCASAGasCounter: `gas_counter_set` sets the counter** (48-bit write as z2m) and `battery_low` shows (W6-T7b).
 - **EDFLab ZIGBEE_ERL (Linky TIC) shows its text and time attributes** (W6-T7b): point of delivery, supplier,
   serial numbers, meter model, tariff / tier / auxiliary-switch labels, the Tempo day colours and peak notices, the
   daily-schedule tier numbers, extended status (hex) and every meter timestamp as a number plus a readable
-  `_text` twin in the hub's local time ("not_set" when unset), as z2m.
+  `_text` twin in the hub's current UTC offset ("not_set" when unset), as z2m; a timestamp wider than 32 bits is
+  ignored (fix round 1: such a frame read past a text buffer).
 - **Bacchus Water_Station and Presence_Sensor_v2 / v2.6 can be controlled** (W6-T7b): pumps, beeper and the
-  presence `sensor` switch on / off / toggle with the device's own command (then read back), the pump durations,
+  presence `sensor` switch on / off / toggle with the device's own command (then read back; 1 / 0 from HA, rules and
+  Lua work too), the pump durations,
   `beeper_on_leak`, day start / end (`min_time` / `max_time` as HH:MM) and the v2.6 target distance / type decode and
   write as z2m; the tank `full` flag reports. Names follow z2m with the endpoint (`pump_1_1`, `beeper_5`, `sensor_1`,
   `occupancy_1`, `led_mode_3`) — rules need the new names; the presence sensors' `battery` / `voltage` / `state`

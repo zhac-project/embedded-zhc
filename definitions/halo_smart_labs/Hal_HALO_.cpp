@@ -25,9 +25,7 @@
 // (weatherAlertStatus / weatherMute / weather-station RSSI, severe-storm
 // radio) on top of the manuSpecific clusters shared with HALO
 // (haloDeviceStatus 0xFD00, haloControl 0xFD01, haloSensors 0xFD02
-// [co_ppm]). None are wired — cluster_id_to_name() does not know these
-// names, so no FzConverter can select them. Tracked as INFRA in the
-// parity doc.
+// [co_ppm]); the shared ones are wired since W6-T7b (see the top of this file).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/halo_smart_labs/_shared.hpp"
 
@@ -95,7 +93,8 @@ constexpr Expose kExp_HALO_[] = {
       ::zhc::ExposeCategory::Diagnostic },
     { "hush", ExposeType::Enum, ::zhc::Access::Set, nullptr, "Start or cancel hush mode", kHushWords, 2 },
     { "test_cycle", ExposeType::Enum, ::zhc::Access::Set, nullptr, "Start or cancel the built-in test", kTestWords, 2 },
-    { "co_ppm", ExposeType::Numeric, ::zhc::Access::State, "ppm", "Carbon monoxide level", nullptr, 0 },
+    { "co_ppm", ExposeType::Numeric, ::zhc::Access::State, "ppm", "Carbon monoxide level", nullptr, 0,
+      ::zhc::ExposeCategory::Diagnostic },
     { "weather_alert", ExposeType::Binary, ::zhc::Access::State, nullptr, "Indicates whether a weather alert is active", nullptr, 0 },
 };
 constexpr BindingSpec kBind_HALO_[] = {
@@ -116,6 +115,8 @@ constexpr BindingSpec kBind_HALO_[] = {
 constexpr std::uint8_t kReadStatus[] = { 0x00, 0x00, 0x02, 0x00 };
 constexpr std::uint8_t kReadControl[] = { 0x00, 0x00, 0x01, 0x00 };
 constexpr std::uint8_t kReadSensors[] = { 0x02, 0x00 };
+// W6-T7b fix 1: z2m setupAttributes haloSensors coPpm (INT16) 10 s / 1 h / 1, code 0x1201.
+constexpr ReportingSpec kRep_HALO_[] = { {4, 0xFD02, 0x0002, 0x29, 10, 3600, 1, 0x1201} };
 constexpr ConfigStep kSteps_HALO_[] = {
     {ConfigStepOp::Read, 4, 0xFD00, 0x00, 0, kReadStatus, sizeof(kReadStatus), 0, 0x1201},
     {ConfigStepOp::Read, 4, 0xFD01, 0x00, 0, kReadControl, sizeof(kReadControl), 0, 0x1201},
@@ -137,6 +138,8 @@ extern const PreparedDefinition kDef_HALO_{
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBind_HALO_,
     .bindings_count           = sizeof(kBind_HALO_)/sizeof(kBind_HALO_[0]),
+    .reports                  = kRep_HALO_,
+    .reports_count            = sizeof(kRep_HALO_)/sizeof(kRep_HALO_[0]),
     .config_steps             = kSteps_HALO_,
     .config_steps_count       = sizeof(kSteps_HALO_)/sizeof(kSteps_HALO_[0]),
     .endpoint_map             = kEndpoints_HALO_,

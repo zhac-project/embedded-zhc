@@ -19,6 +19,21 @@ void put_text(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, RuntimeContext& ctx, con
     }
 }
 
+// snprintf's return is the would-be length: never a copy length unchecked. Bounded to what `cap` holds.
+std::size_t written(int w, std::size_t cap) {
+    return w < 0 ? 0 : static_cast<std::size_t>(w) < cap ? static_cast<std::size_t>(w) : cap - 1;
+}
+
+// A cut text must not end inside a UTF-8 sequence: drop a trailing lead byte whose continuation bytes were cut.
+std::size_t utf8_cut(const char* s, std::size_t len) {
+    std::size_t p = len;
+    while (p > 0 && (static_cast<std::uint8_t>(s[p - 1]) & 0xC0) == 0x80) --p;   // back over continuation bytes
+    if (p == 0) return len;
+    const auto lead = static_cast<std::uint8_t>(s[p - 1]);
+    const std::size_t need = lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : lead >= 0xC0 ? 2 : 1;
+    return need > 1 && (p - 1) + need > len ? p - 1 : len;
+}
+
 bool as_uint(const Value& v, std::uint64_t& out) {
     if (v.type == ValueType::Uint) { out = v.u; return true; }
     if (v.type == ValueType::Int && v.i >= 0) { out = static_cast<std::uint64_t>(v.i); return true; }
@@ -51,24 +66,26 @@ std::int64_t local_offset(RuntimeContext& ctx) {
 
 std::size_t format_hour_minute(std::uint64_t seconds, char* out) {
     const std::uint64_t day = seconds % 86400;
-    return static_cast<std::size_t>(std::snprintf(out, 24, "%02u:%02u", static_cast<unsigned>(day / 3600),
-                                                  static_cast<unsigned>(day % 3600 / 60)));
+    return written(std::snprintf(out, 24, "%02u:%02u", static_cast<unsigned>(day / 3600),
+                                 static_cast<unsigned>(day % 3600 / 60)), 24);
 }
 
 std::size_t format_zcl_utc(std::uint64_t seconds, std::int64_t offset_s, char* out) {
-    if (seconds == 0 || seconds == 0xFFFFFFFFull) return static_cast<std::size_t>(std::snprintf(out, 24, "not_set"));
+    out[0] = '\0';
+    if (seconds > 0xFFFFFFFFull) return 0;   // not a ZCL UTC (uint32): no text, no signed overflow below
+    if (seconds == 0 || seconds == 0xFFFFFFFFull) return written(std::snprintf(out, 24, "not_set"), 24);
     const std::int64_t t = static_cast<std::int64_t>(seconds) + 946684800 + offset_s;   // 2000-01-01 in Unix time
     std::int64_t days = t / 86400, rem = t % 86400;
     if (rem < 0) { rem += 86400; --days; }
     std::int64_t y; unsigned m, d;
     civil(days, y, m, d);
-    return static_cast<std::size_t>(std::snprintf(out, 24, "%04lld-%02u-%02u %02u:%02u:%02u", static_cast<long long>(y), m, d,
-                                                  static_cast<unsigned>(rem / 3600), static_cast<unsigned>(rem % 3600 / 60),
-                                                  static_cast<unsigned>(rem % 60)));
+    return written(std::snprintf(out, 24, "%04lld-%02u-%02u %02u:%02u:%02u", static_cast<long long>(y), m, d,
+                                 static_cast<unsigned>(rem / 3600), static_cast<unsigned>(rem % 3600 / 60),
+                                 static_cast<unsigned>(rem % 60)), 24);
 }
 
 std::size_t format_hex64(std::uint64_t value, char* out) {
-    return static_cast<std::size_t>(std::snprintf(out, 24, "0x%016llx", static_cast<unsigned long long>(value)));
+    return written(std::snprintf(out, 24, "0x%016llx", static_cast<unsigned long long>(value)), 24);
 }
 
 bool fz_text_attr_map(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
@@ -94,15 +111,17 @@ bool fz_text_attr_map(const DecodedMessage& msg, const FzConverter& self, const 
             const bool words = r.kind == TextAttr::Words;
             char text[64];   // ponytail: a longer string is cut to 63 bytes (the Linky labels are <= 32)
             std::size_t len = 0;
+            bool cut = false;
             for (std::uint8_t c : v->bytes) {
                 if (c == 0) continue;
                 if (words && blank(c)) {
                     if (len == 0 || text[len - 1] == ' ') continue;   // leading blanks / a run -> one space
                     c = ' ';
                 }
-                if (len + 1 >= sizeof(text)) break;
+                if (len + 1 >= sizeof(text)) { cut = true; break; }
                 text[len++] = static_cast<char>(c);
             }
+            if (cut) len = utf8_cut(text, len);
             while (len > 0 && blank(static_cast<std::uint8_t>(text[len - 1]))) --len;
             put_text(out, ctx, r.key, text, len, any);
             break;
@@ -111,12 +130,15 @@ bool fz_text_attr_map(const DecodedMessage& msg, const FzConverter& self, const 
             if (as_uint(*v, n)) put_text(out, ctx, r.key, buf, format_hour_minute(n, buf), any);
             break;
         case TextAttr::ZclUtc:
-            if (!as_uint(*v, n)) break;
+            if (!as_uint(*v, n) || n > 0xFFFFFFFFull) break;   // z2m's type is uint32: a wider value publishes nothing
             {
                 Value num{}; num.type = ValueType::Uint; num.u = n;
                 any |= out.put(r.key, num);
             }
-            if (r.text_key) put_text(out, ctx, r.text_key, buf, format_zcl_utc(n, local_offset(ctx), buf), any);
+            if (r.text_key) {
+                const std::size_t len = format_zcl_utc(n, local_offset(ctx), buf);
+                if (len) put_text(out, ctx, r.text_key, buf, len, any);
+            }
             break;
         case TextAttr::Hex64:
             if (as_uint(*v, n)) put_text(out, ctx, r.key, buf, format_hex64(n, buf), any);

@@ -178,6 +178,8 @@ int decode_value(std::span<const std::uint8_t> data,
     if (type == 0x41 || type == 0x42) {
         if (data.empty()) return -1;
         const std::uint8_t len = data[0];
+        // 0xFF = the spec's non-value: herdsman reads it as an empty string and goes on with the next attribute.
+        if (len == 0xFF) { out.type = ValueType::BytesRef; out.bytes = data.subspan(1, 0); return 1; }
         if (data.size() < static_cast<std::size_t>(len) + 1) return -1;
         out.type  = ValueType::BytesRef;
         out.bytes = data.subspan(1, len);
@@ -193,6 +195,7 @@ int decode_value(std::span<const std::uint8_t> data,
         const std::uint16_t len =
             static_cast<std::uint16_t>(data[0]) |
             (static_cast<std::uint16_t>(data[1]) << 8);
+        if (len == 0xFFFF) { out.type = ValueType::BytesRef; out.bytes = data.subspan(2, 0); return 2; }   // non-value
         if (data.size() < static_cast<std::size_t>(len) + 2) return -1;
         out.type  = ValueType::BytesRef;
         out.bytes = data.subspan(2, len);
