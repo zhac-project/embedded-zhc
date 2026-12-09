@@ -9,6 +9,11 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Renamed to z2m's model names** (W6-T7c): Namron Edge Dimmer `4512782` → **`4566700`**, AduroSmart ERIA mini relay
+  `81998` → **`83839`**. Rules and automations that name the model need the new names. The Namron Edge Dimmer gains
+  its settings as in z2m: `min_brightness`, `max_brightness`, `dimming_speed`, `move_rate_zigbee`,
+  `transition_time_physical`, `move_rate_physical`, `screen_on_time`, `display_brightness`. AduroSmart 81855
+  dimmable plug gains `effect` and binds only on / off, as z2m.
 - **Sber alarms, Pushok and MULTI-/QUAD-ZIG-SW settings follow z2m more closely** (W6-T7b2 fix round 1): Sber
   SBDV-00202 / SBDV-00205 alarm flags (over-voltage, over-current, overheat, no load) show however the device sends
   the report (before: only with Sber's manufacturer code); POK020 `rod_position` / `external_temperature` writes

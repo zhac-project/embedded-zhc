@@ -2905,8 +2905,8 @@ const Lands kLandsT3a[] = {
     {"TS0601", "_TZE28C1000000_2fnssffc", "TS0601", "_TZE284_2fnssffc"},  // = ZM6LT1
     {"switch01", "MLI", "tint Smart Switch", "MLI"},  // = 404021
     {"tint-Remote-white", nullptr, "Remote Control", "MLI"},  // 404022/404049C
-    {"4566700", nullptr, "4512782", nullptr},  // 4566700
-    {"4566701", nullptr, "4512782", nullptr},  // 4566700
+    {"4566700", nullptr, "4566700", nullptr},  // 4566700 (renamed W6-T7c)
+    {"4566701", nullptr, "4566700", nullptr},  // 4566700 (renamed W6-T7c)
     {"0yu2xgi", nullptr, "TS0601", "_TZE200_d0yu2xgi"},  // NAS-AB02B0
     {"1blo2bj", nullptr, "TS0601", "_TZE204_t1blo2bj"},  // NAS-AB02B2
     {"lrfgpny", nullptr, "TS0601", "_TZE204_t1blo2bj"},  // NAS-AB02B2

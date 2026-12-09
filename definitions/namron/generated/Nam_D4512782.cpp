@@ -1,14 +1,41 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Namron 4512782 — auto-generated.
+// Tier 1: Namron 4566700 Edge Dimmer (was named 4512782 here; z2m's model is 4566700 — W6-T7c rename).
 // Rotary dimmer with screen
-// z2m-source: namron.ts #4512782.
+// z2m-source: namron.ts #4566700 — m.light + m.electricityMeter + genLevelCtrl settings 0xA000-0xA008
+// (m.numeric / m.enumLookup, access ALL, writes without default response).
+// Deferred: start_brightness (onLevel, scale 2.54) and fzEdge.basic firmware_version / firmware_date.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::namron {
 namespace {
+namespace g = ::zhc::generic;
+constexpr g::ZclWriteLookup kScreenOnTime[] = { {"always_on", 0}, {"10s", 10}, {"30s", 30}, {"60s", 60} };
+constexpr const char* kScreenOnTimeValues[] = { "always_on", "10s", "30s", "60s" };
+constexpr g::ZclAttrRow kLevelRows[] = {
+    {0xA000, "min_brightness"}, {0xA003, "max_brightness"}, {0xA006, "dimming_speed"}, {0xA008, "move_rate_zigbee"},
+    {0xA005, "transition_time_physical"}, {0xA007, "move_rate_physical"},
+    {0xA001, "screen_on_time", 1, kScreenOnTime, sizeof(kScreenOnTime) / sizeof(kScreenOnTime[0])},
+    {0xA002, "display_brightness"} };
+constexpr g::ZclAttrMap kLevelMap{ kLevelRows, sizeof(kLevelRows) / sizeof(kLevelRows[0]) };
+constexpr FzConverter kFzLevelSettings = g::zcl_attr_fz("genLevelCtrl", &kLevelMap);
+#define NAMRON_EDGE_U8(spec, tz, k, attr, lo, hi)                                                                       \
+    constexpr g::ZclWriteSpec spec{ k, attr, 0x20, 0, nullptr, 0, 0, 1, lo, hi };                                     \
+    constexpr TzConverter tz = g::type_range_write_tz("genLevelCtrl", 0x0008, &spec);
+NAMRON_EDGE_U8(kSpecMin, kTzMin, "min_brightness", 0xA000, 1, 50)
+NAMRON_EDGE_U8(kSpecMax, kTzMax, "max_brightness", 0xA003, 51, 100)
+NAMRON_EDGE_U8(kSpecSpeed, kTzSpeed, "dimming_speed", 0xA006, 0, 30)
+NAMRON_EDGE_U8(kSpecRateZb, kTzRateZb, "move_rate_zigbee", 0xA008, 0, 30)
+NAMRON_EDGE_U8(kSpecTtPhys, kTzTtPhys, "transition_time_physical", 0xA005, 0, 10)
+NAMRON_EDGE_U8(kSpecRatePhys, kTzRatePhys, "move_rate_physical", 0xA007, 0, 10)
+NAMRON_EDGE_U8(kSpecDisplay, kTzDisplay, "display_brightness", 0xA002, 0, 100)
+#undef NAMRON_EDGE_U8
+constexpr g::ZclWriteSpec kSpecScreen{ "screen_on_time", 0xA001, 0x20, 0, kScreenOnTime, sizeof(kScreenOnTime) / sizeof(kScreenOnTime[0]) };
+constexpr TzConverter kTzScreen = g::zcl_write_tz("genLevelCtrl", 0x0008, &kSpecScreen);
 const FzConverter* const kFz_D4512782[] = {
+    &kFzLevelSettings,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
@@ -17,6 +44,7 @@ const FzConverter* const kFz_D4512782[] = {
 const TzConverter* const kTz_D4512782[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
+    &kTzMin, &kTzMax, &kTzSpeed, &kTzRateZb, &kTzTtPhys, &kTzRatePhys, &kTzScreen, &kTzDisplay,
 };
 constexpr const char* kModels_D4512782[] = { "4512782", "4512781", "4566700", "4566701" };
 
@@ -37,6 +65,14 @@ constexpr Expose kAutoExposes[] = {
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
+    {"min_brightness", ExposeType::Numeric, Access::StateSet, "%", "genLevelCtrl 0xA000 (minimumBrightness).", nullptr, 0, ExposeCategory::Config, 1, 50},
+    {"max_brightness", ExposeType::Numeric, Access::StateSet, "%", "genLevelCtrl 0xA003 (devicemaxlevel).", nullptr, 0, ExposeCategory::Config, 51, 100},
+    {"dimming_speed", ExposeType::Numeric, Access::StateSet, nullptr, "genLevelCtrl 0xA006 (transtiontimezigbee).", nullptr, 0, ExposeCategory::Config, 0, 30},
+    {"move_rate_zigbee", ExposeType::Numeric, Access::StateSet, nullptr, "genLevelCtrl 0xA008 (moveratezigbee).", nullptr, 0, ExposeCategory::Config, 0, 30},
+    {"transition_time_physical", ExposeType::Numeric, Access::StateSet, nullptr, "Dimming speed when using the physical dial (0-10).", nullptr, 0, ExposeCategory::Config, 0, 10},
+    {"move_rate_physical", ExposeType::Numeric, Access::StateSet, nullptr, "Move rate when using the physical dial (0-10).", nullptr, 0, ExposeCategory::Config, 0, 10},
+    {"screen_on_time", ExposeType::Enum, Access::StateSet, nullptr, "genLevelCtrl 0xA001 (screenConstantTime).", kScreenOnTimeValues, sizeof(kScreenOnTimeValues) / sizeof(kScreenOnTimeValues[0]), ExposeCategory::Config},
+    {"display_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "genLevelCtrl 0xA002 (backlight).", nullptr, 0, ExposeCategory::Config, 0, 100},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -50,7 +86,7 @@ extern const PreparedDefinition kDef_D4512782{
     .zigbee_models=kModels_D4512782, .zigbee_models_count=sizeof(kModels_D4512782)/sizeof(kModels_D4512782[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="4512782", .vendor="Namron",
+    .model="4566700", .vendor="Namron",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_D4512782, .from_zigbee_count=sizeof(kFz_D4512782)/sizeof(kFz_D4512782[0]),

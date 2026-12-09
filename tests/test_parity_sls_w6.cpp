@@ -4727,6 +4727,39 @@ void w6_t7c_t7b2_fix1() {
           "w6_t7c t7b2 m-3: POK001 offline_action 99 / 0 refused (no such label value)");
 }
 
+// W6-T7c batch 3: model names as z2m (ruling W5-T3) and the renamed definitions' z2m surface.
+void w6_t7c_renames() {
+    RuntimeContext& ctx = test_ctx();
+    // Namron 4566700 (Edge Dimmer; zigbeeModel 4512782 / 4512781 / 4566700 / 4566701).
+    for (const char* zm : {"4512782", "4512781", "4566700", "4566701"}) {
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7c renames: zigbeeModel %s -> Namron 4566700", zm);
+        check(is(resolve(zm, "NAMRON AS"), "4566700"), what);
+    }
+    const PreparedDefinition* nam = named("4566700");
+    check(nam && exposes_all(nam, {{"min_brightness", Access::StateSet}, {"max_brightness", Access::StateSet},
+                                   {"dimming_speed", Access::StateSet}, {"move_rate_zigbee", Access::StateSet},
+                                   {"transition_time_physical", Access::StateSet}, {"move_rate_physical", Access::StateSet},
+                                   {"screen_on_time", Access::StateSet}, {"display_brightness", Access::StateSet}}, "4566700"),
+          "w6_t7c renames: 4566700 genLevelCtrl settings (m.numeric / m.enumLookup, access ALL)");
+    if (nam) {
+        const auto r = dispatch_zcl(*nam, 0x0008, 1, {0x18, 0x01, 0x0A, 0x00, 0xA0, 0x20, 0x0A, 0x01, 0xA0, 0x20, 0x1E}, ctx);
+        check(r_num(r, "min_brightness", 10) && r_str(r, "screen_on_time", "30s"), "w6_t7c renames: 4566700 0xA000 10 / 0xA001 30 -> 10 %, 30s");
+        bytes_are(encode(*nam, "max_brightness", num(80), ctx), {0x10, 0x00, 0x02, 0x03, 0xA0, 0x20, 0x50}, "w6_t7c renames: 4566700 max_brightness 80 -> 0xA003");
+        bytes_are(encode(*nam, "screen_on_time", str("60s"), ctx), {0x10, 0x00, 0x02, 0x01, 0xA0, 0x20, 0x3C}, "w6_t7c renames: 4566700 screen_on_time 60s -> 0xA001 60");
+        check(!encode(*nam, "max_brightness", num(40), ctx).r.ok && !encode(*nam, "dimming_speed", num(31), ctx).r.ok,
+              "w6_t7c renames: 4566700 max_brightness 40 / dimming_speed 31 refused (valueMin / valueMax)");
+    }
+    // AduroSmart 83839 (was 81998): ONOFF_METER_RELAY.
+    check(is(resolve("ONOFF_METER_RELAY", "AduroSmart ERIA"), "83839") && !named("81998"), "w6_t7c renames: ONOFF_METER_RELAY -> AduroSmart 83839");
+    // AduroSmart 81855: dimmableLight() = m.light({powerOnBehavior: false}) (effect) + onOffReporting (bind genOnOff).
+    const PreparedDefinition* adu = resolve("BDP3001", "AduroSmart ERIA");
+    const Expose* eff = is(adu, "81855") ? find_expose(*adu, "effect") : nullptr;
+    check(eff && eff->type == ExposeType::Enum && eff->access == Access::Set && adu->bindings_count == 1 && binds(*adu, 0x0006) &&
+              encode(*adu, "effect", str("blink"), ctx).r.ok,
+          "w6_t7c renames: 81855 effect (enum, set), binds genOnOff only (z2m dump)");
+}
+
 // W6-T7c batch 2: definitions that exposed nothing although z2m exposes keys (plan W6-T7 zero-expose list).
 void w6_t7c_zero_expose() {
     RuntimeContext& ctx = test_ctx();
@@ -4871,6 +4904,7 @@ int main() {
     w6_t7c_binary_enums();
     w6_t7c_zero_expose();
     w6_t7c_t7b2_fix1();
+    w6_t7c_renames();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

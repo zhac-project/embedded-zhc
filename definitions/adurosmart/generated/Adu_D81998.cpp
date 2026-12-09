@@ -22,7 +22,7 @@ extern const PreparedDefinition kDef_D81998{
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kMfgNames_D81998,
     .manufacturer_names_count=sizeof(kMfgNames_D81998)/sizeof(kMfgNames_D81998[0]),
-    .model="81998", .vendor="Adurosmart",
+    .model="83839", .vendor="Adurosmart",
     .meta=nullptr,
     .exposes=kExposesAduOnOffEM, .exposes_count=kExposesAduOnOffEMCount,
     .white_labels=nullptr, .white_labels_count=0,
