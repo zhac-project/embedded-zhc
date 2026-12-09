@@ -11,14 +11,18 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_system_mode_dp2[] = 
     { 1, "cool" },
 };
 
+// z2m: lookup({heat: enum(2), cool: enum(3)}, "idle") — every other raw value is idle (read-only key, so the
+// duplicate words are harmless). ponytail: rows for raw 0..7 only; a table fallback word is a header-batch item.
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_running_state_dp3[] = {
     { 2, "heat" },
     { 3, "cool" },
+    { 0, "idle" }, { 1, "idle" }, { 4, "idle" }, { 5, "idle" }, { 6, "idle" }, { 7, "idle" },
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_preset_dp58[] = {
     { 0, "manual" },
     { 1, "schedule" },
+    { 3, "frost protection" },   // z2m dp 58 "frost protection": tuya.enum(3) (W6-T7c2, T7c review I-2)
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_control_type_dp101[] = {

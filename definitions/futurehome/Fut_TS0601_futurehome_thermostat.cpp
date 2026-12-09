@@ -47,10 +47,11 @@ constexpr ::zhc::tuya::TuyaEnumEntry kRunningState[] = {
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        // dp 1 — system_mode (z2m: bool→enum lookup off/heat). We
-        // emit it as an Enum DP since the wire payload is bool 0/1
-        // and our extractor's enum decoder reads u8 values.
-        ::zhc::tuya::dp::enum_lookup(1, "system_mode", kSystemMode, 2),
+        // dp 1 — system_mode (z2m: lookup({off: false, heat: true}) over a bool
+        // datapoint): a Bool DP fanned to the labels via kTuyaDpFlagBoolEnum, so
+        // writes go out as a bool datapoint (type 1) as z2m's (W6-T7c2, T7c m-4).
+        { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, kSystemMode, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
+        ::zhc::tuya::dp::enum_lookup(1, "system_mode", kSystemMode, 2),   // decode as before (u8 read of the bool)
         ::zhc::tuya::dp::enum_lookup(2, "preset", kPreset, 4),
         ::zhc::tuya::dp::numeric(16, "current_heating_setpoint", 1),
         ::zhc::tuya::dp::numeric(24, "local_temperature", 1),
@@ -72,10 +73,10 @@ struct cfg {
         // counter and let the shadow handle deduping.
         ::zhc::tuya::dp::numeric(123, "energy", 100),
     };
-    static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, 13 };
+    static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };
 
-using FX = ::zhc::tuya::factory::TuyaOnOff<cfg>;
+using FX = ::zhc::tuya::factory::TuyaRw<cfg>;   // read + write: z2m writes every datapoint (W6-T7c2; there was no writer)
 
 constexpr const char* kModels[] = { "TS0601" };
 constexpr const char* kManus[] = {
@@ -90,6 +91,7 @@ constexpr const char* kManus[] = {
 constexpr const char* kAutoExposes_preset_values[] = { "user", "home", "away", "auto" };
 constexpr const char* kAutoExposes_sensor_values[] = { "air_sensor", "floor_sensor", "max_guard" };
 constexpr const char* kAutoExposes_system_mode_values[] = { "off", "heat" };
+constexpr const char* kAutoExposes_running_state_values[] = { "idle", "heat" };   // withRunningState(["idle", "heat"])
 constexpr Expose kAutoExposes[] = {
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_system_mode_values, sizeof(kAutoExposes_system_mode_values)/sizeof(kAutoExposes_system_mode_values[0])},
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_preset_values, sizeof(kAutoExposes_preset_values)/sizeof(kAutoExposes_preset_values[0])},
@@ -101,7 +103,7 @@ constexpr Expose kAutoExposes[] = {
     {"sensor", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_sensor_values, sizeof(kAutoExposes_sensor_values)/sizeof(kAutoExposes_sensor_values[0])},
     {"hysteresis", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     // z2m withRunningState(["idle","heat"], ea.STATE) — read-only enum.
-    {"running_state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_running_state_values, sizeof(kAutoExposes_running_state_values)/sizeof(kAutoExposes_running_state_values[0])},
     {"window_detection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"max_temperature_protection", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},

@@ -39,4 +39,12 @@ bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeConte
     return true;
 }
 
+bool tuya_dp_expand_value_is(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
+                             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.enum_table || !e.out_key) return false;
+    Value v{}; v.type = ValueType::Bool; v.b = raw.i == static_cast<std::int64_t>(e.enum_table[0].value);
+    out.put(e.out_key, v);
+    return true;
+}
+
 }  // namespace zhc::tuya

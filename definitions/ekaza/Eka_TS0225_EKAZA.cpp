@@ -5,16 +5,15 @@
 //
 // Ported: presence from the IAS zone (alarm_1 -> occupancy) and the two Tuya
 // datapoints, 101 presence_delay (s) and 104 illuminance (raw).
-// Not ported, see the R8 worklist: z2m writes these datapoints with the Tuya
-// `sendData` command (0x04), which the datapoint encoder here does not emit,
-// so presence_delay is read-only; and detection_distance lives on
-// manuSpecificTuya2 (0xE002) attribute 0xE00B, read on demand only.
+// presence_delay is writable with z2m's `sendData` command (0x04, tuya/send_data.hpp; W6-T7c2, T7c review I-3).
+// Not ported: detection_distance lives on manuSpecificTuya2 (0xE002) attribute 0xE00B, read on demand only.
 // z2m-source: ekaza.ts #TS0225_EKAZA.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/send_data.hpp"
 
 namespace zhc::devices::ekaza {
 namespace {
@@ -30,10 +29,12 @@ const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &::zhc::tuya::factory::detail::BoundFz<cfg>::converter,
 };
+constexpr TzConverter kTzDp = ::zhc::tuya::send_data_tz(&cfg::dp_map);
+const TzConverter* const kTz[] = { &kTzDp };
 constexpr Expose kExp[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, nullptr, "Raw illuminance reported by the sensor", nullptr, 0},
-    {"presence_delay", ExposeType::Numeric, Access::State, "s",
+    {"presence_delay", ExposeType::Numeric, Access::StateSet, "s",
      "Delay before reporting absence after presence is no longer detected", nullptr, 0,
      ExposeCategory::State, 1, 300, 1},
 };
@@ -54,7 +55,7 @@ extern const PreparedDefinition kDef_TS0225_EKAZA{
     .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=kWhiteLabels, .white_labels_count=sizeof(kWhiteLabels)/sizeof(kWhiteLabels[0]),
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };

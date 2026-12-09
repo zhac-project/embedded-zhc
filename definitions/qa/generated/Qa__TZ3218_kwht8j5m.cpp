@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/qa.ts (fingerprint TS011F / _TZ3218_kwht8j5m).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::qa {
 namespace {
@@ -38,8 +39,8 @@ constexpr TzConverter kTzDp__TZ3218_kwht8j5m{
     .key         = nullptr,                // wildcard — claims any mapped key
     .cluster     = "manuSpecificTuya",
     .cluster_id  = 0xEF00,
-    .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
+    .command_id  = 0x04,   // z2m meta tuyaSendCommand "sendData" (W6-T7c2, T7c review I-3)
+    .fn          = &::zhc::tuya::tz_tuya_send_data,
     .user_config = &kMap__TZ3218_kwht8j5m,
 };
 const TzConverter* const kTz__TZ3218_kwht8j5m[] = { &kTzDp__TZ3218_kwht8j5m };

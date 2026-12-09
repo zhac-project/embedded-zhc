@@ -16,9 +16,12 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_s139roas[] = {
     { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 2, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_s139roas_temperature_unit_dp9, sizeof(kEnum__TZE204_s139roas_temperature_unit_dp9)/sizeof(kEnum__TZE204_s139roas_temperature_unit_dp9[0]) },
+    // z2m valueConverter.temperatureUnit returns a number: writes are a value datapoint (type 2), not enum (W6-T7c2,
+    // T7c m-4); the first row is the writer's.
+    { 9, "temperature_unit", ::zhc::TuyaDpType::Numeric, 1, kEnum__TZE204_s139roas_temperature_unit_dp9, sizeof(kEnum__TZE204_s139roas_temperature_unit_dp9)/sizeof(kEnum__TZE204_s139roas_temperature_unit_dp9[0]), ::zhc::tuya::kTuyaDpFlagNumericLookup },
+    { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_s139roas_temperature_unit_dp9, sizeof(kEnum__TZE204_s139roas_temperature_unit_dp9)/sizeof(kEnum__TZE204_s139roas_temperature_unit_dp9[0]) },   // an enum-typed report still decodes
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_s139roas{ kEntries__TZE204_s139roas, 4 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_s139roas{ kEntries__TZE204_s139roas, sizeof(kEntries__TZE204_s139roas)/sizeof(kEntries__TZE204_s139roas[0]) };
 constexpr FzConverter kFzDp__TZE204_s139roas{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

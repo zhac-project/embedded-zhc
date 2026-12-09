@@ -17,7 +17,6 @@ extern const PreparedDefinition kDefMoes__TZ3000_kjfzuycl;
 extern const PreparedDefinition kDefMoes__TZ3000_lrfvzq1e;
 extern const PreparedDefinition kDefMoes__TZ3002_vaq2bfcu;
 extern const PreparedDefinition kDefMoes__TZ3210_2uk4z8ce;
-extern const PreparedDefinition kDefMoes__TZ3210_5rta89nj;
 extern const PreparedDefinition kDefMoes__TZ3210_sxtfesc6;
 extern const PreparedDefinition kDef_UFO_R11;
 extern const PreparedDefinition kDefMoes__TZE200_127x7wnl;
@@ -120,7 +119,7 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDefMoes__TZ3000_lrfvzq1e,
     &kDefMoes__TZ3002_vaq2bfcu,
     &kDefMoes__TZ3210_2uk4z8ce,
-    &kDefMoes__TZ3210_5rta89nj,
+    // TS0601 / _TZ3210_5rta89nj: kDef_ZC_LP01 (z2m model, W6-T7c2; the generated stub is unregistered).
     &kDefMoes__TZ3210_sxtfesc6,
     &kDefMoes__TZE200_127x7wnl,
     &kDefMoes__TZE200_1ozguk6x,

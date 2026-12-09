@@ -3883,8 +3883,12 @@ void w6_t7a_binary_audit() {
                 const auto* map = static_cast<const tuya::TuyaDatapointMap*>(f->user_config);
                 for (std::uint8_t j = 0; j < map->count; ++j) {
                     const auto& e = map->entries[j];
-                    if (e.type == TuyaDpType::Enum && e.enum_table && !(e.flags & tuya::kTuyaDpFlagEnumBool) && binary(e.out_key, 0)) {
-                        std::printf("  binary-string: %s %s (dp %u enum)\n", d->model, e.out_key, unsigned(e.dp_id));
+                    // Bool rows fanned to words (kTuyaDpFlagBoolEnum) publish words too (W6-T7c review m-1).
+                    const bool words = (e.type == TuyaDpType::Enum && !(e.flags & tuya::kTuyaDpFlagEnumBool)) ||
+                                       (e.type == TuyaDpType::Bool && (e.flags & tuya::kTuyaDpFlagBoolEnum));
+                    if (words && e.enum_table && binary(e.out_key, 0)) {
+                        std::printf("  binary-string: %s %s (dp %u %s)\n", d->model, e.out_key, unsigned(e.dp_id),
+                                    e.type == TuyaDpType::Bool ? "bool" : "enum");
                         ++bad;
                     }
                 }
@@ -3895,9 +3899,12 @@ void w6_t7a_binary_audit() {
     // per-manufacturer Tuya definition the oracle cannot name) that a generated definition declared Binary: the
     // words are right, the expose type was not. W6-T7c turned the z2m enums into Enum exposes (348 -> 87); the rest are
     // keys z2m exposes as binary (need kTuyaDpFlagEnumBool) or does not have. The count must not grow.
+    // W6-T7c2 (T7c review m-1): Bool rows fanned to words (kTuyaDpFlagBoolEnum) are counted too: +16 seen (TYST11
+    // frost_protection / child_lock / anti_scaling …, Essentials window_open, HS209Z indicator), Futurehome
+    // running_state fixed (Enum) -> 102.
     char what[128];
-    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 87, W6-T7c)", bad);
-    check(bad <= 87, what);
+    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 102, W6-T7c2)", bad);
+    check(bad <= 102, what);
     // The 7 keys: decode with the DP type z2m's device sends (enum 0x04, R7067 child_lock bool 0x01, window_detection
     // raw 0x00), and every way a boolean arrives for a write (Bool, Int 1 / 0, "1" / "0", the old words) → the
     // datapoint and raw value z2m sends (fix round 1, I-1 / I-2).
@@ -4768,7 +4775,11 @@ void w6_t7c_ledger() {
               r_num(tuya_dp(*th, 113, 0x02, {0x00, 0x00, 0x00, 0x05}), "temperature_sensitivity", 0.5) &&
               r_bool6(tuya_dp(*th, 101, 0x04, {0x01}), "manual_mode", true),
           "w6_t7c ledger: TYZGTH1CH-D1RF datapoints temperature / humidity / child_lock / calibration / sensitivity / manual_mode");
-    bytes_are(encode(*th, "manual_mode", yes(), ctx), tuya_frame({101, 0x04, 0x00, 0x01, 0x01}), "w6_t7c ledger: TYZGTH1CH-D1RF manual_mode ON -> dp 101 enum 1");
+    {   // meta tuyaSendCommand "sendData": command 0x04 (W6-T7c review I-3).
+        auto f = tuya_frame({101, 0x04, 0x00, 0x01, 0x01});
+        f[2] = 0x04;
+        bytes_are(encode(*th, "manual_mode", yes(), ctx), f, "w6_t7c ledger: TYZGTH1CH-D1RF manual_mode ON -> dp 101 enum 1 (sendData)");
+    }
 }
 
 // W6-T7c batch 3: model names as z2m (ruling W5-T3) and the renamed definitions' z2m surface.
@@ -4979,6 +4990,94 @@ void w6_t7c2_w3_tail() {
     } else check(false, "w6_t7c2 w3: SR-ZS");
 }
 
+// W6-T7c2: T7c fix round 1 (w6_t7c-review.md I-1..I-3, m-1, m-4, m-6, m-10).
+void w6_t7c_fix1() {
+    RuntimeContext& ctx = test_ctx();
+    auto sd = [](std::initializer_list<std::uint8_t> dps) { auto f = tuya_frame(dps); f[2] = 0x04; return f; };
+    // I-1 / I-2: Engo running_state falls back to idle (z2m lookup(…, "idle")); E25-BATB preset frost protection = 3.
+    const PreparedDefinition* batb = resolve("TS0601", "_TZE204_cg8hdnjv");
+    const PreparedDefinition* eone = resolve("TS0601", "_TZE204_djurk6p5");
+    check(batb && r_str(tuya_dp(*batb, 3, 0x04, {0x00}), "running_state", "idle") && r_str(tuya_dp(*batb, 3, 0x04, {0x01}), "running_state", "idle") &&
+              r_str(tuya_dp(*batb, 3, 0x04, {0x02}), "running_state", "heat"),
+          "w6_t7c fix1 I-1: E25-BATB dp 3 = 0 / 1 -> idle, 2 -> heat");
+    check(eone && r_str(tuya_dp(*eone, 3, 0x04, {0x00}), "running_state", "idle") && r_str(tuya_dp(*eone, 3, 0x04, {0x02}), "running_state", "idle"),
+          "w6_t7c fix1 I-1: EONE dp 3 = 0 / 2 -> idle");
+    if (batb) {
+        check(r_str(tuya_dp(*batb, 58, 0x04, {0x03}), "preset", "frost protection"), "w6_t7c fix1 I-2: E25-BATB dp 58 = 3 -> frost protection");
+        bytes_are(encode(*batb, "preset", str("frost protection"), ctx), tuya_frame({58, 0x04, 0x00, 0x01, 0x03}),
+                  "w6_t7c fix1 I-2: E25-BATB preset frost protection -> dp 58 enum 3");
+    }
+    // I-3: z2m meta tuyaSendCommand "sendData" — datapoint writes are command 0x04.
+    struct Sd { const char* zm; const char* manu; const char* key; Value v; };
+    const Sd sds[] = {
+        {"TS000F", "_TZ3218_7fiyo3kv", "child_lock", yes()},          // TYZGTH1CH-D1RF
+        {"TS0049", "_TZ3290_ixd9mvv4", "rain_sensor_switch", yes()},  // LYAI-14
+        {"TS0049", "_TZ3000_any", "state", yes()},                    // TS0049
+        {"TS011F", "_TZ3218_kwht8j5m", "status_report", yes()},       // QASZP
+        {"TS0001", "_TZ3210_dse8ogfy", "lower", num(60)},              // TS0001_fingerbot
+        {"TS0225", "_TZ321C_fkzihax8", "radar_sensitivity", num(50)}, // MTD085-ZB
+        {"TS0225", "_TZ3210_eep3fewj", "presence_delay", num(30)},    // TS0225_EKAZA
+        {"TS0601", "_TZ3210_5rta89nj", "button_position", str("UP")}, // ZC-LP01
+    };
+    for (const Sd& s : sds) {
+        const PreparedDefinition* d = resolve(s.zm, s.manu);
+        const Encoded e = d ? encode(*d, s.key, s.v, ctx) : Encoded{};
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t7c fix1 I-3: %s %s %s write -> Tuya sendData (0x04)", s.manu, d ? d->model : "?", s.key);
+        check(e.r.ok && e.r.cluster_id == 0xEF00 && e.bytes.size() > 5 && e.bytes[2] == 0x04, what);
+    }
+    const PreparedDefinition* eka = resolve("TS0225", "_TZ3210_eep3fewj");
+    check(eka && access_is(*eka, "presence_delay", Access::StateSet), "w6_t7c fix1 I-3: TS0225_EKAZA presence_delay writable (state, set)");
+    // ZC-LP01: the DP port (was a ZCL cover stub).
+    if (const PreparedDefinition* zc = resolve("TS0601", "_TZ3210_5rta89nj"); is(zc, "ZC-LP01")) {
+        check(exposes_all(zc, {{"state", Access::StateSet}, {"position", Access::StateSet}, {"charging", Access::State},
+                               {"automatic_mode", Access::StateSet}, {"slow_mode", Access::StateSet}, {"button_position", Access::StateSet},
+                               {"battery", Access::State}}, "ZC-LP01"),
+              "w6_t7c fix1: ZC-LP01 exposes = z2m");
+        bytes_are(encode(*zc, "state", str("CLOSE"), ctx), sd({102, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01}),
+                  "w6_t7c fix1: ZC-LP01 state CLOSE -> dp 102 value 1 (sendData)");
+        bytes_are(encode(*zc, "automatic_mode", yes(), ctx), sd({106, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01}),
+                  "w6_t7c fix1: ZC-LP01 automatic_mode ON -> dp 106 value 1 (sendData)");
+        bytes_are(encode(*zc, "slow_mode", no(), ctx), sd({110, 0x04, 0x00, 0x01, 0x00}),
+                  "w6_t7c fix1: ZC-LP01 slow_mode OFF -> dp 110 enum 0 (sendData)");
+        check(r_bool6(tuya_dp(*zc, 105, 0x02, {0, 0, 0, 1}), "charging", true) && r_bool6(tuya_dp(*zc, 106, 0x04, {0x00}), "automatic_mode", false) &&
+                  r_num(tuya_dp(*zc, 104, 0x02, {0, 0, 0, 40}), "position", 40) && r_str(tuya_dp(*zc, 102, 0x04, {0x02}), "state", "STOP"),
+              "w6_t7c fix1: ZC-LP01 decodes charging / automatic_mode / position / state");
+    } else check(false, "w6_t7c fix1: ZC-LP01 resolves");
+    // m-4: the datapoint type z2m writes.
+    if (const PreparedDefinition* z = resolve("TS0601", "_TZE204_s139roas"))
+        bytes_are(encode(*z, "temperature_unit", str("fahrenheit"), ctx), tuya_frame({9, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01}),
+                  "w6_t7c fix1 m-4: ZWSH16 temperature_unit fahrenheit -> dp 9 value 1");
+    else check(false, "w6_t7c fix1 m-4: ZWSH16");
+    if (const PreparedDefinition* z = resolve("TS0601", "_TZE204_xdtnpp1a")) {
+        bytes_are(encode(*z, "running_state", str("idle"), ctx), tuya_frame({3, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01}),
+                  "w6_t7c fix1 m-4: TRV26 running_state idle -> dp 3 value 1");
+        check(r_str(tuya_dp(*z, 3, 0x04, {0x00}), "running_state", "heat") && r_str(tuya_dp(*z, 3, 0x02, {0, 0, 0, 1}), "running_state", "idle"),
+              "w6_t7c fix1 m-4: TRV26 running_state decodes enum and value reports");
+    } else check(false, "w6_t7c fix1 m-4: TRV26");
+    if (const PreparedDefinition* fh = named("TS0601_futurehome_thermostat")) {
+        bytes_are(encode(*fh, "system_mode", str("heat"), ctx), tuya_frame({1, 0x01, 0x00, 0x01, 0x01}),
+                  "w6_t7c fix1 m-4: Futurehome system_mode heat -> dp 1 bool true");
+        const Expose* rs = find_expose(*fh, "running_state");
+        check(rs && rs->type == ExposeType::Enum && rs->access == Access::State && r_str(tuya_dp(*fh, 104, 0x01, {0x01}), "running_state", "heat") &&
+                  r_str(tuya_dp(*fh, 1, 0x01, {0x00}), "system_mode", "off"),
+              "w6_t7c fix1 m-1: Futurehome running_state enum (idle / heat), bool dp 104 -> heat; dp 1 false -> off");
+    } else check(false, "w6_t7c fix1: Futurehome");
+    // m-10: AduroSmart 81849 = dimmableLight() as 81855.
+    const PreparedDefinition* a49 = resolve("AD-Dimmer", "AduroSmart ERIA");
+    check(is(a49, "81849") && access_is(*a49, "effect", Access::Set) && a49->bindings_count == 1 && binds(*a49, 0x0006) && a49->reports_count == 1,
+          "w6_t7c fix1 m-10: 81849 effect, binds genOnOff only, onOff reporting");
+    // m-6: an enumLookup key refuses every number (z2m getFromLookup), also one equal to a raw value.
+    const PreparedDefinition* msw = named("MULTI-ZIG-SW");
+    const PreparedDefinition* p17 = named("POK017");
+    const PreparedDefinition* p20 = named("POK020");
+    const PreparedDefinition* p1 = named("POK001");
+    check(msw && !encode(*msw, "switch_type_1", num(1), ctx).r.ok, "w6_t7c fix1 m-6: MULTI-ZIG-SW switch_type_1 1 refused");
+    check(p17 && !encode(*p17, "thermostat_preset", num(5), ctx).r.ok, "w6_t7c fix1 m-6: POK017 thermostat_preset 5 refused");
+    check(p20 && !encode(*p20, "control_preset", num(1), ctx).r.ok, "w6_t7c fix1 m-6: POK020 control_preset 1 refused");
+    check(p1 && !encode(*p1, "offline_action", num(4), ctx).r.ok, "w6_t7c fix1 m-6: POK001 offline_action 4 refused");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -5069,6 +5168,7 @@ int main() {
     w6_t7c_ledger();
     w6_t7c_t7a_deferred();
     w6_t7c2_w3_tail();
+    w6_t7c_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

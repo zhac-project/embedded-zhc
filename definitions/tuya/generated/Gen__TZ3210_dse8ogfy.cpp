@@ -4,6 +4,7 @@
 // z2m-source: tuya.ts #TS0001_fingerbot (C5D: fz.on_off + tz.on_off, genOnOff bind).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -51,8 +52,8 @@ constexpr TzConverter kTzDp__TZ3210_dse8ogfy{
     .key         = nullptr,                // wildcard — claims any mapped key
     .cluster     = "manuSpecificTuya",
     .cluster_id  = 0xEF00,
-    .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
+    .command_id  = 0x04,   // z2m meta tuyaSendCommand "sendData" (W6-T7c2, T7c review I-3)
+    .fn          = &::zhc::tuya::tz_tuya_send_data,
     .user_config = &kMap__TZ3210_dse8ogfy,
 };
 const TzConverter* const kTz__TZ3210_dse8ogfy[] = { &::zhc::generic::kTzOnOff, &kTzDp__TZ3210_dse8ogfy };

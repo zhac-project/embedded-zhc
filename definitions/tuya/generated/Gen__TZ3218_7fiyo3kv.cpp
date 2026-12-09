@@ -4,6 +4,7 @@
 // z2m-source: tuya.ts #TYZGTH1CH-D1RF (C5D: tuyaOnOff genOnOff decode + write; z2m binds nothing).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -45,8 +46,8 @@ constexpr TzConverter kTzDp__TZ3218_7fiyo3kv{
     .key         = nullptr,                // wildcard — claims any mapped key
     .cluster     = "manuSpecificTuya",
     .cluster_id  = 0xEF00,
-    .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
+    .command_id  = 0x04,   // z2m meta tuyaSendCommand "sendData" (W6-T7c2, T7c review I-3)
+    .fn          = &::zhc::tuya::tz_tuya_send_data,
     .user_config = &kMap__TZ3218_7fiyo3kv,
 };
 const TzConverter* const kTz__TZ3218_7fiyo3kv[] = { &::zhc::generic::kTzOnOff, &::zhc::tuya::kTzTuyaPowerOutageMemory, &kTzDp__TZ3218_7fiyo3kv };

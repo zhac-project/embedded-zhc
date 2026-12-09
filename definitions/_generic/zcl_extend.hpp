@@ -111,6 +111,18 @@ inline bool tz_type_range_write(std::string_view key, const Value& input, const 
                                 std::size_t& out_size) {
     out_size = 0;
     const auto* s = static_cast<const ZclWriteSpec*>(self.user_config);
+    // An enumLookup key takes its words only: z2m's getFromLookup matches a number against the label keys and
+    // throws (W6-T7c2, T7c review m-6: switch_type 1 / thermostat_preset 5 were written as raw values).
+    // Binary keys keep taking 1 / 0 (rule DSL booleans); only an Enum expose of this name (or of this name with an
+    // endpoint suffix, `switch_type_1_button_1`) refuses numbers.
+    const bool number = input.type == ValueType::Float || input.type == ValueType::Int || input.type == ValueType::Uint;
+    if (s->lookup && number)
+        for (std::uint8_t i = 0; def.exposes && i < def.exposes_count; ++i) {
+            const Expose& e = def.exposes[i];
+            if (e.type != ExposeType::Enum || !e.name) continue;
+            const std::string_view n = e.name;
+            if (n == key || (n.size() > key.size() && n.substr(0, key.size()) == key && n[key.size()] == '_')) return false;
+        }
     double d = 0.0;
     if (input.type == ValueType::Float)     d = input.f;
     else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);

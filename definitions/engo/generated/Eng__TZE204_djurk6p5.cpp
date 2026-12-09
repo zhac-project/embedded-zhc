@@ -6,9 +6,12 @@
 namespace zhc::devices::engo {
 namespace {
 
+// z2m: lookup({heat: enum(1), cool: enum(3)}, "idle") — every other raw value is idle (read-only key).
+// ponytail: rows for raw 0..7 only; a table fallback word is a header-batch item.
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_djurk6p5_running_state_dp3[] = {
     { 1, "heat" },
     { 3, "cool" },
+    { 0, "idle" }, { 2, "idle" }, { 4, "idle" }, { 5, "idle" }, { 6, "idle" }, { 7, "idle" },
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_djurk6p5_sensor_choose_dp43[] = {

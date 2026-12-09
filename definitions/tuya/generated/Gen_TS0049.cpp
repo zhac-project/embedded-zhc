@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = TS0049).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -35,8 +36,8 @@ constexpr TzConverter kTzDp_Gen_TS0049{
     .key         = nullptr,
     .cluster     = "manuSpecificTuya",
     .cluster_id  = 0xEF00,
-    .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
+    .command_id  = 0x04,   // z2m meta tuyaSendCommand "sendData" (W6-T7c2, T7c review I-3)
+    .fn          = &::zhc::tuya::tz_tuya_send_data,
     .user_config = &kMap_Gen_TS0049,
 };
 const TzConverter* const kTz_Gen_TS0049[] = { &kTzDp_Gen_TS0049 };

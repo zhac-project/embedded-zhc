@@ -17,6 +17,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/send_data.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -32,18 +33,10 @@ constexpr t::TuyaEnumEntry kSlowOn[] = { {1, "ON"} };
 constexpr t::TuyaEnumEntry kSlow[] = { {0, "OFF"}, {1, "ON"} };
 #define N(a) a, sizeof(a) / sizeof(a[0])
 constexpr t::TuyaDpMapEntry lookup(std::uint8_t dp, const char* key, const t::TuyaEnumEntry* tbl, std::uint8_t n) {
-    return { dp, key, TuyaDpType::Numeric, 1, tbl, n, t::kTuyaDpFlagNumericLookup };
-}
-// A value datapoint read as a binary: true when it equals the entry's single table value (z2m trueFalse1 /
-// onOffEnumOn1 over a type-2 datapoint; the Enum rows take type 4).
-bool expand_is(const t::TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (raw.type != ValueType::Int || !e.enum_table || !e.out_key) return false;
-    Value v{}; v.type = ValueType::Bool; v.b = raw.i == static_cast<std::int64_t>(e.enum_table[0].value);
-    out.put(e.out_key, v);
-    return true;
+    return t::dp::numeric_lookup(dp, key, tbl, n);
 }
 constexpr t::TuyaDpMapEntry is_value(std::uint8_t dp, const char* key, const t::TuyaEnumEntry* tbl, std::uint8_t n) {
-    return { dp, key, TuyaDpType::Numeric, 1, tbl, n, 0, 0.0f, &expand_is, nullptr };
+    return t::dp::value_is(dp, key, tbl, n);
 }
 constexpr t::TuyaDpMapEntry kRead[] = {
     t::dp::numeric(4, "battery"),
@@ -85,9 +78,7 @@ bool tz_send_data(std::string_view key, const Value& input, const TzConverter& s
     if (key == "slow_mode" && input.type == ValueType::Bool) {
         v = Value{}; v.type = ValueType::StringRef; v.str = input.b ? "ON" : "OFF";
     }
-    if (!t::tz_tuya_datapoints(key, v, self, def, ctx, out, out_size) || out_size < 3) return false;
-    out[2] = 0x04;
-    return true;
+    return t::tz_tuya_send_data(key, v, self, def, ctx, out, out_size);
 }
 constexpr TzConverter kTzDp{ .key = nullptr, .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
                              .command_id = 0x04, .fn = &tz_send_data, .user_config = &kWriteMap };

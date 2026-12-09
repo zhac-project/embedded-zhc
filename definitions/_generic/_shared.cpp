@@ -4392,13 +4392,9 @@ bool zcl_coerce_float(const Value& in, const ZclWriteSpec& s, std::uint32_t& out
     else if (in.type == ValueType::Int)  d = static_cast<double>(in.i);
     else if (in.type == ValueType::Uint) d = static_cast<double>(in.u);
     else return false;
-    // A number on an enumLookup key: z2m's getFromLookup throws; only a value the lookup itself holds is taken
-    // (W6-T7b2 fix round 1, m-3: offline_action 99 went out as 99.0).
-    if (s.lookup && in.type != ValueType::StringRef) {
-        bool known = false;
-        for (std::uint8_t i = 0; i < s.lookup_count && !known; ++i) known = static_cast<double>(s.lookup[i].value) == d;
-        if (!known) return false;
-    }
+    // A number on an enumLookup key: z2m's getFromLookup matches it against the label keys and throws, so every
+    // number is refused (W6-T7b2 fix round 1 m-3, W6-T7c2 T7c review m-6: offline_action 4 went out as CLOSE).
+    if (s.lookup && in.type != ValueType::StringRef) return false;
     if (s.multiplier != 1) d = precision_round(d * static_cast<double>(s.multiplier), 0);
     const float f = static_cast<float>(d);
     if (!std::isfinite(f)) return false;

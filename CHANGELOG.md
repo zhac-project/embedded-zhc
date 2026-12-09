@@ -9,6 +9,18 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Tuya and AduroSmart fixes from the W6-T7c review** (W6-T7c2): Engo E25-BATB / EONE `running_state` shows
+  `idle` when the thermostat stops (it stayed on `heat`), E25-BATB `preset` takes and shows `frost protection`;
+  datapoint writes go out with z2m's `sendData` command on TYZGTH1CH-D1RF, LYAI-14, TS0049, QASZP, the TS0001
+  fingerbot and MTD085-ZB, and TS0225_EKAZA `presence_delay` becomes writable; Moes ZC-LP01 is a real
+  window-pusher definition (state, position, charging, automatic_mode, slow_mode, button_position, battery; model
+  name `TS0601__TZ3210_5rta89nj` → `ZC-LP01`, rules and automations that name the model need the new name);
+  Avatto ZWSH16 `temperature_unit` and TRV26 `running_state` write value datapoints, Futurehome thermostats can
+  be written at all (`system_mode` as a bool datapoint) and `running_state` is a list `idle` / `heat` (was an
+  on / off switch: rules need the words); AduroSmart 81849 gains `effect` and binds / reports on / off only, as
+  81855; enum settings (switch_type, presets, offline_action) refuse numbers, as z2m — use the words. Also
+  from W6-T7c: Lidl `reset_frost_lock` is a set-only button now (it was an on / off switch), and Asteroid /
+  EFEKTA offset writes round ties as z2m (−0.15 → −0.1, was −0.2).
 - **Lights and switches from the W3 tail follow z2m** (W6-T7c2): the Lidl Livarno Lux light bar keeps colour mode
   after an xy colour write (the next dim no longer drops it to white), counts a kept brightness 0 as 100 and takes
   the level the light reports; Lidl HG08633 / 14153806L and Tuya CK-BL702-AL-01 (7009 firmwares) are full colour

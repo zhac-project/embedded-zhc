@@ -30,7 +30,10 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_xdtnpp1a_preset_dp2[] = {
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_xdtnpp1a[] = {
     { 49, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_xdtnpp1a_system_mode_dp49, sizeof(kEnum__TZE204_xdtnpp1a_system_mode_dp49)/sizeof(kEnum__TZE204_xdtnpp1a_system_mode_dp49[0]) },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_xdtnpp1a_preset_dp2, sizeof(kEnum__TZE204_xdtnpp1a_preset_dp2)/sizeof(kEnum__TZE204_xdtnpp1a_preset_dp2[0]) },
-    { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_xdtnpp1a_running_state_dp3, sizeof(kEnum__TZE204_xdtnpp1a_running_state_dp3)/sizeof(kEnum__TZE204_xdtnpp1a_running_state_dp3[0]) },
+    // lookup({idle: 1, heat: 0}) holds plain numbers: z2m writes a value datapoint (type 2) (W6-T7c2, T7c m-4);
+    // the first row is the writer's.
+    { 3, "running_state", ::zhc::TuyaDpType::Numeric, 1, kEnum__TZE204_xdtnpp1a_running_state_dp3, sizeof(kEnum__TZE204_xdtnpp1a_running_state_dp3)/sizeof(kEnum__TZE204_xdtnpp1a_running_state_dp3[0]), ::zhc::tuya::kTuyaDpFlagNumericLookup },
+    { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_xdtnpp1a_running_state_dp3, sizeof(kEnum__TZE204_xdtnpp1a_running_state_dp3)/sizeof(kEnum__TZE204_xdtnpp1a_running_state_dp3[0]) },   // an enum-typed report still decodes
     { 4, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 5, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -58,7 +61,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_xdtnpp1a[] = {
     { 101, "uptime", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 102, "descale_countdown", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_xdtnpp1a{ kEntries__TZE204_xdtnpp1a, 29 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_xdtnpp1a{ kEntries__TZE204_xdtnpp1a, sizeof(kEntries__TZE204_xdtnpp1a)/sizeof(kEntries__TZE204_xdtnpp1a[0]) };
 constexpr FzConverter kFzDp__TZE204_xdtnpp1a{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
