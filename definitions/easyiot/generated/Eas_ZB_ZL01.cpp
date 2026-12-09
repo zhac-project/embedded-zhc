@@ -25,6 +25,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/json_text.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -193,10 +194,7 @@ constexpr Expose kExposes_ZB_ZL01[] = {
     {"ephemeral_clear_all_pin_code", ExposeType::String, Access::Set,  nullptr, "Clear every temporary PIN", nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_ZB_ZL01[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0101},  // closuresDoorLock
-};
+static constexpr const auto& kBindings_ZB_ZL01 = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 constexpr ReportingSpec kReports_ZB_ZL01[] = {
     {1, 0x0001, 0x0021, 0x20, 30, 1800, 1, 0},   // batteryPercentageRemaining
 };

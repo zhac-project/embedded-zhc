@@ -20,6 +20,7 @@
 
 #include "zhc/runtime/definition.hpp"
 #include "zhc/types.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lifecontrol {
 namespace {
@@ -104,10 +105,7 @@ constexpr Expose kAutoExposes[] = {
     {"voc",         ExposeType::Numeric, Access::State, "ppb", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg (battery)
-    {1, 0x0402},  // msTemperatureMeasurement (packed air-quality report)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_331972b95e9a;
 
 extern const PreparedDefinition kDef_MCLH_08{
     .zigbee_models=kModels_MCLH_08, .zigbee_models_count=sizeof(kModels_MCLH_08)/sizeof(kModels_MCLH_08[0]),

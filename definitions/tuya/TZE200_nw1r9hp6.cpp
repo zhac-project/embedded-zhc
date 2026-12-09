@@ -9,43 +9,19 @@
 // fire. Same datapoints as its generated siblings (Gen__TZE200_pw7mji0l & co).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nw1r9hp6_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE200_nw1r9hp6_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nw1r9hp6_reverse_direction_dp5[] = {
-    { 0, "forward" },
-    { 1, "back" },
-};
+static constexpr const auto& kEnum__TZE200_nw1r9hp6_reverse_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nw1r9hp6_border_dp16[] = {
-    { 0, "up" },
-    { 1, "down" },
-    { 2, "up_delete" },
-    { 3, "down_delete" },
-    { 4, "remove_top_bottom" },
-};
+static constexpr const auto& kEnum__TZE200_nw1r9hp6_border_dp16 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_109ac005fc47;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nw1r9hp6_click_control_dp20[] = {
-    { 0, "up" },
-    { 1, "down" },
-};
+static constexpr const auto& kEnum__TZE200_nw1r9hp6_click_control_dp20 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_nw1r9hp6[] = {
-    { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nw1r9hp6_state_dp1, sizeof(kEnum__TZE200_nw1r9hp6_state_dp1)/sizeof(kEnum__TZE200_nw1r9hp6_state_dp1[0]) },
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "reverse_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nw1r9hp6_reverse_direction_dp5, sizeof(kEnum__TZE200_nw1r9hp6_reverse_direction_dp5)/sizeof(kEnum__TZE200_nw1r9hp6_reverse_direction_dp5[0]) },
-    { 12, "motor_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 13, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "border", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nw1r9hp6_border_dp16, sizeof(kEnum__TZE200_nw1r9hp6_border_dp16)/sizeof(kEnum__TZE200_nw1r9hp6_border_dp16[0]) },
-    { 20, "click_control", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nw1r9hp6_click_control_dp20, sizeof(kEnum__TZE200_nw1r9hp6_click_control_dp20)/sizeof(kEnum__TZE200_nw1r9hp6_click_control_dp20[0]) },
-};
+static constexpr const auto& kEntries__TZE200_nw1r9hp6 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_b9ca134ee4ce;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_nw1r9hp6{ kEntries__TZE200_nw1r9hp6, 8 };
 constexpr FzConverter kFzDp__TZE200_nw1r9hp6{
     .family            = FrameFamily::TuyaDp,

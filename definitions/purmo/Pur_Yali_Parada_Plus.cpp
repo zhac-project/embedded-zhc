@@ -43,6 +43,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: purmo.ts #Yali Parada Plus).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::purmo {
 namespace {
@@ -227,9 +228,7 @@ constexpr ConfigStep kSteps_Yali_Parada_Plus[] = {
     { ConfigStepOp::Read, 1, 0x0204, 0, 0, kReadKeypadLockout, sizeof(kReadKeypadLockout), 0, 0 },
 };
 
-constexpr BindingSpec kBind_Yali_Parada_Plus[] = {
-    { 1, 0x0201 },   // hvacThermostat
-};
+static constexpr const auto& kBind_Yali_Parada_Plus = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 
 }  // namespace
 

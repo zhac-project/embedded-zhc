@@ -13,6 +13,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -23,7 +24,7 @@ constexpr auto kNum  = ::zhc::TuyaDpType::Numeric;
 constexpr auto kEnum = ::zhc::TuyaDpType::Enum;
 
 // ── ZG-107Z ─────────────────────────────────────────────────────────────────
-constexpr TuyaEnumEntry kFillState[] = { {0, "normal"}, {1, "low"}, {2, "high"} };
+static constexpr const auto& kFillState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8e2f44a86983;
 constexpr TuyaEnumEntry kMeasure[]   = { {0, "measurement"} };
 struct cfg107 {
     static constexpr TuyaDpMapEntry e[] = {
@@ -90,7 +91,7 @@ constexpr TuyaEnumEntry kFault[] = {
 constexpr std::uint8_t kFaultCount = sizeof(kFault) / sizeof(kFault[0]);
 constexpr TuyaEnumEntry kStatus[]  = { {0, "off"}, {1, "on"}, {2, "manual_on"} };
 constexpr TuyaEnumEntry kRemote[]  = { {0, "remote_only"}, {1, "panel_only"}, {2, "all"} };
-constexpr TuyaEnumEntry kRelayOn[] = { {0, "Off"}, {1, "On"}, {2, "Restore"} };
+static constexpr const auto& kRelayOn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bcdc700ba189;
 constexpr TuyaEnumEntry kRefresh[] = { {0, "clr_alarm"}, {1, "refresh"} };
 struct cfg307 {
     static constexpr TuyaDpMapEntry e[] = {

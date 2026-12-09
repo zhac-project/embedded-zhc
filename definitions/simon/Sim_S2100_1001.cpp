@@ -13,36 +13,23 @@
 // z2m-source: simon.ts #S2100-1001 #70E838TY #70E850TY.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::simon {
 namespace {
-const FzConverter* const kFzPlain[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTzPlain[] = {
-    &::zhc::generic::kTzOnOff,
-};
-const FzConverter* const kFzLed[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaBacklightMode,
-};
-const TzConverter* const kTzLed[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaBacklightMode,
-};
+static constexpr const auto& kFzPlain = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTzPlain = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
+static constexpr const auto& kFzLed = ::zhc::shared_tables::kTbl_FzPtr_49914abba6b4;
+static constexpr const auto& kTzLed = ::zhc::shared_tables::kTbl_TzPtr_32bc2369a979;
 constexpr const char* kBacklightValues[] = { "off", "normal", "inverted" };
-constexpr Expose kExposesPlain[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposesPlain = ::zhc::shared_tables::kTbl_Expose_f987070a55c7;
 constexpr Expose kExposesLed[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the backlight",
      kBacklightValues, 3, ExposeCategory::Config},
 };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"switch", 1} };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 constexpr const char* kModels_S2100_1001[] = { "S2100-1001" };
 }  // namespace

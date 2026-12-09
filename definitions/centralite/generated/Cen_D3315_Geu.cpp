@@ -13,6 +13,7 @@
 //                          bit 3 → "battery_low"
 //   kFzBattery           — genPowerCfg attrs 0x0020/0x0021 → "voltage" / "battery"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::centralite {
 namespace {
@@ -33,11 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 }  // namespace
 
 extern const PreparedDefinition kDef_D3315_Geu{

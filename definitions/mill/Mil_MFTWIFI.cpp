@@ -16,6 +16,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: mill.ts #MFTWIFI).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::mill {
 namespace {
@@ -23,23 +24,15 @@ namespace {
 
 constexpr const char* kModels_MFTWIFI[] = { "Mill International", "Mill InternationalThrea" };
 
-const FzConverter* const kFz_MFTWIFI[] = {
-    &::zhc::generic::kFzThermostatZ2m,
-};
-const TzConverter* const kTz_MFTWIFI[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kFz_MFTWIFI = ::zhc::shared_tables::kTbl_FzPtr_24bf2f894787;
+static constexpr const auto& kTz_MFTWIFI = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 constexpr const char* kW6V_MFTWIFI_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp_MFTWIFI[] = {
     { "local_temperature",        ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
     { "occupied_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_MFTWIFI_sm_system_mode, sizeof(kW6V_MFTWIFI_sm_system_mode) / sizeof(kW6V_MFTWIFI_sm_system_mode[0])},
 };
-constexpr BindingSpec kBind_MFTWIFI[] = {
-    { 1, 0x0201 },
-};
+static constexpr const auto& kBind_MFTWIFI = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 
 }  // namespace
 

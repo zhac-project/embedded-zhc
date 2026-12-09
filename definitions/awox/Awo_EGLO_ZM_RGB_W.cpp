@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/awox/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::awox {
 namespace {
@@ -31,20 +32,8 @@ const ::zhc::Expose kExposes_EGLO_ZM_RGB_W[] = {
       nullptr, nullptr, nullptr, 0 },
     ::zhc::generic::kExposePowerOnBehavior,
 };
-const ::zhc::FzConverter* const kFz_EGLO_ZM_RGB_W[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const ::zhc::TzConverter* const kTz_EGLO_ZM_RGB_W[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_EGLO_ZM_RGB_W = ::zhc::shared_tables::kTbl_FzPtr_eb243901e890;
+static constexpr const auto& kTz_EGLO_ZM_RGB_W = ::zhc::shared_tables::kTbl_TzPtr_e9be20ab669e;
 }  // namespace
 
 

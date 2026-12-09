@@ -6,6 +6,7 @@
 //             toZigbee:[]; exposes: action(toggle, brightness_step_up,
 //             brightness_step_down). Bind genOnOff + genLevelCtrl on ep1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::elko {
 namespace {
@@ -30,10 +31,7 @@ constexpr Expose kExp_EKO05806[] = {
     },
 };
 
-constexpr BindingSpec kBind_EKO05806[] = {
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-};
+static constexpr const auto& kBind_EKO05806 = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 }  // namespace
 

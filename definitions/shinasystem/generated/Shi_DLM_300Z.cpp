@@ -4,19 +4,12 @@
 // Sihas door lock
 // z2m-source: shinasystem.ts #DLM-300Z.
 #include "definitions/_generic/lock.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
-const FzConverter* const kFz_DLM_300Z[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockOperationEvent,
-    &::zhc::generic::kFzLockProgrammingEvent,
-};
-const TzConverter* const kTz_DLM_300Z[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-};
+static constexpr const auto& kFz_DLM_300Z = ::zhc::shared_tables::kTbl_FzPtr_b07cb0881549;
+static constexpr const auto& kTz_DLM_300Z = ::zhc::shared_tables::kTbl_TzPtr_f1ffc82f72bc;
 constexpr const char* kDoorOpenClosed[] = {"open", "closed"};
 // lockState 0 / 3600 / 0, battery 600 / 21600 / 1, doorState 0 / 1 h / 0.
 constexpr ReportingSpec kReports_DLM_300Z[] = {
@@ -45,10 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_DLM_300Z_action, sizeof(kW6V_DLM_300Z_action) / sizeof(kW6V_DLM_300Z_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0101},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_DLM_300Z{

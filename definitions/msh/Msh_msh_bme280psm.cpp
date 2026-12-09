@@ -12,15 +12,11 @@
 // generic kFzTemperature / kFzHumidity / kFzPressure decoders + exposes +
 // bindings so all four channels decode.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::msh {
 namespace {
-const FzConverter* const kFz_msh_bme280psm[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzPressure,
-};
+static constexpr const auto& kFz_msh_bme280psm = ::zhc::shared_tables::kTbl_FzPtr_ca19698ea3a4;
 
 constexpr const char* kModels_msh_bme280psm[] = { "msh.bme280psm" };
 
@@ -35,12 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"pressure",    ExposeType::Numeric, Access::State, "kPa", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x0403},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_11767fb24c69;
 
 extern const PreparedDefinition kDef_msh_bme280psm{
     .zigbee_models=kModels_msh_bme280psm, .zigbee_models_count=sizeof(kModels_msh_bme280psm)/sizeof(kModels_msh_bme280psm[0]),

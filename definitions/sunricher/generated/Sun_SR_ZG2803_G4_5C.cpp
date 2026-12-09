@@ -4,19 +4,11 @@
 // SR-ZG2803-G4-5C (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #SR-ZG2803-G4-5C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_SR_ZG2803_G4_5C[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToHueAndSaturation,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SR_ZG2803_G4_5C = ::zhc::shared_tables::kTbl_FzPtr_72e83ea00280;
 
 constexpr const char* kModels_SR_ZG2803_G4_5C[] = { "ZG2803-RGB-CCT" };
 
@@ -45,17 +37,9 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-    {4, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_3ff8ca592a49;
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG2803_G4_5C[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_SR_ZG2803_G4_5C = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 

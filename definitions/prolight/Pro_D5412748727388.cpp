@@ -15,6 +15,7 @@
 // Wired the generic Client→Server command converters + an `action` enum;
 // dropped the phantom on/off state and the to_zigbee setter.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::prolight {
 namespace {
@@ -43,9 +44,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D5412748727388{

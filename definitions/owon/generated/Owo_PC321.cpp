@@ -11,18 +11,15 @@
 // a proprietary FzConverter + ZclWriteSpec wiring — currently runtime-blocked.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
-const FzConverter* const kFz_PC321[] = {
-    &::zhc::generic::kFzMetering,
-};
+static constexpr const auto& kFz_PC321 = ::zhc::shared_tables::kTbl_FzPtr_98f9ba16372f;
 
 constexpr const char* kModels_PC321[] = { "PC321" };
 
-constexpr ConfigStep kMeterSteps_Def_PC321[] = {
-    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_PC321 = ::zhc::shared_tables::kTbl_ConfigStep_24cbca675753;
 }  // namespace
 
 

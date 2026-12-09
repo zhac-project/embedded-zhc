@@ -5,6 +5,7 @@
 // z2m-source: shinasystem.ts #SBM300ZB3.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/shinasystem/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
@@ -27,10 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SBM300ZB3{

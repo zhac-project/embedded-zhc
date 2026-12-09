@@ -16,6 +16,7 @@
 //
 // z2m-source: zigbeetlc.ts #TS202PIR1-z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zigbeetlc {
 namespace {
@@ -28,10 +29,7 @@ const FzConverter* const kFz_TS202PIR1_z[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
 };
-const TzConverter* const kTz_TS202PIR1_z[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_TS202PIR1_z = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 
 constexpr const char* kModels_TS202PIR1_z[] = { "TS202PIR1-z" };
 

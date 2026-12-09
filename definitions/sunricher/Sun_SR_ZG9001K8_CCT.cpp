@@ -6,6 +6,7 @@
 // up/down) + commandsScenes (recall/store).
 // z2m-source: sunricher.ts #SR-ZG9001K8-CCT.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -37,13 +38,7 @@ constexpr Expose kExposes_SR_ZG9001K8_CCT[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_SR_ZG9001K8_CCT[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-    {1, 0x0005},
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings_SR_ZG9001K8_CCT = ::zhc::shared_tables::kTbl_BindingSpec_928327b94e6b;
 
 }  // namespace
 

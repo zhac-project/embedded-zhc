@@ -3,42 +3,18 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_tsxpl0d0).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_tsxpl0d0_light_type_l1_dp4[] = {
-    { 0, "led" },
-    { 1, "incandescent" },
-    { 2, "halogen" },
-};
+static constexpr const auto& kEnum__TZE200_tsxpl0d0_light_type_l1_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_tsxpl0d0_light_type_l2_dp10[] = {
-    { 0, "led" },
-    { 1, "incandescent" },
-    { 2, "halogen" },
-};
+static constexpr const auto& kEnum__TZE200_tsxpl0d0_light_type_l2_dp10 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_tsxpl0d0_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_tsxpl0d0_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_tsxpl0d0[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "min_brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "light_type_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_tsxpl0d0_light_type_l1_dp4, sizeof(kEnum__TZE200_tsxpl0d0_light_type_l1_dp4)/sizeof(kEnum__TZE200_tsxpl0d0_light_type_l1_dp4[0]) },
-    { 5, "max_brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "min_brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 10, "light_type_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_tsxpl0d0_light_type_l2_dp10, sizeof(kEnum__TZE200_tsxpl0d0_light_type_l2_dp10)/sizeof(kEnum__TZE200_tsxpl0d0_light_type_l2_dp10[0]) },
-    { 11, "max_brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 12, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_tsxpl0d0_power_on_behavior_dp14, sizeof(kEnum__TZE200_tsxpl0d0_power_on_behavior_dp14)/sizeof(kEnum__TZE200_tsxpl0d0_power_on_behavior_dp14[0]) },
-};
+static constexpr const auto& kEntries__TZE200_tsxpl0d0 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f6c7ab421262;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_tsxpl0d0{ kEntries__TZE200_tsxpl0d0, 13 };
 constexpr FzConverter kFzDp__TZE200_tsxpl0d0{
     .family            = FrameFamily::TuyaDp,
@@ -90,10 +66,7 @@ constexpr Expose kAutoExposes__TZE200_tsxpl0d0[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_tsxpl0d0[] = {
-    {"Moes","ZM-105B-M"},
-    {"KnockautX","FMD2C018"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_tsxpl0d0 = ::zhc::shared_tables::kTbl_WhiteLabel_7a51ff1a6819;
 extern const PreparedDefinition kDefGen__TZE200_tsxpl0d0{
     .zigbee_models=kM__TZE200_tsxpl0d0,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

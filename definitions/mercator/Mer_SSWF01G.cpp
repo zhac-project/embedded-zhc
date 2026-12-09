@@ -25,6 +25,7 @@
 //
 // z2m-source: mercator.ts #SSWF01G.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
@@ -65,9 +66,7 @@ const FzConverter* const kFz_SSWF01G[] = {
     &::zhc::generic::kFzOnOff,
     &kFzMercatorFan,
 };
-const TzConverter* const kTz_SSWF01G[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_SSWF01G = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 
 constexpr const char* kModels_SSWF01G[] = { "TS0501" };
 constexpr const char* kManus_SSWF01G[] = {

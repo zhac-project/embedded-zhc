@@ -34,6 +34,7 @@
 // z2m-source: devices/qoto.ts #QT-05M + lib/legacy.ts watering_timer.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::qoto {
 namespace {
@@ -95,9 +96,7 @@ constexpr Expose kExp_QT_05M[] = {
     { "battery",                   ExposeType::Numeric, ::zhc::Access::State,    "%",   nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBind_QT_05M[] = {
-    { 1, 0xEF00 },
-};
+static constexpr const auto& kBind_QT_05M = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_QT_05M{

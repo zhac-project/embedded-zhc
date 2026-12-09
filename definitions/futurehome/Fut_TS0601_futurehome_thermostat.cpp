@@ -15,14 +15,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::futurehome {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode[] = {
-    { 0, "off" },
-    { 1, "heat" },
-};
+static constexpr const auto& kSystemMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kPreset[] = {
     { 0, "user" },
@@ -40,10 +39,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kSensor[] = {
 // z2m lookup({idle: false, heat: true}) over the boolean running_state DP
 // (dp 104). Fanned to a string label via kTuyaDpFlagBoolEnum (keyed 0/1) so
 // it decodes whether the device wire-types the DP as bool or enum.
-constexpr ::zhc::tuya::TuyaEnumEntry kRunningState[] = {
-    { 0, "idle" },
-    { 1, "heat" },
-};
+static constexpr const auto& kRunningState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
@@ -109,9 +105,7 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 

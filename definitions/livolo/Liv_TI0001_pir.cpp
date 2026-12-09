@@ -10,6 +10,7 @@
 // binding.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/livolo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::livolo {
 namespace {
@@ -22,13 +23,9 @@ constexpr const char* kModels_TI0001_pir[] = { "TI0001-pir" };
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_3a41b90237a5;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 extern const PreparedDefinition kDef_TI0001_pir{
     .zigbee_models=kModels_TI0001_pir, .zigbee_models_count=sizeof(kModels_TI0001_pir)/sizeof(kModels_TI0001_pir[0]),

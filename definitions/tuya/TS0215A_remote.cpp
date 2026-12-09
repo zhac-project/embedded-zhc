@@ -6,6 +6,7 @@
 //   configure: bind genPowerCfg / genTime / genBasic / ssIasAce / ssIasZone on 1 (no reports).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -23,7 +24,7 @@ constexpr Expose kExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0001}, {1, 0x000A}, {1, 0x0000}, {1, 0x0501}, {1, 0x0500} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_78cb5f995d30;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Woox", "R7054"},
     {"Nedis", "ZBRC10WT"},

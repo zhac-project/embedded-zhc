@@ -8,19 +8,11 @@
 #include <iterator>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kEffects[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };
 constexpr const char* kPobOpts[] = { "off", "on", "toggle", "previous" };
 constexpr const char* kModels[] = { "lumi.light.cbacn1" };

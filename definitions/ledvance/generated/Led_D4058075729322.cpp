@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ledvance/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ledvance {
 namespace {
@@ -22,15 +23,9 @@ const ::zhc::Expose kExposesLedvanceOnOff_D4058075729322[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 // W3-T2: kFzLedvanceOnOff with this model's z2m m.light() meta / settings (settings).
-const ::zhc::FzConverter* const kFzLedvanceOnOff_D4058075729322[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
+static constexpr const auto& kFzLedvanceOnOff_D4058075729322 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
 // W3-T2: kTzLedvanceOnOff with this model's z2m m.light() meta / settings (settings).
-const ::zhc::TzConverter* const kTzLedvanceOnOff_D4058075729322[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTzLedvanceOnOff_D4058075729322 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 extern const PreparedDefinition kDef_D4058075729322{
     .zigbee_models=kModels_D4058075729322, .zigbee_models_count=sizeof(kModels_D4058075729322)/sizeof(kModels_D4058075729322[0]),
     .manufacturer_name_prefix=nullptr,

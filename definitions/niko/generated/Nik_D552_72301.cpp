@@ -4,6 +4,7 @@
 // Connectable motor control
 // z2m-source: niko.ts #552-72301.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::niko {
 namespace {
@@ -11,9 +12,7 @@ const FzConverter* const kFz_D552_72301[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
-const TzConverter* const kTz_D552_72301[] = {
-    &::zhc::generic::kTzCoverPosition,
-};
+static constexpr const auto& kTz_D552_72301 = ::zhc::shared_tables::kTbl_TzPtr_95a6c5990caf;
 constexpr const char* kModels_D552_72301[] = { "Connectable motor control,3A" };
 
 }  // namespace
@@ -29,10 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D552_72301{

@@ -11,6 +11,7 @@
 // z2m-source: namron.ts #4512752/4512753 — tuya.modernExtend.tuyaBase({dp:true}).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::namron {
 namespace {
 
@@ -116,9 +117,7 @@ constexpr Expose kAutoExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNam__TZE204_p3lqqy2r{

@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: sber.ts #SBDV-00197.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sber {
 namespace {
@@ -140,7 +141,7 @@ constexpr Expose kExp[] = {
     {"relay_switches_count_1", ExposeType::Numeric, Access::State, nullptr, "(telemetry) Total toggle count of relay 1", nullptr, 0, ExposeCategory::Diagnostic},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kV_action, sizeof(kV_action) / sizeof(kV_action[0]), ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0012}, {1, 0x0B05} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_6a0ab88d11d7;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00, 0x03, 0x40 };
 constexpr std::uint8_t kRead1[] = { 0x0D, 0x00 };
 constexpr std::uint8_t kRead2[] = { 0x01, 0x20, 0x02, 0x20, 0x03, 0x20, 0x04, 0x20, 0x05, 0x20, 0x06, 0x20, 0x07, 0x20, 0x08, 0x20, 0x02, 0x10, 0x03, 0x10 };

@@ -21,34 +21,19 @@
 // dedicated terncy dimmer codec if a user asks. The primary light (on/off,
 // brightness, color temperature) is fully covered.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::terncy {
 namespace {
 
-const FzConverter* const kFz_DIM003[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-};
-const TzConverter* const kTz_DIM003[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-};
+static constexpr const auto& kFz_DIM003 = ::zhc::shared_tables::kTbl_FzPtr_22407487ab11;
+static constexpr const auto& kTz_DIM003 = ::zhc::shared_tables::kTbl_TzPtr_5da896df69fe;
 constexpr const char* kModels_DIM003[] = { "DIM003" };
 constexpr const char* kManu_DIM003[]   = { "Xiaoyan" };
 
-constexpr Expose kExposes_DIM003[] = {
-    {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_DIM003 = ::zhc::shared_tables::kTbl_Expose_bbb8a803555e;
 
-constexpr BindingSpec kBindings_DIM003[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-};
+static constexpr const auto& kBindings_DIM003 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

@@ -8,6 +8,7 @@
 // default") and read it back, read ledSyncMode, read ledState. Not ported: reporting.onOff (W6).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/niko/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::niko {
 namespace {
@@ -51,9 +52,7 @@ constexpr Expose kAutoExposes[] = {
     // led_sync_mode (0xFC00/0x0107) expose + write → W6 (kTzNikoSwitchLedSyncMode, no-channel branch).
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D552_721X1{

@@ -4,6 +4,8 @@
 // Hand-spot-checked against z2m devices/box.ts during 2026-04-28 BOX sweep.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::box {
 namespace {
 
@@ -17,10 +19,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_o7vduidq_clear_rf_dp102[] = {
     { 3, "clear_l2" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_o7vduidq_rf_status_dp103[] = {
-    { 0, "ok" },
-    { 1, "error" },
-};
+static constexpr const auto& kEnum__TZE200_o7vduidq_rf_status_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_o7vduidq[] = {
     { 19, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -69,9 +68,7 @@ constexpr Expose kAutoExposes[] = {
     {"rf_status", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end hand-tuned block ---
 
 extern const PreparedDefinition kDefBox__TZE200_o7vduidq{

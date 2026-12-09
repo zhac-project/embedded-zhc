@@ -17,6 +17,7 @@
 // z2m-source: lumi.ts #ZNMHLDJ01LM.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -73,9 +74,7 @@ constexpr Expose kExposes[] = {
     {"calibrated", ExposeType::Binary, Access::State, nullptr, "Indicates if this device is calibrated", nullptr, 0, ExposeCategory::Diagnostic},
     {"identify_beep", ExposeType::Enum, Access::StateSet, nullptr, "Device will beep for chosen time duration", kBeepOpts, 3, ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 }  // namespace
 
 extern const PreparedDefinition kDefZNMHLDJ01LM{

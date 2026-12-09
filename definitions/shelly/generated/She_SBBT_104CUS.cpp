@@ -4,6 +4,7 @@
 // BLU RC Button 4 ZB
 // z2m-source: shelly.ts #SBBT-104CUS.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -40,11 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 // --- end auto-generated block ---
 // z2m binds its command clusters on every endpoint; endpoints 2+ left out: no endpoint_map
 // here to tell their actions apart.

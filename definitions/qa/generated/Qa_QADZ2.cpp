@@ -20,6 +20,7 @@
 // frames for one key; the hub sends one.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::qa {
 namespace {
@@ -38,7 +39,7 @@ const TzConverter* const kTz_QADZ2[] = {
 };
 constexpr const char* kModels_QADZ2[] = { "TS110E" };
 constexpr const char* kManus_QADZ2[] = { "_TZ3210_tkkb1ym8" };
-constexpr ::zhc::EndpointLabel kEndpoints_ADZ2[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_ADZ2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_QADZ2[] = { "power_on_behavior", "switch_type" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kSwitchType[] = { "toggle", "state", "momentary" };
@@ -57,16 +58,8 @@ constexpr Expose kAutoExposes[] = {
 };
 #undef CHANNEL
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006}, {1, 0x0008},
-    {2, 0x0006}, {2, 0x0008},
-};
-constexpr ReportingSpec kAutoReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kAutoReports = ::zhc::shared_tables::kTbl_ReportingSpec_8d99f6030099;
 
 extern const PreparedDefinition kDef_QADZ2{
     .zigbee_models=kModels_QADZ2, .zigbee_models_count=sizeof(kModels_QADZ2)/sizeof(kModels_QADZ2[0]),

@@ -11,20 +11,13 @@
 // bare power_on_behavior (genOnOff moesStartUpOnOff 0x8002), decoded under that name (ruling W2-T1).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFzGen_TS0006[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTzGen_TS0006[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFzGen_TS0006 = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTzGen_TS0006 = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kModelsGen_TS0006[] = { "TS0006" };
-constexpr ::zhc::EndpointLabel kEndpointsGen_TS0006[] = {
-    {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5}, {"l6", 6},
-};
+static constexpr const auto& kEndpointsGen_TS0006 = ::zhc::shared_tables::kTbl_EndpointLabel_51ba28b23574;
 constexpr const char* kSkipGen_TS0006[] = { "power_on_behavior" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr Expose kExposesGen_TS0006[] = {
@@ -38,9 +31,7 @@ constexpr Expose kExposesGen_TS0006[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindingsGen_TS0006[] = {
-    {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006}, {6, 0x0006},
-};
+static constexpr const auto& kBindingsGen_TS0006 = ::zhc::shared_tables::kTbl_BindingSpec_9583d68ae0a2;
 }  // namespace
 
 constexpr WhiteLabel kWhiteLabels_Gen_TS0006[] = {

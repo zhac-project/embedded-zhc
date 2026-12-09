@@ -19,6 +19,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -39,9 +40,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kMe173Preset[] = {
 constexpr ::zhc::tuya::TuyaEnumEntry kMe173SystemMode[] = {
     {0, "auto"}, {1, "heat"}, {2, "off"}, {3, "heat"}, {4, "heat"}, {5, "heat"},
 };
-constexpr ::zhc::tuya::TuyaEnumEntry kMe173RunningState[] = { {0, "heat"}, {1, "idle"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMe173WindowOpen[]   = { {0, "OPEN"} };   // W6-T7a: Binary → Bool (raw 0 = OPEN = true)
-constexpr ::zhc::tuya::TuyaEnumEntry kMe173Display[]      = { {0, "left"}, {1, "right"} };
+static constexpr const auto& kMe173RunningState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
+static constexpr const auto& kMe173WindowOpen = ::zhc::shared_tables::kTbl_TuyaEnumEntry_96c48beea5f1;   // W6-T7a: Binary → Bool (raw 0 = OPEN = true)
+static constexpr const auto& kMe173Display = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ccde803e604d;
 
 constexpr std::uint16_t kMe173BoolEnum = ::zhc::tuya::kTuyaDpFlagBoolEnum;
 

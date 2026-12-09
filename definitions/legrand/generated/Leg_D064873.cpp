@@ -7,6 +7,7 @@
 // z2m-source: legrand.ts #064873
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/legrand/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
@@ -25,7 +26,7 @@ constexpr Expose kExp[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 // z2m configure (c5rev dump).
-constexpr BindingSpec kBind[] = { {1, 0x0003}, {1, 0x0001} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_042d339f70e3;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"BTicino","LN4570CWI"},
 };

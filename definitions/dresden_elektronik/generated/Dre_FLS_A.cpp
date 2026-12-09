@@ -10,20 +10,12 @@
 // triggerEffect) and power_on_behavior_lN. m.light without configureReporting binds and
 // reports nothing; the port bound endpoint 1, which this controller has not got.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dresden_elektronik {
 namespace {
-const FzConverter* const kFz_FLS_A[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_FLS_A[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_FLS_A = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_FLS_A = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_FLS_A[] = { "FLS-A lp (1-10V)" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_FLS_A[] = { {"l1", 11}, {"l2", 12}, {"l3", 13}, {"l4", 14} };

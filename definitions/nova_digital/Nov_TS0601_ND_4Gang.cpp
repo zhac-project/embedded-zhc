@@ -10,11 +10,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::nova_digital {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOnBehavior[] = { {0, "off"}, {1, "on"}, {2, "previous"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kBacklightMode[]   = { {0, "off"}, {1, "relay"}, {2, "position"} };
+static constexpr const auto& kPowerOnBehavior = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kBacklightMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7389069e83dc;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(1, "state_l1"),

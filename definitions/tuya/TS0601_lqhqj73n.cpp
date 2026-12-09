@@ -10,6 +10,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -43,9 +44,9 @@ bool bit0(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Out& out) 
     return true;
 }
 
-constexpr TuyaEnumEntry kSt[]    = {{0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"}, {3, "CONTINUE"}};
-constexpr TuyaEnumEntry kDir[]   = {{0, "normal"}, {1, "reversed"}};
-constexpr TuyaEnumEntry kMotor[] = {{0, "opening"}, {1, "closing"}};
+static constexpr const auto& kSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
+static constexpr const auto& kMotor = ::zhc::shared_tables::kTbl_TuyaEnumEntry_03234456a683;
 constexpr TuyaEnumEntry kObst[]  = {{0, "off"}, {1, "high"}, {2, "medium"}, {3, "low"}};
 
 struct cfg {

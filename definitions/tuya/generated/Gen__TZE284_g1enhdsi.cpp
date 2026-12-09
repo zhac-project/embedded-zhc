@@ -3,31 +3,16 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_g1enhdsi).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_g1enhdsi_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_g1enhdsi_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_g1enhdsi_indicator_mode_dp15[] = {
-    { 0, "none" },
-    { 1, "relay" },
-    { 2, "pos" },
-};
+static constexpr const auto& kEnum__TZE284_g1enhdsi_indicator_mode_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_g1enhdsi[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 5, "state_l5", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 6, "state_l6", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_g1enhdsi_power_on_behavior_dp14, sizeof(kEnum__TZE284_g1enhdsi_power_on_behavior_dp14)/sizeof(kEnum__TZE284_g1enhdsi_power_on_behavior_dp14[0]) },
-    { 15, "indicator_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_g1enhdsi_indicator_mode_dp15, sizeof(kEnum__TZE284_g1enhdsi_indicator_mode_dp15)/sizeof(kEnum__TZE284_g1enhdsi_indicator_mode_dp15[0]) },
-};
+static constexpr const auto& kEntries__TZE284_g1enhdsi = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_2ebb114c9115;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_g1enhdsi{ kEntries__TZE284_g1enhdsi, 8 };
 constexpr FzConverter kFzDp__TZE284_g1enhdsi{
     .family            = FrameFamily::TuyaDp,
@@ -73,14 +58,7 @@ constexpr Expose kAutoExposes__TZE284_g1enhdsi[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_g1enhdsi[] = {
-    {"Mercator Ikuü","SSW06G"},
-    {"Nova Digital","NTZB-04-W-B"},
-    {"Nova Digital","SYZB-6W"},
-    {"Nova Digital","FZB-6"},
-    {"Nova Digital","SA-6"},
-    {"Ekaza","EKAT-T3074-6WZ"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_g1enhdsi = ::zhc::shared_tables::kTbl_WhiteLabel_bdad41736706;
 extern const PreparedDefinition kDefGen__TZE284_g1enhdsi{
     .zigbee_models=kM__TZE284_g1enhdsi,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

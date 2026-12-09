@@ -3,32 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_mvtclclq).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_mvtclclq_relay_status_dp14[] = {
-    { 0, "memory" },
-    { 1, "on" },
-    { 2, "off" },
-};
+static constexpr const auto& kEnum__TZE284_mvtclclq_relay_status_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_af2d1771ebe5;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_mvtclclq[] = {
-    { 1, "state_usb_a", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_usb_c", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_plug_1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_plug_2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 7, "countdown_usb_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "countdown_usb_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "countdown_plug_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 10, "countdown_plug_2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "relay_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_mvtclclq_relay_status_dp14, sizeof(kEnum__TZE284_mvtclclq_relay_status_dp14)/sizeof(kEnum__TZE284_mvtclclq_relay_status_dp14[0]) },
-    { 16, "switch_backlight", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 21, "current", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 22, "power", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 23, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "produced_energy", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 106, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_mvtclclq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5840781cf4e4;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_mvtclclq{ kEntries__TZE284_mvtclclq, 15 };
 constexpr FzConverter kFzDp__TZE284_mvtclclq{
     .family            = FrameFamily::TuyaDp,

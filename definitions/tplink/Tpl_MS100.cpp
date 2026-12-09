@@ -12,14 +12,11 @@
 // `kFzIasMotionAlarm` (occupancy from bit0) + `kFzIlluminance`, and the
 // exposes now match z2m: occupancy/battery_low/tamper/battery/illuminance.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tplink {
 namespace {
-const FzConverter* const kFz_MS100[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,   // occupancy/tamper/battery_low (bit0)
-    &::zhc::generic::kFzIlluminance,      // m.illuminance() (0x0400)
-};
+static constexpr const auto& kFz_MS100 = ::zhc::shared_tables::kTbl_FzPtr_59bbda4f3fda;
 
 constexpr const char* kModels_MS100[] = { "MS100" };
 
@@ -33,11 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-    {1, 0x0400},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b0b25e3c0387;
 
 extern const PreparedDefinition kDef_MS100{
     .zigbee_models=kModels_MS100, .zigbee_models_count=sizeof(kModels_MS100)/sizeof(kModels_MS100[0]),

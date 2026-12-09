@@ -12,6 +12,7 @@
 // tamper/battery_low and never the "rain" key the expose advertises.
 // z2m-source: ewelink.ts #WS01 + fzLocal.WS01_rain.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
@@ -23,9 +24,7 @@ constexpr const char* kModels_WS01[] = { "WS01" };
 constexpr Expose kExp_WS01[] = {
     { "rain", ExposeType::Binary, ::zhc::Access::State, nullptr, nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_WS01[] = {
-    { 1, 0x0500 },
-};
+static constexpr const auto& kBind_WS01 = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 }  // namespace
 
 extern const PreparedDefinition kDef_WS01{

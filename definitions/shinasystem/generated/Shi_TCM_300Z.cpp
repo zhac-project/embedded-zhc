@@ -6,6 +6,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: shinasystem.ts #TCM-300Z).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
@@ -36,9 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_TCM_300Z_keypad_lockout, sizeof(kW6V_TCM_300Z_keypad_lockout) / sizeof(kW6V_TCM_300Z_keypad_lockout[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_TCM_300Z{

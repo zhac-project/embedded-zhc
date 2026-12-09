@@ -3,52 +3,22 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_4hdbt6rn).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4hdbt6rn_over_voltage_setting_dp102[] = {
-    { 0, "Ignore" },
-    { 1, "Alarm" },
-};
+static constexpr const auto& kEnum__TZE284_4hdbt6rn_over_voltage_setting_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4hdbt6rn_under_voltage_setting_dp103[] = {
-    { 0, "Ignore" },
-    { 1, "Alarm" },
-};
+static constexpr const auto& kEnum__TZE284_4hdbt6rn_under_voltage_setting_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4hdbt6rn_over_current_setting_dp104[] = {
-    { 0, "Ignore" },
-    { 1, "Alarm" },
-};
+static constexpr const auto& kEnum__TZE284_4hdbt6rn_over_current_setting_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4hdbt6rn_over_power_setting_dp105[] = {
-    { 0, "Ignore" },
-    { 1, "Alarm" },
-};
+static constexpr const auto& kEnum__TZE284_4hdbt6rn_over_power_setting_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4hdbt6rn_temperature_setting_dp107[] = {
-    { 0, "Ignore" },
-    { 1, "Alarm" },
-};
+static constexpr const auto& kEnum__TZE284_4hdbt6rn_temperature_setting_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_4hdbt6rn[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 13, "test1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "over_voltage_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_4hdbt6rn_over_voltage_setting_dp102, sizeof(kEnum__TZE284_4hdbt6rn_over_voltage_setting_dp102)/sizeof(kEnum__TZE284_4hdbt6rn_over_voltage_setting_dp102[0]) },
-    { 103, "under_voltage_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_4hdbt6rn_under_voltage_setting_dp103, sizeof(kEnum__TZE284_4hdbt6rn_under_voltage_setting_dp103)/sizeof(kEnum__TZE284_4hdbt6rn_under_voltage_setting_dp103[0]) },
-    { 104, "over_current_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_4hdbt6rn_over_current_setting_dp104, sizeof(kEnum__TZE284_4hdbt6rn_over_current_setting_dp104)/sizeof(kEnum__TZE284_4hdbt6rn_over_current_setting_dp104[0]) },
-    { 105, "over_power_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_4hdbt6rn_over_power_setting_dp105, sizeof(kEnum__TZE284_4hdbt6rn_over_power_setting_dp105)/sizeof(kEnum__TZE284_4hdbt6rn_over_power_setting_dp105[0]) },
-    { 107, "temperature_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_4hdbt6rn_temperature_setting_dp107, sizeof(kEnum__TZE284_4hdbt6rn_temperature_setting_dp107)/sizeof(kEnum__TZE284_4hdbt6rn_temperature_setting_dp107[0]) },
-    { 114, "over_current_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "over_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "under_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "temperature_threshold", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 119, "over_power_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 125, "forward_electricity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 131, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_4hdbt6rn = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_769b5371df6b;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_4hdbt6rn{ kEntries__TZE284_4hdbt6rn, 16 };
 constexpr FzConverter kFzDp__TZE284_4hdbt6rn{
     .family            = FrameFamily::TuyaDp,
@@ -108,9 +78,7 @@ constexpr Expose kAutoExposes__TZE284_4hdbt6rn[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_4hdbt6rn[] = {
-    {"Chayo","TOSA1-01WXJAT2A"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_4hdbt6rn = ::zhc::shared_tables::kTbl_WhiteLabel_5c6506d751bf;
 extern const PreparedDefinition kDefGen__TZE284_4hdbt6rn{
     .zigbee_models=kM__TZE284_4hdbt6rn,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

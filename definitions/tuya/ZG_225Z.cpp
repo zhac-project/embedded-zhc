@@ -12,10 +12,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSens_ZG225Z[]={ {0,"low"},{1,"medium"},{2,"high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kRing_ZG225Z[]={ {0,"ring1"},{1,"ring2"} };
+static constexpr const auto& kSens_ZG225Z = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
+static constexpr const auto& kRing_ZG225Z = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9e03ba289d1b;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::binary_inv(1,"gas"),                            // DP1  trueFalse0
     ::zhc::tuya::dp::numeric(2,"gas_value",1),                       // DP2  raw (ppm)

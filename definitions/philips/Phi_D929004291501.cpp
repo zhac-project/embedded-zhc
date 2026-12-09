@@ -9,6 +9,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/hue_effects.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -50,7 +51,7 @@ constexpr Expose kExposes_D929004291501[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kBindings_D929004291501[] = { {1, 0x0006}, {1, 0x0008}, {1, 0x0300} };
+static constexpr const auto& kBindings_D929004291501 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 }  // namespace
 
 extern const PreparedDefinition kDef_D929004291501{

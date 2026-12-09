@@ -6,6 +6,7 @@
 // configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
 // z2m-source: efekta.ts #SNZB-02_EFEKTA.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -43,7 +44,7 @@ constexpr Expose kExp[] = {
     {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "Setting High Humidity Border", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
     {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Setting Low Humidity Border", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0x0402}, {1, 0x0405} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
     {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},

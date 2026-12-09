@@ -4,6 +4,7 @@
 // Zigbee wall thermostat
 // z2m-source: moes.ts #ZHT-S03.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::moes {
 namespace {
@@ -14,15 +15,9 @@ constexpr const char* kManus_ZHT_S03[] = { "_TZE204_zxkwaztm" };
 }  // namespace
 
 namespace {
-const FzConverter* const kFz_min_ZHT_S03[] = {
-    &::zhc::generic::kFzBattery, &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_ZHT_S03[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_ZHT_S03[] = { { 1, 0x0001 }, { 1, 0x0006 } };
+static constexpr const auto& kFz_min_ZHT_S03 = ::zhc::shared_tables::kTbl_FzPtr_661ef024fe4a;
+static constexpr const auto& kExp_min_ZHT_S03 = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_ZHT_S03 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 extern const PreparedDefinition kDef_ZHT_S03{
     .zigbee_models=kModels_ZHT_S03, .zigbee_models_count=sizeof(kModels_ZHT_S03)/sizeof(kModels_ZHT_S03[0]),

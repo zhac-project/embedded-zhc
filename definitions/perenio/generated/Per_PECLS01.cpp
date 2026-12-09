@@ -7,13 +7,11 @@
 // Wire-level: ssIasZone status-change → "water_leak" + "tamper"
 // + "battery_low" via the typed IAS converter; battery via genPowerCfg.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::perenio {
 namespace {
-const FzConverter* const kFz_PECLS01[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_PECLS01 = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 
 constexpr const char* kModels_PECLS01[] = { "PECLS01" };
 
@@ -26,10 +24,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_PECLS01{
     .zigbee_models=kModels_PECLS01, .zigbee_models_count=sizeof(kModels_PECLS01)/sizeof(kModels_PECLS01[0]),

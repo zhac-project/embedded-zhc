@@ -7,6 +7,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/legrand/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
@@ -26,15 +27,8 @@ const TzConverter* const kTz_D064882[] = {
 };
 constexpr const char* kModels_D064882[] = { " Cable outlet" };
 
-constexpr ReportingSpec kMeterReports_Def_D064882[] = {
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
-    {1, 0x0B04, 0x050F, 0x21, 5, 3600, 1, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_D064882[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-};
+static constexpr const auto& kMeterReports_Def_D064882 = ::zhc::shared_tables::kTbl_ReportingSpec_f49d180c4e92;
+static constexpr const auto& kMeterSteps_Def_D064882 = ::zhc::shared_tables::kTbl_ConfigStep_1c8224ee94fa;
 }  // namespace
 
 

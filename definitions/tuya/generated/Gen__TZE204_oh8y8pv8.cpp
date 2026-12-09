@@ -3,43 +3,18 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_oh8y8pv8).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_oh8y8pv8_running_state_dp101[] = {
-    { 1, "heat" },
-    { 0, "idle" },
-};
+static constexpr const auto& kEnum__TZE204_oh8y8pv8_running_state_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_oh8y8pv8_sensor_dp106[] = {
-    { 0, "internal" },
-    { 1, "external" },
-    { 2, "both" },
-};
+static constexpr const auto& kEnum__TZE204_oh8y8pv8_sensor_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_oh8y8pv8_backlight_mode_dp110[] = {
-    { 0, "off" },
-    { 1, "low" },
-    { 2, "medium" },
-    { 3, "high" },
-};
+static constexpr const auto& kEnum__TZE204_oh8y8pv8_backlight_mode_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_oh8y8pv8[] = {
-    { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 9, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 11, "faultalarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 15, "max_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_oh8y8pv8_running_state_dp101, sizeof(kEnum__TZE204_oh8y8pv8_running_state_dp101)/sizeof(kEnum__TZE204_oh8y8pv8_running_state_dp101[0]) },
-    { 102, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "factory_reset", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "sensor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_oh8y8pv8_sensor_dp106, sizeof(kEnum__TZE204_oh8y8pv8_sensor_dp106)/sizeof(kEnum__TZE204_oh8y8pv8_sensor_dp106[0]) },
-    { 107, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 109, "schedule_weekday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 109, "schedule_holiday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 110, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_oh8y8pv8_backlight_mode_dp110, sizeof(kEnum__TZE204_oh8y8pv8_backlight_mode_dp110)/sizeof(kEnum__TZE204_oh8y8pv8_backlight_mode_dp110[0]) },
-};
+static constexpr const auto& kEntries__TZE204_oh8y8pv8 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_babfe4ba171a;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_oh8y8pv8{ kEntries__TZE204_oh8y8pv8, 14 };
 constexpr FzConverter kFzDp__TZE204_oh8y8pv8{
     .family            = FrameFamily::TuyaDp,
@@ -97,9 +72,7 @@ constexpr Expose kAutoExposes__TZE204_oh8y8pv8[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_oh8y8pv8[] = {
-    {"AVATTO","WT-100-BH"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_oh8y8pv8 = ::zhc::shared_tables::kTbl_WhiteLabel_4e5c2c145bc8;
 extern const PreparedDefinition kDefGen__TZE204_oh8y8pv8{
     .zigbee_models=kM__TZE204_oh8y8pv8,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

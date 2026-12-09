@@ -25,6 +25,7 @@
 // this device, so the bespoke kFzPlaidBattery lives in _shared.cpp.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/plaid/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::plaid {
 namespace {
@@ -47,11 +48,7 @@ constexpr Expose kExp_PS_SPRZMS_SLP3[] = {
       ::zhc::ExposeCategory::Diagnostic },
 };
 
-constexpr BindingSpec kBind_PS_SPRZMS_SLP3[] = {
-    { 1, 0x0001 },   // genPowerCfg
-    { 1, 0x0402 },   // msTemperatureMeasurement
-    { 1, 0x0405 },   // msRelativeHumidity
-};
+static constexpr const auto& kBind_PS_SPRZMS_SLP3 = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 
 }  // namespace
 

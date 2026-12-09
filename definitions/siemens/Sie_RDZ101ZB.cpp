@@ -14,6 +14,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: siemens.ts #RDZ101ZB).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::siemens {
 namespace {
@@ -62,11 +63,7 @@ const FzConverter* const kFz[] = {
     &kFzSiemensThermostat,
     &::zhc::generic::kFzThermostatZ2m,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 
 constexpr const char* kRunningStateOpts[] = { "idle", "heat" };
 constexpr const char* kW6V_RDZ101ZB_sm_system_mode[] = {"off", "heat"};
@@ -79,10 +76,7 @@ constexpr Expose kExposes[] = {
     {"running_state",            ExposeType::Enum,    Access::State,    nullptr, nullptr, kRunningStateOpts, 2},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0001},   // genPowerCfg
-    {1, 0x0201},   // hvacThermostat
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_fcdb3352b224;
 
 // Same attribute set m.thermostat() reports on: local temperature,
 // heating setpoint, system mode, running state; battery percentage.

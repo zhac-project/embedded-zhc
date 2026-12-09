@@ -13,22 +13,15 @@
 // configure: tuyaBase's magic packet; z2m binds nothing, nor does ZHAC (W6-T3).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::qa {
 namespace {
-const FzConverter* const kFz_QARZ2LR[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaSwitchType,
-};
-const TzConverter* const kTz_QARZ2LR[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
+static constexpr const auto& kFz_QARZ2LR = ::zhc::shared_tables::kTbl_FzPtr_75517090c2dd;
+static constexpr const auto& kTz_QARZ2LR = ::zhc::shared_tables::kTbl_TzPtr_abef4ef67e7d;
 constexpr const char* kModels_QARZ2LR[] = { "TS0002" };
 constexpr const char* kManus_QARZ2LR[] = { "_TZ3000_rfjctviq", "_TZ3210_pdnwpnz5", "_TZ3210_a2erlvb8", "_TZ3000_yxmafzmd" };
-constexpr ::zhc::EndpointLabel kEndpoints_ARZ2LR[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_ARZ2LR = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_QARZ2LR[] = { "power_on_behavior", "switch_type" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kSwitchType[] = { "toggle", "state", "momentary" };

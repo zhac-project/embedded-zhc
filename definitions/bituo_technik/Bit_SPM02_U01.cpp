@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/bituo_technik/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bituo_technik {
 namespace {
@@ -17,18 +18,10 @@ const FzConverter* const kFz_SPM02_U01[] = {
     &::zhc::bituo_technik::kFzBituoMeteringExtras,
     &::zhc::bituo_technik::kFzBituoElectricalMeasurementExtras,
 };
-const TzConverter* const kTz_SPM02_U01[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_SPM02_U01 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_SPM02_U01[] = { "SPM02X001", "SPM02X", "SPM02-3Z3" };
 
-constexpr ConfigStep kMeterSteps_Def_SPM02_U01[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcFrequencyScale),
-    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_SPM02_U01 = ::zhc::shared_tables::kTbl_ConfigStep_fb476ac695be;
 }  // namespace
 
 
@@ -38,47 +31,9 @@ constexpr ConfigStep kMeterSteps_Def_SPM02_U01[] = {
 // kFzBituoElectricalMeasurementExtras (wired below): produced_energy,
 // ac_frequency, power_factor, power_reactive/power_apparent, total_power*,
 // per-phase b/c voltage/current/power.
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_phase_b", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_phase_c", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_reactive", ExposeType::Numeric, Access::State, "VAR", nullptr, nullptr, 0},
-    {"power_reactive_phase_b", ExposeType::Numeric, Access::State, "VAR", nullptr, nullptr, 0},
-    {"power_reactive_phase_c", ExposeType::Numeric, Access::State, "VAR", nullptr, nullptr, 0},
-    {"power_apparent", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
-    {"power_apparent_phase_b", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
-    {"power_apparent_phase_c", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
-    {"power_factor", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"power_factor_phase_b", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"power_factor_phase_c", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_phase_b", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_phase_c", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_phase_b", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_phase_c", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"total_power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"total_power_reactive", ExposeType::Numeric, Access::State, "VAR", nullptr, nullptr, 0},
-    {"total_power_apparent", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
-    // Per-phase tier-summation energy (z2m bituo_fz.phase_energy; SPM02-U01's
-    // z2m entry exposes these but the generated catalogue dropped them).
-    {"energy_phase_a", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_phase_b", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_phase_c", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy_phase_a", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy_phase_b", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy_phase_c", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_fcb71e7e67f9;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e26977f24cbc;
 // --- end auto-generated block ---
 
 

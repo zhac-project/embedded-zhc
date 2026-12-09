@@ -15,6 +15,7 @@
 #include "definitions/bosch/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bosch {
 namespace {
@@ -27,11 +28,7 @@ constexpr ReportingSpec kReports_BSP_FZ2[] = {
     ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 1),
     ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 1),
 };
-constexpr ConfigStep kSteps_BSP_FZ2[] = {
-    ::zhc::generic::kConfigReadStartUpOnOff[0],
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kSteps_BSP_FZ2 = ::zhc::shared_tables::kTbl_ConfigStep_f2de1f796802;
 }  // namespace
 
 extern const PreparedDefinition kDef_BSP_FZ2{

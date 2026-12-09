@@ -5,42 +5,18 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::avatto {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_sdykkwsu_switch_type_l1_dp4[] = {
-    { 0, "toggle" },
-    { 1, "state" },
-    { 2, "momentary" },
-};
+static constexpr const auto& kEnum__TZE204_sdykkwsu_switch_type_l1_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_14cb43b796de;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_sdykkwsu_switch_type_l2_dp10[] = {
-    { 0, "toggle" },
-    { 1, "state" },
-    { 2, "momentary" },
-};
+static constexpr const auto& kEnum__TZE204_sdykkwsu_switch_type_l2_dp10 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_14cb43b796de;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_sdykkwsu_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE204_sdykkwsu_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_sdykkwsu[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "min_brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "switch_type_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_sdykkwsu_switch_type_l1_dp4, sizeof(kEnum__TZE204_sdykkwsu_switch_type_l1_dp4)/sizeof(kEnum__TZE204_sdykkwsu_switch_type_l1_dp4[0]) },
-    { 5, "max_brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "min_brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 10, "switch_type_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_sdykkwsu_switch_type_l2_dp10, sizeof(kEnum__TZE204_sdykkwsu_switch_type_l2_dp10)/sizeof(kEnum__TZE204_sdykkwsu_switch_type_l2_dp10[0]) },
-    { 11, "max_brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 12, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_sdykkwsu_power_on_behavior_dp14, sizeof(kEnum__TZE204_sdykkwsu_power_on_behavior_dp14)/sizeof(kEnum__TZE204_sdykkwsu_power_on_behavior_dp14[0]) },
-};
+static constexpr const auto& kEntries__TZE204_sdykkwsu = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_e68f8599d757;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_sdykkwsu{ kEntries__TZE204_sdykkwsu, 13 };
 constexpr FzConverter kFzDp__TZE204_sdykkwsu{
     .family            = FrameFamily::TuyaDp,
@@ -93,9 +69,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior3   /* z2m: off / previous / on (W3-T2 fix round 1) */,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefAva__TZE204_sdykkwsu{

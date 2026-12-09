@@ -7,6 +7,7 @@
 // right: 42, both: 51}) + lumiElectricityMeter + lumiPower.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_left"},{2,"state_right"}};
@@ -62,10 +63,7 @@ constexpr Expose kExposes[] = {
 // lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5} (single float).
 // The genAnalogInput endpoint is not in z2m's definition (it takes every
 // endpoint that has the cluster): endpoint 1, optional, and not bound.
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},

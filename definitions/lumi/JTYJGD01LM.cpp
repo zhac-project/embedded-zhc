@@ -13,6 +13,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -40,7 +41,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasTestBit,
 };
 // z2m lumi_sensitivity / lumi_selftest (shared with JTQJ-BF-01LM/BW).
-const TzConverter* const kTz[] = { &::zhc::lumi::kTzLumiIasSensitivity, &::zhc::lumi::kTzLumiIasSelftest };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_0ce1798d3064;
 constexpr const char* kModels[] = { "lumi.sensor_smoke" };
 constexpr const char* kSensitivityValues[] = { "low", "medium", "high" };
 constexpr const char* kSelftestValues[] = { "" };

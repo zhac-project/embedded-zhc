@@ -8,12 +8,13 @@
 // Deferred: the mcuVersionRequest tuyaBase sends at configure.
 // z2m-source: manhot.ts #BL82-TYZ1
 #include "definitions/manhot/_shared.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::manhot {
 namespace {
 namespace t = ::zhc::tuya;
-constexpr t::TuyaEnumEntry kAction[] = { {0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"}, {3, "CONTINUE"} };
-constexpr t::TuyaEnumEntry kDirection[] = { {0, "normal"}, {1, "reversed"} };
+static constexpr const auto& kAction = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kDirection = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 struct cfg {
     static constexpr t::TuyaDpMapEntry e[] = {
         t::dp::enum_lookup(1, "state", kAction, sizeof(kAction) / sizeof(kAction[0])),

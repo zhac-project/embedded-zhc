@@ -26,23 +26,16 @@
 //   * `checkin_presence` (genPollCtrl Checkin → presence: true) similarly
 //     dropped; would need a new fz + an `on_event` write of `checkinInterval`.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iris {
 namespace {
 
-const FzConverter* const kFz_D3450_L[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D3450_L = ::zhc::shared_tables::kTbl_FzPtr_5d1e80cfc606;
 
 constexpr const char* kModels_D3450_L[] = { "3450-L", "3450-L2", "3450-Geu" };
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},  // genOnOff EP 1
@@ -53,9 +46,7 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0020},  // genPollCtrl
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D3450_L[] = {
-    {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4},
-};
+static constexpr const auto& kEndpoints_D3450_L = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 

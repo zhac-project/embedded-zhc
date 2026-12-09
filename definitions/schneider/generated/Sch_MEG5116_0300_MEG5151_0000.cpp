@@ -6,16 +6,12 @@
 // endpoint map = z2m's (the switch inputs are 21 / 22), binds = z2m configure.
 // z2m-source: schneider.ts #MEG5116-0300_MEG5151-0000.
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_MEG5116_0300_MEG5151_0000[] = {
-    &::zhc::generic::kFzOnOff,
-    ZHC_FZ_COMMANDS_ON_OFF,
-};
-const TzConverter* const kTz_MEG5116_0300_MEG5151_0000[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_MEG5116_0300_MEG5151_0000 = ::zhc::shared_tables::kTbl_FzPtr_3db386cf3fc9;
+static constexpr const auto& kTz_MEG5116_0300_MEG5151_0000 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_MEG5116_0300_MEG5151_0000[] = { "1GANG/ESWITCH/1" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_MEG5116_0300_MEG5151_0000[] = { {"switch", 1}, {"switch_sw", 21} };

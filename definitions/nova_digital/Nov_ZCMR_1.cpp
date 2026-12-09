@@ -12,14 +12,15 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::nova_digital {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kAction[]    = { {0,"OPEN"}, {1,"STOP"}, {2,"CLOSE"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kDir[]       = { {0,"forward"}, {1,"back"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kSituation[] = { {0,"fully_open"}, {1,"fully_close"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kBorder[]    = { {0,"up"}, {1,"down"}, {2,"up_delete"}, {3,"down_delete"}, {4,"remove_top_bottom"} };
+static constexpr const auto& kAction = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
+static constexpr const auto& kSituation = ::zhc::shared_tables::kTbl_TuyaEnumEntry_eefb41ae62c1;
+static constexpr const auto& kBorder = ::zhc::shared_tables::kTbl_TuyaEnumEntry_109ac005fc47;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

@@ -18,12 +18,11 @@
 //         is unwired (see docs/BITRON_PARITY.md).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
-const FzConverter* const kFz_AV2010_29A[] = {
-    &::zhc::generic::kFzIasZone,
-};
+static constexpr const auto& kFz_AV2010_29A = ::zhc::shared_tables::kTbl_FzPtr_176d8eea6219;
 const TzConverter* const kTz_AV2010_29A[] = {
     &::zhc::generic::kTzWarningReversed,
     &::zhc::generic::kTzIasWdSquawk,
@@ -42,10 +41,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeSquawk,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-    {1, 0x0502},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_5abbb3fec61a;
 
 extern const PreparedDefinition kDef_AV2010_29A{
     .zigbee_models=kModels_AV2010_29A, .zigbee_models_count=sizeof(kModels_AV2010_29A)/sizeof(kModels_AV2010_29A[0]),

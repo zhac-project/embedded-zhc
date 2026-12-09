@@ -4,20 +4,11 @@
 // ZGRC-KEY-017 (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #ZGRC-KEY-017.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_ZGRC_KEY_017[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToHueAndSaturation,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ZGRC_KEY_017 = ::zhc::shared_tables::kTbl_FzPtr_3e0e4bc45df7;
 
 constexpr const char* kModels_ZGRC_KEY_017[] = { "ZGRC-KEY-017" };
 
@@ -41,14 +32,9 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_34f0139a93d0;
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZGRC_KEY_017[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6} };
+static constexpr const auto& kEndpoints_ZGRC_KEY_017 = ::zhc::shared_tables::kTbl_EndpointLabel_5738882a5639;
 
 }  // namespace
 

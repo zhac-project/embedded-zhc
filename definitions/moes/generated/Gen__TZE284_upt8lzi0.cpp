@@ -3,19 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_upt8lzi0).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_upt8lzi0_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE284_upt8lzi0_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_upt8lzi0[] = {
-    { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_upt8lzi0_state_dp1, sizeof(kEnum__TZE284_upt8lzi0_state_dp1)/sizeof(kEnum__TZE284_upt8lzi0_state_dp1[0]) },
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_upt8lzi0 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_1f9657a1fdba;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_upt8lzi0{ kEntries__TZE284_upt8lzi0, 2 };
 constexpr FzConverter kFzDp__TZE284_upt8lzi0{
     .family            = FrameFamily::TuyaDp,

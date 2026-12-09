@@ -3,24 +3,14 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE284_chcnj5st).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_chcnj5st_mode_dp2[] = {
-    { 0, "button" },
-    { 1, "switch" },
-};
+static constexpr const auto& kEnum__TZE284_chcnj5st_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_243bf106d83f;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_chcnj5st[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_chcnj5st_mode_dp2, sizeof(kEnum__TZE284_chcnj5st_mode_dp2)/sizeof(kEnum__TZE284_chcnj5st_mode_dp2[0]) },
-    { 3, "click_sustain_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 5, "arm_down_percent", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "arm_up_percent", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "auto_adjustment", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "set_switch_state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_chcnj5st = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_71b925188e31;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_chcnj5st{ kEntries__TZE284_chcnj5st, 8 };
 constexpr FzConverter kFzDp__TZE284_chcnj5st{
     .family            = FrameFamily::TuyaDp,
@@ -66,15 +56,11 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 
-constexpr WhiteLabel kWhiteLabels_Lin_TZE284_chcnj5st[] = {
-    {"Sygonix","SY-6811314"},
-};
+static constexpr const auto& kWhiteLabels_Lin_TZE284_chcnj5st = ::zhc::shared_tables::kTbl_WhiteLabel_0043e82adc4f;
 extern const PreparedDefinition kDefLin__TZE284_chcnj5st{
     .zigbee_models=kM__TZE284_chcnj5st,.zigbee_models_count=sizeof(kM__TZE284_chcnj5st)/sizeof(kM__TZE284_chcnj5st[0]),
     .manufacturer_name_prefix=nullptr,

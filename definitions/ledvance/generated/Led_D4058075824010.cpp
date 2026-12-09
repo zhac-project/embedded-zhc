@@ -7,18 +7,15 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/ledvance/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ledvance {
 namespace {
 
 constexpr const char* kModels_D4058075824010[] = { "TUBE_T8_CON_1500_24W_840ZBV" };
 
-constexpr ReportingSpec kMeterReports_Def_D4058075824010[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_D4058075824010[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_D4058075824010 = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_D4058075824010 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_D4058075824010{

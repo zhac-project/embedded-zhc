@@ -12,6 +12,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
@@ -22,19 +23,11 @@ const FzConverter* const kFz_FPS_4_1_00[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
 };
-const TzConverter* const kTz_FPS_4_1_00[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_FPS_4_1_00 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_FPS_4_1_00[] = { "FPS-4-1-00" };
 
-constexpr ReportingSpec kMeterReports_Def_FPS_4_1_00[] = {
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_FPS_4_1_00[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_FPS_4_1_00 = ::zhc::shared_tables::kTbl_ReportingSpec_d65391931f54;
+static constexpr const auto& kMeterSteps_Def_FPS_4_1_00 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 

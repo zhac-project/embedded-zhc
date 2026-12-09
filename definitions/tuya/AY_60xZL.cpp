@@ -24,6 +24,7 @@
 // The onOff reporting rows predate this port (z2m configures none) and stay.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsOnOff_*, magic packet, Tuya genOnOff attrs
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -43,8 +44,8 @@ constexpr const char* kModels601[] = { "AY-601ZL", "AY-801ZL" };
 constexpr const char* kModels602[] = { "AY-602ZL", "AY-802ZL" };
 constexpr const char* kModels603[] = { "AY-603ZL", "AY-803ZL" };
 
-constexpr ::zhc::EndpointLabel kEp602[] = { {"left", 1}, {"right", 2} };
-constexpr ::zhc::EndpointLabel kEp603[] = { {"left", 1}, {"center", 2}, {"right", 3} };
+static constexpr const auto& kEp602 = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
+static constexpr const auto& kEp603 = ::zhc::shared_tables::kTbl_EndpointLabel_cf64c38ebd0f;
 constexpr const char* kSkipKeys[] = { "power_on_behavior", "backlight_mode" };
 
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
@@ -83,9 +84,9 @@ constexpr Expose kExp603[] = {
 #undef AY_COUNTDOWN
 #undef AY_SETTINGS
 
-constexpr BindingSpec kBind1[] = { {1, 0x0006} };
-constexpr BindingSpec kBind2[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr BindingSpec kBind3[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+static constexpr const auto& kBind1 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kBind2 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kBind3 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 
 constexpr WhiteLabel kWL601[] = { {"AOYAN", "AY-801ZL"} };
 constexpr WhiteLabel kWL602[] = { {"AOYAN", "AY-802ZL"} };

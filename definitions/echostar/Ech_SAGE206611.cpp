@@ -13,13 +13,11 @@
 // dropped the bogus to_zigbee. Single endpoint -> no endpoint_map.
 // z2m-source: echostar.ts #SAGE206611.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::echostar {
 namespace {
-const FzConverter* const kFz_SAGE206611[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-};
+static constexpr const auto& kFz_SAGE206611 = ::zhc::shared_tables::kTbl_FzPtr_f6386ad55210;
 constexpr const char* kModels_SAGE206611[] = { " Switch" };
 
 }  // namespace
@@ -31,9 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Ech_SAGE206611, 2},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SAGE206611{

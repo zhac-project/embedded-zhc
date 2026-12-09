@@ -18,6 +18,8 @@
 // z2m-source: zigbee-herdsman-converters/src/devices/weten.ts #PCI E.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::weten {
 namespace {
 
@@ -27,14 +29,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PCI_E_restart_mode_dp101[] = {
     { 2, "\xe2\x80\x93" },  // z2m label "–" (U+2013 en dash), UTF-8.
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PCI_E_rf_remote_control_dp102[] = {
-    { 0, "ON" },   // W6-T7a: Binary → Bool (raw 0 = ON = true; 1 = OFF)
-};
+static constexpr const auto& kEnum_PCI_E_rf_remote_control_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_53f6665cd90f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PCI_E_power_on_behavior_dp105[] = {
-    { 0, "off" },
-    { 1, "on" },
-};
+static constexpr const auto& kEnum_PCI_E_power_on_behavior_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_962002cdecc3;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_PCI_E[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -89,9 +86,7 @@ constexpr Expose kAutoExposes[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 constexpr WhiteLabel kWhiteLabels_PCI_E[] = {

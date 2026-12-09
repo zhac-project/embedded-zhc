@@ -12,19 +12,12 @@
 // decoder yet → deferred (INFRA), as is the userstatus read.
 // z2m-source: danalock.ts #V3-BTZB/V3-BTZBE.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::danalock {
 namespace {
-const FzConverter* const kFz_V3_BTZB_V3_BTZBE[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockOperationEvent,
-    &::zhc::generic::kFzLockProgrammingEvent,
-};
-const TzConverter* const kTz_V3_BTZB_V3_BTZBE[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-};
+static constexpr const auto& kFz_V3_BTZB_V3_BTZBE = ::zhc::shared_tables::kTbl_FzPtr_b07cb0881549;
+static constexpr const auto& kTz_V3_BTZB_V3_BTZBE = ::zhc::shared_tables::kTbl_TzPtr_f1ffc82f72bc;
 constexpr const char* kModels_V3_BTZB_V3_BTZBE[] = { "V3-BTZB", "V3-BTZBE" };
 
 }  // namespace
@@ -45,10 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"pin_code", ExposeType::String, Access::Set, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0101},  // closuresDoorLock
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 // --- end hand-curated block ---
 
 extern const PreparedDefinition kDef_V3_BTZB_V3_BTZBE{

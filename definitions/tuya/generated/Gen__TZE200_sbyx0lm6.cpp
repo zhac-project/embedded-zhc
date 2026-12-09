@@ -3,56 +3,22 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_sbyx0lm6).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_sbyx0lm6_breaker_mode_dp107[] = {
-    { 0, "standard" },
-    { 1, "local" },
-};
+static constexpr const auto& kEnum__TZE200_sbyx0lm6_breaker_mode_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4e447b334f2a;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_sbyx0lm6_breaker_status_dp108_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE200_sbyx0lm6_breaker_status_dp108_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_sbyx0lm6_status_indication_dp109[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
+static constexpr const auto& kEnum__TZE200_sbyx0lm6_status_indication_dp109 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_sbyx0lm6_breaker_polarity_dp111[] = {
-    { 0, "NC" },
-    { 1, "NO" },
-};
+static constexpr const auto& kEnum__TZE200_sbyx0lm6_breaker_polarity_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8808fff079b7;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_sbyx0lm6_sensor_dp115[] = {
-    { 0, "on" },
-    { 1, "off" },
-    { 2, "occupied" },
-    { 3, "unoccupied" },
-};
+static constexpr const auto& kEnum__TZE200_sbyx0lm6_sensor_dp115 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_26a20d8c9069;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_sbyx0lm6[] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "shield_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 4, "detection_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 6, "equipment_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "target_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 101, "entry_filter_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 102, "departure_delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "cline", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "illuminance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "entry_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "entry_distance_indentation", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 107, "breaker_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_sbyx0lm6_breaker_mode_dp107, sizeof(kEnum__TZE200_sbyx0lm6_breaker_mode_dp107)/sizeof(kEnum__TZE200_sbyx0lm6_breaker_mode_dp107[0]) },
-    { 108, "breaker_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_sbyx0lm6_breaker_status_dp108_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 109, "status_indication", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_sbyx0lm6_status_indication_dp109, sizeof(kEnum__TZE200_sbyx0lm6_status_indication_dp109)/sizeof(kEnum__TZE200_sbyx0lm6_status_indication_dp109[0]) },
-    { 110, "illuminance_threshold", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 111, "breaker_polarity", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_sbyx0lm6_breaker_polarity_dp111, sizeof(kEnum__TZE200_sbyx0lm6_breaker_polarity_dp111)/sizeof(kEnum__TZE200_sbyx0lm6_breaker_polarity_dp111[0]) },
-    { 112, "block_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 113, "parameter_setting_result", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "factory_parameters", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "sensor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_sbyx0lm6_sensor_dp115, sizeof(kEnum__TZE200_sbyx0lm6_sensor_dp115)/sizeof(kEnum__TZE200_sbyx0lm6_sensor_dp115[0]) },
-};
+static constexpr const auto& kEntries__TZE200_sbyx0lm6 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_54df498a7b79;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_sbyx0lm6{ kEntries__TZE200_sbyx0lm6, 21 };
 constexpr FzConverter kFzDp__TZE200_sbyx0lm6{
     .family            = FrameFamily::TuyaDp,
@@ -107,12 +73,7 @@ constexpr Expose kAutoExposes__TZE200_sbyx0lm6[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_sbyx0lm6[] = {
-    {"Tuya","MTG275-ZB-RL"},
-    {"Tuya","MTG035-ZB-RL"},
-    {"Tuya","MTG235-ZB-RL"},
-    {"QA","QASZ24R"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_sbyx0lm6 = ::zhc::shared_tables::kTbl_WhiteLabel_71312a29339c;
 extern const PreparedDefinition kDefGen__TZE200_sbyx0lm6{
     .zigbee_models=kM__TZE200_sbyx0lm6,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

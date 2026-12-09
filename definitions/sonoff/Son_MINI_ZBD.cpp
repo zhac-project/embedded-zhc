@@ -9,6 +9,7 @@
 // Binds genOnOff and 0xFC11, onOff reported 1 s .. 30 min.
 // z2m-source: sonoff.ts #MINI-ZBD.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -24,9 +25,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzCommandToggle,
     &kFzRelayAction,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kOpts1[] = { "toggle", "double_click", "long_press", "switch_on", "switch_off" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -34,10 +33,7 @@ constexpr Expose kExp[] = {
      sizeof(kOpts1)/sizeof(kOpts1[0])},
 };
 constexpr const char* kM[] = { "ZBMINIR2", "MINI-ZBD" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    {1, 0xFC11},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_dba5db3b4377;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
 };

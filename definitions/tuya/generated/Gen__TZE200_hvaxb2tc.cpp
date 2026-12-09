@@ -3,19 +3,14 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_hvaxb2tc).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_hvaxb2tc_system_mode_dp2[] = {
-    { 0, "auto" },
-    { 1, "heat" },
-    { 2, "off" },
-};
+static constexpr const auto& kEnum__TZE200_hvaxb2tc_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25057b60a27a;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_hvaxb2tc_running_state_dp3[] = {
-    { 0, "heat" },
-    { 1, "idle" },
-};
+static constexpr const auto& kEnum__TZE200_hvaxb2tc_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_hvaxb2tc[] = {
     { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_hvaxb2tc_system_mode_dp2, sizeof(kEnum__TZE200_hvaxb2tc_system_mode_dp2)/sizeof(kEnum__TZE200_hvaxb2tc_system_mode_dp2[0]) },
@@ -90,10 +85,7 @@ constexpr Expose kAutoExposes__TZE200_hvaxb2tc[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_hvaxb2tc[] = {
-    {"AVATTO","ME167_1"},
-    {"AVATTO","TRV06_1b"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_hvaxb2tc = ::zhc::shared_tables::kTbl_WhiteLabel_12cd48365ff2;
 extern const PreparedDefinition kDefGen__TZE200_hvaxb2tc{
     .zigbee_models=kM__TZE200_hvaxb2tc,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

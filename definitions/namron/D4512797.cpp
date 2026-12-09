@@ -11,6 +11,7 @@
 // use that label (same cluster as D4512793, scoped by this def's lists).
 // z2m-source: namron.ts #4512797 + fzLocal.namronSimplifyRotary.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -112,12 +113,7 @@ constexpr Expose kExp_D4512797[] = {
      ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings_D4512797[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBindings_D4512797 = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 }  // namespace
 

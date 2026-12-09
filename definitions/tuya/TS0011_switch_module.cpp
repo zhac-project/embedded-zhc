@@ -6,20 +6,11 @@
 //   configure: magic packet; bind genOnOff on 1; device.powerSource = Mains (single phase).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaSwitchType,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_d3310598a8ba;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_aeea8401dde4;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kModels[] = { "TS0011" };
@@ -32,7 +23,7 @@ constexpr Expose kExposes[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"AVATTO", "1gang N-ZLWSM01"},
     {"SMATRUL", "TMZ02L-16A-W"},

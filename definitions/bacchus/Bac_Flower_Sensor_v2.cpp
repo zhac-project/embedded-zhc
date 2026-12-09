@@ -6,6 +6,7 @@
 // configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: bacchus/_attrs.hpp.
 // z2m-source: bacchus.ts #Flower_Sensor_v2.
 #include "definitions/bacchus/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bacchus {
 
@@ -30,13 +31,8 @@ constexpr Expose kExp[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts", nullptr, 0, ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0408}, {1, 0x0402}, {1, 0x0400}, {1, 0x0001} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0408, 0x0000, 0x21, 0, 3600, 0, 0x0000},
-    {1, 0x0402, 0x0000, 0x29, 0, 3600, 0, 0x0000},
-    {1, 0x0400, 0x0000, 0x21, 0, 3600, 0, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 0, 3600, 0, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_9021de1f5d51;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_e343cf5c47d7;
 constexpr std::uint8_t kRead0[] = { 0x02, 0x02, 0x03, 0x02 };
 constexpr std::uint8_t kRead1[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = {

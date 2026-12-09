@@ -24,24 +24,17 @@
 //
 // z2m-source: paulmann.ts #501.37.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::paulmann {
 namespace {
-const FzConverter* const kFz_D501_37[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D501_37 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 // Toolbox is empty — the remote has no controllable state.
 constexpr const char* kModels_D501_37[] = { "501.37" };
 
 // Per-endpoint label map: EP1/EP2 → "1"/"2", driving the action_<n> suffix
 // (paired with endpoint_action_suffix) so each rocker keeps its identity.
-constexpr ::zhc::EndpointLabel kEndpoints_D501_37[] = {
-    {"1", 1}, {"2", 2},
-};
+static constexpr const auto& kEndpoints_D501_37 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 
 }  // namespace
 
@@ -56,13 +49,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Pau_D501_37, 5},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},   // genOnOff   (EP1)
-    {1, 0x0008},   // genLevelCtrl (EP1)
-    {1, 0x0001},   // genPowerCfg (EP1, battery)
-    {2, 0x0006},   // genOnOff   (EP2)
-    {2, 0x0008},   // genLevelCtrl (EP2)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bbf5db7490bd;
 
 extern const PreparedDefinition kDef_D501_37{
     .zigbee_models=kModels_D501_37, .zigbee_models_count=sizeof(kModels_D501_37)/sizeof(kModels_D501_37[0]),

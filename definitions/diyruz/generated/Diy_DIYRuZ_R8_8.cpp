@@ -12,6 +12,7 @@
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/custom_devices_diy/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::diyruz {
 namespace {
@@ -20,13 +21,10 @@ const FzConverter* const kFz_DIYRuZ_R8_8[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::custom_devices_diy::kFzPtvoMultistateAction,
 };
-const TzConverter* const kTz_DIYRuZ_R8_8[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_DIYRuZ_R8_8 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_DIYRuZ_R8_8[] = { "DIYRuZ_R8_8" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_DIYRuZ_R8_8[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5}, {"l6", 6}, {"l7", 7}, {"l8", 8} };
+static constexpr const auto& kEndpoints_DIYRuZ_R8_8 = ::zhc::shared_tables::kTbl_EndpointLabel_501635032d3e;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_DIYRuZ_R8_8[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -54,17 +52,8 @@ constexpr Expose kExposes_DIYRuZ_R8_8[] = {
     {"power_on_behavior_l8", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_DIYRuZ_R8_8[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006}, {6, 0x0006}, {7, 0x0006}, {8, 0x0006} };
-constexpr ReportingSpec kReports_DIYRuZ_R8_8[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {5, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {6, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {7, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {8, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_DIYRuZ_R8_8 = ::zhc::shared_tables::kTbl_BindingSpec_2bafd4f6a6c2;
+static constexpr const auto& kReports_DIYRuZ_R8_8 = ::zhc::shared_tables::kTbl_ReportingSpec_db31d64b1a7a;
 }  // namespace
 
 extern const PreparedDefinition kDef_DIYRuZ_R8_8{

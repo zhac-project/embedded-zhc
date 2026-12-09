@@ -3,37 +3,16 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_edl8pz1k).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_edl8pz1k_preset_dp2[] = {
-    { 0, "schedule" },
-    { 1, "manual" },
-    { 2, "away" },
-};
+static constexpr const auto& kEnum__TZE204_edl8pz1k_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_edl8pz1k_running_state_dp36[] = {
-    { 0, "heat" },
-    { 1, "idle" },
-};
+static constexpr const auto& kEnum__TZE204_edl8pz1k_running_state_dp36 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_edl8pz1k[] = {
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_edl8pz1k_preset_dp2, sizeof(kEnum__TZE204_edl8pz1k_preset_dp2)/sizeof(kEnum__TZE204_edl8pz1k_preset_dp2[0]) },
-    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 24, "device_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 36, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_edl8pz1k_running_state_dp36, sizeof(kEnum__TZE204_edl8pz1k_running_state_dp36)/sizeof(kEnum__TZE204_edl8pz1k_running_state_dp36[0]) },
-    { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 103, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 110, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 109, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 108, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 107, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 106, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 105, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 101, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-};
+static constexpr const auto& kEntries__TZE204_edl8pz1k = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c216aa6a4131;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_edl8pz1k{ kEntries__TZE204_edl8pz1k, 15 };
 constexpr FzConverter kFzDp__TZE204_edl8pz1k{
     .family            = FrameFamily::TuyaDp,
@@ -87,9 +66,7 @@ constexpr Expose kAutoExposes__TZE204_edl8pz1k[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_edl8pz1k[] = {
-    {"ELECTSMART","EST-120Z"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_edl8pz1k = ::zhc::shared_tables::kTbl_WhiteLabel_ae4a892519fd;
 extern const PreparedDefinition kDefGen__TZE204_edl8pz1k{
     .zigbee_models=kM__TZE204_edl8pz1k,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

@@ -4,15 +4,12 @@
 // Motion sensor
 // z2m-source: candeo.ts #C-ZB-SEMO.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 
 namespace zhc::devices::candeo {
 namespace {
-const FzConverter* const kFz_C_ZB_SEMO[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-    &::zhc::generic::kFzIlluminance
-};
+static constexpr const auto& kFz_C_ZB_SEMO = ::zhc::shared_tables::kTbl_FzPtr_59bbda4f3fda;
 
 constexpr Expose kAutoExposes[] = {
     {"battery",           ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr, 0},
@@ -23,11 +20,7 @@ constexpr Expose kAutoExposes[] = {
     {"illuminance",       ExposeType::Numeric, Access::State,    "lx",    nullptr, nullptr, 0}
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-    {1, 0x0400}
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b0b25e3c0387;
 
 }  // namespace
 

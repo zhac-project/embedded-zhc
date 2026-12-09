@@ -9,26 +9,16 @@
 // Auto-generated from z2m devices/moes.ts (fingerprint TS0601 / _TZE284_8whfphjv).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_8whfphjv_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE284_8whfphjv_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_8whfphjv_motor_direction_dp11[] = {
-    { 0, "normal" },
-    { 1, "reversed" },
-};
+static constexpr const auto& kEnum__TZE284_8whfphjv_motor_direction_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_8whfphjv[] = {
-    { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_8whfphjv_state_dp1, sizeof(kEnum__TZE284_8whfphjv_state_dp1)/sizeof(kEnum__TZE284_8whfphjv_state_dp1[0]) },
-    { 9, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 8, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 11, "motor_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_8whfphjv_motor_direction_dp11, sizeof(kEnum__TZE284_8whfphjv_motor_direction_dp11)/sizeof(kEnum__TZE284_8whfphjv_motor_direction_dp11[0]) },
-};
+static constexpr const auto& kEntries__TZE284_8whfphjv = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_1b65f6829e85;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_8whfphjv{ kEntries__TZE284_8whfphjv, 4 };
 constexpr FzConverter kFzDp__TZE284_8whfphjv{
     .family            = FrameFamily::TuyaDp,
@@ -70,9 +60,7 @@ constexpr Expose kAutoExposes[] = {
     {"motor_direction", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_motor_direction_values, sizeof(kAutoExposes_motor_direction_values)/sizeof(kAutoExposes_motor_direction_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefMoes__TZE284_8whfphjv{

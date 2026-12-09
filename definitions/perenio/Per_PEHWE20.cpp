@@ -15,6 +15,7 @@
 // map) → `last_message_lqi`/`rssi` stay unsuffixed (device-global).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/perenio/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::perenio {
 namespace {
@@ -65,7 +66,7 @@ constexpr BindingSpec kAutoBindings[] = {
 // Multi-endpoint demux: ep1 → "l1", ep2 → "l2" (mirrors z2m
 // `endpoint: () => ({l1: 1, l2: 2})`). Drives Fz key suffixing and
 // Tz outbound routing for state / power_on_behavior / switch_type.
-constexpr ::zhc::EndpointLabel kEndpoints_PEHWE20[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_PEHWE20 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 
 extern const PreparedDefinition kDef_PEHWE20{
     .zigbee_models=kModels_PEHWE20, .zigbee_models_count=sizeof(kModels_PEHWE20)/sizeof(kModels_PEHWE20[0]),

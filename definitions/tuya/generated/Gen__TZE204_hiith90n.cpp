@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_hiith90n).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -39,9 +40,7 @@ const TzConverter* const kTz__TZE204_hiith90n[] = { &kTzDp__TZE204_hiith90n };
 constexpr const char* kM__TZE204_hiith90n[] = { "TS0601" };
 constexpr const char* kN__TZE204_hiith90n[] = { "_TZE204_hiith90n" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_hiith90n[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_hiith90n = ::zhc::shared_tables::kTbl_Expose_f987070a55c7;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE204_hiith90n{

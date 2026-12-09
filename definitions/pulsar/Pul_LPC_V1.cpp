@@ -15,6 +15,7 @@
 // write + enroll response). The port's optional ssIasZone bind stays until the hub's interview
 // enrolment (C11) is HW-verified — Safety device, W6-T3 fix round 1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pulsar {
 namespace {
@@ -23,7 +24,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasWaterLeakAlarm2,
     &::zhc::generic::kFzOnOff,
 };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels[] = { "LPC-V1" };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5} };
 constexpr const char* kSkip[] = { "water_leak_alarm_1", "water_leak_alarm_2" };

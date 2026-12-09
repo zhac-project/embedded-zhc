@@ -13,27 +13,19 @@
 // humidity exposes and 0x0402 / 0x0405 bindings, dropped the toZigbee path.
 // (z2m note: battery percentage is not reported by this device.)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hzc_electric {
 namespace {
-const FzConverter* const kFz_S093TH_ZG[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_S093TH_ZG = ::zhc::shared_tables::kTbl_FzPtr_8d0bbfc638c7;
 constexpr const char* kModels_S093TH_ZG[] = { "TempAndHumSensor-ZB3.0" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_80c1af696243;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4024677d82dd;
 
 extern const PreparedDefinition kDef_S093TH_ZG{
     .zigbee_models=kModels_S093TH_ZG, .zigbee_models_count=sizeof(kModels_S093TH_ZG)/sizeof(kModels_S093TH_ZG[0]),

@@ -3,20 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_lbbg34rj).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_lbbg34rj[] = {
-    { 12, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "occupancy", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 104, "presence_timeout", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "move_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "breath_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "move_maximum_range", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 110, "move_minimum_range", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "breath_maximum_range", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "breath_minimum_range", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_lbbg34rj = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_90be9bb602b0;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_lbbg34rj{ kEntries__TZE204_lbbg34rj, 9 };
 constexpr FzConverter kFzDp__TZE204_lbbg34rj{
     .family            = FrameFamily::TuyaDp,
@@ -47,23 +39,11 @@ const TzConverter* const kTz__TZE204_lbbg34rj[] = { &kTzDp__TZE204_lbbg34rj };
 constexpr const char* kM__TZE204_lbbg34rj[] = { "TS0601" };
 constexpr const char* kN__TZE204_lbbg34rj[] = { "_TZE204_lbbg34rj" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_lbbg34rj[] = {
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"presence_timeout", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 180, 1},
-    {"move_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 1},
-    {"move_minimum_range", ExposeType::Numeric, Access::StateSet, "cm", nullptr, nullptr, 0, ExposeCategory::State, 0, 600, 10},
-    {"move_maximum_range", ExposeType::Numeric, Access::StateSet, "cm", nullptr, nullptr, 0, ExposeCategory::State, 0, 600, 10},
-    {"breath_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 1},
-    {"breath_minimum_range", ExposeType::Numeric, Access::StateSet, "cm", nullptr, nullptr, 0, ExposeCategory::State, 0, 600, 10},
-    {"breath_maximum_range", ExposeType::Numeric, Access::StateSet, "cm", nullptr, nullptr, 0, ExposeCategory::State, 0, 600, 10},
-};
+static constexpr const auto& kAutoExposes__TZE204_lbbg34rj = ::zhc::shared_tables::kTbl_Expose_737a848247bf;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_lbbg34rj[] = {
-    {"Nova Digital","ZTS-MM"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_lbbg34rj = ::zhc::shared_tables::kTbl_WhiteLabel_2cbb533ee490;
 extern const PreparedDefinition kDefGen__TZE204_lbbg34rj{
     .zigbee_models=kM__TZE204_lbbg34rj,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

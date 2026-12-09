@@ -8,6 +8,7 @@
 // Deferred: OTA; configure reads of reported attributes.
 // z2m-source: sonoff.ts #SNZB-03PR2
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -37,7 +38,7 @@ constexpr Expose kExp[] = {
      "Light intensity calibration offset", nullptr, 0, ExposeCategory::Config, -1000, 1000, 0},
 };
 constexpr BindingSpec kBind[] = { {0, 0x0001} };
-constexpr ReportingSpec kRep[] = { {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_2b8e22fbb6ec;
 constexpr std::uint8_t kReadDelay[] = { 0x10, 0x00 };
 constexpr std::uint8_t kReadOffset[] = { 0x18, 0x20 };
 constexpr ConfigStep kSteps[] = {

@@ -9,6 +9,7 @@
 // as z2m (battery + lift reporting, the reads).
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -77,10 +78,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_level_at_last_power_off", ExposeType::Numeric, Access::State, nullptr, "Stores the battery level recorded at the moment of the last power-off, used to help estimate the current battery capacity.", nullptr, 0, ExposeCategory::State, 0, 100, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D3RSB02015Z{

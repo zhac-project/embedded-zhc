@@ -14,20 +14,13 @@
 // The hub sends the magic packet after the binds.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
 
-const FzConverter* const kFz_SSW03G[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaBacklightModeLmh,
-};
-const TzConverter* const kTz_SSW03G[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaBacklightMode,
-};
+static constexpr const auto& kFz_SSW03G = ::zhc::shared_tables::kTbl_FzPtr_8fb484600d28;
+static constexpr const auto& kTz_SSW03G = ::zhc::shared_tables::kTbl_TzPtr_f2b1f10ed91e;
 constexpr const char* kModels_SSW03G[] = { "TS0013" };
 constexpr const char* kManus_SSW03G[] = { "_TZ3000_khtlvdfc" };
 
@@ -43,15 +36,9 @@ constexpr Expose kExposes_SSW03G[] = {
       sizeof(kBacklight) / sizeof(kBacklight[0]), ExposeCategory::Config },
 };
 
-constexpr BindingSpec kBindings_SSW03G[] = {
-    { 1, 0x0006 }, { 2, 0x0006 }, { 3, 0x0006 },
-};
+static constexpr const auto& kBindings_SSW03G = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 
-constexpr ::zhc::EndpointLabel kEndpoints_SSW03G[] = {
-    { "left",   1 },
-    { "center", 2 },
-    { "right",  3 },
-};
+static constexpr const auto& kEndpoints_SSW03G = ::zhc::shared_tables::kTbl_EndpointLabel_cf64c38ebd0f;
 constexpr const char* kSkip_SSW03G[] = { "power_on_behavior", "backlight_mode" };
 
 }  // namespace

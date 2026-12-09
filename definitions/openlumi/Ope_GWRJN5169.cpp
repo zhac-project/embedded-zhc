@@ -13,6 +13,7 @@
 // z2m-source: openlumi.ts #GWRJN5169 (extend: [m.deviceTemperature()]) +
 //             converters/fromZigbee.ts fz.device_temperature.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::openlumi {
 namespace {
@@ -29,15 +30,11 @@ constexpr const char* kModels_GWRJN5169[] = {
 
 
 namespace {
-const FzConverter* const kFz_GWRJN5169[] = {
-    &::zhc::generic::kFzDeviceTemperature,
-};
+static constexpr const auto& kFz_GWRJN5169 = ::zhc::shared_tables::kTbl_FzPtr_6cad9a01496f;
 constexpr Expose kExp_GWRJN5169[] = {
     { "device_temperature", ExposeType::Numeric, ::zhc::Access::State, "\xC2\xB0""C", nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_GWRJN5169[] = {
-    { 1, 0x0002 },   // genDeviceTempCfg
-};
+static constexpr const auto& kBind_GWRJN5169 = ::zhc::shared_tables::kTbl_BindingSpec_e6fb683bb035;
 }
 extern const PreparedDefinition kDef_GWRJN5169{
     .zigbee_models=kModels_GWRJN5169, .zigbee_models_count=sizeof(kModels_GWRJN5169)/sizeof(kModels_GWRJN5169[0]),

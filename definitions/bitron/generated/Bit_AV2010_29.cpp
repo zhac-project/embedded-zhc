@@ -17,15 +17,12 @@
 //   Removed the IAS converter to match z2m's exact decode bundle.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
-const FzConverter* const kFz_AV2010_29[] = {
-    &::zhc::generic::kFzBattery,
-};
-const TzConverter* const kTz_AV2010_29[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kFz_AV2010_29 = ::zhc::shared_tables::kTbl_FzPtr_594a7c28534a;
+static constexpr const auto& kTz_AV2010_29 = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 constexpr const char* kModels_AV2010_29[] = { "AV2010/29", "902010/29" };
 
 }  // namespace
@@ -38,10 +35,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeWarning,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0502},  // ssIasWd (warning sink)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_184c34b4581c;
 
 extern const PreparedDefinition kDef_AV2010_29{
     .zigbee_models=kModels_AV2010_29, .zigbee_models_count=sizeof(kModels_AV2010_29)/sizeof(kModels_AV2010_29[0]),

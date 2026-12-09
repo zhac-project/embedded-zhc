@@ -11,6 +11,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct C { static constexpr ::zhc::lumi::LumiPowerCalibration power{1,1000,10};
@@ -56,11 +57,7 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0B04},   // z2m binds both meter clusters inside a try/catch: optional rows
-    {1, 0x0702},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_3859b9653431;
 // --- end auto-generated block ---
 // z2m: the event-mode write, then (each in a try/catch) the acPower pair and the metering pair reads (W6-T3b).
 constexpr ConfigStep kSteps[] = {

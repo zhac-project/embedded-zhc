@@ -5,6 +5,7 @@
 // z2m-source: aurora_lighting.ts #AU-A1ZBMPRO1ZX  (m.light({colorTemp:[200,455]}))
 #include "definitions/aurora_lighting/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
@@ -16,18 +17,8 @@ const ::zhc::Expose kExposes_AU_A1ZBMPRO1ZX[] = {
     { "color_temp", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
     ::zhc::generic::kExposeColorTempStartup,
 };
-const ::zhc::FzConverter* const kFz_AU_A1ZBMPRO1ZX[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const ::zhc::TzConverter* const kTz_AU_A1ZBMPRO1ZX[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_AU_A1ZBMPRO1ZX = ::zhc::shared_tables::kTbl_FzPtr_01ae9b24077f;
+static constexpr const auto& kTz_AU_A1ZBMPRO1ZX = ::zhc::shared_tables::kTbl_TzPtr_edf182ee8499;
 }  // namespace
 
 extern const PreparedDefinition kDef_AU_A1ZBMPRO1ZX{

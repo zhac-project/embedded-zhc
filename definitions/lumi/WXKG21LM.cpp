@@ -9,6 +9,7 @@
 // configure: mode (0x0009) = 1, "event"; 0x0125 = 2, multi-click; bind genOnOff + genPowerCfg on endpoint 1.
 // Not ported: nothing.
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
@@ -18,9 +19,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiSettingRead,       // click_mode
     &::zhc::lumi::kFzLumiBatteryVoltage,    // fz.battery
 };
-const TzConverter* const kTz[] = {
-    &::zhc::lumi::kTzLumiSwitchClickMode,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_821aefdeb245;
 constexpr const char* kModels[] = { "lumi.remote.acn008" };
 // Field order: op, endpoint, cluster_id, cmd_id, flags, payload, payload_len,
 // wait_ms, manu_code, attr_id, attr_type.
@@ -30,10 +29,7 @@ constexpr ConfigStep kConfigSteps[] = {
     {ConfigStepOp::Write, 1, 0xFCC0, 0, 0, kModeEvent, sizeof(kModeEvent), 0, 0x115F, 0x0009, 0x20},
     {ConfigStepOp::Write, 1, 0xFCC0, 0, 0, kMultiClick, sizeof(kMultiClick), 0, 0x115F, 0x0125, 0x20},
 };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 }
 constexpr Expose kExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},

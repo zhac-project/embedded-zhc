@@ -7,15 +7,12 @@
 // z2m-source: tuya.ts #TS0601_switch_4_gang_1.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_58of2pfn[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_58of2pfn = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_8df127576bf9;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_58of2pfn{ kEntries__TZE204_58of2pfn, sizeof(kEntries__TZE204_58of2pfn)/sizeof(kEntries__TZE204_58of2pfn[0]) };
 constexpr FzConverter kFzDp__TZE204_58of2pfn{
     .family            = FrameFamily::TuyaDp,
@@ -46,12 +43,7 @@ const TzConverter* const kTz__TZE204_58of2pfn[] = { &kTzDp__TZE204_58of2pfn };
 constexpr const char* kM__TZE204_58of2pfn[] = { "TS0601" };
 constexpr const char* kN__TZE204_58of2pfn[] = { "_TZE204_58of2pfn" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_58of2pfn[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_58of2pfn = ::zhc::shared_tables::kTbl_Expose_a6fde0811e74;
 // --- end auto-generated exposes ---
 }  // namespace
 

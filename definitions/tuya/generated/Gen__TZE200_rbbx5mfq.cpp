@@ -3,14 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_rbbx5mfq).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_rbbx5mfq[] = {
-    { 2, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 7, "humidity", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_rbbx5mfq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_cb1a1f505cfd;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_rbbx5mfq{ kEntries__TZE200_rbbx5mfq, 3 };
 constexpr FzConverter kFzDp__TZE200_rbbx5mfq{
     .family            = FrameFamily::TuyaDp,
@@ -41,11 +39,7 @@ const TzConverter* const kTz__TZE200_rbbx5mfq[] = { &kTzDp__TZE200_rbbx5mfq };
 constexpr const char* kM__TZE200_rbbx5mfq[] = { "TS0601" };
 constexpr const char* kN__TZE200_rbbx5mfq[] = { "_TZE200_rbbx5mfq" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE200_rbbx5mfq[] = {
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE200_rbbx5mfq = ::zhc::shared_tables::kTbl_Expose_d6b1acaf70bc;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE200_rbbx5mfq{

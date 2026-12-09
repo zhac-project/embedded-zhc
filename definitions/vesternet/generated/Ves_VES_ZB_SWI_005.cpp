@@ -5,17 +5,12 @@
 // z2m-source: vesternet.ts #VES-ZB-SWI-005.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vesternet {
 namespace {
-const FzConverter* const kFz_VES_ZB_SWI_005[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_VES_ZB_SWI_005[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_VES_ZB_SWI_005 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_VES_ZB_SWI_005 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_VES_ZB_SWI_005[] = { "HK-SL-RELAY-A" };
 
 }  // namespace
@@ -28,9 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kPowerOnBehaviorZ2m, sizeof(kPowerOnBehaviorZ2m) / sizeof(kPowerOnBehaviorZ2m[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end ---
 
 

@@ -14,11 +14,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kPob[] = { {0,"off"}, {1,"on"}, {2,"previous"} };
+static constexpr const auto& kPob = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

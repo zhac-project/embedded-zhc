@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = ZG-301Z).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // W6-T4b: z2m settings (switch_type) — attribute writes / reports as z2m's converters.
@@ -27,10 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_ZG_301Z_0_v, sizeof(kW6b_ZG_301Z_0_v) / sizeof(kW6b_ZG_301Z_0_v[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4d448fc26748;
 // --- end auto-generated block ---
 
 const TzConverter* const kTzW6_Gen_ZG_301Z[] = {

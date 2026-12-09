@@ -12,6 +12,7 @@
 // bind. (ssIasAce is command-driven; no cluster binding is required.)
 // z2m-source: feibit.ts #NZRC106W-M2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
@@ -33,9 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_NZRC106W_M2{

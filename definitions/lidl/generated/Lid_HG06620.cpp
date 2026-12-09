@@ -6,6 +6,7 @@
 // from onTime / offWaitTime; bind + reporting.onOff on EP1.
 // z2m-source: lidl.ts #HG06620.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
@@ -29,14 +30,10 @@ constexpr Expose kAutoExposes[] = {
      "Countdown to turn device off after a certain time", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},   // reporting.onOff
-};
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
 
 extern const PreparedDefinition kDef_HG06620{
     .zigbee_models=kModels_HG06620, .zigbee_models_count=sizeof(kModels_HG06620)/sizeof(kModels_HG06620[0]),

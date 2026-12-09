@@ -9,31 +9,16 @@
 // + cover open/close/stop -> `action`) plus battery, with NO to_zigbee.
 // z2m-source: somfy.ts #1800194.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somfy {
 namespace {
-const FzConverter* const kFz_D1800194[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandCoverOpen,
-    &::zhc::generic::kFzCommandCoverClose,
-    &::zhc::generic::kFzCommandCoverStop,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D1800194 = ::zhc::shared_tables::kTbl_FzPtr_c74c8bd2f56c;
 constexpr const char* kModels_D1800194[] = { "Situo 1 Zigbee" };
 
-constexpr Expose kExposes_D1800194[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_D1800194 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBindings_D1800194[] = {
-    {1, 0x0001},  // genPowerCfg (battery)
-    {1, 0x0006},  // genOnOff (command source)
-    {1, 0x0102},  // closuresWindowCovering (command source)
-};
+static constexpr const auto& kBindings_D1800194 = ::zhc::shared_tables::kTbl_BindingSpec_d23d1f8fd8a3;
 }  // namespace
 
 extern const PreparedDefinition kDef_D1800194{

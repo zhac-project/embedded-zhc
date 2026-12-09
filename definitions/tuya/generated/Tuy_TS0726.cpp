@@ -5,20 +5,14 @@
 // z2m-source: tuya.ts #TS0726.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-const FzConverter* const kFz_TS0726[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz_TS0726 = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
 
-const TzConverter* const kTz_TS0726[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
+static constexpr const auto& kTz_TS0726 = ::zhc::shared_tables::kTbl_TzPtr_fd194370de9c;
 
 constexpr const char* kModels_TS0726[] = { "TS0726" };
 
@@ -29,9 +23,7 @@ constexpr Expose kExposes_TS0726[] = {
       nullptr, nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBindings_TS0726[] = {
-    { 1, 0x0006 },  // genOnOff
-};
+static constexpr const auto& kBindings_TS0726 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 }  // namespace
 

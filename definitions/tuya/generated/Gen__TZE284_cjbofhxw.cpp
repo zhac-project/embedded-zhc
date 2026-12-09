@@ -3,15 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_cjbofhxw).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_cjbofhxw[] = {
-    { 18, "current", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 19, "power", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 20, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "energy", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_cjbofhxw = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_46219467f326;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_cjbofhxw{ kEntries__TZE284_cjbofhxw, 4 };
 constexpr FzConverter kFzDp__TZE284_cjbofhxw{
     .family            = FrameFamily::TuyaDp,
@@ -42,18 +39,11 @@ const TzConverter* const kTz__TZE284_cjbofhxw[] = { &kTzDp__TZE284_cjbofhxw };
 constexpr const char* kM__TZE284_cjbofhxw[] = { "TS0601" };
 constexpr const char* kN__TZE284_cjbofhxw[] = { "_TZE284_cjbofhxw" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE284_cjbofhxw[] = {
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE284_cjbofhxw = ::zhc::shared_tables::kTbl_Expose_ab4f99cf37f1;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_cjbofhxw[] = {
-    {"Tuya","PJ-1203-W"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_cjbofhxw = ::zhc::shared_tables::kTbl_WhiteLabel_1ae8555e4819;
 extern const PreparedDefinition kDefGen__TZE284_cjbofhxw{
     .zigbee_models=kM__TZE284_cjbofhxw,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

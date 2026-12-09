@@ -19,6 +19,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::honyar {
 namespace {
@@ -39,12 +40,10 @@ const FzConverter* const kFz_U86Z223A10_ZJU01_GD_[] = {
     &kFzPower,
     &kFzMeter,
 };
-const TzConverter* const kTz_U86Z223A10_ZJU01_GD_[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_U86Z223A10_ZJU01_GD_ = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_U86Z223A10_ZJU01_GD_[] = { "HY0157" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_U86Z223A10_ZJU01_GD_[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_U86Z223A10_ZJU01_GD_ = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_U86Z223A10_ZJU01_GD_[] = { "energy", "current", "voltage", "power" };
 constexpr Expose kExposes_U86Z223A10_ZJU01_GD_[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -54,10 +53,7 @@ constexpr Expose kExposes_U86Z223A10_ZJU01_GD_[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_U86Z223A10_ZJU01_GD_[] = { {1, 0x0006}, {2, 0x0006} ,
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kBindings_U86Z223A10_ZJU01_GD_ = ::zhc::shared_tables::kTbl_BindingSpec_2689c244db98;
 constexpr ReportingSpec kReports_U86Z223A10_ZJU01_GD_[] = {
     {1, 0x0B04, 0x050B, 0x29, 10, 3600, 10, 0},
     {1, 0x0B04, 0x0508, 0x21, 10, 3600, 50, 0},

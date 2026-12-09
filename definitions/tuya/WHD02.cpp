@@ -12,21 +12,12 @@
 // z2m-source: tuya.ts #WHD02
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaSwitchType,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_d3310598a8ba;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_aeea8401dde4;
 constexpr const char* kPowerOnOpts[] = { "off", "on", "previous" };
 constexpr const char* kSwitchTypeOpts[] = { "toggle", "state", "momentary" };
 constexpr Expose kExposes[] = {
@@ -38,7 +29,7 @@ constexpr Expose kExposes[] = {
     { "switch_type",       ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSwitchTypeOpts, 3,
       ExposeCategory::Config },
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr WhiteLabel kWhiteLabels[] = { {"Tuya", "iHSW02"}, {"AOYAN", "AY301Z"}, {"Tuya", "QS-zigbee-S08-16A-RF"} };
 constexpr const char* kModels[] = { "AY301Z" };
 constexpr FingerprintPair kFp[] = {

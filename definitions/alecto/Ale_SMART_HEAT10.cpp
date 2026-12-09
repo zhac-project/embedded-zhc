@@ -31,6 +31,8 @@
 //             localTemp / mode / battery DPs) + thermostatSystemModes4.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::alecto {
 namespace {
@@ -39,11 +41,7 @@ namespace {
 // z2m: window_detection = value ? "ON" : "OFF" (siterwellWindowDetection bool).
 // z2m: system_mode via preset -> presetToSystemMode (thermostatSystemModes4),
 // both keyed by the same DP-4 value: 0=off, 1=auto, 2=heat.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_HEAT10_system_mode_dp4[] = {
-    { 0, "off" },
-    { 1, "auto" },
-    { 2, "heat" },
-};
+static constexpr const auto& kEnum_HEAT10_system_mode_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_478609e92254;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_HEAT10[] = {
     { 2,  "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -98,9 +96,7 @@ constexpr Expose kExp_SMART_HEAT10[] = {
     { "battery",                  ExposeType::Numeric, ::zhc::Access::State,    "%", nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBind_SMART_HEAT10[] = {
-    { 1, 0xEF00 },
-};
+static constexpr const auto& kBind_SMART_HEAT10 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_SMART_HEAT10{

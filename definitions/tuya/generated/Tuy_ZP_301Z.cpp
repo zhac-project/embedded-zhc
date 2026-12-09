@@ -5,6 +5,7 @@
 // z2m-source: tuya.ts #ZP-301Z.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -15,16 +16,9 @@ constexpr const char* kManus_ZP_301Z[] = { "_TZE284_d4h8j2n6", "B3876M9" };
 }  // namespace
 
 namespace {
-const FzConverter* const kFz_min_ZP_301Z_Tuy_ZP_301Z[] = {
-    &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::generic::kFzBattery, &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_ZP_301Z_Tuy_ZP_301Z[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_ZP_301Z_Tuy_ZP_301Z[] = { { 1, 0x0001 }, { 1, 0x0006 } };
+static constexpr const auto& kFz_min_ZP_301Z_Tuy_ZP_301Z = ::zhc::shared_tables::kTbl_FzPtr_78b7cf9341b7;
+static constexpr const auto& kExp_min_ZP_301Z_Tuy_ZP_301Z = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_ZP_301Z_Tuy_ZP_301Z = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 extern const PreparedDefinition kDef_ZP_301Z{
     .zigbee_models=kModels_ZP_301Z, .zigbee_models_count=sizeof(kModels_ZP_301Z)/sizeof(kModels_ZP_301Z[0]),

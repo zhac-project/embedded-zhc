@@ -3,6 +3,7 @@
 // Tier 3: HEIMAN HS2TD 3-in-1 door sensor (contact + T/H) (z2m v26.95.0 parity).
 // z2m-source: heiman.ts #HS2TD (added v26.94.0)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -22,12 +23,7 @@ constexpr Expose kExposes_HS2TD[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Battery percentage", nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_HS2TD[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kBindings_HS2TD = ::zhc::shared_tables::kTbl_BindingSpec_8f7ea93fb338;
 }  // namespace
 
 extern const PreparedDefinition kDef_HS2TD{

@@ -26,6 +26,7 @@
 // z2m-source: hampton_bay.ts #99432.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hampton_bay {
 namespace {
@@ -68,11 +69,7 @@ const FzConverter* const kFz_D99432[] = {
     &kFzHamptonFan,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_D99432[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_D99432 = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_D99432[] = { "HDC52EastwindFan", "HBUniversalCFRemote" };
 
 // z2m e.fan().withModes(["low","medium","high","on","smart"]); the picker

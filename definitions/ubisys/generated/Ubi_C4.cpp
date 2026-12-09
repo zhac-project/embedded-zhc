@@ -9,6 +9,7 @@
 // z2m-source: ubisys.ts #C4.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ubisys/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ubisys {
 namespace {
@@ -35,14 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts_C4_action, 34},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    // Per-endpoint binds set up by S3 configure step. Listed once at
-    // ep1 for discovery; full multi-endpoint binding is a configure
-    // gap (see PARITY doc).
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_da5442ee4bf2;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_C4{

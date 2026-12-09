@@ -11,32 +11,18 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/innr/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::innr {
 namespace {
 constexpr const char* kModels_RB_287_C[] = { "RB 287 C" };
 
 // kExposesInnrColorCTLight with the colour temperature bounds: the send clamps to them.
-constexpr Expose kExposes_RB_287_C[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 50, 1000},
-    {"color_xy", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_hs", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeColorTempStartup,
-};
+static constexpr const auto& kExposes_RB_287_C = ::zhc::shared_tables::kTbl_Expose_32e020cb0ce1;
 }  // namespace
 
 // W3-T2: kTzInnrColorCTLight with this model's z2m m.light() meta / settings (enhancedHue, turnsOffAtBrightness1).
-const ::zhc::TzConverter* const kTzInnrColorCTLight_RB_287_C[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightnessTurnsOffAt1,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTzInnrColorCTLight_RB_287_C = ::zhc::shared_tables::kTbl_TzPtr_5c11cc35bc20;
 extern const PreparedDefinition kDef_RB_287_C{
     .zigbee_models=kModels_RB_287_C, .zigbee_models_count=sizeof(kModels_RB_287_C)/sizeof(kModels_RB_287_C[0]),
     .manufacturer_name_prefix=nullptr,

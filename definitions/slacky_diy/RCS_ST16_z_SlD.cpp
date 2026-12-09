@@ -25,6 +25,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -39,25 +40,12 @@ const FzConverter* const kFz_RCS_ST16_z_SlD[] = {
     &kFzElectricalPinned_RCS_ST16_z_SlD,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_RCS_ST16_z_SlD[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_RCS_ST16_z_SlD = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_RCS_ST16_z_SlD[] = { "RCS-ST16-z-SlD" };
 
-constexpr Expose kExposes_RCS_ST16_z_SlD[] = {
-    {"state",   ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy",  ExposeType::Numeric, Access::State,    "kWh",   nullptr, nullptr, 0},
-    {"power",   ExposeType::Numeric, Access::State,    "W",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kExposes_RCS_ST16_z_SlD = ::zhc::shared_tables::kTbl_Expose_90ffed5813df;
 
-constexpr BindingSpec kBindings_RCS_ST16_z_SlD[] = {
-    {1, 0x0006},   // genOnOff
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kBindings_RCS_ST16_z_SlD = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 
 constexpr ReportingSpec kMeterReports_Def_RCS_ST16_z_SlD[] = {
     ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),

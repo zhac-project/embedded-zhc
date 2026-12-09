@@ -20,14 +20,16 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/dp_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
 namespace t = ::zhc::tuya;
 #define N(a) a, sizeof(a) / sizeof(a[0])
-constexpr t::TuyaEnumEntry kDpState[] = { {0, "open"}, {1, "stop"}, {2, "close"} };
-constexpr t::TuyaEnumEntry kWork[] = { {0, "standby"}, {1, "opening"}, {2, "closing"} };
-constexpr t::TuyaEnumEntry kSituation[] = { {0, "fully_open"}, {1, "fully_close"} };
+static constexpr const auto& kDpState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
+static constexpr const auto& kWork = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b1a8b1f89cd0;
+static constexpr const auto& kSituation = ::zhc::shared_tables::kTbl_TuyaEnumEntry_eefb41ae62c1;
 constexpr t::TuyaEnumEntry kFault[] = { {0, "none"} };
 constexpr t::TuyaEnumEntry kCharging[] = { {0, "none"}, {1, "uncharged"}, {2, "charging"}, {3, "charged"} };
 constexpr t::TuyaDpMapEntry kDp[] = {
@@ -110,11 +112,9 @@ constexpr Expose kExposes[] = {
     {"calibration", ExposeType::Enum, Access::StateSet, nullptr, "Travel-range calibration", N(kCalibrationOpts)},
 };
 #undef N
-constexpr BindingSpec kBindings[] = { {1, 0x0102} };
-constexpr ReportingSpec kReports[] = { {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0} };
-constexpr ConfigStep kSteps[] = {
-    { ConfigStepOp::Read, 1, 0x0000, 0x00, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_fb2cf34c514e;
+static constexpr const auto& kSteps = ::zhc::shared_tables::kTbl_ConfigStep_d01601b64a52;
 }  // namespace
 
 extern const PreparedDefinition kDef_ADCBZI01{

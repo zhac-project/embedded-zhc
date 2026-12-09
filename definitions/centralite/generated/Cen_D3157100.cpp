@@ -6,6 +6,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: centralite.ts #3157100).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::centralite {
 namespace {
@@ -40,11 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -2, 2},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-    {1, 0x0202},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_252812b16c83;
 // --- end auto-generated block ---
 
 constexpr FingerprintPair kFp_D3157100[] = { {"3157100", "Centralite"}, {"3157100-E", "Centralite"} };

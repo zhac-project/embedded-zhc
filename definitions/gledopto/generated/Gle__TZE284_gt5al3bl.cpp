@@ -3,61 +3,18 @@
 // Auto-generated from z2m devices/gledopto.ts (fingerprint TS0601 / _TZE284_gt5al3bl).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::gledopto {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_gt5al3bl_work_mode_dp2[] = {
-    { 0, "white" },
-    { 1, "colour" },
-    { 2, "scene" },
-    { 3, "music" },
-};
+static constexpr const auto& kEnum__TZE284_gt5al3bl_work_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2d597d15ae9f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_gt5al3bl_light_bead_sequence_dp101[] = {
-    { 0, "RGB" },
-    { 1, "RBG" },
-    { 2, "GRB" },
-    { 3, "GBR" },
-    { 4, "BRG" },
-    { 5, "BGR" },
-    { 6, "RGBW" },
-    { 7, "RBGW" },
-    { 8, "GRBW" },
-    { 9, "GBRW" },
-    { 10, "BRGW" },
-    { 11, "BGRW" },
-    { 12, "WRGB" },
-    { 13, "WRBG" },
-    { 14, "WGRB" },
-    { 15, "WGBR" },
-    { 16, "WBRG" },
-    { 17, "WBGR" },
-};
+static constexpr const auto& kEnum__TZE284_gt5al3bl_light_bead_sequence_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9b7b9ee1c69a;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_gt5al3bl_chip_type_dp102[] = {
-    { 0, "WS2801" },
-    { 1, "LPD6803" },
-    { 2, "LPD8803" },
-    { 3, "WS2811" },
-    { 4, "TM1814B" },
-    { 5, "TM1934A" },
-    { 6, "SK6812" },
-    { 7, "SK9822" },
-    { 8, "UCS8904B" },
-    { 9, "WS2805" },
-};
+static constexpr const auto& kEnum__TZE284_gt5al3bl_chip_type_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_eae2423f41cd;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_gt5al3bl[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "work_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_gt5al3bl_work_mode_dp2, sizeof(kEnum__TZE284_gt5al3bl_work_mode_dp2)/sizeof(kEnum__TZE284_gt5al3bl_work_mode_dp2[0]) },
-    { 3, "brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "color_temp", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 53, "lightpixel_number_set", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "light_bead_sequence", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_gt5al3bl_light_bead_sequence_dp101, sizeof(kEnum__TZE284_gt5al3bl_light_bead_sequence_dp101)/sizeof(kEnum__TZE284_gt5al3bl_light_bead_sequence_dp101[0]) },
-    { 102, "chip_type", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_gt5al3bl_chip_type_dp102, sizeof(kEnum__TZE284_gt5al3bl_chip_type_dp102)/sizeof(kEnum__TZE284_gt5al3bl_chip_type_dp102[0]) },
-    { 103, "do_not_disturb", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_gt5al3bl = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_ab9f630403e6;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_gt5al3bl{ kEntries__TZE284_gt5al3bl, 9 };
 constexpr FzConverter kFzDp__TZE284_gt5al3bl{
     .family            = FrameFamily::TuyaDp,
@@ -106,9 +63,7 @@ constexpr Expose kAutoExposes[] = {
     {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefGle__TZE284_gt5al3bl{

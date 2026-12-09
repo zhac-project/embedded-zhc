@@ -3,19 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_ya4ft0w4).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_ya4ft0w4[] = {
-    { 2, "move_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "detection_distance_min", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 4, "detection_distance_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 9, "distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "find_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "presence_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "presence_timeout", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_ya4ft0w4 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d0e5eb599306;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ya4ft0w4{ kEntries__TZE204_ya4ft0w4, 8 };
 constexpr FzConverter kFzDp__TZE204_ya4ft0w4{
     .family            = FrameFamily::TuyaDp,

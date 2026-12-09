@@ -6,26 +6,16 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_7vgttna6_mode_dp101[] = {
-    { 0, "click" },
-    { 1, "switch" },
-    { 2, "program" },
-};
+static constexpr const auto& kEnum__TZ3210_7vgttna6_mode_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_03f15c9ac6ec;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ3210_7vgttna6_reverse_dp104_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZ3210_7vgttna6_reverse_dp104_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3210_7vgttna6[] = {
-    { 101, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ3210_7vgttna6_mode_dp101, sizeof(kEnum__TZ3210_7vgttna6_mode_dp101)/sizeof(kEnum__TZ3210_7vgttna6_mode_dp101[0]) },
-    { 102, "lower", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "reverse", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ3210_7vgttna6_reverse_dp104_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 105, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "upper", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "program", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZ3210_7vgttna6 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c837f486686c;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3210_7vgttna6{ kEntries__TZ3210_7vgttna6, 7 };
 constexpr FzConverter kFzDp__TZ3210_7vgttna6{
     .family            = FrameFamily::TuyaDp,
@@ -72,11 +62,9 @@ constexpr Expose kAutoExposes__TZ3210_7vgttna6[] = {
 }  // namespace
 
 // z2m configure: reporting.bind(device.getEndpoint(1), ["genOnOff"]).
-constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006} };
+static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZ3210_7vgttna6[] = {
-    {"Adaprox","TS0001_fingerbot_1"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZ3210_7vgttna6 = ::zhc::shared_tables::kTbl_WhiteLabel_cf2b8078b6d8;
 extern const PreparedDefinition kDefGen__TZ3210_7vgttna6{
     .zigbee_models=kM__TZ3210_7vgttna6,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

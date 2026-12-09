@@ -9,6 +9,7 @@
 // z2m-source: legrand.ts #WNP10.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/legrand/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
@@ -41,9 +42,7 @@ constexpr BindingSpec kBind[] = {
     {1, 0x0006},
     {1, 0x000F},
 };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
 }  // namespace
 
 extern const PreparedDefinition kDef_WNP10{

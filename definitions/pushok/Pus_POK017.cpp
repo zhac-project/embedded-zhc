@@ -14,6 +14,7 @@
 // stuck / middle) decode as m.enumLookup.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
@@ -71,10 +72,7 @@ constexpr Expose kAutoExposes[] = {
         ExposeCategory::Diagnostic},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},  // closuresWindowCovering
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_276ba25732f1;
 
 extern const PreparedDefinition kDef_POK017{
     .zigbee_models=kModels_POK017, .zigbee_models_count=sizeof(kModels_POK017)/sizeof(kModels_POK017[0]),

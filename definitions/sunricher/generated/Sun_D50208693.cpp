@@ -4,6 +4,7 @@
 // 50208693 (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #50208693.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -37,10 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 
 }  // namespace
 

@@ -10,6 +10,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/ubisys/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ubisys {
 namespace {
@@ -38,12 +39,8 @@ const TzConverter* const kTz_D1[] = {
 };
 constexpr const char* kModels_D1[] = { "D1 (5503)", "D1-R (5603)" };
 
-constexpr ReportingSpec kMeterReports_Def_D1[] = {
-    {4, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_D1[] = {
-    ZHC_METER_READ_EP(4, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_D1 = ::zhc::shared_tables::kTbl_ReportingSpec_017f9a6836a2;
+static constexpr const auto& kMeterSteps_Def_D1 = ::zhc::shared_tables::kTbl_ConfigStep_6256d083dd93;
 }  // namespace
 
 

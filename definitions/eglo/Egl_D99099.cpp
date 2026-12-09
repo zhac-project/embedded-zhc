@@ -27,6 +27,7 @@
 //
 // z2m-source: eglo.ts #99099.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::eglo {
 namespace {
@@ -43,14 +44,9 @@ const FzConverter* const kFz_D99099[] = {
 };
 constexpr const char* kModels_D99099[] = { "ERCU_3groups_Zm" };
 
-constexpr Expose kAutoExposes[] = {
-    {"action",       ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"action_group", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_48eaf46fc926;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006}, {1, 0x0008}, {1, 0x0005}, {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f25db43fd5d4;
 }  // namespace
 
 extern const PreparedDefinition kDef_D99099{

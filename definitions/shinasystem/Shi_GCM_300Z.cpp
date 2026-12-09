@@ -17,6 +17,7 @@
 // z2m-source: shinasystem.ts #GCM-300Z.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/shinasystem/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
@@ -48,10 +49,7 @@ constexpr Expose kAutoExposes[] = {
     {"overheat_mode", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_GCM_300Z{

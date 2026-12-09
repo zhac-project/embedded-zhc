@@ -4,13 +4,11 @@
 // Contact-switch (door/window) — IAS contact alarm + temperature.
 // z2m-source: datek.ts #HSE2936T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::datek {
 namespace {
-const FzConverter* const kFz_HSE2936T[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasContactAlarm,
-};
+static constexpr const auto& kFz_HSE2936T = ::zhc::shared_tables::kTbl_FzPtr_9eb04764ca59;
 
 constexpr const char* kModels_HSE2936T[] = { "Contact Switch" };
 
@@ -18,17 +16,9 @@ constexpr const char* kModels_HSE2936T[] = { "Contact Switch" };
 
 
 // --- hand-curated exposes/bindings (z2m parity) ---
-constexpr Expose kAutoExposes[] = {
-    {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_5b8d5db8536e;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},  // ssIasZone
-    {1, 0x0402},  // msTemperatureMeasurement
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_68cc9f6d1bc8;
 // --- end hand-curated block ---
 
 extern const PreparedDefinition kDef_HSE2936T{

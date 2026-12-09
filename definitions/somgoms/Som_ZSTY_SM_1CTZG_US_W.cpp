@@ -18,6 +18,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somgoms {
 namespace {
@@ -28,9 +29,7 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kModels_ZSTY_SM_1CTZG_US_W[] = { "bordckq" };
 
-constexpr Expose kAutoExposes[] = {
-    {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_c81f6b380901;
 }  // namespace
 
 // W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with

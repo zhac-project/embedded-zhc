@@ -12,6 +12,7 @@
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/custom_devices_diy/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -20,13 +21,10 @@ const FzConverter* const kFz_DNCKATSW002[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::custom_devices_diy::kFzDnckatButtons,
 };
-const TzConverter* const kTz_DNCKATSW002[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_DNCKATSW002 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_DNCKATSW002[] = { "DNCKAT_S002" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_DNCKATSW002[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints_DNCKATSW002 = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 constexpr const char* kActions_DNCKATSW002[] = { "release_left", "hold_left", "release_right", "hold_right" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_DNCKATSW002[] = {
@@ -39,11 +37,8 @@ constexpr Expose kExposes_DNCKATSW002[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions_DNCKATSW002,
      sizeof(kActions_DNCKATSW002) / sizeof(kActions_DNCKATSW002[0])},
 };
-constexpr BindingSpec kBindings_DNCKATSW002[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_DNCKATSW002[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_DNCKATSW002 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_DNCKATSW002 = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 }  // namespace
 
 extern const PreparedDefinition kDef_DNCKATSW002{

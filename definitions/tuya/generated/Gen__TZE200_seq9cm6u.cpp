@@ -3,14 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_seq9cm6u).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_seq9cm6u_sensitivity_dp9[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE200_seq9cm6u_sensitivity_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_seq9cm6u_work_state_dp104[] = {
     { 0, "presence" },

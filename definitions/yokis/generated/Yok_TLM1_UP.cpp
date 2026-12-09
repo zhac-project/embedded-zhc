@@ -10,6 +10,7 @@
 // z2m-source: yokis.ts #TLM1-UP.
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -76,11 +77,8 @@ constexpr Expose kExp[] = {
     {"minimalSendingPeriod", ExposeType::Numeric, Access::StateSet, nullptr, "Represents the minimal sending period that the device must respect before sending a new value through reporting.", nullptr, 0, ExposeCategory::Config, 0, 65535, 1},
     {"maximalSendingPeriod", ExposeType::Numeric, Access::StateSet, nullptr, "Represents the maximal sending period. The device must send a new value through reporting before the end of this period.", nullptr, 0, ExposeCategory::Config, 0, 65535, 1},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0008}, {1, 0x0102}, {1, 0x0402}, {1, 0x0001} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0402, 0x0000, 0x29, 300, 3600, 10, 0x0000},
-    {1, 0x0001, 0x003E, 0x1B, 3600, 65000, 10, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_60fd216a1e2a;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_ef9779a34de7;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x3E, 0x00 };
 constexpr ConfigStep kSteps[] = {

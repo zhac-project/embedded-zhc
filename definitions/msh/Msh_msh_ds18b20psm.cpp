@@ -9,29 +9,20 @@
 // z2m m.temperature() binds msTemperatureMeasurement (0x0402, /100). Wired
 // the generic kFzTemperature decoder + expose + binding.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::msh {
 namespace {
-const FzConverter* const kFz_msh_ds18b20psm[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-};
+static constexpr const auto& kFz_msh_ds18b20psm = ::zhc::shared_tables::kTbl_FzPtr_2aa901c4f078;
 
 constexpr const char* kModels_msh_ds18b20psm[] = { "msh.ds18b20psm" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_96a9af9f0dc3;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_331972b95e9a;
 
 extern const PreparedDefinition kDef_msh_ds18b20psm{
     .zigbee_models=kModels_msh_ds18b20psm, .zigbee_models_count=sizeof(kModels_msh_ds18b20psm)/sizeof(kModels_msh_ds18b20psm[0]),

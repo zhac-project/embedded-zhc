@@ -18,19 +18,12 @@
 // z2m-source: tuya.ts #_TZ3000_mw1pqqqt.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz__TZ3000_mw1pqqqt[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTz__TZ3000_mw1pqqqt[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz__TZ3000_mw1pqqqt = ::zhc::shared_tables::kTbl_FzPtr_1c0b055c7801;
+static constexpr const auto& kTz__TZ3000_mw1pqqqt = ::zhc::shared_tables::kTbl_TzPtr_b1eb59ada71f;
 constexpr const char* kModels__TZ3000_mw1pqqqt[] = { "TS0003" };
 constexpr const char* kManus__TZ3000_mw1pqqqt[] = { "_TZ3000_mw1pqqqt", "_TZ3210_n0wbkysi" };
 
@@ -53,10 +46,8 @@ constexpr Expose kExposes[] = {
      kPobOpts, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 }  // namespace
 
 extern const PreparedDefinition kDef__TZ3000_mw1pqqqt{

@@ -15,6 +15,7 @@
 // (they keep the hub's supplement off until C5).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/schneider/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -32,7 +33,7 @@ const TzConverter* const kTz_E8331SCN200ZB[] = {
     &::zhc::schneider::kTzSchneiderMotorTypeCh1,
 };
 constexpr const char* kModels_E8331SCN200ZB[] = { "E8331SCN200ZB" };
-constexpr ::zhc::EndpointLabel kEndpoints_E8331SCN200ZB[] = { {"l1", 10} };
+static constexpr const auto& kEndpoints_E8331SCN200ZB = ::zhc::shared_tables::kTbl_EndpointLabel_cee1aa1b838f;
 constexpr const char* kSkip_E8331SCN200ZB[] = { "indicator_luminance_level", "indicator_color", "indicator_mode", "motor_type_1", "curtain_status_1" };
 constexpr Expose kExposes_E8331SCN200ZB[] = {
     {"indicator_luminance_level", ExposeType::Enum, Access::StateSet, nullptr, "Set indicator luminance Level",

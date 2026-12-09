@@ -3,14 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_p0gzbqct).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_p0gzbqct_light_type_dp4[] = {
-    { 0, "led" },
-    { 1, "incandescent" },
-    { 2, "halogen" },
-};
+static constexpr const auto& kEnum__TZE200_p0gzbqct_light_type_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_p0gzbqct[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

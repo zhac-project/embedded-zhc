@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -15,10 +16,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasZoneConfig,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::tuya::kTzTuyaZm35hqSensitivity,
-    &::zhc::tuya::kTzTuyaZm35hqKeepTime,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_0563d594bd9d;
 constexpr const char* kEnum0[] = { "low", "medium", "high" };
 constexpr const char* kEnum1[] = { "30", "60", "120" };
 constexpr const char* kModels[] = { "TS0202" };

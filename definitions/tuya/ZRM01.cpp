@@ -6,23 +6,13 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/onoff_extras.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure: tuyaBase's magic packet; the switch_type enumLookup reads genOnOff 0x8001 (manufacturer 0x1141).
-constexpr ConfigStep kSteps[] = {
-    { ConfigStepOp::Read, 1, 0x0000, 0, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
-    { ConfigStepOp::Read, 1, 0x0006, 0, 0, ::zhc::tuya::kSwitchType1141Attr, sizeof(::zhc::tuya::kSwitchType1141Attr), 0, 0x1141 },
-};
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOutageMemory,
-    &::zhc::tuya::kFzTuyaSwitchType1141,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-    &::zhc::tuya::kTzTuyaSwitchType1141,
-};
+static constexpr const auto& kSteps = ::zhc::shared_tables::kTbl_ConfigStep_5b82a9589f02;
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_22c2890bd154;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_d640e24badbd;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kEnum1[] = { "momentary", "toggle", "state" };
 constexpr const char* kModels[] = { "TS000F" };

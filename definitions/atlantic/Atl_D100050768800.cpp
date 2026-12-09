@@ -12,6 +12,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::atlantic {
 namespace {
@@ -52,18 +53,8 @@ constexpr Expose kExp[] = {
 };
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"233", 233} };
 constexpr const char* kM[] = { "100050768800" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0201},
-    {1, 0x0406},
-    {0, 0x0702},
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},
-    {1, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0},
-    {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0},
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 3600, 100),
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_b8b347e4d0de;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_0cd3bf6ad2e8;
 }  // namespace
 
 extern const PreparedDefinition kDef_D100050768800{

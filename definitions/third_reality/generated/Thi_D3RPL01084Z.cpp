@@ -13,6 +13,7 @@
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/light_configure.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -101,7 +102,7 @@ constexpr Expose kExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 
-constexpr BindingSpec kBindings[] = { {1, 0x0406}, {1, 0x0400} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_1bc9d7178d82;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0x0000},
     {1, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0x0000},

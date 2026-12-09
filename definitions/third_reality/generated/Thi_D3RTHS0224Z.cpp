@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: third_reality.ts #3RTHS0224Z.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -22,22 +23,10 @@ using ::zhc::generic::zcl_attr_fz;
 using ::zhc::generic::type_range_write_tz;
 using ::zhc::generic::zcl_write_tz;
 
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
-constexpr Expose kExp[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
-    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
-    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-};
-constexpr BindingSpec kBind[] = { {1, 0x0402}, {1, 0x0405}, {1, 0x0001} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_75c0dc69a8c7;
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_f2bf3a08934a;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x00, 0x00 };
 constexpr std::uint8_t kRead2[] = { 0x21, 0x00 };

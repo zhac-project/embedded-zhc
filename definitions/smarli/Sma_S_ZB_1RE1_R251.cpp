@@ -14,22 +14,15 @@
 // divisor reads and reporting there (metering.hpp: the decoders scale by those pairs). Not ported: identify.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smarli {
 namespace {
-const FzConverter* const kFz_S_ZB_1RE1_R251[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzCommandStore,
-};
-const TzConverter* const kTz_S_ZB_1RE1_R251[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_S_ZB_1RE1_R251 = ::zhc::shared_tables::kTbl_FzPtr_35d02adf4feb;
+static constexpr const auto& kTz_S_ZB_1RE1_R251 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_S_ZB_1RE1_R251[] = { "S-ZB-1RE1-R251" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_S_ZB_1RE1_R251[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints_S_ZB_1RE1_R251 = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
 constexpr const char* kActions[] = { "recall_1", "recall_2", "store_1", "store_2" };
 constexpr Expose kExposes_S_ZB_1RE1_R251[] = {
     {"state_1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -41,15 +34,9 @@ constexpr Expose kExposes_S_ZB_1RE1_R251[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered scene action (e.g. recall a scene)", kActions,
      sizeof(kActions) / sizeof(kActions[0])},
 };
-constexpr BindingSpec kBindings_S_ZB_1RE1_R251[] = {
-    {1, 0x0006}, {2, 0x0006}, {1, 0x0005}, {2, 0x0005}, {0, 0x0B04}, {0, 0x0702},
-};
-constexpr ReportingSpec kReports_S_ZB_1RE1_R251[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kSteps_S_ZB_1RE1_R251[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kBindings_S_ZB_1RE1_R251 = ::zhc::shared_tables::kTbl_BindingSpec_06d107a64163;
+static constexpr const auto& kReports_S_ZB_1RE1_R251 = ::zhc::shared_tables::kTbl_ReportingSpec_bfab3a8a009a;
+static constexpr const auto& kSteps_S_ZB_1RE1_R251 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_S_ZB_1RE1_R251{

@@ -13,6 +13,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lellki {
 namespace {
@@ -26,10 +27,7 @@ const FzConverter* const kFz_XF_EU_S100_1_M[] = {
     &kFzElectricalPinned_XF_EU_S100_1_M,
     &::zhc::tuya::kFzTuyaPowerOutageMemory,
 };
-const TzConverter* const kTz_XF_EU_S100_1_M[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-};
+static constexpr const auto& kTz_XF_EU_S100_1_M = ::zhc::shared_tables::kTbl_TzPtr_59b7fb400af9;
 constexpr const char* kModels_XF_EU_S100_1_M[] = { "TS011F" };
 constexpr const char* kManus_XF_EU_S100_1_M[] = { "_TZ3000_z6fgd73r" };
 }  // namespace
@@ -46,9 +44,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kW6bPomValues, sizeof(kW6bPomValues) / sizeof(kW6bPomValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end block ---
 
 extern const PreparedDefinition kDef_XF_EU_S100_1_M{

@@ -7,6 +7,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/muller_licht/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::muller_licht {
 namespace {
@@ -30,20 +31,8 @@ const ::zhc::Expose kExposes_D404062[] = {
     {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
-const ::zhc::FzConverter* const kFz_D404062[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
-const ::zhc::TzConverter* const kTz_D404062[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorRedFix,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
-};
+static constexpr const auto& kFz_D404062 = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;
+static constexpr const auto& kTz_D404062 = ::zhc::shared_tables::kTbl_TzPtr_e3bd4720d24f;
 }  // namespace
 
 extern const PreparedDefinition kDef_D404062{

@@ -8,6 +8,7 @@
 #include "zhc/runtime/dispatch.hpp"
 
 #include <cstring>
+#include "definitions/_shared_tables/tables.hpp"
 
 // HAND-EDITED (W6-H3 fix 5): z2m writes position / state with legacy.tz.ZMAM02_cover (datapoint 2 position, datapoint
 // 1 state enum {open 0, stop 1, close 2}; same code as tuya_cover_control) and reads legacy.fz.ZMAM02_cover; the
@@ -107,9 +108,7 @@ constexpr Expose kAutoExposes[] = {
     {"border", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAm02Border, 3},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ZM_AM02_cover{

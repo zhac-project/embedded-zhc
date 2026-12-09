@@ -17,6 +17,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::enbrighten {
 namespace {
@@ -30,20 +31,11 @@ const FzConverter* const kFz_D43082[] = {
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzLevelConfig,
 };
-const TzConverter* const kTz_D43082[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kTz_D43082 = ::zhc::shared_tables::kTbl_TzPtr_a7250fc2dd6e;
 constexpr const char* kModels_D43082[] = { "43082" };
 
-constexpr ReportingSpec kMeterReports_Def_D43082[] = {
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_D43082[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_D43082 = ::zhc::shared_tables::kTbl_ReportingSpec_d65391931f54;
+static constexpr const auto& kMeterSteps_Def_D43082 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 
@@ -59,11 +51,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeOnLevel,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {0, 0x0702},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4157b734894a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D43082{

@@ -5,6 +5,7 @@
 // z2m-source: gledopto.ts #GL-D-001P.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/gledopto/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::gledopto {
 namespace {
@@ -12,13 +13,7 @@ constexpr const char* kModels_GL_D_001P[] = { "GL-D-001P" };
 }  // namespace
 
 // W3-T2: kTzGledoptoColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
-const ::zhc::TzConverter* const kTzGledoptoColorCTLight_GL_D_001P[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTzGledoptoColorCTLight_GL_D_001P = ::zhc::shared_tables::kTbl_TzPtr_77c1cb326aa4;
 extern const PreparedDefinition kDef_GL_D_001P{
     .zigbee_models=kModels_GL_D_001P,
     .zigbee_models_count=sizeof(kModels_GL_D_001P)/sizeof(kModels_GL_D_001P[0]),

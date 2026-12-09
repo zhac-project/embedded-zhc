@@ -10,14 +10,13 @@
 // commands not yet expressible on PreparedDefinition.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/paul_neuhaus/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::paul_neuhaus {
 namespace {
 constexpr const char* kModels_D100_075_74[] = { "JZ-RGBW-Z01" };
 
-constexpr ::zhc::BindingSpec kBindings_D100_075_74[] = {
-    { 2, 0x0006 }, { 2, 0x0008 }, { 2, 0x0300 },
-};
+static constexpr const auto& kBindings_D100_075_74 = ::zhc::shared_tables::kTbl_BindingSpec_887526319eda;
 }  // namespace
 
 extern const PreparedDefinition kDef_D100_075_74{

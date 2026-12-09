@@ -6,26 +6,17 @@
 // Mapping: fromZigbee=[fz.battery, fz.ias_occupancy_alarm_1, fz.ignore_occupancy_report]
 //          fz.ias_occupancy_alarm_1 -> kFzIasMotionAlarm (zoneStatus bit 0).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::leedarson {
 namespace {
-const FzConverter* const kFz_D8A_SS_BA_H0[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_D8A_SS_BA_H0 = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 
 constexpr const char* kModels_D8A_SS_BA_H0[] = { "ZB-MotionSensor-S0000" };
 
-constexpr Expose kExposes_D8A_SS_BA_H0[] = {
-    { "battery",   ExposeType::Numeric, Access::State, "%",    nullptr, nullptr, 0 },
-    { "voltage",   ExposeType::Numeric, Access::State, "mV",   nullptr, nullptr, 0 },
-    { "occupancy", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D8A_SS_BA_H0 = ::zhc::shared_tables::kTbl_Expose_9bf1cb83005d;
 
-constexpr BindingSpec kBindings_D8A_SS_BA_H0[] = {
-    { 1, 0x0001 },  // genPowerCfg
-    { 1, 0x0500 },  // ssIasZone
-};
+static constexpr const auto& kBindings_D8A_SS_BA_H0 = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 }  // namespace
 
 extern const PreparedDefinition kDef_D8A_SS_BA_H0{

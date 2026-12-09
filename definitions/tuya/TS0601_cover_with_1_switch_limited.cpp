@@ -7,11 +7,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kState1[] = { {0,"OPEN"}, {1,"STOP"}, {2,"CLOSE"}, {3,"CONTINUE"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMotorDirection8[] = { {0,"normal"}, {1,"reversed"} };
+static constexpr const auto& kState1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kMotorDirection8 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(1, "state", kState1, 4),

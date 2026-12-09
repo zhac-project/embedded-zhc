@@ -16,6 +16,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -30,22 +31,11 @@ bool am43_position(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, Runti
     return true;
 }
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_icka1clh_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-    { 3, "CONTINUE" },
-};
+static constexpr const auto& kEnum__TZE200_icka1clh_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_icka1clh_motor_direction_dp5[] = {
-    { 0, "normal" },
-    { 1, "reversed" },
-};
+static constexpr const auto& kEnum__TZE200_icka1clh_motor_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_icka1clh_opening_mode_dp101[] = {
-    { 0, "tilt" },
-    { 1, "lift" },
-};
+static constexpr const auto& kEnum__TZE200_icka1clh_opening_mode_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_73d1e1826580;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_icka1clh[] = {
     // Decode ignored (upstream [1, null, null] comes first); the Enum still encodes writes.

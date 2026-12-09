@@ -5,25 +5,16 @@
 // z2m-source: legrand.ts #412015.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
-const FzConverter* const kFz_D412015[] = {
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
+static constexpr const auto& kFz_D412015 = ::zhc::shared_tables::kTbl_FzPtr_d4b926b52e45;
 
 constexpr const char* kModels_D412015[] = { " DIN power consumption module", "Smart shedder module", " Smart shedder module" };
 
-constexpr ReportingSpec kMeterReports_Def_D412015[] = {
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
-    {1, 0x0B04, 0x050F, 0x21, 5, 3600, 1, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_D412015[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-};
+static constexpr const auto& kMeterReports_Def_D412015 = ::zhc::shared_tables::kTbl_ReportingSpec_f49d180c4e92;
+static constexpr const auto& kMeterSteps_Def_D412015 = ::zhc::shared_tables::kTbl_ConfigStep_1c8224ee94fa;
 }  // namespace
 
 
@@ -36,9 +27,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_apparent", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f8a2f159a211;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D412015{

@@ -21,14 +21,12 @@
 // z2m-source: devices/essentials.ts #_TZE200_i48qyn9s.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::essentials {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_i48qyn9s_system_mode_dp2[] = {
-    { 0, "auto" },
-    { 1, "heat" },
-    { 2, "off" },
-};
+static constexpr const auto& kEnum__TZE200_i48qyn9s_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25057b60a27a;
 
 // z2m lookup({YES: true, NO: false}) over the boolean window_open DP — a
 // boolean fanned to a string label via kTuyaDpFlagBoolEnum (keyed 0/1).
@@ -99,9 +97,7 @@ constexpr Expose kAutoExposes[] = {
     {"detect_window_time_minute", ExposeType::Numeric, Access::StateSet, "min", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefEss__TZE200_i48qyn9s{

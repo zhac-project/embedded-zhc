@@ -15,6 +15,7 @@
 //                       gap to revisit when a `kFzIasMotionAlarm2` lands.
 //   kFzTemperature    — msTemperatureMeasurement → "temperature"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::centralite {
 namespace {
@@ -32,10 +33,7 @@ constexpr Expose kAutoExposes[] = {
     {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_53f2ab3209ed;
 }  // namespace
 
 extern const PreparedDefinition kDef_D3328_G{

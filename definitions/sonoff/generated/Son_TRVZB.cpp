@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string_view>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -299,7 +300,7 @@ constexpr Expose kExp[] = {
     {"smart_temperature_control", ExposeType::Binary, Access::StateSet, nullptr, "Enable adaptive valve control using a PID algorithm. When enabled, \"Valve Opening Percentage\" and \"Temperature Accuracy\" are unavailable.", nullptr, 0, ExposeCategory::State},
     {"screen_orientation", ExposeType::Enum, Access::StateSet, nullptr, "Select the display orientation.", kV_screen_orientation, sizeof(kV_screen_orientation) / sizeof(kV_screen_orientation[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0201} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0x0000},

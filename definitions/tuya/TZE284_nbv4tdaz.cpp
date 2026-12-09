@@ -20,6 +20,7 @@
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_nbv4tdaz).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -32,10 +33,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_nbv4tdaz_preset_dp2[] = {
     { 5, "standby" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_nbv4tdaz_running_state_dp3[] = {
-    { 0, "heat" },
-    { 1, "idle" },
-};
+static constexpr const auto& kEnum__TZE284_nbv4tdaz_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_nbv4tdaz_window_open_dp15[] = {
     { 0, "open" },

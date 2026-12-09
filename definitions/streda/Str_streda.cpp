@@ -22,6 +22,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/legrand/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::streda {
 namespace {
@@ -155,10 +156,10 @@ constexpr EndpointLabel kEpSN3[] = { {"led", 2}, {"socket", 3}, {"button_1", 4},
 constexpr EndpointLabel kEpSN3K[] = {
     {"led", 2}, {"socket", 3}, {"button_1", 4}, {"button_2", 5}, {"light", 7}, {"doorbell_button", 8} };
 
-constexpr BindingSpec kBindBattery[] = { {1, 0x0001} };
-constexpr ReportingSpec kRepBattery[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
-constexpr BindingSpec kBindOnOff[] = { {0, 0x0006} };
-constexpr ReportingSpec kRepOnOff[] = { {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0} };
+static constexpr const auto& kBindBattery = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kRepBattery = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
+static constexpr const auto& kBindOnOff = ::zhc::shared_tables::kTbl_BindingSpec_5f2ed21337ae;
+static constexpr const auto& kRepOnOff = ::zhc::shared_tables::kTbl_ReportingSpec_82a67028f1c3;
 
 constexpr const char* kMBN0S[] = { "BN0-S-03/PW" };
 constexpr const char* kMBN0T[] = { "BN0-T-03/PW" };

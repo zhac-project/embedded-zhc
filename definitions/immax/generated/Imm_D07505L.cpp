@@ -4,6 +4,7 @@
 // Neo smart keypad
 // z2m-source: immax.ts #07505L.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::immax {
 namespace {
@@ -11,9 +12,7 @@ const FzConverter* const kFz_D07505L[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzIasZone,
 };
-const TzConverter* const kTz_D07505L[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_D07505L = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_D07505L[] = { "TS0601" };
 constexpr const char* kManus_D07505L[] = { "_TZE200_n9clpsht", "_TZE200_nyvavzbj", "_TZE200_moycceze" };
 }  // namespace
@@ -27,10 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_32713b9633c4;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D07505L{

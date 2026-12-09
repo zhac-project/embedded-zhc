@@ -11,14 +11,15 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode[] = { {0, "off"}, {1, "heat"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kPreset[] = { {0, "manual"}, {1, "program"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kOnOffWords[] = { {0, "OFF"}, {1, "ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kWindowState[] = { {0, "close"}, {1, "open"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kRunningState[] = { {0, "idle"}, {1, "heat"} };
+static constexpr const auto& kSystemMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;
+static constexpr const auto& kPreset = ::zhc::shared_tables::kTbl_TuyaEnumEntry_974c1cb01525;
+static constexpr const auto& kOnOffWords = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kWindowState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_33a3b3036e6e;
+static constexpr const auto& kRunningState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, kSystemMode, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },

@@ -3,32 +3,14 @@
 // Auto-generated from z2m devices/moes.ts (fingerprint TS0601 / _TZE200_fhn3negr).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_fhn3negr_preset_dp2[] = {
-    { 0, "auto" },
-    { 1, "manual" },
-    { 2, "holiday" },
-};
+static constexpr const auto& kEnum__TZE200_fhn3negr_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_fhn3negr[] = {
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_fhn3negr_preset_dp2, sizeof(kEnum__TZE200_fhn3negr_preset_dp2)/sizeof(kEnum__TZE200_fhn3negr_preset_dp2[0]) },
-    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
-    { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 30, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 45, "error_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
-    { 102, "eco_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
-    { 104, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "auto_setpoint_override", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
-    { 106, "boost_heating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 107, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 116, "open_window_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
-    { 117, "window_detection_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "boost_heating_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 120, "online", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_fhn3negr = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c06687ec19d1;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_fhn3negr{ kEntries__TZE200_fhn3negr, 15 };
 constexpr FzConverter kFzDp__TZE200_fhn3negr{
     .family            = FrameFamily::TuyaDp,
@@ -82,9 +64,7 @@ constexpr Expose kAutoExposes[] = {
     {"online", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefMoes__TZE200_fhn3negr{

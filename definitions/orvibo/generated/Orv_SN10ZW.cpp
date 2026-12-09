@@ -8,13 +8,11 @@
 // rules engine or shadow can debounce. Functional parity, no auto-reset
 // timer.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_SN10ZW[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_SN10ZW = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 constexpr const char* kModels_SN10ZW[] = { "131c854783bc45c9b2ac58088d09571c", "b2e57a0f606546cd879a1a54790827d6", "585fdfb8c2304119a2432e9845cf2623" };
 
 }  // namespace
@@ -28,10 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_SN10ZW{
     .zigbee_models=kModels_SN10ZW, .zigbee_models_count=sizeof(kModels_SN10ZW)/sizeof(kModels_SN10ZW[0]),

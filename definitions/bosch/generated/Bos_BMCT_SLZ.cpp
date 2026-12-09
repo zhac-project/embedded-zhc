@@ -17,6 +17,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bosch {
 namespace {
@@ -68,10 +69,7 @@ constexpr const char* kModels_BMCT_SLZ[] = { "RBSH-MMS-ZB-EU" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_BMCT_SLZ[] = { {"left", 2}, {"right", 3} };
 
-constexpr ConfigStep kMeterSteps_Def_BMCT_SLZ[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_BMCT_SLZ = ::zhc::shared_tables::kTbl_ConfigStep_e3ebd77a7992;
 }  // namespace
 
 

@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::the_light_group {
 namespace {
@@ -16,11 +17,7 @@ const FzConverter* const kFz_S24019[] = {
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzLevelConfig,
 };
-const TzConverter* const kTz_S24019[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kTz_S24019 = ::zhc::shared_tables::kTbl_TzPtr_a7250fc2dd6e;
 constexpr const char* kModels_S24019[] = { "S24019" };
 
 constexpr ReportingSpec kMeterReports_Def_S24019[] = {
@@ -28,11 +25,7 @@ constexpr ReportingSpec kMeterReports_Def_S24019[] = {
     {1, 0x0B04, 0x0508, 0x21, 5, 3600, 100, 0},
     {1, 0x0B04, 0x0505, 0x21, 5, 3600, 100, 0},
 };
-constexpr ConfigStep kMeterSteps_Def_S24019[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-};
+static constexpr const auto& kMeterSteps_Def_S24019 = ::zhc::shared_tables::kTbl_ConfigStep_1c8224ee94fa;
 }  // namespace
 
 
@@ -52,12 +45,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b3e04ba2a95c;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_S24019{

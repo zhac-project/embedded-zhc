@@ -5,19 +5,12 @@
 // which maps to genOnOff + genLevelCtrl + lightingColorCtrl (color temperature).
 // z2m-source: qa.ts #QAFZ200.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::qa {
 namespace {
-const FzConverter* const kFz_QAFZ200[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-};
-const TzConverter* const kTz_QAFZ200[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-};
+static constexpr const auto& kFz_QAFZ200 = ::zhc::shared_tables::kTbl_FzPtr_22407487ab11;
+static constexpr const auto& kTz_QAFZ200 = ::zhc::shared_tables::kTbl_TzPtr_5da896df69fe;
 constexpr const char* kModels_QAFZ200[] = { "TS0502B" };
 constexpr const char* kManus_QAFZ200[] = { "_TZ3218_op6ztaju" };
 
@@ -26,11 +19,7 @@ constexpr Expose kExp_QAFZ200[] = {
     { "brightness",       ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "color_temp",       ExposeType::Numeric, ::zhc::Access::StateSet, "mired", nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_QAFZ200[] = {
-    { 1, 0x0006 }, // genOnOff
-    { 1, 0x0008 }, // genLevelCtrl
-    { 1, 0x0300 }, // lightingColorCtrl
-};
+static constexpr const auto& kBind_QAFZ200 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 }  // namespace
 
 extern const PreparedDefinition kDef_QAFZ200{

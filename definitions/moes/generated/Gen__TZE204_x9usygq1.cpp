@@ -3,55 +3,21 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_x9usygq1).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_mode_dp2[] = {
-    { 0, "standby" },
-    { 1, "comfort" },
-    { 2, "comfort_1" },
-    { 3, "comfort_2" },
-    { 4, "eco" },
-    { 5, "antifrost" },
-    { 6, "program" },
-    { 7, "thermostat" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_865423175885;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_system_mode_dp2[] = {
-    { 0, "off" },
-    { 6, "auto" },
-    { 7, "heat" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_94895e819914;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_preset_dp2[] = {
-    { 0, "off" },
-    { 1, "comfort" },
-    { 2, "comfort_1" },
-    { 3, "comfort_2" },
-    { 4, "eco" },
-    { 5, "antifrost" },
-    { 6, "program" },
-    { 7, "thermostat" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f95e655b5857;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_window_open_dp17[] = {
-    { 0, "close" },
-    { 1, "open" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_window_open_dp17 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_33a3b3036e6e;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_temp_unit_convert_dp46[] = {
-    { 0, "c" },
-    { 1, "f" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_temp_unit_convert_dp46 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a1d3ead63a19;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_running_mode_dp113[] = {
-    { 0, "standby" },
-    { 1, "comfort" },
-    { 2, "comfort_1" },
-    { 3, "comfort_2" },
-    { 4, "eco" },
-    { 5, "antifrost" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_running_mode_dp113 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b30e39fd4ec9;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_x9usygq1[] = {
     { 2, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_x9usygq1_mode_dp2, sizeof(kEnum__TZE204_x9usygq1_mode_dp2)/sizeof(kEnum__TZE204_x9usygq1_mode_dp2[0]) },

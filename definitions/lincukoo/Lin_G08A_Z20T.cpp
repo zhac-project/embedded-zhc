@@ -12,14 +12,15 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::lincukoo {
 namespace {
 
 using ::zhc::tuya::TuyaEnumEntry;
 
-constexpr TuyaEnumEntry kAlarmState[] = { {0, "alarm"}, {1, "normal"} };
-constexpr TuyaEnumEntry kLowMidHigh[] = { {0, "low"}, {1, "middle"}, {2, "high"} };
+static constexpr const auto& kAlarmState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ffd5bd30bb1b;
+static constexpr const auto& kLowMidHigh = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 constexpr TuyaEnumEntry kAlarmMode[]  = {
     {0, "sound_alarm"}, {1, "light_alarm"}, {2, "sound_light_alarm"}, {3, "disable_alarm"} };
 constexpr TuyaEnumEntry kRingtone[]   = { {0, "ringtone_1"}, {1, "ringtone_2"}, {2, "ringtone_3"} };

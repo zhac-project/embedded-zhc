@@ -4,17 +4,12 @@
 // Smart light switch - 4 gang v2.0
 // z2m-source: nue_3a.ts #HGZB-44.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_HGZB_44[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_HGZB_44[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_HGZB_44 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_HGZB_44 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_HGZB_44[] = { "FB56+ZSW1JKJ2.7" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_HGZB_44[] = { {"top_left", 1}, {"top_right", 2}, {"bottom_right", 3}, {"bottom_left", 4} };
@@ -31,9 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_on_behavior_bottom_left", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_HGZB_44{

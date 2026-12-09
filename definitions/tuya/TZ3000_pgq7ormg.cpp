@@ -5,15 +5,10 @@
 //   tuyaBase() + tuyaOnOff({switchType, onOffCountdown, indicatorMode}); configure: magic packet, bind genOnOff.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaSwitchType,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_427549d87837;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzOnWithTimedOff,
@@ -35,7 +30,7 @@ constexpr Expose kExposes[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }  // namespace
 
 extern const PreparedDefinition kDef_TZ3000_pgq7ormg{

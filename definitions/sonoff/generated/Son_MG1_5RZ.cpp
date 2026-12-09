@@ -4,6 +4,7 @@
 // Zigbee human presence radar (5.8 GHz)
 // z2m-source: sonoff.ts #MG1_5RZ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -15,18 +16,9 @@ constexpr const char* kModels_MG1_5RZ[] = { "MG1_5RZ" };
 
 
 namespace {
-const FzConverter* const kFz_min_MG1_5RZ[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_MG1_5RZ[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State,    "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State,    "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_MG1_5RZ[] = {
-    { 1, 0x0001 }, { 1, 0x0006 },
-};
+static constexpr const auto& kFz_min_MG1_5RZ = ::zhc::shared_tables::kTbl_FzPtr_661ef024fe4a;
+static constexpr const auto& kExp_min_MG1_5RZ = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_MG1_5RZ = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }
 extern const PreparedDefinition kDef_MG1_5RZ{
     .zigbee_models=kModels_MG1_5RZ, .zigbee_models_count=sizeof(kModels_MG1_5RZ)/sizeof(kModels_MG1_5RZ[0]),

@@ -21,6 +21,7 @@
 //
 // z2m-source: paulmann.ts #501.40.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::paulmann {
 namespace {
@@ -40,9 +41,7 @@ const FzConverter* const kFz_D501_40[] = {
 constexpr const char* kModels_D501_40[] = { "501.40", "50140" };
 
 // z2m deviceEndpoints {"1":1,"2":2,"3":3,"4":4}: drives action_1..action_4.
-constexpr ::zhc::EndpointLabel kEndpoints_D501_40[] = {
-    {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4},
-};
+static constexpr const auto& kEndpoints_D501_40 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 

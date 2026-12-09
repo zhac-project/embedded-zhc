@@ -15,6 +15,7 @@
 // the vendor kFzEasyiotAction converter (in easyiot/_shared.cpp) which
 // reproduces the z2m verb map + per-button prefix from src_endpoint.
 #include "definitions/easyiot/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -31,12 +32,9 @@ constexpr Expose kExposes_ZB_WB01[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
 };
 
-constexpr BindingSpec kBindings_ZB_WB01[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0006},  // genOnOff (button command source)
-};
+static constexpr const auto& kBindings_ZB_WB01 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 // z2m configure: batteryPercentageRemaining {30, 1800, 1}.
-constexpr ReportingSpec kReports_ZB_WB01[] = { {1, 0x0001, 0x0021, 0x20, 30, 1800, 1, 0x0000} };
+static constexpr const auto& kReports_ZB_WB01 = ::zhc::shared_tables::kTbl_ReportingSpec_db9f0859a303;
 
 }  // namespace
 

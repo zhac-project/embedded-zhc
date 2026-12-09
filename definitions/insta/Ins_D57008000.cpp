@@ -52,6 +52,7 @@
 //     are now covered in/out.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::insta {
 namespace {
@@ -61,11 +62,7 @@ const FzConverter* const kFz_D57008000[] = {
     &::zhc::generic::kFzCommandCoverClose,
     &::zhc::generic::kFzCommandCoverStop,
 };
-const TzConverter* const kTz_D57008000[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverTiltZ2m,
-};
+static constexpr const auto& kTz_D57008000 = ::zhc::shared_tables::kTbl_TzPtr_c0ec8806518d;
 constexpr const char* kModels_D57008000[] = { "NEXENTRO Blinds Actuator", "Generic UP Device" };
 
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)

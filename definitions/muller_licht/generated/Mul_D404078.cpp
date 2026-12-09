@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/muller_licht/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::muller_licht {
 namespace {
@@ -17,12 +18,8 @@ const ::zhc::Expose kExposes_D404078[] = {
     { "state", ::zhc::ExposeType::Binary, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
 };
-const ::zhc::FzConverter* const kFz_D404078[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const ::zhc::TzConverter* const kTz_D404078[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_D404078 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_D404078 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 }  // namespace
 
 extern const PreparedDefinition kDef_D404078{

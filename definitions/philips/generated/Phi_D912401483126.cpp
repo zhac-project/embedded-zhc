@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/philips/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -13,14 +14,7 @@ namespace {
 constexpr const char* kModels_D912401483126[] = { "Xi InterAct" };
 
 // W3: not the PhilipsCTLight bundle's light settings — m.light, not philips.m.light: no turnsOffAtBrightness1.
-const ::zhc::TzConverter* const kTz_D912401483126[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzEffect,   // W4: e.effect() (m.light effect: true)
-};
+static constexpr const auto& kTz_D912401483126 = ::zhc::shared_tables::kTbl_TzPtr_2ece76e85490;
 }  // namespace
 
 extern const PreparedDefinition kDef_D912401483126{

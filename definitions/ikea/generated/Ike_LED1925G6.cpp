@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ikea/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -16,16 +17,7 @@ constexpr const char* kModels_LED1925G6[] = { "TRADFRI bulb E14 CWS 470lm", "TRA
 }  // namespace
 
 // W3-T2: kTzIkeaColorLight with this model's z2m m.light() meta / settings (turnsOffAtBrightness1).
-const ::zhc::TzConverter* const kTzIkeaColorLight_LED1925G6[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightnessTurnsOffAt1,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzLevelConfig,
-    &::zhc::generic::kTzColorOptionsExecuteIfOff,
-};
+static constexpr const auto& kTzIkeaColorLight_LED1925G6 = ::zhc::shared_tables::kTbl_TzPtr_7822bac0e8c9;
 extern const PreparedDefinition kDef_LED1925G6{
     .zigbee_models=kModels_LED1925G6, .zigbee_models_count=sizeof(kModels_LED1925G6)/sizeof(kModels_LED1925G6[0]),
     .manufacturer_name_prefix=nullptr,

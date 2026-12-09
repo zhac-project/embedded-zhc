@@ -6,6 +6,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: tuya.ts #U86KWF-ZPSJ).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -32,10 +33,7 @@ constexpr Expose kAutoExposes[] = {
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-    {1, 0x0202},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_76d179a932a8;
 // --- end auto-generated block ---
 
 const TzConverter* const kTzW6_U86KWF_ZPSJ[] = {

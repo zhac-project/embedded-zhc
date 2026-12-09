@@ -21,27 +21,16 @@
 //   exposes: e.action(["identify","open","close","stop","moving","stopped"]),
 //            e.battery()
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
-const FzConverter* const kFz_D067646[] = {
-    &::zhc::generic::kFzCommandCoverOpen,
-    &::zhc::generic::kFzCommandCoverClose,
-    &::zhc::generic::kFzCommandCoverStop,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D067646 = ::zhc::shared_tables::kTbl_FzPtr_95210dd8174c;
 constexpr const char* kModels_D067646[] = { " Shutters central remote switch" };
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_276ba25732f1;
 
 }  // namespace
 

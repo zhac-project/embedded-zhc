@@ -17,6 +17,7 @@
 //
 // z2m-source: heiman.ts #S2-E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -26,9 +27,7 @@ const FzConverter* const kFz_S2_E[] = {
     &::zhc::generic::kFzIasSmokeAlarm,
     &::zhc::generic::kFzTemperature,
 };
-const TzConverter* const kTz_S2_E[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kTz_S2_E = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 
 constexpr const char* kModels_S2_E[] = { "S2-E", "S2-E Edge" };   // "S2-E Edge": z2m v26.139.0
 

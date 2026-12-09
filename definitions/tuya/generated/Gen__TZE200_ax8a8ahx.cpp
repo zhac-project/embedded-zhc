@@ -3,35 +3,19 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_ax8a8ahx).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ax8a8ahx_state_dp1[] = {
-    { 2, "CLOSE" },
-    { 1, "STOP" },
-    { 0, "OPEN" },
-};
+static constexpr const auto& kEnum__TZE200_ax8a8ahx_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5db547cd40cf;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ax8a8ahx_opening_mode_dp4[] = {
-    { 0, "tilt" },
-    { 1, "lift" },
-};
+static constexpr const auto& kEnum__TZE200_ax8a8ahx_opening_mode_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_73d1e1826580;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ax8a8ahx_work_state_dp7[] = {
-    { 0, "standby" },
-    { 1, "success" },
-    { 2, "learning" },
-};
+static constexpr const auto& kEnum__TZE200_ax8a8ahx_work_state_dp7 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d665114fea3d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ax8a8ahx_motor_direction_dp101[] = {
-    { 0, "left" },
-    { 1, "right" },
-};
+static constexpr const auto& kEnum__TZE200_ax8a8ahx_motor_direction_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ccde803e604d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ax8a8ahx_set_upper_limit_dp102[] = {
-    { 1, "start" },
-    { 0, "stop" },
-};
+static constexpr const auto& kEnum__TZE200_ax8a8ahx_set_upper_limit_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_be6ff5048ba6;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ax8a8ahx[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ax8a8ahx_state_dp1, sizeof(kEnum__TZE200_ax8a8ahx_state_dp1)/sizeof(kEnum__TZE200_ax8a8ahx_state_dp1[0]) },

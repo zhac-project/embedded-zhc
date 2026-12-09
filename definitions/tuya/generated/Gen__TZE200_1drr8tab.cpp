@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_1drr8tab).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -12,12 +13,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_1drr8tab_system_mode_dp2[] = 
     { 2, "fan_only" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_1drr8tab_fan_mode_dp28[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-    { 3, "auto" },
-};
+static constexpr const auto& kEnum__TZE200_1drr8tab_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_1drr8tab[] = {
     { 1, "air_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

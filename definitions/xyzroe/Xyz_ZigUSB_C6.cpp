@@ -23,6 +23,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::xyzroe {
 namespace {
@@ -108,7 +109,7 @@ constexpr ConfigStep kSteps_ZigUSB_C6[] = {
     ZHC_METER_READ(0x0B04, ::zhc::generic::kReadDcVoltageScale),
     ZHC_METER_READ(0x0B04, ::zhc::generic::kReadDcCurrentScale),
 };
-constexpr ::zhc::EndpointLabel kEndpoints_ZigUSB_C6[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_ZigUSB_C6 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 constexpr const char* kSkip_ZigUSB_C6[] = { "temperature", "alarm_1" };
 
 }  // namespace

@@ -11,15 +11,10 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaSwitchType,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_427549d87837;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzOnWithTimedOff,
@@ -30,7 +25,7 @@ const TzConverter* const kTz[] = {
     // inching write throws UNSUPPORTED_CLUSTER and sends nothing; ZHAC sends z2m's frame (feature as intended).
     ZHC_TUYA_INCHING_TZ_3,
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kEnum2[] = { "off", "off/on", "on/off", "on" };
@@ -51,7 +46,7 @@ constexpr Expose kExposes[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::Config},
 };
 constexpr const char* kSkip[] = { "indicator_mode", "power_on_behavior", "switch_type" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"AVATTO", "ZWSM16-3"},
     {"iHseno", "_TZ3000_mhhxxjrs"},

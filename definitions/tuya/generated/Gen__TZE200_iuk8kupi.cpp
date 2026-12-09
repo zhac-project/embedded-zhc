@@ -3,15 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_iuk8kupi).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_iuk8kupi[] = {
-    { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 2, "gas_value", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 18, "carbon_monoxide", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 19, "co", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_iuk8kupi = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c8cbe6d0cf8f;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_iuk8kupi{ kEntries__TZE200_iuk8kupi, 4 };
 constexpr FzConverter kFzDp__TZE200_iuk8kupi{
     .family            = FrameFamily::TuyaDp,
@@ -42,12 +39,7 @@ const TzConverter* const kTz__TZE200_iuk8kupi[] = { &kTzDp__TZE200_iuk8kupi };
 constexpr const char* kM__TZE200_iuk8kupi[] = { "TS0601" };
 constexpr const char* kN__TZE200_iuk8kupi[] = { "_TZE200_iuk8kupi" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE200_iuk8kupi[] = {
-    {"gas", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"gas_value", ExposeType::Numeric, Access::State, "LEL %", nullptr, nullptr, 0},
-    {"carbon_monoxide", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"co", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE200_iuk8kupi = ::zhc::shared_tables::kTbl_Expose_bbb58428756d;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE200_iuk8kupi{

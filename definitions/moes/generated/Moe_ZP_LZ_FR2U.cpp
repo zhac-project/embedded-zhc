@@ -8,20 +8,12 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-const FzConverter* const kFz_ZP_LZ_FR2U[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
-const TzConverter* const kTz_ZP_LZ_FR2U[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
+static constexpr const auto& kFz_ZP_LZ_FR2U = ::zhc::shared_tables::kTbl_FzPtr_5848192c3237;
+static constexpr const auto& kTz_ZP_LZ_FR2U = ::zhc::shared_tables::kTbl_TzPtr_5505e42ab7e2;
 constexpr const char* kModels_ZP_LZ_FR2U[] = { "TS011F" };
 constexpr const char* kManus_ZP_LZ_FR2U[] = { "_TZ3000_cymsnfvf", "_TZ3000_2xlvlnez", "_TZ3210_2uk4z8ce" };
 }  // namespace
@@ -35,9 +27,7 @@ constexpr Expose kAutoExposes[] = {
     {"child_lock",        ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ZP_LZ_FR2U{

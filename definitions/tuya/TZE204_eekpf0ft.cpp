@@ -20,28 +20,15 @@
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_eekpf0ft).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_eekpf0ft_preset_dp2[] = {
-    { 0, "manual" },
-    { 1, "schedule" },
-    { 2, "eco" },
-    { 3, "comfort" },
-    { 4, "frost_protection" },
-    { 5, "holiday" },
-    { 6, "off" },
-};
+static constexpr const auto& kEnum__TZE204_eekpf0ft_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_543404f75779;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_eekpf0ft_running_state_dp3[] = {
-    { 0, "idle" },
-    { 1, "heat" },
-};
+static constexpr const auto& kEnum__TZE204_eekpf0ft_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_eekpf0ft_window_open_dp15[] = {
-    { 0, "CLOSE" },
-    { 1, "OPEN" },
-};
+static constexpr const auto& kEnum__TZE204_eekpf0ft_window_open_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0822009490b;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_eekpf0ft[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_eekpf0ft_preset_dp2, sizeof(kEnum__TZE204_eekpf0ft_preset_dp2)/sizeof(kEnum__TZE204_eekpf0ft_preset_dp2[0]) },

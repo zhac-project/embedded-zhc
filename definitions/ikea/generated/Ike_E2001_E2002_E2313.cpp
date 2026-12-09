@@ -13,6 +13,7 @@
 // timer if needed.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -54,11 +55,7 @@ const FzConverter* const kFz_E2001_E2002_E2313[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr BindingSpec kBindings_E2001_E2002_E2313[] = {
-    { 1, 0x0001 },   // genPowerCfg
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-};
+static constexpr const auto& kBindings_E2001_E2002_E2313 = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 }  // namespace
 

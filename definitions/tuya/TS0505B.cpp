@@ -40,12 +40,10 @@
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness,
-    &::zhc::tuya::kFzTuyaBrightness,
-    &::zhc::generic::kFzColorTemperature, &::zhc::generic::kFzColor };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_9b1ea8054350;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColor,
@@ -87,11 +85,7 @@ constexpr Expose kExposes[] = {
      kColorPowerOn, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 // z2m TS0505B_1 white labels.
 constexpr WhiteLabel kWhiteLabels[] = {

@@ -5,16 +5,11 @@
 //   tuyaBase() + tuyaOnOff(); configure: magic packet; bind genOnOff + reporting.onOff {0, 1 h, 0} on 1.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[] = {
@@ -24,10 +19,8 @@ constexpr Expose kExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"LoraTap", "RR400ZB"},
     {"LoraTap", "SP400ZB"},

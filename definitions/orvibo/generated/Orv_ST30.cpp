@@ -4,31 +4,19 @@
 // Temperature & humidity sensor
 // z2m-source: orvibo.ts #ST30.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_ST30[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_ST30 = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
 constexpr const char* kModels_ST30[] = { "898ca74409a740b28d5841661e72268d", "50938c4c3c0b4049923cd5afbc151bde" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_66ac55520f66;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 
 extern const PreparedDefinition kDef_ST30{
     .zigbee_models=kModels_ST30, .zigbee_models_count=sizeof(kModels_ST30)/sizeof(kModels_ST30[0]),

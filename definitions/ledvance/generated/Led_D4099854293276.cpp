@@ -8,25 +8,15 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/ledvance/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ledvance {
 namespace {
 
 constexpr const char* kModels_D4099854293276[] = { "PLUG COMPACT OUTDOOR EU EM T", "PLUG COMPACT EU EM T" };
 
-constexpr ReportingSpec kMeterReports_Def_D4099854293276[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-    ZHC_METER_REPORT(0x0B04, 0x0605, 0x21, 1, 65535, 1),
-    ZHC_METER_REPORT(0x0B04, 0x0604, 0x21, 1, 65535, 1),
-    ZHC_METER_REPORT(0x0B04, 0x0603, 0x21, 1, 65535, 1),
-    ZHC_METER_REPORT(0x0B04, 0x0602, 0x21, 1, 65535, 1),
-    ZHC_METER_REPORT(0x0B04, 0x0601, 0x21, 1, 65535, 1),
-    ZHC_METER_REPORT(0x0B04, 0x0600, 0x21, 1, 65535, 1),
-};
-constexpr ConfigStep kMeterSteps_Def_D4099854293276[] = {
-    ::zhc::generic::kConfigReadStartUpOnOff[0],
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_D4099854293276 = ::zhc::shared_tables::kTbl_ReportingSpec_0fd9988d7f15;
+static constexpr const auto& kMeterSteps_Def_D4099854293276 = ::zhc::shared_tables::kTbl_ConfigStep_70f152c2178d;
 }  // namespace
 
 extern const PreparedDefinition kDef_D4099854293276{

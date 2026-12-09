@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -14,11 +15,7 @@ const FzConverter* const kFz_CCTFR6700[] = {
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzThermostatZ2m,
 };
-const TzConverter* const kTz_CCTFR6700[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_CCTFR6700 = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 
 constexpr ReportingSpec kMeterReports_Def_CCTFR6700[] = {
     {2, 0x0702, 0x0400, 0x2A, 0, 60, 1, 0},

@@ -7,6 +7,7 @@
 // Not ported: identify.
 // z2m-source: sensy_one.ts #AirBee
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sensy_one {
 namespace {
@@ -23,12 +24,7 @@ constexpr Expose kExposes_AirBee[] = {
     {"pressure", ExposeType::Numeric, Access::State, "hPa", nullptr, nullptr, 0},
     {"co2", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_AirBee[] = {
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x0403},
-    {1, 0x040D},
-};
+static constexpr const auto& kBindings_AirBee = ::zhc::shared_tables::kTbl_BindingSpec_1469cf47b3f7;
 constexpr ReportingSpec kReports_AirBee[] = {
     {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
     {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},

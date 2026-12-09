@@ -18,6 +18,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somgoms {
 namespace {
@@ -29,9 +30,7 @@ using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kModels_SM_1CTW_EU[] = { "TS0601" };
 constexpr const char* kManus_SM_1CTW_EU[] = { "_TZE200_sbordckq" };
 
-constexpr Expose kAutoExposes[] = {
-    {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_c81f6b380901;
 }  // namespace
 
 // W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with

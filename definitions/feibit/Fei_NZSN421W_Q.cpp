@@ -12,18 +12,14 @@
 // the bogus to_zigbee.
 // z2m-source: feibit.ts #NZSN421W-Q.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
-const FzConverter* const kFz_NZSN421W_Q[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_NZSN421W_Q = ::zhc::shared_tables::kTbl_FzPtr_8f4af27f7091;
 constexpr const char* kModels_NZSN421W_Q[] = { "FNB56-ZSN21YM1.0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_NZSN421W_Q[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_NZSN421W_Q = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 
@@ -36,10 +32,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_7e36563eca51;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_NZSN421W_Q{

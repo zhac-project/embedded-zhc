@@ -13,6 +13,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/owon/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
@@ -22,11 +23,7 @@ const FzConverter* const kFz_PCT512[] = {
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzOccupancy,
 };
-const TzConverter* const kTz_PCT512[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_PCT512 = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 constexpr const char* kModels_PCT512[] = { "PCT512" };
 
 }  // namespace

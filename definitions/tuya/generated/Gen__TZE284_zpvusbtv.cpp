@@ -3,44 +3,17 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_zpvusbtv).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_zpvusbtv_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_zpvusbtv_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_zpvusbtv_indicator_mode_dp15[] = {
-    { 0, "off" },
-    { 1, "on_off_status" },
-    { 2, "switch_position" },
-};
+static constexpr const auto& kEnum__TZE284_zpvusbtv_indicator_mode_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0c3bdea6cadc;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_zpvusbtv_on_color_dp103[] = {
-    { 0, "red" },
-    { 1, "blue" },
-    { 2, "green" },
-    { 3, "white" },
-    { 4, "yellow" },
-    { 5, "magenta" },
-    { 6, "cyan" },
-    { 7, "warm_white" },
-    { 8, "warm_yellow" },
-};
+static constexpr const auto& kEnum__TZE284_zpvusbtv_on_color_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e1d55b9bde27;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_zpvusbtv_off_color_dp104[] = {
-    { 0, "red" },
-    { 1, "blue" },
-    { 2, "green" },
-    { 3, "white" },
-    { 4, "yellow" },
-    { 5, "magenta" },
-    { 6, "cyan" },
-    { 7, "warm_white" },
-    { 8, "warm_yellow" },
-};
+static constexpr const auto& kEnum__TZE284_zpvusbtv_off_color_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e1d55b9bde27;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_zpvusbtv[] = {
     { 13, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

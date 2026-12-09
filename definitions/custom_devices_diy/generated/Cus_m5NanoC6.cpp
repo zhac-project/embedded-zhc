@@ -8,15 +8,11 @@
 // z2m-source: custom_devices_diy.ts #m5NanoC6
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
-const FzConverter* const kFz_m5NanoC6[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_m5NanoC6 = ::zhc::shared_tables::kTbl_FzPtr_cad283c6efad;
 const TzConverter* const kTz_m5NanoC6[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -48,10 +44,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_m5NanoC6{

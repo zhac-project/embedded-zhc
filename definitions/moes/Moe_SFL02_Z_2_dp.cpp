@@ -11,15 +11,16 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kModeL118[] = { {0,"switch_1"}, {1,"scene_1"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kModeL219[] = { {0,"switch_2"}, {1,"scene_2"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kIndicatorStatus37[] = { {0,"off"}, {1,"relay"}, {2,"invert"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOnBehavior38[] = { {0,"off"}, {1,"on"}, {2,"previous"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kInductionMode103[] = { {0,"OFF"}, {1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kVibrationMode104[] = { {0,"Gear 0"}, {1,"Gear 1"}, {2,"Gear 2"}, {3,"Gear 3"} };
+static constexpr const auto& kModeL118 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e9a8a92a2cd5;
+static constexpr const auto& kModeL219 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a67769acc149;
+static constexpr const auto& kIndicatorStatus37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_07d98debab00;
+static constexpr const auto& kPowerOnBehavior38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kInductionMode103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kVibrationMode104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1a793c689d1e;
 // z2m tuya.valueConverter.static: the datapoint only signals; publish the
 // label carried in expand_cfg whatever its value.
 bool static_label(const ::zhc::tuya::TuyaDpMapEntry& e, const Value&, RuntimeContext&,

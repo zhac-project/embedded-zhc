@@ -14,6 +14,7 @@
 // z2m-source: databyte.ts #DTB190502A1 (fz.DTB190502A1).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/databyte/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::databyte {
 namespace {
@@ -37,9 +38,7 @@ constexpr Expose kExp_min_DTB190502A1[] = {
       kKeyStateValues_DTB190502A1,
       sizeof(kKeyStateValues_DTB190502A1)/sizeof(kKeyStateValues_DTB190502A1[0]) },
 };
-constexpr BindingSpec kBind_min_DTB190502A1[] = {
-    { 1, 0x0006 },
-};
+static constexpr const auto& kBind_min_DTB190502A1 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }
 extern const PreparedDefinition kDef_DTB190502A1{
     .zigbee_models=kModels_DTB190502A1, .zigbee_models_count=sizeof(kModels_DTB190502A1)/sizeof(kModels_DTB190502A1[0]),

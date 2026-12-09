@@ -4,22 +4,12 @@
 // Zigbee 1 channel switch K2 (Black)
 // z2m-source: namron.ts #4512728.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
-const FzConverter* const kFz_D4512728[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove,
-    &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop,
-    &::zhc::generic::kFzCommandStopWithOnOff,
-};
-const TzConverter* const kTz_D4512728[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_D4512728 = ::zhc::shared_tables::kTbl_FzPtr_7fbfa93257c8;
+static constexpr const auto& kTz_D4512728 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_D4512728[] = { "4512728" };
 
 }  // namespace
@@ -34,10 +24,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_4512728_action, sizeof(kW6V_4512728_action) / sizeof(kW6V_4512728_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D4512728{

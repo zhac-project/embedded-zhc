@@ -9,20 +9,15 @@
 // Each channel is its own key, as z2m names it: state_<label> and power_on_behavior_<label>.
 // configureReporting: false — z2m configures nothing; the genOnOff bind is kept from the port.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
-const FzConverter* const kFz_ZB_SW04[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ZB_SW04[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ZB_SW04 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_ZB_SW04 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_ZB_SW04[] = { "ZB-SW04" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZB_SW04[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints_ZB_SW04 = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_ZB_SW04[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -38,7 +33,7 @@ constexpr Expose kExposes_ZB_SW04[] = {
     {"power_on_behavior_l4", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_ZB_SW04[] = { {1, 0x0006} };
+static constexpr const auto& kBindings_ZB_SW04 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZB_SW04{

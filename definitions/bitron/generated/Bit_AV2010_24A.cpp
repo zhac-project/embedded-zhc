@@ -12,12 +12,11 @@
 //   kTzWarningReversed — ssIasWd warning, reversed info byte (tz.warning model list).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
-const FzConverter* const kFz_AV2010_24A[] = {
-    &::zhc::generic::kFzIasSmokeAlarm,
-};
+static constexpr const auto& kFz_AV2010_24A = ::zhc::shared_tables::kTbl_FzPtr_32d906c9763c;
 const TzConverter* const kTz_AV2010_24A[] = {
     &::zhc::generic::kTzWarningReversed,
 };
@@ -26,16 +25,9 @@ constexpr const char* kModels_AV2010_24A[] = { "AV2010/24A", "902010/24A" };
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposeWarning,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_4932aa275df6;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_AV2010_24A{
     .zigbee_models=kModels_AV2010_24A, .zigbee_models_count=sizeof(kModels_AV2010_24A)/sizeof(kModels_AV2010_24A[0]),

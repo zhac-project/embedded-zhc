@@ -7,21 +7,12 @@
 //   configure: magic packet; bind genOnOff on 1 and 2. power_on_behavior bare (genOnOff 0x8002).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaSwitchType,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_d3310598a8ba;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_aeea8401dde4;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kModels[] = { "TS0012" };
@@ -37,7 +28,7 @@ constexpr Expose kExposes[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
 };
 constexpr const char* kSkip[] = { "power_on_behavior", "switch_type" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"AVATTO", "2gang N-ZLWSM01"},
     {"AVATTO", "LZWSM16-2"},

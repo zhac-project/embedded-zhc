@@ -22,6 +22,7 @@
 // z2m-source: tuya.ts #TS011F_5.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -82,12 +83,8 @@ constexpr WhiteLabel kWhiteLabels[] = {
     {"UseeLink", "SM-O301-AZ"},    // _TZ3000_o005nuxx
     {"Lotus", "Ref 2117"},         // _TZ3000_djgzdba9
 };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006},
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = {
-    {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a6e5571256c0;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_56ea6603e5af;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS011F_5{

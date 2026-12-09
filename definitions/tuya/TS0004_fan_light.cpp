@@ -8,6 +8,7 @@
 //   configure: magic packet; bind genOnOff on 1-4.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // tzLocal / fzLocal.TS0004_backlight_mode: genOnOff tuyaBacklightMode (0x8001), own labels.
@@ -42,7 +43,7 @@ constexpr Expose kExposes[] = {
     {"backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, "Backlight color mode", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::State},
 };
 constexpr const char* kSkip[] = { "backlight_mode" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 }  // namespace
 
 #define DEF_TS0004_FAN_LIGHT(var, manus_, exposes_, skip_, skip_count_) \

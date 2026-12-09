@@ -20,6 +20,7 @@
 // (W6-T7b5). Not ported: tz.thermostat_clear_weekly_schedule (no expose), the weekly-transition reads, OTA.
 // z2m-source: slacky_diy.ts #OS_Thermostat_r01, #OS_Thermostat_rK1, #OS_Thermostat_r0b.
 #include "definitions/slacky_diy/_therm.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -159,7 +160,7 @@ constexpr Expose kExpR0b[] = { OS_THERM_EXPOSES(kModes2Labels) };
 #undef OS_ALARM_COUNT_EXPOSE
 #undef OS_THERM_EXPOSES
 
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 // z2m multiEndpointSkip plus the modern keys declared without endpointNames: bare from either
 // endpoint. Only brightness (and the rK1 relay state) carry the endpoint suffix.
 constexpr const char* kSkip[] = {

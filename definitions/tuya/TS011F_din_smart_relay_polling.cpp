@@ -13,6 +13,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/tuya/onoff_extras.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure saveClusterAttributeKeyValue: acCurrentDivisor 1000, seMetering divisor 100.
@@ -27,12 +28,7 @@ const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaPowerOutageMemory,
     &::zhc::tuya::kFzTuyaRelayDinIndicator,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-    &::zhc::tuya::kTzTuyaRelayDinIndicator,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_6eb790530ffc;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kEnum1[] = { "off", "on_off", "off_on" };
 constexpr const char* kModels[] = { "TS011F" };
@@ -48,13 +44,8 @@ constexpr Expose kExposes[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::State},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "Relay LED indicator mode", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::State},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0B04}, {1, 0x0702} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_3859b9653431;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_4f6f47efc239;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Chayo", "TO-Q-SY1-JZT"},
     {"TOMZN", "TOB9Z-63M"},

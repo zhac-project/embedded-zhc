@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: bacchus.ts #Mercury_Counter.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bacchus {
 namespace {
@@ -51,7 +52,7 @@ constexpr Expose kExp[] = {
     {"device_address", ExposeType::Numeric, Access::StateSet, nullptr, "Device Address", nullptr, 0, ExposeCategory::State, 0, 99999999, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
 };
-constexpr BindingSpec kBind[] = { {0, 0x0B04}, {0, 0x0702}, {0, 0x0402} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_256ff06b0620;
 constexpr ReportingSpec kRep[] = {
     {0, 0x0B04, 0x050B, 0x29, 0, 30, 1, 0x0000},
     {0, 0x0B04, 0x0508, 0x21, 0, 30, 1, 0x0000},

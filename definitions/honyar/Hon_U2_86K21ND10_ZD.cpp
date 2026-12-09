@@ -13,32 +13,23 @@
 // bound. Restored per-gang suffixed exposes + per-endpoint genOnOff
 // bindings + the endpoint_map (mirrors the lonsonho S04-2C-LN fix).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::honyar {
 namespace {
-const FzConverter* const kFz_U2_86K21ND10_ZD[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_U2_86K21ND10_ZD[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_U2_86K21ND10_ZD = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_U2_86K21ND10_ZD = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_U2_86K21ND10_ZD[] = { "HY0096" };
 // z2m endpoint: {left:1, right:2}
-constexpr ::zhc::EndpointLabel kEndpoints_U2_86K21ND10_ZD[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints_U2_86K21ND10_ZD = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 
 }  // namespace
 
 
 // --- per-endpoint surface (matches z2m multiEndpoint left/right) ---
-constexpr Expose kAutoExposes[] = {
-    {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_right", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_ee9fde60f773;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 // --- end block ---
 
 extern const PreparedDefinition kDef_U2_86K21ND10_ZD{

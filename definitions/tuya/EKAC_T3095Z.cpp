@@ -9,6 +9,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/ts110e.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -16,16 +17,7 @@ const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaPowerOnBehavior,
     &::zhc::generic::kFzOnOff,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaTs110eBrightness,
-    &::zhc::tuya::kTzTuyaTs110eMinBrightness,
-    &::zhc::tuya::kTzTuyaTs110eMaxBrightness,
-    &::zhc::tuya::kTzTuyaTs110eLightType,
-    &::zhc::tuya::kTzTuyaTs110eSwitchType,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::generic::kTzBrightnessMove,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_27442aba7a8f;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kModels[] = { "TS110E" };
 constexpr const char* kManus[] = {
@@ -38,10 +30,8 @@ constexpr Expose kExposes[] = {
     {"max_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Maximum light brightness", nullptr, 0, ExposeCategory::State, 1, 255, 0},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0008} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
 }  // namespace
 
 extern const PreparedDefinition kDef_EKAC_T3095Z{

@@ -21,6 +21,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adurosmart {
 namespace {
@@ -128,8 +129,8 @@ constexpr Expose kExp81860[] = {
     {"effect", ExposeType::Enum, Access::Set, nullptr, nullptr, g::kIdentifyEffectValues,
      sizeof(g::kIdentifyEffectValues) / sizeof(g::kIdentifyEffectValues[0])} };
 constexpr FingerprintPair kFp81860[] = { {"BDP3001", "ERIA"}, {"BDP3", "ERIA"} };
-constexpr BindingSpec kBind81860[] = { {1, 0x0006} };
-constexpr ReportingSpec kRep81860[] = { {1, 0x0006, 0x0000, 0x10, 0, 300, 1, 0} };
+static constexpr const auto& kBind81860 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kRep81860 = ::zhc::shared_tables::kTbl_ReportingSpec_780289124023;
 }  // namespace
 
 #define CNT(a) sizeof(a) / sizeof(a[0])

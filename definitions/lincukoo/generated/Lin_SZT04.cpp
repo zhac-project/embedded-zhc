@@ -4,6 +4,7 @@
 // Temperature and humidity sensor with clock
 // z2m-source: lincukoo.ts #SZT04.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lincukoo {
 namespace {
@@ -14,16 +15,9 @@ constexpr const char* kManus_SZT04[] = { "_TZE284_rs62zxk8", "_TZE284_4dosadbh",
 }  // namespace
 
 namespace {
-const FzConverter* const kFz_min_SZT04[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_SZT04[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_SZT04[] = { { 1, 0x0001 }, { 1, 0x0006 } };
+static constexpr const auto& kFz_min_SZT04 = ::zhc::shared_tables::kTbl_FzPtr_661ef024fe4a;
+static constexpr const auto& kExp_min_SZT04 = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_SZT04 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 extern const PreparedDefinition kDef_SZT04{
     .zigbee_models=kModels_SZT04, .zigbee_models_count=sizeof(kModels_SZT04)/sizeof(kModels_SZT04[0]),

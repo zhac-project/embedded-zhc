@@ -23,6 +23,7 @@
 // when msg.data[7] === 1. Wired the vendor kFzKamiContact /
 // kFzKamiOccupancy converters that do exactly that.
 #include "definitions/kami/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::kami {
 namespace {
@@ -40,9 +41,7 @@ constexpr Expose kAutoExposes[] = {
         kActionValues, sizeof(kActionValues)/sizeof(kActionValues[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 }  // namespace
 
 extern const PreparedDefinition kDef_N20{

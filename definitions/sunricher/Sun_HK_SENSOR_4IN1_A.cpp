@@ -14,6 +14,7 @@
 // exposes + cluster binds. (battery is the z2m `dontDividePercentage` variant — a
 // config nuance on the report path, at parity for the value itself.)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -29,14 +30,7 @@ constexpr const char* kModels_HK_SENSOR_4IN1_A[] = { "HK-SENSOR-4IN1-A" };
 
 }  // namespace
 
-constexpr Expose kExposes_HK_SENSOR_4IN1_A[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity",    ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HK_SENSOR_4IN1_A = ::zhc::shared_tables::kTbl_Expose_f8c9417fd804;
 
 constexpr BindingSpec kBindings_HK_SENSOR_4IN1_A[] = {
     {1, 0x0001},  // genPowerCfg

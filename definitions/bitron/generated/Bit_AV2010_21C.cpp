@@ -12,12 +12,11 @@
 //                        z2m omits tamper for this SKU but the generic decoder
 //                        always emits it; harmless.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
-const FzConverter* const kFz_AV2010_21C[] = {
-    &::zhc::generic::kFzIasContactAlarm,
-};
+static constexpr const auto& kFz_AV2010_21C = ::zhc::shared_tables::kTbl_FzPtr_1683f0ab63fb;
 
 constexpr const char* kModels_AV2010_21C[] = { "AV2010/21C", "902010/21C" };
 
@@ -29,9 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_AV2010_21C{
     .zigbee_models=kModels_AV2010_21C, .zigbee_models_count=sizeof(kModels_AV2010_21C)/sizeof(kModels_AV2010_21C[0]),

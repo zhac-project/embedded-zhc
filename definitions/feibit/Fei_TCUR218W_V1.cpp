@@ -14,17 +14,12 @@
 // closuresWindowCovering and report lift + tilt {1 s, 65000, 1} on both tracks.
 // identify is deferred (round-level class).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
-const FzConverter* const kFz_TCUR218W_V1[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_TCUR218W_V1[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverTiltZ2m,
-};
+static constexpr const auto& kFz_TCUR218W_V1 = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
+static constexpr const auto& kTz_TCUR218W_V1 = ::zhc::shared_tables::kTbl_TzPtr_c0ec8806518d;
 constexpr const char* kModels_TCUR218W_V1[] = { "FB56+CUR18SB2.0" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_TCUR218W_V1[] = { {"top", 15}, {"bottom", 14} };

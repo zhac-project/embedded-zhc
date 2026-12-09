@@ -7,6 +7,7 @@
 // identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: efekta.ts #EFEKTA_T1_MAX.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -45,7 +46,7 @@ constexpr Expose kExp[] = {
     {"high_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Setting High Temperature Border", nullptr, 0, ExposeCategory::Config, -40, 90, 0},
     {"low_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Setting Low Temperature Border", nullptr, 0, ExposeCategory::Config, -40, 90, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0402}, {1, 0x0001} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_e467930f153f;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0402, 0x0000, 0x29, 0, 300, 0, 0x0000},
     {1, 0x0001, 0x0021, 0x20, 10, 600, 1, 0x0000},

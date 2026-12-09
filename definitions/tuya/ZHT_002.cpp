@@ -25,13 +25,14 @@
 #include "definitions/tuya/factories.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/json_text.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSysMode[]  = { {0,"off"}, {1,"heat"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kSchedule[] = { {0,"auto"}, {1,"manual"} };
+static constexpr const auto& kSysMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;
+static constexpr const auto& kSchedule = ::zhc::shared_tables::kTbl_TuyaEnumEntry_47ccb84f546d;
 constexpr ::zhc::tuya::TuyaEnumEntry kSensor[]   = { {0,"IN"}, {2,"AL"}, {1,"OU"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kRunning[]  = { {0,"idle"}, {1,"heat"} };
+static constexpr const auto& kRunning = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 using Payload = FixedPayload<ZHC_FIXED_PAYLOAD_CAP>;
 
 bool programming_fz(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Payload& out) {

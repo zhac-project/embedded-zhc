@@ -4,12 +4,11 @@
 // Curtain/roller blind switch
 // z2m-source: zemismart.ts #ZM-CSW032-D.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
-const FzConverter* const kFz_ZM_CSW032_D[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
-};
+static constexpr const auto& kFz_ZM_CSW032_D = ::zhc::shared_tables::kTbl_FzPtr_54ff2441546b;
 // HAND-EDITED (W6-H3 fix 5 / 6): z2m zemismart.ts toZigbee [tz.cover_state, tzLocal.ZMCSW032D_cover_position]. The
 // position converter moves only with the time_close / time_open options set (upOpen / downClose, then stop after
 // the timed delta); without them it sends nothing. Ruling (2026-12-09): ZHAC has no such options and no working
@@ -31,9 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ZM_CSW032_D{

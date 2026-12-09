@@ -15,14 +15,11 @@
 //      restored the generic kFzIlluminance + the illuminance expose +
 //      0x0400 binding. Battery path (fz.battery) is unchanged.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hzc_electric {
 namespace {
-const FzConverter* const kFz_S902M_ZG[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-    &::zhc::generic::kFzIlluminance,
-};
+static constexpr const auto& kFz_S902M_ZG = ::zhc::shared_tables::kTbl_FzPtr_59bbda4f3fda;
 
 constexpr const char* kModels_S902M_ZG[] = { "HZC Electric motion sensor" };
 // z2m v26.92.0 replaced the zigbeeModel match with a manufacturerName
@@ -42,11 +39,7 @@ constexpr Expose kAutoExposes[] = {
     {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-    {1, 0x0400},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b0b25e3c0387;
 
 // z2m: fingerprint [{modelID: "MotionSensor-ZB3.0", manufacturerName: "Shyugj"}]. The gate above matches the
 // legacy model id; the exact pair covers the modelID the upstream def is indexed under.

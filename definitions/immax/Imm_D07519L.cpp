@@ -7,10 +7,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::immax {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSilentMode101[] = { {0,"ON"}, {1,"OFF"} };
+static constexpr const auto& kSilentMode101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c5501a781525;
 constexpr ::zhc::tuya::TuyaEnumEntry kRingtone102[] = { {0,"tone_1"}, {1,"tone_2"}, {2,"tone_3"} };
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

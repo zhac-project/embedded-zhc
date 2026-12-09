@@ -6,6 +6,7 @@
 // The whitelabel HOBEIAN ZG-106Z fingerprint matches via the zigbeeModel "ZG-106Z" alias.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries[] = {
@@ -31,9 +32,7 @@ constexpr Expose kExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100},
     {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0},
 };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0x0000},
-};
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_d4ef35758688;
 // ZG-106Z / HS106Z: z2m v26.139.0 (#13953), plain zigbeeModel of hobeian/ZG-106Z. TS0222 itself is
 // gated by manufacturerName (tuya.ts:16264), see kFp_TS0222.
 constexpr const char* kModels[] = { "ZG-106Z", "HS106Z" };

@@ -14,6 +14,7 @@
 // threshold2: z2m decodes it from read responses only; reports decode too.
 // z2m-source: diyruz.ts #DIYRuZ_AirSense.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::diyruz {
 namespace {
@@ -87,7 +88,7 @@ constexpr Expose kExp[] = {
     {"humidity_offset", ExposeType::Numeric, Access::StateSet, "%", "Adjust humidity", nullptr, 0, ExposeCategory::State, -50, 50, 0},
     {"pressure_offset", ExposeType::Numeric, Access::StateSet, "hPa", "Adjust pressure", nullptr, 0, ExposeCategory::State, -1000, 1000, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0402}, {1, 0x0405}, {1, 0x0403}, {1, 0x040D} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_1469cf47b3f7;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0402, 0x0000, 0x29, 0, 3600, 0, 0x0000},
     {1, 0x0405, 0x0000, 0x21, 0, 3600, 0, 0x0000},

@@ -10,9 +10,10 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kBatt_ux5v4dbd[]={ {0,"low"},{1,"medium"},{2,"high"} };
+static constexpr const auto& kBatt_ux5v4dbd = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::binary_inv(1,"smoke"),                              // DP1 trueFalse0
     ::zhc::tuya::dp::enum_lookup(14,"battery_state",kBatt_ux5v4dbd,3)};  // DP14

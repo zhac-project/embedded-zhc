@@ -10,16 +10,10 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOutageMemory,
-    &::zhc::tuya::kFzTuyaSwitchType,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_d429db556390;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzOnWithTimedOff,
@@ -30,7 +24,7 @@ const TzConverter* const kTz[] = {
     ZHC_TUYA_INCHING_TZ_3,
 };
 constexpr const char* kModels[] = { "TS0003" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kEnum2[] = { "off", "off/on", "on/off", "on" };
@@ -67,7 +61,7 @@ constexpr Expose kExposes_2[] = {
     ZHC_TUYA_INCHING_EXPOSES_3,
 };
 constexpr const char* kSkip_2[] = { "backlight_mode", "indicator_mode", "power_outage_memory", "switch_type" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Nova Digital", "SA-3"},
 };

@@ -5,21 +5,15 @@
 // z2m-source: lonsonho.ts #QS-Zigbee-D02-TRIAC-2C-LN.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
-const FzConverter* const kFz_QS_Zigbee_D02_TRIAC_2C_LN[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-};
-const TzConverter* const kTz_QS_Zigbee_D02_TRIAC_2C_LN[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-};
+static constexpr const auto& kFz_QS_Zigbee_D02_TRIAC_2C_LN = ::zhc::shared_tables::kTbl_FzPtr_88b2b36a52a5;
+static constexpr const auto& kTz_QS_Zigbee_D02_TRIAC_2C_LN = ::zhc::shared_tables::kTbl_TzPtr_32b48ad4f011;
 constexpr const char* kModels_QS_Zigbee_D02_TRIAC_2C_LN[] = { "TS110F" };
 constexpr const char* kManus_QS_Zigbee_D02_TRIAC_2C_LN[] = { "_TYZB01_v8gtiaed" };
-constexpr ::zhc::EndpointLabel kEndpoints_QS_Zigbee_D02_TRIAC_2C_LN[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_QS_Zigbee_D02_TRIAC_2C_LN = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 
 // z2m: m.deviceEndpoints({l1:1,l2:2}) + tuya.modernExtend.tuyaLight({minBrightness:"attribute", endpointNames:["l1","l2"]})
 constexpr Expose kExposes_QS_Zigbee_D02_TRIAC_2C_LN[] = {
@@ -31,9 +25,7 @@ constexpr Expose kExposes_QS_Zigbee_D02_TRIAC_2C_LN[] = {
     { "min_brightness_l2", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_QS_Zigbee_D02_TRIAC_2C_LN[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 2, 0x0006 }, { 2, 0x0008 },
-};
+static constexpr const auto& kBindings_QS_Zigbee_D02_TRIAC_2C_LN = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
 }  // namespace
 
 extern const PreparedDefinition kDef_QS_Zigbee_D02_TRIAC_2C_LN{

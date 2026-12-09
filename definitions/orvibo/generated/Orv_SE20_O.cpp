@@ -7,12 +7,11 @@
 // 'single' on ssIasZone. ZHC has kFzIasZoneStatusChange but not the
 // command-status-change action mapper; stubbed.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_SE20_O[] = {
-    &::zhc::generic::kFzOnOff,
-};
+static constexpr const auto& kFz_SE20_O = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
 constexpr const char* kModels_SE20_O[] = { "987b1869e4944218aa0034750d4ac585" };
 
 }  // namespace
@@ -22,9 +21,7 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_SE20_O{
     .zigbee_models=kModels_SE20_O, .zigbee_models_count=sizeof(kModels_SE20_O)/sizeof(kModels_SE20_O[0]),

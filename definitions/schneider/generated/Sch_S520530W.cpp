@@ -4,19 +4,12 @@
 // Odace connectable relay switch 10A
 // z2m-source: schneider.ts #S520530W.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_S520530W[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandOffWithEffect,
-    &::zhc::generic::kFzCommandToggle,
-};
-const TzConverter* const kTz_S520530W[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_S520530W = ::zhc::shared_tables::kTbl_FzPtr_a74573c17f3b;
+static constexpr const auto& kTz_S520530W = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_S520530W[] = { "NHPB/SWITCH/1" };
 
 }  // namespace
@@ -29,9 +22,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_S520530W_action, sizeof(kW6V_S520530W_action) / sizeof(kW6V_S520530W_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_S520530W{

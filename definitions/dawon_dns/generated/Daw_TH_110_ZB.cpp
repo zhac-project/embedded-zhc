@@ -7,30 +7,18 @@
 // genPowerCfg (0x0001).
 // z2m-source: dawon_dns.ts #TH-110-ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dawon_dns {
 namespace {
 
-const FzConverter* const kFz_TH_110_ZB[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_TH_110_ZB = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 
 constexpr const char* kModels_TH_110_ZB[] = { "ZB30C2" };
 
-constexpr Expose kExposes_TH_110_ZB[] = {
-    { "temperature", ExposeType::Numeric, ::zhc::Access::State, "°C", nullptr, nullptr, 0 },
-    { "humidity",    ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "battery",     ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage",     ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_TH_110_ZB = ::zhc::shared_tables::kTbl_Expose_20f38fe882a7;
 
-constexpr BindingSpec kBindings_TH_110_ZB[] = {
-    { 1, 0x0402 },  // msTemperatureMeasurement
-    { 1, 0x0405 },  // msRelativeHumidity
-    { 1, 0x0001 },  // genPowerCfg
-};
+static constexpr const auto& kBindings_TH_110_ZB = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
 
 }  // namespace
 

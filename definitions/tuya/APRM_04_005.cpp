@@ -13,12 +13,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaEnumEntry kPreset[] = { {0, "schedule"}, {3, "manual"}, {5, "antifrost"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode[] = { {3, "heat"}, {0, "heat"}, {5, "off"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum1[] = { {1, "true"} };
+static constexpr const auto& kEnum1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3d9ef1024912;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(2, "preset", kPreset, 3),

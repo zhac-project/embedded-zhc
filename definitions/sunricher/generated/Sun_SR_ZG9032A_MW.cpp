@@ -18,6 +18,7 @@
 // on 2, illuminance {10, 3600, 5} on 3. Not ported: identify, scene add / remove actions, configure reads.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -81,7 +82,7 @@ const TzConverter* const kTz_SR_ZG9032A_MW[] = {
 };
 constexpr const char* kModels_SR_ZG9032A_MW[] = { "HK-DIM-MW2" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9032A_MW[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints_SR_ZG9032A_MW = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
 constexpr const char* kSkip_SR_ZG9032A_MW[] = {
     SUNRICHER_MOTION_SKIP, "network_join_search_count", "light_pwm_frequency", "motion_sensor_operation_mode",
     "motion_sensor_microwave_detection", "touchlink_onoff_broadcast", "start_up_on_off",

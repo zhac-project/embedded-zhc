@@ -6,15 +6,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_mpbki2zm).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_mpbki2zm_fan_mode_dp28[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-    { 3, "auto" },
-};
+static constexpr const auto& kEnum__TZE204_mpbki2zm_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_mpbki2zm[] = {
     { 4, "eco_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

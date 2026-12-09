@@ -17,6 +17,7 @@
 //   exposes: [e.action(["identify"]), e.numeric("position", ea.STATE)]
 //   toZigbee: []
 #include "_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::qmotion {
 namespace {
@@ -35,9 +36,7 @@ constexpr Expose kAutoExposes[] = {
 
 // Only the closuresWindowCovering report binding remains; the genOnOff
 // (0x0006) binding the auto-port carried was phantom.
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 
 }  // namespace
 

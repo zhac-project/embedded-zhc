@@ -27,34 +27,15 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_BRT_100_preset[] = {
-    { 0, "programming" }, { 1, "manual" }, { 2, "temporary_manual" }, { 3, "holiday" },
-};
+static constexpr const auto& kEnum_BRT_100_preset = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e3e2128d1e85;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_BRT_100[] = {
-    { 1,   "preset",                          ::zhc::TuyaDpType::Enum,    1,
-           kEnum_BRT_100_preset, sizeof(kEnum_BRT_100_preset)/sizeof(kEnum_BRT_100_preset[0]), 0 },
-    { 2,   "current_heating_setpoint",        ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 3,   "local_temperature",               ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 4,   "boost_heating",                   ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
-    { 5,   "boost_heating_countdown",         ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 7,   "running_state",                   ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
-    { 8,   "window_detection",                ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
-    { 9,   "window",                          ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
-    { 13,  "child_lock",                      ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
-    { 14,  "battery",                         ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 103, "boost_heating_countdown_time_set",::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 104, "position",                        ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 105, "local_temperature_calibration",   ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 106, "eco_mode",                        ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
-    { 107, "eco_temperature",                 ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 108, "max_temperature",                 ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 109, "min_temperature",                 ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries_BRT_100 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4578ae12ec08;
 
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_BRT_100{
     kEntries_BRT_100,
@@ -93,27 +74,9 @@ const TzConverter* const kTz_BRT_100[] = { &kTzDp_BRT_100 };
 constexpr const char* kModels_BRT_100[] = { "TS0601" };
 constexpr const char* kManus_BRT_100[] = { "_TZE200_b6wax7g0", "_TZE200_qsoecqlk", "_TZE200_6y7kyjga" };
 
-constexpr Expose kExp_BRT_100[] = {
-    { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    nullptr, nullptr, 0 },
-    { "local_temperature",             ExposeType::Numeric, ::zhc::Access::State,    "°C",    nullptr, nullptr, 0 },
-    { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    nullptr, nullptr, 0 },
-    { "max_temperature",               ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    nullptr, nullptr, 0 },
-    { "min_temperature",               ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    nullptr, nullptr, 0 },
-    { "eco_temperature",               ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    nullptr, nullptr, 0 },
-    { "battery",                       ExposeType::Numeric, ::zhc::Access::State,    "%",     nullptr, nullptr, 0 },
-    { "position",                      ExposeType::Numeric, ::zhc::Access::State,    "%",     nullptr, nullptr, 0 },
-    { "preset",                        ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "child_lock",                    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "window_detection",              ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "window",                        ExposeType::Binary,  ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
-    { "boost_heating",                 ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "boost_heating_countdown",       ExposeType::Numeric, ::zhc::Access::State,    "s",     nullptr, nullptr, 0 },
-    { "boost_heating_countdown_time_set",ExposeType::Numeric, ::zhc::Access::StateSet, "s",   nullptr, nullptr, 0 },
-    { "eco_mode",                      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "running_state",                 ExposeType::Binary,  ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExp_BRT_100 = ::zhc::shared_tables::kTbl_Expose_530a2c69bd7f;
 
-constexpr BindingSpec kBind_BRT_100[] = { {1, 0xEF00} };
+static constexpr const auto& kBind_BRT_100 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 constexpr WhiteLabel kWhiteLabels_BRT_100_TRV[] = {

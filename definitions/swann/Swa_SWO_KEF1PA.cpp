@@ -19,13 +19,11 @@
 // instead of genOnOff. The friendly action labels home/sleep/away map to the
 // ZCL armMode constants the decoder emits (arm_day_zones/arm_night_zones/...).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::swann {
 namespace {
-const FzConverter* const kFz_SWO_KEF1PA[] = {
-    &::zhc::generic::kFzIasAceArm,
-    &::zhc::generic::kFzIasAcePanic,
-};
+static constexpr const auto& kFz_SWO_KEF1PA = ::zhc::shared_tables::kTbl_FzPtr_194d04d6b4d7;
 
 constexpr const char* kModels_SWO_KEF1PA[] = { "SWO-KEF1PA" };
 
@@ -39,9 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"action_zone", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0501},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_1b578faa9af9;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SWO_KEF1PA{

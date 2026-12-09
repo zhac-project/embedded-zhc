@@ -3,46 +3,24 @@
 // Auto-generated from z2m devices/moes.ts (fingerprint TS0601 / _TZE284_rlytpmij).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_preset_dp2[] = {
-    { 0, "auto" },
-    { 1, "manual" },
-    { 2, "eco" },
-};
+static constexpr const auto& kEnum__TZE284_rlytpmij_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5eccfabae18d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_backlight_brightness_dp3[] = {
-    { 0, "off" },
-    { 1, "low" },
-    { 2, "medium" },
-    { 3, "high" },
-};
+static constexpr const auto& kEnum__TZE284_rlytpmij_backlight_brightness_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_sensor_dp32[] = {
-    { 0, "internal" },
-    { 1, "external" },
-    { 2, "both" },
-};
+static constexpr const auto& kEnum__TZE284_rlytpmij_sensor_dp32 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_temperature_scale_dp46[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE284_rlytpmij_temperature_scale_dp46 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_running_state_dp47[] = {
-    { 0, "heat" },
-    { 1, "idle" },
-};
+static constexpr const auto& kEnum__TZE284_rlytpmij_running_state_dp47 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_valve_state_dp47_on[] = { { 0, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE284_rlytpmij_valve_state_dp47_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_96c48beea5f1;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rlytpmij_program_mode_dp104[] = {
-    { 0, "off" },
-    { 1, "weekend" },
-    { 2, "single_break" },
-    { 3, "no_day_off" },
-};
+static constexpr const auto& kEnum__TZE284_rlytpmij_program_mode_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a7d945e395f7;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_rlytpmij[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_rlytpmij_preset_dp2, sizeof(kEnum__TZE284_rlytpmij_preset_dp2)/sizeof(kEnum__TZE284_rlytpmij_preset_dp2[0]) },
@@ -123,9 +101,7 @@ constexpr Expose kAutoExposes[] = {
     {"min_temperature_limit", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefMoes__TZE284_rlytpmij{

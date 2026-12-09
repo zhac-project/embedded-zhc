@@ -5,6 +5,7 @@
 // z2m-source: livolo.ts #TI0001-illuminance.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/livolo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::livolo {
 namespace {
@@ -21,9 +22,7 @@ constexpr Expose kAutoExposes[] = {
     { "noise_level",    ExposeType::Numeric, Access::State, nullptr,   nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    { 1, 0x0001 },
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 }  // namespace
 

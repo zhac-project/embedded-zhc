@@ -16,6 +16,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/vav/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vav {
 namespace {
@@ -25,19 +26,11 @@ const FzConverter* const kFz_VAV_256215_MOD1[] = {
     &::zhc::generic::kFzMetering,
     &::zhc::vav::kFzPilotWireMode,
 };
-const TzConverter* const kTz_VAV_256215_MOD1[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_VAV_256215_MOD1 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_VAV_256215_MOD1[] = { "VAV-256215-MOD1" };
 
-constexpr ReportingSpec kMeterReports_Def_VAV_256215_MOD1[] = {
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_VAV_256215_MOD1[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_VAV_256215_MOD1 = ::zhc::shared_tables::kTbl_ReportingSpec_d65391931f54;
+static constexpr const auto& kMeterSteps_Def_VAV_256215_MOD1 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 
@@ -50,10 +43,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {0, 0x0702},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_197c12966bd4;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_VAV_256215_MOD1{

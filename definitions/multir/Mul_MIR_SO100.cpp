@@ -11,6 +11,7 @@
 // dropped the on/off state + write path + 0x0006 binding.
 // z2m-source: multir.ts #MIR-SO100 (fzLocal.MIRSO100).
 #include "definitions/multir/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::multir {
 namespace {
@@ -32,10 +33,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end block ---
 
 extern const PreparedDefinition kDef_MIR_SO100{

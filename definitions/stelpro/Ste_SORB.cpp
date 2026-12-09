@@ -10,6 +10,7 @@
 // temperature write tz, NO humidity).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/stelpro/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::stelpro {
 namespace {
@@ -36,14 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_state",             ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {25, 0x0000},  // genBasic
-    {25, 0x0003},  // genIdentify
-    {25, 0x0004},  // genGroups
-    {25, 0x0201},  // hvacThermostat
-    {25, 0x0204},  // hvacUserInterfaceCfg
-    {25, 0x0402},  // msTemperatureMeasurement
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f97a8c19518a;
 // --- end hand-authored block ---
 
 extern const PreparedDefinition kDef_SORB{

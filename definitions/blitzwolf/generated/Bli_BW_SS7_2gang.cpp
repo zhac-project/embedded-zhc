@@ -10,21 +10,16 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::blitzwolf {
 namespace {
-const FzConverter* const kFz_BW_SS7_2gang[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_BW_SS7_2gang[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_BW_SS7_2gang = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_BW_SS7_2gang = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_BW_SS7_2gang[] = { "TS0003" };
 constexpr const char* kManus_BW_SS7_2gang[] = { "_TYZB01_digziiav" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_BW_SS7_2gang[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_BW_SS7_2gang = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_BW_SS7_2gang[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -34,11 +29,8 @@ constexpr Expose kExposes_BW_SS7_2gang[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_BW_SS7_2gang[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_BW_SS7_2gang[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_BW_SS7_2gang = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_BW_SS7_2gang = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 }  // namespace
 
 extern const PreparedDefinition kDef_BW_SS7_2gang{

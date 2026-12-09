@@ -12,6 +12,7 @@
 // it has no on/off state. Fix → command_* converters + `action` expose.
 // z2m-source: halemeier.ts #HA-ZSM-MW2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::halemeier {
 namespace {
@@ -24,20 +25,9 @@ const FzConverter* const kFz_HA_ZSM_MW2[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr Expose kExposes_HA_ZSM_MW2[] = {
-    {"action_group", ExposeType::Numeric, Access::State, nullptr, "Group where the action was triggered on", nullptr, 0},   // z2m addActionGroup (W6-H)
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HA_ZSM_MW2 = ::zhc::shared_tables::kTbl_Expose_5bffb3534b7d;
 
-constexpr BindingSpec kBindings_HA_ZSM_MW2[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl (step color temp)
-    {1, 0x0005},  // genScenes (recall)
-    {1, 0x0001},  // genPowerCfg (battery)
-};
+static constexpr const auto& kBindings_HA_ZSM_MW2 = ::zhc::shared_tables::kTbl_BindingSpec_928327b94e6b;
 
 constexpr const char* kModels_HA_ZSM_MW2[] = { "HA-ZSM-MW2" };
 

@@ -4,14 +4,11 @@
 // Temperature and humidity sensor
 // z2m-source: owon.ts #THS317.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
-const FzConverter* const kFz_THS317[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_THS317 = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
 
 constexpr const char* kModels_THS317[] = { "THS317" };
 
@@ -19,12 +16,7 @@ constexpr const char* kModels_THS317[] = { "THS317" };
 
 
 // z2m: e.battery(), e.temperature(), e.humidity(); reporting on endpoint 2.
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity",    ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_150a59b44e8a;
 
 constexpr BindingSpec kAutoBindings[] = {
     {2, 0x0001},  // genPowerCfg

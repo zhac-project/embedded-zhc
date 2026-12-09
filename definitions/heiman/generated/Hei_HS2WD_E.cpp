@@ -5,6 +5,7 @@
 // z2m-source: heiman.ts #HS2WD-E.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -13,10 +14,7 @@ const FzConverter* const kFz_HS2WD_E[] = {
     &::zhc::generic::kFzIasSmokeAlarm,
     &::zhc::generic::kFzIasWdMaxDuration,
 };
-const TzConverter* const kTz_HS2WD_E[] = {
-    &::zhc::generic::kTzIasWarning,
-    &::zhc::generic::kTzIasWdMaxDuration,
-};
+static constexpr const auto& kTz_HS2WD_E = ::zhc::shared_tables::kTbl_TzPtr_d03a9188e1e5;
 constexpr const char* kModels_HS2WD_E[] = { "WarningDevice", "WarningDevice-EF-3.0", "TS0216" };
 constexpr const char* kManus_HS2WD_E[] = { "_TYZB01_8scntis1", "_TYZB01_4obovpbi" };
 }  // namespace
@@ -33,10 +31,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeMaxDuration,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).

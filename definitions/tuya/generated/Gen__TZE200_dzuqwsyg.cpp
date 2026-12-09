@@ -3,25 +3,14 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_dzuqwsyg).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dzuqwsyg_fan_mode_dp28[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-    { 3, "auto" },
-};
+static constexpr const auto& kEnum__TZE200_dzuqwsyg_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_dzuqwsyg[] = {
-    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 26, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 28, "fan_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dzuqwsyg_fan_mode_dp28, sizeof(kEnum__TZE200_dzuqwsyg_fan_mode_dp28)/sizeof(kEnum__TZE200_dzuqwsyg_fan_mode_dp28[0]) },
-    { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_dzuqwsyg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_3530b6c2e695;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_dzuqwsyg{ kEntries__TZE200_dzuqwsyg, 7 };
 constexpr FzConverter kFzDp__TZE200_dzuqwsyg{
     .family            = FrameFamily::TuyaDp,
@@ -70,9 +59,7 @@ constexpr Expose kAutoExposes__TZE200_dzuqwsyg[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_dzuqwsyg[] = {
-    {"Tuya","BAC-003"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_dzuqwsyg = ::zhc::shared_tables::kTbl_WhiteLabel_f6d82b53ade2;
 extern const PreparedDefinition kDefGen__TZE200_dzuqwsyg{
     .zigbee_models=kM__TZE200_dzuqwsyg,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

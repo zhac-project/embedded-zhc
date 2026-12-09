@@ -10,6 +10,7 @@
 // move/stop. The auto-generator's on/off + tz pair was incorrect for a
 // battery remote.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -42,12 +43,7 @@ const FzConverter* const kFz_RC_250[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr BindingSpec kBindings_RC_250[] = {
-    { 1, 0x0001 },  // genPowerCfg
-    { 1, 0x0006 },  // genOnOff
-    { 1, 0x0008 },  // genLevelCtrl
-    { 1, 0x0300 },  // lightingColorCtrl
-};
+static constexpr const auto& kBindings_RC_250 = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 }  // namespace
 

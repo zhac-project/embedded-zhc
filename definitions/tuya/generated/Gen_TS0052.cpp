@@ -20,6 +20,7 @@
 // z2m-source: tuya.ts #TS0052 / #TS0052_2 (v26.115.1).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsDimmer_1ep, tuyaLight extras
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFzGen_TS0052[] = {
@@ -92,14 +93,8 @@ constexpr Expose kExposesGen_TS0052_2[] = {
      kSwitchType, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindingsGen_TS0052[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
-constexpr BindingSpec kBindingsGen_TS0052_2[] = {
-    {1, 0x0006}, {1, 0x0008},
-    {2, 0x0006}, {2, 0x0008},
-};
+static constexpr const auto& kBindingsGen_TS0052 = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
+static constexpr const auto& kBindingsGen_TS0052_2 = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
 // kReportsDimmer_1ep on both channels.
 constexpr ReportingSpec kReportsGen_TS0052_2[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
@@ -107,7 +102,7 @@ constexpr ReportingSpec kReportsGen_TS0052_2[] = {
     {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
     {2, 0x0008, 0x0000, 0x20, 1, 3600, 1, 0},
 };
-constexpr ::zhc::EndpointLabel kEndpointsGen_TS0052_2[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpointsGen_TS0052_2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 
 constexpr WhiteLabel kWhiteLabels_Gen_TS0052[] = {
     {"Tuya","FS-05R"},

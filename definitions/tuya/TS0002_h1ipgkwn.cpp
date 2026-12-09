@@ -9,19 +9,14 @@
 // state_l1 / state_l2 and power_on_behavior_l1 / _l2 (genOnOff startUpOnOff 0x4003, off / on / toggle /
 // previous). Not ported: m.onOff's startUpOnOff read and configureSetPowerSourceWhenUnknown.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels[] = { "TS0002" };
 constexpr const char* kManus[] = { "_TZ3000_h1ipgkwn", "_TZ3000_tas0zemd", "_TZ3000_iwtv2jwo" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -31,11 +26,8 @@ constexpr Expose kExposes[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 constexpr WhiteLabel kWhiteLabels[] = { {"Hej", "BDS03G2"} };
 }  // namespace
 

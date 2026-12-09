@@ -8,14 +8,10 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_74bc36794bc4;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::tuya::kTzTuyaPowerOnBehavior2,
@@ -38,7 +34,7 @@ constexpr Expose kExposes[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
     ZHC_TUYA_INCHING_EXPOSES_1,
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"iHseno", "_TZ3000_qq9ahj6z"},
 };

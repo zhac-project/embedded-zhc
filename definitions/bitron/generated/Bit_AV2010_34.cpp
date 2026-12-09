@@ -14,6 +14,7 @@
 //   genOnOff and genScenes; we keep both bindings so the device is paired
 //   correctly with the coordinator endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
@@ -26,9 +27,7 @@ constexpr const char* kActions_AV2010_34[] = {
     "recall_12", "recall_13", "recall_14", "recall_15",
 };
 
-const FzConverter* const kFz_AV2010_34[] = {
-    &::zhc::generic::kFzCommandRecall,
-};
+static constexpr const auto& kFz_AV2010_34 = ::zhc::shared_tables::kTbl_FzPtr_5589aeb31df4;
 
 }  // namespace
 
@@ -39,10 +38,7 @@ constexpr Expose kAutoExposes[] = {
       sizeof(kActions_AV2010_34)/sizeof(kActions_AV2010_34[0]) },
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff (per z2m configure)
-    {1, 0x0005},  // genScenes (per z2m configure)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_7c210d669d9b;
 
 extern const PreparedDefinition kDef_AV2010_34{
     .zigbee_models=kModels_AV2010_34, .zigbee_models_count=sizeof(kModels_AV2010_34)/sizeof(kModels_AV2010_34[0]),

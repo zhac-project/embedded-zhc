@@ -3,30 +3,18 @@
 // Tier 2: Woox R7048 — humidity & temperature sensor (TS0201).
 // z2m-source: woox.ts #R7048 (fz.battery, fz.temperature, fz.humidity).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::woox {
 namespace {
-const FzConverter* const kFz_R7048[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_R7048 = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
 
 constexpr const char* kModels_R7048[] = { "TS0201" };
 constexpr const char* kManus_R7048[] = { "_TZ3000_rusu2vzb", "_TZ3000_amqudjr0" };
 
-constexpr Expose kExp_R7048[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity",    ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp_R7048 = ::zhc::shared_tables::kTbl_Expose_150a59b44e8a;
 
-constexpr BindingSpec kBind_R7048[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0405},  // msRelativeHumidity
-};
+static constexpr const auto& kBind_R7048 = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 }  // namespace
 
 extern const PreparedDefinition kDef_R7048{

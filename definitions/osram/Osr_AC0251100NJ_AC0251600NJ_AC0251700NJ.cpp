@@ -23,6 +23,7 @@
 //
 // z2m-source: osram.ts #AC0251100NJ/AC0251600NJ/AC0251700NJ.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::osram {
 namespace {
@@ -40,15 +41,9 @@ const FzConverter* const kFz_AC0251100NJ_AC0251600NJ_AC0251700NJ[] = {
 
 constexpr const char* kModels_AC0251100NJ_AC0251600NJ_AC0251700NJ[] = { "Lightify Switch Mini", "Lightify Switch Mini blue" };
 
-constexpr Expose kExposes_AC0251100NJ_AC0251600NJ_AC0251700NJ[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_AC0251100NJ_AC0251600NJ_AC0251700NJ = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBindings_AC0251100NJ_AC0251600NJ_AC0251700NJ[] = {
-    {1, 0x0001}, {1, 0x0006}, {1, 0x0008}, {1, 0x0300},
-};
+static constexpr const auto& kBindings_AC0251100NJ_AC0251600NJ_AC0251700NJ = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 }  // namespace
 

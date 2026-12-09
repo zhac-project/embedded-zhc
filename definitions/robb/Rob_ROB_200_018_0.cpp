@@ -24,32 +24,18 @@
 // No to_zigbee path — this is a battery remote, the device is the genOnOff /
 // genLevelCtrl / lightingColorCtrl client and we never write back.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
-const FzConverter* const kFz_ROB_200_018_0[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
-    &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToColor,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ROB_200_018_0 = ::zhc::shared_tables::kTbl_FzPtr_e60f893f872e;
 
 constexpr const char* kModels_ROB_200_018_0[] = { "ROB_200-018-0" };
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 
 constexpr WhiteLabel kWhiteLabels_ROB_200_018_0[] = {

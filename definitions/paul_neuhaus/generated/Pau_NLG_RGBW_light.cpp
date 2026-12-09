@@ -14,15 +14,14 @@
 // per-port binding override is wired.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/paul_neuhaus/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::paul_neuhaus {
 namespace {
 constexpr const char* kModels_NLG_RGBW_light[] = { "NLG-RGBW light " };
 
 // Per-EP binding override: ep=2 instead of the shared bundle's ep=1.
-constexpr ::zhc::BindingSpec kBindings_NLG_RGBW_light[] = {
-    { 2, 0x0006 }, { 2, 0x0008 }, { 2, 0x0300 },
-};
+static constexpr const auto& kBindings_NLG_RGBW_light = ::zhc::shared_tables::kTbl_BindingSpec_887526319eda;
 }  // namespace
 
 extern const PreparedDefinition kDef_NLG_RGBW_light{

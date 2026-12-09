@@ -10,23 +10,15 @@
 // effect_<label> (genIdentify triggerEffect) and power_on_behavior_<label>.
 // m.light without configureReporting configures nothing; no bind (W6-T3 removed the port's).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::halemeier {
 namespace {
-const FzConverter* const kFz_HA_ZM12_24_4K[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_HA_ZM12_24_4K[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_HA_ZM12_24_4K = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_HA_ZM12_24_4K = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_HA_ZM12_24_4K[] = { "HA-ZM12/24-4K" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_HA_ZM12_24_4K[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints_HA_ZM12_24_4K = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
 #define CHANNEL(l) \

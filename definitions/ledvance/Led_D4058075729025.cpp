@@ -6,23 +6,12 @@
 // z2m-source: ledvance.ts #4058075729025.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ledvance/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ledvance {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_eb243901e890;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_e9be20ab669e;
 constexpr const char* kOpts7[] = { "off", "on", "toggle", "previous" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -35,11 +24,7 @@ constexpr Expose kExp[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kOpts7, 4, ExposeCategory::Config},
 };
 constexpr const char* kM[] = { "A60 RGBW T" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 }  // namespace
 
 extern const PreparedDefinition kDefLedvance_4058075729025{

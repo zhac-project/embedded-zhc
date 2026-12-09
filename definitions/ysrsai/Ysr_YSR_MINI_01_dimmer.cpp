@@ -13,6 +13,7 @@
 // onOff) and dropped brightness entirely — fixed here to a real light.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ysrsai {
 namespace {
@@ -24,24 +25,14 @@ constexpr const char* kModels_YSR_MINI_01_dimmer[] = { "ZB-DL01" };
 
 
 namespace {
-const FzConverter* const kFz_min_YSR_MINI_01_dimmer[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-};
-const TzConverter* const kTz_min_YSR_MINI_01_dimmer[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-};
+static constexpr const auto& kFz_min_YSR_MINI_01_dimmer = ::zhc::shared_tables::kTbl_FzPtr_88b2b36a52a5;
+static constexpr const auto& kTz_min_YSR_MINI_01_dimmer = ::zhc::shared_tables::kTbl_TzPtr_32b48ad4f011;
 constexpr Expose kExp_min_YSR_MINI_01_dimmer[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
-constexpr BindingSpec kBind_min_YSR_MINI_01_dimmer[] = {
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-};
+static constexpr const auto& kBind_min_YSR_MINI_01_dimmer = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 // configureReporting:true in z2m → emit attr reports on change so the
 // States tab updates without a manual read after each command.

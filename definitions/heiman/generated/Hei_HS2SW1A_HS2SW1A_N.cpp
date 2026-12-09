@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: heiman.ts #HS2SW1A/HS2SW1A-N.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -29,14 +30,12 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
     &kFzA0,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", "Temperature of the device", nullptr, 0, ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0002} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_fce98c0684e4;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0x0000},
     {1, 0x0002, 0x0000, 0x29, 300, 3600, 1, 0x0000},

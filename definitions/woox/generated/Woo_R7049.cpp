@@ -23,22 +23,15 @@
 //     production claim.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::woox {
 namespace {
 
 // --- Enum lookup tables ----------------------------------------------------
-constexpr ::zhc::tuya::TuyaEnumEntry kBatteryLevel_R7049[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kTestAlarmResult_R7049[] = {
-    { 0, "checking" },
-    { 1, "check_success" },
-    { 2, "check_failure" },
-    { 3, "others" },
-};
+static constexpr const auto& kBatteryLevel_R7049 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
+static constexpr const auto& kTestAlarmResult_R7049 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_de4828ea2ec1;
 // alarm: z2m maps {0:true, 1:false}. We model as enum for symmetric
 // rd/wr — encode true as label "true" (value 0), false as "false"
 // (value 1). The shadow tier coerces these to bool via the StringRef
@@ -110,9 +103,7 @@ constexpr Expose kExp_R7049[] = {
     {"alarm",             ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_R7049[] = {
-    {1, 0xEF00},  // manuSpecificTuya
-};
+static constexpr const auto& kBind_R7049 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 }  // namespace
 

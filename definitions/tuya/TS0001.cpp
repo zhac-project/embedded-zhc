@@ -5,17 +5,11 @@
 // z2m-source: tuya.ts #TS0001.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,   // genOnOff 0x8002 (W6-H3 fix 1 ruling: only _TZ3000_bzzgvet0 / _TZ3000_p26flek3 take z2m's power_on_behavior_2)
-    &::zhc::tuya::kTzTuyaChildLock,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_fd194370de9c;
 constexpr const char* kModels[] = { "TS0001" };
 // z2m e.power_on_behavior() under tuyaOnOff() (genOnOff 0x8002).
 constexpr const char* kPowerOnValues[] = { "off", "previous", "on" };
@@ -28,9 +22,7 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 

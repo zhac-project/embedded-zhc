@@ -3,39 +3,18 @@
 // Auto-generated from z2m devices/moes.ts (fingerprint TS0601 / _TZE204_zxkwaztm).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_zxkwaztm_running_state_dp36[] = {
-    { 2, "cool" },
-    { 1, "heat" },
-    { 0, "idle" },
-};
+static constexpr const auto& kEnum__TZE204_zxkwaztm_running_state_dp36 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4862c4d1b9c4;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_zxkwaztm_preset_dp2[] = {
-    { 0, "schedule" },
-    { 1, "manual" },
-};
+static constexpr const auto& kEnum__TZE204_zxkwaztm_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_777304b7c387;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_zxkwaztm_working_day_dp31[] = {
-    { 0, "mon_fri" },
-    { 1, "mon_sat" },
-    { 2, "mon_sun" },
-};
+static constexpr const auto& kEnum__TZE204_zxkwaztm_working_day_dp31 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d40d29f84acc;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_zxkwaztm[] = {
-    { 36, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_zxkwaztm_running_state_dp36, sizeof(kEnum__TZE204_zxkwaztm_running_state_dp36)/sizeof(kEnum__TZE204_zxkwaztm_running_state_dp36[0]) },
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_zxkwaztm_preset_dp2, sizeof(kEnum__TZE204_zxkwaztm_preset_dp2)/sizeof(kEnum__TZE204_zxkwaztm_preset_dp2[0]) },
-    { 10, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 109, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "temperature_delta", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 31, "working_day", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_zxkwaztm_working_day_dp31, sizeof(kEnum__TZE204_zxkwaztm_working_day_dp31)/sizeof(kEnum__TZE204_zxkwaztm_working_day_dp31[0]) },
-    { 67, "schedule_weekday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 68, "schedule_holiday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_zxkwaztm = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_2b56550ca85b;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_zxkwaztm{ kEntries__TZE204_zxkwaztm, 11 };
 constexpr FzConverter kFzDp__TZE204_zxkwaztm{
     .family            = FrameFamily::TuyaDp,
@@ -87,9 +66,7 @@ constexpr Expose kAutoExposes[] = {
     {"schedule_holiday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefMoes__TZE204_zxkwaztm{

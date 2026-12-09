@@ -17,20 +17,11 @@
 // z2m exposes, so both stay bare here (endpoint_skip_keys).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsOnOff_2ep, magic packet, Tuya attrs
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz_AY301Z_2CH[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaSwitchType,
-};
-const TzConverter* const kTz_AY301Z_2CH[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
+static constexpr const auto& kFz_AY301Z_2CH = ::zhc::shared_tables::kTbl_FzPtr_d3310598a8ba;
+static constexpr const auto& kTz_AY301Z_2CH = ::zhc::shared_tables::kTbl_TzPtr_aeea8401dde4;
 constexpr const char* kModels_AY301Z_2CH[] = { "AY301Z-2CH" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kSwitchTypes[] = { "toggle", "state", "momentary" };
@@ -44,11 +35,9 @@ constexpr Expose kExposes_AY301Z_2CH[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSwitchTypes,
      sizeof(kSwitchTypes) / sizeof(kSwitchTypes[0]), ExposeCategory::Config},
 };
-constexpr ::zhc::EndpointLabel kEndpoints_AY301Z_2CH[] = {
-    {"l1", 1}, {"l2", 2},
-};
+static constexpr const auto& kEndpoints_AY301Z_2CH = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkipKeys_AY301Z_2CH[] = { "power_on_behavior", "switch_type" };
-constexpr BindingSpec kBindings_AY301Z_2CH[] = { {1, 0x0006}, {2, 0x0006} };
+static constexpr const auto& kBindings_AY301Z_2CH = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 }  // namespace
 
 extern const PreparedDefinition kDef_AY301Z_2CH{

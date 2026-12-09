@@ -21,6 +21,7 @@
 // All actions stay bare (single-endpoint remote, no endpoint_map).
 // z2m-source: dresden_elektronik.ts #BN-600085.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dresden_elektronik {
 namespace {
@@ -39,14 +40,12 @@ const FzConverter* const kFz_BN_600085[] = {
 // Remote control sends commands; no toZigbee converters needed.
 constexpr const char* kModels_BN_600085[] = { "Scene Switch" };
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_14b9a3ac37bc;
 
 }  // namespace
 
 // z2m m.commandsOnOff / commandsLevelCtrl / commandsColorCtrl: bind the output clusters.
-constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006}, {1, 0x0008}, {1, 0x0300} };
+static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_BN_600085{
     .zigbee_models=kModels_BN_600085, .zigbee_models_count=sizeof(kModels_BN_600085)/sizeof(kModels_BN_600085[0]),

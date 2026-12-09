@@ -12,21 +12,14 @@
 // pairs (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
-const FzConverter* const kFz_ROB_200_026_1[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
-const TzConverter* const kTz_ROB_200_026_1[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ROB_200_026_1 = ::zhc::shared_tables::kTbl_FzPtr_350728e09be3;
+static constexpr const auto& kTz_ROB_200_026_1 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_ROB_200_026_1[] = { "ROB_200-026-1" };
-constexpr ::zhc::EndpointLabel kEndpoints_ROB_200_026_1[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_ROB_200_026_1 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_ROB_200_026_1[] = { "power", "current", "energy" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_ROB_200_026_1[] = {
@@ -41,13 +34,9 @@ constexpr Expose kExposes_ROB_200_026_1[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_ROB_200_026_1[] = { {1, 0x0006}, {2, 0x0006}, ZHC_METER_BIND };   // meter optional
-constexpr ReportingSpec kReports_ROB_200_026_1[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kSteps_ROB_200_026_1[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kBindings_ROB_200_026_1 = ::zhc::shared_tables::kTbl_BindingSpec_9c24416d8ce1;   // meter optional
+static constexpr const auto& kReports_ROB_200_026_1 = ::zhc::shared_tables::kTbl_ReportingSpec_bfab3a8a009a;
+static constexpr const auto& kSteps_ROB_200_026_1 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_ROB_200_026_1{

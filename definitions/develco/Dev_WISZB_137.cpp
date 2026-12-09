@@ -13,6 +13,7 @@
 // z2m-source: develco.ts #WISZB-137 — fz.ias_vibration_alarm_1 +
 //             develcoModernExtend.temperature().
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::develco {
 namespace {
@@ -37,11 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_WISZB_137{

@@ -6,54 +6,20 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 
 namespace zhc::devices::candeo {
 namespace {
-const FzConverter* const kFz_C_ZB_RD1P_DIM[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzLevelConfig,
-};
-const TzConverter* const kTz_C_ZB_RD1P_DIM[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kFz_C_ZB_RD1P_DIM = ::zhc::shared_tables::kTbl_FzPtr_e9d9dab04a22;
+static constexpr const auto& kTz_C_ZB_RD1P_DIM = ::zhc::shared_tables::kTbl_TzPtr_e62c03b3e549;
 
-constexpr Expose kAutoExposes[] = {
-    {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy",            ExposeType::Numeric, Access::State,    "kWh",   nullptr, nullptr, 0},
-    {"power",             ExposeType::Numeric, Access::State,    "W",     nullptr, nullptr, 0},
-    {"voltage",           ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0},
-    {"current",           ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeOnTransitionTime,
-    ::zhc::generic::kExposeOffTransitionTime,
-    ::zhc::generic::kExposeOnLevel,
-    ::zhc::generic::kExposeCurrentLevelStartup,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b1f32d7c8e62;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_56bd023a5fe2;
 
-constexpr ReportingSpec kMeterReports_Def_C_ZB_RD1P_DIM[] = {
-    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 300, 10),
-    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 5, 900, 10),
-    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 5, 600, 500),
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 5, 1800, 50),
-};
-constexpr ConfigStep kMeterSteps_Def_C_ZB_RD1P_DIM[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_C_ZB_RD1P_DIM = ::zhc::shared_tables::kTbl_ReportingSpec_804b074c73e0;
+static constexpr const auto& kMeterSteps_Def_C_ZB_RD1P_DIM = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 constexpr FingerprintPair kFp_C_ZB_RD1P_DIM[] = { {"C-ZB-RD1P-DIM", "Candeo"} };

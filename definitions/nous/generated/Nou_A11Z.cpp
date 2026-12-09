@@ -21,6 +21,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nous {
 namespace {
@@ -44,7 +45,7 @@ const TzConverter* const kTz_A11Z[] = {
 };
 constexpr const char* kModels_A11Z[] = { "TS011F" };
 constexpr const char* kManus_A11Z[] = { "_TZ3210_6cmeijtd" };
-constexpr ::zhc::EndpointLabel kEndpoints_A11Z[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_A11Z = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kSkip_A11Z[] = {
     "energy", "current", "voltage", "power", "switch_type_button", "indicator_mode", "child_lock",
 };
@@ -78,12 +79,7 @@ constexpr BindingSpec kBind_A11Z[] = {
     { 3, 0x0006 },  // genOnOff EP3
     ZHC_METER_BIND,
 };
-constexpr ReportingSpec kMeterReports_Def_A11Z[] = {
-    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
-    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 50),
-    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 5),
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 10),
-};
+static constexpr const auto& kMeterReports_Def_A11Z = ::zhc::shared_tables::kTbl_ReportingSpec_83b016f35057;
 constexpr ConfigStep kMeterSteps_Def_A11Z[] = {
     {::zhc::ConfigStepOp::Read, 1, 0x0000, 0x00, 0, ::zhc::tuya::kTuyaMagicPacketAttrs,
      sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0},   // = kConfigStepsTuyaMagicPacket (tuyaBase configure)

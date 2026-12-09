@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/candeo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -31,19 +32,12 @@ constexpr BindingSpec kAutoBindings[] = {
     ZHC_METER_BIND,
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints_C_ZB_RD1P_REM[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_C_ZB_RD1P_REM = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 // z2m has no deviceEndpoints here and publishes the meter keys bare (W6-T3b fix 1).
 constexpr const char* kMeterGlobal_C_ZB_RD1P_REM[] = { "power", "current", "energy" };
 
-constexpr ReportingSpec kMeterReports_Def_C_ZB_RD1P_REM[] = {
-    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 300, 10),
-    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 5, 900, 10),
-    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 5, 600, 500),
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 5, 1800, 50),
-};
-constexpr ConfigStep kMeterSteps_Def_C_ZB_RD1P_REM[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_C_ZB_RD1P_REM = ::zhc::shared_tables::kTbl_ReportingSpec_804b074c73e0;
+static constexpr const auto& kMeterSteps_Def_C_ZB_RD1P_REM = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 constexpr FingerprintPair kFp_C_ZB_RD1P_REM[] = {

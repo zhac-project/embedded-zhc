@@ -41,16 +41,11 @@
 //   generic dead-key kFzIasZone replaced with the typed occupancy/contact
 //   converters so the semantic keys land instead of a bare `alarm`.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::technicolor {
 namespace {
-const FzConverter* const kFz_XHK1_TC[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasMotionAlarm,
-    &::zhc::generic::kFzIasContactAlarm,
-    &::zhc::generic::kFzIasAceArmWithTransaction,
-};
+static constexpr const auto& kFz_XHK1_TC = ::zhc::shared_tables::kTbl_FzPtr_9b0b8c7b4daa;
 
 constexpr const char* kModels_XHK1_TC[] = { "TKA105" };
 
@@ -70,13 +65,7 @@ constexpr Expose kAutoExposes[] = {
     // tz.arm_mode write surface — pending runtime work.
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0003},  // genIdentify
-    {1, 0x0500},  // ssIasZone
-    {1, 0x0501},  // ssIasAce
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_009b725d3d63;
 
 }  // namespace
 

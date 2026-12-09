@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_switch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure: magic packet; the indicator_mode enumLookup reads genOnOff 0x8001.
@@ -16,18 +17,8 @@ constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0000, 0, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
     { ConfigStepOp::Read, 1, 0x0006, 0, 0, kIndicatorAttr, sizeof(kIndicatorAttr), 0 },
 };
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaSceneAction,
-    &::zhc::tuya::kFzTuyaIndicatorNoneRelayPos,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaSwitchMode,
-    &::zhc::tuya::kTzTuyaIndicatorNoneRelayPos,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_f46ba4b808b9;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_4c36dbc2f445;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "switch", "scene" };
 constexpr const char* kEnum2[] = { "none", "relay", "pos" };
@@ -43,7 +34,7 @@ constexpr Expose kExposes[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the indicator light", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::State},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum3, sizeof(kEnum3) / sizeof(kEnum3[0]), ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS0726_1_gang{

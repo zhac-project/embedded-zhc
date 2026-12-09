@@ -18,6 +18,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::atlantic {
 namespace {
@@ -86,10 +87,7 @@ constexpr Expose kExp[] = {
      "Temperature of the power board", nullptr, 0, ExposeCategory::Diagnostic},
 };
 constexpr const char* kM[] = { "100040070400" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0201},
-    {0, 0x0702},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_9099fc4dc965;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},    // localTemp
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},    // occupiedHeatingSetpoint

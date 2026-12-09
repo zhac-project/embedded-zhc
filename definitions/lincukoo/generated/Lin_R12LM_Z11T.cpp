@@ -4,6 +4,7 @@
 // Human motion & presence sensor
 // z2m-source: lincukoo.ts #R12LM-Z11T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lincukoo {
 namespace {
@@ -14,16 +15,9 @@ constexpr const char* kManus_R12LM_Z11T[] = { "_TZE284_zzm83zpz" };
 }  // namespace
 
 namespace {
-const FzConverter* const kFz_min_R12LM_Z11T[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_R12LM_Z11T[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_R12LM_Z11T[] = { { 1, 0x0001 }, { 1, 0x0006 } };
+static constexpr const auto& kFz_min_R12LM_Z11T = ::zhc::shared_tables::kTbl_FzPtr_661ef024fe4a;
+static constexpr const auto& kExp_min_R12LM_Z11T = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_R12LM_Z11T = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 extern const PreparedDefinition kDef_R12LM_Z11T{
     .zigbee_models=kModels_R12LM_Z11T, .zigbee_models_count=sizeof(kModels_R12LM_Z11T)/sizeof(kModels_R12LM_Z11T[0]),

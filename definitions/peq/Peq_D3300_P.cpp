@@ -17,6 +17,7 @@
 //       decoder, the `temperature` expose, and the 0x0402 binding. All
 //       three restored.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::peq {
 namespace {
@@ -32,20 +33,9 @@ constexpr const char* kModels_D3300_P[] = { "3300" };
 
 
 // exposes: temperature/contact/battery_low/tamper/battery (z2m parity).
-constexpr Expose kAutoExposes[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_c1cb3cc111f4;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg (battery)
-    {1, 0x0402},   // msTemperatureMeasurement
-    {1, 0x0500},   // ssIasZone (contact)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 
 extern const PreparedDefinition kDef_D3300_P{
     .zigbee_models=kModels_D3300_P, .zigbee_models_count=sizeof(kModels_D3300_P)/sizeof(kModels_D3300_P[0]),

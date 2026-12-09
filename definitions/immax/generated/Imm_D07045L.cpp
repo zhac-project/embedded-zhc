@@ -4,27 +4,20 @@
 // Magnetic contact sensor
 // z2m-source: immax.ts #07045L.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::immax {
 namespace {
-const FzConverter* const kFz_D07045L[] = {
-    &::zhc::generic::kFzIasContactAlarm,
-};
+static constexpr const auto& kFz_D07045L = ::zhc::shared_tables::kTbl_FzPtr_1683f0ab63fb;
 
 constexpr const char* kModels_D07045L[] = { "DoorWindow-Sensor-ZB3.0" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_2501ed3d8556;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_D07045L{
     .zigbee_models=kModels_D07045L, .zigbee_models_count=sizeof(kModels_D07045L)/sizeof(kModels_D07045L[0]),

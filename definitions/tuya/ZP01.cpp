@@ -19,6 +19,7 @@
 // z2m-source: tuya.ts #ZP01.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -58,7 +59,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasZoneConfig,    // 0x0013 / 0xF001 → sensitivity / keep_time
 };
 // The shared ZM35HQ writes (tuya/zm35hq.hpp; W5-T5 review M4, W6-T7c2).
-const TzConverter* const kTz[] = { &::zhc::tuya::kTzTuyaZm35hqSensitivity, &::zhc::tuya::kTzTuyaZm35hqKeepTime };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_0563d594bd9d;
 
 constexpr const char* kSensitivityOpts[] = { "low", "medium", "high" };
 constexpr const char* kKeepTimeOpts[]    = { "30", "60", "120" };
@@ -74,7 +75,7 @@ constexpr Expose kExposes[] = {
 
 constexpr const char* kModels[] = { "TS0202" };
 constexpr const char* kManus[]  = { "_TZ3000_lf56vpxj", "_TZ3040_o4mkahkc" };
-constexpr BindingSpec kBindings[] = { {1, 0x0001} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 // z2m reporting.batteryPercentageRemaining / batteryVoltage: 1 h .. MAX, change 0.
 constexpr ::zhc::ReportingSpec kReports[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0, ::zhc::kReportFlagOptional},

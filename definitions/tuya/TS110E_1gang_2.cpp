@@ -9,6 +9,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/ts110e.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -18,12 +19,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
 };
 // _TZ3210_k1msuvg6: attribute 0xFC02 is its switch type (z2m's per-manufacturer converter).
-const FzConverter* const kFzSwitchType[] = {
-    &::zhc::tuya::kFzTuyaTs110e,
-    &::zhc::tuya::kFzTuyaTs110eSwitchType,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::generic::kFzOnOff,
-};
+static constexpr const auto& kFzSwitchType = ::zhc::shared_tables::kTbl_FzPtr_19b1af5df9cd;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::tuya::kTzTuyaTs110eBrightness,
@@ -75,10 +71,8 @@ constexpr Expose kExposes_v3[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
     {"countdown", ExposeType::Numeric, Access::StateSet, "s", "Toggle the device after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0008} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Lonsonho", "QS-Zigbee-D02-TRIAC-L_1"},
     {"Lonsonho", "QS-Zigbee-D02-TRIAC-LN_1"},

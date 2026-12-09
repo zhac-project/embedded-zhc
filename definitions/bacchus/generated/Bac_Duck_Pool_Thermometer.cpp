@@ -20,13 +20,11 @@
 // Bacchus mfgcode (not yet encoded in z2m — z2m emits with the default
 // fc=0x10 here). Listed in exposes for parity.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bacchus {
 namespace {
-const FzConverter* const kFz_Duck_Pool_Thermometer[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_Duck_Pool_Thermometer = ::zhc::shared_tables::kTbl_FzPtr_e03b09a219df;
 
 constexpr const char* kModels_Duck_Pool_Thermometer[] = { "Duck Pool Thermometer" };
 
@@ -42,10 +40,7 @@ constexpr Expose kExp_Duck_Pool_Thermometer[] = {
       ::zhc::ExposeCategory::Diagnostic },
 };
 
-constexpr BindingSpec kBind_Duck_Pool_Thermometer[] = {
-    { 1, 0x0001 }, // genPowerCfg
-    { 1, 0x0402 }, // msTemperatureMeasurement
-};
+static constexpr const auto& kBind_Duck_Pool_Thermometer = ::zhc::shared_tables::kTbl_BindingSpec_331972b95e9a;
 
 }  // namespace
 

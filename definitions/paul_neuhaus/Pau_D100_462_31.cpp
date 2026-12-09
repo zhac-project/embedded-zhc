@@ -30,6 +30,7 @@
 //
 // Bindings 0x0005 (genScenes) retained for command_recall scene group.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::paul_neuhaus {
 namespace {
@@ -50,10 +51,7 @@ const FzConverter* const kFz_D100_462_31[] = {
 // receive-only remote — no toZigbee[] array.
 constexpr const char* kModels_D100_462_31[] = { "NLG-remote", "Neuhaus remote" };
 
-constexpr Expose kExposes_D100_462_31[] = {
-    { "action",       ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
-    { "action_group", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D100_462_31 = ::zhc::shared_tables::kTbl_Expose_48eaf46fc926;
 
 constexpr BindingSpec kBindings_D100_462_31[] = {
     { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 }, { 1, 0x0005 },

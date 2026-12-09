@@ -11,24 +11,16 @@
 // configureReporting: true — genOnOff / genLevelCtrl bound on every channel endpoint, onOff
 // {0, 65000, 1} and currentLevel {5 s, 65000, 1} reported.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
-const FzConverter* const kFz_QS_Zigbee_D02_TRIAC_2C_L[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_QS_Zigbee_D02_TRIAC_2C_L[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_QS_Zigbee_D02_TRIAC_2C_L = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_QS_Zigbee_D02_TRIAC_2C_L = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_QS_Zigbee_D02_TRIAC_2C_L[] = { "TS110F" };
 constexpr const char* kManus_QS_Zigbee_D02_TRIAC_2C_L[] = { "_TZ3000_92chsky7" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_QS_Zigbee_D02_TRIAC_2C_L[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_QS_Zigbee_D02_TRIAC_2C_L = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
 #define CHANNEL(l) \
@@ -46,13 +38,8 @@ constexpr Expose kExposes_QS_Zigbee_D02_TRIAC_2C_L[] = {
 };
 #undef CHANNEL
 #undef SETTINGS
-constexpr BindingSpec kBindings_QS_Zigbee_D02_TRIAC_2C_L[] = { {1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {2, 0x0008} };
-constexpr ReportingSpec kReports_QS_Zigbee_D02_TRIAC_2C_L[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_QS_Zigbee_D02_TRIAC_2C_L = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kReports_QS_Zigbee_D02_TRIAC_2C_L = ::zhc::shared_tables::kTbl_ReportingSpec_8d99f6030099;
 }  // namespace
 
 extern const PreparedDefinition kDef_QS_Zigbee_D02_TRIAC_2C_L{

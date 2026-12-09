@@ -12,14 +12,15 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kOverVoltageSetting102[] = { {0,"Ignore"}, {1,"Alarm"}, {2,"Trip"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kUnderVoltageSetting103[] = { {0,"Ignore"}, {1,"Alarm"}, {2,"Trip"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kOverCurrentSetting104[] = { {0,"Ignore"}, {1,"Alarm"}, {2,"Trip"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kOverPowerSetting105[] = { {0,"Ignore"}, {1,"Alarm"}, {2,"Trip"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kTemperatureSetting107[] = { {0,"Ignore"}, {1,"Alarm"}, {2,"Trip"} };
+static constexpr const auto& kOverVoltageSetting102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
+static constexpr const auto& kUnderVoltageSetting103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
+static constexpr const auto& kOverCurrentSetting104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
+static constexpr const auto& kOverPowerSetting105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
+static constexpr const auto& kTemperatureSetting107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 constexpr ::zhc::tuya::TuyaEnumEntry kControlMode108[] = { {0,"local_lock"}, {1,"local_mode"}, {2,"remote_mode"}, {3,"full_control"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kEvent110[] = { {0,"normal"}, {1,"over_current_trip"}, {2,"over_power_trip"}, {3,"high_temp_trip"}, {4,"over_voltage_trip"}, {5,"under_voltage_trip"}, {6,"over_current_alarm"}, {7,"over_power_alarm"}, {8,"high_temp_alarm"}, {9,"over_voltage_alarm"}, {10,"under_voltage_alarm"}, {11,"remote_on"}, {12,"remote_off"}, {13,"manual_on"}, {14,"manual_off"}, {15,"leakage_trip"}, {16,"leakage_alarm"}, {17,"restore_default"}, {18,"automatic_closing"}, {19,"electricity_shortage"}, {20,"electricity_shortage_alarm"}, {21,"timing_switch_on"}, {22,"timing_switch_off"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kLcdRotation143[] = { {0,"FWD"}, {1,"REV"} };

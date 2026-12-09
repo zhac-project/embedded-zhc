@@ -22,6 +22,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/json_text.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
@@ -557,7 +558,7 @@ constexpr Expose kExp[] = {
 
 constexpr const char* kModels[] = { "TS0601" };
 constexpr const char* kManus[] = { "_TZE200_chyvmhay", "_TZE200_uiyqstza" };
-constexpr BindingSpec kBindings[] = { { 1, 0xEF00 }, { 1, 0x0000 } };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_47f6a834d481;
 
 }  // namespace
 

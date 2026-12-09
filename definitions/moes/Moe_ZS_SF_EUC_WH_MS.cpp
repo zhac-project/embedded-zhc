@@ -29,15 +29,14 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kCoverAction[] = {
-    {0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"}, {3, "CONTINUE"},
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kCalibration[] = { {0, "start"}, {1, "end"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMotorDirection[] = { {0, "normal"}, {1, "reversed"} };
+static constexpr const auto& kCoverAction = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kCalibration = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0248b42c8cad;
+static constexpr const auto& kMotorDirection = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
 struct cfg_zs_sf {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

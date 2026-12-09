@@ -13,6 +13,7 @@
 // no binds (z2m binds none; W6-T3 removed the port's genOnOff binds).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/orvibo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
@@ -26,7 +27,7 @@ const TzConverter* const kTz_R30W3Z[] = {
 };
 constexpr const char* kModels_R30W3Z[] = { "bbfed49c738948b989911f9f9f73d759" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_R30W3Z[] = { {"left", 1}, {"center", 2}, {"right", 3} };
+static constexpr const auto& kEndpoints_R30W3Z = ::zhc::shared_tables::kTbl_EndpointLabel_cf64c38ebd0f;
 constexpr const char* kSkip_R30W3Z[] = { "power_on_behavior" };
 constexpr const char* kPob_R30W3Z[] = { "off", "previous" };
 constexpr Expose kExposes_R30W3Z[] = {

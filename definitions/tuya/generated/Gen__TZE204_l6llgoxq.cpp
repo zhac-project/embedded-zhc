@@ -3,15 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_l6llgoxq).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_l6llgoxq[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 18, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 20, "clear_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_l6llgoxq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_607a86aad407;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_l6llgoxq{ kEntries__TZE204_l6llgoxq, 4 };
 constexpr FzConverter kFzDp__TZE204_l6llgoxq{
     .family            = FrameFamily::TuyaDp,

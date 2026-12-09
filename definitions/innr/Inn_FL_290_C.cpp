@@ -12,18 +12,12 @@
 // z2m-source: innr.ts #FL 290 C.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::innr {
 namespace {
 
-const FzConverter* const kFz_FL_290_C[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
+static constexpr const auto& kFz_FL_290_C = ::zhc::shared_tables::kTbl_FzPtr_ead09f4f6bd2;
 const TzConverter* const kTz_FL_290_C[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -60,11 +54,7 @@ constexpr Expose kExposes_FL_290_C[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kBindings_FL_290_C[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBindings_FL_290_C = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

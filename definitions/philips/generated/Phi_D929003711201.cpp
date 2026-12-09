@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/philips/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -33,7 +34,7 @@ const ::zhc::Expose kExposes_D929003711201[] = {
       kActions, sizeof(kActions) / sizeof(kActions[0]) },
 };
 // z2m configure dump: genOnOff + 0xFC00 (W6-T7a review m-6; the light binds were not z2m's).
-constexpr ::zhc::BindingSpec kBind[] = { {1, 0x0006}, {1, 0xFC00} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_ce624f3987c3;
 constexpr const char* kSwitchLabels[8] = {"dot_press", "dot_hold", "dot_press_release", "dot_hold_release",
                                           "hue_press", "hue_hold", "hue_press_release", "hue_hold_release"};
 constexpr HueNotifyConfig kNotifyCfg{kSwitchLabels, 2, 1, false};

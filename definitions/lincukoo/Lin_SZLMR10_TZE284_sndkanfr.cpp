@@ -6,25 +6,14 @@
 // z2m-source: lincukoo.ts #SZLMR10.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_sndkanfr_work_mode_dp104[] = {
-    { 0, "pir_mode" },
-    { 1, "radar_mode" },
-    { 2, "combine_mode" },
-};
+static constexpr const auto& kEnum__TZE284_sndkanfr_work_mode_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a8486bb2ca80;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_sndkanfr[] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 20, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 13, "detection_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 16, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "fading_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "indicator", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "radar_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 104, "work_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_sndkanfr_work_mode_dp104, sizeof(kEnum__TZE284_sndkanfr_work_mode_dp104)/sizeof(kEnum__TZE284_sndkanfr_work_mode_dp104[0]) },
-};
+static constexpr const auto& kEntries__TZE284_sndkanfr = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f3a7630ef74c;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_sndkanfr{ kEntries__TZE284_sndkanfr, sizeof(kEntries__TZE284_sndkanfr)/sizeof(kEntries__TZE284_sndkanfr[0]) };
 constexpr FzConverter kFzDp__TZE284_sndkanfr{
     .family            = FrameFamily::TuyaDp,
@@ -71,9 +60,7 @@ constexpr Expose kAutoExposes[] = {
     {"work_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_work_mode_values, sizeof(kAutoExposes_work_mode_values)/sizeof(kAutoExposes_work_mode_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SZLMR10_TZE284_sndkanfr{

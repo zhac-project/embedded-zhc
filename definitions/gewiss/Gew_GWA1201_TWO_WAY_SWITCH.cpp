@@ -15,13 +15,12 @@
 #include "definitions/_generic/light.hpp"
 #include "definitions/gewiss/_led.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::gewiss {
 namespace {
 namespace g = ::zhc::generic;
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
-};
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_c4869ebb9c16;
 constexpr std::uint8_t kReadOnOff[] = { 0x00, 0x00, 0x03, 0x40 };
 constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kReadOnOff, sizeof(kReadOnOff), 0, 0x0000},
@@ -55,11 +54,7 @@ constexpr Expose kAutoExposes[] = {
     {"led_standby_brightness", ExposeType::Numeric, Access::StateSet, "%", "LED standby brightness", nullptr, 0, ExposeCategory::State, 0, 100, 1},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e26977f24cbc;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_GWA1201_TWO_WAY_SWITCH{

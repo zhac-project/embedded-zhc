@@ -7,6 +7,7 @@
 // `genOnOff` command ids (0x01/0x00/0x02) as click types.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -31,15 +32,9 @@ constexpr Expose kExposes_SNZB_01[] = {
       "mV", nullptr, nullptr, 0 },
 };
 
-const FzConverter* const kFz_SNZB_01[] = {
-    &::zhc::generic::kFzEwelinkAction,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SNZB_01 = ::zhc::shared_tables::kTbl_FzPtr_b86e8fbefe9e;
 
-constexpr BindingSpec kBindings_SNZB_01[] = {
-    { 1, 0x0001 },   // genPowerCfg
-    { 1, 0x0006 },   // genOnOff (action source)
-};
+static constexpr const auto& kBindings_SNZB_01 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 
 }  // namespace
 

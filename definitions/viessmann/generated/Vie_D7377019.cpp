@@ -6,6 +6,7 @@
 //
 // fz: co2 + temperature + humidity + battery (z2m line 143).
 #include "definitions/viessmann/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::viessmann {
 namespace {
@@ -28,12 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"co2", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x040D},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_6a61091a3d48;
 
 extern const PreparedDefinition kDef_D7377019{
     .zigbee_models=kModels_D7377019, .zigbee_models_count=sizeof(kModels_D7377019)/sizeof(kModels_D7377019[0]),

@@ -6,11 +6,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaEnumEntry kAlarm1[] = { {0,"sound"}, {1,"light"}, {2,"sound_light"}, {3,"off"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kVolume5[] = { {0,"low"}, {1,"medium"}, {2,"high"}, {3,"mute"} };
+static constexpr const auto& kVolume5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_17efe3069714;
 constexpr ::zhc::tuya::TuyaEnumEntry kRingtone21[] = { {0,"ringtone 1"}, {1,"ringtone 2"}, {2,"ringtone 3"}, {3,"ringtone 4"}, {4,"ringtone 5"}, {5,"ringtone 6"}, {6,"ringtone 7"}, {7,"ringtone 8"}, {8,"ringtone 9"}, {9,"ringtone 10"}, {10,"ringtone 11"}, {11,"ringtone 12"}, {12,"ringtone 13"}, {13,"ringtone 14"}, {14,"ringtone 15"}, {15,"ringtone 16"}, {16,"ringtone 17"}, {17,"ringtone 18"}, {18,"ringtone 19"}, {19,"ringtone 20"}, {20,"ringtone 21"}, {21,"ringtone 22"}, {22,"ringtone 23"}, {23,"ringtone 24"}, {24,"ringtone 25"}, {25,"ringtone 26"}, {26,"ringtone 27"}, {27,"ringtone 28"}, {28,"ringtone 29"}, {29,"ringtone 30"}, {30,"ringtone 31"}, {31,"ringtone 32"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kLightMode23[] = { {0,"rainbow"}, {1,"red_flash"}, {2,"night_light"} };
 struct cfg {

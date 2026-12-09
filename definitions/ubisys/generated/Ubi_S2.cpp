@@ -18,6 +18,7 @@
 // binds it (endpoint 1 has no meter).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ubisys/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ubisys {
 namespace {
@@ -32,10 +33,7 @@ const FzConverter* const kFz_S2[] = {
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_S2[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_S2 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_S2[] = { "S2 (5502)", "S2-R (5602)" };
 constexpr ::zhc::EndpointLabel kEndpoints_S2[] = { {"l1", 1}, {"l2", 2}, {"s1", 3}, {"s2", 4} };
 

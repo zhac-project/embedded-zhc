@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/niko/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::niko {
 namespace {
@@ -28,12 +29,7 @@ constexpr ReportingSpec kMeterReports_Def_D170_33505_170_34605[] = {
     {1, 0x0B04, 0x0505, 0x21, 5, 3600, 100, 0},
     {1, 0x0702, 0x0000, 0x25, 60, 3600, 1, 0},
 };
-constexpr ConfigStep kMeterSteps_Def_D170_33505_170_34605[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_D170_33505_170_34605 = ::zhc::shared_tables::kTbl_ConfigStep_312211abf38e;
 }  // namespace
 
 
@@ -48,11 +44,7 @@ constexpr Expose kAutoExposes[] = {
     {"led_enable", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e26977f24cbc;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D170_33505_170_34605{

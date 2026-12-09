@@ -8,6 +8,7 @@
 // z2m-source: tuya.ts #ZG-101K
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -38,7 +39,7 @@ const FzConverter* const kFz[] = {
     &g::kFzCommandMoveToLevelWithOnOff, &g::kFzCommandMoveToColorTemp, &::zhc::tuya::kFzTuyaOperationMode,
     &g::kFzBattery,
 };
-const TzConverter* const kTz[] = { &::zhc::tuya::kTzTuyaOperationMode };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 constexpr const char* kModels[] = { "Excellux" };
 constexpr const char* kManus[] = { "DSS0010" };
 constexpr const char* kActions[] = {
@@ -53,7 +54,7 @@ constexpr Expose kExp[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 // z2m configure (c5rev dump).
-constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0x0006} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZG_101K{

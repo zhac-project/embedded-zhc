@@ -6,6 +6,7 @@
 // z2m postfixes the endpoint name (on_1, scene_3_2); genBasic write 0x4005 → scene_<n> (kFzTintScene).
 // z2m-source: sunricher.ts #ZG2858A
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -30,7 +31,7 @@ constexpr Expose kExp[] = {
 };
 // z2m configure (c5rev dump).
 constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {1, 0x0008}, {2, 0x0008}, {3, 0x0008}, {1, 0x0300}, {2, 0x0300}, {3, 0x0300}, {1, 0x0005}, {2, 0x0005}, {3, 0x0005}, {1, 0x0000}, {2, 0x0000}, {3, 0x0000} };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZG2858A{

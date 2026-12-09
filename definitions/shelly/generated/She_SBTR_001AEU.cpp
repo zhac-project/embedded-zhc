@@ -7,13 +7,11 @@
 #include "definitions/_generic/zcl_extend.hpp"
 
 #include <cmath>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
-const FzConverter* const kFz_SBTR_001AEU[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostatZ2m,   // z2m m.thermostat: occupiedHeatingSetpoint → occupied_heating_setpoint (W6-H3 fix 4)
-};
+static constexpr const auto& kFz_SBTR_001AEU = ::zhc::shared_tables::kTbl_FzPtr_f66ba28307b8;
 // z2m-source: v26.139.0 shelly.ts shellyTRVNormalizeSetting (W6-H3 fix 3): occupied_heating_setpoint is a number in
 // 4..30 °C, rounded to 0.1 °C (precisionRound), then × 100; anything else is refused.
 constexpr ::zhc::generic::ZclWriteSpec kSpecH3ShellySetpoint{"occupied_heating_setpoint", 0x0012, 0x29, 0, nullptr, 0};
@@ -59,10 +57,7 @@ constexpr Expose kAutoExposes[] = {
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kH3ShellySystemModes, sizeof(kH3ShellySystemModes) / sizeof(kH3ShellySystemModes[0])},   // z2m systemMode values (W6-H3 fix 4: the z2m reader publishes the word)
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fcdb3352b224;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SBTR_001AEU{

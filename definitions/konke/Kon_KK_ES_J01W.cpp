@@ -18,15 +18,11 @@
 // every other manufacturer, so TS0222 is an exact (modelID, manufacturerName)
 // pair (matcher Pass 0) and only 3AFE090103021000 stays a plain model.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::konke {
 namespace {
-const FzConverter* const kFz_KK_ES_J01W[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_KK_ES_J01W = ::zhc::shared_tables::kTbl_FzPtr_46140af8b5dd;
 
 constexpr const char* kModels_KK_ES_J01W[] = { "3AFE090103021000" };
 constexpr FingerprintPair kFp_KK_ES_J01W[] = { {"TS0222", "_TYZB01_fi5yftwv"} };

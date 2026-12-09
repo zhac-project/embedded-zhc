@@ -18,25 +18,14 @@
 // decodes voltage into the shadow, but it is intentionally NOT advertised here
 // to hold strict z2m expose parity.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
 constexpr const char* kModels_CK_TLSR8656_SS5_02_7014[] = { "CK-TLSR8656-SS5-02(7014)" };
-constexpr Expose kExposes_CK_TLSR8656_SS5_02_7014[] = {
-    { "battery",     ExposeType::Numeric, Access::State, "%",          nullptr, nullptr, 0 },
-    { "temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0 },
-    { "humidity",    ExposeType::Numeric, Access::State, "%",          nullptr, nullptr, 0 },
-};
-const FzConverter* const kFz_CK_TLSR8656_SS5_02_7014[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
-constexpr BindingSpec kBindings_CK_TLSR8656_SS5_02_7014[] = {
-    { 1, 0x0402 },   // msTemperatureMeasurement
-    { 1, 0x0405 },   // msRelativeHumidity
-    { 1, 0x0001 },   // genPowerCfg
-};
+static constexpr const auto& kExposes_CK_TLSR8656_SS5_02_7014 = ::zhc::shared_tables::kTbl_Expose_f906b0c2109c;
+static constexpr const auto& kFz_CK_TLSR8656_SS5_02_7014 = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
+static constexpr const auto& kBindings_CK_TLSR8656_SS5_02_7014 = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
 }  // namespace
 extern const PreparedDefinition kDef_CK_TLSR8656_SS5_02_7014_{
     .zigbee_models=kModels_CK_TLSR8656_SS5_02_7014, .zigbee_models_count=sizeof(kModels_CK_TLSR8656_SS5_02_7014)/sizeof(kModels_CK_TLSR8656_SS5_02_7014[0]),

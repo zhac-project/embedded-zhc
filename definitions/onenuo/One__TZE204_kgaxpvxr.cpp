@@ -7,42 +7,22 @@
 // carried phantom state/action binary exposes.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::onenuo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_kgaxpvxr_sensitivity_dp102[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE204_kgaxpvxr_sensitivity_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 // DP1 state enum (z2m lookup): 0=alarm 1=normal 2=detecting 3=unknown.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_kgaxpvxr_smoke_state_dp1[] = {
-    { 0, "alarm" },
-    { 1, "normal" },
-    { 2, "detecting" },
-    { 3, "unknown" },
-};
+static constexpr const auto& kEnum__TZE204_kgaxpvxr_smoke_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_102cad77870e;
 // `smoke` bool is true only in the alarm state (z2m: state === "alarm").
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_kgaxpvxr_smoke_dp1[] = {
-    { 0, "alarm" },
-};
+static constexpr const auto& kEnum__TZE204_kgaxpvxr_smoke_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2ec0af4aac2d;
 // DP101 self_test_result (z2m lookup {failure:false, success:true}) over a
 // boolean DP → string via kTuyaDpFlagBoolEnum (0=failure, 1=success).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_kgaxpvxr_self_test_dp101[] = {
-    { 0, "failure" },
-    { 1, "success" },
-};
+static constexpr const auto& kEnum__TZE204_kgaxpvxr_self_test_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4df1022705c4;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_kgaxpvxr[] = {
-    // DP1 fans to two keys (both fire on decode): the string state + the bool.
-    { 1, "smoke_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_kgaxpvxr_smoke_state_dp1, sizeof(kEnum__TZE204_kgaxpvxr_smoke_state_dp1)/sizeof(kEnum__TZE204_kgaxpvxr_smoke_state_dp1[0]) },
-    { 1, "smoke", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_kgaxpvxr_smoke_dp1, sizeof(kEnum__TZE204_kgaxpvxr_smoke_dp1)/sizeof(kEnum__TZE204_kgaxpvxr_smoke_dp1[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "self_test_result", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE204_kgaxpvxr_self_test_dp101, sizeof(kEnum__TZE204_kgaxpvxr_self_test_dp101)/sizeof(kEnum__TZE204_kgaxpvxr_self_test_dp101[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 102, "sensitivity", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_kgaxpvxr_sensitivity_dp102, sizeof(kEnum__TZE204_kgaxpvxr_sensitivity_dp102)/sizeof(kEnum__TZE204_kgaxpvxr_sensitivity_dp102[0]) },
-};
+static constexpr const auto& kEntries__TZE204_kgaxpvxr = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_abc643a38c71;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_kgaxpvxr{ kEntries__TZE204_kgaxpvxr, sizeof(kEntries__TZE204_kgaxpvxr)/sizeof(kEntries__TZE204_kgaxpvxr[0]) };
 constexpr FzConverter kFzDp__TZE204_kgaxpvxr{
     .family            = FrameFamily::TuyaDp,
@@ -88,9 +68,7 @@ constexpr Expose kAutoExposes[] = {
     {"sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSensitivityValues__TZE204_kgaxpvxr, sizeof(kSensitivityValues__TZE204_kgaxpvxr)/sizeof(kSensitivityValues__TZE204_kgaxpvxr[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefOne__TZE204_kgaxpvxr{

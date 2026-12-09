@@ -5,6 +5,7 @@
 // z2m-source: muller_licht.ts #404122/404123.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/muller_licht/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::muller_licht {
 namespace {
@@ -16,14 +17,7 @@ namespace {
 constexpr FingerprintPair kFp_D404122_404123[] = { {"Ceiling light", "MLI"} };
 
 // W3-T2: kTzMullerLichtColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
-const ::zhc::TzConverter* const kTzMullerLichtColorCTLight_D404122_404123[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTzMullerLichtColorCTLight_D404122_404123 = ::zhc::shared_tables::kTbl_TzPtr_ca63e20ae814;
 extern const PreparedDefinition kDef_D404122_404123{
     .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,

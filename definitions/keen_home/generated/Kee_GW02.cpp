@@ -7,14 +7,13 @@
 // irrelevant cluster. Removed; binds genBasic instead.
 // z2m-source: keen_home.ts #GW02.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::keen_home {
 namespace {
 constexpr const char* kModels_GW02[] = { "GW02-001-MP-1.0" };
 
-constexpr BindingSpec kBind_GW02[] = {
-    {1, 0x0000},   // genBasic — modelId reporting
-};
+static constexpr const auto& kBind_GW02 = ::zhc::shared_tables::kTbl_BindingSpec_1c5e5370145f;
 }  // namespace
 
 extern const PreparedDefinition kDef_GW02{

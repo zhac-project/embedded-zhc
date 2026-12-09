@@ -4,6 +4,7 @@
 // Motion sensor with switch
 // z2m-source: schneider.ts #NH3526.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -42,9 +43,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupancy_sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_NH3526_1_v, sizeof(kW6b_NH3526_1_v) / sizeof(kW6b_NH3526_1_v[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 

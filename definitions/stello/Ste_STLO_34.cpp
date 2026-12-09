@@ -11,6 +11,7 @@
 // and outdoor-temp manuSpec writes at mfgcode 0x1185; configure binds EP25.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/stelpro/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::stello {
 namespace {
@@ -49,14 +50,7 @@ constexpr Expose kAutoExposes[] = {
         ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {25, 0x0000},  // genBasic
-    {25, 0x0003},  // genIdentify
-    {25, 0x0004},  // genGroups
-    {25, 0x0201},  // hvacThermostat
-    {25, 0x0204},  // hvacUserInterfaceCfg
-    {25, 0x0402},  // msTemperatureMeasurement
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f97a8c19518a;
 // --- end hand-authored block ---
 
 extern const PreparedDefinition kDef_STLO_34{

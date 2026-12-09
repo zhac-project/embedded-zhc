@@ -22,6 +22,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/candeo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -55,11 +56,7 @@ constexpr Expose kAutoExposes[] = {
     {"energy",            ExposeType::Numeric, Access::State,    "kWh",   nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    ZHC_METER_BIND,   // optional (the last two rows)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_9c24416d8ce1;
 constexpr ReportingSpec kReports_C_ZB_SM205_2G[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},

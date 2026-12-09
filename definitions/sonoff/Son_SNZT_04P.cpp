@@ -7,6 +7,7 @@
 // manufacturer code 0x1286) and battery % reported 1..2 h, change 2.
 // z2m-source: sonoff.ts #SNZT-04P.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -27,9 +28,7 @@ constexpr Expose kExp[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
 constexpr const char* kM[] = { "SNZT-04P" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 7200, 2, 0},
 };

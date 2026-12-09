@@ -4,6 +4,7 @@
 // Wireless switch with 1 button
 // z2m-source: lincukoo.ts #CZB01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lincukoo {
 namespace {
@@ -15,9 +16,7 @@ const FzConverter* const kFz_CZB01[] = {
     &::zhc::generic::kFzCommandOffWithEffect,
     &::zhc::generic::kFzCommandToggle,
 };
-const TzConverter* const kTz_CZB01[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_CZB01 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_CZB01[] = { "CZB01" };
 
 }  // namespace
@@ -32,10 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_CZB01_action, sizeof(kW6V_CZB01_action) / sizeof(kW6V_CZB01_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_CZB01{

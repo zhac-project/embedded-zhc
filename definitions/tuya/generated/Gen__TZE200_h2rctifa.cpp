@@ -3,32 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_h2rctifa).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_h2rctifa_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_h2rctifa_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_h2rctifa[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 5, "state_l5", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 6, "state_l6", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 7, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "countdown_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 10, "countdown_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 11, "countdown_l5", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 12, "countdown_l6", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 13, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_h2rctifa_power_on_behavior_dp14, sizeof(kEnum__TZE200_h2rctifa_power_on_behavior_dp14)/sizeof(kEnum__TZE200_h2rctifa_power_on_behavior_dp14[0]) },
-    { 16, "backlight_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_h2rctifa = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_1c037f5f7606;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_h2rctifa{ kEntries__TZE200_h2rctifa, 15 };
 constexpr FzConverter kFzDp__TZE200_h2rctifa{
     .family            = FrameFamily::TuyaDp,

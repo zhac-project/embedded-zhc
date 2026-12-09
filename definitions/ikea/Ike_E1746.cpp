@@ -11,21 +11,18 @@
 // a phantom light on a device that has no genOnOff/genLevelCtrl/
 // genColorCtrl. Stripped to an empty definition to match z2m.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
 
 constexpr const char* kModels_E1746[] = { "TRADFRI signal repeater" };
 
-const TzConverter* const kTz_E1746[] = { &::zhc::generic::kTzIdentify };
-constexpr Expose kExposes_E1746[] = { ::zhc::generic::kExposeIdentify };
+static constexpr const auto& kTz_E1746 = ::zhc::shared_tables::kTbl_TzPtr_894bf49fd072;
+static constexpr const auto& kExposes_E1746 = ::zhc::shared_tables::kTbl_Expose_a81c62711291;
 // m.linkQuality({reporting: true}): bind genBasic, report zclVersion (as SMLIGHT ZREL).
-constexpr BindingSpec kBindings_E1746[] = {
-    {1, 0x0000},
-};
-constexpr ReportingSpec kReports_E1746[] = {
-    {1, 0x0000, 0x0000, 0x20, 3600, 14400, 0, 0},
-};
+static constexpr const auto& kBindings_E1746 = ::zhc::shared_tables::kTbl_BindingSpec_1c5e5370145f;
+static constexpr const auto& kReports_E1746 = ::zhc::shared_tables::kTbl_ReportingSpec_871bc096746e;
 
 }  // namespace
 

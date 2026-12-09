@@ -7,13 +7,12 @@
 // humidity_calibration raw (the two divisors were swapped); exposes from upstream.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_Gen_ZG_204ZX_temperature_unit_dp109[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum_Gen_ZG_204ZX_temperature_unit_dp109 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_Gen_ZG_204ZX[] = {
     { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 106, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -86,10 +85,7 @@ constexpr Expose kAutoExposes[] = {
     {"anti_interference", ExposeType::Binary, Access::StateSet, nullptr, "Anti interference function", nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4d448fc26748;
 // --- end auto-generated block ---
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).

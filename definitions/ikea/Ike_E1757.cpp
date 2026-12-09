@@ -10,17 +10,12 @@
 // dropped, leaving the battery level dead. Added the generic battery
 // decoder + expose + genPowerCfg binding to match z2m.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
-const FzConverter* const kFz_E1757[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-    &::zhc::generic::kFzBattery,
-};
-const TzConverter* const kTz_E1757[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-};
+static constexpr const auto& kFz_E1757 = ::zhc::shared_tables::kTbl_FzPtr_a086e7952ae8;
+static constexpr const auto& kTz_E1757 = ::zhc::shared_tables::kTbl_TzPtr_41e783464c4c;
 constexpr const char* kModels_E1757[] = { "FYRTUR block-out roller blind" };
 
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
@@ -32,10 +27,7 @@ constexpr Expose kExposes_E1757[] = {
     {"voltage",  ExposeType::Numeric, Access::State,    "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_E1757[] = {
-    {1, 0x0102},   // closuresWindowCovering
-    {1, 0x0001},   // genPowerCfg
-};
+static constexpr const auto& kBindings_E1757 = ::zhc::shared_tables::kTbl_BindingSpec_276ba25732f1;
 
 }  // namespace
 

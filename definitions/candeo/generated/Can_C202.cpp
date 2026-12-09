@@ -5,36 +5,18 @@
 // z2m-source: candeo.ts #C202.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 
 namespace zhc::devices::candeo {
 namespace {
-const FzConverter* const kFz_C202[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzLevelConfig,
-};
-const TzConverter* const kTz_C202[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kFz_C202 = ::zhc::shared_tables::kTbl_FzPtr_8aca8393350d;
+static constexpr const auto& kTz_C202 = ::zhc::shared_tables::kTbl_TzPtr_e62c03b3e549;
 constexpr const char* kModels_C202[] = { "C202" };
 
-constexpr Expose kAutoExposes[] = {
-    {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeOnLevel,
-    ::zhc::generic::kExposeCurrentLevelStartup,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_fec5d6b253af;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008}
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 }  // namespace
 

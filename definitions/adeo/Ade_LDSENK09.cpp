@@ -15,13 +15,11 @@
 // linkind ZS130000078 / climax KP-23EL-ZBS-ACE key-fob/keypad ports.
 // z2m-source: adeo.ts #LDSENK09.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
-const FzConverter* const kFz_LDSENK09[] = {
-    &::zhc::generic::kFzIasAceArm,
-    &::zhc::generic::kFzIasAcePanic,
-};
+static constexpr const auto& kFz_LDSENK09 = ::zhc::shared_tables::kTbl_FzPtr_194d04d6b4d7;
 
 constexpr const char* kModels_LDSENK09[] = { "LDSENK09" };
 
@@ -38,9 +36,7 @@ constexpr Expose kAutoExposes[] = {
       sizeof(kActions_LDSENK09)/sizeof(kActions_LDSENK09[0]) },
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0501},  // ssIasAce
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_1b578faa9af9;
 
 extern const PreparedDefinition kDef_LDSENK09{
     .zigbee_models=kModels_LDSENK09, .zigbee_models_count=sizeof(kModels_LDSENK09)/sizeof(kModels_LDSENK09[0]),

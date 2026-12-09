@@ -7,14 +7,11 @@
 // z2m bundle: temperature + IAS water_leak (alarm_1, battery_low) + battery.
 // (No tamper expose in z2m for this model.)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
-const FzConverter* const kFz_F_ADT_WTR_1[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_F_ADT_WTR_1 = ::zhc::shared_tables::kTbl_FzPtr_67916bea1233;
 
 constexpr const char* kModels_F_ADT_WTR_1[] = { "F-ADT-WTR-1" };
 
@@ -26,11 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 }  // namespace
 
 extern const PreparedDefinition kDef_F_ADT_WTR_1{

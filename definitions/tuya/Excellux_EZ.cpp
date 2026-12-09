@@ -22,10 +22,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kWarnNoneLowHigh[] = { {0, "none"}, {1, "low"}, {2, "high"} };
+static constexpr const auto& kWarnNoneLowHigh = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
 constexpr ::zhc::tuya::TuyaEnumEntry kUvWarning[]       = { {0, "Low"}, {1, "Moderate"}, {2, "High"},
                                                             {3, "Very High"}, {4, "Extreme"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kPressureTend[]    = { {0, "normal"}, {1, "rise"}, {2, "fall"} };

@@ -24,6 +24,7 @@
 // Bindings target the three OUTPUT clusters the remote drives.
 // z2m-source: vimar.ts #RemoteControl_v1.0.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vimar {
 namespace {
@@ -47,11 +48,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Vim_RemoteControl_v1_0, 12},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff (output)
-    {1, 0x0008},  // genLevelCtrl (output)
-    {1, 0x0102},  // closuresWindowCovering (output)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_da5442ee4bf2;
 
 }  // namespace
 

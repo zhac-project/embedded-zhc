@@ -15,48 +15,25 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::envilar {
 namespace {
-const FzConverter* const kFz_D1CH_HP_RELAY_7853[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_D1CH_HP_RELAY_7853[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_D1CH_HP_RELAY_7853 = ::zhc::shared_tables::kTbl_FzPtr_1dcd85013280;
+static constexpr const auto& kTz_D1CH_HP_RELAY_7853 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_D1CH_HP_RELAY_7853[] = { "7853" };
 
-constexpr ReportingSpec kMeterReports_Def_D1CH_HP_RELAY_7853[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_D1CH_HP_RELAY_7853[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_D1CH_HP_RELAY_7853 = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_D1CH_HP_RELAY_7853 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_90ffed5813df;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 
 
-constexpr WhiteLabel kWhiteLabels_D1CH_HP_RELAY_7853[] = {
-    {"Sunricher","SR-ZG9101SAC-HP-SWITCH-B"},
-};
+static constexpr const auto& kWhiteLabels_D1CH_HP_RELAY_7853 = ::zhc::shared_tables::kTbl_WhiteLabel_7a368d28919d;
 extern const PreparedDefinition kDef_D1CH_HP_RELAY_7853{
     .zigbee_models=kModels_D1CH_HP_RELAY_7853, .zigbee_models_count=sizeof(kModels_D1CH_HP_RELAY_7853)/sizeof(kModels_D1CH_HP_RELAY_7853[0]),
     .manufacturer_name_prefix=nullptr,

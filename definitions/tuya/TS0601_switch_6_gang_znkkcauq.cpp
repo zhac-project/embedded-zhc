@@ -9,37 +9,15 @@
 // W6-T4: countdown_l1–l6 = z2m DPs 7–12 (valueConverter.raw, 0–43200 s).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_znkkcauq_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_znkkcauq_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_znkkcauq_indicator_mode_dp15[] = {
-    { 0, "none" },
-    { 1, "relay" },
-    { 2, "pos" },
-};
+static constexpr const auto& kEnum__TZE284_znkkcauq_indicator_mode_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_znkkcauq[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 5, "state_l5", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 6, "state_l6", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 7, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "countdown_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 10, "countdown_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 11, "countdown_l5", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 12, "countdown_l6", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_znkkcauq_power_on_behavior_dp14, sizeof(kEnum__TZE284_znkkcauq_power_on_behavior_dp14)/sizeof(kEnum__TZE284_znkkcauq_power_on_behavior_dp14[0]) },
-    { 15, "indicator_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_znkkcauq_indicator_mode_dp15, sizeof(kEnum__TZE284_znkkcauq_indicator_mode_dp15)/sizeof(kEnum__TZE284_znkkcauq_indicator_mode_dp15[0]) },
-};
+static constexpr const auto& kEntries__TZE284_znkkcauq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4ed04101b182;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_znkkcauq{ kEntries__TZE284_znkkcauq, sizeof(kEntries__TZE284_znkkcauq)/sizeof(kEntries__TZE284_znkkcauq[0]) };
 constexpr FzConverter kFzDp__TZE284_znkkcauq{
     .family            = FrameFamily::TuyaDp,

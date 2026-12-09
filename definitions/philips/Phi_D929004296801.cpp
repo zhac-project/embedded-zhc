@@ -5,6 +5,7 @@
 // z2m-source: philips.ts #929004296801.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -39,19 +40,10 @@ constexpr Expose kExposes_D929004296801[] = {
      ExposeCategory::Config},
 };
 
-const FzConverter* const kFz_D929004296801[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior,
-};
-const TzConverter* const kTz_D929004296801[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_D929004296801 = ::zhc::shared_tables::kTbl_FzPtr_1cbbd5c1d33a;
+static constexpr const auto& kTz_D929004296801 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 
-constexpr BindingSpec kBindings_D929004296801[] = {
-    {11, 0x0006},   // genOnOff
-    {12, 0x0006},   // genOnOff
-};
+static constexpr const auto& kBindings_D929004296801 = ::zhc::shared_tables::kTbl_BindingSpec_04349b8d0489;
 
 }  // namespace
 

@@ -15,31 +15,18 @@
 // `_1` suffix so a 1-entry map is required to match.
 // No to_zigbee path — this is a battery-powered genOnOff/genLevelCtrl client.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
-const FzConverter* const kFz_ED_10011[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop,
-    &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ED_10011 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 constexpr const char* kModels_ED_10011[] = { "ED-10011" };
 
-constexpr Expose kExposes_ED_10011[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_ED_10011 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBindings_ED_10011[] = {
-    {1, 0x0001},
-    {1, 0x0006}, {1, 0x0008},
-};
+static constexpr const auto& kBindings_ED_10011 = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
-constexpr ::zhc::EndpointLabel kEndpoints_ED_10011[] = { {"1", 1} };
+static constexpr const auto& kEndpoints_ED_10011 = ::zhc::shared_tables::kTbl_EndpointLabel_211386272b94;
 
 }  // namespace
 

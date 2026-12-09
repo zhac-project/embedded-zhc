@@ -11,6 +11,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/ts110e.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -31,7 +32,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaTs110eLightType,
     &::zhc::tuya::kTzTuyaTs110eSwitchType,
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kEnum2[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };
@@ -55,13 +56,8 @@ constexpr Expose kExposes[] = {
     {"effect_l2", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light (e.g. make light blink for a few seconds)", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::State},
 };
 constexpr const char* kSkip[] = { "power_on_behavior" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {2, 0x0008} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_8d99f6030099;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS110E_2gang_1{

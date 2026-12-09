@@ -8,13 +8,11 @@
 // genPowerCfg → "battery" + "voltage" (the latter exposed as
 // `battery_voltage` to match z2m's e.battery_voltage()).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::perenio {
 namespace {
-const FzConverter* const kFz_PECWS01[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasContactAlarm,
-};
+static constexpr const auto& kFz_PECWS01 = ::zhc::shared_tables::kTbl_FzPtr_b7e655ec14be;
 
 constexpr const char* kModels_PECWS01[] = { "ZHA-DoorLockSensor" };
 
@@ -28,10 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low",     ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_PECWS01{
     .zigbee_models=kModels_PECWS01, .zigbee_models_count=sizeof(kModels_PECWS01)/sizeof(kModels_PECWS01[0]),

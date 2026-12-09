@@ -12,50 +12,22 @@
 // surfaced. Add kFzTemperature + the `temperature` expose + the 0x0402 bind.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
-const FzConverter* const kFz_ROB_200_017_0[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzTemperature,
-};
-const TzConverter* const kTz_ROB_200_017_0[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_ROB_200_017_0 = ::zhc::shared_tables::kTbl_FzPtr_4b4ad067d933;
+static constexpr const auto& kTz_ROB_200_017_0 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_ROB_200_017_0[] = { "ROB_200-017-0", "HK-PLUG-A" };
 
-constexpr ReportingSpec kMeterReports_Def_ROB_200_017_0[] = {
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 1, 0},
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_ROB_200_017_0[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_ROB_200_017_0 = ::zhc::shared_tables::kTbl_ReportingSpec_cbed67a148ab;
+static constexpr const auto& kMeterSteps_Def_ROB_200_017_0 = ::zhc::shared_tables::kTbl_ConfigStep_312211abf38e;
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state",       ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy",      ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power",       ExposeType::Numeric, Access::State, "W",   nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "V",   nullptr, nullptr, 0},
-    {"current",     ExposeType::Numeric, Access::State, "A",   nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C",  nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_2aa23b9b6ef7;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_cc6c00de4218;
 
 extern const PreparedDefinition kDef_ROB_200_017_0{
     .zigbee_models=kModels_ROB_200_017_0, .zigbee_models_count=sizeof(kModels_ROB_200_017_0)/sizeof(kModels_ROB_200_017_0[0]),

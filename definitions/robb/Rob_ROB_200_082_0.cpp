@@ -12,6 +12,7 @@
 // moveWithOnOff / stepWithOnOff / moveToLevelWithOnOff (no generic decoder).
 // z2m-source: robb.ts #ROB_200-082-0.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
@@ -31,7 +32,7 @@ const FzConverter* const kFz_ROB_200_082_0[] = {
 
 constexpr const char* kModels_ROB_200_082_0[] = { "ROB_200-082-0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ROB_200_082_0[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_ROB_200_082_0 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 constexpr const char* kActionValues[] = {
     "on", "off", "toggle",

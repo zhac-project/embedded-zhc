@@ -5,23 +5,19 @@
 // (kFzBattery+kFzOnOff/state). z2m only declares fz.temperature + fz.humidity.
 // z2m-source: climax.ts #RS-23ZBS.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::climax {
 namespace {
 
 constexpr const char* kModels_RS_23ZBS[] = { "RS_00.00.02.06TC" };
 
-const FzConverter* const kFz_RS_23ZBS[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_RS_23ZBS = ::zhc::shared_tables::kTbl_FzPtr_8d0bbfc638c7;
 constexpr Expose kExp_RS_23ZBS[] = {
     { "temperature", ExposeType::Numeric, ::zhc::Access::State, "°C", nullptr, nullptr, 0 },
     { "humidity",    ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_RS_23ZBS[] = {
-    { 1, 0x0402 }, { 1, 0x0405 },
-};
+static constexpr const auto& kBind_RS_23ZBS = ::zhc::shared_tables::kTbl_BindingSpec_4024677d82dd;
 
 }  // namespace
 

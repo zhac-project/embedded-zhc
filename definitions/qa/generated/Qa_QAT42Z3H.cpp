@@ -13,22 +13,15 @@
 // configure: tuyaBase's magic packet; z2m binds nothing, nor does ZHAC (W6-T3).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::qa {
 namespace {
-const FzConverter* const kFz_QAT42Z3H[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-};
-const TzConverter* const kTz_QAT42Z3H[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-};
+static constexpr const auto& kFz_QAT42Z3H = ::zhc::shared_tables::kTbl_FzPtr_77e59c824de8;
+static constexpr const auto& kTz_QAT42Z3H = ::zhc::shared_tables::kTbl_TzPtr_f542f944a143;
 constexpr const char* kModels_QAT42Z3H[] = { "TS0003" };
 constexpr const char* kManus_QAT42Z3H[] = { "_TZ3000_pmsxmttq", "_TZ3000_0q5fjqgw" };
-constexpr ::zhc::EndpointLabel kEndpoints_QAT42Z3H[] = { {"left", 1}, {"center", 2}, {"right", 3} };
+static constexpr const auto& kEndpoints_QAT42Z3H = ::zhc::shared_tables::kTbl_EndpointLabel_cf64c38ebd0f;
 constexpr const char* kSkip_QAT42Z3H[] = { "power_on_behavior", "backlight_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 }  // namespace
@@ -43,9 +36,7 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_QAT42Z3H{
     .zigbee_models=kModels_QAT42Z3H, .zigbee_models_count=sizeof(kModels_QAT42Z3H)/sizeof(kModels_QAT42Z3H[0]),

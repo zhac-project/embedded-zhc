@@ -6,18 +6,13 @@
 // the DP28 row was missing, so the expose wrote nothing.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_tagezcph_preset_dp2[] = {
-    { 0, "auto" },
-    { 1, "manual" },
-};
+static constexpr const auto& kEnum__TZE204_tagezcph_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_47ccb84f546d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_tagezcph_running_state_dp36[] = {
-    { 1, "idle" },
-    { 0, "heat" },
-};
+static constexpr const auto& kEnum__TZE204_tagezcph_running_state_dp36 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_979ad3339db3;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_tagezcph_sensor_dp43[] = {
     { 0, "IN" },

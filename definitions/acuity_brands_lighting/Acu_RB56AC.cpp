@@ -15,42 +15,20 @@
 //   binding.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::acuity_brands_lighting {
 namespace {
-const FzConverter* const kFz_RB56AC[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_RB56AC[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_RB56AC = ::zhc::shared_tables::kTbl_FzPtr_eb243901e890;
+static constexpr const auto& kTz_RB56AC = ::zhc::shared_tables::kTbl_TzPtr_e9be20ab669e;
 constexpr const char* kModels_RB56AC[] = { "ABL-LIGHT-Z-202" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 200, 370, 0},
-    {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_f0955a04447b;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_RB56AC{
     .zigbee_models=kModels_RB56AC, .zigbee_models_count=sizeof(kModels_RB56AC)/sizeof(kModels_RB56AC[0]),

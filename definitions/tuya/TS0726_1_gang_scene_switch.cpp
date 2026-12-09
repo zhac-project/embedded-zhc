@@ -12,17 +12,10 @@
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_switch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorNoneRelayPos,
-    &::zhc::tuya::kFzTuyaSwitchMode,
-    &::zhc::tuya::kFzTuyaSceneAction,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_6cba3fb74930;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzOnWithTimedOff,
@@ -49,7 +42,7 @@ constexpr Expose kExposes[] = {
     {"switch_mode", ExposeType::Enum, Access::StateSet, nullptr, "Switch mode", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::Config},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum3, sizeof(kEnum3) / sizeof(kEnum3[0]), ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"BSEED", "EC-GL86ZPCS11"},
     {"BSEED", "EC-SL-FK86ZPCS11"},

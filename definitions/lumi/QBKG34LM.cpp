@@ -9,6 +9,7 @@
 // lumi.switch.acn027 is not a z2m model; kept as it was.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_left"},{2,"state_center"},{3,"state_right"}}; static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
@@ -64,16 +65,8 @@ constexpr Expose kExposes[] = {
 
 // z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff
 // and reports onOff {MIN 0, MAX 65000, change 1} on every rocker.
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-};
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 
 extern const PreparedDefinition kDefQBKG34LM{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),.model="QBKG34LM",.vendor="Xiaomi",

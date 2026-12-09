@@ -19,6 +19,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -60,9 +61,7 @@ constexpr ReportingSpec kMeterReports_Def_WDE002497[] = {
     ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
     ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
-constexpr ConfigStep kMeterSteps_Def_WDE002497[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_WDE002497 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 
@@ -87,10 +86,7 @@ constexpr Expose kAutoExposes[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-    {0, 0x0702},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_9099fc4dc965;
 
 extern const PreparedDefinition kDef_WDE002497{
     .zigbee_models=kModels_WDE002497, .zigbee_models_count=sizeof(kModels_WDE002497)/sizeof(kModels_WDE002497[0]),

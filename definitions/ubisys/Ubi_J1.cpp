@@ -18,6 +18,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/ubisys/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ubisys {
 namespace {
@@ -25,19 +26,11 @@ const FzConverter* const kFz_J1[] = {
     &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzMetering,
 };
-const TzConverter* const kTz_J1[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverTiltZ2m,
-};
+static constexpr const auto& kTz_J1 = ::zhc::shared_tables::kTbl_TzPtr_28405efcaf0a;
 constexpr const char* kModels_J1[] = { "J1 (5502)", "J1-R (5602)" };
 
-constexpr ReportingSpec kMeterReports_Def_J1[] = {
-    {3, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_J1[] = {
-    ZHC_METER_READ_EP(3, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_J1 = ::zhc::shared_tables::kTbl_ReportingSpec_ac55dc7317fa;
+static constexpr const auto& kMeterSteps_Def_J1 = ::zhc::shared_tables::kTbl_ConfigStep_1af8ebd542c0;
 }  // namespace
 
 

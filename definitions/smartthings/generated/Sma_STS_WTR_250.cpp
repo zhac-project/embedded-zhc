@@ -7,31 +7,17 @@
 // z2m bundle: IAS water_leak (alarm_1, battery_low, tamper) + battery +
 //   temperature.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
-const FzConverter* const kFz_STS_WTR_250[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_STS_WTR_250 = ::zhc::shared_tables::kTbl_FzPtr_67916bea1233;
 
 constexpr const char* kModels_STS_WTR_250[] = { "moisturev4" };
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", nullptr, nullptr, 0},
-    {"water_leak",  ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_be0b0d66e56c;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 }  // namespace
 
 extern const PreparedDefinition kDef_STS_WTR_250{

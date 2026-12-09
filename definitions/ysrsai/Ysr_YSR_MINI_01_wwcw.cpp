@@ -15,6 +15,7 @@
 // light. z2m configure also seeds colorCapabilities=0x10 (CT only).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ysrsai {
 namespace {
@@ -26,37 +27,17 @@ constexpr const char* kModels_YSR_MINI_01_wwcw[] = { "ZB-CT01" };
 
 
 namespace {
-const FzConverter* const kFz_min_YSR_MINI_01_wwcw[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-};
-const TzConverter* const kTz_min_YSR_MINI_01_wwcw[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-};
+static constexpr const auto& kFz_min_YSR_MINI_01_wwcw = ::zhc::shared_tables::kTbl_FzPtr_22407487ab11;
+static constexpr const auto& kTz_min_YSR_MINI_01_wwcw = ::zhc::shared_tables::kTbl_TzPtr_30adc471e3bd;
 constexpr Expose kExp_min_YSR_MINI_01_wwcw[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,   nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr,   nullptr, nullptr, 0 },
     { "color_temp", ExposeType::Numeric, ::zhc::Access::StateSet, "mired",   nullptr, nullptr, 0 },
     {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
-constexpr BindingSpec kBind_min_YSR_MINI_01_wwcw[] = {
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-    { 1, 0x0300 },   // lightingColorCtrl
-};
+static constexpr const auto& kBind_min_YSR_MINI_01_wwcw = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
-constexpr ReportingSpec kReports_Ysr_wwcw[] = {
-    // cluster 0x0006 genOnOff, attr 0x0000 onOff (bool, 0x10)
-    { 1, 0x0006, 0x0000, 0x10, 0, 3600, 1, 0 },
-    // cluster 0x0008 genLevelCtrl, attr 0x0000 currentLevel (u8, 0x20)
-    { 1, 0x0008, 0x0000, 0x20, 5, 3600, 1, 0 },
-    // cluster 0x0300 lightingColorCtrl, attr 0x0007 colorTemperature (u16, 0x21)
-    { 1, 0x0300, 0x0007, 0x21, 5, 3600, 1, 0 },
-};
+static constexpr const auto& kReports_Ysr_wwcw = ::zhc::shared_tables::kTbl_ReportingSpec_2f3e0d630a03;
 }
 extern const PreparedDefinition kDef_YSR_MINI_01_wwcw{
     .zigbee_models=kModels_YSR_MINI_01_wwcw, .zigbee_models_count=sizeof(kModels_YSR_MINI_01_wwcw)/sizeof(kModels_YSR_MINI_01_wwcw[0]),

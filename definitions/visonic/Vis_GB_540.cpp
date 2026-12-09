@@ -8,6 +8,7 @@
 // state never reached the shadow. Swapped to the typed kFzIasVibrationAlarm
 // (emits `vibration` from bit 0) and renamed the expose.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::visonic {
 namespace {
@@ -27,9 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_GB_540{

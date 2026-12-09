@@ -7,18 +7,11 @@
 // z2m-source: tuya.ts #TS0011.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsOnOff_1ep
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaBacklightMode,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaBacklightMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_1c23bf4fd7ff;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_f2b1f10ed91e;
 constexpr const char* kModels[] = { "TS0011", "ZG-302Z1" };  // z2m folded ZG-302Z1 alias
 constexpr const char* kPowerOnValues[]  = { "off", "previous", "on" };
 constexpr const char* kBacklightValues[] = { "off", "normal", "inverted" };
@@ -33,9 +26,7 @@ constexpr Expose kAutoExposes[] = {
      kBacklightValues, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 

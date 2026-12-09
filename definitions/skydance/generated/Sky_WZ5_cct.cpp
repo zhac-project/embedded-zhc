@@ -8,6 +8,7 @@
 // Status: BLOCKED — see _shared.hpp comment.
 // z2m-source: skydance.ts #WZ5_cct.
 #include "definitions/skydance/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::skydance {
 namespace {
@@ -17,11 +18,7 @@ constexpr const char* kManus_WZ5_cct[]  = {
     "_TZE200_gz3n0tzf", "_TZE200_nthosjmx", "_TZE200_na98lvjp", "_TZE200_2gtsuokt",
 };
 
-constexpr Expose kExp_WZ5_cct[] = {
-    {"state",      ExposeType::Binary,  Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired",  nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp_WZ5_cct = ::zhc::shared_tables::kTbl_Expose_bbb8a803555e;
 
 constexpr WhiteLabel kWL_WZ5_cct[] = {
     {"Ltech", "TY-75-24-G2Z2_CCT"},

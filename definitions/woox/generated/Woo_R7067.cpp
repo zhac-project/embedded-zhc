@@ -40,6 +40,7 @@
 //     setpoint side-effect needs a runtime hook (TODO).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::woox {
 namespace {
@@ -137,10 +138,7 @@ constexpr Expose kExp_R7067[] = {
     {"battery",                       ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_R7067[] = {
-    {1, 0xEF00},  // manuSpecificTuya — z2m's configure binds genBasic;
-                  // we use the DP cluster which is the actual data path.
-};
+static constexpr const auto& kBind_R7067 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 }  // namespace
 

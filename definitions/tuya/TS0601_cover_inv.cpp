@@ -11,9 +11,10 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kCovStInv[]={ {0,"open"},{1,"stop"},{2,"close"} };
+static constexpr const auto& kCovStInv = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kCovStInv,3),  // DP1 open/stop/close
     ::zhc::tuya::dp::position_inv(2,"position")};         // DP2 0-100 inverted

@@ -6,12 +6,11 @@
 // a dead `state` expose; corrected to kFzCommandToggle emitting `action`.
 // z2m-source: netvox.ts #ZB02A (fromZigbee:[fz.command_toggle], toZigbee:[], exposes:[e.action(["toggle"])]).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::netvox {
 namespace {
-const FzConverter* const kFz_ZB02A[] = {
-    &::zhc::generic::kFzCommandToggle,
-};
+static constexpr const auto& kFz_ZB02A = ::zhc::shared_tables::kTbl_FzPtr_d49da701c225;
 constexpr const char* kModels_ZB02A[] = { "ZB02AE0ED" };
 
 }  // namespace
@@ -23,9 +22,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Net_ZB02A, 1},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ZB02A{

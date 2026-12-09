@@ -10,20 +10,15 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_R20W2Z[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_R20W2Z[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_R20W2Z = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_R20W2Z = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_R20W2Z[] = { "9ea4d5d8778d4f7089ac06a3969e784b", "83b9b27d5ffb4830bf35be5b1023623e", "2810c2403b9c4a5db62cc62d1030d95e" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_R20W2Z[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_R20W2Z = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_R20W2Z[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -33,11 +28,8 @@ constexpr Expose kExposes_R20W2Z[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_R20W2Z[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_R20W2Z[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_R20W2Z = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_R20W2Z = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 }  // namespace
 
 extern const PreparedDefinition kDef_R20W2Z{

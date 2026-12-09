@@ -6,6 +6,7 @@
 // lumiAction({single: 1, double: 2}).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state"}};
@@ -43,12 +44,8 @@ constexpr Expose kExposes[] = {
 
 // z2m lumiOnOff -> modernExtend.onOff configure: setupAttributes binds genOnOff
 // and reports onOff {MIN 0, MAX 65000, change 1} on every rocker.
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-};
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf90b87791e1;
 
 extern const PreparedDefinition kDefQBKG17LM{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),

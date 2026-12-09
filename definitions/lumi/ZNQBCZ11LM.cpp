@@ -9,6 +9,7 @@
 // (0x020B float), lumiButtonLock (0x0200), lumi_button_switch_mode (0x0226).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_relay"}, {2,"state_usb"}};
@@ -59,10 +60,7 @@ constexpr Expose kExposes[] = {
 // lumiOnOff -> modernExtend.onOff configure on the relay and the USB endpoint: bind
 // genOnOff, report onOff {MIN 0, MAX 65000, change 1}; lumiPower reports genAnalogInput
 // presentValue {10 s, 1 h, 5} (endpoint 1, optional, no bind: z2m names no endpoint).
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},

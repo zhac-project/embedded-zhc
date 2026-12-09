@@ -15,6 +15,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/vimar/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vimar {
 namespace {
@@ -22,11 +23,7 @@ const FzConverter* const kFz_D02973_B[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &kFzVimarThermostatExtras,
 };
-const TzConverter* const kTz_D02973_B[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_D02973_B = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 constexpr const char* kModels_D02973_B[] = { "Thermostat_v0.1", "WheelThermostat_v1.0" };
 
 }  // namespace
@@ -41,9 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_02973_B_sm_system_mode, sizeof(kW6V_02973_B_sm_system_mode) / sizeof(kW6V_02973_B_sm_system_mode[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D02973_B{

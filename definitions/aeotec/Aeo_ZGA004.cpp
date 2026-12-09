@@ -27,6 +27,7 @@
 //   position/tilt setters. genOnOff (0x0006) bind on ep1 is removed.
 // z2m-source: aeotec.ts #ZGA004.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aeotec {
 namespace {
@@ -42,14 +43,10 @@ const FzConverter* const kFz_ZGA004[] = {
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
-const TzConverter* const kTz_ZGA004[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverTiltZ2m,
-};
+static constexpr const auto& kTz_ZGA004 = ::zhc::shared_tables::kTbl_TzPtr_28405efcaf0a;
 constexpr const char* kModels_ZGA004[] = { "ZGA004" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZGA004[] = { {"3", 3}, {"4", 4}, {"5", 5} };
+static constexpr const auto& kEndpoints_ZGA004 = ::zhc::shared_tables::kTbl_EndpointLabel_c5512519ad42;
 // z2m deviceEndpoints multiEndpointSkip: the cover's keys stay bare whatever endpoint reports them (C3 fix round 1).
 constexpr const char* kSkip_ZGA004[] = { "position", "tilt", "state" };
 

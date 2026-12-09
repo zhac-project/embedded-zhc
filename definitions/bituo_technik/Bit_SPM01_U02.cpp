@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/bituo_technik/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bituo_technik {
 namespace {
@@ -19,13 +20,7 @@ const FzConverter* const kFz_SPM01_U02[] = {
 
 constexpr const char* kModels_SPM01_U02[] = { "SPM01" };
 
-constexpr ConfigStep kMeterSteps_Def_SPM01_U02[] = {
-    ZHC_METER_READ_EP(11, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(11, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(11, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ_EP(11, 0x0B04, ::zhc::generic::kReadAcFrequencyScale),
-    ZHC_METER_READ_EP(11, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_SPM01_U02 = ::zhc::shared_tables::kTbl_ConfigStep_03ce6863b819;
 }  // namespace
 
 
@@ -47,10 +42,7 @@ constexpr Expose kAutoExposes[] = {
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {11, 0x0702},
-    {11, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_9dc3e4a8ac61;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SPM01_U02{

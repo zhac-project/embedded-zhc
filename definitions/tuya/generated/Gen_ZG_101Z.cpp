@@ -4,6 +4,7 @@
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = ZG-101Z).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -55,10 +56,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_action_values, sizeof(kAutoExposes_action_values)/sizeof(kAutoExposes_action_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4d448fc26748;
 // --- end auto-generated block ---
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).

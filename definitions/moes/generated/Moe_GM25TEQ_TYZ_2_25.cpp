@@ -10,6 +10,8 @@
 
 #include <cmath>
 #include <cstring>
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 // HAND-EDITED (W6-H3 fix 5): z2m moes.ts is tuyaBase({dp: true}) with tuyaDatapoints [1 state coverAction
 // {OPEN 0, STOP 1, CLOSE 2, CONTINUE 3}], [9 / 8 position coverPositionInverted (100 - v)], [11 motor_direction];
@@ -19,8 +21,8 @@
 namespace zhc::devices::moes {
 namespace {
 namespace t = ::zhc::tuya;
-constexpr t::TuyaEnumEntry kGmState[] = { {0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"}, {3, "CONTINUE"} };
-constexpr t::TuyaEnumEntry kGmDirection[] = { {0, "normal"}, {1, "reversed"} };
+static constexpr const auto& kGmState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kGmDirection = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 constexpr t::TuyaDpMapEntry kGmDp[] = {
     t::dp::enum_lookup(1, "state", kGmState, 4),
     t::dp::position_inv(9, "position"),
@@ -114,9 +116,7 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 

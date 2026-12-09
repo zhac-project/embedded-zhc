@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: heiman.ts #HS1HT.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -31,11 +32,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
 };
-constexpr Expose kExp[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
-    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
-};
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_c53911e4ceff;
 constexpr BindingSpec kBind[] = { {1, 0x0402}, {2, 0x0405}, {2, 0x0001} };
 constexpr ReportingSpec kRep[] = {
     {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0x0000},

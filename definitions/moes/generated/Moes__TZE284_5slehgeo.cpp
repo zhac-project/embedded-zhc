@@ -11,29 +11,16 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_EURC_state[] = {
-    { 0, "OPEN" }, { 1, "STOP" }, { 2, "CLOSE" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_EURC_calibration[] = {
-    { 0, "ON" }, { 1, "OFF" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_EURC_motor_reversal[] = {
-    { 0, "OFF" }, { 1, "ON" },
-};
+static constexpr const auto& kEnum_EURC_state = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
+static constexpr const auto& kEnum_EURC_calibration = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c5501a781525;
+static constexpr const auto& kEnum_EURC_motor_reversal = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_EURC[] = {
-    { 1, "state",          ::zhc::TuyaDpType::Enum, 1,
-       kEnum_EURC_state, sizeof(kEnum_EURC_state)/sizeof(kEnum_EURC_state[0]), 0 },
-    { 2, "position",       ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "calibration",    ::zhc::TuyaDpType::Enum, 1,
-       kEnum_EURC_calibration, sizeof(kEnum_EURC_calibration)/sizeof(kEnum_EURC_calibration[0]), 0 },
-    { 7, "backlight",      ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "motor_reversal", ::zhc::TuyaDpType::Enum, 1,
-       kEnum_EURC_motor_reversal, sizeof(kEnum_EURC_motor_reversal)/sizeof(kEnum_EURC_motor_reversal[0]), 0 },
-};
+static constexpr const auto& kEntries_EURC = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_42f6a0f37826;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_EURC{
     kEntries_EURC,
     sizeof(kEntries_EURC)/sizeof(kEntries_EURC[0])
@@ -70,14 +57,8 @@ const TzConverter* const kTz_EURC[] = { &kTzDp_EURC };
 constexpr const char* kM_EURC[] = { "TS0601" };
 constexpr const char* kN_EURC[] = { "_TZE284_5slehgeo" };
 
-constexpr Expose kExp_EURC[] = {
-    { "state",          ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "position",       ExposeType::Numeric, ::zhc::Access::StateSet, "%",     nullptr, nullptr, 0 },
-    { "calibration",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "backlight",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "motor_reversal", ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBindings_EURC[] = { {1, 0xEF00} };
+static constexpr const auto& kExp_EURC = ::zhc::shared_tables::kTbl_Expose_4f06abc75718;
+static constexpr const auto& kBindings_EURC = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 extern const PreparedDefinition kDefMoes__TZE284_5slehgeo{
     .zigbee_models=kM_EURC,.zigbee_models_count=sizeof(kM_EURC)/sizeof(kM_EURC[0]),

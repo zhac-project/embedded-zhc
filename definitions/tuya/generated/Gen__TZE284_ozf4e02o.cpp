@@ -3,53 +3,19 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_ozf4e02o).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ozf4e02o_current_status_dp108[] = {
-    { 0, "approaching" },
-    { 1, "departing" },
-    { 2, "clear" },
-};
+static constexpr const auto& kEnum__TZE284_ozf4e02o_current_status_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_11e8b7e43424;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ozf4e02o_sensitivity_dp110[] = {
-    { 3, "low" },
-    { 2, "medium" },
-    { 1, "high" },
-};
+static constexpr const auto& kEnum__TZE284_ozf4e02o_sensitivity_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_cdd0502b0adc;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ozf4e02o_lux_mode_dp119[] = {
-    { 0, "threshold" },
-    { 1, "report" },
-};
+static constexpr const auto& kEnum__TZE284_ozf4e02o_lux_mode_dp119 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_dffdce39dee7;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ozf4e02o_lux_report_mode_dp120[] = {
-    { 0, "timed" },
-    { 1, "difference" },
-};
+static constexpr const auto& kEnum__TZE284_ozf4e02o_lux_report_mode_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_56996e194e06;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ozf4e02o[] = {
-    { 2, "trigger_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "lux_difference_value", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "indicator", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "hold_delay_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "current_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ozf4e02o_current_status_dp108, sizeof(kEnum__TZE284_ozf4e02o_current_status_dp108)/sizeof(kEnum__TZE284_ozf4e02o_current_status_dp108[0]) },
-    { 109, "enable_sensor", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 110, "sensitivity", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ozf4e02o_sensitivity_dp110, sizeof(kEnum__TZE284_ozf4e02o_sensitivity_dp110)/sizeof(kEnum__TZE284_ozf4e02o_sensitivity_dp110[0]) },
-    { 112, "status_flip", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 113, "interference_positions", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "forbidden_area", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 115, "daylight_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "single_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 118, "find_device", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 119, "lux_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ozf4e02o_lux_mode_dp119, sizeof(kEnum__TZE284_ozf4e02o_lux_mode_dp119)/sizeof(kEnum__TZE284_ozf4e02o_lux_mode_dp119[0]) },
-    { 120, "lux_report_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ozf4e02o_lux_report_mode_dp120, sizeof(kEnum__TZE284_ozf4e02o_lux_report_mode_dp120)/sizeof(kEnum__TZE284_ozf4e02o_lux_report_mode_dp120[0]) },
-    { 121, "lux_difference_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 122, "lux_timed_interval", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 123, "absence_circling_report", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 124, "absence_circling_interval", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_ozf4e02o = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c55d3a50fd1d;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ozf4e02o{ kEntries__TZE284_ozf4e02o, 20 };
 constexpr FzConverter kFzDp__TZE284_ozf4e02o{
     .family            = FrameFamily::TuyaDp,

@@ -9,13 +9,12 @@
 // (TRV26/TRV60 use `localTempCalibration1` = v/10, correctly divisor=10.)
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::avatto {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_4aijvczq_running_state_dp3[] = {
-    { 0, "heat" },
-    { 1, "idle" },
-};
+static constexpr const auto& kEnum__TZE200_4aijvczq_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 // DP2 multiplex — z2m's thermostatSystemModeAndPresetMap publishes both
 // system_mode and preset from one wire value, and accepts writes on either
@@ -25,11 +24,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_4aijvczq_running_state_dp3[] 
 // 1/3/4/5 decode preset (none/eco/comfort/boost). The third axis z2m calls
 // `deviceMode` is the cross-product of these two — derive it downstream if
 // the SPA needs it.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_4aijvczq_system_mode_dp2[] = {
-    { 0, "auto" },
-    { 1, "heat" },
-    { 2, "off" },
-};
+static constexpr const auto& kEnum__TZE200_4aijvczq_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25057b60a27a;
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_4aijvczq_preset_dp2[] = {
     { 1, "none" },
     { 3, "eco" },
@@ -143,9 +138,7 @@ constexpr Expose kAutoExposes[] = {
     {"eco_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefAva__TZE200_4aijvczq{

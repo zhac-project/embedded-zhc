@@ -10,12 +10,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kState1[] = { {0,"OPEN"}, {1,"STOP"}, {2,"CLOSE"}, {3,"CONTINUE"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMotorDirection11[] = { {0,"normal"}, {1,"reversed"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kCoverLimit16[] = { {0,"set_up"}, {1,"set_down"}, {2,"delete_up"}, {3,"delete_down"}, {4,"delete_both"} };
+static constexpr const auto& kState1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kMotorDirection11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
+static constexpr const auto& kCoverLimit16 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_00a05c02c543;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(1, "state", kState1, 4),

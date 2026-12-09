@@ -6,13 +6,11 @@
 //   zoneAttributes: ["alarm_1", "alarm_2", "tamper", "battery_low"]}).
 // z2m-source: vesternet.ts #VES-ZB-PIR-21.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vesternet {
 namespace {
-const FzConverter* const kFz_VES_ZB_PIR_21[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
-};
+static constexpr const auto& kFz_VES_ZB_PIR_21 = ::zhc::shared_tables::kTbl_FzPtr_403850072f55;
 // IAS zone sensors are read-only — no toZigbee converters.
 constexpr const char* kModels_VES_ZB_PIR_21[] = { "VES-ZB-PIR-21" };
 
@@ -33,10 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg → battery%
-    {1, 0x0500},   // ssIasZone → zone status
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end ---
 
 extern const PreparedDefinition kDef_VES_ZB_PIR_21{

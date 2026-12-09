@@ -11,13 +11,11 @@
 //
 // z2m-source: nodon.ts #SDO-4-1-00.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
-const FzConverter* const kFz_SDO_4_1_00[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasContactAlarm,   // emits "contact" + tamper + battery_low
-};
+static constexpr const auto& kFz_SDO_4_1_00 = ::zhc::shared_tables::kTbl_FzPtr_b7e655ec14be;
 
 constexpr const char* kModels_SDO_4_1_00[] = { "SDO-4-1-00" };
 
@@ -35,10 +33,7 @@ constexpr Expose kAutoExposes[] = {
         ExposeCategory::Diagnostic},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SDO_4_1_00{

@@ -10,30 +10,18 @@
 // Added the standard temperature + humidity converters, exposes and binds.
 // z2m-source: neo.ts #NAS-TH07B2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::neo {
 namespace {
-const FzConverter* const kFz_NAS_TH07B2[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_NAS_TH07B2 = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 
 constexpr const char* kModels_NAS_TH07B2[] = { "SNZB-02" };
 constexpr const char* kManus_NAS_TH07B2[] = { "_TZ3000_utwgoauk" };
 
-constexpr Expose kExposes_NAS_TH07B2[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity",    ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_NAS_TH07B2 = ::zhc::shared_tables::kTbl_Expose_66ac55520f66;
 
-constexpr BindingSpec kBindings_NAS_TH07B2[] = {
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0405},  // msRelativeHumidity
-    {1, 0x0001},  // genPowerCfg (battery)
-};
+static constexpr const auto& kBindings_NAS_TH07B2 = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
 }  // namespace
 
 extern const PreparedDefinition kDef_NAS_TH07B2{

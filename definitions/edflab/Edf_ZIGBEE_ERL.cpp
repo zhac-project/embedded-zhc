@@ -26,6 +26,7 @@
 // z2m-source: edflab.ts #ZIGBEE_ERL.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/text_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::edflab {
 namespace {
@@ -273,12 +274,8 @@ constexpr Expose kExp[] = {
 };
 
 constexpr const char* kM[] = { "ZIGBEE_ERL" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},   // onOff MIN..MAX
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_bf90b87791e1;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZIGBEE_ERL{

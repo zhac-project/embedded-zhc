@@ -11,6 +11,7 @@
 // no generic tz). None have a generic decoder/encoder in _shared.hpp.
 // z2m-source: heiman.ts #M1-PE.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -36,13 +37,7 @@ constexpr Expose kExposes_M1_PE[] = {
     {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0400},
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x0406},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e329e4e0cefc;
 
 extern const PreparedDefinition kDef_M1_PE{
     .zigbee_models=kModels_M1_PE, .zigbee_models_count=sizeof(kModels_M1_PE)/sizeof(kModels_M1_PE[0]),

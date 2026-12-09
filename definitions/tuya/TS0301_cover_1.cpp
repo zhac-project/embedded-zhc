@@ -12,12 +12,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kAction[] = { {0,"OPEN"}, {1,"STOP"}, {2,"CLOSE"}, {3,"CONTINUE"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kDir[]    = { {0,"forward"}, {1,"back"} };
+static constexpr const auto& kAction = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

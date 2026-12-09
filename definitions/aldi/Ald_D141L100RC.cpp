@@ -14,16 +14,11 @@
 // (z2m wires neither). Single endpoint -> no endpoint_map.
 // z2m-source: aldi.ts #141L100RC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aldi {
 namespace {
-const FzConverter* const kFz_D141L100RC[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-};
+static constexpr const auto& kFz_D141L100RC = ::zhc::shared_tables::kTbl_FzPtr_2631a14d2869;
 constexpr const char* kModels_D141L100RC[] = { "TS1001" };
 constexpr const char* kManus_D141L100RC[] = { "_TZ3000_ztrfrcsu" };
 }  // namespace
@@ -35,10 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Ald_D141L100RC, 7},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D141L100RC{

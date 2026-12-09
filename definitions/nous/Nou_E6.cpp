@@ -11,15 +11,13 @@
 //   10=max_temperature/10, 11=min_temperature/10, 12=max_humidity,
 //   13=min_humidity, 14=temperature_alarm, 15=humidity_alarm.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::nous {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kTempUnit_E6[] = {
-    { 0, "celsius" }, { 1, "fahrenheit" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kAlarm_E6[] = {
-    { 0, "lower_alarm" }, { 1, "upper_alarm" }, { 2, "canceled" },
-};
+static constexpr const auto& kTempUnit_E6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
+static constexpr const auto& kAlarm_E6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_51688a54167e;
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_E6[] = {
     { 1,  "temperature",              ::zhc::TuyaDpType::Numeric, 10, nullptr,      0, 0 },
     { 2,  "humidity",                 ::zhc::TuyaDpType::Numeric, 1,  nullptr,      0, 0 },
@@ -68,9 +66,7 @@ constexpr Expose kExp_E6[] = {
     { "max_humidity",    ExposeType::Numeric, ::zhc::Access::StateSet, "%", nullptr, nullptr, 0 },
     { "min_humidity",    ExposeType::Numeric, ::zhc::Access::StateSet, "%", nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_E6[] = {
-    { 1, 0xEF00 },  // manuSpecificTuya
-};
+static constexpr const auto& kBind_E6 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 constexpr TzConverter kTzDp_E6{
     .key         = nullptr,                // wildcard — claims any mapped key
     .cluster     = "manuSpecificTuya",

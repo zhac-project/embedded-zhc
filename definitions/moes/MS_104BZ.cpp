@@ -14,17 +14,12 @@
 // z2m-source: moes.ts #MS-104BZ.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[]  = { "_TZ3000_pmz6mjyu", "_TZ3000_iv6ph5tr" };
 constexpr const char* kPowerOnValues[] = { "off", "previous", "on" };
@@ -37,10 +32,7 @@ constexpr Expose kExposes[] = {
      kPowerOnValues, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 
 // Local copies of tuya::kReportsOnOff_2ep / kConfigStepsTuyaMagicPacket: their
 // counts are extern, which would make this definition dynamically initialised.
@@ -48,12 +40,9 @@ constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
 };
-constexpr ConfigStep kConfigSteps[] = {
-    { ConfigStepOp::Read, 1, 0x0000, 0x00, 0,
-      ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
-};
+static constexpr const auto& kConfigSteps = ::zhc::shared_tables::kTbl_ConfigStep_d01601b64a52;
 
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 
 constexpr WhiteLabel kWhiteLabels[] = {
     {"KnockautX", "FMS2C017"},   // _TZ3000_iv6ph5tr

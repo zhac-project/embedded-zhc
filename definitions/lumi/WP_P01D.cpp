@@ -8,6 +8,7 @@
 // charging_protection (0x0202) and charging_limit (0x0206 float, 0.1-2 W).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct C { static constexpr ::zhc::lumi::LumiPowerCalibration power{1,1000,10};
@@ -60,9 +61,7 @@ constexpr Expose kAutoExposes[] = {
 // z2m lumiOnOff -> modernExtend.onOff configure: bind genOnOff, report onOff {MIN 0,
 // MAX 65000, change 1}; lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5}
 // (endpoint 1, optional, no bind: z2m names no endpoint).
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},

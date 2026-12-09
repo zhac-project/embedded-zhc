@@ -13,6 +13,7 @@
 // dropped the bogus to_zigbee.
 // z2m-source: feibit.ts #TZSN408W-V1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
@@ -23,7 +24,7 @@ const FzConverter* const kFz_TZSN408W_V1[] = {
 };
 constexpr const char* kModels_TZSN408W_V1[] = { "FB56+ZSN08KJ2.6" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_TZSN408W_V1[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_TZSN408W_V1 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 
@@ -34,9 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Fei_TZSN408W_V1, 1},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_TZSN408W_V1{

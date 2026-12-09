@@ -8,6 +8,7 @@
 // z2m-source: hive.ts #SLR2c.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hive {
 namespace {
@@ -15,15 +16,8 @@ namespace {
 constexpr const char* kV_system_mode[] = { "off", "auto", "heat" };
 constexpr const char* kV_running_state[] = { "idle", "heat" };
 constexpr const char* kV_system_mode_2[] = { "off", "auto", "heat", "emergency_heating" };
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzThermostatZ2m,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatTemperatureSetpointHold,
-    &::zhc::generic::kTzThermostatTemperatureSetpointHoldDuration,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_24bf2f894787;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_a06079ec0c00;
 constexpr Expose kExp[] = {
     {"occupied_heating_setpoint_heat", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 32, 0},
     {"local_temperature_heat", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
@@ -38,22 +32,9 @@ constexpr Expose kExp[] = {
     {"temperature_setpoint_hold_water", ExposeType::Binary, Access::StateSet, nullptr, "Prevent changes. `false` = run normally. `true` = prevent from making changes. Must be set to `false` when system_mode = off or `true` for heat", nullptr, 0, ExposeCategory::State},
     {"temperature_setpoint_hold_duration_water", ExposeType::Numeric, Access::StateSet, nullptr, "Period in minutes for which the setpoint hold will be active. 65535 = attribute not used. 0 to 360 to match the remote display", nullptr, 0, ExposeCategory::State, 0, 65535, 0},
 };
-constexpr BindingSpec kBind[] = { {5, 0x0000}, {5, 0x0003}, {5, 0x0009}, {5, 0x000A}, {5, 0x0201}, {6, 0x0000}, {6, 0x0003}, {6, 0x0009}, {6, 0x000A}, {6, 0x0201} };
-constexpr ReportingSpec kRep[] = {
-    {5, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
-    {5, 0x0201, 0x0029, 0x19, 0, 3600, 0, 0x0000},
-    {5, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0x0000},
-    {5, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0x0000},
-    {5, 0x0201, 0x0023, 0x30, 0, 3600, 0, 0x0000},
-    {5, 0x0201, 0x0024, 0x21, 0, 3600, 10, 0x0000},
-    {6, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
-    {6, 0x0201, 0x0029, 0x19, 0, 3600, 0, 0x0000},
-    {6, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0x0000},
-    {6, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0x0000},
-    {6, 0x0201, 0x0023, 0x30, 0, 3600, 0, 0x0000},
-    {6, 0x0201, 0x0024, 0x21, 0, 3600, 10, 0x0000},
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"heat", 5}, {"water", 6} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_e9224ad887c6;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_646446af68f0;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_fd3f151e7e2a;
 constexpr const char* kModels[] = { "SLR2c", "SLR2d" };
 
 }  // namespace

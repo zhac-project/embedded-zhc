@@ -3,17 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_rccxox8p).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_rccxox8p[] = {
-    { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 2, "smoke_concentration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 11, "device_fault", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "test", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_rccxox8p = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_fcf111c87029;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_rccxox8p{ kEntries__TZE284_rccxox8p, 6 };
 constexpr FzConverter kFzDp__TZE284_rccxox8p{
     .family            = FrameFamily::TuyaDp,
@@ -44,14 +39,7 @@ const TzConverter* const kTz__TZE284_rccxox8p[] = { &kTzDp__TZE284_rccxox8p };
 constexpr const char* kM__TZE284_rccxox8p[] = { "TS0601" };
 constexpr const char* kN__TZE284_rccxox8p[] = { "_TZE284_rccxox8p" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE284_rccxox8p[] = {
-    {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-    {"silence", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"test", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"smoke_concentration", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-    {"device_fault", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE284_rccxox8p = ::zhc::shared_tables::kTbl_Expose_2316badd443d;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE284_rccxox8p{

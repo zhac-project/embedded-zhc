@@ -43,6 +43,8 @@
 #include "definitions/tuya/extend.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/json_text.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
@@ -53,11 +55,11 @@ using ::zhc::tuya::TuyaDpMapEntry;
 using ::zhc::tuya::TuyaEnumEntry;
 using Payload = FixedPayload<ZHC_FIXED_PAYLOAD_CAP>;
 
-constexpr TuyaEnumEntry kSensor[]  = { {0, "IN"}, {1, "AL"}, {2, "OU"} };
+static constexpr const auto& kSensor = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f342a18bc2fc;
 constexpr TuyaEnumEntry kHold[]    = { {0, "hold"}, {1, "program"} };   // DP2
 constexpr TuyaEnumEntry kSchedEn[] = { {0, "program"}, {1, "hold"} };   // DP3
-constexpr TuyaEnumEntry kValve[]   = { {0, "heat"}, {1, "idle"} };      // DP36
-constexpr TuyaEnumEntry kSysMode[] = { {0, "off"}, {1, "heat"} };       // DP1
+static constexpr const auto& kValve = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;      // DP36
+static constexpr const auto& kSysMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;       // DP1
 
 bool local_temp(const TuyaDpMapEntry& e, const Value& raw, bool wrap, Payload& out) {
     if (raw.type != ValueType::Int) return false;
@@ -291,7 +293,7 @@ constexpr const char* kManus_tenths_temp[] = {
 constexpr const char* kManus_5toc8efa[] = { "_TZE200_5toc8efa", "_TZE204_5toc8efa" };
 constexpr const char* kManus_raw_temp[] = { "_TZE200_ztvwu4nk", "_TZE200_ye5jkfsb", "_TZE284_ye5jkfsb" };
 
-constexpr BindingSpec kBindings[] = { { 1, 0xEF00 } };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 constexpr WhiteLabel kWhiteLabels[] = { {"Moes", "BHT-002/BHT-006"} };   // z2m: _TZE204_aoclfnxz
 
 }  // namespace

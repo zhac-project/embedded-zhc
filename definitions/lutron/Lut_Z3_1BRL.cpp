@@ -23,6 +23,7 @@
 //
 // z2m-source: lutron.ts #Z3-1BRL.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lutron {
 namespace {
@@ -42,10 +43,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0008},   // genLevelCtrl (z2m configure binds this)
-    {1, 0x0001},   // genPowerCfg (battery)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bdee839723b6;
 
 extern const PreparedDefinition kDef_Z3_1BRL{
     .zigbee_models=kModels_Z3_1BRL, .zigbee_models_count=sizeof(kModels_Z3_1BRL)/sizeof(kModels_Z3_1BRL[0]),

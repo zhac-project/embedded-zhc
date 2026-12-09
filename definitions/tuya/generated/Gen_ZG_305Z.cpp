@@ -12,20 +12,13 @@
 // is gone (W6-T3 non-z2m bind cleanup); the manuSpecificTuya bind is gone (not a DP device).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFzGen_ZG_305Z[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaChildLock,
-};
-const TzConverter* const kTzGen_ZG_305Z[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
+static constexpr const auto& kFzGen_ZG_305Z = ::zhc::shared_tables::kTbl_FzPtr_550a6c20f07c;
+static constexpr const auto& kTzGen_ZG_305Z = ::zhc::shared_tables::kTbl_TzPtr_fd194370de9c;
 constexpr const char* kModelsGen_ZG_305Z[] = { "ZG-305Z" };
-constexpr ::zhc::EndpointLabel kEndpointsGen_ZG_305Z[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpointsGen_ZG_305Z = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkipGen_ZG_305Z[] = { "power_on_behavior", "child_lock" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr Expose kExposesGen_ZG_305Z[] = {

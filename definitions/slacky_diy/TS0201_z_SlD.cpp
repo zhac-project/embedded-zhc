@@ -7,6 +7,7 @@
 // deviceEndpoints: per-endpoint keys suffixed by the endpoint map; device-level keys skip-listed.
 // z2m-source: slacky_diy.ts #TS0201-z-SlD.
 #include "definitions/slacky_diy/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 
@@ -68,7 +69,7 @@ constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 0, 0x0405, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead2, sizeof(kRead2), 0, 0x0000 },
     { ConfigStepOp::Read, 0, 0x0007, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead3, sizeof(kRead3), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip[] = {
     "battery", "battery_low", "enabling_humidity_control", "enabling_repeat_command", "enabling_temperature_control", "high_humidity",
     "high_temperature", "humidity", "humidity_offset", "low_humidity", "low_temperature", "read_interval",

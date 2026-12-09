@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/muller_licht/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::muller_licht {
 namespace {
@@ -26,20 +27,8 @@ const ::zhc::Expose kExposes_MDGARD401[] = {
       nullptr, nullptr, nullptr, 0 },
     ::zhc::generic::kExposeColorTempStartup,
 };
-const ::zhc::FzConverter* const kFz_MDGARD401[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const ::zhc::TzConverter* const kTz_MDGARD401[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_MDGARD401 = ::zhc::shared_tables::kTbl_FzPtr_afe516ffeea1;
+static constexpr const auto& kTz_MDGARD401 = ::zhc::shared_tables::kTbl_TzPtr_ae0cb97a2d49;
 }  // namespace
 
 constexpr FingerprintPair kFp_MDGARD401[] = { {"Garden light", "MLI"} };

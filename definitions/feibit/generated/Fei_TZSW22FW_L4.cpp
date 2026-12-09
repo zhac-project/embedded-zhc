@@ -11,20 +11,15 @@
 // channel endpoint.
 // The port bound genOnOff on endpoint 1, which this switch has not got.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
-const FzConverter* const kFz_TZSW22FW_L4[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_TZSW22FW_L4[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_TZSW22FW_L4 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_TZSW22FW_L4 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_TZSW22FW_L4[] = { "FZB56+ZSW2FYM1.1" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_TZSW22FW_L4[] = { {"top", 16}, {"bottom", 17} };
+static constexpr const auto& kEndpoints_TZSW22FW_L4 = ::zhc::shared_tables::kTbl_EndpointLabel_1fe90a51179f;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_TZSW22FW_L4[] = {
     {"state_top", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -34,11 +29,8 @@ constexpr Expose kExposes_TZSW22FW_L4[] = {
     {"power_on_behavior_bottom", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_TZSW22FW_L4[] = { {16, 0x0006}, {17, 0x0006} };
-constexpr ReportingSpec kReports_TZSW22FW_L4[] = {
-    {16, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {17, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_TZSW22FW_L4 = ::zhc::shared_tables::kTbl_BindingSpec_af9fa48385fe;
+static constexpr const auto& kReports_TZSW22FW_L4 = ::zhc::shared_tables::kTbl_ReportingSpec_e1a959c8d698;
 }  // namespace
 
 extern const PreparedDefinition kDef_TZSW22FW_L4{

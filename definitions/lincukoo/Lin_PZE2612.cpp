@@ -7,18 +7,19 @@
 // the keys are `state_1` / `state_2`. No power-on behaviour upstream.
 // z2m-source: lincukoo.ts #PZE2612.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lincukoo {
 namespace {
-const FzConverter* const kFz_PZE2612[] = { &::zhc::generic::kFzOnOff };
-const TzConverter* const kTz_PZE2612[] = { &::zhc::generic::kTzOnOff };
+static constexpr const auto& kFz_PZE2612 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_PZE2612 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_PZE2612[] = { "CK-BL702-MSW-01(7011)" };
-constexpr ::zhc::EndpointLabel kEndpoints_PZE2612[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_PZE2612 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr Expose kExp_PZE2612[] = {
     {"state_1", ExposeType::Binary, Access::StateSet, nullptr, "Socket 1", nullptr, 0},
     {"state_2", ExposeType::Binary, Access::StateSet, nullptr, "Socket 2", nullptr, 0},
 };
-constexpr BindingSpec kBind_PZE2612[] = { {1, 0x0006}, {2, 0x0006} };
+static constexpr const auto& kBind_PZE2612 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 }  // namespace
 
 extern const PreparedDefinition kDef_PZE2612{

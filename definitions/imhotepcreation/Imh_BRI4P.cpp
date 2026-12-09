@@ -19,6 +19,7 @@
 // z2m-source: imhotepcreation.ts #BRI4P + fromZigbee.ts fz.thermostat.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/imhotepcreation/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::imhotepcreation {
 namespace {
@@ -55,9 +56,7 @@ constexpr Expose kAutoExposes[] = {
     {"max_cool_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_BRI4P{

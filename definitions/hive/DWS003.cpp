@@ -11,6 +11,7 @@
 // battery_low preserved).
 // z2m-source: hive.ts #DWS003 + fromZigbee.ts fz.ias_contact_alarm_1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hive {
 namespace {
@@ -25,20 +26,9 @@ constexpr const char* kModels_DWS003[] = { "DWS003" };
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_c1cb3cc111f4;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {6, 0x0402},  // msTemperatureMeasurement
-    {6, 0x0001},  // genPowerCfg
-    {6, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_d7233a51887d;
 
 extern const PreparedDefinition kDef_DWS003{
     .zigbee_models=kModels_DWS003, .zigbee_models_count=sizeof(kModels_DWS003)/sizeof(kModels_DWS003[0]),

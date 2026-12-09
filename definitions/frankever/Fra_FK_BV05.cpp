@@ -20,13 +20,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::frankever {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOffState[] = {
-    {0, "off"}, {1, "on"}, {2, "maintain"},
-};
+static constexpr const auto& kPowerOffState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ae632e644f1;
 
 struct cfg_fk_bv05 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

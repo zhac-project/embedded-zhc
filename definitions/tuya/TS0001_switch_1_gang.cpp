@@ -7,24 +7,11 @@
 //   configure: magic packet; bind genOnOff on 1. power_on_behavior = 0xE001 / 0xD010.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaSwitchType,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaSwitchType,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_3869180dd8d8;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_443ad5afc325;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kEnum2[] = { "off", "off/on", "on/off", "on" };
@@ -56,7 +43,7 @@ constexpr Expose kExposes_v3[] = {
     {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Homeetec", "Homeetec_37022454"},
     {"RoomsAI", "RoomsAI_37022454"},

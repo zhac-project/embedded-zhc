@@ -13,13 +13,11 @@
 // manu-specific eWeLink 0xFC11 tamper attribute is covered here via the IAS
 // zone-status tamper bit, so no custom-cluster converter is added.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
-const FzConverter* const kFz_SNZB_04PR2[] = {
-    &::zhc::generic::kFzIasZone,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SNZB_04PR2 = ::zhc::shared_tables::kTbl_FzPtr_7269c8309c42;
 
 constexpr const char* kModels_SNZB_04PR2[] = { "SNZB-04PR2" };
 
@@ -33,10 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_8f76959aa466;
 
 extern const PreparedDefinition kDef_SNZB_04PR2{
     .zigbee_models=kModels_SNZB_04PR2, .zigbee_models_count=sizeof(kModels_SNZB_04PR2)/sizeof(kModels_SNZB_04PR2[0]),

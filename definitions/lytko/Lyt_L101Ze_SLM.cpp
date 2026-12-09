@@ -9,6 +9,7 @@
 // z2m-source: lytko.ts #L101Ze-SLM.
 #include "definitions/lytko/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lytko {
 namespace {
@@ -73,7 +74,7 @@ constexpr ConfigStep kSteps[] = {
     ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
     ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_0a0b74bec442;
 constexpr const char* kModels[] = { "L101Ze-SLM" };
 
 }  // namespace

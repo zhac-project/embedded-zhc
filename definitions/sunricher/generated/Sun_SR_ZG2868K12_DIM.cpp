@@ -4,6 +4,7 @@
 // SR-ZG2868K12-DIM (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #SR-ZG2868K12-DIM.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -34,13 +35,9 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_71d2bdbf88b1;
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG2868K12_DIM[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_SR_ZG2868K12_DIM = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 

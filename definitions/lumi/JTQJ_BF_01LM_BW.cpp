@@ -14,6 +14,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -72,7 +73,7 @@ const FzConverter* const kFz[] = {
     &kFzGasSensitivity,
     &kFzGasDensity,
 };
-const TzConverter* const kTz[] = { &::zhc::lumi::kTzLumiIasSensitivity, &::zhc::lumi::kTzLumiIasSelftest };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_0ce1798d3064;
 constexpr const char* kModels[] = { "lumi.sensor_natgas" };
 }
 constexpr Expose kExposes[] = {

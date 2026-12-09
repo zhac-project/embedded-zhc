@@ -11,6 +11,8 @@
 //             (dataPoints.neo* DP numbers).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::neo {
 namespace {
@@ -24,13 +26,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_AB02B0_volume[] = {
 
 // z2m power_type DP101: {0:battery_full,1:battery_high,2:battery_medium,
 //                        3:battery_low,4:usb}.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_AB02B0_power_type[] = {
-    { 0, "battery_full" },
-    { 1, "battery_high" },
-    { 2, "battery_medium" },
-    { 3, "battery_low" },
-    { 4, "usb" },
-};
+static constexpr const auto& kEnum_AB02B0_power_type = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f47e2769e1b3;
 
 // z2m: battery_low = (power_type === 3). EnumBool: a hit in this table is true.
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_AB02B0_battery_low[] = {
@@ -137,9 +133,7 @@ constexpr Expose kExposes_NAS_AB02B0[] = {
     {"power_type",        ExposeType::Enum,    Access::State,    nullptr, nullptr, kPowerTypeValues, 5},
 };
 
-constexpr BindingSpec kBindings_NAS_AB02B0[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kBindings_NAS_AB02B0 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).

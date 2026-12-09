@@ -19,19 +19,12 @@
 // ({0 off, 1 on, 2 previous}); the expose value list mirrors it.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::girier {
 namespace {
-const FzConverter* const kFz_JR_ZDS01[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,   // genOnOff 0x8002 moesStartUpOnOff
-    &::zhc::tuya::kFzTuyaSwitchType,        // manuSpecificTuya3 (0xE001) 0xD030 switchType
-};
-const TzConverter* const kTz_JR_ZDS01[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
+static constexpr const auto& kFz_JR_ZDS01 = ::zhc::shared_tables::kTbl_FzPtr_75517090c2dd;
+static constexpr const auto& kTz_JR_ZDS01 = ::zhc::shared_tables::kTbl_TzPtr_abef4ef67e7d;
 constexpr const char* kModels_JR_ZDS01[] = { "TS0001" };
 constexpr const char* kManus_JR_ZDS01[] = { "_TZ3000_majwnphg", "_TZ3000_6axxqqi2", "_TZ3000_zw7yf6yk" };
 }  // namespace
@@ -47,9 +40,7 @@ constexpr Expose kAutoExposes[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSwitchTypeValues_JR_ZDS01, sizeof(kSwitchTypeValues_JR_ZDS01)/sizeof(kSwitchTypeValues_JR_ZDS01[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_JR_ZDS01{
     .zigbee_models=kModels_JR_ZDS01, .zigbee_models_count=sizeof(kModels_JR_ZDS01)/sizeof(kModels_JR_ZDS01[0]),

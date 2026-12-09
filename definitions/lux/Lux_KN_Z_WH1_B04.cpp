@@ -17,6 +17,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/lux/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lux {
 namespace {
@@ -26,11 +27,7 @@ const FzConverter* const kFz_KN_Z_WH1_B04[] = {
     &::zhc::lux::kFzLuxThermostatExtras,
     &::zhc::generic::kFzFanMode,
 };
-const TzConverter* const kTz_KN_Z_WH1_B04[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_KN_Z_WH1_B04 = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 constexpr const char* kModels_KN_Z_WH1_B04[] = { "KONOZ" };
 
 }  // namespace
@@ -51,11 +48,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_mode",  ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-    {1, 0x0202},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_252812b16c83;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_KN_Z_WH1_B04{

@@ -17,12 +17,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 using ::zhc::tuya::kTuyaDpFlagNumericLookup;
-constexpr ::zhc::tuya::TuyaEnumEntry kSysMode[] = { {0,"off"}, {1,"heat"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMode[]    = { {0,"manual"}, {1,"program"} };
+static constexpr const auto& kSysMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;
+static constexpr const auto& kMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_974c1cb01525;
 constexpr ::zhc::tuya::TuyaEnumEntry kWork[]    = { {0,"Keeping Warm"}, {1,"Working"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kWindow[]  = { {1,"open"}, {0,"close"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kSensor[]  = { {0,"in"}, {1,"out"} };

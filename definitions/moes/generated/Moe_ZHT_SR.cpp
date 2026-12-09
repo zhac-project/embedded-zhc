@@ -19,6 +19,8 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
@@ -30,16 +32,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZHT_SR_preset[] = {
     { 3, "Eco"              },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZHT_SR_sensor_mode[] = {
-    { 0, "IN" },
-    { 1, "AL" },
-    { 2, "OU" },
-};
+static constexpr const auto& kEnum_ZHT_SR_sensor_mode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f342a18bc2fc;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZHT_SR_running_state[] = {
-    { 0, "heat" },
-    { 1, "idle" },
-};
+static constexpr const auto& kEnum_ZHT_SR_running_state = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZHT_SR_screen_time[] = {
     { 0, "10_seconds" },
@@ -131,7 +126,7 @@ constexpr Expose kExp_ZHT_SR[] = {
     { "rgb_light",                      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBind_ZHT_SR[] = { { 1, 0xEF00 } };
+static constexpr const auto& kBind_ZHT_SR = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 }  // namespace
 extern const PreparedDefinition kDef_ZHT_SR{

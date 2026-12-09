@@ -14,6 +14,7 @@
 // gone (W6-T3, z2m binds no manuSpecificYandex).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/yandex/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yandex {
 namespace {
@@ -52,14 +53,8 @@ constexpr Expose kExposes_YNDX_00531[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, sizeof(kActions) / sizeof(kActions[0])},
 };
 
-constexpr BindingSpec kBindings_YNDX_00531[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-};
-constexpr ReportingSpec kReports_YNDX_00531[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_YNDX_00531 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_YNDX_00531 = ::zhc::shared_tables::kTbl_ReportingSpec_bf90b87791e1;
 }  // namespace
 
 extern const PreparedDefinition kDef_YNDX_00531{

@@ -7,6 +7,7 @@
 // z2m-source: third_reality.ts #3RRE0194Z.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -15,10 +16,7 @@ const FzConverter* const kFz_D3ROR0194Z[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzBattery,
 };
-const TzConverter* const kTz_D3ROR0194Z[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_D3ROR0194Z = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_D3ROR0194Z[] = { "3RRE0194Z", "3ROR0194Z" };
 
 constexpr Expose kExposes_D3ROR0194Z[] = {
@@ -27,10 +25,7 @@ constexpr Expose kExposes_D3ROR0194Z[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_D3ROR0194Z[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings_D3ROR0194Z = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 
 }  // namespace
 

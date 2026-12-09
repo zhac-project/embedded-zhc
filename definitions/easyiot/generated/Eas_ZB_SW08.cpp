@@ -9,28 +9,16 @@
 // Each channel is its own key, as z2m names it: state_<label>.
 // configureReporting: false — z2m configures nothing; the genOnOff binds are kept from the port.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
-const FzConverter* const kFz_ZB_SW08[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_ZB_SW08[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_ZB_SW08 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_ZB_SW08 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZB_SW08[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5}, {"l6", 6}, {"l7", 7}, {"l8", 8} };
-constexpr Expose kExposes_ZB_SW08[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l5", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l6", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l7", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l8", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_ZB_SW08[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006}, {6, 0x0006}, {7, 0x0006}, {8, 0x0006} };
+static constexpr const auto& kEndpoints_ZB_SW08 = ::zhc::shared_tables::kTbl_EndpointLabel_501635032d3e;
+static constexpr const auto& kExposes_ZB_SW08 = ::zhc::shared_tables::kTbl_Expose_73ff51300c34;
+static constexpr const auto& kBindings_ZB_SW08 = ::zhc::shared_tables::kTbl_BindingSpec_2bafd4f6a6c2;
 }  // namespace
 
 constexpr FingerprintPair kFp_ZB_SW08[] = { {"ZB-SW08", "easyiot"} };

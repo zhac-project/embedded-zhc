@@ -27,15 +27,13 @@
 //             coverArrived=3, coverSpeed=105).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::novo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_C10_3E_1_2_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum_C10_3E_1_2_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_C10_3E_1_2[] = {
     { 1,   "state",       ::zhc::TuyaDpType::Enum,    1, kEnum_C10_3E_1_2_state_dp1,
@@ -86,9 +84,7 @@ constexpr Expose kAutoExposes[] = {
     {"motor_speed", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 // W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with

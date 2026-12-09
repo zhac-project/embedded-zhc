@@ -10,6 +10,7 @@
 // z2m-source: atlantic.ts #100050060900
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::atlantic {
 namespace {
@@ -35,14 +36,8 @@ constexpr Expose kExp[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0},
 };
 constexpr const char* kModels[] = { "100050060900", "100050060900 " };
-constexpr BindingSpec kBind[] = { {1, 0x0201}, {1, 0x0406}, {1, 0x0702} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},
-    {1, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0},
-    {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0},
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_c945280ee643;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_e3f38c5b0fa3;
 }  // namespace
 
 extern const PreparedDefinition kDef_D100050060900{

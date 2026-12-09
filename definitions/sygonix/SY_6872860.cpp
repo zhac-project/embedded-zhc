@@ -24,6 +24,7 @@
 #include "definitions/tuya/factories.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::sygonix {
 namespace {
@@ -62,9 +63,9 @@ bool expand_favorite(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& 
 }
 
 constexpr TuyaEnumEntry kMotorState[] = { {0, "opening"}, {1, "stopped"}, {2, "closing"} };
-constexpr TuyaEnumEntry kCoverAction[] = { {0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"}, {3, "CONTINUE"} };
-constexpr TuyaEnumEntry kDirection[] = { {0, "normal"}, {1, "reversed"} };
-constexpr TuyaEnumEntry kLimit[] = { {0, "up"}, {1, "down"} };
+static constexpr const auto& kCoverAction = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kDirection = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
+static constexpr const auto& kLimit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 
 struct cfg {
     static constexpr TuyaDpMapEntry e[] = {

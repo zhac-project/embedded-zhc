@@ -11,14 +11,12 @@
 // z2m-source: devices/xenon.ts #X7726 (TS0601 / _TZE284_hbjwgkdh).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::xenon {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_hbjwgkdh_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE284_hbjwgkdh_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_hbjwgkdh_calibration_dp102[] = {
     { 0, "start" },
@@ -72,9 +70,7 @@ constexpr Expose kAutoExposes[] = {
     {"temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefXen__TZE284_hbjwgkdh{

@@ -3,32 +3,17 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_atuj3i0w).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_atuj3i0w_mode_l1_dp18[] = {
-    { 0, "switch_1" },
-    { 1, "scene_1" },
-    { 2, "smart_light_1" },
-};
+static constexpr const auto& kEnum__TZE284_atuj3i0w_mode_l1_dp18 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5e21c98b521e;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_atuj3i0w_mode_l2_dp19[] = {
-    { 0, "switch_1" },
-    { 1, "scene_1" },
-    { 2, "smart_light_1" },
-};
+static constexpr const auto& kEnum__TZE284_atuj3i0w_mode_l2_dp19 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5e21c98b521e;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_atuj3i0w_mode_l3_dp20[] = {
-    { 0, "switch_1" },
-    { 1, "scene_1" },
-    { 2, "smart_light_1" },
-};
+static constexpr const auto& kEnum__TZE284_atuj3i0w_mode_l3_dp20 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5e21c98b521e;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_atuj3i0w_mode_l4_dp21[] = {
-    { 0, "switch_1" },
-    { 1, "scene_1" },
-    { 2, "smart_light_1" },
-};
+static constexpr const auto& kEnum__TZE284_atuj3i0w_mode_l4_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5e21c98b521e;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_atuj3i0w_indicator_switch_dp37[] = {
     { 0, "status" },

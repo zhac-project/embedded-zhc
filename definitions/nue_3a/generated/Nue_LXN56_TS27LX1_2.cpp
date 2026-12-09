@@ -10,20 +10,15 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_LXN56_TS27LX1_2[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_LXN56_TS27LX1_2[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_LXN56_TS27LX1_2 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_LXN56_TS27LX1_2 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_LXN56_TS27LX1_2[] = { "LXN56-TS27LX1.2" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_LXN56_TS27LX1_2[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints_LXN56_TS27LX1_2 = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_LXN56_TS27LX1_2[] = {
     {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -33,11 +28,8 @@ constexpr Expose kExposes_LXN56_TS27LX1_2[] = {
     {"power_on_behavior_right", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_LXN56_TS27LX1_2[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_LXN56_TS27LX1_2[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_LXN56_TS27LX1_2 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_LXN56_TS27LX1_2 = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 }  // namespace
 
 extern const PreparedDefinition kDef_LXN56_TS27LX1_2{

@@ -15,6 +15,7 @@
 // gone (W6-T3, z2m binds no manuSpecificYandex).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/yandex/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yandex {
 namespace {
@@ -33,7 +34,7 @@ const TzConverter* const kTz_YNDX_00537[] = {
     &::zhc::yandex::kTzYxSetSwitchType,
 };
 constexpr const char* kModels_YNDX_00537[] = { "YNDX-00537" };
-constexpr ::zhc::EndpointLabel kEndpoints_YNDX_00537[] = { {"1", 1} };
+static constexpr const auto& kEndpoints_YNDX_00537 = ::zhc::shared_tables::kTbl_EndpointLabel_211386272b94;
 constexpr const char* kSkip_YNDX_00537[] = { "power_type" };
 
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
@@ -51,13 +52,8 @@ constexpr Expose kExposes_YNDX_00537[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, sizeof(kActions) / sizeof(kActions[0])},
 };
 
-constexpr BindingSpec kBindings_YNDX_00537[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
-constexpr ReportingSpec kReports_YNDX_00537[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_YNDX_00537 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_YNDX_00537 = ::zhc::shared_tables::kTbl_ReportingSpec_bf90b87791e1;
 }  // namespace
 
 extern const PreparedDefinition kDef_YNDX_00537{

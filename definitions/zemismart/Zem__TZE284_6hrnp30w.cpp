@@ -16,21 +16,16 @@
 // Auto-generated from z2m devices/zemismart.ts (fingerprint TS0601 / _TZE284_6hrnp30w).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::zemismart {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_6hrnp30w_motor_direction_dp5[] = {
-    { 0, "normal" },
-    { 1, "reversed" },
-};
+static constexpr const auto& kEnum__TZE284_6hrnp30w_motor_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_6hrnp30w_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE284_6hrnp30w_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 // Position 0 / non-zero -> state (coverPosition.from).
-constexpr ::zhc::tuya::TuyaEnumEntry kPositionState[] = { { 0, "CLOSE" }, { 1, "OPEN" } };
+static constexpr const auto& kPositionState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0822009490b;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_6hrnp30w[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_6hrnp30w_state_dp1, sizeof(kEnum__TZE284_6hrnp30w_state_dp1)/sizeof(kEnum__TZE284_6hrnp30w_state_dp1[0]) },
@@ -84,9 +79,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefZem__TZE284_6hrnp30w{

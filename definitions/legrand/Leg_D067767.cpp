@@ -19,31 +19,16 @@
 //   fromZigbee: [fz.battery, fz.legrand_scenes]
 //   extend: [m.battery(), m.commandsOnOff(), m.commandsLevelCtrl()]
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
-const FzConverter* const kFz_D067767[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D067767 = ::zhc::shared_tables::kTbl_FzPtr_919c5b186470;
 constexpr const char* kModels_D067767[] = { " Wireless Color Dimmer" };
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_71d2bdbf88b1;
 
 }  // namespace
 

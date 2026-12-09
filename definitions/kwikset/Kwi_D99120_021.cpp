@@ -9,22 +9,12 @@
 // 912 SmartCode traditional electronic lever
 // z2m-source: kwikset.ts #99120-021.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::kwikset {
 namespace {
-const FzConverter* const kFz_D99120_021[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockProgrammingEvent,
-    &::zhc::generic::kFzLockOperationEvent,
-    &::zhc::generic::kFzLockUserStatusResponse,
-};
-const TzConverter* const kTz_D99120_021[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-    &::zhc::generic::kTzLockSoundVolume,
-    &::zhc::generic::kTzLockAutoRelockTime,
-};
+static constexpr const auto& kFz_D99120_021 = ::zhc::shared_tables::kTbl_FzPtr_6860da4390dc;
+static constexpr const auto& kTz_D99120_021 = ::zhc::shared_tables::kTbl_TzPtr_e0c7de040fc4;
 constexpr const char* kModels_D99120_021[] = { "SMARTCODE_LEVER_5" };
 
 }  // namespace
@@ -48,10 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"action_source_name", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {2, 0x0001},  // genPowerCfg  (z2m device.getEndpoint(2))
-    {2, 0x0101},  // closuresDoorLock
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_efde3adfd48c;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D99120_021{

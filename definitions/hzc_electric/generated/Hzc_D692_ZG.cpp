@@ -5,6 +5,7 @@
 // z2m-source: hzc_electric.ts #D692-ZG.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hzc_electric {
 namespace {
@@ -14,20 +15,11 @@ const FzConverter* const kFz_D692_ZG[] = {
     &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
 };
-const TzConverter* const kTz_D692_ZG[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-};
+static constexpr const auto& kTz_D692_ZG = ::zhc::shared_tables::kTbl_TzPtr_bf935a93a904;
 constexpr const char* kModels_D692_ZG[] = { "Meter-Dimmer-Switch-ZB3.0" };
 
-constexpr ReportingSpec kMeterReports_Def_D692_ZG[] = {
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_D692_ZG[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_D692_ZG = ::zhc::shared_tables::kTbl_ReportingSpec_39ad64a2754f;
+static constexpr const auto& kMeterSteps_Def_D692_ZG = ::zhc::shared_tables::kTbl_ConfigStep_e3ebd77a7992;
 }  // namespace
 
 
@@ -39,11 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_56bd023a5fe2;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D692_ZG{

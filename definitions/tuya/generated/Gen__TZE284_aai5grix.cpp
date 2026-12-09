@@ -3,158 +3,57 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_aai5grix).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_01_dp101[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_01_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_02_dp102[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_02_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_03_dp103[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_03_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_04_dp104[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_04_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_05_dp105[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_05_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_06_dp106[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_06_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_07_dp107[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_07_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_08_dp108[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_08_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_09_dp109[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_09_dp109 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_10_dp110[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_10_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_gate_enable_11_dp111[] = {
-    { 0, "disable" },
-    { 1, "enable" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_11_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_debug_switch_dp118_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE284_aai5grix_debug_switch_dp118_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_led_mode_dp119[] = {
-    { 0, "silence" },
-    { 1, "status" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_led_mode_dp119 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a358b5c0cbae;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_judge_logic_dp122[] = {
-    { 0, "large_move" },
-    { 1, "small_move" },
-    { 2, "custom_move" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_judge_logic_dp122 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8cd977b917c7;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_noise_collect_status_dp123[] = {
-    { 0, "start" },
-    { 1, "ongoing" },
-    { 2, "complete" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_noise_collect_status_dp123 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5dbcf07b70fb;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_device_control_dp124[] = {
-    { 0, "no_action" },
-    { 1, "restart" },
-    { 2, "reset_param" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_device_control_dp124 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d1363d651a0b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_presence_sensitivity_dp126[] = {
-    { 0, "high" },
-    { 1, "medium" },
-    { 2, "low" },
-    { 3, "custom" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_presence_sensitivity_dp126 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_move_sensitivity_dp127[] = {
-    { 0, "high" },
-    { 1, "medium" },
-    { 2, "low" },
-    { 3, "custom" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_move_sensitivity_dp127 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_scene_mode_dp128[] = {
-    { 0, "custom" },
-    { 1, "toilet" },
-    { 2, "kitchen" },
-    { 3, "corridor" },
-    { 4, "bedroom" },
-    { 5, "living_room" },
-    { 6, "meeting_room" },
-};
+static constexpr const auto& kEnum__TZE284_aai5grix_scene_mode_dp128 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b3859f4947d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_illuminance_report_dp129_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE284_aai5grix_illuminance_report_dp129_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_move_detect_dp130_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE284_aai5grix_move_detect_dp130_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_distance_report_dp131_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE284_aai5grix_distance_report_dp131_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_aai5grix_speed_report_dp132_on[] = { { 1, "on" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE284_aai5grix_speed_report_dp132_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_aai5grix[] = {
-    { 3, "min_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 4, "max_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 9, "target_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "gate_enable_01", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_01_dp101, sizeof(kEnum__TZE284_aai5grix_gate_enable_01_dp101)/sizeof(kEnum__TZE284_aai5grix_gate_enable_01_dp101[0]) },
-    { 102, "gate_enable_02", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_02_dp102, sizeof(kEnum__TZE284_aai5grix_gate_enable_02_dp102)/sizeof(kEnum__TZE284_aai5grix_gate_enable_02_dp102[0]) },
-    { 103, "gate_enable_03", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_03_dp103, sizeof(kEnum__TZE284_aai5grix_gate_enable_03_dp103)/sizeof(kEnum__TZE284_aai5grix_gate_enable_03_dp103[0]) },
-    { 104, "gate_enable_04", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_04_dp104, sizeof(kEnum__TZE284_aai5grix_gate_enable_04_dp104)/sizeof(kEnum__TZE284_aai5grix_gate_enable_04_dp104[0]) },
-    { 105, "gate_enable_05", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_05_dp105, sizeof(kEnum__TZE284_aai5grix_gate_enable_05_dp105)/sizeof(kEnum__TZE284_aai5grix_gate_enable_05_dp105[0]) },
-    { 106, "gate_enable_06", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_06_dp106, sizeof(kEnum__TZE284_aai5grix_gate_enable_06_dp106)/sizeof(kEnum__TZE284_aai5grix_gate_enable_06_dp106[0]) },
-    { 107, "gate_enable_07", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_07_dp107, sizeof(kEnum__TZE284_aai5grix_gate_enable_07_dp107)/sizeof(kEnum__TZE284_aai5grix_gate_enable_07_dp107[0]) },
-    { 108, "gate_enable_08", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_08_dp108, sizeof(kEnum__TZE284_aai5grix_gate_enable_08_dp108)/sizeof(kEnum__TZE284_aai5grix_gate_enable_08_dp108[0]) },
-    { 109, "gate_enable_09", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_09_dp109, sizeof(kEnum__TZE284_aai5grix_gate_enable_09_dp109)/sizeof(kEnum__TZE284_aai5grix_gate_enable_09_dp109[0]) },
-    { 110, "gate_enable_10", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_10_dp110, sizeof(kEnum__TZE284_aai5grix_gate_enable_10_dp110)/sizeof(kEnum__TZE284_aai5grix_gate_enable_10_dp110[0]) },
-    { 111, "gate_enable_11", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_gate_enable_11_dp111, sizeof(kEnum__TZE284_aai5grix_gate_enable_11_dp111)/sizeof(kEnum__TZE284_aai5grix_gate_enable_11_dp111[0]) },
-    { 112, "configuration_gate", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 113, "move_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "presence_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "nearest_target_gate", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "target_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "target_velocity", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 118, "debug_switch", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_debug_switch_dp118_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 119, "led_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_led_mode_dp119, sizeof(kEnum__TZE284_aai5grix_led_mode_dp119)/sizeof(kEnum__TZE284_aai5grix_led_mode_dp119[0]) },
-    { 120, "delay_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 121, "block_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 122, "judge_logic", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_judge_logic_dp122, sizeof(kEnum__TZE284_aai5grix_judge_logic_dp122)/sizeof(kEnum__TZE284_aai5grix_judge_logic_dp122[0]) },
-    { 123, "noise_collect_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_noise_collect_status_dp123, sizeof(kEnum__TZE284_aai5grix_noise_collect_status_dp123)/sizeof(kEnum__TZE284_aai5grix_noise_collect_status_dp123[0]) },
-    { 124, "device_control", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_device_control_dp124, sizeof(kEnum__TZE284_aai5grix_device_control_dp124)/sizeof(kEnum__TZE284_aai5grix_device_control_dp124[0]) },
-    { 125, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 126, "presence_sensitivity", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_presence_sensitivity_dp126, sizeof(kEnum__TZE284_aai5grix_presence_sensitivity_dp126)/sizeof(kEnum__TZE284_aai5grix_presence_sensitivity_dp126[0]) },
-    { 127, "move_sensitivity", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_move_sensitivity_dp127, sizeof(kEnum__TZE284_aai5grix_move_sensitivity_dp127)/sizeof(kEnum__TZE284_aai5grix_move_sensitivity_dp127[0]) },
-    { 128, "scene_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_scene_mode_dp128, sizeof(kEnum__TZE284_aai5grix_scene_mode_dp128)/sizeof(kEnum__TZE284_aai5grix_scene_mode_dp128[0]) },
-    { 129, "illuminance_report", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_illuminance_report_dp129_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 130, "move_detect", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_move_detect_dp130_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 131, "distance_report", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_distance_report_dp131_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 132, "speed_report", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_aai5grix_speed_report_dp132_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-};
+static constexpr const auto& kEntries__TZE284_aai5grix = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_719a31140a98;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_aai5grix{ kEntries__TZE284_aai5grix, 35 };
 constexpr FzConverter kFzDp__TZE284_aai5grix{
     .family            = FrameFamily::TuyaDp,

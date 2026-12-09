@@ -5,18 +5,12 @@
 // z2m-source: heiman.ts #HS2WD-EF.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HS2WD_EF[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
-    &::zhc::generic::kFzIasWdMaxDuration,
-};
-const TzConverter* const kTz_HS2WD_EF[] = {
-    &::zhc::generic::kTzIasWarning,
-    &::zhc::generic::kTzIasWdMaxDuration,
-};
+static constexpr const auto& kFz_HS2WD_EF = ::zhc::shared_tables::kTbl_FzPtr_e1d41be85ff7;
+static constexpr const auto& kTz_HS2WD_EF = ::zhc::shared_tables::kTbl_TzPtr_d03a9188e1e5;
 constexpr const char* kModels_HS2WD_EF[] = { "WarningDevice-EFA1-3.0" };
 
 }  // namespace
@@ -33,10 +27,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeMaxDuration,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_HS2WD_EF{

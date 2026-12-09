@@ -14,6 +14,7 @@
 // z2m-source: ctm.ts #AX_Valve_Controller.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ctm/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ctm {
 namespace {
@@ -21,9 +22,7 @@ const FzConverter* const kFz_AX_Valve_Controller[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::ctm::kFzCtmWaterLeak,
 };
-const TzConverter* const kTz_AX_Valve_Controller[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_AX_Valve_Controller = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_AX_Valve_Controller[] = { "AX Valve Controller" };
 
 }  // namespace
@@ -38,10 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_32713b9633c4;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_AX_Valve_Controller{

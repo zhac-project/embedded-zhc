@@ -39,6 +39,8 @@ add_library(zhc_runtime STATIC
 target_link_libraries(zhc_runtime PUBLIC zhc_core)
 
 add_library(zhc_definitions OBJECT
+    definitions/_shared_tables/tables.cpp
+    definitions/_shared_tables/tables_tuya.cpp
     definitions/_generic/_shared.cpp
     definitions/_generic/ias_zone_alarm.cpp
     definitions/_generic/lock.cpp

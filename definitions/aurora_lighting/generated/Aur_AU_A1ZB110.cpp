@@ -5,6 +5,7 @@
 // z2m-source: aurora_lighting.ts #AU-A1ZB110  (m.identify(), m.light({powerOnBehavior:false}))
 #include "definitions/aurora_lighting/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
@@ -14,14 +15,8 @@ const ::zhc::Expose kExposes_AU_A1ZB110[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
-const ::zhc::FzConverter* const kFz_AU_A1ZB110[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-};
-const ::zhc::TzConverter* const kTz_AU_A1ZB110[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-};
+static constexpr const auto& kFz_AU_A1ZB110 = ::zhc::shared_tables::kTbl_FzPtr_88b2b36a52a5;
+static constexpr const auto& kTz_AU_A1ZB110 = ::zhc::shared_tables::kTbl_TzPtr_bf935a93a904;
 }  // namespace
 
 extern const PreparedDefinition kDef_AU_A1ZB110{

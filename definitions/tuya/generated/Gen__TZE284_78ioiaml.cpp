@@ -3,28 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_78ioiaml).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_78ioiaml[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "voltage_l1", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 104, "current_l1", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 105, "power_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "power_factor_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "energy_l1", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 110, "energy_produced_l1", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 112, "voltage_l2", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 113, "current_l2", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 114, "power_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "power_factor_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "energy_l2", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 119, "energy_produced_l2", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_78ioiaml = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_70e94ee87ab4;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_78ioiaml{ kEntries__TZE284_78ioiaml, 17 };
 constexpr FzConverter kFzDp__TZE284_78ioiaml{
     .family            = FrameFamily::TuyaDp,
@@ -55,26 +39,7 @@ const TzConverter* const kTz__TZE284_78ioiaml[] = { &kTzDp__TZE284_78ioiaml };
 constexpr const char* kM__TZE284_78ioiaml[] = { "TS0601" };
 constexpr const char* kN__TZE284_78ioiaml[] = { "_TZE284_78ioiaml" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE284_78ioiaml[] = {
-    {"voltage_l1", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_l2", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"power_l1", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_l2", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current_l1", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_l2", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power_factor", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"energy_l1", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_l2", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_produced_l1", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_produced_l2", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power_factor_l1", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"power_factor_l2", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"update_frequency", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 5, 3600, 0},
-};
+static constexpr const auto& kAutoExposes__TZE284_78ioiaml = ::zhc::shared_tables::kTbl_Expose_6e735c7749a2;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE284_78ioiaml{

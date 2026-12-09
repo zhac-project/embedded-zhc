@@ -12,21 +12,14 @@
 // device-wide and bare (uint8 on the wire, manufacturer 0x105E).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/schneider/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_E8332SRY800ZB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::schneider::kFzSchneiderVisaSwitch,
-};
-const TzConverter* const kTz_E8332SRY800ZB[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::schneider::kTzSchneiderIndicatorLuminance,
-    &::zhc::schneider::kTzSchneiderIndicatorColor,
-    &::zhc::schneider::kTzSchneiderIndicatorMode,
-};
+static constexpr const auto& kFz_E8332SRY800ZB = ::zhc::shared_tables::kTbl_FzPtr_5d4bf8066da3;
+static constexpr const auto& kTz_E8332SRY800ZB = ::zhc::shared_tables::kTbl_TzPtr_ab2197adacdb;
 constexpr const char* kModels_E8332SRY800ZB[] = { "E8332SRY800ZB" };
-constexpr ::zhc::EndpointLabel kEndpoints_E8332SRY800ZB[] = { {"l1", 10}, {"l2", 11} };
+static constexpr const auto& kEndpoints_E8332SRY800ZB = ::zhc::shared_tables::kTbl_EndpointLabel_fcbce6742801;
 constexpr const char* kSkip_E8332SRY800ZB[] = { "indicator_luminance_level", "indicator_color", "indicator_mode" };
 constexpr Expose kExposes_E8332SRY800ZB[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -41,11 +34,8 @@ constexpr Expose kExposes_E8332SRY800ZB[] = {
      ::zhc::schneider::kVisaIndicatorModeValues,
      sizeof(::zhc::schneider::kVisaIndicatorModeValues) / sizeof(::zhc::schneider::kVisaIndicatorModeValues[0])},
 };
-constexpr BindingSpec kBindings_E8332SRY800ZB[] = { {10, 0x0006}, {11, 0x0006} };
-constexpr ReportingSpec kReports_E8332SRY800ZB[] = {
-    {10, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {11, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_E8332SRY800ZB = ::zhc::shared_tables::kTbl_BindingSpec_afbb74973f8e;
+static constexpr const auto& kReports_E8332SRY800ZB = ::zhc::shared_tables::kTbl_ReportingSpec_443f8e02e511;
 }  // namespace
 
 extern const PreparedDefinition kDef_E8332SRY800ZB{

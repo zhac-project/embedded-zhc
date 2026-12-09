@@ -10,20 +10,15 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_HGZB_4S[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_HGZB_4S[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_HGZB_4S = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_HGZB_4S = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_HGZB_4S[] = { "LXN-4S27LX1.0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_HGZB_4S[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints_HGZB_4S = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_HGZB_4S[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -39,13 +34,8 @@ constexpr Expose kExposes_HGZB_4S[] = {
     {"power_on_behavior_l4", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_HGZB_4S[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
-constexpr ReportingSpec kReports_HGZB_4S[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_HGZB_4S = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
+static constexpr const auto& kReports_HGZB_4S = ::zhc::shared_tables::kTbl_ReportingSpec_5af558b0d551;
 }  // namespace
 
 extern const PreparedDefinition kDef_HGZB_4S{

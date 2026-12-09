@@ -11,17 +11,12 @@
 // channel endpoint.
 // The port bound genOnOff on endpoint 1, which this switch has not got.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_MG_AUWS01[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_MG_AUWS01[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_MG_AUWS01 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_MG_AUWS01 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_MG_AUWS01[] = { "FNB56-SKT1DHG1.4" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_MG_AUWS01[] = { {"left", 11}, {"right", 12} };
@@ -34,7 +29,7 @@ constexpr Expose kExposes_MG_AUWS01[] = {
     {"power_on_behavior_right", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_MG_AUWS01[] = { {11, 0x0006}, {12, 0x0006} };
+static constexpr const auto& kBindings_MG_AUWS01 = ::zhc::shared_tables::kTbl_BindingSpec_04349b8d0489;
 constexpr ReportingSpec kReports_MG_AUWS01[] = {
     {11, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {12, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},

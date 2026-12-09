@@ -7,6 +7,7 @@
 // 0x2018 illumination_compensation_offset (int16 lx).
 // z2m-source: sonoff.ts #SNZT-03P.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -42,12 +43,8 @@ constexpr Expose kExp[] = {
     {"illumination_compensation_offset", ExposeType::Numeric, Access::StateSet, "lx", "Light intensity calibration offset", nullptr, 0, ExposeCategory::Config, -1000, 1000, 1},
 };
 constexpr const char* kM[] = { "SNZT-03P" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0001},
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 }  // namespace
 
 extern const PreparedDefinition kDef_SNZT_03P{

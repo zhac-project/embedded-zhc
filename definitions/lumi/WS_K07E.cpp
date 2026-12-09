@@ -12,6 +12,7 @@
 // and read back.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_up"}};
@@ -78,12 +79,8 @@ constexpr Expose kExposes[] = {
 // reports onOff {MIN 0, MAX 65000, change 1} on every relay endpoint.
 // (m.bindCluster genOnOff on the same endpoints adds no other bind.)
 // m.electricityMeter({configureReporting: false}): no metering reporting.
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-};
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf90b87791e1;
 
 extern const PreparedDefinition kDefWS_K07E{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),

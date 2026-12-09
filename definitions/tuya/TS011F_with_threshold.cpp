@@ -16,6 +16,7 @@
 #include <cstring>
 #include "definitions/_generic/metering.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure saveClusterAttributeKeyValue: acCurrentDivisor 1000, seMetering divisor 100.
@@ -208,12 +209,7 @@ constexpr Expose kExposes_v2[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables physical input on the device", nullptr, 0, ExposeCategory::State},
 };
 constexpr BindingSpec kBindings[] = { {1, 0x0402}, {1, 0x0006}, {1, 0x0B04}, {1, 0x0702} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
-};
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_4f6f47efc239;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Chayo", "TO-Q-SY2-163JZT"},
     {"EARU", "EAKCB-T-M-Z"},

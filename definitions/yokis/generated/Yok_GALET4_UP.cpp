@@ -10,6 +10,7 @@
 // z2m-source: yokis.ts #GALET4-UP.
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -76,18 +77,15 @@ constexpr Expose kExp[] = {
     {"minimalSendingPeriod", ExposeType::Numeric, Access::StateSet, nullptr, "Represents the minimal sending period that the device must respect before sending a new value through reporting.", nullptr, 0, ExposeCategory::Config, 0, 65535, 1},
     {"maximalSendingPeriod", ExposeType::Numeric, Access::StateSet, nullptr, "Represents the maximal sending period. The device must send a new value through reporting before the end of this period.", nullptr, 0, ExposeCategory::Config, 0, 65535, 1},
 };
-constexpr BindingSpec kBind[] = { {0, 0x0006}, {0, 0x0008}, {0, 0x0102}, {0, 0x0402}, {1, 0x0001} };
-constexpr ReportingSpec kRep[] = {
-    {0, 0x0402, 0x0000, 0x29, 300, 3600, 10, 0x0000},
-    {1, 0x0001, 0x003E, 0x1B, 3600, 65000, 10, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_088ca4a11379;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_243a053679c4;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x3E, 0x00 };
 constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 0, 0x0402, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000},
     {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x0000},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 constexpr const char* kSkip[] = { "battery_low", "current_value", "deltaTemp", "max_measured_value", "maximalSendingPeriod", "min_measured_value", "minimalSendingPeriod", "offset", "samplingNumber", "samplingPeriod", "temperature" };
 constexpr const char* kModels[] = { "GALET4-UP" };
 

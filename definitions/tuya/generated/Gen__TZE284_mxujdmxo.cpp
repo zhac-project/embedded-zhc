@@ -3,14 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_mxujdmxo).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_mxujdmxo_liquid_state_dp1[] = {
-    { 1, "low" },
-    { 0, "normal" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_mxujdmxo_liquid_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_50f6d5e329f4;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_mxujdmxo[] = {
     { 1, "liquid_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_mxujdmxo_liquid_state_dp1, sizeof(kEnum__TZE284_mxujdmxo_liquid_state_dp1)/sizeof(kEnum__TZE284_mxujdmxo_liquid_state_dp1[0]) },

@@ -18,6 +18,7 @@
 //   is a sender + IAS source, not an on/off sink — removed.
 // z2m-source: linkind.ts #ZS130000078.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::linkind {
 namespace {
@@ -50,11 +51,7 @@ constexpr Expose kAutoExposes[] = {
       sizeof(kActions_ZS130000078)/sizeof(kActions_ZS130000078[0]) },
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0500},  // ssIasZone
-    {1, 0x0501},  // ssIasAce
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_93ec596fa9ee;
 
 extern const PreparedDefinition kDef_ZS130000078{
     .zigbee_models=kModels_ZS130000078, .zigbee_models_count=sizeof(kModels_ZS130000078)/sizeof(kModels_ZS130000078[0]),

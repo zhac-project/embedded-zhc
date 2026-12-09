@@ -9,13 +9,14 @@
 // z2m-source: aurora_lighting.ts #AU-A1ZB2WDM-Slave
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff, ZHC_FZ_COMMANDS_ON_OFF, ZHC_FZ_COMMANDS_LEVEL_CTRL,
 };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kActions[] = { ZHC_ACTIONS_ON_OFF("default"), ZHC_ACTIONS_LEVEL_CTRL("default") };
 constexpr Expose kExp[] = {
     {"state_backlight", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},

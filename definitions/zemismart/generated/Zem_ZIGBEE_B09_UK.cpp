@@ -11,21 +11,16 @@
 // as z2m's fz returns it. _TZ3000_gazjngjl was missing (its generated copy is neutered).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
-const FzConverter* const kFz_ZIGBEE_B09_UK[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOutageMemory,
-};
-const TzConverter* const kTz_ZIGBEE_B09_UK[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-};
+static constexpr const auto& kFz_ZIGBEE_B09_UK = ::zhc::shared_tables::kTbl_FzPtr_901c27f99797;
+static constexpr const auto& kTz_ZIGBEE_B09_UK = ::zhc::shared_tables::kTbl_TzPtr_59b7fb400af9;
 constexpr const char* kModels_ZIGBEE_B09_UK[] = { "TS011F" };
 constexpr const char* kManus_ZIGBEE_B09_UK[] = { "_TZ3000_zigisuyh", "_TZ3000_v4mevirn", "_TZ3000_mlswgkc3",
                                                  "_TZ3000_gazjngjl" };
-constexpr ::zhc::EndpointLabel kEndpoints_ZIGBEE_B09_UK[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_ZIGBEE_B09_UK = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_ZIGBEE_B09_UK[] = { "power_outage_memory" };
 constexpr const char* kPomValues[] = { "on", "off", "restore" };
 constexpr Expose kExposes_ZIGBEE_B09_UK[] = {
@@ -34,14 +29,8 @@ constexpr Expose kExposes_ZIGBEE_B09_UK[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage",
      kPomValues, sizeof(kPomValues) / sizeof(kPomValues[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_ZIGBEE_B09_UK[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
-constexpr ReportingSpec kReports_ZIGBEE_B09_UK[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings_ZIGBEE_B09_UK = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_ZIGBEE_B09_UK = ::zhc::shared_tables::kTbl_ReportingSpec_dbdfe188fa2a;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZIGBEE_B09_UK{

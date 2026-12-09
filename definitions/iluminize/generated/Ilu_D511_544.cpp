@@ -7,6 +7,7 @@
 //      exposes=[action(...)]. No battery cluster.
 // z2m-source: iluminize.ts #511.544.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
@@ -18,13 +19,9 @@ const FzConverter* const kFz_D511_544[] = {
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
 };
 
-constexpr Expose kExposes_D511_544[] = {
-    { "action", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D511_544 = ::zhc::shared_tables::kTbl_Expose_14b9a3ac37bc;
 
-constexpr BindingSpec kBindings_D511_544[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
-};
+static constexpr const auto& kBindings_D511_544 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 constexpr const char* kModels_D511_544[] = { "ZGRC-TEUR-001" };
 

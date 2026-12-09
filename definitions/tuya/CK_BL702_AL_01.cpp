@@ -9,16 +9,11 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_eb243901e890;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessMoveToLevel,
@@ -43,14 +38,8 @@ constexpr Expose kExp[] = {
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 constexpr const char* kM[] = { "CK-BL702-AL-01(7008_Z102LG01-1)", "CK-BL702-AL-02(7008)-1" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
-constexpr ConfigStep kSteps[] = {
-    { ConfigStepOp::Read, 1, 0x0000, 0x00, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
+static constexpr const auto& kSteps = ::zhc::shared_tables::kTbl_ConfigStep_d01601b64a52;
 }  // namespace
 
 extern const PreparedDefinition kDef_CK_BL702_AL_01_Z102{

@@ -27,14 +27,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::siterwell {
 namespace {
 
 // thermostatSystemModes4 (lib/legacy.ts): 0=off, 1=auto, 2=heat.
-constexpr ::zhc::tuya::TuyaEnumEntry kSystemModes_GS361A_H04[] = {
-    {0, "off"}, {1, "auto"}, {2, "heat"},
-};
+static constexpr const auto& kSystemModes_GS361A_H04 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_478609e92254;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry entries[] = {

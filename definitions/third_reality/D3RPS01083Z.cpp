@@ -12,6 +12,7 @@
 // (uint8, expose 1..5) as z2m, with z2m's configure.
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -26,9 +27,7 @@ constexpr g::ZclWriteSpec kSpecCal{"sensor_calibration", 0x0003, 0x20, 0x1407, k
 constexpr TzConverter kTzCal = g::type_range_write_tz("3r24gRadarcluster", 0xFF01, &kSpecCal);
 constexpr g::ZclWriteSpec kSpecSens{"sensor_sensitivity", 0x0060, 0x20, 0x1407, nullptr, 0, 0, 1, 0, 255};
 constexpr TzConverter kTzSens = g::type_range_write_tz("3r24gRadarcluster", 0xFF01, &kSpecSens);
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
-};
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_26c9596c1086;
 constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x03, 0x00, 0x60, 0x00 };
 constexpr ConfigStep kSteps[] = {
@@ -61,10 +60,7 @@ constexpr Expose kAutoExposes[] = {
     {"sensor_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, "sensor sensitive", nullptr, 0, ExposeCategory::State, 1, 5, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D3RPS01083Z{

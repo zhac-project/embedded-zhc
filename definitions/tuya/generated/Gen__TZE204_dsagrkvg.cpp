@@ -3,20 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_dsagrkvg).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_dsagrkvg_valve_state_dp8[] = {
-    { 0, "unknown" },
-    { 1, "open" },
-    { 2, "closed" },
-};
+static constexpr const auto& kEnum__TZE204_dsagrkvg_valve_state_dp8 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a00ee87587d3;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_dsagrkvg[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "valve_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_dsagrkvg_valve_state_dp8, sizeof(kEnum__TZE204_dsagrkvg_valve_state_dp8)/sizeof(kEnum__TZE204_dsagrkvg_valve_state_dp8[0]) },
-    { 101, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_dsagrkvg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c03f9ae73087;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_dsagrkvg{ kEntries__TZE204_dsagrkvg, 3 };
 constexpr FzConverter kFzDp__TZE204_dsagrkvg{
     .family            = FrameFamily::TuyaDp,

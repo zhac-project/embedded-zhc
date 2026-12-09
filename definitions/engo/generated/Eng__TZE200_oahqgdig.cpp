@@ -3,44 +3,14 @@
 // Auto-generated from z2m devices/engo.ts (fingerprint TS0601 / _TZE200_oahqgdig).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::engo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_oahqgdig_pump_delay_time_dp119[] = {
-    { 0, "OFF" },
-    { 1, "3_min" },
-    { 2, "5_min" },
-    { 3, "15_min" },
-};
+static constexpr const auto& kEnum__TZE200_oahqgdig_pump_delay_time_dp119 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4fc0c4b04ba8;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_oahqgdig[] = {
-    { 1, "zone_1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "zone_2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "zone_3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "zone_4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 5, "zone_5", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 6, "zone_6", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "pump_state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "boiler_state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "zone_a", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 104, "zone_b", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 105, "zone_1_linked", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "zone_2_linked", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 107, "zone_3_linked", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "zone_4_linked", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 109, "zone_5_linked", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 110, "zone_6_linked", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 111, "zone_a_name", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "zone_b_name", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 113, "zone_1_name", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "zone_2_name", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "zone_3_name", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "zone_4_name", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "zone_5_name", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "zone_6_name", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 119, "pump_delay_time", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_oahqgdig_pump_delay_time_dp119, sizeof(kEnum__TZE200_oahqgdig_pump_delay_time_dp119)/sizeof(kEnum__TZE200_oahqgdig_pump_delay_time_dp119[0]) },
-    { 120, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_oahqgdig = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_1c59c9181504;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_oahqgdig{ kEntries__TZE200_oahqgdig, 26 };
 constexpr FzConverter kFzDp__TZE200_oahqgdig{
     .family            = FrameFamily::TuyaDp,
@@ -105,9 +75,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefEng__TZE200_oahqgdig{

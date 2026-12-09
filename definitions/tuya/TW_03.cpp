@@ -6,18 +6,13 @@
 //   configure: magic packet; bind genOnOff on 1-3.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_53927445771f;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_b0db64784be9;
 constexpr const char* kModels[] = { "TS0003" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kManus[] = {
     "_TZ3000_ju82pu2b",
@@ -30,7 +25,7 @@ constexpr Expose kExposes[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"power_on_behavior_l3", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 }  // namespace
 
 #define DEF_TW_03(var, manus_, exposes_, skip_, skip_count_) \

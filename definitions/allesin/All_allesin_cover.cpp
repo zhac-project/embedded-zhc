@@ -5,6 +5,7 @@
 // + m.battery({dontDividePercentage: true}) + m.forcePowerSource(Battery).
 // z2m-source: allesin.ts #allesin_cover.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::allesin {
 namespace {
@@ -12,10 +13,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzBatteryNoDivide,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_41e783464c4c;
 constexpr const char* kOpts0[] = { "OPEN", "CLOSE", "STOP" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kOpts0, 3},
@@ -24,14 +22,8 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "TLSR82xx" };
 constexpr const char* kN[] = { "Aubor" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_73ed82e06528;
 }  // namespace
 
 extern const PreparedDefinition kDef_allesin_cover{

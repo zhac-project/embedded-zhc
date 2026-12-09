@@ -22,14 +22,11 @@
 //   (cmd 0x04) — so kFzIasAceEmergency, not kFzIasAcePanic.
 // z2m-source: smart9.ts #S9ZGBRC01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smart9 {
 namespace {
-const FzConverter* const kFz_S9ZGBRC01[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasAceArm,
-    &::zhc::generic::kFzIasAceEmergency,
-};
+static constexpr const auto& kFz_S9ZGBRC01 = ::zhc::shared_tables::kTbl_FzPtr_25f2b6db8a92;
 constexpr const char* kModels_S9ZGBRC01[] = { "TS0215" };
 
 constexpr const char* kActions_S9ZGBRC01[] = {
@@ -48,9 +45,7 @@ constexpr Expose kAutoExposes[] = {
      sizeof(kActions_S9ZGBRC01)/sizeof(kActions_S9ZGBRC01[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 extern const PreparedDefinition kDef_S9ZGBRC01{
     .zigbee_models=kModels_S9ZGBRC01, .zigbee_models_count=sizeof(kModels_S9ZGBRC01)/sizeof(kModels_S9ZGBRC01[0]),

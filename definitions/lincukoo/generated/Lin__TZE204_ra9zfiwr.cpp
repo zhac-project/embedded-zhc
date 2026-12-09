@@ -3,15 +3,12 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE204_ra9zfiwr).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_ra9zfiwr_checking_result_dp9[] = {
-    { 0, "checking" },
-    { 1, "check_success" },
-    { 2, "check_failure" },
-    { 3, "others" },
-};
+static constexpr const auto& kEnum__TZE204_ra9zfiwr_checking_result_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_de4828ea2ec1;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_ra9zfiwr[] = {
     { 2, "gas", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
@@ -65,9 +62,7 @@ constexpr Expose kAutoExposes[] = {
     {"set_max_co_alarm", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefLin__TZE204_ra9zfiwr{

@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_switch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure: magic packet; the indicator_mode enumLookup reads genOnOff 0x8001.
@@ -16,19 +17,9 @@ constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0000, 0, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
     { ConfigStepOp::Read, 1, 0x0006, 0, 0, kIndicatorAttr, sizeof(kIndicatorAttr), 0 },
 };
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaSceneAction,
-    &::zhc::tuya::kFzTuyaIndicatorNoneRelayPos,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaSwitchMode,
-    &::zhc::tuya::kTzTuyaIndicatorNoneRelayPos,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_f46ba4b808b9;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_4c36dbc2f445;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "switch", "scene" };
 constexpr const char* kEnum2[] = { "none", "relay", "pos" };
@@ -48,7 +39,7 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum3, sizeof(kEnum3) / sizeof(kEnum3[0]), ExposeCategory::Diagnostic},
 };
 constexpr const char* kSkip[] = { "action", "indicator_mode" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS0726_2_gang{

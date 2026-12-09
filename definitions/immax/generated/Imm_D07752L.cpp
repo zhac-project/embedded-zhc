@@ -17,6 +17,7 @@
 // endpoint, a name it never exposes). The hub sends the magic packet after the binds and reports.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::immax {
 namespace {
@@ -28,16 +29,11 @@ const FzConverter* const kFz_D07752L[] = {
     &::zhc::tuya::kFzTuyaPlugElectrical,
     &::zhc::tuya::kFzTuyaPlugMetering,
 };
-const TzConverter* const kTz_D07752L[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
+static constexpr const auto& kTz_D07752L = ::zhc::shared_tables::kTbl_TzPtr_921aed7696db;
 constexpr const char* kModels_D07752L[] = { "TS011F" };
 constexpr const char* kManus_D07752L[] = { "_TZ3000_jak16dll" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D07752L[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_D07752L = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_D07752L[] = {
     "power", "current", "voltage", "energy", "power_outage_memory", "indicator_mode", "child_lock",
 };
@@ -57,13 +53,8 @@ constexpr Expose kExposes_D07752L[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables physical input on the device",
      nullptr, 0},
 };
-constexpr BindingSpec kBindings_D07752L[] = { {1, 0x0006}, {1, 0x0B04}, {1, 0x0702} };
-constexpr ReportingSpec kReports_D07752L[] = {
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},      // rmsVoltage
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},     // rmsCurrent
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},     // activePower
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},    // currentSummDelivered
-};
+static constexpr const auto& kBindings_D07752L = ::zhc::shared_tables::kTbl_BindingSpec_3859b9653431;
+static constexpr const auto& kReports_D07752L = ::zhc::shared_tables::kTbl_ReportingSpec_4f6f47efc239;
 }  // namespace
 
 extern const PreparedDefinition kDef_D07752L{

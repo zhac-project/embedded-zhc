@@ -24,6 +24,7 @@
 //   actions now decode and the phantom action is gone.
 // z2m-source: linkind.ts #ZS230002.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::linkind {
 namespace {
@@ -64,12 +65,7 @@ constexpr Expose kAutoExposes[] = {
     { "battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 extern const PreparedDefinition kDef_ZS230002{
     .zigbee_models=kModels_ZS230002, .zigbee_models_count=sizeof(kModels_ZS230002)/sizeof(kModels_ZS230002[0]),

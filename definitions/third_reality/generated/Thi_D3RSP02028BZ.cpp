@@ -10,6 +10,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -51,12 +52,7 @@ const TzConverter* const kTz_D3RSP02028BZ[] = {
 };
 constexpr const char* kModels_D3RSP02028BZ[] = { "3RSP02028BZ" };
 
-constexpr ReportingSpec kMeterReports_Def_D3RSP02028BZ[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
-};
+static constexpr const auto& kMeterReports_Def_D3RSP02028BZ = ::zhc::shared_tables::kTbl_ReportingSpec_9d92d4f7ebdd;
 constexpr ConfigStep kMeterSteps_Def_D3RSP02028BZ[] = {
     {ConfigStepOp::Read, 1, 0xFF03, 0x00, 0, kReadPlug, sizeof(kReadPlug), 0, 0x1233},
     ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
@@ -81,11 +77,7 @@ constexpr Expose kAutoExposes[] = {
     {"countdown_to_turn_on", ExposeType::Numeric, Access::StateSet, "s", "(OFF-ON)", nullptr, 0, ExposeCategory::State, 0, 65535, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e26977f24cbc;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D3RSP02028BZ{

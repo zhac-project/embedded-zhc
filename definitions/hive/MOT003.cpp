@@ -13,6 +13,7 @@
 // modelled here (decode parity is the fix).
 // z2m-source: hive.ts #MOT003 + fromZigbee.ts fz.ias_occupancy_alarm_1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hive {
 namespace {
@@ -36,11 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {6, 0x0402},  // msTemperatureMeasurement
-    {6, 0x0001},  // genPowerCfg
-    {6, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_d7233a51887d;
 
 extern const PreparedDefinition kDef_MOT003{
     .zigbee_models=kModels_MOT003, .zigbee_models_count=sizeof(kModels_MOT003)/sizeof(kModels_MOT003[0]),

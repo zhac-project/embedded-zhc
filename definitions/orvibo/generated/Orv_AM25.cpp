@@ -4,6 +4,7 @@
 // Smart blind controller
 // z2m-source: orvibo.ts #AM25.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
@@ -12,10 +13,7 @@ const FzConverter* const kFz_AM25[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCoverPositionTiltZ2m,
 };
-const TzConverter* const kTz_AM25[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionZ2m,
-};
+static constexpr const auto& kTz_AM25 = ::zhc::shared_tables::kTbl_TzPtr_f1215a9ecf8c;
 constexpr const char* kModels_AM25[] = { "2a103244da0b406fa51410c692f79ead" };
 
 }  // namespace
@@ -29,10 +27,7 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_AM25_3, 3},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 
 extern const PreparedDefinition kDef_AM25{
     .zigbee_models=kModels_AM25, .zigbee_models_count=sizeof(kModels_AM25)/sizeof(kModels_AM25[0]),

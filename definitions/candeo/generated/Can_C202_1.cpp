@@ -4,29 +4,18 @@
 // Zigbee LED smart dimmer switch
 // z2m-source: candeo.ts #C202.1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 
 namespace zhc::devices::candeo {
 namespace {
-const FzConverter* const kFz_C202_1[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness
-};
-const TzConverter* const kTz_C202_1[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness
-};
+static constexpr const auto& kFz_C202_1 = ::zhc::shared_tables::kTbl_FzPtr_88b2b36a52a5;
+static constexpr const auto& kTz_C202_1 = ::zhc::shared_tables::kTbl_TzPtr_bf935a93a904;
 constexpr const char* kModels_C202_1[] = { "HK-DIM-A", "Candeo Zigbee Dimmer", "HK_DIM_A" };
 
-constexpr Expose kAutoExposes[] = {
-    {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0}
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_a34bfa628862;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008}
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 }  // namespace
 

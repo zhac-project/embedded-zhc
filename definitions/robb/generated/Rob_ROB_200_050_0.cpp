@@ -9,19 +9,14 @@
 // Each port is its own key, as z2m names it: state_lN and power_on_behavior_lN. Configure: genOnOff
 // bound and onOff {0, 65000, 1} reported on every port endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
-const FzConverter* const kFz_ROB_200_050_0[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ROB_200_050_0[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ROB_200_050_0 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_ROB_200_050_0 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_ROB_200_050_0[] = { "ROB_200-050-0" };
-constexpr ::zhc::EndpointLabel kEndpoints_ROB_200_050_0[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5} };
+static constexpr const auto& kEndpoints_ROB_200_050_0 = ::zhc::shared_tables::kTbl_EndpointLabel_56ea6603e5af;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_ROB_200_050_0[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -40,14 +35,8 @@ constexpr Expose kExposes_ROB_200_050_0[] = {
     {"power_on_behavior_l5", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_ROB_200_050_0[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006} };
-constexpr ReportingSpec kReports_ROB_200_050_0[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {5, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_ROB_200_050_0 = ::zhc::shared_tables::kTbl_BindingSpec_a6e5571256c0;
+static constexpr const auto& kReports_ROB_200_050_0 = ::zhc::shared_tables::kTbl_ReportingSpec_101c846ff06a;
 constexpr WhiteLabel kWhiteLabels_ROB_200_050_0[] = { {"Sunricher", "SR-ZG9023A(EU)"} };
 }  // namespace
 

@@ -14,6 +14,7 @@
 // z2m-source: eglo.ts #300686.
 #include "definitions/eglo/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::eglo {
 namespace {
@@ -37,14 +38,7 @@ const Expose kExp_D300686[] = {
 }  // namespace
 
 // W3-T2: kTzEgloColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
-const ::zhc::TzConverter* const kTzEgloColorCTLight_D300686[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTzEgloColorCTLight_D300686 = ::zhc::shared_tables::kTbl_TzPtr_ca63e20ae814;
 extern const PreparedDefinition kDef_D300686{
     .zigbee_models=kModels_D300686, .zigbee_models_count=sizeof(kModels_D300686)/sizeof(kModels_D300686[0]),
     .manufacturer_name_prefix=nullptr,

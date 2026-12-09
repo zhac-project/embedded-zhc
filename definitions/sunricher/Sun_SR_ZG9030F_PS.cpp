@@ -18,6 +18,7 @@
 // producer. The custom sunricherSensor cluster (indicator light / detection area /
 // illuminance threshold) is a manuSpecific config surface with no generic converter.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -40,10 +41,7 @@ constexpr Expose kExposes_SR_ZG9030F_PS[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_SR_ZG9030F_PS_action, sizeof(kW6V_SR_ZG9030F_PS_action) / sizeof(kW6V_SR_ZG9030F_PS_action[0])},
 };
 
-constexpr BindingSpec kBindings_SR_ZG9030F_PS[] = {
-    {1, 0x0406},  // msOccupancySensing
-    {1, 0x0400},  // msIlluminanceMeasurement
-};
+static constexpr const auto& kBindings_SR_ZG9030F_PS = ::zhc::shared_tables::kTbl_BindingSpec_1bc9d7178d82;
 
 extern const PreparedDefinition kDef_SR_ZG9030F_PS{
     .zigbee_models=kModels_SR_ZG9030F_PS, .zigbee_models_count=sizeof(kModels_SR_ZG9030F_PS)/sizeof(kModels_SR_ZG9030F_PS[0]),

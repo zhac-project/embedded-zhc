@@ -11,17 +11,12 @@
 // channel endpoint.
 // The port bound genOnOff on endpoint 1, which this switch has not got.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_HGZB_043[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_HGZB_043[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_HGZB_043 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_HGZB_043 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_HGZB_043[] = { "FB56+ZSW1IKJ1.7", "FB56+ZSW1IKJ2.5", "FB56+ZSW1IKJ2.7" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_HGZB_043[] = { {"top", 16}, {"center", 17}, {"bottom", 18} };
@@ -37,12 +32,8 @@ constexpr Expose kExposes_HGZB_043[] = {
     {"power_on_behavior_bottom", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_HGZB_043[] = { {16, 0x0006}, {17, 0x0006}, {18, 0x0006} };
-constexpr ReportingSpec kReports_HGZB_043[] = {
-    {16, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {17, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {18, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_HGZB_043 = ::zhc::shared_tables::kTbl_BindingSpec_7f4cd19b1134;
+static constexpr const auto& kReports_HGZB_043 = ::zhc::shared_tables::kTbl_ReportingSpec_10815a91b10a;
 }  // namespace
 
 extern const PreparedDefinition kDef_HGZB_043{

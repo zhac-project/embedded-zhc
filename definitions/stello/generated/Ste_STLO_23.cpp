@@ -9,13 +9,11 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/stelpro/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::stello {
 namespace {
-const FzConverter* const kFz_STLO_23[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-};
+static constexpr const auto& kFz_STLO_23 = ::zhc::shared_tables::kTbl_FzPtr_29b0bdc6c560;
 // W6-H3: STLO-34 / HT402's peak_demand_icon moved to z2m's attribute (0x4105 UINT16, hours × 3600); z2m has no
 // writer for STLO-23 (every value refused there), so STLO-23 keeps the converter it had.
 constexpr ::zhc::generic::ZclWriteSpec kSpecPeakDemandIcon23{"peak_demand_icon", 0x4012, 0x20, 0x1185, nullptr, 0};
@@ -26,13 +24,8 @@ const TzConverter* const kTz_STLO_23[] = {
 };
 constexpr const char* kModels_STLO_23[] = { "STLO-23" };
 
-constexpr ReportingSpec kMeterReports_Def_STLO_23[] = {
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_STLO_23[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_STLO_23 = ::zhc::shared_tables::kTbl_ReportingSpec_d65391931f54;
+static constexpr const auto& kMeterSteps_Def_STLO_23 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 
@@ -46,10 +39,7 @@ constexpr Expose kAutoExposes[] = {
         ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {0, 0x0702},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_197c12966bd4;
 // --- end hand-authored block ---
 
 extern const PreparedDefinition kDef_STLO_23{

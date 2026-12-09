@@ -7,6 +7,7 @@
 // deviceEndpoints: per-endpoint keys suffixed by the endpoint map; device-level keys skip-listed.
 // z2m-source: efekta.ts #EFEKTA_iAQ.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -78,7 +79,7 @@ constexpr ReportingSpec kRep[] = {
     {2, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
     {0, 0x0400, 0x0000, 0x21, 30, 1800, 10, 0x0000},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip[] = {
     "auto_brightness", "automatic_calibrations", "co2", "enable_gas", "factory_reset_co2", "forced_recalibration",
     "high_gas", "humidity_offset", "illuminance", "invert_logic_gas", "long_chart_period", "low_gas",

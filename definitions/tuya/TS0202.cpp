@@ -20,12 +20,10 @@
 // the ZoneStatusChangeNotification command (the post-enroll mechanism)
 // via kFzIasMotionAlarm, matching the sibling Tuya IAS sensors.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasMotionAlarm,   // occupancy + tamper + battery_low
-    &::zhc::generic::kFzBattery,          // battery (%) + voltage (mV)
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_a9eab962d250;
 constexpr const char* kModels[] = { "TS0202", "WHD02" };
 }
 
@@ -38,10 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg — battery reporting
-    {1, 0x0500},   // ssIasZone — IAS zone status notifications
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 

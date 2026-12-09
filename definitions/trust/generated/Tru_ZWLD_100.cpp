@@ -5,29 +5,18 @@
 // `water_leak` (bit 0) + `tamper` + `battery_low`.
 // z2m-source: trust.ts #ZWLD-100.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::trust {
 namespace {
-const FzConverter* const kFz_ZWLD_100[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_ZWLD_100 = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 constexpr const char* kModels_ZWLD_100[] = { "WATER_TPV14" };
 
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"water_leak",  ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b0a336a20fb8;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_ZWLD_100{
     .zigbee_models=kModels_ZWLD_100, .zigbee_models_count=sizeof(kModels_ZWLD_100)/sizeof(kModels_ZWLD_100[0]),

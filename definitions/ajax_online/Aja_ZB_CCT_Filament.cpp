@@ -17,42 +17,21 @@
 //   vendors; restored the manufacturer_name so the gate matches z2m.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ajax_online {
 namespace {
-const FzConverter* const kFz_ZB_CCT_Filament[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_ZB_CCT_Filament[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_ZB_CCT_Filament = ::zhc::shared_tables::kTbl_FzPtr_f8d3b2b2a47c;
+static constexpr const auto& kTz_ZB_CCT_Filament = ::zhc::shared_tables::kTbl_TzPtr_11db53aab68e;
 constexpr const char* kModels_ZB_CCT_Filament[] = { "CCT Light" };
 constexpr const char* kManus_ZB_CCT_Filament[]  = { "ZB/Ajax Online" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeColorTempStartup,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_564b17ee54b4;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_ZB_CCT_Filament{
     .zigbee_models=kModels_ZB_CCT_Filament, .zigbee_models_count=sizeof(kModels_ZB_CCT_Filament)/sizeof(kModels_ZB_CCT_Filament[0]),

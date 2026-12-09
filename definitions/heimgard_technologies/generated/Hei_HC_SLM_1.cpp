@@ -5,6 +5,7 @@
 // code encoder + sound_volume write (landed 2026-04-28s via _generic).
 // z2m-source: heimgard_technologies.ts #HC-SLM-1.
 #include "definitions/_generic/lock.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heimgard_technologies {
 namespace {
@@ -15,12 +16,7 @@ const FzConverter* const kFz_HC_SLM_1[] = {
     &::zhc::generic::kFzLockProgrammingEvent,
     &::zhc::generic::kFzLockOperationEvent,
 };
-const TzConverter* const kTz_HC_SLM_1[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-    &::zhc::generic::kTzLockSoundVolume,
-    &::zhc::generic::kTzLockAutoRelockTime,
-};
+static constexpr const auto& kTz_HC_SLM_1 = ::zhc::shared_tables::kTbl_TzPtr_e0c7de040fc4;
 constexpr const char* kModels_HC_SLM_1[] = { "HC-SLM-1" };
 
 }  // namespace
@@ -42,10 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"action_source_name", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0101},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_HC_SLM_1{

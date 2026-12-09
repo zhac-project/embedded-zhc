@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/awox/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::awox {
 namespace {
@@ -25,19 +26,9 @@ const ::zhc::Expose kExposesAwoxLight_D12226[] = {
     ::zhc::generic::kExposeCurrentLevelStartup,
 };
 // W3-T2: kFzAwoxLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::FzConverter* const kFzAwoxLight_D12226[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzLevelConfig,
-};
+static constexpr const auto& kFzAwoxLight_D12226 = ::zhc::shared_tables::kTbl_FzPtr_8aca8393350d;
 // W3-T2: kTzAwoxLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::TzConverter* const kTzAwoxLight_D12226[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kTzAwoxLight_D12226 = ::zhc::shared_tables::kTbl_TzPtr_e62c03b3e549;
 extern const PreparedDefinition kDef_D12226{
     .zigbee_models=kModels_D12226, .zigbee_models_count=sizeof(kModels_D12226)/sizeof(kModels_D12226[0]),
     .manufacturer_name_prefix=nullptr,

@@ -9,24 +9,16 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZTS_EU_1gang_pob[] = {
-    { 0, "off" }, { 1, "on" }, { 2, "previous" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZTS_EU_1gang_il[] = {
-    { 0, "off" }, { 1, "switch" }, { 2, "position" }, { 3, "freeze" },
-};
+static constexpr const auto& kEnum_ZTS_EU_1gang_pob = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kEnum_ZTS_EU_1gang_il = ::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZTS_EU_1gang[] = {
-    { 1,  "state",                          ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1,
-       kEnum_ZTS_EU_1gang_pob, sizeof(kEnum_ZTS_EU_1gang_pob)/sizeof(kEnum_ZTS_EU_1gang_pob[0]), 0 },
-    { 15, "indicate_light",    ::zhc::TuyaDpType::Enum, 1,
-       kEnum_ZTS_EU_1gang_il, sizeof(kEnum_ZTS_EU_1gang_il)/sizeof(kEnum_ZTS_EU_1gang_il[0]), 0 },
-};
+static constexpr const auto& kEntries_ZTS_EU_1gang = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_0c797f4282e6;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_ZTS_EU_1gang{
     kEntries_ZTS_EU_1gang,
     sizeof(kEntries_ZTS_EU_1gang)/sizeof(kEntries_ZTS_EU_1gang[0])
@@ -69,7 +61,7 @@ constexpr Expose kExp_ZTS_EU_1gang[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kPowerOnBehaviorZ2m, sizeof(kPowerOnBehaviorZ2m) / sizeof(kPowerOnBehaviorZ2m[0]), ExposeCategory::Config},
     { "indicate_light",    ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_ZTS_EU_1gang[] = { {1, 0xEF00}, {1, 0x0006} };
+static constexpr const auto& kBind_ZTS_EU_1gang = ::zhc::shared_tables::kTbl_BindingSpec_4d448fc26748;
 }  // namespace
 extern const PreparedDefinition kDef_ZTS_EU_1gang{
     .zigbee_models=kModels_ZTS_EU_1gang, .zigbee_models_count=sizeof(kModels_ZTS_EU_1gang)/sizeof(kModels_ZTS_EU_1gang[0]),

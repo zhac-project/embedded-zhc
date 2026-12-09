@@ -12,16 +12,17 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kState[]={{0,"open"},{1,"stop"},{2,"close"}};
+static constexpr const auto& kState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 constexpr ::zhc::tuya::TuyaEnumEntry kMode[]={{0,"morning"},{1,"night"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kDir[]={{0,"normal"},{1,"reversed"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kWork[]={{0,"opening"},{1,"closing"}};
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
+static constexpr const auto& kWork = ::zhc::shared_tables::kTbl_TuyaEnumEntry_03234456a683;
 constexpr ::zhc::tuya::TuyaEnumEntry kCd[]={{0,"cancel"},{1,"1h"},{2,"2h"},{3,"3h"},{4,"4h"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kSit[]={{0,"fully_open"},{1,"fully_close"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kBorder[]={{0,"up"},{1,"down"},{2,"up_delete"},{3,"down_delete"},{4,"remove_top_bottom"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kClick[]={{0,"up"},{1,"down"}};
+static constexpr const auto& kSit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_eefb41ae62c1;
+static constexpr const auto& kBorder = ::zhc::shared_tables::kTbl_TuyaEnumEntry_109ac005fc47;
+static constexpr const auto& kClick = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kState,3),
     ::zhc::tuya::dp::numeric(2,"position",1),

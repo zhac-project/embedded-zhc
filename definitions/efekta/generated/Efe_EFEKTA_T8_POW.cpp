@@ -7,6 +7,7 @@
 // deviceEndpoints: per-endpoint keys suffixed by the endpoint map; device-level keys skip-listed.
 // z2m-source: efekta.ts #EFEKTA_T8_POW.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -67,7 +68,7 @@ constexpr std::uint8_t kRead0[] = { 0x21, 0x00, 0x00, 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6}, {"7", 7}, {"8", 8} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_aaa37d0c3174;
 constexpr const char* kSkip[] = {
     "battery", "battery_low", "mains_voltage", "number_of_sensors", "reading_interval", "resolution",
     "smart_sleep", "tx_radio_power", "uptime", "voltage",

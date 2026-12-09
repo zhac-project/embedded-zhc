@@ -10,6 +10,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
@@ -21,11 +22,7 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_js3mgbjb","_TZE204_ptaqh9tk"};
-constexpr Expose kExp[]={
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}};
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_a6fde0811e74;
 }
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
 constexpr FingerprintPair kAnyManu_kDefTS0601_switch_4g[] = { {"qnazj70", nullptr}, {"kjintbl", nullptr} };

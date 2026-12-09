@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/candeo/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -26,9 +27,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006}
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 }  // namespace
 

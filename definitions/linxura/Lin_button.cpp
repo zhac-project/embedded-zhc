@@ -22,6 +22,7 @@
 #include "definitions/_generic/_shared.hpp"
 
 #include <cstdint>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::linxura {
 namespace {
@@ -120,9 +121,7 @@ constexpr const char* kManus_SCHA[]  = { "Linxura" };
 constexpr const char* kModels_SHCB[] = { "Aura Smart Button" };
 constexpr const char* kManus_SHCB[]  = { "Linxura" };
 
-constexpr Expose kExposes_SCHA[] = {
-    {"action", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_SCHA = ::zhc::shared_tables::kTbl_Expose_ee2a9c8ed41f;
 
 constexpr Expose kExposes_SHCB[] = {
     {"action",  ExposeType::String,  Access::State, nullptr, nullptr, nullptr, 0},
@@ -130,13 +129,8 @@ constexpr Expose kExposes_SHCB[] = {
      ExposeCategory::Diagnostic},
 };
 
-constexpr BindingSpec kBindings_SCHA[] = {
-    {1, 0x0500},   // ssIasZone — carries the button presses
-};
-constexpr BindingSpec kBindings_SHCB[] = {
-    {1, 0x0001},   // genPowerCfg
-    {1, 0x0500},   // ssIasZone
-};
+static constexpr const auto& kBindings_SCHA = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
+static constexpr const auto& kBindings_SHCB = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 }  // namespace
 

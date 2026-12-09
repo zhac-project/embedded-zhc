@@ -13,16 +13,13 @@
 #include "definitions/_generic/light.hpp"   // kTzColorRedFix
 #include "definitions/_generic/light_configure.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature, &::zhc::generic::kFzColor, &::zhc::tuya::kFzTuyaBrightness };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColorRedFix,
-    &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
-    &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_7cac3583d2dd;
 constexpr const char* kModels[] = { "TS0505A" };
 constexpr const char* kEffects[] = {
     "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect", "colorloop", "stop_colorloop" };

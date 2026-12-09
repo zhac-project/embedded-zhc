@@ -7,6 +7,7 @@
 #include "definitions/philips/hue_effects.hpp"
 #include "definitions/philips/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -19,9 +20,7 @@ constexpr const char* kModels_D929004296901[] = { "LWM007" };
 // one entry so binds and outbound writes reach the right endpoint; because
 // it is the device's only endpoint the runtime suffixes keys with its label,
 // so the label is "l1" to keep the key shape conventional.
-constexpr ::zhc::EndpointLabel kEndpoints_D929004296901[] = {
-    {"l1", 11},
-};
+static constexpr const auto& kEndpoints_D929004296901 = ::zhc::shared_tables::kTbl_EndpointLabel_2b5e877c5224;
 
 constexpr Expose kExposes_D929004296901[] = {
     {"state_l1",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},

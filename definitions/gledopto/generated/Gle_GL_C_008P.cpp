@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/gledopto/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::gledopto {
 namespace {
@@ -24,14 +25,7 @@ constexpr WhiteLabel kWhiteLabels_GL_C_008P[] = {
     {"Gledopto","GL-C-301P"},
 };
 // W3-T2: kTzGledoptoColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
-const ::zhc::TzConverter* const kTzGledoptoColorCTLight_GL_C_008P[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTzGledoptoColorCTLight_GL_C_008P = ::zhc::shared_tables::kTbl_TzPtr_8a11e8a4b117;
 // W3-T2: kExposesGledoptoColorCTLight with this model's z2m m.light() meta / settings (PowerOnBehavior).
 const ::zhc::Expose kExposesGledoptoColorCTLight_GL_C_008P[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
@@ -45,14 +39,7 @@ const ::zhc::Expose kExposesGledoptoColorCTLight_GL_C_008P[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 // W3-T2: kFzGledoptoColorCTLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::FzConverter* const kFzGledoptoColorCTLight_GL_C_008P[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzColorTempStartup,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
+static constexpr const auto& kFzGledoptoColorCTLight_GL_C_008P = ::zhc::shared_tables::kTbl_FzPtr_0a9dea499ca5;
 extern const PreparedDefinition kDef_GL_C_008P{
     .zigbee_models=kModels_GL_C_008P,
     .zigbee_models_count=sizeof(kModels_GL_C_008P)/sizeof(kModels_GL_C_008P[0]),

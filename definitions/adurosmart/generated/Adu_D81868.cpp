@@ -18,6 +18,7 @@
 // battery, tamper, squawk, max_duration and `alarm` start command are gone.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adurosmart {
 namespace {
@@ -30,14 +31,9 @@ const FzConverter* const kFz_D81868[] = {
     &::zhc::generic::kFzIasZoneAlarmOnly,
 };
 
-const TzConverter* const kTz_D81868[] = {
-    &::zhc::generic::kTzIasWarning,
-};
+static constexpr const auto& kTz_D81868 = ::zhc::shared_tables::kTbl_TzPtr_735211ea034b;
 
-constexpr Expose kExposes_D81868[] = {
-    { "alarm",   ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0 },
-    { "warning", ExposeType::Binary, Access::Set,   nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D81868 = ::zhc::shared_tables::kTbl_Expose_59baee6b66a9;
 
 }  // namespace
 

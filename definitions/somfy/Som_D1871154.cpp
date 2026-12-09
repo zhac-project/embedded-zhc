@@ -17,18 +17,11 @@
 // value, ez suffixes the key — same information, established here).
 // z2m-source: somfy.ts #1871154.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somfy {
 namespace {
-const FzConverter* const kFz_D1871154[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandCoverOpen,
-    &::zhc::generic::kFzCommandCoverClose,
-    &::zhc::generic::kFzCommandCoverStop,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D1871154 = ::zhc::shared_tables::kTbl_FzPtr_c74c8bd2f56c;
 constexpr const char* kModels_D1871154[] = { "Ysia 5 HP Zigbee", "Ysia 5 Zigbee Europe" };
 constexpr WhiteLabel kWL_D1871154[] = { {"Somfy", "1871158"} };   // Ysia 5 Zigbee Europe (R10 R086)
 

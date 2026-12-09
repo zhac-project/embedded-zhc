@@ -8,20 +8,12 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_switch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaSceneAction,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaSwitchMode,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5}, {"l6", 6} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_aad60f3c3e0a;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_bfa29ea1fa85;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_51ba28b23574;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "switch", "scene" };
 constexpr const char* kEnum2[] = { "scene_1", "scene_2", "scene_3", "scene_4", "scene_5", "scene_6" };
@@ -46,7 +38,7 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum2, sizeof(kEnum2) / sizeof(kEnum2[0]), ExposeCategory::Diagnostic},
 };
 constexpr const char* kSkip[] = { "action", "backlight_mode" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006}, {6, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_9583d68ae0a2;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS0726_4_gang_switch_and_2_scene{

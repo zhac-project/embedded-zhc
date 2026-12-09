@@ -5,6 +5,7 @@
 // z2m-source: vsmart.ts #HS-SEOC00ZB-VNM (`extend: [m.battery(), m.occupancy()]`).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vsmart {
 namespace {
@@ -15,16 +16,9 @@ const FzConverter* const kFz_HS_SEOC00ZB_VNM[] = {
 
 constexpr const char* kModels_HS_SEOC00ZB_VNM[] = { "HS-SEOC00ZB-VNM" };
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",   ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",   ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"occupancy", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_9bf1cb83005d;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0406},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0ec289a417a1;
 
 }  // namespace
 

@@ -12,6 +12,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/shelly/_gen4_inputs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -33,7 +34,7 @@ constexpr ::zhc::WhiteLabel kWhiteLabels_S4SW_001P8EU[] = { {"Shelly", "S4SW-001
 constexpr const char* kShellyMiniActions[] = { "input_1_on", "input_1_off", "input_1_toggle", "input_1_single",
                                                "input_1_double", "input_1_triple", "input_1_hold" };
 constexpr const char* kShellySwitchTypes[] = { "toggle", "momentary" };
-constexpr ::zhc::EndpointLabel kEp[] = { {"sw1", 2} };
+static constexpr const auto& kEp = ::zhc::shared_tables::kTbl_EndpointLabel_aed03dcfc907;
 constexpr std::uint8_t kReadSwitchType[] = { 0x00, 0x00 };
 constexpr ReportingSpec kMeterReports_Def_S4SW_001P8EU[] = {
     {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},   // m.onOff

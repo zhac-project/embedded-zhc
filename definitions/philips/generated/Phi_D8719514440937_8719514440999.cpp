@@ -7,6 +7,7 @@
 // simulated_brightness (a z2m option).
 // z2m-source: philips.ts #8719514440937/8719514440999
 #include "definitions/philips/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -28,7 +29,7 @@ constexpr Expose kExp[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 // z2m configure (c5rev dump).
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0008}, {1, 0xFC00}, {1, 0x0001} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_28d39564c16a;
 }  // namespace
 
 extern const PreparedDefinition kDef_D8719514440937_8719514440999{

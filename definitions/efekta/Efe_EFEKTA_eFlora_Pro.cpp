@@ -6,6 +6,7 @@
 // configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
 // z2m-source: efekta.ts #EFEKTA_eFlora_Pro.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -46,15 +47,8 @@ constexpr Expose kExp[] = {
     {"upper_level", ExposeType::Numeric, Access::StateSet, "%", "Upper level of soil moisture 100% is:", nullptr, 0, ExposeCategory::Config, 1, 100, 0},
     {"temperature_compensation", ExposeType::Binary, Access::StateSet, nullptr, "Temperature compensation", nullptr, 0, ExposeCategory::Config},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0408}, {1, 0x0001}, {1, 0x0402}, {1, 0x0405}, {1, 0x0400} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0408, 0x0000, 0x21, 600, 7200, 100, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
-    {1, 0x0001, 0x0020, 0x20, 3600, 21600, 1, 0x0000},
-    {1, 0x0402, 0x0000, 0x29, 120, 3600, 25, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 300, 3600, 50, 0x0000},
-    {1, 0x0400, 0x0000, 0x21, 120, 3600, 25, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_2fb0d6f7e772;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_e0a22b05061c;
 constexpr std::uint8_t kRead0[] = { 0x21, 0x00, 0x20, 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000 },

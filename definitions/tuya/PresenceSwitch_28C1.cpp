@@ -16,15 +16,16 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kOnOff28C1[]        = { {0, "OFF"}, {1, "ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kRelayStatus28C1[]  = { {0, "off"}, {1, "on"}, {2, "memory"} };
+static constexpr const auto& kOnOff28C1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kRelayStatus28C1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9bdc2fd976f1;
 constexpr ::zhc::tuya::TuyaEnumEntry kLightMode28C1[]    = { {0, "relay"}, {1, "none"}, {2, "pos"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kPresence28C1[]     = { {0, "none"}, {1, "presence"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kTurnOn1G[]         = { {0, "none"}, {1, "all"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kTurnOff1G[]        = { {0, "none"}, {1, "all"} };
+static constexpr const auto& kTurnOn1G = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ae816487a40;
+static constexpr const auto& kTurnOff1G = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ae816487a40;
 constexpr ::zhc::tuya::TuyaEnumEntry kTurnOn2G[]         = { {0, "none"}, {1, "all"}, {2, "on_ch1"}, {3, "on_ch2"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kTurnOff2G[]        = { {0, "none"}, {1, "all"}, {2, "off_ch1"}, {3, "off_ch2"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kTurnOn3G[]         = { {0, "none"}, {1, "all"}, {2, "on_ch1"}, {3, "on_ch2"}, {4, "on_ch3"},

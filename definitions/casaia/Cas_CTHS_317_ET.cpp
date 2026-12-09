@@ -16,13 +16,11 @@
 //
 // z2m-source: casaia.ts #CTHS-317-ET.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::casaia {
 namespace {
-const FzConverter* const kFz_CTHS_317_ET[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_CTHS_317_ET = ::zhc::shared_tables::kTbl_FzPtr_e03b09a219df;
 
 constexpr const char* kModels_CTHS_317_ET[] = { "CTHS317ET" };
 

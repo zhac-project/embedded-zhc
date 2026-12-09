@@ -5,6 +5,7 @@
 // the generated `state` expose + genOnOff state / write converters are gone (z2m has none).
 // z2m-source: adeo.ts #83633204
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -42,7 +43,7 @@ constexpr Expose kExp[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 // z2m configure (c5rev dump).
-constexpr BindingSpec kBind[] = { {1, 0x0001} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 }  // namespace
 
 extern const PreparedDefinition kDef_D83633204{

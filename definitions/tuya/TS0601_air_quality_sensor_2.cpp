@@ -6,6 +6,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -20,13 +21,7 @@ struct cfg {
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
-constexpr Expose kExp[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"co2", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-    {"voc", ExposeType::Numeric, Access::State, "ppb", nullptr, nullptr, 0},
-    {"formaldehyd", ExposeType::Numeric, Access::State, "µg/m³", nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_59159283da93;
 constexpr const char* kM[] = { "TS0601" };
 constexpr const char* kN[] = { "_TZE204_dak2k10o" };
 }  // namespace

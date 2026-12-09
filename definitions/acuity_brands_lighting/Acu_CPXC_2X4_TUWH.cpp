@@ -14,6 +14,7 @@
 // z2m-source: acuity_brands_lighting.ts #CPXC 2X4 TUWH.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::acuity_brands_lighting {
 namespace {
@@ -69,11 +70,7 @@ constexpr Expose kExposes_CPXC_2X4_TUWH[] = {
      ExposeCategory::Config, 1, 254, 0},
 };
 
-constexpr BindingSpec kBindings_CPXC_2X4_TUWH[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBindings_CPXC_2X4_TUWH = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

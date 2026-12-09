@@ -3,22 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_cgr0rhza).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_cgr0rhza_preset_dp2[] = {
-    { 0, "manual" },
-    { 1, "schedule" },
-    { 2, "eco" },
-    { 3, "comfort" },
-    { 4, "antifrost" },
-    { 5, "off" },
-};
+static constexpr const auto& kEnum__TZE284_cgr0rhza_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6cc28c2134f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_cgr0rhza_system_mode_dp49[] = {
-    { 0, "off" },
-    { 1, "heat" },
-};
+static constexpr const auto& kEnum__TZE284_cgr0rhza_system_mode_dp49 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_cgr0rhza[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_cgr0rhza_preset_dp2, sizeof(kEnum__TZE284_cgr0rhza_preset_dp2)/sizeof(kEnum__TZE284_cgr0rhza_preset_dp2[0]) },

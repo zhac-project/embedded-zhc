@@ -21,21 +21,14 @@
 //
 // z2m-source: paulmann.ts #501.34.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::paulmann {
 namespace {
-const FzConverter* const kFz_D501_34[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D501_34 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 constexpr const char* kModels_D501_34[] = { "501.34" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D501_34[] = {
-    {"1", 1}, {"2", 2},
-};
+static constexpr const auto& kEndpoints_D501_34 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 
 }  // namespace
 
@@ -47,13 +40,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Pau_D501_34, 5},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},   // genOnOff   (EP1)
-    {1, 0x0008},   // genLevelCtrl (EP1)
-    {1, 0x0001},   // genPowerCfg (EP1, battery)
-    {2, 0x0006},   // genOnOff   (EP2)
-    {2, 0x0008},   // genLevelCtrl (EP2)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bbf5db7490bd;
 
 extern const PreparedDefinition kDef_D501_34{
     .zigbee_models=kModels_D501_34, .zigbee_models_count=sizeof(kModels_D501_34)/sizeof(kModels_D501_34[0]),

@@ -12,6 +12,7 @@
 // z2m-source: databyte.ts #Touch4 (fzLocal.DTB2011014).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/databyte/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::databyte {
 namespace {
@@ -35,9 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"key_4", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_Touch4{

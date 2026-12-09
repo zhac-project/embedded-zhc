@@ -3,28 +3,17 @@
 // Tier 2: Konke 2AJZ4KPDR — IAS contact sensor (typed).
 // z2m-source: konke.ts #2AJZ4KPDR (fz.ias_contact_alarm_1).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::konke {
 namespace {
-const FzConverter* const kFz_D2AJZ4KPDR[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasContactAlarm,
-};
+static constexpr const auto& kFz_D2AJZ4KPDR = ::zhc::shared_tables::kTbl_FzPtr_b7e655ec14be;
 
 constexpr const char* kModels_D2AJZ4KPDR[] = { "3AFE130104020015", "3AFE270104020015", "3AFE280104020015" };
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"contact",     ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_cca59b5adc54;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 }  // namespace
 

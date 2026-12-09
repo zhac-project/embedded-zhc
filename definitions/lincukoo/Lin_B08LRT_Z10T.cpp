@@ -12,15 +12,16 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::lincukoo {
 namespace {
 
 constexpr ::zhc::tuya::TuyaEnumEntry kClick[] = { {0,"single_click"}, {1,"double_click"}, {2,"long_press"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kScan[]  = { {0,"normal"}, {1,"scanning"}, {2,"scan_success"}, {3,"scan_failure"}, {4,"scan_start"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kStart[] = { {0,"start"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kUnit[]  = { {0,"c"}, {1,"f"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kBat[]   = { {0,"low"}, {1,"middle"}, {2,"high"} };
+static constexpr const auto& kScan = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b7fcf4690f14;
+static constexpr const auto& kStart = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ce2b4467e02;
+static constexpr const auto& kUnit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a1d3ead63a19;
+static constexpr const auto& kBat = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
 struct cfg_b08 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

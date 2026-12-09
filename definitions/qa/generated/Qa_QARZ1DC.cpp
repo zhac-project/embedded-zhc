@@ -13,20 +13,15 @@
 // configure: tuyaBase's magic packet; z2m binds nothing, nor does ZHAC (W6-T3).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::qa {
 namespace {
-const FzConverter* const kFz_QARZ1DC[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTz_QARZ1DC[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz_QARZ1DC = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTz_QARZ1DC = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kModels_QARZ1DC[] = { "TS000F" };
 constexpr const char* kManus_QARZ1DC[] = { "_TZ3210_a2erlvb8" };
-constexpr ::zhc::EndpointLabel kEndpoints_ARZ1DC[] = { {"l1", 1} };
+static constexpr const auto& kEndpoints_ARZ1DC = ::zhc::shared_tables::kTbl_EndpointLabel_6f975611f8bf;
 constexpr const char* kSkip_QARZ1DC[] = { "power_on_behavior" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 }  // namespace

@@ -8,6 +8,7 @@
 // toZigbee=[], exposes=[action(...)]. No battery cluster (mains).
 // z2m-source: iluminize.ts #511.541.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
@@ -23,13 +24,9 @@ const FzConverter* const kFz_D511_541[] = {
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
 
-constexpr Expose kExposes_D511_541[] = {
-    { "action", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D511_541 = ::zhc::shared_tables::kTbl_Expose_14b9a3ac37bc;
 
-constexpr BindingSpec kBindings_D511_541[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
-};
+static constexpr const auto& kBindings_D511_541 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 constexpr const char* kModels_D511_541[] = { "ZGRC-TEUR-002" };
 

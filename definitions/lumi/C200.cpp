@@ -18,25 +18,12 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiCoverLift,
-    &::zhc::lumi::kFzLumiCurtainModeReverse,
-    &::zhc::lumi::kFzLumiCurtainStates,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionLift,
-    &::zhc::lumi::kTzLumiCurtainModeReverse,
-    &::zhc::lumi::kTzLumiCurtainSpeed,
-    &::zhc::lumi::kTzLumiCurtainManualOpenClose,
-    &::zhc::lumi::kTzLumiCurtainAdaptivePullingSpeed,
-    &::zhc::lumi::kTzLumiCurtainManualStop,
-    &::zhc::lumi::kTzLumiCurtainIdentifyBeep,
-    &::zhc::lumi::kTzLumiCurtainLimitsCalibration,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_de0b023ebe45;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_b1929af6b56d;
 constexpr const char* kModels[] = { "lumi.curtain.acn018" };
 
 constexpr Expose kExposes[] = {
@@ -49,12 +36,8 @@ constexpr Expose kExposes[] = {
     ZHC_LUMI_CURTAIN_EXTEND_EXPOSES,
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0102},   // closuresWindowCovering
-};
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},   // currentPositionLiftPercentage
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_fb2cf34c514e;
 }  // namespace
 
 extern const PreparedDefinition kDefC200{

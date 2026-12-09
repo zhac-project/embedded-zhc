@@ -15,16 +15,11 @@
 //
 // z2m-source: vesternet.ts #VES-ZB-WAL-006.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vesternet {
 namespace {
-const FzConverter* const kFz_VES_ZB_WAL_006[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_VES_ZB_WAL_006 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 constexpr const char* kModels_VES_ZB_WAL_006[] = { "ZG2833K2_EU07" };
 
 }  // namespace
@@ -39,11 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts_VES_ZB_WAL_006_action, 6},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0001},   // genPowerCfg
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_71d2bdbf88b1;
 // --- end ---
 
 

@@ -14,16 +14,17 @@
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/send_data.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
 namespace t = ::zhc::tuya;
 #define N(a) a, sizeof(a) / sizeof(a[0])
-constexpr t::TuyaEnumEntry kState[] = { {0, "OPEN"}, {1, "CLOSE"}, {2, "STOP"} };
-constexpr t::TuyaEnumEntry kOnOff[] = { {0, "OFF"}, {1, "ON"} };
+static constexpr const auto& kState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_795fd82540aa;
+static constexpr const auto& kOnOff = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 constexpr t::TuyaEnumEntry kButton[] = { {1, "UP"}, {0, "DOWN"} };
-constexpr t::TuyaEnumEntry kOne[] = { {1, "true"} };
-constexpr t::TuyaEnumEntry kOn[] = { {1, "ON"} };
+static constexpr const auto& kOne = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3d9ef1024912;
+static constexpr const auto& kOn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;
 constexpr t::TuyaDpMapEntry kRead[] = {
     t::dp::numeric(4, "battery"),
     t::dp::numeric_lookup(102, "state", N(kState)), t::dp::enum_lookup(102, "state", N(kState)),

@@ -5,6 +5,7 @@
 // z2m-source: shinasystem.ts #DIO-300Z.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/shinasystem/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
@@ -33,9 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"do_pulse_time", ExposeType::Numeric, Access::StateSet, "ms", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_DIO_300Z{

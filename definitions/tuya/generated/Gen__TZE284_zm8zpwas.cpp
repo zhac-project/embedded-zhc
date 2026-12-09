@@ -4,20 +4,13 @@
 // Hand-fixed (z2m v26.139.0, tuya.ts #ZPV-01): adds `_TZE284_sdvbnmj5`.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_zm8zpwas_valve_state_dp8[] = {
-    { 0, "unknown" },
-    { 1, "open" },
-    { 2, "closed" },
-};
+static constexpr const auto& kEnum__TZE284_zm8zpwas_valve_state_dp8 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a00ee87587d3;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_zm8zpwas[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "valve_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_zm8zpwas_valve_state_dp8, sizeof(kEnum__TZE284_zm8zpwas_valve_state_dp8)/sizeof(kEnum__TZE284_zm8zpwas_valve_state_dp8[0]) },
-    { 101, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_zm8zpwas = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c03f9ae73087;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_zm8zpwas{ kEntries__TZE284_zm8zpwas, 3 };
 constexpr FzConverter kFzDp__TZE284_zm8zpwas{
     .family            = FrameFamily::TuyaDp,

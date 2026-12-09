@@ -8,23 +8,12 @@
 //      whiteLabel: 756200028 (24V variant on the same firmware).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ls {
 namespace {
-const FzConverter* const kFz_D756200027[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_D756200027[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_D756200027 = ::zhc::shared_tables::kTbl_FzPtr_f8d3b2b2a47c;
+static constexpr const auto& kTz_D756200027 = ::zhc::shared_tables::kTbl_TzPtr_11db53aab68e;
 constexpr const char* kModels_D756200027[] = { "Mec Driver module" };
 
 constexpr Expose kExposes_D756200027[] = {
@@ -35,11 +24,7 @@ constexpr Expose kExposes_D756200027[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kBind_D756200027[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl (color temp)
-};
+static constexpr const auto& kBind_D756200027 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 constexpr WhiteLabel kWhiteLabels_D756200027[] = {
     {"L&S Lighting", "756200028"},   // 24V Mec Driver 1ch variant

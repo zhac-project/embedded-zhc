@@ -10,26 +10,13 @@
 // power_on_behavior_lN = manuSpecificTuya 0xE001 / 0xD010 (powerOnBehavior2).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaSwitchType,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaSwitchType,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_3869180dd8d8;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_443ad5afc325;
 constexpr const char* kModels[] = { "TS0002" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "toggle", "state", "momentary" };
 constexpr const char* kEnum1[] = { "off", "off/on", "on/off", "on" };
 constexpr const char* kEnum2[] = { "off", "previous", "on" };
@@ -76,7 +63,7 @@ constexpr Expose kExposes_3[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
 };
 constexpr const char* kSkip_3[] = { "backlight_mode", "indicator_mode", "switch_type" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"AVATTO", "ZWSM16-2"},
     {"PSMART", "T442"},

@@ -5,15 +5,12 @@
 //   m.deviceEndpoints({1..4}) + m.onOff({powerOnBehavior: false, endpointNames 1-4}): bind + onOff {0, 1 h, 0} on 1-4.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[] = {
     "_TZ3000_qiutut5y",
@@ -24,13 +21,8 @@ constexpr Expose kExposes[] = {
     {"state_3", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
     {"state_4", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_b71b29dd8b21;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS011F_quad_power1{

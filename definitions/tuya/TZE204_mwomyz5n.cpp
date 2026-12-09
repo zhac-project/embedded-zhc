@@ -20,47 +20,19 @@
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_mwomyz5n).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_mwomyz5n_preset_dp4[] = {
-    { 0, "manual" },
-    { 1, "auto" },
-    { 3, "eco" },
-};
+static constexpr const auto& kEnum__TZE204_mwomyz5n_preset_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_105bbff3b179;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_mwomyz5n_running_state_dp101[] = {
-    { 1, "heat" },
-    { 0, "idle" },
-};
+static constexpr const auto& kEnum__TZE204_mwomyz5n_running_state_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_mwomyz5n_sensor_dp106[] = {
-    { 0, "internal" },
-    { 1, "external" },
-    { 2, "both" },
-};
+static constexpr const auto& kEnum__TZE204_mwomyz5n_sensor_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_mwomyz5n_backlight_mode_dp110[] = {
-    { 0, "off" },
-    { 1, "always_low" },
-    { 2, "always_mid" },
-    { 3, "always_high" },
-};
+static constexpr const auto& kEnum__TZE204_mwomyz5n_backlight_mode_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_mwomyz5n[] = {
-    { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 4, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_mwomyz5n_preset_dp4, sizeof(kEnum__TZE204_mwomyz5n_preset_dp4)/sizeof(kEnum__TZE204_mwomyz5n_preset_dp4[0]) },
-    { 9, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 15, "max_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_mwomyz5n_running_state_dp101, sizeof(kEnum__TZE204_mwomyz5n_running_state_dp101)/sizeof(kEnum__TZE204_mwomyz5n_running_state_dp101[0]) },
-    { 102, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "factory_reset", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "sensor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_mwomyz5n_sensor_dp106, sizeof(kEnum__TZE204_mwomyz5n_sensor_dp106)/sizeof(kEnum__TZE204_mwomyz5n_sensor_dp106[0]) },
-    { 107, "temperature_delta", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 110, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_mwomyz5n_backlight_mode_dp110, sizeof(kEnum__TZE204_mwomyz5n_backlight_mode_dp110)/sizeof(kEnum__TZE204_mwomyz5n_backlight_mode_dp110[0]) },
-};
+static constexpr const auto& kEntries__TZE204_mwomyz5n = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_6a80a3162e56;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_mwomyz5n{ kEntries__TZE204_mwomyz5n, 12 };
 constexpr FzConverter kFzDp__TZE204_mwomyz5n{
     .family            = FrameFamily::TuyaDp,

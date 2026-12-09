@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: heiman.ts #HS2SW2A/HS2SW2A-N.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -29,9 +30,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
     &kFzA0,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr Expose kExp[] = {
     {"state_left", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
     {"state_right", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
@@ -41,7 +40,7 @@ constexpr BindingSpec kBind[] = { {0, 0x0006}, {1, 0x0002} };
 constexpr ReportingSpec kRep[] = {
     {1, 0x0002, 0x0000, 0x29, 300, 3600, 1, 0x0000},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 constexpr const char* kSkip[] = { "device_temperature" };
 constexpr const char* kModels[] = { "HS2SW2L-EF-3.0", "HS2SW2L-EFR-3.0", "HS2SW2A-N", "HS6SW2A-W-EF-3.0", "HS5SW2A-W-EF-3.0", "RT0102" };
 

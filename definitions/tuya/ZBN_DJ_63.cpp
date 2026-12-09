@@ -51,13 +51,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kRelayPowerOnState[] = {
-    {0, "Off"}, {1, "On"}, {2, "Restore"},
-};
+static constexpr const auto& kRelayPowerOnState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bcdc700ba189;
 
 // dp9 — upstream `valueConverterBasic.lookup`. Values are 0 and single bits;
 // see the header note on why this is an enum and not a bitmap here.

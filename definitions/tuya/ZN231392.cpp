@@ -20,18 +20,11 @@
 // configure step is the magic packet this configure already sends.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_5848192c3237;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_c7bfa01cd089;
 
 constexpr const char* kPowerOnValues[]   = { "off", "previous", "on" };
 constexpr const char* kIndicatorValues[] = { "off", "off/on", "on/off", "on" };
@@ -44,9 +37,7 @@ constexpr Expose kExposes[] = {
      kIndicatorValues, 4, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 constexpr std::uint8_t kReadOnOffAttrs[] = {
     0x00, 0x00,   // onOff

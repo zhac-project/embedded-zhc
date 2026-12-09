@@ -7,6 +7,7 @@
 // z2m-source: ikea.ts #E2213
 #include "definitions/ikea/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -26,7 +27,7 @@ constexpr Expose kExp[] = {
 };
 // z2m configure (c5rev dump).
 constexpr BindingSpec kBind[] = { {1, 0x0020}, {2, 0x0020}, {1, 0xFC80}, {2, 0xFC80}, {1, 0x0001} };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 }  // namespace
 
 extern const PreparedDefinition kDef_E2213{

@@ -11,17 +11,12 @@
 //
 // z2m-source: ewelink.ts #SWITCH-ZR03-1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels[] = { "SWITCH-ZR03-1" };
 constexpr const char* kPowerOnValues[] = { "off", "on", "toggle", "previous" };
 }  // namespace
@@ -33,13 +28,9 @@ constexpr Expose kExposes[] = {
      kPowerOnValues, 4, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf90b87791e1;
 
 extern const PreparedDefinition kDef_SWITCH_ZR03_1{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),

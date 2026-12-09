@@ -9,17 +9,12 @@
 //   powerSource = Mains (single phase). No tuyaBase: no time sync, no magic packet.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
-constexpr ::zhc::tuya::TuyaDpMapEntry kDp_TB26_6[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 5, "state_l5", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 6, "state_l6", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kDp_TB26_6 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_44b3bfcb0c96;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_TB26_6{ kDp_TB26_6, sizeof(kDp_TB26_6)/sizeof(kDp_TB26_6[0]) };
 constexpr FzConverter kFzDp_TB26_6{
     .family            = FrameFamily::TuyaDp,
@@ -46,22 +41,8 @@ const FzConverter* const kFz_TB26_6[] = { &kFzDp_TB26_6 };
 const TzConverter* const kTz_TB26_6[] = { &kTzDp_TB26_6 };
 constexpr const char* kModels_TB26_6[] = { "TS0601" };
 constexpr const char* kManus_TB26_6[] = { "_TZE200_9mahtqtg", "_TZE200_r731zlxk", "_TZE204_r731zlxk" };
-constexpr Expose kExposes_TB26_6[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l5", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l6", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_TB26_6[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-    {4, 0x0006},
-    {5, 0x0006},
-    {6, 0x0006},
-};
+static constexpr const auto& kExposes_TB26_6 = ::zhc::shared_tables::kTbl_Expose_27c7b5a72918;
+static constexpr const auto& kBindings_TB26_6 = ::zhc::shared_tables::kTbl_BindingSpec_9583d68ae0a2;
 }  // namespace
 
 extern const PreparedDefinition kDef_TB26_6{

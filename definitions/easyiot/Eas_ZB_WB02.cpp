@@ -10,6 +10,7 @@
 // kFzEasyiotAction reproduces z2m's verb remap + per-button prefix
 // (ep1 -> "1_*", ep2 -> "2_*") from src_endpoint.
 #include "definitions/easyiot/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -32,7 +33,7 @@ constexpr BindingSpec kBindings_ZB_WB02[] = {
     {2, 0x0006},
 };
 // z2m configure: batteryPercentageRemaining {30, 1800, 1}.
-constexpr ReportingSpec kReports_ZB_WB02[] = { {1, 0x0001, 0x0021, 0x20, 30, 1800, 1, 0x0000} };
+static constexpr const auto& kReports_ZB_WB02 = ::zhc::shared_tables::kTbl_ReportingSpec_db9f0859a303;
 
 }  // namespace
 

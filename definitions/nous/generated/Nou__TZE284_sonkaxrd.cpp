@@ -3,14 +3,12 @@
 // Auto-generated from z2m devices/nous.ts (fingerprint TS0601 / _TZE284_sonkaxrd).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::nous {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_sonkaxrd_battery_state_dp14[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_sonkaxrd_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_sonkaxrd[] = {
     { 1, "carbon_monoxide", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
@@ -64,9 +62,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_battery_state_values, sizeof(kAutoExposes_battery_state_values)/sizeof(kAutoExposes_battery_state_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNou__TZE284_sonkaxrd{

@@ -10,6 +10,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -41,11 +42,8 @@ constexpr Expose kExp[] = {
     {"switch_actions", ExposeType::Enum, Access::StateSet, nullptr, "Actions switch", kVSwitchActions, sizeof(kVSwitchActions) / sizeof(kVSwitchActions[0])},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kVAction, sizeof(kVAction) / sizeof(kVAction[0])},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0x0006} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 0, 0x0000},
-    {1, 0x0001, 0x0020, 0x20, 3600, 21600, 0, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_f1335402d9f8;
 constexpr std::uint8_t kRead0[] = { 0x10, 0x00 };
 constexpr ConfigStep kSteps[] = { {ConfigStepOp::Read, 1, 0x0007, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000} };
 constexpr const char* kModels[] = { "Smoke_Sensor_TLSR8258" };

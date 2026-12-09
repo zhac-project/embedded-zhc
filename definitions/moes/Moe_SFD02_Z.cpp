@@ -15,17 +15,18 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
 
 constexpr float kBrightnessScale = 1000.0f / 254.0f;  // z2m scale0_254to0_1000
 
-constexpr ::zhc::tuya::TuyaEnumEntry kLightType[] = { {0, "led"}, {1, "incandescent"}, {2, "halogen"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOn[]   = { {0, "off"}, {1, "on"}, {2, "previous"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kBacklight[] = { {0, "off"}, {1, "normal"}, {2, "inverted"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kIndicator[] = { {0, "off"}, {1, "relay"}, {2, "invert"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kVibration[] = { {0, "Gear 0"}, {1, "Gear 1"}, {2, "Gear 2"}, {3, "Gear 3"} };
+static constexpr const auto& kLightType = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
+static constexpr const auto& kPowerOn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kBacklight = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d;
+static constexpr const auto& kIndicator = ::zhc::shared_tables::kTbl_TuyaEnumEntry_07d98debab00;
+static constexpr const auto& kVibration = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1a793c689d1e;
 
 constexpr const char* kLightTypeOpts[] = { "led", "incandescent", "halogen" };
 constexpr const char* kPowerOnOpts[]   = { "off", "on", "previous" };
@@ -71,8 +72,8 @@ constexpr const char* kManus[]  = { "_TZE284_t88bjhfu" };
 // SFD02-Z_2 (`_TZE284_z98viqa6`): by z2m v26.133.0 it is split off SFD02-Z with its own
 // datapoint layout (verified against hardware upstream). DP4 / DP14 are plain-
 // number lookups (value DPs), DP21 / DP101 / DP102 Tuya enums.
-constexpr ::zhc::tuya::TuyaEnumEntry kIndicator2[]  = { {0, "none"}, {1, "relay"}, {2, "pos"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kLedLevel2[]   = { {0, "0"}, {1, "1"}, {2, "2"} };
+static constexpr const auto& kIndicator2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
+static constexpr const auto& kLedLevel2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_45b5bd3078be;
 constexpr ::zhc::tuya::TuyaEnumEntry kVibration2[]  = { {0, "0"}, {1, "1"}, {2, "2"}, {3, "3"} };
 constexpr const char* kIndicator2Opts[] = { "none", "relay", "pos" };
 constexpr const char* kLedLevel2Opts[]  = { "0", "1", "2" };

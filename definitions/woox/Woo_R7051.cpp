@@ -13,6 +13,7 @@
 // z2m never surfaces for this device. Re-pointed at kFzIasZoneAlarmOnly
 // (single `alarm` key) and dropped the two phantom exposes.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::woox {
 namespace {
@@ -21,12 +22,7 @@ const FzConverter* const kFz_R7051[] = {
     &::zhc::generic::kFzIasZoneAlarmOnly,
     &::zhc::generic::kFzIasWdMaxDuration,
 };
-const TzConverter* const kTz_R7051[] = {
-    &::zhc::generic::kTzWarning,
-    &::zhc::generic::kTzIasWdWarningSimple,
-    &::zhc::generic::kTzIasWdSquawk,
-    &::zhc::generic::kTzIasWdMaxDuration,
-};
+static constexpr const auto& kTz_R7051 = ::zhc::shared_tables::kTbl_TzPtr_9cc913d4e08e;
 constexpr const char* kModels_R7051[] = { "TS0219" };
 constexpr const char* kManus_R7051[] = { "_TYZB01_ynsiasng", "_TYZB01_bwsijaty", "_TYZB01_rs7ff6o7" };
 
@@ -42,10 +38,7 @@ constexpr Expose kExp_R7051[] = {
     {"warning",     ExposeType::Binary,  Access::Set,      nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_R7051[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kBind_R7051 = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 // INFRA-deferred (no generic converter yet — do NOT half-build):
 //   - `volume` (ssIasWd attr 0x0002 read + write, z2m fz/tz.ts0216_volume)

@@ -5,21 +5,16 @@
 // z2m-source: develco.ts #ZHEMI101.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::develco {
 namespace {
-const FzConverter* const kFz_ZHEMI101[] = {
-    &::zhc::generic::kFzMetering,
-};
+static constexpr const auto& kFz_ZHEMI101 = ::zhc::shared_tables::kTbl_FzPtr_98f9ba16372f;
 
 constexpr const char* kModels_ZHEMI101[] = { "ZHEMI101" };
 
-constexpr ReportingSpec kMeterReports_Def_ZHEMI101[] = {
-    {2, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_ZHEMI101[] = {
-    ZHC_METER_READ_EP(2, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_ZHEMI101 = ::zhc::shared_tables::kTbl_ReportingSpec_0c3ff98559ba;
+static constexpr const auto& kMeterSteps_Def_ZHEMI101 = ::zhc::shared_tables::kTbl_ConfigStep_c2c63e233040;
 }  // namespace
 
 

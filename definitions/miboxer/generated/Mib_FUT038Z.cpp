@@ -15,6 +15,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::miboxer {
 namespace {
@@ -42,27 +43,11 @@ constexpr Expose kExposes_FUT038Z[] = {
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 
-const FzConverter* const kFz_FUT038Z[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
+static constexpr const auto& kFz_FUT038Z = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;
 
-const TzConverter* const kTz_FUT038Z[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorRedFix,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
-};
+static constexpr const auto& kTz_FUT038Z = ::zhc::shared_tables::kTbl_TzPtr_e3bd4720d24f;
 
-constexpr BindingSpec kBindings_FUT038Z[] = {
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-    { 1, 0x0300 },   // lightingColorCtrl
-};
+static constexpr const auto& kBindings_FUT038Z = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

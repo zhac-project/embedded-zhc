@@ -12,13 +12,11 @@
 // (the direct equivalents of fz.command_arm / fz.command_panic) and bind
 // ssIasAce (0x0501) so the action actually reaches the shadow.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::immax {
 namespace {
-const FzConverter* const kFz_D07046L[] = {
-    &::zhc::generic::kFzIasAceArm,
-    &::zhc::generic::kFzIasAcePanic,
-};
+static constexpr const auto& kFz_D07046L = ::zhc::shared_tables::kTbl_FzPtr_194d04d6b4d7;
 constexpr const char* kModels_D07046L[] = { "Keyfob-ZB3.0" };
 
 }  // namespace
@@ -29,9 +27,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Imm_D07046L, 4},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0501},  // ssIasAce — arm / panic commands
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_1b578faa9af9;
 
 extern const PreparedDefinition kDef_D07046L{
     .zigbee_models=kModels_D07046L, .zigbee_models_count=sizeof(kModels_D07046L)/sizeof(kModels_D07046L[0]),

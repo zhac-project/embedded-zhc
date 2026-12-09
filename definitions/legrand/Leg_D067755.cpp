@@ -12,25 +12,16 @@
 //   fromZigbee: [fz.identify, fz.battery, fz.command_recall]
 //   exposes: e.action(["identify","recall_1_1"]), e.battery()
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
-const FzConverter* const kFz_D067755[] = {
-    &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D067755 = ::zhc::shared_tables::kTbl_FzPtr_5587fc07db64;
 constexpr const char* kModels_D067755[] = { " Pocket remote", " Wireless Scenes Command" };
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0005},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b78b827cda24;
 
 }  // namespace
 

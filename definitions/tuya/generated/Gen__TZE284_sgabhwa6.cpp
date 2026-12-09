@@ -3,43 +3,17 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_sgabhwa6).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_sgabhwa6_temperature_alarm_dp101[] = {
-    { 0, "lower_alarm" },
-    { 1, "upper_alarm" },
-    { 2, "cancel" },
-};
+static constexpr const auto& kEnum__TZE284_sgabhwa6_temperature_alarm_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_sgabhwa6_humidity_alarm_dp102[] = {
-    { 0, "lower_alarm" },
-    { 1, "upper_alarm" },
-    { 2, "cancel" },
-};
+static constexpr const auto& kEnum__TZE284_sgabhwa6_humidity_alarm_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_sgabhwa6_battery_state_dp14[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_sgabhwa6_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_sgabhwa6[] = {
-    { 101, "temperature_alarm", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_sgabhwa6_temperature_alarm_dp101, sizeof(kEnum__TZE284_sgabhwa6_temperature_alarm_dp101)/sizeof(kEnum__TZE284_sgabhwa6_temperature_alarm_dp101[0]) },
-    { 102, "humidity_alarm", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_sgabhwa6_humidity_alarm_dp102, sizeof(kEnum__TZE284_sgabhwa6_humidity_alarm_dp102)/sizeof(kEnum__TZE284_sgabhwa6_humidity_alarm_dp102[0]) },
-    { 3, "soil_moisture", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 110, "temperature_f", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 107, "temperature_sensitivity", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 108, "humidity_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "max_temperature_alarm", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 104, "min_temperature_alarm", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "max_humidity_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "min_humidity_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "schedule_periodic", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_sgabhwa6_battery_state_dp14, sizeof(kEnum__TZE284_sgabhwa6_battery_state_dp14)/sizeof(kEnum__TZE284_sgabhwa6_battery_state_dp14[0]) },
-};
+static constexpr const auto& kEntries__TZE284_sgabhwa6 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4c1735865a22;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_sgabhwa6{ kEntries__TZE284_sgabhwa6, 14 };
 constexpr FzConverter kFzDp__TZE284_sgabhwa6{
     .family            = FrameFamily::TuyaDp,

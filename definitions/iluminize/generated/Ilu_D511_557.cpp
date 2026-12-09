@@ -7,6 +7,7 @@
 // Mains-powered remote — no battery cluster, no controllable state.
 // z2m-source: iluminize.ts #511.557.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
@@ -18,9 +19,7 @@ const FzConverter* const kFz_D511_557[] = {
     &::zhc::generic::kFzCommandMoveToHueAndSaturation,
 };
 
-constexpr Expose kExposes_D511_557[] = {
-    { "action", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D511_557 = ::zhc::shared_tables::kTbl_Expose_14b9a3ac37bc;
 
 constexpr BindingSpec kBindings_D511_557[] = {
     { 1, 0x0006 }, { 1, 0x0300 },

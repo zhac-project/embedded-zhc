@@ -4,6 +4,7 @@
 // z2m-source: megaman.ts #LC201060 — extend:[m.light()], dimmable only (no color_temp).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::megaman {
 namespace {
@@ -14,25 +15,10 @@ namespace {
 // strcmp matches without the padding (mirrors the lonsonho/giex names idiom).
 constexpr const char* kModels_LC201060[] = { "ZLL-DimmableLight" };
 constexpr const char* kManus_LC201060[]  = { "Megaman" };
-constexpr Expose kExposes_LC201060[] = {
-    { "state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    ::zhc::generic::kExposePowerOnBehavior,
-};
-const FzConverter* const kFz_LC201060[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_LC201060[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
-constexpr BindingSpec kBindings_LC201060[] = {
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-};
+static constexpr const auto& kExposes_LC201060 = ::zhc::shared_tables::kTbl_Expose_bebdef4e49e8;
+static constexpr const auto& kFz_LC201060 = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_LC201060 = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
+static constexpr const auto& kBindings_LC201060 = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 }  // namespace
 extern const PreparedDefinition kDef_LC201060{
     .zigbee_models=kModels_LC201060, .zigbee_models_count=sizeof(kModels_LC201060)/sizeof(kModels_LC201060[0]),

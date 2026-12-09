@@ -26,6 +26,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::gluon {
 namespace {
@@ -76,8 +77,8 @@ bool expand_schedule(const t::TuyaDpMapEntry&, const Value& raw, RuntimeContext&
     return true;
 }
 
-constexpr t::TuyaEnumEntry kFanModes[] = { {0, "low"}, {1, "medium"}, {2, "high"}, {3, "auto"} };
-constexpr t::TuyaEnumEntry kPresets[] = { {0, "auto"}, {1, "manual"} };
+static constexpr const auto& kFanModes = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
+static constexpr const auto& kPresets = ::zhc::shared_tables::kTbl_TuyaEnumEntry_47ccb84f546d;
 struct cfg {
     static constexpr t::TuyaDpMapEntry e[] = {
         { 1, "system_mode", TuyaDpType::Bool, 1, nullptr, 0, 0, 0.0f, &expand_power, nullptr },

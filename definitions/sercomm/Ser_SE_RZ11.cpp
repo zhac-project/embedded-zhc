@@ -7,20 +7,19 @@
 // Plain genOnOff relay: upstream is `m.onOff({powerOnBehavior: false})`, so
 // there is deliberately no power_on_behavior expose here either.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sercomm {
 namespace {
-const FzConverter* const kFz_SE_RZ11[] = { &::zhc::generic::kFzOnOff };
-const TzConverter* const kTz_SE_RZ11[] = { &::zhc::generic::kTzOnOff };
+static constexpr const auto& kFz_SE_RZ11 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_SE_RZ11 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_SE_RZ11[] = { "SE-RZ11" };
 
 constexpr Expose kExposes_SE_RZ11[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "Relay state", nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_SE_RZ11[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kBindings_SE_RZ11 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }  // namespace
 
 extern const PreparedDefinition kDef_SE_RZ11{

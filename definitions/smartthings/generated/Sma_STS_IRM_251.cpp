@@ -7,31 +7,17 @@
 // z2m bundle: temperature + IAS motion (alarm_1 → occupancy, battery_low,
 // tamper) + battery.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
-const FzConverter* const kFz_STS_IRM_251[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_STS_IRM_251 = ::zhc::shared_tables::kTbl_FzPtr_225e1d8cae65;
 
 constexpr const char* kModels_STS_IRM_251[] = { "motionv5" };
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", nullptr, nullptr, 0},
-    {"occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_049a6011275f;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 }  // namespace
 
 extern const PreparedDefinition kDef_STS_IRM_251{

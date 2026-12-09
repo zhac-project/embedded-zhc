@@ -19,11 +19,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kOnOff[]      = { {0, "OFF"}, {1, "ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kCoverState[] = { {0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"} };
+static constexpr const auto& kOnOff = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kCoverState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

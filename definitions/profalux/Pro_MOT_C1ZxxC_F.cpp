@@ -35,6 +35,7 @@
 // reporting configured (m.deviceTemperature()).
 // z2m-source: profalux.ts #MOT-C1ZxxC/F.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::profalux {
 namespace {
@@ -42,11 +43,7 @@ const FzConverter* const kFz_MOT_C1ZxxC_F[] = {
     &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzDeviceTemperature,
 };
-const TzConverter* const kTz_MOT_C1ZxxC_F[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverTiltZ2m,
-};
+static constexpr const auto& kTz_MOT_C1ZxxC_F = ::zhc::shared_tables::kTbl_TzPtr_c0ec8806518d;
 // z2m v26.xx added the MOT-C2Z10 variant (bare + null-padded zigbeeModel);
 // ez strips trailing nulls at match time, so the bare form covers both.
 constexpr const char* kModels_MOT_C1ZxxC_F[] = { "MOT-C1Z06C", "MOT-C1Z10C", "MOT-C1Z20C", "MOT-C1Z30C", "MOT-C1Z06F", "MOT-C1Z10F", "MOT-C1Z20F", "MOT-C1Z30F", "MOT-C2Z10" };

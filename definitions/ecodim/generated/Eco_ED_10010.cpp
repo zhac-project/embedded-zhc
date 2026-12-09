@@ -15,30 +15,16 @@
 // suffixing inside the value (e.g. "on_1") is the same gap shared
 // with easyiot/ZB-WB0x and other multi-button remotes.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
-const FzConverter* const kFz_ED_10010[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop,
-    &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ED_10010 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 constexpr const char* kModels_ED_10010[] = { "ED-10010" };
 
-constexpr Expose kExposes_ED_10010[] = {
-    {"action",  ExposeType::String,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_ED_10010 = ::zhc::shared_tables::kTbl_Expose_08e6d5c94949;
 
-constexpr BindingSpec kBindings_ED_10010[] = {
-    {1, 0x0001},
-    {1, 0x0006}, {1, 0x0008},
-    {2, 0x0006}, {2, 0x0008},
-};
+static constexpr const auto& kBindings_ED_10010 = ::zhc::shared_tables::kTbl_BindingSpec_b05e98e4c516;
 
 }  // namespace
 

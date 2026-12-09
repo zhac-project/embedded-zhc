@@ -26,6 +26,7 @@
 
 #include <cmath>
 #include <cstring>
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
@@ -33,7 +34,7 @@ namespace {
 constexpr std::uint16_t kClusterWindowCovering = 0x0102;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kCalibrated[] = { {3, "true"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kWorkState[] = { {0, "standby"}, {1, "opening"}, {2, "closing"} };
+static constexpr const auto& kWorkState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b1a8b1f89cd0;
 constexpr ::zhc::tuya::TuyaEnumEntry kState[] = { {0, "STOP"}, {1, "OPEN"}, {2, "CLOSE"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kChargeState[] = { {0, "uncharged"}, {1, "charging"}, {2, "charged"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kCloseDirection[] = { {1, "DOWN"}, {0, "UP"} };

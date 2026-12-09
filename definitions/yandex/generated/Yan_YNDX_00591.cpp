@@ -4,6 +4,7 @@
 // Window cover
 // z2m-source: yandex.ts #YNDX-00591.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yandex {
 namespace {
@@ -19,9 +20,7 @@ constexpr TzConverter kTzWrite_YNDX_00591_min_position{
     .cluster_id=0x0102, .command_id=0x02,
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_YNDX_00591_min_position };
-const FzConverter* const kFz_YNDX_00591[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
+static constexpr const auto& kFz_YNDX_00591 = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
 const TzConverter* const kTz_YNDX_00591[] = {
     &::zhc::generic::kTzCoverPositionZ2m,
     &::zhc::generic::kTzCoverState,
@@ -41,9 +40,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_YNDX_00591{

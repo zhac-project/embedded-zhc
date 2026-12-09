@@ -12,6 +12,7 @@
 // z2m-source: heiman.ts #D1-E
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/heiman/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -53,10 +54,7 @@ constexpr Expose kExposes_D1_E[] = {
      "For diagnostic purpose, how many times the product rebooted", nullptr, 0,
      ExposeCategory::Diagnostic, 0, 60000, 0},
 };
-constexpr BindingSpec kBindings_D1_E[] = {
-    {1, 0x0001},
-    {1, 0xFC90},
-};
+static constexpr const auto& kBindings_D1_E = ::zhc::shared_tables::kTbl_BindingSpec_17e6ba8e6a6c;
 }  // namespace
 
 extern const PreparedDefinition kDef_D1_E{

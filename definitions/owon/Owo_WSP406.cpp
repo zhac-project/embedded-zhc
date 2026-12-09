@@ -6,34 +6,21 @@
 // z2m-source: owon.ts #WSP406.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-};
-constexpr Expose kExp[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_29b0bdc6c560;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_963bcf2b5af0;
 constexpr const char* kM[] = { "WSP406", "WSP406-UK", "WSP406-E" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    {0, 0x0702},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_197c12966bd4;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
     ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
-constexpr ConfigStep kMeterSteps_Def_WSP406[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_WSP406 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 extern const PreparedDefinition kDef_WSP406{

@@ -7,6 +7,7 @@
 #include "definitions/schneider/_shared.hpp"
 #include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -46,10 +47,7 @@ constexpr Expose kAutoExposes[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_WDE002386_0_v, sizeof(kW6b_WDE002386_0_v) / sizeof(kW6b_WDE002386_0_v[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_WDE002386{

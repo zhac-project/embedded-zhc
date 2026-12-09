@@ -7,14 +7,11 @@
 // arm_day_zones — fix round 1 M-1; HS1RC-N / -EM list arm_partial_zones in z2m), converter = constants.armMode names; no on/off.
 // z2m-source: heiman.ts #HM1RC-2-E
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HM1RC_2_E[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasAceArm,
-    &::zhc::generic::kFzIasAceEmergency,
-};
+static constexpr const auto& kFz_HM1RC_2_E = ::zhc::shared_tables::kTbl_FzPtr_25f2b6db8a92;
 
 }  // namespace
 
@@ -26,10 +23,8 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions, sizeof(kActions) / sizeof(kActions[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
-constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_e6bf04130131;
 constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = { {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000} };
 // --- end auto-generated block ---

@@ -24,13 +24,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::soanalarm {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kTempUnit[] = {
-    { 0, "celsius" }, { 1, "fahrenheit" },
-};
+static constexpr const auto& kTempUnit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

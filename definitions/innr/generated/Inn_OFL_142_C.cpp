@@ -5,23 +5,12 @@
 // z2m-source: innr.ts #OFL 142 C.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::innr {
 namespace {
-const FzConverter* const kFz_OFL_142_C[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTempStartup,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
-const TzConverter* const kTz_OFL_142_C[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightnessTurnsOffAt1,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorRedFix,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_OFL_142_C = ::zhc::shared_tables::kTbl_FzPtr_493253c67200;
+static constexpr const auto& kTz_OFL_142_C = ::zhc::shared_tables::kTbl_TzPtr_516091df3464;
 constexpr const char* kModels_OFL_142_C[] = { "OFL 142 C" };
 
 }  // namespace
@@ -40,11 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_OFL_142_C{

@@ -32,6 +32,7 @@
 // zigbeeModels now; the Lidl / Aldi TS1001 remotes keep their manufacturer-gated definitions (matched first).
 // The rest of this remote's parity (action_group, …) is a W6 row.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::muller_licht {
 namespace {
@@ -64,11 +65,7 @@ constexpr Expose kAutoExposes[] = {
      sizeof(kActionValues_MLI_404011_MLI_404049)/sizeof(kActionValues_MLI_404011_MLI_404049[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_MLI_404011_MLI_404049{
     .zigbee_models=kModels_MLI_404011_MLI_404049, .zigbee_models_count=sizeof(kModels_MLI_404011_MLI_404049)/sizeof(kModels_MLI_404011_MLI_404049[0]),

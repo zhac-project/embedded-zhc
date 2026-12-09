@@ -3,13 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_1lvln0x6).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_1lvln0x6[] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_1lvln0x6 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f7ad0d1be346;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_1lvln0x6{ kEntries__TZE284_1lvln0x6, 2 };
 constexpr FzConverter kFzDp__TZE284_1lvln0x6{
     .family            = FrameFamily::TuyaDp,

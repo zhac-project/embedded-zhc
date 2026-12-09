@@ -8,6 +8,7 @@
 // 3V_1500_2800 voltage curve (the percentage comes from batteryPercentageRemaining).
 // z2m-source: hobeian.ts #ZG-102ZA.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -42,13 +43,8 @@ constexpr Expose kExp[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 constexpr const char* kM[] = { "ZG-102Z" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0001},
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0},
-    {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_8df786d27378;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZG_102ZA{

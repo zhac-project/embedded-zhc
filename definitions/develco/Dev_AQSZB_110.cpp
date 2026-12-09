@@ -14,6 +14,7 @@
 //             temperature + m.humidity + m.battery.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/develco/_shared.hpp"   // kFzDevelcoVoc
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::develco {
 namespace {
@@ -39,11 +40,7 @@ constexpr Expose kAutoExposes[] = {
     {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_AQSZB_110{

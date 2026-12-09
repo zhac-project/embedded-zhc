@@ -5,19 +5,18 @@
 // z2m-source: orvibo.ts #T40W3Z_v2.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/orvibo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_T40W3Z_v2[] = {
-    &::zhc::generic::kFzOnOff,
-};
+static constexpr const auto& kFz_T40W3Z_v2 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
 const TzConverter* const kTz_T40W3Z_v2[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::orvibo::kTzOrviboPowerOnBehavior,
 };
 constexpr const char* kModels_T40W3Z_v2[] = { "f3be30b8c43c44da85aac622e5b56111", "f58591161f344ccea242688854b27c6e", "f58591161f344ccea242688a6de7d25d" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_T40W3Z_v2[] = { {"right", 1}, {"center", 2}, {"left", 3} };
+static constexpr const auto& kEndpoints_T40W3Z_v2 = ::zhc::shared_tables::kTbl_EndpointLabel_e58692db26b9;
 
 }  // namespace
 
@@ -30,12 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_T40W3Z_v2_3, 2},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-    {1, 0xFF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_65ea4ac00adb;
 
 extern const PreparedDefinition kDef_T40W3Z_v2{
     .zigbee_models=kModels_T40W3Z_v2, .zigbee_models_count=sizeof(kModels_T40W3Z_v2)/sizeof(kModels_T40W3Z_v2[0]),

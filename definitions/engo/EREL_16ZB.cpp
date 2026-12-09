@@ -12,6 +12,7 @@
 // z2m-source: engo.ts #EREL-16ZB.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::engo {
 namespace {
@@ -43,7 +44,7 @@ constexpr Expose kExposes[] = {
     { "indicator_mode",    ExposeType::Enum,    Access::StateSet, nullptr, "LED indicator mode", kIndicatorOpts, 4,
       ExposeCategory::Config },
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr const char* kModels[] = { "TS0002" };
 constexpr const char* kManus[]  = { "_TZ3218_sfjr4fnz" };
 }  // namespace

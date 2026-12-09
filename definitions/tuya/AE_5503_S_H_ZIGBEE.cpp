@@ -7,10 +7,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode1[] = { {0,"off"}, {1,"heat"} };
+static constexpr const auto& kSystemMode1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, kSystemMode1, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },

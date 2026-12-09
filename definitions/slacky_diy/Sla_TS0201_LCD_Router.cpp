@@ -16,6 +16,7 @@
 // z2m-source: slacky_diy.ts #TS0201-LCD-SlD #Router-ZG-807Z-SlD
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/attr_store.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -126,7 +127,7 @@ constexpr Expose kExp_TS0201[] = {
      sizeof(kHumActionValues) / sizeof(kHumActionValues[0])},
 };
 #undef DEG
-constexpr ::zhc::EndpointLabel kEp_TS0201[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEp_TS0201 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 // Published as z2m exposes them: everything but the two per-endpoint actions stays bare.
 constexpr const char* kSkip_TS0201[] = {
     "temperature", "humidity", "temperature_offset", "humidity_offset", "read_interval", "enabling_repeat_command",

@@ -10,17 +10,10 @@
 // does not read them here.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasic,
-    &::zhc::lumi::kFzOccupancy,
-    &::zhc::generic::kFzIgnoreIlluminanceReport,
-    &::zhc::lumi::kFzLumiHeartbeatBattery,
-    &::zhc::lumi::kFzLumiOccupancyIlluminance,
-    &::zhc::lumi::kFzLumiSettingRead,
-    &::zhc::lumi::kFzLumiBatteryVoltage,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_3fb586cdc53e;
 const TzConverter* const kTz[] = {
     &::zhc::lumi::kTzLumiDetectionInterval,
     &::zhc::lumi::kTzLumiMotionSensitivity,

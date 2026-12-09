@@ -22,18 +22,18 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kAction[]   = { {0,"OPEN"}, {1,"STOP"}, {2,"CLOSE"}, {3,"CONTINUE"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMotorSt[]  = { {0,"opening"}, {1,"closing"}, {2,"stopped"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kSlowMode[] = { {0,"OFF"}, {1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kDir[]      = { {0,"normal"}, {1,"reversed"} };
+static constexpr const auto& kAction = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kMotorSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c729c7cf63c2;
+static constexpr const auto& kSlowMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 constexpr ::zhc::tuya::TuyaEnumEntry kCoverType[]= { {0,"roman_pole"}, {1,"roller_blind"}, {2,"canopy_curtain"},
                                                       {3,"roman_blind"}, {4,"honeycomb_curtain"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kLimit[]    = { {0,"set_up"}, {1,"set_down"}, {2,"delete_up"},
-                                                      {3,"delete_down"}, {4,"delete_both"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kClick[]    = { {0,"up"}, {1,"down"} };
+static constexpr const auto& kLimit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_00a05c02c543;
+static constexpr const auto& kClick = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(1, "state", kAction, 4),

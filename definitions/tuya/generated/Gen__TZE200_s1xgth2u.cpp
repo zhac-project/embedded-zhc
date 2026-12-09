@@ -3,21 +3,14 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_s1xgth2u).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_s1xgth2u_temperature_unit_dp9[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE200_s1xgth2u_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_s1xgth2u[] = {
-    { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 2, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_s1xgth2u_temperature_unit_dp9, sizeof(kEnum__TZE200_s1xgth2u_temperature_unit_dp9)/sizeof(kEnum__TZE200_s1xgth2u_temperature_unit_dp9[0]) },
-    { 19, "temperature_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_s1xgth2u = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_e86e45b4e2dd;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_s1xgth2u{ kEntries__TZE200_s1xgth2u, 5 };
 constexpr FzConverter kFzDp__TZE200_s1xgth2u{
     .family            = FrameFamily::TuyaDp,
@@ -58,9 +51,7 @@ constexpr Expose kAutoExposes__TZE200_s1xgth2u[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_s1xgth2u[] = {
-    {"Tuya","TZE200_t3xd7l44"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_s1xgth2u = ::zhc::shared_tables::kTbl_WhiteLabel_ac27743a6ec3;
 extern const PreparedDefinition kDefGen__TZE200_s1xgth2u{
     .zigbee_models=kM__TZE200_s1xgth2u,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

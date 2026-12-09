@@ -11,25 +11,12 @@
 // z2m-source: task_lighting.ts #T-TWAV-60W-PSR.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::task_lighting {
 namespace {
-const FzConverter* const kFz_T_TWAV_60W_PSR[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_T_TWAV_60W_PSR[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_T_TWAV_60W_PSR = ::zhc::shared_tables::kTbl_FzPtr_ead09f4f6bd2;
+static constexpr const auto& kTz_T_TWAV_60W_PSR = ::zhc::shared_tables::kTbl_TzPtr_ceeb50f41f95;
 constexpr const char* kModels_T_TWAV_60W_PSR[] = { "WAV Smart Receiver" };
 
 }  // namespace
@@ -46,11 +33,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl (CT + color)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 // --- end hand-curated block ---
 
 extern const PreparedDefinition kDef_T_TWAV_60W_PSR{

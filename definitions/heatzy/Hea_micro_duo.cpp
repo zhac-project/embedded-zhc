@@ -23,6 +23,7 @@
 // z2m-source: heatzy.ts #micro-duo.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heatzy {
 namespace {
@@ -117,10 +118,7 @@ constexpr ReportingSpec kRep[] = {
     ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
     ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
-constexpr ConfigStep kMeterSteps_Def_micro_duo[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_micro_duo = ::zhc::shared_tables::kTbl_ConfigStep_e3ebd77a7992;
 }  // namespace
 
 extern const PreparedDefinition kDef_micro_duo{

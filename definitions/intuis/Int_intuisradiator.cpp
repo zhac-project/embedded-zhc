@@ -39,6 +39,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/intuis/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::intuis {
 namespace {
@@ -48,19 +49,15 @@ const FzConverter* const kFz_intuisradiator[] = {
     &kFzIntuisHvacUi,
     &::zhc::generic::kFzOccupancy,
 };
-const TzConverter* const kTz_intuisradiator[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_intuisradiator = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
 constexpr const char* kModels_intuisradiator[] = { "intuisradiator                 " };
 
-constexpr ::zhc::EndpointLabel kEndpoints_intuisradiator[] = { {"1", 1} };
+static constexpr const auto& kEndpoints_intuisradiator = ::zhc::shared_tables::kTbl_EndpointLabel_211386272b94;
 
 constexpr ReportingSpec kMeterReports_Def_intuisradiator[] = {
     ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
-constexpr ConfigStep kMeterSteps_Def_intuisradiator[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_intuisradiator = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 

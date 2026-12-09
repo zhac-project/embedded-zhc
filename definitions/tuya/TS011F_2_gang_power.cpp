@@ -9,6 +9,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // tuyaMagicPacket() + m.electricityMeter()'s divisor / multiplier reads (metering.hpp).
@@ -16,15 +17,9 @@ constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0000, 0, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
     ZHC_METER_READS_DEFAULT,
 };
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzMetering,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_160c48bb175b;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[] = {
     "_TZ3000_bep7ccew",
@@ -38,8 +33,8 @@ constexpr Expose kExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0, ExposeCategory::State},
 };
 constexpr const char* kSkip[] = { "current", "energy", "power", "voltage" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, ZHC_METER_BIND };
-constexpr ReportingSpec kReports[] = { {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0}, {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0}, ZHC_METER_REPORTS_DEFAULT };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_9c24416d8ce1;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_7edb2dd37146;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS011F_2_gang_power{

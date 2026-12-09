@@ -3,6 +3,7 @@
 // Tier 1: Tuya TS004F 4-button scene remote.
 // z2m-source: tuya.ts #TS004F.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // TS004F is rotary-capable (4 buttons + clockwise/counter-clockwise wheel).
@@ -24,18 +25,14 @@ constexpr Expose kAutoExposes[] = {
     {"operation_mode", ExposeType::Enum, Access::StateSet, nullptr, "Operation mode: \"command\" - for group control, \"event\" - for clicks", kW6bOperationValues, sizeof(kW6bOperationValues) / sizeof(kW6bOperationValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 
 constexpr WhiteLabel kWhiteLabels_TS004F[] = {
     {"Zemismart","ZMR4"},
 };
-const TzConverter* const kTzW6_TS004F[] = {
-    &::zhc::tuya::kTzTuyaOperationMode,
-};
+static constexpr const auto& kTzW6_TS004F = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 
 extern const PreparedDefinition kDefTS004F{
     .zigbee_models=kModels,.zigbee_models_count=1,

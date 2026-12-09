@@ -5,6 +5,7 @@
 // z2m-source: aurora_lighting.ts #AU-A1VG125Z5E/19  (m.light({turnsOffAtBrightness1:true}))
 #include "definitions/aurora_lighting/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
@@ -12,11 +13,7 @@ constexpr const char* kModels_AU_A1VG125Z5E_19[] = { "FWG125Bulb50AU" };
 }  // namespace
 
 // W3-T2: kTzAuroraLight with this model's z2m m.light() meta / settings (turnsOffAtBrightness1).
-const ::zhc::TzConverter* const kTzAuroraLight_AU_A1VG125Z5E_19[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightnessTurnsOffAt1,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTzAuroraLight_AU_A1VG125Z5E_19 = ::zhc::shared_tables::kTbl_TzPtr_7adbe3fefd51;
 extern const PreparedDefinition kDef_AU_A1VG125Z5E_19{
     .zigbee_models=kModels_AU_A1VG125Z5E_19,
     .zigbee_models_count=sizeof(kModels_AU_A1VG125Z5E_19)/sizeof(kModels_AU_A1VG125Z5E_19[0]),

@@ -4,19 +4,14 @@
 // Smart Zigbee double power point
 // z2m-source: nue_3a.ts #NUE-AUWZO2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_NUE_AUWZO2[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_NUE_AUWZO2[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_NUE_AUWZO2 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_NUE_AUWZO2 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 
-constexpr ::zhc::EndpointLabel kEndpoints_NUE_AUWZO2[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints_NUE_AUWZO2 = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 
 }  // namespace
 
@@ -28,9 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_on_behavior_right", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 constexpr FingerprintPair kFp_NUE_AUWZO2[] = { {"LXN-2S27LX1.0", "3A Smart Home DE"} };

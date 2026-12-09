@@ -16,6 +16,7 @@
 // schedule (fz / tz.thermostat_weekly_schedule) and the setpoint / running-mode writes z2m's tz list has
 // but does not expose. 60 exposes: an exposes-JSON-size candidate for task C4.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ubisys {
 namespace {
@@ -34,11 +35,7 @@ const FzConverter* const kFz_H10[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &kFzThermostatH10,
 };
-const TzConverter* const kTz_H10[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,   // before kTzThermostat, which also claims it
-    &::zhc::generic::kTzThermostat,                          // system_mode
-};
+static constexpr const auto& kTz_H10 = ::zhc::shared_tables::kTbl_TzPtr_020355400fa7;
 constexpr const char* kModels_H10[] = { "H10" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_H10[] = { {"th1", 1}, {"th2", 2}, {"th3", 3}, {"th4", 4}, {"th5", 5}, {"th6", 6}, {"th7", 7}, {"th8", 8}, {"th9", 9}, {"th10", 10}, {"l1", 11}, {"l2", 12}, {"l3", 13}, {"l4", 14}, {"l5", 15}, {"l6", 16}, {"l7", 17}, {"l8", 18}, {"l9", 19}, {"l10", 20}, {"default", 21} };

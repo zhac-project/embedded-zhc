@@ -7,15 +7,11 @@
 // plain msPressureMeasurement attr 0x0000).
 // z2m-source: keen_home.ts #RS-THP-MP-1.0.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::keen_home {
 namespace {
-const FzConverter* const kFz_RS_THP_MP_1_0[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzPressure,
-};
+static constexpr const auto& kFz_RS_THP_MP_1_0 = ::zhc::shared_tables::kTbl_FzPtr_ca19698ea3a4;
 
 constexpr const char* kModels_RS_THP_MP_1_0[] = { "RS-THP-MP-1.0" };
 
@@ -27,12 +23,7 @@ constexpr Expose kExp_RS_THP_MP_1_0[] = {
     {"pressure",    ExposeType::Numeric, ::zhc::Access::State, "hPa", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_RS_THP_MP_1_0[] = {
-    {1, 0x0001},   // genPowerCfg
-    {1, 0x0402},   // msTemperatureMeasurement
-    {1, 0x0405},   // msRelativeHumidity
-    {1, 0x0403},   // msPressureMeasurement
-};
+static constexpr const auto& kBind_RS_THP_MP_1_0 = ::zhc::shared_tables::kTbl_BindingSpec_11767fb24c69;
 }  // namespace
 
 extern const PreparedDefinition kDef_RS_THP_MP_1_0{

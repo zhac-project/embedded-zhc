@@ -10,6 +10,7 @@
 //   reset/openNetwork still TODO (no key payload encoded yet).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/yokis/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -42,15 +43,9 @@ const TzConverter* const kTz_TLC2_UP[] = {
 };
 constexpr const char* kModels_TLC2_UP[] = { "TLC2-UP" };
 
-constexpr Expose kAutoExposes[] = {
-    {"state",  ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"action", ExposeType::Enum,   Access::State,    nullptr, "Triggered button action", nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_d869c6d7c670;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006}, {1, 0x0008}, {1, 0x0102},
-    {2, 0x0006}, {2, 0x0008}, {2, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b14bbd607c90;
 }  // namespace
 
 extern const PreparedDefinition kDef_TLC2_UP{

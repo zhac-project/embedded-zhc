@@ -4,13 +4,12 @@
 // z2m-source: avatto.ts #ZWSH16 (fingerprint TS0601 / _TZE204_s139roas).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::avatto {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_s139roas_temperature_unit_dp9[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE204_s139roas_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_s139roas[] = {
     { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -63,9 +62,7 @@ constexpr Expose kAutoExposes[] = {
     {"temperature_unit", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_temperature_unit_values, sizeof(kAutoExposes_temperature_unit_values)/sizeof(kAutoExposes_temperature_unit_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefAva__TZE204_s139roas{

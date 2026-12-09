@@ -19,6 +19,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -32,34 +33,16 @@ const FzConverter* const kFz_SP_234[] = {
     &kFzMeteringPinned_SP_234,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_SP_234[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_SP_234 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_SP_234[] = { "SP 234" };
 
-constexpr ReportingSpec kMeterReports_Def_SP_234[] = {
-    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
-    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 50),
-    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 65000, 5),
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 10),
-};
+static constexpr const auto& kMeterReports_Def_SP_234 = ::zhc::shared_tables::kTbl_ReportingSpec_83b016f35057;
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_662ab19e3732;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 
 extern const PreparedDefinition kDef_SP_234{
     .zigbee_models=kModels_SP_234, .zigbee_models_count=sizeof(kModels_SP_234)/sizeof(kModels_SP_234[0]),

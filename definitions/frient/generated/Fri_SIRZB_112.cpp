@@ -5,14 +5,11 @@
 // z2m-source: frient.ts #SIRZB-112.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::frient {
 namespace {
-const FzConverter* const kFz_SIRZB_112[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
-};
+static constexpr const auto& kFz_SIRZB_112 = ::zhc::shared_tables::kTbl_FzPtr_2b874369e67c;
 const TzConverter* const kTz_SIRZB_112[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzIasWarning,
@@ -33,11 +30,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeWarning,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f0c3bf158ea8;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SIRZB_112{

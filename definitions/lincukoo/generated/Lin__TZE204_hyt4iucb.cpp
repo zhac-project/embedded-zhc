@@ -3,17 +3,14 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE204_hyt4iucb).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_hyt4iucb_temperature_unit_convert_dp102[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE204_hyt4iucb_temperature_unit_convert_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_hyt4iucb_reset_co2_dp104[] = {
-    { 0, "reset_co2" },
-};
+static constexpr const auto& kEnum__TZE204_hyt4iucb_reset_co2_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8a3ea5f77755;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_hyt4iucb_screen_sleep_dp105[] = {
     { 0, "after_30s" },
@@ -86,9 +83,7 @@ constexpr Expose kAutoExposes[] = {
     {"co2_alarm", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefLin__TZE204_hyt4iucb{

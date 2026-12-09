@@ -23,6 +23,7 @@
 // carry for fz.ias_wd.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::evology {
 namespace {
@@ -30,10 +31,7 @@ const FzConverter* const kFz_PSE03_V1_1_0[] = {
     &::zhc::generic::kFzIasGenericAlarm,
     &::zhc::generic::kFzIasWdMaxDuration,
 };
-const TzConverter* const kTz_PSE03_V1_1_0[] = {
-    &::zhc::generic::kTzIasWarning,
-    &::zhc::generic::kTzIasWdMaxDuration,
-};
+static constexpr const auto& kTz_PSE03_V1_1_0 = ::zhc::shared_tables::kTbl_TzPtr_d03a9188e1e5;
 constexpr const char* kModels_PSE03_V1_1_0[] = { "PSE03-V1.1.0" };
 
 }  // namespace
@@ -50,10 +48,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeWarning,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-    {1, 0x0502},   // ssIasWd — carries maxDuration
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_5abbb3fec61a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_PSE03_V1_1_0{

@@ -7,6 +7,7 @@
 // mode and the device is level-controlled.
 // z2m-source: custom_devices_diy.ts #FanBee
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -52,9 +53,7 @@ constexpr Expose kAutoExposes[] = {
     {"speed", ExposeType::Numeric, Access::StateSet, nullptr, "Speed of this fan", nullptr, 0, ExposeCategory::State, 1, 254},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_FanBee{
     .zigbee_models=kModels_FanBee, .zigbee_models_count=sizeof(kModels_FanBee)/sizeof(kModels_FanBee[0]),

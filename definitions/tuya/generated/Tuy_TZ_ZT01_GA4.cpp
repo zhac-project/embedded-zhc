@@ -10,10 +10,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kBatteryState[] = { {0, "low"}, {1, "medium"}, {2, "high"} };
+static constexpr const auto& kBatteryState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::numeric(1, "temperature", 10),

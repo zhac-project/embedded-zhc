@@ -3,18 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_fhvpaltk).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_fhvpaltk[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 13, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 25, "valve_duration_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 26, "valve_duration_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 59, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_fhvpaltk = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_975b74412f75;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_fhvpaltk{ kEntries__TZE284_fhvpaltk, 7 };
 constexpr FzConverter kFzDp__TZE284_fhvpaltk{
     .family            = FrameFamily::TuyaDp,

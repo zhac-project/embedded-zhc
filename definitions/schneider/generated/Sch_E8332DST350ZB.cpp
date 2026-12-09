@@ -15,6 +15,7 @@
 // own indicator-mode numbers.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/schneider/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -31,7 +32,7 @@ const TzConverter* const kTz_E8332DST350ZB[] = {
     &::zhc::schneider::kTzSchneiderIndicatorModeEnum8,
 };
 constexpr const char* kModels_E8332DST350ZB[] = { "E8332DST350ZB" };
-constexpr ::zhc::EndpointLabel kEndpoints_E8332DST350ZB[] = { {"l1", 10}, {"l2", 11} };
+static constexpr const auto& kEndpoints_E8332DST350ZB = ::zhc::shared_tables::kTbl_EndpointLabel_fcbce6742801;
 constexpr const char* kSkip_E8332DST350ZB[] = { "indicator_luminance_level", "indicator_color", "indicator_mode" };
 constexpr Expose kExposes_E8332DST350ZB[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -50,13 +51,8 @@ constexpr Expose kExposes_E8332DST350ZB[] = {
      ::zhc::schneider::kVisaIndicatorModeValues,
      sizeof(::zhc::schneider::kVisaIndicatorModeValues) / sizeof(::zhc::schneider::kVisaIndicatorModeValues[0])},
 };
-constexpr BindingSpec kBindings_E8332DST350ZB[] = { {10, 0x0006}, {10, 0x0008}, {11, 0x0006}, {11, 0x0008} };
-constexpr ReportingSpec kReports_E8332DST350ZB[] = {
-    {10, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {11, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {10, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {11, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_E8332DST350ZB = ::zhc::shared_tables::kTbl_BindingSpec_e7614dec8af0;
+static constexpr const auto& kReports_E8332DST350ZB = ::zhc::shared_tables::kTbl_ReportingSpec_e0cc03def407;
 }  // namespace
 
 extern const PreparedDefinition kDef_E8332DST350ZB{

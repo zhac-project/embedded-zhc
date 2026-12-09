@@ -18,6 +18,7 @@
 // genOnOff + report onOff {0, 65000, 1} on the relays (the port bound endpoint 1, which this
 // module has not got).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::develco {
 namespace {
@@ -38,10 +39,7 @@ constexpr TzConverter kTzPulseTrigger{
     .fn = tz_pulse_trigger, .user_config = nullptr,
 };
 
-const FzConverter* const kFz_IOMZB_110[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBinaryInput,
-};
+static constexpr const auto& kFz_IOMZB_110 = ::zhc::shared_tables::kTbl_FzPtr_8b219f2b04fa;
 const TzConverter* const kTz_IOMZB_110[] = {
     &::zhc::generic::kTzOnOff,
     &kTzPulseTrigger,

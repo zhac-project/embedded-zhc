@@ -22,6 +22,7 @@
 //      remain INFRA (no generic converter) — deferred.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smarli {
 namespace {
@@ -38,12 +39,8 @@ constexpr const char* kModels_S_ZB_COV1_R251[] = { "S-ZB-COV1-R251" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_S_ZB_COV1_R251[] = { {"3", 3} };
 
-constexpr ReportingSpec kMeterReports_Def_S_ZB_COV1_R251[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_S_ZB_COV1_R251[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_S_ZB_COV1_R251 = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_S_ZB_COV1_R251 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 

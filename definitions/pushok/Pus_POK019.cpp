@@ -16,6 +16,7 @@
 //   window_opening_mode  (access ALL   -> StateSet, Config) exposed only.
 //   status               (access STATE -> State)           exposed only.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
@@ -24,10 +25,7 @@ const FzConverter* const kFz_POK019[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasContactAlarm1,
 };
-const TzConverter* const kTz_POK019[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionZ2m,
-};
+static constexpr const auto& kTz_POK019 = ::zhc::shared_tables::kTbl_TzPtr_f1215a9ecf8c;
 constexpr const char* kModels_POK019[] = { "POK019" };
 
 }  // namespace

@@ -15,6 +15,7 @@
 //   is a sender (button), not a sink — removed.
 // z2m-source: linkind.ts #ZS232000178.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::linkind {
 namespace {
@@ -26,13 +27,7 @@ constexpr const char* kActions_ZS232000178[] = {
     "brightness_move_up", "brightness_move_down", "brightness_stop",
 };
 
-const FzConverter* const kFz_ZS232000178[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ZS232000178 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 
 }  // namespace
 
@@ -45,11 +40,7 @@ constexpr Expose kAutoExposes[] = {
     { "battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 extern const PreparedDefinition kDef_ZS232000178{
     .zigbee_models=kModels_ZS232000178, .zigbee_models_count=sizeof(kModels_ZS232000178)/sizeof(kModels_ZS232000178[0]),

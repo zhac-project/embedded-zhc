@@ -9,6 +9,7 @@
 // z2m-source: ewelink.ts #CK-TLSR8656-SS5-01(7035)
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
@@ -27,8 +28,8 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kModels[] = { "CK-TLSR8656-SS5-01(7035)", "CK-TLSR8656-Z123SE22DY-01(7035)" };
 constexpr WhiteLabel kWl[] = { {"eWeLink", "CK-TLSR8656-Z123SE22DY-01(7035)"} };
-constexpr BindingSpec kBind[] = { {1, 0x0500}, {1, 0x0001} };
-constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_8f76959aa466;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 }  // namespace
 
 extern const PreparedDefinition kDef_CK_TLSR8656_SS5_01_7035_{

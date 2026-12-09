@@ -15,6 +15,7 @@
 #include "definitions/bosch/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bosch {
 namespace {
@@ -29,11 +30,7 @@ constexpr ReportingSpec kReports_BSP_FD[] = {
     ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 1),
     ZHC_METER_REPORT_SCALED(0x0702, 0x0001, 0x25, 10, 65000, 100),   // producedEnergy: true
 };
-constexpr ConfigStep kSteps_BSP_FD[] = {
-    ::zhc::generic::kConfigReadStartUpOnOff[0],
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kSteps_BSP_FD = ::zhc::shared_tables::kTbl_ConfigStep_f2de1f796802;
 constexpr Expose kExposes_BSP_FD[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},   // = kExposesBoschPlug
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},

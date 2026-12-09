@@ -7,13 +7,11 @@
 // z2m-source: shelly.ts #S4EM-001PXCEU16.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
-const FzConverter* const kFz_S4EM_001PXCEU16[] = {
-    &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
-    &::zhc::generic::kFzMetering,
-};
+static constexpr const auto& kFz_S4EM_001PXCEU16 = ::zhc::shared_tables::kTbl_FzPtr_0e81ec08e46e;
 
 constexpr const char* kModels_S4EM_001PXCEU16[] = { "EM Mini" };
 
@@ -22,13 +20,7 @@ constexpr ReportingSpec kMeterReports_Def_S4EM_001PXCEU16[] = {
     ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
     ZHC_METER_REPORT_SCALED(0x0702, 0x0001, 0x25, 10, 65000, 100),
 };
-constexpr ConfigStep kMeterSteps_Def_S4EM_001PXCEU16[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_S4EM_001PXCEU16 = ::zhc::shared_tables::kTbl_ConfigStep_fd8615d1d596;
 }  // namespace
 
 
@@ -42,9 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dd0bcd75ed0a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_S4EM_001PXCEU16{

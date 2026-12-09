@@ -21,6 +21,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -164,7 +165,7 @@ constexpr Expose kExp_SBMO_103Z[] = {
      sizeof(kSensitivityOpts) / sizeof(kSensitivityOpts[0]), ExposeCategory::Config},
 };
 #undef LIGHT_LEVEL_EXPOSES
-constexpr BindingSpec kBindings_BLU_LightLevel[] = { {1, 0x0001}, {1, 0xFC21} };
+static constexpr const auto& kBindings_BLU_LightLevel = ::zhc::shared_tables::kTbl_BindingSpec_ae5f7402dec2;
 constexpr ReportingSpec kReports_BLU_LightLevel[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
     {1, 0xFC21, 0x0000, 0x20, 60, 900, 0, kShellyManufacturerCode},
@@ -172,13 +173,8 @@ constexpr ReportingSpec kReports_BLU_LightLevel[] = {
 constexpr FingerprintPair kFp_SBDW_103C[] = { {"BLU DoorWindow ZB", "Shelly"} };
 constexpr FingerprintPair kFp_SBMO_103Z[] = { {"BLU Motion ZB", "Shelly"} };
 
-constexpr BindingSpec kBindings_SBDW_203C[] = {
-    {1, 0x0001},
-    {1, 0xFC21},
-};
-constexpr BindingSpec kBindings_SBDW_302C[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings_SBDW_203C = ::zhc::shared_tables::kTbl_BindingSpec_ae5f7402dec2;
+static constexpr const auto& kBindings_SBDW_302C = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 constexpr ReportingSpec kReports_SBDW_203C[] = {
     {1, 0xFC21, 0x0000, 0x20, 60, 900, 0, kShellyManufacturerCode},
 };

@@ -4,21 +4,11 @@
 // ZG2819S-RGBW (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #ZG2819S-RGBW.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_ZG2819S_RGBW[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzCommandStepColorTemp,
-    &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToHueAndSaturation,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ZG2819S_RGBW = ::zhc::shared_tables::kTbl_FzPtr_7b253cd3edb6;
 
 constexpr const char* kModels_ZG2819S_RGBW[] = { "ZG2819S-RGBW" };
 
@@ -44,14 +34,9 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_34f0139a93d0;
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZG2819S_RGBW[] = { {"ep1", 1}, {"ep2", 2}, {"ep3", 3}, {"ep4", 4} };
+static constexpr const auto& kEndpoints_ZG2819S_RGBW = ::zhc::shared_tables::kTbl_EndpointLabel_d9fe12cc7cf8;
 
 }  // namespace
 

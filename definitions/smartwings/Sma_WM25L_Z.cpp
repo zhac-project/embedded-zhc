@@ -10,6 +10,7 @@
 // 2x low here — use kFzBatteryNoDivide instead. (coverInverted:true means
 // z2m emits the lift percentage raw, which matches kFzCoverPosition.)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartwings {
 namespace {
@@ -17,9 +18,7 @@ const FzConverter* const kFz_WM25L_Z[] = {
     &::zhc::generic::kFzBatteryNoDivide,
     &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
 };
-const TzConverter* const kTz_WM25L_Z[] = {
-    &::zhc::generic::kTzCoverPosition,
-};
+static constexpr const auto& kTz_WM25L_Z = ::zhc::shared_tables::kTbl_TzPtr_95a6c5990caf;
 constexpr const char* kModels_WM25L_Z[] = { "WM25/L-Z" };
 
 }  // namespace
@@ -35,10 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_WM25L_Z{

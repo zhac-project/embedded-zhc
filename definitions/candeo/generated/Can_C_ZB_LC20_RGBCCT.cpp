@@ -5,47 +5,17 @@
 // z2m-source: candeo.ts #C-ZB-LC20-RGBCCT.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 
 namespace zhc::devices::candeo {
 namespace {
-const FzConverter* const kFz_C_ZB_LC20_RGBCCT[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-    &::zhc::generic::kFzLevelConfig,
-};
-const TzConverter* const kTz_C_ZB_LC20_RGBCCT[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kFz_C_ZB_LC20_RGBCCT = ::zhc::shared_tables::kTbl_FzPtr_648a09e2c9de;
+static constexpr const auto& kTz_C_ZB_LC20_RGBCCT = ::zhc::shared_tables::kTbl_TzPtr_3c1c7c849c94;
 
-constexpr Expose kAutoExposes[] = {
-    {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_x",           ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_y",           ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"hue",               ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"saturation",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp",        ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeColorTempStartup,
-    ::zhc::generic::kExposeCurrentLevelStartup,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_6c8d478bccbc;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300}
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

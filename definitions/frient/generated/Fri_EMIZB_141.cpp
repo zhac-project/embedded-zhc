@@ -5,6 +5,7 @@
 // z2m-source: frient.ts #EMIZB-141.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::frient {
 namespace {
@@ -33,10 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {0, 0x0702},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_56164a968361;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_EMIZB_141{

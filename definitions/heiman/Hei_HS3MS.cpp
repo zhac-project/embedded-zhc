@@ -12,27 +12,20 @@
 // Smart motion sensor
 // z2m-source: heiman.ts #HS3MS.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HS3MS[] = {
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_HS3MS = ::zhc::shared_tables::kTbl_FzPtr_b8ff6e8190ae;
 
 constexpr const char* kModels_HS3MS[] = { "PIRSensor-N", "PIRSensor-N-3.0", "PIRSensor-EM", "PIRSensor-EF-3.0", "PIR_TPV13" };
 
 }  // namespace
 
 
-constexpr Expose kExposes_HS3MS[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HS3MS = ::zhc::shared_tables::kTbl_Expose_8159fc3f6d8e;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_HS3MS{
     .zigbee_models=kModels_HS3MS, .zigbee_models_count=sizeof(kModels_HS3MS)/sizeof(kModels_HS3MS[0]),

@@ -11,15 +11,14 @@
 //   command_move_to_color, command_move_color_temperature are not yet
 //   wired in _generic.
 #include "definitions/rgb_genie/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::rgb_genie {
 namespace {
 constexpr const char* kModels_ZB_3009[] = { "RGBgenie ZB-3009" };
 }  // namespace
 
-constexpr Expose kExposes_ZB_3009[] = {
-    { "action", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_ZB_3009 = ::zhc::shared_tables::kTbl_Expose_14b9a3ac37bc;
 
 extern const PreparedDefinition kDef_ZB_3009{
     .zigbee_models=kModels_ZB_3009,

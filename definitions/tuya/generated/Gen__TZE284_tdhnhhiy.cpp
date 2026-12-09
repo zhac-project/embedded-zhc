@@ -11,20 +11,14 @@
 // z2m-source: nova_digital.ts #SYZB-6W.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tdhnhhiy_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_tdhnhhiy_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tdhnhhiy_indicator_mode_dp15[] = {
-    { 0, "none" },
-    { 1, "relay" },
-    { 2, "pos" },
-};
+static constexpr const auto& kEnum__TZE284_tdhnhhiy_indicator_mode_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_tdhnhhiy[] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -80,7 +74,7 @@ constexpr Expose kAutoExposes__TZE284_tdhnhhiy[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_tdhnhhiy_7, 3, ExposeCategory::Config},
     {"backlight_switch", ExposeType::Binary, Access::StateSet, nullptr, "Backlight switch", nullptr, 0},
 };
-constexpr BindingSpec kBindings__TZE284_tdhnhhiy[] = { {1, 0x0006} };
+static constexpr const auto& kBindings__TZE284_tdhnhhiy = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated exposes ---
 }  // namespace
 

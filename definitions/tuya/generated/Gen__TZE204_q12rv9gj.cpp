@@ -8,6 +8,7 @@
 #include <array>
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -31,10 +32,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q12rv9gj_manual_mode_dp101[] 
     { 2, "Temporary" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q12rv9gj_temperature_scale_dp46[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE204_q12rv9gj_temperature_scale_dp46 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q12rv9gj_lock_mode_dp119[] = {
     { 0, "semi_locked" },

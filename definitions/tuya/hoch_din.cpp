@@ -23,6 +23,7 @@
 #include "definitions/tuya/factories.hpp"
 #include <cstdint>
 #include <span>
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -76,9 +77,7 @@ const FzConverter* const kFz[]={ &::zhc::tuya::kFzTuyaMcuSyncTime, &kFzHoch };
 // ── Write path ─────────────────────────────────────────────────────
 // z2m `lib/legacy.ts` `dataPoints.hochRelayStatus = 27` →
 // power_on_behavior with lookup {off:0, on:1, previous:2}.
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOnBehaviorLut[] = {
-    { 0, "off" }, { 1, "on" }, { 2, "previous" },
-};
+static constexpr const auto& kPowerOnBehaviorLut = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 constexpr ::zhc::tuya::TuyaDpMapEntry kWriteEntries[] = {
     ::zhc::tuya::dp::binary(1, "state"),                 // sendDataPointBool DP1
     ::zhc::tuya::dp::numeric(9, "countdown_timer"),      // sendDataPointValue DP9

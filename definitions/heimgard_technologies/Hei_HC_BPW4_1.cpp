@@ -9,6 +9,7 @@
 // z2m-source: heimgard_technologies.ts #HC-BPW4-1
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heimgard_technologies {
 namespace {
@@ -27,11 +28,11 @@ constexpr Expose kExp[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 constexpr const char* kModels[] = { "HC-BPW4-1" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr BindingSpec kBind[] = {
     {1, 0x0001}, {1, 0x0006}, {2, 0x0006}, {1, 0x0008}, {2, 0x0008}, {1, 0x0300}, {2, 0x0300},
 };
-constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 }  // namespace
 
 extern const PreparedDefinition kDef_HC_BPW4_1{

@@ -8,31 +8,15 @@
 // FULL: store_* + recall_* + on/off/move/stop all covered via shared helpers.
 // z2m-source: icasa.ts #ICZB-KPD18S.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::icasa {
 namespace {
-const FzConverter* const kFz_ICZB_KPD18S[] = {
-    &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzCommandStore,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ICZB_KPD18S = ::zhc::shared_tables::kTbl_FzPtr_c3beb0a0745b;
 
-constexpr Expose kExposes_ICZB_KPD18S[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_ICZB_KPD18S = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBindings_ICZB_KPD18S[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0005},  // genScenes (recall + store)
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kBindings_ICZB_KPD18S = ::zhc::shared_tables::kTbl_BindingSpec_ff7d773199f8;
 
 constexpr const char* kModels_ICZB_KPD18S[] = { "ICZB-KPD18S" };
 

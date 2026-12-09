@@ -9,20 +9,13 @@
 // DP1 smoke (z2m trueFalse0: 0 = alarm), DP14 battery_state, DP15 battery.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_vzekyi4c_battery_state_dp14[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE200_vzekyi4c_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_vzekyi4c[] = {
-    { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_vzekyi4c_battery_state_dp14, sizeof(kEnum__TZE200_vzekyi4c_battery_state_dp14)/sizeof(kEnum__TZE200_vzekyi4c_battery_state_dp14[0]) },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_vzekyi4c = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d72f32359f34;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_vzekyi4c{ kEntries__TZE200_vzekyi4c, 3 };
 constexpr FzConverter kFzDp__TZE200_vzekyi4c{
     .family            = FrameFamily::TuyaDp,

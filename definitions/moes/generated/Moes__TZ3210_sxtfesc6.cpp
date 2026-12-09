@@ -3,25 +3,12 @@
 // Auto-generated from z2m devices/moes.ts (fingerprint TS030F / _TZ3210_sxtfesc6).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3210_sxtfesc6[] = {
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 10, "total_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 13, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "custom_week_prog_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "custom_week_prog_2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "custom_week_prog_3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "custom_week_prog_4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "open_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "close_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 110, "curtain_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "factory_test", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "total_distance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZ3210_sxtfesc6 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_561a8bab979b;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3210_sxtfesc6{ kEntries__TZ3210_sxtfesc6, 14 };
 constexpr FzConverter kFzDp__TZ3210_sxtfesc6{
     .family            = FrameFamily::TuyaDp,
@@ -72,9 +59,7 @@ constexpr Expose kAutoExposes[] = {
     {"total_distance", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefMoes__TZ3210_sxtfesc6{

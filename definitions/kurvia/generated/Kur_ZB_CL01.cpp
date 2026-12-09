@@ -5,17 +5,11 @@
 // z2m-source: kurvia.ts #ZB-CL01.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::kurvia {
 namespace {
-const FzConverter* const kFz_ZB_CL01[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,             // currentX / currentY / colorMode
-    &::zhc::generic::kFzPowerOnBehavior,   // startUpOnOff on genOnOff
-    &::zhc::generic::kFzColorTempStartup,
-};
+static constexpr const auto& kFz_ZB_CL01 = ::zhc::shared_tables::kTbl_FzPtr_fe037144ceea;
 const TzConverter* const kTz_ZB_CL01[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -55,20 +49,12 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 // Configure-reporting — match z2m's m.light() so the bulb emits attr
 // reports on state/brightness/color_temp changes without needing to
 // be physically toggled first.
-constexpr ReportingSpec kReports_ZBCL[] = {
-    { 1, 0x0006, 0x0000, 0x10, 0,    3600, 1, 0 },   // onOff (bool)
-    { 1, 0x0008, 0x0000, 0x20, 5,    3600, 1, 0 },   // currentLevel (u8)
-    { 1, 0x0300, 0x0007, 0x21, 5,    3600, 1, 0 },   // colorTemperature (u16)
-};
+static constexpr const auto& kReports_ZBCL = ::zhc::shared_tables::kTbl_ReportingSpec_2f3e0d630a03;
 
 // Initial-state read after bindings. Mirrors z2m's m.light() behaviour
 // so the UI gets state/brightness/color_temp/color_xy filled in without

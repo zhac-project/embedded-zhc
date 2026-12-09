@@ -6,15 +6,11 @@
 // fz=on/off → fz=command_cover_{open,close,stop}.
 // z2m-source: profalux.ts #MAI-ZTM20C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::profalux {
 namespace {
-const FzConverter* const kFz_MAI_ZTM20C[] = {
-    &::zhc::generic::kFzCommandCoverOpen,
-    &::zhc::generic::kFzCommandCoverClose,
-    &::zhc::generic::kFzCommandCoverStop,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_MAI_ZTM20C = ::zhc::shared_tables::kTbl_FzPtr_95210dd8174c;
 constexpr const char* kModels_MAI_ZTM20C[] = { "MAI-ZTM20C" };
 
 constexpr const char* kActionEnum[] = { "up", "down", "stop" };

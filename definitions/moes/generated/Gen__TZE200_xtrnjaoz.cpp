@@ -3,26 +3,15 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_xtrnjaoz).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_xtrnjaoz_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE200_xtrnjaoz_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_xtrnjaoz_motor_direction_dp11[] = {
-    { 0, "forward" },
-    { 1, "back" },
-};
+static constexpr const auto& kEnum__TZE200_xtrnjaoz_motor_direction_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_xtrnjaoz[] = {
-    { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_xtrnjaoz_state_dp1, sizeof(kEnum__TZE200_xtrnjaoz_state_dp1)/sizeof(kEnum__TZE200_xtrnjaoz_state_dp1[0]) },
-    { 9, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 8, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 11, "motor_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_xtrnjaoz_motor_direction_dp11, sizeof(kEnum__TZE200_xtrnjaoz_motor_direction_dp11)/sizeof(kEnum__TZE200_xtrnjaoz_motor_direction_dp11[0]) },
-};
+static constexpr const auto& kEntries__TZE200_xtrnjaoz = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_75a71cdb8bc7;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_xtrnjaoz{ kEntries__TZE200_xtrnjaoz, 4 };
 constexpr FzConverter kFzDp__TZE200_xtrnjaoz{
     .family            = FrameFamily::TuyaDp,

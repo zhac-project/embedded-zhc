@@ -20,11 +20,12 @@
 #include "definitions/philips/_shared.hpp"
 #include "definitions/philips/hue_effects.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
 constexpr const char* kModels_D046677585235[] = { "LCW004", "LCW005" };
-constexpr ::zhc::EndpointLabel kEndpoints_D046677585235[] = { {"top", 11}, {"bottom", 12} };
+static constexpr const auto& kEndpoints_D046677585235 = ::zhc::shared_tables::kTbl_EndpointLabel_de1800414a9b;
 const FzConverter* const kFz_D046677585235[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,

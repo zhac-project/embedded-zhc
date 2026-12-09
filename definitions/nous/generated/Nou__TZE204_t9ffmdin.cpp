@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/nous.ts (fingerprint TS0601 / _TZE204_t9ffmdin).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::nous {
 namespace {
 
@@ -90,9 +91,7 @@ constexpr Expose kAutoExposes[] = {
     {"alarm_set_3", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNou__TZE204_t9ffmdin{

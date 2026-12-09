@@ -6,14 +6,11 @@
 // brightness move / step (no colour axes).
 // z2m-source: domraem.ts #DOM-Z-105P_DIMMER.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::domraem {
 namespace {
-const FzConverter* const kFz_DOM_Z_105P_DIMMER[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_DOM_Z_105P_DIMMER = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
 const TzConverter* const kTz_DOM_Z_105P_DIMMER[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -39,10 +36,7 @@ constexpr Expose kAutoExposes[] = {
      kPowerOn, sizeof(kPowerOn)/sizeof(kPowerOn[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end hand-curated block ---
 
 constexpr FingerprintPair kFp_DOM_Z_105P_DIMMER[] = { {"DIMMER", "DOMRAEM"} };

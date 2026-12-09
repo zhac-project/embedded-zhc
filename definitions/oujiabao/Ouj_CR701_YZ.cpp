@@ -18,6 +18,7 @@
 // z2m-source: oujiabao.ts #CR701-YZ;
 //   converters/fromZigbee.ts fz.ias_carbon_monoxide_alarm_1_gas_alarm_2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::oujiabao {
 namespace {
@@ -41,9 +42,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_CR701_YZ{

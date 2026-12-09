@@ -16,6 +16,7 @@
 // Not ported: the configure-time reads.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -50,7 +51,7 @@ const TzConverter* const kTz_SR_ZG9032A_PIR[] = {
 };
 constexpr const char* kModels_SR_ZG9032A_PIR[] = { "HK-DIM-PIR" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9032A_PIR[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints_SR_ZG9032A_PIR = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
 constexpr const char* kSkip_SR_ZG9032A_PIR[] = { SUNRICHER_MOTION_SKIP };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;

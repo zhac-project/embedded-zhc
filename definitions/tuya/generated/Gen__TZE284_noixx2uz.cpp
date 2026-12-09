@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_noixx2uz).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -12,10 +13,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_noixx2uz_preset_dp2[] = {
     { 2, "leave" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_noixx2uz_running_state_dp3[] = {
-    { 0, "idle" },
-    { 1, "heat" },
-};
+static constexpr const auto& kEnum__TZE284_noixx2uz_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_noixx2uz[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_noixx2uz_preset_dp2, sizeof(kEnum__TZE284_noixx2uz_preset_dp2)/sizeof(kEnum__TZE284_noixx2uz_preset_dp2[0]) },

@@ -3,35 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_vmcgja59).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_vmcgja59[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 5, "state_l5", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 6, "state_l6", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "state_l7", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "state_l8", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "state_l9", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 104, "state_l10", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 105, "state_l11", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "state_l12", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 107, "state_l13", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "state_l14", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 109, "state_l15", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 110, "state_l16", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 111, "state_l17", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 112, "state_l18", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 113, "state_l19", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 114, "state_l20", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 115, "state_l21", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 116, "state_l22", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 117, "state_l23", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 118, "state_l24", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_vmcgja59 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d6bc2fa53c02;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_vmcgja59{ kEntries__TZE204_vmcgja59, 24 };
 constexpr FzConverter kFzDp__TZE204_vmcgja59{
     .family            = FrameFamily::TuyaDp,
@@ -62,32 +39,7 @@ const TzConverter* const kTz__TZE204_vmcgja59[] = { &kTzDp__TZE204_vmcgja59 };
 constexpr const char* kM__TZE204_vmcgja59[] = { "TS0601" };
 constexpr const char* kN__TZE204_vmcgja59[] = { "_TZE204_vmcgja59" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_vmcgja59[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l5", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l6", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l7", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l8", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l9", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l10", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l11", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l12", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l13", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l14", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l15", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l16", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l17", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l18", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l19", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l20", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l21", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l22", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l23", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l24", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_vmcgja59 = ::zhc::shared_tables::kTbl_Expose_8dda7f38cae2;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE204_vmcgja59{

@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -14,10 +15,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasZoneConfig,
     &::zhc::generic::kFzBattery,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::tuya::kTzTuyaZm35hqSensitivity,
-    &::zhc::tuya::kTzTuyaZm35hqKeepTime,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_0563d594bd9d;
 constexpr const char* kEnum0[] = { "low", "medium", "high" };
 constexpr const char* kEnum1[] = { "30", "60", "120" };
 constexpr const char* kModels[] = { "TS0202" };
@@ -33,11 +31,8 @@ constexpr Expose kExposes[] = {
     {"sensitivity", ExposeType::Enum, Access::StateSet, nullptr, "PIR sensor sensitivity", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::State},
     {"keep_time", ExposeType::Enum, Access::StateSet, nullptr, "PIR keep time in seconds", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::State},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0001} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0},
-    {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_8df786d27378;
 }  // namespace
 
 extern const PreparedDefinition kDef_IH012_RT02{

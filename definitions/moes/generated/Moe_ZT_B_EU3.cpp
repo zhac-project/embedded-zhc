@@ -6,29 +6,14 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_action_dp1_ZT_B_EU3[] = {
-    { 0, "1_single" },
-    { 1, "1_double" },
-    { 2, "1_hold" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_action_dp2_ZT_B_EU3[] = {
-    { 0, "2_single" },
-    { 1, "2_double" },
-    { 2, "2_hold" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_action_dp3_ZT_B_EU3[] = {
-    { 0, "3_single" },
-    { 1, "3_double" },
-    { 2, "3_hold" },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZT_B_EU3[] = {
-    { 1, "action", ::zhc::TuyaDpType::Enum, 1, kEnum_action_dp1_ZT_B_EU3, sizeof(kEnum_action_dp1_ZT_B_EU3)/sizeof(kEnum_action_dp1_ZT_B_EU3[0]) },
-    { 2, "action", ::zhc::TuyaDpType::Enum, 1, kEnum_action_dp2_ZT_B_EU3, sizeof(kEnum_action_dp2_ZT_B_EU3)/sizeof(kEnum_action_dp2_ZT_B_EU3[0]) },
-    { 3, "action", ::zhc::TuyaDpType::Enum, 1, kEnum_action_dp3_ZT_B_EU3, sizeof(kEnum_action_dp3_ZT_B_EU3)/sizeof(kEnum_action_dp3_ZT_B_EU3[0]) },
-};
+static constexpr const auto& kEnum_action_dp1_ZT_B_EU3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bc3a765e749e;
+static constexpr const auto& kEnum_action_dp2_ZT_B_EU3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_dbde7a447354;
+static constexpr const auto& kEnum_action_dp3_ZT_B_EU3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ca4b53c125ea;
+static constexpr const auto& kEntries_ZT_B_EU3 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_2fff4380edb7;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_ZT_B_EU3{ kEntries_ZT_B_EU3, 3 };
 constexpr FzConverter kFzDp_ZT_B_EU3{
     .family            = FrameFamily::TuyaDp,

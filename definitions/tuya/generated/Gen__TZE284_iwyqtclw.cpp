@@ -3,29 +3,15 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_iwyqtclw).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_mode_l1_dp18[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-    { 2, "smart_light" },
-    { 3, "curtain" },
-};
+static constexpr const auto& kEnum__TZE284_iwyqtclw_mode_l1_dp18 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f3868e2441cb;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_mode_l2_dp19[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-    { 2, "smart_light" },
-    { 3, "curtain" },
-};
+static constexpr const auto& kEnum__TZE284_iwyqtclw_mode_l2_dp19 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f3868e2441cb;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_mode_l3_dp20[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-    { 2, "smart_light" },
-    { 3, "curtain" },
-};
+static constexpr const auto& kEnum__TZE284_iwyqtclw_mode_l3_dp20 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f3868e2441cb;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_mode_l4_dp21[] = {
     { 0, "switch" },
@@ -41,35 +27,15 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_show_screen_dp37[] =
     { 2, "on" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_power_on_behavior_dp38[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_iwyqtclw_power_on_behavior_dp38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_power_on_behavior_l1_dp39[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_iwyqtclw_power_on_behavior_l1_dp39 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_power_on_behavior_l2_dp40[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_iwyqtclw_power_on_behavior_l2_dp40 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_power_on_behavior_l3_dp41[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_iwyqtclw_power_on_behavior_l3_dp41 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_power_on_behavior_l4_dp42[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_iwyqtclw_power_on_behavior_l4_dp42 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_scene_switch_dp102[] = {
     { 0, "switch_1" },

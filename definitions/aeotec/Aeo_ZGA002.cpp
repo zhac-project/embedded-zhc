@@ -26,6 +26,7 @@
 // z2m-source: aeotec.ts #ZGA002.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aeotec {
 namespace {
@@ -40,19 +41,13 @@ const FzConverter* const kFz_ZGA002[] = {
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
-const TzConverter* const kTz_ZGA002[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_ZGA002 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_ZGA002[] = { "ZGA002" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZGA002[] = { {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints_ZGA002 = ::zhc::shared_tables::kTbl_EndpointLabel_546287caec77;
 
-constexpr ReportingSpec kMeterReports_Def_ZGA002[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_ZGA002[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_ZGA002 = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_ZGA002 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 

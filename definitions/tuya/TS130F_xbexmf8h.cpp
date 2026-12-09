@@ -12,11 +12,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSt[]={{0,"OPEN"},{1,"STOP"},{2,"CLOSE"},{3,"CONTINUE"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kOnOffOn0[]={{0,"ON"}};   // W6-T7a: Binary → Bool (raw 0 = ON = true)
-constexpr ::zhc::tuya::TuyaEnumEntry kDir[]={{0,"normal"},{1,"reversed"}};
+static constexpr const auto& kSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kOnOffOn0 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_53f6665cd90f;   // W6-T7a: Binary → Bool (raw 0 = ON = true)
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 constexpr ::zhc::tuya::TuyaEnumEntry kSwitchType[]={{0,"momentary"},{1,"toggle"}};
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,4),

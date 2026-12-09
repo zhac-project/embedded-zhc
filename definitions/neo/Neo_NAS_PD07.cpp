@@ -12,19 +12,15 @@
 // z2m-source: neo.ts #NAS-PD07 + lib/legacy.ts fz.neo_nas_pd07.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::neo {
 namespace {
 
 // z2m power_type DP102: {0:battery_full,1:battery_high,2:battery_medium,
 //                        3:battery_low,4:usb}.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PD07_power_type[] = {
-    { 0, "battery_full" },
-    { 1, "battery_high" },
-    { 2, "battery_medium" },
-    { 3, "battery_low" },
-    { 4, "usb" },
-};
+static constexpr const auto& kEnum_PD07_power_type = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f47e2769e1b3;
 
 // z2m temperature_scale DP106: `value ? "°C" : "°F"`.
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PD07_temp_scale[] = {
@@ -102,9 +98,7 @@ constexpr Expose kExposes_NAS_PD07[] = {
     {"humidity_max",    ExposeType::Numeric, Access::StateSet, "%",  nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_NAS_PD07[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kBindings_NAS_PD07 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_NAS_PD07{

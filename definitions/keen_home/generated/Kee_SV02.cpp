@@ -9,6 +9,7 @@
 // z2m-source: keen_home.ts #SV02.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/keen_home/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::keen_home {
 namespace {
@@ -28,21 +29,9 @@ constexpr const char* kModels_SV02[] = {
     "SV02-412-MP-1.0",
 };
 
-constexpr Expose kExp_SV02[] = {
-    {"battery",     ExposeType::Numeric, ::zhc::Access::State,    "%",   nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, ::zhc::Access::State,    "mV",  nullptr, nullptr, 0},
-    {"position",    ExposeType::Numeric, ::zhc::Access::StateSet, "%",   nullptr, nullptr, 0},
-    {"state",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, ::zhc::Access::State,    "°C",  nullptr, nullptr, 0},
-    {"pressure",    ExposeType::Numeric, ::zhc::Access::State,    "hPa", nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp_SV02 = ::zhc::shared_tables::kTbl_Expose_4671bfa2e0c6;
 
-constexpr BindingSpec kBind_SV02[] = {
-    {1, 0x0001},   // genPowerCfg
-    {1, 0x0008},   // genLevelCtrl  (cover-via-brightness)
-    {1, 0x0402},   // msTemperatureMeasurement
-    {1, 0x0403},   // msPressureMeasurement
-};
+static constexpr const auto& kBind_SV02 = ::zhc::shared_tables::kTbl_BindingSpec_bc949974a46c;
 }  // namespace
 
 extern const PreparedDefinition kDef_SV02{

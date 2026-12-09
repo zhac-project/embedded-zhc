@@ -11,38 +11,20 @@
 // reported/rejoined/rebooted counters.
 // z2m-source: heiman.ts #HM-722ESY-E Plus.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HM_722ESY_E_Plus[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasCoAlarm,
-    &::zhc::generic::kFzCO,
-};
-const TzConverter* const kTz_HM_722ESY_E_Plus[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kFz_HM_722ESY_E_Plus = ::zhc::shared_tables::kTbl_FzPtr_6c535e75ee98;
+static constexpr const auto& kTz_HM_722ESY_E_Plus = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 constexpr const char* kModels_HM_722ESY_E_Plus[] = { "HM-722ESY-E-PLUS" };
 
 }  // namespace
 
 
-constexpr Expose kExposes_HM_722ESY_E_Plus[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0},
-    {"co", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-    {"carbon_monoxide", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HM_722ESY_E_Plus = ::zhc::shared_tables::kTbl_Expose_04fda46a5114;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x040C},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b3a9bc683fe0;
 
 extern const PreparedDefinition kDef_HM_722ESY_E_Plus{
     .zigbee_models=kModels_HM_722ESY_E_Plus, .zigbee_models_count=sizeof(kModels_HM_722ESY_E_Plus)/sizeof(kModels_HM_722ESY_E_Plus[0]),

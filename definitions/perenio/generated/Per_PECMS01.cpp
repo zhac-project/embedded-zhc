@@ -8,13 +8,11 @@
 // modelID lands in `zigbee_models`; the manuf-name discriminator is
 // kept in `manufacturer_names` for completeness.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::perenio {
 namespace {
-const FzConverter* const kFz_PECMS01[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_PECMS01 = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 
 constexpr const char* kModels_PECMS01[] = { "ZHA-PirSensor" };
 constexpr const char* kManufNames_PECMS01[] = { "LDS" };
@@ -28,10 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_PECMS01{
     .zigbee_models=kModels_PECMS01, .zigbee_models_count=sizeof(kModels_PECMS01)/sizeof(kModels_PECMS01[0]),

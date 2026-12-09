@@ -19,6 +19,7 @@
 // binds preserved.
 // z2m-source: lidl.ts #HG08164.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
@@ -40,11 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_71d2bdbf88b1;
 
 extern const PreparedDefinition kDef_HG08164{
     .zigbee_models=kModels_HG08164, .zigbee_models_count=sizeof(kModels_HG08164)/sizeof(kModels_HG08164[0]),

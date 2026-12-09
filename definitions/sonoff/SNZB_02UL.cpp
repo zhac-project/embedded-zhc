@@ -7,26 +7,14 @@
 // /100, genPowerCfg 0x0001). eWeLink custom cluster 0xFC11 config surface is
 // manu-specific and DEFERRED.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
 constexpr const char* kModels_SNZB_02UL[] = { "SNZB-02UL" };
-constexpr Expose kExposes_SNZB_02UL[] = {
-    { "battery",     ExposeType::Numeric, Access::State, "%",          nullptr, nullptr, 0 },
-    { "temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0 },
-    { "humidity",    ExposeType::Numeric, Access::State, "%",          nullptr, nullptr, 0 },
-    { "voltage",     ExposeType::Numeric, Access::State, "mV",         nullptr, nullptr, 0 },
-};
-const FzConverter* const kFz_SNZB_02UL[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
-constexpr BindingSpec kBindings_SNZB_02UL[] = {
-    { 1, 0x0402 },   // msTemperatureMeasurement
-    { 1, 0x0405 },   // msRelativeHumidity
-    { 1, 0x0001 },   // genPowerCfg
-};
+static constexpr const auto& kExposes_SNZB_02UL = ::zhc::shared_tables::kTbl_Expose_13f97ebf5e4a;
+static constexpr const auto& kFz_SNZB_02UL = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
+static constexpr const auto& kBindings_SNZB_02UL = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
 }  // namespace
 extern const PreparedDefinition kDef_SNZB_02UL{
     .zigbee_models=kModels_SNZB_02UL, .zigbee_models_count=sizeof(kModels_SNZB_02UL)/sizeof(kModels_SNZB_02UL[0]),

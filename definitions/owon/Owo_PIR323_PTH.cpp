@@ -4,15 +4,11 @@
 // Multi-sensor
 // z2m-source: owon.ts #PIR323-PTH.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
-const FzConverter* const kFz_PIR323_PTH[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_PIR323_PTH = ::zhc::shared_tables::kTbl_FzPtr_d01e3e72b3ed;
 
 constexpr const char* kModels_PIR323_PTH[] = { "PIR323-PTH" , "PIR323-PTH-20" };
 

@@ -9,6 +9,7 @@
 // frame layout (cmd-byte | sub-byte | len | type | value). Status
 // arrives via commandTransferData. Vendor-specific encoder TBD.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -21,9 +22,7 @@ constexpr Expose kExposes_ZB_SP1000[] = {
     {"set_volume",           ExposeType::Numeric, Access::Set,   nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_ZB_SP1000[] = {
-    {1, 0x1000},  // seTunneling
-};
+static constexpr const auto& kBindings_ZB_SP1000 = ::zhc::shared_tables::kTbl_BindingSpec_babdeddf0922;
 
 }  // namespace
 

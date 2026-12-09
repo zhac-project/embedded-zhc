@@ -16,6 +16,7 @@
 // standard msOccupancySensing.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -73,11 +74,7 @@ constexpr Expose kAutoExposes[] = {
      "it's settings.", nullptr, 0, ExposeCategory::State, 0, 6},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0405},  // msRelativeHumidity
-    {1, 0x0400},  // msIlluminanceMeasurement
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_c603f98f5a15;
 // z2m v26.125.0 (#13384): report 0x0142 so presence keeps updating after idle,
 // and read it at configure. z2m also binds manuSpecificLumi; no lumi def here
 // does (3b74e93): the device reports 0xFCC0 to the coordinator unbound.

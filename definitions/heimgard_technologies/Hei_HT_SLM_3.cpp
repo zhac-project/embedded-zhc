@@ -3,6 +3,7 @@
 // Tier 3: HeimgardTechnologies HT-SLM-3 — Entry (PIN/RFID) door lock (z2m v26.76.0 parity).
 // z2m-source: heimgard_technologies.ts #HT-SLM-3
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heimgard_technologies {
 namespace {
@@ -10,37 +11,20 @@ namespace {
 // fz.lock_user_status_response]. lock_pin_code_response has no generic
 // equivalent (read-back confirmation only) — dropped, as in the HT-SLM-2 /
 // HC-SLM-1 sibling ports.
-const FzConverter* const kFz_HT_SLM_3[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockUserStatusResponse,
-};
+static constexpr const auto& kFz_HT_SLM_3 = ::zhc::shared_tables::kTbl_FzPtr_c51f6278a745;
 // z2m toZigbee: [tz.lock, tz.lock_sound_volume, tz.identify, tz.pincode_lock,
 // tz.lock_userstatus]. tz.identify and tz.lock_userstatus have no generic
 // equivalents — dropped, matching the sibling locks.
-const TzConverter* const kTz_HT_SLM_3[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-    &::zhc::generic::kTzLockSoundVolume,
-};
+static constexpr const auto& kTz_HT_SLM_3 = ::zhc::shared_tables::kTbl_TzPtr_46957d2265dd;
 constexpr const char* kModels_HT_SLM_3[] = { "HT-SLM-3" };
 
 }  // namespace
 
 
 // --- hand-curated exposes/bindings (z2m parity) ---
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"lock_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"sound_volume", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"pin_code", ExposeType::String, Access::Set, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b39aa64c1481;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0101},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_HT_SLM_3{

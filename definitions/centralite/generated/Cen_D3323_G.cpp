@@ -12,27 +12,17 @@
 //                        bit 2 → "tamper", bit 3 → "battery_low"
 //   kFzTemperature     — msTemperatureMeasurement → "temperature"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::centralite {
 namespace {
-const FzConverter* const kFz_D3323_G[] = {
-    &::zhc::generic::kFzIasContactAlarm,
-    &::zhc::generic::kFzTemperature,
-};
+static constexpr const auto& kFz_D3323_G = ::zhc::shared_tables::kTbl_FzPtr_64d15b06a8eb;
 
 constexpr const char* kModels_D3323_G[] = { "3323-G" };
 
-constexpr Expose kAutoExposes[] = {
-    {"contact",     ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_92613c37f764;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_53f2ab3209ed;
 }  // namespace
 
 extern const PreparedDefinition kDef_D3323_G{

@@ -4,13 +4,11 @@
 // Temperature sensor
 // z2m-source: owon.ts #THS317-ET.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
-const FzConverter* const kFz_THS317_ET[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-};
+static constexpr const auto& kFz_THS317_ET = ::zhc::shared_tables::kTbl_FzPtr_2aa901c4f078;
 
 constexpr const char* kModels_THS317_ET[] = { "THS317-ET" };
 
@@ -18,11 +16,7 @@ constexpr const char* kModels_THS317_ET[] = { "THS317-ET" };
 
 
 // z2m: e.battery(), e.battery_voltage(), e.temperature(); reporting on ep3 (fallback ep1).
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_96a9af9f0dc3;
 
 constexpr BindingSpec kAutoBindings[] = {
     {3, 0x0001},  // genPowerCfg

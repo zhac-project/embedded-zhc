@@ -4,16 +4,12 @@
 // Zigbee smart roller shutter switch
 // z2m-source: sonoff.ts #MINI-ZBRBS.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
-const FzConverter* const kFz_MINI_ZBRBS[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_MINI_ZBRBS[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-};
+static constexpr const auto& kFz_MINI_ZBRBS = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
+static constexpr const auto& kTz_MINI_ZBRBS = ::zhc::shared_tables::kTbl_TzPtr_41e783464c4c;
 constexpr const char* kModels_MINI_ZBRBS[] = { "MINI-ZBRBS" };
 
 }  // namespace
@@ -27,9 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_MINI_ZBRBS{

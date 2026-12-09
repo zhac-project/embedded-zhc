@@ -14,6 +14,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -76,9 +77,7 @@ constexpr ReportingSpec kMeterReports_Def_MiCASAGasCounter[] = {
     ZHC_METER_REPORT(0x0702, 0x0200, 0x18, 10, 65000, 1),
     ZHC_METER_REPORT(0x0702, 0x0204, 0x1F, 10, 65000, 1),
 };
-constexpr ConfigStep kMeterSteps_Def_MiCASAGasCounter[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_MiCASAGasCounter = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 
@@ -92,10 +91,7 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::State},   // z2m's max 2^48-1 does not fit the int32 range fields: left unset
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {0, 0x0702},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_56164a968361;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_MiCASAGasCounter{

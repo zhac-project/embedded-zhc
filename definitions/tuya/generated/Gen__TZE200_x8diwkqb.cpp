@@ -3,23 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_x8diwkqb).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_x8diwkqb[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "device_locating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "power_factor_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 53, "energy_l1", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 54, "energy_produced_l1", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 117, "power_factor_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 57, "energy_l2", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 58, "energy_produced_l2", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_x8diwkqb = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_0338c86b60ac;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_x8diwkqb{ kEntries__TZE200_x8diwkqb, 12 };
 constexpr FzConverter kFzDp__TZE200_x8diwkqb{
     .family            = FrameFamily::TuyaDp,
@@ -50,27 +39,7 @@ const TzConverter* const kTz__TZE200_x8diwkqb[] = { &kTzDp__TZE200_x8diwkqb };
 constexpr const char* kM__TZE200_x8diwkqb[] = { "TS0601" };
 constexpr const char* kN__TZE200_x8diwkqb[] = { "_TZE200_x8diwkqb" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE200_x8diwkqb[] = {
-    {"voltage_l1", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_l2", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"power_l1", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_l2", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current_l1", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_l2", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power_factor", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"device_locating", ExposeType::Binary, Access::Set, nullptr, nullptr, nullptr, 0},
-    {"energy_l1", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_l2", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_produced_l1", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_produced_l2", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power_factor_l1", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"power_factor_l2", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"update_frequency", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 5, 3600, 0},
-};
+static constexpr const auto& kAutoExposes__TZE200_x8diwkqb = ::zhc::shared_tables::kTbl_Expose_6e9f75f51f11;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE200_x8diwkqb{

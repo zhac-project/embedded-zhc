@@ -15,6 +15,7 @@
 //             (fromZigbee: [fz.device_temperature, fz.on_off, fz.metering]).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dawon_dns {
 namespace {
@@ -23,9 +24,7 @@ const FzConverter* const kFz_PM_B540_ZB[] = {
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzDeviceTemperature,
 };
-const TzConverter* const kTz_PM_B540_ZB[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_PM_B540_ZB = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_PM_B540_ZB[] = { "PM-B540-ZB" };
 
 constexpr Expose kExposes_PM_B540_ZB[] = {
@@ -41,13 +40,8 @@ constexpr BindingSpec kBindings_PM_B540_ZB[] = {
     {1, 0x0702},
 };
 
-constexpr ReportingSpec kMeterReports_Def_PM_B540_ZB[] = {
-    {1, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
-    {1, 0x0702, 0x0000, 0x25, 10, 3600, 5, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_PM_B540_ZB[] = {
-    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_PM_B540_ZB = ::zhc::shared_tables::kTbl_ReportingSpec_9bcef902d44b;
+static constexpr const auto& kMeterSteps_Def_PM_B540_ZB = ::zhc::shared_tables::kTbl_ConfigStep_24cbca675753;
 }  // namespace
 
 extern const PreparedDefinition kDef_PM_B540_ZB{

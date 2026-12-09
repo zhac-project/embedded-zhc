@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bticino {
 namespace {
@@ -15,19 +16,11 @@ const FzConverter* const kFz_L4531C[] = {
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzIdentifyAction,
 };
-const TzConverter* const kTz_L4531C[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_L4531C = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_L4531C[] = { "Power socket Bticino Serie LL " };
 
-constexpr ReportingSpec kMeterReports_Def_L4531C[] = {
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_L4531C[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-};
+static constexpr const auto& kMeterReports_Def_L4531C = ::zhc::shared_tables::kTbl_ReportingSpec_a03836a6f1db;
+static constexpr const auto& kMeterSteps_Def_L4531C = ::zhc::shared_tables::kTbl_ConfigStep_1c8224ee94fa;
 }  // namespace
 
 
@@ -41,11 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0003},
-    {1, 0x0006},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_667f04c90884;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_L4531C{

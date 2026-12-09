@@ -6,6 +6,7 @@
 // configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
 // z2m-source: efekta.ts #EFEKTA_T1_Y_LR.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -15,12 +16,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzBattery,
     &kFz_TemperatureMeasurement_babd5e,
 };
-constexpr Expose kExp[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
-    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts", nullptr, 0, ExposeCategory::Diagnostic},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Empty battery indicator", nullptr, 0, ExposeCategory::Diagnostic},
-};
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_fecdd13922b8;
 constexpr const char* kModels[] = { "EFEKTA_T1_Y_LR" };
 
 }  // namespace

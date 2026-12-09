@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ikea/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -16,15 +17,7 @@ constexpr const char* kModels_L1527[] = { "FLOALT panel WS 30x30" };
 }  // namespace
 
 // W3-T2: kTzIkeaLight with this model's z2m m.light() meta / settings (turnsOffAtBrightness1).
-const ::zhc::TzConverter* const kTzIkeaLight_L1527[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightnessTurnsOffAt1,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzLevelConfig,
-    &::zhc::generic::kTzColorOptionsExecuteIfOff,
-};
+static constexpr const auto& kTzIkeaLight_L1527 = ::zhc::shared_tables::kTbl_TzPtr_7c64a56f8268;
 extern const PreparedDefinition kDef_L1527{
     .zigbee_models=kModels_L1527, .zigbee_models_count=sizeof(kModels_L1527)/sizeof(kModels_L1527[0]),
     .manufacturer_name_prefix=nullptr,

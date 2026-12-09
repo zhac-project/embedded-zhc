@@ -12,6 +12,7 @@
 // since they rely on runtime group-to-zone config.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::miboxer {
 namespace {
@@ -114,12 +115,7 @@ constexpr WhiteLabel kWhiteLabels_FUT089Z[] = {
 // routes its outgoing command frames our way. genPowerCfg gets a bind
 // so battery reports arrive — the device doesn't report spontaneously
 // without it.
-constexpr BindingSpec kBindings_FUT089Z[] = {
-    { 1, 0x0001 },   // genPowerCfg
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-    { 1, 0x0300 },   // lightingColorCtrl
-};
+static constexpr const auto& kBindings_FUT089Z = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 // Tuya "magic packet" attrs (genBasic): manufacturerName, zclVersion,
 // appVersion, modelIdentifier, powerSource, attributeReportingStatus.

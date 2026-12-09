@@ -8,6 +8,7 @@
 // No to_zigbee path — this is a battery-powered remote/scene controller,
 // the device is the genOnOff/genLevelCtrl client and we never write back.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
@@ -22,25 +23,15 @@ const FzConverter* const kFz_ROB_200_024_0[] = {
 
 constexpr const char* kModels_ROB_200_024_0[] = { "ROB_200-024-0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ROB_200_024_0[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_ROB_200_024_0 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 
-constexpr WhiteLabel kWhiteLabels_ROB_200_024_0[] = {
-    {"RGB Genie","ZGRC-KEY-013"},
-};
+static constexpr const auto& kWhiteLabels_ROB_200_024_0 = ::zhc::shared_tables::kTbl_WhiteLabel_0000e6801dd2;
 extern const PreparedDefinition kDef_ROB_200_024_0{
     .zigbee_models=kModels_ROB_200_024_0, .zigbee_models_count=sizeof(kModels_ROB_200_024_0)/sizeof(kModels_ROB_200_024_0[0]),
     .manufacturer_name_prefix=nullptr,

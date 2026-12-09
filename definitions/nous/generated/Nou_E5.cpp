@@ -4,29 +4,17 @@
 // Temperature & humidity (TS0201, _TZ3000_lbtpiody)
 // z2m-source: nous.ts #E5.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nous {
 namespace {
-const FzConverter* const kFz_E5[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_E5 = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 
 constexpr const char* kModels_E5[] = { "TS0201" };
 constexpr const char* kManus_E5[] = { "_TZ3000_lbtpiody" };
 
-constexpr Expose kExp_E5[] = {
-    { "temperature", ExposeType::Numeric, ::zhc::Access::State, "°C", nullptr, nullptr, 0 },
-    { "humidity",    ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "battery",     ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage",     ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_E5[] = {
-    { 1, 0x0001 },  // genPowerCfg
-    { 1, 0x0402 },  // msTemperatureMeasurement
-    { 1, 0x0405 },  // msRelativeHumidity
-};
+static constexpr const auto& kExp_E5 = ::zhc::shared_tables::kTbl_Expose_20f38fe882a7;
+static constexpr const auto& kBind_E5 = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 }  // namespace
 
 extern const PreparedDefinition kDef_E5{

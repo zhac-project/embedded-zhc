@@ -3,102 +3,30 @@
 // Auto-generated from z2m devices/engo.ts (fingerprint TS0601 / _TZE204_glk6viwg).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::engo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_running_state_dp3[] = {
-    { 2, "heat" },
-    { 3, "cool" },
-    { 4, "idle" },
-    { 0, "idle_0" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d28dee8ba6f0;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_sensor_choose_dp43[] = {
-    { 0, "internal" },
-    { 1, "all" },
-    { 2, "external" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_sensor_choose_dp43 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3ab320c93233;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_comfort_warm_floor_dp45[] = {
-    { 0, "OFF" },
-    { 1, "LEVEL1" },
-    { 2, "LEVEL2" },
-    { 3, "LEVEL3" },
-    { 4, "LEVEL4" },
-    { 5, "LEVEL5" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_comfort_warm_floor_dp45 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c78603d43323;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_preset_dp58[] = {
-    { 0, "manual" },
-    { 1, "schedule" },
-    { 3, "frost" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_preset_dp58 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_52f3095a5e7f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_control_algorithm_dp101[] = {
-    { 0, "TPI_UFH" },
-    { 1, "TPI_RAD" },
-    { 2, "TPI_ELE" },
-    { 3, "HIS_02" },
-    { 4, "HIS_04" },
-    { 5, "HIS_06" },
-    { 6, "HIS_08" },
-    { 7, "HIS_10" },
-    { 8, "HIS_20" },
-    { 9, "HIS_30" },
-    { 10, "HIS_40" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_control_algorithm_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5c40a27a5c8d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_device_pair_state_dp103[] = {
-    { 0, "none" },
-    { 1, "commutation_center" },
-    { 2, "trv" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_device_pair_state_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c2bf962d66b9;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_valve_protection_dp107[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "anti_stop" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_valve_protection_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d49e67ff1aeb;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_relay_mode_dp108[] = {
-    { 0, "NO" },
-    { 1, "NC" },
-    { 2, "OFF" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_relay_mode_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_329d22772785;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_glk6viwg_sensor_error_dp120[] = {
-    { 0, "normal" },
-    { 1, "E1" },
-    { 2, "E2" },
-};
+static constexpr const auto& kEnum__TZE204_glk6viwg_sensor_error_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_49e05d7e300e;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_glk6viwg[] = {
-    { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_running_state_dp3, sizeof(kEnum__TZE204_glk6viwg_running_state_dp3)/sizeof(kEnum__TZE204_glk6viwg_running_state_dp3[0]) },
-    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 26, "min_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 43, "sensor_choose", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_sensor_choose_dp43, sizeof(kEnum__TZE204_glk6viwg_sensor_choose_dp43)/sizeof(kEnum__TZE204_glk6viwg_sensor_choose_dp43[0]) },
-    { 44, "backlight", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 45, "comfort_warm_floor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_comfort_warm_floor_dp45, sizeof(kEnum__TZE204_glk6viwg_comfort_warm_floor_dp45)/sizeof(kEnum__TZE204_glk6viwg_comfort_warm_floor_dp45[0]) },
-    { 58, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_preset_dp58, sizeof(kEnum__TZE204_glk6viwg_preset_dp58)/sizeof(kEnum__TZE204_glk6viwg_preset_dp58[0]) },
-    { 101, "control_algorithm", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_control_algorithm_dp101, sizeof(kEnum__TZE204_glk6viwg_control_algorithm_dp101)/sizeof(kEnum__TZE204_glk6viwg_control_algorithm_dp101[0]) },
-    { 102, "delta_t_rcwc_alg", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 103, "device_pair_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_device_pair_state_dp103, sizeof(kEnum__TZE204_glk6viwg_device_pair_state_dp103)/sizeof(kEnum__TZE204_glk6viwg_device_pair_state_dp103[0]) },
-    { 105, "temperature_set_enabled_while_blocked", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "frost_set", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 107, "valve_protection", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_valve_protection_dp107, sizeof(kEnum__TZE204_glk6viwg_valve_protection_dp107)/sizeof(kEnum__TZE204_glk6viwg_valve_protection_dp107[0]) },
-    { 108, "relay_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_relay_mode_dp108, sizeof(kEnum__TZE204_glk6viwg_relay_mode_dp108)/sizeof(kEnum__TZE204_glk6viwg_relay_mode_dp108[0]) },
-    { 109, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 110, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 111, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 112, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 113, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 114, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 115, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 120, "sensor_error", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_glk6viwg_sensor_error_dp120, sizeof(kEnum__TZE204_glk6viwg_sensor_error_dp120)/sizeof(kEnum__TZE204_glk6viwg_sensor_error_dp120[0]) },
-};
+static constexpr const auto& kEntries__TZE204_glk6viwg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_06f8e2143ac8;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_glk6viwg{ kEntries__TZE204_glk6viwg, 25 };
 constexpr FzConverter kFzDp__TZE204_glk6viwg{
     .family            = FrameFamily::TuyaDp,
@@ -170,9 +98,7 @@ constexpr Expose kAutoExposes[] = {
     {"sensor_error", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_sensor_error_values, sizeof(kAutoExposes_sensor_error_values)/sizeof(kAutoExposes_sensor_error_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefEng__TZE204_glk6viwg{

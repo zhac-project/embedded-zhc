@@ -7,12 +7,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSt[]={{0,"open"},{1,"stop"},{2,"close"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kCal[]={{0,"start"},{1,"end"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kBack[]={{0,"forward"},{1,"back"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kInd[]={{0,"relay"},{1,"pos"},{2,"none"}};
+static constexpr const auto& kSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
+static constexpr const auto& kCal = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0248b42c8cad;
+static constexpr const auto& kBack = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
+static constexpr const auto& kInd = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2916b8b05959;
 constexpr ::zhc::tuya::TuyaEnumEntry kSw[]={{0,"flip_switch"},{1,"sync_switch"},{2,"button_switch"}};
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,3),

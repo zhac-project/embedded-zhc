@@ -13,6 +13,7 @@
 // z2m publishes it as a nested composite, which ZHAC exposes have no form for).
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 using ::zhc::lumi::lumi_setting_tz;
@@ -104,10 +105,7 @@ constexpr Expose kExposes[] = {
 // (m.bindCluster genOnOff / genLevelCtrl adds no other bind; manuSpecificLumi is
 // never bound); lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5},
 // endpoint 1 (z2m names none), optional, no bind. The load is endpoint 1 (power).
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},

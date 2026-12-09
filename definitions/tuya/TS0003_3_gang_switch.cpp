@@ -6,22 +6,13 @@
 //   endpoint {l1: 1, l2: 2, l3: 3}; configure: magic packet; bind genOnOff on 1-3.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_d01bcdf579ad;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_8f56acc85d31;
 constexpr const char* kModels[] = { "TS0003" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kManus[] = {
     "_TZ3000_g9chy2ib",
@@ -39,7 +30,7 @@ constexpr Expose kExposes[] = {
     {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config},
 };
 constexpr const char* kSkip[] = { "backlight_mode" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 }  // namespace
 
 #define DEF_TS0003_3_GANG_SWITCH(var, manus_, exposes_, skip_, skip_count_) \

@@ -25,6 +25,7 @@
 #include "definitions/tuya/factories.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -73,7 +74,7 @@ bool expand_external(const ::zhc::tuya::TuyaDpMapEntry&, const Value& raw, Runti
     return true;
 }
 
-constexpr ::zhc::tuya::TuyaEnumEntry kSensor[] = { {0, "IN"}, {1, "AL"}, {2, "OU"} };
+static constexpr const auto& kSensor = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f342a18bc2fc;
 
 // DP43 sensor: publishes the label and caches the wire value + 1.
 bool expand_sensor(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
@@ -85,9 +86,9 @@ bool expand_sensor(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, Runti
     return true;
 }
 
-constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode[] = { {1, "heat"}, {0, "off"} };
+static constexpr const auto& kSystemMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b965c9594bf1;
 constexpr ::zhc::tuya::TuyaEnumEntry kPreset[] = { {0, "auto"}, {1, "manual"}, {2, "holiday"}, {3, "holiday"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kRunning[] = { {0, "heat"}, {1, "idle"} };
+static constexpr const auto& kRunning = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
@@ -153,9 +154,9 @@ extern const PreparedDefinition kDef_TS0601_floor_thermostat_006{
 // z2m-source: tuya.ts #TS0601_floor_thermostat_jrtvxwvy.
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kJPreset[]  = { {0, "manual"}, {1, "program"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kJRunning[] = { {0, "idle"}, {1, "heat"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kJSensor[]  = { {0, "internal"}, {1, "external"}, {2, "both"} };
+static constexpr const auto& kJPreset = ::zhc::shared_tables::kTbl_TuyaEnumEntry_974c1cb01525;
+static constexpr const auto& kJRunning = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
+static constexpr const auto& kJSensor = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184;
 struct cfg_j {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, kSystemMode, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },

@@ -11,20 +11,15 @@
 // exposes it (ruling W2-T1).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
-const FzConverter* const kFz_TB25[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTz_TB25[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz_TB25 = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTz_TB25 = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kModels_TB25[] = { "TS0003" };
 constexpr const char* kManus_TB25[] = { "_TZ3000_vjhcenzo", "_TZ3000_f09j9qjb" };
-constexpr ::zhc::EndpointLabel kEndpoints_TB25[] = { {"left", 1}, {"center", 2}, {"right", 3} };
+static constexpr const auto& kEndpoints_TB25 = ::zhc::shared_tables::kTbl_EndpointLabel_cf64c38ebd0f;
 constexpr const char* kSkip_TB25[] = { "power_on_behavior" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr Expose kExposes_TB25[] = {
@@ -34,16 +29,8 @@ constexpr Expose kExposes_TB25[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_TB25[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-};
-constexpr ReportingSpec kReports_TB25[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings_TB25 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_TB25 = ::zhc::shared_tables::kTbl_ReportingSpec_36cbdd4d71b2;
 }  // namespace
 
 extern const PreparedDefinition kDef_TB25{

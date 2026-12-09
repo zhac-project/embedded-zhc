@@ -3,20 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_z5jz7wpo).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_z5jz7wpo_power_on_behavior_dp11[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "restore" },
-};
+static constexpr const auto& kEnum__TZE284_z5jz7wpo_power_on_behavior_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b8cb041a84ba;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_z5jz7wpo_light_mode_dp12[] = {
-    { 0, "none" },
-    { 1, "relay" },
-    { 2, "pos" },
-};
+static constexpr const auto& kEnum__TZE284_z5jz7wpo_light_mode_dp12 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_z5jz7wpo[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

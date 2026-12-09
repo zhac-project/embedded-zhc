@@ -14,6 +14,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somgoms {
 namespace {
@@ -23,9 +24,7 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kModels_ZSTY_SM_11ZG_US_W[] = { "tdtqgwv" };
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_f987070a55c7;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZSTY_SM_11ZG_US_W{

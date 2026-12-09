@@ -9,6 +9,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/awox/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::awox {
 namespace {
@@ -21,7 +22,7 @@ const Expose kExp_EBF_RGB_Zm[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions_EBF_RGB_Zm,
      sizeof(kActions_EBF_RGB_Zm) / sizeof(kActions_EBF_RGB_Zm[0])},
 };
-constexpr BindingSpec kBind_EBF_RGB_Zm[] = { {1, 0x0006} };
+static constexpr const auto& kBind_EBF_RGB_Zm = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 }  // namespace
 

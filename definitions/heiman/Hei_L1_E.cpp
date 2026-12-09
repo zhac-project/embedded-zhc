@@ -8,6 +8,7 @@
 // z2m-source: heiman.ts #L1-E.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/heiman/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -46,8 +47,8 @@ constexpr Expose kExp[] = {
      "For diagnostic purpose, how many times the product rebooted", nullptr, 0,
      ExposeCategory::Diagnostic, 0, 60000, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0xFC90} };
-constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_17e6ba8e6a6c;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_e6bf04130131;
 constexpr const char* kModels[] = { "L1-E" };
 }  // namespace
 

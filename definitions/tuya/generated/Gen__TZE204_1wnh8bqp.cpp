@@ -3,26 +3,16 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_1wnh8bqp).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_1wnh8bqp_battery_state_dp3[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE204_1wnh8bqp_battery_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_1wnh8bqp_temperature_unit_dp9[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE204_1wnh8bqp_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_1wnh8bqp[] = {
-    { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 2, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_1wnh8bqp_battery_state_dp3, sizeof(kEnum__TZE204_1wnh8bqp_battery_state_dp3)/sizeof(kEnum__TZE204_1wnh8bqp_battery_state_dp3[0]) },
-    { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_1wnh8bqp_temperature_unit_dp9, sizeof(kEnum__TZE204_1wnh8bqp_temperature_unit_dp9)/sizeof(kEnum__TZE204_1wnh8bqp_temperature_unit_dp9[0]) },
-};
+static constexpr const auto& kEntries__TZE204_1wnh8bqp = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_48935a2a385f;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_1wnh8bqp{ kEntries__TZE204_1wnh8bqp, 4 };
 constexpr FzConverter kFzDp__TZE204_1wnh8bqp{
     .family            = FrameFamily::TuyaDp,
@@ -64,14 +54,7 @@ constexpr Expose kAutoExposes__TZE204_1wnh8bqp[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_1wnh8bqp[] = {
-    {"Tuya","ZTH01"},
-    {"Tuya","SZTH02"},
-    {"Tuya","ZTH02"},
-    {"Tuya","ZTH05"},
-    {"Tuya","ZTH08-E"},
-    {"Tuya","ZTH08"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_1wnh8bqp = ::zhc::shared_tables::kTbl_WhiteLabel_dcaee35a83f1;
 extern const PreparedDefinition kDefGen__TZE204_1wnh8bqp{
     .zigbee_models=kM__TZE204_1wnh8bqp,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

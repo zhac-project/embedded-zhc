@@ -9,6 +9,7 @@
 #include "definitions/legrand/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
@@ -28,15 +29,8 @@ const TzConverter* const kTz_D067775_741811[] = {
 };
 constexpr const char* kModels_D067775_741811[] = { " Connected outlet" };
 
-constexpr ReportingSpec kMeterReports_Def_D067775_741811[] = {
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
-    {1, 0x0B04, 0x050F, 0x21, 5, 3600, 1, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_D067775_741811[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-};
+static constexpr const auto& kMeterReports_Def_D067775_741811 = ::zhc::shared_tables::kTbl_ReportingSpec_f49d180c4e92;
+static constexpr const auto& kMeterSteps_Def_D067775_741811 = ::zhc::shared_tables::kTbl_ConfigStep_1c8224ee94fa;
 }  // namespace
 
 
@@ -54,11 +48,7 @@ constexpr Expose kAutoExposes[] = {
     {"led_if_on", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0003},
-    {1, 0x0006},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_667f04c90884;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D067775_741811{

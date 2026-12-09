@@ -18,6 +18,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::blitzwolf {
 namespace {
@@ -34,13 +35,9 @@ constexpr const char* kModels_BW_IS3[] = { "5j6ifxj" };
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_3a41b90237a5;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 extern const PreparedDefinition kDef_BW_IS3{
     .zigbee_models=kModels_BW_IS3, .zigbee_models_count=sizeof(kModels_BW_IS3)/sizeof(kModels_BW_IS3[0]),

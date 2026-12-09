@@ -13,20 +13,13 @@
 // ruling W2-T1) and backlight_mode (genOnOff 0x8001, low / medium / high).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaBacklightModeLmh,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaBacklightMode,   // backlight_indicator_mode_1: low / medium / high too
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_8fb484600d28;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_f2b1f10ed91e;
 constexpr const char* kModels[] = { "TS0014" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr const char* kSkip[] = { "power_on_behavior", "backlight_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kBacklightValues[] = { "low", "medium", "high" };
@@ -40,12 +33,7 @@ constexpr Expose kExposes[] = {
     {"backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, "Intensity of the backlight", kBacklightValues,
      sizeof(kBacklightValues) / sizeof(kBacklightValues[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-    {4, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 }  // namespace
 
 constexpr WhiteLabel kWhiteLabels_TS0014[] = {

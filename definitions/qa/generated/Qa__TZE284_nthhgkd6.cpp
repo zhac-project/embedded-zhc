@@ -3,20 +3,14 @@
 // Auto-generated from z2m devices/qa.ts (fingerprint TS0601 / _TZE284_nthhgkd6).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::qa {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_nthhgkd6_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_nthhgkd6_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_nthhgkd6_switch_type_dp106[] = {
-    { 0, "momentary" },
-    { 1, "toggle" },
-    { 2, "state" },
-};
+static constexpr const auto& kEnum__TZE284_nthhgkd6_switch_type_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a7b3420395de;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_nthhgkd6[] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -87,9 +81,7 @@ constexpr Expose kAutoExposes[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_switch_type_values, sizeof(kAutoExposes_switch_type_values)/sizeof(kAutoExposes_switch_type_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefQa__TZE284_nthhgkd6{

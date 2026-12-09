@@ -3,29 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_vuwtqx0t).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_vuwtqx0t_report_period_dp4[] = {
-    { 0, "1h" },
-    { 1, "2h" },
-    { 2, "3h" },
-    { 3, "4h" },
-    { 4, "6h" },
-    { 5, "8h" },
-    { 6, "12h" },
-    { 7, "24h" },
-};
+static constexpr const auto& kEnum__TZE200_vuwtqx0t_report_period_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_36560fe6fc88;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_vuwtqx0t[] = {
-    { 1, "water_consumed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "report_period", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_vuwtqx0t_report_period_dp4, sizeof(kEnum__TZE200_vuwtqx0t_report_period_dp4)/sizeof(kEnum__TZE200_vuwtqx0t_report_period_dp4[0]) },
-    { 13, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "auto_clean", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 16, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 22, "temperature", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 26, "battery_voltage", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_vuwtqx0t = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_0e12aa13d9bd;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_vuwtqx0t{ kEntries__TZE200_vuwtqx0t, 7 };
 constexpr FzConverter kFzDp__TZE200_vuwtqx0t{
     .family            = FrameFamily::TuyaDp,

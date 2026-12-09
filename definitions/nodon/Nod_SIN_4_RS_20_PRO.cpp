@@ -14,12 +14,11 @@
 // z2m-source: nodon.ts #SIN-4-RS-20_PRO + fromZigbee.ts cover_position_tilt.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/nodon/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
-const FzConverter* const kFz_SIN_4_RS_20_PRO[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
+static constexpr const auto& kFz_SIN_4_RS_20_PRO = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
 const TzConverter* const kTz_SIN_4_RS_20_PRO[] = {
     &::zhc::generic::kTzCoverPositionZ2m,
     &::zhc::generic::kTzCoverState,
@@ -56,9 +55,7 @@ constexpr Expose kAutoExposes[] = {
         "Switch type: bistable or monostable.", nullptr, 0, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SIN_4_RS_20_PRO{

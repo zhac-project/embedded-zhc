@@ -30,6 +30,7 @@
 //
 // z2m-source: vesternet.ts #VES-ZB-REM-013.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vesternet {
 namespace {
@@ -46,9 +47,7 @@ constexpr const char* kModels_VES_ZB_REM_013[] = { "ZGRC-KEY-013" };
 
 // Per-endpoint label map: EP1..4 → "1".."4". Drives the `action_<n>` suffix
 // rewrite (paired with endpoint_action_suffix) so each rocker keeps identity.
-constexpr ::zhc::EndpointLabel kEndpoints_VES_ZB_REM_013[] = {
-    {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4},
-};
+static constexpr const auto& kEndpoints_VES_ZB_REM_013 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 

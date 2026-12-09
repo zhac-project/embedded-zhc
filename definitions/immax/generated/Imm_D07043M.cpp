@@ -4,31 +4,20 @@
 // Motion sensor
 // z2m-source: immax.ts #07043M.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::immax {
 namespace {
-const FzConverter* const kFz_D07043M[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_D07043M = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 
 constexpr const char* kModels_D07043M[] = { "Motion-Sensor-ZB3.0" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_9d769514aab4;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_D07043M{
     .zigbee_models=kModels_D07043M, .zigbee_models_count=sizeof(kModels_D07043M)/sizeof(kModels_D07043M[0]),

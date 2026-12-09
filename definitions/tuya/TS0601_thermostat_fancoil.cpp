@@ -16,11 +16,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kFanMode_fancoil[] = {
-    {0, "low"}, {1, "medium"}, {2, "high"}, {3, "auto"} };
+static constexpr const auto& kFanMode_fancoil = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
 struct cfg_fancoil {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

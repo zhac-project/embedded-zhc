@@ -5,16 +5,12 @@
 // + m.forcePowerSource(Battery).
 // z2m-source: owon.ts #WLS316.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
-constexpr Expose kExp[] = {
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_89f59da32564;
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_cc32c650482d;
 constexpr const char* kM[] = { "WLS316" };
 }  // namespace
 

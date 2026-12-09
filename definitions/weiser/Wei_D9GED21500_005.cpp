@@ -13,22 +13,12 @@
 // 30-slot pin code count. SmartCode 10 Touch.
 // z2m-source: weiser.ts #9GED21500-005.
 #include "definitions/_generic/lock.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::weiser {
 namespace {
-const FzConverter* const kFz_D9GED21500_005[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockProgrammingEvent,
-    &::zhc::generic::kFzLockOperationEvent,
-    &::zhc::generic::kFzLockUserStatusResponse,
-};
-const TzConverter* const kTz_D9GED21500_005[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-    &::zhc::generic::kTzLockSoundVolume,
-    &::zhc::generic::kTzLockAutoRelockTime,
-};
+static constexpr const auto& kFz_D9GED21500_005 = ::zhc::shared_tables::kTbl_FzPtr_6860da4390dc;
+static constexpr const auto& kTz_D9GED21500_005 = ::zhc::shared_tables::kTbl_TzPtr_e0c7de040fc4;
 constexpr const char* kModels_D9GED21500_005[] = { "SMARTCODE_DEADBOLT_10T" };
 
 }  // namespace
@@ -54,10 +44,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeLockSoundVolume,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {2, 0x0001},  // genPowerCfg     (z2m endpoint: {default: 2})
-    {2, 0x0101},  // closuresDoorLock
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_efde3adfd48c;
 // --- end block ---
 
 extern const PreparedDefinition kDef_D9GED21500_005{

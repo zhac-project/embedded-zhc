@@ -16,11 +16,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kLowMiddleHigh[] = { {0,"low"}, {1,"middle"}, {2,"high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kTemperatureUnit[] = { {0,"celsius"}, {1,"fahrenheit"} };
+static constexpr const auto& kLowMiddleHigh = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
+static constexpr const auto& kTemperatureUnit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary_inv(1, "occupancy"),

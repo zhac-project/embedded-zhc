@@ -8,6 +8,7 @@
 // batteryPercentageRemaining reporting for that manufacturer only
 // ("Required for this version", PR 8004); on other TS0205 it fails (#22421).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -26,9 +27,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg: z2m binds it for _TZ3210_up3pngle (battery %)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 // --- end auto-generated block ---
 
 
@@ -56,9 +55,7 @@ constexpr WhiteLabel kWhiteLabels_up3pngle[] = {
 };
 constexpr const char* kManus_up3pngle[] = { "_TZ3210_up3pngle" };
 // z2m reporting.batteryPercentageRemaining: min HOUR, max MAX (65000), change 0.
-constexpr ReportingSpec kReports_up3pngle[] = {
-    { 1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0 },
-};
+static constexpr const auto& kReports_up3pngle = ::zhc::shared_tables::kTbl_ReportingSpec_e6bf04130131;
 // …followed by a read of the same attribute.
 constexpr std::uint8_t kReadBatteryPct[] = { 0x21, 0x00 };
 constexpr ConfigStep kConfigSteps_up3pngle[] = {

@@ -12,6 +12,7 @@
 // _shared) maps onOff → `contact`. Battery via generic.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/diyruz/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::diyruz {
 namespace {
@@ -28,9 +29,7 @@ constexpr Expose kExp_DIYRuZ_magnet[] = {
     {"contact", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_DIYRuZ_magnet[] = {
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kBind_DIYRuZ_magnet = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 }  // namespace
 

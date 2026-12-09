@@ -8,6 +8,7 @@
 // z2m-source: somfy.ts #1800195
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somfy {
 namespace {
@@ -29,7 +30,7 @@ constexpr BindingSpec kBind[] = {
     {1, 0x0001}, {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006},
     {1, 0x0102}, {2, 0x0102}, {3, 0x0102}, {4, 0x0102},
 };
-constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 }  // namespace
 
 extern const PreparedDefinition kDef_D1800195{

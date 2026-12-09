@@ -13,21 +13,12 @@
 //   0x0300 binding.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::acuity_brands_lighting {
 namespace {
-const FzConverter* const kFz_WF4C_WF6C[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_WF4C_WF6C[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_WF4C_WF6C = ::zhc::shared_tables::kTbl_FzPtr_970da5bf1140;
+static constexpr const auto& kTz_WF4C_WF6C = ::zhc::shared_tables::kTbl_TzPtr_f04e82ca4b2b;
 constexpr const char* kModels_WF4C_WF6C[] = { "ABL-LIGHT-Z-001" };
 
 }  // namespace
@@ -40,11 +31,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_WF4C_WF6C{
     .zigbee_models=kModels_WF4C_WF6C, .zigbee_models_count=sizeof(kModels_WF4C_WF6C)/sizeof(kModels_WF4C_WF6C[0]),

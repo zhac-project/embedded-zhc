@@ -12,16 +12,11 @@
 // 0x8002) bare, as z2m exposes it (ruling W2-T1).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFzGen_TS0115[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTzGen_TS0115[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFzGen_TS0115 = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTzGen_TS0115 = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kModelsGen_TS0115[] = { "TS0115" };
 constexpr ::zhc::EndpointLabel kEndpointsGen_TS0115[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 7} };
 constexpr const char* kSkipGen_TS0115[] = { "power_on_behavior" };

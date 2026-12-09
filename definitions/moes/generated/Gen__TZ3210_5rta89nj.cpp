@@ -3,13 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZ3210_5rta89nj).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3210_5rta89nj[] = {
-    { 104, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "charging", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZ3210_5rta89nj = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d1be32fcab82;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3210_5rta89nj{ kEntries__TZ3210_5rta89nj, 2 };
 constexpr FzConverter kFzDp__TZ3210_5rta89nj{
     .family            = FrameFamily::TuyaDp,

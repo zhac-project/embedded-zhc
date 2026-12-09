@@ -38,6 +38,7 @@
 
 #include <cmath>
 #include <cstring>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -309,10 +310,7 @@ constexpr Expose kAutoExposes[] = {
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", "Position of the valve (= demanded heat) where 0% is fully closed and 100% is fully open", nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {11, 0x0001},
-    {11, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_6d636004d1a6;
 
 extern const PreparedDefinition kDef_EER53000{
     .zigbee_models=kModels_EER53000, .zigbee_models_count=sizeof(kModels_EER53000)/sizeof(kModels_EER53000[0]),

@@ -17,17 +17,12 @@
 //
 // z2m-source: moes.ts #ZK-EU-2U.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels[] = { "TS0112" };
 constexpr const char* kPowerOnValues[] = { "off", "on", "toggle", "previous" };
 
@@ -42,15 +37,9 @@ constexpr Expose kExposes[] = {
      kPowerOnValues, 4, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 
 constexpr std::uint8_t kReadAttrs[] = {
     0x00, 0x00,   // onOff
@@ -61,7 +50,7 @@ constexpr ConfigStep kConfigSteps[] = {
     { ConfigStepOp::Read, 2, 0x0006, 0x00, 0, kReadAttrs, sizeof(kReadAttrs), 0 },
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZK_EU_2U{

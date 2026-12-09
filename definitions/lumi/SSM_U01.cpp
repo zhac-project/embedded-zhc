@@ -9,6 +9,7 @@
 // written and read back.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state"}}; static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,1}; };
@@ -56,10 +57,7 @@ constexpr BindingSpec kAutoBindings[] = {
 // route to the coordinator. run_configure walks .bindings + .reports as
 // independent loops, so a report on cluster 0x0002 needs 0x0002 bound.
 // z2m-source: lumi.ts #SSM-U01 reporting.bind(genOnOff, genDeviceTempCfg).
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},    // genOnOff
-    {1, 0x0002},    // genDeviceTempCfg
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_fce98c0684e4;
 
 extern const PreparedDefinition kDefSSMU01{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),.model="SSM-U01",.vendor="Xiaomi",

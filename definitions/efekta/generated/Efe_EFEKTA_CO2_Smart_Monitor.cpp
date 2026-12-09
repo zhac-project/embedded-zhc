@@ -7,6 +7,7 @@
 // identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: efekta.ts #EFEKTA_CO2_Smart_Monitor.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -53,12 +54,8 @@ constexpr Expose kExp[] = {
     {"high_gas", ExposeType::Numeric, Access::StateSet, "ppm", "Setting High CO2 Gas Border", nullptr, 0, ExposeCategory::Config, 400, 5000, 0},
     {"low_gas", ExposeType::Numeric, Access::StateSet, "ppm", "Setting Low CO2 Gas Border", nullptr, 0, ExposeCategory::Config, 400, 5000, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x040D}, {1, 0x0402}, {1, 0x0405} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x040D, 0x0000, 0x39, 10, 600, 0x358637BDu /* 1e-06 */, 0x0000},
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_f745d1daca32;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_674be34ff6a5;
 constexpr const char* kModels[] = { "EFEKTA_CO2_Smart_Monitor" };
 
 }  // namespace

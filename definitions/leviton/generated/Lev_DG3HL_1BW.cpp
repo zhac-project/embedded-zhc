@@ -6,15 +6,11 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
-const FzConverter* const kFz_DG3HL_1BW[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzLevelConfig,
-    &::zhc::generic::kFzLightingBallast,
-};
+static constexpr const auto& kFz_DG3HL_1BW = ::zhc::shared_tables::kTbl_FzPtr_a01f5b1e836a;
 // z2m-source: v26.139.0 (W6-H3): leviton's own ballast converters write the value as given (no rounding), within herdsman's bounds.
 constexpr ::zhc::generic::ZclWriteSpec kSpecH3BallastMin{"ballast_minimum_level", 0x0010, 0x20, 0, nullptr, 0, 0, 1, 1, 254};
 constexpr TzConverter kTzH3BallastMin = ::zhc::generic::zcl_write_tz("lightingBallastCfg", 0x0301, &kSpecH3BallastMin);
@@ -47,10 +43,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeBallastPowerOnLevel,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_DG3HL_1BW{

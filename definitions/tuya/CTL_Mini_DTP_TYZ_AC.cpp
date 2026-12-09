@@ -8,12 +8,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kLightLinkage106[] = { {0,"ON"}, {1,"OFF"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kIlluminanceLinkage107[] = { {0,"ON"}, {1,"OFF"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kBreathingIndicator108[] = { {0,"ON"}, {1,"OFF"} };
+static constexpr const auto& kLightLinkage106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c5501a781525;
+static constexpr const auto& kIlluminanceLinkage107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c5501a781525;
+static constexpr const auto& kBreathingIndicator108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c5501a781525;
 constexpr ::zhc::tuya::TuyaEnumEntry kDetectionMethod109[] = { {0,"presence"}, {1,"motion"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kSensitivity110[] = { {0,"LL"}, {1,"L"}, {2,"M"}, {3,"H"}, {4,"HH"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kProgramFunction111[] = { {0,"null"}, {1,"no_one_1min"}, {2,"no_one_3min"}, {3,"no_one_5min"}, {4,"no_one_10min"}, {5,"no_one_15min"}, {6,"no_one_30min"}, {7,"no_one_1hour"}, {8,"no_one_2hour"}, {9,"no_one_4hour"}, {10,"no_one_8hour"}, {11,"no_one_12hour"}, {12,"no_one_24hour"}, {13,"presence_1min"}, {14,"presence_3min"}, {15,"presence_5min"}, {16,"presence_10min"}, {17,"presence_15min"}, {18,"presence_30min"}, {19,"presence_1hour"}, {20,"presence_2hour"}, {21,"presence_4hour"}, {22,"presence_8hour"}, {23,"presence_12hour"}, {24,"presence_24hour"} };

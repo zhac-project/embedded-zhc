@@ -23,6 +23,7 @@
 //       0x002D). This diverges from z2m's label but matches the underlying
 //       hardware kind.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
@@ -40,9 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_AV2010_33{
     .zigbee_models=kModels_AV2010_33, .zigbee_models_count=sizeof(kModels_AV2010_33)/sizeof(kModels_AV2010_33[0]),

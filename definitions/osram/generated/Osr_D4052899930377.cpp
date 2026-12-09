@@ -8,22 +8,17 @@
 // on each endpoint; the action decoder is wired up by the runtime once
 // generic level→action support lands.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::osram {
 namespace {
 
-const FzConverter* const kFz_D4052899930377[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_D4052899930377[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_D4052899930377 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_D4052899930377 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 
 constexpr const char* kModels_D4052899930377[] = { "PBC" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D4052899930377[] = {
-    {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4},
-};
+static constexpr const auto& kEndpoints_D4052899930377 = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 
 constexpr ::zhc::Expose kExposes_D4052899930377[] = {
     { "action_l1", ::zhc::ExposeType::String, ::zhc::Access::State, nullptr, nullptr, nullptr, 0 },

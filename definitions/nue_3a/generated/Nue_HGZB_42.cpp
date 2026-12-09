@@ -11,20 +11,15 @@
 // The port bound genOnOff on endpoint 1, which this switch has not got; the 11 / 12 binds are optional
 // (NUE-AUWZO2 shares the fingerprint). A bare key goes to endpoint 11, z2m's first channel.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_HGZB_42[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_HGZB_42[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_HGZB_42 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_HGZB_42 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_HGZB_42[] = { "FNB56-ZSW02LX2.0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_HGZB_42[] = { {"top", 11}, {"bottom", 12} };
+static constexpr const auto& kEndpoints_HGZB_42 = ::zhc::shared_tables::kTbl_EndpointLabel_de1800414a9b;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_HGZB_42[] = {
     {"state_top", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -34,7 +29,7 @@ constexpr Expose kExposes_HGZB_42[] = {
     {"power_on_behavior_bottom", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_HGZB_42[] = { {11, 0x0006}, {12, 0x0006} };
+static constexpr const auto& kBindings_HGZB_42 = ::zhc::shared_tables::kTbl_BindingSpec_04349b8d0489;
 constexpr FingerprintPair kFp_HGZB_42[] = { {"LXN-2S27LX1.0", "3A Smart Home DE"} };
 }  // namespace
 

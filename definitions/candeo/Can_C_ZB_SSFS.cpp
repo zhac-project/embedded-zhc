@@ -9,6 +9,7 @@
 // z2m-source: candeo.ts #C-ZB-SSFS.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -56,10 +57,7 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "C-ZB-SSFS" };
 constexpr const char* kN[] = { "Candeo" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 5, 300, 10),

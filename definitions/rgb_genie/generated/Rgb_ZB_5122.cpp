@@ -15,17 +15,14 @@
 //   command_move_to_color, command_move_color_temperature are not yet wired
 //   in _generic — only step CT, move-to-CT, move-to-hue-and-sat fire today.
 #include "definitions/rgb_genie/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::rgb_genie {
 namespace {
 constexpr const char* kModels_ZB_5122[] = { "RGBgenie ZB-5122" };
 }  // namespace
 
-constexpr Expose kExposes_ZB_5122[] = {
-    { "action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_ZB_5122 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
 extern const PreparedDefinition kDef_ZB_5122{
     .zigbee_models=kModels_ZB_5122,

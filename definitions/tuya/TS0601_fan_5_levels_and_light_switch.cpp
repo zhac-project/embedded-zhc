@@ -13,11 +13,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSpeed[] = { {0,"1"}, {1,"2"}, {2,"3"}, {3,"4"}, {4,"5"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kPob[]   = { {0,"OFF"}, {1,"ON"} };
+static constexpr const auto& kSpeed = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1adda3852562;
+static constexpr const auto& kPob = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(1, "state"),
@@ -38,7 +40,7 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "TS0601" };
 constexpr const char* kN[] = { "_TZE200_lawxy9e2", "_TZE204_lawxy9e2" };
-constexpr WhiteLabel kWL[] = { {"Liwokit", "Fan+Light-01"} };
+static constexpr const auto& kWL = ::zhc::shared_tables::kTbl_WhiteLabel_87f19c66379e;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS0601_fan_5_levels_and_light_switch{

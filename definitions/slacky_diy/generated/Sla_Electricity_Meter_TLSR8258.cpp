@@ -4,13 +4,11 @@
 // Electricity Meter via optical port
 // z2m-source: slacky_diy.ts #Electricity Meter TLSR8258.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
-const FzConverter* const kFz_Electricity_Meter_TLSR8258[] = {
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
+static constexpr const auto& kFz_Electricity_Meter_TLSR8258 = ::zhc::shared_tables::kTbl_FzPtr_d4b926b52e45;
 
 constexpr const char* kModels_Electricity_Meter_TLSR8258[] = { "ElectricityMeter_DIY" };
 
@@ -33,9 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"energy_tier_4", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0702}, {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_2bf2a61b2b04;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_Electricity_Meter_TLSR8258{

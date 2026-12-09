@@ -14,19 +14,12 @@
 // Connect smart deadbolt
 // z2m-source: schlage.ts #BE468.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schlage {
 namespace {
-const FzConverter* const kFz_BE468[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockProgrammingEvent,
-    &::zhc::generic::kFzLockOperationEvent,
-};
-const TzConverter* const kTz_BE468[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-};
+static constexpr const auto& kFz_BE468 = ::zhc::shared_tables::kTbl_FzPtr_31f1facd5373;
+static constexpr const auto& kTz_BE468 = ::zhc::shared_tables::kTbl_TzPtr_f1ffc82f72bc;
 constexpr const char* kModels_BE468[] = { "BE468" };
 
 }  // namespace
@@ -50,10 +43,7 @@ constexpr Expose kAutoExposes[] = {
     {"action_source_name", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0101},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_BE468{

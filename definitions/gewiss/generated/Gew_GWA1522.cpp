@@ -10,20 +10,15 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::gewiss {
 namespace {
-const FzConverter* const kFz_GWA1522[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_GWA1522[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_GWA1522 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_GWA1522 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_GWA1522[] = { "GWA1522_Actuator_2_CH" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_GWA1522[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_GWA1522 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_GWA1522[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -33,11 +28,8 @@ constexpr Expose kExposes_GWA1522[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_GWA1522[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_GWA1522[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_GWA1522 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_GWA1522 = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 }  // namespace
 
 extern const PreparedDefinition kDef_GWA1522{

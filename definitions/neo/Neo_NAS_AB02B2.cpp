@@ -12,16 +12,14 @@
 //             (dataPoints.neoAO* DP numbers).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::neo {
 namespace {
 
 // z2m fz.neo_alarm: volume DP5 maps {0:low, 1:medium, 2:high}.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_AB02B2_volume[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum_AB02B2_volume = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_AB02B2[] = {
     { 5,  "volume",        ::zhc::TuyaDpType::Enum,    1, kEnum_AB02B2_volume, 3 },  // neoAOVolume
@@ -72,9 +70,7 @@ constexpr Expose kExposes_NAS_AB02B2[] = {
     {"battpercentage", ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_NAS_AB02B2[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kBindings_NAS_AB02B2 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).

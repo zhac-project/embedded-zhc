@@ -7,13 +7,12 @@
 // z2m-source: schneider.ts #E8332RWMZB
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/schneider/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
 namespace g = ::zhc::generic;
-const FzConverter* const kFz[] = {
-    &::zhc::schneider::kFzVisaKeyEvent,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_5fd17bf75b70;
 constexpr const char* kModels[] = { "E8332RWMZB" };
 constexpr const char* kActions[] = {
     "key1", "key2" };

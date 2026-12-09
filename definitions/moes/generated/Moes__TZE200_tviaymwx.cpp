@@ -10,23 +10,15 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZTS_EU_power_on_behavior[] = {
-    { 0, "off" }, { 1, "on" }, { 2, "previous" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZTS_EU_indicate_light[] = {
-    { 0, "off" }, { 1, "switch" }, { 2, "position" }, { 3, "freeze" },
-};
+static constexpr const auto& kEnum_ZTS_EU_power_on_behavior = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kEnum_ZTS_EU_indicate_light = ::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZTS_EU[] = {
-    { 1,  "state",                          ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1,
-       kEnum_ZTS_EU_power_on_behavior, sizeof(kEnum_ZTS_EU_power_on_behavior)/sizeof(kEnum_ZTS_EU_power_on_behavior[0]), 0 },
-    { 15, "indicate_light",    ::zhc::TuyaDpType::Enum, 1,
-       kEnum_ZTS_EU_indicate_light,    sizeof(kEnum_ZTS_EU_indicate_light)/sizeof(kEnum_ZTS_EU_indicate_light[0]), 0 },
-};
+static constexpr const auto& kEntries_ZTS_EU = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_0c797f4282e6;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_ZTS_EU{
     kEntries_ZTS_EU,
     sizeof(kEntries_ZTS_EU)/sizeof(kEntries_ZTS_EU[0])
@@ -63,12 +55,8 @@ const TzConverter* const kTz_ZTS_EU[] = { &kTzDp_ZTS_EU };
 constexpr const char* kM_ZTS_EU[] = { "TS0601" };
 constexpr const char* kN_ZTS_EU[] = { "_TZE200_tviaymwx" };
 
-constexpr Expose kExp_ZTS_EU[] = {
-    { "state",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "power_on_behavior", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "indicate_light",    ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBindings_ZTS_EU[] = { {1, 0xEF00}, {1, 0x0006} };
+static constexpr const auto& kExp_ZTS_EU = ::zhc::shared_tables::kTbl_Expose_c8474af8aa6a;
+static constexpr const auto& kBindings_ZTS_EU = ::zhc::shared_tables::kTbl_BindingSpec_4d448fc26748;
 }  // namespace
 extern const PreparedDefinition kDefMoes__TZE200_tviaymwx{
     .zigbee_models=kM_ZTS_EU,.zigbee_models_count=sizeof(kM_ZTS_EU)/sizeof(kM_ZTS_EU[0]),

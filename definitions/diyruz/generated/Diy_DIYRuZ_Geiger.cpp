@@ -9,16 +9,12 @@
 // PARTIAL: action wired via kFzCommandOn/Off; diyruz_geiger custom cluster
 // is BLOCKED. Numeric/enum exposes declared for UI shape (reports drop).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::diyruz {
 namespace {
-const FzConverter* const kFz_DIYRuZ_Geiger[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-};
-const TzConverter* const kTz_DIYRuZ_Geiger[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_DIYRuZ_Geiger = ::zhc::shared_tables::kTbl_FzPtr_f6386ad55210;
+static constexpr const auto& kTz_DIYRuZ_Geiger = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_DIYRuZ_Geiger[] = { "DIYRuZ_Geiger" };
 
 }  // namespace

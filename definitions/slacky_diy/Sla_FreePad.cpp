@@ -21,6 +21,7 @@
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/slacky_diy/_actions.hpp"
 #include "zhc/runtime/attr_store.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -100,7 +101,7 @@ constexpr ConfigStep kStepsLedron[] = { READ_ALL(0x0008, kReadLedronLevel) };
 #undef READ_ALL
 
 // ── FreePad-08K-SlD ──
-constexpr ::zhc::EndpointLabel kEp_FreePad_08K[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6}, {"7", 7}, {"8", 8} };
+static constexpr const auto& kEp_FreePad_08K = ::zhc::shared_tables::kTbl_EndpointLabel_aaa37d0c3174;
 constexpr const char* kActions_FreePad_08K[] = {
     ZHC_ACTIONS_ON_OFF("1"), LOCAL_ACTIONS("1"), ZHC_ACTIONS_LEVEL_CTRL("1"), ZHC_ACTIONS_COLOR_CTRL("1"), SCENE_ACTIONS("1"),
     ZHC_ACTIONS_ON_OFF("2"), LOCAL_ACTIONS("2"), ZHC_ACTIONS_LEVEL_CTRL("2"), ZHC_ACTIONS_COLOR_CTRL("2"), SCENE_ACTIONS("2"),
@@ -305,7 +306,7 @@ constexpr ReportingSpec kRep_FreePad_20K[] = { BATTERY_REPORT };
 constexpr const char* kModels_FreePad_20K[] = { "FreePad-20K-SlD" };
 
 // ── Ledron-YK-16-Mod ──
-constexpr ::zhc::EndpointLabel kEp_Ledron[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6}, {"7", 7}, {"8", 8} };
+static constexpr const auto& kEp_Ledron = ::zhc::shared_tables::kTbl_EndpointLabel_aaa37d0c3174;
 constexpr const char* kActions_Ledron[] = {
     ZHC_ACTIONS_ON_OFF("1"), ZHC_ACTIONS_LEVEL_CTRL("1"), ZHC_ACTIONS_COLOR_CTRL("1"),
     ZHC_ACTIONS_ON_OFF("2"), ZHC_ACTIONS_LEVEL_CTRL("2"), ZHC_ACTIONS_COLOR_CTRL("2"),

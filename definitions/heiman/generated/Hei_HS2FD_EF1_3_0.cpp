@@ -9,6 +9,7 @@
 // heimanClusterSpecial sensorFaultState (mute / fault / pollution),
 // add `kFzHeimanSmokeSpecial` from definitions/heiman/_shared.hpp.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -20,18 +21,9 @@ constexpr const char* kModels_HS2FD_EF1_3_0[] = { "HS2FD-EF1-3.0" };
 
 
 namespace {
-const FzConverter* const kFz_min_HS2FD_EF1_3_0[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_HS2FD_EF1_3_0[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State,    "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State,    "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_HS2FD_EF1_3_0[] = {
-    { 1, 0x0001 }, { 1, 0x0006 },
-};
+static constexpr const auto& kFz_min_HS2FD_EF1_3_0 = ::zhc::shared_tables::kTbl_FzPtr_661ef024fe4a;
+static constexpr const auto& kExp_min_HS2FD_EF1_3_0 = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_HS2FD_EF1_3_0 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }
 extern const PreparedDefinition kDef_HS2FD_EF1_3_0{
     .zigbee_models=kModels_HS2FD_EF1_3_0, .zigbee_models_count=sizeof(kModels_HS2FD_EF1_3_0)/sizeof(kModels_HS2FD_EF1_3_0[0]),

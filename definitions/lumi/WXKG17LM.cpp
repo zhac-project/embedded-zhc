@@ -9,6 +9,7 @@
 // configure: 0x0125 = 2, multi-click.
 // Not ported: nothing (the old def was an on/off light stub: no action, a `state` z2m does not have).
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
@@ -18,9 +19,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiSettingRead,       // click_mode
     &::zhc::lumi::kFzLumiPreventReset,      // lumiPreventReset
 };
-const TzConverter* const kTz[] = {
-    &::zhc::lumi::kTzLumiSwitchClickMode,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_821aefdeb245;
 constexpr const char* kModels[] = { "lumi.remote.acn004" };
 // Field order: op, endpoint, cluster_id, cmd_id, flags, payload, payload_len,
 // wait_ms, manu_code, attr_id, attr_type.

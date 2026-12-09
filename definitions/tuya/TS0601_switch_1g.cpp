@@ -9,6 +9,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
@@ -17,11 +18,10 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_ojtqawav","_TZE204_ojtqawav","_TZE204_gbagoilo"};
-constexpr Expose kExp[]={
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}};
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_f987070a55c7;
 }
 // z2m configure: reporting.bind(device.getEndpoint(1), ["genOnOff"]).
-constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006} };
+static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDefTS0601_switch_1g{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,

@@ -11,12 +11,10 @@
 // the hub's: occupancy_timeout = z2m's 90 s default. Any other TS0202 keeps
 // the generic def, which reports "no motion" itself.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasMotionAlarm,   // occupancy + tamper + battery_low
-    &::zhc::generic::kFzBattery,          // battery (%) + voltage (mV)
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_a9eab962d250;
 constexpr const char* kModels[] = { "TS0202" };
 constexpr const char* kManus[] = {
     "_TYZB01_jytabjkb", "_TZ3000_lltemgsf", "_TYZB01_5nr7ncpl", "_TZ3000_mg4dy6z6", "_TZ3000_bsvqrxru",
@@ -27,10 +25,7 @@ constexpr Expose kExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0001},   // genPowerCfg — battery reporting
-    {1, 0x0500},   // ssIasZone — zone status notifications (as the generic TS0202)
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 }
 
 extern const PreparedDefinition kDefTS0202_1{

@@ -11,6 +11,7 @@
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/inovelli/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::inovelli {
 namespace {
@@ -157,7 +158,7 @@ const TzConverter* const kTz_VZM36[] = {
     &kTz_outputMode,
 };
 constexpr const char* kModels_VZM36[] = { "VZM36" };
-constexpr EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip[] = { "state", "brightness", "fan_state", "fan_mode", "breeze_mode" };
 
 constexpr Expose kAutoExposes[] = {

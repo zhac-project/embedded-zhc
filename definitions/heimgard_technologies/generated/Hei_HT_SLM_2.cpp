@@ -5,14 +5,11 @@
 // (landed 2026-04-28s via _generic).
 // z2m-source: heimgard_technologies.ts #HT-SLM-2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heimgard_technologies {
 namespace {
-const FzConverter* const kFz_HT_SLM_2[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockUserStatusResponse,
-};
+static constexpr const auto& kFz_HT_SLM_2 = ::zhc::shared_tables::kTbl_FzPtr_c51f6278a745;
 // z2m-source: v26.139.0 (W6-H3): heimgard sound_volume words off / low / medium / high, UINT8.
 constexpr ::zhc::generic::ZclWriteLookup kH3SoundVolume[] = {{"off", 0}, {"low", 1}, {"medium", 2}, {"high", 3}};
 constexpr ::zhc::generic::ZclWriteSpec kSpecH3SoundVolume{"sound_volume", 0x0024, 0x20, 0, kH3SoundVolume, sizeof(kH3SoundVolume) / sizeof(kH3SoundVolume[0])};
@@ -29,18 +26,9 @@ constexpr const char* kModels_HT_SLM_2[] = { "HT-SLM-2" };
 
 
 // --- hand-curated exposes/bindings (z2m parity) ---
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"lock_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"sound_volume", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"pin_code", ExposeType::String, Access::Set, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b39aa64c1481;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0101},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_HT_SLM_2{

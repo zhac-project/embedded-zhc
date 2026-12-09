@@ -5,34 +5,20 @@
 // z2m-source: leviton.ts #DG6HD-1BW.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
-const FzConverter* const kFz_DG6HD_1BW[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_DG6HD_1BW[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_DG6HD_1BW = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_DG6HD_1BW = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_DG6HD_1BW[] = { "DG6HD" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_bebdef4e49e8;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_DG6HD_1BW{

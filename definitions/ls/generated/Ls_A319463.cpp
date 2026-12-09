@@ -17,23 +17,12 @@
 // LS_PARITY.md. Bindings cover the three light-cluster ids on EP 1.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ls {
 namespace {
-const FzConverter* const kFz_A319463[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_A319463[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_A319463 = ::zhc::shared_tables::kTbl_FzPtr_afe516ffeea1;
+static constexpr const auto& kTz_A319463 = ::zhc::shared_tables::kTbl_TzPtr_ae0cb97a2d49;
 constexpr const char* kModels_A319463[] = { "Emotion" };
 
 constexpr Expose kExposes_A319463[] = {
@@ -44,11 +33,7 @@ constexpr Expose kExposes_A319463[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kBind_A319463[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-};
+static constexpr const auto& kBind_A319463 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

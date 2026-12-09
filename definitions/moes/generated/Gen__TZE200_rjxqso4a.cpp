@@ -3,23 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_rjxqso4a).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_rjxqso4a_self_test_result_dp9[] = {
-    { 0, "checking" },
-    { 1, "success" },
-    { 2, "failure" },
-    { 3, "others" },
-};
+static constexpr const auto& kEnum__TZE200_rjxqso4a_self_test_result_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_rjxqso4a[] = {
-    { 1, "carbon_monoxide", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 2, "co", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "self_test_result", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_rjxqso4a_self_test_result_dp9, sizeof(kEnum__TZE200_rjxqso4a_self_test_result_dp9)/sizeof(kEnum__TZE200_rjxqso4a_self_test_result_dp9[0]) },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_rjxqso4a = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f63c0ecba872;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_rjxqso4a{ kEntries__TZE200_rjxqso4a, 5 };
 constexpr FzConverter kFzDp__TZE200_rjxqso4a{
     .family            = FrameFamily::TuyaDp,

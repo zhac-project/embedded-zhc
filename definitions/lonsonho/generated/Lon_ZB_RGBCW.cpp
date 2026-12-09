@@ -4,15 +4,11 @@
 // Zigbee 3.0 LED-bulb, RGBW LED
 // z2m-source: lonsonho.ts #ZB-RGBCW.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
-const FzConverter* const kFz_ZB_RGBCW[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
+static constexpr const auto& kFz_ZB_RGBCW = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;
 const TzConverter* const kTz_ZB_RGBCW[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -43,11 +39,7 @@ constexpr Expose kAutoExposes[] = {
     {"color_xy",   ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 // --- end auto-generated block ---
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).

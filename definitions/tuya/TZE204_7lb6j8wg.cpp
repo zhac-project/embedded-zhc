@@ -12,10 +12,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kCoverState3[] = { {0, "OPEN"}, {1, "STOP"}, {2, "CLOSE"} };
+static constexpr const auto& kCoverState3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(1, "state_c1", kCoverState3, 3),

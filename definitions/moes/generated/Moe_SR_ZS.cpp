@@ -13,6 +13,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_button.hpp"
 #include "definitions/tuya/scene_switch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::moes {
 namespace {
@@ -31,7 +32,7 @@ const TzConverter* const kTz_SR_ZS[] = {
 };
 constexpr const char* kModels_SR_ZS[] = { "TS0726" };
 constexpr const char* kManus_SR_ZS[] = { "_TZ3002_vaq2bfcu" };
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZS[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_SR_ZS = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kPob[] = { "off", "previous", "on" };
 constexpr const char* kSwitchMode[] = { "switch", "scene" };
 constexpr const char* kBacklight[] = { "off", "normal", "inverted" };

@@ -7,22 +7,13 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsDimmer_1ep, kConfigStepsTuyaMagicPacket
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // W6-T4b: z2m settings (switch_type) — attribute writes / reports as z2m's converters.
 constexpr const char* kW6b_TS110E_1gang_1_0_v[] = {"toggle", "state", "momentary"};
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaTs110eSwitchType,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::tuya::kTzTuyaTs110eSwitchType,
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_4ba220728c13;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_48053c3b5c8e;
 constexpr const char* kModels[] = { "TS110E" };
 constexpr const char* kManus_1gang_1[] = { "_TZ3210_zxbtub8r", "_TZ3210_cyuyd5az" };
 }
@@ -35,10 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_TS110E_1gang_1_0_v, sizeof(kW6b_TS110E_1gang_1_0_v) / sizeof(kW6b_TS110E_1gang_1_0_v[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefTS110E{

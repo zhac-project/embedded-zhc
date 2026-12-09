@@ -8,6 +8,7 @@
 // z2m-source: ikea.ts #E2489
 #include "definitions/ikea/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -26,7 +27,7 @@ constexpr Expose kExp[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 // z2m configure (c5rev dump).
-constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0x0006}, {1, 0x0008} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 }  // namespace
 
 extern const PreparedDefinition kDef_E2489{

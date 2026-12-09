@@ -9,27 +9,15 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_vdiuwbkq).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_vdiuwbkq_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE200_vdiuwbkq_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_vdiuwbkq_motor_direction_dp5[] = {
-    { 0, "normal" },
-    { 1, "reversed" },
-};
+static constexpr const auto& kEnum__TZE200_vdiuwbkq_motor_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_vdiuwbkq_border_dp16[] = {
-    { 0, "up" },
-    { 1, "down" },
-    { 2, "up_delete" },
-    { 3, "down_delete" },
-    { 4, "remove_top_bottom" },
-};
+static constexpr const auto& kEnum__TZE200_vdiuwbkq_border_dp16 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_109ac005fc47;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_vdiuwbkq[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_vdiuwbkq_state_dp1, sizeof(kEnum__TZE200_vdiuwbkq_state_dp1)/sizeof(kEnum__TZE200_vdiuwbkq_state_dp1[0]) },

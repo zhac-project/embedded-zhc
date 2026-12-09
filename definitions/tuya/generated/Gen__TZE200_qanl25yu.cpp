@@ -3,26 +3,16 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_qanl25yu).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_qanl25yu_fan_speed_dp101[] = {
-    { 0, "minimum" },
-    { 1, "medium" },
-    { 2, "maximum" },
-};
+static constexpr const auto& kEnum__TZE200_qanl25yu_fan_speed_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_db1441ea9305;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_qanl25yu_power_on_behavior_dp11[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
+static constexpr const auto& kEnum__TZE200_qanl25yu_power_on_behavior_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_qanl25yu[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "fan_speed", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_qanl25yu_fan_speed_dp101, sizeof(kEnum__TZE200_qanl25yu_fan_speed_dp101)/sizeof(kEnum__TZE200_qanl25yu_fan_speed_dp101[0]) },
-    { 11, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_qanl25yu_power_on_behavior_dp11, sizeof(kEnum__TZE200_qanl25yu_power_on_behavior_dp11)/sizeof(kEnum__TZE200_qanl25yu_power_on_behavior_dp11[0]) },
-    { 5, "status_indication", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_qanl25yu = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_dd0ee8d4c8b8;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_qanl25yu{ kEntries__TZE200_qanl25yu, 4 };
 constexpr FzConverter kFzDp__TZE200_qanl25yu{
     .family            = FrameFamily::TuyaDp,
@@ -64,9 +54,7 @@ constexpr Expose kAutoExposes__TZE200_qanl25yu[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_qanl25yu[] = {
-    {"Liwokit","Fan+Light-01"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_qanl25yu = ::zhc::shared_tables::kTbl_WhiteLabel_87f19c66379e;
 extern const PreparedDefinition kDefGen__TZE200_qanl25yu{
     .zigbee_models=kM__TZE200_qanl25yu,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

@@ -7,6 +7,7 @@
 #include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/yandex/_shared.hpp"  // kTzYxLedIndicator, kTzYxButtonMode
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yandex {
 namespace {
@@ -43,10 +44,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeBallastMaximumLevel,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end ---
 
 extern const PreparedDefinition kDef_YNDX_00530{

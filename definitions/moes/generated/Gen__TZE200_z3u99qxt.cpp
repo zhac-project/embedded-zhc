@@ -3,37 +3,17 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_z3u99qxt).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_z3u99qxt_mode_l1_dp18[] = {
-    { 0, "switch_1" },
-    { 1, "scene_1" },
-};
+static constexpr const auto& kEnum__TZE200_z3u99qxt_mode_l1_dp18 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e9a8a92a2cd5;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_z3u99qxt_indicator_status_dp37[] = {
-    { 0, "off" },
-    { 1, "relay" },
-    { 2, "invert" },
-};
+static constexpr const auto& kEnum__TZE200_z3u99qxt_indicator_status_dp37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_07d98debab00;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_z3u99qxt_power_on_behavior_dp38[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_z3u99qxt_power_on_behavior_dp38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_z3u99qxt[] = {
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "mode_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_z3u99qxt_mode_l1_dp18, sizeof(kEnum__TZE200_z3u99qxt_mode_l1_dp18)/sizeof(kEnum__TZE200_z3u99qxt_mode_l1_dp18[0]) },
-    { 24, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 30, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 36, "backlight_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 37, "indicator_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_z3u99qxt_indicator_status_dp37, sizeof(kEnum__TZE200_z3u99qxt_indicator_status_dp37)/sizeof(kEnum__TZE200_z3u99qxt_indicator_status_dp37[0]) },
-    { 38, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_z3u99qxt_power_on_behavior_dp38, sizeof(kEnum__TZE200_z3u99qxt_power_on_behavior_dp38)/sizeof(kEnum__TZE200_z3u99qxt_power_on_behavior_dp38[0]) },
-    { 103, "induction_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 105, "momentary_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_z3u99qxt = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_347d18d67967;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_z3u99qxt{ kEntries__TZE200_z3u99qxt, 9 };
 constexpr FzConverter kFzDp__TZE200_z3u99qxt{
     .family            = FrameFamily::TuyaDp,

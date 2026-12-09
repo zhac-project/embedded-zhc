@@ -6,6 +6,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -75,11 +76,8 @@ constexpr Expose kAutoExposes__TZ3290_ixd9mvv4[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 // z2m m.battery() + m.onOff(): batteryPercentageRemaining {1_HOUR, MAX, 10}, onOff {MIN, MAX, 1}.
-constexpr BindingSpec kZ2mBinds[] = { {1, 0x0001}, {1, 0x0006} };
-constexpr ReportingSpec kZ2mReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
+static constexpr const auto& kZ2mReports = ::zhc::shared_tables::kTbl_ReportingSpec_fa2cea9fa098;
 
 // z2m configure reads (W6-T3; the hub supplement did these before C5D).
 constexpr std::uint8_t kZ2mRead0[] = {0x21, 0x00};

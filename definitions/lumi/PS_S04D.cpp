@@ -18,6 +18,7 @@
 // (a z2m-side poll of 0x00F7 when the device wakes).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 using ::zhc::lumi::LumiSetting;
@@ -80,11 +81,7 @@ constexpr ReportingSpec kReports[] = {
     {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},   // humidity, 1 %
     {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},   // temperature, 1 °C
 };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0405},  // msRelativeHumidity
-    {1, 0x0400},  // msIlluminanceMeasurement
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_c603f98f5a15;
 }
 constexpr Expose kExposes[] = {
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},

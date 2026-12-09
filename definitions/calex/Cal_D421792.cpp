@@ -13,25 +13,12 @@
 // z2m-source: calex.ts #421792.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::calex {
 namespace {
-const FzConverter* const kFz_D421792[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,             // lightingColorCtrl hue/sat/xy/color_mode
-    &::zhc::generic::kFzColorTemperature,  // lightingColorCtrl attr 0x0007 → color_temp
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_D421792[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_D421792 = ::zhc::shared_tables::kTbl_FzPtr_dd40b8780201;
+static constexpr const auto& kTz_D421792 = ::zhc::shared_tables::kTbl_TzPtr_3e71f57af0b2;
 constexpr const char* kModels_D421792[] = { "EC-Z3.0-RGBW" };
 
 constexpr Expose kExposes_D421792[] = {
@@ -48,11 +35,7 @@ constexpr Expose kExposes_D421792[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kBindings_D421792[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl (colour + colour temperature)
-};
+static constexpr const auto& kBindings_D421792 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

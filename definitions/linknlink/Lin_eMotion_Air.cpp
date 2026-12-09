@@ -11,6 +11,7 @@
 // modelled here -- the sensing half, which is what the device is sold as, is
 // complete.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::linknlink {
 namespace {
@@ -32,13 +33,7 @@ constexpr Expose kExposes[] = {
     {"battery",     ExposeType::Numeric, Access::State, "%",     "Battery percentage",         nullptr, 0},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0001},
-    {1, 0x0400},
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x0406},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_e329e4e0cefc;
 }  // namespace
 
 extern const PreparedDefinition kDef_eMotion_Air{

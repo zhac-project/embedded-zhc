@@ -3,24 +3,16 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE284_zzm83zpz).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_zzm83zpz_mode_dp102[] = {
-    { 0, "radar_mode" },
-    { 1, "fusion_mode" },
-};
+static constexpr const auto& kEnum__TZE284_zzm83zpz_mode_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_048f24605bf2;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_zzm83zpz_scan_environment_dp105[] = {
-    { 0, "start" },
-};
+static constexpr const auto& kEnum__TZE284_zzm83zpz_scan_environment_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ce2b4467e02;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_zzm83zpz_battery_state_dp108[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-    { 3, "USB" },
-};
+static constexpr const auto& kEnum__TZE284_zzm83zpz_battery_state_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_77bf60de0003;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_zzm83zpz[] = {
     { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
@@ -80,9 +72,7 @@ constexpr Expose kAutoExposes[] = {
     {"switch_night_light", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefLin__TZE284_zzm83zpz{

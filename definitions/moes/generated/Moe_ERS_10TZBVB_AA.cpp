@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::moes {
 namespace {
@@ -20,9 +21,7 @@ const FzConverter* const kFz_ERS_10TZBVB_AA[] = {
     &::zhc::tuya::kFzTuyaOperationMode,
     &::zhc::generic::kFzBattery,
 };
-const TzConverter* const kTz_ERS_10TZBVB_AA[] = {
-    &::zhc::tuya::kTzTuyaOperationMode,
-};
+static constexpr const auto& kTz_ERS_10TZBVB_AA = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 constexpr const char* kModels_ERS_10TZBVB_AA[] = { "ZG-101ZL", "TS004F" };
 constexpr const char* kManus_ERS_10TZBVB_AA[] = { "_TZ3000_ja5osu5g", "_TZ3000_kjfzuycl", "_TZ3000_egvb1p2g", "_TZ3000_kaflzta4", "_TZ3000_lrfvzq1e", "_TZ3000_wc3gjyp3" };
 }  // namespace
@@ -43,11 +42,8 @@ constexpr Expose kAutoExposes[] = {
 
 // z2m configure: magic packet, tuyaOperationMode = 1 (event), read it back, read
 // batteryVoltage / batteryPercentageRemaining, bind genPowerCfg + genOnOff, batteryPercentageRemaining reporting.
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-};
-constexpr ReportingSpec kReports[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_e6bf04130131;
 constexpr std::uint8_t kOpModeEvent[] = { 0x01 };
 constexpr std::uint8_t kReadOpMode[] = { 0x04, 0x80 };
 constexpr std::uint8_t kReadBattery[] = { 0x20, 0x00, 0x21, 0x00 };

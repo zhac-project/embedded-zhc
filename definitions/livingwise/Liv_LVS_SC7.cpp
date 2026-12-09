@@ -18,6 +18,7 @@
 // binding is kept (harmless; matches the generated baseline + T40S6Z).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/orvibo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::livingwise {
 namespace {
@@ -29,16 +30,9 @@ constexpr const char* kModels_LVS_SC7[] = { "75d430d66c164c26ac8601c05932dc94" }
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    // z2m exposes e.action(["button_1_click".."button_7_release"]); ZHC has
-    // no enum/list action type, so this stays String/State. The action
-    // strings are produced by kFzOrviboRaw2Action.
-    {"action", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_ee2a9c8ed41f;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_LVS_SC7{
     .zigbee_models=kModels_LVS_SC7, .zigbee_models_count=sizeof(kModels_LVS_SC7)/sizeof(kModels_LVS_SC7[0]),

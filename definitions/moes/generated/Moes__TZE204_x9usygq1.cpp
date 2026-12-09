@@ -3,52 +3,22 @@
 // Auto-generated from z2m devices/moes.ts (fingerprint TS0601 / _TZE204_x9usygq1).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_mode_dp2[] = {
-    { 0, "standby" },
-    { 1, "comfort" },
-    { 2, "comfort_1" },
-    { 3, "comfort_2" },
-    { 4, "eco" },
-    { 5, "antifrost" },
-    { 6, "program" },
-    { 7, "thermostat" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_865423175885;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_system_mode_dp2[] = {
-    { 0, "off" },
-    { 6, "auto" },
-    { 7, "heat" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_94895e819914;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_preset_dp2[] = {
-    { 0, "off" },
-    { 1, "comfort" },
-    { 2, "comfort_1" },
-    { 3, "comfort_2" },
-    { 4, "eco" },
-    { 5, "antifrost" },
-    { 6, "program" },
-    { 7, "thermostat" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f95e655b5857;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_window_open_dp17_on[] = { { 1, "open" } };   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_temp_unit_convert_dp46[] = {
-    { 0, "c" },
-    { 1, "f" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_temp_unit_convert_dp46 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a1d3ead63a19;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_x9usygq1_running_mode_dp113[] = {
-    { 0, "standby" },
-    { 1, "comfort" },
-    { 2, "comfort_1" },
-    { 3, "comfort_2" },
-    { 4, "eco" },
-    { 5, "antifrost" },
-};
+static constexpr const auto& kEnum__TZE204_x9usygq1_running_mode_dp113 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b30e39fd4ec9;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_x9usygq1[] = {
     { 2, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_x9usygq1_mode_dp2, sizeof(kEnum__TZE204_x9usygq1_mode_dp2)/sizeof(kEnum__TZE204_x9usygq1_mode_dp2[0]) },
@@ -162,9 +132,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_mode", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_running_mode_values, sizeof(kAutoExposes_running_mode_values)/sizeof(kAutoExposes_running_mode_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefMoes__TZE204_x9usygq1{

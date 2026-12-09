@@ -11,6 +11,7 @@
 // the configure-time external switch type read.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -29,7 +30,7 @@ const TzConverter* const kTz_SR_ZG9001T2_SW[] = {
     &::zhc::sunricher::kTzExternalSwitchType,
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9001T2_SW[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_SR_ZG9001T2_SW = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_SR_ZG9001T2_SW[] = { "external_switch_type" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr const char* kActions[] = { "on_1", "on_2", "off_1", "off_2", "toggle_1", "toggle_2" };
@@ -44,11 +45,8 @@ constexpr Expose kExposes_SR_ZG9001T2_SW[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions,
      sizeof(kActions) / sizeof(kActions[0])},
 };
-constexpr BindingSpec kBindings_SR_ZG9001T2_SW[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_SR_ZG9001T2_SW[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_SR_ZG9001T2_SW = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_SR_ZG9001T2_SW = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 constexpr FingerprintPair kFp_SR_ZG9001T2_SW[] = { {"ON/OFF (2CH)", "Somfy"}, {"ON/OFF (2CH)", "Sunricher"} };
 }  // namespace
 

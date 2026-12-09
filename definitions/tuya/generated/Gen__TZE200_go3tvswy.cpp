@@ -3,14 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_go3tvswy).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_go3tvswy[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_go3tvswy = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_98eb9cd313d8;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_go3tvswy{ kEntries__TZE200_go3tvswy, 3 };
 constexpr FzConverter kFzDp__TZE200_go3tvswy{
     .family            = FrameFamily::TuyaDp,
@@ -41,11 +39,7 @@ const TzConverter* const kTz__TZE200_go3tvswy[] = { &kTzDp__TZE200_go3tvswy };
 constexpr const char* kM__TZE200_go3tvswy[] = { "TS0601" };
 constexpr const char* kN__TZE200_go3tvswy[] = { "_TZE200_go3tvswy" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE200_go3tvswy[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE200_go3tvswy = ::zhc::shared_tables::kTbl_Expose_64e8f189f41e;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE200_go3tvswy{

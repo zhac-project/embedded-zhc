@@ -3,14 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_8ply8mjj).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_8ply8mjj[] = {
-    { 1, "vibration", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "buzzer_mute", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_8ply8mjj = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_e541731609da;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_8ply8mjj{ kEntries__TZE200_8ply8mjj, 3 };
 constexpr FzConverter kFzDp__TZE200_8ply8mjj{
     .family            = FrameFamily::TuyaDp,
@@ -41,17 +39,11 @@ const TzConverter* const kTz__TZE200_8ply8mjj[] = { &kTzDp__TZE200_8ply8mjj };
 constexpr const char* kM__TZE200_8ply8mjj[] = { "TS0601" };
 constexpr const char* kN__TZE200_8ply8mjj[] = { "_TZE200_8ply8mjj" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE200_8ply8mjj[] = {
-    {"vibration", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"sensitivity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 2, 0},
-    {"buzzer_mute", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE200_8ply8mjj = ::zhc::shared_tables::kTbl_Expose_43c97da45e17;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_8ply8mjj[] = {
-    {"Conecto","COZIGVS"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_8ply8mjj = ::zhc::shared_tables::kTbl_WhiteLabel_a1a2e9806d3a;
 extern const PreparedDefinition kDefGen__TZE200_8ply8mjj{
     .zigbee_models=kM__TZE200_8ply8mjj,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

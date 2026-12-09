@@ -4,13 +4,11 @@
 // New upstream in z2m v26.100.0.
 // z2m-source: ezviz.ts #CS-T10C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ezviz {
 namespace {
-const FzConverter* const kFz_CS_T10C[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_CS_T10C = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 
 constexpr const char* kModels_CS_T10C[] = { "CS-T10C-A0-BG" };
 
@@ -24,10 +22,7 @@ constexpr Expose kExposes_CS_T10C[] = {
      ExposeCategory::Diagnostic},
 };
 
-constexpr BindingSpec kBindings_CS_T10C[] = {
-    {1, 0x0001},   // genPowerCfg
-    {1, 0x0500},   // ssIasZone
-};
+static constexpr const auto& kBindings_CS_T10C = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 }  // namespace
 
 extern const PreparedDefinition kDef_CS_T10C{

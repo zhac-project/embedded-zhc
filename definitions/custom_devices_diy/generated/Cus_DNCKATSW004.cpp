@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: custom_devices_diy.ts #DNCKATSW004.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -71,7 +72,7 @@ constexpr Expose kExp[] = {
     {"power_on_behavior_top_right", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kV_power_on_behavior_top_right, sizeof(kV_power_on_behavior_top_right) / sizeof(kV_power_on_behavior_top_right[0]), ExposeCategory::Config},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kV_action, sizeof(kV_action) / sizeof(kV_action[0]), ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBind[] = { {0, 0x0006} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_5f2ed21337ae;
 constexpr ReportingSpec kRep[] = {
     {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
 };

@@ -14,6 +14,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/airzone_aidoo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::airzone_aidoo {
 namespace {
@@ -23,13 +24,7 @@ const FzConverter* const kFz_AZAI6ZBEMHI[] = {
     &::zhc::airzone_aidoo::kFzAirzoneThermostatExtras,
     &::zhc::generic::kFzFanMode,
 };
-const TzConverter* const kTz_AZAI6ZBEMHI[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_AZAI6ZBEMHI = ::zhc::shared_tables::kTbl_TzPtr_e38967c33b74;
 constexpr const char* kModels_AZAI6ZBEMHI[] = { "Aidoo Zigbee" };
 
 }  // namespace
@@ -51,11 +46,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0201},  // hvacThermostat
-    {1, 0x0202},  // hvacFanCtrl
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_a5888def2015;
 
 extern const PreparedDefinition kDef_AZAI6ZBEMHI{
     .zigbee_models=kModels_AZAI6ZBEMHI, .zigbee_models_count=sizeof(kModels_AZAI6ZBEMHI)/sizeof(kModels_AZAI6ZBEMHI[0]),

@@ -14,6 +14,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -63,7 +64,7 @@ const TzConverter* const kTz_SR_ZG9101SAC_HP2[] = {
     &kTzMinimumPwm,
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9101SAC_HP2[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_SR_ZG9101SAC_HP2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_SR_ZG9101SAC_HP2[] = { "minimum_pwm" };
 constexpr auto& kPob = g::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kEffects = g::kIdentifyEffectValues;
@@ -82,13 +83,8 @@ constexpr Expose kExposes_SR_ZG9101SAC_HP2[] = {
      ExposeCategory::State, 0, 50, 1},
 };
 #undef CHANNEL
-constexpr BindingSpec kBindings_SR_ZG9101SAC_HP2[] = { {1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {2, 0x0008} };
-constexpr ReportingSpec kReports_SR_ZG9101SAC_HP2[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_SR_ZG9101SAC_HP2 = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kReports_SR_ZG9101SAC_HP2 = ::zhc::shared_tables::kTbl_ReportingSpec_ea509a10a563;
 constexpr FingerprintPair kFp_SR_ZG9101SAC_HP2[] = { {"DIM", "Sunricher"} };
 }  // namespace
 

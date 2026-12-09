@@ -21,6 +21,7 @@
 // the cluster (metering.hpp), and the decoders scale by those pairs.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aeotec {
 namespace {
@@ -42,12 +43,10 @@ const FzConverter* const kFz_ZGA003[] = {
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
 };
-const TzConverter* const kTz_ZGA003[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_ZGA003 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_ZGA003[] = { "ZGA003" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZGA003[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_ZGA003 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 constexpr const char* kSkipKeys_ZGA003[] = { "action_level", "action_rate", "action_step_size", "action_transition_time" };
 
 // commands.flatMap((c) => endpointNames.map((e) => `${c}_${e}`)).
@@ -83,12 +82,8 @@ constexpr BindingSpec kBindings_ZGA003[] = {
     {3, 0x0008}, {4, 0x0008},
     ZHC_METER_BIND,   // optional (the last two rows)
 };
-constexpr ReportingSpec kReports_ZGA003[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kSteps_ZGA003[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kReports_ZGA003 = ::zhc::shared_tables::kTbl_ReportingSpec_bfab3a8a009a;
+static constexpr const auto& kSteps_ZGA003 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 
 extern const PreparedDefinition kDef_ZGA003{
     .zigbee_models=kModels_ZGA003, .zigbee_models_count=sizeof(kModels_ZGA003)/sizeof(kModels_ZGA003[0]),

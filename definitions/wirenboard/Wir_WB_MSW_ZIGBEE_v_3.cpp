@@ -34,6 +34,7 @@
 // humidity, occupancy, co2) is fully decoded; noise / voc remain on the
 // sprut custom clusters (no generic decoder — deferred infra).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::wirenboard {
 namespace {
@@ -45,9 +46,7 @@ const FzConverter* const kFz_WB_MSW_ZIGBEE_v_3[] = {
     &::zhc::generic::kFzOccupancy,   // msOccupancySensing 0x0406 → occupancy (z2m fz.occupancy)
     &::zhc::generic::kFzCO2,         // msCO2 0x040D → co2 ppm        (z2m fz.co2)
 };
-const TzConverter* const kTz_WB_MSW_ZIGBEE_v_3[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_WB_MSW_ZIGBEE_v_3 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 
 constexpr const char* kModels_WB_MSW_ZIGBEE_v_3[] = { "WBMSW3" };
 

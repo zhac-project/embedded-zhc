@@ -19,25 +19,17 @@
 //     cluster — needs a manuSpecific decoder.
 // These remain TODO and are tracked as separate infra tickets.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
-const FzConverter* const kFz_E2112[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_E2112 = ::zhc::shared_tables::kTbl_FzPtr_8d0bbfc638c7;
 
 constexpr const char* kModels_E2112[] = { "VINDSTYRKA" };
 
-constexpr Expose kExposes_E2112[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity",    ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_E2112 = ::zhc::shared_tables::kTbl_Expose_80c1af696243;
 
-constexpr BindingSpec kBindings_E2112[] = {
-    {1, 0x0402},   // msTemperatureMeasurement
-    {1, 0x0405},   // msRelativeHumidity
-};
+static constexpr const auto& kBindings_E2112 = ::zhc::shared_tables::kTbl_BindingSpec_4024677d82dd;
 
 }  // namespace
 

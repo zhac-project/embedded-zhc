@@ -6,20 +6,11 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorRedFix,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_e3bd4720d24f;
 constexpr const char* kModels[] = { "TS0504A" };
 }
 
@@ -36,11 +27,7 @@ constexpr Expose kAutoExposes[] = {
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefTS0504A{

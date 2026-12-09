@@ -18,13 +18,11 @@
 //   just ["alarm_1","battery_low"] (no tamper). Aligned exposes to battery +
 //   contact + battery_low.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::homeseer {
 namespace {
-const FzConverter* const kFz_DS150ZB[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasContactAlarm,
-};
+static constexpr const auto& kFz_DS150ZB = ::zhc::shared_tables::kTbl_FzPtr_b7e655ec14be;
 
 constexpr const char* kModels_DS150ZB[] = { "DS150ZB" };
 
@@ -37,10 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_DS150ZB{
     .zigbee_models=kModels_DS150ZB, .zigbee_models_count=sizeof(kModels_DS150ZB)/sizeof(kModels_DS150ZB[0]),

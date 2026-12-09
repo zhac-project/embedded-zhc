@@ -18,26 +18,20 @@
 // Converters/exposes carried over verbatim from the former generated stub.
 // z2m-source: profalux.ts #MAI-ZTP20.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::profalux {
 namespace {
-const FzConverter* const kFz_MAI_ZTP20[] = {
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_MAI_ZTP20 = ::zhc::shared_tables::kTbl_FzPtr_594a7c28534a;
 
 constexpr const char* kModels_MAI_ZTP20[] = { "MAI-ZTP20C", "MAI-ZTP22C" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_c50b4bd290b9;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 extern const PreparedDefinition kDef_MAI_ZTP20{
     .zigbee_models=kModels_MAI_ZTP20, .zigbee_models_count=sizeof(kModels_MAI_ZTP20)/sizeof(kModels_MAI_ZTP20[0]),

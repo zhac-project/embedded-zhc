@@ -7,19 +7,14 @@
 //
 // Per relay: state_lN, power_on_behavior_lN; genOnOff bound and onOff {0, 65000, 1} reported.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shenzhen_homa {
 namespace {
-const FzConverter* const kFz_HLC614_ZLL[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_HLC614_ZLL[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_HLC614_ZLL = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_HLC614_ZLL = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_HLC614_ZLL[] = { "HOMA1005" };
-constexpr ::zhc::EndpointLabel kEndpoints_HLC614_ZLL[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_HLC614_ZLL = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_HLC614_ZLL[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -32,12 +27,8 @@ constexpr Expose kExposes_HLC614_ZLL[] = {
     {"power_on_behavior_l3", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_HLC614_ZLL[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
-constexpr ReportingSpec kReports_HLC614_ZLL[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_HLC614_ZLL = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_HLC614_ZLL = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 }  // namespace
 
 extern const PreparedDefinition kDef_HLC614_ZLL{

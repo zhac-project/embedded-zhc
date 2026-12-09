@@ -10,31 +10,18 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dqsmart {
 namespace {
-const FzConverter* const kFz_dqhome_re4[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_dqhome_re4[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_dqhome_re4 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_dqhome_re4 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_dqhome_re4[] = { "dqhome.re4" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_dqhome_re4[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
-constexpr Expose kExposes_dqhome_re4[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_dqhome_re4[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
-constexpr ReportingSpec kReports_dqhome_re4[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kEndpoints_dqhome_re4 = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
+static constexpr const auto& kExposes_dqhome_re4 = ::zhc::shared_tables::kTbl_Expose_a6fde0811e74;
+static constexpr const auto& kBindings_dqhome_re4 = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
+static constexpr const auto& kReports_dqhome_re4 = ::zhc::shared_tables::kTbl_ReportingSpec_5af558b0d551;
 }  // namespace
 
 extern const PreparedDefinition kDef_dqhome_re4{

@@ -23,19 +23,14 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnumBatteryState[] = {
-    { 0, "low" }, { 1, "medium" }, { 2, "high" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnumTemperatureUnit[] = {
-    { 0, "celsius" }, { 1, "fahrenheit" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnumAlarm[] = {
-    { 0, "lower_alarm" }, { 1, "upper_alarm" }, { 2, "cancel" },
-};
+static constexpr const auto& kEnumBatteryState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
+static constexpr const auto& kEnumTemperatureUnit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
+static constexpr const auto& kEnumAlarm = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
 struct cfg_onenuo {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

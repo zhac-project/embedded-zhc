@@ -24,6 +24,7 @@
 
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/json_text.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::tuya {
 
@@ -917,9 +918,7 @@ bool decode_enum_attr(const DecodedMessage& msg,
 
 // z2m tuyaFz.power_on_behavior_1 (genOnOff 0x8002 moesStartUpOnOff).
 // There is no "toggle" on this attribute.
-constexpr TuyaEnumEntry kPowerOnBehaviorTable[] = {
-    {0, "off"}, {1, "on"}, {2, "previous"},
-};
+static constexpr const auto& kPowerOnBehaviorTable = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 constexpr EnumAttrConfig kPowerOnBehaviorCfg{
     0x8002, "power_on_behavior", kPowerOnBehaviorTable, 3,
 };
@@ -934,9 +933,7 @@ constexpr EnumAttrConfig kIndicatorModeCfg{
 
 // z2m tuyaFz.backlight_mode_off_normal_inverted — same attr 0x8001 as
 // indicator_mode, other labels; a def wires one or the other.
-constexpr TuyaEnumEntry kBacklightModeTable[] = {
-    {0, "off"}, {1, "normal"}, {2, "inverted"},
-};
+static constexpr const auto& kBacklightModeTable = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d;
 constexpr EnumAttrConfig kBacklightModeCfg{
     0x8001, "backlight_mode", kBacklightModeTable, 3,
 };

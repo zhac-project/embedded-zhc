@@ -17,43 +17,22 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::innr {
 namespace {
-const FzConverter* const kFz_SP_240[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_SP_240[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SP_240 = ::zhc::shared_tables::kTbl_FzPtr_1088f0084e48;
+static constexpr const auto& kTz_SP_240 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_SP_240[] = { "SP 240", "SP 242", "SP 244" };
 
-constexpr ReportingSpec kMeterReports_Def_SP_240[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_SP_240[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_SP_240 = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_SP_240 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_662ab19e3732;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 
 extern const PreparedDefinition kDef_SP_240{
     .zigbee_models=kModels_SP_240, .zigbee_models_count=sizeof(kModels_SP_240)/sizeof(kModels_SP_240[0]),

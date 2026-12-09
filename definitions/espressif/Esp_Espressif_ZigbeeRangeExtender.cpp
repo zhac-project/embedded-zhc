@@ -15,6 +15,7 @@
 //   only the genBasic bind from z2m's configure(). z2m fingerprints on
 //   {modelID, manufacturerName: "Espressif"}, so gate the manufacturer too.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::espressif {
 namespace {
@@ -24,9 +25,7 @@ constexpr const char* kModels_Espressif_ZigbeeRangeExtender[] = { "ZigbeeRangeEx
 constexpr const char* kMfrs_Espressif_ZigbeeRangeExtender[]   = { "Espressif" };
 
 // z2m configure(): reporting.bind(endpoint, coordinatorEndpoint, ["genBasic"]).
-constexpr BindingSpec kBind_Espressif_ZigbeeRangeExtender[] = {
-    { 1, 0x0000 },  // genBasic
-};
+static constexpr const auto& kBind_Espressif_ZigbeeRangeExtender = ::zhc::shared_tables::kTbl_BindingSpec_1c5e5370145f;
 
 }  // namespace
 

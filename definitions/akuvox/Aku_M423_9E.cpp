@@ -19,14 +19,11 @@
 //
 // z2m-source: akuvox.ts #M423-9E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::akuvox {
 namespace {
-const FzConverter* const kFz_M423_9E[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_M423_9E = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 
 constexpr const char* kModels_M423_9E[] = { "TS0201" };
 constexpr const char* kManus_M423_9E[] = { "_TYZB01_ujfk3xd9" };
@@ -40,11 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},  // msTemperatureMeasurement (ep1)
-    {1, 0x0001},  // genPowerCfg (ep1)
-    {2, 0x0405},  // msRelativeHumidity (ep2)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f94503eec761;
 
 extern const PreparedDefinition kDef_M423_9E{
     .zigbee_models=kModels_M423_9E, .zigbee_models_count=sizeof(kModels_M423_9E)/sizeof(kModels_M423_9E[0]),

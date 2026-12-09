@@ -13,21 +13,16 @@
 // magic packet after the binds.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
-const FzConverter* const kFz_HG06338[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTz_HG06338[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz_HG06338 = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTz_HG06338 = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kModels_HG06338[] = { "TS011F" };
 constexpr const char* kManus_HG06338[] = { "_TZ3000_wzauvbcs", "_TZ3000_oznonj5q", "_TZ3000_1obwwnmq", "_TZ3000_4uf3d0ax", "_TZ3000_vzopcetz", "_TZ3000_vmpbygs5" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_HG06338[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_HG06338 = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kSkip_HG06338[] = { "power_on_behavior" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr Expose kExposes_HG06338[] = {
@@ -37,7 +32,7 @@ constexpr Expose kExposes_HG06338[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_HG06338[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+static constexpr const auto& kBindings_HG06338 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 }  // namespace
 
 extern const PreparedDefinition kDef_HG06338{

@@ -23,6 +23,7 @@
 //
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/halo_smart_labs/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::halo_smart_labs {
 namespace {
@@ -110,13 +111,13 @@ constexpr std::uint8_t kReadStatus[] = { 0x00, 0x00, 0x02, 0x00 };
 constexpr std::uint8_t kReadControl[] = { 0x00, 0x00, 0x01, 0x00 };
 constexpr std::uint8_t kReadSensors[] = { 0x02, 0x00 };
 // W6-T7b fix 1: z2m setupAttributes haloSensors coPpm (INT16) 10 s / 1 h / 1, code 0x1201.
-constexpr ReportingSpec kRep_HALO[] = { {4, 0xFD02, 0x0002, 0x29, 10, 3600, 1, 0x1201} };
+static constexpr const auto& kRep_HALO = ::zhc::shared_tables::kTbl_ReportingSpec_4076d5c7a7ae;
 constexpr ConfigStep kSteps_HALO[] = {
     {ConfigStepOp::Read, 4, 0xFD00, 0x00, 0, kReadStatus, sizeof(kReadStatus), 0, 0x1201},
     {ConfigStepOp::Read, 4, 0xFD01, 0x00, 0, kReadControl, sizeof(kReadControl), 0, 0x1201},
     {ConfigStepOp::Read, 4, 0xFD02, 0x00, 0, kReadSensors, sizeof(kReadSensors), 0, 0x1201},
 };
-constexpr ::zhc::EndpointLabel kEndpoints_HALO[] = { {"light", 2} };
+static constexpr const auto& kEndpoints_HALO = ::zhc::shared_tables::kTbl_EndpointLabel_7f796e9de49f;
 
 }  // namespace
 

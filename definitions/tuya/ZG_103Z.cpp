@@ -10,11 +10,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSensitivity104[] = { {0,"low"}, {1,"middle"}, {2,"high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum1[] = { {1, "true"} };   // trueFalseEnum1
+static constexpr const auto& kSensitivity104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
+static constexpr const auto& kEnum1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3d9ef1024912;   // trueFalseEnum1
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         { 1, "vibration", ::zhc::TuyaDpType::Enum, 1, kEnum1, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },

@@ -18,6 +18,7 @@
 // z2m-source: lupus.ts #LS12136.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lupus {
 namespace {
@@ -64,8 +65,8 @@ constexpr Expose kExposes[] = {
 
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[]  = { "_TZ3000_9dm33lp8" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 }  // namespace
 
 extern const PreparedDefinition kDef_LS12136{

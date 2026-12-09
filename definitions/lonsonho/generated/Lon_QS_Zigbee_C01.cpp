@@ -5,17 +5,12 @@
 // z2m-source: lonsonho.ts #QS-Zigbee-C01.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
-const FzConverter* const kFz_QS_Zigbee_C01[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
-    &::zhc::tuya::kFzTuyaCoverSwitchType,
-};
-const TzConverter* const kTz_QS_Zigbee_C01[] = {
-    &::zhc::generic::kTzCoverPosition,
-    &::zhc::tuya::kTzTuyaCoverSwitchType,
-};
+static constexpr const auto& kFz_QS_Zigbee_C01 = ::zhc::shared_tables::kTbl_FzPtr_de73725756eb;
+static constexpr const auto& kTz_QS_Zigbee_C01 = ::zhc::shared_tables::kTbl_TzPtr_8bcd6559e54c;
 constexpr const char* kModels_QS_Zigbee_C01[] = { "TS130F" };
 constexpr const char* kManus_QS_Zigbee_C01[] = { "_TZ3000_vd43bbfq", "_TZ3000_fccpjz5z" };
 }  // namespace
@@ -37,9 +32,7 @@ constexpr Expose kAutoExposes[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kW6bSwitchTypeValues, sizeof(kW6bSwitchTypeValues) / sizeof(kW6bSwitchTypeValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_QS_Zigbee_C01{

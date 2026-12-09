@@ -16,14 +16,11 @@
 // Graduated 2026-09-02 (z2m v26.103.0, #13052) to add `_TZ3000_wvedmwyp`.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
-const FzConverter* const kFz_TS130F_dual[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
-    &::zhc::tuya::kFzTuyaCoverOptions,
-    &::zhc::tuya::kFzTuyaCoverSwitchType,
-};
+static constexpr const auto& kFz_TS130F_dual = ::zhc::shared_tables::kTbl_FzPtr_712c2cddd49b;
 const TzConverter* const kTz_TS130F_dual[] = {
     &::zhc::generic::kTzCoverPosition,    // position + state, as given (coverInverted)
     &::zhc::tuya::kTzTuyaCoverCalibration,
@@ -33,7 +30,7 @@ const TzConverter* const kTz_TS130F_dual[] = {
 };
 constexpr const char* kModels_TS130F_dual[] = { "TS130F" };
 constexpr const char* kManus_TS130F_dual[] = { "_TZ3000_j1xl73iw", "_TZ3000_kmsbwdol", "_TZ3000_esynmmox", "_TZ3000_l6iqph4f", "_TZ3000_xdo0hj1k", "_TZ3000_bmhwnl7s", "_TZ3000_wvedmwyp" };
-constexpr ::zhc::EndpointLabel kEndpoints_TS130F_dual[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints_TS130F_dual = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 constexpr const char* kSkip_TS130F_dual[] = { "switch_type" };
 constexpr const char* kEnumMoving[] = { "UP", "STOP", "DOWN" };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };

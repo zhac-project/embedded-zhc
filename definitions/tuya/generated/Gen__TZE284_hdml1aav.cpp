@@ -3,19 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_hdml1aav).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_hdml1aav_water_warning_dp111[] = {
-    { 0, "none" },
-    { 1, "alarm" },
-};
+static constexpr const auto& kEnum__TZE284_hdml1aav_water_warning_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ca8cce472f67;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_hdml1aav_soil_fertility_warning_dp116[] = {
-    { 0, "none" },
-    { 1, "low" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_hdml1aav_soil_fertility_warning_dp116 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_hdml1aav[] = {
     { 3, "soil_moisture", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

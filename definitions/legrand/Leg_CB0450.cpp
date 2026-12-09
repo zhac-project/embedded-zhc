@@ -7,23 +7,16 @@
 // z2m-source: legrand.ts #CB0450.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/legrand/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzTemperature, &::zhc::generic::kFzHumidity, &::zhc::legrand::kFzBattery3V2100,
 };
-constexpr Expose kExp[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBind[] = { {1, 0x0402}, {1, 0x0405} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
-    {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},
-};
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_66ac55520f66;
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_4024677d82dd;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_ac00ff73d7d9;
 constexpr const char* kModels[] = { " MGSI - Indoor Sensor" };
 }  // namespace
 

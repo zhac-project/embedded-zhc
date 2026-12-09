@@ -22,6 +22,7 @@
 //
 // z2m-source: paulmann.ts #500.67.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::paulmann {
 namespace {
@@ -51,11 +52,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Pau_D500_67, 13},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_D500_67{
     .zigbee_models=kModels_D500_67, .zigbee_models_count=sizeof(kModels_D500_67)/sizeof(kModels_D500_67[0]),

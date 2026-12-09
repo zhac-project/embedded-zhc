@@ -6,6 +6,7 @@
 // z2m-source: trust.ts #ZLED-RGB9.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::trust {
 namespace {
@@ -37,11 +38,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {2, 0x0006},
-    {2, 0x0008},
-    {2, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_887526319eda;
 
 constexpr FingerprintPair kFp_ZLED_RGB9[] = { {"ZLL-ExtendedColo", "Trust International B.V."} };
 

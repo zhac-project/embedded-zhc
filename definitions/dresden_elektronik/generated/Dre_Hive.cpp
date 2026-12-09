@@ -8,6 +8,7 @@
 // z2m-source: dresden_elektronik.ts #Hive.
 #include "definitions/dresden_elektronik/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dresden_elektronik {
 namespace {
@@ -22,14 +23,7 @@ const FzConverter* const kFz_Hive[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzColorTempStartup,
 };
-const TzConverter* const kTz_Hive[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTz_Hive = ::zhc::shared_tables::kTbl_TzPtr_ceeb50f41f95;
 constexpr const char* kModels_Hive[] = { "Hive" };
 
 constexpr Expose kHiveExposes[] = {
@@ -46,9 +40,7 @@ constexpr Expose kHiveExposes[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kHiveBindings[] = {
-    {1, 0x0006}, {1, 0x0008}, {1, 0x0300}, {1, 0x0001},
-};
+static constexpr const auto& kHiveBindings = ::zhc::shared_tables::kTbl_BindingSpec_34f0139a93d0;
 
 }  // namespace
 

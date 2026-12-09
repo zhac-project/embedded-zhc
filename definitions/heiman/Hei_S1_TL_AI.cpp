@@ -22,6 +22,7 @@
 //
 // z2m-source: heiman.ts #S1-TL-AI.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -32,9 +33,7 @@ const FzConverter* const kFz_S1_TL_AI[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
 };
-const TzConverter* const kTz_S1_TL_AI[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kTz_S1_TL_AI = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 
 constexpr const char* kModels_S1_TL_AI[] = { "S1-TL-AI", "SC6-EF2-AI" };
 

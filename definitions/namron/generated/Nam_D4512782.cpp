@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -48,14 +49,8 @@ const TzConverter* const kTz_D4512782[] = {
 };
 constexpr const char* kModels_D4512782[] = { "4512782", "4512781", "4566700", "4566701" };
 
-constexpr ReportingSpec kMeterReports_Def_D4512782[] = {
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_D4512782[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_D4512782 = ::zhc::shared_tables::kTbl_ReportingSpec_39ad64a2754f;
+static constexpr const auto& kMeterSteps_Def_D4512782 = ::zhc::shared_tables::kTbl_ConfigStep_e3ebd77a7992;
 }  // namespace
 
 
@@ -75,11 +70,7 @@ constexpr Expose kAutoExposes[] = {
     {"display_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "genLevelCtrl 0xA002 (backlight).", nullptr, 0, ExposeCategory::Config, 0, 100},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_56bd023a5fe2;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D4512782{

@@ -12,20 +12,15 @@
 // counts apart, so the center / right rows (endpoints 2 / 3) are optional: a model without
 // them still gets the left gang configured.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::atsmart {
 namespace {
-const FzConverter* const kFz_Z6[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_Z6[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_Z6 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_Z6 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_Z6[] = { "Z601", "Z602", "Z603", "Z604" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_Z6[] = { {"left", 1}, {"center", 2}, {"right", 3} };
+static constexpr const auto& kEndpoints_Z6 = ::zhc::shared_tables::kTbl_EndpointLabel_cf64c38ebd0f;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_Z6[] = {
     {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -38,7 +33,7 @@ constexpr Expose kExposes_Z6[] = {
     {"power_on_behavior_right", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_Z6[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };   // 2 / 3 optional
+static constexpr const auto& kBindings_Z6 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;   // 2 / 3 optional
 constexpr std::uint8_t kOptionalBinds_Z6 = 2;
 constexpr ReportingSpec kReports_Z6[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},

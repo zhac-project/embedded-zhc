@@ -19,6 +19,7 @@
 // added but z2m does not list for this model (and the matching 0x0005
 // genScenes bind).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::paul_neuhaus {
 namespace {
@@ -32,14 +33,9 @@ const FzConverter* const kFz_E0040006[] = {
 };
 constexpr const char* kModels_E0040006[] = { "JZ-RC-J4R" };
 
-constexpr Expose kExposes_E0040006[] = {
-    { "action",       ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
-    { "action_group", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_E0040006 = ::zhc::shared_tables::kTbl_Expose_48eaf46fc926;
 
-constexpr BindingSpec kBindings_E0040006[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
-};
+static constexpr const auto& kBindings_E0040006 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 }  // namespace
 
 extern const PreparedDefinition kDef_E0040006{

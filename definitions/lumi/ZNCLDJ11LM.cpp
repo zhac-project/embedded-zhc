@@ -10,13 +10,10 @@
 #include <iterator>
 
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasicVoltage,   // lumi_basic: tag 1 voltage only (no meta.battery)
-    &::zhc::lumi::kFzLumiCurtainPosition,
-    &::zhc::lumi::kFzLumiCoverLift,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_6c532360251e;
 const TzConverter* const kTz[] = {
     &::zhc::lumi::kTzLumiCurtainStopNoRead,
     &::zhc::lumi::kTzLumiCurtainState,

@@ -4,6 +4,7 @@
 // HA thermostat
 // z2m-source: centralite.ts #3156105.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::centralite {
 namespace {
@@ -12,9 +13,7 @@ const FzConverter* const kFz_D3156105[] = {
     &::zhc::generic::kFzThermostat,
     &::zhc::generic::kFzFanMode,
 };
-const TzConverter* const kTz_D3156105[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_D3156105 = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
 constexpr const char* kModels_D3156105[] = { "3156105" };
 
 }  // namespace
@@ -30,11 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"fan_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-    {1, 0x0202},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_252812b16c83;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D3156105{

@@ -16,6 +16,7 @@
 #include "definitions/_generic/_shared.hpp"
 
 #include <iterator>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::teelicht {
 namespace {
@@ -86,12 +87,7 @@ constexpr Expose kExp_teelicht[] = {
      "from its router.", kRadioPowerOpts, std::size(kRadioPowerOpts), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings_teelicht[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings_teelicht = ::zhc::shared_tables::kTbl_BindingSpec_34f0139a93d0;
 
 }  // namespace
 

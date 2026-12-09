@@ -3,14 +3,11 @@
 // Tier 3: HEIMAN HS2HT temperature & humidity sensor (z2m v26.95.0 parity).
 // z2m-source: heiman.ts #HS2HT (added v26.94.0)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HS2HT[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_HS2HT = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 constexpr const char* kModels_HS2HT[] = { "HS2HT" };
 
 constexpr Expose kExposes_HS2HT[] = {
@@ -19,11 +16,7 @@ constexpr Expose kExposes_HS2HT[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Battery percentage", nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_HS2HT[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kBindings_HS2HT = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 }  // namespace
 
 extern const PreparedDefinition kDef_HS2HT{

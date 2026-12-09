@@ -4,14 +4,11 @@
 // ViCare climate sensor: temperature + humidity + battery.
 // z2m-source: viessmann.ts #7963223.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::viessmann {
 namespace {
-const FzConverter* const kFz_D7963223[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_D7963223 = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
 
 constexpr const char* kModels_D7963223[] = { "7963223" };
 
@@ -19,18 +16,9 @@ constexpr const char* kModels_D7963223[] = { "7963223" };
 
 
 // --- hand-curated exposes/bindings (z2m parity) ---
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity",    ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_150a59b44e8a;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg
-    {1, 0x0402},   // msTemperatureMeasurement
-    {1, 0x0405},   // msRelativeHumidity
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 // --- end hand-curated block ---
 
 extern const PreparedDefinition kDef_D7963223{

@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: easyiot.ts #ZB-LTH01.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -21,12 +22,7 @@ using ::zhc::generic::ZclWriteSpec;
 using ::zhc::generic::zcl_attr_fz;
 using ::zhc::generic::zcl_write_tz;
 
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_46140af8b5dd;
 constexpr Expose kExp[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
     {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},

@@ -3,101 +3,47 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_dhke3p9w).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp1[] = {
-    { 0, "scene_1" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4157f32caeaa;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp2[] = {
-    { 0, "scene_2" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f0a33e6d1ca;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp3[] = {
-    { 0, "scene_3" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3964ca5923b8;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp4[] = {
-    { 0, "scene_4" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_97fc854587bd;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp5[] = {
-    { 0, "scene_5" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_943808ea4069;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp6[] = {
-    { 0, "scene_6" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_21856f487dbd;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp7[] = {
-    { 0, "scene_7" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp7 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bbd62e0c8c3d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp8[] = {
-    { 0, "scene_8" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp8 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_313e2eaa5ecc;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp9[] = {
-    { 0, "scene_9" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9927a6d61d5e;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp10[] = {
-    { 0, "scene_10" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp10 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a9cdf0d97c95;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp11[] = {
-    { 0, "scene_11" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d857b49df0ac;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp12[] = {
-    { 0, "scene_12" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp12 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_84fda8f2a9c9;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp13[] = {
-    { 0, "scene_13" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp13 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3c3a7f64171c;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp14[] = {
-    { 0, "scene_14" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d95db5ceea7f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp15[] = {
-    { 0, "scene_15" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d321b47b73a1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp16[] = {
-    { 0, "scene_16" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp16 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6764c4b8db9;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp101[] = {
-    { 0, "scene_17" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7e42c62c32a8;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_dhke3p9w_action_dp102[] = {
-    { 0, "scene_18" },
-};
+static constexpr const auto& kEnum__TZE284_dhke3p9w_action_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0b72bfb14c59;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_dhke3p9w[] = {
-    { 1, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp1, sizeof(kEnum__TZE284_dhke3p9w_action_dp1)/sizeof(kEnum__TZE284_dhke3p9w_action_dp1[0]) },
-    { 2, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp2, sizeof(kEnum__TZE284_dhke3p9w_action_dp2)/sizeof(kEnum__TZE284_dhke3p9w_action_dp2[0]) },
-    { 3, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp3, sizeof(kEnum__TZE284_dhke3p9w_action_dp3)/sizeof(kEnum__TZE284_dhke3p9w_action_dp3[0]) },
-    { 4, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp4, sizeof(kEnum__TZE284_dhke3p9w_action_dp4)/sizeof(kEnum__TZE284_dhke3p9w_action_dp4[0]) },
-    { 5, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp5, sizeof(kEnum__TZE284_dhke3p9w_action_dp5)/sizeof(kEnum__TZE284_dhke3p9w_action_dp5[0]) },
-    { 6, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp6, sizeof(kEnum__TZE284_dhke3p9w_action_dp6)/sizeof(kEnum__TZE284_dhke3p9w_action_dp6[0]) },
-    { 7, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp7, sizeof(kEnum__TZE284_dhke3p9w_action_dp7)/sizeof(kEnum__TZE284_dhke3p9w_action_dp7[0]) },
-    { 8, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp8, sizeof(kEnum__TZE284_dhke3p9w_action_dp8)/sizeof(kEnum__TZE284_dhke3p9w_action_dp8[0]) },
-    { 9, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp9, sizeof(kEnum__TZE284_dhke3p9w_action_dp9)/sizeof(kEnum__TZE284_dhke3p9w_action_dp9[0]) },
-    { 10, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp10, sizeof(kEnum__TZE284_dhke3p9w_action_dp10)/sizeof(kEnum__TZE284_dhke3p9w_action_dp10[0]) },
-    { 11, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp11, sizeof(kEnum__TZE284_dhke3p9w_action_dp11)/sizeof(kEnum__TZE284_dhke3p9w_action_dp11[0]) },
-    { 12, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp12, sizeof(kEnum__TZE284_dhke3p9w_action_dp12)/sizeof(kEnum__TZE284_dhke3p9w_action_dp12[0]) },
-    { 13, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp13, sizeof(kEnum__TZE284_dhke3p9w_action_dp13)/sizeof(kEnum__TZE284_dhke3p9w_action_dp13[0]) },
-    { 14, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp14, sizeof(kEnum__TZE284_dhke3p9w_action_dp14)/sizeof(kEnum__TZE284_dhke3p9w_action_dp14[0]) },
-    { 15, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp15, sizeof(kEnum__TZE284_dhke3p9w_action_dp15)/sizeof(kEnum__TZE284_dhke3p9w_action_dp15[0]) },
-    { 16, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp16, sizeof(kEnum__TZE284_dhke3p9w_action_dp16)/sizeof(kEnum__TZE284_dhke3p9w_action_dp16[0]) },
-    { 101, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp101, sizeof(kEnum__TZE284_dhke3p9w_action_dp101)/sizeof(kEnum__TZE284_dhke3p9w_action_dp101[0]) },
-    { 102, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_dhke3p9w_action_dp102, sizeof(kEnum__TZE284_dhke3p9w_action_dp102)/sizeof(kEnum__TZE284_dhke3p9w_action_dp102[0]) },
-};
+static constexpr const auto& kEntries__TZE284_dhke3p9w = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_8671619c7017;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_dhke3p9w{ kEntries__TZE284_dhke3p9w, 18 };
 constexpr FzConverter kFzDp__TZE284_dhke3p9w{
     .family            = FrameFamily::TuyaDp,

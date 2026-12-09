@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -18,21 +19,11 @@ const FzConverter* const kFz_D4512739[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     &::zhc::generic::kFzColorTempStartup,
 };
-const TzConverter* const kTz_D4512739[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTz_D4512739 = ::zhc::shared_tables::kTbl_TzPtr_11db53aab68e;
 constexpr const char* kModels_D4512739[] = { "4512739" };
 
-constexpr ReportingSpec kMeterReports_Def_D4512739[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_D4512739[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_D4512739 = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_D4512739 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 

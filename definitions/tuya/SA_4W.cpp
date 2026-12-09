@@ -13,25 +13,14 @@
 // ON / OFF) and indicator_mode (0x8001). configureSetPowerSourceWhenUnknown is not ported.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_162e13c3e353;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_a974d6790e1f;
 constexpr const char* kModels[] = { "TS0004" };
 constexpr const char* kManus[] = { "_TZ3210_iymfxdis" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr const char* kSkip[] = { "power_on_behavior", "backlight_mode", "indicator_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kIndicatorModes[] = { "off", "off/on", "on/off", "on" };
@@ -50,13 +39,8 @@ constexpr Expose kExposes[] = {
      sizeof(kIndicatorModes) / sizeof(kIndicatorModes[0]), ExposeCategory::Config},
 };
 #undef GANG
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_b71b29dd8b21;
 }  // namespace
 
 extern const PreparedDefinition kDef_SA_4W{

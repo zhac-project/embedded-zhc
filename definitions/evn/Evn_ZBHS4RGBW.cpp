@@ -31,6 +31,7 @@
 //  from the half-percent 0x0021 attr the same way regardless — sibling
 //  rgb_genie ZB-5028 / vesternet REM-013 ports document the same.)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::evn {
 namespace {
@@ -48,25 +49,14 @@ const FzConverter* const kFz_ZBHS4RGBW[] = {
 };
 constexpr const char* kModels_ZBHS4RGBW[] = { "ZBHS4RGBW" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZBHS4RGBW[] = {
-    { "ep1", 1 }, { "ep2", 2 }, { "ep3", 3 }, { "ep4", 4 },
-};
+static constexpr const auto& kEndpoints_ZBHS4RGBW = ::zhc::shared_tables::kTbl_EndpointLabel_d9fe12cc7cf8;
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-    {1, 0x0001},   // genPowerCfg (battery)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_34f0139a93d0;
 
 extern const PreparedDefinition kDef_ZBHS4RGBW{
     .zigbee_models=kModels_ZBHS4RGBW, .zigbee_models_count=sizeof(kModels_ZBHS4RGBW)/sizeof(kModels_ZBHS4RGBW[0]),

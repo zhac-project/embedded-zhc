@@ -10,6 +10,7 @@
 // Each channel (endpoints 1-8) is its own key: state_N, demand_percentage_N (0-100 %), cycle_time_N
 // (300-3200 s). Configure: genOnOff bound and onOff {0, 65000, 1} reported on every channel.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -31,7 +32,7 @@ const TzConverter* const kTz_CCTFR6000[] = {
     &kTzCycle,
 };
 constexpr const char* kModels_CCTFR6000[] = { "UFH" };
-constexpr ::zhc::EndpointLabel kEndpoints_CCTFR6000[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6}, {"7", 7}, {"8", 8} };
+static constexpr const auto& kEndpoints_CCTFR6000 = ::zhc::shared_tables::kTbl_EndpointLabel_aaa37d0c3174;
 constexpr Expose kExposes_CCTFR6000[] = {
     {"state_1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -58,17 +59,8 @@ constexpr Expose kExposes_CCTFR6000[] = {
     {"cycle_time_7", ExposeType::Numeric, Access::StateSet, "s", "Length of the time-proportional switching cycle", nullptr, 0, ExposeCategory::Config, 300, 3200, 1},
     {"cycle_time_8", ExposeType::Numeric, Access::StateSet, "s", "Length of the time-proportional switching cycle", nullptr, 0, ExposeCategory::Config, 300, 3200, 1},
 };
-constexpr BindingSpec kBindings_CCTFR6000[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006}, {6, 0x0006}, {7, 0x0006}, {8, 0x0006} };
-constexpr ReportingSpec kReports_CCTFR6000[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {5, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {6, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {7, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {8, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_CCTFR6000 = ::zhc::shared_tables::kTbl_BindingSpec_2bafd4f6a6c2;
+static constexpr const auto& kReports_CCTFR6000 = ::zhc::shared_tables::kTbl_ReportingSpec_db31d64b1a7a;
 constexpr WhiteLabel kWhiteLabels_CCTFR6000[] = { {"Schneider Electric", "CCTFR6600"}, {"Schneider Electric", "CCTFR6610"} };
 }  // namespace
 

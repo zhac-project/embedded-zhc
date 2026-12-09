@@ -5,18 +5,12 @@
 // z2m-source: lonsonho.ts #QS-Zigbee-D02-TRIAC-LN.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
-const FzConverter* const kFz_QS_Zigbee_D02_TRIAC_LN[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-};
-const TzConverter* const kTz_QS_Zigbee_D02_TRIAC_LN[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-};
+static constexpr const auto& kFz_QS_Zigbee_D02_TRIAC_LN = ::zhc::shared_tables::kTbl_FzPtr_88b2b36a52a5;
+static constexpr const auto& kTz_QS_Zigbee_D02_TRIAC_LN = ::zhc::shared_tables::kTbl_TzPtr_32b48ad4f011;
 constexpr const char* kModels_QS_Zigbee_D02_TRIAC_LN[] = { "TS110F" };
 constexpr const char* kManus_QS_Zigbee_D02_TRIAC_LN[] = { "_TYZB01_qezuin6k" };
 
@@ -27,9 +21,7 @@ constexpr Expose kExposes_QS_Zigbee_D02_TRIAC_LN[] = {
     { "min_brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_QS_Zigbee_D02_TRIAC_LN[] = {
-    { 1, 0x0006 }, { 1, 0x0008 },
-};
+static constexpr const auto& kBindings_QS_Zigbee_D02_TRIAC_LN = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 }  // namespace
 
 extern const PreparedDefinition kDef_QS_Zigbee_D02_TRIAC_LN{

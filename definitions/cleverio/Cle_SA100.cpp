@@ -17,6 +17,7 @@
 // dropped the two phantom exposes. Mirrors the sibling Woox R7051 (same
 // TS0219 siren family).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::cleverio {
 namespace {
@@ -24,28 +25,13 @@ const FzConverter* const kFz_SA100[] = {
     &::zhc::generic::kFzIasZoneAlarmOnly,
     &::zhc::generic::kFzIasWdMaxDuration,
 };
-const TzConverter* const kTz_SA100[] = {
-    &::zhc::generic::kTzWarning,
-    &::zhc::generic::kTzIasWdWarningSimple,
-    &::zhc::generic::kTzIasWdSquawk,
-    &::zhc::generic::kTzIasWdMaxDuration,
-};
+static constexpr const auto& kTz_SA100 = ::zhc::shared_tables::kTbl_TzPtr_9cc913d4e08e;
 constexpr const char* kModels_SA100[] = { "TS0219" };
 constexpr const char* kManus_SA100[] = { "_TZ3000_vdfwjopk" };
 
-constexpr Expose kExp_SA100[] = {
-    {"alarm",   ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    // No tamper / battery_low: z2m's fz.ias_alarm_only_alarm_1 emits only
-    // `alarm`, and the z2m SA100 exposes carry neither key.
-    // Warning is a write-only command; surface a placeholder binary so the
-    // WebUI can wire a "trigger" toggle (decode side is the IAS alarm bit).
-    {"warning", ExposeType::Binary, Access::Set,   nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp_SA100 = ::zhc::shared_tables::kTbl_Expose_59baee6b66a9;
 
-constexpr BindingSpec kBind_SA100[] = {
-    {1, 0x0001},  // genPowerCfg (z2m configure binds genPowerCfg)
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kBind_SA100 = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 // INFRA-deferred (no generic converter yet — do NOT half-build):
 //   - `volume` (ssIasWd attr 0x0002 read + write, z2m fz/tz.ts0216_volume,

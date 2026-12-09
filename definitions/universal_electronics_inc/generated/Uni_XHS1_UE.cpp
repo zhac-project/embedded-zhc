@@ -19,31 +19,17 @@
 // ssIasZone command 0x00 status-change frame. Replaced with the typed
 // motion variant and renamed `alarm` → `occupancy` in the expose list.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::universal_electronics_inc {
 namespace {
-const FzConverter* const kFz_XHS1_UE[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_XHS1_UE = ::zhc::shared_tables::kTbl_FzPtr_225e1d8cae65;
 
 constexpr const char* kModels_XHS1_UE[] = { "URC4470BC0-X-R" };
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",         nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV",        nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", nullptr, nullptr, 0},
-    {"occupancy",   ExposeType::Binary,  Access::State, nullptr,     nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr,     nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr,     nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_049a6011275f;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 
 }  // namespace
 

@@ -15,6 +15,7 @@
 // LOCK / UNLOCK) is the device's: z2m's fz returns it bare (endpoint_skip_keys).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"   // magic packet, manuSpecificTuya3 power-on behaviour
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::automaton {
 namespace {
@@ -41,9 +42,7 @@ const TzConverter* const kTz_AUT000069[] = {
 constexpr const char* kModels_AUT000069[] = { "TS011F" };
 constexpr const char* kManus_AUT000069[] = { "_TZ3000_j0ktmul1" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_AUT000069[] = {
-    {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5},
-};
+static constexpr const auto& kEndpoints_AUT000069 = ::zhc::shared_tables::kTbl_EndpointLabel_56ea6603e5af;
 constexpr const char* kSkipKeys_AUT000069[] = { "child_lock" };
 
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
@@ -58,9 +57,7 @@ constexpr Expose kExp_AUT000069[] = {
 };
 #undef AUT_ZONE
 
-constexpr BindingSpec kBind_AUT000069[] = {
-    {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006},
-};
+static constexpr const auto& kBind_AUT000069 = ::zhc::shared_tables::kTbl_BindingSpec_a6e5571256c0;
 }  // namespace
 
 extern const PreparedDefinition kDef_AUT000069{

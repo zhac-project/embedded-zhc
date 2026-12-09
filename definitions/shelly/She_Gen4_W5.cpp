@@ -32,6 +32,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/shelly/_gen4_inputs.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -249,7 +250,7 @@ const FzConverter* const kFz_1L[] = {
 const TzConverter* const kTz_1L[] = { &g::kTzOnOff, &kTzMomentaryToggleBinding, &kTzSwitchType };
 constexpr ::zhc::EndpointLabel kEp_1L[] = { {"sw1", 2}, {"sw2", 3} };
 constexpr BindingSpec kBind_1L[] = { {0, 0x0006}, {2, 0x0006}, {2, 0x0005}, {3, 0x0006}, {3, 0x0005} };
-constexpr ReportingSpec kRep_1L[] = { {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0} };
+static constexpr const auto& kRep_1L = ::zhc::shared_tables::kTbl_ReportingSpec_82a67028f1c3;
 constexpr ConfigStep kSteps_1L[] = {
     {ConfigStepOp::Read, 0, 0x0007, 0, kStepFlagEveryEndpoint, kReadSwitchActions, sizeof(kReadSwitchActions), 0, 0} };
 
@@ -305,8 +306,8 @@ constexpr ::zhc::EndpointLabel kEp_S4DM[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4"
 constexpr const char* kSkip_S4DM[] = { "state", "brightness", "power_on_behavior", "power", "current", "voltage", "energy" };
 constexpr BindingSpec kBind_S4DM[] = {
     {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {4, 0x0102}, {4, 0x0008}, ZHC_METER_BIND };
-constexpr ReportingSpec kRep_S4DM[] = { ZHC_METER_REPORTS_DEFAULT };
-constexpr ConfigStep kSteps_S4DM[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kRep_S4DM = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kSteps_S4DM = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 constexpr FingerprintPair kFp_S4DM[] = { {"Dimmer 0-1/10", "Shelly"} };
 
 // ── S4EM-002CXCEU ───────────────────────────────────────────────────
@@ -324,8 +325,8 @@ constexpr Expose kExp_S4EM[] = {
 #undef S4EM_CHANNEL
 const FzConverter* const kFz_S4EM[] = { &g::kFzOnOff, &g::kFzElectricalMeasurement, &g::kFzMetering };
 const TzConverter* const kTz_S4EM[] = { &g::kTzOnOff };
-constexpr ::zhc::EndpointLabel kEp_S4EM[] = { {"1", 1}, {"2", 2}, {"3", 3} };
-constexpr BindingSpec kBind_S4EM[] = { {0, 0x0006}, ZHC_METER_BIND };
+static constexpr const auto& kEp_S4EM = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
+static constexpr const auto& kBind_S4EM = ::zhc::shared_tables::kTbl_BindingSpec_b312bc6b9a0b;
 constexpr ReportingSpec kRep_S4EM[] = {
     {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),   // activePower 5 W

@@ -22,6 +22,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
@@ -38,10 +39,7 @@ const FzConverter* const kFz_SLC611[] = {
     &kFzElectricalPinned_SLC611,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_SLC611[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_SLC611 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 
 constexpr const char* kModels_SLC611[] = { "SLC611" };
 
@@ -55,10 +53,7 @@ constexpr Expose kExposes_SLC611[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 
-constexpr BindingSpec kBindings_SLC611[] = {
-    {1, 0x0006},   // genOnOff
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kBindings_SLC611 = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 
 constexpr ReportingSpec kMeterReports_Def_SLC611[] = {
     ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 65000, 50),
@@ -67,9 +62,7 @@ constexpr ReportingSpec kMeterReports_Def_SLC611[] = {
     ZHC_METER_REPORT(0x0702, 0x0400, 0x2A, 10, 65000, 0),
     ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
 };
-constexpr ConfigStep kMeterSteps_Def_SLC611[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_SLC611 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 extern const PreparedDefinition kDef_SLC611{

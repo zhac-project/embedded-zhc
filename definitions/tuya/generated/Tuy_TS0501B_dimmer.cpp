@@ -5,6 +5,7 @@
 // z2m-source: tuya.ts #TS0501B_dimmer.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -15,25 +16,15 @@ constexpr const char* kManus_TS0501B_dimmer[] = { "_TZB210_rkgngb5o" };
 }  // namespace
 
 namespace {
-const FzConverter* const kFz_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[] = {
-    &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::generic::kFzBattery, &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
-};
-constexpr BindingSpec kBind_min_TS0501B_dimmer_Tuy_TS0501B_dimmer[] = { { 1, 0x0001 }, { 1, 0x0006 } };
+static constexpr const auto& kFz_min_TS0501B_dimmer_Tuy_TS0501B_dimmer = ::zhc::shared_tables::kTbl_FzPtr_78b7cf9341b7;
+static constexpr const auto& kExp_min_TS0501B_dimmer_Tuy_TS0501B_dimmer = ::zhc::shared_tables::kTbl_Expose_f80e9d1b66a4;
+static constexpr const auto& kBind_min_TS0501B_dimmer_Tuy_TS0501B_dimmer = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 
 // z2m tuyaLight({configureReporting: true}): genOnOff bind + onOff {MIN, MAX, 1}. genLevelCtrl / colour stay
 // with the hub supplement: this def neither binds, decodes nor exposes them.
-constexpr BindingSpec kZ2mBinds[] = { {1, 0x0006} };
-constexpr ReportingSpec kZ2mReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kZ2mReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf90b87791e1;
 
 constexpr WhiteLabel kWhiteLabels_TS0501B_dimmer[] = {
     {"Tuya","L1(ZW)"},
@@ -44,9 +35,7 @@ constexpr ConfigStep kZ2mReads[] = {
     {ConfigStepOp::Read, 1, 0x0006, 0, 0, kZ2mRead0, sizeof(kZ2mRead0), 0},
 };
 
-const TzConverter* const kTzW6_TS0501B_dimmer[] = {
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-};
+static constexpr const auto& kTzW6_TS0501B_dimmer = ::zhc::shared_tables::kTbl_TzPtr_7ac84b15e13d;
 
 extern const PreparedDefinition kDef_TS0501B_dimmer{
     .zigbee_models=kModels_TS0501B_dimmer, .zigbee_models_count=sizeof(kModels_TS0501B_dimmer)/sizeof(kModels_TS0501B_dimmer[0]),

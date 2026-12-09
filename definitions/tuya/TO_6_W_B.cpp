@@ -10,32 +10,33 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_1[] = { {0,"scene_1"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_2[] = { {0,"scene_2"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_3[] = { {0,"scene_3"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_4[] = { {0,"scene_4"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_5[] = { {0,"scene_5"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_6[] = { {0,"scene_6"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_18[] = { {0,"switch_1"},{1,"scene_1"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_19[] = { {0,"switch_2"},{1,"scene_2"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_20[] = { {0,"switch_3"},{1,"scene_3"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_21[] = { {0,"switch_4"},{1,"scene_4"} };
+static constexpr const auto& kEnum_rqhnxkqu_1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4157f32caeaa;
+static constexpr const auto& kEnum_rqhnxkqu_2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f0a33e6d1ca;
+static constexpr const auto& kEnum_rqhnxkqu_3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3964ca5923b8;
+static constexpr const auto& kEnum_rqhnxkqu_4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_97fc854587bd;
+static constexpr const auto& kEnum_rqhnxkqu_5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_943808ea4069;
+static constexpr const auto& kEnum_rqhnxkqu_6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_21856f487dbd;
+static constexpr const auto& kEnum_rqhnxkqu_18 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e9a8a92a2cd5;
+static constexpr const auto& kEnum_rqhnxkqu_19 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a67769acc149;
+static constexpr const auto& kEnum_rqhnxkqu_20 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_cdc309f41af1;
+static constexpr const auto& kEnum_rqhnxkqu_21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_968edcb2f9ff;
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_22[] = { {0,"switch_5"},{1,"scene_5"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_23[] = { {0,"switch_6"},{1,"scene_6"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_24[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_25[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_26[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_27[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_28[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_29[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_36[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_37[] = { {0,"off"},{1,"relay"},{2,"invert"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_38[] = { {0,"off"},{1,"on"},{2,"previous"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_104[] = { {0,"off"},{1,"low"},{2,"medium"},{3,"high"} };
+static constexpr const auto& kEnum_rqhnxkqu_24 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_rqhnxkqu_25 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_rqhnxkqu_26 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_rqhnxkqu_27 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_rqhnxkqu_28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_rqhnxkqu_29 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_rqhnxkqu_36 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_rqhnxkqu_37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_07d98debab00;
+static constexpr const auto& kEnum_rqhnxkqu_38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kEnum_rqhnxkqu_104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a;
 
 struct cfg_TO_6_W_B {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

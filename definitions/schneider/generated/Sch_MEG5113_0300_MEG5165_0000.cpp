@@ -4,15 +4,12 @@
 // Merten MEG5165 PlusLink Shutter insert with Merten Wiser System M Push Button (1fold)
 // z2m-source: schneider.ts #MEG5113-0300/MEG5165-0000.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_MEG5113_0300_MEG5165_0000[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
-};
-const TzConverter* const kTz_MEG5113_0300_MEG5165_0000[] = {
-    &::zhc::generic::kTzCoverPosition,
-};
+static constexpr const auto& kFz_MEG5113_0300_MEG5165_0000 = ::zhc::shared_tables::kTbl_FzPtr_54ff2441546b;
+static constexpr const auto& kTz_MEG5113_0300_MEG5165_0000 = ::zhc::shared_tables::kTbl_TzPtr_95a6c5990caf;
 constexpr const char* kModels_MEG5113_0300_MEG5165_0000[] = { "1GANG/SHUTTER/1" };
 
 }  // namespace
@@ -26,9 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_MEG5113_0300_MEG5165_0000{

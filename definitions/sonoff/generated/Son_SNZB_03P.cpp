@@ -4,6 +4,7 @@
 // Zigbee PIR sensor
 // z2m-source: sonoff.ts #SNZB-03P.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -15,18 +16,9 @@ constexpr const char* kModels_SNZB_03P[] = { "SNZB-03P" };
 
 
 namespace {
-const FzConverter* const kFz_min_SNZB_03P[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_SNZB_03P[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State,    "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State,    "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_SNZB_03P[] = {
-    { 1, 0x0001 }, { 1, 0x0006 },
-};
+static constexpr const auto& kFz_min_SNZB_03P = ::zhc::shared_tables::kTbl_FzPtr_661ef024fe4a;
+static constexpr const auto& kExp_min_SNZB_03P = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_SNZB_03P = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }
 extern const PreparedDefinition kDef_SNZB_03P{
     .zigbee_models=kModels_SNZB_03P, .zigbee_models_count=sizeof(kModels_SNZB_03P)/sizeof(kModels_SNZB_03P[0]),

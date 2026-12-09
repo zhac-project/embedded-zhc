@@ -9,20 +9,15 @@
 // reports onOff {0, 65000, 1} on every channel (the port bound endpoint 1, which the switch has not
 // got for its relays).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::spotmau {
 namespace {
-const FzConverter* const kFz_SP_PS3_02[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_SP_PS3_02[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SP_PS3_02 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_SP_PS3_02 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_SP_PS3_02[] = { "1719SP-PS3-02" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SP_PS3_02[] = { {"left", 16}, {"center", 17}, {"right", 18} };
+static constexpr const auto& kEndpoints_SP_PS3_02 = ::zhc::shared_tables::kTbl_EndpointLabel_fac4c62c6ab9;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 #define CHANNEL(l) \
     {"state_" l, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
@@ -30,12 +25,8 @@ constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / t
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config}
 constexpr Expose kExposes_SP_PS3_02[] = {CHANNEL("left"), CHANNEL("center"), CHANNEL("right")};
 #undef CHANNEL
-constexpr BindingSpec kBindings_SP_PS3_02[] = { {16, 0x0006}, {17, 0x0006}, {18, 0x0006}};
-constexpr ReportingSpec kReports_SP_PS3_02[] = {
-    {16, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {17, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {18, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_SP_PS3_02 = ::zhc::shared_tables::kTbl_BindingSpec_7f4cd19b1134;
+static constexpr const auto& kReports_SP_PS3_02 = ::zhc::shared_tables::kTbl_ReportingSpec_10815a91b10a;
 }  // namespace
 
 extern const PreparedDefinition kDef_SP_PS3_02{

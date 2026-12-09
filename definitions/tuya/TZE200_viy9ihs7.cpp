@@ -20,26 +20,16 @@
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_viy9ihs7).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_viy9ihs7_running_state_dp101[] = {
-    { 1, "heat" },
-    { 0, "idle" },
-};
+static constexpr const auto& kEnum__TZE200_viy9ihs7_running_state_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_viy9ihs7_sensor_dp106[] = {
-    { 0, "internal" },
-    { 1, "external" },
-    { 2, "both" },
-};
+static constexpr const auto& kEnum__TZE200_viy9ihs7_sensor_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_viy9ihs7_backlight_mode_dp110[] = {
-    { 0, "off" },
-    { 1, "low" },
-    { 2, "medium" },
-    { 3, "high" },
-};
+static constexpr const auto& kEnum__TZE200_viy9ihs7_backlight_mode_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_viy9ihs7[] = {
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -88,9 +78,7 @@ constexpr const char* kM__TZE200_viy9ihs7[] = { "TS0601" };
 constexpr const char* kN__TZE200_viy9ihs7[] = { "_TZE200_viy9ihs7" };
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_viy9ihs7[] = {
-    {"AVATTO","WT-100-BH"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_viy9ihs7 = ::zhc::shared_tables::kTbl_WhiteLabel_4e5c2c145bc8;
 extern const PreparedDefinition kDef__TZE200_viy9ihs7{
     .zigbee_models=kM__TZE200_viy9ihs7,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

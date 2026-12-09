@@ -15,11 +15,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kUnit227[]  = { {0, "celsius"}, {1, "fahrenheit"} };
+static constexpr const auto& kUnit227 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 constexpr ::zhc::tuya::TuyaEnumEntry kNtcAlarm[] = {
     {0, "loweralarm"}, {1, "upperalarm"}, {2, "cancel"},
 };

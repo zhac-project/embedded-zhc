@@ -3,19 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_2gi1hy8s).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_2gi1hy8s_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE284_2gi1hy8s_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_2gi1hy8s_motor_direction_dp11[] = {
-    { 0, "normal" },
-    { 1, "reversed" },
-};
+static constexpr const auto& kEnum__TZE284_2gi1hy8s_motor_direction_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_2gi1hy8s_set_limits_dp16[] = {
     { 0, "up" },

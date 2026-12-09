@@ -4,19 +4,14 @@
 // z2m m.occupancy(): msOccupancySensing occupancy, reported up to hourly.
 // z2m-source: owon.ts #OPS305.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOccupancy,
-};
-constexpr Expose kExp[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_8fffb46305b9;
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_3a41b90237a5;
 constexpr const char* kM[] = { "OCP305", "OCP_305" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0406},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_d7052151ac65;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0},
 };

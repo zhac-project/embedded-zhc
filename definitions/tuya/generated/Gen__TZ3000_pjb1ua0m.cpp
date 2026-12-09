@@ -8,6 +8,7 @@
 // z2m-source: tuya.ts #C3007
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -25,10 +26,8 @@ constexpr Expose kExposes[] = {
 };
 constexpr const char* kModels[] = { "TS0203" };
 constexpr const char* kManus[] = { "_TZ3000_pjb1ua0m" };
-constexpr BindingSpec kBindings[] = { {1, 0x0001} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0 },

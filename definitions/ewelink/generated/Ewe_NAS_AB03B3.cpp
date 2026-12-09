@@ -13,14 +13,11 @@
 // the existing kFzOnOff/kTzOnOff which already drive genOnOff.
 // z2m-source: ewelink.ts #NAS-AB03B3 + ewelinkExtend.sirenAlarm.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
-const FzConverter* const kFz_NAS_AB03B3[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
-    &::zhc::generic::kFzOnOff,        // alarm bool ← genOnOff onOff
-};
+static constexpr const auto& kFz_NAS_AB03B3 = ::zhc::shared_tables::kTbl_FzPtr_9b9534c64828;
 
 // FC11 manuSpec write specs (no manuf code — z2m's deviceAddCustomCluster
 // for customEwelinkSiren has no manufacturerCode → standard fc=0x10).
@@ -77,12 +74,7 @@ constexpr Expose kExp_NAS_AB03B3[] = {
     {"melody",         ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_NAS_AB03B3[] = {
-    {1, 0x0001},   // genPowerCfg (battery)
-    {1, 0x0006},   // genOnOff    (alarm)
-    {1, 0x0500},   // ssIasZone   (battery_low + zone status)
-    {1, 0xFC11},   // customEwelinkSiren
-};
+static constexpr const auto& kBind_NAS_AB03B3 = ::zhc::shared_tables::kTbl_BindingSpec_82b5c357f6e5;
 }  // namespace
 
 extern const PreparedDefinition kDef_NAS_AB03B3{

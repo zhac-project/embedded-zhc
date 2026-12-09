@@ -10,32 +10,18 @@
 // Auto-generated from z2m devices/zemismart.ts (fingerprint TS0601 / _TZE284_3mzb0sdz).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::zemismart {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_3mzb0sdz_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE284_3mzb0sdz_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_3mzb0sdz_motor_direction_dp11[] = {
-    { 0, "normal" },
-    { 1, "reversed" },
-};
+static constexpr const auto& kEnum__TZE284_3mzb0sdz_motor_direction_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_3mzb0sdz_border_dp16[] = {
-    { 0, "up" },
-    { 1, "down" },
-    { 2, "up_delete" },
-    { 3, "down_delete" },
-    { 4, "remove_top_bottom" },
-};
+static constexpr const auto& kEnum__TZE284_3mzb0sdz_border_dp16 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_109ac005fc47;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_3mzb0sdz_click_control_dp20[] = {
-    { 0, "up" },
-    { 1, "down" },
-};
+static constexpr const auto& kEnum__TZE284_3mzb0sdz_click_control_dp20 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_3mzb0sdz[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_3mzb0sdz_state_dp1, sizeof(kEnum__TZE284_3mzb0sdz_state_dp1)/sizeof(kEnum__TZE284_3mzb0sdz_state_dp1[0]) },
@@ -92,9 +78,7 @@ constexpr Expose kAutoExposes[] = {
     {"click_control", ExposeType::Enum, Access::StateSet, nullptr, "Step control", kClickControlOpts__TZE284_3mzb0sdz, 2},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefZem__TZE284_3mzb0sdz{

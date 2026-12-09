@@ -17,13 +17,11 @@
 // z2m-source: nodon.ts #SIN-4-2-20.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/nodon/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
-const FzConverter* const kFz_SIN_4_2_20[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SIN_4_2_20 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
 const TzConverter* const kTz_SIN_4_2_20[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzPowerOnBehavior1,
@@ -31,7 +29,7 @@ const TzConverter* const kTz_SIN_4_2_20[] = {
 };
 constexpr const char* kModels_SIN_4_2_20[] = { "SIN-4-2-20" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SIN_4_2_20[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_SIN_4_2_20 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr std::uint8_t kPobCount =
     sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]);
 
@@ -55,14 +53,8 @@ constexpr Expose kAutoExposes[] = {
 };
 
 // m.onOff configureReporting: genOnOff bound, onOff {0, 65000, 1} reported on both channels.
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
-constexpr ReportingSpec kAutoReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kAutoReports = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SIN_4_2_20{

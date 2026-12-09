@@ -12,31 +12,20 @@
 // bit 2 -> tamper, bit 3 -> battery_low) and renamed the expose
 // alarm -> water_leak. Battery path (fz.battery) is unchanged.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hzc_electric {
 namespace {
-const FzConverter* const kFz_S900W_ZG[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_S900W_ZG = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 
 constexpr const char* kModels_S900W_ZG[] = { "WaterLeakageSensor-ZB3.0" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b0a336a20fb8;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_S900W_ZG{
     .zigbee_models=kModels_S900W_ZG, .zigbee_models_count=sizeof(kModels_S900W_ZG)/sizeof(kModels_S900W_ZG[0]),

@@ -4,35 +4,23 @@
 // Xiaomi temperature & humidity sensor with custom firmware
 // z2m-source: custom_devices_diy.ts #MHO-C401N.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
 // z2m: extend=[m.battery, m.temperature, m.humidity, m.enumLookup(temperatureDisplayMode)
 // + m.enumLookup(showSmile) + comfort_* numerics]. Same family as LYWSD03MMC.
 // TODO(parity): hvacUserInterfaceCfg comfort_*/display_mode attrs need tz_zcl_write_attr.
-const FzConverter* const kFz_MHO_C401N[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_MHO_C401N = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
 
 constexpr const char* kModels_MHO_C401N[] = { "MHO-C401N" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_150a59b44e8a;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 
 extern const PreparedDefinition kDef_MHO_C401N{
     .zigbee_models=kModels_MHO_C401N, .zigbee_models_count=sizeof(kModels_MHO_C401N)/sizeof(kModels_MHO_C401N[0]),

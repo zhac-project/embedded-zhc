@@ -3,12 +3,11 @@
 // Tier 2: Konke TW-S1 — IAS photoelectric smoke detector (typed).
 // z2m-source: konke.ts #TW-S1 (fz.ias_smoke_alarm_1).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::konke {
 namespace {
-const FzConverter* const kFz_TW_S1[] = {
-    &::zhc::generic::kFzIasSmokeAlarm,
-};
+static constexpr const auto& kFz_TW_S1 = ::zhc::shared_tables::kTbl_FzPtr_32d906c9763c;
 
 constexpr const char* kModels_TW_S1[] = { "3AFE010104020028", "LH05121" };
 
@@ -18,9 +17,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 }  // namespace
 

@@ -13,6 +13,7 @@
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -90,16 +91,10 @@ constexpr Expose kExposes_SP_P06E[] = {
     ::zhc::lumi::lumi_expose_overload_protection(100, 3840),
 };
 
-constexpr BindingSpec kBindings_SP_P06E[] = {
-    {1, 0x0006},
-    {0, 0x0B04},
-};
+static constexpr const auto& kBindings_SP_P06E = ::zhc::shared_tables::kTbl_BindingSpec_c5f732341c4f;
 // lumiOnOff -> modernExtend.onOff setupAttributes (onOff {MIN 0, MAX 65000, change 1})
 // and m.electricityMeter power defaults (min 10 s, max MAX, change 5).
-constexpr ReportingSpec kReports_SP_P06E[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
-};
+static constexpr const auto& kReports_SP_P06E = ::zhc::shared_tables::kTbl_ReportingSpec_e8b293dfcbf6;
 
 }  // namespace
 

@@ -8,6 +8,7 @@
 // identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: lytko.ts #L101Ze-DLN.
 #include "definitions/lytko/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lytko {
 namespace {
@@ -49,7 +50,7 @@ constexpr Expose kExp[] = {
     {"sensor_type_3", ExposeType::Enum, Access::StateSet, nullptr, "Sensor type", kV_sensor_type, sizeof(kV_sensor_type) / sizeof(kV_sensor_type[0]), ExposeCategory::Config},
     {"sensor_type_4", ExposeType::Enum, Access::StateSet, nullptr, "Sensor type", kV_sensor_type, sizeof(kV_sensor_type) / sizeof(kV_sensor_type[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBind[] = { {3, 0x0201}, {4, 0x0201} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_0bd02075d77a;
 constexpr ReportingSpec kRep[] = {
     {3, 0x0201, 0x0000, 0x29, 60, 120, 50, 0x0000},
     {3, 0x0201, 0x0010, 0x28, 1, 120, 50, 0x0000},
@@ -78,7 +79,7 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 3, 0x0201, 0x00, 0, kRead2, sizeof(kRead2), 0, 0x7777},
     {ConfigStepOp::Read, 4, 0x0201, 0x00, 0, kRead3, sizeof(kRead3), 0, 0x7777},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9095e2a36a33;
 constexpr const char* kModels[] = { "L101Ze-DLN" };
 
 }  // namespace

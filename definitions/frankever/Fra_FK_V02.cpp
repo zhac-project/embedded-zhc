@@ -15,11 +15,13 @@
 // z2m-source: frankever.ts #FK_V02.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::frankever {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOff_FK_V02[] = { {0,"off"}, {1,"on"}, {2,"maintain"} };
+static constexpr const auto& kPowerOff_FK_V02 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ae632e644f1;
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_FK_V02[] = {
     { 1,   "state",              ::zhc::TuyaDpType::Bool,    1, nullptr, 0, 0 },
     { 9,   "countdown",          ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -72,9 +74,7 @@ constexpr Expose kAutoExposes[] = {
     {"countdown",          ExposeType::Numeric, Access::StateSet, "s",     "Countdown timer in seconds", nullptr, 0, ExposeCategory::State, 0, 43200, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end ---
 
 extern const PreparedDefinition kDef_FK_V02{

@@ -7,11 +7,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSt[]={{0,"open"},{1,"stop"},{2,"close"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kBack[]={{0,"forward"},{1,"back"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kClick[]={{0,"up"},{1,"down"}};
+static constexpr const auto& kSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
+static constexpr const auto& kBack = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
+static constexpr const auto& kClick = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,3),
     ::zhc::tuya::dp::numeric(9,"position",1),

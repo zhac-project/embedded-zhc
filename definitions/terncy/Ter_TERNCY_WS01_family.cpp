@@ -22,6 +22,7 @@
 // Configure: m.onOff binds genOnOff and reports onOff {0, 65000, 1} on every gang.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/terncy/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::terncy {
 namespace {
@@ -60,10 +61,10 @@ constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / t
     {"action_duration", ExposeType::Numeric, Access::State, "s", "Triggered action duration in seconds", nullptr, 0}
 #define ONOFF_REPORT(ep) {ep, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0}
 
-constexpr ::zhc::EndpointLabel kEndpoints1[] = { {"l1", 1} };
-constexpr ::zhc::EndpointLabel kEndpoints2[] = { {"l1", 1}, {"l2", 2} };
-constexpr ::zhc::EndpointLabel kEndpoints3[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
-constexpr ::zhc::EndpointLabel kEndpoints4[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints1 = ::zhc::shared_tables::kTbl_EndpointLabel_6f975611f8bf;
+static constexpr const auto& kEndpoints2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
+static constexpr const auto& kEndpoints3 = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
+static constexpr const auto& kEndpoints4 = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr Expose kExposes1[] = { GANG("l1"), BUTTONS };
 constexpr Expose kExposes2[] = { GANG("l1"), GANG("l2"), BUTTONS };
 constexpr Expose kExposes3[] = { GANG("l1"), GANG("l2"), GANG("l3"), BUTTONS };
@@ -83,10 +84,10 @@ constexpr Expose kExposesWs07[] = {
      sizeof(kWs07Actions) / sizeof(kWs07Actions[0])},
     {"action_duration", ExposeType::Numeric, Access::State, "s", "Triggered action duration in seconds", nullptr, 0} };
 constexpr FingerprintPair kFpWs07[] = { {"TERNCY-WS07-D3", "Xiaoyan"} };
-constexpr BindingSpec kBindings1[] = { {1, 0x0006} };
-constexpr BindingSpec kBindings2[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr BindingSpec kBindings3[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
-constexpr BindingSpec kBindings4[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
+static constexpr const auto& kBindings1 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kBindings2 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kBindings3 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kBindings4 = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 constexpr ReportingSpec kReports1[] = { ONOFF_REPORT(1) };
 constexpr ReportingSpec kReports2[] = { ONOFF_REPORT(1), ONOFF_REPORT(2) };
 constexpr ReportingSpec kReports3[] = { ONOFF_REPORT(1), ONOFF_REPORT(2), ONOFF_REPORT(3) };

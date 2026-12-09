@@ -19,30 +19,16 @@
 //
 // z2m-source: aurora_lighting.ts #AU-A1ZBR1GW (batteryRotaryDimmer(1)).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
-const FzConverter* const kFz_AU_A1ZBR1GW[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,            // brightness_step_up / _down
-    &::zhc::generic::kFzCommandStepColorTemp,   // color_temperature_step_up / _down
-};
+static constexpr const auto& kFz_AU_A1ZBR1GW = ::zhc::shared_tables::kTbl_FzPtr_71b33c00f23d;
 constexpr const char* kModels_AU_A1ZBR1GW[] = { "1GBatteryDimmer50AU" };
 
-constexpr Expose kExp_AU_A1ZBR1GW[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp_AU_A1ZBR1GW = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBind_AU_A1ZBR1GW[] = {
-    {1, 0x0001},  // genPowerCfg (battery)
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl (command_step)
-    {1, 0x0300},  // lightingColorCtrl (command_step_color_temperature)
-};
+static constexpr const auto& kBind_AU_A1ZBR1GW = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 }  // namespace
 

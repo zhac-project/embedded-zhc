@@ -6,14 +6,11 @@
 //   mains power source.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels[] = { "TS0011" };
 constexpr const char* kManus[] = {
     "_TZ3000_uaa34g7v",
@@ -21,10 +18,8 @@ constexpr const char* kManus[] = {
 constexpr Expose kExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
 }  // namespace
 
 extern const PreparedDefinition kDef_CSP041{

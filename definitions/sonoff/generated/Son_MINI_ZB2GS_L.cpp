@@ -14,6 +14,7 @@
 // Not ported: the configure-time reads.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sonoff/ewelink.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -47,7 +48,7 @@ const TzConverter* const kTz_MINI_ZB2GS_L[] = {
 };
 constexpr const char* kModels_MINI_ZB2GS_L[] = { "MINI-ZB2GS-L" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_MINI_ZB2GS_L[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_MINI_ZB2GS_L = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_MINI_ZB2GS_L[] = { "detach_relay_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kTrigger = ::zhc::sonoff::kEwTriggerModeValues;
@@ -76,18 +77,8 @@ constexpr Expose kExposes_MINI_ZB2GS_L[] = {
 };
 #undef CHANNEL
 
-constexpr BindingSpec kBindings_MINI_ZB2GS_L[] = {
-    {1, 0x0006},
-    {1, 0xFC11},
-    {2, 0x0006},
-    {2, 0xFC11},
-};
-constexpr ReportingSpec kReports_MINI_ZB2GS_L[] = {
-    {1, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
-    {1, 0xFC11, 0x0016, 0x20, 0, 3600, 1, 0},
-    {2, 0xFC11, 0x0016, 0x20, 0, 3600, 1, 0},
-};
+static constexpr const auto& kBindings_MINI_ZB2GS_L = ::zhc::shared_tables::kTbl_BindingSpec_f9a57976efb8;
+static constexpr const auto& kReports_MINI_ZB2GS_L = ::zhc::shared_tables::kTbl_ReportingSpec_06eda0722cec;
 
 }  // namespace
 

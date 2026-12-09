@@ -19,6 +19,7 @@
 //
 // z2m-source: osram.ts #4058075816459.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::osram {
 namespace {
@@ -35,15 +36,9 @@ const FzConverter* const kFz_D4058075816459[] = {
 
 constexpr const char* kModels_D4058075816459[] = { "Switch 4x EU-LIGHTIFY", "Switch 4x-LIGHTIFY", "Switch-LIGHTIFY" };
 
-constexpr Expose kExposes_D4058075816459[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_D4058075816459 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBindings_D4058075816459[] = {
-    {1, 0x0001}, {1, 0x0006}, {1, 0x0008}, {1, 0x0300},
-};
+static constexpr const auto& kBindings_D4058075816459 = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 }  // namespace
 

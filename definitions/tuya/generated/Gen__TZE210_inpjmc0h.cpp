@@ -12,6 +12,7 @@
 #include <cstring>
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -36,11 +37,7 @@ bool expand_dual_rail(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, Ru
     return true;
 }
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE210_inpjmc0h_state_bottom_dp109[] = {
-    { 0, "OPEN" },
-    { 1, "CLOSE" },
-    { 2, "STOP" },
-};
+static constexpr const auto& kEnum__TZE210_inpjmc0h_state_bottom_dp109 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_795fd82540aa;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE210_inpjmc0h_state_top_dp1[] = {
     { 1, "OPEN" },

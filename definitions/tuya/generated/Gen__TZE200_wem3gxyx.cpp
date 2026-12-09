@@ -3,30 +3,15 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_wem3gxyx).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_wem3gxyx_system_mode_dp2[] = {
-    { 0, "cool" },
-    { 1, "heat" },
-    { 2, "fan_only" },
-    { 3, "dry" },
-};
+static constexpr const auto& kEnum__TZE200_wem3gxyx_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2d11b8c78597;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_wem3gxyx_fan_mode_dp28[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-    { 3, "auto" },
-};
+static constexpr const auto& kEnum__TZE200_wem3gxyx_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_wem3gxyx[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_wem3gxyx_system_mode_dp2, sizeof(kEnum__TZE200_wem3gxyx_system_mode_dp2)/sizeof(kEnum__TZE200_wem3gxyx_system_mode_dp2[0]) },
-    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 28, "fan_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_wem3gxyx_fan_mode_dp28, sizeof(kEnum__TZE200_wem3gxyx_fan_mode_dp28)/sizeof(kEnum__TZE200_wem3gxyx_fan_mode_dp28[0]) },
-    { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_wem3gxyx = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_ac8dc8359265;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_wem3gxyx{ kEntries__TZE200_wem3gxyx, 5 };
 constexpr FzConverter kFzDp__TZE200_wem3gxyx{
     .family            = FrameFamily::TuyaDp,

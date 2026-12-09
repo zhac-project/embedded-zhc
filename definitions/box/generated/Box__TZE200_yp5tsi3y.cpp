@@ -4,83 +4,35 @@
 // Hand-spot-checked against z2m devices/box.ts during 2026-04-28 BOX sweep.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::box {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp1[] = { { 0, "scene_1" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp2[] = { { 0, "scene_2" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp3[] = { { 0, "scene_3" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp4[] = { { 0, "scene_4" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp5[] = { { 0, "scene_5" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp6[] = { { 0, "scene_6" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp7[] = { { 0, "scene_7" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp8[] = { { 0, "scene_8" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp9[] = { { 0, "scene_9" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_action_dp10[] = { { 0, "scene_10" } };
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4157f32caeaa;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f0a33e6d1ca;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3964ca5923b8;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_97fc854587bd;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_943808ea4069;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_21856f487dbd;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp7 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bbd62e0c8c3d;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp8 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_313e2eaa5ecc;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9927a6d61d5e;
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp10 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a9cdf0d97c95;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_record_rf_dp102[] = {
-    { 0, "record" },
-};
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_record_rf_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d0ac9cf863d5;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_clear_rf_dp102[] = {
-    { 1, "clear" },
-};
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_clear_rf_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5a90ba9b4d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_rf_status_dp103[] = {
-    { 0, "ok" },
-    { 1, "error" },
-};
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_rf_status_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_record_scene_dp104[] = {
-    { 0, "scene_1" },
-    { 1, "scene_2" },
-    { 2, "scene_3" },
-    { 3, "scene_4" },
-    { 4, "scene_5" },
-    { 5, "scene_6" },
-    { 6, "scene_7" },
-    { 7, "scene_8" },
-    { 8, "scene_9" },
-    { 9, "scene_10" },
-};
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_record_scene_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2e89bebaaf2f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_clear_scene_dp104[] = {
-    { 10, "scene_1" },
-    { 11, "scene_2" },
-    { 12, "scene_3" },
-    { 13, "scene_4" },
-    { 14, "scene_5" },
-    { 15, "scene_6" },
-    { 16, "scene_7" },
-    { 17, "scene_8" },
-    { 18, "scene_9" },
-    { 19, "scene_10" },
-};
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_clear_scene_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a5b7ece1a10c;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_yp5tsi3y_rf_scene_status_dp105[] = {
-    { 0, "ok" },
-    { 1, "error" },
-};
+static constexpr const auto& kEnum__TZE200_yp5tsi3y_rf_scene_status_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_yp5tsi3y[] = {
-    { 19, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 1, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp1, sizeof(kEnum__TZE200_yp5tsi3y_action_dp1)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp1[0]) },
-    { 2, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp2, sizeof(kEnum__TZE200_yp5tsi3y_action_dp2)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp2[0]) },
-    { 3, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp3, sizeof(kEnum__TZE200_yp5tsi3y_action_dp3)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp3[0]) },
-    { 4, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp4, sizeof(kEnum__TZE200_yp5tsi3y_action_dp4)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp4[0]) },
-    { 5, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp5, sizeof(kEnum__TZE200_yp5tsi3y_action_dp5)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp5[0]) },
-    { 6, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp6, sizeof(kEnum__TZE200_yp5tsi3y_action_dp6)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp6[0]) },
-    { 7, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp7, sizeof(kEnum__TZE200_yp5tsi3y_action_dp7)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp7[0]) },
-    { 8, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp8, sizeof(kEnum__TZE200_yp5tsi3y_action_dp8)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp8[0]) },
-    { 9, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp9, sizeof(kEnum__TZE200_yp5tsi3y_action_dp9)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp9[0]) },
-    { 10, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_action_dp10, sizeof(kEnum__TZE200_yp5tsi3y_action_dp10)/sizeof(kEnum__TZE200_yp5tsi3y_action_dp10[0]) },
-    { 102, "record_rf", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_record_rf_dp102, sizeof(kEnum__TZE200_yp5tsi3y_record_rf_dp102)/sizeof(kEnum__TZE200_yp5tsi3y_record_rf_dp102[0]) },
-    { 102, "clear_rf", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_clear_rf_dp102, sizeof(kEnum__TZE200_yp5tsi3y_clear_rf_dp102)/sizeof(kEnum__TZE200_yp5tsi3y_clear_rf_dp102[0]) },
-    { 103, "rf_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_rf_status_dp103, sizeof(kEnum__TZE200_yp5tsi3y_rf_status_dp103)/sizeof(kEnum__TZE200_yp5tsi3y_rf_status_dp103[0]) },
-    { 104, "record_scene", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_record_scene_dp104, sizeof(kEnum__TZE200_yp5tsi3y_record_scene_dp104)/sizeof(kEnum__TZE200_yp5tsi3y_record_scene_dp104[0]) },
-    { 104, "clear_scene", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_clear_scene_dp104, sizeof(kEnum__TZE200_yp5tsi3y_clear_scene_dp104)/sizeof(kEnum__TZE200_yp5tsi3y_clear_scene_dp104[0]) },
-    { 105, "rf_scene_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_yp5tsi3y_rf_scene_status_dp105, sizeof(kEnum__TZE200_yp5tsi3y_rf_scene_status_dp105)/sizeof(kEnum__TZE200_yp5tsi3y_rf_scene_status_dp105[0]) },
-};
+static constexpr const auto& kEntries__TZE200_yp5tsi3y = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_3c6abd7581c4;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_yp5tsi3y{ kEntries__TZE200_yp5tsi3y, sizeof(kEntries__TZE200_yp5tsi3y)/sizeof(kEntries__TZE200_yp5tsi3y[0]) };
 constexpr FzConverter kFzDp__TZE200_yp5tsi3y{
     .family            = FrameFamily::TuyaDp,
@@ -126,9 +78,7 @@ constexpr Expose kAutoExposes[] = {
     {"rf_scene_status", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end hand-tuned block ---
 
 extern const PreparedDefinition kDefBox__TZE200_yp5tsi3y{

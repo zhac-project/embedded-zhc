@@ -9,6 +9,7 @@
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/gewiss/_led.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::gewiss {
 namespace {
@@ -60,9 +61,7 @@ constexpr Expose kAutoExposes[] = {
     {"led_moving_brightness", ExposeType::Numeric, Access::StateSet, "%", "LED brightness while moving", nullptr, 0, ExposeCategory::State, 0, 100, 1},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_GWA1531{

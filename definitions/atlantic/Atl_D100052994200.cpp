@@ -11,6 +11,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::atlantic {
 namespace {
@@ -23,11 +24,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOccupancy,
     &kFzEnergyWh,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 constexpr const char* kOpts2[] = { "off", "heat" };
 constexpr const char* kW6V_100052994200_sm_system_mode[] = {"off", "heat"};
 constexpr Expose kExp[] = {
@@ -42,18 +39,8 @@ constexpr WhiteLabel kWL[] = {
     {"Atlantic", "100052994300"}, {"Atlantic", "100051841900"}, {"Atlantic", "100051842100"},
     {"Atlantic", "100051842200"},
 };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0201},
-    {1, 0x0406},
-    {0, 0x0702},
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0},
-    {1, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0},
-    {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0},
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 3600, 100),
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_b8b347e4d0de;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_0cd3bf6ad2e8;
 }  // namespace
 
 extern const PreparedDefinition kDef_D100052994200{

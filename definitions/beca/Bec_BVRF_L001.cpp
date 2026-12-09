@@ -8,10 +8,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::beca {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode2[] = { {0,"cool"}, {1,"heat"}, {2,"fan_only"}, {3,"dry"} };
+static constexpr const auto& kSystemMode2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2d11b8c78597;
 constexpr ::zhc::tuya::TuyaEnumEntry kFanMode49[] = { {0,"auto"}, {1,"low"}, {2,"medium"}, {3,"high"} };
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

@@ -3,27 +3,16 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_33bwcga2).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_33bwcga2_temperature_unit_dp9[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE284_33bwcga2_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_33bwcga2_battery_state_dp14[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_33bwcga2_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_33bwcga2[] = {
-    { 3, "soil_moisture", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_33bwcga2_temperature_unit_dp9, sizeof(kEnum__TZE284_33bwcga2_temperature_unit_dp9)/sizeof(kEnum__TZE284_33bwcga2_temperature_unit_dp9[0]) },
-    { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_33bwcga2_battery_state_dp14, sizeof(kEnum__TZE284_33bwcga2_battery_state_dp14)/sizeof(kEnum__TZE284_33bwcga2_battery_state_dp14[0]) },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_33bwcga2 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c956fbd6ada7;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_33bwcga2{ kEntries__TZE284_33bwcga2, 5 };
 constexpr FzConverter kFzDp__TZE284_33bwcga2{
     .family            = FrameFamily::TuyaDp,
@@ -66,10 +55,7 @@ constexpr Expose kAutoExposes__TZE284_33bwcga2[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_33bwcga2[] = {
-    {"GIEX","GX04"},
-    {"GIEX","GX06"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_33bwcga2 = ::zhc::shared_tables::kTbl_WhiteLabel_ab432d6051da;
 extern const PreparedDefinition kDefGen__TZE284_33bwcga2{
     .zigbee_models=kM__TZE284_33bwcga2,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

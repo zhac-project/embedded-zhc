@@ -7,10 +7,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::avatto {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSmokeSensorState1[] = { {0,"alarm"}, {1,"normal"} };
+static constexpr const auto& kSmokeSensorState1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ffd5bd30bb1b;
 constexpr const char* kFaults[] = { "serious fault", "sensor fault", "probe fault", "power fault" };
 constexpr ::zhc::tuya::TuyaFaultTable kFaultTable{ kFaults, 4, ", ", "No faults" };
 struct cfg {

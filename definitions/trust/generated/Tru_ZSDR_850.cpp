@@ -4,28 +4,18 @@
 // Smoke detector. z2m fz.ias_smoke_alarm_1 → emits `smoke` (bit 0).
 // z2m-source: trust.ts #ZSDR-850.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::trust {
 namespace {
-const FzConverter* const kFz_ZSDR_850[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasSmokeAlarm,
-};
+static constexpr const auto& kFz_ZSDR_850 = ::zhc::shared_tables::kTbl_FzPtr_79084e741f64;
 constexpr const char* kModels_ZSDR_850[] = { "ZSDR-850" };
 
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"smoke",       ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_59e097def7eb;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 constexpr FingerprintPair kFp_ZSDR_850[] = { {"SmokeSensor-EM", "Trust"} };
 

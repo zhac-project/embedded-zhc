@@ -10,6 +10,7 @@
 // Tier 3: EFEKTA EFEKTA_TH_DUO_Max_LR (z2m v26.139.0, modernExtend only).
 // z2m-source: efekta.ts #EFEKTA_TH_DUO_Max_LR.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -78,20 +79,13 @@ constexpr Expose kExp_EFEKTA_TH_DUO_Max[] = {
     {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "High humidity threshold for control actions", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
     {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Low humidity threshold for control actions", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
 };
-constexpr BindingSpec kBind_EFEKTA_TH_DUO_Max[] = { {1, 0x0402}, {2, 0x0402}, {1, 0x0405}, {2, 0x0405}, {1, 0x0001} };
-constexpr ReportingSpec kRep_EFEKTA_TH_DUO_Max[] = {
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {2, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
-    {2, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
-    {1, 0x0001, 0x0020, 0x20, 3600, 21600, 1, 0x0000},
-};
+static constexpr const auto& kBind_EFEKTA_TH_DUO_Max = ::zhc::shared_tables::kTbl_BindingSpec_edbb9d439bd4;
+static constexpr const auto& kRep_EFEKTA_TH_DUO_Max = ::zhc::shared_tables::kTbl_ReportingSpec_c0697de722f8;
 constexpr std::uint8_t kRead0_EFEKTA_TH_DUO_Max[] = { 0x21, 0x00, 0x20, 0x00 };
 constexpr ConfigStep kSteps_EFEKTA_TH_DUO_Max[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0_EFEKTA_TH_DUO_Max, sizeof(kRead0_EFEKTA_TH_DUO_Max), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints_EFEKTA_TH_DUO_Max[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_EFEKTA_TH_DUO_Max = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_EFEKTA_TH_DUO_Max[] = {
     "battery", "battery_low", "comparison_previous_data", "config_report_enable", "enable_humidity", "enable_temperature",
     "high_humidity", "high_temperature", "invert_logic_humidity", "invert_logic_temperature", "low_humidity", "low_temperature",
@@ -185,20 +179,13 @@ constexpr Expose kExp_EFEKTA_TH_DUO_Max_LR[] = {
     {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "High humidity threshold for control actions", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
     {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Low humidity threshold for control actions", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
 };
-constexpr BindingSpec kBind_EFEKTA_TH_DUO_Max_LR[] = { {1, 0x0402}, {2, 0x0402}, {1, 0x0405}, {2, 0x0405}, {1, 0x0001} };
-constexpr ReportingSpec kRep_EFEKTA_TH_DUO_Max_LR[] = {
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {2, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
-    {2, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
-    {1, 0x0001, 0x0020, 0x20, 3600, 21600, 1, 0x0000},
-};
+static constexpr const auto& kBind_EFEKTA_TH_DUO_Max_LR = ::zhc::shared_tables::kTbl_BindingSpec_edbb9d439bd4;
+static constexpr const auto& kRep_EFEKTA_TH_DUO_Max_LR = ::zhc::shared_tables::kTbl_ReportingSpec_c0697de722f8;
 constexpr std::uint8_t kRead0_EFEKTA_TH_DUO_Max_LR[] = { 0x21, 0x00, 0x20, 0x00 };
 constexpr ConfigStep kSteps_EFEKTA_TH_DUO_Max_LR[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0_EFEKTA_TH_DUO_Max_LR, sizeof(kRead0_EFEKTA_TH_DUO_Max_LR), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints_EFEKTA_TH_DUO_Max_LR[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_EFEKTA_TH_DUO_Max_LR = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_EFEKTA_TH_DUO_Max_LR[] = {
     "battery", "battery_low", "comparison_previous_data", "config_report_enable", "enable_humidity", "enable_temperature",
     "high_humidity", "high_temperature", "invert_logic_humidity", "invert_logic_temperature", "low_humidity", "low_temperature",

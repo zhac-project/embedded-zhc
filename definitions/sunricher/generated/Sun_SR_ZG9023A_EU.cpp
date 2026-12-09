@@ -8,20 +8,15 @@
 // state_l1..l5 and power_on_behavior_l1..l5. Configure: m.onOff binds genOnOff and reports onOff
 // {0, 65000, 1} on every channel.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_SR_ZG9023A_EU[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_SR_ZG9023A_EU[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SR_ZG9023A_EU = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_SR_ZG9023A_EU = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_SR_ZG9023A_EU[] = { "SR-ZG9023A-EU", "HK-LN-SOCKET-EU" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9023A_EU[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5} };
+static constexpr const auto& kEndpoints_SR_ZG9023A_EU = ::zhc::shared_tables::kTbl_EndpointLabel_56ea6603e5af;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 #define CHANNEL(l) \
     {"state_" l, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
@@ -31,14 +26,8 @@ constexpr Expose kExposes_SR_ZG9023A_EU[] = {
     CHANNEL("l1"), CHANNEL("l2"), CHANNEL("l3"), CHANNEL("l4"), CHANNEL("l5"),
 };
 #undef CHANNEL
-constexpr BindingSpec kBindings_SR_ZG9023A_EU[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006} };
-constexpr ReportingSpec kReports_SR_ZG9023A_EU[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {5, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_SR_ZG9023A_EU = ::zhc::shared_tables::kTbl_BindingSpec_a6e5571256c0;
+static constexpr const auto& kReports_SR_ZG9023A_EU = ::zhc::shared_tables::kTbl_ReportingSpec_101c846ff06a;
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG9023A_EU{

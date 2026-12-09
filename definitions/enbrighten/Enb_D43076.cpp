@@ -11,17 +11,12 @@
 // enum expose; the controllable on/off surface is unchanged.
 // z2m-source: enbrighten.ts #43076 (commandsOnOff).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::enbrighten {
 namespace {
-const FzConverter* const kFz_D43076[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-};
-const TzConverter* const kTz_D43076[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_D43076 = ::zhc::shared_tables::kTbl_FzPtr_eda2e1d9ad10;
+static constexpr const auto& kTz_D43076 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_D43076[] = { "43076", "43109", "43102", "43100", "43094", "43084" };
 
 }  // namespace
@@ -34,9 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Enb_D43076, 5},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D43076{

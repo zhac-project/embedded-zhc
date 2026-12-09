@@ -11,6 +11,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -23,14 +24,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzMetering,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_ff9ce1ae0fec;
 constexpr const char* kEffects[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };
 constexpr const char* kPobOpts[] = { "off", "on", "toggle", "previous" };
 constexpr Expose kExp[] = {
@@ -51,15 +45,9 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "lumi.light.acn037" };
 constexpr WhiteLabel kWL[] = { {"Aqara", "GDGSD13LM"} };
-constexpr BindingSpec kBind[] = {
-    ZHC_METER_BIND,
-};
-constexpr ReportingSpec kMeterReports_DefGDSD12LM[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_DefGDSD12LM[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_dd0bcd75ed0a;
+static constexpr const auto& kMeterReports_DefGDSD12LM = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_DefGDSD12LM = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDefGDSD12LM{

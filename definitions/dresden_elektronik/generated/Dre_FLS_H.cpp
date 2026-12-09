@@ -6,6 +6,7 @@
 // z2m-source: dresden_elektronik.ts #FLS-H.
 #include "definitions/dresden_elektronik/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dresden_elektronik {
 namespace {
@@ -32,23 +33,9 @@ const ::zhc::Expose kExposesDresdenColorCTLight_FLS_H[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 // W3-T2: kFzDresdenColorCTLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::FzConverter* const kFzDresdenColorCTLight_FLS_H[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
+static constexpr const auto& kFzDresdenColorCTLight_FLS_H = ::zhc::shared_tables::kTbl_FzPtr_ead09f4f6bd2;
 // W3-T2: kTzDresdenColorCTLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::TzConverter* const kTzDresdenColorCTLight_FLS_H[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTzDresdenColorCTLight_FLS_H = ::zhc::shared_tables::kTbl_TzPtr_ceeb50f41f95;
 extern const PreparedDefinition kDef_FLS_H{
     .zigbee_models=kModels_FLS_H, .zigbee_models_count=sizeof(kModels_FLS_H)/sizeof(kModels_FLS_H[0]),
     .manufacturer_name_prefix=nullptr,

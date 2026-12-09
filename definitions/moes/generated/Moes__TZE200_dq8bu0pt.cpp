@@ -3,67 +3,24 @@
 // Auto-generated from z2m devices/moes.ts (fingerprint TS0601 / _TZE200_dq8bu0pt).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dq8bu0pt_mode_l1_dp18[] = {
-    { 0, "switch_1" },
-    { 1, "scene_1" },
-};
+static constexpr const auto& kEnum__TZE200_dq8bu0pt_mode_l1_dp18 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e9a8a92a2cd5;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dq8bu0pt_mode_l2_dp19[] = {
-    { 0, "switch_2" },
-    { 1, "scene_2" },
-};
+static constexpr const auto& kEnum__TZE200_dq8bu0pt_mode_l2_dp19 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a67769acc149;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dq8bu0pt_mode_l3_dp20[] = {
-    { 0, "switch_3" },
-    { 1, "scene_3" },
-};
+static constexpr const auto& kEnum__TZE200_dq8bu0pt_mode_l3_dp20 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_cdc309f41af1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dq8bu0pt_mode_l4_dp21[] = {
-    { 0, "switch_4" },
-    { 1, "scene_4" },
-};
+static constexpr const auto& kEnum__TZE200_dq8bu0pt_mode_l4_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_968edcb2f9ff;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dq8bu0pt_indicator_status_dp37[] = {
-    { 0, "off" },
-    { 1, "relay" },
-    { 2, "invert" },
-};
+static constexpr const auto& kEnum__TZE200_dq8bu0pt_indicator_status_dp37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_07d98debab00;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dq8bu0pt_power_on_behavior_dp38[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_dq8bu0pt_power_on_behavior_dp38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_dq8bu0pt[] = {
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "mode_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dq8bu0pt_mode_l1_dp18, sizeof(kEnum__TZE200_dq8bu0pt_mode_l1_dp18)/sizeof(kEnum__TZE200_dq8bu0pt_mode_l1_dp18[0]) },
-    { 19, "mode_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dq8bu0pt_mode_l2_dp19, sizeof(kEnum__TZE200_dq8bu0pt_mode_l2_dp19)/sizeof(kEnum__TZE200_dq8bu0pt_mode_l2_dp19[0]) },
-    { 20, "mode_l3", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dq8bu0pt_mode_l3_dp20, sizeof(kEnum__TZE200_dq8bu0pt_mode_l3_dp20)/sizeof(kEnum__TZE200_dq8bu0pt_mode_l3_dp20[0]) },
-    { 21, "mode_l4", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dq8bu0pt_mode_l4_dp21, sizeof(kEnum__TZE200_dq8bu0pt_mode_l4_dp21)/sizeof(kEnum__TZE200_dq8bu0pt_mode_l4_dp21[0]) },
-    { 24, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 25, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 26, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 27, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 30, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 31, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "countdown_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 33, "countdown_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 36, "backlight_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 37, "indicator_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dq8bu0pt_indicator_status_dp37, sizeof(kEnum__TZE200_dq8bu0pt_indicator_status_dp37)/sizeof(kEnum__TZE200_dq8bu0pt_indicator_status_dp37[0]) },
-    { 38, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dq8bu0pt_power_on_behavior_dp38, sizeof(kEnum__TZE200_dq8bu0pt_power_on_behavior_dp38)/sizeof(kEnum__TZE200_dq8bu0pt_power_on_behavior_dp38[0]) },
-    { 103, "induction_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 105, "momentary_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "momentary_2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "momentary_3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "momentary_4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_dq8bu0pt = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d95f0fe88682;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_dq8bu0pt{ kEntries__TZE200_dq8bu0pt, 24 };
 constexpr FzConverter kFzDp__TZE200_dq8bu0pt{
     .family            = FrameFamily::TuyaDp,
@@ -127,9 +84,7 @@ constexpr Expose kAutoExposes[] = {
     {"momentary_4", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefMoes__TZE200_dq8bu0pt{

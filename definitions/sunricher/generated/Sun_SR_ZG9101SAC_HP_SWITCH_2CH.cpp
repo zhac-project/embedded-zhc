@@ -16,6 +16,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -36,7 +37,7 @@ const TzConverter* const kTz_SR_ZG9101SAC_HP_SWITCH_2CH[] = {
     &::zhc::sunricher::kTzExternalSwitchType,
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9101SAC_HP_SWITCH_2CH[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_SR_ZG9101SAC_HP_SWITCH_2CH = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_SR_ZG9101SAC_HP_SWITCH_2CH[] = { "power", "energy", "current", "voltage",
                                                              "external_switch_type" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
@@ -59,12 +60,8 @@ constexpr Expose kExposes_SR_ZG9101SAC_HP_SWITCH_2CH[] = {
 constexpr BindingSpec kBindings_SR_ZG9101SAC_HP_SWITCH_2CH[] = {
     {1, 0x0006}, {2, 0x0006}, {0, 0x0B04}, {0, 0x0702},
 };
-constexpr ReportingSpec kReports_SR_ZG9101SAC_HP_SWITCH_2CH[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kSteps_SR_ZG9101SAC_HP_SWITCH_2CH[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kReports_SR_ZG9101SAC_HP_SWITCH_2CH = ::zhc::shared_tables::kTbl_ReportingSpec_bfab3a8a009a;
+static constexpr const auto& kSteps_SR_ZG9101SAC_HP_SWITCH_2CH = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 constexpr WhiteLabel kWhiteLabels_SR_ZG9101SAC_HP_SWITCH_2CH[] = {
     {"LED-Trading","UP-SA-9127D"},
 };

@@ -10,6 +10,7 @@
 // z2m-source: sunricher.ts #SR-ZG9021A.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -17,7 +18,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff, &::zhc::generic::kFzPowerOnBehavior1, &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzMetering, &::zhc::generic::kFzTemperature,
 };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::generic::kTzPowerOnBehavior1 };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kPob[] = { "off", "on", "toggle", "previous" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -39,9 +40,7 @@ constexpr ReportingSpec kRep[] = {
 };
 constexpr const char* kModels[] = { "HK-LN-SOCKET-A" };
 constexpr const char* kManus[] = { "Sunricher" };
-constexpr ConfigStep kMeterSteps_Def_SR_ZG9021A[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterSteps_Def_SR_ZG9021A = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG9021A{

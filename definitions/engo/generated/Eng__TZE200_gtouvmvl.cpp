@@ -3,72 +3,28 @@
 // Auto-generated from z2m devices/engo.ts (fingerprint TS0601 / _TZE200_gtouvmvl).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::engo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_system_mode_dp2[] = {
-    { 0, "heat" },
-    { 1, "cool" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d9b7da10b22f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_running_state_dp3[] = {
-    { 1, "heat" },
-    { 2, "idle" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_f93106483afa;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_sensor_choose_dp43[] = {
-    { 0, "internal" },
-    { 1, "floor_temp" },
-    { 2, "external" },
-    { 3, "external_on_off" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_sensor_choose_dp43 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ea4a850bc650;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_preset_dp58[] = {
-    { 0, "manual" },
-    { 1, "schedule" },
-    { 2, "holiday" },
-    { 5, "frost" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_preset_dp58 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_842f7a71036f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_control_algorithm_dp101[] = {
-    { 0, "TPI_UFH" },
-    { 1, "TPI_RAD" },
-    { 2, "TPI_ELE" },
-    { 3, "HIS_02" },
-    { 4, "HIS_04" },
-    { 5, "HIS_06" },
-    { 6, "HIS_08" },
-    { 7, "HIS_10" },
-    { 8, "HIS_20" },
-    { 9, "HIS_30" },
-    { 10, "HIS_40" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_control_algorithm_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5c40a27a5c8d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_valve_protection_dp108[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "anti_stop" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_valve_protection_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d49e67ff1aeb;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_temp_resolution_dp117[] = {
-    { 0, "one" },
-    { 1, "five" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_temp_resolution_dp117 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_94f9d863d330;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_comfort_warm_floor_dp118[] = {
-    { 0, "OFF" },
-    { 1, "LEVEL1" },
-    { 2, "LEVEL2" },
-    { 3, "LEVEL3" },
-    { 4, "LEVEL4" },
-    { 5, "LEVEL5" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_comfort_warm_floor_dp118 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c78603d43323;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_gtouvmvl_sensor_error_dp120[] = {
-    { 0, "normal" },
-    { 1, "E1" },
-    { 2, "E2" },
-};
+static constexpr const auto& kEnum__TZE200_gtouvmvl_sensor_error_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_49e05d7e300e;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_gtouvmvl[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -185,9 +141,7 @@ constexpr Expose kAutoExposes[] = {
     {"sensor_error", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_sensor_error_values, sizeof(kAutoExposes_sensor_error_values)/sizeof(kAutoExposes_sensor_error_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefEng__TZE200_gtouvmvl{

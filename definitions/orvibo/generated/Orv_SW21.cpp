@@ -4,26 +4,19 @@
 // Water leakage sensor
 // z2m-source: orvibo.ts #SW21.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_SW21[] = {
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_SW21 = ::zhc::shared_tables::kTbl_FzPtr_89f59da32564;
 constexpr const char* kModels_SW21[] = { "da2edf1ded0d44e1815d06f45ce02029" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_9d0126e71a71;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_SW21{
     .zigbee_models=kModels_SW21, .zigbee_models_count=sizeof(kModels_SW21)/sizeof(kModels_SW21[0]),

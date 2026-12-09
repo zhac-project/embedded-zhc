@@ -4,6 +4,7 @@
 // SR-ZG9001T4-DIM-EU (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #SR-ZG9001T4-DIM-EU.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -33,9 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions_SR_ZG9001T4_DIM_EU, sizeof(kActions_SR_ZG9001T4_DIM_EU)/sizeof(kActions_SR_ZG9001T4_DIM_EU[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 }  // namespace
 

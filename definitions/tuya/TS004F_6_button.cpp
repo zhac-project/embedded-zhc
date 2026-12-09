@@ -7,6 +7,7 @@
 // Converter order: the Tuya 0xFD action before command_on / off, so z2m's bare on / off win on 0x00 / 0x01.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure: read genBasic (magic packet), write tuyaOperationMode 1 (event), read it back, read battery.
@@ -29,9 +30,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::tuya::kTzTuyaOperationMode,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 constexpr const char* kEnum0[] = { "command", "event" };
 constexpr const char* kEnum1[] = { "on", "off", "brightness_step_up", "brightness_step_down", "brightness_move_up", "brightness_move_down", "1_single", "1_double", "1_hold", "2_single", "2_double", "2_hold", "3_single", "3_double", "3_hold", "4_single", "4_double", "4_hold", "5_single", "5_double", "5_hold", "6_single", "6_double", "6_hold" };
 constexpr const char* kModels[] = { "TS004F" };
@@ -44,9 +43,7 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Diagnostic},
 };
 constexpr BindingSpec kBindings[] = { {1, 0x0001}, {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006}, {6, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0},
-};
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_6f46ac449346;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS004F_6_button{

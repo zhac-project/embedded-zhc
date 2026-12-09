@@ -10,33 +10,19 @@
 // water_leak) replaces the bare-"alarm" kFzIasZone; the on-board
 // temperature sensor (kFzTemperature + 0x0402 bind) is restored.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
-const FzConverter* const kFz_WL4210[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_WL4210 = ::zhc::shared_tables::kTbl_FzPtr_67916bea1233;
 
 constexpr const char* kModels_WL4210[] = { "WL4210" };
 
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_90bde3143442;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 
 extern const PreparedDefinition kDef_WL4210{
     .zigbee_models=kModels_WL4210, .zigbee_models_count=sizeof(kModels_WL4210)/sizeof(kModels_WL4210[0]),

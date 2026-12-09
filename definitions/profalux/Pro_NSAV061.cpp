@@ -31,6 +31,7 @@
 //             / cover_state_via_onoff / cover_via_brightness.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/profalux/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::profalux {
 namespace {
@@ -38,10 +39,7 @@ const FzConverter* const kFz_NSAV061[] = {
     &kFzNsav061PositionViaBrightness,   // genLevelCtrl -> position + state
     &kFzNsav061StateViaOnOff,           // genOnOff     -> state
 };
-const TzConverter* const kTz_NSAV061[] = {
-    // z2m tz.cover_via_brightness, whole: position and state (W6-H3 fix 6; before position only, whole numbers).
-    &::zhc::generic::kTzCoverViaBrightnessPositionZ2m, &::zhc::generic::kTzCoverViaBrightnessStateZ2m,
-};
+static constexpr const auto& kTz_NSAV061 = ::zhc::shared_tables::kTbl_TzPtr_8e9a69d10b73;
 
 // e.cover_position().setAccess("state", ea.ALL) ⇒ state (OPEN/CLOSE) +
 // position (%). `state` is read-only here (see header note).
@@ -50,10 +48,7 @@ constexpr Expose kExp_NSAV061[] = {
     {"position", ExposeType::Numeric, ::zhc::Access::StateSet, "%",     nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_NSAV061[] = {
-    {1, 0x0008},   // genLevelCtrl  (cover_position_via_brightness)
-    {1, 0x0006},   // genOnOff      (cover_state_via_onoff)
-};
+static constexpr const auto& kBind_NSAV061 = ::zhc::shared_tables::kTbl_BindingSpec_5a1b58bc63c4;
 }  // namespace
 
 extern const PreparedDefinition kDef_NSAV061{

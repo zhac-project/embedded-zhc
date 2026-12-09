@@ -16,18 +16,12 @@
 //   correctly ported — not a gap.
 // z2m-source: soma.ts #SmartShades3.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::soma {
 namespace {
-const FzConverter* const kFz_SmartShades3[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_SmartShades3[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverTiltZ2m,
-};
+static constexpr const auto& kFz_SmartShades3 = ::zhc::shared_tables::kTbl_FzPtr_c0de791708df;
+static constexpr const auto& kTz_SmartShades3 = ::zhc::shared_tables::kTbl_TzPtr_28405efcaf0a;
 constexpr const char* kModels_SmartShades3[] = { "SmartShades3" };
 
 }  // namespace
@@ -44,10 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"tilt", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SmartShades3{

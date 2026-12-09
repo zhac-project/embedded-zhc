@@ -18,6 +18,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::movesmart {
 namespace {
@@ -51,8 +52,8 @@ constexpr TuyaEnumEntry kFault[] = {
 };
 constexpr std::uint8_t kFaultCount = sizeof(kFault) / sizeof(kFault[0]);
 constexpr TuyaEnumEntry kOutage[]  = { {0, "on"}, {1, "off"}, {2, "restore"} };
-constexpr TuyaEnumEntry kStatus[]  = { {0, "0"}, {1, "1"}, {2, "2"} };
-constexpr TuyaEnumEntry kRelayOn[] = { {0, "Off"}, {1, "On"}, {2, "Restore"} };
+static constexpr const auto& kStatus = ::zhc::shared_tables::kTbl_TuyaEnumEntry_45b5bd3078be;
+static constexpr const auto& kRelayOn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bcdc700ba189;
 
 struct cfg {
     static constexpr TuyaDpMapEntry e[] = {

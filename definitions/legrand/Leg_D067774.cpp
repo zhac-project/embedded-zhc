@@ -16,34 +16,18 @@
 //                fz.battery]
 //   exposes: e.action([...]), e.battery()
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
-const FzConverter* const kFz_D067774[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D067774 = ::zhc::shared_tables::kTbl_FzPtr_b71b8c27640f;
 constexpr const char* kModels_D067774[] = { " Double gangs remote switch" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D067774[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints_D067774 = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0001},
-    {2, 0x0006},
-    {2, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bbf5db7490bd;
 
 }  // namespace
 

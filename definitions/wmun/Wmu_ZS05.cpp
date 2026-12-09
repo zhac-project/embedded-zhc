@@ -20,6 +20,7 @@
 // reference but not yet exercised on real hardware (see zosung runtime).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/zosung/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::wmun {
 namespace {
@@ -59,10 +60,8 @@ constexpr Expose kAutoExposes[] = {
 
 // m.battery() configure (z2m dump): bind genPowerCfg, report batteryPercentageRemaining {1 h, MAX, 10}, read it.
 // z2m binds no Zosung cluster (ZS06 neither) (W6-T7c2, W5-T5 review M2).
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
-constexpr ReportingSpec kReports[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0 },

@@ -12,23 +12,12 @@
 //   kTzColorTemp, the color_temp expose, and the 0x0300 binding.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hfh {
 namespace {
-const FzConverter* const kFz_D303_0136[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_D303_0136[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_D303_0136 = ::zhc::shared_tables::kTbl_FzPtr_f8d3b2b2a47c;
+static constexpr const auto& kTz_D303_0136 = ::zhc::shared_tables::kTbl_TzPtr_11db53aab68e;
 constexpr const char* kModels_D303_0136[] = { "On-Air Combi CTW,303-0136" };
 
 }  // namespace
@@ -42,11 +31,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_D303_0136{
     .zigbee_models=kModels_D303_0136, .zigbee_models_count=sizeof(kModels_D303_0136)/sizeof(kModels_D303_0136[0]),

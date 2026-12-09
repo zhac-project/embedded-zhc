@@ -12,6 +12,7 @@
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/text_attrs.hpp"
 #include "definitions/bacchus/_onoff_command.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bacchus {
 namespace {
@@ -84,11 +85,7 @@ constexpr Expose kExp[] = {
     {"night_output_3", ExposeType::Binary, Access::State, nullptr, "Night binding output", nullptr, 0, ExposeCategory::State},
 };
 constexpr BindingSpec kBind[] = { {0, 0x0006}, {1, 0x0406}, {0, 0x0400}, {0, 0x000A} };
-constexpr ReportingSpec kRep[] = {
-    {0, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0x0000},
-    {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0x0000},
-    {0, 0x0400, 0x0000, 0x21, 0, 3600, 0, 0x0000},
-};
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_a5b600040075;
 constexpr std::uint8_t kRead0[] = { 0x04, 0x00, 0x03, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x10, 0x00 };
 constexpr std::uint8_t kRead2[] = { 0x07, 0xF0, 0x00, 0x00 };
@@ -103,7 +100,7 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 3, 0x0006, 0x00, 0, kRead4, sizeof(kRead4), 0, 0x0000},
     {ConfigStepOp::Read, 0, 0x0400, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead5, sizeof(kRead5), 0, 0x0000},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
 constexpr const char* kSkip[] = { "illuminance", "illuminance_threshold", "local_time", "min_time", "max_time" };
 constexpr const char* kModels[] = { "Presence_Sensor_v2" };
 

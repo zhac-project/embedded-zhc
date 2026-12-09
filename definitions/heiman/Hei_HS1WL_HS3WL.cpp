@@ -12,31 +12,20 @@
 // Water leakage sensor
 // z2m-source: heiman.ts #HS1WL/HS3WL.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HS1WL_HS3WL[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_HS1WL_HS3WL = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 
 constexpr const char* kModels_HS1WL_HS3WL[] = { "WaterSensor-N", "WaterSensor-EM", "WaterSensor-N-3.0", "WaterSensor-EF-3.0", "WATER_TPV13", "TY0207" };
 
 }  // namespace
 
 
-constexpr Expose kExposes_HS1WL_HS3WL[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HS1WL_HS3WL = ::zhc::shared_tables::kTbl_Expose_b0a336a20fb8;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_HS1WL_HS3WL{
     .zigbee_models=kModels_HS1WL_HS3WL, .zigbee_models_count=sizeof(kModels_HS1WL_HS3WL)/sizeof(kModels_HS1WL_HS3WL[0]),

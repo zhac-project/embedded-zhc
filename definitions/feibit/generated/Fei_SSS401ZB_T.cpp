@@ -6,6 +6,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: feibit.ts #SSS401ZB-T).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
@@ -14,13 +15,7 @@ const FzConverter* const kFz_SSS401ZB_T[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzFanMode,
 };
-const TzConverter* const kTz_SSS401ZB_T[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_SSS401ZB_T = ::zhc::shared_tables::kTbl_TzPtr_e38967c33b74;
 constexpr const char* kModels_SSS401ZB_T[] = { "FB56+TMT01ZY1.6" };
 
 }  // namespace
@@ -37,11 +32,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0201},
-    {1, 0x0202},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_a5888def2015;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SSS401ZB_T{

@@ -12,6 +12,7 @@
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/sinope/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
@@ -89,19 +90,8 @@ constexpr Expose kExp[] = {
     {"current", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current", nullptr, 0, ExposeCategory::State},
     {"energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0, ExposeCategory::State},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0000}, {1, 0x0003}, {1, 0x0004}, {1, 0x0201}, {1, 0x0204}, {1, 0x0402}, {1, 0xFF01}, ZHC_METER_BIND };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
-    {1, 0x0201, 0x0008, 0x20, 0, 3600, 10, 0x0000},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0x0000},
-    {1, 0x0201, 0x0029, 0x19, 1, 65535, 0, 0x0000},
-    {1, 0x0402, 0x0003, 0x21, 1, 65535, 1, 0x0000},
-    {1, 0x0201, 0x0014, 0x29, 0, 3600, 10, 0x0000},
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_0e6df1b01361;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_763834aa42d0;
 constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Callback, 1, 0, 0, 0, nullptr, 0, 0, 0},
     {ConfigStepOp::Write, 1, 0xFF01, 0, 0, kZero, sizeof(kZero), 0, 0x119C, 0x0012, 0x30},

@@ -19,23 +19,17 @@
 // Tracked as a separate infra ticket. (Note the newer VALLHORN/E2134
 // uses real msOccupancySensing and IS fully wired.)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
-const FzConverter* const kFz_E1525_E1745[] = {
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_E1525_E1745 = ::zhc::shared_tables::kTbl_FzPtr_594a7c28534a;
 
 constexpr const char* kModels_E1525_E1745[] = { "TRADFRI motion sensor" };
 
-constexpr Expose kExposes_E1525_E1745[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_E1525_E1745 = ::zhc::shared_tables::kTbl_Expose_c50b4bd290b9;
 
-constexpr BindingSpec kBindings_E1525_E1745[] = {
-    {1, 0x0001},   // genPowerCfg
-};
+static constexpr const auto& kBindings_E1525_E1745 = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 }  // namespace
 

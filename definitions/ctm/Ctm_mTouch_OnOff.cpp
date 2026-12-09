@@ -16,6 +16,7 @@
 #include "definitions/_generic/_shared.hpp"
 
 #include <cstdint>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ctm {
 namespace {
@@ -105,10 +106,7 @@ const FzConverter* const kFz_mTouch_OnOff[] = {
     &kFzTimerRemaining,
     &kFzCommandOnOff,
 };
-const TzConverter* const kTz_mTouch_OnOff[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_mTouch_OnOff = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 
 constexpr const char* kModels_mTouch_OnOff[] = { "mTouch OnOff" };
 

@@ -9,6 +9,7 @@
 // z2m-source: zemismart.ts #KES-606US-L1
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
@@ -32,12 +33,8 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "TS0001" };
 constexpr const char* kN[] = { "_TZ3000_w5s3mbyn" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_bf90b87791e1;
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0000, 0x00, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
     { ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kReadOnOffAttrs, sizeof(kReadOnOffAttrs), 0 },

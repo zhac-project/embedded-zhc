@@ -4,18 +4,14 @@
 // Lincukoo SZLR08 — 24GHz millimeter wave radar.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_lw5ny7tp_relay_mode_dp106[] = {
-    { 0, "auto" },
-    { 1, "manual" },
-};
+static constexpr const auto& kEnum__TZE204_lw5ny7tp_relay_mode_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_47ccb84f546d;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_lw5ny7tp_radar_mode_dp107[] = {
-    { 0, "people_on" },
-    { 1, "people_off" },
-};
+static constexpr const auto& kEnum__TZE204_lw5ny7tp_radar_mode_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d16fbe94da9b;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_lw5ny7tp[] = {
     { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -76,9 +72,7 @@ constexpr Expose kAutoExposes[] = {
     {"radar_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end ---
 
 extern const PreparedDefinition kDefLin__TZE204_lw5ny7tp{

@@ -8,19 +8,14 @@
 // Per relay: state_lN, power_on_behavior_lN; genOnOff bound and onOff {0, 65000, 1} reported on
 // 10 / 11 (the port bound endpoint 1, which the module does not have).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_U202SRY2KWZB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_U202SRY2KWZB[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_U202SRY2KWZB = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_U202SRY2KWZB = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_U202SRY2KWZB[] = { "U202SRY2KWZB" };
-constexpr ::zhc::EndpointLabel kEndpoints_U202SRY2KWZB[] = { {"l1", 10}, {"l2", 11} };
+static constexpr const auto& kEndpoints_U202SRY2KWZB = ::zhc::shared_tables::kTbl_EndpointLabel_fcbce6742801;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_U202SRY2KWZB[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -30,11 +25,8 @@ constexpr Expose kExposes_U202SRY2KWZB[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_U202SRY2KWZB[] = { {10, 0x0006}, {11, 0x0006} };
-constexpr ReportingSpec kReports_U202SRY2KWZB[] = {
-    {10, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {11, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_U202SRY2KWZB = ::zhc::shared_tables::kTbl_BindingSpec_afbb74973f8e;
+static constexpr const auto& kReports_U202SRY2KWZB = ::zhc::shared_tables::kTbl_ReportingSpec_443f8e02e511;
 }  // namespace
 
 extern const PreparedDefinition kDef_U202SRY2KWZB{

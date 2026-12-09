@@ -11,18 +11,11 @@
 // enum, and dropped the bogus to_zigbee. Single endpoint -> no endpoint_map.
 // z2m-source: feibit.ts #FMRC209W.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
-const FzConverter* const kFz_FMRC209W[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_FMRC209W = ::zhc::shared_tables::kTbl_FzPtr_919c5b186470;
 constexpr const char* kModels_FMRC209W[] = { "FZT56-ZRC09FB1.7" };
 
 }  // namespace
@@ -36,11 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_71d2bdbf88b1;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_FMRC209W{

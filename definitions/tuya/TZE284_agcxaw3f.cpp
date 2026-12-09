@@ -20,6 +20,7 @@
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_agcxaw3f).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -30,10 +31,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_agcxaw3f_preset_dp4[] = {
     { 3, "away" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_agcxaw3f_running_state_dp101[] = {
-    { 1, "heat" },
-    { 0, "idle" },
-};
+static constexpr const auto& kEnum__TZE284_agcxaw3f_running_state_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_agcxaw3f[] = {
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

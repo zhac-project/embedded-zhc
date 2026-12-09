@@ -12,6 +12,7 @@
 // genOnOff bind on 1 is gone (W6-T3, z2m binds none).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
@@ -31,7 +32,7 @@ const TzConverter* const kTz_ZMO_606_P2[] = {
 };
 constexpr const char* kModels_ZMO_606_P2[] = { "TS011F" };
 constexpr const char* kManus_ZMO_606_P2[] = { "_TZ3000_xeumnff9" };
-constexpr ::zhc::EndpointLabel kEndpoints_ZMO_606_P2[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_ZMO_606_P2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_ZMO_606_P2[] = { "power_on_behavior", "indicator_mode", "child_lock" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kIndicatorModes[] = { "off", "off/on", "on/off", "on" };

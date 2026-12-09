@@ -15,6 +15,7 @@
 // kFzImouGasAlarm and align the exposes.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/imou/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::imou {
 namespace {
@@ -35,9 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"test", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ZGA1_EN{

@@ -11,32 +11,20 @@
 // — wrong key (`alarm` vs `alarm_1`) AND dropping alarm_2 (bit1) entirely.
 // kFzIasZoneStatusChange emits exactly alarm_1/alarm_2/tamper/battery_low.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shyugj {
 namespace {
-const FzConverter* const kFz_S901D_ZG[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZoneStatusChange,
-};
+static constexpr const auto& kFz_S901D_ZG = ::zhc::shared_tables::kTbl_FzPtr_eb86fc10909e;
 
 
 }  // namespace
 
 
 // z2m generic zoneType with alarm_1 + alarm_2 exposes both bare alarm keys.
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"alarm_1", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"alarm_2", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_beddcc36b7ed;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 constexpr FingerprintPair kFp_S901D_ZG[] = { {"DoorSensor-ZB3.0", "Shyugj"} };

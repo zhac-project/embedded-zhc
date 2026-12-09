@@ -6,6 +6,7 @@
 // manuSpec attributes. The generic kFz/kTzThermostat covers all of it.
 // z2m-source: plugwise.ts #158-01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::plugwise {
 namespace {
@@ -13,9 +14,7 @@ const FzConverter* const kFz_D158_01[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzThermostat,
 };
-const TzConverter* const kTz_D158_01[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_D158_01 = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
 
 constexpr const char* kModels_D158_01[] = { "158-01" };
 
@@ -31,10 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"system_mode",               ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg
-    {1, 0x0201},   // hvacThermostat
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fcdb3352b224;
 // --- end ---
 
 extern const PreparedDefinition kDef_D158_01{

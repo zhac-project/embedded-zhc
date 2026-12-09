@@ -11,6 +11,7 @@
 //   battery key fob, not a sink — removed.
 // z2m-source: linkind.ts #ZS130000178.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::linkind {
 namespace {
@@ -22,10 +23,7 @@ constexpr const char* kActions_ZS130000178[] = {
 };
 
 // Fz wired to the new _generic kFzIasAceArm + kFzIasAcePanic.
-const FzConverter* const kFz_ZS130000178[] = {
-    &::zhc::generic::kFzIasAceArm,
-    &::zhc::generic::kFzIasAcePanic,
-};
+static constexpr const auto& kFz_ZS130000178 = ::zhc::shared_tables::kTbl_FzPtr_194d04d6b4d7;
 
 }  // namespace
 
@@ -35,9 +33,7 @@ constexpr Expose kAutoExposes[] = {
       sizeof(kActions_ZS130000178)/sizeof(kActions_ZS130000178[0]) },
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0501},  // ssIasAce — emit binding so device targets coordinator
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_1b578faa9af9;
 
 extern const PreparedDefinition kDef_ZS130000178{
     .zigbee_models=kModels_ZS130000178, .zigbee_models_count=sizeof(kModels_ZS130000178)/sizeof(kModels_ZS130000178[0]),

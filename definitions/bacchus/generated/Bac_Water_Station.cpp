@@ -14,6 +14,7 @@
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/bacchus/_onoff_command.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bacchus {
 namespace {
@@ -109,7 +110,7 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 4, 0x0006, 0x00, 0, kRead3, sizeof(kRead3), 0, 0x0000},
     {ConfigStepOp::Read, 5, 0x0006, 0x00, 0, kRead4, sizeof(kRead4), 0, 0x0000},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_5738882a5639;
 constexpr const char* kSkip[] = { "water_leak", "full" };
 
 }  // namespace

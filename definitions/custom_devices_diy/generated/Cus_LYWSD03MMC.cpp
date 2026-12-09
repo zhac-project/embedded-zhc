@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: custom_devices_diy.ts #LYWSD03MMC.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -85,7 +86,7 @@ constexpr Expose kExp[] = {
     {"comfort_humidity_min", ExposeType::Numeric, Access::StateSet, "%", "Comfort parameters/Humidity minimum, in 0.01% steps.", nullptr, 0, ExposeCategory::State, 0, 100, 0},
     {"comfort_humidity_max", ExposeType::Numeric, Access::StateSet, "%", "Comfort parameters/Humidity maximum, in 0.01% steps.", nullptr, 0, ExposeCategory::State, 0, 100, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0402}, {1, 0x0405}, {1, 0x0001} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0402, 0x0000, 0x29, 10, 300, 10, 0x0000},
     {1, 0x0405, 0x0000, 0x21, 10, 300, 50, 0x0000},

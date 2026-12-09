@@ -9,6 +9,7 @@
 // deviceEndpoints: per-endpoint keys suffixed by the endpoint map; device-level keys skip-listed.
 // z2m-source: asteroid.ts #Sensor Unit TP1 Z.
 #include "definitions/asteroid/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::asteroid {
 
@@ -106,7 +107,7 @@ constexpr ConfigStep kSteps_Sensor_Unit_TP1_Z[] = {
     { ConfigStepOp::Read, 0, 0x000D, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead3_Sensor_Unit_TP1_Z, sizeof(kRead3_Sensor_Unit_TP1_Z), 0, 0x0000 },
     { ConfigStepOp::Read, 0, 0x0010, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead4_Sensor_Unit_TP1_Z, sizeof(kRead4_Sensor_Unit_TP1_Z), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints_Sensor_Unit_TP1_Z[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_Sensor_Unit_TP1_Z = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_Sensor_Unit_TP1_Z[] = {
     "pressure", "sensor_status", "temperature",
 };

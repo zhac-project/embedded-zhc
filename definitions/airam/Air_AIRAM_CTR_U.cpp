@@ -14,31 +14,19 @@
 // command converters and publishing `action`. Single endpoint (z2m
 // binds ep1 only) → one global action, no endpoint_action_suffix.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::airam {
 namespace {
-const FzConverter* const kFz_AIRAM_CTR_U[] = {
-    &::zhc::generic::kFzCommandOn,      // genOnOff cmd 0x01 → action "on"
-    &::zhc::generic::kFzCommandOff,     // genOnOff cmd 0x00 → action "off"
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,    // genLevelCtrl 0x02 → brightness_step_<up|down>
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,    // genLevelCtrl 0x01 → brightness_move_<up|down>
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,    // genLevelCtrl 0x03 → brightness_stop
-    &::zhc::generic::kFzCommandRecall,  // genScenes   0x05 → recall_<scene>
-};
+static constexpr const auto& kFz_AIRAM_CTR_U = ::zhc::shared_tables::kTbl_FzPtr_3f9655d26e75;
 constexpr const char* kModels_AIRAM_CTR_U[] = { "ZBT-Remote-EU-DIMV1A2" };
 
 // z2m e.action([...]); the converters emit canonical action strings at
 // runtime (on/off/brightness_step_*/brightness_move_*/brightness_stop/
 // recall_<n>). String/State here, no toZigbee.
-constexpr Expose kExposes_AIRAM_CTR_U[] = {
-    {"action", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_AIRAM_CTR_U = ::zhc::shared_tables::kTbl_Expose_ee2a9c8ed41f;
 
-constexpr BindingSpec kBindings_AIRAM_CTR_U[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0005},  // genScenes
-};
+static constexpr const auto& kBindings_AIRAM_CTR_U = ::zhc::shared_tables::kTbl_BindingSpec_e7f393405fb5;
 
 }  // namespace
 

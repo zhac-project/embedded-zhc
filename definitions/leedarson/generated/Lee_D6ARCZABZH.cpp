@@ -18,14 +18,11 @@
 //          The remote is exposed with `action` (Enum) so the SPA still
 //          surfaces button press events for on/off.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::leedarson {
 namespace {
-const FzConverter* const kFz_D6ARCZABZH[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D6ARCZABZH = ::zhc::shared_tables::kTbl_FzPtr_5d1e80cfc606;
 
 constexpr const char* kModels_D6ARCZABZH[] = { "ZBT-CCTSwitch-D0001" };
 
@@ -35,12 +32,7 @@ constexpr Expose kExposes_D6ARCZABZH[] = {
     { "action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBindings_D6ARCZABZH[] = {
-    { 1, 0x0001 },  // genPowerCfg (battery)
-    { 1, 0x0006 },  // genOnOff   (command_on / command_off actions)
-    { 1, 0x0008 },  // genLevelCtrl (level commands; not yet decoded)
-    { 1, 0x0300 },  // lightingColorCtrl (colorTemp commands; not yet decoded)
-};
+static constexpr const auto& kBindings_D6ARCZABZH = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 }  // namespace
 
 extern const PreparedDefinition kDef_D6ARCZABZH{

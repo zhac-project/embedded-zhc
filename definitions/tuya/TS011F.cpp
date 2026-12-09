@@ -5,6 +5,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m TS011F_plug_1 configure saves acCurrentDivisor 1000 and seMetering
@@ -37,7 +38,7 @@ const FzConverter* const kFz[] = {
     &kFzMeterBound,
     &::zhc::tuya::kFzTuyaPowerOnBehavior,
 };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::tuya::kTzTuyaPowerOnBehavior };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kModels[] = { "TS011F" };
 }
 
@@ -47,9 +48,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_on_behavior", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 // Hand-written exposes (supersede kAutoExposes): z2m tuyaOnOff
@@ -70,11 +69,7 @@ constexpr Expose kExposes[] = {
 // (0x0B04) and seMetering (0x0702). run_configure walks .bindings[]/.reports[]
 // independently, so every reported cluster must be bound on EP1 or its reports
 // have no route to the coordinator. z2m binds these clusters via tuyaOnOff.
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},    // genOnOff
-    {1, 0x0B04},    // haElectricalMeasurement (voltage/current/power)
-    {1, 0x0702},    // seMetering (energy)
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_3859b9653431;
 
 // ── Elivco LSPA9 (`_TZ3000_okaz9tjs`) ─────────────────────────────────
 // z2m TS011F_plug_1 whitelabel. Same converters (kFz/kTz) as the generic.

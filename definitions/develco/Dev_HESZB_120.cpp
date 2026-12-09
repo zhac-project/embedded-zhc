@@ -23,6 +23,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
 #include "definitions/develco/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::develco {
 namespace {
@@ -33,10 +34,7 @@ const FzConverter* const kFz_HESZB_120[] = {
     &::zhc::develco::kFzDevelcoFaultStatus,
     &::zhc::generic::kFzIasWdMaxDuration,
 };
-const TzConverter* const kTz_HESZB_120[] = {
-    &::zhc::generic::kTzIasWarningReversed,
-    &::zhc::generic::kTzIasWdMaxDuration,
-};
+static constexpr const auto& kTz_HESZB_120 = ::zhc::shared_tables::kTbl_TzPtr_6088d2edae4f;
 constexpr const char* kReliability[] = { "no_fault_detected", "unreliable_other", "process_error" };
 constexpr std::uint8_t kReadZone[] = { 0x10, 0x00, 0x00, 0x00, 0x11, 0x00 };   // iasCieAddr, zoneState, zoneId
 constexpr std::uint8_t kReadFault[] = { 0x67, 0x00, 0x6F, 0x00 };              // reliability, statusFlags
@@ -68,17 +66,8 @@ constexpr Expose kAutoExposes[] = {
 
 // Four bindings at most on this device: genBinaryInput (35), genPowerCfg
 // (35), msTemperatureMeasurement (38).
-constexpr BindingSpec kAutoBindings[] = {
-    {35, 0x000F},
-    {35, 0x0001},
-    {38, 0x0402},
-};
-constexpr ReportingSpec kReports[] = {
-    {35, 0x000F, 0x0067, 0x30, 0, 65000, 0, 0},    // reliability
-    {35, 0x000F, 0x006F, 0x18, 0, 65000, 0, 0},    // statusFlags
-    {35, 0x0001, 0x0020, 0x20, 3600, 65000, 10, 0}, // batteryVoltage
-    {38, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},   // temperature
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_291a675821c0;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_00f9c9f6cae3;
 // --- end auto-generated block ---
 
 

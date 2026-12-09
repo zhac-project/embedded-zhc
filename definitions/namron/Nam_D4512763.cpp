@@ -10,13 +10,11 @@
 //
 // z2m-source: namron.ts #4512763.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
-const FzConverter* const kFz_D4512763[] = {
-    &::zhc::generic::kFzIasMotionAlarm,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D4512763 = ::zhc::shared_tables::kTbl_FzPtr_a9eab962d250;
 
 constexpr const char* kModels_D4512763[] = { "4512763" };
 
@@ -34,10 +32,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg — battery
-    {1, 0x0500},   // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D4512763{

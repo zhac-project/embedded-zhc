@@ -13,6 +13,7 @@
 // frames; a ZHAC converter sends one).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
@@ -32,7 +33,7 @@ const TzConverter* const kTz[] = {
     &::zhc::lumi::kTzLumiPowerOutageMemory,
 };
 constexpr const char* kModels[] = { "lumi.dimmer.rcbac1" };
-constexpr EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 // The device's own keys, published bare from either endpoint (z2m lumi_power /
 // lumi_specific do not suffix).
 constexpr const char* kSkip[] = { "power", "energy", "current", "power_outage_memory" };

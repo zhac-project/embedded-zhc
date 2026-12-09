@@ -4,19 +4,14 @@
 // Hand-spot-checked against z2m devices/box.ts during 2026-04-28 BOX sweep.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::box {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ra6wrlgv_state_dp1[] = {
-    { 0, "open" },
-    { 1, "stop" },
-    { 2, "close" },
-};
+static constexpr const auto& kEnum__TZE200_ra6wrlgv_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ra6wrlgv_direction_dp5[] = {
-    { 0, "forward" },
-    { 1, "back" },
-};
+static constexpr const auto& kEnum__TZE200_ra6wrlgv_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
 
 // dp 0x65/0x66: z2m models these as bool-typed dpEnumLookups (record=true, stop=false).
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ra6wrlgv_record_rf_dp101[] = {
@@ -73,9 +68,7 @@ constexpr Expose kAutoExposes[] = {
     {"clear_rf", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end hand-tuned block ---
 
 extern const PreparedDefinition kDefBox__TZE200_ra6wrlgv{

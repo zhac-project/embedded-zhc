@@ -18,6 +18,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaEnumEntry kSelfTest[] = {
@@ -56,7 +57,7 @@ constexpr const char* kN[]={
     "_TZE200_sgpeacqp","_TZE200_wukb7rhc","_TZE200_xpq2rzhq","_TZE200_ztc6ggyl","_TZE204_fwondbzy",
     "_TZE204_xpq2rzhq","_TZE204_xsm7l9xa","_TZE204_ztc6ggyl","_TZE284_fwondbzy",
     "_TZE284_xpq2rzhq"};
-constexpr WhiteLabel kWL[]={{"Tuya","ZY-M100-L"},{"Moes","ZSS-QY-HP"}};
+static constexpr const auto& kWL = ::zhc::shared_tables::kTbl_WhiteLabel_e278587736da;
 }
 extern const PreparedDefinition kDefTS0601_tshps_radar{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,

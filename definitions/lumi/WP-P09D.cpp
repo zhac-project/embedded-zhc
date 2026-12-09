@@ -31,6 +31,7 @@
 // z2m-source: lumi.ts #WP-P09D.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -115,16 +116,8 @@ constexpr Expose kExposes_WP_P09D[] = {
 
 // lumiOnOff -> modernExtend.onOff configure on every socket: bind genOnOff and report
 // onOff {MIN 0, MAX 65000, change 1}.
-constexpr BindingSpec kBindings_WP_P09D[] = {
-    {1, 0x0006},   // genOnOff — socket 1
-    {2, 0x0006},   // genOnOff — socket 2
-    {3, 0x0006},   // genOnOff — USB
-};
-constexpr ReportingSpec kReports_WP_P09D[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_WP_P09D = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_WP_P09D = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 
 }  // namespace
 

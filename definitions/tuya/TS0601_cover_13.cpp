@@ -18,12 +18,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSt[]={{0,"OPEN"},{1,"STOP"},{2,"CLOSE"},{3,"CONTINUE"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kDir[]={{0,"normal"},{1,"reversed"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kMotor[]={{0,"opening"},{1,"closing"},{2,"stopped"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kSit[]={{0,"fully_close"},{1,"fully_open"}};
+static constexpr const auto& kSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
+static constexpr const auto& kMotor = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c729c7cf63c2;
+static constexpr const auto& kSit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2a38dd167b8d;
 struct cfg13 { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,4),
     ::zhc::tuya::dp::numeric(2,"position",1),

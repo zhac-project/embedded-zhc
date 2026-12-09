@@ -11,16 +11,12 @@
 // generic kit; CT axis is wired today.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::woox {
 namespace {
 
-const FzConverter* const kFz_R9077[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
+static constexpr const auto& kFz_R9077 = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;
 const TzConverter* const kTz_R9077[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -34,17 +30,9 @@ constexpr const char* kManus_R9077[] = { "_TZ3000_keabpigv" };
 // Note: z2m exposes `color` as a composite XY/HS object; ZHC's
 // ExposeType has no Composite variant yet so we expose the raw axes
 // individually. Adapter consumers can recompose if needed.
-constexpr Expose kExp_R9077[] = {
-    {"state",      ExposeType::Binary,  Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired",  nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp_R9077 = ::zhc::shared_tables::kTbl_Expose_bbb8a803555e;
 
-constexpr BindingSpec kBind_R9077[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl
-};
+static constexpr const auto& kBind_R9077 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

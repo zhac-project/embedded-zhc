@@ -10,6 +10,7 @@
 // Tier 3: EFEKTA EFEKTA_TH_Combo_lr (z2m v26.139.0, modernExtend only).
 // z2m-source: efekta.ts #EFEKTA_TH_Combo_lr.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -69,19 +70,13 @@ constexpr Expose kExp_EFEKTA_TH_Combo[] = {
     {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "High humidity threshold for control actions for built-in sensor", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
     {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Low humidity threshold for control actions for built-in sensor", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
 };
-constexpr BindingSpec kBind_EFEKTA_TH_Combo[] = { {1, 0x0402}, {2, 0x0402}, {1, 0x0405}, {1, 0x0001} };
-constexpr ReportingSpec kRep_EFEKTA_TH_Combo[] = {
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {2, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
-    {1, 0x0001, 0x0020, 0x20, 3600, 21600, 1, 0x0000},
-};
+static constexpr const auto& kBind_EFEKTA_TH_Combo = ::zhc::shared_tables::kTbl_BindingSpec_c065d5cc4ed2;
+static constexpr const auto& kRep_EFEKTA_TH_Combo = ::zhc::shared_tables::kTbl_ReportingSpec_424795519d1a;
 constexpr std::uint8_t kRead0_EFEKTA_TH_Combo[] = { 0x21, 0x00, 0x20, 0x00 };
 constexpr ConfigStep kSteps_EFEKTA_TH_Combo[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0_EFEKTA_TH_Combo, sizeof(kRead0_EFEKTA_TH_Combo), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints_EFEKTA_TH_Combo[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_EFEKTA_TH_Combo = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_EFEKTA_TH_Combo[] = {
     "air_enthalpy", "battery", "battery_low", "comparison_previous_data", "config_report_enable", "dew_point",
     "enable_humidity", "high_humidity", "invert_logic_humidity", "low_humidity", "reading_interval", "smart_sleep",
@@ -166,19 +161,13 @@ constexpr Expose kExp_EFEKTA_TH_Combo_lr[] = {
     {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "High humidity threshold for control actions for built-in sensor", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
     {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Low humidity threshold for control actions for built-in sensor", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
 };
-constexpr BindingSpec kBind_EFEKTA_TH_Combo_lr[] = { {1, 0x0402}, {2, 0x0402}, {1, 0x0405}, {1, 0x0001} };
-constexpr ReportingSpec kRep_EFEKTA_TH_Combo_lr[] = {
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {2, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
-    {1, 0x0001, 0x0020, 0x20, 3600, 21600, 1, 0x0000},
-};
+static constexpr const auto& kBind_EFEKTA_TH_Combo_lr = ::zhc::shared_tables::kTbl_BindingSpec_c065d5cc4ed2;
+static constexpr const auto& kRep_EFEKTA_TH_Combo_lr = ::zhc::shared_tables::kTbl_ReportingSpec_424795519d1a;
 constexpr std::uint8_t kRead0_EFEKTA_TH_Combo_lr[] = { 0x21, 0x00, 0x20, 0x00 };
 constexpr ConfigStep kSteps_EFEKTA_TH_Combo_lr[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0_EFEKTA_TH_Combo_lr, sizeof(kRead0_EFEKTA_TH_Combo_lr), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints_EFEKTA_TH_Combo_lr[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_EFEKTA_TH_Combo_lr = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_EFEKTA_TH_Combo_lr[] = {
     "air_enthalpy", "battery", "battery_low", "comparison_previous_data", "config_report_enable", "dew_point",
     "enable_humidity", "high_humidity", "invert_logic_humidity", "low_humidity", "reading_interval", "smart_sleep",

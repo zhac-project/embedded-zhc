@@ -21,6 +21,7 @@
 //             cover_position_tilt + toZigbee.ts cover_state / cover_via_brightness.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/iluminize/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
@@ -43,11 +44,7 @@ constexpr Expose kExposes_D5128_10[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_D5128_10[] = {
-    {1, 0x0006},   // genOnOff               (cover_state_via_onoff)
-    {1, 0x0008},   // genLevelCtrl           (cover_position_via_brightness)
-    {1, 0x0102},   // closuresWindowCovering (cover_position_tilt lift)
-};
+static constexpr const auto& kBindings_D5128_10 = ::zhc::shared_tables::kTbl_BindingSpec_da5442ee4bf2;
 
 }  // namespace
 

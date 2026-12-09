@@ -14,13 +14,11 @@
 // does NOT report — so until the manuSpecific cluster is added, only
 // temperature/battery will be emitted.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
-const FzConverter* const kFz_D3310_S[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-};
+static constexpr const auto& kFz_D3310_S = ::zhc::shared_tables::kTbl_FzPtr_2aa901c4f078;
 
 constexpr const char* kModels_D3310_S[] = { "3310-S" };
 
@@ -31,10 +29,7 @@ constexpr Expose kAutoExposes[] = {
     // humidity — pending manuSpecificCentraliteHumidity cluster wiring.
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_331972b95e9a;
 }  // namespace
 
 extern const PreparedDefinition kDef_D3310_S{

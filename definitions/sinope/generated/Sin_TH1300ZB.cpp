@@ -11,6 +11,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/sinope/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
@@ -74,7 +75,7 @@ constexpr Expose kExp[] = {
     {"current", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current", nullptr, 0, ExposeCategory::State},
     {"energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0, ExposeCategory::State},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0000}, {1, 0x0003}, {1, 0x0004}, {1, 0x0201}, {1, 0x0204}, {1, 0x0402}, {1, 0xFF01}, ZHC_METER_BIND };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_0e6df1b01361;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
     {1, 0x0201, 0x0008, 0x20, 0, 3600, 10, 0x0000},

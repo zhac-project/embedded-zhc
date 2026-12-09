@@ -13,6 +13,7 @@
 // `action` String expose; no relay/state. See orvibo/_shared.{hpp,cpp}.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/orvibo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
@@ -23,16 +24,9 @@ constexpr const char* kModels_T20S3Z[] = { "cef8701bb8664a67a83033c071ef05f2" };
 
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    // z2m exposes e.action(["button_1_click".."button_3_release"]); ZHC has
-    // no enum/list action type, so this stays String/State. The action
-    // strings are produced by kFzOrviboRaw2Action.
-    {"action", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_ee2a9c8ed41f;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_T20S3Z{
     .zigbee_models=kModels_T20S3Z, .zigbee_models_count=sizeof(kModels_T20S3Z)/sizeof(kModels_T20S3Z[0]),

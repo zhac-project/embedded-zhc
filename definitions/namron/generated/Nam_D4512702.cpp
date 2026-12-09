@@ -4,6 +4,7 @@
 // Zigbee 1 channel switch K4
 // z2m-source: namron.ts #4512702.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -19,9 +20,7 @@ const FzConverter* const kFz_D4512702[] = {
     &::zhc::generic::kFzCommandStep,
     &::zhc::generic::kFzCommandStepWithOnOff,
 };
-const TzConverter* const kTz_D4512702[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_D4512702 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_D4512702[] = { "4512702" };
 
 }  // namespace
@@ -36,10 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_4512702_action, sizeof(kW6V_4512702_action) / sizeof(kW6V_4512702_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D4512702{

@@ -7,6 +7,7 @@
 // identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: efekta.ts #EFEKTA_TH_v1.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -53,13 +54,8 @@ constexpr Expose kExp[] = {
     {"high_humidity", ExposeType::Numeric, Access::StateSet, "%", "Setting High Humidity Border", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
     {"low_humidity", ExposeType::Numeric, Access::StateSet, "%", "Setting Low Humidity Border", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0402}, {1, 0x0405}, {1, 0x0001} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
-    {1, 0x0001, 0x0020, 0x20, 3600, 21600, 1, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_56b8404c36bb;
 constexpr std::uint8_t kRead0[] = { 0x21, 0x00, 0x20, 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000 },

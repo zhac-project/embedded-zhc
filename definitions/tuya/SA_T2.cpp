@@ -23,6 +23,7 @@
 // z2m-source: tuya.ts #SA-T2.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -79,7 +80,7 @@ constexpr Expose kExposes[] = {
 
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[]  = { "_TZ3210_z1kba38n" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 }  // namespace
 
 extern const PreparedDefinition kDef_SA_T2{

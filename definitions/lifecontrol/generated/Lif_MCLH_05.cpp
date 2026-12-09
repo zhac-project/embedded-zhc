@@ -8,31 +8,20 @@
 // + "battery_low" via the typed IAS converter (z2m m.iasZoneAlarm
 // with zoneType:"occupancy"); battery via genPowerCfg.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lifecontrol {
 namespace {
-const FzConverter* const kFz_MCLH_05[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_MCLH_05 = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 
 constexpr const char* kModels_MCLH_05[] = { "Motion_Sensor" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"occupancy",   ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_9d769514aab4;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_MCLH_05{
     .zigbee_models=kModels_MCLH_05, .zigbee_models_count=sizeof(kModels_MCLH_05)/sizeof(kModels_MCLH_05[0]),

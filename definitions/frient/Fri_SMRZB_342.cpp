@@ -11,6 +11,7 @@
 // Upstream sets powerOnBehavior:false, so no such expose.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::frient {
 namespace {
@@ -24,7 +25,7 @@ const FzConverter* const kFz[] = {
     &kFzElectricalPinned_SMRZB_342,
     &::zhc::generic::kFzDeviceTemperature,
 };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels[] = { "SMRZB-342" };
 
 constexpr Expose kExposes[] = {

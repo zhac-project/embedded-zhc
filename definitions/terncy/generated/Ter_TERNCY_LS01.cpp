@@ -8,6 +8,7 @@
 // z2m-source: terncy.ts #TERNCY-LS01.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/terncy/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::terncy {
 namespace {
@@ -16,9 +17,7 @@ const FzConverter* const kFz_TERNCY_LS01[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::terncy::kFzTerncyRawAction,
 };
-const TzConverter* const kTz_TERNCY_LS01[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_TERNCY_LS01 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 
 constexpr const char* kModels_TERNCY_LS01[] = { "TERNCY-LS01" };
 

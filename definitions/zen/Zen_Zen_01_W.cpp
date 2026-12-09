@@ -14,6 +14,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/zen/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zen {
 namespace {
@@ -23,11 +24,7 @@ const FzConverter* const kFz_Zen_01_W[] = {
     &kFzZenThermostat,
     &::zhc::generic::kFzFanMode,
 };
-const TzConverter* const kTz_Zen_01_W[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_Zen_01_W = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 constexpr const char* kModels_Zen_01_W[] = { "Zen-01" };
 
 }  // namespace
@@ -52,11 +49,7 @@ constexpr Expose kAutoExposes[] = {
     {"fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-    {1, 0x0202},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_252812b16c83;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_Zen_01_W{

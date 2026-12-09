@@ -3,79 +3,23 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_3q3maeoo).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_3q3maeoo_preset_dp2[] = {
-    { 0, "auto" },
-    { 1, "manual" },
-    { 2, "holiday" },
-};
+static constexpr const auto& kEnum__TZE204_3q3maeoo_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_3q3maeoo_temperature_unit_dp46[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE204_3q3maeoo_temperature_unit_dp46 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_3q3maeoo_auto_mode_dp126[] = {
-    { 5, "off" },
-    { 4, "antifrost" },
-    { 3, "eco" },
-    { 2, "comfort_-2" },
-    { 1, "comfort_-1" },
-    { 0, "comfort" },
-};
+static constexpr const auto& kEnum__TZE204_3q3maeoo_auto_mode_dp126 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_3q3maeoo_manual_mode_dp127[] = {
-    { 5, "off" },
-    { 4, "antifrost" },
-    { 3, "eco" },
-    { 2, "comfort_-2" },
-    { 1, "comfort_-1" },
-    { 0, "comfort" },
-};
+static constexpr const auto& kEnum__TZE204_3q3maeoo_manual_mode_dp127 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_3q3maeoo_window_opening_mode_dp139[] = {
-    { 5, "off" },
-    { 4, "antifrost" },
-    { 3, "eco" },
-    { 2, "comfort_-2" },
-    { 1, "comfort_-1" },
-    { 0, "comfort" },
-};
+static constexpr const auto& kEnum__TZE204_3q3maeoo_window_opening_mode_dp139 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_3q3maeoo_mode_switching_dp144[] = {
-    { 0, "four_modes" },
-    { 1, "six_modes" },
-};
+static constexpr const auto& kEnum__TZE204_3q3maeoo_mode_switching_dp144 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2bcaaf1c8b3d;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_3q3maeoo[] = {
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_3q3maeoo_preset_dp2, sizeof(kEnum__TZE204_3q3maeoo_preset_dp2)/sizeof(kEnum__TZE204_3q3maeoo_preset_dp2[0]) },
-    { 8, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 11, "energy_consumed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 39, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 46, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_3q3maeoo_temperature_unit_dp46, sizeof(kEnum__TZE204_3q3maeoo_temperature_unit_dp46)/sizeof(kEnum__TZE204_3q3maeoo_temperature_unit_dp46[0]) },
-    { 101, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 108, "boost_heating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 114, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 115, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 116, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 117, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 118, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 119, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 120, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 123, "boost_timeset_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 126, "auto_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_3q3maeoo_auto_mode_dp126, sizeof(kEnum__TZE204_3q3maeoo_auto_mode_dp126)/sizeof(kEnum__TZE204_3q3maeoo_auto_mode_dp126[0]) },
-    { 127, "manual_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_3q3maeoo_manual_mode_dp127, sizeof(kEnum__TZE204_3q3maeoo_manual_mode_dp127)/sizeof(kEnum__TZE204_3q3maeoo_manual_mode_dp127[0]) },
-    { 136, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 138, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 139, "window_opening_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_3q3maeoo_window_opening_mode_dp139, sizeof(kEnum__TZE204_3q3maeoo_window_opening_mode_dp139)/sizeof(kEnum__TZE204_3q3maeoo_window_opening_mode_dp139[0]) },
-    { 140, "window_opening_mode_duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 141, "reset_consumption", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 142, "power_rating", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 144, "mode_switching", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_3q3maeoo_mode_switching_dp144, sizeof(kEnum__TZE204_3q3maeoo_mode_switching_dp144)/sizeof(kEnum__TZE204_3q3maeoo_mode_switching_dp144[0]) },
-};
+static constexpr const auto& kEntries__TZE204_3q3maeoo = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5e33b25a345f;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_3q3maeoo{ kEntries__TZE204_3q3maeoo, 25 };
 constexpr FzConverter kFzDp__TZE204_3q3maeoo{
     .family            = FrameFamily::TuyaDp,

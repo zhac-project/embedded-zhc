@@ -22,19 +22,15 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kIndicator[] = {
-    {0, "off"}, {1, "on_off_status"}, {2, "switch_position"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kColour[] = {
-    {0, "red"}, {1, "blue"}, {2, "green"}, {3, "white"}, {4, "yellow"},
-    {5, "magenta"}, {6, "cyan"}, {7, "warm_white"}, {8, "warm_yellow"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kRelay[] = {
-    {0, "power_off"}, {1, "power_on"}, {2, "restart_memory"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kRadar[] = {
-    {0, "none"}, {1, "10s"}, {2, "20s"}, {3, "30s"}, {4, "45s"}, {5, "60s"} };
+static constexpr const auto& kIndicator = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0c3bdea6cadc;
+static constexpr const auto& kColour = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e1d55b9bde27;
+static constexpr const auto& kRelay = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6589c1970140;
+static constexpr const auto& kRadar = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4bfa83591a9f;
 
 constexpr const char* kIndicatorOpts[] = { "off", "on_off_status", "switch_position" };
 constexpr const char* kColourOpts[] = { "red", "blue", "green", "white", "yellow",

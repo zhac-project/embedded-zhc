@@ -20,6 +20,7 @@
 // Humidity (msRelativeHumidity, /100.0) maps directly to kFzHumidity.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -28,28 +29,11 @@ constexpr const char* kModels_SNZB_02[] = {
     "TH01", "SNZB-02", "CK-TLSR8656-SS5-01(7014)",
 };
 
-constexpr Expose kExposes_SNZB_02[] = {
-    { "battery",     ExposeType::Numeric, Access::State,
-      "%",  nullptr, nullptr, 0 },
-    { "temperature", ExposeType::Numeric, Access::State,
-      "\xC2\xB0""C", nullptr, nullptr, 0 },
-    { "humidity",    ExposeType::Numeric, Access::State,
-      "%",  nullptr, nullptr, 0 },
-    { "voltage",     ExposeType::Numeric, Access::State,
-      "mV", nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_SNZB_02 = ::zhc::shared_tables::kTbl_Expose_13f97ebf5e4a;
 
-const FzConverter* const kFz_SNZB_02[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SNZB_02 = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 
-constexpr BindingSpec kBindings_SNZB_02[] = {
-    { 1, 0x0402 },   // msTemperatureMeasurement
-    { 1, 0x0405 },   // msRelativeHumidity
-    { 1, 0x0001 },   // genPowerCfg
-};
+static constexpr const auto& kBindings_SNZB_02 = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
 
 constexpr WhiteLabel kWhiteLabels_SNZB_02[] = {
     { "eWeLink", "RHK08" },

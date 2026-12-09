@@ -9,6 +9,7 @@
 // matches the raw frame and emits the wrong key. Wired the custom decoder.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/livolo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::livolo {
 namespace {
@@ -23,14 +24,9 @@ constexpr const char* kModels_TI0001_curtain_switch[] = { "TI0001-curtain-switch
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state_left",  ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_right", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_ee9fde60f773;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_TI0001_curtain_switch{
     .zigbee_models=kModels_TI0001_curtain_switch, .zigbee_models_count=sizeof(kModels_TI0001_curtain_switch)/sizeof(kModels_TI0001_curtain_switch[0]),

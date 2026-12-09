@@ -9,24 +9,16 @@
 // Each channel is its own key, as z2m names it: state_<label>.
 // configureReporting: false — z2m configures nothing; the genOnOff binds are kept from the port.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
-const FzConverter* const kFz_ZB_PSW04[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_ZB_PSW04[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_ZB_PSW04 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_ZB_PSW04 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZB_PSW04[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
-constexpr Expose kExposes_ZB_PSW04[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_ZB_PSW04[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
+static constexpr const auto& kEndpoints_ZB_PSW04 = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
+static constexpr const auto& kExposes_ZB_PSW04 = ::zhc::shared_tables::kTbl_Expose_a6fde0811e74;
+static constexpr const auto& kBindings_ZB_PSW04 = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 }  // namespace
 
 constexpr FingerprintPair kFp_ZB_PSW04[] = { {"ZB-PSW04", "easyiot"} };

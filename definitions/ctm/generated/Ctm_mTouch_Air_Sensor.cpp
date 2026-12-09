@@ -4,14 +4,11 @@
 // Air Sensor, temperature & humidity sensor
 // z2m-source: ctm.ts #mTouch_Air_Sensor.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ctm {
 namespace {
-const FzConverter* const kFz_mTouch_Air_Sensor[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_mTouch_Air_Sensor = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
 
 constexpr const char* kModels_mTouch_Air_Sensor[] = { "Air Sensor" };
 
@@ -20,18 +17,9 @@ constexpr const char* kModels_mTouch_Air_Sensor[] = { "Air Sensor" };
 
 // Manual: temperature/humidity from msTemperatureMeasurement (0x0402) /
 // msRelativeHumidity (0x0405) added on top of the auto-generated set.
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_150a59b44e8a;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 
 extern const PreparedDefinition kDef_mTouch_Air_Sensor{
     .zigbee_models=kModels_mTouch_Air_Sensor, .zigbee_models_count=sizeof(kModels_mTouch_Air_Sensor)/sizeof(kModels_mTouch_Air_Sensor[0]),

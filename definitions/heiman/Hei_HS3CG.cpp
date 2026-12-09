@@ -12,27 +12,20 @@
 // Combustible gas sensor
 // z2m-source: heiman.ts #HS3CG.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HS3CG[] = {
-    &::zhc::generic::kFzIasGasAlarm2,
-};
+static constexpr const auto& kFz_HS3CG = ::zhc::shared_tables::kTbl_FzPtr_df16618d131c;
 
 constexpr const char* kModels_HS3CG[] = { "GASSensor-N", "GASSensor-N-3.0", "d90d7c61c44d468a8e906ca0841e0a0c" };
 
 }  // namespace
 
 
-constexpr Expose kExposes_HS3CG[] = {
-    {"gas", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HS3CG = ::zhc::shared_tables::kTbl_Expose_147895afdfdc;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_HS3CG{
     .zigbee_models=kModels_HS3CG, .zigbee_models_count=sizeof(kModels_HS3CG)/sizeof(kModels_HS3CG[0]),

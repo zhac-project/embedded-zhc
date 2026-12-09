@@ -21,17 +21,11 @@
 // deviceEndpoints/multiEndpoint), so NO endpoint_map — action keys stay
 // bare.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::envilar {
 namespace {
-const FzConverter* const kFz_ZGR904_S[] = {
-    &::zhc::generic::kFzCommandRecall,   // recall_1 / recall_2
-    &::zhc::generic::kFzCommandOn,       // on
-    &::zhc::generic::kFzCommandOff,      // off
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,     // brightness_move_up / brightness_move_down
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,     // brightness_stop
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ZGR904_S = ::zhc::shared_tables::kTbl_FzPtr_05dbcce16fd4;
 constexpr const char* kModels_ZGR904_S[] = { "ZGR904-S" };
 
 constexpr const char* kActionValues_ZGR904_S[] = {
@@ -50,12 +44,7 @@ constexpr Expose kAutoExposes[] = {
         sizeof(kActionValues_ZGR904_S)/sizeof(kActionValues_ZGR904_S[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0005},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_ff7d773199f8;
 
 extern const PreparedDefinition kDef_ZGR904_S{
     .zigbee_models=kModels_ZGR904_S, .zigbee_models_count=sizeof(kModels_ZGR904_S)/sizeof(kModels_ZGR904_S[0]),

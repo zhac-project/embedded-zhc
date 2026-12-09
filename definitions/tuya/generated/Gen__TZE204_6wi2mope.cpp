@@ -3,15 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_6wi2mope).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_6wi2mope[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_6wi2mope = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_8df127576bf9;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_6wi2mope{ kEntries__TZE204_6wi2mope, 4 };
 constexpr FzConverter kFzDp__TZE204_6wi2mope{
     .family            = FrameFamily::TuyaDp,
@@ -42,25 +39,11 @@ const TzConverter* const kTz__TZE204_6wi2mope[] = { &kTzDp__TZE204_6wi2mope };
 constexpr const char* kM__TZE204_6wi2mope[] = { "TS0601" };
 constexpr const char* kN__TZE204_6wi2mope[] = { "_TZE204_6wi2mope" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_6wi2mope[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_6wi2mope = ::zhc::shared_tables::kTbl_Expose_a6fde0811e74;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_6wi2mope[] = {
-    {"ZYXH","TY-04Z"},
-    {"AVATTO","WSMD-4"},
-    {"AVATTO","ZWSMD-4"},
-    {"Tuya","MG-ZG04W"},
-    {"Norklmes","MKS-CM-W5"},
-    {"Somgoms","ZSQB-SMB-ZB"},
-    {"Moes","WS-EUB1-ZG"},
-    {"AVATTO","ZGB-WS-EU"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_6wi2mope = ::zhc::shared_tables::kTbl_WhiteLabel_34a9967105a1;
 extern const PreparedDefinition kDefGen__TZE204_6wi2mope{
     .zigbee_models=kM__TZE204_6wi2mope,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

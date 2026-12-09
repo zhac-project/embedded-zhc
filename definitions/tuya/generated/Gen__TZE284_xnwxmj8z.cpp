@@ -3,24 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_xnwxmj8z).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_xnwxmj8z_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_xnwxmj8z_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_xnwxmj8z[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 7, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_xnwxmj8z_power_on_behavior_dp14, sizeof(kEnum__TZE284_xnwxmj8z_power_on_behavior_dp14)/sizeof(kEnum__TZE284_xnwxmj8z_power_on_behavior_dp14[0]) },
-    { 16, "backlight_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 21, "current", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 22, "power", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 23, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_xnwxmj8z = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_179c9504d1d5;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_xnwxmj8z{ kEntries__TZE284_xnwxmj8z, 7 };
 constexpr FzConverter kFzDp__TZE284_xnwxmj8z{
     .family            = FrameFamily::TuyaDp,

@@ -14,6 +14,7 @@
 // z2m-source: enbrighten.ts #43078 (commandsOnOff).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::enbrighten {
 namespace {
@@ -23,18 +24,11 @@ const FzConverter* const kFz_D43078[] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
 };
-const TzConverter* const kTz_D43078[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_D43078 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_D43078[] = { "43078" };
 
-constexpr ReportingSpec kMeterReports_Def_D43078[] = {
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_D43078[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_D43078 = ::zhc::shared_tables::kTbl_ReportingSpec_d65391931f54;
+static constexpr const auto& kMeterSteps_Def_D43078 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 
@@ -47,10 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Enb_D43078, 5},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {0, 0x0702},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_197c12966bd4;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D43078{

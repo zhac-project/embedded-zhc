@@ -5,6 +5,7 @@
 // z2m-source: zigbee-herdsman-converters/src/devices/eurotronic.ts #CoZB_dha.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/eurotronic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::eurotronic {
 namespace {
@@ -55,10 +56,7 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::Diagnostic},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fcdb3352b224;
 
 }  // namespace
 

@@ -10,14 +10,11 @@
 // already declared below.
 // z2m-source: yandex.ts #YNDX_00528 (m.occupancy()).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yandex {
 namespace {
-const FzConverter* const kFz_YNDX_00528[] = {
-    &::zhc::generic::kFzOccupancy,
-    &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_YNDX_00528 = ::zhc::shared_tables::kTbl_FzPtr_09c796a96b32;
 
 constexpr const char* kModels_YNDX_00528[] = { "YNDX-00528" };
 

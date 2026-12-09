@@ -21,6 +21,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -75,7 +76,7 @@ constexpr Expose kExposes[] = {
 
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[]  = { "_TZ3000_6ycqll7a" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"right", 1}, {"left", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_5244dbeabe78;
 constexpr const char* kSkip[] = {
     "state_left", "state_right", "power_outage_memory", "indicator_mode", "child_lock",
 };

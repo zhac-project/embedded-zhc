@@ -8,6 +8,7 @@
 // identify: added by the hub when the descriptors list genIdentify (W6-T2).
 // z2m-source: lytko.ts #L101Ze-DBN.
 #include "definitions/lytko/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lytko {
 namespace {
@@ -95,7 +96,7 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 3, 0x0201, 0x00, 0, kRead4, sizeof(kRead4), 0, 0x7777},
     {ConfigStepOp::Read, 4, 0x0201, 0x00, 0, kRead5, sizeof(kRead5), 0, 0x7777},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9095e2a36a33;
 constexpr const char* kSkip[] = { "child_lock", "brigness_Active", "brigness_Standby" };
 constexpr const char* kModels[] = { "L101Ze-DBN" };
 

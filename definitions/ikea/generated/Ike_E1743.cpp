@@ -7,6 +7,7 @@
 // (brightness_move_up/_down/_stop) + ikeaBattery.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -33,20 +34,9 @@ constexpr Expose kExposes_E1743[] = {
       "mV", nullptr, nullptr, 0 },
 };
 
-const FzConverter* const kFz_E1743[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop,
-    &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_E1743 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 
-constexpr BindingSpec kBindings_E1743[] = {
-    { 1, 0x0001 },   // genPowerCfg
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-};
+static constexpr const auto& kBindings_E1743 = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 }  // namespace
 

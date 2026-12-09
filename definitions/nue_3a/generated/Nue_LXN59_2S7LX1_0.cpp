@@ -10,20 +10,15 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_LXN59_2S7LX1_0[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_LXN59_2S7LX1_0[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_LXN59_2S7LX1_0 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_LXN59_2S7LX1_0 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_LXN59_2S7LX1_0[] = { "LXN59-2S7LX1.0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_LXN59_2S7LX1_0[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints_LXN59_2S7LX1_0 = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_LXN59_2S7LX1_0[] = {
     {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -33,11 +28,8 @@ constexpr Expose kExposes_LXN59_2S7LX1_0[] = {
     {"power_on_behavior_right", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_LXN59_2S7LX1_0[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_LXN59_2S7LX1_0[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_LXN59_2S7LX1_0 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_LXN59_2S7LX1_0 = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 constexpr WhiteLabel kWhiteLabels_LXN59_2S7LX1_0[] = { {"Zemismart", "ZW-EU-02"} };
 }  // namespace
 

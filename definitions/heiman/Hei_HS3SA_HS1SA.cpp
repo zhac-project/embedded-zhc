@@ -21,6 +21,7 @@
 // z2m-source: heiman.ts #HS3SA/HS1SA
 #include "definitions/heiman/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -36,18 +37,10 @@ constexpr const char* kModels_HS3SA_HS1SA[] = { "SmokeSensor-N", "SmokeSensor-EM
 }  // namespace
 
 
-constexpr Expose kExposes_HS3SA_HS1SA[] = {
-    {"smoke", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected smoke", nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates if the battery of this device is almost empty", nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-    {"test", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device is being tested", nullptr, 0},
-};
+static constexpr const auto& kExposes_HS3SA_HS1SA = ::zhc::shared_tables::kTbl_Expose_b063979681bd;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},   // ssIasZone: kept until the hub's IAS enrolment is HW-verified (W6-T3 I-1 ruling; z2m binds genPowerCfg only)
-};
-constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_e6bf04130131;
 constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = { {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000} };
 

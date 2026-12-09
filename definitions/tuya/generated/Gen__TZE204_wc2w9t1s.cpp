@@ -3,14 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_wc2w9t1s).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_wc2w9t1s_preset_dp2[] = {
-    { 0, "auto" },
-    { 1, "manual" },
-    { 2, "eco" },
-};
+static constexpr const auto& kEnum__TZE204_wc2w9t1s_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5eccfabae18d;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_wc2w9t1s[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_wc2w9t1s_preset_dp2, sizeof(kEnum__TZE204_wc2w9t1s_preset_dp2)/sizeof(kEnum__TZE204_wc2w9t1s_preset_dp2[0]) },

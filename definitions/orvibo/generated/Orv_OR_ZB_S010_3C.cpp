@@ -4,27 +4,20 @@
 // Smart socket
 // z2m-source: orvibo.ts #OR_ZB_S010_3C.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_OR_ZB_S010_3C[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_OR_ZB_S010_3C[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_OR_ZB_S010_3C = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_OR_ZB_S010_3C = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_OR_ZB_S010_3C[] = { "ORVIBO Socket", "93e29b89b2ee45bea5bdbb7679d75d24" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_f987070a55c7;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_OR_ZB_S010_3C{
     .zigbee_models=kModels_OR_ZB_S010_3C, .zigbee_models_count=sizeof(kModels_OR_ZB_S010_3C)/sizeof(kModels_OR_ZB_S010_3C[0]),

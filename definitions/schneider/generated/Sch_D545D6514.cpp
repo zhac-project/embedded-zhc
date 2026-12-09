@@ -13,6 +13,7 @@
 // genOnOff client are found at run time (optional binds).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/schneider/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -68,10 +69,7 @@ constexpr Expose kExposes_D545D6514[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, sizeof(kActions) / sizeof(kActions[0])},
 };
 constexpr BindingSpec kBindings_D545D6514[] = { {1, 0x0006}, {2, 0x0006}, {21, 0x0006}, {22, 0x0006}, {23, 0x0006}, {24, 0x0006} };
-constexpr ReportingSpec kReports_D545D6514[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kReports_D545D6514 = ::zhc::shared_tables::kTbl_ReportingSpec_dbdfe188fa2a;
 }  // namespace
 
 extern const PreparedDefinition kDef_D545D6514{

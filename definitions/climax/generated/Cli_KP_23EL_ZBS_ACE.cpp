@@ -9,6 +9,7 @@
 // kTzOnOff + state expose dropped (z2m has no fz.on_off / tz.on_off here).
 // z2m-source: climax.ts #KP-23EL-ZBS-ACE.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::climax {
 namespace {
@@ -34,11 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts_KP_23EL_ZBS_ACE_action, 5},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-    {1, 0x0501},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_93ec596fa9ee;
 
 extern const PreparedDefinition kDef_KP_23EL_ZBS_ACE{
     .zigbee_models=kModels_KP_23EL_ZBS_ACE, .zigbee_models_count=sizeof(kModels_KP_23EL_ZBS_ACE)/sizeof(kModels_KP_23EL_ZBS_ACE[0]),

@@ -12,27 +12,20 @@
 // expose to `occupancy`. Mirrors the heiman / sunricher PIR ports.
 // z2m-source: adeo.ts #LDSENK10.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
-const FzConverter* const kFz_LDSENK10[] = {
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_LDSENK10 = ::zhc::shared_tables::kTbl_FzPtr_b8ff6e8190ae;
 
 constexpr const char* kModels_LDSENK10[] = { "LDSENK10" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_8159fc3f6d8e;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_LDSENK10{
     .zigbee_models=kModels_LDSENK10, .zigbee_models_count=sizeof(kModels_LDSENK10)/sizeof(kModels_LDSENK10[0]),

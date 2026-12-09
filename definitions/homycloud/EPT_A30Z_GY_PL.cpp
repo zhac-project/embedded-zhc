@@ -20,6 +20,7 @@
 #include "definitions/tuya/factories.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::homycloud {
 namespace {
@@ -84,13 +85,13 @@ bool tz_system_mode_ac(std::string_view, const Value& in, const TzConverter&, co
     return true;
 }
 
-constexpr TuyaEnumEntry kFanMode[]     = { {0, "low"}, {1, "medium"}, {2, "high"}, {3, "auto"} };
+static constexpr const auto& kFanMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 constexpr TuyaEnumEntry kBacklight[]   = { {0, "full"}, {1, "low"}, {2, "off"} };
 constexpr TuyaEnumEntry kTimeout[]     = { {0, "always_on"}, {1, "10s"}, {2, "30s"}, {3, "1min"},
                                            {4, "5min"}, {5, "10min"}, {6, "30min"} };
-constexpr TuyaEnumEntry kSpeed[]       = { {0, "low"}, {1, "medium"}, {2, "high"} };
+static constexpr const auto& kSpeed = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 constexpr TuyaEnumEntry kPage[]        = { {0, "ac"}, {1, "fresh_air"}, {2, "floor"} };
-constexpr TuyaEnumEntry kFloorMode[]   = { {1, "heat"}, {0, "off"} };
+static constexpr const auto& kFloorMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b965c9594bf1;
 constexpr TuyaEnumEntry kSystemCfg[]   = { {0, "AC"}, {1, "HE"}, {2, "AH"}, {3, "NF"}, {4, "AN"}, {5, "NH"}, {6, "AL"} };
 constexpr TuyaEnumEntry kAction[]      = { {1, "screen_wake"} };
 

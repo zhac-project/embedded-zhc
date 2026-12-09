@@ -7,6 +7,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/candeo/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::candeo {
 namespace {
@@ -27,35 +28,12 @@ const TzConverter* const kTz_C_ZB_DM204[] = {
     &::zhc::generic::kTzLevelConfig,
 };
 
-constexpr Expose kAutoExposes[] = {
-    {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy",            ExposeType::Numeric, Access::State,    "kWh",   nullptr, nullptr, 0},
-    {"power",             ExposeType::Numeric, Access::State,    "W",     nullptr, nullptr, 0},
-    {"voltage",           ExposeType::Numeric, Access::State,    "V",     nullptr, nullptr, 0},
-    {"current",           ExposeType::Numeric, Access::State,    "A",     nullptr, nullptr, 0},
-    {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeOnOffTransitionTime,
-    ::zhc::generic::kExposeOnLevel,
-    ::zhc::generic::kExposeCurrentLevelStartup,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_70054f1755a2;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_56bd023a5fe2;
 
-constexpr ReportingSpec kMeterReports_Def_C_ZB_DM204[] = {
-    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 600, 50),
-    ZHC_METER_REPORT(0x0B04, 0x0508, 0x21, 10, 600, 500),
-    ZHC_METER_REPORT(0x0B04, 0x0505, 0x21, 10, 600, 500),
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 1800, 360000),
-};
-constexpr ConfigStep kMeterSteps_Def_C_ZB_DM204[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_C_ZB_DM204 = ::zhc::shared_tables::kTbl_ReportingSpec_c69bb76fe51d;
+static constexpr const auto& kMeterSteps_Def_C_ZB_DM204 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 constexpr FingerprintPair kFp_C_ZB_DM204[] = { {"C-ZB-DM204", "Candeo"} };

@@ -17,6 +17,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 
@@ -84,13 +85,11 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::lumi::kLumiExposeEnergy,
     {"power_outage_memory", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable the power outage memory, this recovers the on/off mode after power failure", nullptr, 0, ExposeCategory::Config},
 };
-const TzConverter* const kTzList[] = { &::zhc::generic::kTzOnOff, &::zhc::lumi::kTzLumiPowerOutageMemoryBasic2 };
+static constexpr const auto& kTzList = ::zhc::shared_tables::kTbl_TzPtr_b123291ee8c7;
 
 // genOnOff stays bound for the onOff reporting below, though z2m 26.115.1
 // no longer binds or reports anything on this plug.
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 

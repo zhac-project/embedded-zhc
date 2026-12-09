@@ -8,18 +8,11 @@
 #include <iterator>
 
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasicVoltage,   // lumi_basic: tag 1 voltage only (no meta.battery)
-    &::zhc::lumi::kFzLumiCurtainPosition,
-    &::zhc::lumi::kFzLumiCoverLift,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::lumi::kTzLumiCurtainStop,
-    &::zhc::lumi::kTzLumiCurtainState,
-    &::zhc::lumi::kTzLumiCurtainPosition,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_6c532360251e;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_a8e9fe43cfa9;
 constexpr const char* kModels[] = { "lumi.curtain.aq2" };
 constexpr Expose kExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},

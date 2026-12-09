@@ -3,13 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0603 / _TZE608_fmemczv1).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE608_fmemczv1[] = {
-    { 1, "state", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "garage_door_contact", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-};
+static constexpr const auto& kEntries__TZE608_fmemczv1 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_bf3b0118882d;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE608_fmemczv1{ kEntries__TZE608_fmemczv1, 2 };
 constexpr FzConverter kFzDp__TZE608_fmemczv1{
     .family            = FrameFamily::TuyaDp,
@@ -40,10 +39,7 @@ const TzConverter* const kTz__TZE608_fmemczv1[] = { &kTzDp__TZE608_fmemczv1 };
 constexpr const char* kM__TZE608_fmemczv1[] = { "TS0603" };
 constexpr const char* kN__TZE608_fmemczv1[] = { "_TZE608_fmemczv1" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE608_fmemczv1[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"garage_door_contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE608_fmemczv1 = ::zhc::shared_tables::kTbl_Expose_5b1faa09effe;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE608_fmemczv1{

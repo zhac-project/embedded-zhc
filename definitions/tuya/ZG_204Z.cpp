@@ -32,6 +32,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -57,10 +58,7 @@ constexpr Expose kAutoExposes[] = {
     {"keep_time",   ExposeType::Enum,    Access::StateSet, "s",  nullptr, kKeepTimeValues, 3},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 // ── Reporting setup ─────────────────────────────────────────────────
 //
@@ -107,10 +105,7 @@ constexpr ::zhc::ConfigStep kConfigSteps_ZG_204Z[] = {
 
 // ── ssIasZone writes for sensitivity + keep_time: the shared ZM35HQ pair (tuya/zm35hq.hpp, UINT8 writes;
 // W5-T5 review M4, W6-T7c2).
-const TzConverter* const kTzGen_ZG_204Z[] = {
-    &::zhc::tuya::kTzTuyaZm35hqSensitivity,
-    &::zhc::tuya::kTzTuyaZm35hqKeepTime,
-};
+static constexpr const auto& kTzGen_ZG_204Z = ::zhc::shared_tables::kTbl_TzPtr_0563d594bd9d;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZG_204Z{

@@ -8,6 +8,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
@@ -20,10 +21,7 @@ constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={
     "_TZE200_2hf7x9n3","_TZE200_atpwqgml","_TZE204_atpwqgml",
     "_TZE200_bynnczcb","_TZE200_kyfqmmyl"};
-constexpr Expose kExp[]={
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}};
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_64e8f189f41e;
 }
 extern const PreparedDefinition kDefTS0601_switch_3g{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,

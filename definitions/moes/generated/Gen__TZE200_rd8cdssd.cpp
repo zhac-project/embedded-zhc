@@ -3,57 +3,21 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_rd8cdssd).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_rd8cdssd_mode_l1_dp18[] = {
-    { 0, "switch_1" },
-    { 1, "scene_1" },
-};
+static constexpr const auto& kEnum__TZE200_rd8cdssd_mode_l1_dp18 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e9a8a92a2cd5;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_rd8cdssd_mode_l2_dp19[] = {
-    { 0, "switch_2" },
-    { 1, "scene_2" },
-};
+static constexpr const auto& kEnum__TZE200_rd8cdssd_mode_l2_dp19 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a67769acc149;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_rd8cdssd_mode_l3_dp20[] = {
-    { 0, "switch_3" },
-    { 1, "scene_3" },
-};
+static constexpr const auto& kEnum__TZE200_rd8cdssd_mode_l3_dp20 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_cdc309f41af1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_rd8cdssd_indicator_status_dp37[] = {
-    { 0, "off" },
-    { 1, "relay" },
-    { 2, "invert" },
-};
+static constexpr const auto& kEnum__TZE200_rd8cdssd_indicator_status_dp37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_07d98debab00;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_rd8cdssd_power_on_behavior_dp38[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_rd8cdssd_power_on_behavior_dp38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_rd8cdssd[] = {
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "mode_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_rd8cdssd_mode_l1_dp18, sizeof(kEnum__TZE200_rd8cdssd_mode_l1_dp18)/sizeof(kEnum__TZE200_rd8cdssd_mode_l1_dp18[0]) },
-    { 19, "mode_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_rd8cdssd_mode_l2_dp19, sizeof(kEnum__TZE200_rd8cdssd_mode_l2_dp19)/sizeof(kEnum__TZE200_rd8cdssd_mode_l2_dp19[0]) },
-    { 20, "mode_l3", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_rd8cdssd_mode_l3_dp20, sizeof(kEnum__TZE200_rd8cdssd_mode_l3_dp20)/sizeof(kEnum__TZE200_rd8cdssd_mode_l3_dp20[0]) },
-    { 24, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 25, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 26, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 30, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 31, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "countdown_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 36, "backlight_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 37, "indicator_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_rd8cdssd_indicator_status_dp37, sizeof(kEnum__TZE200_rd8cdssd_indicator_status_dp37)/sizeof(kEnum__TZE200_rd8cdssd_indicator_status_dp37[0]) },
-    { 38, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_rd8cdssd_power_on_behavior_dp38, sizeof(kEnum__TZE200_rd8cdssd_power_on_behavior_dp38)/sizeof(kEnum__TZE200_rd8cdssd_power_on_behavior_dp38[0]) },
-    { 103, "induction_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 105, "momentary_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "momentary_2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "momentary_3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_rd8cdssd = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_e0ee124312bd;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_rd8cdssd{ kEntries__TZE200_rd8cdssd, 19 };
 constexpr FzConverter kFzDp__TZE200_rd8cdssd{
     .family            = FrameFamily::TuyaDp,

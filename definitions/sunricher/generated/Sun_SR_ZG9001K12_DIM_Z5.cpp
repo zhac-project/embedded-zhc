@@ -4,16 +4,11 @@
 // SR-ZG9001K12-DIM-Z5 (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #SR-ZG9001K12-DIM-Z5.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_SR_ZG9001K12_DIM_Z5[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SR_ZG9001K12_DIM_Z5 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 
 constexpr const char* kModels_SR_ZG9001K12_DIM_Z5[] = { "ZGRC-KEY-012" };
 

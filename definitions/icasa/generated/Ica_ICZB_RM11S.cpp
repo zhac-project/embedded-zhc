@@ -8,31 +8,15 @@
 // action_group is z2m metadata only and not surfaced as a state attribute.
 // z2m-source: icasa.ts #ICZB-RM11S.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::icasa {
 namespace {
-const FzConverter* const kFz_ICZB_RM11S[] = {
-    &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ICZB_RM11S = ::zhc::shared_tables::kTbl_FzPtr_05dbcce16fd4;
 
-constexpr Expose kExposes_ICZB_RM11S[] = {
-    {"action_group", ExposeType::Numeric, Access::State, nullptr, "Group where the action was triggered on", nullptr, 0},   // z2m addActionGroup (W6-H)
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_ICZB_RM11S = ::zhc::shared_tables::kTbl_Expose_5bffb3534b7d;
 
-constexpr BindingSpec kBindings_ICZB_RM11S[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0005},  // genScenes (recall)
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kBindings_ICZB_RM11S = ::zhc::shared_tables::kTbl_BindingSpec_ff7d773199f8;
 
 constexpr const char* kModels_ICZB_RM11S[] = { "ICZB-RM11S" };
 

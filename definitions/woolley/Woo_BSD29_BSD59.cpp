@@ -24,6 +24,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::woolley {
 
@@ -91,11 +92,7 @@ const FzConverter* const kFz_BSD29_BSD59[] = {
     // z2m v26.48 added fz.power_on_behavior — genOnOff 0x4003 startUpOnOff.
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_BSD29_BSD59[] = {
-    &::zhc::generic::kTzOnOff,
-    // z2m v26.48 added tz.power_on_behavior — genOnOff 0x4003 write.
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_BSD29_BSD59 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_BSD29_BSD59[] = { "CK-BL702-SWP-01(7020)" };
 
 }  // namespace
@@ -115,9 +112,7 @@ constexpr Expose kAutoExposes[] = {
 // z2m configure(): bind genOnOff + onOff reporting only. Metering rides
 // the unsolicited 0xFC11 manuSpecific reports (no bind). The phantom
 // 0x0B04 binding the generator emitted is dropped.
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_BSD29_BSD59{
     .zigbee_models=kModels_BSD29_BSD59, .zigbee_models_count=sizeof(kModels_BSD29_BSD59)/sizeof(kModels_BSD29_BSD59[0]),

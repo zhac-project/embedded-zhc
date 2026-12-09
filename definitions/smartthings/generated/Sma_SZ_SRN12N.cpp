@@ -13,13 +13,12 @@
 // them. Bind genPowerCfg (0x0001) to satisfy the configure step (z2m does
 // `reporting.bind(endpoint, coordinatorEndpoint, ["genPowerCfg"])`).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
 
-const TzConverter* const kTz_SZ_SRN12N[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kTz_SZ_SRN12N = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 
 constexpr const char* kModels_SZ_SRN12N[] = { "Z-SRN12N", "SZ-SRN12N" };
 
@@ -29,10 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"warning", ExposeType::Binary, Access::Set, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0502},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_184c34b4581c;
 }  // namespace
 
 extern const PreparedDefinition kDef_SZ_SRN12N{

@@ -4,152 +4,57 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_nvodulvi).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_power_on_behavior_l1_dp29[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_power_on_behavior_l1_dp29 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_power_on_behavior_l2_dp30[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_power_on_behavior_l2_dp30 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_power_on_behavior_l3_dp31[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_power_on_behavior_l3_dp31 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_power_on_behavior_l4_dp32[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_power_on_behavior_l4_dp32 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_power_on_behavior_l5_dp33[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_power_on_behavior_l5_dp33 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_power_on_behavior_l6_dp34[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_power_on_behavior_l6_dp34 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_switch_mode_l1_dp114[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_switch_mode_l1_dp114 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_switch_mode_l2_dp115[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_switch_mode_l2_dp115 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_switch_mode_l3_dp116[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_switch_mode_l3_dp116 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_switch_mode_l4_dp117[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_switch_mode_l4_dp117 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_switch_mode_l5_dp118[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_switch_mode_l5_dp118 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_switch_mode_l6_dp119[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_switch_mode_l6_dp119 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_switch_mode_l7_dp120[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_switch_mode_l7_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_switch_mode_l8_dp121[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_switch_mode_l8_dp121 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_light_mode_l1_dp122[] = {
-    { 0, "normal" },
-    { 1, "on" },
-    { 2, "off" },
-    { 3, "flash" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_light_mode_l1_dp122 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1b74b08f0869;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_light_mode_l2_dp123[] = {
-    { 0, "normal" },
-    { 1, "on" },
-    { 2, "off" },
-    { 3, "flash" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_light_mode_l2_dp123 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1b74b08f0869;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_light_mode_l3_dp124[] = {
-    { 0, "normal" },
-    { 1, "on" },
-    { 2, "off" },
-    { 3, "flash" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_light_mode_l3_dp124 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1b74b08f0869;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_light_mode_l4_dp125[] = {
-    { 0, "normal" },
-    { 1, "on" },
-    { 2, "off" },
-    { 3, "flash" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_light_mode_l4_dp125 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1b74b08f0869;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_light_mode_l5_dp126[] = {
-    { 0, "normal" },
-    { 1, "on" },
-    { 2, "off" },
-    { 3, "flash" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_light_mode_l5_dp126 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1b74b08f0869;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_light_mode_l6_dp127[] = {
-    { 0, "normal" },
-    { 1, "on" },
-    { 2, "off" },
-    { 3, "flash" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_light_mode_l6_dp127 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1b74b08f0869;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_light_mode_l7_dp128[] = {
-    { 0, "normal" },
-    { 1, "on" },
-    { 2, "off" },
-    { 3, "flash" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_light_mode_l7_dp128 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1b74b08f0869;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_light_mode_l8_dp129[] = {
-    { 0, "normal" },
-    { 1, "on" },
-    { 2, "off" },
-    { 3, "flash" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_light_mode_l8_dp129 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1b74b08f0869;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_power_on_behavior_l7_dp130[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_power_on_behavior_l7_dp130 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nvodulvi_power_on_behavior_l8_dp131[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_nvodulvi_power_on_behavior_l8_dp131 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_nvodulvi[] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

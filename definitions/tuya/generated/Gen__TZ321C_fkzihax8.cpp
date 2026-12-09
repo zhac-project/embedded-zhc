@@ -6,61 +6,21 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ321C_fkzihax8_debug_mode_dp108[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
+static constexpr const auto& kEnum__TZ321C_fkzihax8_debug_mode_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ321C_fkzihax8_scene_preset_dp111[] = {
-    { 0, "Custom" },
-    { 1, "Toilet" },
-    { 2, "Kitchen" },
-    { 3, "Hallway" },
-    { 4, "Bedroom" },
-    { 5, "Livingroom" },
-    { 6, "Meetingroom" },
-    { 7, "factory_default" },
-};
+static constexpr const auto& kEnum__TZ321C_fkzihax8_scene_preset_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_123766d9f2fc;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ321C_fkzihax8_sensor_dp112[] = {
-    { 0, "on" },
-    { 1, "occupied" },
-    { 2, "unoccupied" },
-};
+static constexpr const auto& kEnum__TZ321C_fkzihax8_sensor_dp112 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3fcbf69a72a1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ321C_fkzihax8_status_indication_dp114[] = {
-    { 0, "OFF" },
-    { 1, "ON" },
-};
+static constexpr const auto& kEnum__TZ321C_fkzihax8_status_indication_dp114 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ321C_fkzihax8_distance_report_mode_dp120[] = {
-    { 0, "Normal" },
-};
+static constexpr const auto& kEnum__TZ321C_fkzihax8_distance_report_mode_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_570095083668;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ321C_fkzihax8[] = {
-    { 101, "entry_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "entry_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 103, "departure_delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "entry_filter_time", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 105, "block_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 107, "illuminance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 108, "debug_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ321C_fkzihax8_debug_mode_dp108, sizeof(kEnum__TZ321C_fkzihax8_debug_mode_dp108)/sizeof(kEnum__TZ321C_fkzihax8_debug_mode_dp108[0]) },
-    { 109, "debug_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 110, "debug_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "scene_preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ321C_fkzihax8_scene_preset_dp111, sizeof(kEnum__TZ321C_fkzihax8_scene_preset_dp111)/sizeof(kEnum__TZ321C_fkzihax8_scene_preset_dp111[0]) },
-    { 112, "sensor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ321C_fkzihax8_sensor_dp112, sizeof(kEnum__TZ321C_fkzihax8_sensor_dp112)/sizeof(kEnum__TZ321C_fkzihax8_sensor_dp112[0]) },
-    { 113, "cline", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "status_indication", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ321C_fkzihax8_status_indication_dp114, sizeof(kEnum__TZ321C_fkzihax8_status_indication_dp114)/sizeof(kEnum__TZ321C_fkzihax8_status_indication_dp114[0]) },
-    { 115, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "shield_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 117, "detection_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 118, "equipment_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 119, "target_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 120, "distance_report_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZ321C_fkzihax8_distance_report_mode_dp120, sizeof(kEnum__TZ321C_fkzihax8_distance_report_mode_dp120)/sizeof(kEnum__TZ321C_fkzihax8_distance_report_mode_dp120[0]) },
-};
+static constexpr const auto& kEntries__TZ321C_fkzihax8 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_6c6c5a44c5cc;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ321C_fkzihax8{ kEntries__TZ321C_fkzihax8, 19 };
 constexpr FzConverter kFzDp__TZ321C_fkzihax8{
     .family            = FrameFamily::TuyaDp,

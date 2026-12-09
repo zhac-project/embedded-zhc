@@ -19,6 +19,7 @@
 #include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -30,9 +31,7 @@ constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
 constexpr g::BitFlagRow kMotionRows[] = { {0x0002, 0x0001, "occupancy"} };
 constexpr g::BitFlagMap kMotionMap{kMotionRows, sizeof(kMotionRows) / sizeof(kMotionRows[0]), 0};
 constexpr FzConverter kFzPrivateMotion = g::bit_flags_fz("r3Specialcluster", &kMotionMap);
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0x0000},
-};
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_d4ef35758688;
 constexpr std::uint8_t kReadLux[] = { 0x00, 0x00 };
 constexpr ConfigStep kSteps[] = {
     g::kConfigReadLightColor[0], g::kConfigReadLightColor[1],

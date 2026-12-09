@@ -19,16 +19,13 @@
 // z2m-source: qa.ts #QAT44Z4H; legacy.ts fz.tuya_switch / tz.tuya_switch_state.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::qa {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_QAT44Z4H[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries_QAT44Z4H = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_8df127576bf9;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_QAT44Z4H{ kEntries_QAT44Z4H, 4 };
 constexpr FzConverter kFzDp_QAT44Z4H{
     .family            = FrameFamily::TuyaDp,
@@ -59,15 +56,8 @@ const TzConverter* const kTz_QAT44Z4H[] = { &kTzDp_QAT44Z4H };
 constexpr const char* kModels_QAT44Z4H[] = { "TS0601" };
 constexpr const char* kManus_QAT44Z4H[] = { "_TZE204_kyzjsjo3" };
 
-constexpr Expose kExp_QAT44Z4H[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBind_QAT44Z4H[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kExp_QAT44Z4H = ::zhc::shared_tables::kTbl_Expose_a6fde0811e74;
+static constexpr const auto& kBind_QAT44Z4H = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_QAT44Z4H{

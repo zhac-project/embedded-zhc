@@ -3,37 +3,18 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_n9ctkb6j).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_n9ctkb6j_light_type_dp4[] = {
-    { 0, "led" },
-    { 1, "incandescent" },
-    { 2, "halogen" },
-};
+static constexpr const auto& kEnum__TZE204_n9ctkb6j_light_type_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_n9ctkb6j_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE204_n9ctkb6j_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_n9ctkb6j_backlight_mode_dp21[] = {
-    { 0, "off" },
-    { 1, "normal" },
-    { 2, "inverted" },
-};
+static constexpr const auto& kEnum__TZE204_n9ctkb6j_backlight_mode_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_n9ctkb6j[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "min_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "light_type", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_n9ctkb6j_light_type_dp4, sizeof(kEnum__TZE204_n9ctkb6j_light_type_dp4)/sizeof(kEnum__TZE204_n9ctkb6j_light_type_dp4[0]) },
-    { 5, "max_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_n9ctkb6j_power_on_behavior_dp14, sizeof(kEnum__TZE204_n9ctkb6j_power_on_behavior_dp14)/sizeof(kEnum__TZE204_n9ctkb6j_power_on_behavior_dp14[0]) },
-    { 21, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_n9ctkb6j_backlight_mode_dp21, sizeof(kEnum__TZE204_n9ctkb6j_backlight_mode_dp21)/sizeof(kEnum__TZE204_n9ctkb6j_backlight_mode_dp21[0]) },
-};
+static constexpr const auto& kEntries__TZE204_n9ctkb6j = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5ebda9600ed1;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_n9ctkb6j{ kEntries__TZE204_n9ctkb6j, 8 };
 constexpr FzConverter kFzDp__TZE204_n9ctkb6j{
     .family            = FrameFamily::TuyaDp,
@@ -80,26 +61,7 @@ constexpr Expose kAutoExposes__TZE204_n9ctkb6j[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_n9ctkb6j[] = {
-    {"Moes","ZS-SR-EUD-1"},
-    {"Moes","MS-105Z"},
-    {"Mercator Ikuü","SSWM-DIMZ"},
-    {"Zemismart","ZN2S-US1-SD"},
-    {"Mercator Ikuü","SSWRM-ZB"},
-    {"Lonsonho","EDM-1ZBB-EU"},
-    {"ION Industries","ID200W-ZIGB"},
-    {"ION Industries","90.500.090"},
-    {"ION Industries","90.500.040"},
-    {"Lerlink","X706U"},
-    {"Moes","ZS-EUD_1gang"},
-    {"Larkkey","ZSTY-SM-1DMZG-EU"},
-    {"Earda","EDM-1ZAA-EU"},
-    {"Earda","EDM-1ZAB-EU"},
-    {"Earda","EDM-1ZBA-EU"},
-    {"Mercator Ikuü","SSWD01"},
-    {"Moes","ZS-USD"},
-    {"Moes","EDM-1ZBB-EU"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_n9ctkb6j = ::zhc::shared_tables::kTbl_WhiteLabel_14e1c2039615;
 extern const PreparedDefinition kDefGen__TZE204_n9ctkb6j{
     .zigbee_models=kM__TZE204_n9ctkb6j,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

@@ -5,16 +5,12 @@
 // z2m-source: orvibo.ts #W45CZ.
 // Same partial as W40CZ — no analogInput fallback.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_W45CZ[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_W45CZ[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionZ2m,
-};
+static constexpr const auto& kFz_W45CZ = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
+static constexpr const auto& kTz_W45CZ = ::zhc::shared_tables::kTbl_TzPtr_f1215a9ecf8c;
 constexpr const char* kModels_W45CZ[] = { "428f8caf93574815be1a98fa6732c3ea" };
 
 }  // namespace
@@ -26,9 +22,7 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_W45CZ_1, 3},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 
 extern const PreparedDefinition kDef_W45CZ{
     .zigbee_models=kModels_W45CZ, .zigbee_models_count=sizeof(kModels_W45CZ)/sizeof(kModels_W45CZ[0]),

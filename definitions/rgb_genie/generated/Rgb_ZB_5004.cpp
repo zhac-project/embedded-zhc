@@ -11,17 +11,14 @@
 // NOTE: previous port wired kFzOnOff/kTzOnOff and exposed `state`. ZB-5004
 //   is a remote (sender), not a sink — corrected to action+battery.
 #include "definitions/rgb_genie/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::rgb_genie {
 namespace {
 constexpr const char* kModels_ZB_5004[] = { "RGBgenie ZB-5004" };
 }  // namespace
 
-constexpr Expose kExposes_ZB_5004[] = {
-    { "action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_ZB_5004 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
 extern const PreparedDefinition kDef_ZB_5004{
     .zigbee_models=kModels_ZB_5004,

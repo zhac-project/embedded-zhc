@@ -23,6 +23,7 @@
 //   tuya_switch_state (dataPoints.state == 1).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iotperfect {
 namespace {
@@ -79,9 +80,7 @@ constexpr Expose kExp_PF_PM02D_TYZ[] = {
     { "fault", ExposeType::Binary, ::zhc::Access::State, nullptr, "Indicates whether a fault was detected", nullptr, 0 },
 };
 
-constexpr BindingSpec kBind_PF_PM02D_TYZ[] = {
-    { 1, 0xEF00 },
-};
+static constexpr const auto& kBind_PF_PM02D_TYZ = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_PF_PM02D_TYZ{

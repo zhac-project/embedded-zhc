@@ -3,31 +3,15 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_a1ovdobn).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_a1ovdobn_relay_status_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "memory" },
-};
+static constexpr const auto& kEnum__TZE284_a1ovdobn_relay_status_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9bdc2fd976f1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_a1ovdobn_light_mode_dp21[] = {
-    { 0, "none" },
-    { 1, "relay" },
-    { 2, "pos" },
-};
+static constexpr const auto& kEnum__TZE284_a1ovdobn_light_mode_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_a1ovdobn[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "brightness_min_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "brightness_max_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "countdown_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "relay_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_a1ovdobn_relay_status_dp14, sizeof(kEnum__TZE284_a1ovdobn_relay_status_dp14)/sizeof(kEnum__TZE284_a1ovdobn_relay_status_dp14[0]) },
-    { 21, "light_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_a1ovdobn_light_mode_dp21, sizeof(kEnum__TZE284_a1ovdobn_light_mode_dp21)/sizeof(kEnum__TZE284_a1ovdobn_light_mode_dp21[0]) },
-    { 26, "switch_backlight", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_a1ovdobn = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_04ae3186ec2d;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_a1ovdobn{ kEntries__TZE284_a1ovdobn, 8 };
 constexpr FzConverter kFzDp__TZE284_a1ovdobn{
     .family            = FrameFamily::TuyaDp,

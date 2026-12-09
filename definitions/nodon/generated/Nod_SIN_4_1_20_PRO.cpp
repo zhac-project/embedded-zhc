@@ -7,13 +7,11 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/nodon/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
-const FzConverter* const kFz_SIN_4_1_20_PRO[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SIN_4_1_20_PRO = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
 const TzConverter* const kTz_SIN_4_1_20_PRO[] = {
     &::zhc::generic::kTzOnOff,
     &kTzNodonImpulseMode,
@@ -26,21 +24,9 @@ constexpr const char* kModels_SIN_4_1_20_PRO[] = { "SIN-4-1-20_PRO" };
 
 
 // Hand-aligned to z2m exposes (mirrors SIN-4-1-20).
-constexpr Expose kAutoExposes[] = {
-    {"state",                      ExposeType::Binary,  Access::StateSet, nullptr,
-        nullptr, nullptr, 0},
-    {"impulse_mode_configuration", ExposeType::Numeric, Access::StateSet, "ms",
-        "Set the impulse duration in milliseconds (0 = disabled).",
-        nullptr, 0, ExposeCategory::Config},
-    {"switch_type",                ExposeType::Enum,    Access::StateSet, nullptr,
-        "Switch type: bistable, monostable or auto-detect.",
-        nullptr, 0, ExposeCategory::Config},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_29efbca96758;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SIN_4_1_20_PRO{

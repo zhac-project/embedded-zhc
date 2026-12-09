@@ -9,29 +9,15 @@
 // converter bundle. No color/colorTemp.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
 constexpr const char* kModels_ECO_DIM_06_ZGB[] = { "eco-dim06-zigbee" };
-constexpr Expose kExposes_ECO_DIM_06_ZGB[] = {
-    { "state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    ::zhc::generic::kExposePowerOnBehavior,
-};
-const FzConverter* const kFz_ECO_DIM_06_ZGB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ECO_DIM_06_ZGB[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
-constexpr BindingSpec kBindings_ECO_DIM_06_ZGB[] = {
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-};
+static constexpr const auto& kExposes_ECO_DIM_06_ZGB = ::zhc::shared_tables::kTbl_Expose_bebdef4e49e8;
+static constexpr const auto& kFz_ECO_DIM_06_ZGB = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_ECO_DIM_06_ZGB = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
+static constexpr const auto& kBindings_ECO_DIM_06_ZGB = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 }  // namespace
 extern const PreparedDefinition kDef_ECO_DIM_06_ZGB{
     .zigbee_models=kModels_ECO_DIM_06_ZGB, .zigbee_models_count=sizeof(kModels_ECO_DIM_06_ZGB)/sizeof(kModels_ECO_DIM_06_ZGB[0]),

@@ -11,24 +11,15 @@
 // (it fell to the bare TS0004 definition). The generated genOnOff bind on 1 is gone (W6-T3, z2m binds none).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
-const FzConverter* const kFz_KES_606US_L4[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
-const TzConverter* const kTz_KES_606US_L4[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz_KES_606US_L4 = ::zhc::shared_tables::kTbl_FzPtr_74bc36794bc4;
+static constexpr const auto& kTz_KES_606US_L4 = ::zhc::shared_tables::kTbl_TzPtr_95ac6c136760;
 constexpr const char* kModels_KES_606US_L4[] = { "TS0004" };
 constexpr const char* kManus_KES_606US_L4[] = { "_TZ3000_nsa76jai", "_TZ3000_a37eix1s" };
-constexpr ::zhc::EndpointLabel kEndpoints_KES_606US_L4[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints_KES_606US_L4 = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr const char* kSkip_KES_606US_L4[] = { "backlight_mode", "indicator_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kIndicatorModes[] = { "off", "off/on", "on/off", "on" };

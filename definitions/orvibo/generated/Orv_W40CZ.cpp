@@ -7,16 +7,12 @@
 // — ZHC has no equivalent; position is only reported via 0x0102
 // currentPositionLiftPercentage.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_W40CZ[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_W40CZ[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionZ2m,
-};
+static constexpr const auto& kFz_W40CZ = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
+static constexpr const auto& kTz_W40CZ = ::zhc::shared_tables::kTbl_TzPtr_f1215a9ecf8c;
 constexpr const char* kModels_W40CZ[] = { "093199ff04984948b4c78167c8e7f47e", "c8daea86aa9c415aa524365775b1218c", "c8daea86aa9c415aa524365775b1218" };
 
 }  // namespace
@@ -28,9 +24,7 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_W40CZ_1, 3},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 
 extern const PreparedDefinition kDef_W40CZ{
     .zigbee_models=kModels_W40CZ, .zigbee_models_count=sizeof(kModels_W40CZ)/sizeof(kModels_W40CZ[0]),

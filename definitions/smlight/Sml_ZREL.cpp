@@ -8,21 +8,18 @@
 // Not ported: identify.
 // z2m-source: smlight.ts #ZREL.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smlight {
 namespace {
 
 constexpr const char* kModels_ZREL[] = { "ZREL" };
 
-constexpr BindingSpec kBindings_ZREL[] = {
-    {1, 0x0000},
-};
-constexpr ReportingSpec kReports_ZREL[] = {
-    {1, 0x0000, 0x0000, 0x20, 3600, 14400, 0, 0},
-};
+static constexpr const auto& kBindings_ZREL = ::zhc::shared_tables::kTbl_BindingSpec_1c5e5370145f;
+static constexpr const auto& kReports_ZREL = ::zhc::shared_tables::kTbl_ReportingSpec_871bc096746e;
 
-const TzConverter* const kTz_ZREL[] = { &::zhc::generic::kTzIdentify };
-constexpr Expose kExposes_ZREL[] = { ::zhc::generic::kExposeIdentify };
+static constexpr const auto& kTz_ZREL = ::zhc::shared_tables::kTbl_TzPtr_894bf49fd072;
+static constexpr const auto& kExposes_ZREL = ::zhc::shared_tables::kTbl_Expose_a81c62711291;
 
 }  // namespace
 

@@ -34,6 +34,7 @@
 //     `genBasic.locationDesc` on a configurable interval; ZHC has no
 //     polling primitive yet.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::mindy {
 namespace {
@@ -48,10 +49,7 @@ const FzConverter* const kFz_Leleka[] = {
     &::zhc::generic::kFzBrightness,
 };
 
-const TzConverter* const kTz_Leleka[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-};
+static constexpr const auto& kTz_Leleka = ::zhc::shared_tables::kTbl_TzPtr_bf935a93a904;
 
 constexpr const char* kModels_Leleka[] = { "Leleka" };
 

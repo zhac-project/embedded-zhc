@@ -10,25 +10,12 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/ts110e.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::tuya::kFzTuyaTs110e,
-    &::zhc::tuya::kFzTuyaTs110eSwitchType,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaTs110eBrightness,
-    &::zhc::tuya::kTzTuyaTs110eMinBrightness,
-    &::zhc::tuya::kTzTuyaTs110eMaxBrightness,
-    &::zhc::tuya::kTzTuyaTs110eLightType,
-    &::zhc::tuya::kTzTuyaTs110eSwitchType,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::generic::kTzBrightnessMove,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_19b1af5df9cd;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_27442aba7a8f;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kModels[] = { "TS110E" };
@@ -49,10 +36,8 @@ constexpr Expose kExposes[] = {
     {"switch_type_l2", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
 };
 constexpr const char* kSkip[] = { "power_on_behavior" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0008} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Nedis", "ZBWD20RD"},
 };

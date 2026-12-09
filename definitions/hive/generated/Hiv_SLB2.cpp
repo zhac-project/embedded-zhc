@@ -7,6 +7,7 @@
 // 0x0006 binding; corrected here.
 // z2m-source: hive.ts #SLB2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hive {
 namespace {
@@ -15,9 +16,7 @@ constexpr const char* kModels_SLB2[] = { "SLB2" };
 }  // namespace
 
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0000},  // genBasic — for linkquality polling
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_1c5e5370145f;
 
 extern const PreparedDefinition kDef_SLB2{
     .zigbee_models=kModels_SLB2, .zigbee_models_count=sizeof(kModels_SLB2)/sizeof(kModels_SLB2[0]),

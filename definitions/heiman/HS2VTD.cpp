@@ -7,6 +7,7 @@
 // Before, the wildcard contact converter turned an EP2 vibration notification
 // into contact = true.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -63,12 +64,7 @@ constexpr Expose kExposes_HS2VTD[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Battery percentage", nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_HS2VTD[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kBindings_HS2VTD = ::zhc::shared_tables::kTbl_BindingSpec_8f7ea93fb338;
 }  // namespace
 
 extern const PreparedDefinition kDef_HS2VTD{

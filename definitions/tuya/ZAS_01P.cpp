@@ -6,11 +6,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kAlarmState1[] = { {0,"alarm_sound"}, {1,"alarm_light"}, {2,"alarm_sound_light"}, {3,"normal"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kVolume5[] = { {0,"low"}, {1,"medium"}, {2,"high"} };
+static constexpr const auto& kAlarmState1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d9bcc52337ea;
+static constexpr const auto& kVolume5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 constexpr ::zhc::tuya::TuyaEnumEntry kMelody21[] = { {0,"doorbell"}, {1,"alarm_1"}, {2,"alarm_2"}, {3,"alarm_clock"}, {4,"notification"}, {5,"countdown"}, {6,"emergency_button"}, {7,"fall_detected"}, {8,"equipment_moved"}, {9,"carbon_dioxide"}, {10,"circuit_breaker"}, {11,"door_open"}, {12,"window_open"}, {13,"air_quality"}, {14,"motion_detected"}, {15,"person_detected"}, {16,"camera"}, {17,"vibration"}, {18,"ambient_temperature"}, {19,"target_temperature_reached"}, {20,"heating"}, {21,"water_level_alarm"}, {22,"valve_closed"}, {23,"scheduled_task"}, {24,"door_lock_alarm"}, {25,"smoke_alarm"}, {26,"gas_alarm"}, {27,"low_battery"}, {28,"water_leak_alarm"}, {29,"device_offline"}, {30,"alarm_system_disarmed"}, {31,"alarm_system_armed"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kLightMode23[] = { {0,"breathing"}, {1,"red_flash"}, {2,"white"} };
 struct cfg {

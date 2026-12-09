@@ -4,6 +4,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -64,41 +65,11 @@ const TzConverter* const kTz__TZE204_wbhaespm[] = { &kTzDp__TZE204_wbhaespm };
 constexpr const char* kM__TZE204_wbhaespm[] = { "TS0601" };
 constexpr const char* kN__TZE204_wbhaespm[] = { "_TZE204_wbhaespm" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_wbhaespm[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"voltage_a", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_b", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_c", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"power_a", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_b", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_c", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current_a", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_b", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_c", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"leakage_test", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"over_current_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"over_current_threshold", ExposeType::Numeric, Access::StateSet, "A", nullptr, nullptr, 0, ExposeCategory::State, 1, 63, 0},
-    {"over_voltage_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"over_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::State, 250, 300, 0},
-    {"under_voltage_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"under_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::State, 150, 200, 0},
-    {"insufficient_balance_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"insufficient_balance_threshold", ExposeType::Numeric, Access::StateSet, "kWh", nullptr, nullptr, 0, ExposeCategory::State, 1, 65535, 0},
-    {"overload_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"overload_threshold", ExposeType::Numeric, Access::StateSet, "kW", nullptr, nullptr, 0, ExposeCategory::State, 1, 25, 0},
-    {"leakage_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"leakage_threshold", ExposeType::Numeric, Access::StateSet, "mA", nullptr, nullptr, 0, ExposeCategory::State, 10, 90, 0},
-    {"high_temperature_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"high_temperature_threshold", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 40, 100, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_wbhaespm = ::zhc::shared_tables::kTbl_Expose_465fab20b5b1;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_wbhaespm[] = {
-    {"SUTON","STB3L-125/ZJ"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_wbhaespm = ::zhc::shared_tables::kTbl_WhiteLabel_6888b5e8b813;
 extern const PreparedDefinition kDefGen__TZE204_wbhaespm{
     .zigbee_models=kM__TZE204_wbhaespm,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

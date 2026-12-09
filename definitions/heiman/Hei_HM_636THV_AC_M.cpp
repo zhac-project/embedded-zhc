@@ -11,6 +11,7 @@
 // reported/rejoined/rebooted counters.
 // z2m-source: heiman.ts #HM-636THV-AC-M.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -21,9 +22,7 @@ const FzConverter* const kFz_HM_636THV_AC_M[] = {
     &::zhc::generic::kFzIasSmokeAlarm,
     &::zhc::generic::kFzCO,
 };
-const TzConverter* const kTz_HM_636THV_AC_M[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kTz_HM_636THV_AC_M = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 constexpr const char* kModels_HM_636THV_AC_M[] = { "HM-636THV-AC-M" };
 
 }  // namespace

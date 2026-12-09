@@ -54,6 +54,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/plugwise/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::plugwise {
 namespace {
@@ -246,11 +247,7 @@ constexpr Expose kAutoExposes[] = {
 };
 #undef ZHC_EMMA_SETPOINT
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},   // hvacThermostat
-    {1, 0x0402},   // msTemperatureMeasurement
-    {1, 0x0405},   // msRelativeHumidity
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_691579b9edff;
 // --- end ---
 
 extern const PreparedDefinition kDef_D170_01{

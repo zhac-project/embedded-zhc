@@ -26,25 +26,17 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::javis {
 namespace {
 
 // DP1 presence-state enum -> string. z2m lookup over values 0..6.
-constexpr ::zhc::tuya::TuyaEnumEntry kPresence[] = {
-    {0, "no_motion"},
-    {1, "big_motion"},
-    {2, "minor_motion"},
-    {3, "breathing"},
-    {4, "abnormal_state"},
-    {5, "initializing"},
-    {6, "initialization_completed"},
-};
+static constexpr const auto& kPresence = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6053ce93abd0;
 // DP1 occupancy fan-out: occupancy = (0 < value < 5) -> values 1..4 are
 // "occupied". EnumBool flag matches raw against this table -> Bool true.
-constexpr ::zhc::tuya::TuyaEnumEntry kOccupied[] = {
-    {1, "x"}, {2, "x"}, {3, "x"}, {4, "x"},
-};
+static constexpr const auto& kOccupied = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8bdc06187ae3;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
@@ -69,15 +61,7 @@ constexpr const char* kModels_JS_MC_SENSOR_ZB[] = { "JAVISSENSOR", "TS0601" };
 constexpr const char* kManus_JS_MC_SENSOR_ZB[] = { "_TZE200_lgstepha", "_TZE200_i0b1dbqu" };
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"states", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"led_enable", ExposeType::Binary, Access::StateSet, nullptr, "Enabled LED", nullptr, 0},
-    {"keep_time", ExposeType::Enum, Access::StateSet, nullptr, "PIR keep time", nullptr, 0},
-    {"sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"illuminance_calibration", ExposeType::Numeric, Access::StateSet, nullptr, "Illuminance calibration", nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_47497d66fede;
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
 constexpr FingerprintPair kAnyManu_kDef_JS_MC_SENSOR_ZB[] = { {"JAVISSENSOR", nullptr} };

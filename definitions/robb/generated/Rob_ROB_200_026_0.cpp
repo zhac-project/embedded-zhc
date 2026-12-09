@@ -14,22 +14,15 @@
 // acPowerDivisor] and [multiplier, divisor] on 1, which the meter decoders scale by (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;   // e.power_on_behavior()
-const FzConverter* const kFz_ROB_200_026_0[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
-const TzConverter* const kTz_ROB_200_026_0[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ROB_200_026_0 = ::zhc::shared_tables::kTbl_FzPtr_350728e09be3;
+static constexpr const auto& kTz_ROB_200_026_0 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_ROB_200_026_0[] = { "ROB_200-026-0" };
-constexpr ::zhc::EndpointLabel kEndpoints_ROB_200_026_0[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_ROB_200_026_0 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_ROB_200_026_0[] = { "power_on_behavior", "power", "energy", "current" };
 constexpr Expose kExposes_ROB_200_026_0[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

@@ -23,6 +23,7 @@
 // kTzThermostat; running_mode is z2m STATE-only.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/nobo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nobo {
 namespace {
@@ -33,19 +34,9 @@ constexpr const char* kModels_SWT_IZ[] = { "SWT-IZ" };
 const FzConverter* const kFz_SWT_IZ[] = {
     &kFzNoboThermostat,
 };
-const TzConverter* const kTz_SWT_IZ[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
-};
-constexpr Expose kExp_SWT_IZ[] = {
-    {"local_temperature",           ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"occupied_heating_setpoint",   ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"unoccupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode",                 ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"running_mode",                ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBind_SWT_IZ[] = {
-    { 1, 0x0201 },  // hvacThermostat
-};
+static constexpr const auto& kTz_SWT_IZ = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
+static constexpr const auto& kExp_SWT_IZ = ::zhc::shared_tables::kTbl_Expose_d4d9e640a556;
+static constexpr const auto& kBind_SWT_IZ = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 
 }  // namespace
 

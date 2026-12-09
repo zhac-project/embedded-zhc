@@ -12,23 +12,15 @@
 // {0, 65000, 1} and currentLevel {5 s, 65000, 1} reported.
 // The port reported with a 3600 s maximum; z2m's MAX is 65000.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::handshake_finland {
 namespace {
-const FzConverter* const kFz_2619839[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_2619839[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_2619839 = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_2619839 = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_2619839[] = { "AGGE Zigbee 2 gang smart push dimmer" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_2619839[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_2619839 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
 #define CHANNEL(l) \
@@ -46,13 +38,8 @@ constexpr Expose kExposes_2619839[] = {
 };
 #undef CHANNEL
 #undef SETTINGS
-constexpr BindingSpec kBindings_2619839[] = { {1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {2, 0x0008} };
-constexpr ReportingSpec kReports_2619839[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_2619839 = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kReports_2619839 = ::zhc::shared_tables::kTbl_ReportingSpec_8d99f6030099;
 }  // namespace
 
 extern const PreparedDefinition kDef_2619839{

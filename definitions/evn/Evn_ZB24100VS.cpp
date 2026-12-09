@@ -17,25 +17,12 @@
 // colorTemp range 160..450 mireds carried on the color_temp expose.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::evn {
 namespace {
-const FzConverter* const kFz_ZB24100VS[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_ZB24100VS[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_ZB24100VS = ::zhc::shared_tables::kTbl_FzPtr_dd40b8780201;
+static constexpr const auto& kTz_ZB24100VS = ::zhc::shared_tables::kTbl_TzPtr_3e71f57af0b2;
 constexpr const char* kModels_ZB24100VS[] = { "ZB24100VS" };
 
 }  // namespace
@@ -53,11 +40,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl (colour + colour-temperature)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_ZB24100VS{
     .zigbee_models=kModels_ZB24100VS, .zigbee_models_count=sizeof(kModels_ZB24100VS)/sizeof(kModels_ZB24100VS[0]),

@@ -10,13 +10,14 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_m5r5nlxc_2_v1[] = { {0,"manual"},{1,"eco"},{2,"away"},{3,"holiday"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_m5r5nlxc_2_v2[] = { {0,"heat"},{4,"off"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_m5r5nlxc_3[] = { {0,"heat"},{1,"idle"} };
+static constexpr const auto& kEnum_m5r5nlxc_3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_m5r5nlxc_15[] = { {0,"OPEN"},{1,"CLOSE"} };
 
 struct cfg_THAH202001 {

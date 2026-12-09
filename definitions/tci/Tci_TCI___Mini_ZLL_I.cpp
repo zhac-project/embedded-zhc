@@ -23,6 +23,7 @@
 // z2m-source: tci.ts #"TCI - Mini ZLL I" (m.light + m.commandsOnOff + m.commandsLevelCtrl).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tci {
 namespace {
@@ -38,11 +39,7 @@ const FzConverter* const kFz_TCI___Mini_ZLL_I[] = {
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,        // genLevelCtrl 0x03 → action "brightness_stop"
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_TCI___Mini_ZLL_I[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_TCI___Mini_ZLL_I = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_TCI___Mini_ZLL_I[] = { "TCI - Mini ZLL I" };
 
 }  // namespace
@@ -57,10 +54,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 extern const PreparedDefinition kDef_TCI___Mini_ZLL_I{
     .zigbee_models=kModels_TCI___Mini_ZLL_I, .zigbee_models_count=sizeof(kModels_TCI___Mini_ZLL_I)/sizeof(kModels_TCI___Mini_ZLL_I[0]),

@@ -13,14 +13,13 @@
 // KeenHome GW01 repeater fix.
 // z2m-source: ubisys.ts #R0.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ubisys {
 namespace {
 constexpr const char* kModels_R0[] = { "R0 (5501)" };
 
-constexpr BindingSpec kBind_R0[] = {
-    {1, 0x0000},   // genBasic — modelId reporting
-};
+static constexpr const auto& kBind_R0 = ::zhc::shared_tables::kTbl_BindingSpec_1c5e5370145f;
 }  // namespace
 
 extern const PreparedDefinition kDef_R0{

@@ -14,6 +14,7 @@
 // z2m-source: tuya.ts #WSD500A.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -27,17 +28,8 @@ const FzConverter* const kFz_WSD500A[] = {
     &::zhc::generic::kFzTemperature,    // msTemperatureMeasurement 0x0402 (/100)
     &::zhc::generic::kFzHumidity,       // msRelativeHumidity 0x0405 (/100)
 };
-constexpr Expose kExp_WSD500A[] = {
-    { "temperature", ExposeType::Numeric, ::zhc::Access::State, "°C", nullptr, nullptr, 0 },
-    { "humidity",    ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "battery",     ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage",     ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_WSD500A[] = {
-    { 1, 0x0001 },   // genPowerCfg — battery reports
-    { 1, 0x0402 },   // msTemperatureMeasurement
-    { 1, 0x0405 },   // msRelativeHumidity
-};
+static constexpr const auto& kExp_WSD500A = ::zhc::shared_tables::kTbl_Expose_20f38fe882a7;
+static constexpr const auto& kBind_WSD500A = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 constexpr WhiteLabel kWhiteLabels_WSD500A[] = {
     {"Tuya","TH02Z"},
 };

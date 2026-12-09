@@ -10,14 +10,11 @@
 // layout falls through to the plain TS0202 / TS0203 definitions as in z2m; without them the manufacturer-gated
 // models still take it (as before).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz_ZC_W1[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ZC_W1 = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 
 constexpr const char* kModels_ZC_W1[] = { "TS0203", "TS0202" };   // z2m fingerprints TS0203 / TS0202 + Zbeacon
 constexpr const char* kManus_ZC_W1[] = { "Zbeacon" };
@@ -38,17 +35,9 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::Diagnostic, 0, 100, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
 // m.temperature / m.humidity / m.battery reporting.
-constexpr ReportingSpec kReports_ZC_W1[] = {
-    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
-    {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-};
+static constexpr const auto& kReports_ZC_W1 = ::zhc::shared_tables::kTbl_ReportingSpec_39e375434933;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ZC_W1{

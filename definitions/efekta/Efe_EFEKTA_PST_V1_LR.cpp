@@ -6,6 +6,7 @@
 // configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
 // z2m-source: efekta.ts #EFEKTA_PST_V1_LR.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -50,12 +51,8 @@ constexpr Expose kExp[] = {
     {"comparison_previous_data", ExposeType::Binary, Access::StateSet, nullptr, "Enable сontrol of comparison with previous data", nullptr, 0, ExposeCategory::Config},
     {"overheating", ExposeType::Enum, Access::State, nullptr, "Sensor overheating detection", kLb_FALSE_f12338, sizeof(kLb_FALSE_f12338) / sizeof(kLb_FALSE_f12338[0]), ExposeCategory::State},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0403}, {1, 0x0402}, {1, 0x0001} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0403, 0x0000, 0x29, 30, 1800, 1, 0x0000},
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_241132c2a3cf;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_bd38f25cc925;
 constexpr std::uint8_t kRead0[] = { 0x80, 0x02 };
 constexpr std::uint8_t kRead1[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = {

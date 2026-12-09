@@ -8,6 +8,7 @@
 // z2m-source: sber.ts #SBDV-00199.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sber {
 namespace {
@@ -175,11 +176,7 @@ constexpr Expose kExp[] = {
     {"relay_switches_count_1", ExposeType::Numeric, Access::State, nullptr, "(telemetry) Total toggle count of relay 1", nullptr, 0, ExposeCategory::Diagnostic},
     {"relay_switches_count_2", ExposeType::Numeric, Access::State, nullptr, "(telemetry) Total toggle count of relay 2", nullptr, 0, ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0012}, {2, 0x0006}, {2, 0x0012}, {1, 0xFCCF}, {1, 0x0B05},
-    // Cover mode (endpoint 3): z2m binds these only after a genBasic deviceEnabled read shows cover mode; the
-    // hub cannot branch on the read, so they are the last 2 rows and optional (W6-T7a fix 1): a device in
-    // switch mode may refuse them without aborting the configure. {3, 0x0102} predates W6-T6b, {3, 0xFCCF} is new.
-    {3, 0x0102}, {3, 0xFCCF} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_e88dd59c1186;
 constexpr std::uint8_t kOptionalBinds = 2;   // the two endpoint-3 rows above
 constexpr std::uint8_t kRead0[] = { 0x12, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x0D, 0x00 };
@@ -199,7 +196,7 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0xFCCF, 0x00, 0, kRead6, sizeof(kRead6), 0, 0x152F},
     {ConfigStepOp::Read, 2, 0xFCCF, 0x00, 0, kRead7, sizeof(kRead7), 0, 0x152F},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"switch_1", 1}, {"switch_2", 2}, {"cover", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_6ed8ddd6f7f2;
 constexpr const char* kSkip[] = { "action", "button_clicks_count_1", "button_clicks_count_2", "button_clicks_count_3", "child_lock", "relay_switches_count_1", "relay_switches_count_2", "resets_count", "serial_number", "uptime" };
 constexpr const char* kModels[] = { "SBDV-00199" };
 

@@ -3,34 +3,16 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_yojqa8xn).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_yojqa8xn_alarm_ringtone_dp6[] = {
-    { 0, "melody_1" },
-    { 1, "melody_2" },
-    { 2, "melody_3" },
-    { 3, "melody_4" },
-    { 4, "melody_5" },
-};
+static constexpr const auto& kEnum__TZE204_yojqa8xn_alarm_ringtone_dp6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_35fb0e814111;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_yojqa8xn_self_test_result_dp9[] = {
-    { 0, "checking" },
-    { 1, "success" },
-    { 2, "failure" },
-    { 3, "others" },
-};
+static constexpr const auto& kEnum__TZE204_yojqa8xn_self_test_result_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_yojqa8xn[] = {
-    { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 2, "gas_value", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 6, "alarm_ringtone", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_yojqa8xn_alarm_ringtone_dp6, sizeof(kEnum__TZE204_yojqa8xn_alarm_ringtone_dp6)/sizeof(kEnum__TZE204_yojqa8xn_alarm_ringtone_dp6[0]) },
-    { 7, "alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "self_test", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "self_test_result", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_yojqa8xn_self_test_result_dp9, sizeof(kEnum__TZE204_yojqa8xn_self_test_result_dp9)/sizeof(kEnum__TZE204_yojqa8xn_self_test_result_dp9[0]) },
-    { 10, "preheat", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_yojqa8xn = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_a9f645746510;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_yojqa8xn{ kEntries__TZE204_yojqa8xn, 8 };
 constexpr FzConverter kFzDp__TZE204_yojqa8xn{
     .family            = FrameFamily::TuyaDp,
@@ -76,9 +58,7 @@ constexpr Expose kAutoExposes__TZE204_yojqa8xn[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_yojqa8xn[] = {
-    {"DYGSM","DY-RQ500A"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_yojqa8xn = ::zhc::shared_tables::kTbl_WhiteLabel_32caec84af71;
 extern const PreparedDefinition kDefGen__TZE204_yojqa8xn{
     .zigbee_models=kM__TZE204_yojqa8xn,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

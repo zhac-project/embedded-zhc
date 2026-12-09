@@ -6,6 +6,7 @@
 // configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
 // z2m-source: efekta.ts #EFEKTA_PWS_Max.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -18,22 +19,9 @@ const FzConverter* const kFz[] = {
     &kFz_TemperatureMeasurement_babd5e,
     &kFz_RelativeHumidity_ba3217,
 };
-constexpr Expose kExp[] = {
-    {"soil_moisture", ExposeType::Numeric, Access::State, "%", "Measured soil moisture value", nullptr, 0, ExposeCategory::State},
-    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts", nullptr, 0, ExposeCategory::Diagnostic},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
-    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
-};
-constexpr BindingSpec kBind[] = { {1, 0x0408}, {1, 0x0001}, {1, 0x0400}, {1, 0x0402}, {1, 0x0405} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0408, 0x0000, 0x21, 0, 21600, 0, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 0, 21600, 0, 0x0000},
-    {1, 0x0400, 0x0000, 0x21, 0, 21600, 0, 0x0000},
-    {1, 0x0402, 0x0000, 0x29, 0, 21600, 0, 0x0000},
-    {1, 0x0405, 0x0000, 0x21, 0, 21600, 0, 0x0000},
-};
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_20dd2d402d1b;
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_8b06266306ac;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_f876cab142f4;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x21, 0x00 };
 constexpr std::uint8_t kRead2[] = { 0x00, 0x00 };

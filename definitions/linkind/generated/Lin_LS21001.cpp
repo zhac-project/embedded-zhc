@@ -5,30 +5,19 @@
 // z2m bundle: fz.ias_water_leak_alarm_1 + fz.battery → typed IAS.
 // z2m-source: linkind.ts #LS21001.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::linkind {
 namespace {
-const FzConverter* const kFz_LS21001[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_LS21001 = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 
 constexpr const char* kModels_LS21001[] = { "A001082" };
 
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b0a336a20fb8;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_LS21001{
     .zigbee_models=kModels_LS21001, .zigbee_models_count=sizeof(kModels_LS21001)/sizeof(kModels_LS21001[0]),

@@ -8,37 +8,21 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/sengled/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sengled {
 namespace {
 
-const ::zhc::FzConverter* const kFz_E21_N14A[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzMetering,
-};
+static constexpr const auto& kFz_E21_N14A = ::zhc::shared_tables::kTbl_FzPtr_05149f7a91dc;
 
 constexpr const char* kModels_E21_N14A[] = { "E21-N14A" };
 
-constexpr Expose kExposes_E21_N14A[] = {
-    { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "brightness", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "energy",     ::zhc::ExposeType::Numeric, ::zhc::Access::State,    "kWh",   nullptr, nullptr, 0 },
-    { "power",      ::zhc::ExposeType::Numeric, ::zhc::Access::State,    "W",     nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_E21_N14A = ::zhc::shared_tables::kTbl_Expose_f1ef61192f87;
 
-constexpr BindingSpec kBindings_E21_N14A[] = {
-    { 1, 0x0006 }, { 1, 0x0008 },
-    {0, 0x0702},
-};
+static constexpr const auto& kBindings_E21_N14A = ::zhc::shared_tables::kTbl_BindingSpec_4157b734894a;
 
-constexpr ReportingSpec kMeterReports_Def_E21_N14A[] = {
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_E21_N14A[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_E21_N14A = ::zhc::shared_tables::kTbl_ReportingSpec_d65391931f54;
+static constexpr const auto& kMeterSteps_Def_E21_N14A = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 extern const PreparedDefinition kDef_E21_N14A{

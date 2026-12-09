@@ -9,19 +9,12 @@
 // transient ON command — disableDefaultResponse on z2m's side avoids the
 // ACK stall. Documented; full parity needs a per-device tz override.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_DD10Z[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-};
-const TzConverter* const kTz_DD10Z[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-};
+static constexpr const auto& kFz_DD10Z = ::zhc::shared_tables::kTbl_FzPtr_22407487ab11;
+static constexpr const auto& kTz_DD10Z = ::zhc::shared_tables::kTbl_TzPtr_5da896df69fe;
 constexpr const char* kModels_DD10Z[] = { "ccb9f56837ab41dcad366fb1452096b6", "250bccf66c41421b91b5e3242942c164", "af22cef59b2543d1be1dfab4f1c9c920" };
 
 }  // namespace
@@ -33,11 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mireds", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_DD10Z{
     .zigbee_models=kModels_DD10Z, .zigbee_models_count=sizeof(kModels_DD10Z)/sizeof(kModels_DD10Z[0]),

@@ -13,6 +13,7 @@
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/slacky_diy/_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -86,10 +87,7 @@ constexpr Expose kExp[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kV_action, sizeof(kV_action) / sizeof(kV_action[0])},
 };
 constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0012}, {1, 0x0008}, {1, 0x0007} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
-    {1, 0x0007, 0xF001, 0x30, 0, 65000, 0, 0x0000},
-};
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_b5359b2239e7;
 constexpr std::uint8_t kRead0[] = { 0x0E, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x00, 0x00, 0x03, 0x40 };
 constexpr std::uint8_t kRead2[] = { 0x10, 0x00, 0x00, 0xF0, 0x01, 0xF0 };

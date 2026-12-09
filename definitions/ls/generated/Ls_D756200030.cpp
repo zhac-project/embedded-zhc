@@ -21,26 +21,14 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/light_configure.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ls {
 namespace {
 using ::zhc::generic::kPowerOnBehaviorValues;
 using ::zhc::generic::kIdentifyEffectValues;
-const FzConverter* const kFz_D756200030[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColorTempStartup,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_D756200030[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_D756200030 = ::zhc::shared_tables::kTbl_FzPtr_00a84047fb72;
+static constexpr const auto& kTz_D756200030 = ::zhc::shared_tables::kTbl_TzPtr_ff9ce1ae0fec;
 constexpr const char* kModels_D756200030[] = { "Mec Driver module" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_D756200030[] = {

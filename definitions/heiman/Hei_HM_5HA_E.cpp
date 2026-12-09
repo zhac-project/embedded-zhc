@@ -9,6 +9,7 @@
 // offset, reported/rejoined/rebooted counters — plus the "test" sub-flag.
 // z2m-source: heiman.ts #HM-5HA-E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -17,9 +18,7 @@ const FzConverter* const kFz_HM_5HA_E[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzIasGenericAlarm,
 };
-const TzConverter* const kTz_HM_5HA_E[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kTz_HM_5HA_E = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 constexpr const char* kModels_HM_5HA_E[] = { "HM-5HA-E", "HM-5HA-EF-3.0" };
 
 }  // namespace
@@ -34,11 +33,7 @@ constexpr Expose kExposes_HM_5HA_E[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 
 extern const PreparedDefinition kDef_HM_5HA_E{
     .zigbee_models=kModels_HM_5HA_E, .zigbee_models_count=sizeof(kModels_HM_5HA_E)/sizeof(kModels_HM_5HA_E[0]),

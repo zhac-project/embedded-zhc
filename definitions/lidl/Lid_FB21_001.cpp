@@ -18,16 +18,11 @@
 // (deferred — bespoke Tuya scene frame).
 // z2m-source: lidl.ts #FB21-001.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
-const FzConverter* const kFz_FB21_001[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-};
+static constexpr const auto& kFz_FB21_001 = ::zhc::shared_tables::kTbl_FzPtr_2631a14d2869;
 constexpr const char* kModels_FB21_001[] = { "TS1001" };
 constexpr const char* kManus_FB21_001[] = { "_TYZB01_hww2py6b" };
 }  // namespace
@@ -37,10 +32,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Lid_FB21_001, 7},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 extern const PreparedDefinition kDef_FB21_001{
     .zigbee_models=kModels_FB21_001, .zigbee_models_count=sizeof(kModels_FB21_001)/sizeof(kModels_FB21_001[0]),

@@ -5,6 +5,7 @@
 // z2m-source: tuya.ts #DHT0001.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -15,16 +16,9 @@ constexpr const char* kManus_DHT0001[] = { "DHT0001", "DHTA001" };
 }  // namespace
 
 namespace {
-const FzConverter* const kFz_min_DHT0001_Tuy_DHT0001[] = {
-    &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::generic::kFzBattery, &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_DHT0001_Tuy_DHT0001[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_DHT0001_Tuy_DHT0001[] = { { 1, 0x0001 }, { 1, 0x0006 } };
+static constexpr const auto& kFz_min_DHT0001_Tuy_DHT0001 = ::zhc::shared_tables::kTbl_FzPtr_78b7cf9341b7;
+static constexpr const auto& kExp_min_DHT0001_Tuy_DHT0001 = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_DHT0001_Tuy_DHT0001 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 
 constexpr WhiteLabel kWhiteLabels_DHT0001[] = {

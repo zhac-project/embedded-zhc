@@ -9,6 +9,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/sengled/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sengled {
 namespace {
@@ -37,13 +38,8 @@ constexpr BindingSpec kBindings_Z01_A19NAE26[] = {
     {0, 0x0702},
 };
 
-constexpr ReportingSpec kMeterReports_Def_Z01_A19NAE26[] = {
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_Z01_A19NAE26[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_Z01_A19NAE26 = ::zhc::shared_tables::kTbl_ReportingSpec_d65391931f54;
+static constexpr const auto& kMeterSteps_Def_Z01_A19NAE26 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 extern const PreparedDefinition kDef_Z01_A19NAE26{

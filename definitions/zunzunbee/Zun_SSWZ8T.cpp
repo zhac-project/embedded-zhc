@@ -15,6 +15,7 @@
 // z2m-source: zunzunbee.ts #SSWZ8T.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/zunzunbee/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zunzunbee {
 namespace {
@@ -40,10 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg (battery)
-    {1, 0x0402},   // msTemperatureMeasurement
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_331972b95e9a;
 // --- end hand-curated block ---
 
 extern const PreparedDefinition kDef_SSWZ8T{

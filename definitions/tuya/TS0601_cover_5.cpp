@@ -20,15 +20,16 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kState[]    = { {0,"OPEN"}, {1,"STOP"}, {2,"CLOSE"} };
+static constexpr const auto& kState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 constexpr ::zhc::tuya::TuyaEnumEntry kStateRev[] = { {0,"STOP"}, {1,"CLOSE"}, {2,"OPEN"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kCalib[]    = { {0,"START"}, {1,"END"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kDir[]      = { {0,"normal"}, {1,"reversed"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kInd[]      = { {0,"relay"}, {1,"pos"}, {2,"none"} };
+static constexpr const auto& kCalib = ::zhc::shared_tables::kTbl_TuyaEnumEntry_10b5700c696e;
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
+static constexpr const auto& kInd = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2916b8b05959;
 
 #define ZHC_COVER5_ROWS(STATE)                                              \
     ::zhc::tuya::dp::enum_lookup(1, "state", STATE, 3),                     \

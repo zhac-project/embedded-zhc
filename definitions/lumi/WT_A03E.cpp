@@ -48,6 +48,7 @@
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -402,9 +403,7 @@ constexpr Expose kExposes[] = {
 };
 #undef ZHC_W600_PRESET_TEMPERATURE
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0201},   // hvacThermostat
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0, kReportFlagOptional},   // localTemp
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0, kReportFlagOptional},   // occupiedHeatingSetpoint

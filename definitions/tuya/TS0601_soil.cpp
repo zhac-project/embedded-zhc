@@ -12,11 +12,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kUnit[]    = { {0, "celsius"}, {1, "fahrenheit"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kBattery[] = { {0, "low"}, {1, "medium"}, {2, "high"} };
+static constexpr const auto& kUnit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
+static constexpr const auto& kBattery = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

@@ -14,6 +14,7 @@
 // its configure-time read and the `get` are not ported.
 // z2m-source: heiman.ts #HS9MS-E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -43,10 +44,7 @@ constexpr Expose kExposes_HS9MS_E[] = {
     {"ambient_light", ExposeType::Numeric, Access::State, "Lx", "ambient illuminance in lux", nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_HS9MS_E{
     .zigbee_models=kModels_HS9MS_E, .zigbee_models_count=sizeof(kModels_HS9MS_E)/sizeof(kModels_HS9MS_E[0]),

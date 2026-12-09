@@ -21,13 +21,15 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 // z2m lookups: sensitivity {low:0, medium:1, high:2},
 //              keep_time  {"10":0, "30":1, "60":2, "120":3} (seconds, as labels)
-constexpr ::zhc::tuya::TuyaEnumEntry kSensitivity[] = { {0, "low"}, {1, "medium"}, {2, "high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kKeepTime[]    = { {0, "10"}, {1, "30"}, {2, "60"}, {3, "120"} };
+static constexpr const auto& kSensitivity = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
+static constexpr const auto& kKeepTime = ::zhc::shared_tables::kTbl_TuyaEnumEntry_28af6ba6e876;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kDpMap[] = {
     ::zhc::tuya::dp::enum_lookup(9,  "sensitivity", kSensitivity, 3),
@@ -81,10 +83,8 @@ constexpr const char* kN[] = { "AOYAN", "AOYAN ", "AOYAN  " };
 }  // namespace
 
 // z2m m.battery(): batteryPercentageRemaining {1_HOUR, MAX, 10}.
-constexpr BindingSpec kZ2mBinds[] = { {1, 0x0001} };
-constexpr ReportingSpec kZ2mReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-};
+static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kZ2mReports = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 
 // z2m configure reads (W6-T3; the hub supplement did these before C5D).
 constexpr std::uint8_t kZ2mRead0[] = {0x21, 0x00};

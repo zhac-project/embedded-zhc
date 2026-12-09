@@ -3,18 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_g2ki0ejr).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_g2ki0ejr_running_state_dp49[] = {
-    { 1, "heat" },
-    { 0, "idle" },
-};
+static constexpr const auto& kEnum__TZE204_g2ki0ejr_running_state_dp49 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_g2ki0ejr_system_mode_dp49[] = {
-    { 1, "heat" },
-    { 0, "off" },
-};
+static constexpr const auto& kEnum__TZE204_g2ki0ejr_system_mode_dp49 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b965c9594bf1;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_g2ki0ejr_preset_dp2[] = {
     { 3, "comfort" },

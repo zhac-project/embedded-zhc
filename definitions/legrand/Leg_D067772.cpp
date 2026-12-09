@@ -15,6 +15,7 @@
 // (the port did). identify is deferred (round-level class).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/legrand/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
@@ -32,7 +33,7 @@ const TzConverter* const kTz_D067772[] = {
 };
 constexpr const char* kModels_D067772[] = { " NLIS - Double light switch" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D067772[] = { {"left", 2}, {"right", 1} };
+static constexpr const auto& kEndpoints_D067772 = ::zhc::shared_tables::kTbl_EndpointLabel_46872ff19c89;
 constexpr const char* kSkip_D067772[] = { "led_in_dark", "led_if_on", "device_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;
 constexpr Expose kExposes_D067772[] = {
@@ -45,11 +46,8 @@ constexpr Expose kExposes_D067772[] = {
     {"power_on_behavior_right", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_D067772[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_D067772[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_D067772 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_D067772 = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 }  // namespace
 
 extern const PreparedDefinition kDef_D067772{

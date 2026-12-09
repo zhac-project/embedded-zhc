@@ -5,19 +5,12 @@
 // z2m-source: vesternet.ts #VES-ZB-HLD-017.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vesternet {
 namespace {
-const FzConverter* const kFz_VES_ZB_HLD_017[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_VES_ZB_HLD_017[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_VES_ZB_HLD_017 = ::zhc::shared_tables::kTbl_FzPtr_1dcd85013280;
+static constexpr const auto& kTz_VES_ZB_HLD_017 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 // z2m fingerprint matches modelID="ON/OFF -M" with softwareBuildIDs r54/r55/r56.
 // We match on modelID alone (softwareBuildID isn't part of v1 selectors).
 constexpr const char* kModels_VES_ZB_HLD_017[] = { "ON/OFF -M" };
@@ -36,17 +29,11 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e26977f24cbc;
 // --- end ---
 
 
-constexpr WhiteLabel kWhiteLabels_VES_ZB_HLD_017[] = {
-    {"Sunricher","SR-ZG9101SAC-HP-SWITCH-B"},
-};
+static constexpr const auto& kWhiteLabels_VES_ZB_HLD_017 = ::zhc::shared_tables::kTbl_WhiteLabel_7a368d28919d;
 extern const PreparedDefinition kDef_VES_ZB_HLD_017{
     .zigbee_models=kModels_VES_ZB_HLD_017, .zigbee_models_count=sizeof(kModels_VES_ZB_HLD_017)/sizeof(kModels_VES_ZB_HLD_017[0]),
     .manufacturer_name_prefix=nullptr,

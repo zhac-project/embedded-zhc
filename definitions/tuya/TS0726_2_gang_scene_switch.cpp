@@ -9,26 +9,12 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_switch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorNoneRelayPos,
-    &::zhc::tuya::kFzTuyaSwitchMode,
-    &::zhc::tuya::kFzTuyaSceneAction,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-    &::zhc::tuya::kTzTuyaIndicatorNoneRelayPos,
-    &::zhc::tuya::kTzTuyaSwitchMode,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_6cba3fb74930;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_c4415d407bea;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "none", "relay", "pos" };
 constexpr const char* kEnum2[] = { "switch", "scene" };
@@ -52,7 +38,7 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum3, sizeof(kEnum3) / sizeof(kEnum3[0]), ExposeCategory::Diagnostic},
 };
 constexpr const char* kSkip[] = { "action", "backlight_mode", "indicator_mode" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"BSEED", "EC-GL86ZPCS21"},
     {"BSEED", "EC-SL-FK86ZPCS21"},

@@ -8,27 +8,16 @@
 //   endpoint (setupAttributes). meta.disableDefaultResponse: no hub equivalent.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"   // magic packet
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = { &::zhc::generic::kFzOnOff };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels[] = { "TS0003" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"left", 1}, {"center", 2}, {"right", 3} };
-constexpr Expose kExposes[] = {
-    {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_center", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_right", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-};
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_cf64c38ebd0f;
+static constexpr const auto& kExposes = ::zhc::shared_tables::kTbl_Expose_0f6e49f3a57d;
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 }  // namespace
 
 constexpr WhiteLabel kWhiteLabels_TS0003[] = {

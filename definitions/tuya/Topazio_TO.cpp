@@ -36,6 +36,7 @@
 #include "definitions/tuya/factories.hpp"
 #include <algorithm>
 #include <cmath>
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 using ::zhc::tuya::TuyaDpMapEntry;
@@ -112,12 +113,12 @@ constexpr TzConverter kTzDmBrightnessMax{
     .key = "brightness_max", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
     .command_id = 0x00, .fn = &tz_dm_brightness_pct, .user_config = &kDmBrightnessPctMap };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kOnOff[]          = { {0, "OFF"}, {1, "ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kLightType[]      = { {0, "led"}, {1, "incandescent"}, {2, "halogen"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOnBehav[]   = { {0, "off"}, {1, "on"}, {2, "previous"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kIndicatorDm[]    = { {0, "none"}, {1, "relay"}, {2, "pos"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kIndicatorWk[]    = { {0, "none"}, {1, "relay"}, {2, "pos"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kVibration[]      = { {0, "off"}, {1, "low"}, {2, "medium"}, {3, "high"} };
+static constexpr const auto& kOnOff = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kLightType = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
+static constexpr const auto& kPowerOnBehav = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kIndicatorDm = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
+static constexpr const auto& kIndicatorWk = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
+static constexpr const auto& kVibration = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a;
 
 // ---- TO-DM-W/B dimmer ---------------------------------------------------
 struct cfg_dm {

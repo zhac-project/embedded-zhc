@@ -43,6 +43,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include <cmath>
 #include <cstdio>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::elko {
 namespace {
@@ -317,9 +318,7 @@ constexpr Expose kExp_D4523430[] = {
     { "night_switching",            ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kEnumOnOffStr,         2 },
 };
 
-constexpr BindingSpec kBind_D4523430[] = {
-    { 1, 0x0201 },   // hvacThermostat
-};
+static constexpr const auto& kBind_D4523430 = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 
 }  // namespace
 

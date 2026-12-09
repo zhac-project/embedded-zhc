@@ -19,6 +19,7 @@
 // z2m-source: fireangel.ts #ZBCO-AE-10X-EUR.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/fireangel/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::fireangel {
 namespace {
@@ -40,9 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},   // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_ZBCO_AE_10X_EUR{
     .zigbee_models=kModels_ZBCO_AE_10X_EUR, .zigbee_models_count=sizeof(kModels_ZBCO_AE_10X_EUR)/sizeof(kModels_ZBCO_AE_10X_EUR[0]),

@@ -18,31 +18,17 @@
 // (msTemperatureMeasurement 0x0402 via kFzTemperature) was already
 // present.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sylvania {
 namespace {
-const FzConverter* const kFz_D74388[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasContactAlarm,
-    &::zhc::generic::kFzTemperature,
-};
+static constexpr const auto& kFz_D74388 = ::zhc::shared_tables::kTbl_FzPtr_d0cb725b3952;
 
 constexpr const char* kModels_D74388[] = { "Contact Sensor-A" };
 
-constexpr Expose kExposes_D74388[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"contact",     ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_D74388 = ::zhc::shared_tables::kTbl_Expose_2c37be30eec5;
 
-constexpr BindingSpec kBindings_D74388[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0500},
-};
+static constexpr const auto& kBindings_D74388 = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 
 }  // namespace
 

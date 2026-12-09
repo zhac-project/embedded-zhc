@@ -8,16 +8,13 @@
 // what the decoders need).
 // z2m-source: custom_devices_diy.ts #QUAD-ZIG-SW
 #include "definitions/custom_devices_diy/_multi_zig_sw.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
 namespace mz = multi_zig_sw;
 constexpr const char* kModels[] = { "QUAD-ZIG-SW" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0001},
-    {2, 0x0007}, {3, 0x0007}, {4, 0x0007}, {5, 0x0007},  // genOnOffSwitchCfg
-    {2, 0x0012}, {3, 0x0012}, {4, 0x0012}, {5, 0x0012},  // genMultistateInput
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_53f1984e4270;
 }  // namespace
 
 extern const PreparedDefinition kDef_QUAD_ZIG_SW{

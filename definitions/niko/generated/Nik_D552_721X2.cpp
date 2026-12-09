@@ -22,6 +22,7 @@
 // the hub both channels' values from pairing on (the switch does not report them by itself).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/niko/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::niko {
 namespace {
@@ -41,7 +42,7 @@ const TzConverter* const kTz_D552_721X2[] = {
 };
 constexpr const char* kModels_D552_721X2[] = { "Double connectable switch,10A" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D552_721X2[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_D552_721X2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_D552_721X2[] = {
     "operation_mode", "action_reporting", "led_enable", "led_color",
     "led_state_l1", "led_state_l2", "led_sync_mode_l1", "led_sync_mode_l2",
@@ -70,11 +71,8 @@ constexpr Expose kExposes_D552_721X2[] = {
     {"led_sync_mode_l2", ExposeType::Enum, Access::StateSet, nullptr, "Sync LED with relay state", kLedSync,
      sizeof(kLedSync) / sizeof(kLedSync[0])},
 };
-constexpr BindingSpec kBindings_D552_721X2[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_D552_721X2[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings_D552_721X2 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_D552_721X2 = ::zhc::shared_tables::kTbl_ReportingSpec_dbdfe188fa2a;
 // z2m configure after the binds / reports, in its order; manuSpecificNikoState switchActionReporting
 // (bitmap8) = 17.
 constexpr std::uint8_t kActionReporting[] = { 17 };

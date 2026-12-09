@@ -13,6 +13,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/owon/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
@@ -22,13 +23,7 @@ const FzConverter* const kFz_AC221[] = {
     &::zhc::generic::kFzFanMode,
     &::zhc::generic::kFzAcLouverPosition,
 };
-const TzConverter* const kTz_AC221[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,
-    &::zhc::generic::kTzThermostat,
-    &::zhc::generic::kTzAcLouverPosition,
-};
+static constexpr const auto& kTz_AC221 = ::zhc::shared_tables::kTbl_TzPtr_574a31c69335;
 constexpr const char* kModels_AC221[] = { "AC221", "AC221_019E" };
 
 }  // namespace
@@ -49,10 +44,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 8, 30},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},  // hvacThermostat
-    {1, 0x0202},  // hvacFanCtrl
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_76d179a932a8;
 
 extern const PreparedDefinition kDef_AC221{
     .zigbee_models=kModels_AC221, .zigbee_models_count=sizeof(kModels_AC221)/sizeof(kModels_AC221[0]),

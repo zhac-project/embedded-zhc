@@ -20,6 +20,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::develco {
 namespace {
@@ -133,9 +134,7 @@ constexpr Expose kExposes[] = {
      ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings[] = {
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_dd0bcd75ed0a;
 
 // power / power_reactive per the m.numeric reporting {min 5, max 1 h, change
 // 1}; energy / voltage / current per m.electricityMeter defaults.

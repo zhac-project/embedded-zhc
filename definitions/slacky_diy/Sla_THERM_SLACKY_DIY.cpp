@@ -33,6 +33,7 @@
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 #include "zhc/runtime/json_text.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -549,22 +550,8 @@ constexpr Expose kExpR01[] = {
     {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Saturday's schedule", nullptr, 0},
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
 };
-constexpr BindingSpec kBindR01[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
-constexpr ReportingSpec kRepR01[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0029, 0x19, 0, 3600, 0, 0},
-    {1, 0x0201, 0x001C, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0010, 0x28, 0, 3600, 0, 0},
-    {1, 0x0204, 0x0001, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0025, 0x18, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF000, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0019, 0x28, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0015, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0016, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF002, 0x29, 0, 3600, 0, 0}
-};
+static constexpr const auto& kBindR01 = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
+static constexpr const auto& kRepR01 = ::zhc::shared_tables::kTbl_ReportingSpec_6e3c6be3eaaf;
 constexpr std::uint8_t kReadR01_0[] = {0x01, 0x00};
 constexpr std::uint8_t kReadR01_1[] = {0x00, 0x00};
 constexpr std::uint8_t kReadR01_2[] = {0x00, 0x00};
@@ -607,23 +594,8 @@ constexpr Expose kExpR02[] = {
     {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Saturday's schedule", nullptr, 0},
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
 };
-constexpr BindingSpec kBindR02[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
-constexpr ReportingSpec kRepR02[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0029, 0x19, 0, 3600, 0, 0},
-    {1, 0x0201, 0x001C, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0010, 0x28, 0, 3600, 0, 0},
-    {1, 0x0204, 0x0001, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0025, 0x18, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF000, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0019, 0x28, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0015, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0016, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF002, 0x29, 0, 3600, 0, 0}
-};
+static constexpr const auto& kBindR02 = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
+static constexpr const auto& kRepR02 = ::zhc::shared_tables::kTbl_ReportingSpec_76ec449482f7;
 constexpr std::uint8_t kReadR02_0[] = {0x01, 0x00};
 constexpr std::uint8_t kReadR02_1[] = {0x00, 0x00};
 constexpr std::uint8_t kReadR02_2[] = {0x00, 0x00};
@@ -670,7 +642,7 @@ constexpr Expose kExpR03[] = {
     {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Saturday's schedule", nullptr, 0},
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
 };
-constexpr BindingSpec kBindR03[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}, {1, 0x0008}, {2, 0x0008}};
+static constexpr const auto& kBindR03 = ::zhc::shared_tables::kTbl_BindingSpec_61cf024a6ff7;
 constexpr ReportingSpec kRepR03[] = {
     {1, 0x0008, 0x0000, 0x20, 0, 3600, 0, 0},
     {2, 0x0008, 0x0000, 0x20, 0, 3600, 0, 0},
@@ -797,23 +769,8 @@ constexpr Expose kExpR05[] = {
     {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Saturday's schedule", nullptr, 0},
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
 };
-constexpr BindingSpec kBindR05[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
-constexpr ReportingSpec kRepR05[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0029, 0x19, 0, 3600, 0, 0},
-    {1, 0x0201, 0x001C, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0010, 0x28, 0, 3600, 0, 0},
-    {1, 0x0204, 0x0001, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0025, 0x18, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF000, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0019, 0x28, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0015, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0016, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF002, 0x29, 0, 3600, 0, 0}
-};
+static constexpr const auto& kBindR05 = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
+static constexpr const auto& kRepR05 = ::zhc::shared_tables::kTbl_ReportingSpec_76ec449482f7;
 constexpr std::uint8_t kReadR05_0[] = {0x01, 0x00};
 constexpr std::uint8_t kReadR05_1[] = {0x00, 0x00};
 constexpr std::uint8_t kReadR05_2[] = {0x00, 0x00};
@@ -857,7 +814,7 @@ constexpr Expose kExpR06[] = {
     {"schedule_mode", ExposeType::Enum, Access::StateSet, nullptr, "Schedule mode", kER06_schedule_mode, sizeof(kER06_schedule_mode) / sizeof(kER06_schedule_mode[0])},
     {"settings_reset", ExposeType::Enum, Access::Set, nullptr, "Default settings", kER06_settings_reset, sizeof(kER06_settings_reset) / sizeof(kER06_settings_reset[0])},
 };
-constexpr BindingSpec kBindR06[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
+static constexpr const auto& kBindR06 = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
 constexpr ReportingSpec kRepR06[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
@@ -921,7 +878,7 @@ constexpr Expose kExpR07[] = {
     {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Saturday's schedule", nullptr, 0},
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
 };
-constexpr BindingSpec kBindR07[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
+static constexpr const auto& kBindR07 = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
 constexpr ReportingSpec kRepR07[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
@@ -977,7 +934,7 @@ constexpr Expose kExpR08[] = {
     {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Saturday's schedule", nullptr, 0},
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
 };
-constexpr BindingSpec kBindR08[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
+static constexpr const auto& kBindR08 = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
 constexpr ReportingSpec kRepR08[] = {
     {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
     {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
@@ -1047,7 +1004,7 @@ constexpr Expose kExpR09[] = {
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
     {"settings_reset", ExposeType::Enum, Access::Set, nullptr, "Default settings", kER09_settings_reset, sizeof(kER09_settings_reset) / sizeof(kER09_settings_reset[0])},
 };
-constexpr BindingSpec kBindR09[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}, {1, 0x0008}, {2, 0x0008}};
+static constexpr const auto& kBindR09 = ::zhc::shared_tables::kTbl_BindingSpec_61cf024a6ff7;
 constexpr ReportingSpec kRepR09[] = {
     {1, 0x0008, 0x0000, 0x20, 0, 3600, 0, 0},
     {2, 0x0008, 0x0000, 0x20, 0, 3600, 0, 0},
@@ -1106,23 +1063,8 @@ constexpr Expose kExpR0A[] = {
     {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Saturday's schedule", nullptr, 0},
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
 };
-constexpr BindingSpec kBindR0A[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
-constexpr ReportingSpec kRepR0A[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0029, 0x19, 0, 3600, 0, 0},
-    {1, 0x0201, 0x001C, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0010, 0x28, 0, 3600, 0, 0},
-    {1, 0x0204, 0x0001, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0025, 0x18, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF000, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0019, 0x28, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0015, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0016, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF002, 0x29, 0, 3600, 0, 0}
-};
+static constexpr const auto& kBindR0A = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
+static constexpr const auto& kRepR0A = ::zhc::shared_tables::kTbl_ReportingSpec_76ec449482f7;
 constexpr std::uint8_t kReadR0A_0[] = {0x01, 0x00};
 constexpr std::uint8_t kReadR0A_1[] = {0x00, 0x00};
 constexpr std::uint8_t kReadR0A_2[] = {0x00, 0x00};
@@ -1160,22 +1102,8 @@ constexpr Expose kExpR0B[] = {
     {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Saturday's schedule", nullptr, 0},
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
 };
-constexpr BindingSpec kBindR0B[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
-constexpr ReportingSpec kRepR0B[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0029, 0x19, 0, 3600, 0, 0},
-    {1, 0x0201, 0x001C, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0010, 0x28, 0, 3600, 0, 0},
-    {1, 0x0204, 0x0001, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0025, 0x18, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF000, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0019, 0x28, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0015, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0016, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF002, 0x29, 0, 3600, 0, 0}
-};
+static constexpr const auto& kBindR0B = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
+static constexpr const auto& kRepR0B = ::zhc::shared_tables::kTbl_ReportingSpec_6e3c6be3eaaf;
 constexpr std::uint8_t kReadR0B_0[] = {0x01, 0x00};
 constexpr std::uint8_t kReadR0B_1[] = {0x00, 0x00};
 constexpr std::uint8_t kReadR0B_2[] = {0x00, 0x00};
@@ -1297,23 +1225,8 @@ constexpr Expose kExpR0D[] = {
     {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Sunday's schedule", nullptr, 0},
     {"settings_reset", ExposeType::Enum, Access::Set, nullptr, "Default settings", kER0D_settings_reset, sizeof(kER0D_settings_reset) / sizeof(kER0D_settings_reset[0])},
 };
-constexpr BindingSpec kBindR0D[] = {{1, 0x0201}, {1, 0x0204}, {1, 0x0202}};
-constexpr ReportingSpec kRepR0D[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0012, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0029, 0x19, 0, 3600, 0, 0},
-    {1, 0x0201, 0x001C, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0010, 0x28, 0, 3600, 0, 0},
-    {1, 0x0204, 0x0001, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0025, 0x18, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF000, 0x30, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0019, 0x28, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0015, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0016, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0x0001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF001, 0x29, 0, 3600, 0, 0},
-    {1, 0x0201, 0xF002, 0x29, 0, 3600, 0, 0}
-};
+static constexpr const auto& kBindR0D = ::zhc::shared_tables::kTbl_BindingSpec_93731b1d518a;
+static constexpr const auto& kRepR0D = ::zhc::shared_tables::kTbl_ReportingSpec_76ec449482f7;
 constexpr std::uint8_t kReadR0D_0[] = {0x01, 0x00};
 constexpr std::uint8_t kReadR0D_1[] = {0x00, 0x00};
 constexpr std::uint8_t kReadR0D_2[] = {0x00, 0x00};

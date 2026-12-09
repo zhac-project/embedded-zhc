@@ -8,6 +8,7 @@
 // written and read back. lumi.switch.l0acn2 is not a z2m model; kept as it was.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state"}}; static constexpr ::zhc::lumi::DeviceEndpointLabels map{e,sizeof(e)/sizeof(e[0])}; };
@@ -41,9 +42,7 @@ constexpr Expose kExposesCn[] = {
     ::zhc::lumi::kLumiExposeSwitchType,
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDefSSMU02{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),.model="SSM-U02",.vendor="Xiaomi",

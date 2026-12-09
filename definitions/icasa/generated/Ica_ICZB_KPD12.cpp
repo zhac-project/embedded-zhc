@@ -7,37 +7,22 @@
 // attribute reports.
 // z2m-source: icasa.ts #ICZB-KPD12.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::icasa {
 namespace {
-const FzConverter* const kFz_ICZB_KPD12[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ICZB_KPD12 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 
-constexpr Expose kExposes_ICZB_KPD12[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_ICZB_KPD12 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBindings_ICZB_KPD12[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kBindings_ICZB_KPD12 = ::zhc::shared_tables::kTbl_BindingSpec_71d2bdbf88b1;
 
 constexpr const char* kModels_ICZB_KPD12[] = { "ICZB-KPD12" };
 
 }  // namespace
 
 
-constexpr WhiteLabel kWhiteLabels_ICZB_KPD12[] = {
-    {"Sunricher","SR-ZG9001K2-DIM"},
-};
+static constexpr const auto& kWhiteLabels_ICZB_KPD12 = ::zhc::shared_tables::kTbl_WhiteLabel_9456c8980154;
 extern const PreparedDefinition kDef_ICZB_KPD12{
     .zigbee_models=kModels_ICZB_KPD12,
     .zigbee_models_count=sizeof(kModels_ICZB_KPD12)/sizeof(kModels_ICZB_KPD12[0]),

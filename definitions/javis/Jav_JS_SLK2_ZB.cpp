@@ -19,12 +19,11 @@
 //
 // z2m-source: javis.ts #JS-SLK2-ZB; converters/fromZigbee.ts javis_lock_report.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::javis {
 namespace {
-const FzConverter* const kFz_JS_SLK2_ZB[] = {
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_JS_SLK2_ZB = ::zhc::shared_tables::kTbl_FzPtr_594a7c28534a;
 constexpr const char* kModels_JS_SLK2_ZB[] = { "JAVISLOCK", "doorlock_5001", "E321V000A03" };
 
 }  // namespace
@@ -36,9 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Jav_JS_SLK2_ZB, 1},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 constexpr FingerprintPair kFp_JS_SLK2_ZB[] = { {"doorlock_5001", "Lmiot"}, {"E321V000A03", "Vensi"} };
 

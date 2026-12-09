@@ -3,24 +3,17 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_mfamvsdb).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_mfamvsdb_action_dp1[] = {
-    { 0, "scene_1" },
-};
+static constexpr const auto& kEnum__TZE200_mfamvsdb_action_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4157f32caeaa;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_mfamvsdb_action_dp2[] = {
-    { 0, "scene_2" },
-};
+static constexpr const auto& kEnum__TZE200_mfamvsdb_action_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f0a33e6d1ca;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_mfamvsdb_action_dp3[] = {
-    { 0, "scene_3" },
-};
+static constexpr const auto& kEnum__TZE200_mfamvsdb_action_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3964ca5923b8;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_mfamvsdb_action_dp4[] = {
-    { 0, "scene_4" },
-};
+static constexpr const auto& kEnum__TZE200_mfamvsdb_action_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_97fc854587bd;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_mfamvsdb[] = {
     { 1, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_mfamvsdb_action_dp1, sizeof(kEnum__TZE200_mfamvsdb_action_dp1)/sizeof(kEnum__TZE200_mfamvsdb_action_dp1[0]) },

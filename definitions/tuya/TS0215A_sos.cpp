@@ -6,6 +6,7 @@
 //   configure: bind genPowerCfg / genTime / genBasic / ssIasAce / ssIasZone on 1; battery % + voltage reports.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -24,7 +25,7 @@ constexpr Expose kExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", "Voltage of the battery in millivolts", nullptr, 0, ExposeCategory::Diagnostic},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0001}, {1, 0x000A}, {1, 0x0000}, {1, 0x0501}, {1, 0x0500} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_78cb5f995d30;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0},
     {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0},

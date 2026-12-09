@@ -14,9 +14,11 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kCovSt[]={ {0,"open"},{1,"stop"},{2,"close"} };
+static constexpr const auto& kCovSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kCovSt,3),  // DP1 open/stop/close
     ::zhc::tuya::dp::numeric(2,"position",1)};         // DP2 0-100
@@ -26,7 +28,7 @@ using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 // legacy.tz.tuya_cover_control (W6-H3 fix 5): keyed ahead of the datapoint catch-all, which still writes the rest.
 // z2m reads them with legacy.fz.tuya_cover (W6-H5): DP2 / DP3 position, running, OPEN / CLOSE from the position;
 // DP1 (the echoed command) is ignored.
-const FzConverter* const kFzCover[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &::zhc::tuya::kFzLegacyTuyaCover };
+static constexpr const auto& kFzCover = ::zhc::shared_tables::kTbl_FzPtr_f537961e0d25;
 const TzConverter* const kTzCover[] = {
     &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState,
     &::zhc::tuya::kTzLegacyTuyaCoverOptions,   // TS0601_cover_1 / M3TYW: tuya_cover_options (W6-H5 fix 1)
@@ -90,7 +92,7 @@ extern const PreparedDefinition kDefTS0601_cover_2{
 // position on DP102 (set) / DP103 (report). It was listed above with the
 // legacy DP1/DP2 layout, which this firmware does not use.
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kWser40St[]={ {0,"OPEN"},{1,"CLOSE"},{2,"STOP"} };
+static constexpr const auto& kWser40St = ::zhc::shared_tables::kTbl_TuyaEnumEntry_795fd82540aa;
 struct cfg_wser40 { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kWser40St,3),
     ::zhc::tuya::dp::numeric(102,"position",1),

@@ -25,6 +25,7 @@
 // percentage for display); the position key itself is unchanged.
 // z2m-source: chacon.ts #ZB-ERSM-01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::chacon {
 namespace {
@@ -34,9 +35,7 @@ const FzConverter* const kFz_ZB_ERSM_01[] = {
     &::zhc::generic::kFzCommandCoverClose,
     &::zhc::generic::kFzCommandCoverStop,
 };
-const TzConverter* const kTz_ZB_ERSM_01[] = {
-    &::zhc::generic::kTzCoverPosition,
-};
+static constexpr const auto& kTz_ZB_ERSM_01 = ::zhc::shared_tables::kTbl_TzPtr_95a6c5990caf;
 constexpr const char* kModels_ZB_ERSM_01[] = { "ZB-ERSM-01" };
 
 }  // namespace
@@ -52,9 +51,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Cha_ZB_ERSM_01, 3},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end hand-edited block ---
 
 extern const PreparedDefinition kDef_ZB_ERSM_01{

@@ -13,6 +13,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/leviton/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::leviton {
 namespace {
@@ -21,11 +22,7 @@ const FzConverter* const kFz_RC_2000WH[] = {
     &kFzLevitonThermostat,
     &::zhc::generic::kFzFanMode,
 };
-const TzConverter* const kTz_RC_2000WH[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_RC_2000WH = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 constexpr const char* kModels_RC_2000WH[] = { "65A01-1" };
 
 }  // namespace

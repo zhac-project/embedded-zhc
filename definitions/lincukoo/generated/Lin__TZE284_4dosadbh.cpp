@@ -3,40 +3,18 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE284_4dosadbh).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4dosadbh_temperature_unit_convert_dp9[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE284_4dosadbh_temperature_unit_convert_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4dosadbh_temperature_alarm_dp14[] = {
-    { 0, "canceled" },
-    { 1, "lower_alarm" },
-    { 2, "upper_alarm" },
-};
+static constexpr const auto& kEnum__TZE284_4dosadbh_temperature_alarm_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_96e99318d895;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4dosadbh_humidity_alarm_dp15[] = {
-    { 0, "canceled" },
-    { 1, "lower_alarm" },
-    { 2, "upper_alarm" },
-};
+static constexpr const auto& kEnum__TZE284_4dosadbh_humidity_alarm_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_96e99318d895;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_4dosadbh[] = {
-    { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 2, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "temperature_unit_convert", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_4dosadbh_temperature_unit_convert_dp9, sizeof(kEnum__TZE284_4dosadbh_temperature_unit_convert_dp9)/sizeof(kEnum__TZE284_4dosadbh_temperature_unit_convert_dp9[0]) },
-    { 14, "temperature_alarm", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_4dosadbh_temperature_alarm_dp14, sizeof(kEnum__TZE284_4dosadbh_temperature_alarm_dp14)/sizeof(kEnum__TZE284_4dosadbh_temperature_alarm_dp14[0]) },
-    { 10, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 11, "min_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 19, "temperature_sensitivity", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 15, "humidity_alarm", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_4dosadbh_humidity_alarm_dp15, sizeof(kEnum__TZE284_4dosadbh_humidity_alarm_dp15)/sizeof(kEnum__TZE284_4dosadbh_humidity_alarm_dp15[0]) },
-    { 12, "max_humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 13, "min_humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 20, "humidity_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_4dosadbh = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_cc033ca3c15a;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_4dosadbh{ kEntries__TZE284_4dosadbh, 12 };
 constexpr FzConverter kFzDp__TZE284_4dosadbh{
     .family            = FrameFamily::TuyaDp,
@@ -89,9 +67,7 @@ constexpr Expose kAutoExposes[] = {
     {"humidity_sensitivity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefLin__TZE284_4dosadbh{

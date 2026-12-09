@@ -15,6 +15,7 @@
 // z2m-source: repenic_ltd.ts #RS-T03AZG.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::repenic_ltd {
 namespace {
@@ -68,17 +69,12 @@ constexpr Expose kExp[] = {
      "Remote controller mode: with load or remote only", kRemoteLabels, 2},
 };
 constexpr const char* kM[] = { "RS-T03AZG", "RS-R03AZG" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},    // onOff MIN..MAX
     ZHC_METER_REPORTS_DEFAULT,
 };
-constexpr ConfigStep kMeterSteps_Def_RS_T03AZG[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterSteps_Def_RS_T03AZG = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_RS_T03AZG{

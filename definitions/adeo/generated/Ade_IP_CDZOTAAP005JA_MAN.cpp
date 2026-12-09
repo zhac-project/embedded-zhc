@@ -5,47 +5,20 @@
 // z2m-source: adeo.ts #IP-CDZOTAAP005JA-MAN.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
-const FzConverter* const kFz_IP_CDZOTAAP005JA_MAN[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_IP_CDZOTAAP005JA_MAN[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightnessTurnsOffAt1,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_IP_CDZOTAAP005JA_MAN = ::zhc::shared_tables::kTbl_FzPtr_dd40b8780201;
+static constexpr const auto& kTz_IP_CDZOTAAP005JA_MAN = ::zhc::shared_tables::kTbl_TzPtr_61728e5837e4;
 constexpr const char* kModels_IP_CDZOTAAP005JA_MAN[] = { "ZBEK-3" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-{"color_x",    ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-{"color_y",    ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-{"hue",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-{"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeColorTempStartup,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_3962c80f5f46;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_IP_CDZOTAAP005JA_MAN{
     .zigbee_models=kModels_IP_CDZOTAAP005JA_MAN, .zigbee_models_count=sizeof(kModels_IP_CDZOTAAP005JA_MAN)/sizeof(kModels_IP_CDZOTAAP005JA_MAN[0]),

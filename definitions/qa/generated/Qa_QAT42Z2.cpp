@@ -16,23 +16,15 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/scene_button.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::qa {
 namespace {
-const FzConverter* const kFz_QAT42Z2[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaSceneButton,
-};
-const TzConverter* const kTz_QAT42Z2[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kTzTuyaBacklightSwitch,
-};
+static constexpr const auto& kFz_QAT42Z2 = ::zhc::shared_tables::kTbl_FzPtr_7af3285a8060;
+static constexpr const auto& kTz_QAT42Z2 = ::zhc::shared_tables::kTbl_TzPtr_76be625c64f1;
 constexpr const char* kModels_QAT42Z2[] = { "TS0726" };
 constexpr const char* kManus_QAT42Z2[] = { "_TZ3000_ssup6h68" };
-constexpr ::zhc::EndpointLabel kEndpoints_QAT42Z2[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_QAT42Z2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_QAT42Z2[] = { "backlight_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 }  // namespace

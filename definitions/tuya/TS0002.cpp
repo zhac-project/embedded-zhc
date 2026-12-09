@@ -19,16 +19,10 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzOnOffCountdown,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-    &::zhc::tuya::kFzTuyaSwitchType,
-    &::zhc::tuya::kFzTuyaBacklightSwitch,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_3869180dd8d8;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzOnWithTimedOff,
@@ -39,7 +33,7 @@ const TzConverter* const kTz[] = {
     ZHC_TUYA_INCHING_TZ_2,
 };
 constexpr const char* kModels[] = { "TS0002" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip[] = { "switch_type", "backlight_mode", "indicator_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr const char* kSwitchTypes[] = { "toggle", "state", "momentary" };
@@ -62,10 +56,7 @@ constexpr Expose kExposes[] = {
     ZHC_TUYA_INCHING_EXPOSES_2,
 };
 #undef GANG
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 }  // namespace
 
 constexpr WhiteLabel kWhiteLabels_TS0002[] = {

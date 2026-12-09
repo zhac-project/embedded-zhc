@@ -10,27 +10,16 @@
 // + kFzIasMotionAlarm (ssIasZone 0x0500, bit 0 → occupancy).
 // z2m-source: lds.ts #PFMOT001.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lds {
 namespace {
-const FzConverter* const kFz_PFMOT001[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_PFMOT001 = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 constexpr const char* kModels_PFMOT001[] = { "PFMOT001" };
 
-constexpr Expose kExposes_PFMOT001[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_PFMOT001 = ::zhc::shared_tables::kTbl_Expose_9d769514aab4;
 
-constexpr BindingSpec kBindings_PFMOT001[] = {
-    {1, 0x0001},  // genPowerCfg (battery)
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kBindings_PFMOT001 = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 }  // namespace
 

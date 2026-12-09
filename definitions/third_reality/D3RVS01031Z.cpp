@@ -11,6 +11,7 @@
 // axis readings (int16, z2m m.numeric: every reading published, 0 included — T7b3 fix round 1), z2m's configure.
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -21,9 +22,7 @@ constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
 constexpr FzConverter kFzCool = g::zcl_attr_fz("3rVirationSpecialcluster", &kMap);
 constexpr g::ZclWriteSpec kSpecCool{"cool_down_time", 0x0004, 0x21, 0x1233, nullptr, 0, 0, 1, 0, 7200};
 constexpr TzConverter kTzCool = g::type_range_write_tz("3rVirationSpecialcluster", 0xFFF1, &kSpecCool);
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
-};
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_26c9596c1086;
 constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x04, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00 };
 constexpr ConfigStep kSteps[] = {
@@ -57,10 +56,7 @@ constexpr Expose kAutoExposes[] = {
     {"z_axis", ExposeType::Numeric, Access::State, nullptr, "Z axis acceleration", nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D3RVS01031Z{

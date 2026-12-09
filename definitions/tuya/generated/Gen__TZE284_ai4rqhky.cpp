@@ -3,21 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_ai4rqhky).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ai4rqhky_battery_state_dp14[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_ai4rqhky_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ai4rqhky[] = {
-    { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ai4rqhky_battery_state_dp14, sizeof(kEnum__TZE284_ai4rqhky_battery_state_dp14)/sizeof(kEnum__TZE284_ai4rqhky_battery_state_dp14[0]) },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_ai4rqhky = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_2596ce935571;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ai4rqhky{ kEntries__TZE284_ai4rqhky, 4 };
 constexpr FzConverter kFzDp__TZE284_ai4rqhky{
     .family            = FrameFamily::TuyaDp,

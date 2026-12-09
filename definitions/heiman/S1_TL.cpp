@@ -5,6 +5,7 @@
 // "S1-TL" stays a zigbee model.
 // z2m-source: heiman.ts #S1-E (added v26.94.0 as S1-TL)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -24,12 +25,7 @@ constexpr Expose kExposes_S1_TL[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", "Battery percentage", nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_S1_TL[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-    {1, 0x0402},
-    {1, 0x0405},
-};
+static constexpr const auto& kBindings_S1_TL = ::zhc::shared_tables::kTbl_BindingSpec_8f7ea93fb338;
 }  // namespace
 
 extern const PreparedDefinition kDef_S1_TL{

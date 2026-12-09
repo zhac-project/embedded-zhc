@@ -3,15 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_x8fp01wi).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_x8fp01wi[] = {
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 9, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_x8fp01wi = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_213ba1459e8e;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_x8fp01wi{ kEntries__TZE204_x8fp01wi, 4 };
 constexpr FzConverter kFzDp__TZE204_x8fp01wi{
     .family            = FrameFamily::TuyaDp,
@@ -42,27 +39,11 @@ const TzConverter* const kTz__TZE204_x8fp01wi[] = { &kTzDp__TZE204_x8fp01wi };
 constexpr const char* kM__TZE204_x8fp01wi[] = { "TS0601" };
 constexpr const char* kN__TZE204_x8fp01wi[] = { "_TZE204_x8fp01wi" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_x8fp01wi[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"voltage_a", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_b", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_c", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"power_a", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_b", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_c", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current_a", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_b", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_c", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_x8fp01wi = ::zhc::shared_tables::kTbl_Expose_09214cf77903;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_x8fp01wi[] = {
-    {"Wenzhou Taiye Electric","TAC7361C BI"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_x8fp01wi = ::zhc::shared_tables::kTbl_WhiteLabel_20742336628c;
 extern const PreparedDefinition kDefGen__TZE204_x8fp01wi{
     .zigbee_models=kM__TZE204_x8fp01wi,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

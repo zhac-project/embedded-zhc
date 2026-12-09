@@ -21,6 +21,7 @@
 // vendor `kFzStButtonAction` converter that does exactly that.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/smartthings/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
@@ -42,11 +43,7 @@ constexpr Expose kAutoExposes[] = {
         kActionValues, sizeof(kActionValues)/sizeof(kActionValues[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 }  // namespace
 
 extern const PreparedDefinition kDef_IM6001_BTP01{

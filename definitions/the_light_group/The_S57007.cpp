@@ -22,6 +22,7 @@
 //
 // z2m-source: the_light_group.ts #S57007.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::the_light_group {
 namespace {
@@ -37,7 +38,7 @@ constexpr const char* kModels_S57007[] = { "S57007" };
 
 // Per-endpoint label map: EP1..EP3 → "1".."3", driving the action_<n> suffix
 // (paired with endpoint_action_suffix) so each button keeps its identity.
-constexpr ::zhc::EndpointLabel kEndpoints_S57007[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints_S57007 = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
 
 }  // namespace
 

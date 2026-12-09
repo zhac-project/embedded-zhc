@@ -3,88 +3,19 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_7zazvlyn).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_7zazvlyn_cover_state_l1_dp133[] = {
-    { 0, "open" },
-    { 1, "stop" },
-    { 2, "close" },
-};
+static constexpr const auto& kEnum__TZE284_7zazvlyn_cover_state_l1_dp133 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_7zazvlyn_cover_state_l2_dp134[] = {
-    { 0, "open" },
-    { 1, "stop" },
-    { 2, "close" },
-};
+static constexpr const auto& kEnum__TZE284_7zazvlyn_cover_state_l2_dp134 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_7zazvlyn_cover_state_l3_dp135[] = {
-    { 0, "open" },
-    { 1, "stop" },
-    { 2, "close" },
-};
+static constexpr const auto& kEnum__TZE284_7zazvlyn_cover_state_l3_dp135 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_7zazvlyn_cover_state_l4_dp136[] = {
-    { 0, "open" },
-    { 1, "stop" },
-    { 2, "close" },
-};
+static constexpr const auto& kEnum__TZE284_7zazvlyn_cover_state_l4_dp136 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_7zazvlyn[] = {
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "led_bright_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "led_bright_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "led_bright_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "led_bright_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "led_warm_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 110, "led_warm_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "led_warm_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "led_warm_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 113, "cover_position_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "cover_position_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "cover_position_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "cover_position_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "led_switch_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 118, "led_switch_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 119, "led_switch_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 120, "led_switch_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 121, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 122, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 123, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 124, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 125, "led_switch_name_l1", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 126, "led_switch_name_l2", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 127, "led_switch_name_l3", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 128, "led_switch_name_l4", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 129, "cover_name_l1", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 130, "cover_name_l2", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 131, "cover_name_l3", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 132, "cover_name_l4", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 133, "cover_state_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_7zazvlyn_cover_state_l1_dp133, sizeof(kEnum__TZE284_7zazvlyn_cover_state_l1_dp133)/sizeof(kEnum__TZE284_7zazvlyn_cover_state_l1_dp133[0]) },
-    { 134, "cover_state_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_7zazvlyn_cover_state_l2_dp134, sizeof(kEnum__TZE284_7zazvlyn_cover_state_l2_dp134)/sizeof(kEnum__TZE284_7zazvlyn_cover_state_l2_dp134[0]) },
-    { 135, "cover_state_l3", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_7zazvlyn_cover_state_l3_dp135, sizeof(kEnum__TZE284_7zazvlyn_cover_state_l3_dp135)/sizeof(kEnum__TZE284_7zazvlyn_cover_state_l3_dp135[0]) },
-    { 136, "cover_state_l4", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_7zazvlyn_cover_state_l4_dp136, sizeof(kEnum__TZE284_7zazvlyn_cover_state_l4_dp136)/sizeof(kEnum__TZE284_7zazvlyn_cover_state_l4_dp136[0]) },
-    { 137, "switch_name_l1", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 138, "switch_name_l2", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 139, "switch_name_l3", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 140, "switch_name_l4", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 141, "scene_name_l1", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 142, "scene_name_l2", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 143, "scene_name_l3", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 144, "scene_name_l4", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 145, "scene_name_l5", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 146, "scene_name_l6", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 147, "scene_name_l7", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 148, "scene_name_l8", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 149, "backlight_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_7zazvlyn = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_21daab62825d;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_7zazvlyn{ kEntries__TZE284_7zazvlyn, 53 };
 constexpr FzConverter kFzDp__TZE284_7zazvlyn{
     .family            = FrameFamily::TuyaDp,

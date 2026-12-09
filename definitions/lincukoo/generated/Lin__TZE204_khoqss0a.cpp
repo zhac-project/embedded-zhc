@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE204_khoqss0a).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
@@ -59,9 +60,7 @@ constexpr Expose kAutoExposes[] = {
     {"indicator", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefLin__TZE204_khoqss0a{

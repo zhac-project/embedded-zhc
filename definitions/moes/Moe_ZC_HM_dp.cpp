@@ -10,11 +10,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSelfTestResult9[] = { {0,"checking"}, {1,"success"}, {2,"failure"}, {3,"others"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kAlarm0[] = { {0, "alarm"} };   // trueFalse0
+static constexpr const auto& kSelfTestResult9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2;
+static constexpr const auto& kAlarm0 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2ec0af4aac2d;   // trueFalse0
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         { 1, "carbon_monoxide", ::zhc::TuyaDpType::Enum, 1, kAlarm0, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },

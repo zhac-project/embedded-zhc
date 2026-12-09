@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::immax {
 namespace {
@@ -13,20 +14,8 @@ namespace {
 constexpr const char* kModels_D07743L[] = { "TS0505B" };
 constexpr const char* kManus_D07743L[] = { "_TZ3210_pwauw3g2" };
 
-const FzConverter* const kFz_D07743L[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
-const TzConverter* const kTz_D07743L[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorRedFix,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
-};
+static constexpr const auto& kFz_D07743L = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;
+static constexpr const auto& kTz_D07743L = ::zhc::shared_tables::kTbl_TzPtr_e3bd4720d24f;
 constexpr const char* kW6CpobValues[] = {"initial", "previous", "customized"};
 constexpr Expose kAutoExposes[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
@@ -36,9 +25,7 @@ constexpr Expose kAutoExposes[] = {
     {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
-constexpr BindingSpec kAutoBindings[] = {
-    { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 }  // namespace
 extern const PreparedDefinition kDef_D07743L{
     .zigbee_models=kModels_D07743L, .zigbee_models_count=sizeof(kModels_D07743L)/sizeof(kModels_D07743L[0]),

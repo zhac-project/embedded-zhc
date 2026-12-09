@@ -21,6 +21,7 @@
 // z2m-source: pushok.ts #POK001
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/pushok/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
@@ -211,10 +212,7 @@ constexpr Expose kExposes_POK001[] = {
      ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings_POK001[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings_POK001 = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 
 }  // namespace
 

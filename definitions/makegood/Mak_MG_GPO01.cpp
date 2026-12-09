@@ -18,6 +18,7 @@
 // never exposes. The hub sends the magic packet after the binds and reports.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::makegood {
 namespace {
@@ -30,17 +31,11 @@ const FzConverter* const kFz_MG_GPO01[] = {
     &::zhc::tuya::kFzTuyaPlugElectrical,
     &::zhc::tuya::kFzTuyaPlugMetering,
 };
-const TzConverter* const kTz_MG_GPO01[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
+static constexpr const auto& kTz_MG_GPO01 = ::zhc::shared_tables::kTbl_TzPtr_3fac369ad873;
 constexpr const char* kModels_MG_GPO01[] = { "TS011F" };
 constexpr const char* kManus_MG_GPO01[] = { "_TZ3210_bep7ccew", "_TZ3210_qlmnxmac" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_MG_GPO01[] = { {"right", 1}, {"left", 2} };
+static constexpr const auto& kEndpoints_MG_GPO01 = ::zhc::shared_tables::kTbl_EndpointLabel_5244dbeabe78;
 constexpr const char* kSkip_MG_GPO01[] = {
     "power", "current", "voltage", "energy", "power_outage_memory", "indicator_mode", "child_lock",
 };
@@ -66,7 +61,7 @@ constexpr Expose kExposes_MG_GPO01[] = {
      nullptr, 0},
 };
 #undef GPO_COUNTDOWN
-constexpr BindingSpec kBindings_MG_GPO01[] = { {1, 0x0006}, {1, 0x0B04}, {1, 0x0702}, {2, 0x0006} };
+static constexpr const auto& kBindings_MG_GPO01 = ::zhc::shared_tables::kTbl_BindingSpec_355d39f03cf5;
 constexpr ReportingSpec kReports_MG_GPO01[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},      // onOff
     {1, 0x0B04, 0x0505, 0x21, 5, 3600, 1, 0},      // rmsVoltage

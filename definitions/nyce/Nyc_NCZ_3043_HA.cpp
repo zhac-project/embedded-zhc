@@ -16,38 +16,20 @@
 // channels and corrected the exposes to occupancy/humidity/temperature/
 // battery/battery_low/tamper.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nyce {
 namespace {
-const FzConverter* const kFz_NCZ_3043_HA[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzOccupancy,
-    &::zhc::generic::kFzIasMotionAlarm2,
-};
+static constexpr const auto& kFz_NCZ_3043_HA = ::zhc::shared_tables::kTbl_FzPtr_391de8fe582b;
 
 constexpr const char* kModels_NCZ_3043_HA[] = { "3043" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_a76ac9392890;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x0406},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_3238a49b64ec;
 
 extern const PreparedDefinition kDef_NCZ_3043_HA{
     .zigbee_models=kModels_NCZ_3043_HA, .zigbee_models_count=sizeof(kModels_NCZ_3043_HA)/sizeof(kModels_NCZ_3043_HA[0]),

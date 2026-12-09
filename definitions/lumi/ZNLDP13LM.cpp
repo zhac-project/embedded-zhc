@@ -8,6 +8,7 @@
 // power_outage_memory (0xFCC0 0x0201, read back). m.forcePowerSource Mains.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct X : ::zhc::lumi::factory::NoExtras {
@@ -25,14 +26,7 @@ using FX = ::zhc::lumi::factory::LumiLight<::zhc::lumi::factory::LumiLightOpts{.
 constexpr const char* kModels[] = { "lumi.light.acn014", "lumi.light.cwac02" };   // cwopcn02 is z2m XDD12LM
 }
 
-constexpr Expose kExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 153, 370, 1},
-    {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    ::zhc::lumi::kLumiExposePowerOutageMemory,
-};
+static constexpr const auto& kExposes = ::zhc::shared_tables::kTbl_Expose_e1d2cfb54ef1;
 constexpr WhiteLabel kWhiteLabels_ZNLDP13LM[] = {
     {"Aqara","LEDLBT1-L01"},
 };

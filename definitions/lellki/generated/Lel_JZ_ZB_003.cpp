@@ -10,20 +10,15 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lellki {
 namespace {
-const FzConverter* const kFz_JZ_ZB_003[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_JZ_ZB_003[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_JZ_ZB_003 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_JZ_ZB_003 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_JZ_ZB_003[] = { "JZ-ZB-003" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_JZ_ZB_003[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_JZ_ZB_003 = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_JZ_ZB_003[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -36,12 +31,8 @@ constexpr Expose kExposes_JZ_ZB_003[] = {
     {"power_on_behavior_l3", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_JZ_ZB_003[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
-constexpr ReportingSpec kReports_JZ_ZB_003[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_JZ_ZB_003 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_JZ_ZB_003 = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 }  // namespace
 
 extern const PreparedDefinition kDef_JZ_ZB_003{

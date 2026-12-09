@@ -3,13 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_ysm4dsb1).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ysm4dsb1_temperature_unit_dp9[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE200_ysm4dsb1_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ysm4dsb1[] = {
     { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

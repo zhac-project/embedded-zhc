@@ -4,12 +4,12 @@
 // z2m-source: lidl.ts #PSBZS A1 (C5D: genOnOff bind, reporting.onOff {max: 0xffff}).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lidl {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_htnnfasr_reset_frost_lock_dp109[] = {
-    { 0, "RESET" },
-};
+static constexpr const auto& kEnum__TZE200_htnnfasr_reset_frost_lock_dp109 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b9b9bac5abd2;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_htnnfasr[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -62,10 +62,7 @@ constexpr Expose kAutoExposes[] = {
     {"reset_frost_lock", ExposeType::Enum, Access::Set, nullptr, nullptr, kAutoExposes_reset_frost_lock_values, sizeof(kAutoExposes_reset_frost_lock_values)/sizeof(kAutoExposes_reset_frost_lock_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4d448fc26748;
 // --- end auto-generated block ---
 
 // z2m binds genOnOff only to throttle its report (fz.ignore_onoff_report; the DPs carry state).

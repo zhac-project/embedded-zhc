@@ -26,6 +26,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -73,9 +74,7 @@ constexpr const char* kModels_EKO07259[] = { "EKO07259" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_EKO07259[] = { {"ambient", 2}, {"floor", 3} };
 
-constexpr ConfigStep kMeterSteps_Def_EKO07259[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_EKO07259 = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 

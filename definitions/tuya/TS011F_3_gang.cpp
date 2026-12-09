@@ -6,6 +6,7 @@
 //   endpoint {l1: 1, l2: 2, l3: 3}; configure: magic packet; bind genOnOff on 1-3.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -20,7 +21,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaPowerOutageMemory,
     &::zhc::tuya::kTzTuyaChildLock,
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[] = {
@@ -37,7 +38,7 @@ constexpr Expose kExposes[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables physical input on the device", nullptr, 0, ExposeCategory::State},
 };
 constexpr const char* kSkip[] = { "child_lock", "power_outage_memory" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Mifra", "KS-604S"},
 };

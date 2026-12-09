@@ -15,14 +15,11 @@
 // (which emit the "temperature"/"humidity" keys) and add the 0x0402 / 0x0405
 // reporting bindings alongside the existing 0x0001 power binding.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lincukoo {
 namespace {
-const FzConverter* const kFz_SZT06[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SZT06 = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 
 
 constexpr Expose kExp_SZT06[] = {
@@ -32,11 +29,7 @@ constexpr Expose kExp_SZT06[] = {
     { "voltage",     ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBind_SZT06[] = {
-    { 1, 0x0001 }, // genPowerCfg
-    { 1, 0x0402 }, // msTemperatureMeasurement
-    { 1, 0x0405 }, // msRelativeHumidity
-};
+static constexpr const auto& kBind_SZT06 = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 
 }  // namespace
 

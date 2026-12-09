@@ -9,6 +9,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure saveClusterAttributeKeyValue: acCurrentDivisor 1000, seMetering divisor 100.
@@ -24,13 +25,8 @@ const FzConverter* const kFz[] = {
     &kFzElectrical,
     &kFzMetering,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_921aed7696db;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kEnum1[] = { "off", "off/on", "on/off", "on" };
 constexpr const char* kModels[] = { "TS011F" };

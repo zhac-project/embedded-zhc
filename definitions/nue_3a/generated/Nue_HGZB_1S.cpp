@@ -13,30 +13,20 @@
 //   kTzOnOff         — write On/Off via genOnOff.
 // fz.ignore_power_report is a no-op in z2m; not wired.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_HGZB_1S[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCommandRecall,
-};
-const TzConverter* const kTz_HGZB_1S[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_HGZB_1S = ::zhc::shared_tables::kTbl_FzPtr_d9bd99e62382;
+static constexpr const auto& kTz_HGZB_1S = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_HGZB_1S[] = { "FTB56+ZSN15HG1.0" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state",  ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"action", ExposeType::Enum,   Access::State,    nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_d7bb2fe2b15e;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0005},  // genScenes
-    {1, 0x0006},  // genOnOff
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e8e80ddc3dad;
 
 extern const PreparedDefinition kDef_HGZB_1S{
     .zigbee_models=kModels_HGZB_1S, .zigbee_models_count=sizeof(kModels_HGZB_1S)/sizeof(kModels_HGZB_1S[0]),

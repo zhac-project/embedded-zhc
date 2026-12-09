@@ -4,6 +4,7 @@
 // CC2530 router
 // z2m-source: custom_devices_diy.ts #CC2530.ROUTER.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -14,15 +15,11 @@ namespace {
 // or tz.ptvo_switch_trigger. State exposed currently as standard genOnOff for visibility.
 constexpr const char* kModels_CC2530_ROUTER[] = { "lumi.router" };
 
-const FzConverter* const kFz_CC2530_ROUTER[] = {
-    &::zhc::generic::kFzOnOff,
-};
+static constexpr const auto& kFz_CC2530_ROUTER = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
 constexpr Expose kExp_CC2530_ROUTER[] = {
     { "led", ExposeType::Binary, ::zhc::Access::State, nullptr, nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_CC2530_ROUTER[] = {
-    { 1, 0x0006 },
-};
+static constexpr const auto& kBind_CC2530_ROUTER = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }  // namespace
 extern const PreparedDefinition kDef_CC2530_ROUTER{
     .zigbee_models=kModels_CC2530_ROUTER, .zigbee_models_count=sizeof(kModels_CC2530_ROUTER)/sizeof(kModels_CC2530_ROUTER[0]),

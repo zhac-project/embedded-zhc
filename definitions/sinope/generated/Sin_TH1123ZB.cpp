@@ -11,6 +11,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/sinope/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
@@ -84,12 +85,7 @@ constexpr ReportingSpec kRep[] = {
     {1, 0x0B04, 0x0508, 0x21, 10, 3600, 50, 0},
     {1, 0x0B04, 0x0505, 0x21, 10, 3600, 50, 0},
 };
-constexpr ConfigStep kSteps[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kSteps = ::zhc::shared_tables::kTbl_ConfigStep_312211abf38e;
 constexpr const char* kModels[] = { "TH1123ZB" };
 
 }  // namespace

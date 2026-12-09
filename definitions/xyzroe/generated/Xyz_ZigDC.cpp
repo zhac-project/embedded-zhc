@@ -16,13 +16,11 @@
 // Channel readings come through fzLocal.ZigDC_ina3221 (custom; not in
 // generic lib) — only the static expose / binding layout is portable.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::xyzroe {
 namespace {
-const FzConverter* const kFz_ZigDC[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_ZigDC = ::zhc::shared_tables::kTbl_FzPtr_8d0bbfc638c7;
 // No state-set path on ZigDC; to_zigbee is null on the PreparedDefinition.
 constexpr const char* kModels_ZigDC[] = { "ZigDC" };
 

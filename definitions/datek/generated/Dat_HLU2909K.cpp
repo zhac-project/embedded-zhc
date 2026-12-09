@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::datek {
 namespace {
@@ -16,10 +17,7 @@ const FzConverter* const kFz_HLU2909K[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_HLU2909K[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_HLU2909K = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_HLU2909K[] = { "PoP" };
 
 constexpr ReportingSpec kMeterReports_Def_HLU2909K[] = {
@@ -27,11 +25,7 @@ constexpr ReportingSpec kMeterReports_Def_HLU2909K[] = {
     ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
     ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
 };
-constexpr ConfigStep kMeterSteps_Def_HLU2909K[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
-};
+static constexpr const auto& kMeterSteps_Def_HLU2909K = ::zhc::shared_tables::kTbl_ConfigStep_248fa05116b8;
 }  // namespace
 
 

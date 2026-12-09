@@ -14,6 +14,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: ariston.ts #Rem4 Heater).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ariston {
 namespace {
@@ -29,12 +30,7 @@ const FzConverter* const kFz_Rem4_Heater[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &kFzOutdoorTemperature,
 };
-const TzConverter* const kTz_Rem4_Heater[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_Rem4_Heater = ::zhc::shared_tables::kTbl_TzPtr_8a9e94317801;
 constexpr const char* kModels_Rem4_Heater[] = { "Rem4 Heater" };
 
 constexpr const char* kSystemModes[] = { "off", "heat" };

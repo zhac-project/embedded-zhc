@@ -5,6 +5,7 @@
 // z2m-source: ctm.ts #mTouch_Astro.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ctm/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ctm {
 namespace {
@@ -15,11 +16,7 @@ namespace {
 // today — keys land as raw attribute IDs until ZHC gains a vendor
 // fz_ctm_genonoff decoder. We surface them as hidden state and wire
 // the canonical writers via the shared ctm helpers.
-const FzConverter* const kFz_mTouch_Astro[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-};
+static constexpr const auto& kFz_mTouch_Astro = ::zhc::shared_tables::kTbl_FzPtr_eda2e1d9ad10;
 // z2m-source: v26.139.0 (W6-H3): mTouch Astro device_enabled is genOnOff attribute 8705 (0x2201), BOOLEAN, no manufacturer code, ON / OFF.
 constexpr ::zhc::generic::ZclWriteLookup kH3OnOff[] = {{"ON", 1}, {"OFF", 0}};
 constexpr ::zhc::generic::ZclWriteSpec kSpecH3DeviceEnabled{"device_enabled", 0x2201, 0x10, 0, kH3OnOff, sizeof(kH3OnOff) / sizeof(kH3OnOff[0])};
@@ -47,9 +44,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts_mTouch_Astro_action, 2},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_mTouch_Astro{
     .zigbee_models=kModels_mTouch_Astro, .zigbee_models_count=sizeof(kModels_mTouch_Astro)/sizeof(kModels_mTouch_Astro[0]),

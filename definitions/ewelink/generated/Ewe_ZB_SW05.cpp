@@ -10,20 +10,15 @@
 // configureReporting: false — z2m configures nothing; no bind (W6-T3 removed the port's).
 // m.skipDefaultResponse has no hub equivalent.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
-const FzConverter* const kFz_ZB_SW05[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ZB_SW05[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ZB_SW05 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_ZB_SW05 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_ZB_SW05[] = { "ZB-SW05" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZB_SW05[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5} };
+static constexpr const auto& kEndpoints_ZB_SW05 = ::zhc::shared_tables::kTbl_EndpointLabel_56ea6603e5af;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 #define SW05_CHANNEL(n) \
     {"state_l" #n, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}, \

@@ -3,6 +3,8 @@
 // Auto-generated from z2m devices/engo.ts (fingerprint TS0601 / _TZE204_djurk6p5).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::engo {
 namespace {
 
@@ -30,19 +32,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_djurk6p5_preset_dp58[] = {
     { 5, "frost" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_djurk6p5_control_algorithm_dp101[] = {
-    { 0, "TPI_UFH" },
-    { 1, "TPI_RAD" },
-    { 2, "TPI_ELE" },
-    { 3, "HIS_02" },
-    { 4, "HIS_04" },
-    { 5, "HIS_06" },
-    { 6, "HIS_08" },
-    { 7, "HIS_10" },
-    { 8, "HIS_20" },
-    { 9, "HIS_30" },
-    { 10, "HIS_40" },
-};
+static constexpr const auto& kEnum__TZE204_djurk6p5_control_algorithm_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5c40a27a5c8d;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_djurk6p5_warm_floor_dp118[] = {
     { 0, "OFF" },
@@ -156,9 +146,7 @@ constexpr Expose kAutoExposes[] = {
     {"sensor_error", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_sensor_error_values, sizeof(kAutoExposes_sensor_error_values)/sizeof(kAutoExposes_sensor_error_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefEng__TZE204_djurk6p5{

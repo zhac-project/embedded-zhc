@@ -10,6 +10,7 @@
 //
 // state_left / state_center / state_right per gang; device_temperature stays global.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -17,12 +18,10 @@ const FzConverter* const kFz_HS2SW3A_HS2SW3A_N[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzDeviceTemperature,
 };
-const TzConverter* const kTz_HS2SW3A_HS2SW3A_N[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_HS2SW3A_HS2SW3A_N = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_HS2SW3A_HS2SW3A_N[] = { "HS2SW3L-EF-3.0", "HS2SW3L-EFR-3.0", "HS2SW3A-N", "HS6SW3A-W-EF-3.0", "HS5SW3A-W-EF-3.0", "HS2SW3A-EF-3.0", "HS2SW3A-EFR-3.0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_HS2SW3A_HS2SW3A_N[] = { {"left", 1}, {"center", 2}, {"right", 3} };
+static constexpr const auto& kEndpoints_HS2SW3A_HS2SW3A_N = ::zhc::shared_tables::kTbl_EndpointLabel_cf64c38ebd0f;
 constexpr Expose kExposes_HS2SW3A_HS2SW3A_N[] = {
     {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_center", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -30,9 +29,7 @@ constexpr Expose kExposes_HS2SW3A_HS2SW3A_N[] = {
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0, ExposeCategory::Diagnostic},
 };
 constexpr BindingSpec kBindings_HS2SW3A_HS2SW3A_N[] = { {1, 0x0006}, {1, 0x0002}, {2, 0x0006}, {3, 0x0006} };
-constexpr ReportingSpec kReports_HS2SW3A_HS2SW3A_N[] = {
-    {1, 0x0002, 0x0000, 0x29, 300, 3600, 1, 0},   // genDeviceTempCfg currentTemperature
-};
+static constexpr const auto& kReports_HS2SW3A_HS2SW3A_N = ::zhc::shared_tables::kTbl_ReportingSpec_fd664d80857d;
 }  // namespace
 
 constexpr FingerprintPair kFp_HS2SW3A_HS2SW3A_N[] = {

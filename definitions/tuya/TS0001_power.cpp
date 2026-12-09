@@ -20,6 +20,7 @@
 #include "definitions/_generic/metering.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "zhc/runtime/poll.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure saveClusterAttributeKeyValue: acCurrentDivisor 1000, seMetering divisor 100.
@@ -71,14 +72,9 @@ constexpr Expose kExposes_v2[] = {
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::State},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0B04}, {1, 0x0702} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
-};
-constexpr BindingSpec kBindings_o0[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_3859b9653431;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_4f6f47efc239;
+static constexpr const auto& kBindings_o0 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // The four firmware-dependent manufacturers: reporting branch (optional reports) + z2m's 60 s poll.
 constexpr const char* kManus_v3[] = {
     "_TZ3000_xkap8wtb", "_TZ3000_x3ewpzyr", "_TZ3000_mkhkxx1p", "_TZ3000_kqvb5akv",

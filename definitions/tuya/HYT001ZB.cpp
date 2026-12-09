@@ -12,12 +12,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kRunningState[] = { {1, "heat"}, {0, "idle"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode[] = { {1, "heat"}, {0, "off"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kSensorType[] = { {0, "internal"}, {1, "external"}, {2, "both"} };
+static constexpr const auto& kRunningState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
+static constexpr const auto& kSystemMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b965c9594bf1;
+static constexpr const auto& kSensorType = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184;
 constexpr ::zhc::tuya::TuyaEnumEntry kPreset[] = { {0, "manual"}, {1, "program"}, {2, "holiday"}, {3, "temporary"} };
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

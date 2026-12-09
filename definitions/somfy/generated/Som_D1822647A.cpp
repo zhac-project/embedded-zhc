@@ -7,16 +7,12 @@
 // z2m-source: somfy.ts #1822647A.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somfy {
 namespace {
-const FzConverter* const kFz_D1822647A[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-};
-const TzConverter* const kTz_D1822647A[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_D1822647A = ::zhc::shared_tables::kTbl_FzPtr_29b0bdc6c560;
+static constexpr const auto& kTz_D1822647A = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_D1822647A[] = { "1822647" };
 
 constexpr ReportingSpec kMeterReports_Def_D1822647A[] = {
@@ -31,11 +27,7 @@ constexpr ConfigStep kMeterSteps_Def_D1822647A[] = {
 
 
 // --- hand-edited bindings (z2m binds ep12) ---
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_9523e4e0df2d;
 
 constexpr BindingSpec kAutoBindings[] = {
     {12, 0x0006},

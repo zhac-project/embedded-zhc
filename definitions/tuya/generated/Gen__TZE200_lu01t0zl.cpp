@@ -3,20 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_lu01t0zl).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_lu01t0zl[] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "occupancy", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "tumble_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "tumble_alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "motion_speed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "static_dwell_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "fall_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_lu01t0zl = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5ce6a67725b1;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_lu01t0zl{ kEntries__TZE200_lu01t0zl, 9 };
 constexpr FzConverter kFzDp__TZE200_lu01t0zl{
     .family            = FrameFamily::TuyaDp,

@@ -6,26 +6,15 @@
 // z2m-source: ledvance.ts #4058075823976.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ledvance/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ledvance {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-};
-constexpr Expose kExp[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_88b2b36a52a5;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_bf935a93a904;
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_a34bfa628862;
 constexpr const char* kM[] = { "TUBE_T8_CON_1200_16W_840ZBV" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 }  // namespace
 
 extern const PreparedDefinition kDefLedvance_4058075823976{

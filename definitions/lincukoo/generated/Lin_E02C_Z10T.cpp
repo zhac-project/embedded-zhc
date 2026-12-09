@@ -4,6 +4,7 @@
 // Smart air quality monitor (CO2)
 // z2m-source: lincukoo.ts #E02C-Z10T.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lincukoo {
 namespace {
@@ -14,16 +15,9 @@ constexpr const char* kManus_E02C_Z10T[] = { "_TZE204_hyt4iucb" };
 }  // namespace
 
 namespace {
-const FzConverter* const kFz_min_E02C_Z10T[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_E02C_Z10T[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-};
-constexpr BindingSpec kBind_min_E02C_Z10T[] = { { 1, 0x0001 }, { 1, 0x0006 } };
+static constexpr const auto& kFz_min_E02C_Z10T = ::zhc::shared_tables::kTbl_FzPtr_661ef024fe4a;
+static constexpr const auto& kExp_min_E02C_Z10T = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
+static constexpr const auto& kBind_min_E02C_Z10T = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 extern const PreparedDefinition kDef_E02C_Z10T{
     .zigbee_models=kModels_E02C_Z10T, .zigbee_models_count=sizeof(kModels_E02C_Z10T)/sizeof(kModels_E02C_Z10T[0]),

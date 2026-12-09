@@ -15,40 +15,24 @@
 // and expose voltage/current + the 0x0B04 bind.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lifecontrol {
 namespace {
-const FzConverter* const kFz_MCLH_03[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,             // seMetering 0x0702 → energy
-    &::zhc::generic::kFzElectricalMeasurement,// haElectricalMeasurement 0x0B04 → power/voltage/current
-};
-const TzConverter* const kTz_MCLH_03[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_MCLH_03 = ::zhc::shared_tables::kTbl_FzPtr_862a4b8fafca;
+static constexpr const auto& kTz_MCLH_03 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_MCLH_03[] = { "RICI01" };
 
 constexpr ReportingSpec kMeterReports_Def_MCLH_03[] = {
     ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 5, 3600, 257),
 };
-constexpr ConfigStep kMeterSteps_Def_MCLH_03[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterSteps_Def_MCLH_03 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state",   ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy",  ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power",   ExposeType::Numeric, Access::State, "W",   nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V",   nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A",   nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_c67821c5f0d1;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 
 extern const PreparedDefinition kDef_MCLH_03{
     .zigbee_models=kModels_MCLH_03, .zigbee_models_count=sizeof(kModels_MCLH_03)/sizeof(kModels_MCLH_03[0]),

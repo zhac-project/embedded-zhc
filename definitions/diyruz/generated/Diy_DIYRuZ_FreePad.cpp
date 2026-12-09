@@ -47,6 +47,7 @@
 // switch_type_button_9: z2m decodes it from read responses only; reports decode too.
 // z2m-source: diyruz.ts #DIYRuZ_FreePad.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::diyruz {
 namespace {
@@ -343,10 +344,7 @@ constexpr Expose kExp[] = {
 // optional rows, so a pad with fewer keys does not abort the configure.
 constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0x0012}, {2, 0x0012}, {3, 0x0012}, {4, 0x0012}, {5, 0x0012}, {6, 0x0012}, {7, 0x0012}, {8, 0x0012}, {9, 0x0012}, {10, 0x0012}, {11, 0x0012}, {12, 0x0012}, {13, 0x0012}, {14, 0x0012}, {15, 0x0012}, {16, 0x0012}, {17, 0x0012}, {18, 0x0012}, {19, 0x0012}, {20, 0x0012} };
 constexpr std::uint8_t kBindOptional = sizeof(kBind) / sizeof(kBind[0]) - 1;
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0001, 0x0021, 0x20, 0, 3600, 0, 0x0000},
-    {1, 0x0001, 0x0020, 0x20, 0, 3600, 0, 0x0000},
-};
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_f46a538da43f;
 constexpr ::zhc::EndpointLabel kEndpoints[] = { {"button_1", 1}, {"button_2", 2}, {"button_3", 3}, {"button_4", 4}, {"button_5", 5}, {"button_6", 6}, {"button_7", 7}, {"button_8", 8}, {"button_9", 9}, {"button_10", 10}, {"button_11", 11}, {"button_12", 12}, {"button_13", 13}, {"button_14", 14}, {"button_15", 15}, {"button_16", 16}, {"button_17", 17}, {"button_18", 18}, {"button_19", 19}, {"button_20", 20} };
 constexpr const char* kSkip[] = { "action", "battery" };
 constexpr const char* kModels[] = { "DIYRuZ_FreePad", "FreePadLeTV8" };

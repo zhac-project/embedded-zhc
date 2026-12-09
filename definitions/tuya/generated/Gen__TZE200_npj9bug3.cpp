@@ -4,28 +4,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_npj9bug3).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_npj9bug3_temperature_unit_dp9[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE200_npj9bug3_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_npj9bug3[] = {
-    { 106, "dry", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 109, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "soil_moisture", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_npj9bug3_temperature_unit_dp9, sizeof(kEnum__TZE200_npj9bug3_temperature_unit_dp9)/sizeof(kEnum__TZE200_npj9bug3_temperature_unit_dp9[0]) },
-    { 104, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 102, "soil_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 111, "temperature_sampling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "soil_sampling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 110, "soil_warning", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_npj9bug3 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_cd80fb335684;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_npj9bug3{ kEntries__TZE200_npj9bug3, 12 };
 constexpr FzConverter kFzDp__TZE200_npj9bug3{
     .family            = FrameFamily::TuyaDp,

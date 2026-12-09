@@ -16,6 +16,7 @@
 // by wiring the shared byun converters and exposing `gas` (boolean).
 
 #include "definitions/byun/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::byun {
 namespace {
@@ -30,14 +31,10 @@ constexpr const char* kModels_M415_5C[] = { "GAS  SENSOR     " };
 
 
 // z2m exposes: [e.gas()] — single boolean `gas`.
-constexpr Expose kAutoExposes[] = {
-    {"gas", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_4f92f0c49280;
 
 // IAS device on endpoint 1 (alarm rides ssIasZone). Enrollment is global.
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_M415_5C{
     .zigbee_models=kModels_M415_5C, .zigbee_models_count=sizeof(kModels_M415_5C)/sizeof(kModels_M415_5C[0]),

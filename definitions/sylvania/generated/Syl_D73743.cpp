@@ -11,33 +11,20 @@
 // kFzCommandOn/Off/Move/Stop set; battery comes from kFzBattery
 // (genPowerCfg attr 0x0020). Pure remote — no outbound writes.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sylvania {
 namespace {
 
-const FzConverter* const kFz_D73743[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D73743 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 
 constexpr const char* kModels_D73743[] = { "LIGHTIFY Dimming Switch" };
 
-constexpr Expose kExposes_D73743[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_D73743 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
 // Bind genOnOff + genLevelCtrl so the remote's commands reach us, plus
 // genPowerCfg for battery reporting. No outbound writes (toZigbee=[]).
-constexpr BindingSpec kBindings_D73743[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings_D73743 = ::zhc::shared_tables::kTbl_BindingSpec_71d2bdbf88b1;
 
 }  // namespace
 

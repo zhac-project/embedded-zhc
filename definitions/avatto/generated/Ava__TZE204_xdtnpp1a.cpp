@@ -4,19 +4,14 @@
 // z2m-source: avatto.ts #TRV26 (fingerprint TS0601 / _TZE204_xdtnpp1a, _TZE284_xdtnpp1a).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::avatto {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_xdtnpp1a_running_state_dp3[] = {
-    // z2m: tuya.valueConverterBasic.lookup({idle: 1, heat: 0})
-    { 1, "idle" },
-    { 0, "heat" },
-};
+static constexpr const auto& kEnum__TZE204_xdtnpp1a_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_979ad3339db3;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_xdtnpp1a_system_mode_dp49[] = {
-    { 1, "heat" },
-    { 0, "off" },
-};
+static constexpr const auto& kEnum__TZE204_xdtnpp1a_system_mode_dp49 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b965c9594bf1;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_xdtnpp1a_preset_dp2[] = {
     { 0, "manual" },
@@ -130,9 +125,7 @@ constexpr Expose kAutoExposes[] = {
     {"descale_countdown", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefAva__TZE204_xdtnpp1a{

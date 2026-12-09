@@ -12,6 +12,7 @@
 // The inputs are endpoints 5-8 (the port had them on 1-4, on top of the relays).
 // commandsOnOff binds genOnOff (output) on the relay endpoints; nothing reports.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -61,7 +62,7 @@ constexpr Expose kExposes_alab_switch[] = {
 };
 #undef ALAB_INPUT
 
-constexpr BindingSpec kBindings_alab_switch[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
+static constexpr const auto& kBindings_alab_switch = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 
 }  // namespace
 

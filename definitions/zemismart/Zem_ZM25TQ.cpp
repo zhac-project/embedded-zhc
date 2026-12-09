@@ -18,24 +18,19 @@
 // z2m-source: tuya.ts #TS0601_cover_8 (whiteLabel Zemismart ZM25TQ).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZM25TQ_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum_ZM25TQ_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZM25TQ_stroke_limit[] = {
-    { 0, "RESET" },
-    { 1, "SET" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZM25TQ_reverse_direction[] = { {0, "forward"}, {1, "back"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZM25TQ_motor_working_mode[] = { {0, "continuous"}, {1, "intermittently"} };
+static constexpr const auto& kEnum_ZM25TQ_stroke_limit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6816a304babb;
+static constexpr const auto& kEnum_ZM25TQ_reverse_direction = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
+static constexpr const auto& kEnum_ZM25TQ_motor_working_mode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_be61c56ce14c;
 // z2m v26.133.0 (#13679): DP7 work_state, DP101 remote_pairing lookup({PAIR: true}).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZM25TQ_work_state[] = { {0, "opening"}, {1, "closing"} };
+static constexpr const auto& kEnum_ZM25TQ_work_state = ::zhc::shared_tables::kTbl_TuyaEnumEntry_03234456a683;
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZM25TQ_remote_pairing[] = { {1, "PAIR"} };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZM25TQ[] = {
@@ -101,9 +96,7 @@ constexpr Expose kAutoExposes[] = {
     {"remote_pairing", ExposeType::Enum, Access::Set, nullptr, "Put the motor in remote pairing mode, then press up on the remote", kOptsPairing, 1, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZM25TQ{

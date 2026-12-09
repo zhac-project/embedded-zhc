@@ -9,6 +9,7 @@
 // "brightness_step_up","_down"]}) + ikeaBattery.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -49,11 +50,7 @@ const FzConverter* const kFz_E1744[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr BindingSpec kBindings_E1744[] = {
-    { 1, 0x0001 },   // genPowerCfg
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-};
+static constexpr const auto& kBindings_E1744 = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 }  // namespace
 

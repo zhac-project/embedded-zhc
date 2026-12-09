@@ -14,6 +14,7 @@
 // as ZHAC does). Configure: bind genOnOff + genLevelCtrl, report onOff {0, 65000, 1} and
 // currentLevel {1, 3600, 1} on both endpoints.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 
 namespace zhc::devices::candeo {
@@ -51,12 +52,7 @@ constexpr Expose kExposes_C_ZB_DM201_2G[] = {
 };
 #undef DM201_GANG
 
-constexpr BindingSpec kBindings_C_ZB_DM201_2G[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {2, 0x0006},
-    {2, 0x0008}
-};
+static constexpr const auto& kBindings_C_ZB_DM201_2G = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
 constexpr ReportingSpec kReports_C_ZB_DM201_2G[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
@@ -64,7 +60,7 @@ constexpr ReportingSpec kReports_C_ZB_DM201_2G[] = {
     {2, 0x0008, 0x0000, 0x20, 1, 3600, 1, 0},
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints_C_ZB_DM201_2G[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_C_ZB_DM201_2G = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 
 }  // namespace
 

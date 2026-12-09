@@ -13,6 +13,7 @@
 // Battery-only remote — no to_zigbee path. Bindings cover on/off,
 // level control, and scenes, matching z2m's `configure(...)` block.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::muller_licht {
 namespace {
@@ -41,11 +42,7 @@ constexpr Expose kAutoExposes[] = {
      sizeof(kActionValues_D404002)/sizeof(kActionValues_D404002[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0005},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e7f393405fb5;
 
 extern const PreparedDefinition kDef_D404002{
     .zigbee_models=kModels_D404002, .zigbee_models_count=sizeof(kModels_D404002)/sizeof(kModels_D404002[0]),

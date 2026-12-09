@@ -11,24 +11,17 @@
 // presence attribute is not yet wired into ZHC's static cluster table.
 // Only `battery`/`voltage` will be emitted until then.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
-const FzConverter* const kFz_STSS_PRES_001[] = {
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_STSS_PRES_001 = ::zhc::shared_tables::kTbl_FzPtr_594a7c28534a;
 
 constexpr const char* kModels_STSS_PRES_001[] = { "PGC410EU", "PGC410" };
 
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    // presence — pending manuSpecificSmartThingsArrivalSensor cluster wiring.
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_c50b4bd290b9;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 }  // namespace
 
 extern const PreparedDefinition kDef_STSS_PRES_001{

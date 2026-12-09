@@ -8,10 +8,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kPob[]={{0,"off"},{1,"on"},{2,"previous"}};
-constexpr ::zhc::tuya::TuyaEnumEntry kInd[]={{0,"none"},{1,"relay"},{2,"pos"}};
+static constexpr const auto& kPob = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kInd = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::binary(1,"state"),                          // DP1 onOff
     ::zhc::tuya::dp::numeric(7,"countdown",1),                   // DP7 countdown (s)

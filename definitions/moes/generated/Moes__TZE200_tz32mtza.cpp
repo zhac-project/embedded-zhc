@@ -9,25 +9,15 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZTS_EU_power_on_behavior[] = {
-    { 0, "off" }, { 1, "on" }, { 2, "previous" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZTS_EU_indicate_light[] = {
-    { 0, "off" }, { 1, "switch" }, { 2, "position" }, { 3, "freeze" },
-};
+static constexpr const auto& kEnum_ZTS_EU_power_on_behavior = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kEnum_ZTS_EU_indicate_light = ::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZTS_EU[] = {
-    { 1,  "state_l1",                       ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2,  "state_l2",                       ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3,  "state_l3",                       ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1,
-       kEnum_ZTS_EU_power_on_behavior, sizeof(kEnum_ZTS_EU_power_on_behavior)/sizeof(kEnum_ZTS_EU_power_on_behavior[0]), 0 },
-    { 15, "indicate_light",    ::zhc::TuyaDpType::Enum, 1,
-       kEnum_ZTS_EU_indicate_light,    sizeof(kEnum_ZTS_EU_indicate_light)/sizeof(kEnum_ZTS_EU_indicate_light[0]), 0 },
-};
+static constexpr const auto& kEntries_ZTS_EU = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_3c3f4ec0a437;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_ZTS_EU{
     kEntries_ZTS_EU,
     sizeof(kEntries_ZTS_EU)/sizeof(kEntries_ZTS_EU[0])
@@ -71,7 +61,7 @@ constexpr Expose kExp_ZTS_EU[] = {
     { "power_on_behavior", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "indicate_light",    ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBindings_ZTS_EU[] = { {1, 0xEF00} };
+static constexpr const auto& kBindings_ZTS_EU = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 extern const PreparedDefinition kDefMoes__TZE200_tz32mtza{
     .zigbee_models=kM_ZTS_EU,.zigbee_models_count=sizeof(kM_ZTS_EU)/sizeof(kM_ZTS_EU[0]),

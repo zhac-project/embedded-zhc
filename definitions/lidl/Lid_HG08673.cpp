@@ -17,6 +17,7 @@
 // z2m-source: lidl.ts #HG08673.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
@@ -29,9 +30,7 @@ const FzConverter* const kFz_HG08673[] = {
     &kFzElectricalPinned_HG08673,
     &kFzMeteringPinned_HG08673,
 };
-const TzConverter* const kTz_HG08673[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_HG08673 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_HG08673[] = { "TS011F" };
 constexpr const char* kManus_HG08673[] = { "_TZ3000_j1v25l17", "_TZ3000_ynmowqk2", "_TZ3000_3uimvkn6" };
 constexpr ReportingSpec kMeterReports_Def_HG08673[] = {
@@ -42,18 +41,9 @@ constexpr ReportingSpec kMeterReports_Def_HG08673[] = {
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state",   ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power",   ExposeType::Numeric, Access::State,    "W", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State,    "A", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State,    "V", nullptr, nullptr, 0},
-    {"energy",  ExposeType::Numeric, Access::State,    "kWh", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_7609eb32790b;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_21c7161346e2;
 
 
 constexpr WhiteLabel kWhiteLabels_HG08673[] = {

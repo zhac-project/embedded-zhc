@@ -7,6 +7,7 @@
 // (z2m has none).
 // z2m-source: tuya.ts #TLSR82xx_2btn_remote.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -47,10 +48,7 @@ constexpr Expose kAutoExposes[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_TLSR82xx_2btn_remote{

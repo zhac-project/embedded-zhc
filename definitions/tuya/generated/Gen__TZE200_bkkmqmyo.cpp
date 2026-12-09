@@ -3,20 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_bkkmqmyo).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_bkkmqmyo[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "total_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 102, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 103, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 109, "energy_reactive", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 110, "power_reactive", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "power_factor", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_bkkmqmyo = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_6c068d4fd8fd;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_bkkmqmyo{ kEntries__TZE200_bkkmqmyo, 9 };
 constexpr FzConverter kFzDp__TZE200_bkkmqmyo{
     .family            = FrameFamily::TuyaDp,
@@ -47,26 +39,11 @@ const TzConverter* const kTz__TZE200_bkkmqmyo[] = { &kTzDp__TZE200_bkkmqmyo };
 constexpr const char* kM__TZE200_bkkmqmyo[] = { "TS0601" };
 constexpr const char* kN__TZE200_bkkmqmyo[] = { "_TZE200_bkkmqmyo" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE200_bkkmqmyo[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_factor", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power_reactive", ExposeType::Numeric, Access::State, "VAR", nullptr, nullptr, 0},
-    {"energy_reactive", ExposeType::Numeric, Access::State, "kVArh", nullptr, nullptr, 0},
-    {"total_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE200_bkkmqmyo = ::zhc::shared_tables::kTbl_Expose_53a8b7964206;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_bkkmqmyo[] = {
-    {"Hiking","DDS238-2"},
-    {"Tuya","RC-MCB"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_bkkmqmyo = ::zhc::shared_tables::kTbl_WhiteLabel_acca0d16f4b0;
 extern const PreparedDefinition kDefGen__TZE200_bkkmqmyo{
     .zigbee_models=kM__TZE200_bkkmqmyo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

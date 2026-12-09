@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/nous.ts (fingerprint TS0601 / _TZE284_1di7ujzp).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::nous {
 namespace {
 
@@ -70,9 +71,7 @@ constexpr Expose kAutoExposes[] = {
     {"ringtone", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_ringtone_values, sizeof(kAutoExposes_ringtone_values)/sizeof(kAutoExposes_ringtone_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNou__TZE284_1di7ujzp{

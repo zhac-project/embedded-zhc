@@ -9,18 +9,11 @@
 // z2m uses m.commandsOnOff + m.commandsWindowCovering + m.battery — wire the
 // command-receiver Fz set, no Tz state path (no local relay/motor).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somfy {
 namespace {
-const FzConverter* const kFz_D1871157[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandCoverOpen,
-    &::zhc::generic::kFzCommandCoverClose,
-    &::zhc::generic::kFzCommandCoverStop,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D1871157 = ::zhc::shared_tables::kTbl_FzPtr_c74c8bd2f56c;
 constexpr const char* kModels_D1871157[] = { "Ysia 1 Zigbee Europe", "Ysia 1 HP Zigbee" };
 
 }  // namespace
@@ -32,11 +25,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_d23d1f8fd8a3;
 
 extern const PreparedDefinition kDef_D1871157{
     .zigbee_models=kModels_D1871157, .zigbee_models_count=sizeof(kModels_D1871157)/sizeof(kModels_D1871157[0]),

@@ -23,15 +23,14 @@
 // fz.hvac_user_interface (keypad lockout / display mode) has no
 // shared helper — tracked as PARTIAL.
 #include "definitions/acova/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::acova {
 namespace {
 const FzConverter* const kFz_ALCANTARA2[] = {
     &kFzAcovaThermostatExtras,
 };
-const TzConverter* const kTz_ALCANTARA2[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_ALCANTARA2 = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
 constexpr const char* kModels_ALCANTARA2[] = { "ALCANTARA2 D1.00P1.01Z1.00", "ALCANTARA2 D1.00P1.02Z1.00" };
 
 }  // namespace
@@ -45,9 +44,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_state",                ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 
 extern const PreparedDefinition kDef_ALCANTARA2{
     .zigbee_models=kModels_ALCANTARA2, .zigbee_models_count=sizeof(kModels_ALCANTARA2)/sizeof(kModels_ALCANTARA2[0]),

@@ -8,6 +8,8 @@
 // [[feedback-climate-composite]] for the deferral rationale.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -15,10 +17,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_HD_T1000_work_mode_dp2[] = {
     { 0, "manual" },
     { 1, "schedule" },
 };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_HD_T1000_running_state_dp3[] = {
-    { 0, "heat" },
-    { 1, "idle" },
-};
+static constexpr const auto& kEnum_HD_T1000_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_HD_T1000[] = {
     // DP1 system_mode — z2m maps bool {heat:true, off:false}. Emitted as
@@ -95,9 +94,7 @@ constexpr Expose kAutoExposes[] = {
     {"window_detection_recovery_time", ExposeType::Numeric, Access::StateSet, "min",   nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_HD_T1000{

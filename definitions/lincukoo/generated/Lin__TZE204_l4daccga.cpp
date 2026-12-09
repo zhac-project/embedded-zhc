@@ -3,15 +3,12 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE204_l4daccga).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_l4daccga_alarm_volume_dp5[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-    { 3, "mute" },
-};
+static constexpr const auto& kEnum__TZE204_l4daccga_alarm_volume_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_235b44592576;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_l4daccga_alarm_ringtone_dp21[] = {
     { 0, "ringtone_1" },
@@ -92,9 +89,7 @@ constexpr Expose kAutoExposes[] = {
     {"alarm_ringtone", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_alarm_ringtone_values, sizeof(kAutoExposes_alarm_ringtone_values)/sizeof(kAutoExposes_alarm_ringtone_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefLin__TZE204_l4daccga{

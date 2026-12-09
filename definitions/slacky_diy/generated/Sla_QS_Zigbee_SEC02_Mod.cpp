@@ -19,6 +19,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/slacky_diy/_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -85,7 +86,7 @@ const TzConverter* const kTz_QS_Zigbee_SEC02_Mod[] = {
 };
 constexpr const char* kModels_QS_Zigbee_SEC02_Mod[] = { "QS-Zigbee-SEC02-Mod" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_QS_Zigbee_SEC02_Mod[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_QS_Zigbee_SEC02_Mod = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr auto& kPob = g::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr const char* kSwitchActionValues[] = { "off", "on" };
 constexpr const char* kSwitchTypeValues[] = {

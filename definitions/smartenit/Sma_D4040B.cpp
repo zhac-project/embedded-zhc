@@ -13,6 +13,7 @@
 // endpoint 1 gets no divisor and stays as reported, as in z2m (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartenit {
 namespace {
@@ -23,12 +24,10 @@ const FzConverter* const kFz_D4040B[] = {
     &::zhc::generic::kFzOnOff,
     &kFzMeter,
 };
-const TzConverter* const kTz_D4040B[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_D4040B = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_D4040B[] = { "ZBMLC30" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D4040B[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_D4040B = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_D4040B[] = { "power", "energy" };
 constexpr Expose kExposes_D4040B[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

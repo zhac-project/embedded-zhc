@@ -3,14 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_7yyuo8sr).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_7yyuo8sr_liquid_state_dp1[] = {
-    { 1, "low" },
-    { 0, "normal" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE204_7yyuo8sr_liquid_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_50f6d5e329f4;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_7yyuo8sr[] = {
     { 1, "liquid_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_7yyuo8sr_liquid_state_dp1, sizeof(kEnum__TZE204_7yyuo8sr_liquid_state_dp1)/sizeof(kEnum__TZE204_7yyuo8sr_liquid_state_dp1[0]) },
@@ -66,9 +64,7 @@ constexpr Expose kAutoExposes__TZE204_7yyuo8sr[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_7yyuo8sr[] = {
-    {"Tuya","872WZ"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_7yyuo8sr = ::zhc::shared_tables::kTbl_WhiteLabel_af7e006bffc5;
 extern const PreparedDefinition kDefGen__TZE204_7yyuo8sr{
     .zigbee_models=kM__TZE204_7yyuo8sr,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

@@ -13,6 +13,7 @@
 // converters and bind those clusters.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sinope/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
@@ -28,18 +29,9 @@ constexpr const char* kModels_VA4201WZ[] = { "VA4201WZ" };
 
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_3f84cc7db783;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl (valve position)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 extern const PreparedDefinition kDef_VA4201WZ{
     .zigbee_models=kModels_VA4201WZ, .zigbee_models_count=sizeof(kModels_VA4201WZ)/sizeof(kModels_VA4201WZ[0]),

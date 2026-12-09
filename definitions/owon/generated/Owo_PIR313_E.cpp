@@ -4,16 +4,11 @@
 // Motion sensor
 // z2m-source: owon.ts #PIR313-E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
-const FzConverter* const kFz_PIR313_E[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance,
-};
+static constexpr const auto& kFz_PIR313_E = ::zhc::shared_tables::kTbl_FzPtr_b14bb8124d95;
 
 constexpr const char* kModels_PIR313_E[] = { "PIR313-E", "PIR313" };
 
@@ -22,16 +17,7 @@ constexpr const char* kModels_PIR313_E[] = { "PIR313-E", "PIR313" };
 
 // z2m: occupancy + tamper + battery_low + temperature + humidity + illuminance.
 // Temp/humidity reporting binds on ep2 (PIR313-E) or ep3 (PIR313); we bind ep2 by default.
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity",    ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_c368c3e882c0;
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},  // genPowerCfg

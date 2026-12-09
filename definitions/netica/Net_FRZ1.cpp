@@ -31,6 +31,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: netica.ts #FRZ1).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::netica {
 namespace {
@@ -179,11 +180,7 @@ constexpr Expose kExp_FRZ1[] = {
         ExposeCategory::Diagnostic },
 };
 
-constexpr BindingSpec kBind_FRZ1[] = {
-    { 1, 0x0201 },   // hvacThermostat
-    { 1, 0x0402 },   // msTemperatureMeasurement
-    { 1, 0x0405 },   // msRelativeHumidity
-};
+static constexpr const auto& kBind_FRZ1 = ::zhc::shared_tables::kTbl_BindingSpec_691579b9edff;
 
 }  // namespace
 

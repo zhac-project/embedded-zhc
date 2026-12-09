@@ -8,6 +8,7 @@
 // z2m fz.thermostat also publishes min_setpoint_dead_band (unexposed, /100): not ported.
 // z2m-source: lytko.ts #L101Z-DBI.
 #include "definitions/lytko/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lytko {
 namespace {
@@ -57,25 +58,8 @@ constexpr Expose kExp[] = {
     {"brightness_l1", ExposeType::Numeric, Access::StateSet, "%", "Display brightness", nullptr, 0, ExposeCategory::State, 0, 100, 1},
     {"brightness_standby_l1", ExposeType::Numeric, Access::StateSet, "%", "Display brightness in standby mode", nullptr, 0, ExposeCategory::State, 0, 100, 1},
 };
-constexpr BindingSpec kBind[] = { {2, 0x0402}, {2, 0x0405}, {3, 0x0201} };
-constexpr ReportingSpec kRep[] = {
-    {3, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
-    {3, 0x0201, 0x0000, 0x29, 60, 120, 50, 0x0000},
-    {3, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0x0000},
-    {3, 0x0201, 0x0012, 0x29, 1, 120, 50, 0x0000},
-    {3, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0x0000},
-    {3, 0x0201, 0x001C, 0x30, 1, 120, 1, 0x0000},
-    {3, 0x0201, 0x001E, 0x30, 10, 3600, 0, 0x0000},
-    {3, 0x0201, 0x001E, 0x30, 1, 120, 1, 0x0000},
-    {4, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
-    {4, 0x0201, 0x0000, 0x29, 60, 120, 50, 0x0000},
-    {4, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0x0000},
-    {4, 0x0201, 0x0012, 0x29, 1, 120, 50, 0x0000},
-    {4, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0x0000},
-    {4, 0x0201, 0x001C, 0x30, 1, 120, 1, 0x0000},
-    {4, 0x0201, 0x001E, 0x30, 10, 3600, 0, 0x0000},
-    {4, 0x0201, 0x001E, 0x30, 1, 120, 1, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_05d23c9163bd;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_d259ebd52ca3;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x00, 0x00 };
 constexpr std::uint8_t kRead2[] = { 0x00, 0x00, 0x12, 0x00, 0x1C, 0x00, 0x1E, 0x00 };
@@ -94,7 +78,7 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0204, 0x00, 0, kRead6, sizeof(kRead6), 0, 0x0000},
     {ConfigStepOp::Read, 1, 0x0204, 0x00, 0, kRead7, sizeof(kRead7), 0, 0x7777},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr const char* kModels[] = { "L101Z-DBI" };
 
 }  // namespace

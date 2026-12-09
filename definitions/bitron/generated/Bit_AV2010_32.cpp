@@ -19,13 +19,11 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: bitron.ts #AV2010/32).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
-const FzConverter* const kFz_AV2010_32[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostatZ2m,
-};
+static constexpr const auto& kFz_AV2010_32 = ::zhc::shared_tables::kTbl_FzPtr_f66ba28307b8;
 const TzConverter* const kTz_AV2010_32[] = {
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,   // W6-T4 fix I-2: z2m's name and writer
     &::zhc::generic::kTzThermostatSystemModeZ2m,             // W6-T4 fix round 2: tz.thermostat_system_mode
@@ -48,10 +46,7 @@ constexpr Expose kAutoExposes[] = {
      sizeof(kSystemModes_AV2010_32) / sizeof(kSystemModes_AV2010_32[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fcdb3352b224;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_AV2010_32{

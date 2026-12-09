@@ -5,31 +5,17 @@
 // z2m-source: futurehome.ts #FH9127.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::futurehome {
 namespace {
-const FzConverter* const kFz_FH9127[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_FH9127[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_FH9127 = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_FH9127 = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_FH9127[] = { "FH9127" };
 
-constexpr Expose kExposes_FH9127[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kExposes_FH9127 = ::zhc::shared_tables::kTbl_Expose_bebdef4e49e8;
 
-constexpr BindingSpec kBindings_FH9127[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kBindings_FH9127 = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 }  // namespace
 

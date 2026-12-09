@@ -10,6 +10,7 @@
 // Not ported: the release z2m publishes 5 s after a hold (no publish-later path in
 // the hub) and the re-send de-dup (hasAlreadyProcessedMessage) on these remotes.
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 constexpr ::zhc::lumi::LumiActionEntry kEntries[] = {
@@ -41,7 +42,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiOppleLevel,
     &::zhc::lumi::kFzLumiOppleColor12,
 };
-const TzConverter* const kTz[] = { &::zhc::lumi::kTzLumiCommandMode };   // lumi_operation_mode_opple
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_9f9ca3da6b25;   // lumi_operation_mode_opple
 constexpr const char* kActions[] = { ZHC_LUMI_OPPLE_ACTIONS(1), ZHC_LUMI_OPPLE_ACTIONS(2), ZHC_LUMI_OPPLE_ACTIONS(3), ZHC_LUMI_OPPLE_ACTIONS(4) };
 constexpr const char* kModels[] = { "lumi.remote.b486opcn01" };
 }

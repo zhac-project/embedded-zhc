@@ -8,6 +8,7 @@
 // Converter order: the Tuya 0xFD action first, so z2m's bare on / off (command_on / off) win on genOnOff 0x00 / 0x01.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure: tuyaBase's magic packet, write tuyaOperationMode 1 (event), read it back, read battery.
@@ -33,9 +34,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzCommandStepColorTemp,
     &::zhc::tuya::kFzTuyaOperationMode,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::tuya::kTzTuyaOperationMode,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 constexpr const char* kEnum0[] = { "command", "event" };
 constexpr const char* kEnum1[] = { "on", "off", "brightness_move_up", "brightness_step_up", "brightness_step_down", "brightness_move_down", "brightness_stop", "color_temperature_step_down", "color_temperature_step_up", "1_single", "1_double", "1_hold", "2_single", "2_double", "2_hold", "3_single", "3_double", "3_hold", "4_single", "4_double", "4_hold" };
 constexpr const char* kModels[] = { "TS004F" };
@@ -47,10 +46,8 @@ constexpr Expose kExposes[] = {
     {"operation_mode", ExposeType::Enum, Access::StateSet, nullptr, "Operation mode: \"command\" - for group control, \"event\" - for clicks", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::State},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0001}, {1, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_6f46ac449346;
 }  // namespace
 
 extern const PreparedDefinition kDef_YSR_MINI_Z{

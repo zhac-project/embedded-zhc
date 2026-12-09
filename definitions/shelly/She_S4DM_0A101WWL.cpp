@@ -19,6 +19,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -72,18 +73,10 @@ const FzConverter* const kFz_S4DM_0A101WWL[] = {
     &kFzInputScene_S4DM_0A101WWL,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_S4DM_0A101WWL[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_S4DM_0A101WWL = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 
-constexpr ReportingSpec kMeterReports_Def_S4DM_0A101WWL[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_S4DM_0A101WWL[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_S4DM_0A101WWL = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_S4DM_0A101WWL = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 

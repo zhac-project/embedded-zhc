@@ -19,6 +19,7 @@
 // illuminance report on ep3/4/5 and the runtime suffixes them <key>_<n> via the
 // endpoint_map, matching z2m's withEndpoint("3"/"4"/"5").
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
@@ -33,7 +34,7 @@ const FzConverter* const kFz_ROB_200_070_0[] = {
 
 constexpr const char* kModels_ROB_200_070_0[] = { "ROB_200-070-0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ROB_200_070_0[] = { {"3", 3}, {"4", 4}, {"5", 5} };
+static constexpr const auto& kEndpoints_ROB_200_070_0 = ::zhc::shared_tables::kTbl_EndpointLabel_c5512519ad42;
 
 }  // namespace
 

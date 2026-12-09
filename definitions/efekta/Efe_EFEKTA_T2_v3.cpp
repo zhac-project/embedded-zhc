@@ -10,6 +10,7 @@
 // Tier 3: EFEKTA EFEKTA_T2_v3_LR (z2m v26.139.0, modernExtend only).
 // z2m-source: efekta.ts #EFEKTA_T2_v3_LR.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -56,17 +57,13 @@ constexpr Expose kExp_EFEKTA_T2_v3[] = {
     {"high_temperature_2", ExposeType::Numeric, Access::StateSet, "°C", "Setting High Temperature Border", nullptr, 0, ExposeCategory::Config, -40, 90, 0},
     {"low_temperature_2", ExposeType::Numeric, Access::StateSet, "°C", "Setting Low Temperature Border", nullptr, 0, ExposeCategory::Config, -40, 90, 0},
 };
-constexpr BindingSpec kBind_EFEKTA_T2_v3[] = { {1, 0x0402}, {2, 0x0402}, {1, 0x0001} };
-constexpr ReportingSpec kRep_EFEKTA_T2_v3[] = {
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {2, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 10, 600, 1, 0x0000},
-};
+static constexpr const auto& kBind_EFEKTA_T2_v3 = ::zhc::shared_tables::kTbl_BindingSpec_00f6c0f65d48;
+static constexpr const auto& kRep_EFEKTA_T2_v3 = ::zhc::shared_tables::kTbl_ReportingSpec_6266503c9ef1;
 constexpr std::uint8_t kRead0_EFEKTA_T2_v3[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps_EFEKTA_T2_v3[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0_EFEKTA_T2_v3, sizeof(kRead0_EFEKTA_T2_v3), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints_EFEKTA_T2_v3[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_EFEKTA_T2_v3 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_EFEKTA_T2_v3[] = {
     "battery", "battery_low", "comparison_previous_data", "config_report_enable", "lifetime", "reading_interval",
     "smart_sleep", "tx_radio_power", "voltage",
@@ -135,17 +132,13 @@ constexpr Expose kExp_EFEKTA_T2_v3_LR[] = {
     {"high_temperature_2", ExposeType::Numeric, Access::StateSet, "°C", "Setting High Temperature Border", nullptr, 0, ExposeCategory::Config, -40, 90, 0},
     {"low_temperature_2", ExposeType::Numeric, Access::StateSet, "°C", "Setting Low Temperature Border", nullptr, 0, ExposeCategory::Config, -40, 90, 0},
 };
-constexpr BindingSpec kBind_EFEKTA_T2_v3_LR[] = { {1, 0x0402}, {2, 0x0402}, {1, 0x0001} };
-constexpr ReportingSpec kRep_EFEKTA_T2_v3_LR[] = {
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {2, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 10, 600, 1, 0x0000},
-};
+static constexpr const auto& kBind_EFEKTA_T2_v3_LR = ::zhc::shared_tables::kTbl_BindingSpec_00f6c0f65d48;
+static constexpr const auto& kRep_EFEKTA_T2_v3_LR = ::zhc::shared_tables::kTbl_ReportingSpec_6266503c9ef1;
 constexpr std::uint8_t kRead0_EFEKTA_T2_v3_LR[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps_EFEKTA_T2_v3_LR[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0_EFEKTA_T2_v3_LR, sizeof(kRead0_EFEKTA_T2_v3_LR), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints_EFEKTA_T2_v3_LR[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_EFEKTA_T2_v3_LR = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip_EFEKTA_T2_v3_LR[] = {
     "battery", "battery_low", "comparison_previous_data", "config_report_enable", "lifetime", "reading_interval",
     "smart_sleep", "tx_radio_power", "voltage",

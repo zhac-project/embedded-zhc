@@ -10,6 +10,7 @@
 // for a contact sensor. Use the typed two-key inverted contact converters.
 // z2m-source: ezviz.ts #CS-T2C (lib/modernExtend.ts iasZoneAlarm).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ezviz {
 namespace {
@@ -35,10 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_CS_T2C{

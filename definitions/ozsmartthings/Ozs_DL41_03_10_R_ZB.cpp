@@ -15,24 +15,13 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ozsmartthings {
 namespace {
 
-const FzConverter* const kFz_DL41_03_10_R_ZB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
-const TzConverter* const kTz_DL41_03_10_R_ZB[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorRedFix,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
-};
+static constexpr const auto& kFz_DL41_03_10_R_ZB = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;
+static constexpr const auto& kTz_DL41_03_10_R_ZB = ::zhc::shared_tables::kTbl_TzPtr_e3bd4720d24f;
 
 constexpr const char* kModels_DL41_03_10_R_ZB[] = { "TS0505B" };
 constexpr const char* kManus_DL41_03_10_R_ZB[] = { "_TZ3210_mcm6m1ma", "_TZ3210_klsm24op", "_TZ3210_pdqu9pot" };
@@ -50,11 +39,7 @@ constexpr Expose kExposes_DL41_03_10_R_ZB[] = {
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBind_DL41_03_10_R_ZB[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl (CT + color)
-};
+static constexpr const auto& kBind_DL41_03_10_R_ZB = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

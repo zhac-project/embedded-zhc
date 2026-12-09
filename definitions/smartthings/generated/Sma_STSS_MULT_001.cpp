@@ -8,24 +8,17 @@
 // original 2013 PGC313 emits only the contact zone, no temperature or
 // accelerometer (those came on later F-MLT-US-2 / IM6001-MPP01 hardware).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
-const FzConverter* const kFz_STSS_MULT_001[] = {
-    &::zhc::generic::kFzIasContactAlarm,
-};
+static constexpr const auto& kFz_STSS_MULT_001 = ::zhc::shared_tables::kTbl_FzPtr_1683f0ab63fb;
 
 constexpr const char* kModels_STSS_MULT_001[] = { "PGC313" };
 
-constexpr Expose kAutoExposes[] = {
-    {"contact",     ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_2501ed3d8556;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 }  // namespace
 
 extern const PreparedDefinition kDef_STSS_MULT_001{

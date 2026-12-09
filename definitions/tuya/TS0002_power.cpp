@@ -13,6 +13,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure saveClusterAttributeKeyValue: acCurrentDivisor 1000, seMetering divisor 100.
@@ -28,14 +29,9 @@ const FzConverter* const kFz[] = {
     &kFzElectrical,
     &kFzMetering,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_aeea8401dde4;
 constexpr const char* kModels[] = { "TS0002" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kManus[] = {
@@ -54,13 +50,8 @@ constexpr Expose kExposes[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0, ExposeCategory::State},
 };
 constexpr const char* kSkip[] = { "current", "energy", "power", "power_on_behavior", "switch_type", "voltage" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0B04}, {1, 0x0702}, {2, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_355d39f03cf5;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_4f6f47efc239;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Tuya", "XSH01B"},
     {"Nous", "B3Z"},

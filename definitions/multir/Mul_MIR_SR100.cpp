@@ -16,6 +16,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::multir {
 namespace {
@@ -92,8 +93,8 @@ constexpr Expose kExp[] = {
     {"tamper", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device is tampered", nullptr, 0},
 };
 constexpr const char* kModels[] = { "MIR-SR100" };
-constexpr BindingSpec kBind[] = { {0, 0x0006} };
-constexpr ReportingSpec kRep[] = { {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_5f2ed21337ae;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_82a67028f1c3;
 }  // namespace
 
 extern const PreparedDefinition kDef_MIR_SR100{

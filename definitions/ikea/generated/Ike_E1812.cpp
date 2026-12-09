@@ -6,6 +6,7 @@
 // z2m-source: ikea.ts #E1812.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -27,16 +28,9 @@ constexpr Expose kExposes_E1812[] = {
       "mV", nullptr, nullptr, 0 },
 };
 
-const FzConverter* const kFz_E1812[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_E1812 = ::zhc::shared_tables::kTbl_FzPtr_5d1e80cfc606;
 
-constexpr BindingSpec kBindings_E1812[] = {
-    { 1, 0x0001 },   // genPowerCfg
-    { 1, 0x0006 },   // genOnOff
-};
+static constexpr const auto& kBindings_E1812 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 
 }  // namespace
 

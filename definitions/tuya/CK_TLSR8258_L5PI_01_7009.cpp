@@ -5,17 +5,11 @@
 // z2m-source: tuya.ts #CK-TLSR8258-L5PI-01(7009).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_ead09f4f6bd2;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -41,11 +35,7 @@ constexpr Expose kExp[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 constexpr const char* kM[] = { "CK-TLSR8258-L5PI-01(7009)" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 }  // namespace
 
 extern const PreparedDefinition kDef_CK_TLSR8258_L5PI_01_7009{

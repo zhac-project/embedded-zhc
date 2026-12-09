@@ -5,6 +5,7 @@
 // z2m-source: slacky_diy.ts #Watermeter_TLSR8258.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -16,7 +17,7 @@ const FzConverter* const kFz_Watermeter_TLSR8258[] = {
 
 constexpr const char* kModels_Watermeter_TLSR8258[] = { "Watermeter_TLSR8258" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_Watermeter_TLSR8258[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_Watermeter_TLSR8258 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 
 constexpr ReportingSpec kMeterReports_Def_Watermeter_TLSR8258[] = {
     {1, 0x0702, 0x0000, 0x25, 0, 300, 0, 0},

@@ -3,24 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_o9ofysmo).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_o9ofysmo_battery_state_dp14[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_o9ofysmo_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_o9ofysmo[] = {
-    { 3, "soil_moisture", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_o9ofysmo_battery_state_dp14, sizeof(kEnum__TZE284_o9ofysmo_battery_state_dp14)/sizeof(kEnum__TZE284_o9ofysmo_battery_state_dp14[0]) },
-    { 101, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "report_interval", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_o9ofysmo = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4ab9a1fdfd98;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_o9ofysmo{ kEntries__TZE284_o9ofysmo, 7 };
 constexpr FzConverter kFzDp__TZE284_o9ofysmo{
     .family            = FrameFamily::TuyaDp,

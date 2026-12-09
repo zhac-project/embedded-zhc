@@ -3,15 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_abatw3kj).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_abatw3kj[] = {
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 15, "leakage", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_abatw3kj = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_3e9368cca323;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_abatw3kj{ kEntries__TZE200_abatw3kj, 4 };
 constexpr FzConverter kFzDp__TZE200_abatw3kj{
     .family            = FrameFamily::TuyaDp,
@@ -61,9 +58,7 @@ constexpr Expose kAutoExposes__TZE200_abatw3kj[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_abatw3kj[] = {
-    {"RTX","TS0601_RTX_DIN"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_abatw3kj = ::zhc::shared_tables::kTbl_WhiteLabel_0716a7e4e2a4;
 extern const PreparedDefinition kDefGen__TZE200_abatw3kj{
     .zigbee_models=kM__TZE200_abatw3kj,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

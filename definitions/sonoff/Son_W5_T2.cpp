@@ -97,6 +97,7 @@
 #include "zhc/runtime/attr_store.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/json_text.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 // TP-WGZBA temporary mode and remote temperature source: shared with TRV-ZBT's resolution (Son_TRV_ZBT.cpp).
@@ -539,7 +540,7 @@ constexpr Expose kExpMiniGp[] = {
 #undef OUTPUT
 
 constexpr BindingSpec kBindMeterPlug[] = { {1, 0x0006}, {1, 0xFC11}, {1, 0x0702} };
-constexpr BindingSpec kBindMini[] = { {1, 0x0006}, {1, 0xFC11} };
+static constexpr const auto& kBindMini = ::zhc::shared_tables::kTbl_BindingSpec_dba5db3b4377;
 #define EW_REP(attr, min, max, ch) {1, 0xFC11, attr, 0x23, min, max, ch, 0}
 constexpr ReportingSpec kRepBasic[] = {
     EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50),
@@ -668,7 +669,7 @@ constexpr Expose kExpSiren[] = {
      "Sound the siren using the configured sound, light, volume, and duration.", nullptr, 0},
 };
 constexpr BindingSpec kBindSiren[] = { {1, 0xFC11}, {0, 0x0001} };
-constexpr ReportingSpec kRepSiren[] = { {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kRepSiren = ::zhc::shared_tables::kTbl_ReportingSpec_2b8e22fbb6ec;
 constexpr std::uint8_t kReadSpilt[] = { 0x00, 0x20 };
 constexpr ConfigStep kStepsSiren[] = {
     {ConfigStepOp::Read, 1, 0xFC11, 0, kStepFlagManuSpecific, kReadSpilt, sizeof(kReadSpilt), 0, 0x1286} };
@@ -769,7 +770,7 @@ constexpr Expose kExpPresence[] = {
     {"spatial_learning_state", ExposeType::Enum, Access::State, nullptr, "Current state of space learning",
      N(kSpatialStates)},
 };
-constexpr BindingSpec kBindPresence[] = { {1, 0x0001}, {1, 0x0500} };
+static constexpr const auto& kBindPresence = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 constexpr std::uint8_t kReadDelay[] = { 0x10, 0x00 };
 constexpr std::uint8_t kReadZones[] = { 0x16, 0x20 };
 constexpr ConfigStep kStepsPresence[] = {
@@ -1033,7 +1034,7 @@ constexpr Expose kExpPanel[] = {
 #undef PANEL_SCHED
 #undef BRIGHT
 #undef DEG
-constexpr BindingSpec kBindPanel[] = { {1, 0x0201} };
+static constexpr const auto& kBindPanel = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 constexpr std::uint8_t kReadCalibration[] = { 0x10, 0x00 };
 #define A(x) std::uint8_t((x) & 0xFF), std::uint8_t((x) >> 8)
 constexpr std::uint8_t kReadPanel1[] = { A(0x0000), A(0x0029), A(0x6000), A(0x6002), A(0x6014), A(0x6015), A(0x6016),
@@ -1896,7 +1897,7 @@ constexpr Expose kExpZne[] = {
 #undef SCHED_STATUS_NOFLOW
 #undef SEASONAL
 #undef VALVE_ALARM
-constexpr EndpointLabel kEpValve[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEpValve = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 #define PLAN_SKIP(e) kPlanReportKeys[e], kPlanRemovedKeys[e]
 constexpr const char* kSkipValve[] = {
     "flow", "battery", "voltage", "battery_low", "child_lock", "valve_abnormal_state", "real_time_irrigation_volume",
@@ -1936,7 +1937,7 @@ const TzConverter* const kTzZneList[] = { &g::kTzOnOff, &kTzValveLock, &kTzZneDu
 // genPollCtrl; m.binary child_lock and the STATE_GET numerics read at configure. Also read, as SWV-ZF2 (fix round 1,
 // I3), the arrays a one-field write merges with (manual defaults, seasonal adjustment, alarms) and the unified unit.
 constexpr BindingSpec kBindOne[] = { {1, 0x0006}, {1, 0x0001}, {1, 0x0020} };
-constexpr ReportingSpec kRepOne[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kRepOne = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
 constexpr std::uint8_t kReadZfe[] = { 0x00, 0x00, 0x06, 0x50, 0x07, 0x50, 0x1C, 0x50, 0x1B, 0x50, 0x21, 0x50, 0x1D, 0x50,
                                       0x1E, 0x50, 0x20, 0x50 };
@@ -1968,7 +1969,7 @@ constexpr const char* kMValve[] = { "SWV-ZF2" };
 constexpr const char* kMZfe[] = { "SWV-ZFE", "SWV-ZFU" };
 constexpr const char* kMZne[] = { "SWV-ZNE", "SWV-ZNU" };
 // One outlet: ewelink.cpp keeps the detach bitmap to the endpoint map's outlets; every key stays bare.
-constexpr EndpointLabel kEpMini[] = { {"l1", 1} };
+static constexpr const auto& kEpMini = ::zhc::shared_tables::kTbl_EndpointLabel_6f975611f8bf;
 constexpr const char* kSkipMini[] = {
     "state", "power_on_behavior", "network_indicator", "turbo_mode", "delayed_power_on_state", "delayed_power_on_time",
     "external_trigger_mode", "detach_relay_mode", "power", "current", "voltage", "frequency", "today_runtime",

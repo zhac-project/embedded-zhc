@@ -7,6 +7,7 @@
 #include "definitions/sinope/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sinope {
 namespace {
@@ -35,17 +36,8 @@ const TzConverter* const kTz_DM2550ZB[] = {
 };
 constexpr const char* kModels_DM2550ZB[] = { "DM2550ZB" };
 
-constexpr ReportingSpec kMeterReports_Def_DM2550ZB[] = {
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x0505, 0x21, 10, 65000, 5000),
-    ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_DM2550ZB[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
-};
+static constexpr const auto& kMeterReports_Def_DM2550ZB = ::zhc::shared_tables::kTbl_ReportingSpec_1f68ea861737;
+static constexpr const auto& kMeterSteps_Def_DM2550ZB = ::zhc::shared_tables::kTbl_ConfigStep_248fa05116b8;
 }  // namespace
 
 
@@ -62,11 +54,7 @@ constexpr Expose kAutoExposes[] = {
     {"led_intensity_off", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config, 0, 100},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_56bd023a5fe2;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_DM2550ZB{

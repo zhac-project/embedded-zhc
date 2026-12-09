@@ -9,6 +9,7 @@
 // it via `kTzOnOff`.
 // z2m-source: datek.ts #HBR2917E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::datek {
 namespace {
@@ -21,9 +22,7 @@ const FzConverter* const kFz_HBR2917E[] = {
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
 };
-const TzConverter* const kTz_HBR2917E[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_HBR2917E = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_HBR2917E[] = { "Scene Selector", "SSDS" };
 
 }  // namespace

@@ -22,13 +22,11 @@
 //   phantom "position" expose with "state" + "tilt". Battery (genPowerCfg
 //   0x0001) decode/expose retained via kFzBattery (battery + voltage).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::current_products_corp {
 namespace {
-const FzConverter* const kFz_CP180335E_01[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
+static constexpr const auto& kFz_CP180335E_01 = ::zhc::shared_tables::kTbl_FzPtr_c0de791708df;
 const TzConverter* const kTz_CP180335E_01[] = {
     &::zhc::generic::kTzCoverState,
     &::zhc::generic::kTzCoverTiltZ2m,
@@ -48,10 +46,7 @@ constexpr Expose kAutoExposes[] = {
     {"tilt",    ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_CP180335E_01{

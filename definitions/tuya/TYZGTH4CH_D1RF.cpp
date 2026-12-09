@@ -9,6 +9,7 @@
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // dpTemperature({dp: 102, scale: 10}) + dpHumidity({dp: 103}).
@@ -33,7 +34,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaPowerOnBehavior2,
     ZHC_TUYA_INCHING_TZ_4,
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kModels[] = { "TS000F" };
 constexpr const char* kManus[] = {
@@ -57,7 +58,7 @@ constexpr Expose kExposes[] = {
     ZHC_TUYA_INCHING_EXPOSES_4,
 };
 constexpr const char* kSkip[] = { "humidity", "temperature" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 }  // namespace
 
 extern const PreparedDefinition kDef_TYZGTH4CH_D1RF{

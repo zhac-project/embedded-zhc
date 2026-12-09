@@ -5,22 +5,15 @@
 // reporting 5 min .. 1 h, change 1.
 // z2m-source: openlumi.ts #LR-ZHWG11LM.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::openlumi {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzDeviceTemperature,
-};
-constexpr Expose kExp[] = {
-    {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_6cad9a01496f;
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_ecfd826b6c02;
 constexpr const char* kM[] = { "openlumi.gw_router.zhwg11lm" };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0002},
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0002, 0x0000, 0x29, 300, 3600, 1, 0},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_e6fb683bb035;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_fd664d80857d;
 }  // namespace
 
 extern const PreparedDefinition kDef_LR_ZHWG11LM{

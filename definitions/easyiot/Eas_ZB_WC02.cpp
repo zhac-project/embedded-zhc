@@ -8,6 +8,7 @@
 // expose): rs485_config.
 // z2m-source: easyiot.ts #ZB-WC02.
 #include "definitions/easyiot/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -25,8 +26,8 @@ constexpr Expose kExp[] = {
      "Send the Dooya unified serial protocol to set non-standard functions, such as travel limits, etc. This protocol "
      "is provided by Dooya.", nullptr, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0102} };
-constexpr ReportingSpec kRep[] = { {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_fb2cf34c514e;
 constexpr const char* kModels[] = { "ZB-WC02" };
 constexpr const char* kManus[] = { "easyiot" };
 }  // namespace

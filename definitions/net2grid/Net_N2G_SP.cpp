@@ -15,6 +15,7 @@
 // z2m-source: net2grid.ts #N2G-SP.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::net2grid {
 namespace {
@@ -24,9 +25,7 @@ const FzConverter* const kFz_N2G_SP[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
 };
-const TzConverter* const kTz_N2G_SP[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_N2G_SP = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_N2G_SP[] = { "SP31           ", "SP31" };
 
 constexpr ReportingSpec kMeterReports_Def_N2G_SP[] = {

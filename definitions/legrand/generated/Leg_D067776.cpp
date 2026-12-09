@@ -4,16 +4,12 @@
 // Netatmo wired shutter switch
 // z2m-source: legrand.ts #067776.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
-const FzConverter* const kFz_D067776[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_D067776[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-};
+static constexpr const auto& kFz_D067776 = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
+static constexpr const auto& kTz_D067776 = ::zhc::shared_tables::kTbl_TzPtr_41e783464c4c;
 constexpr const char* kModels_D067776[] = { " Shutter switch with neutral" };
 
 }  // namespace
@@ -27,9 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D067776{

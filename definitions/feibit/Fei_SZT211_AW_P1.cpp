@@ -8,17 +8,12 @@
 // kTzCoverPositionTilt encoder + a `tilt` expose.
 // z2m-source: feibit.ts #SZT211_AW-P1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
-const FzConverter* const kFz_SZT211_AW_P1[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_SZT211_AW_P1[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverTiltZ2m,
-};
+static constexpr const auto& kFz_SZT211_AW_P1 = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
+static constexpr const auto& kTz_SZT211_AW_P1 = ::zhc::shared_tables::kTbl_TzPtr_28405efcaf0a;
 constexpr const char* kModels_SZT211_AW_P1[] = { "FEB56-ZT21AAK1.6" };
 
 }  // namespace
@@ -33,9 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"tilt", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SZT211_AW_P1{

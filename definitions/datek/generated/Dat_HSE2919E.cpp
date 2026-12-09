@@ -7,14 +7,11 @@
 // no `endpoint_map` is needed here.
 // z2m-source: datek.ts #HSE2919E.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::datek {
 namespace {
-const FzConverter* const kFz_HSE2919E[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_HSE2919E = ::zhc::shared_tables::kTbl_FzPtr_67916bea1233;
 
 constexpr const char* kModels_HSE2919E[] = { "Water Sensor" };
 
@@ -22,14 +19,7 @@ constexpr const char* kModels_HSE2919E[] = { "Water Sensor" };
 
 
 // --- hand-curated exposes/bindings (z2m parity) ---
-constexpr Expose kAutoExposes[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_90bde3143442;
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},  // genPowerCfg

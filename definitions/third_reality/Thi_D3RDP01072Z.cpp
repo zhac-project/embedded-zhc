@@ -18,6 +18,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -94,11 +95,7 @@ constexpr Expose kExp[] = {
 #undef OUTLET
 constexpr const char* kM[] = { "3RDP01072Z", "3RWP01073Z" };
 constexpr WhiteLabel kWL[] = { {"Third Reality", "3RWP01073Z"} };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    ZHC_METER_BIND,   // optional (the last two rows)
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_9c24416d8ce1;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
@@ -117,7 +114,7 @@ constexpr ConfigStep kSteps[] = {
     ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
     ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
 };
-constexpr EndpointLabel kEp[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEp = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip[] = { "red_led_brightness" };
 }  // namespace
 

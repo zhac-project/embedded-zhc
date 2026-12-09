@@ -16,12 +16,13 @@
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
 namespace t = ::zhc::tuya;
-constexpr t::TuyaEnumEntry kSwitchType[] = { {0, "momentary"}, {1, "toggle"}, {2, "state"} };
-constexpr t::TuyaEnumEntry kPowerOn[] = { {0, "off"}, {1, "on"}, {2, "previous"} };
+static constexpr const auto& kSwitchType = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a7b3420395de;
+static constexpr const auto& kPowerOn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 struct cfg {
     static constexpr t::TuyaDpMapEntry e[] = {
         t::dp::binary(1, "state_l1"),

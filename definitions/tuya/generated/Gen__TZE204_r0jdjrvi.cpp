@@ -4,40 +4,22 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_r0jdjrvi).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_r0jdjrvi_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE204_r0jdjrvi_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_r0jdjrvi_reverse_direction_dp5[] = {
-    { 0, "forward" },
-    { 1, "back" },
-};
+static constexpr const auto& kEnum__TZE204_r0jdjrvi_reverse_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_r0jdjrvi_motor_working_mode_dp106[] = {
-    { 0, "continuous" },
-    { 1, "intermittently" },
-};
+static constexpr const auto& kEnum__TZE204_r0jdjrvi_motor_working_mode_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_be61c56ce14c;
 
 // z2m lookup {SET: true, RESET: false} on BOOL DPs 103-105 (exposed, but the
 // generator dropped the rows).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_r0jdjrvi_stroke_limit[] = { {0, "RESET"}, {1, "SET"} };
+static constexpr const auto& kEnum__TZE204_r0jdjrvi_stroke_limit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6816a304babb;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_r0jdjrvi[] = {
-    { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_r0jdjrvi_state_dp1, sizeof(kEnum__TZE204_r0jdjrvi_state_dp1)/sizeof(kEnum__TZE204_r0jdjrvi_state_dp1[0]) },
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 3, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 5, "reverse_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_r0jdjrvi_reverse_direction_dp5, sizeof(kEnum__TZE204_r0jdjrvi_reverse_direction_dp5)/sizeof(kEnum__TZE204_r0jdjrvi_reverse_direction_dp5[0]) },
-    { 12, "motor_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "upper_stroke_limit", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE204_r0jdjrvi_stroke_limit, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 104, "middle_stroke_limit", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE204_r0jdjrvi_stroke_limit, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 105, "lower_stroke_limit", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE204_r0jdjrvi_stroke_limit, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 106, "motor_working_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_r0jdjrvi_motor_working_mode_dp106, sizeof(kEnum__TZE204_r0jdjrvi_motor_working_mode_dp106)/sizeof(kEnum__TZE204_r0jdjrvi_motor_working_mode_dp106[0]) },
-};
+static constexpr const auto& kEntries__TZE204_r0jdjrvi = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4fbf1df2d5b2;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_r0jdjrvi{ kEntries__TZE204_r0jdjrvi, sizeof(kEntries__TZE204_r0jdjrvi)/sizeof(kEntries__TZE204_r0jdjrvi[0]) };
 constexpr FzConverter kFzDp__TZE204_r0jdjrvi{
     .family            = FrameFamily::TuyaDp,
@@ -87,11 +69,7 @@ constexpr Expose kAutoExposes__TZE204_r0jdjrvi[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_r0jdjrvi[] = {
-    {"Lilistore","TS0601_lilistore"},
-    {"Zemismart","ZM90E-DT250N/A400"},
-    {"Nova Digital","CMR-1"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_r0jdjrvi = ::zhc::shared_tables::kTbl_WhiteLabel_e5620eb4ebbb;
 extern const PreparedDefinition kDefGen__TZE204_r0jdjrvi{
     .zigbee_models=kM__TZE204_r0jdjrvi,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

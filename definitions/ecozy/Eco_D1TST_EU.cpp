@@ -32,6 +32,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: ecozy.ts #1TST-EU).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ecozy {
 namespace {
@@ -126,11 +127,7 @@ const FzConverter* const kFz_D1TST_EU[] = {
     &kFzEcozyThermostatExtras,   // thermostat + pi_heating_demand + lt_cal + running_state,
     &::zhc::generic::kFzThermostatZ2m,
 };
-const TzConverter* const kTz_D1TST_EU[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_D1TST_EU = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 
 // z2m climate block (flat exposes — no ExposeType::Climate per project rule):
 //   battery, occupied_heating_setpoint (key current_heating_setpoint),
@@ -148,10 +145,7 @@ constexpr Expose kExp_D1TST_EU[] = {
     { "pi_heating_demand",             ExposeType::Numeric, ::zhc::Access::State,    "%", nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBind_D1TST_EU[] = {
-    { 1, 0x0001 },   // genPowerCfg (battery)
-    { 1, 0x0201 },   // hvacThermostat
-};
+static constexpr const auto& kBind_D1TST_EU = ::zhc::shared_tables::kTbl_BindingSpec_fcdb3352b224;
 
 }  // namespace
 

@@ -7,6 +7,7 @@
 // count, tag 101 illuminance; 0x0102 detection_interval read back), fz.battery and
 // lumi_detection_interval (0x0102 u8, s).
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
@@ -17,19 +18,10 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiSettingRead,
     &::zhc::lumi::kFzLumiBatteryVoltage,
 };
-const TzConverter* const kTz[] = { &::zhc::lumi::kTzLumiDetectionInterval };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_81d8bb5dc14d;
 constexpr const char* kModels[] = { "lumi.motion.agl02" };
 }
-constexpr Expose kExposes[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"detection_interval", ExposeType::Numeric, Access::StateSet, "s", "Time interval for detecting actions", nullptr,
-     0, ExposeCategory::State, 2, 65535},
-    {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes = ::zhc::shared_tables::kTbl_Expose_582110fa74ca;
 extern const PreparedDefinition kDefRTCGQ12LM{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .model = "RTCGQ12LM", .vendor = "Xiaomi",

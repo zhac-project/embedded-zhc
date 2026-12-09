@@ -3,24 +3,17 @@
 // Tier 2: Konke LH07321 — IAS water leak detector (typed).
 // z2m-source: konke.ts #LH07321 (fz.ias_water_leak_alarm_1).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::konke {
 namespace {
-const FzConverter* const kFz_LH07321[] = {
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_LH07321 = ::zhc::shared_tables::kTbl_FzPtr_89f59da32564;
 
 constexpr const char* kModels_LH07321[] = { "LH07321" };
 
-constexpr Expose kAutoExposes[] = {
-    {"water_leak",  ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_e14f3d25eded;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},  // ssIasZone
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 }  // namespace
 

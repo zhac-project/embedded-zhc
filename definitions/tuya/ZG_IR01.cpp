@@ -19,24 +19,25 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_111[] = { {0,"celsius"},{1,"fahrenheit"} };
+static constexpr const auto& kEnum_ZG_IR01_111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_120[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_121[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_122[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_123[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_124[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_125[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_126[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_127[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_128[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_129[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_130[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZG_IR01_131[] = { {0,"study"},{1,"registered"},{2,"unregistered"} };
+static constexpr const auto& kEnum_ZG_IR01_120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_121 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_122 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_123 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_124 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_125 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_126 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_127 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_128 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_129 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_130 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
+static constexpr const auto& kEnum_ZG_IR01_131 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b0e39ee5e87a;
 
 struct cfg_ZG_IR01 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

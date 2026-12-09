@@ -9,17 +9,18 @@
 // Not ported: the fingerprints' `type: "EndDevice"` (the matcher has no device-type gate).
 // z2m-source: easyiot.ts #ZB-DS01, #ZB-MS01, #ZB-WS01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
-const FzConverter* const kFz[] = { &::zhc::generic::kFzBattery, &::zhc::generic::kFzIasZoneStatusChange };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_eb86fc10909e;
 constexpr Expose kExp[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"alarm_1", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0001} };
-constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 constexpr const char* kManus[] = { "easyiot" };
 constexpr const char* kModelsDS[] = { "DS01", "ZB-DS01" };
 constexpr const char* kModelsMS[] = { "MS01", "ZB-MS01" };

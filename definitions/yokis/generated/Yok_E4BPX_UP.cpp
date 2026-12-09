@@ -10,39 +10,17 @@
 //   Dimmer,SubSystem,PilotWire} + matching kTz*) — see Yok_MTR500E_UP.cpp /
 //   Yok_TLC2_UP.cpp / Yok_MFP_UP.cpp for canonical wiring patterns.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
-const FzConverter* const kFz_E4BPX_UP[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandStop,
-    &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzCommandCoverOpen,
-    &::zhc::generic::kFzCommandCoverClose,
-    &::zhc::generic::kFzCommandCoverStop,
-};
-const TzConverter* const kTz_E4BPX_UP[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_E4BPX_UP = ::zhc::shared_tables::kTbl_FzPtr_e46048aecd4e;
+static constexpr const auto& kTz_E4BPX_UP = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_E4BPX_UP[] = { "E4BPX-UP" };
 
-constexpr Expose kAutoExposes[] = {
-    {"state",  ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"action", ExposeType::Enum,   Access::State,    nullptr, "Triggered button action", nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_d869c6d7c670;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006}, {1, 0x0008}, {1, 0x0102},
-    {2, 0x0006}, {2, 0x0008}, {2, 0x0102},
-    {3, 0x0006}, {3, 0x0008}, {3, 0x0102},
-    {4, 0x0006}, {4, 0x0008}, {4, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_09401479b8fb;
 }  // namespace
 
 extern const PreparedDefinition kDef_E4BPX_UP{

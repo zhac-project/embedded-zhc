@@ -9,35 +9,17 @@
 //          fz.ias_occupancy_alarm_1 -> kFzIasMotionAlarm (zoneStatus bit 0).
 //          fz.ignore_occupancy_report is a noise filter — no expose / fz wired.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::leedarson {
 namespace {
-const FzConverter* const kFz_D7A_SS_ZABC_H0[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance,
-};
+static constexpr const auto& kFz_D7A_SS_ZABC_H0 = ::zhc::shared_tables::kTbl_FzPtr_b14bb8124d95;
 
 constexpr const char* kModels_D7A_SS_ZABC_H0[] = { "ZB-SMART-PIRTH-V1" };
 
-constexpr Expose kExposes_D7A_SS_ZABC_H0[] = {
-    { "battery",     ExposeType::Numeric, Access::State, "%",    nullptr, nullptr, 0 },
-    { "voltage",     ExposeType::Numeric, Access::State, "mV",   nullptr, nullptr, 0 },
-    { "occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0 },
-    { "temperature", ExposeType::Numeric, Access::State, "°C",  nullptr, nullptr, 0 },
-    { "humidity",    ExposeType::Numeric, Access::State, "%",    nullptr, nullptr, 0 },
-    { "illuminance", ExposeType::Numeric, Access::State, "lx",   nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D7A_SS_ZABC_H0 = ::zhc::shared_tables::kTbl_Expose_f8c9417fd804;
 
-constexpr BindingSpec kBindings_D7A_SS_ZABC_H0[] = {
-    { 1, 0x0001 },  // genPowerCfg (battery)
-    { 1, 0x0500 },  // ssIasZone (occupancy via IAS)
-    { 1, 0x0402 },  // msTemperatureMeasurement
-    { 1, 0x0405 },  // msRelativeHumidity
-    { 1, 0x0400 },  // msIlluminanceMeasurement
-};
+static constexpr const auto& kBindings_D7A_SS_ZABC_H0 = ::zhc::shared_tables::kTbl_BindingSpec_df4c3890d4dd;
 }  // namespace
 
 extern const PreparedDefinition kDef_D7A_SS_ZABC_H0{

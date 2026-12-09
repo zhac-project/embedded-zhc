@@ -5,20 +5,12 @@
 // write) landed 2026-04-28o via _generic/_shared.
 // z2m-source: onesti.ts #easyCodeTouch_v1.
 #include "definitions/_generic/lock.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::onesti {
 namespace {
-const FzConverter* const kFz_easyCodeTouch_v1[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockProgrammingEvent,
-    &::zhc::generic::kFzLockOperationEvent,
-};
-const TzConverter* const kTz_easyCodeTouch_v1[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-    &::zhc::generic::kTzLockSoundVolume,
-};
+static constexpr const auto& kFz_easyCodeTouch_v1 = ::zhc::shared_tables::kTbl_FzPtr_31f1facd5373;
+static constexpr const auto& kTz_easyCodeTouch_v1 = ::zhc::shared_tables::kTbl_TzPtr_46957d2265dd;
 constexpr const char* kModels_easyCodeTouch_v1[] = { "easyCodeTouch_v1", "EasyCodeTouch", "EasyFingerTouch" };
 
 }  // namespace
@@ -43,10 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"action_source_name", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0101},  // closuresDoorLock
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_easyCodeTouch_v1{

@@ -9,6 +9,7 @@
 // configure: 0x0125 = 2, multi-click.
 // Not ported: nothing.
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
@@ -17,9 +18,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiHeartbeatBattery,
     &::zhc::lumi::kFzLumiSettingRead,       // click_mode
 };
-const TzConverter* const kTz[] = {
-    &::zhc::lumi::kTzLumiSwitchClickMode,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_821aefdeb245;
 constexpr const char* kModels[] = { "lumi.remote.acn003" };
 // Field order: op, endpoint, cluster_id, cmd_id, flags, payload, payload_len,
 // wait_ms, manu_code, attr_id, attr_type.

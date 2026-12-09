@@ -11,20 +11,15 @@
 // channel endpoint.
 // The port bound genOnOff on endpoint 1, which this switch has not got.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
-const FzConverter* const kFz_SLS301ZB_2[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_SLS301ZB_2[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SLS301ZB_2 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_SLS301ZB_2 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_SLS301ZB_2[] = { "FB56+ZSW1HKJ2.2", "FB56+ZSW1HKJ1.1" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SLS301ZB_2[] = { {"left", 16}, {"right", 17} };
+static constexpr const auto& kEndpoints_SLS301ZB_2 = ::zhc::shared_tables::kTbl_EndpointLabel_9a2ba83f77a6;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_SLS301ZB_2[] = {
     {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -34,11 +29,8 @@ constexpr Expose kExposes_SLS301ZB_2[] = {
     {"power_on_behavior_right", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_SLS301ZB_2[] = { {16, 0x0006}, {17, 0x0006} };
-constexpr ReportingSpec kReports_SLS301ZB_2[] = {
-    {16, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {17, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_SLS301ZB_2 = ::zhc::shared_tables::kTbl_BindingSpec_af9fa48385fe;
+static constexpr const auto& kReports_SLS301ZB_2 = ::zhc::shared_tables::kTbl_ReportingSpec_e1a959c8d698;
 }  // namespace
 
 extern const PreparedDefinition kDef_SLS301ZB_2{

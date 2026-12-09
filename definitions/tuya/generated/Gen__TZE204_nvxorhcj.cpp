@@ -9,11 +9,12 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOnBehavior[] = { {0, "off"}, {1, "on"}, {2, "previous"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kBacklightMode[] = { {0, "off"}, {1, "relay"}, {2, "position"} };
+static constexpr const auto& kPowerOnBehavior = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kBacklightMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7389069e83dc;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_nvxorhcj[] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

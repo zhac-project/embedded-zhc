@@ -4,16 +4,11 @@
 // SR-ZG9001K2-DIM2 (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #SR-ZG9001K2-DIM2.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_SR_ZG9001K2_DIM2[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SR_ZG9001K2_DIM2 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 
 constexpr const char* kModels_SR_ZG9001K2_DIM2[] = { "ZGRC-KEY-007" };
 
@@ -38,11 +33,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_5ea1c2d82389;
 
 }  // namespace
 

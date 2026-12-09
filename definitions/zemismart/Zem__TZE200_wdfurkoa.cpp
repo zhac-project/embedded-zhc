@@ -9,35 +9,23 @@
 // Auto-generated from z2m devices/zemismart.ts (fingerprint TS0601 / _TZE200_wdfurkoa).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::zemismart {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_wdfurkoa_motor_direction_dp5[] = {
-    { 0, "normal" },
-    { 1, "reversed" },
-};
+static constexpr const auto& kEnum__TZE200_wdfurkoa_motor_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_wdfurkoa_motor_working_mode_dp106[] = {
-    { 0, "continuous" },
-    { 1, "intermittently" },
-};
+static constexpr const auto& kEnum__TZE200_wdfurkoa_motor_working_mode_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_be61c56ce14c;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kH5OnOff[] = { {0, "off"}, {1, "on"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kH5SetReset[] = { {0, "RESET"}, {1, "SET"} };
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_wdfurkoa[] = {
-    { 5, "motor_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_wdfurkoa_motor_direction_dp5, sizeof(kEnum__TZE200_wdfurkoa_motor_direction_dp5)/sizeof(kEnum__TZE200_wdfurkoa_motor_direction_dp5[0]) },
-    { 106, "motor_working_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_wdfurkoa_motor_working_mode_dp106, sizeof(kEnum__TZE200_wdfurkoa_motor_working_mode_dp106)/sizeof(kEnum__TZE200_wdfurkoa_motor_working_mode_dp106[0]) },
-};
+static constexpr const auto& kH5OnOff = ::zhc::shared_tables::kTbl_TuyaEnumEntry_962002cdecc3;
+static constexpr const auto& kH5SetReset = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6816a304babb;
+static constexpr const auto& kEntries__TZE200_wdfurkoa = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_385b5d9a4431;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_wdfurkoa{ kEntries__TZE200_wdfurkoa, sizeof(kEntries__TZE200_wdfurkoa) / sizeof(kEntries__TZE200_wdfurkoa[0]) };
 // z2m tuyaDatapoints 101 / 103 / 104 / 105 (W6-H5 fix 1): valueConverterBasic.lookup {on / SET: true, off / RESET:
 // false}. Written through their keyed writers; read only from a Bool datapoint (fz below): z2m's lookup.from finds
 // no key for a number (it throws, and publishes nothing).
-constexpr ::zhc::tuya::TuyaDpMapEntry kH5Entries[] = {
-    { 101, "remote_pair", ::zhc::TuyaDpType::Bool, 1, kH5OnOff, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 103, "upper_stroke_limit", ::zhc::TuyaDpType::Bool, 1, kH5SetReset, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 104, "middle_stroke_limit", ::zhc::TuyaDpType::Bool, 1, kH5SetReset, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 105, "lower_stroke_limit", ::zhc::TuyaDpType::Bool, 1, kH5SetReset, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
-};
+static constexpr const auto& kH5Entries = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_6d91cb97d691;
 constexpr ::zhc::tuya::TuyaDatapointMap kH5Map{ kH5Entries, 4 };
 bool fz_h5_bools(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter&, const PreparedDefinition&,
                  RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
@@ -125,15 +113,11 @@ constexpr Expose kAutoExposes[] = {
     {"motor_working_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_motor_working_mode_values, sizeof(kAutoExposes_motor_working_mode_values)/sizeof(kAutoExposes_motor_working_mode_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 
-constexpr WhiteLabel kWhiteLabels_Zem_TZE200_wdfurkoa[] = {
-    {"Zemismart","ZM25R3"},
-};
+static constexpr const auto& kWhiteLabels_Zem_TZE200_wdfurkoa = ::zhc::shared_tables::kTbl_WhiteLabel_d93f6be9c345;
 extern const PreparedDefinition kDefZem__TZE200_wdfurkoa{
     .zigbee_models=kM__TZE200_wdfurkoa,.zigbee_models_count=sizeof(kM__TZE200_wdfurkoa)/sizeof(kM__TZE200_wdfurkoa[0]),
     .manufacturer_name_prefix=nullptr,

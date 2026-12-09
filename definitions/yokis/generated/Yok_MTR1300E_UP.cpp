@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: yokis.ts #MTR1300E-UP.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -187,10 +188,8 @@ constexpr Expose kExp[] = {
     {"enable_R12M_long_press", ExposeType::Binary, Access::StateSet, nullptr, "Enable R12M Long Press action", nullptr, 0, ExposeCategory::Config},
     {"enable_local_config_lock", ExposeType::Binary, Access::StateSet, nullptr, "Disable local configuration", nullptr, 0, ExposeCategory::Config},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_c4869ebb9c16;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
 constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},

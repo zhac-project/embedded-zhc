@@ -9,9 +9,10 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kBattLvl_zl[]={ {0,"low"},{1,"middle"},{2,"high"} };
+static constexpr const auto& kBattLvl_zl = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::temperature(1),                              // DP1 /10
     ::zhc::tuya::dp::numeric(2,"humidity",10),                    // DP2 /10

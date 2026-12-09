@@ -17,6 +17,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 
@@ -85,11 +86,7 @@ constexpr const char* kZigbeeModels[] = { "lumi.plug.macn01" };
 // Matches z2m's `configure(device, coordinatorEndpoint)` for this
 // SKU — bind genOnOff, seMetering, haElectricalMeasurement, and
 // manuSpecificLumi (for the power_outage / led_night attrs).
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},    // genOnOff
-    {1, 0x0702},    // seMetering
-    {1, 0x0B04},    // haElectricalMeasurement
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_e26977f24cbc;
 constexpr ReportingSpec kReports[] = {
     // genOnOff.onOff         bool   1s..3600s, reportable change = any
     {1, 0x0006, 0x0000, 0x10,    1, 3600, 0, 0},

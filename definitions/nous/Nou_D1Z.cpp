@@ -26,6 +26,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::nous {
 namespace {
@@ -117,9 +118,9 @@ bool static_label(const ::zhc::tuya::TuyaDpMapEntry& e, const Value&, RuntimeCon
 }
 
 // z2m tuya.valueConverter.reset.to: "RESET" -> Bool false.
-constexpr ::zhc::tuya::TuyaEnumEntry kResetWords[]      = { {0, "RESET"} };
+static constexpr const auto& kResetWords = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b9b9bac5abd2;
 constexpr ::zhc::tuya::TuyaEnumEntry kStatus[]          = { {0, "off"}, {1, "consumption"}, {2, "production"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOnBehavior[] = { {0, "off"}, {1, "on"}, {2, "previous"} };
+static constexpr const auto& kPowerOnBehavior = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 struct cfg_d1z {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

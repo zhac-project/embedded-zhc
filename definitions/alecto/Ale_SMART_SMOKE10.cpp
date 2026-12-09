@@ -27,29 +27,19 @@
 // z2m-source: alecto.ts #SMART-SMOKE10 + lib/legacy.ts fz/tz.tuya_alecto_smoke.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::alecto {
 namespace {
 
 // z2m: smoke_state = {0: "alarm", 1: "normal"}[value]
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_SMOKE10_smoke_state_dp1[] = {
-    { 0, "alarm" },
-    { 1, "normal" },
-};
+static constexpr const auto& kEnum_SMOKE10_smoke_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ffd5bd30bb1b;
 // z2m: checking_result = {0: "checking", 1: "check_success",
 //                         2: "check_failure", 3: "others"}[value]
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_SMOKE10_checking_result_dp9[] = {
-    { 0, "checking" },
-    { 1, "check_success" },
-    { 2, "check_failure" },
-    { 3, "others" },
-};
+static constexpr const auto& kEnum_SMOKE10_checking_result_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_de4828ea2ec1;
 // z2m: battery_state = {0: "low", 1: "middle", 2: "high"}[value]
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_SMOKE10_battery_state_dp14[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum_SMOKE10_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_SMOKE10[] = {
     { 1,  "smoke_state",     ::zhc::TuyaDpType::Enum,    1, kEnum_SMOKE10_smoke_state_dp1,     sizeof(kEnum_SMOKE10_smoke_state_dp1)/sizeof(kEnum_SMOKE10_smoke_state_dp1[0]),         0 },
@@ -107,9 +97,7 @@ constexpr Expose kExp_SMART_SMOKE10[] = {
     { "silence",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBind_SMART_SMOKE10[] = {
-    { 1, 0xEF00 },
-};
+static constexpr const auto& kBind_SMART_SMOKE10 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_SMART_SMOKE10{

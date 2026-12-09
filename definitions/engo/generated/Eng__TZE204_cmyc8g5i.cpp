@@ -3,13 +3,12 @@
 // Auto-generated from z2m devices/engo.ts (fingerprint TS0601 / _TZE204_cmyc8g5i).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::engo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cmyc8g5i_system_mode_dp2[] = {
-    { 0, "heat" },
-    { 1, "cool" },
-};
+static constexpr const auto& kEnum__TZE204_cmyc8g5i_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d9b7da10b22f;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cmyc8g5i_running_state_dp3[] = {
     { 2, "heat" },
@@ -36,11 +35,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cmyc8g5i_control_algorithm_dp
     { 10, "HIS_40" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cmyc8g5i_relay_mode_dp108[] = {
-    { 0, "NO" },
-    { 1, "NC" },
-    { 2, "OFF" },
-};
+static constexpr const auto& kEnum__TZE204_cmyc8g5i_relay_mode_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_329d22772785;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_cmyc8g5i[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -115,9 +110,7 @@ constexpr Expose kAutoExposes[] = {
     {"relay_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_relay_mode_values, sizeof(kAutoExposes_relay_mode_values)/sizeof(kAutoExposes_relay_mode_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefEng__TZE204_cmyc8g5i{

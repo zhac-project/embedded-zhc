@@ -12,6 +12,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -38,7 +39,7 @@ bool first_byte_lookup(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext
 }
 
 constexpr TuyaEnumEntry kMode[]    = {{0, "manual"}, {1, "auto"}, {3, "temp_override"}};
-constexpr TuyaEnumEntry kRunning[] = {{0, "idle"}, {1, "heat"}};
+static constexpr const auto& kRunning = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 
 struct cfg {
     static constexpr TuyaDpMapEntry e[] = {

@@ -9,21 +9,11 @@
 // configure: mode (0x0009) = 1, "event"; 0x0125 = 2, multi-click; bind genOnOff + genPowerCfg on endpoint 1, genOnOff on endpoint 3.
 // Not ported: identify (no genIdentify writer in the library yet).
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasic,
-    &::zhc::lumi::kFzLumiSwitchActionLRB,
-    &::zhc::lumi::kFzLumiHeartbeatBattery,
-    &::zhc::lumi::kFzLumiSettingRead,       // click_mode
-    &::zhc::lumi::kFzLumiCommandToggleEp,    // fz.command_toggle (command mode)
-    &::zhc::lumi::kFzLumiOperationMode,     // operation_mode
-    &::zhc::lumi::kFzLumiBatteryVoltage,    // fz.battery
-};
-const TzConverter* const kTz[] = {
-    &::zhc::lumi::kTzLumiSwitchClickMode,
-    &::zhc::lumi::kTzLumiCommandMode,       // lumi_operation_mode_opple
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_58b86f220454;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_54bd4aced025;
 constexpr const char* kModels[] = { "lumi.remote.b28ac1" };
 // Field order: op, endpoint, cluster_id, cmd_id, flags, payload, payload_len,
 // wait_ms, manu_code, attr_id, attr_type.
@@ -33,11 +23,7 @@ constexpr ConfigStep kConfigSteps[] = {
     {ConfigStepOp::Write, 1, 0xFCC0, 0, 0, kModeEvent, sizeof(kModeEvent), 0, 0x115F, 0x0009, 0x20},
     {ConfigStepOp::Write, 1, 0xFCC0, 0, 0, kMultiClick, sizeof(kMultiClick), 0, 0x115F, 0x0125, 0x20},
 };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-    {3, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_c815cffb3be2;
 }
 constexpr Expose kExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},

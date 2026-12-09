@@ -14,6 +14,7 @@
 // surface controls; the actual encode/decode path is a v2 follow-up
 // requiring a vendor-specific easyiot::seTunneling helper.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -34,9 +35,7 @@ constexpr Expose kExposes_ZB_IR01[] = {
     {"ac_brand",              ExposeType::Enum,    Access::Set,   nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_ZB_IR01[] = {
-    {1, 0x1000},  // seTunneling
-};
+static constexpr const auto& kBindings_ZB_IR01 = ::zhc::shared_tables::kTbl_BindingSpec_babdeddf0922;
 
 }  // namespace
 

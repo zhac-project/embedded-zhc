@@ -16,6 +16,7 @@
 // z2m-source: enbrighten.ts #43080 (commandsOnOff + commandsLevelCtrl).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::enbrighten {
 namespace {
@@ -28,11 +29,7 @@ const FzConverter* const kFz_D43080[] = {
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
     &::zhc::generic::kFzLevelConfig,
 };
-const TzConverter* const kTz_D43080[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kTz_D43080 = ::zhc::shared_tables::kTbl_TzPtr_a7250fc2dd6e;
 constexpr const char* kModels_D43080[] = { "43080", "43113", "43090", "43096" };
 
 }  // namespace
@@ -48,10 +45,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeOnLevel,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D43080{

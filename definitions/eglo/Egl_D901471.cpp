@@ -11,6 +11,7 @@
 // Deferred: m.commandsOnOff/LevelCtrl/ColorCtrl (`action` from the device's
 // controller endpoint), as on the 300686 sibling.
 #include "definitions/eglo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::eglo {
 namespace {
@@ -35,21 +36,11 @@ constexpr Expose kExposes_D901471[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_901471_action, sizeof(kW6V_901471_action) / sizeof(kW6V_901471_action[0])},
 };
 
-constexpr BindingSpec kBindings_D901471[] = {
-    {1, 0x0006}, {1, 0x0008}, {1, 0x0300},
-    {3, 0x0006}, {3, 0x0008}, {3, 0x0300},
-};
+static constexpr const auto& kBindings_D901471 = ::zhc::shared_tables::kTbl_BindingSpec_e2751ddaa3fc;
 }  // namespace
 
 // W3-T2: kTzEgloColorCTLight with this model's z2m m.light() meta / settings (enhancedHue).
-const ::zhc::TzConverter* const kTzEgloColorCTLight_D901471[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTzEgloColorCTLight_D901471 = ::zhc::shared_tables::kTbl_TzPtr_ca63e20ae814;
 extern const PreparedDefinition kDef_D901471{
     .zigbee_models=kModels_D901471, .zigbee_models_count=sizeof(kModels_D901471)/sizeof(kModels_D901471[0]),
     .manufacturer_name_prefix=nullptr,

@@ -9,20 +9,14 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::avatto {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_5cuocqty_switch_type_dp4[] = {
-    { 0, "toggle" },
-    { 1, "state" },
-    { 2, "momentary" },
-};
+static constexpr const auto& kEnum__TZE204_5cuocqty_switch_type_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_14cb43b796de;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_5cuocqty_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE204_5cuocqty_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_5cuocqty[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -80,9 +74,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior3   /* z2m: off / previous / on (W3-T2 fix round 1) */,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefAva__TZE204_5cuocqty{

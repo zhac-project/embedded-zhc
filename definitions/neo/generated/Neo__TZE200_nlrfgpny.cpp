@@ -3,6 +3,8 @@
 // Auto-generated from z2m devices/neo.ts (fingerprint TS0601 / _TZE200_nlrfgpny).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::neo {
 namespace {
 
@@ -16,24 +18,11 @@ bool battery_zero_full(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, R
     return true;
 }
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nlrfgpny_alarm_state_dp1[] = {
-    { 0, "alarm_sound" },
-    { 1, "alarm_light" },
-    { 2, "alarm_sound_light" },
-    { 3, "no_alarm" },
-};
+static constexpr const auto& kEnum__TZE200_nlrfgpny_alarm_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ac324b52bb29;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nlrfgpny_alarm_melody_dp21[] = {
-    { 0, "melody_1" },
-    { 1, "melody_2" },
-    { 2, "melody_3" },
-};
+static constexpr const auto& kEnum__TZE200_nlrfgpny_alarm_melody_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_70dab1494aa9;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_nlrfgpny_alarm_mode_dp102[] = {
-    { 0, "alarm_sound" },
-    { 1, "alarm_light" },
-    { 2, "alarm_sound_light" },
-};
+static constexpr const auto& kEnum__TZE200_nlrfgpny_alarm_mode_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_72cd141ca5e3;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_nlrfgpny[] = {
     { 1, "alarm_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nlrfgpny_alarm_state_dp1, sizeof(kEnum__TZE200_nlrfgpny_alarm_state_dp1)/sizeof(kEnum__TZE200_nlrfgpny_alarm_state_dp1[0]) },
@@ -95,9 +84,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNeo__TZE200_nlrfgpny{

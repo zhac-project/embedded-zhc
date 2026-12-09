@@ -7,18 +7,16 @@
 // Not ported: m.iasArmCommandDefaultResponse (the hub answers arm commands generically).
 // z2m-source: adeo.ts #ZB-Keyfob-D0000.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasAceArm,
-    &::zhc::generic::kFzIasAcePanic,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_194d04d6b4d7;
 constexpr const char* kActions[] = { "panic", "disarm", "arm_day_zones", "arm_all_zones" };
 constexpr Expose kExp[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActions, sizeof(kActions) / sizeof(kActions[0])},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0501} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_1b578faa9af9;
 constexpr const char* kModels[] = { "ZB-Keyfob-D0000" };
 }  // namespace
 

@@ -14,47 +14,22 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::icasa {
 namespace {
-const FzConverter* const kFz_ICZB_IW21D[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzElectricalMeasurement,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ICZB_IW21D[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ICZB_IW21D = ::zhc::shared_tables::kTbl_FzPtr_6758692495a4;
+static constexpr const auto& kTz_ICZB_IW21D = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_ICZB_IW21D[] = { "ICZB-IW21D" };
 
-constexpr ReportingSpec kMeterReports_Def_ICZB_IW21D[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_ICZB_IW21D[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_ICZB_IW21D = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_ICZB_IW21D = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 
-constexpr Expose kExposes_ICZB_IW21D[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-};
+static constexpr const auto& kExposes_ICZB_IW21D = ::zhc::shared_tables::kTbl_Expose_6ca887826c92;
 
-constexpr BindingSpec kBindings_ICZB_IW21D[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kBindings_ICZB_IW21D = ::zhc::shared_tables::kTbl_BindingSpec_56bd023a5fe2;
 
 extern const PreparedDefinition kDef_ICZB_IW21D{
     .zigbee_models=kModels_ICZB_IW21D, .zigbee_models_count=sizeof(kModels_ICZB_IW21D)/sizeof(kModels_ICZB_IW21D[0]),

@@ -11,17 +11,12 @@
 // (written to endpoint 1) and a bare power_on_behavior (genOnOff moesStartUpOnOff 0x8002, ruling W2-T1).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz_TS0108[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-};
-const TzConverter* const kTz_TS0108[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-};
+static constexpr const auto& kFz_TS0108 = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTz_TS0108 = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kModels_TS0108[] = { "TS0108" };
 constexpr const char* kManus_TS0108[] = { "_TYZB01_7yidyqxd" };
 constexpr ::zhc::EndpointLabel kEndpoints_TS0108[] = { {"l1", 1}, {"l2", 7} };

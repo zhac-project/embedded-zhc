@@ -16,21 +16,14 @@
 // each channel by its own pairs (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
-const FzConverter* const kFz_D4512768[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
-const TzConverter* const kTz_D4512768[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_D4512768 = ::zhc::shared_tables::kTbl_FzPtr_350728e09be3;
+static constexpr const auto& kTz_D4512768 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_D4512768[] = { "4512768" };
-constexpr ::zhc::EndpointLabel kEndpoints_D4512768[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_D4512768 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 #define CHANNEL(l) \
     {"state_" l, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}, \
@@ -42,16 +35,9 @@ constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / t
     {"energy_" l, ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0}
 constexpr Expose kExposes_D4512768[] = { CHANNEL("l1"), CHANNEL("l2") };
 #undef CHANNEL
-constexpr BindingSpec kBindings_D4512768[] = {
-    {1, 0x0006}, {2, 0x0006},
-    ZHC_METER_BIND,   // optional (the last two rows)
-};
-constexpr ReportingSpec kReports_D4512768[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kSteps_D4512768[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kBindings_D4512768 = ::zhc::shared_tables::kTbl_BindingSpec_9c24416d8ce1;
+static constexpr const auto& kReports_D4512768 = ::zhc::shared_tables::kTbl_ReportingSpec_bfab3a8a009a;
+static constexpr const auto& kSteps_D4512768 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_D4512768{

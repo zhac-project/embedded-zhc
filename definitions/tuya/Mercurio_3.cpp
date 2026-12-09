@@ -7,6 +7,7 @@
 //       onOffCountdown, endpoints: [l1, l2, l3]})
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -22,7 +23,7 @@ const TzConverter* const kTz[] = {
     &::zhc::tuya::kTzTuyaIndicatorMode,
 };
 constexpr const char* kModels[] = { "TS0003" };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kEnum1[] = { "off", "off/on", "on/off", "on" };
 constexpr const char* kManus[] = {

@@ -7,29 +7,15 @@
 // Not ported: identify, battery-percentage reporting.
 // z2m-source: zbeacon.ts #TH03
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zbeacon {
 namespace {
-const FzConverter* const kFz_TH03[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_TH03 = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
 constexpr const char* kModels_TH03[] = { "TH03" };
-constexpr Expose kExposes_TH03[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_TH03[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-};
-constexpr ReportingSpec kReports_TH03[] = {
-    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},
-    {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},
-};
+static constexpr const auto& kExposes_TH03 = ::zhc::shared_tables::kTbl_Expose_f906b0c2109c;
+static constexpr const auto& kBindings_TH03 = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
+static constexpr const auto& kReports_TH03 = ::zhc::shared_tables::kTbl_ReportingSpec_ac00ff73d7d9;
 }  // namespace
 
 extern const PreparedDefinition kDef_TH03{

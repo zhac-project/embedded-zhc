@@ -9,6 +9,7 @@
 // z2m-source: pushok.ts #POK012
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
@@ -45,9 +46,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_defect", ExposeType::Binary, Access::State, nullptr, "Indicates whether the battery is defective", nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 // --- end hand-authored block ---
 
 extern const PreparedDefinition kDef_POK012{

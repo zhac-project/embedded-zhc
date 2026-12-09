@@ -22,12 +22,11 @@
 // today, so the converters are intentionally not wired.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/vsmart/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vsmart {
 namespace {
-const FzConverter* const kFz_HS_SW100ZB_VNM[] = {
-    &::zhc::generic::kFzOnOff,
-};
+static constexpr const auto& kFz_HS_SW100ZB_VNM = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
 const TzConverter* const kTz_HS_SW100ZB_VNM[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::vsmart::kTzLedIndicatorColorOn,
@@ -57,9 +56,7 @@ constexpr Expose kAutoExposes[] = {
         ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 }  // namespace
 

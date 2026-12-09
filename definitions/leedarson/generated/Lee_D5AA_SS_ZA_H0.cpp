@@ -10,6 +10,7 @@
 //          no expressed converter required) — only kFzOccupancy + kFzIlluminance
 //          are wired here.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::leedarson {
 namespace {
@@ -26,10 +27,7 @@ constexpr Expose kExposes_D5AA_SS_ZA_H0[] = {
     { "illuminance", ExposeType::Numeric, Access::State, "lx",    nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBindings_D5AA_SS_ZA_H0[] = {
-    { 1, 0x0406 },  // msOccupancySensing
-    { 1, 0x0400 },  // msIlluminanceMeasurement
-};
+static constexpr const auto& kBindings_D5AA_SS_ZA_H0 = ::zhc::shared_tables::kTbl_BindingSpec_1bc9d7178d82;
 }  // namespace
 
 extern const PreparedDefinition kDef_D5AA_SS_ZA_H0{

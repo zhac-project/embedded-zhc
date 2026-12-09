@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/custom_devices_diy/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
@@ -45,9 +46,7 @@ const TzConverter* const kTz_ptvo_switch[] = {
 };
 constexpr const char* kModels_ptvo_switch[] = { "ptvo.switch" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ptvo_switch[] = {
-    {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5}, {"l6", 6}, {"l7", 7}, {"l8", 8},
-};
+static constexpr const auto& kEndpoints_ptvo_switch = ::zhc::shared_tables::kTbl_EndpointLabel_501635032d3e;
 // The analog keys carry their endpoint already.
 constexpr const char* kSkipKeys_ptvo_switch[] = { "l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8" };
 
@@ -68,11 +67,7 @@ constexpr Expose kExposes_ptvo_switch[] = {
 
 // z2m binds nothing (configure only reads the device config); which clusters endpoint 1
 // carries depends on the config, so none of these binds may abort the configure.
-constexpr BindingSpec kBindings_ptvo_switch[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kBindings_ptvo_switch = ::zhc::shared_tables::kTbl_BindingSpec_f0c3bf158ea8;
 
 extern const PreparedDefinition kDef_ptvo_switch{
     .zigbee_models=kModels_ptvo_switch, .zigbee_models_count=sizeof(kModels_ptvo_switch)/sizeof(kModels_ptvo_switch[0]),

@@ -13,6 +13,7 @@
 // channel prelude z2m sends before each write (one frame per write here).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/livolo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::livolo {
 namespace {
@@ -23,10 +24,7 @@ const TzConverter* const kTz_TI0001_switch_2gang[] = {
     &::zhc::devices::livolo::kTzLivoloState,
 };
 constexpr const char* kModels_TI0001_switch_2gang[] = { "TI0001-switch-2gang" };
-constexpr Expose kExposes_TI0001_switch_2gang[] = {
-    {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_right", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_TI0001_switch_2gang = ::zhc::shared_tables::kTbl_Expose_ee9fde60f773;
 }  // namespace
 
 extern const PreparedDefinition kDef_TI0001_switch_2gang{

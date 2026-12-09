@@ -5,6 +5,7 @@
 // the generated `state` expose + genOnOff state / write converters are gone (a remote: z2m has none).
 // z2m-source: namron.ts #4512703
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -27,7 +28,7 @@ constexpr Expose kExp[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 // z2m configure binds nothing (the remote sends to its group / the coordinator).
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 }  // namespace
 
 extern const PreparedDefinition kDef_D4512703{

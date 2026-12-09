@@ -13,14 +13,16 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kBatteryState3[] = { {0,"low"}, {1,"middle"}, {2,"high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kPirSensitivity9[] = { {0,"low"}, {1,"middle"}, {2,"high"} };
+static constexpr const auto& kBatteryState3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
+static constexpr const auto& kPirSensitivity9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 constexpr ::zhc::tuya::TuyaEnumEntry kMotionState105[] = { {0,"none"}, {1,"move"}, {2,"Micro-move"}, {3,"static"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kTemperatureUnit109[] = { {0,"celsius"}, {1,"fahrenheit"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMotionDetectionMode122[] = { {0,"pir_and_radar"}, {1,"pir_or_radar"}, {2,"only_radar"} };
+static constexpr const auto& kTemperatureUnit109 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
+static constexpr const auto& kMotionDetectionMode122 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b35b1292fc0d;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         { 3, "battery_state", ::zhc::TuyaDpType::Numeric, 1, kBatteryState3, 3, ::zhc::tuya::kTuyaDpFlagNumericLookup },
@@ -52,10 +54,8 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasMotionAlarmOnly,
     &::zhc::generic::kFzBattery,
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0001} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},   // batteryPercentageRemaining
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 constexpr const char* kOpts1[] = { "none", "move", "Micro-move", "static" };
 constexpr const char* kOpts7[] = { "celsius", "fahrenheit" };
 constexpr const char* kOpts8[] = { "low", "middle", "high" };

@@ -7,13 +7,11 @@
 // Not ported: identify (no genIdentify writer in the hub yet).
 
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::lumi::kFzLumiBasic,
-    &::zhc::lumi::kFzLumiContact,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_d38c747c00fd;
 constexpr const char* kModels[] = { "lumi.sensor_magnet.aq2" };
 }
 

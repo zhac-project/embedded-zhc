@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sunricher/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -23,12 +24,8 @@ const TzConverter* const kTz_SR_ZG9041A_R[] = {
 };
 constexpr const char* kModels_SR_ZG9041A_R[] = { "ZG9100B-5A" };
 
-constexpr ReportingSpec kMeterReports_Def_SR_ZG9041A_R[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_SR_ZG9041A_R[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_SR_ZG9041A_R = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_SR_ZG9041A_R = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 
@@ -42,10 +39,7 @@ constexpr Expose kAutoExposes[] = {
     {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_SR_ZG9041A_R_0_v, sizeof(kW6b_SR_ZG9041A_R_0_v) / sizeof(kW6b_SR_ZG9041A_R_0_v[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SR_ZG9041A_R{

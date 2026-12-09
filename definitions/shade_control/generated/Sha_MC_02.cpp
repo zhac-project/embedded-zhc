@@ -4,17 +4,12 @@
 // Automate shades and blinds with beaded chains
 // z2m-source: shade_control.ts #MC-02.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shade_control {
 namespace {
-const FzConverter* const kFz_MC_02[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_MC_02[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-};
+static constexpr const auto& kFz_MC_02 = ::zhc::shared_tables::kTbl_FzPtr_c0de791708df;
+static constexpr const auto& kTz_MC_02 = ::zhc::shared_tables::kTbl_TzPtr_41e783464c4c;
 constexpr const char* kModels_MC_02[] = { "SC-02" };
 
 }  // namespace
@@ -30,10 +25,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_MC_02{

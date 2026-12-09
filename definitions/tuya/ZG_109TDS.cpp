@@ -10,15 +10,16 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_DTS1XM9_112[] = { {0,"none"},{1,"low"},{2,"high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_DTS1XM9_117[] = { {0,"none"},{1,"low"},{2,"high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_DTS1XM9_122[] = { {0,"none"},{1,"low"},{2,"high"} };
+static constexpr const auto& kEnum_DTS1XM9_112 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
+static constexpr const auto& kEnum_DTS1XM9_117 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
+static constexpr const auto& kEnum_DTS1XM9_122 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_DTS1XM9_126[] = { {0,"none"},{1,"high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_DTS1XM9_130[] = { {0,"none"},{1,"low"},{2,"high"} };
+static constexpr const auto& kEnum_DTS1XM9_130 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_DTS1XM9_133[] = { {0,"freshwater"},{1,"seawater"} };
 
 struct cfg_ZG_109TDS {

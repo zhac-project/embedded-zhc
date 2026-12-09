@@ -6,19 +6,20 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr const char* kModels[] = { "SM0001" };
-const FzConverter* const kFz[] = { &::zhc::generic::kFzOnOff, &::zhc::tuya::kFzTuyaPowerOnBehavior };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::tuya::kTzTuyaPowerOnBehavior };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_a51815a2c725;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_e28200c0662f;
 constexpr const char* kPob[] = { "off", "on", "previous" };
 constexpr Expose kExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss",
      kPob, sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }
 constexpr WhiteLabel kWhiteLabels_SM0001[] = {
     {"Zemismart","ZM-H7"},

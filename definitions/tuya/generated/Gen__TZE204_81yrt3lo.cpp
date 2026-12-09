@@ -3,14 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_81yrt3lo).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_81yrt3lo[] = {
-    { 111, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 112, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 129, "update_frequency", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_81yrt3lo = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_bad52e5dc511;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_81yrt3lo{ kEntries__TZE204_81yrt3lo, 3 };
 constexpr FzConverter kFzDp__TZE204_81yrt3lo{
     .family            = FrameFamily::TuyaDp,

@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sengled/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sengled {
 namespace {
@@ -16,12 +17,7 @@ constexpr const char* kModels_Z01_A60EAE27[] = { "Z01-A60EAE27" };
 }  // namespace
 
 // W3-T2: kTzSengledLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::TzConverter* const kTzSengledLight_Z01_A60EAE27[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kTzSengledLight_Z01_A60EAE27 = ::zhc::shared_tables::kTbl_TzPtr_edf182ee8499;
 // W3-T2: kExposesSengledLight with this model's z2m m.light() meta / settings (ColorTempStartup).
 const ::zhc::Expose kExposesSengledLight_Z01_A60EAE27[] = {
     { "state",      ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet,
@@ -33,13 +29,7 @@ const ::zhc::Expose kExposesSengledLight_Z01_A60EAE27[] = {
     {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
 };
 // W3-T2: kFzSengledLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::FzConverter* const kFzSengledLight_Z01_A60EAE27[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTempStartup,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-};
+static constexpr const auto& kFzSengledLight_Z01_A60EAE27 = ::zhc::shared_tables::kTbl_FzPtr_493253c67200;
 // W3-T2: colour temperature now handled by the definition itself (color_temp_startup), so it binds 0x0300
 // as the hub's fill-in did.
 const ::zhc::BindingSpec kBindings_Z01_A60EAE27[] = {

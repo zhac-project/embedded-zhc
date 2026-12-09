@@ -10,20 +10,15 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ezex {
 namespace {
-const FzConverter* const kFz_ECW_100_A03[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ECW_100_A03[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ECW_100_A03 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_ECW_100_A03 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_ECW_100_A03[] = { "E220-KR3N0Z0-HA" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ECW_100_A03[] = { {"top", 1}, {"center", 2}, {"bottom", 3} };
+static constexpr const auto& kEndpoints_ECW_100_A03 = ::zhc::shared_tables::kTbl_EndpointLabel_518fa8b323cb;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_ECW_100_A03[] = {
     {"state_top", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -36,12 +31,8 @@ constexpr Expose kExposes_ECW_100_A03[] = {
     {"power_on_behavior_bottom", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_ECW_100_A03[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
-constexpr ReportingSpec kReports_ECW_100_A03[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_ECW_100_A03 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_ECW_100_A03 = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 }  // namespace
 
 extern const PreparedDefinition kDef_ECW_100_A03{

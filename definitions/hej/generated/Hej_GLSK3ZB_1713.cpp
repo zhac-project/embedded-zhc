@@ -9,23 +9,16 @@
 // Each channel is its own key, as z2m names it: state_<label>.
 // configureReporting: false — z2m configures nothing; no bind (W6-T3 removed the port's).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hej {
 namespace {
-const FzConverter* const kFz_GLSK3ZB_1713[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_GLSK3ZB_1713[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_GLSK3ZB_1713 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_GLSK3ZB_1713 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_GLSK3ZB_1713[] = { "HejSW03" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_GLSK3ZB_1713[] = { {"top", 1}, {"center", 2}, {"bottom", 3} };
-constexpr Expose kExposes_GLSK3ZB_1713[] = {
-    {"state_top", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_center", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_bottom", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kEndpoints_GLSK3ZB_1713 = ::zhc::shared_tables::kTbl_EndpointLabel_518fa8b323cb;
+static constexpr const auto& kExposes_GLSK3ZB_1713 = ::zhc::shared_tables::kTbl_Expose_97ab0c27e467;
 }  // namespace
 
 extern const PreparedDefinition kDef_GLSK3ZB_1713{

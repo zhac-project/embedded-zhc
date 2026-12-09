@@ -12,16 +12,12 @@
 // the switch half is preserved as a regression guard.
 // z2m-source: feibit.ts #SSS401ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
-const FzConverter* const kFz_SSS401ZB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCommandRecall,
-};
-const TzConverter* const kTz_SSS401ZB[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_SSS401ZB = ::zhc::shared_tables::kTbl_FzPtr_d9bd99e62382;
+static constexpr const auto& kTz_SSS401ZB = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_SSS401ZB[] = { "FB56+ZSN08KJ2.2" };
 
 }  // namespace
@@ -34,10 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Fei_SSS401ZB, 1},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0005},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_7c210d669d9b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SSS401ZB{

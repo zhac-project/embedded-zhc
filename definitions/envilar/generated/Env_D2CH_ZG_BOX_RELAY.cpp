@@ -10,20 +10,15 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::envilar {
 namespace {
-const FzConverter* const kFz_D2CH_ZG_BOX_RELAY[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_D2CH_ZG_BOX_RELAY[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_D2CH_ZG_BOX_RELAY = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_D2CH_ZG_BOX_RELAY = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_D2CH_ZG_BOX_RELAY[] = { "2CH-ZG-BOX-RELAY" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D2CH_ZG_BOX_RELAY[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_D2CH_ZG_BOX_RELAY = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_D2CH_ZG_BOX_RELAY[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -33,11 +28,8 @@ constexpr Expose kExposes_D2CH_ZG_BOX_RELAY[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_D2CH_ZG_BOX_RELAY[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_D2CH_ZG_BOX_RELAY[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_D2CH_ZG_BOX_RELAY = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_D2CH_ZG_BOX_RELAY = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 }  // namespace
 
 extern const PreparedDefinition kDef_D2CH_ZG_BOX_RELAY{

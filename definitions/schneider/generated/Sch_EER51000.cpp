@@ -11,6 +11,7 @@
 // leftover kFzOnOff / kTzOnOff / `state` are pre-existing (z2m has no on/off).
 // z2m-source: schneider.ts #EER51000.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -19,10 +20,7 @@ const FzConverter* const kFz_EER51000[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzThermostat,
 };
-const TzConverter* const kTz_EER51000[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_EER51000 = ::zhc::shared_tables::kTbl_TzPtr_020355400fa7;
 constexpr const char* kModels_EER51000[] = { "EH-ZB-RTS" };
 
 }  // namespace
@@ -38,10 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {11, 0x0001},
-    {11, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_6d636004d1a6;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_EER51000{

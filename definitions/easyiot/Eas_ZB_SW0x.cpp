@@ -9,6 +9,7 @@
 // Not ported: OTA.
 // z2m-source: easyiot.ts #ZB-SW01_easyiot..#ZB-SW04_easyiot, #ZB-SW01_Lerlink..#ZB-SW04_Lerlink.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -44,10 +45,10 @@ constexpr Expose kExp2[] = { SW_CHANNEL(1), SW_CHANNEL(2) };
 constexpr Expose kExp3[] = { SW_CHANNEL(1), SW_CHANNEL(2), SW_CHANNEL(3) };
 constexpr Expose kExp4[] = { SW_CHANNEL(1), SW_CHANNEL(2), SW_CHANNEL(3), SW_CHANNEL(4) };
 #undef SW_CHANNEL
-constexpr ::zhc::EndpointLabel kEp1[] = { {"l1", 1} };
-constexpr ::zhc::EndpointLabel kEp2[] = { {"l1", 1}, {"l2", 2} };
-constexpr ::zhc::EndpointLabel kEp3[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
-constexpr ::zhc::EndpointLabel kEp4[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kEp1 = ::zhc::shared_tables::kTbl_EndpointLabel_6f975611f8bf;
+static constexpr const auto& kEp2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
+static constexpr const auto& kEp3 = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
+static constexpr const auto& kEp4 = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr const char* kModels1[] = { "ZB-SW01" };
 constexpr const char* kModels2[] = { "ZB-SW02" };
 constexpr const char* kModels3[] = { "ZB-SW03" };

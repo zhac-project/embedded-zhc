@@ -4,6 +4,7 @@
 // z2m-source: avatto.ts #ZBS16 (fingerprint TS0601 / _TZE284_udaucpdi).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::avatto {
 namespace {
 
@@ -77,9 +78,7 @@ constexpr Expose kAutoExposes[] = {
     {"total_switch_on_time", ExposeType::Numeric, Access::State, "min", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefAva__TZE284_udaucpdi{

@@ -22,6 +22,7 @@
 // z2m-source: bseed.ts #BSEED_TS0601_cover.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bseed {
 namespace {
@@ -79,9 +80,7 @@ constexpr Expose kAutoExposes[] = {
     {"motor_speed", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 // W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with
 // legacy.tz.tuya_cover_control.

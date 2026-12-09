@@ -10,6 +10,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstring>
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m fzLocal / tzLocal TS0301_dual_rail_2: one lift position N (0-100) drives two rails on endpoint 1 — bottom
@@ -108,11 +109,8 @@ constexpr Expose kExposes[] = {
     {"position_top", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0102}, {1, 0x0001} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_276ba25732f1;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_73ed82e06528;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Yoolax", "Day-Night Shade"},
 };

@@ -8,22 +8,14 @@
 // Per channel: state_N, brightness_N, effect_N and power_on_behavior_N. m.light without
 // configureReporting reports nothing; no bind (W6-T3 removed the port's genOnOff / genLevelCtrl binds).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::samotech {
 namespace {
-const FzConverter* const kFz_SM309_S_2CH[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_SM309_S_2CH[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SM309_S_2CH = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_SM309_S_2CH = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_SM309_S_2CH[] = { "SM309-S-2CH" };
-constexpr ::zhc::EndpointLabel kEndpoints_SM309_S_2CH[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_SM309_S_2CH = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
 constexpr Expose kExposes_SM309_S_2CH[] = {

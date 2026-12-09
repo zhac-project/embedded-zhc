@@ -21,6 +21,7 @@
 // z2m-source: ilightsin.ts #HSSA18-Z-MID.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ilightsin {
 namespace {
@@ -33,11 +34,7 @@ const FzConverter* const kFz_HSSA18_Z_MID[] = {
     &::zhc::generic::kFzIasOccupancyAlarm2,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_HSSA18_Z_MID[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_HSSA18_Z_MID = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_HSSA18_Z_MID[] = { "13D" };
 
 }  // namespace

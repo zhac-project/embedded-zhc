@@ -3,14 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_nbkshs6k).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_nbkshs6k_sensitivity_dp9[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE204_nbkshs6k_sensitivity_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_nbkshs6k_keep_time_dp10[] = {
     { 0, "30" },

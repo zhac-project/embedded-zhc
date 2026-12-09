@@ -14,6 +14,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/hive/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hive {
 namespace {
@@ -21,11 +22,7 @@ const FzConverter* const kFz_SLR1c[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &::zhc::hive::kFzHiveThermostatExtras,
 };
-const TzConverter* const kTz_SLR1c[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_SLR1c = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
 constexpr const char* kModels_SLR1c[] = { "SLR1c" };
 
 }  // namespace
@@ -40,9 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SLR1c{

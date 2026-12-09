@@ -6,25 +6,21 @@
 // no lumi_basic. Their configure: bind genOnOff and report onOff {MIN 0, MAX 65000,
 // change 1}; bind genPowerCfg and report batteryPercentageRemaining {1 h, MAX, 10}.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBatteryNoDivide,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels[] = { "lumi.valve.agl001" };
 constexpr Expose kExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
      ExposeCategory::Diagnostic, 0, 100},
 };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},

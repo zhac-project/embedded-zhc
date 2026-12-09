@@ -15,6 +15,7 @@
 // `action` labels (color_hue_step_*, color_saturation_step_*,
 // color_stop, scene_1..scene_4) are tracked as gaps in ADEO_PARITY.md.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -59,13 +60,7 @@ const FzConverter* const kFz_HR_C99C_Z_C045[] = {
     &::zhc::generic::kFzCommandRecall,
 };
 
-constexpr BindingSpec kBindings_HR_C99C_Z_C045[] = {
-    { 1, 0x0001 },  // genPowerCfg
-    { 1, 0x0006 },  // genOnOff
-    { 1, 0x0008 },  // genLevelCtrl
-    { 1, 0x0300 },  // lightingColorCtrl
-    { 1, 0x0005 },  // genScenes (best-effort; z2m uses adeo-private 65024)
-};
+static constexpr const auto& kBindings_HR_C99C_Z_C045 = ::zhc::shared_tables::kTbl_BindingSpec_23c8588c2949;
 
 }  // namespace
 

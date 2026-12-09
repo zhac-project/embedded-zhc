@@ -23,6 +23,8 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::fontastic {
 namespace {
@@ -40,7 +42,7 @@ bool expand_battery_low(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw,
     return true;
 }
 
-constexpr ::zhc::tuya::TuyaEnumEntry kFonSystemMode[] = { {0, "off"}, {1, "heat"} };
+static constexpr const auto& kFonSystemMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;
 
 constexpr std::uint16_t kBoolEnum = ::zhc::tuya::kTuyaDpFlagBoolEnum;
 
@@ -93,7 +95,7 @@ constexpr Expose kExp_yfmeg60f[] = {
 };
 
 // z2m tuyaBase({bindBasicOnConfigure: true}) -> bind genBasic on EP1.
-constexpr BindingSpec kBind_yfmeg60f[] = { { 1, 0x0000 } };
+static constexpr const auto& kBind_yfmeg60f = ::zhc::shared_tables::kTbl_BindingSpec_1c5e5370145f;
 
 constexpr const char* kM_yfmeg60f[] = { "fmeg60f" };
 constexpr const char* kN_yfmeg60f[] = { "_TYST11_yfmeg60f" };

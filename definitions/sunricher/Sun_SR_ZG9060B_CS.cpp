@@ -12,13 +12,11 @@
 // and expose `carbon_monoxide`.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_SR_ZG9060B_CS[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasCoAlarm,
-};
+static constexpr const auto& kFz_SR_ZG9060B_CS = ::zhc::shared_tables::kTbl_FzPtr_7baa70ce26a9;
 
 constexpr const char* kModels_SR_ZG9060B_CS[] = { "HK-SENSOR-CO" };
 
@@ -35,15 +33,10 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeWarning,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
-const TzConverter* const kTzW6_SR_ZG9060B_CS[] = {
-    &::zhc::generic::kTzIasWarning,
-};
+static constexpr const auto& kTzW6_SR_ZG9060B_CS = ::zhc::shared_tables::kTbl_TzPtr_735211ea034b;
 
 extern const PreparedDefinition kDef_SR_ZG9060B_CS{
     .zigbee_models=kModels_SR_ZG9060B_CS, .zigbee_models_count=sizeof(kModels_SR_ZG9060B_CS)/sizeof(kModels_SR_ZG9060B_CS[0]),

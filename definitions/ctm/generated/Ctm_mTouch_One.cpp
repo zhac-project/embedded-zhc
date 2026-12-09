@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/ctm/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ctm {
 namespace {
@@ -16,9 +17,7 @@ namespace {
 // surface as raw attribute IDs until ZHC gains a vendor fz_ctm_thermo
 // decoder. Setpoint writes (load, display_text, child_lock, frost_guard,
 // preset) wire through the canonical ZclWriteSpec converters.
-const FzConverter* const kFz_mTouch_One[] = {
-    &::zhc::generic::kFzThermostatZ2m,
-};
+static constexpr const auto& kFz_mTouch_One = ::zhc::shared_tables::kTbl_FzPtr_24bf2f894787;
 const TzConverter* const kTz_mTouch_One[] = {
     &::zhc::ctm::kTzCtmSystemModeOff,    // W6-H3: z2m writes power status / operation mode, not systemMode
     &::zhc::ctm::kTzCtmSystemModeHeat,
@@ -55,9 +54,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_mTouch_One_running_state, sizeof(kW6V_mTouch_One_running_state) / sizeof(kW6V_mTouch_One_running_state[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 
 extern const PreparedDefinition kDef_mTouch_One{
     .zigbee_models=kModels_mTouch_One, .zigbee_models_count=sizeof(kModels_mTouch_One)/sizeof(kModels_mTouch_One[0]),

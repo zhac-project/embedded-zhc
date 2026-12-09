@@ -8,32 +8,20 @@
 // sensor fault state, and the reported/rejoined/rebooted counters.
 // z2m-source: heiman.ts #HS1SA-E Lover.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HS1SA_E_Lover[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasSmokeAlarm,
-};
-const TzConverter* const kTz_HS1SA_E_Lover[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kFz_HS1SA_E_Lover = ::zhc::shared_tables::kTbl_FzPtr_79084e741f64;
+static constexpr const auto& kTz_HS1SA_E_Lover = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 constexpr const char* kModels_HS1SA_E_Lover[] = { "Smokesensor-EF2-3.0" };
 
 }  // namespace
 
 
-constexpr Expose kExposes_HS1SA_E_Lover[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HS1SA_E_Lover = ::zhc::shared_tables::kTbl_Expose_59e097def7eb;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_HS1SA_E_Lover{
     .zigbee_models=kModels_HS1SA_E_Lover, .zigbee_models_count=sizeof(kModels_HS1SA_E_Lover)/sizeof(kModels_HS1SA_E_Lover[0]),

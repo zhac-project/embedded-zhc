@@ -7,6 +7,7 @@
 // deviceEndpoints: per-endpoint keys suffixed by the endpoint map; device-level keys skip-listed.
 // z2m-source: efekta.ts #EFEKTA_PST_POW_DUO_V2_LR.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -57,19 +58,13 @@ constexpr Expose kExp[] = {
     {"config_report_enable", ExposeType::Binary, Access::StateSet, nullptr, "Enable reporting based on reporting configuration", nullptr, 0, ExposeCategory::Config},
     {"comparison_previous_data", ExposeType::Binary, Access::StateSet, nullptr, "Enable сontrol of comparison with previous data", nullptr, 0, ExposeCategory::Config},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0403}, {2, 0x0403}, {1, 0x0402}, {2, 0x0402}, {1, 0x0001} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0403, 0x0000, 0x29, 30, 1800, 1, 0x0000},
-    {2, 0x0403, 0x0000, 0x29, 30, 1800, 1, 0x0000},
-    {1, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {2, 0x0402, 0x0000, 0x29, 30, 1800, 10, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 21600, 1, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_e5fd70d301f2;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_6d2e3a12ea39;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00, 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 0, 0x0001, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead0, sizeof(kRead0), 0, 0x0000 },
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 constexpr const char* kSkip[] = {
     "battery", "battery_low", "comparison_previous_data", "config_report_enable", "mains_voltage", "reading_interval",
     "sensor_type", "smart_sleep", "tx_radio_power", "uptime", "voltage",

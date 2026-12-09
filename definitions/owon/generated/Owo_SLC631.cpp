@@ -14,6 +14,7 @@
 // the ssIasZone bind on 2 is optional (z2m skips it when the device has no endpoint 2). The
 // iasCieAddr write is the hub's own IAS enrolment.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
@@ -21,11 +22,9 @@ const FzConverter* const kFz_SLC631[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzIasContactAlarm2Only,
 };
-const TzConverter* const kTz_SLC631[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_SLC631 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_SLC631[] = { "SLC631" };
-constexpr ::zhc::EndpointLabel kEndpoints_SLC631[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_SLC631 = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kSkip_SLC631[] = { "contact" };
 constexpr Expose kExposes_SLC631[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -39,11 +38,7 @@ constexpr BindingSpec kBindings_SLC631[] = {
     {3, 0x0006},
     {2, 0x0500},  // ssIasZone — optional (the last bindings_optional_count rows)
 };
-constexpr ReportingSpec kReports_SLC631[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kReports_SLC631 = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 }  // namespace
 
 extern const PreparedDefinition kDef_SLC631{

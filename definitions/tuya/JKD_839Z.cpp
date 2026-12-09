@@ -8,10 +8,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSelfTestResult[] = { {0,"checking"}, {1,"success"}, {2,"failure"}, {3,"others"} };
+static constexpr const auto& kSelfTestResult = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary_inv(1, "gas"),

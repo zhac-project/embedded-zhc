@@ -4,13 +4,12 @@
 // z2m-source: avatto.ts #TRV60_thermostat (fingerprint TS0601 / _TZE284_ty5neqqo).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::avatto {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ty5neqqo_mode_dp2[] = {
-    { 0, "auto" },
-    { 1, "manual" },
-};
+static constexpr const auto& kEnum__TZE284_ty5neqqo_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_47ccb84f546d;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ty5neqqo_work_state_dp3[] = {
     { 0, "opened" },
@@ -114,9 +113,7 @@ constexpr Expose kAutoExposes[] = {
     {"current_heating_setpoint", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefAva__TZE284_ty5neqqo{

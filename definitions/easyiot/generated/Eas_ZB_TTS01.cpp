@@ -9,6 +9,7 @@
 // arrives via commandTransferData. Both directions need a
 // vendor-specific encoder/decoder; exposed here as schema only.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -21,9 +22,7 @@ constexpr Expose kExposes_ZB_TTS01[] = {
     {"send_tts",             ExposeType::String, Access::Set,   nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_ZB_TTS01[] = {
-    {1, 0x1000},  // seTunneling
-};
+static constexpr const auto& kBindings_ZB_TTS01 = ::zhc::shared_tables::kTbl_BindingSpec_babdeddf0922;
 
 }  // namespace
 

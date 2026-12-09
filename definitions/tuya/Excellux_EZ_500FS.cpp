@@ -16,11 +16,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kWarnFS[] = { {0, "none"}, {1, "low"}, {2, "high"} };
+static constexpr const auto& kWarnFS = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
 
 struct cfg_500fs {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

@@ -19,6 +19,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/datek/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::datek {
 namespace {
@@ -43,11 +44,7 @@ constexpr ReportingSpec kMeterReports_Def_HSE2905E[] = {
     ZHC_METER_REPORT_SCALED(0x0B04, 0x0905, 0x21, 10, 65000, 5000),
     ZHC_METER_REPORT_SCALED(0x0B04, 0x0A05, 0x21, 10, 65000, 5000),
 };
-constexpr ConfigStep kMeterSteps_Def_HSE2905E[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_HSE2905E = ::zhc::shared_tables::kTbl_ConfigStep_22349148efd5;
 }  // namespace
 
 
@@ -65,10 +62,7 @@ constexpr Expose kAutoExposes[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},  // msTemperatureMeasurement
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_6b622dc5e99e;
 // --- end hand-curated block ---
 
 extern const PreparedDefinition kDef_HSE2905E{

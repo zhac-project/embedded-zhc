@@ -7,21 +7,12 @@
 // power_on_behavior bare (genOnOff 0x8002).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaBacklightModeLmh,
-    &::zhc::tuya::kFzTuyaChildLock,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaBacklightMode,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_a04649976f2f;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_a63239673614;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_9a8d3146e983;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "low", "medium", "high" };
 constexpr const char* kModels[] = { "TS011F" };
@@ -39,13 +30,8 @@ constexpr Expose kExposes[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables physical input on the device", nullptr, 0, ExposeCategory::State},
 };
 constexpr const char* kSkip[] = { "backlight_mode", "child_lock", "power_on_behavior" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_b71b29dd8b21;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Nova Digital", "NTS2-W-B"},
     {"Nova Digital", "SA-WK"},

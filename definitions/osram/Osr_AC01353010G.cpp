@@ -20,14 +20,11 @@
 //
 // z2m-source: osram.ts #AC01353010G.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::osram {
 namespace {
-const FzConverter* const kFz_AC01353010G[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasMotionAlarm2,
-};
+static constexpr const auto& kFz_AC01353010G = ::zhc::shared_tables::kTbl_FzPtr_e7cac6ef6ffc;
 
 constexpr const char* kModels_AC01353010G[] = { "Motion Sensor-A" };
 
@@ -40,9 +37,7 @@ constexpr Expose kExposes_AC01353010G[] = {
     {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_AC01353010G[] = {
-    {1, 0x0001}, {1, 0x0402}, {1, 0x0500},
-};
+static constexpr const auto& kBindings_AC01353010G = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 
 }  // namespace
 

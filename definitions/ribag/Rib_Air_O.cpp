@@ -14,17 +14,12 @@
 // z2m-source: ribag.ts #Ribag Air O.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ribag {
 namespace {
 
-const FzConverter* const kFz_AirO[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
+static constexpr const auto& kFz_AirO = ::zhc::shared_tables::kTbl_FzPtr_f8d3b2b2a47c;
 const TzConverter* const kTz_AirO[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessShort,
@@ -44,11 +39,7 @@ constexpr Expose kExposes_AirO[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kBindings_AirO[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-};
+static constexpr const auto& kBindings_AirO = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

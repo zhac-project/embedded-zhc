@@ -4,16 +4,12 @@
 // DiY CC2530 Zigbee 3.0 firmware
 // z2m-source: diyruz.ts #DIYRuZ_RT.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::diyruz {
 namespace {
-const FzConverter* const kFz_DIYRuZ_RT[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzTemperature,
-};
-const TzConverter* const kTz_DIYRuZ_RT[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_DIYRuZ_RT = ::zhc::shared_tables::kTbl_FzPtr_e7fd42459e28;
+static constexpr const auto& kTz_DIYRuZ_RT = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_DIYRuZ_RT[] = { "DIYRuZ_RT" };
 
 }  // namespace

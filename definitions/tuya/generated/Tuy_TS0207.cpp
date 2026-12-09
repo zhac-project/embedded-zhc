@@ -3,6 +3,7 @@
 // Tier 2: Tuya TS0207 water-leak sensor.
 // z2m-source: tuya.ts #TS0207.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -13,10 +14,7 @@ namespace {
 // the UI's water_leak label would never light up. Auto-enroll lives
 // at the platform layer (zigbee_mgr::zcl_maybe_respond_ias_enroll) so
 // no per-device configure step is required here.
-const FzConverter* const kFz_TS0207[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_TS0207 = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 
 // FNB54-WTS08ML1.0 / AY222Z / HS222Z: upstream TS0207_water_leak_detector zigbeeModels
 // (HS222Z new in v26.126.0..v26.133.0). The separate water-leak def stays
@@ -36,10 +34,7 @@ constexpr Expose kExposes_TS0207[] = {
       "mV", nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBindings_TS0207[] = {
-    { 1, 0x0001 },  // genPowerCfg
-    { 1, 0x0500 },  // ssIasZone
-};
+static constexpr const auto& kBindings_TS0207 = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 }  // namespace
 

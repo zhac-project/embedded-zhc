@@ -16,24 +16,16 @@
 // genScenes on ep1; mirrored here (genBasic has no action source but is
 // kept for parity). Single endpoint → one global action.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::airam {
 namespace {
-const FzConverter* const kFz_CTR_UBX[] = {
-    &::zhc::generic::kFzCommandOn,      // genOnOff cmd 0x01 → action "on"
-    &::zhc::generic::kFzCommandOff,     // genOnOff cmd 0x00 → action "off"
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,    // genLevelCtrl 0x02 → brightness_step_<up|down>
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,    // genLevelCtrl 0x01 → brightness_move_<up|down>
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,    // genLevelCtrl 0x03 → brightness_stop
-    &::zhc::generic::kFzCommandRecall,  // genScenes   0x05 → recall_<scene>
-};
+static constexpr const auto& kFz_CTR_UBX = ::zhc::shared_tables::kTbl_FzPtr_3f9655d26e75;
 constexpr const char* kModels_CTR_UBX[] = { "ZBT-Remote-EU-DIMV2A2" };
 
 // z2m e.action([...]); converters emit canonical action strings at
 // runtime. String/State, no toZigbee.
-constexpr Expose kExposes_CTR_UBX[] = {
-    {"action", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_CTR_UBX = ::zhc::shared_tables::kTbl_Expose_ee2a9c8ed41f;
 
 constexpr BindingSpec kBindings_CTR_UBX[] = {
     {1, 0x0000},  // genBasic   (z2m configure binds it; no action source)

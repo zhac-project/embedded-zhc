@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -19,10 +20,7 @@ const FzConverter* const kFz_TS011F_plug_SlD[] = {
     &kFzElectricalPinned_TS011F_plug_SlD,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-const TzConverter* const kTz_TS011F_plug_SlD[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_TS011F_plug_SlD = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_TS011F_plug_SlD[] = { "TS011F-SlD" };
 
 constexpr ReportingSpec kMeterReports_Def_TS011F_plug_SlD[] = {
@@ -40,20 +38,9 @@ constexpr ReportingSpec kMeterReports_Def_TS011F_plug_SlD[] = {
 // switch_current_max/switch_power_max/switch_time_reload/switch_protect_ctrl/switch_auto_restart)
 // require manuf-specific decoders we do not have. Standard energy/power/voltage/current cover the
 // wire-monitoring surface.
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_e044022459cc;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_TS011F_plug_SlD{

@@ -9,22 +9,14 @@
 // genLevelCtrl bound on 10 / 11, onOff {0, 65000, 1} and currentLevel {5 s, 65000, 1} reported (the
 // port bound endpoint 1, which the module does not have).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_U202DST600ZB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_U202DST600ZB[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_U202DST600ZB = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_U202DST600ZB = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_U202DST600ZB[] = { "U202DST600ZB" };
-constexpr ::zhc::EndpointLabel kEndpoints_U202DST600ZB[] = { {"l1", 10}, {"l2", 11} };
+static constexpr const auto& kEndpoints_U202DST600ZB = ::zhc::shared_tables::kTbl_EndpointLabel_fcbce6742801;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
 constexpr Expose kExposes_U202DST600ZB[] = {
@@ -43,13 +35,8 @@ constexpr Expose kExposes_U202DST600ZB[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_U202DST600ZB[] = { {10, 0x0006}, {10, 0x0008}, {11, 0x0006}, {11, 0x0008} };
-constexpr ReportingSpec kReports_U202DST600ZB[] = {
-    {10, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {11, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {10, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {11, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_U202DST600ZB = ::zhc::shared_tables::kTbl_BindingSpec_e7614dec8af0;
+static constexpr const auto& kReports_U202DST600ZB = ::zhc::shared_tables::kTbl_ReportingSpec_e0cc03def407;
 }  // namespace
 
 extern const PreparedDefinition kDef_U202DST600ZB{

@@ -8,6 +8,7 @@
 // Not ported: power `get`.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct C { static constexpr ::zhc::lumi::LumiPowerCalibration power{1,1000,10};
@@ -22,7 +23,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
 using FX = ::zhc::lumi::factory::LumiPower<C, X>;
 // z2m toZigbee [tz.on_off, lumi_switch_power_outage_memory, lumi_power]: the factory's 0xFCC0 power-outage writer
 // would claim the key first, so this plug lists its own.
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::lumi::kTzLumiPowerOutageMemoryBasic2 };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_b123291ee8c7;
 constexpr const char* kModels[] = { "lumi.ctrl_86plug", "lumi.ctrl_86plug.aq1", "lumi.plug.maeu04" };
 }
 

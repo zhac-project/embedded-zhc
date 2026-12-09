@@ -7,29 +7,15 @@
 // Mirrors the plain-dimmer surface of icasa/ICZB-IW21D (minus metering).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::klikaanklikuit {
 namespace {
 constexpr const char* kModels_ZCC_250[] = { "Socket Dimmer" };
-constexpr Expose kExposes_ZCC_250[] = {
-    { "state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    ::zhc::generic::kExposePowerOnBehavior,
-};
-const FzConverter* const kFz_ZCC_250[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ZCC_250[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
-constexpr BindingSpec kBindings_ZCC_250[] = {
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-};
+static constexpr const auto& kExposes_ZCC_250 = ::zhc::shared_tables::kTbl_Expose_bebdef4e49e8;
+static constexpr const auto& kFz_ZCC_250 = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_ZCC_250 = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
+static constexpr const auto& kBindings_ZCC_250 = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 }  // namespace
 extern const PreparedDefinition kDef_ZCC_250{
     .zigbee_models=kModels_ZCC_250, .zigbee_models_count=sizeof(kModels_ZCC_250)/sizeof(kModels_ZCC_250[0]),

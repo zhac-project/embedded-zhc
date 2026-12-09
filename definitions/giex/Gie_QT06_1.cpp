@@ -26,30 +26,18 @@
 // z2m-source: devices/giex.ts #QT06_1 + lib/legacy.ts giexWaterValve.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::giex {
 namespace {
 
 // z2m: mode = value ? "capacity" : "duration" (bool DP fanned to a string
 // label via kTuyaDpFlagBoolEnum, keyed 0/1).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_QT06_1_mode_dp1[] = {
-    { 0, "duration" },
-    { 1, "capacity" },
-};
+static constexpr const auto& kEnum_QT06_1_mode_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_40b1fdd3d24f;
 // z2m: state = value ? "ON" : "OFF" (binary expose publishes the string).
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_QT06_1[] = {
-    { 1,   "mode",                       ::zhc::TuyaDpType::Bool,    1, kEnum_QT06_1_mode_dp1,  sizeof(kEnum_QT06_1_mode_dp1)/sizeof(kEnum_QT06_1_mode_dp1[0]),  ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 2, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "irrigation_start_time",      ::zhc::TuyaDpType::String,  1, nullptr, 0, 0 },
-    { 102, "irrigation_end_time",        ::zhc::TuyaDpType::String,  1, nullptr, 0, 0 },
-    { 103, "cycle_irrigation_num_times", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "irrigation_target",          ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "cycle_irrigation_interval",  ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "battery",                    ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "water_consumed",             ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "last_irrigation_duration",   ::zhc::TuyaDpType::String,  1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries_QT06_1 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f56a6da65a57;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_QT06_1{
     kEntries_QT06_1, sizeof(kEntries_QT06_1)/sizeof(kEntries_QT06_1[0]) };
 
@@ -98,9 +86,7 @@ constexpr Expose kExp_QT06_1[] = {
     { "cycle_irrigation_interval",  ExposeType::Numeric, ::zhc::Access::StateSet, "min", nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBind_QT06_1[] = {
-    { 1, 0xEF00 },
-};
+static constexpr const auto& kBind_QT06_1 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 }  // namespace
 
 extern const PreparedDefinition kDef_QT06_1{

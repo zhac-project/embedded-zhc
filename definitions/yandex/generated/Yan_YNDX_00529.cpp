@@ -4,6 +4,7 @@
 // Temperature and humidity and pressure sensor
 // z2m-source: yandex.ts #YNDX_00529.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yandex {
 namespace {
@@ -28,12 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage",     ExposeType::Numeric, Access::State, "mV",  nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0405},  // msRelativeHumidity
-    {1, 0x0403},  // msPressureMeasurement
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0269b420914b;
 // --- end ---
 
 extern const PreparedDefinition kDef_YNDX_00529{

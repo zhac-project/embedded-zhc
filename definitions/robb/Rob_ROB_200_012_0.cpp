@@ -8,22 +8,14 @@
 // power_on_behavior_lN. Configure: genOnOff + genLevelCtrl bound on both, onOff {0, 65000, 1} and
 // currentLevel {5 s, 65000, 1} reported.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
-const FzConverter* const kFz_ROB_200_012_0[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ROB_200_012_0[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ROB_200_012_0 = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_ROB_200_012_0 = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_ROB_200_012_0[] = { "ROB_200-012-0" };
-constexpr ::zhc::EndpointLabel kEndpoints_ROB_200_012_0[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_ROB_200_012_0 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
 constexpr Expose kExposes_ROB_200_012_0[] = {
@@ -42,13 +34,8 @@ constexpr Expose kExposes_ROB_200_012_0[] = {
     {"power_on_behavior_l2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPob,
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_ROB_200_012_0[] = { {1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {2, 0x0008} };
-constexpr ReportingSpec kReports_ROB_200_012_0[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_ROB_200_012_0 = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kReports_ROB_200_012_0 = ::zhc::shared_tables::kTbl_ReportingSpec_ea509a10a563;
 }  // namespace
 
 extern const PreparedDefinition kDef_ROB_200_012_0{

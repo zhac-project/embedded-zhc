@@ -3,24 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_pzm3wab5).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_pzm3wab5[] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "move_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "detection_distance_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 9, "distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 101, "presence_timeout", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "presence_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 105, "living_room", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "bedroom", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 107, "bathroom", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "sleep", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 109, "radar_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_pzm3wab5 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_67e3cff990d4;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_pzm3wab5{ kEntries__TZE284_pzm3wab5, 13 };
 constexpr FzConverter kFzDp__TZE284_pzm3wab5{
     .family            = FrameFamily::TuyaDp,
@@ -51,28 +39,11 @@ const TzConverter* const kTz__TZE284_pzm3wab5[] = { &kTzDp__TZE284_pzm3wab5 };
 constexpr const char* kM__TZE284_pzm3wab5[] = { "TS0601" };
 constexpr const char* kN__TZE284_pzm3wab5[] = { "_TZE284_pzm3wab5" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE284_pzm3wab5[] = {
-    {"presence", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"distance", ExposeType::Numeric, Access::State, "m", nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"move_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 1, 10, 1},
-    {"presence_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 1, 10, 1},
-    {"presence_timeout", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 1, 600, 1},
-    {"detection_distance_max", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 9, 0},
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"living_room", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"bedroom", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"bathroom", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"sleep", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"radar_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE284_pzm3wab5 = ::zhc::shared_tables::kTbl_Expose_dc2b4a0defab;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_pzm3wab5[] = {
-    {"Tuya","ZT24"},
-    {"Tuya","ZX24"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_pzm3wab5 = ::zhc::shared_tables::kTbl_WhiteLabel_10518e686ca6;
 extern const PreparedDefinition kDefGen__TZE284_pzm3wab5{
     .zigbee_models=kM__TZE284_pzm3wab5,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

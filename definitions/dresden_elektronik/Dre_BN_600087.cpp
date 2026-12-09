@@ -15,6 +15,7 @@
 // the key to action_<label> (action_1 / action_2). No m.commandsScenes()/Tz here.
 // z2m-source: dresden_elektronik.ts #BN-600087.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dresden_elektronik {
 namespace {
@@ -31,23 +32,11 @@ const FzConverter* const kFz_BN_600087[] = {
 };
 constexpr const char* kModels_BN_600087[] = { "Lighting Switch" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_BN_600087[] = { {"1", 1}, {"2", 2} };
+static constexpr const auto& kEndpoints_BN_600087 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
 
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-    {2, 0x0006},
-    {2, 0x0008},
-    {2, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_cfeeed13ccb6;
 
 }  // namespace
 

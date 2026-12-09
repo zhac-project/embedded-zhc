@@ -9,6 +9,7 @@
 // flip_indicator_light, mode_switch and multi_click_wireless written and read back.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state_top"},{2,"state_center"},{3,"state_bottom"}};
@@ -88,11 +89,7 @@ constexpr Expose kExposes[] = {
 // Endpoint 4 (wireless) has no relay: not bound (unknown whether it has genOnOff).
 // lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5} (single float); z2m
 // takes every endpoint with genAnalogInput, unnamed: endpoint 1, optional, no bind.
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},

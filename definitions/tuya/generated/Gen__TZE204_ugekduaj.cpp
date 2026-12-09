@@ -3,45 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_ugekduaj).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_ugekduaj[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 15, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 102, "voltage_a", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 103, "current_a", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 104, "power_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "voltage_b", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 106, "current_b", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 107, "power_b", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "voltage_c", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 109, "current_c", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 110, "power_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "energy_a", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 114, "energy_b", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 116, "energy_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 113, "energy_produced_a", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 115, "energy_produced_b", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 117, "energy_produced_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 118, "power_factor_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 119, "power_factor_b", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 120, "power_factor_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    // SDM01 V2-only datapoints (z2m v26.133.0, #13729); a v1 unit never sends them.
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 121, "voltage_c", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 122, "current_c", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 123, "power_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 126, "power_factor_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 127, "energy_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 128, "energy_produced_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_ugekduaj = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_608eca51e4e5;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ugekduaj{ kEntries__TZE204_ugekduaj, sizeof(kEntries__TZE204_ugekduaj)/sizeof(kEntries__TZE204_ugekduaj[0]) };
 constexpr FzConverter kFzDp__TZE204_ugekduaj{
     .family            = FrameFamily::TuyaDp,
@@ -72,38 +39,11 @@ const TzConverter* const kTz__TZE204_ugekduaj[] = { &kTzDp__TZE204_ugekduaj };
 constexpr const char* kM__TZE204_ugekduaj[] = { "TS0601" };
 constexpr const char* kN__TZE204_ugekduaj[] = { "_TZE204_ugekduaj" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_ugekduaj[] = {
-    {"voltage_a", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_b", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"voltage_c", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"power_a", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_b", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"power_c", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current_a", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_b", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"current_c", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power_factor", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"data_report_duration", ExposeType::Numeric, Access::Set, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 30, 3600, 0},
-    {"energy_a", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_b", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_c", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_produced_a", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_produced_b", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"energy_produced_c", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power_factor_a", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"power_factor_b", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"power_factor_c", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_ugekduaj = ::zhc::shared_tables::kTbl_Expose_51ba8a6dc923;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_ugekduaj[] = {
-    {"Nous","D4Z"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_ugekduaj = ::zhc::shared_tables::kTbl_WhiteLabel_6dccb1f5d581;
 extern const PreparedDefinition kDefGen__TZE204_ugekduaj{
     .zigbee_models=kM__TZE204_ugekduaj,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

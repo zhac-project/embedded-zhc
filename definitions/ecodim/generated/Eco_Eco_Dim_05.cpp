@@ -21,22 +21,15 @@
 //     only the duo-specific zigbeeModel strings here; the bare
 //     "EcoDim-Zigbee 3.0" id is left to Eco-Dim.07/10 to claim.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
-const FzConverter* const kFz_Eco_Dim_05[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_Eco_Dim_05[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_Eco_Dim_05 = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_Eco_Dim_05 = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_Eco_Dim_05[] = { "Eco-Dim.05 Zigbee", "eco-dim05-zigbee" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_Eco_Dim_05[] = { {"left", 2}, {"right", 1} };
+static constexpr const auto& kEndpoints_Eco_Dim_05 = ::zhc::shared_tables::kTbl_EndpointLabel_46872ff19c89;
 
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;
 constexpr Expose kExposes_Eco_Dim_05[] = {
@@ -52,16 +45,8 @@ constexpr Expose kExposes_Eco_Dim_05[] = {
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings_Eco_Dim_05[] = {
-    {1, 0x0006}, {1, 0x0008},
-    {2, 0x0006}, {2, 0x0008},
-};
-constexpr ReportingSpec kReports_Eco_Dim_05[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_Eco_Dim_05 = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kReports_Eco_Dim_05 = ::zhc::shared_tables::kTbl_ReportingSpec_ea509a10a563;
 
 }  // namespace
 

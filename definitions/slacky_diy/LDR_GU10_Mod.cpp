@@ -19,18 +19,12 @@
 // kTzOnOff/kTzBrightness/kTzColorTemp cover the full light surface.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
 
-const FzConverter* const kFz_LDR_GU10_Mod[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-    &::zhc::generic::kFzLevelConfig,
-};
+static constexpr const auto& kFz_LDR_GU10_Mod = ::zhc::shared_tables::kTbl_FzPtr_9690f8645499;
 const TzConverter* const kTz_LDR_GU10_Mod[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
@@ -54,11 +48,7 @@ constexpr Expose kExposes_LDR_GU10_Mod[] = {
     ::zhc::generic::kExposeCurrentLevelStartup,
 };
 
-constexpr BindingSpec kBindings_LDR_GU10_Mod[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-};
+static constexpr const auto& kBindings_LDR_GU10_Mod = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

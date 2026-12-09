@@ -4,6 +4,7 @@
 // Motion sensor
 // z2m-source: schneider.ts #W564100.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -23,9 +24,7 @@ const FzConverter* const kFz_W564100[] = {
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
 };
-const TzConverter* const kTz_W564100[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_W564100 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_W564100[] = { "W564100" };
 
 }  // namespace
@@ -41,10 +40,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_W564100_action, sizeof(kW6V_W564100_action) / sizeof(kW6V_W564100_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_32713b9633c4;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_W564100{

@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::immax {
 namespace {
@@ -176,9 +177,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunning_D07703L, sizeof(kRunning_D07703L) / sizeof(kRunning_D07703L[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 // --- end auto-generated block ---
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).

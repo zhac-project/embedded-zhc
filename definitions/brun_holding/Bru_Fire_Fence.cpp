@@ -22,6 +22,7 @@
 //     energy land under `power_main_switch` / `energy_main_switch`.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::brun_holding {
 namespace {
@@ -36,9 +37,7 @@ const FzConverter* const kFz_Fire_Fence[] = {
     &kFzMeteringPinned_Fire_Fence,
     &::zhc::generic::kFzTemperature,
 };
-const TzConverter* const kTz_Fire_Fence[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_Fire_Fence = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_Fire_Fence[] = { "Power Control Unit" };
 
 // z2m m.deviceEndpoints({main_switch:1, short_override:2}).
@@ -46,13 +45,8 @@ constexpr ::zhc::EndpointLabel kEndpoints_Fire_Fence[] = {
     {"main_switch", 1}, {"short_override", 2},
 };
 
-constexpr ReportingSpec kMeterReports_Def_Fire_Fence[] = {
-    ZHC_METER_REPORT(0x0B04, 0x050B, 0x29, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_Fire_Fence[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_Fire_Fence = ::zhc::shared_tables::kTbl_ReportingSpec_ffae9024e534;
+static constexpr const auto& kMeterSteps_Def_Fire_Fence = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 

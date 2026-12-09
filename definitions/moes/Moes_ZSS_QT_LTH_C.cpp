@@ -15,15 +15,11 @@
 // here — if this sensor turns out to need the poke to start reporting, wire
 // ::zhc::tuya::extend::tuya_base_configure().
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-const FzConverter* const kFz_ZSS_QT_LTH_C[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_ZSS_QT_LTH_C = ::zhc::shared_tables::kTbl_FzPtr_46140af8b5dd;
 constexpr const char* kModels_ZSS_QT_LTH_C[] = { "TS0222" };
 constexpr const char* kManus_ZSS_QT_LTH_C[]  = { "_TZ3000_ubuikmgo" };
 

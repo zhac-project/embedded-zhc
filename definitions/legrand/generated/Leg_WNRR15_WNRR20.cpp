@@ -14,6 +14,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/legrand/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
@@ -39,11 +40,7 @@ const TzConverter* const kTz_WNRR15_WNRR20[] = {
 constexpr const char* kModels_WNRR15_WNRR20[] = { " Mobile outlet" };
 constexpr const char* kPowerOnBehaviors[] = { "off", "previous", "on" };   // z2m e.power_on_behavior() (W3-T2 fix round 1)
 
-constexpr ConfigStep kMeterSteps_Def_WNRR15_WNRR20[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-};
+static constexpr const auto& kMeterSteps_Def_WNRR15_WNRR20 = ::zhc::shared_tables::kTbl_ConfigStep_1c8224ee94fa;
 }  // namespace
 
 
@@ -62,10 +59,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_WNRR15_WNRR20_action, sizeof(kW6V_WNRR15_WNRR20_action) / sizeof(kW6V_WNRR15_WNRR20_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_21c7161346e2;
 
 // reporting.onOff, reporting.activePower, reporting.apparentPower (try/catch).
 constexpr ReportingSpec kReports_WNRR15_WNRR20[] = {

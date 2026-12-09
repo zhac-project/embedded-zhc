@@ -8,23 +8,13 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/onoff_extras.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure: tuyaBase's magic packet; the switch_type enumLookup reads genOnOff 0x8001 (manufacturer 0x1141).
-constexpr ConfigStep kSteps[] = {
-    { ConfigStepOp::Read, 1, 0x0000, 0, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
-    { ConfigStepOp::Read, 1, 0x0006, 0, 0, ::zhc::tuya::kSwitchType1141Attr, sizeof(::zhc::tuya::kSwitchType1141Attr), 0, 0x1141 },
-};
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOutageMemory,
-    &::zhc::tuya::kFzTuyaSwitchType1141,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-    &::zhc::tuya::kTzTuyaSwitchType1141,
-};
+static constexpr const auto& kSteps = ::zhc::shared_tables::kTbl_ConfigStep_5b82a9589f02;
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_22c2890bd154;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_d640e24badbd;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kEnum1[] = { "momentary", "toggle", "state" };
 constexpr const char* kModels[] = { "TS000F" };
@@ -36,10 +26,8 @@ constexpr Expose kExposes[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "External switch type", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::State},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
 }  // namespace
 
 extern const PreparedDefinition kDef_QS_Zigbee_SEC01_DC{

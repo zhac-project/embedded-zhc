@@ -13,13 +13,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kSp107eRgbOrder[] = {
-    {0, "RGB"}, {1, "RBG"}, {2, "GRB"}, {3, "GBR"}, {4, "BRG"}, {5, "BGR"},
-};
+static constexpr const auto& kSp107eRgbOrder = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3d815a01222c;
 constexpr ::zhc::tuya::TuyaEnumEntry kSp107eLedChip[] = {
     {0, "WS2811"}, {1, "DMX512"}, {2, "FW1935"}, {3, "APA102"}, {4, "SC6803"},
     {5, "WS2801"}, {6, "UCS1903"}, {7, "TM1812"}, {8, "TM1814"}, {9, "SK6812"},

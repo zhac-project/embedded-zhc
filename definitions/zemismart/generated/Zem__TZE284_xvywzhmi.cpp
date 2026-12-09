@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/zemismart.ts (fingerprint TS0601 / _TZE284_xvywzhmi).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::zemismart {
 namespace {
 
@@ -62,9 +63,7 @@ constexpr Expose kAutoExposes[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefZem__TZE284_xvywzhmi{

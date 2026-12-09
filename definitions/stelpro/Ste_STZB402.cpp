@@ -10,6 +10,7 @@
 // fz.humidity + outdoor-temp manuSpec write at mfgcode 0x1185).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/stelpro/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::stelpro {
 namespace {
@@ -29,27 +30,9 @@ constexpr const char* kModels_STZB402[] = { "STZB402+", "STZB402" };
 
 
 // --- hand-authored exposes block. ---
-constexpr Expose kAutoExposes[] = {
-    {"local_temperature",         ExposeType::Numeric, Access::State,    "\xC2\xB0""C", nullptr, nullptr, 0},
-    {"keypad_lockout",            ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"humidity",                  ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
-    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "\xC2\xB0""C", nullptr, nullptr, 0},
-    {"current_heating_setpoint",  ExposeType::Numeric, Access::State,    "\xC2\xB0""C", nullptr, nullptr, 0},
-    {"system_mode",               ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"running_state",             ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
-    {"outdoor_temperature_display", ExposeType::Numeric, Access::Set,    "\xC2\xB0""C",
-        "Outdoor temperature displayed on the thermostat", nullptr, 0,
-        ExposeCategory::Config},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_ad4ee5bcde8d;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {25, 0x0000},  // genBasic
-    {25, 0x0003},  // genIdentify
-    {25, 0x0004},  // genGroups
-    {25, 0x0201},  // hvacThermostat
-    {25, 0x0204},  // hvacUserInterfaceCfg
-    {25, 0x0402},  // msTemperatureMeasurement
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f97a8c19518a;
 // --- end hand-authored block ---
 
 extern const PreparedDefinition kDef_STZB402{

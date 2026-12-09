@@ -16,14 +16,11 @@
 //             m.iasZoneAlarm({zoneType:"contact",
 //             zoneAttributes:["alarm_1","battery_low"]}) + m.temperature().
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::frient {
 namespace {
-const FzConverter* const kFz_WISZB_131[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasContactAlarm,
-    &::zhc::generic::kFzTemperature,
-};
+static constexpr const auto& kFz_WISZB_131 = ::zhc::shared_tables::kTbl_FzPtr_d0cb725b3952;
 
 constexpr const char* kModels_WISZB_131[] = { "WISZB-131" };
 
@@ -39,11 +36,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_bd67f3824e54;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_WISZB_131{

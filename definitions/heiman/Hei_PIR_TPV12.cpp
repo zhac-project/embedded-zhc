@@ -12,31 +12,20 @@
 // Motion sensor
 // z2m-source: heiman.ts #PIR_TPV12.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_PIR_TPV12[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_PIR_TPV12 = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 
 constexpr const char* kModels_PIR_TPV12[] = { "PIR_TPV12" };
 
 }  // namespace
 
 
-constexpr Expose kExposes_PIR_TPV12[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_PIR_TPV12 = ::zhc::shared_tables::kTbl_Expose_9d769514aab4;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_PIR_TPV12{
     .zigbee_models=kModels_PIR_TPV12, .zigbee_models_count=sizeof(kModels_PIR_TPV12)/sizeof(kModels_PIR_TPV12[0]),

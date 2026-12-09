@@ -7,19 +7,12 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::moes {
 namespace {
-const FzConverter* const kFz_ZS_EUB_1gang[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaBacklightMode,
-};
-const TzConverter* const kTz_ZS_EUB_1gang[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaBacklightMode,
-};
+static constexpr const auto& kFz_ZS_EUB_1gang = ::zhc::shared_tables::kTbl_FzPtr_1c23bf4fd7ff;
+static constexpr const auto& kTz_ZS_EUB_1gang = ::zhc::shared_tables::kTbl_TzPtr_f2b1f10ed91e;
 constexpr const char* kModels_ZS_EUB_1gang[] = { "TS0011" };
 constexpr const char* kManus_ZS_EUB_1gang[] = { "_TZ3000_hhiodade" };
 }  // namespace
@@ -33,9 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the backlight", kW6bBacklightValues, sizeof(kW6bBacklightValues) / sizeof(kW6bBacklightValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ZS_EUB_1gang{

@@ -3,30 +3,20 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_r3szw0xr).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_r3szw0xr_state_dp1[] = {
-    { 0, "OPEN" },
-    { 1, "STOP" },
-    { 2, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE284_r3szw0xr_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_r3szw0xr_work_state_dp3[] = {
-    { 0, "opening" },
-    { 1, "closing" },
-    { 2, "stopped" },
-};
+static constexpr const auto& kEnum__TZE284_r3szw0xr_work_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c729c7cf63c2;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_r3szw0xr_dot_mode_dp104[] = {
     { 0, "single" },
     { 1, "multi" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_r3szw0xr_direction_dp11[] = {
-    { 0, "normal" },
-    { 1, "reversed" },
-};
+static constexpr const auto& kEnum__TZE284_r3szw0xr_direction_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_r3szw0xr_border_dp16[] = {
     { 0, "Up" },

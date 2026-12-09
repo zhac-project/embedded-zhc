@@ -18,19 +18,20 @@
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/send_data.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 namespace t = ::zhc::tuya;
-constexpr t::TuyaEnumEntry kState[] = { {0, "OPEN"}, {1, "CLOSE"}, {2, "STOP"} };
+static constexpr const auto& kState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_795fd82540aa;
 constexpr t::TuyaEnumEntry kManual[] = { {0, "Enable"}, {1, "Disable"} };
 constexpr t::TuyaEnumEntry kFault[] = { {0, "Normal"}, {1, "None"}, {2, "Fault"} };
 constexpr t::TuyaEnumEntry kSide[] = { {1, "left"}, {0, "right"} };
 constexpr t::TuyaEnumEntry kSash[] = { {1, "Up"}, {0, "Down"} };
 constexpr t::TuyaEnumEntry kWindow[] = { {0, "Opened"}, {1, "Closed"}, {2, "Pending"} };
-constexpr t::TuyaEnumEntry kOne[] = { {1, "true"} };
-constexpr t::TuyaEnumEntry kSlowOn[] = { {1, "ON"} };
-constexpr t::TuyaEnumEntry kSlow[] = { {0, "OFF"}, {1, "ON"} };
+static constexpr const auto& kOne = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3d9ef1024912;
+static constexpr const auto& kSlowOn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;
+static constexpr const auto& kSlow = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 #define N(a) a, sizeof(a) / sizeof(a[0])
 constexpr t::TuyaDpMapEntry lookup(std::uint8_t dp, const char* key, const t::TuyaEnumEntry* tbl, std::uint8_t n) {
     return t::dp::numeric_lookup(dp, key, tbl, n);

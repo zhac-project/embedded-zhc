@@ -6,19 +6,12 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz_TS0111_valve[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
-const TzConverter* const kTz_TS0111_valve[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz_TS0111_valve = ::zhc::shared_tables::kTbl_FzPtr_5848192c3237;
+static constexpr const auto& kTz_TS0111_valve = ::zhc::shared_tables::kTbl_TzPtr_c7bfa01cd089;
 constexpr const char* kModels_TS0111_valve[] = { "TS0111" };
 constexpr const char* kManus_TS0111_valve[] = { "_TYZB01_ymcdbl3u" };
 }  // namespace
@@ -32,9 +25,7 @@ constexpr Expose kAutoExposes[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kW6bIndicatorValues, sizeof(kW6bIndicatorValues) / sizeof(kW6bIndicatorValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 

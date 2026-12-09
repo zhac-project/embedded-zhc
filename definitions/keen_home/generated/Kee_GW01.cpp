@@ -9,14 +9,13 @@
 // genOnOff (0x0006) — a stub-shadow of an irrelevant cluster. Removed.
 // z2m-source: keen_home.ts #GW01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::keen_home {
 namespace {
 constexpr const char* kModels_GW01[] = { "GW01-001-MP-1.0" };
 
-constexpr BindingSpec kBind_GW01[] = {
-    {1, 0x0000},   // genBasic — modelId reporting
-};
+static constexpr const auto& kBind_GW01 = ::zhc::shared_tables::kTbl_BindingSpec_1c5e5370145f;
 }  // namespace
 
 extern const PreparedDefinition kDef_GW01{

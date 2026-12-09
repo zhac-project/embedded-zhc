@@ -5,6 +5,7 @@
 // z2m-source: sunricher.ts #SR-ZG9030A-MW.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -25,14 +26,10 @@ const FzConverter* const kFz_SR_ZG9030A_MW[] = {
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
 };
-const TzConverter* const kTz_SR_ZG9030A_MW[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_SR_ZG9030A_MW = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_SR_ZG9030A_MW[] = { "ZG9030A-MW" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9030A_MW[] = { {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints_SR_ZG9030A_MW = ::zhc::shared_tables::kTbl_EndpointLabel_546287caec77;
 
 }  // namespace
 
@@ -46,10 +43,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_SR_ZG9030A_MW_action, sizeof(kW6V_SR_ZG9030A_MW_action) / sizeof(kW6V_SR_ZG9030A_MW_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SR_ZG9030A_MW{

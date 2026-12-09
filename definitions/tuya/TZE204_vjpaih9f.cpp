@@ -20,50 +20,18 @@
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_vjpaih9f).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_vjpaih9f_preset_dp2[] = {
-    { 0, "manual" },
-    { 1, "schedule" },
-    { 2, "eco" },
-    { 3, "comfort" },
-    { 4, "frost_protection" },
-    { 5, "holiday" },
-    { 6, "off" },
-};
+static constexpr const auto& kEnum__TZE204_vjpaih9f_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_543404f75779;
 
 // DP2 also carries system_mode (z2m thermostatSystemModeAndPresetMap, v26.125.0):
 // decode fans out with `preset`; a system_mode write hits the first match
 // (heat=0, auto=1, off=6), same as upstream's toMap.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_vjpaih9f_system_mode_dp2[] = {
-    { 0, "heat" }, { 1, "auto" }, { 2, "heat" }, { 3, "heat" },
-    { 4, "heat" }, { 5, "heat" }, { 6, "off" },
-};
+static constexpr const auto& kEnum__TZE204_vjpaih9f_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_820397c66188;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_vjpaih9f[] = {
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_vjpaih9f_preset_dp2, sizeof(kEnum__TZE204_vjpaih9f_preset_dp2)/sizeof(kEnum__TZE204_vjpaih9f_preset_dp2[0]) },
-    { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_vjpaih9f_system_mode_dp2, sizeof(kEnum__TZE204_vjpaih9f_system_mode_dp2)/sizeof(kEnum__TZE204_vjpaih9f_system_mode_dp2[0]) },
-    { 4, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 5, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 21, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 28, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 29, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 30, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 31, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 32, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 33, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 34, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 35, "battery_low", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 36, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 47, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 103, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 104, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "frost_protection_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_vjpaih9f = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_a2fc078c2e86;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_vjpaih9f{ kEntries__TZE204_vjpaih9f, sizeof(kEntries__TZE204_vjpaih9f)/sizeof(kEntries__TZE204_vjpaih9f[0]) };
 constexpr FzConverter kFzDp__TZE204_vjpaih9f{
     .family            = FrameFamily::TuyaDp,

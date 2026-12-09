@@ -3,13 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_gwkapsoq).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_gwkapsoq[] = {
-    { 6, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 12, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_gwkapsoq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_eb12cc58b433;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_gwkapsoq{ kEntries__TZE200_gwkapsoq, 2 };
 constexpr FzConverter kFzDp__TZE200_gwkapsoq{
     .family            = FrameFamily::TuyaDp,
@@ -59,11 +58,7 @@ constexpr Expose kAutoExposes__TZE200_gwkapsoq[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_gwkapsoq[] = {
-    {"Moes","ZS-SR-EUD-2"},
-    {"Moes","ZS-EUD_2gang"},
-    {"Moes","MS-105B"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_gwkapsoq = ::zhc::shared_tables::kTbl_WhiteLabel_193206c545ea;
 extern const PreparedDefinition kDefGen__TZE200_gwkapsoq{
     .zigbee_models=kM__TZE200_gwkapsoq,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

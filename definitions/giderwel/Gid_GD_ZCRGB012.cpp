@@ -10,21 +10,12 @@
 // z2m-source: giderwel.ts #GD-ZCRGB012.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::giderwel {
 namespace {
-const FzConverter* const kFz_GD_ZCRGB012[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_GD_ZCRGB012[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_GD_ZCRGB012 = ::zhc::shared_tables::kTbl_FzPtr_cad283c6efad;
+static constexpr const auto& kTz_GD_ZCRGB012 = ::zhc::shared_tables::kTbl_TzPtr_8890c1dfeb21;
 constexpr const char* kModels_GD_ZCRGB012[] = { "A10" };
 
 }  // namespace
@@ -38,11 +29,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 // --- end block ---
 
 extern const PreparedDefinition kDef_GD_ZCRGB012{

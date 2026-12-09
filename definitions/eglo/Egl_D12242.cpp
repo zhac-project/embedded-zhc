@@ -10,6 +10,7 @@
 // z2m-source: eglo.ts #12242.
 #include "definitions/eglo/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::eglo {
 namespace {
@@ -30,23 +31,9 @@ const ::zhc::Expose kExposesEgloCTLight_D12242[] = {
     ::zhc::generic::kExposeCurrentLevelStartup,
 };
 // W3-T2: kFzEgloCTLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::FzConverter* const kFzEgloCTLight_D12242[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-    &::zhc::generic::kFzLevelConfig,
-};
+static constexpr const auto& kFzEgloCTLight_D12242 = ::zhc::shared_tables::kTbl_FzPtr_9690f8645499;
 // W3-T2: kTzEgloCTLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::TzConverter* const kTzEgloCTLight_D12242[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kTzEgloCTLight_D12242 = ::zhc::shared_tables::kTbl_TzPtr_6cd4a81a5555;
 extern const PreparedDefinition kDef_D12242{
     .zigbee_models=kModels_D12242, .zigbee_models_count=sizeof(kModels_D12242)/sizeof(kModels_D12242[0]),
     .manufacturer_name_prefix=nullptr,

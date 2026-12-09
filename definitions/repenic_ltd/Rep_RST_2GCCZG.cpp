@@ -9,6 +9,7 @@
 // z2m-source: repenic_ltd.ts #RST-2GCCZG.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::repenic_ltd {
 namespace {
@@ -16,7 +17,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff, &::zhc::generic::kFzPowerOnBehavior1, &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzMetering,
 };
-const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &::zhc::generic::kTzPowerOnBehavior1 };
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kPob[] = { "off", "on", "toggle", "previous" };
 #define RST_CHANNEL(L)                                                                                      \
     {"state_" L, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},                       \
@@ -30,20 +31,11 @@ constexpr Expose kExp[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
 };
 #undef RST_CHANNEL
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
-constexpr BindingSpec kBind[] = {
-    {1, 0x0006}, {2, 0x0006},
-    ZHC_METER_BIND,
-};
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_9c24416d8ce1;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_7edb2dd37146;
 constexpr const char* kModels[] = { "RST-2GCCZG" };
-constexpr ConfigStep kMeterSteps_Def_RST_2GCCZG[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterSteps_Def_RST_2GCCZG = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_RST_2GCCZG{

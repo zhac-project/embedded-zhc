@@ -12,21 +12,14 @@
 // endpoint that lists the cluster, and the decoders scale by those pairs (metering.hpp).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::samotech {
 namespace {
-const FzConverter* const kFz_SM308_2CH[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
-const TzConverter* const kTz_SM308_2CH[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SM308_2CH = ::zhc::shared_tables::kTbl_FzPtr_350728e09be3;
+static constexpr const auto& kTz_SM308_2CH = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_SM308_2CH[] = { "SM308-2CH" };
-constexpr ::zhc::EndpointLabel kEndpoints_SM308_2CH[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_SM308_2CH = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_SM308_2CH[] = { "power", "energy", "voltage", "current" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_SM308_2CH[] = {
@@ -41,13 +34,9 @@ constexpr Expose kExposes_SM308_2CH[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_SM308_2CH[] = { {1, 0x0006}, {2, 0x0006}, ZHC_METER_BIND };   // meter optional
-constexpr ReportingSpec kReports_SM308_2CH[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kSteps_SM308_2CH[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kBindings_SM308_2CH = ::zhc::shared_tables::kTbl_BindingSpec_9c24416d8ce1;   // meter optional
+static constexpr const auto& kReports_SM308_2CH = ::zhc::shared_tables::kTbl_ReportingSpec_bfab3a8a009a;
+static constexpr const auto& kSteps_SM308_2CH = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_SM308_2CH{

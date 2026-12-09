@@ -22,6 +22,7 @@
 // kFzAcovaThermostatExtras (see _shared): 0x0012 →
 // occupied_heating_setpoint, 0x0010 → local_temperature_calibration.
 #include "definitions/acova/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::acova {
 namespace {
@@ -31,9 +32,7 @@ constexpr const char* kModels_IHC_Enki[] = { "IHC-Enki" };
 const FzConverter* const kFz_IHC_Enki[] = {
     &kFzAcovaThermostatExtras,
 };
-const TzConverter* const kTz_IHC_Enki[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_IHC_Enki = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
 
 constexpr Expose kExp_IHC_Enki[] = {
     {"local_temperature",              ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
@@ -42,9 +41,7 @@ constexpr Expose kExp_IHC_Enki[] = {
     {"system_mode",                    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_IHC_Enki[] = {
-    {1, 0x0201},  // hvacThermostat
-};
+static constexpr const auto& kBind_IHC_Enki = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;
 
 }  // namespace
 

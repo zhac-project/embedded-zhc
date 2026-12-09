@@ -9,44 +9,17 @@
 // z2m-source: lds.ts #ZBT-RGBWLight-A0000.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lds {
 namespace {
-const FzConverter* const kFz_ZBT_RGBWLight_A0000[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_ZBT_RGBWLight_A0000[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_ZBT_RGBWLight_A0000 = ::zhc::shared_tables::kTbl_FzPtr_ead09f4f6bd2;
+static constexpr const auto& kTz_ZBT_RGBWLight_A0000 = ::zhc::shared_tables::kTbl_TzPtr_ceeb50f41f95;
 constexpr const char* kModels_ZBT_RGBWLight_A0000[] = { "ZBT-RGBWLight-A0000" };
 
-constexpr Expose kExposes_ZBT_RGBWLight_A0000[] = {
-    {"state",      ExposeType::Binary,  Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired",  nullptr, nullptr, 0},
-    {"color_x",    ExposeType::Numeric, Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"color_y",    ExposeType::Numeric, Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"hue",        ExposeType::Numeric, Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    {"saturation", ExposeType::Numeric, Access::StateSet, nullptr,  nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeColorTempStartup,
-};
+static constexpr const auto& kExposes_ZBT_RGBWLight_A0000 = ::zhc::shared_tables::kTbl_Expose_fbccfa482e4d;
 
-constexpr BindingSpec kBindings_ZBT_RGBWLight_A0000[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl (CT + color)
-};
+static constexpr const auto& kBindings_ZBT_RGBWLight_A0000 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

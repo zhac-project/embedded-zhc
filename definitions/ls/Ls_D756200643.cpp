@@ -37,6 +37,7 @@
 // to a non-existent on/off attribute on the remote — it is dropped.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ls/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ls {
 namespace {
@@ -73,12 +74,7 @@ constexpr Expose kExposes_D756200643[] = {
 // Output bindings — z2m setupConfigureForBinding("genOnOff", "output")
 // plus implicit bindings from m.commandsLevelCtrl / m.commandsColorCtrl.
 // The matching genPowerCfg bind keeps battery reports flowing.
-constexpr BindingSpec kBind_D756200643[] = {
-    {1, 0x0001},   // genPowerCfg (battery)
-    {1, 0x0006},   // genOnOff (output → coordinator)
-    {1, 0x0008},   // genLevelCtrl (output → coordinator)
-    {1, 0x0300},   // lightingColorCtrl (output → coordinator)
-};
+static constexpr const auto& kBind_D756200643 = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 }  // namespace
 

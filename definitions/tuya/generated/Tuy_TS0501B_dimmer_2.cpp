@@ -5,6 +5,7 @@
 // z2m-source: tuya.ts #TS0501B_dimmer_2.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -15,21 +16,11 @@ constexpr const char* kManus_TS0501B_dimmer_2[] = { "_TZB210_g01ie5wu" };
 }  // namespace
 
 namespace {
-const FzConverter* const kFz_min_TS0501B_dimmer_2_Tuy_TS0501B_dimmer_2[] = {
-    &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::generic::kFzBattery, &::zhc::generic::kFzOnOff,
-};
-constexpr Expose kExp_min_TS0501B_dimmer_2_Tuy_TS0501B_dimmer_2[] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
-};
-constexpr BindingSpec kBind_min_TS0501B_dimmer_2_Tuy_TS0501B_dimmer_2[] = { { 1, 0x0001 }, { 1, 0x0006 } };
+static constexpr const auto& kFz_min_TS0501B_dimmer_2_Tuy_TS0501B_dimmer_2 = ::zhc::shared_tables::kTbl_FzPtr_78b7cf9341b7;
+static constexpr const auto& kExp_min_TS0501B_dimmer_2_Tuy_TS0501B_dimmer_2 = ::zhc::shared_tables::kTbl_Expose_f80e9d1b66a4;
+static constexpr const auto& kBind_min_TS0501B_dimmer_2_Tuy_TS0501B_dimmer_2 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
-const TzConverter* const kTzW6_TS0501B_dimmer_2[] = {
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-};
+static constexpr const auto& kTzW6_TS0501B_dimmer_2 = ::zhc::shared_tables::kTbl_TzPtr_7ac84b15e13d;
 
 extern const PreparedDefinition kDef_TS0501B_dimmer_2{
     .zigbee_models=kModels_TS0501B_dimmer_2, .zigbee_models_count=sizeof(kModels_TS0501B_dimmer_2)/sizeof(kModels_TS0501B_dimmer_2[0]),

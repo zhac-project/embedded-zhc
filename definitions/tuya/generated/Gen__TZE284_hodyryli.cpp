@@ -9,14 +9,11 @@
 // (upstream decodes it with valueConverter.onOff, ON / OFF, under a 12h / 24h enum).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_hodyryli_battery_state_dp3[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_hodyryli_battery_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_hodyryli[] = {
     { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, ::zhc::tuya::kTuyaDpFlagSigned16 },

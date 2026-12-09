@@ -10,6 +10,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: salus_controls.ts #FC600).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::salus_controls {
 namespace {
@@ -48,10 +49,7 @@ constexpr Expose kAutoExposes[] = {
     {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_FC600_keypad_lockout, sizeof(kW6V_FC600_keypad_lockout) / sizeof(kW6V_FC600_keypad_lockout[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0201},
-    {1, 0x0202},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_76d179a932a8;
 // --- end auto-generated block ---
 
 

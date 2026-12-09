@@ -6,6 +6,7 @@
 //             m.commandsOnOff(), m.commandsLevelCtrl(). No colour cluster.
 // z2m-source: iluminize.ts #5144.11.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
@@ -21,15 +22,9 @@ const FzConverter* const kFz_D5144_11[] = {
     &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
 };
 
-constexpr Expose kExposes_D5144_11[] = {
-    { "action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D5144_11 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBindings_D5144_11[] = {
-    { 1, 0x0001 }, { 1, 0x0006 }, { 1, 0x0008 },
-};
+static constexpr const auto& kBindings_D5144_11 = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 constexpr const char* kModels_D5144_11[] = { "ZGRC-KEY-001" };
 

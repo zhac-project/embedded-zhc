@@ -6,6 +6,7 @@
 // configure (binds, reporting, reads) as z2m's configure runs it. Shared converters: efekta/_attrs.hpp.
 // z2m-source: efekta.ts #EFEKTA_THP_LR.
 #include "definitions/efekta/_attrs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::efekta {
 
@@ -17,14 +18,8 @@ const FzConverter* const kFz[] = {
     &kFz_RelativeHumidity_ba3217,
     &kFz_PressureMeasurement_0b4dcf,
 };
-constexpr Expose kExp[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts", nullptr, 0, ExposeCategory::Diagnostic},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
-    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
-    {"pressure", ExposeType::Numeric, Access::State, "kPa", "The measured atmospheric pressure", nullptr, 0, ExposeCategory::State},
-};
-constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0x0402}, {1, 0x0405}, {1, 0x0403} };
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_d663a2df36d6;
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_11767fb24c69;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0001, 0x0021, 0x20, 0, 64800, 0, 0x0000},
     {1, 0x0402, 0x0000, 0x29, 0, 64800, 0, 0x0000},

@@ -20,6 +20,7 @@
 //   [2,   battery,       raw]
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::senoro {
 namespace {
 
@@ -81,9 +82,7 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::Diagnostic},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 extern const PreparedDefinition kDefSen__TZE200_ytx9fudw{
     .zigbee_models=kM__TZE200_ytx9fudw,.zigbee_models_count=sizeof(kM__TZE200_ytx9fudw)/sizeof(kM__TZE200_ytx9fudw[0]),

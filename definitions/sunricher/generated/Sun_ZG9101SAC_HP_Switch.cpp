@@ -5,6 +5,7 @@
 // z2m-source: sunricher.ts #ZG9101SAC-HP-Switch.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -29,9 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_ZG9101SAC_HP_Switch_0_v, sizeof(kW6b_ZG9101SAC_HP_Switch_0_v) / sizeof(kW6b_ZG9101SAC_HP_Switch_0_v[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ZG9101SAC_HP_Switch{

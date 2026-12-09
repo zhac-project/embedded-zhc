@@ -11,6 +11,7 @@
 // labels so the ZHC adapter still surfaces the bool transitions.
 // z2m-source: dawon_dns.ts #KB-HD100-ZB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dawon_dns {
 namespace {
@@ -27,9 +28,7 @@ constexpr Expose kExposes_KB_HD100_ZB[] = {
     { "battery_low", ExposeType::Binary, ::zhc::Access::State, nullptr, nullptr, nullptr, 0 },
 };
 
-constexpr BindingSpec kBindings_KB_HD100_ZB[] = {
-    { 1, 0x0500 },  // ssIasZone
-};
+static constexpr const auto& kBindings_KB_HD100_ZB = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 }  // namespace
 

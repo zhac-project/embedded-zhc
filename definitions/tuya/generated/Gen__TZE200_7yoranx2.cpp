@@ -4,62 +4,20 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/tv02_frost.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_7yoranx2_preset_dp2[] = {
-    { 0, "schedule" },
-    { 1, "manual" },
-    { 2, "away" },
-};
+static constexpr const auto& kEnum__TZE200_7yoranx2_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_7yoranx2_working_day_dp31[] = {
-    { 0, "mon_sun" },
-    { 2, "separate" },
-};
+static constexpr const auto& kEnum__TZE200_7yoranx2_working_day_dp31 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d770e51a7df9;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_7yoranx2_system_mode_dp107[] = {
-    { 0, "off" },
-    { 1, "auto" },
-    { 2, "heat" },
-    { 3, "cool" },
-};
+static constexpr const auto& kEnum__TZE200_7yoranx2_system_mode_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_7yoranx2_heating_stop_dp107[] = {
-    { 0, "off" },
-    { 1, "auto" },
-    { 2, "heat" },
-    { 3, "cool" },
-};
+static constexpr const auto& kEnum__TZE200_7yoranx2_heating_stop_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_7yoranx2[] = {
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_7yoranx2_preset_dp2, sizeof(kEnum__TZE200_7yoranx2_preset_dp2)/sizeof(kEnum__TZE200_7yoranx2_preset_dp2[0]) },
-    { 8, "open_window", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 10, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },   // TV02FrostProtection: a bool DP (W6-T7c2 fix round 1)
-    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 31, "working_day", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_7yoranx2_working_day_dp31, sizeof(kEnum__TZE200_7yoranx2_working_day_dp31)/sizeof(kEnum__TZE200_7yoranx2_working_day_dp31[0]) },
-    { 32, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 35, "battery_low", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 45, "error_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "boost_timeset_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "open_window_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 104, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 106, "schedule", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 107, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_7yoranx2_system_mode_dp107, sizeof(kEnum__TZE200_7yoranx2_system_mode_dp107)/sizeof(kEnum__TZE200_7yoranx2_system_mode_dp107[0]) },
-    { 107, "heating_stop", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_7yoranx2_heating_stop_dp107, sizeof(kEnum__TZE200_7yoranx2_heating_stop_dp107)/sizeof(kEnum__TZE200_7yoranx2_heating_stop_dp107[0]) },
-    { 115, "online", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 112, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 109, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 113, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 110, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 114, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 111, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-};
+static constexpr const auto& kEntries__TZE200_7yoranx2 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d81ed6db9c49;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_7yoranx2{ kEntries__TZE200_7yoranx2, 26 };
 constexpr FzConverter kFzDp__TZE200_7yoranx2{
     .family            = FrameFamily::TuyaDp,
@@ -124,18 +82,7 @@ constexpr Expose kAutoExposes__TZE200_7yoranx2[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_7yoranx2[] = {
-    {"Moes","ZTRV-ZX-TV01-MS"},
-    {"Moes","TV01-ZB"},
-    {"AlecoAir","HA-08_THERMO"},
-    {"GIEX","TV06"},
-    {"Moes","ZTRV-ZX-TV02"},
-    {"EKF","ETT-8"},
-    {"AVATTO","TRV06-1"},
-    {"Tesla Smart","TSL-TRV-TV01ZG"},
-    {"Tesla Smart","TSL-TRV-TV05ZG"},
-    {"Unknown/id3.pl","GTZ08"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_7yoranx2 = ::zhc::shared_tables::kTbl_WhiteLabel_bf3f7ec3e6df;
 extern const PreparedDefinition kDefGen__TZE200_7yoranx2{
     .zigbee_models=kM__TZE200_7yoranx2,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

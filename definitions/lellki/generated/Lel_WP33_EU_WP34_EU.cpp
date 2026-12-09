@@ -17,20 +17,15 @@
 // manufacturer names, so they resolved to nothing.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lellki {
 namespace {
-const FzConverter* const kFz_WP33_EU_WP34_EU[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
-};
-const TzConverter* const kTz_WP33_EU_WP34_EU[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
-};
+static constexpr const auto& kFz_WP33_EU_WP34_EU = ::zhc::shared_tables::kTbl_FzPtr_53927445771f;
+static constexpr const auto& kTz_WP33_EU_WP34_EU = ::zhc::shared_tables::kTbl_TzPtr_b0db64784be9;
 constexpr const char* kModels_WP33_EU_WP34_EU[] = { "JZ-ZB-005", "E220-KR5N0Z0-HA" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_WP33_EU_WP34_EU[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5} };
+static constexpr const auto& kEndpoints_WP33_EU_WP34_EU = ::zhc::shared_tables::kTbl_EndpointLabel_56ea6603e5af;
 constexpr const char* kSkip_WP33_EU_WP34_EU[] = { "power_on_behavior" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValuesNoToggle;
 constexpr Expose kExposes_WP33_EU_WP34_EU[] = {
@@ -43,7 +38,7 @@ constexpr Expose kExposes_WP33_EU_WP34_EU[] = {
     {"state_l5", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 // The last 4 binds (endpoints 2-5) are optional (bindings_optional_count).
-constexpr BindingSpec kBindings_WP33_EU_WP34_EU[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}, {5, 0x0006} };
+static constexpr const auto& kBindings_WP33_EU_WP34_EU = ::zhc::shared_tables::kTbl_BindingSpec_a6e5571256c0;
 constexpr ReportingSpec kReports_WP33_EU_WP34_EU[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0, kReportFlagOptional},

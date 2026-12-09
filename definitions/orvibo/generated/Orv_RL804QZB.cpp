@@ -9,20 +9,15 @@
 // Each channel is its own key, as z2m names it: state_<label> and power_on_behavior_<label>.
 // configureReporting false: z2m configures nothing; no bind (W6-T3 removed the port's).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_RL804QZB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_RL804QZB[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_RL804QZB = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_RL804QZB = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_RL804QZB[] = { "82c167c95ed746cdbd21d6817f72c593", "8762413da99140cbb809195ff40f8c51" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_RL804QZB[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_RL804QZB = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr Expose kExposes_RL804QZB[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

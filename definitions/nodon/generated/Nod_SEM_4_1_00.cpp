@@ -14,13 +14,11 @@
 // z2m-source: nodon.ts #SEM-4-1-00.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
-const FzConverter* const kFz_SEM_4_1_00[] = {
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
+static constexpr const auto& kFz_SEM_4_1_00 = ::zhc::shared_tables::kTbl_FzPtr_d4b926b52e45;
 
 constexpr const char* kModels_SEM_4_1_00[] = { "SEM-4-1-00" };
 
@@ -34,13 +32,7 @@ constexpr ReportingSpec kMeterReports_Def_SEM_4_1_00[] = {
     ZHC_METER_REPORT(0x0702, 0x0000, 0x25, 300, 3600, 10),
     ZHC_METER_REPORT(0x0702, 0x0001, 0x25, 300, 3600, 10),
 };
-constexpr ConfigStep kMeterSteps_Def_SEM_4_1_00[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_SEM_4_1_00 = ::zhc::shared_tables::kTbl_ConfigStep_fd8615d1d596;
 }  // namespace
 
 
@@ -57,9 +49,7 @@ constexpr Expose kAutoExposes[] = {
     {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dd0bcd75ed0a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SEM_4_1_00{

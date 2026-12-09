@@ -11,10 +11,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m tvc.level = lookup({normal:0, low:1, high:2}) — value-keyed.
-constexpr ::zhc::tuya::TuyaEnumEntry kLiquidState[]={{0,"normal"},{1,"low"},{2,"high"}};
+static constexpr const auto& kLiquidState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8e2f44a86983;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"liquid_state",kLiquidState,3),
     ::zhc::tuya::dp::numeric(2,"liquid_depth",100),          // z2m divideBy100 (m)

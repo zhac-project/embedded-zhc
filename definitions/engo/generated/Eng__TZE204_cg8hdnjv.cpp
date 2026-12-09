@@ -3,13 +3,12 @@
 // Auto-generated from z2m devices/engo.ts (fingerprint TS0601 / _TZE204_cg8hdnjv).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::engo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_system_mode_dp2[] = {
-    { 0, "heat" },
-    { 1, "cool" },
-};
+static constexpr const auto& kEnum__TZE204_cg8hdnjv_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d9b7da10b22f;
 
 // z2m: lookup({heat: enum(2), cool: enum(3)}, "idle") — every other raw value is idle (read-only key).
 // The last row is the fallback word (kTuyaDpFlagLookupFallback, W6-H): any other raw value publishes idle.
@@ -39,11 +38,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_control_type_dp101[]
     { 10, "HIS_40" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cg8hdnjv_device_pair_state_dp103[] = {
-    { 0, "none" },
-    { 1, "commutation_center" },
-    { 2, "trv" },
-};
+static constexpr const auto& kEnum__TZE204_cg8hdnjv_device_pair_state_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c2bf962d66b9;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_cg8hdnjv[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -144,9 +139,7 @@ constexpr Expose kAutoExposes[] = {
     {"trv_firmware", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefEng__TZE204_cg8hdnjv{

@@ -4,15 +4,11 @@
 // Zigbee multisensor (white)
 // z2m-source: namron.ts #4512770.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
-const FzConverter* const kFz_D4512770[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
+static constexpr const auto& kFz_D4512770 = ::zhc::shared_tables::kTbl_FzPtr_d01e3e72b3ed;
 
 constexpr const char* kModels_D4512770[] = { "4512770", "4512771" };
 

@@ -4,6 +4,7 @@
 // TRADFRI wireless dimmer
 // z2m-source: ikea.ts #ICTC-G-1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -19,9 +20,7 @@ const FzConverter* const kFz_ICTC_G_1[] = {
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
 };
-const TzConverter* const kTz_ICTC_G_1[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_ICTC_G_1 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_ICTC_G_1[] = { "TRADFRI wireless dimmer" };
 
 }  // namespace
@@ -36,10 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_ICTC_G_1_action, sizeof(kW6V_ICTC_G_1_action) / sizeof(kW6V_ICTC_G_1_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_ICTC_G_1{

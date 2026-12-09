@@ -12,19 +12,14 @@
 // device-wide and bare (uint8 on the wire, manufacturer 0x105E).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/schneider/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_E8331SRY800ZB_NEW[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::schneider::kFzSchneiderVisaMode,     // visaIndicatorMode only, as z2m
-};
-const TzConverter* const kTz_E8331SRY800ZB_NEW[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::schneider::kTzSchneiderIndicatorMode,
-};
+static constexpr const auto& kFz_E8331SRY800ZB_NEW = ::zhc::shared_tables::kTbl_FzPtr_e73841be1aa5;
+static constexpr const auto& kTz_E8331SRY800ZB_NEW = ::zhc::shared_tables::kTbl_TzPtr_51aefdf04f72;
 constexpr const char* kModels_E8331SRY800ZB_NEW[] = { "A3N31SR800ZB_xx_C1" };
-constexpr ::zhc::EndpointLabel kEndpoints_E8331SRY800ZB_NEW[] = { {"l1", 10} };
+static constexpr const auto& kEndpoints_E8331SRY800ZB_NEW = ::zhc::shared_tables::kTbl_EndpointLabel_cee1aa1b838f;
 constexpr const char* kSkip_E8331SRY800ZB_NEW[] = { "indicator_mode" };
 constexpr Expose kExposes_E8331SRY800ZB_NEW[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -32,10 +27,8 @@ constexpr Expose kExposes_E8331SRY800ZB_NEW[] = {
      ::zhc::schneider::kVisaIndicatorModeValues,
      sizeof(::zhc::schneider::kVisaIndicatorModeValues) / sizeof(::zhc::schneider::kVisaIndicatorModeValues[0])},
 };
-constexpr BindingSpec kBindings_E8331SRY800ZB_NEW[] = { {10, 0x0006} };
-constexpr ReportingSpec kReports_E8331SRY800ZB_NEW[] = {
-    {10, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_E8331SRY800ZB_NEW = ::zhc::shared_tables::kTbl_BindingSpec_bbf06a93abd2;
+static constexpr const auto& kReports_E8331SRY800ZB_NEW = ::zhc::shared_tables::kTbl_ReportingSpec_1a604c5d64e9;
 }  // namespace
 
 extern const PreparedDefinition kDef_E8331SRY800ZB_NEW{

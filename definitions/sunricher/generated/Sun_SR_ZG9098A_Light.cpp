@@ -18,6 +18,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -35,7 +36,7 @@ const TzConverter* const kTz_SR_ZG9098A_Light[] = {
 };
 constexpr const char* kModels_SR_ZG9098A_Light[] = { "ZG9098A-Light", "ZG9098A-WinLight" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9098A_Light[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints_SR_ZG9098A_Light = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
 constexpr const char* kSkip_SR_ZG9098A_Light[] = { "dev_mode" };
 constexpr const char* kActions[] = { "recall_1", "recall_2", "store_1", "store_2" };
 constexpr Expose kExposes_SR_ZG9098A_Light[] = {
@@ -51,15 +52,9 @@ constexpr Expose kExposes_SR_ZG9098A_Light[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered scene action (e.g. recall a scene)", kActions,
      sizeof(kActions) / sizeof(kActions[0])},
 };
-constexpr BindingSpec kBindings_SR_ZG9098A_Light[] = {
-    {1, 0x0006}, {2, 0x0006}, {1, 0x0005}, {2, 0x0005}, {0, 0x0B04}, {0, 0x0702},
-};
-constexpr ReportingSpec kReports_SR_ZG9098A_Light[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kSteps_SR_ZG9098A_Light[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kBindings_SR_ZG9098A_Light = ::zhc::shared_tables::kTbl_BindingSpec_06d107a64163;
+static constexpr const auto& kReports_SR_ZG9098A_Light = ::zhc::shared_tables::kTbl_ReportingSpec_bfab3a8a009a;
+static constexpr const auto& kSteps_SR_ZG9098A_Light = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG9098A_Light{

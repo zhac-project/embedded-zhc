@@ -49,6 +49,7 @@
 //     `recall_<scene>`; the suffix dispatcher then appends
 //     `_row_<n>` based on the source EP, yielding `recall_<n>_row_<n>`.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::busch_jaeger {
 namespace {
@@ -63,10 +64,7 @@ const FzConverter* const kFz_D6735_6736_6737[] = {
     &::zhc::generic::kFzCommandRecall,
 };
 
-const TzConverter* const kTz_D6735_6736_6737[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-};
+static constexpr const auto& kTz_D6735_6736_6737 = ::zhc::shared_tables::kTbl_TzPtr_bf935a93a904;
 
 constexpr const char* kModels_D6735_6736_6737[] = { "RM01", "RB01" };
 

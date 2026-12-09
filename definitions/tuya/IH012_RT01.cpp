@@ -10,6 +10,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -17,10 +18,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasMotionAlarm,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::tuya::kTzTuyaZm35hqSensitivity,
-    &::zhc::tuya::kTzTuyaZm35hqKeepTime,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_0563d594bd9d;
 constexpr const char* kEnum0[] = { "low", "medium", "high" };
 constexpr const char* kEnum1[] = { "30", "60", "120" };
 constexpr const char* kModels[] = { "TS0202" };
@@ -35,11 +33,8 @@ constexpr Expose kExposes[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected occupancy", nullptr, 0, ExposeCategory::State},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates whether the battery of the device is almost empty", nullptr, 0, ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0001} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0},
-    {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_8df786d27378;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Tuya", "ZMS-102"},
 };

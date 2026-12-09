@@ -9,6 +9,7 @@
 // (0x0286 {fast 1, multi 2}) written and read back. Z1 Pro: lumiSlider and mode_switch.
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 struct E { static constexpr ::zhc::lumi::DeviceEndpointLabel e[]={{1,"state"}};
@@ -69,9 +70,7 @@ constexpr Expose kExposes[] = {
 // reports onOff {MIN 0, MAX 65000, change 1} on every relay endpoint.
 // lumiPower reports genAnalogInput presentValue {10 s, 1 h, 5} (single float); z2m
 // takes every endpoint with genAnalogInput, unnamed: endpoint 1, optional, no bind.
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},

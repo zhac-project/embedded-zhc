@@ -10,13 +10,11 @@
 // "water_leak", plus tamper + battery_low) and expose `water_leak`.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_SR_ZG9050B_WS[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_SR_ZG9050B_WS = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 
 constexpr const char* kModels_SR_ZG9050B_WS[] = { "HK-SENSOR-WT2" };
 
@@ -33,15 +31,10 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeWarning,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
-const TzConverter* const kTzW6_SR_ZG9050B_WS[] = {
-    &::zhc::generic::kTzIasWarning,
-};
+static constexpr const auto& kTzW6_SR_ZG9050B_WS = ::zhc::shared_tables::kTbl_TzPtr_735211ea034b;
 
 extern const PreparedDefinition kDef_SR_ZG9050B_WS{
     .zigbee_models=kModels_SR_ZG9050B_WS, .zigbee_models_count=sizeof(kModels_SR_ZG9050B_WS)/sizeof(kModels_SR_ZG9050B_WS[0]),

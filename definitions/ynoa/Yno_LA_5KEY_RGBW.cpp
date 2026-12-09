@@ -25,17 +25,11 @@
 //
 // z2m-source: ynoa.ts #LA-5KEY-RGBW.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ynoa {
 namespace {
-const FzConverter* const kFz_LA_5KEY_RGBW[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
-    &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToColor,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_LA_5KEY_RGBW = ::zhc::shared_tables::kTbl_FzPtr_e60f893f872e;
 constexpr const char* kModels_LA_5KEY_RGBW[] = { "ZBT-RGBWSwitch-D0800" };
 
 }  // namespace
@@ -47,9 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"action",      ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg (z2m configure binds genPowerCfg only)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 extern const PreparedDefinition kDef_LA_5KEY_RGBW{
     .zigbee_models=kModels_LA_5KEY_RGBW, .zigbee_models_count=sizeof(kModels_LA_5KEY_RGBW)/sizeof(kModels_LA_5KEY_RGBW[0]),

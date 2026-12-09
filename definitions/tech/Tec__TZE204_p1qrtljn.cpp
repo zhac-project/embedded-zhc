@@ -11,28 +11,17 @@
 // z2m-source: tech.ts #VNTH-T2_v2.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tech {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_p1qrtljn_running_state_dp3[] = {
-    { 1, "heat" },
-    { 0, "idle" },
-};
+static constexpr const auto& kEnum__TZE204_p1qrtljn_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
 // z2m DP 101 lookup({heat: true, off: false}) over the boolean state DP.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_p1qrtljn_system_mode_dp101[] = {
-    { 1, "heat" },
-    { 0, "off" },
-};
+static constexpr const auto& kEnum__TZE204_p1qrtljn_system_mode_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b965c9594bf1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_p1qrtljn_preset_dp2[] = {
-    { 0, "manual" },
-    { 1, "schedule" },
-    { 2, "eco" },
-    { 3, "comfort" },
-    { 4, "antifrost" },
-    { 5, "holiday" },
-};
+static constexpr const auto& kEnum__TZE204_p1qrtljn_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b1f5b37dc402;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_p1qrtljn[] = {
     { 101, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -129,9 +118,7 @@ constexpr Expose kAutoExposes[] = {
     {"schedule_sunday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefTec__TZE204_p1qrtljn{

@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/leedarson/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::leedarson {
 namespace {
@@ -22,18 +23,8 @@ const ::zhc::Expose kExposes_ZM350STW1TCF[] = {
       "mired", nullptr, nullptr, 0 },
     ::zhc::generic::kExposePowerOnBehavior,
 };
-const ::zhc::FzConverter* const kFz_ZM350STW1TCF[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const ::zhc::TzConverter* const kTz_ZM350STW1TCF[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ZM350STW1TCF = ::zhc::shared_tables::kTbl_FzPtr_970da5bf1140;
+static constexpr const auto& kTz_ZM350STW1TCF = ::zhc::shared_tables::kTbl_TzPtr_f04e82ca4b2b;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZM350STW1TCF{

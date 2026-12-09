@@ -8,12 +8,11 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kActions[] = { {0, "single"}, {1, "double"}, {2, "hold"} };
-constexpr ::zhc::tuya::TuyaDpMapEntry kDpEntries[] = {
-    ::zhc::tuya::dp::enum_lookup(101, "action", kActions, sizeof(kActions) / sizeof(kActions[0])),
-};
+static constexpr const auto& kActions = ::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48;
+static constexpr const auto& kDpEntries = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d3831ee794b4;
 constexpr ::zhc::tuya::TuyaDatapointMap kDpMap{kDpEntries, sizeof(kDpEntries) / sizeof(kDpEntries[0])};
 constexpr FzConverter kFzDp{ .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya",
     .type_mask = type_bit(MessageType::Command), .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID,

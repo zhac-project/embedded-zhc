@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/bituo_technik/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bituo_technik {
 namespace {
@@ -17,18 +18,10 @@ const FzConverter* const kFz_SDM02_U01[] = {
     &::zhc::bituo_technik::kFzBituoMeteringExtras,
     &::zhc::bituo_technik::kFzBituoElectricalMeasurementExtras,
 };
-const TzConverter* const kTz_SDM02_U01[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_SDM02_U01 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_SDM02_U01[] = { "SDM02X", "SDM02-2Z1" };
 
-constexpr ConfigStep kMeterSteps_Def_SDM02_U01[] = {
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcVoltageScale),
-    ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcFrequencyScale),
-    ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterSteps_Def_SDM02_U01 = ::zhc::shared_tables::kTbl_ConfigStep_fb476ac695be;
 }  // namespace
 
 
@@ -67,11 +60,7 @@ constexpr Expose kAutoExposes[] = {
     {"total_power_apparent", ExposeType::Numeric, Access::State, "VA", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e26977f24cbc;
 // --- end auto-generated block ---
 
 

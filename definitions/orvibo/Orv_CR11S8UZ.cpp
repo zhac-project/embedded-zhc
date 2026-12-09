@@ -12,6 +12,7 @@
 // expose; the dead `state` is dropped. See orvibo/_shared.{hpp,cpp}.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/orvibo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
@@ -23,16 +24,9 @@ constexpr const char* kModels_CR11S8UZ[] = { "3c4e4fc81ed442efaf69353effcdfc5f",
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    // z2m exposes e.action(["button_1_click".."button_4_release"]); ZHC has
-    // no enum/list action type, so this stays String/State. The action
-    // strings are produced by kFzOrviboRaw1Action.
-    {"action", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_ee2a9c8ed41f;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 extern const PreparedDefinition kDef_CR11S8UZ{
     .zigbee_models=kModels_CR11S8UZ, .zigbee_models_count=sizeof(kModels_CR11S8UZ)/sizeof(kModels_CR11S8UZ[0]),

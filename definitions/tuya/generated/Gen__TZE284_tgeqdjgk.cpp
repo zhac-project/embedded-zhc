@@ -3,55 +3,25 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_tgeqdjgk).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tgeqdjgk_switch_mode_l1_dp131[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE284_tgeqdjgk_switch_mode_l1_dp131 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tgeqdjgk_switch_mode_l2_dp132[] = {
-    { 0, "switch" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE284_tgeqdjgk_switch_mode_l2_dp132 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tgeqdjgk_adjustment_mode_dp105[] = {
-    { 0, "brightness" },
-    { 1, "color_temp" },
-};
+static constexpr const auto& kEnum__TZE284_tgeqdjgk_adjustment_mode_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_302f4d607864;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tgeqdjgk_power_on_behavior_dp106[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE284_tgeqdjgk_power_on_behavior_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tgeqdjgk_action_dp111[] = {
-    { 0, "button_1" },
-};
+static constexpr const auto& kEnum__TZE284_tgeqdjgk_action_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b34af3727d17;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tgeqdjgk_action_dp112[] = {
-    { 0, "button_2" },
-};
+static constexpr const auto& kEnum__TZE284_tgeqdjgk_action_dp112 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c11bd98961b9;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_tgeqdjgk_mode_dp141[] = {
-    { 0, "knob" },
-    { 1, "scene" },
-};
+static constexpr const auto& kEnum__TZE284_tgeqdjgk_mode_dp141 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1e8b6f5dd7f5;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_tgeqdjgk[] = {
-    { 102, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 121, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 122, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 131, "switch_mode_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tgeqdjgk_switch_mode_l1_dp131, sizeof(kEnum__TZE284_tgeqdjgk_switch_mode_l1_dp131)/sizeof(kEnum__TZE284_tgeqdjgk_switch_mode_l1_dp131[0]) },
-    { 132, "switch_mode_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tgeqdjgk_switch_mode_l2_dp132, sizeof(kEnum__TZE284_tgeqdjgk_switch_mode_l2_dp132)/sizeof(kEnum__TZE284_tgeqdjgk_switch_mode_l2_dp132[0]) },
-    { 105, "adjustment_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tgeqdjgk_adjustment_mode_dp105, sizeof(kEnum__TZE284_tgeqdjgk_adjustment_mode_dp105)/sizeof(kEnum__TZE284_tgeqdjgk_adjustment_mode_dp105[0]) },
-    { 106, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tgeqdjgk_power_on_behavior_dp106, sizeof(kEnum__TZE284_tgeqdjgk_power_on_behavior_dp106)/sizeof(kEnum__TZE284_tgeqdjgk_power_on_behavior_dp106[0]) },
-    { 111, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tgeqdjgk_action_dp111, sizeof(kEnum__TZE284_tgeqdjgk_action_dp111)/sizeof(kEnum__TZE284_tgeqdjgk_action_dp111[0]) },
-    { 112, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tgeqdjgk_action_dp112, sizeof(kEnum__TZE284_tgeqdjgk_action_dp112)/sizeof(kEnum__TZE284_tgeqdjgk_action_dp112[0]) },
-    { 141, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_tgeqdjgk_mode_dp141, sizeof(kEnum__TZE284_tgeqdjgk_mode_dp141)/sizeof(kEnum__TZE284_tgeqdjgk_mode_dp141[0]) },
-};
+static constexpr const auto& kEntries__TZE284_tgeqdjgk = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c5261bc57e18;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_tgeqdjgk{ kEntries__TZE284_tgeqdjgk, 10 };
 constexpr FzConverter kFzDp__TZE284_tgeqdjgk{
     .family            = FrameFamily::TuyaDp,

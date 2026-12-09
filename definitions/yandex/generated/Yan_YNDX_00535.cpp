@@ -6,15 +6,11 @@
 // genOnOff cluster commands as `action` plus battery.
 // z2m-source: yandex.ts #YNDX-00535.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yandex {
 namespace {
-const FzConverter* const kFz_YNDX_00535[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_YNDX_00535 = ::zhc::shared_tables::kTbl_FzPtr_8f4af27f7091;
 
 constexpr const char* kModels_YNDX_00535[] = { "YNDX-00535" };
 
@@ -24,19 +20,9 @@ constexpr ::zhc::EndpointLabel kEndpoints_YNDX_00535[] = { {"b1_down", 1}, {"b2_
 
 
 // --- hand-authored exposes / bindings ---
-constexpr Expose kAutoExposes[] = {
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-    {4, 0x0006},
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_7e36563eca51;
 // --- end ---
 
 extern const PreparedDefinition kDef_YNDX_00535{

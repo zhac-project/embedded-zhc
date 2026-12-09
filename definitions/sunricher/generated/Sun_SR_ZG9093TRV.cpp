@@ -10,6 +10,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -119,10 +120,7 @@ constexpr Expose kAutoExposes[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fcdb3352b224;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SR_ZG9093TRV{

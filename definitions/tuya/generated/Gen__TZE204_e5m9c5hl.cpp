@@ -3,19 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_e5m9c5hl).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_e5m9c5hl[] = {
-    { 104, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "maximum_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 108, "minimum_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 109, "target_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 110, "fading_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 111, "detection_delay", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_e5m9c5hl = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_fd60fceb5969;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_e5m9c5hl{ kEntries__TZE204_e5m9c5hl, 8 };
 constexpr FzConverter kFzDp__TZE204_e5m9c5hl{
     .family            = FrameFamily::TuyaDp,
@@ -46,22 +39,11 @@ const TzConverter* const kTz__TZE204_e5m9c5hl[] = { &kTzDp__TZE204_e5m9c5hl };
 constexpr const char* kM__TZE204_e5m9c5hl[] = { "TS0601" };
 constexpr const char* kN__TZE204_e5m9c5hl[] = { "_TZE204_e5m9c5hl" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_e5m9c5hl[] = {
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"presence", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"target_distance", ExposeType::Numeric, Access::State, "m", nullptr, nullptr, 0},
-    {"radar_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 9, 1},
-    {"minimum_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 9, 0},
-    {"maximum_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 9, 0},
-    {"detection_delay", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
-    {"fading_time", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 1500, 1},
-};
+static constexpr const auto& kAutoExposes__TZE204_e5m9c5hl = ::zhc::shared_tables::kTbl_Expose_2d9216cb2a6c;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_e5m9c5hl[] = {
-    {"Wenzhi","WZ-M100-W"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_e5m9c5hl = ::zhc::shared_tables::kTbl_WhiteLabel_d7839b0f6438;
 extern const PreparedDefinition kDefGen__TZE204_e5m9c5hl{
     .zigbee_models=kM__TZE204_e5m9c5hl,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

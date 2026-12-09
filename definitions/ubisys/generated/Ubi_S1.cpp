@@ -9,29 +9,18 @@
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ubisys {
 namespace {
-const FzConverter* const kFz_S1[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    ZHC_FZ_COMMANDS_ON_OFF, ZHC_FZ_COMMANDS_LEVEL_CTRL, ZHC_FZ_COMMANDS_COLOR_CTRL,
-};
-const TzConverter* const kTz_S1[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_S1 = ::zhc::shared_tables::kTbl_FzPtr_6cbf09984b06;
+static constexpr const auto& kTz_S1 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_S1[] = { "S1 (5501)" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_S1[] = { {"2", 2} };
+static constexpr const auto& kEndpoints_S1 = ::zhc::shared_tables::kTbl_EndpointLabel_ffb8dba84713;
 
-constexpr ReportingSpec kMeterReports_Def_S1[] = {
-    {3, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
-};
-constexpr ConfigStep kMeterSteps_Def_S1[] = {
-    ZHC_METER_READ_EP(3, 0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_S1 = ::zhc::shared_tables::kTbl_ReportingSpec_ac55dc7317fa;
+static constexpr const auto& kMeterSteps_Def_S1 = ::zhc::shared_tables::kTbl_ConfigStep_1af8ebd542c0;
 }  // namespace
 
 

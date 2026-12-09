@@ -3,36 +3,15 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_rlqamjhp).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_rlqamjhp_relay_status_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "memory" },
-};
+static constexpr const auto& kEnum__TZE200_rlqamjhp_relay_status_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9bdc2fd976f1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_rlqamjhp_light_mode_dp21[] = {
-    { 0, "none" },
-    { 1, "relay" },
-    { 2, "pos" },
-};
+static constexpr const auto& kEnum__TZE200_rlqamjhp_light_mode_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_rlqamjhp[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "brightness_min_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "brightness_max_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "countdown_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "brightness_2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "brightness_min_2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 11, "brightness_max_2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 12, "countdown_2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "relay_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_rlqamjhp_relay_status_dp14, sizeof(kEnum__TZE200_rlqamjhp_relay_status_dp14)/sizeof(kEnum__TZE200_rlqamjhp_relay_status_dp14[0]) },
-    { 21, "light_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_rlqamjhp_light_mode_dp21, sizeof(kEnum__TZE200_rlqamjhp_light_mode_dp21)/sizeof(kEnum__TZE200_rlqamjhp_light_mode_dp21[0]) },
-    { 26, "switch_backlight", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_rlqamjhp = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_be4685c986ca;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_rlqamjhp{ kEntries__TZE200_rlqamjhp, 13 };
 constexpr FzConverter kFzDp__TZE200_rlqamjhp{
     .family            = FrameFamily::TuyaDp,

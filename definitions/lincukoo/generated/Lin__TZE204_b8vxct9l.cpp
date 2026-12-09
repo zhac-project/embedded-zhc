@@ -7,18 +7,14 @@
 // enums upstream lists ({auto, manual}, {people_on, people_off}), not as binaries.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_b8vxct9l_relay_mode_dp106[] = {
-    { 0, "manual" },
-    { 1, "auto" },
-};
+static constexpr const auto& kEnum__TZE204_b8vxct9l_relay_mode_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c3712c692cc2;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_b8vxct9l_radar_mode_dp107[] = {
-    { 0, "people_on" },
-    { 1, "people_off" },
-};
+static constexpr const auto& kEnum__TZE204_b8vxct9l_radar_mode_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d16fbe94da9b;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_b8vxct9l[] = {
     { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
@@ -81,9 +77,7 @@ constexpr Expose kAutoExposes[] = {
     {"radar_mode", ExposeType::Enum, Access::StateSet, nullptr, "Radar mode for the relay controlling", kRadarModeOpts, 2},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefLin__TZE204_b8vxct9l{

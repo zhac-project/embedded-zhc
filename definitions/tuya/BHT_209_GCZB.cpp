@@ -25,11 +25,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 // z2m: valueConverterBasic.lookup({idle: 1, heat: 0}) -> 0 = heat, 1 = idle.
-constexpr ::zhc::tuya::TuyaEnumEntry kRunningState[] = { {0, "heat"}, {1, "idle"} };
+static constexpr const auto& kRunningState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 struct cfg_BHT_209 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

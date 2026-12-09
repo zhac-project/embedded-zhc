@@ -8,18 +8,14 @@
 // z2m-source: adurosmart.ts #81849
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/adurosmart/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adurosmart {
 namespace {
-const TzConverter* const kTz_D81849[] = { &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzEffect };
-constexpr Expose kExposes_D81849[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"effect", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light (e.g. make light blink for a few seconds)",
-     ::zhc::generic::kIdentifyEffectValues, sizeof(::zhc::generic::kIdentifyEffectValues) / sizeof(::zhc::generic::kIdentifyEffectValues[0])},
-};
-constexpr BindingSpec kBindings_D81849[] = { {1, 0x0006} };
-constexpr ReportingSpec kReports_D81849[] = { {1, 0x0006, 0x0000, 0x10, 0, 300, 1, 0} };
+static constexpr const auto& kTz_D81849 = ::zhc::shared_tables::kTbl_TzPtr_6f27ff426c10;
+static constexpr const auto& kExposes_D81849 = ::zhc::shared_tables::kTbl_Expose_10941103014c;
+static constexpr const auto& kBindings_D81849 = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
+static constexpr const auto& kReports_D81849 = ::zhc::shared_tables::kTbl_ReportingSpec_780289124023;
 }  // namespace
 
 constexpr FingerprintPair kFp_D81849[] = {

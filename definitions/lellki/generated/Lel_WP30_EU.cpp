@@ -17,6 +17,7 @@
 // The hub sends the magic packet after the binds.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lellki {
 namespace {
@@ -26,14 +27,11 @@ const FzConverter* const kFz_WP30_EU[] = {
     &::zhc::tuya::kFzTuyaPlugMetering,
     &::zhc::tuya::kFzTuyaPowerOutageMemory,
 };
-const TzConverter* const kTz_WP30_EU[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-};
+static constexpr const auto& kTz_WP30_EU = ::zhc::shared_tables::kTbl_TzPtr_59b7fb400af9;
 constexpr const char* kModels_WP30_EU[] = { "TS011F" };
 constexpr const char* kManus_WP30_EU[] = { "_TZ3000_c7nc9w3c", "_TZ3210_c7nc9w3c" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_WP30_EU[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_WP30_EU = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kSkip_WP30_EU[] = { "power", "current", "voltage", "energy", "power_outage_memory" };
 constexpr const char* kPomOpts[] = { "on", "off", "restore" };
 constexpr Expose kExposes_WP30_EU[] = {
@@ -47,12 +45,8 @@ constexpr Expose kExposes_WP30_EU[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage",
      kPomOpts, sizeof(kPomOpts) / sizeof(kPomOpts[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_WP30_EU[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
-constexpr ReportingSpec kReports_WP30_EU[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings_WP30_EU = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_WP30_EU = ::zhc::shared_tables::kTbl_ReportingSpec_36cbdd4d71b2;
 }  // namespace
 
 extern const PreparedDefinition kDef_WP30_EU{

@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_j7sgd8po).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -23,33 +24,21 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_position_dp104[] = {
     { 3, "right" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_button_left_dp105[] = {
-    { 0, "released" },
-    { 1, "pressed" },
-};
+static constexpr const auto& kEnum__TZE200_j7sgd8po_button_left_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9e89f0214ea1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_button_right_dp106[] = {
-    { 0, "released" },
-    { 1, "pressed" },
-};
+static constexpr const auto& kEnum__TZE200_j7sgd8po_button_right_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9e89f0214ea1;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_vacation_dp107_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE200_j7sgd8po_vacation_dp107_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_sensitivity_dp108[] = {
-    { 0, "off" },
-    { 1, "low" },
-    { 2, "medium" },
-    { 3, "high" },
-    { 4, "max" },
-};
+static constexpr const auto& kEnum__TZE200_j7sgd8po_sensitivity_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_de3f6bf10e1f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_alarm_switch_dp109_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE200_j7sgd8po_alarm_switch_dp109_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_keysound_dp111_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE200_j7sgd8po_keysound_dp111_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_battery_low_dp112_on[] = { { 0, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE200_j7sgd8po_battery_low_dp112_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_53f6665cd90f;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_handlesound_dp114_on[] = { { 1, "ON" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE200_j7sgd8po_handlesound_dp114_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_calibrate_dp120[] = {
     { 0, "clear" },

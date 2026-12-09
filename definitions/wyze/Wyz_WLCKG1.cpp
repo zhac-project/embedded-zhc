@@ -10,6 +10,7 @@
 // keys reporting how the lock was operated. Generic kFzLockOperationEvent
 // already decodes it; wire it back alongside the existing converters.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::wyze {
 namespace {
@@ -33,10 +34,7 @@ constexpr Expose kAutoExposes[] = {
     {"lock_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0101},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_f4028fdd2ebe;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_WLCKG1{

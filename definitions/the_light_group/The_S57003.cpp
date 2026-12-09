@@ -26,24 +26,17 @@
 //
 // z2m-source: the_light_group.ts #S57003.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::the_light_group {
 namespace {
-const FzConverter* const kFz_S57003[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_S57003 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 // Toolbox is empty — the remote has no controllable state (z2m toZigbee: []).
 constexpr const char* kModels_S57003[] = { "S57003" };
 
 // Per-endpoint label map: EP1..EP4 → "1".."4", driving the action_<n> suffix
 // (paired with endpoint_action_suffix) so each rocker keeps its identity.
-constexpr ::zhc::EndpointLabel kEndpoints_S57003[] = {
-    {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4},
-};
+static constexpr const auto& kEndpoints_S57003 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 
@@ -58,17 +51,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_The_S57003, 20},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},   // genOnOff     (EP1)
-    {1, 0x0008},   // genLevelCtrl (EP1)
-    {1, 0x0001},   // genPowerCfg  (EP1, battery)
-    {2, 0x0006},   // genOnOff     (EP2)
-    {2, 0x0008},   // genLevelCtrl (EP2)
-    {3, 0x0006},   // genOnOff     (EP3)
-    {3, 0x0008},   // genLevelCtrl (EP3)
-    {4, 0x0006},   // genOnOff     (EP4)
-    {4, 0x0008},   // genLevelCtrl (EP4)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b453fd8be3d7;
 
 extern const PreparedDefinition kDef_S57003{
     .zigbee_models=kModels_S57003, .zigbee_models_count=sizeof(kModels_S57003)/sizeof(kModels_S57003[0]),

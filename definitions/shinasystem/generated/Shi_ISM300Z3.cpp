@@ -11,6 +11,7 @@
 // Configure: m.onOff binds genOnOff and reports onOff {0, 65000, 1} on every channel.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/shinasystem/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
@@ -42,7 +43,7 @@ const TzConverter* const kTz_ISM300Z3[] = {
 };
 constexpr const char* kModels_ISM300Z3[] = { "ISM300Z3" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ISM300Z3[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints_ISM300Z3 = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr const char* kOpModeValues[] = { "auto", "push", "latch" };
 constexpr const char* kRfPairingValues[] = { "none", "l1", "l2", "l3" };
 constexpr const char* k3WayValues[] = { "disable", "enable" };
@@ -60,12 +61,8 @@ constexpr Expose kExposes_ISM300Z3[] = {
      "If the 3-way switch setting is enabled, the 1st and 3rd switches are used. At this time, connect the remote "
      "switch to SW3.", k3WayValues, sizeof(k3WayValues) / sizeof(k3WayValues[0])},
 };
-constexpr BindingSpec kBindings_ISM300Z3[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
-constexpr ReportingSpec kReports_ISM300Z3[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_ISM300Z3 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_ISM300Z3 = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 }  // namespace
 
 extern const PreparedDefinition kDef_ISM300Z3{

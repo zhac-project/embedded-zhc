@@ -22,19 +22,16 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/shelly/_gen4_inputs.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
-const FzConverter* const kFz_S4PL_00416EU[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,   // ac_frequency too (fz.electrical_measurement)
-    &::zhc::generic::kFzMetering,
-};
+static constexpr const auto& kFz_S4PL_00416EU = ::zhc::shared_tables::kTbl_FzPtr_160c48bb175b;
 const TzConverter* const kTz_S4PL_00416EU[] = {
     &::zhc::generic::kTzOnOff,
     &kTzShellyPowerOnBehavior,
 };
-constexpr ::zhc::EndpointLabel kEndpoints_S4PL_00416EU[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_S4PL_00416EU = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 constexpr const char* kPowerOnBehavior_S4PL[] = { "off", "on", "previous", "match_input" };
 #define S4PL_POB(n)                                                                                                 \
     {"power_on_behavior_" #n, ExposeType::Enum, Access::StateSet, nullptr,                                          \

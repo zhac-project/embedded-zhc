@@ -3,28 +3,14 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_unsxl4ir).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_unsxl4ir_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE204_unsxl4ir_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_unsxl4ir[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 7, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "countdown_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 10, "countdown_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 13, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_unsxl4ir_power_on_behavior_dp14, sizeof(kEnum__TZE204_unsxl4ir_power_on_behavior_dp14)/sizeof(kEnum__TZE204_unsxl4ir_power_on_behavior_dp14[0]) },
-    { 16, "backlight_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_unsxl4ir = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4dbac9d2ddaf;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_unsxl4ir{ kEntries__TZE204_unsxl4ir, 11 };
 constexpr FzConverter kFzDp__TZE204_unsxl4ir{
     .family            = FrameFamily::TuyaDp,
@@ -72,9 +58,7 @@ constexpr Expose kAutoExposes__TZE204_unsxl4ir[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_unsxl4ir[] = {
-    {"Nova Digital","FZB-4"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_unsxl4ir = ::zhc::shared_tables::kTbl_WhiteLabel_2b8f547c4969;
 extern const PreparedDefinition kDefGen__TZE204_unsxl4ir{
     .zigbee_models=kM__TZE204_unsxl4ir,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

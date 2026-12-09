@@ -11,9 +11,10 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kIllumWarn[]={{0,"none"},{1,"low"},{2,"high"}};
+static constexpr const auto& kIllumWarn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::binary(1,"occupancy"),                        // z2m trueFalse1
     ::zhc::tuya::dp::binary(3,"vibration"),                        // z2m raw -> binary

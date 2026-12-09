@@ -10,29 +10,18 @@
 // Configure: onOff's setupAttributes binds genOnOff and reports onOff {0, 65000, 1} on every
 // channel endpoint.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dawon_dns {
 namespace {
-const FzConverter* const kFz_PM_S340_ZB[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_PM_S340_ZB[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_PM_S340_ZB = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_PM_S340_ZB = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_PM_S340_ZB[] = { "PM-S340-ZB" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_PM_S340_ZB[] = { {"top", 1}, {"center", 2}, {"bottom", 3} };
-constexpr Expose kExposes_PM_S340_ZB[] = {
-    {"state_top", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_center", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_bottom", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_PM_S340_ZB[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
-constexpr ReportingSpec kReports_PM_S340_ZB[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kEndpoints_PM_S340_ZB = ::zhc::shared_tables::kTbl_EndpointLabel_518fa8b323cb;
+static constexpr const auto& kExposes_PM_S340_ZB = ::zhc::shared_tables::kTbl_Expose_97ab0c27e467;
+static constexpr const auto& kBindings_PM_S340_ZB = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_PM_S340_ZB = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 }  // namespace
 
 extern const PreparedDefinition kDef_PM_S340_ZB{

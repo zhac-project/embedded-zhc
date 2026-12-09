@@ -13,6 +13,7 @@
 // Replaced with the seven generic command converters + an `action` expose.
 // z2m-source: calex.ts #421782 (meta.disableActionGroup).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::calex {
 namespace {
@@ -33,11 +34,7 @@ constexpr Expose kExposes_D421782[] = {
 };
 
 // Remote binds the clusters it sources commands from.
-constexpr BindingSpec kBindings_D421782[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl
-};
+static constexpr const auto& kBindings_D421782 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

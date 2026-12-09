@@ -9,6 +9,7 @@
 // by the matcher, not a static field.
 // z2m-source: iluminize.ts #511.324.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
@@ -26,16 +27,9 @@ const FzConverter* const kFz_D511_324[] = {
     &::zhc::generic::kFzCommandRecall,
 };
 
-constexpr Expose kExposes_D511_324[] = {
-    {"action_group", ExposeType::Numeric, Access::State, nullptr, "Group where the action was triggered on", nullptr, 0},   // z2m addActionGroup (W6-H)
-    { "action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D511_324 = ::zhc::shared_tables::kTbl_Expose_5bffb3534b7d;
 
-constexpr BindingSpec kBindings_D511_324[] = {
-    { 1, 0x0001 }, { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
-};
+static constexpr const auto& kBindings_D511_324 = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 constexpr const char* kModels_D511_324[] = { "511.324" };
 

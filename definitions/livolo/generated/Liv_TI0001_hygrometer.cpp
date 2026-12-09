@@ -5,6 +5,7 @@
 // z2m-source: livolo.ts #TI0001-hygrometer.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/livolo/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::livolo {
 namespace {
@@ -15,14 +16,9 @@ const FzConverter* const kFz_TI0001_hygrometer[] = {
 
 constexpr const char* kModels_TI0001_hygrometer[] = { "TI0001-hygrometer" };
 
-constexpr Expose kAutoExposes[] = {
-    { "temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
-    { "humidity",    ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0 },
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_80c1af696243;
 
-constexpr BindingSpec kAutoBindings[] = {
-    { 1, 0x0001 },
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 }  // namespace
 

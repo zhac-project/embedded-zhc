@@ -4,15 +4,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_6ycgarab).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_6ycgarab_alarm_volume_dp5[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-    { 3, "mute" },
-};
+static constexpr const auto& kEnum__TZE284_6ycgarab_alarm_volume_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_17efe3069714;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_6ycgarab[] = {
     { 5, "alarm_volume", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_6ycgarab_alarm_volume_dp5, sizeof(kEnum__TZE284_6ycgarab_alarm_volume_dp5)/sizeof(kEnum__TZE284_6ycgarab_alarm_volume_dp5[0]) },

@@ -30,6 +30,7 @@
 // generic kTzThermostat will write standard systemMode codes which
 // the device may not honour for the Acova-specific values.
 #include "definitions/acova/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::acova {
 namespace {
@@ -37,9 +38,7 @@ const FzConverter* const kFz_TAFFETAS2_PERCALE2[] = {
     &kFzAcovaThermostatExtras,
     &::zhc::generic::kFzOccupancy,
 };
-const TzConverter* const kTz_TAFFETAS2_PERCALE2[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_TAFFETAS2_PERCALE2 = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
 constexpr const char* kModels_TAFFETAS2_PERCALE2[] = { "PERCALE2 D1.00P1.01Z1.00", "PERCALE2 D1.00P1.02Z1.00", "PERCALE2 D1.00P1.03Z1.00", "TAFFETAS2 D1.00P1.01Z1.00", "TAFFETAS2 D1.00P1.02Z1.00", "TAFFETAS2 D1.00P1.03Z1.00", "TAFFETAS2 D1.00P1.63Z1.19" };
 
 }  // namespace

@@ -3,37 +3,18 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_dcnsggvz).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dcnsggvz_light_type_dp4[] = {
-    { 0, "led" },
-    { 1, "incandescent" },
-    { 2, "halogen" },
-};
+static constexpr const auto& kEnum__TZE200_dcnsggvz_light_type_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dcnsggvz_power_on_behavior_dp14[] = {
-    { 0, "off" },
-    { 1, "on" },
-    { 2, "previous" },
-};
+static constexpr const auto& kEnum__TZE200_dcnsggvz_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_dcnsggvz_switch_type_dp57[] = {
-    { 0, "toggle" },
-    { 1, "state" },
-    { 2, "momentary" },
-};
+static constexpr const auto& kEnum__TZE200_dcnsggvz_switch_type_dp57 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_14cb43b796de;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_dcnsggvz[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "min_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "light_type", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dcnsggvz_light_type_dp4, sizeof(kEnum__TZE200_dcnsggvz_light_type_dp4)/sizeof(kEnum__TZE200_dcnsggvz_light_type_dp4[0]) },
-    { 5, "max_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dcnsggvz_power_on_behavior_dp14, sizeof(kEnum__TZE200_dcnsggvz_power_on_behavior_dp14)/sizeof(kEnum__TZE200_dcnsggvz_power_on_behavior_dp14[0]) },
-    { 57, "switch_type", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_dcnsggvz_switch_type_dp57, sizeof(kEnum__TZE200_dcnsggvz_switch_type_dp57)/sizeof(kEnum__TZE200_dcnsggvz_switch_type_dp57[0]) },
-};
+static constexpr const auto& kEntries__TZE200_dcnsggvz = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d9e1844daa12;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_dcnsggvz{ kEntries__TZE200_dcnsggvz, 8 };
 constexpr FzConverter kFzDp__TZE200_dcnsggvz{
     .family            = FrameFamily::TuyaDp,
@@ -80,9 +61,7 @@ constexpr Expose kAutoExposes__TZE200_dcnsggvz[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_dcnsggvz[] = {
-    {"Moes","MS-105-M"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_dcnsggvz = ::zhc::shared_tables::kTbl_WhiteLabel_7eb180aebc1e;
 extern const PreparedDefinition kDefGen__TZE200_dcnsggvz{
     .zigbee_models=kM__TZE200_dcnsggvz,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

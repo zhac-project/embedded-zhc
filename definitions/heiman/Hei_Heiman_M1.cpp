@@ -12,27 +12,20 @@
 // Door sensor
 // z2m-source: heiman.ts #Heiman-M1.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_Heiman_M1[] = {
-    &::zhc::generic::kFzIasContactAlarm,
-};
+static constexpr const auto& kFz_Heiman_M1 = ::zhc::shared_tables::kTbl_FzPtr_1683f0ab63fb;
 
 constexpr const char* kModels_Heiman_M1[] = { "DOOR_TPV13", "DOOR_TPV12" };
 
 }  // namespace
 
 
-constexpr Expose kExposes_Heiman_M1[] = {
-    {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_Heiman_M1 = ::zhc::shared_tables::kTbl_Expose_2501ed3d8556;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_Heiman_M1{
     .zigbee_models=kModels_Heiman_M1, .zigbee_models_count=sizeof(kModels_Heiman_M1)/sizeof(kModels_Heiman_M1[0]),

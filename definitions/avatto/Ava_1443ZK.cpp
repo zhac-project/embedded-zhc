@@ -8,11 +8,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::avatto {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kPreset2[] = { {0,"manual"}, {1,"schedule"}, {2,"eco"}, {3,"comfort"}, {4,"antifrost"}, {5,"off"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kRunningState3[] = { {1,"idle"}, {0,"heat"} };
+static constexpr const auto& kPreset2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6cc28c2134f;
+static constexpr const auto& kRunningState3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_979ad3339db3;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(2, "preset", kPreset2, 6),

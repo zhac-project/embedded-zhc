@@ -9,15 +9,12 @@
 //   powerSource = Mains (single phase). No tuyaBase: no time sync, no magic packet.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
-constexpr ::zhc::tuya::TuyaDpMapEntry kDp_TB26_4[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kDp_TB26_4 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_8df127576bf9;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_TB26_4{ kDp_TB26_4, sizeof(kDp_TB26_4)/sizeof(kDp_TB26_4[0]) };
 constexpr FzConverter kFzDp_TB26_4{
     .family            = FrameFamily::TuyaDp,
@@ -44,18 +41,8 @@ const FzConverter* const kFz_TB26_4[] = { &kFzDp_TB26_4 };
 const TzConverter* const kTz_TB26_4[] = { &kTzDp_TB26_4 };
 constexpr const char* kModels_TB26_4[] = { "TS0601" };
 constexpr const char* kManus_TB26_4[] = { "_TZE200_1n2kyphz", "_TZE200_shkxsgis", "_TZE204_shkxsgis" };
-constexpr Expose kExposes_TB26_4[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_TB26_4[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-    {4, 0x0006},
-};
+static constexpr const auto& kExposes_TB26_4 = ::zhc::shared_tables::kTbl_Expose_a6fde0811e74;
+static constexpr const auto& kBindings_TB26_4 = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 }  // namespace
 
 extern const PreparedDefinition kDef_TB26_4{

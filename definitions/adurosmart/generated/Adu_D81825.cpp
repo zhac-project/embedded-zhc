@@ -9,6 +9,7 @@
 // "up"/"down" labels (z2m-exact) instead of the generic kFzCommandStep
 // "brightness_step_up"/"brightness_step_down".
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adurosmart {
 namespace {
@@ -61,10 +62,7 @@ constexpr Expose kAutoExposes[] = {
       sizeof(kActions_D81825)/sizeof(kActions_D81825[0]) },
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    { 1, 0x0006 },  // genOnOff (z2m configure)
-    { 1, 0x0008 },  // genLevelCtrl (z2m configure)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 constexpr FingerprintPair kFp_D81825[] = {
     {"Adurolight_NCC", "AduroSmart ERIA"},

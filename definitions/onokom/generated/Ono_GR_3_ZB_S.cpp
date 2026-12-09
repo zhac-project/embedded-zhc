@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: onokom.ts #GR-3-ZB-S.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::onokom {
 namespace {
@@ -130,12 +131,8 @@ constexpr Expose kExp[] = {
     {"self_cleaning", ExposeType::Binary, Access::StateSet, nullptr, "Self cleaning", nullptr, 0, ExposeCategory::State},
     {"indoor_heat_exchanger_temperature", ExposeType::Numeric, Access::State, "°C", "Indoor heat exchanger temperature", nullptr, 0, ExposeCategory::State, 0, 100, 1},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0201}, {1, 0x0202}, {1, 0x0006} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0x0000},
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0x0000},
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_e7d578209332;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_63c7a4fa2f2f;
 constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x11, 0x00, 0x1C, 0x00, 0x03, 0x47, 0x50, 0x47, 0x51, 0x47, 0x52, 0x47, 0x01, 0x47, 0x00, 0x47, 0x02, 0x47, 0x04, 0x47, 0x27, 0x47, 0x28, 0x47, 0x20, 0x47, 0x21, 0x47 };
 constexpr std::uint8_t kRead2[] = { 0x00, 0x00, 0x00, 0x47, 0x01, 0x47, 0x10, 0x47, 0x11, 0x47 };

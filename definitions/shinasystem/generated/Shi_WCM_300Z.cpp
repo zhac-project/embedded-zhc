@@ -6,13 +6,11 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/shinasystem/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
-const FzConverter* const kFz_WCM_300Z[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzMetering,
-};
+static constexpr const auto& kFz_WCM_300Z = ::zhc::shared_tables::kTbl_FzPtr_29b0bdc6c560;
 const TzConverter* const kTz_WCM_300Z[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::shinasystem::kTzSihasButtonLockMode,
@@ -21,13 +19,8 @@ constexpr const char* kModels_WCM_300Z[] = { "WCM-300Z" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_WCM_300Z[] = { {"p1", 1}, {"p2", 2}, {"p3", 3}, {"p4", 4} };
 
-constexpr ReportingSpec kMeterReports_Def_WCM_300Z[] = {
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0400, 0x2A, 10, 65000, 5),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_WCM_300Z[] = {
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_WCM_300Z = ::zhc::shared_tables::kTbl_ReportingSpec_d65391931f54;
+static constexpr const auto& kMeterSteps_Def_WCM_300Z = ::zhc::shared_tables::kTbl_ConfigStep_e40be0b87493;
 }  // namespace
 
 

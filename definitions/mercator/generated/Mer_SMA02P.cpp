@@ -12,30 +12,19 @@
 //
 // z2m-source: mercator.ts #SMA02P.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
 
-const FzConverter* const kFz_SMA02P[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_SMA02P = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 
 constexpr const char* kModels_SMA02P[] = { "TS0202" };
 constexpr const char* kManus_SMA02P[] = { "_TYZB01_qjqgmqxr" };
 
-constexpr Expose kExposes_SMA02P[] = {
-    { "battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0 },
-    { "occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0 },
-    { "tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0 },
-    { "battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_SMA02P = ::zhc::shared_tables::kTbl_Expose_9d769514aab4;
 
-constexpr BindingSpec kBindings_SMA02P[] = {
-    { 1, 0x0001 },  // genPowerCfg
-    { 1, 0x0500 },  // ssIasZone
-};
+static constexpr const auto& kBindings_SMA02P = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 }  // namespace
 

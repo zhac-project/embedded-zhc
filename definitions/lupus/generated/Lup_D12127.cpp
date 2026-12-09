@@ -11,27 +11,18 @@
 // channel endpoint.
 // ota is the hub's own OTA path.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lupus {
 namespace {
-const FzConverter* const kFz_D12127[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_D12127[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_D12127 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_D12127 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_D12127[] = { "PRS3CH2_00.00.05.10TC", "PRS3CH2_00.00.05.11TC", "PRS3CH2_00.00.05.12TC" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D12127[] = { {"l1", 1}, {"l2", 2} };
-constexpr Expose kExposes_D12127[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_D12127[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports_D12127[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kEndpoints_D12127 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
+static constexpr const auto& kExposes_D12127 = ::zhc::shared_tables::kTbl_Expose_697c9807d5c6;
+static constexpr const auto& kBindings_D12127 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports_D12127 = ::zhc::shared_tables::kTbl_ReportingSpec_2233c4d42053;
 }  // namespace
 
 extern const PreparedDefinition kDef_D12127{

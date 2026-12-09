@@ -3,53 +3,19 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_fncxk3ob).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_fncxk3ob_type_dp1[] = {
-    { 0, "sound" },
-    { 1, "light" },
-    { 3, "normal" },
-};
+static constexpr const auto& kEnum__TZE204_fncxk3ob_type_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b4f88d0d3b60;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_fncxk3ob_volume_dp5[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-    { 3, "mute" },
-};
+static constexpr const auto& kEnum__TZE204_fncxk3ob_volume_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_235b44592576;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_fncxk3ob_battery_level_dp14[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE204_fncxk3ob_battery_level_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_fncxk3ob_ringtone_dp21[] = {
-    { 0, "melody1" },
-    { 1, "melody2" },
-    { 2, "melody3" },
-    { 3, "melody4" },
-    { 4, "melody5" },
-    { 5, "melody6" },
-    { 6, "melody7" },
-    { 7, "melody8" },
-    { 8, "door" },
-    { 9, "water" },
-    { 10, "temperature" },
-    { 11, "entered" },
-    { 12, "left" },
-};
+static constexpr const auto& kEnum__TZE204_fncxk3ob_ringtone_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_72f172480f3c;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_fncxk3ob[] = {
-    { 1, "type", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_fncxk3ob_type_dp1, sizeof(kEnum__TZE204_fncxk3ob_type_dp1)/sizeof(kEnum__TZE204_fncxk3ob_type_dp1[0]) },
-    { 5, "volume", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_fncxk3ob_volume_dp5, sizeof(kEnum__TZE204_fncxk3ob_volume_dp5)/sizeof(kEnum__TZE204_fncxk3ob_volume_dp5[0]) },
-    { 7, "duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 13, "alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "battery_level", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_fncxk3ob_battery_level_dp14, sizeof(kEnum__TZE204_fncxk3ob_battery_level_dp14)/sizeof(kEnum__TZE204_fncxk3ob_battery_level_dp14[0]) },
-    { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 21, "ringtone", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_fncxk3ob_ringtone_dp21, sizeof(kEnum__TZE204_fncxk3ob_ringtone_dp21)/sizeof(kEnum__TZE204_fncxk3ob_ringtone_dp21[0]) },
-};
+static constexpr const auto& kEntries__TZE204_fncxk3ob = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_7f525f37d765;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_fncxk3ob{ kEntries__TZE204_fncxk3ob, 7 };
 constexpr FzConverter kFzDp__TZE204_fncxk3ob{
     .family            = FrameFamily::TuyaDp,

@@ -23,6 +23,7 @@
 // Until those land, only `battery`/`voltage` will be emitted.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
@@ -41,10 +42,7 @@ constexpr Expose kAutoExposes[] = {
     // presence (genBinaryInput 0x000F) + action:["identify"] — runtime gap.
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x000F},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4959dc20064c;
 }  // namespace
 
 extern const PreparedDefinition kDef_STS_PRS_251{

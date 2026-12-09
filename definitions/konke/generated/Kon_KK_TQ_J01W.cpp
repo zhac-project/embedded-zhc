@@ -6,6 +6,7 @@
 //   action hexagon/square/triangle/circle.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/konke/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::konke {
 namespace {
@@ -16,12 +17,7 @@ const FzConverter* const kFz_KK_TQ_J01W[] = {
 
 constexpr const char* kModels_KK_TQ_J01W[] = { "3AFE241000040002" };
 
-constexpr Expose kAutoExposes[] = {
-    {"action",      ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_a595f5eca47d;
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},  // genPowerCfg

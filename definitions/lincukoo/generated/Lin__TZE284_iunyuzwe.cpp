@@ -3,32 +3,18 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE284_iunyuzwe).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iunyuzwe_battery_state_dp3[] = {
-    { 0, "low" },
-    { 1, "middle" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_iunyuzwe_battery_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iunyuzwe_alarm_switch_dp101[] = {
-    { 0, "mute" },
-    { 1, "alarm" },
-};
+static constexpr const auto& kEnum__TZE284_iunyuzwe_alarm_switch_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b87334c3b4cf;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iunyuzwe_alarm_ringtone_dp102[] = {
-    { 0, "ring1" },
-    { 1, "ring2" },
-    { 2, "ring3" },
-};
+static constexpr const auto& kEnum__TZE284_iunyuzwe_alarm_ringtone_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6e68d7224105;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_iunyuzwe[] = {
-    { 3, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_iunyuzwe_battery_state_dp3, sizeof(kEnum__TZE284_iunyuzwe_battery_state_dp3)/sizeof(kEnum__TZE284_iunyuzwe_battery_state_dp3[0]) },
-    { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "alarm_switch", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_iunyuzwe_alarm_switch_dp101, sizeof(kEnum__TZE284_iunyuzwe_alarm_switch_dp101)/sizeof(kEnum__TZE284_iunyuzwe_alarm_switch_dp101[0]) },
-    { 102, "alarm_ringtone", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_iunyuzwe_alarm_ringtone_dp102, sizeof(kEnum__TZE284_iunyuzwe_alarm_ringtone_dp102)/sizeof(kEnum__TZE284_iunyuzwe_alarm_ringtone_dp102[0]) },
-};
+static constexpr const auto& kEntries__TZE284_iunyuzwe = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f8617103f31e;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_iunyuzwe{ kEntries__TZE284_iunyuzwe, 4 };
 constexpr FzConverter kFzDp__TZE284_iunyuzwe{
     .family            = FrameFamily::TuyaDp,
@@ -72,15 +58,11 @@ constexpr Expose kAutoExposes[] = {
     {"alarm_ringtone", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 
-constexpr WhiteLabel kWhiteLabels_Lin_TZE284_iunyuzwe[] = {
-    {"Lincukoo","W10-Z10T"},
-};
+static constexpr const auto& kWhiteLabels_Lin_TZE284_iunyuzwe = ::zhc::shared_tables::kTbl_WhiteLabel_b5a52adace9c;
 extern const PreparedDefinition kDefLin__TZE284_iunyuzwe{
     .zigbee_models=kM__TZE284_iunyuzwe,.zigbee_models_count=sizeof(kM__TZE284_iunyuzwe)/sizeof(kM__TZE284_iunyuzwe[0]),
     .manufacturer_name_prefix=nullptr,

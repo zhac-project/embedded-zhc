@@ -10,12 +10,11 @@
 // an `action` enum, dropped the bogus to_zigbee, and bound genScenes (0x0005).
 // z2m-source: feibit.ts #SZSN325W-Q.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::feibit {
 namespace {
-const FzConverter* const kFz_SZSN325W_Q[] = {
-    &::zhc::generic::kFzCommandRecall,
-};
+static constexpr const auto& kFz_SZSN325W_Q = ::zhc::shared_tables::kTbl_FzPtr_5589aeb31df4;
 constexpr const char* kModels_SZSN325W_Q[] = { "FEB56-ZSN25YS1.3" };
 
 }  // namespace

@@ -15,12 +15,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kTemperatureUnit[] = { {0,"celsius"}, {1,"fahrenheit"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kWaterWarning[] = { {0,"none"}, {1,"alarm"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kFertilityWarning[] = { {0,"none"}, {1,"low"}, {2,"high"} };
+static constexpr const auto& kTemperatureUnit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
+static constexpr const auto& kWaterWarning = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ca8cce472f67;
+static constexpr const auto& kFertilityWarning = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7c834bd6cc34;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::numeric(3, "soil_moisture", 1),

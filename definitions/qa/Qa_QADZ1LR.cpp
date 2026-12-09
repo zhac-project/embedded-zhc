@@ -8,10 +8,11 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::qa {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kPowerOnBehavior14[] = { {0,"off"}, {1,"on"}, {2,"previous"} };
+static constexpr const auto& kPowerOnBehavior14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 constexpr ::zhc::tuya::TuyaEnumEntry kSwitchType101[] = { {0,"toggle"}, {1,"momentary"} };
 constexpr float kBrightnessScale = 1000.0f / 254.0f;  // z2m scale0_254to0_1000
 struct cfg {

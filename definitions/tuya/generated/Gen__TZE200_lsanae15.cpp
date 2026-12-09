@@ -3,15 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_lsanae15).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_lsanae15[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 18, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 20, "clear_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_lsanae15 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_607a86aad407;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_lsanae15{ kEntries__TZE200_lsanae15, 4 };
 constexpr FzConverter kFzDp__TZE200_lsanae15{
     .family            = FrameFamily::TuyaDp,
@@ -64,9 +61,7 @@ constexpr Expose kAutoExposes__TZE200_lsanae15[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_lsanae15[] = {
-    {"MatSee Plus","DAC2161C"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_lsanae15 = ::zhc::shared_tables::kTbl_WhiteLabel_fd1e66db7d49;
 extern const PreparedDefinition kDefGen__TZE200_lsanae15{
     .zigbee_models=kM__TZE200_lsanae15,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

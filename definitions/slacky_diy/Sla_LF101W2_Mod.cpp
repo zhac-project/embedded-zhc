@@ -21,6 +21,7 @@
 // z2m-source: slacky_diy.ts #LF101W2-Mod.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -61,11 +62,7 @@ constexpr Expose kExposes_LF101W2_Mod[] = {
     ::zhc::generic::kExposeColorOptionsExecuteIfOff,
 };
 
-constexpr BindingSpec kBindings_LF101W2_Mod[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-};
+static constexpr const auto& kBindings_LF101W2_Mod = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

@@ -5,17 +5,12 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3210_p68kms0l[] = {
-    { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "illuminance_raw", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "illuminance_average_20min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "illuminance_maximum_today", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "cleaning_reminder", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 105, "rain_intensity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZ3210_p68kms0l = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_ee7dc96b20e6;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3210_p68kms0l{ kEntries__TZ3210_p68kms0l, 6 };
 constexpr FzConverter kFzDp__TZ3210_p68kms0l{
     .family            = FrameFamily::TuyaDp,
@@ -47,22 +42,12 @@ const TzConverter* const kTz__TZ3210_p68kms0l[] = { &kTzDp__TZ3210_p68kms0l };
 constexpr const char* kM__TZ3210_p68kms0l[] = { "TS0207" };
 constexpr const char* kN__TZ3210_p68kms0l[] = { "_TZ3210_p68kms0l" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZ3210_p68kms0l[] = {
-    {"illuminance_raw", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"illuminance_average_20min", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"illuminance_maximum_today", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"cleaning_reminder", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"rain_intensity", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"rain", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-};
+static constexpr const auto& kAutoExposes__TZ3210_p68kms0l = ::zhc::shared_tables::kTbl_Expose_fdfec72ed7c9;
 // --- end auto-generated exposes ---
 }  // namespace
 // z2m m.battery(): batteryPercentageRemaining {1_HOUR, MAX, 10}.
-constexpr BindingSpec kZ2mBinds[] = { {1, 0x0001} };
-constexpr ReportingSpec kZ2mReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
-};
+static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kZ2mReports = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 
 // z2m configure reads (W6-T3; the hub supplement did these before C5D).
 constexpr std::uint8_t kZ2mRead0[] = {0x21, 0x00};

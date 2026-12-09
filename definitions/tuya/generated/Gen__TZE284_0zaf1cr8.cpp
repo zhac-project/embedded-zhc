@@ -3,14 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_0zaf1cr8).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_0zaf1cr8[] = {
-    { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 4, "tamper", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "battery_low", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-};
+static constexpr const auto& kEntries__TZE284_0zaf1cr8 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_23a79d127b69;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_0zaf1cr8{ kEntries__TZE284_0zaf1cr8, 3 };
 constexpr FzConverter kFzDp__TZE284_0zaf1cr8{
     .family            = FrameFamily::TuyaDp,
@@ -41,17 +39,11 @@ const TzConverter* const kTz__TZE284_0zaf1cr8[] = { &kTzDp__TZE284_0zaf1cr8 };
 constexpr const char* kM__TZE284_0zaf1cr8[] = { "TS0601" };
 constexpr const char* kN__TZE284_0zaf1cr8[] = { "_TZE284_0zaf1cr8" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE284_0zaf1cr8[] = {
-    {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
-};
+static constexpr const auto& kAutoExposes__TZE284_0zaf1cr8 = ::zhc::shared_tables::kTbl_Expose_c89964829e4e;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_0zaf1cr8[] = {
-    {"Nous","E8"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_0zaf1cr8 = ::zhc::shared_tables::kTbl_WhiteLabel_7ffd8a1ba687;
 extern const PreparedDefinition kDefGen__TZE284_0zaf1cr8{
     .zigbee_models=kM__TZE284_0zaf1cr8,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

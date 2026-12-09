@@ -3,36 +3,18 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_xpvamyfz).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_xpvamyfz_air_quality_dp1[] = {
-    { 0, "excellent" },
-    { 1, "moderate" },
-    { 2, "poor" },
-};
+static constexpr const auto& kEnum__TZE284_xpvamyfz_air_quality_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_929ad3c2d602;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_xpvamyfz_alarm_ringtone_dp5[] = {
-    { 0, "melody_1" },
-    { 1, "melody_2" },
-    { 2, "OFF" },
-};
+static constexpr const auto& kEnum__TZE284_xpvamyfz_alarm_ringtone_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_daea6c90712c;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_xpvamyfz_battery_state_dp14[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum__TZE284_xpvamyfz_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_xpvamyfz[] = {
-    { 1, "air_quality", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_xpvamyfz_air_quality_dp1, sizeof(kEnum__TZE284_xpvamyfz_air_quality_dp1)/sizeof(kEnum__TZE284_xpvamyfz_air_quality_dp1[0]) },
-    { 2, "co2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "alarm_ringtone", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_xpvamyfz_alarm_ringtone_dp5, sizeof(kEnum__TZE284_xpvamyfz_alarm_ringtone_dp5)/sizeof(kEnum__TZE284_xpvamyfz_alarm_ringtone_dp5[0]) },
-    { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_xpvamyfz_battery_state_dp14, sizeof(kEnum__TZE284_xpvamyfz_battery_state_dp14)/sizeof(kEnum__TZE284_xpvamyfz_battery_state_dp14[0]) },
-    { 17, "backlight_mode", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 19, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_xpvamyfz = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_061e202296e3;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_xpvamyfz{ kEntries__TZE284_xpvamyfz, 7 };
 constexpr FzConverter kFzDp__TZE284_xpvamyfz{
     .family            = FrameFamily::TuyaDp,
@@ -78,9 +60,7 @@ constexpr Expose kAutoExposes__TZE284_xpvamyfz[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_xpvamyfz[] = {
-    {"Nous","E10"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_xpvamyfz = ::zhc::shared_tables::kTbl_WhiteLabel_c655cf8b0df6;
 extern const PreparedDefinition kDefGen__TZE284_xpvamyfz{
     .zigbee_models=kM__TZE284_xpvamyfz,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

@@ -3,14 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_4cqhd2ha).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_4cqhd2ha[] = {
-    { 1, "vibration", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "buzzer_mute", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_4cqhd2ha = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_e541731609da;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_4cqhd2ha{ kEntries__TZE284_4cqhd2ha, 3 };
 constexpr FzConverter kFzDp__TZE284_4cqhd2ha{
     .family            = FrameFamily::TuyaDp,
@@ -41,17 +39,11 @@ const TzConverter* const kTz__TZE284_4cqhd2ha[] = { &kTzDp__TZE284_4cqhd2ha };
 constexpr const char* kM__TZE284_4cqhd2ha[] = { "TS0601" };
 constexpr const char* kN__TZE284_4cqhd2ha[] = { "_TZE284_4cqhd2ha" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE284_4cqhd2ha[] = {
-    {"vibration", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"sensitivity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 2, 0},
-    {"buzzer_mute", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE284_4cqhd2ha = ::zhc::shared_tables::kTbl_Expose_43c97da45e17;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_4cqhd2ha[] = {
-    {"Conecto","COZIGVS"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_4cqhd2ha = ::zhc::shared_tables::kTbl_WhiteLabel_a1a2e9806d3a;
 extern const PreparedDefinition kDefGen__TZE284_4cqhd2ha{
     .zigbee_models=kM__TZE284_4cqhd2ha,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

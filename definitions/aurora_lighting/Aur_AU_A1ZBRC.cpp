@@ -18,6 +18,7 @@
 //
 // z2m-source: aurora_lighting.ts #AU-A1ZBRC.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
@@ -31,13 +32,7 @@ const FzConverter* const kFz_AU_A1ZBRC[] = {
 };
 constexpr const char* kModels_AU_A1ZBRC[] = { "Remote50AU" };
 
-constexpr Expose kExp_AU_A1ZBRC[] = {
-    // action carries on / off / brightness_step_up / brightness_step_down /
-    // recall_1 / store_1 (the z2m action set for this remote).
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp_AU_A1ZBRC = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
 constexpr BindingSpec kBind_AU_A1ZBRC[] = {
     {1, 0x0006},  // genOnOff   (command_on / command_off)

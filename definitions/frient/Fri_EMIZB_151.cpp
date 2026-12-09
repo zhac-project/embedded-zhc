@@ -23,13 +23,11 @@
 //             tariffs:true}) (cluster default "both").
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::frient {
 namespace {
-const FzConverter* const kFz_EMIZB_151[] = {
-    &::zhc::generic::kFzMetering,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
+static constexpr const auto& kFz_EMIZB_151 = ::zhc::shared_tables::kTbl_FzPtr_d4b926b52e45;
 
 constexpr const char* kModels_EMIZB_151[] = { "EMIZB-151" };
 
@@ -47,9 +45,7 @@ constexpr ReportingSpec kMeterReports_Def_EMIZB_151[] = {
     ZHC_METER_REPORT_SCALED(0x0702, 0x0101, 0x25, 10, 65000, 100),
     ZHC_METER_REPORT_SCALED(0x0702, 0x0103, 0x25, 10, 65000, 100),
 };
-constexpr ConfigStep kMeterSteps_Def_EMIZB_151[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterSteps_Def_EMIZB_151 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 
@@ -74,9 +70,7 @@ constexpr Expose kAutoExposes[] = {
 
 // z2m endpoint:()=>({default:2}) — the meter clusters report on EP2, so
 // configure reporting/bind there. (Read-only def, so no Tz routing needed.)
-constexpr BindingSpec kAutoBindings[] = {
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dd0bcd75ed0a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_EMIZB_151{

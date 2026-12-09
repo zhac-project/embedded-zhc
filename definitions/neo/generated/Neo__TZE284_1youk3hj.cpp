@@ -3,33 +3,16 @@
 // Auto-generated from z2m devices/neo.ts (fingerprint TS0601 / _TZE284_1youk3hj).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::neo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_1youk3hj_work_mode_dp101[] = {
-    { 0, "manual" },
-    { 1, "auto" },
-};
+static constexpr const auto& kEnum__TZE284_1youk3hj_work_mode_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c3712c692cc2;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_1youk3hj_lux_value_dp102[] = {
-    { 0, "10_lux" },
-    { 1, "20_lux" },
-    { 2, "50_lux" },
-    { 3, "24h" },
-};
+static constexpr const auto& kEnum__TZE284_1youk3hj_lux_value_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a93ae732829b;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_1youk3hj[] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 19, "dis_current", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 13, "motion_far_detection", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 15, "motion_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "motionless_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "work_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_1youk3hj_work_mode_dp101, sizeof(kEnum__TZE284_1youk3hj_work_mode_dp101)/sizeof(kEnum__TZE284_1youk3hj_work_mode_dp101[0]) },
-    { 104, "output_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "output_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "led_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "lux_value", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_1youk3hj_lux_value_dp102, sizeof(kEnum__TZE284_1youk3hj_lux_value_dp102)/sizeof(kEnum__TZE284_1youk3hj_lux_value_dp102[0]) },
-};
+static constexpr const auto& kEntries__TZE284_1youk3hj = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_bd79150073b1;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_1youk3hj{ kEntries__TZE284_1youk3hj, 10 };
 constexpr FzConverter kFzDp__TZE284_1youk3hj{
     .family            = FrameFamily::TuyaDp,
@@ -79,9 +62,7 @@ constexpr Expose kAutoExposes[] = {
     {"lux_value", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_lux_value_values, sizeof(kAutoExposes_lux_value_values)/sizeof(kAutoExposes_lux_value_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNeo__TZE284_1youk3hj{

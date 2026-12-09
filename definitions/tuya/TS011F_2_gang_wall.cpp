@@ -7,21 +7,12 @@
 // power_on_behavior bare (genOnOff 0x8002); backlight_mode low / medium / high on 0x8001; child_lock 0x8000.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaBacklightModeLmh,
-    &::zhc::tuya::kFzTuyaChildLock,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaBacklightMode,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_a04649976f2f;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_a63239673614;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "low", "medium", "high" };
 constexpr const char* kModels[] = { "TS011F" };

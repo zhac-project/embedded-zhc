@@ -8,6 +8,7 @@
 // flag the entry with kTuyaDpFlagInvertBool so 2 maps to OFF.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::woox {
 namespace {
@@ -58,9 +59,7 @@ constexpr Expose kExp_R7060[] = {
     {"battery", ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_R7060[] = {
-    {1, 0xEF00},  // manuSpecificTuya
-};
+static constexpr const auto& kBind_R7060 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 }  // namespace
 

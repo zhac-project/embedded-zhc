@@ -12,33 +12,12 @@
 // brightness move / step, hue / saturation move / step.
 // z2m-source: domraem.ts #DOM-Z-105P_RGBCCT (modelID "RGBWC").
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::domraem {
 namespace {
-const FzConverter* const kFz_DOM_Z_105P_RGBCCT[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzColorTempStartup,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_DOM_Z_105P_RGBCCT[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzColorTempStartup,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzEffectColorLoop,
-    &::zhc::generic::kTzBrightnessMove,
-    &::zhc::generic::kTzBrightnessStep,
-    &::zhc::generic::kTzColorTempMove,
-    &::zhc::generic::kTzColorTempStep,
-    &::zhc::generic::kTzHueSatMove,
-    &::zhc::generic::kTzHueSatStep,
-};
+static constexpr const auto& kFz_DOM_Z_105P_RGBCCT = ::zhc::shared_tables::kTbl_FzPtr_0a9dea499ca5;
+static constexpr const auto& kTz_DOM_Z_105P_RGBCCT = ::zhc::shared_tables::kTbl_TzPtr_c77af57048ee;
 
 constexpr const char* kEffects[] = {
     "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect",
@@ -63,11 +42,7 @@ constexpr Expose kAutoExposes[] = {
      kPowerOn, sizeof(kPowerOn)/sizeof(kPowerOn[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl (CT + color)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 // --- end hand-curated block ---
 
 constexpr FingerprintPair kFp_DOM_Z_105P_RGBCCT[] = { {"RGBWC", "DOMRAEM"} };

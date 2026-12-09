@@ -10,6 +10,7 @@
 #include <iterator>
 
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
@@ -18,11 +19,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiCoverLift,
     &::zhc::lumi::kFzLumiCurtainStatus,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::lumi::kTzLumiCurtainStop,
-    &::zhc::lumi::kTzLumiCurtainState,
-    &::zhc::lumi::kTzLumiCurtainPosition,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_a8e9fe43cfa9;
 constexpr const char* kModels[] = { "lumi.curtain.hagl04" };
 constexpr const char* kMotorStates[] = { "closing", "opening", "stopped" };
 constexpr Expose kExposes[] = {

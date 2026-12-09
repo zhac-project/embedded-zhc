@@ -17,6 +17,7 @@
 #include "definitions/sunricher/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
@@ -49,18 +50,10 @@ constexpr Expose kExposes_D5717[] = {
     {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_5717_0_v, sizeof(kW6b_5717_0_v) / sizeof(kW6b_5717_0_v[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings_D5717[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kBindings_D5717 = ::zhc::shared_tables::kTbl_BindingSpec_56bd023a5fe2;
 
-constexpr ReportingSpec kMeterReports_Def_D5717[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_D5717[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_D5717 = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_D5717 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_D5717{

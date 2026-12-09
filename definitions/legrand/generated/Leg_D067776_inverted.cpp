@@ -4,15 +4,12 @@
 // Netatmo wired shutter switch
 // z2m-source: legrand.ts #067776_inverted.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::legrand {
 namespace {
-const FzConverter* const kFz_D067776_inverted[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
-};
-const TzConverter* const kTz_D067776_inverted[] = {
-    &::zhc::generic::kTzCoverPosition,
-};
+static constexpr const auto& kFz_D067776_inverted = ::zhc::shared_tables::kTbl_FzPtr_54ff2441546b;
+static constexpr const auto& kTz_D067776_inverted = ::zhc::shared_tables::kTbl_TzPtr_95a6c5990caf;
 constexpr const char* kModels_D067776_inverted[] = { " Shutter switch with neutral" };
 
 }  // namespace
@@ -26,9 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D067776_inverted{

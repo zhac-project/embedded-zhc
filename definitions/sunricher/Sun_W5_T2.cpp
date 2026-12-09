@@ -22,6 +22,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/attr_store.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -135,7 +136,7 @@ constexpr Expose kExpKr12[] = {
 // m.battery + m.commandsScenes first; the configure's own try / catch binds last (optional).
 constexpr BindingSpec kBindKr12[] = {
     {0, 0x0001}, {0, 0x0005}, {0, 0x0006}, {0, 0x0008}, {0, 0x0300}, {0, 0x0102} };
-constexpr ReportingSpec kRepKr12[] = { {0, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kRepKr12 = ::zhc::shared_tables::kTbl_ReportingSpec_2b8e22fbb6ec;
 constexpr const char* kModelsKr12[] = { "HK-ZRC-K12&RS-TL" };
 
 // ── SR-2421-Z2D8C ───────────────────────────────────────────────────
@@ -151,8 +152,7 @@ const TzConverter* const kTzDali[] = {
      150, 500, 0}
 constexpr Expose kExpDali[] = { CH(1), CH(2), CH(3), CH(4), CH(5), CH(6), CH(7), CH(8) };
 #undef CH
-constexpr EndpointLabel kEpDali[] = {
-    {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5}, {"l6", 6}, {"l7", 7}, {"l8", 8} };
+static constexpr const auto& kEpDali = ::zhc::shared_tables::kTbl_EndpointLabel_501635032d3e;
 constexpr BindingSpec kBindDali[] = { {0, 0x0006}, {0, 0x0008}, {0, 0x0300} };
 constexpr std::uint8_t kReadOnOff[] = { 0x00, 0x00 };
 constexpr std::uint8_t kReadLevel[] = { 0x00, 0x00 };

@@ -9,12 +9,11 @@
 //   (morning / evening / night_start_hour) and led_brightness_levels (low / medium / high_brightness_percent).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/vsmart/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vsmart {
 namespace {
-const FzConverter* const kFz_HS_SW400ZB_VNM[] = {
-    &::zhc::generic::kFzOnOff,
-};
+static constexpr const auto& kFz_HS_SW400ZB_VNM = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
 const TzConverter* const kTz_HS_SW400ZB_VNM[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::vsmart::kTzLedIndicatorColorOn,
@@ -45,21 +44,11 @@ constexpr Expose kAutoExposes[] = {
         ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-    {4, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 // m.onOff configureReporting: onOff {0, MAX, 1} on every gang.
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_5af558b0d551;
 
-constexpr ::zhc::EndpointLabel kEndpoints_HS_SW400ZB_VNM[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_HS_SW400ZB_VNM = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 

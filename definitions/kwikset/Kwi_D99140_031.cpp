@@ -9,22 +9,12 @@
 // SmartCode traditional electronic deadbolt
 // z2m-source: kwikset.ts #99140-031.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::kwikset {
 namespace {
-const FzConverter* const kFz_D99140_031[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzLock,
-    &::zhc::generic::kFzLockProgrammingEvent,
-    &::zhc::generic::kFzLockOperationEvent,
-    &::zhc::generic::kFzLockUserStatusResponse,
-};
-const TzConverter* const kTz_D99140_031[] = {
-    &::zhc::generic::kTzLock,
-    &::zhc::generic::kTzLockPinCode,
-    &::zhc::generic::kTzLockSoundVolume,
-    &::zhc::generic::kTzLockAutoRelockTime,
-};
+static constexpr const auto& kFz_D99140_031 = ::zhc::shared_tables::kTbl_FzPtr_6860da4390dc;
+static constexpr const auto& kTz_D99140_031 = ::zhc::shared_tables::kTbl_TzPtr_e0c7de040fc4;
 constexpr const char* kModels_D99140_031[] = { "SMARTCODE_DEADBOLT_10_W3", "SMARTCODE_DEADBOLT_10T_W3", "SMARTCODE_DEADBOLT_10_W3_L" };
 
 }  // namespace
@@ -48,10 +38,7 @@ constexpr Expose kAutoExposes[] = {
     {"action_source_name", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {2, 0x0001},  // genPowerCfg  (z2m device.getEndpoint(2))
-    {2, 0x0101},  // closuresDoorLock
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_efde3adfd48c;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D99140_031{

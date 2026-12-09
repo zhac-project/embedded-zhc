@@ -6,6 +6,7 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: sikom.ts #300-9715V10).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sikom {
 namespace {
@@ -13,12 +14,7 @@ const FzConverter* const kFz_D300_9715V10[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzThermostatZ2m,
 };
-const TzConverter* const kTz_D300_9715V10[] = {
-    &::zhc::generic::kTzThermostatSystemModeZ2m,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kTz_D300_9715V10 = ::zhc::shared_tables::kTbl_TzPtr_8a9e94317801;
 constexpr const char* kModels_D300_9715V10[] = { "300-9715 Z3 Thermostat EP" };
 
 }  // namespace

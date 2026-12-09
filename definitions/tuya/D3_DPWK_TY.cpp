@@ -15,6 +15,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -29,8 +30,8 @@ bool expand_valve(const ::zhc::tuya::TuyaDpMapEntry&, const Value& raw, RuntimeC
 }
 
 constexpr ::zhc::tuya::TuyaEnumEntry kWriteModes[] = { {0, "auto"}, {1, "cool"}, {2, "heat"}, {3, "dry"}, {4, "fan"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kForceModes[] = { {0, "auto"}, {1, "heat"}, {2, "off"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kFanModes[] = { {0, "low"}, {1, "medium"}, {2, "high"}, {3, "auto"} };
+static constexpr const auto& kForceModes = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25057b60a27a;
+static constexpr const auto& kFanModes = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(1, "state"),

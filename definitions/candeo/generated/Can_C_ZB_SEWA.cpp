@@ -4,14 +4,12 @@
 // Water sensor
 // z2m-source: candeo.ts #C-ZB-SEWA.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 
 namespace zhc::devices::candeo {
 namespace {
-const FzConverter* const kFz_C_ZB_SEWA[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm
-};
+static constexpr const auto& kFz_C_ZB_SEWA = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
 
 constexpr Expose kAutoExposes[] = {
     {"battery",           ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr, 0},
@@ -21,10 +19,7 @@ constexpr Expose kAutoExposes[] = {
     {"tamper",            ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0}
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500}
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 }  // namespace
 

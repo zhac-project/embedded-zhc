@@ -3,78 +3,23 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_q22avxbv).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q22avxbv_over_voltage_setting_dp102[] = {
-    { 0, "closed" },
-    { 1, "alarm" },
-    { 2, "trip" },
-};
+static constexpr const auto& kEnum__TZE204_q22avxbv_over_voltage_setting_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q22avxbv_under_voltage_setting_dp103[] = {
-    { 0, "closed" },
-    { 1, "alarm" },
-    { 2, "trip" },
-};
+static constexpr const auto& kEnum__TZE204_q22avxbv_under_voltage_setting_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q22avxbv_over_current_setting_dp104[] = {
-    { 0, "closed" },
-    { 1, "alarm" },
-    { 2, "trip" },
-};
+static constexpr const auto& kEnum__TZE204_q22avxbv_over_current_setting_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q22avxbv_over_power_setting_dp105[] = {
-    { 0, "closed" },
-    { 1, "alarm" },
-    { 2, "trip" },
-};
+static constexpr const auto& kEnum__TZE204_q22avxbv_over_power_setting_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q22avxbv_temperature_setting_dp107[] = {
-    { 0, "closed" },
-    { 1, "alarm" },
-    { 2, "trip" },
-};
+static constexpr const auto& kEnum__TZE204_q22avxbv_temperature_setting_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q22avxbv_last_event_dp110[] = {
-    { 0, "normal" },
-    { 1, "trip_over_current" },
-    { 2, "trip_over_power" },
-    { 3, "trip_over_temperature" },
-    { 4, "trip_voltage_1" },
-    { 5, "trip_voltage_2" },
-    { 6, "alarm_over_current" },
-    { 7, "alarm_over_power" },
-    { 8, "alarm_over_temperature" },
-    { 9, "alarm_voltage_1" },
-    { 10, "alarm_voltage_2" },
-    { 11, "remote_on" },
-    { 12, "remote_off" },
-    { 13, "manual_on" },
-    { 14, "manual_off" },
-    { 15, "value_15" },
-    { 16, "value_16" },
-    { 17, "factory_reset" },
-};
+static constexpr const auto& kEnum__TZE204_q22avxbv_last_event_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f9d155d87d2;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_q22avxbv[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "over_voltage_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q22avxbv_over_voltage_setting_dp102, sizeof(kEnum__TZE204_q22avxbv_over_voltage_setting_dp102)/sizeof(kEnum__TZE204_q22avxbv_over_voltage_setting_dp102[0]) },
-    { 103, "under_voltage_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q22avxbv_under_voltage_setting_dp103, sizeof(kEnum__TZE204_q22avxbv_under_voltage_setting_dp103)/sizeof(kEnum__TZE204_q22avxbv_under_voltage_setting_dp103[0]) },
-    { 104, "over_current_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q22avxbv_over_current_setting_dp104, sizeof(kEnum__TZE204_q22avxbv_over_current_setting_dp104)/sizeof(kEnum__TZE204_q22avxbv_over_current_setting_dp104[0]) },
-    { 105, "over_power_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q22avxbv_over_power_setting_dp105, sizeof(kEnum__TZE204_q22avxbv_over_power_setting_dp105)/sizeof(kEnum__TZE204_q22avxbv_over_power_setting_dp105[0]) },
-    { 107, "temperature_setting", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q22avxbv_temperature_setting_dp107, sizeof(kEnum__TZE204_q22avxbv_temperature_setting_dp107)/sizeof(kEnum__TZE204_q22avxbv_temperature_setting_dp107[0]) },
-    { 110, "last_event", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q22avxbv_last_event_dp110, sizeof(kEnum__TZE204_q22avxbv_last_event_dp110)/sizeof(kEnum__TZE204_q22avxbv_last_event_dp110[0]) },
-    { 112, "clear_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 113, "factory_reset", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 114, "current_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "over_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "under_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "temperature_threshold", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 119, "over_power_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 131, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_q22avxbv = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_0d76ccfcae67;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_q22avxbv{ kEntries__TZE204_q22avxbv, 16 };
 constexpr FzConverter kFzDp__TZE204_q22avxbv{
     .family            = FrameFamily::TuyaDp,

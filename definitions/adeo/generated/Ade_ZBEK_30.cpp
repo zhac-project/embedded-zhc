@@ -5,17 +5,11 @@
 // z2m-source: adeo.ts #ZBEK-30.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
-const FzConverter* const kFz_ZBEK_30[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
+static constexpr const auto& kFz_ZBEK_30 = ::zhc::shared_tables::kTbl_FzPtr_dd40b8780201;
 const TzConverter* const kTz_ZBEK_30[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightnessTurnsOffAt1,
@@ -29,23 +23,9 @@ constexpr const char* kModels_ZBEK_30[] = { "ZBEK-30" };
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-{"color_x",    ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-{"color_y",    ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-{"hue",        ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-{"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeColorTempStartup,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_3962c80f5f46;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 extern const PreparedDefinition kDef_ZBEK_30{
     .zigbee_models=kModels_ZBEK_30, .zigbee_models_count=sizeof(kModels_ZBEK_30)/sizeof(kModels_ZBEK_30[0]),

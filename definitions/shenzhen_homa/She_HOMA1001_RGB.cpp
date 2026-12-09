@@ -11,21 +11,12 @@
 // z2m-source: shenzhen_homa.ts #HOMA1001_RGB.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shenzhen_homa {
 namespace {
-const FzConverter* const kFz_HOMA1001_RGB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_HOMA1001_RGB[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_HOMA1001_RGB = ::zhc::shared_tables::kTbl_FzPtr_cad283c6efad;
+static constexpr const auto& kTz_HOMA1001_RGB = ::zhc::shared_tables::kTbl_TzPtr_8890c1dfeb21;
 constexpr const char* kModels_HOMA1001_RGB[] = { "HOMA1001" };
 
 }  // namespace

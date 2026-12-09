@@ -7,14 +7,12 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_Gen_TS0049_battery_state_dp115[] = {
-    { 0, "low" },
-    { 1, "medium" },
-    { 2, "high" },
-};
+static constexpr const auto& kEnum_Gen_TS0049_battery_state_dp115 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_Gen_TS0049[] = {
     { 26, "error_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -63,9 +61,7 @@ constexpr Expose kAutoExposes[] = {
 };
 
 // W6-T7c2 fix round 2: no genOnOff bind (z2m binds nothing; the genOnOff decoder it served is gone).
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 extern const PreparedDefinition kDefGen_TS0049{
     .zigbee_models=kModelsGen_TS0049,.zigbee_models_count=1,

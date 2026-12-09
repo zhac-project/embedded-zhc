@@ -9,23 +9,15 @@
 // m.light without configureReporting reports nothing; the port's genOnOff / genLevelCtrl binds on
 // endpoint 1 stay.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::simon {
 namespace {
-const FzConverter* const kFz_SM0502[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_SM0502[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_SM0502 = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_SM0502 = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_SM0502[] = { "SM0502" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SM0502[] = { {"left", 1}, {"right", 2} };
+static constexpr const auto& kEndpoints_SM0502 = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
 #define CHANNEL(l) \
@@ -38,7 +30,7 @@ constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
      sizeof(kPob) / sizeof(kPob[0]), ExposeCategory::Config}
 constexpr Expose kExposes_SM0502[] = { CHANNEL("left"), CHANNEL("right") };
 #undef CHANNEL
-constexpr BindingSpec kBindings_SM0502[] = { {1, 0x0006}, {1, 0x0008} };
+static constexpr const auto& kBindings_SM0502 = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 }  // namespace
 
 extern const PreparedDefinition kDef_SM0502{

@@ -7,6 +7,7 @@
 //   (calibration_time × 10), cover_reversal. Converters as Lonsonho TS130F_dual (tuyaCoverSwitchType, coverInverted).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure: tuyaBase's magic packet; tuyaCoverSwitchType (m.enumLookup) reads closuresWindowCovering 0x8000.
@@ -15,11 +16,7 @@ constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Read, 1, 0x0000, 0, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
     { ConfigStepOp::Read, 1, 0x0102, 0, 0, kSwitchTypeAttr, sizeof(kSwitchTypeAttr), 0 },
 };
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2mInverted,
-    &::zhc::tuya::kFzTuyaCoverOptions,
-    &::zhc::tuya::kFzTuyaCoverSwitchType,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_712c2cddd49b;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzCoverPosition,
     &::zhc::tuya::kTzTuyaCoverCalibrationTime,

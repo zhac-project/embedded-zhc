@@ -4,6 +4,7 @@
 // plug
 // z2m-source: jxuan.ts #SPZ01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::jxuan {
 namespace {
@@ -38,11 +39,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_outage_memory", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e26977f24cbc;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SPZ01{

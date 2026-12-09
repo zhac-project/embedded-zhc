@@ -5,6 +5,7 @@
 // z2m-source: ctm.ts #mTouch_Dim.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ballast.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ctm {
 namespace {
@@ -34,10 +35,7 @@ constexpr Expose kAutoExposes[] = {
     {"ballast_power_on_level", ExposeType::Numeric, Access::StateSet, nullptr, "Specifies the initialisation light level. Can not be set lower than ballast_minimum_level", nullptr, 0, ExposeCategory::Config, 1, 99},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 // --- end auto-generated block ---
 
 

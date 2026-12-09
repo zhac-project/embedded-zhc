@@ -15,6 +15,7 @@
 //
 // z2m-source: enkin.ts #ZDM150; lib/modernExtend.ts light() + forcePowerSource.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::enkin {
 namespace {
@@ -26,21 +27,13 @@ constexpr const char* kModels_ZDM150[] = { "ZDM150" };
 
 
 namespace {
-const FzConverter* const kFz_ZDM150[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-};
-const TzConverter* const kTz_ZDM150[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-};
+static constexpr const auto& kFz_ZDM150 = ::zhc::shared_tables::kTbl_FzPtr_88b2b36a52a5;
+static constexpr const auto& kTz_ZDM150 = ::zhc::shared_tables::kTbl_TzPtr_bf935a93a904;
 constexpr Expose kExp_ZDM150[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
-constexpr BindingSpec kBind_ZDM150[] = {
-    { 1, 0x0006 }, { 1, 0x0008 },
-};
+static constexpr const auto& kBind_ZDM150 = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 }
 extern const PreparedDefinition kDef_ZDM150{
     .zigbee_models=kModels_ZDM150, .zigbee_models_count=sizeof(kModels_ZDM150)/sizeof(kModels_ZDM150[0]),

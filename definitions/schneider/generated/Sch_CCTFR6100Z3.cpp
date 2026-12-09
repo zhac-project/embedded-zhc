@@ -6,17 +6,12 @@
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: schneider_electric.ts #CCTFR6100Z3).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_CCTFR6100Z3[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzThermostatZ2m,
-};
-const TzConverter* const kTz_CCTFR6100Z3[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
-    &::zhc::generic::kTzThermostat,
-};
+static constexpr const auto& kFz_CCTFR6100Z3 = ::zhc::shared_tables::kTbl_FzPtr_f66ba28307b8;
+static constexpr const auto& kTz_CCTFR6100Z3 = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
 constexpr const char* kModels_CCTFR6100Z3[] = { "CCTFR6100" };
 
 }  // namespace
@@ -33,10 +28,7 @@ constexpr Expose kAutoExposes[] = {
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0201},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fcdb3352b224;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_CCTFR6100Z3{

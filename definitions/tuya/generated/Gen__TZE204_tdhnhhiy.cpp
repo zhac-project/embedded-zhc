@@ -3,19 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_tdhnhhiy).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_tdhnhhiy[] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 4, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 5, "state_l5", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 6, "state_l6", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "state_l7", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "state_l8", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_tdhnhhiy = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_1449e09a4a9f;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_tdhnhhiy{ kEntries__TZE204_tdhnhhiy, 8 };
 constexpr FzConverter kFzDp__TZE204_tdhnhhiy{
     .family            = FrameFamily::TuyaDp,
@@ -46,22 +39,11 @@ const TzConverter* const kTz__TZE204_tdhnhhiy[] = { &kTzDp__TZE204_tdhnhhiy };
 constexpr const char* kM__TZE204_tdhnhhiy[] = { "TS0601" };
 constexpr const char* kN__TZE204_tdhnhhiy[] = { "_TZE204_tdhnhhiy" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_tdhnhhiy[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l4", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l5", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l6", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l7", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l8", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_tdhnhhiy = ::zhc::shared_tables::kTbl_Expose_73ff51300c34;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_tdhnhhiy[] = {
-    {"Nova Digital","ZTS-8W-B"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_tdhnhhiy = ::zhc::shared_tables::kTbl_WhiteLabel_f4c288b9455d;
 extern const PreparedDefinition kDefGen__TZE204_tdhnhhiy{
     .zigbee_models=kM__TZE204_tdhnhhiy,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

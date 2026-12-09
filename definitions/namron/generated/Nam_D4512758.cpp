@@ -5,6 +5,7 @@
 // z2m-source: namron.ts #4512758.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -30,16 +31,8 @@ const TzConverter* const kTz_D4512758[] = {
 };
 constexpr const char* kModels_D4512758[] = { "4512758", "4512759" };
 
-constexpr ReportingSpec kMeterReports_Def_D4512758[] = {
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_D4512758[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_D4512758 = ::zhc::shared_tables::kTbl_ReportingSpec_a493547b2b1a;
+static constexpr const auto& kMeterSteps_Def_D4512758 = ::zhc::shared_tables::kTbl_ConfigStep_bc2e331871d3;
 }  // namespace
 
 

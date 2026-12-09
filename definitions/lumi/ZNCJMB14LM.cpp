@@ -22,6 +22,7 @@
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -206,11 +207,7 @@ constexpr Expose kExposes[] = {
 
 // z2m configure: bind genOnOff on every rocker, reporting.onOff on the left one only
 // ({0, 1 h, 0}; z2m notes the others fail).
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 
 }  // namespace
 

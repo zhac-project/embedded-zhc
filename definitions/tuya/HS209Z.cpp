@@ -15,10 +15,12 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kBatteryState[] = { {0,"low"}, {1,"medium"}, {2,"high"} };
+static constexpr const auto& kBatteryState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(3, "battery_state", kBatteryState, 3),
@@ -37,10 +39,8 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasMotionAlarm,   // occupancy + battery_low (+ tamper, unexposed)
     &::zhc::generic::kFzBattery,
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0001} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},   // batteryPercentageRemaining
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 constexpr const char* kOptsBattery[] = { "low", "medium", "high" };
 constexpr Expose kExp[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected occupancy", nullptr, 0},

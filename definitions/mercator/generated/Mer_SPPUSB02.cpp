@@ -13,6 +13,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
@@ -27,10 +28,7 @@ const FzConverter* const kFz_SPPUSB02[] = {
     &kFzElectricalPinned_SPPUSB02,
     &::zhc::tuya::kFzTuyaPowerOutageMemory,
 };
-const TzConverter* const kTz_SPPUSB02[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-};
+static constexpr const auto& kTz_SPPUSB02 = ::zhc::shared_tables::kTbl_TzPtr_59b7fb400af9;
 constexpr const char* kModels_SPPUSB02[] = { "TS011F" };
 constexpr const char* kManus_SPPUSB02[] = { "_TZ3210_pfbzs1an" };
 
@@ -44,22 +42,11 @@ constexpr Expose kExposes_SPPUSB02[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kW6bPomValues, sizeof(kW6bPomValues) / sizeof(kW6bPomValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings_SPPUSB02[] = {
-    { 1, 0x0006 }, { 2, 0x0006 },
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kBindings_SPPUSB02 = ::zhc::shared_tables::kTbl_BindingSpec_2689c244db98;
 
-constexpr ::zhc::EndpointLabel kEndpoints_SPPUSB02[] = {
-    { "left",  1 },
-    { "right", 2 },
-};
+static constexpr const auto& kEndpoints_SPPUSB02 = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 
-constexpr ReportingSpec kMeterReports_Def_SPPUSB02[] = {
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
-};
+static constexpr const auto& kMeterReports_Def_SPPUSB02 = ::zhc::shared_tables::kTbl_ReportingSpec_2e35e6cf8e2f;
 }  // namespace
 
 extern const PreparedDefinition kDef_SPPUSB02{

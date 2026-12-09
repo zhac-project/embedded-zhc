@@ -13,18 +13,11 @@
 // 0x8002, on / off / restore) and switch_type (manuSpecificTuya3 0xD030).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOutageMemory,
-    &::zhc::tuya::kFzTuyaSwitchType,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_0850a1e27f43;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_4edc0fce1aa2;
 constexpr const char* kSkip[] = { "power_outage_memory", "switch_type" };
 constexpr const char* kPomValues[] = { "on", "off", "restore" };
 constexpr const char* kSwitchTypes[] = { "toggle", "state", "momentary" };
@@ -36,18 +29,15 @@ constexpr const char* kSwitchTypes[] = { "toggle", "state", "momentary" };
      sizeof(kSwitchTypes) / sizeof(kSwitchTypes[0]), ExposeCategory::Config}
 
 constexpr const char* kModels2[] = { "ZG-301Z-2CH" };
-constexpr ::zhc::EndpointLabel kEndpoints2[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints2 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr Expose kExposes2[] = { GANG("l1"), GANG("l2"), SETTINGS };
-constexpr BindingSpec kBindings2[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ReportingSpec kReports2[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
-};
+static constexpr const auto& kBindings2 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kReports2 = ::zhc::shared_tables::kTbl_ReportingSpec_dbdfe188fa2a;
 
 constexpr const char* kModels3[] = { "ZG-301Z-3CH" };
-constexpr ::zhc::EndpointLabel kEndpoints3[] = { {"l1", 1}, {"l2", 2}, {"l3", 3} };
+static constexpr const auto& kEndpoints3 = ::zhc::shared_tables::kTbl_EndpointLabel_987a836e801f;
 constexpr Expose kExposes3[] = { GANG("l1"), GANG("l2"), GANG("l3"), SETTINGS };
-constexpr BindingSpec kBindings3[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
+static constexpr const auto& kBindings3 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
 #undef GANG
 #undef SETTINGS
 }  // namespace

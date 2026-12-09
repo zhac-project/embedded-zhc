@@ -9,9 +9,10 @@
 #include <iterator>
 
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
-const FzConverter* const kFz[] = { &::zhc::lumi::kFzLumiDoorLockReport };
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_ff2ef457d4a4;
 constexpr const char* kModels[] = { "lumi.lock.acn01", "lumi.lock.acn03" };
 constexpr Expose kExposes[] = {
     {"state", ExposeType::Binary, Access::State, nullptr, "true = unlocked (z2m UNLOCK), false = locked", nullptr, 0},

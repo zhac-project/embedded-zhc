@@ -12,6 +12,7 @@
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/slacky_diy/_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
@@ -182,10 +183,8 @@ constexpr Expose kExp[] = {
     {"max_level_6", ExposeType::Numeric, Access::StateSet, nullptr, "Maximum level when increasing", nullptr, 0, ExposeCategory::State, 1, 255, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kV_action, sizeof(kV_action) / sizeof(kV_action[0])},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0001}, {0, 0x0006}, {0, 0x0012}, {0, 0x0008}, {0, 0x0300}, {0, 0x0005} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0001, 0x0021, 0x20, 3600, 14400, 0, 0x0000},
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_9dd9d1c54754;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_0f7992194bac;
 constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
 constexpr std::uint8_t kRead1[] = { 0x10, 0x00, 0x00, 0xF0 };
 constexpr std::uint8_t kRead2[] = { 0x00, 0xF0, 0x01, 0xF0 };
@@ -196,7 +195,7 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 0, 0x0005, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead2, sizeof(kRead2), 0, 0x0000},
     {ConfigStepOp::Read, 0, 0x0008, 0x00, ::zhc::kStepFlagEveryEndpoint, kRead3, sizeof(kRead3), 0, 0x0000},
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4}, {"5", 5}, {"6", 6} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_5738882a5639;
 constexpr const char* kSkip[] = { "battery" };
 constexpr const char* kModels[] = { "TS0046-z-SlD" };
 

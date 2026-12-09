@@ -46,6 +46,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -114,9 +115,7 @@ const FzConverter* const kFz_TS004F_knob[] = {
     &::zhc::generic::kFzBattery,              // genPowerCfg 0x0020 + 0x0021
 };
 
-const TzConverter* const kTz_TS004F_knob[] = {
-    &::zhc::tuya::kTzTuyaOperationMode,        // genOnOff attr 0x8004 write — command/event
-};
+static constexpr const auto& kTz_TS004F_knob = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 
 constexpr WhiteLabel kWhiteLabels_TS004F_knob[] = {
     { "Immax", "07768L"      },
@@ -124,13 +123,8 @@ constexpr WhiteLabel kWhiteLabels_TS004F_knob[] = {
 };
 
 // z2m configure: bind genPowerCfg + genOnOff, reporting.batteryPercentageRemaining (1 h, MAX, 0).
-constexpr BindingSpec kBindings_TS004F_knob[] = {
-    { 1, 0x0001 },   // genPowerCfg — battery reports
-    { 1, 0x0006 },   // genOnOff — action events + operation_mode attr
-};
-constexpr ReportingSpec kReports_TS004F_knob[] = {
-    { 1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0 },
-};
+static constexpr const auto& kBindings_TS004F_knob = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
+static constexpr const auto& kReports_TS004F_knob = ::zhc::shared_tables::kTbl_ReportingSpec_e6bf04130131;
 
 // Tuya magic-packet attrs (genBasic).
 constexpr std::uint8_t kMagicAttrs_TS004F_knob[] = {
@@ -221,8 +215,8 @@ constexpr Expose kExposes_ZG_101Z_D[] = {
 const FzConverter* const kFz_ZG_101Z_D[] = {
     &::zhc::tuya::kFzTuyaActionFlat, &::zhc::generic::kFzBattery, &::zhc::tuya::kFzTuyaOperationMode,
 };
-constexpr BindingSpec kBindings_ZG_101Z_D[] = { { 1, 0x0001 } };
-constexpr ReportingSpec kReports_ZG_101Z_D[] = { { 1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0 } };
+static constexpr const auto& kBindings_ZG_101Z_D = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+static constexpr const auto& kReports_ZG_101Z_D = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 constexpr ConfigStep kConfigSteps_ZG_101Z_D[] = {
     { ConfigStepOp::Read, 1, 0x0000, 0x00, 0, kMagicAttrs_TS004F_knob, sizeof(kMagicAttrs_TS004F_knob), 0 },
 };

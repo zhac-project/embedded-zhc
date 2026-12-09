@@ -25,23 +25,16 @@
 //
 // z2m-source: vesternet.ts #VES-ZB-WAL-012.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vesternet {
 namespace {
-const FzConverter* const kFz_VES_ZB_WAL_012[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_VES_ZB_WAL_012 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 constexpr const char* kModels_VES_ZB_WAL_012[] = { "ZG2833K8_EU05" };
 
 // Per-endpoint label map: EP1..4 → "1".."4". Drives the `action_<n>` suffix
 // rewrite (paired with endpoint_action_suffix) so each rocker keeps identity.
-constexpr ::zhc::EndpointLabel kEndpoints_VES_ZB_WAL_012[] = {
-    {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4},
-};
+static constexpr const auto& kEndpoints_VES_ZB_WAL_012 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 
@@ -54,23 +47,11 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts_Ves_VES_ZB_WAL_012, 6},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0001},
-    {2, 0x0006},
-    {2, 0x0008},
-    {3, 0x0006},
-    {3, 0x0008},
-    {4, 0x0006},
-    {4, 0x0008},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b453fd8be3d7;
 // --- end ---
 
 
-constexpr WhiteLabel kWhiteLabels_VES_ZB_WAL_012[] = {
-    {"Sunricher","SR-ZG9001K8-DIM"},
-};
+static constexpr const auto& kWhiteLabels_VES_ZB_WAL_012 = ::zhc::shared_tables::kTbl_WhiteLabel_28b4eddd8ff6;
 extern const PreparedDefinition kDef_VES_ZB_WAL_012{
     .zigbee_models=kModels_VES_ZB_WAL_012, .zigbee_models_count=sizeof(kModels_VES_ZB_WAL_012)/sizeof(kModels_VES_ZB_WAL_012[0]),
     .manufacturer_name_prefix=nullptr,

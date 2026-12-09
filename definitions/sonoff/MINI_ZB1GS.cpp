@@ -8,25 +8,15 @@
 // DEFERRED — the primary switch function is fully covered here.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
 constexpr const char* kModels_MINI_ZB1GS[] = { "MINI-ZB1GS" };
-constexpr Expose kExposes_MINI_ZB1GS[] = {
-    { "state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    ::zhc::generic::kExposePowerOnBehavior,
-};
-const FzConverter* const kFz_MINI_ZB1GS[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_MINI_ZB1GS[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
-constexpr BindingSpec kBindings_MINI_ZB1GS[] = {
-    { 1, 0x0006 },   // genOnOff
-};
+static constexpr const auto& kExposes_MINI_ZB1GS = ::zhc::shared_tables::kTbl_Expose_a5a85444c1fd;
+static constexpr const auto& kFz_MINI_ZB1GS = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_MINI_ZB1GS = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
+static constexpr const auto& kBindings_MINI_ZB1GS = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }  // namespace
 extern const PreparedDefinition kDef_MINI_ZB1GS{
     .zigbee_models=kModels_MINI_ZB1GS, .zigbee_models_count=sizeof(kModels_MINI_ZB1GS)/sizeof(kModels_MINI_ZB1GS[0]),

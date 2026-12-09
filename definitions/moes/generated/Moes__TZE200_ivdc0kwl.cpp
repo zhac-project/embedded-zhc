@@ -3,49 +3,18 @@
 // Auto-generated from z2m devices/moes.ts (fingerprint TS0601 / _TZE200_ivdc0kwl).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ivdc0kwl_preset_dp2[] = {
-    { 0, "auto" },
-    { 1, "manual" },
-    { 2, "off" },
-    { 3, "on" },
-    { 4, "holiday" },
-};
+static constexpr const auto& kEnum__TZE200_ivdc0kwl_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b81e01a7409f;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ivdc0kwl_window_dp15[] = {
-    { 0, "CLOSED" },
-    { 1, "OPENED" },
-};
+static constexpr const auto& kEnum__TZE200_ivdc0kwl_window_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_39f9322c6a95;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ivdc0kwl_screen_orientation_dp103[] = {
-    { 0, "0" },
-    { 1, "1" },
-};
+static constexpr const auto& kEnum__TZE200_ivdc0kwl_screen_orientation_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d9be0e2d2d74;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ivdc0kwl[] = {
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ivdc0kwl_preset_dp2, sizeof(kEnum__TZE200_ivdc0kwl_preset_dp2)/sizeof(kEnum__TZE200_ivdc0kwl_preset_dp2[0]) },
-    { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 10, "min_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 15, "window", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ivdc0kwl_window_dp15, sizeof(kEnum__TZE200_ivdc0kwl_window_dp15)/sizeof(kEnum__TZE200_ivdc0kwl_window_dp15[0]) },
-    { 21, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 28, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 29, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 30, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 31, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 32, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 33, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 34, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 47, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 102, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "screen_orientation", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ivdc0kwl_screen_orientation_dp103, sizeof(kEnum__TZE200_ivdc0kwl_screen_orientation_dp103)/sizeof(kEnum__TZE200_ivdc0kwl_screen_orientation_dp103[0]) },
-    { 105, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 106, "eco", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 109, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_ivdc0kwl = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_af23f49e5e46;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ivdc0kwl{ kEntries__TZE200_ivdc0kwl, 20 };
 constexpr FzConverter kFzDp__TZE200_ivdc0kwl{
     .family            = FrameFamily::TuyaDp,
@@ -105,9 +74,7 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefMoes__TZE200_ivdc0kwl{

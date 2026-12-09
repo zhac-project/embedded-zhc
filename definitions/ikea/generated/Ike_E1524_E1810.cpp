@@ -11,6 +11,7 @@
 // kFzIkeaArrow{Click,Hold,Release}.
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -53,13 +54,7 @@ const FzConverter* const kFz_E1524_E1810[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr BindingSpec kBindings_E1524_E1810[] = {
-    { 1, 0x0001 },   // genPowerCfg
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-    // genScenes (0x0005) is not bound per z2m comment; arrow commands
-    // are received as non-group-addressed unicasts.
-};
+static constexpr const auto& kBindings_E1524_E1810 = ::zhc::shared_tables::kTbl_BindingSpec_525cd5251b95;
 
 }  // namespace
 

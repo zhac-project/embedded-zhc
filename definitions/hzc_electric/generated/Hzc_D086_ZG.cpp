@@ -11,23 +11,15 @@
 // configureReporting: true — genOnOff / genLevelCtrl bound on every channel endpoint, onOff
 // {0, 65000, 1} and currentLevel {5 s, 65000, 1} reported.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::hzc_electric {
 namespace {
-const FzConverter* const kFz_D086_ZG[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_D086_ZG[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzEffect,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_D086_ZG = ::zhc::shared_tables::kTbl_FzPtr_548986587103;
+static constexpr const auto& kTz_D086_ZG = ::zhc::shared_tables::kTbl_TzPtr_38eea61561e7;
 constexpr const char* kModels_D086_ZG[] = { "DimmerSwitch-2Gang-ZB3.0" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_D086_ZG[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_D086_ZG = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;
 constexpr auto& kEffects = ::zhc::generic::kIdentifyEffectValues;
 #define CHANNEL(l) \
@@ -45,13 +37,8 @@ constexpr Expose kExposes_D086_ZG[] = {
 };
 #undef CHANNEL
 #undef SETTINGS
-constexpr BindingSpec kBindings_D086_ZG[] = { {1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {2, 0x0008} };
-constexpr ReportingSpec kReports_D086_ZG[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_D086_ZG = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kReports_D086_ZG = ::zhc::shared_tables::kTbl_ReportingSpec_8d99f6030099;
 }  // namespace
 
 extern const PreparedDefinition kDef_D086_ZG{

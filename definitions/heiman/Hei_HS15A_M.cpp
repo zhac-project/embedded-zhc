@@ -15,14 +15,12 @@
 // level low / strobe off / 0 s); configure = m.battery's (genPowerCfg bind, percentage reporting, read); no voltage.
 // z2m-source: heiman.ts #HS15A-M
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const TzConverter* const kTz_HS15A_M[] = { &::zhc::generic::kTzIasWarning };
-const FzConverter* const kFz_HS15A_M[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasSmokeAlarm,
-};
+static constexpr const auto& kTz_HS15A_M = ::zhc::shared_tables::kTbl_TzPtr_735211ea034b;
+static constexpr const auto& kFz_HS15A_M = ::zhc::shared_tables::kTbl_FzPtr_79084e741f64;
 
 constexpr const char* kModels_HS15A_M[] = { "HS15A-M" };
 
@@ -37,11 +35,8 @@ constexpr Expose kExposes_HS15A_M[] = {
     ::zhc::generic::kExposeWarning,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},   // ssIasZone: kept until the hub's IAS enrolment is HW-verified (W6-T3 I-1 ruling; z2m binds genPowerCfg only)
-};
-constexpr ReportingSpec kRep[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = { {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000} };
 

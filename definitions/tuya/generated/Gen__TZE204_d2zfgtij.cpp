@@ -3,16 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_d2zfgtij).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_d2zfgtij[] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "device_locating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_d2zfgtij = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_922dcdd2e056;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_d2zfgtij{ kEntries__TZE204_d2zfgtij, 5 };
 constexpr FzConverter kFzDp__TZE204_d2zfgtij{
     .family            = FrameFamily::TuyaDp,
@@ -43,17 +39,7 @@ const TzConverter* const kTz__TZE204_d2zfgtij[] = { &kTzDp__TZE204_d2zfgtij };
 constexpr const char* kM__TZE204_d2zfgtij[] = { "TS0601" };
 constexpr const char* kN__TZE204_d2zfgtij[] = { "_TZE204_d2zfgtij" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE204_d2zfgtij[] = {
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"power_factor", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"device_locating", ExposeType::Binary, Access::Set, nullptr, nullptr, nullptr, 0},
-    {"update_frequency", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 5, 3600, 0},
-};
+static constexpr const auto& kAutoExposes__TZE204_d2zfgtij = ::zhc::shared_tables::kTbl_Expose_24b6285e4a20;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE204_d2zfgtij{

@@ -14,17 +14,11 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFzRgbcw[] = {
-    &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness,
-    &::zhc::tuya::kFzTuyaBrightness,
-    &::zhc::generic::kFzColorTemperature, &::zhc::generic::kFzColor };
-const TzConverter* const kTzRgbcw[] = {
-    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColorRedFix,
-    &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
-    &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
+static constexpr const auto& kFzRgbcw = ::zhc::shared_tables::kTbl_FzPtr_9b1ea8054350;
+static constexpr const auto& kTzRgbcw = ::zhc::shared_tables::kTbl_TzPtr_7cac3583d2dd;
 const FzConverter* const kFzRgb[] = {
     &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness,
     &::zhc::tuya::kFzTuyaBrightness, &::zhc::generic::kFzColor };
@@ -68,11 +62,7 @@ constexpr Expose kExposesRgb[] = {
      kColorPowerOn, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 constexpr const char* kModelsRgbcw[] = { "TS0505B" };
 constexpr const char* kManusRgbcw[] = { "_TZ3210_ffuna0nr" };

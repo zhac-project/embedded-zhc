@@ -10,38 +10,20 @@
 // enums, and the reported/rejoined/rebooted counters.
 // z2m-source: heiman.ts #HS1CA-E-PLUS.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HS1CA_E_PLUS[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzIasCoAlarm,
-    &::zhc::generic::kFzCO,
-};
-const TzConverter* const kTz_HS1CA_E_PLUS[] = {
-    &::zhc::generic::kTzWarning,
-};
+static constexpr const auto& kFz_HS1CA_E_PLUS = ::zhc::shared_tables::kTbl_FzPtr_6c535e75ee98;
+static constexpr const auto& kTz_HS1CA_E_PLUS = ::zhc::shared_tables::kTbl_TzPtr_14e892a6e0ee;
 constexpr const char* kModels_HS1CA_E_PLUS[] = { "HS1CA-E-PLUS" };
 
 }  // namespace
 
 
-constexpr Expose kExposes_HS1CA_E_PLUS[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0},
-    {"co", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-    {"carbon_monoxide", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HS1CA_E_PLUS = ::zhc::shared_tables::kTbl_Expose_04fda46a5114;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x040C},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b3a9bc683fe0;
 
 extern const PreparedDefinition kDef_HS1CA_E_PLUS{
     .zigbee_models=kModels_HS1CA_E_PLUS, .zigbee_models_count=sizeof(kModels_HS1CA_E_PLUS)/sizeof(kModels_HS1CA_E_PLUS[0]),

@@ -12,14 +12,11 @@
 // fakes occupancy via a genOnOff commandOnWithTimedOff), so the generic
 // kFzOccupancy + kFzIlluminance decoders apply directly.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
-const FzConverter* const kFz_E2134[] = {
-    &::zhc::generic::kFzOccupancy,
-    &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_E2134 = ::zhc::shared_tables::kTbl_FzPtr_09c796a96b32;
 
 constexpr const char* kModels_E2134[] = { "VALLHORN Wireless Motion Sensor" };
 

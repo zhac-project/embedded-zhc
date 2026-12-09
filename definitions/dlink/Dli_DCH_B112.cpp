@@ -18,6 +18,7 @@
 // can cover the contact+vibration pair this device reports together. Hence
 // a dedicated decoder here.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::dlink {
 namespace {
@@ -75,10 +76,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_DCH_B112{
     .zigbee_models=kModels_DCH_B112, .zigbee_models_count=sizeof(kModels_DCH_B112)/sizeof(kModels_DCH_B112[0]),

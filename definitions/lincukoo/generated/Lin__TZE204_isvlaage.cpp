@@ -3,6 +3,8 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE204_isvlaage).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
@@ -13,14 +15,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_isvlaage_alarm_ringtone_dp6[]
     { 3, "ringtone_3" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_isvlaage_temperature_unit_convert_dp31[] = {
-    { 0, "celsius" },
-    { 1, "fahrenheit" },
-};
+static constexpr const auto& kEnum__TZE204_isvlaage_temperature_unit_convert_dp31 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_isvlaage_reset_co2_dp101[] = {
-    { 0, "reset_co2" },
-};
+static constexpr const auto& kEnum__TZE204_isvlaage_reset_co2_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8a3ea5f77755;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_isvlaage[] = {
     { 2, "co2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -78,9 +75,7 @@ constexpr Expose kAutoExposes[] = {
     {"reset_co2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_reset_co2_values, sizeof(kAutoExposes_reset_co2_values)/sizeof(kAutoExposes_reset_co2_values[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefLin__TZE204_isvlaage{

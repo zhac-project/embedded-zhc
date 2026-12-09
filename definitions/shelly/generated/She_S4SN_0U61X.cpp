@@ -26,12 +26,11 @@
 //
 // z2m-source: shelly.ts #S4SN-0U61X (lines 1534-1597).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
-const FzConverter* const kFz_S4SN_0U61X[] = {
-    &::zhc::generic::kFzOccupancy,
-};
+static constexpr const auto& kFz_S4SN_0U61X = ::zhc::shared_tables::kTbl_FzPtr_8fffb46305b9;
 
 constexpr const char* kModels_S4SN_0U61X[] = { "Presence" };
 constexpr const char* kManus_S4SN_0U61X[]  = { "Shelly" };

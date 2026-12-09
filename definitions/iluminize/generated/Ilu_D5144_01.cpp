@@ -7,32 +7,16 @@
 // Pure remote: no controllable state, only action + battery.
 // z2m-source: iluminize.ts #5144.01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::iluminize {
 namespace {
 
-const FzConverter* const kFz_D5144_01[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandToggle,
-    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToHueAndSaturation,
-};
+static constexpr const auto& kFz_D5144_01 = ::zhc::shared_tables::kTbl_FzPtr_61b79aaa358b;
 
-constexpr Expose kExposes_D5144_01[] = {
-    { "action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_D5144_01 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
-constexpr BindingSpec kBindings_D5144_01[] = {
-    { 1, 0x0001 }, { 1, 0x0006 }, { 1, 0x0008 }, { 1, 0x0300 },
-};
+static constexpr const auto& kBindings_D5144_01 = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 constexpr const char* kModels_D5144_01[] = { "ZGRC-KEY-005" };
 

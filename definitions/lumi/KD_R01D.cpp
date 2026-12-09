@@ -18,6 +18,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
 #include "definitions/lumi/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 constexpr ::zhc::lumi::LumiKnobOpts kKnob{ .pressed_endpoint = 72 };
@@ -57,10 +58,7 @@ struct X : ::zhc::lumi::factory::NoExtras {
 };
 using FX = ::zhc::lumi::factory::LumiLight<::zhc::lumi::factory::LumiLightOpts{.level=true,.color_temp=false}, X>;
 constexpr const char* kModels[] = { "lumi.switch.agl011" };
-constexpr BindingSpec kBindings[] = {
-    {1, 0x0006},   // m.bindCluster genOnOff
-    {1, 0x0008},   // m.bindCluster genLevelCtrl
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 constexpr ReportingSpec kReports[] = {
     {1, 0x000C, 0x0055, 0x39, 10, 3600, 0x40A00000u /* 5.0f */, 0, kReportFlagOptional},   // lumiPower
 };

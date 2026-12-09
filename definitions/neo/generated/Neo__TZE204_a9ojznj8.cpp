@@ -3,40 +3,16 @@
 // Auto-generated from z2m devices/neo.ts (fingerprint TS0601 / _TZE204_a9ojznj8).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::neo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_a9ojznj8_status_dp3[] = {
-    { 0, "off" },
-    { 1, "on_auto" },
-    { 2, "button_locked" },
-    { 3, "on_manual_app" },
-    { 4, "on_manual_button" },
-};
+static constexpr const auto& kEnum__TZE204_a9ojznj8_status_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_912a7e2ee06c;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_a9ojznj8_weather_delay_dp37[] = {
-    { 0, "24h" },
-    { 1, "48h" },
-    { 2, "72h" },
-    { 3, "cancel" },
-};
+static constexpr const auto& kEnum__TZE204_a9ojznj8_weather_delay_dp37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3c78b6f48cd8;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_a9ojznj8[] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 3, "status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_a9ojznj8_status_dp3, sizeof(kEnum__TZE204_a9ojznj8_status_dp3)/sizeof(kEnum__TZE204_a9ojznj8_status_dp3[0]) },
-    { 5, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "countdown_left", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 11, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 19, "fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 37, "weather_delay", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_a9ojznj8_weather_delay_dp37, sizeof(kEnum__TZE204_a9ojznj8_weather_delay_dp37)/sizeof(kEnum__TZE204_a9ojznj8_weather_delay_dp37[0]) },
-    { 38, "normal_timer", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 42, "weather_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 47, "smart_irrigation", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "on_with_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "single_watering_duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "refresh", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_a9ojznj8 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5c52dab59b98;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_a9ojznj8{ kEntries__TZE204_a9ojznj8, 14 };
 constexpr FzConverter kFzDp__TZE204_a9ojznj8{
     .family            = FrameFamily::TuyaDp,
@@ -88,9 +64,7 @@ constexpr Expose kAutoExposes[] = {
     {"refresh", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNeo__TZE204_a9ojznj8{

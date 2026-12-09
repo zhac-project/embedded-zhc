@@ -13,35 +13,18 @@
 // ZB-CCT_Filament def (also "CCT Light", manuName "ZB/Ajax Online").
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ecodim {
 namespace {
-const FzConverter* const kFz_ED_10041[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-};
-const TzConverter* const kTz_ED_10041[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-};
+static constexpr const auto& kFz_ED_10041 = ::zhc::shared_tables::kTbl_FzPtr_22407487ab11;
+static constexpr const auto& kTz_ED_10041 = ::zhc::shared_tables::kTbl_TzPtr_30adc471e3bd;
 constexpr const char* kModels_ED_10041[] = { "CCT Light" };
 constexpr const char* kManus_ED_10041[]  = { "ZigBee/CCT", "Astuta/ZB-CCT" };
 
-constexpr Expose kExposes_ED_10041[] = {
-    {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
-};
+static constexpr const auto& kExposes_ED_10041 = ::zhc::shared_tables::kTbl_Expose_8929f9dc232e;
 
-constexpr BindingSpec kBindings_ED_10041[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBindings_ED_10041 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

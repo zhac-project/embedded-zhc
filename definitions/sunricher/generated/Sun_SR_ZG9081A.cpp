@@ -18,6 +18,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -39,7 +40,7 @@ const TzConverter* const kTz_SR_ZG9081A[] = {
 };
 constexpr const char* kModels_SR_ZG9081A[] = { "ZG9098A-WinOnly" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9081A[] = { {"1", 1}, {"2", 2}, {"3", 3} };
+static constexpr const auto& kEndpoints_SR_ZG9081A = ::zhc::shared_tables::kTbl_EndpointLabel_8a5c716889b4;
 constexpr const char* kSkip_SR_ZG9081A[] = { "curtain_type" };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };
 constexpr Expose kExposes_SR_ZG9081A[] = {
@@ -57,12 +58,8 @@ constexpr Expose kExposes_SR_ZG9081A[] = {
      ExposeCategory::Config},
 };
 constexpr BindingSpec kBindings_SR_ZG9081A[] = { {1, 0x0102}, {0, 0x0B04}, {0, 0x0702} };
-constexpr ReportingSpec kReports_SR_ZG9081A[] = {
-    {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0},
-    {1, 0x0102, 0x0009, 0x20, 1, 65000, 1, 0},
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kSteps_SR_ZG9081A[] = { ZHC_METER_READS_DEFAULT };
+static constexpr const auto& kReports_SR_ZG9081A = ::zhc::shared_tables::kTbl_ReportingSpec_425e84064736;
+static constexpr const auto& kSteps_SR_ZG9081A = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG9081A{

@@ -10,6 +10,7 @@
 // Deferred: OTA.
 // z2m-source: philips.ts #9290042970A
 #include "definitions/philips/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -43,7 +44,7 @@ constexpr Expose kExp[] = {
      sizeof(kModeValues) / sizeof(kModeValues[0])},
 };
 constexpr const char* kModels[] = { "ROM002" };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0xFC00} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_ce624f3987c3;
 constexpr std::uint8_t kSingleRocker[] = { 0x00 };
 constexpr ConfigStep kSteps[] = {
     { ConfigStepOp::Write, 1, 0x0000, 0, kStepFlagDisableDefaultResponse, kSingleRocker, sizeof(kSingleRocker), 0,

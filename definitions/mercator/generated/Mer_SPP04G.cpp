@@ -21,6 +21,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
@@ -35,10 +36,7 @@ const FzConverter* const kFz_SPP04G[] = {
     &kFzElectricalPinned_SPP04G,
     &::zhc::tuya::kFzTuyaPowerOutageMemory,
 };
-const TzConverter* const kTz_SPP04G[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-};
+static constexpr const auto& kTz_SPP04G = ::zhc::shared_tables::kTbl_TzPtr_59b7fb400af9;
 constexpr const char* kModels_SPP04G[] = { "TS011F" };
 constexpr const char* kManus_SPP04G[] = { "_TZ3210_yvxjawlt" };
 
@@ -52,15 +50,9 @@ constexpr Expose kExposes_SPP04G[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kW6bPomValues, sizeof(kW6bPomValues) / sizeof(kW6bPomValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBindings_SPP04G[] = {
-    { 1, 0x0006 }, { 2, 0x0006 },
-    {1, 0x0702},
-    {1, 0x0B04},
-};
+static constexpr const auto& kBindings_SPP04G = ::zhc::shared_tables::kTbl_BindingSpec_2689c244db98;
 
-constexpr ConfigStep kSteps_SPP04G[] = {
-    { ConfigStepOp::Read, 1, 0x0000, 0x00, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0 },
-};
+static constexpr const auto& kSteps_SPP04G = ::zhc::shared_tables::kTbl_ConfigStep_d01601b64a52;
 
 constexpr ReportingSpec kReports_SPP04G[] = {
     { 1, 0x0006, 0x0000, 0x10, 0, 3600, 0,  0 },   // onOff
@@ -70,10 +62,7 @@ constexpr ReportingSpec kReports_SPP04G[] = {
     {1, 0x0B04, 0x050B, 0x29, 5, 3600, 1, 0},
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SPP04G[] = {
-    { "left",  1 },
-    { "right", 2 },
-};
+static constexpr const auto& kEndpoints_SPP04G = ::zhc::shared_tables::kTbl_EndpointLabel_280d541ee5c0;
 
 }  // namespace
 

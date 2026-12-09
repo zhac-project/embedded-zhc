@@ -6,12 +6,13 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 // W6-T7c: z2m dpTemperature 0x66 (scale 10), dpHumidity 0x67, dpChildLock 0x6f, temperature_calibration /
 // temperature_sensitivity scale 10, manual_mode dpBinary on an enum datapoint (valueOn 1).
-constexpr ::zhc::tuya::TuyaEnumEntry kManualModeOn[] = { { 1, "ON" } };
+static constexpr const auto& kManualModeOn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZ3218_7fiyo3kv[] = {
     { 102, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 103, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

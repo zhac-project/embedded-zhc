@@ -5,6 +5,7 @@
 // generated `state` expose + genOnOff state / write converters are gone (a remote: z2m has none).
 // z2m-source: sunricher.ts #SR-ZG2856-Pro
 #include "definitions/sunricher/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -22,7 +23,7 @@ constexpr Expose kExp[] = {
      sizeof(kActions) / sizeof(kActions[0])},
 };
 // z2m configure (c5rev dump).
-constexpr BindingSpec kBind[] = { {1, 0x0001}, {1, 0xFF03} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_e39e34c840a8;
 }  // namespace
 
 extern const PreparedDefinition kDef_SR_ZG2856_Pro{

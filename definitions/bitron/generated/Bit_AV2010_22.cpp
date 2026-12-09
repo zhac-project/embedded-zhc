@@ -10,27 +10,20 @@
 // Mapped:
 //   kFzIasMotionAlarm — ssIasZone status → "occupancy" + "tamper" + "battery_low".
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
-const FzConverter* const kFz_AV2010_22[] = {
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_AV2010_22 = ::zhc::shared_tables::kTbl_FzPtr_b8ff6e8190ae;
 
 constexpr const char* kModels_AV2010_22[] = { "AV2010/22", "902010/22", "IR_00.00.03.12TC" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_8159fc3f6d8e;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 
 constexpr WhiteLabel kWhiteLabels_AV2010_22[] = {

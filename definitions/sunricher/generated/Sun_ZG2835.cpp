@@ -8,6 +8,7 @@
 // as upstream asks; the percentage reporting row is not ported (house rule).
 // z2m-source: sunricher.ts #ZG2835.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -32,10 +33,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0, ExposeCategory::Diagnostic},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_336f980f3a96;
 constexpr ReportingSpec kReports_ZG2835[] = {
     {1, 0x0001, 0x0020, 0x20, 3600, 65000, 10, 0},   // batteryVoltage (voltageReporting)
 };

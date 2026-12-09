@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_eqpaxqdv).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -20,10 +21,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_eqpaxqdv_mode_dp4[] = {
     { 2, "remove_up_down" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_eqpaxqdv_control_back_dp5[] = {
-    { 0, "forward" },
-    { 1, "back" },
-};
+static constexpr const auto& kEnum__TZE200_eqpaxqdv_control_back_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_eqpaxqdv_work_state_dp7[] = {
     { 0, "opening" },
@@ -31,20 +29,14 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_eqpaxqdv_work_state_dp7[] = {
     { 2, "123" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_eqpaxqdv_situation_set_dp11[] = {
-    { 0, "fully_open" },
-    { 1, "fully_close" },
-};
+static constexpr const auto& kEnum__TZE200_eqpaxqdv_situation_set_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_eefb41ae62c1;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_eqpaxqdv_border_dp16[] = {
     { 0, "down_delete" },
     { 1, "remove_top_bottom" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_eqpaxqdv_calibration_dp101[] = {
-    { 0, "start" },
-    { 1, "end" },
-};
+static constexpr const auto& kEnum__TZE200_eqpaxqdv_calibration_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0248b42c8cad;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_eqpaxqdv_reset_dp104[] = {
     { 0, "reset" },

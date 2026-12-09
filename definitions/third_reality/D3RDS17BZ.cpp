@@ -11,6 +11,7 @@
 // z2m's configure reads.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -48,10 +49,7 @@ constexpr Expose kAutoExposes[] = {
     {"delay_open", ExposeType::Numeric, Access::StateSet, "s", "Delay open time", nullptr, 0, ExposeCategory::State, 0, 65535, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D3RDS17BZ{

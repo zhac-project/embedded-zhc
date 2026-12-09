@@ -5,6 +5,7 @@
 // (kFzIasMotionAlarm2) and emits `occupancy` + `tamper` + `battery_low`.
 // z2m-source: trust.ts #ZPIR-8000.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::trust {
 namespace {
@@ -15,18 +16,9 @@ const FzConverter* const kFz_ZPIR_8000[] = {
 
 }  // namespace
 
-constexpr Expose kAutoExposes[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_9d769514aab4;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 constexpr FingerprintPair kFp_ZPIR_8000[] = {
     {"VMS_ADUROLIGHT", "AduroSmart Eria"},  // upstream adurosmart/81823 not ported

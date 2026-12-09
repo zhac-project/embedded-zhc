@@ -24,6 +24,7 @@
 // this device uses the non-inverting `kFzIasContactAlarmNI` to keep
 // `contact = (zoneStatus & 1)`.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vsmart {
 namespace {
@@ -33,15 +34,9 @@ const FzConverter* const kFz_HS_SEDR00ZB_VNM[] = {
 
 constexpr const char* kModels_HS_SEDR00ZB_VNM[] = { "HS-SEDR00ZB-VNM" };
 
-constexpr Expose kAutoExposes[] = {
-    {"contact",     ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_2501ed3d8556;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 }  // namespace
 

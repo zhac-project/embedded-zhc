@@ -10,6 +10,7 @@
 // z2m-source: easyiot.ts #ZB-MPL01.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::easyiot {
 namespace {
@@ -38,17 +39,13 @@ constexpr Expose kExp[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 constexpr ReportingSpec kRep[] = { {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0} ,
     ZHC_METER_REPORTS_DEFAULT,
 };
 constexpr const char* kModels[] = { "ZB-MPL01" };
 constexpr const char* kManus[] = { "easyiot" };
-constexpr ConfigStep kMeterSteps_Def_ZB_MPL01[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterSteps_Def_ZB_MPL01 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 extern const PreparedDefinition kDef_ZB_MPL01{

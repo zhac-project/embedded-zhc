@@ -11,6 +11,7 @@
 // Not ported: nothing beyond the house rules (no identify upstream).
 // z2m-source: shinasystem.ts #HPM-300-WZ
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
@@ -103,9 +104,7 @@ constexpr Expose kExposes_HPM_300_WZ[] = {
     {"peak_clear", ExposeType::Enum, Access::Set, nullptr, "Reset the peak movement and occupancy values",
      kPeakClearOpts, sizeof(kPeakClearOpts)/sizeof(kPeakClearOpts[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings_HPM_300_WZ[] = {
-    {1, 0x0406},
-};
+static constexpr const auto& kBindings_HPM_300_WZ = ::zhc::shared_tables::kTbl_BindingSpec_d7052151ac65;
 constexpr ReportingSpec kReports_HPM_300_WZ[] = {
     {1, 0x0406, 0x0000, 0x18, 0, 3600, 0, 0},
     {1, 0x0406, 0x9000, 0x21, 1, 3600, 0, 0},

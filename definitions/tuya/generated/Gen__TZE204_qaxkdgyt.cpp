@@ -3,15 +3,11 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_qaxkdgyt).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_qaxkdgyt_self_test_dp9[] = {
-    { 0, "checking" },
-    { 1, "check_success" },
-    { 2, "check_failure" },
-    { 3, "others" },
-};
+static constexpr const auto& kEnum__TZE204_qaxkdgyt_self_test_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_de4828ea2ec1;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_qaxkdgyt[] = {
     { 1, "gas", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

@@ -4,71 +4,31 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cvcu2p6e_display_brightness_dp111[] = {
-    { 0, "high" },
-    { 1, "middle" },
-    { 2, "low" },
-};
+static constexpr const auto& kEnum__TZE204_cvcu2p6e_display_brightness_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ad03a7416240;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cvcu2p6e_screen_orientation_dp113[] = {
-    { 0, "up" },
-    { 2, "down" },
-};
+static constexpr const auto& kEnum__TZE204_cvcu2p6e_screen_orientation_dp113 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_fae6572691fc;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cvcu2p6e_mode_dp114[] = {
-    { 0, "comfort" },
-    { 1, "eco" },
-};
+static constexpr const auto& kEnum__TZE204_cvcu2p6e_mode_dp114 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9;
 
 // TRV601 DP1 (z2m v26.126.0..v26.133.0 thermostatSystemModeAndPresetMap):
 // one Tuya enum feeds both keys. fromMap 0 auto/auto, 1 heat/manual,
 // 2 off/off, 3 heat/on; toMap system_mode auto 0 / heat 1 / off 2 (first
 // label match), preset auto 0 / manual 1 / off 2 / on 3. Upstream's hidden
 // running_mode (deviceMode) is not exposed there, so it is not published here.
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cvcu2p6e_system_mode_dp1[] = {
-    { 0, "auto" }, { 1, "heat" }, { 2, "off" }, { 3, "heat" },
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cvcu2p6e_preset_dp1[] = {
-    { 0, "auto" }, { 1, "manual" }, { 2, "off" }, { 3, "on" },
-};
+static constexpr const auto& kEnum__TZE204_cvcu2p6e_system_mode_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a4f48ed93a23;
+static constexpr const auto& kEnum__TZE204_cvcu2p6e_preset_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2499233f0b99;
 // DP6 / DP7: upstream `lookup({heat: 1, idle: 0})` / `lookup({OPEN: 1, CLOSE: 0})` with plain
 // numbers, which decode a value DP and an enum DP alike, so each gets a NumericLookup row (first,
 // so a write would go out as a value DP, as upstream) plus an Enum row (R10 W2).
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cvcu2p6e_running_state_dp6[] = { { 0, "idle" }, { 1, "heat" } };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_cvcu2p6e_window_dp7_on[] = { { 1, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE204_cvcu2p6e_running_state_dp6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
+static constexpr const auto& kEnum__TZE204_cvcu2p6e_window_dp7_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e;   // EnumBool: the true raw value (W6-T7c2)
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_cvcu2p6e[] = {
-    { 1, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cvcu2p6e_system_mode_dp1, 4 },
-    { 1, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cvcu2p6e_preset_dp1, 4 },
-    { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 6, "running_state", ::zhc::TuyaDpType::Numeric, 1, kEnum__TZE204_cvcu2p6e_running_state_dp6, 2, ::zhc::tuya::kTuyaDpFlagNumericLookup },
-    { 6, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cvcu2p6e_running_state_dp6, 2 },
-    ::zhc::tuya::dp::value_is(7, "window", kEnum__TZE204_cvcu2p6e_window_dp7_on, 1),   // value report -> Bool (W6-T7c2)
-    { 7, "window", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cvcu2p6e_window_dp7_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 8, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 12, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 13, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "alarm_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 15, "min_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 16, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 17, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 18, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 19, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 20, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 21, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 22, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 23, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 101, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 108, "position", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 111, "display_brightness", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cvcu2p6e_display_brightness_dp111, sizeof(kEnum__TZE204_cvcu2p6e_display_brightness_dp111)/sizeof(kEnum__TZE204_cvcu2p6e_display_brightness_dp111[0]) },
-    { 113, "screen_orientation", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cvcu2p6e_screen_orientation_dp113, sizeof(kEnum__TZE204_cvcu2p6e_screen_orientation_dp113)/sizeof(kEnum__TZE204_cvcu2p6e_screen_orientation_dp113[0]) },
-    { 114, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cvcu2p6e_mode_dp114, sizeof(kEnum__TZE204_cvcu2p6e_mode_dp114)/sizeof(kEnum__TZE204_cvcu2p6e_mode_dp114[0]) },
-    { 115, "switch_deviation_eco", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE204_cvcu2p6e = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d1f4ca9dae68;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_cvcu2p6e{ kEntries__TZE204_cvcu2p6e, sizeof(kEntries__TZE204_cvcu2p6e)/sizeof(kEntries__TZE204_cvcu2p6e[0]) };
 constexpr FzConverter kFzDp__TZE204_cvcu2p6e{
     .family            = FrameFamily::TuyaDp,
@@ -135,10 +95,7 @@ constexpr Expose kAutoExposes__TZE204_cvcu2p6e[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE204_cvcu2p6e[] = {
-    {"Sber","SBDV-00185"},
-    {"Moes","TRV801_1"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE204_cvcu2p6e = ::zhc::shared_tables::kTbl_WhiteLabel_a6c00eb43f27;
 extern const PreparedDefinition kDefGen__TZE204_cvcu2p6e{
     .zigbee_models=kM__TZE204_cvcu2p6e,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

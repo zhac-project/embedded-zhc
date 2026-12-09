@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_8b9zpaav).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -43,13 +44,7 @@ const TzConverter* const kTz__TZE284_8b9zpaav[] = { &kTzDp__TZE284_8b9zpaav };
 constexpr const char* kM__TZE284_8b9zpaav[] = { "TS0601" };
 constexpr const char* kN__TZE284_8b9zpaav[] = { "_TZE284_8b9zpaav" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE284_8b9zpaav[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"co2", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-    {"voc", ExposeType::Numeric, Access::State, "ppb", nullptr, nullptr, 0},
-    {"formaldehyd", ExposeType::Numeric, Access::State, "µg/m³", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes__TZE284_8b9zpaav = ::zhc::shared_tables::kTbl_Expose_59159283da93;
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE284_8b9zpaav{

@@ -16,6 +16,7 @@
 // binds and reports.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::makegood {
 namespace {
@@ -34,7 +35,7 @@ const TzConverter* const kTz_MG_AUZG01[] = {
 constexpr const char* kModels_MG_AUZG01[] = { "TS011F" };
 constexpr const char* kManus_MG_AUZG01[] = { "_TZ3000_dd8wwzcy" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_MG_AUZG01[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_MG_AUZG01 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kSkip_MG_AUZG01[] = {
     "power", "current", "voltage", "energy", "power_outage_memory", "indicator_mode",
 };
@@ -52,13 +53,8 @@ constexpr Expose kExposes_MG_AUZG01[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr BindingSpec kBindings_MG_AUZG01[] = { {1, 0x0006}, {1, 0x0B04}, {1, 0x0702}, {2, 0x0006} };
-constexpr ReportingSpec kReports_MG_AUZG01[] = {
-    {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},      // rmsVoltage
-    {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},     // rmsCurrent
-    {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},     // activePower
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},    // currentSummDelivered
-};
+static constexpr const auto& kBindings_MG_AUZG01 = ::zhc::shared_tables::kTbl_BindingSpec_355d39f03cf5;
+static constexpr const auto& kReports_MG_AUZG01 = ::zhc::shared_tables::kTbl_ReportingSpec_4f6f47efc239;
 }  // namespace
 
 extern const PreparedDefinition kDef_MG_AUZG01{

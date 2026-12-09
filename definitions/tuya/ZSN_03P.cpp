@@ -5,16 +5,15 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 // Enum tables mirror z2m's named lookups:
 //   DP3  tuya.valueConverter.batteryState        -> {0 low, 1 medium, 2 high}
 //   DP9  tuya.valueConverter.temperatureUnitEnum -> {0 celsius, 1 fahrenheit}
-constexpr ::zhc::tuya::TuyaEnumEntry kEnumBatteryState_ZSN_03P[] = {
-    {0, "low"}, {1, "medium"}, {2, "high"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnumTempUnit_ZSN_03P[] = {
-    {0, "celsius"}, {1, "fahrenheit"} };
+static constexpr const auto& kEnumBatteryState_ZSN_03P = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
+static constexpr const auto& kEnumTempUnit_ZSN_03P = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
 // DP map mirrors z2m v26.92.0 meta.tuyaDatapoints for ZSN-03P. Divisors taken
 // from the valueConverters on each triple: temperature + temperature_calibration

@@ -14,6 +14,7 @@
 // z2m-source: heiman.ts #HS1SA-E-PLUS.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/heiman/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -33,18 +34,9 @@ constexpr const char* kModels_HS1SA_E_PLUS[] = { "HS1SA-EF-3.0", "HS1SA-E-PLUS" 
 }  // namespace
 
 
-constexpr Expose kExposes_HS1SA_E_PLUS[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kExposes_HS1SA_E_PLUS = ::zhc::shared_tables::kTbl_Expose_14560d959a31;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 extern const PreparedDefinition kDef_HS1SA_E_PLUS{
     .zigbee_models=kModels_HS1SA_E_PLUS, .zigbee_models_count=sizeof(kModels_HS1SA_E_PLUS)/sizeof(kModels_HS1SA_E_PLUS[0]),

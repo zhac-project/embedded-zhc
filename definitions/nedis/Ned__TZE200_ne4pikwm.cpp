@@ -7,27 +7,14 @@
 //      error. Corrected to 1 (raw int pass-through), matching z2m.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::nedis {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ne4pikwm_running_state_dp3[] = {
-    { 1, "heat" },
-    { 0, "idle" },
-};
+static constexpr const auto& kEnum__TZE200_ne4pikwm_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ne4pikwm[] = {
-    { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ne4pikwm_running_state_dp3, sizeof(kEnum__TZE200_ne4pikwm_running_state_dp3)/sizeof(kEnum__TZE200_ne4pikwm_running_state_dp3[0]) },
-    { 8, "open_window", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 10, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 103, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "battery_low", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "leave_home", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "schedule_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 130, "scale_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_ne4pikwm = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f560b16d0a84;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ne4pikwm{ kEntries__TZE200_ne4pikwm, 11 };
 constexpr FzConverter kFzDp__TZE200_ne4pikwm{
     .family            = FrameFamily::TuyaDp,
@@ -77,9 +64,7 @@ constexpr Expose kAutoExposes[] = {
     {"scale_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNed__TZE200_ne4pikwm{

@@ -12,25 +12,12 @@
 // z2m-source: istar.ts #SCCV2401-4.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::istar {
 namespace {
-const FzConverter* const kFz_SCCV2401_4[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_SCCV2401_4[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColorEnhancedHue,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_SCCV2401_4 = ::zhc::shared_tables::kTbl_FzPtr_ead09f4f6bd2;
+static constexpr const auto& kTz_SCCV2401_4 = ::zhc::shared_tables::kTbl_TzPtr_ca63e20ae814;
 constexpr const char* kModels_SCCV2401_4[] = { "iStar RGBW Light" };
 
 }  // namespace
@@ -49,11 +36,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeColorTempStartup,
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl (CT + color)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 // --- end hand-curated block ---
 
 extern const PreparedDefinition kDef_SCCV2401_4{

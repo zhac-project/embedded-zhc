@@ -17,6 +17,7 @@
 // (`mode: {ID: 0x0009, type: UINT8}`, `manufacturerCode = 0x115f`) and the
 // device `configure` (`endpoint.write("manuSpecificLumi", {mode: 1}, …)`).
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 constexpr ::zhc::lumi::LumiActionEntry kEntries[] = {
@@ -46,7 +47,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiOperationMode,     // operation_mode (0x0009) read back
     &::zhc::lumi::kFzLumiOppleOnOff,
 };
-const TzConverter* const kTz[] = { &::zhc::lumi::kTzLumiCommandMode };   // lumi_operation_mode_opple
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_9f9ca3da6b25;   // lumi_operation_mode_opple
 constexpr const char* kActions[] = { ZHC_LUMI_OPPLE_ACTIONS(1), ZHC_LUMI_OPPLE_ACTIONS(2) };
 constexpr const char* kModels[] = { "lumi.remote.b186opcn01", "lumi.remote.b286opcn01" };
 }

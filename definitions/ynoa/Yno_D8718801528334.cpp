@@ -22,16 +22,11 @@
 //
 // z2m-source: ynoa.ts #8718801528334.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ynoa {
 namespace {
-const FzConverter* const kFz_D8718801528334[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_D8718801528334 = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 constexpr const char* kModels_D8718801528334[] = { "ZBT-DIMSwitch-D0000" };
 
 }  // namespace
@@ -42,9 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},   // genPowerCfg (z2m configure binds genPowerCfg only)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 extern const PreparedDefinition kDef_D8718801528334{
     .zigbee_models=kModels_D8718801528334, .zigbee_models_count=sizeof(kModels_D8718801528334)/sizeof(kModels_D8718801528334[0]),

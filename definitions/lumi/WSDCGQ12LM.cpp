@@ -15,6 +15,7 @@
 #include "zhc/runtime/store.hpp"
 
 #include <cmath>
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lumi {
 namespace {
@@ -106,12 +107,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x0403},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0269b420914b;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},     // temperature
     {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0},     // humidity

@@ -4,6 +4,7 @@
 // Lincukoo SZW08 — Smart water leakage/lack alarm sensor.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
@@ -69,9 +70,7 @@ constexpr Expose kAutoExposes[] = {
     {"alarm_ringtone", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end ---
 
 extern const PreparedDefinition kDefLin__TZE284_ajhu0zqb{

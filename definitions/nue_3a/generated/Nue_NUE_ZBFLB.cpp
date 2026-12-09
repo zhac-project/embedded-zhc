@@ -4,17 +4,12 @@
 // Smart fan light switch
 // z2m-source: nue_3a.ts #NUE-ZBFLB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nue_3a {
 namespace {
-const FzConverter* const kFz_NUE_ZBFLB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_NUE_ZBFLB[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_NUE_ZBFLB = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_NUE_ZBFLB = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_NUE_ZBFLB[] = { "LXN56-1S27LX1.2", "LXX60-FN27LX1.0" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_NUE_ZBFLB[] = { {"button_light", 1}, {"button_fan_high", 2}, {"button_fan_med", 3}, {"button_fan_low", 4} };
@@ -31,9 +26,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_on_behavior_button_fan_low", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_NUE_ZBFLB{

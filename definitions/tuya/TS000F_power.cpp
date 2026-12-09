@@ -9,6 +9,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m configure saveClusterAttributeKeyValue: acCurrentDivisor 1000, seMetering divisor 100.
@@ -23,11 +24,7 @@ const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaPowerOnBehavior,
     &::zhc::tuya::kFzTuyaSwitchType,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaSwitchType,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_abef4ef67e7d;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kEnum1[] = { "toggle", "state", "momentary" };
 constexpr const char* kModels[] = { "TS000F" };
@@ -43,7 +40,7 @@ constexpr Expose kExposes[] = {
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::Config},
     {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of the switch", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0B04}, {1, 0x0702} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_3859b9653431;
 constexpr ReportingSpec kReports[] = {
     {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
     {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},

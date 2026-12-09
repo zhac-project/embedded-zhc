@@ -15,6 +15,7 @@
 // the z2m `action` string) + an `action` String expose; kept battery (correct).
 // Single endpoint -> no endpoint_map -> bare `action` key (no suffix).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nordtronic {
 namespace {
@@ -41,18 +42,9 @@ const FzConverter* const kFz_D98426061[] = {
 
 
 // --- exposes / bindings (Tier-2 hand-maintained) ---
-constexpr Expose kAutoExposes[] = {
-    {"action", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_08e6d5c94949;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-    {1, 0x0001},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_34f0139a93d0;
 // --- end Tier-2 block ---
 
 constexpr FingerprintPair kFp_D98426061[] = {

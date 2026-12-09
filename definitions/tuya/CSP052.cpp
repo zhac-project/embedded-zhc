@@ -6,19 +6,17 @@
 //   genLevelCtrl, onOff {0, MAX, 1} / currentLevel {5, MAX, 1} per gang.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_88b2b36a52a5;
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzEffect,
     &::zhc::generic::kTzBrightnessMove,
 };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };
 constexpr const char* kModels[] = { "TS110F" };
 constexpr const char* kManus[] = {
@@ -32,13 +30,8 @@ constexpr Expose kExposes[] = {
     {"effect_l1", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light (e.g. make light blink for a few seconds)", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::State},
     {"effect_l2", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light (e.g. make light blink for a few seconds)", kEnum0, sizeof(kEnum0) / sizeof(kEnum0[0]), ExposeCategory::State},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {1, 0x0008}, {2, 0x0006}, {2, 0x0008} };
-constexpr ReportingSpec kReports[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0},
-};
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
+static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_8d99f6030099;
 }  // namespace
 
 extern const PreparedDefinition kDef_CSP052{

@@ -33,6 +33,7 @@
 // genAnalogInput 0x000C presentValue, for which no generic converter exists
 // (same infra gap as msh.AirQMon). Not half-built here.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::msh {
 namespace {
@@ -47,7 +48,7 @@ const FzConverter* const kFz_msh_pzem[] = {
 
 // z2m endpoints {l1:1, l2:2, l3:3}: CPU temp on l1, electricity meter on l2.
 // Suffixes keys to temperature_l1 / power_l2 / current_l2 / energy_l2.
-constexpr ::zhc::EndpointLabel kEndpoints_msh_pzem[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kEndpoints_msh_pzem = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 
 constexpr Expose kExp_msh_pzem[] = {
     { "temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0 },

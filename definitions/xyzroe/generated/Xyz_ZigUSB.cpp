@@ -14,16 +14,12 @@
 // ptvo_multistate_action / zigusb_button_config) are not part of the
 // generic library; only the static expose / binding layout is portable.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::xyzroe {
 namespace {
-const FzConverter* const kFz_ZigUSB[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzTemperature,
-};
-const TzConverter* const kTz_ZigUSB[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_ZigUSB = ::zhc::shared_tables::kTbl_FzPtr_e7fd42459e28;
+static constexpr const auto& kTz_ZigUSB = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_ZigUSB[] = { "ZigUSB" };
 
 constexpr const char* kButtonModes[]  = { "input", "output", "toggle" };

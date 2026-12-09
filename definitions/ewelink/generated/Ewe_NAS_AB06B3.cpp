@@ -7,14 +7,11 @@
 // frames (no manuf code) via the canonical ZclWriteSpec runtime.
 // z2m-source: ewelink.ts #NAS-AB06B3.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
-const FzConverter* const kFz_NAS_AB06B3[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
-    &::zhc::generic::kFzOnOff,
-};
+static constexpr const auto& kFz_NAS_AB06B3 = ::zhc::shared_tables::kTbl_FzPtr_9b9534c64828;
 
 constexpr ::zhc::generic::ZclWriteLookup kLook_VolumeOutdoor[] = {
     {"low",    0x01},
@@ -81,12 +78,7 @@ constexpr Expose kExp_NAS_AB06B3[] = {
     {"melody",         ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBind_NAS_AB06B3[] = {
-    {1, 0x0001},
-    {1, 0x0006},
-    {1, 0x0500},
-    {1, 0xFC11},
-};
+static constexpr const auto& kBind_NAS_AB06B3 = ::zhc::shared_tables::kTbl_BindingSpec_82b5c357f6e5;
 }  // namespace
 
 extern const PreparedDefinition kDef_NAS_AB06B3{

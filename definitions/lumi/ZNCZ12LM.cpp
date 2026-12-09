@@ -8,6 +8,7 @@
 // overload_protection (0x020B float). Not ported: power `get`.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
@@ -28,22 +29,7 @@ const TzConverter* const kTz[] = {
 constexpr const char* kModels[] = { "lumi.plug.maus01" };
 }
 
-constexpr Expose kExposes[] = {
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    ::zhc::lumi::kLumiExposeConsumerConnected,
-    ::zhc::lumi::kLumiExposeLedDisabledNight,
-    ::zhc::lumi::kLumiExposePowerOutageMemory,
-    {"auto_off", ExposeType::Binary, Access::StateSet, nullptr,
-     "Turn the device automatically off when attached device consumes less than 2W for 20 minutes", nullptr, 0,
-     ExposeCategory::Config},
-    ::zhc::lumi::lumi_expose_overload_protection(100, 2300),
-};
+static constexpr const auto& kExposes = ::zhc::shared_tables::kTbl_Expose_da73a4e5a560;
 
 extern const PreparedDefinition kDefZNCZ12LM{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),.model="ZNCZ12LM",.vendor="Xiaomi",

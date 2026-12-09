@@ -18,33 +18,21 @@
 //   (cluster "electrical" => fz.electrical_measurement, exposes
 //    power/voltage/current)
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bticino {
 namespace {
-const FzConverter* const kFz_F20T60A[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzElectricalMeasurement,
-};
-const TzConverter* const kTz_F20T60A[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_F20T60A = ::zhc::shared_tables::kTbl_FzPtr_1a781493ec2c;
+static constexpr const auto& kTz_F20T60A = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_F20T60A[] = { "Bticino Din power consumption module " };
 
 }  // namespace
 
 
 // --- exposes/bindings: power/voltage/current via haElectricalMeasurement ---
-constexpr Expose kAutoExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_6aa485faf14a;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0B04},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_21c7161346e2;
 // --- end block ---
 
 extern const PreparedDefinition kDef_F20T60A{

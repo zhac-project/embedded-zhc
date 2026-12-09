@@ -20,32 +20,16 @@
 // surfaces `action_left` (z2m's labels are reversed: right=1, left=2).
 // Battery is reported on the first endpoint only and stays a global key.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::aurora_lighting {
 namespace {
 constexpr const char* kModels_AU_A1ZBR2GW[] = { "2GBatteryDimmer50AU" };
 
-const FzConverter* const kFz_AU_A1ZBR2GW[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,            // brightness_step_up / _down
-    &::zhc::generic::kFzCommandStepColorTemp,   // color_temperature_step_up / _down
-};
-constexpr Expose kExp_AU_A1ZBR2GW[] = {
-    // Per-gang action surfaces as action_right (EP1) / action_left (EP2).
-    {"action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBind_AU_A1ZBR2GW[] = {
-    {1, 0x0001},  // genPowerCfg (battery — first EP only)
-    {1, 0x0006}, {1, 0x0008}, {1, 0x0300},  // gang 1 (right): onOff/level/colorCtrl
-    {2, 0x0006}, {2, 0x0008}, {2, 0x0300},  // gang 2 (left)
-};
-constexpr ::zhc::EndpointLabel kEndpoints_AU_A1ZBR2GW[] = {
-    {"right", 1}, {"left", 2},
-};
+static constexpr const auto& kFz_AU_A1ZBR2GW = ::zhc::shared_tables::kTbl_FzPtr_71b33c00f23d;
+static constexpr const auto& kExp_AU_A1ZBR2GW = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
+static constexpr const auto& kBind_AU_A1ZBR2GW = ::zhc::shared_tables::kTbl_BindingSpec_cfeeed13ccb6;
+static constexpr const auto& kEndpoints_AU_A1ZBR2GW = ::zhc::shared_tables::kTbl_EndpointLabel_5244dbeabe78;
 }  // namespace
 
 extern const PreparedDefinition kDef_AU_A1ZBR2GW{

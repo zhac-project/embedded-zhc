@@ -4,6 +4,7 @@
 // Zigbee remote dimmer
 // z2m-source: owon.ts #SLC603.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::owon {
 namespace {
@@ -28,12 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"action",      ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0006},  // genOnOff (toggle command source)
-    {1, 0x0008},  // genLevelCtrl (step up/down)
-    {1, 0x0300},  // lightingColorCtrl (step color temperature)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
 
 extern const PreparedDefinition kDef_SLC603{
     .zigbee_models=kModels_SLC603, .zigbee_models_count=sizeof(kModels_SLC603)/sizeof(kModels_SLC603[0]),

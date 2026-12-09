@@ -4,19 +4,12 @@
 // KNYCKLAN open/close water valve remote
 // z2m-source: ikea.ts #E1841.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
-const FzConverter* const kFz_E1841[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandOffWithEffect,
-    &::zhc::generic::kFzCommandToggle,
-};
-const TzConverter* const kTz_E1841[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_E1841 = ::zhc::shared_tables::kTbl_FzPtr_a74573c17f3b;
+static constexpr const auto& kTz_E1841 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_E1841[] = { "KNYCKLAN Open/Close remote" };
 
 }  // namespace
@@ -29,9 +22,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_E1841_action, sizeof(kW6V_E1841_action) / sizeof(kW6V_E1841_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_E1841{

@@ -8,16 +8,12 @@
 // rewiring. Not portable as a static expose; commandsScenes inbound is
 // captured via kFzCommandRecall but outbound rewiring config is dropped.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::orvibo {
 namespace {
-const FzConverter* const kFz_T40W4Z[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzCommandRecall,
-};
-const TzConverter* const kTz_T40W4Z[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_T40W4Z = ::zhc::shared_tables::kTbl_FzPtr_d9bd99e62382;
+static constexpr const auto& kTz_T40W4Z = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_T40W4Z[] = { "20513b10079f4cc68cffb8b0dc6d3277", "c2ea8c76f9fe40e5a7de5e8fb8dfb765" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_T40W4Z[] = { {"left_up", 1}, {"left_down", 2}, {"center_up", 3}, {"center_down", 4}, {"right_up", 5}, {"right_down", 6} };
@@ -36,14 +32,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_T40W4Z_action, sizeof(kW6V_T40W4Z_action) / sizeof(kW6V_T40W4Z_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {2, 0x0006},
-    {3, 0x0006},
-    {4, 0x0006},
-    {5, 0x0006},
-    {6, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_9583d68ae0a2;
 
 extern const PreparedDefinition kDef_T40W4Z{
     .zigbee_models=kModels_T40W4Z, .zigbee_models_count=sizeof(kModels_T40W4Z)/sizeof(kModels_T40W4Z[0]),

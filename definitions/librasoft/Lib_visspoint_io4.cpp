@@ -13,21 +13,17 @@
 // timer. Here ON is a plain ON.
 // z2m-source: librasoft.ts #visspoint-io4.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::librasoft {
 namespace {
 
-const FzConverter* const kFz_visspoint_io4[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBinaryInput,
-};
-const TzConverter* const kTz_visspoint_io4[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_visspoint_io4 = ::zhc::shared_tables::kTbl_FzPtr_8b219f2b04fa;
+static constexpr const auto& kTz_visspoint_io4 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 
 constexpr const char* kModels_visspoint_io4[] = { "visspoint-io4" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_visspoint_io4[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_visspoint_io4 = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 constexpr const char* kInputDesc = "Dry contact input: true = contact closed";
 constexpr Expose kExposes_visspoint_io4[] = {
@@ -41,15 +37,8 @@ constexpr Expose kExposes_visspoint_io4[] = {
     {"input_4", ExposeType::Binary, Access::State, nullptr, kInputDesc, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_visspoint_io4[] = {
-    {1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006},
-};
-constexpr ReportingSpec kReports_visspoint_io4[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {4, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kBindings_visspoint_io4 = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
+static constexpr const auto& kReports_visspoint_io4 = ::zhc::shared_tables::kTbl_ReportingSpec_5af558b0d551;
 
 }  // namespace
 

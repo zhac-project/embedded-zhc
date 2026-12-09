@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/ikea/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ikea {
 namespace {
@@ -16,12 +17,7 @@ constexpr const char* kModels_ICPSHC24_10EU_IL_1_ICPSHC24_10EU_IL_2[] = { "TRADF
 }  // namespace
 
 // W3-T2: kTzIkeaWhiteLight with this model's z2m m.light() meta / settings (turnsOffAtBrightness1).
-const ::zhc::TzConverter* const kTzIkeaWhiteLight_ICPSHC24_10EU_IL_1_ICPSHC24_10EU_IL_2[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightnessTurnsOffAt1,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzLevelConfig,
-};
+static constexpr const auto& kTzIkeaWhiteLight_ICPSHC24_10EU_IL_1_ICPSHC24_10EU_IL_2 = ::zhc::shared_tables::kTbl_TzPtr_6869019749ca;
 extern const PreparedDefinition kDef_ICPSHC24_10EU_IL_1_ICPSHC24_10EU_IL_2{
     .zigbee_models=kModels_ICPSHC24_10EU_IL_1_ICPSHC24_10EU_IL_2, .zigbee_models_count=sizeof(kModels_ICPSHC24_10EU_IL_1_ICPSHC24_10EU_IL_2)/sizeof(kModels_ICPSHC24_10EU_IL_1_ICPSHC24_10EU_IL_2[0]),
     .manufacturer_name_prefix=nullptr,

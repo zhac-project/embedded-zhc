@@ -11,17 +11,12 @@
 // `state`+`position` exposes and the 0x0102 binding. force_level/status ride
 // genMultistateOutput/Input (no generic decoder) → INFRA, exposed only.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
-const FzConverter* const kFz_POK016[] = {
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-    &::zhc::generic::kFzBattery,
-};
-const TzConverter* const kTz_POK016[] = {
-    &::zhc::generic::kTzCoverState,
-    &::zhc::generic::kTzCoverPositionZ2m,
-};
+static constexpr const auto& kFz_POK016 = ::zhc::shared_tables::kTbl_FzPtr_a086e7952ae8;
+static constexpr const auto& kTz_POK016 = ::zhc::shared_tables::kTbl_TzPtr_f1215a9ecf8c;
 constexpr const char* kModels_POK016[] = { "POK016" };
 
 }  // namespace
@@ -46,10 +41,7 @@ constexpr Expose kAutoExposes[] = {
         ExposeCategory::Diagnostic},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0102},  // closuresWindowCovering
-    {1, 0x0001},  // genPowerCfg
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_276ba25732f1;
 
 extern const PreparedDefinition kDef_POK016{
     .zigbee_models=kModels_POK016, .zigbee_models_count=sizeof(kModels_POK016)/sizeof(kModels_POK016[0]),

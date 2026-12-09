@@ -5,6 +5,7 @@
 // z2m-source: philips.ts #929004296701.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::philips {
 namespace {
@@ -16,9 +17,7 @@ constexpr const char* kModels_D929004296701[] = { "LOM013" };
 // endpoint 11 rather than 1, so the endpoint_map is required even for a
 // single gang — without it the bind and the outbound write both target
 // the wrong endpoint.
-constexpr ::zhc::EndpointLabel kEndpoints_D929004296701[] = {
-    {"l1", 11},
-};
+static constexpr const auto& kEndpoints_D929004296701 = ::zhc::shared_tables::kTbl_EndpointLabel_2b5e877c5224;
 
 constexpr Expose kExposes_D929004296701[] = {
     {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -29,10 +28,8 @@ constexpr Expose kExposes_D929004296701[] = {
      ExposeCategory::Config},
 };
 
-const FzConverter* const kFz_D929004296701[] = {
-    &::zhc::generic::kFzOnOff, &::zhc::generic::kFzPowerOnBehavior1 };
-const TzConverter* const kTz_D929004296701[] = {
-    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzPowerOnBehavior1 };
+static constexpr const auto& kFz_D929004296701 = ::zhc::shared_tables::kTbl_FzPtr_44fe1fdd1e05;
+static constexpr const auto& kTz_D929004296701 = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 
 constexpr BindingSpec kBindings_D929004296701[] = {
     {11, 0x0006},   // genOnOff

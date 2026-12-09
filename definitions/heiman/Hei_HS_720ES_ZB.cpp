@@ -10,16 +10,12 @@
 // z2m-source: heiman.ts #HS-720ES-ZB
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-const FzConverter* const kFz_HS_720ES_ZB[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasCoAlarm,
-};
-const TzConverter* const kTz_HS_720ES_ZB[] = {
-    &::zhc::generic::kTzIasWarning,
-};
+static constexpr const auto& kFz_HS_720ES_ZB = ::zhc::shared_tables::kTbl_FzPtr_7baa70ce26a9;
+static constexpr const auto& kTz_HS_720ES_ZB = ::zhc::shared_tables::kTbl_TzPtr_735211ea034b;
 constexpr const char* kModels_HS_720ES_ZB[] = { "JM720ES-EF-3.0" };
 constexpr Expose kExposes_HS_720ES_ZB[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
@@ -28,9 +24,7 @@ constexpr Expose kExposes_HS_720ES_ZB[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposeWarning,
 };
-constexpr BindingSpec kBindings_HS_720ES_ZB[] = {
-    {1, 0x0001},
-};
+static constexpr const auto& kBindings_HS_720ES_ZB = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 }  // namespace
 
 extern const PreparedDefinition kDef_HS_720ES_ZB{

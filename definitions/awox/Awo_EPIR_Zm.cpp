@@ -22,6 +22,7 @@
 //
 // z2m-source: awox.ts #EPIR_Zm.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::awox {
 namespace {
@@ -42,9 +43,7 @@ const FzConverter* const kFz_EPIR_Zm[] = {
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandStopWithOnOff,
 };
-const TzConverter* const kTz_EPIR_Zm[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kTz_EPIR_Zm = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_EPIR_Zm[] = { "EPIR_Zm" };
 
 }  // namespace

@@ -16,6 +16,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/yokis/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -45,16 +46,8 @@ const TzConverter* const kTz_MFP_UP[] = {
 
 constexpr const char* kModels_MFP_UP[] = { "MFP-UP" };
 
-constexpr ReportingSpec kMeterReports_Def_MFP_UP[] = {
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x050B, 0x29, 10, 65000, 5000),
-    ZHC_METER_REPORT_SCALED(0x0B04, 0x0508, 0x21, 10, 65000, 50),
-    ZHC_METER_REPORT_SCALED(0x0702, 0x0000, 0x25, 10, 65000, 100),
-};
-constexpr ConfigStep kMeterSteps_Def_MFP_UP[] = {
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcPowerScale),
-    ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcCurrentScale),
-    ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
-};
+static constexpr const auto& kMeterReports_Def_MFP_UP = ::zhc::shared_tables::kTbl_ReportingSpec_a493547b2b1a;
+static constexpr const auto& kMeterSteps_Def_MFP_UP = ::zhc::shared_tables::kTbl_ConfigStep_bc2e331871d3;
 }  // namespace
 
 
@@ -65,9 +58,7 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_dd0bcd75ed0a;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_MFP_UP{

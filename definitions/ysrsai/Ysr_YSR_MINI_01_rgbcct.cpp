@@ -55,6 +55,7 @@
 #include "definitions/_generic/light.hpp"
 #include "zhc/runtime/definition.hpp"
 #include "zhc/types.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ysrsai {
 
@@ -207,15 +208,7 @@ constexpr const char* kEffectLabels[] = {
     "stop_effect", "colorloop", "stop_colorloop",
 };
 
-const FzConverter* const kFz_min_YSR_MINI_01_rgbcct[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,             // currentX / currentY / colorMode
-    // No kFzPowerOnBehavior: z2m's tuyaLight sets powerOnBehavior:false —
-    // this device uses color_power_on_behavior (cmd 0xf9), not the
-    // generic genOnOff startUpOnOff (0x4003).
-};
+static constexpr const auto& kFz_min_YSR_MINI_01_rgbcct = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;
 const TzConverter* const kTz_min_YSR_MINI_01_rgbcct[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
@@ -250,24 +243,13 @@ constexpr Expose kExp_min_YSR_MINI_01_rgbcct[] = {
       kColorPowerOnLabels, sizeof(kColorPowerOnLabels)/sizeof(kColorPowerOnLabels[0]),
       ::zhc::ExposeCategory::Config },
 };
-constexpr BindingSpec kBind_min_YSR_MINI_01_rgbcct[] = {
-    { 1, 0x0006 },   // genOnOff
-    { 1, 0x0008 },   // genLevelCtrl
-    { 1, 0x0300 },   // lightingColorCtrl
-};
+static constexpr const auto& kBind_min_YSR_MINI_01_rgbcct = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 // Configure-reporting — tell the device to emit attr reports on
 // change. Tuya LED drivers often stay silent on command-driven
 // state changes without this, which means the UI StatesTab never
 // updates until the next full read.
-constexpr ReportingSpec kReports_Ysr[] = {
-    // cluster 0x0006 genOnOff, attr 0x0000 onOff (bool, 0x10)
-    { 1, 0x0006, 0x0000, 0x10, 0,    3600, 1, 0 },
-    // cluster 0x0008 genLevelCtrl, attr 0x0000 currentLevel (u8, 0x20)
-    { 1, 0x0008, 0x0000, 0x20, 5,    3600, 1, 0 },
-    // cluster 0x0300 lightingColorCtrl, attr 0x0007 colorTemperature (u16, 0x21)
-    { 1, 0x0300, 0x0007, 0x21, 5,    3600, 1, 0 },
-};
+static constexpr const auto& kReports_Ysr = ::zhc::shared_tables::kTbl_ReportingSpec_2f3e0d630a03;
 
 // Initial-state read after bindings. Without this the device sends no
 // reports until the user physically toggles the bulb — States tab sits

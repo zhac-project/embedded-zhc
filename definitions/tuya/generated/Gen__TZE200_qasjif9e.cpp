@@ -3,19 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_qasjif9e).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_qasjif9e[] = {
-    { 9, "target_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 12, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "maximum_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 3, "minimum_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 102, "fading_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "detection_delay", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE200_qasjif9e = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5f3b81f32d11;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_qasjif9e{ kEntries__TZE200_qasjif9e, 8 };
 constexpr FzConverter kFzDp__TZE200_qasjif9e{
     .family            = FrameFamily::TuyaDp,
@@ -46,22 +39,11 @@ const TzConverter* const kTz__TZE200_qasjif9e[] = { &kTzDp__TZE200_qasjif9e };
 constexpr const char* kM__TZE200_qasjif9e[] = { "TS0601" };
 constexpr const char* kN__TZE200_qasjif9e[] = { "_TZE200_qasjif9e" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr Expose kAutoExposes__TZE200_qasjif9e[] = {
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"presence", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"target_distance", ExposeType::Numeric, Access::State, "m", nullptr, nullptr, 0},
-    {"radar_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 9, 1},
-    {"minimum_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 9, 0},
-    {"maximum_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 9, 0},
-    {"detection_delay", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
-    {"fading_time", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 1500, 1},
-};
+static constexpr const auto& kAutoExposes__TZE200_qasjif9e = ::zhc::shared_tables::kTbl_Expose_2d9216cb2a6c;
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE200_qasjif9e[] = {
-    {"iHseno","TY_24G_Sensor_V2"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE200_qasjif9e = ::zhc::shared_tables::kTbl_WhiteLabel_86ad0628dfca;
 extern const PreparedDefinition kDefGen__TZE200_qasjif9e{
     .zigbee_models=kM__TZE200_qasjif9e,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

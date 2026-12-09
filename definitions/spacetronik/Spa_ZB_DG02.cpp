@@ -18,6 +18,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::spacetronik {
 namespace {
@@ -33,13 +34,9 @@ using FX = ::zhc::tuya::factory::TuyaOnOff<cfg>;
 constexpr const char* kModels_ZB_DG02[] = { "TS0601" };
 constexpr const char* kMfr_ZB_DG02[]    = { "_TZE204_uc0iv1hb" };
 
-constexpr Expose kAutoExposes[] = {
-    {"gas", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_4f92f0c49280;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 
 }  // namespace
 

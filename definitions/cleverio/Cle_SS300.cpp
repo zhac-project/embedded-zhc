@@ -14,30 +14,18 @@
 // kFzHumidity converters, the matching exposes, and the msTemperature /
 // msRelativeHumidity bindings.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::cleverio {
 namespace {
-const FzConverter* const kFz_SS300[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SS300 = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
 
 constexpr const char* kModels_SS300[] = { "SM0201" };
 constexpr const char* kManus_SS300[] = { "_TYZB01_lzrhtcxu" };
 
-constexpr Expose kExp_SS300[] = {
-    {"battery",     ExposeType::Numeric, Access::State, "%",   nullptr, nullptr, 0},
-    {"voltage",     ExposeType::Numeric, Access::State, "mV",  nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C",  nullptr, nullptr, 0},
-    {"humidity",    ExposeType::Numeric, Access::State, "%",   nullptr, nullptr, 0},
-};
+static constexpr const auto& kExp_SS300 = ::zhc::shared_tables::kTbl_Expose_150a59b44e8a;
 
-constexpr BindingSpec kBind_SS300[] = {
-    {1, 0x0001},  // genPowerCfg
-    {1, 0x0402},  // msTemperatureMeasurement
-    {1, 0x0405},  // msRelativeHumidity
-};
+static constexpr const auto& kBind_SS300 = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 }  // namespace
 
 extern const PreparedDefinition kDef_SS300{

@@ -10,26 +10,20 @@
 // Mapped:
 //   kFzIasWaterLeakAlarm — ssIasZone status → "water_leak" + "tamper" + "battery_low".
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::bitron {
 namespace {
-const FzConverter* const kFz_AV2010_37[] = {
-    &::zhc::generic::kFzIasWaterLeakAlarm,
-};
+static constexpr const auto& kFz_AV2010_37 = ::zhc::shared_tables::kTbl_FzPtr_89f59da32564;
 
 constexpr const char* kModels_AV2010_37[] = { "AV2010/37", "902010/37" };
 
 }  // namespace
 
 
-constexpr Expose kAutoExposes[] = {
-    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_cc32c650482d;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 
 extern const PreparedDefinition kDef_AV2010_37{
     .zigbee_models=kModels_AV2010_37, .zigbee_models_count=sizeof(kModels_AV2010_37)/sizeof(kModels_AV2010_37[0]),

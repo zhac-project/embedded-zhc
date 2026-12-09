@@ -5,17 +5,12 @@
 // z2m-source: lellki.ts #JZ-ZB-001.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lellki {
 namespace {
-const FzConverter* const kFz_JZ_ZB_001[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOutageMemory,
-};
-const TzConverter* const kTz_JZ_ZB_001[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-};
+static constexpr const auto& kFz_JZ_ZB_001 = ::zhc::shared_tables::kTbl_FzPtr_901c27f99797;
+static constexpr const auto& kTz_JZ_ZB_001 = ::zhc::shared_tables::kTbl_TzPtr_59b7fb400af9;
 constexpr const char* kModels_JZ_ZB_001[] = { "JZ-ZB-001" };
 
 }  // namespace
@@ -28,9 +23,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_outage_memory", ExposeType::Enum, Access::StateSet, nullptr, "Recover state after power outage", kW6bPomValues, sizeof(kW6bPomValues) / sizeof(kW6bPomValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_JZ_ZB_001{

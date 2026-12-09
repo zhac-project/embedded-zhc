@@ -3,20 +3,14 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_koxaopnk).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_koxaopnk_state_dp1[] = {
-    { 2, "OPEN" },
-    { 1, "STOP" },
-    { 0, "CLOSE" },
-};
+static constexpr const auto& kEnum__TZE284_koxaopnk_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f;
 
-constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_koxaopnk[] = {
-    { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_koxaopnk_state_dp1, sizeof(kEnum__TZE284_koxaopnk_state_dp1)/sizeof(kEnum__TZE284_koxaopnk_state_dp1[0]) },
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
+static constexpr const auto& kEntries__TZE284_koxaopnk = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_2175dcca809b;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_koxaopnk{ kEntries__TZE284_koxaopnk, 3 };
 constexpr FzConverter kFzDp__TZE284_koxaopnk{
     .family            = FrameFamily::TuyaDp,
@@ -58,10 +52,7 @@ constexpr Expose kAutoExposes__TZE284_koxaopnk[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_koxaopnk[] = {
-    {"Nova Digital","ZC-GM42"},
-    {"Moes","ZC-LS02"},
-};
+static constexpr const auto& kWhiteLabels_Gen_TZE284_koxaopnk = ::zhc::shared_tables::kTbl_WhiteLabel_4c32f7f1edc9;
 extern const PreparedDefinition kDefGen__TZE284_koxaopnk{
     .zigbee_models=kM__TZE284_koxaopnk,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

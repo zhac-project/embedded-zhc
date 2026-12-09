@@ -5,6 +5,7 @@
 // z2m-source: adeo.ts #SIN-4-1-20_EQU.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::adeo {
 namespace {
@@ -16,10 +17,7 @@ const FzConverter* const kFz_SIN_4_1_20_EQU[] = {
     &::zhc::generic::kFzCommandOffWithEffect,
     &::zhc::generic::kFzCommandToggle,
 };
-const TzConverter* const kTz_SIN_4_1_20_EQU[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_SIN_4_1_20_EQU = ::zhc::shared_tables::kTbl_TzPtr_9ba8e77480d1;
 constexpr const char* kModels_SIN_4_1_20_EQU[] = { "SIN-4-1-20_EQU" };
 
 }  // namespace
@@ -33,9 +31,7 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_SIN_4_1_20_EQU_action, sizeof(kW6V_SIN_4_1_20_EQU_action) / sizeof(kW6V_SIN_4_1_20_EQU_action[0])},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SIN_4_1_20_EQU{

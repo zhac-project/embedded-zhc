@@ -4,16 +4,11 @@
 // SR-ZG9001K8-DIM (remote / scene emitter — no toZigbee).
 // z2m-source: sunricher.ts #SR-ZG9001K8-DIM.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
-const FzConverter* const kFz_SR_ZG9001K8_DIM[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_SR_ZG9001K8_DIM = ::zhc::shared_tables::kTbl_FzPtr_cdb660ffd97a;
 
 constexpr const char* kModels_SR_ZG9001K8_DIM[] = { "ZG2833K8_EU05" };
 
@@ -58,7 +53,7 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
 };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9001K8_DIM[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+static constexpr const auto& kEndpoints_SR_ZG9001K8_DIM = ::zhc::shared_tables::kTbl_EndpointLabel_476fd26465be;
 
 }  // namespace
 

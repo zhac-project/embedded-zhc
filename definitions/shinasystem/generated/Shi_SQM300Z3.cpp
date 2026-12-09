@@ -9,29 +9,18 @@
 // state_top / state_center / state_bottom. Configure: m.onOff binds genOnOff and reports onOff
 // {0, 65000, 1} on every channel (the port bound endpoint 1 only).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::shinasystem {
 namespace {
-const FzConverter* const kFz_SQM300Z3[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_SQM300Z3[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_SQM300Z3 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_SQM300Z3 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_SQM300Z3[] = { "SQM300Z3" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_SQM300Z3[] = { {"top", 1}, {"center", 2}, {"bottom", 3} };
-constexpr Expose kExposes_SQM300Z3[] = {
-    {"state_top", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_center", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_bottom", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_SQM300Z3[] = { {1, 0x0006}, {2, 0x0006}, {3, 0x0006} };
-constexpr ReportingSpec kReports_SQM300Z3[] = {
-    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-    {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
-};
+static constexpr const auto& kEndpoints_SQM300Z3 = ::zhc::shared_tables::kTbl_EndpointLabel_518fa8b323cb;
+static constexpr const auto& kExposes_SQM300Z3 = ::zhc::shared_tables::kTbl_Expose_97ab0c27e467;
+static constexpr const auto& kBindings_SQM300Z3 = ::zhc::shared_tables::kTbl_BindingSpec_a32d78b5ca2c;
+static constexpr const auto& kReports_SQM300Z3 = ::zhc::shared_tables::kTbl_ReportingSpec_924463528152;
 }  // namespace
 
 extern const PreparedDefinition kDef_SQM300Z3{

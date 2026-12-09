@@ -9,22 +9,16 @@
 // 2GANG/SWITCH/1 here and configures only the endpoints a device has: the endpoint-2 rows are optional,
 // so a one-relay insert still gets relay 1 configured.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
-const FzConverter* const kFz_MEG5126_0300[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_MEG5126_0300[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_MEG5126_0300 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_MEG5126_0300 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_MEG5126_0300[] = { "2GANG/SWITCH/2", "2GANG/SWITCH/1" };
-constexpr ::zhc::EndpointLabel kEndpoints_MEG5126_0300[] = { {"l1", 1}, {"l2", 2} };
-constexpr Expose kExposes_MEG5126_0300[] = {
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr BindingSpec kBindings_MEG5126_0300[] = { {1, 0x0006}, {2, 0x0006} };
+static constexpr const auto& kEndpoints_MEG5126_0300 = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
+static constexpr const auto& kExposes_MEG5126_0300 = ::zhc::shared_tables::kTbl_Expose_697c9807d5c6;
+static constexpr const auto& kBindings_MEG5126_0300 = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
 constexpr ReportingSpec kReports_MEG5126_0300[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     {2, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0, ::zhc::kReportFlagOptional},

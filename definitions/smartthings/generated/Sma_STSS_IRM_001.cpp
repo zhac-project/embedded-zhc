@@ -7,24 +7,17 @@
 // z2m bundle: IAS motion (alarm_1 → occupancy, battery_low, tamper) only.
 // No battery/voltage/temperature in z2m.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::smartthings {
 namespace {
-const FzConverter* const kFz_STSS_IRM_001[] = {
-    &::zhc::generic::kFzIasMotionAlarm,
-};
+static constexpr const auto& kFz_STSS_IRM_001 = ::zhc::shared_tables::kTbl_FzPtr_b8ff6e8190ae;
 
 constexpr const char* kModels_STSS_IRM_001[] = { "PGC314" };
 
-constexpr Expose kAutoExposes[] = {
-    {"occupancy",   ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper",      ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_8159fc3f6d8e;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0500},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_46850176eeef;
 }  // namespace
 
 extern const PreparedDefinition kDef_STSS_IRM_001{

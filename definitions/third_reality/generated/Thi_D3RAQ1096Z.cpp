@@ -7,6 +7,7 @@
 // z2m-source: third_reality.ts #3RAQ1096Z.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -51,12 +52,7 @@ constexpr Expose kAutoExposes[] = {
     {"voc_index", ExposeType::Numeric, Access::State, "VOC Index points", "Measured VOC Index", nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-    {1, 0x0405},
-    {1, 0x040D},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_6a61091a3d48;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_D3RAQ1096Z{

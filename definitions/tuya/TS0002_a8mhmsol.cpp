@@ -22,6 +22,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -91,8 +92,8 @@ constexpr Expose kExposes[] = {
 
 constexpr const char* kModels[] = { "TS0002" };
 constexpr const char* kManus[]  = { "_TZ3000_a8mhmsol" };
-constexpr BindingSpec kBindings[] = { {1, 0x0006}, {2, 0x0006} };
-constexpr ::zhc::EndpointLabel kEndpoints[] = { {"l1", 1}, {"l2", 2} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_53b49a1430f6;
+static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 }  // namespace
 
 extern const PreparedDefinition kDef_TS0002_a8mhmsol{

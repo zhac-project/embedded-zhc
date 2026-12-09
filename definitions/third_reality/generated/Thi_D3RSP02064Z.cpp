@@ -16,6 +16,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -117,10 +118,7 @@ constexpr Expose kAutoExposes[] = {
     {"power_drop_threshold", ExposeType::Numeric, Access::StateSet, "w", "Reports sudden power changes. Power rise and drop alerts can be enabled separately. Threshold adjustable.", nullptr, 0, ExposeCategory::State, 1, 3200, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_746d9436dcef;
 // --- end auto-generated block ---
 
 

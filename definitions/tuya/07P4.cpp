@@ -21,6 +21,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -34,8 +35,8 @@ bool static_label(const ::zhc::tuya::TuyaDpMapEntry& e, const Value&, RuntimeCon
     return true;
 }
 
-constexpr ::zhc::tuya::TuyaEnumEntry kPob[]   = { {0, "off"}, {1, "on"}, {2, "previous"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kCover[] = { {0, "open"}, {1, "stop"}, {2, "close"} };
+static constexpr const auto& kPob = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
+static constexpr const auto& kCover = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
 #define ZHC_07P4_SCENE(n) \
     { n, "action", ::zhc::TuyaDpType::Enum, 1, nullptr, 0, 0, 0.0f, &static_label, "scene_" #n }

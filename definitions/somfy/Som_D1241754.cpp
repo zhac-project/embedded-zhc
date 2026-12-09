@@ -12,17 +12,12 @@
 // (no separate `state` expose in the sibling defs).
 // z2m-source: somfy.ts #1241754.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::somfy {
 namespace {
-const FzConverter* const kFz_D1241754[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_D1241754[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-};
+static constexpr const auto& kFz_D1241754 = ::zhc::shared_tables::kTbl_FzPtr_c0de791708df;
+static constexpr const auto& kTz_D1241754 = ::zhc::shared_tables::kTbl_TzPtr_41e783464c4c;
 constexpr const char* kModels_D1241754[] = { "Sonesse 28 WF Zebra" };
 
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
@@ -34,10 +29,7 @@ constexpr Expose kExposes_D1241754[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%",  nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kBindings_D1241754[] = {
-    {1, 0x0001},  // genPowerCfg (battery)
-    {1, 0x0102},  // closuresWindowCovering (lift position)
-};
+static constexpr const auto& kBindings_D1241754 = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 }  // namespace
 
 extern const PreparedDefinition kDef_D1241754{

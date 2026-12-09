@@ -5,18 +5,11 @@
 //   tuyaBase() + tuyaOnOff({childLock}); configure: tuyaBase's magic packet.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaChildLock,
-};
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_550a6c20f07c;
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_fd194370de9c;
 constexpr const char* kEnum0[] = { "off", "previous", "on" };
 constexpr const char* kModels[] = { "TS011F" };
 constexpr const char* kManus[] = {

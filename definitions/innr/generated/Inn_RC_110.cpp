@@ -14,6 +14,7 @@
 // produced. Multi-endpoint demux is also not modelled — every EP feeds
 // the same `action` channel. Tracked under PARTIAL in INNR_PARITY.md.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::innr {
 namespace {
@@ -36,18 +37,9 @@ constexpr Expose kExposes_RC_110[] = {
       kActions_RC_110, sizeof(kActions_RC_110)/sizeof(kActions_RC_110[0]) },
 };
 
-const FzConverter* const kFz_RC_110[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
-    &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
-    &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-};
+static constexpr const auto& kFz_RC_110 = ::zhc::shared_tables::kTbl_FzPtr_2631a14d2869;
 
-constexpr BindingSpec kBindings_RC_110[] = {
-    { 1, 0x0006 },  // genOnOff (EP1; multi-EP scene binds blocked).
-    { 1, 0x0008 },  // genLevelCtrl
-};
+static constexpr const auto& kBindings_RC_110 = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 
 }  // namespace
 

@@ -8,6 +8,7 @@
 // z2m-source: yokis.ts #MTV300E-UP.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -285,7 +286,7 @@ constexpr Expose kExp[] = {
     {"enable_R12M_long_press", ExposeType::Binary, Access::StateSet, nullptr, "Enable R12M Long Press action", nullptr, 0, ExposeCategory::Config},
     {"enable_local_config_lock", ExposeType::Binary, Access::StateSet, nullptr, "Disable local configuration", nullptr, 0, ExposeCategory::Config},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0006}, {1, 0x0008} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
     {1, 0x0008, 0x0000, 0x20, 5, 65000, 1, 0x0000},

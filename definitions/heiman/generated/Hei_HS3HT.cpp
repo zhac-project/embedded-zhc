@@ -7,6 +7,7 @@
 // configure (endpoint 0 = every endpoint with the cluster).
 // z2m-source: heiman.ts #HS3HT.
 #include "definitions/_generic/zcl_extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
@@ -22,22 +23,10 @@ using ::zhc::generic::zcl_attr_fz;
 using ::zhc::generic::type_range_write_tz;
 using ::zhc::generic::zcl_write_tz;
 
-const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-};
-constexpr Expose kExp[] = {
-    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
-    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
-};
-constexpr BindingSpec kBind[] = { {1, 0x0402}, {1, 0x0001}, {2, 0x0405} };
-constexpr ReportingSpec kRep[] = {
-    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0x0000},
-    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0x0000},
-    {2, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0x0000},
-};
+static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
+static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_c53911e4ceff;
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_f94503eec761;
+static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_1b4a55e417a2;
 constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
 constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},

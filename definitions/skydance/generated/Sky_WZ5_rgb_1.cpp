@@ -9,22 +9,13 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::skydance {
 namespace {
 
-const FzConverter* const kFz_WZ5_rgb_1[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-};
-const TzConverter* const kTz_WZ5_rgb_1[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorRedFix,
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
-    &::zhc::tuya::kTzTuyaColorPowerOnBehavior,
-};
+static constexpr const auto& kFz_WZ5_rgb_1 = ::zhc::shared_tables::kTbl_FzPtr_34153cc73a8e;
+static constexpr const auto& kTz_WZ5_rgb_1 = ::zhc::shared_tables::kTbl_TzPtr_20b22794e907;
 constexpr const char* kModels_WZ5_rgb_1[] = { "TS0503B" };
 constexpr const char* kManus_WZ5_rgb_1[]  = { "_TZB210_zdvrsts8" };
 
@@ -38,11 +29,7 @@ constexpr Expose kExp_WZ5_rgb_1[] = {
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 
-constexpr BindingSpec kBind_WZ5_rgb_1[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    {1, 0x0300},
-};
+static constexpr const auto& kBind_WZ5_rgb_1 = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

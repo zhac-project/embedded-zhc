@@ -8,6 +8,7 @@
 // lumi_switch_click_mode (0x0125 {fast 1, multi 2}) and lumi_operation_mode_opple (0x0009 {command 0, event 1} on endpoint 1, read back).
 // configure: manuSpecificLumi mode (0x0009) = 1, "event"; read click_mode (0x0125).
 #include "definitions/lumi/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lumi {
 namespace {
 const FzConverter* const kFz[] = {
@@ -18,10 +19,7 @@ const FzConverter* const kFz[] = {
     &::zhc::lumi::kFzLumiCommandToggle,      // fz.command_toggle (command mode)
     &::zhc::lumi::kFzLumiOperationMode,     // operation_mode
 };
-const TzConverter* const kTz[] = {
-    &::zhc::lumi::kTzLumiSwitchClickMode,
-    &::zhc::lumi::kTzLumiCommandMode,       // lumi_operation_mode_opple
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_54bd4aced025;
 constexpr const char* kModels[] = { "lumi.remote.b18ac1" };
 // Field order: op, endpoint, cluster_id, cmd_id, flags, payload, payload_len,
 // wait_ms, manu_code, attr_id, attr_type.

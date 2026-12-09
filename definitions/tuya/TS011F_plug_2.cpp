@@ -6,6 +6,7 @@
 //   configure: tuyaBase's magic packet + bind genOnOff on 1.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -15,13 +16,7 @@ const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaIndicatorMode,
     &::zhc::tuya::kFzTuyaChildLock,
 };
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzOnWithTimedOff,
-    &::zhc::tuya::kTzTuyaPowerOutageMemory,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-    &::zhc::tuya::kTzTuyaChildLock,
-};
+static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_3fac369ad873;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };
 constexpr const char* kEnum1[] = { "off", "off/on", "on/off", "on" };
 constexpr const char* kModels[] = { "TS011F" };
@@ -36,7 +31,7 @@ constexpr Expose kExposes[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Config},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables physical input on the device", nullptr, 0, ExposeCategory::State},
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr WhiteLabel kWhiteLabels[] = {
     {"BSEED", "_TZ3000_o1jzcxou"},
     {"BSEED", "S-PC86ZEUSK1B"},

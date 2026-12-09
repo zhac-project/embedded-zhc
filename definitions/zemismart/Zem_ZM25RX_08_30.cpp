@@ -17,12 +17,13 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kAction[]  = { {0,"OPEN"}, {1,"STOP"}, {2,"CLOSE"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kDir[]     = { {0,"normal"}, {1,"reversed"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kMotor[]   = { {0,"opening"}, {1,"closing"}, {2,"stopped"} };
+static constexpr const auto& kAction = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
+static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
+static constexpr const auto& kMotor = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c729c7cf63c2;
 constexpr ::zhc::tuya::TuyaEnumEntry kProgram[] = { {1,"set_bottom"}, {0,"set_upper"}, {4,"reset"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kClick[]   = { {3,"lower"}, {2,"upper"}, {6,"lower_micro"}, {5,"upper_micro"} };
 struct cfg {

@@ -15,22 +15,13 @@
 // z2m-source: custom_devices_diy.ts #TLSR-DIY-ZR01-LIGHT-CCT.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::custom_devices_diy {
 namespace {
 
-const FzConverter* const kFz_ZR01_LIGHT_CCT[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
-const TzConverter* const kTz_ZR01_LIGHT_CCT[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kFz_ZR01_LIGHT_CCT = ::zhc::shared_tables::kTbl_FzPtr_970da5bf1140;
+static constexpr const auto& kTz_ZR01_LIGHT_CCT = ::zhc::shared_tables::kTbl_TzPtr_f04e82ca4b2b;
 
 constexpr const char* kModels_ZR01_LIGHT_CCT[] = {
     "LIGHT-CCT-TRK", "LIGHT-CCT-STR", "LIGHT-CCT-CUST",
@@ -44,11 +35,7 @@ constexpr Expose kExposes_ZR01_LIGHT_CCT[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 
-constexpr BindingSpec kBindings_ZR01_LIGHT_CCT[] = {
-    {1, 0x0006},   // genOnOff
-    {1, 0x0008},   // genLevelCtrl
-    {1, 0x0300},   // lightingColorCtrl
-};
+static constexpr const auto& kBindings_ZR01_LIGHT_CCT = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 }  // namespace
 

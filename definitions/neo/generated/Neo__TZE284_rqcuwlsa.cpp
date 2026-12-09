@@ -3,20 +3,14 @@
 // Auto-generated from z2m devices/neo.ts (fingerprint TS0601 / _TZE284_rqcuwlsa).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::neo {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rqcuwlsa_temperature_alarm_dp101[] = {
-    { 0, "lower_alarm" },
-    { 1, "upper_alarm" },
-    { 2, "cancel" },
-};
+static constexpr const auto& kEnum__TZE284_rqcuwlsa_temperature_alarm_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rqcuwlsa_humidity_alarm_dp102[] = {
-    { 0, "lower_alarm" },
-    { 1, "upper_alarm" },
-    { 2, "cancel" },
-};
+static constexpr const auto& kEnum__TZE284_rqcuwlsa_humidity_alarm_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_rqcuwlsa_fertility_dp4[] = {
     { 0, "normal" },
@@ -99,9 +93,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0xEF00},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDefNeo__TZE284_rqcuwlsa{

@@ -11,6 +11,7 @@
 // z2m-source: nodon.ts #SDC-4-1-00.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/nodon/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::nodon {
 namespace {
@@ -34,10 +35,7 @@ constexpr Expose kAutoExposes[] = {
         "State of the contact, closed or open.", nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x000F},   // genBinaryInput
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4959dc20064c;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_SDC_4_1_00{

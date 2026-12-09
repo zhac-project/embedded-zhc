@@ -10,19 +10,12 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
-const FzConverter* const kFz_X701A[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
-    &::zhc::tuya::kFzTuyaIndicatorMode,
-};
-const TzConverter* const kTz_X701A[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
-    &::zhc::tuya::kTzTuyaIndicatorMode,
-};
+static constexpr const auto& kFz_X701A = ::zhc::shared_tables::kTbl_FzPtr_5848192c3237;
+static constexpr const auto& kTz_X701A = ::zhc::shared_tables::kTbl_TzPtr_c7bfa01cd089;
 constexpr const char* kModels_X701A[] = { "TS0001" };
 constexpr const char* kManus_X701A[] = { "_TZ3000_t3s9qmmg", "_TZ3000_ehgouyvu" };
 }  // namespace
@@ -36,9 +29,7 @@ constexpr Expose kAutoExposes[] = {
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kW6bIndicatorValues, sizeof(kW6bIndicatorValues) / sizeof(kW6bIndicatorValues[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_X701A{

@@ -25,6 +25,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -88,7 +89,7 @@ constexpr Expose kExposes[] = {
     { "switch_type",       ExposeType::Enum,   Access::StateSet, nullptr, nullptr, kSwitchTypeOpts, 3, ExposeCategory::Config },
     { "backlight_mode",    ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config },
 };
-constexpr BindingSpec kBindings[] = { {1, 0x0006} };
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 constexpr WhiteLabel kWhiteLabels[] = { {"Moes", "ZS-US1-LN"} };
 constexpr const char* kModels[] = { "TS0001" };
 constexpr const char* kManus[]  = { "_TZ3000_bzzgvet0" };

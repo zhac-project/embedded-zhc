@@ -10,6 +10,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::yokis {
 namespace {
@@ -102,7 +103,7 @@ constexpr Expose kExp[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kActions,
      sizeof(kActions) / sizeof(kActions[0])},
 };
-constexpr BindingSpec kBind[] = { {1, 0x0102} };
+static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;
 constexpr ReportingSpec kRep[] = {
     {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0x0000},
 };

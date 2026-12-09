@@ -7,6 +7,7 @@
 #include "definitions/sunricher/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -28,12 +29,8 @@ const TzConverter* const kTz_HK_SL_DIM_AU_R_A[] = {
 };
 constexpr const char* kModels_HK_SL_DIM_AU_R_A[] = { "HK-SL-DIM-AU-R-A" };
 
-constexpr ReportingSpec kMeterReports_Def_HK_SL_DIM_AU_R_A[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_HK_SL_DIM_AU_R_A[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_HK_SL_DIM_AU_R_A = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_HK_SL_DIM_AU_R_A = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 
@@ -49,11 +46,7 @@ constexpr Expose kAutoExposes[] = {
     {"external_switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_HK_SL_DIM_AU_R_A_0_v, sizeof(kW6b_HK_SL_DIM_AU_R_A_0_v) / sizeof(kW6b_HK_SL_DIM_AU_R_A_0_v[0]), ExposeCategory::Config},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
-    {1, 0x0008},
-    ZHC_METER_BIND,
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_56bd023a5fe2;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_HK_SL_DIM_AU_R_A{

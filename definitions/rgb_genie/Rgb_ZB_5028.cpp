@@ -22,24 +22,16 @@
 //   command_move_hue / command_move_to_color ARE wired in _generic now
 //   (kFzActionBatteryRGB pulls them in), so hue_move / color_move fire.
 #include "definitions/rgb_genie/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::rgb_genie {
 namespace {
 constexpr const char* kModels_ZB_5028[] = { "RGBgenie ZB-5028" };
 
-constexpr ::zhc::EndpointLabel kEndpoints_ZB_5028[] = {
-    { "ep1", 1 },
-    { "ep2", 2 },
-    { "ep3", 3 },
-    { "ep4", 4 },
-};
+static constexpr const auto& kEndpoints_ZB_5028 = ::zhc::shared_tables::kTbl_EndpointLabel_d9fe12cc7cf8;
 }  // namespace
 
-constexpr Expose kExposes_ZB_5028[] = {
-    { "action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0 },
-};
+static constexpr const auto& kExposes_ZB_5028 = ::zhc::shared_tables::kTbl_Expose_b9683c27ad18;
 
 extern const PreparedDefinition kDef_ZB_5028{
     .zigbee_models=kModels_ZB_5028,

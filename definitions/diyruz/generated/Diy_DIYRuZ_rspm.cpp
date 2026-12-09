@@ -10,15 +10,12 @@
 // power/current/cpu_temperature/action exposes declared so the UI shape
 // matches z2m, but reports drop until a diyruz/_shared.cpp lands.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::diyruz {
 namespace {
-const FzConverter* const kFz_DIYRuZ_rspm[] = {
-    &::zhc::generic::kFzOnOff,
-};
-const TzConverter* const kTz_DIYRuZ_rspm[] = {
-    &::zhc::generic::kTzOnOff,
-};
+static constexpr const auto& kFz_DIYRuZ_rspm = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+static constexpr const auto& kTz_DIYRuZ_rspm = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_DIYRuZ_rspm[] = { "DIYRuZ_rspm" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_DIYRuZ_rspm[] = { {"default", 8} };

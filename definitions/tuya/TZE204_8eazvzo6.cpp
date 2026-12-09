@@ -10,16 +10,17 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_8eazvzo6_1[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_8eazvzo6_2[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_8eazvzo6_3[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_8eazvzo6_4[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_8eazvzo6_5[] = { {0,"OFF"},{1,"ON"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum_8eazvzo6_6[] = { {0,"OFF"},{1,"ON"} };
+static constexpr const auto& kEnum_8eazvzo6_1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_8eazvzo6_2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_8eazvzo6_3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_8eazvzo6_4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_8eazvzo6_5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+static constexpr const auto& kEnum_8eazvzo6_6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
 struct cfg_TZE204_8eazvzo6 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

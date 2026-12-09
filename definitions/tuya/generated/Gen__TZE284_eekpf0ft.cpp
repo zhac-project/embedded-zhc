@@ -3,25 +3,15 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_eekpf0ft).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_preset_dp2[] = {
-    { 0, "manual" },
-    { 1, "schedule" },
-    { 2, "eco" },
-    { 3, "comfort" },
-    { 4, "frost_protection" },
-    { 5, "holiday" },
-    { 6, "off" },
-};
+static constexpr const auto& kEnum__TZE284_eekpf0ft_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_543404f75779;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_running_state_dp3[] = {
-    { 0, "idle" },
-    { 1, "heat" },
-};
+static constexpr const auto& kEnum__TZE284_eekpf0ft_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_eekpf0ft_window_open_dp15_on[] = { { 1, "OPEN" } };   // EnumBool: the true raw value (W6-T7c2)
+static constexpr const auto& kEnum__TZE284_eekpf0ft_window_open_dp15_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e;   // EnumBool: the true raw value (W6-T7c2)
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_eekpf0ft[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_eekpf0ft_preset_dp2, sizeof(kEnum__TZE284_eekpf0ft_preset_dp2)/sizeof(kEnum__TZE284_eekpf0ft_preset_dp2[0]) },

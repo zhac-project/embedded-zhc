@@ -10,25 +10,12 @@
 // z2m-source: alchemy.ts #AL8RGB13W-AP.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::alchemy {
 namespace {
-const FzConverter* const kFz_AL8RGB13W_AP[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-    &::zhc::generic::kFzColorTempStartup,
-};
-const TzConverter* const kTz_AL8RGB13W_AP[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp,
-    &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzPowerOnBehavior1,
-    &::zhc::generic::kTzColorTempStartup,
-};
+static constexpr const auto& kFz_AL8RGB13W_AP = ::zhc::shared_tables::kTbl_FzPtr_ead09f4f6bd2;
+static constexpr const auto& kTz_AL8RGB13W_AP = ::zhc::shared_tables::kTbl_TzPtr_ceeb50f41f95;
 constexpr const char* kModels_AL8RGB13W_AP[] = { "AL8RGB13W-AP" };
 
 }  // namespace
@@ -37,20 +24,9 @@ constexpr const char* kModels_AL8RGB13W_AP[] = { "AL8RGB13W-AP" };
 // Hand-curated RGB+CCT light surface. colorTemp range [153, 370] mireds;
 // colour reported via lightingColorCtrl hue/sat (0x0000/0x0001) and
 // CIE 1931 currentX/currentY (0x0003/0x0004).
-constexpr Expose kAutoExposes[] = {
-    {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0},
-    {"color_xy",   ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    ::zhc::generic::kExposePowerOnBehavior,
-    ::zhc::generic::kExposeColorTempStartup,
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_8bccbcbbe907;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},  // genOnOff
-    {1, 0x0008},  // genLevelCtrl
-    {1, 0x0300},  // lightingColorCtrl (color + colorTemp)
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 // --- end hand-curated block ---
 
 extern const PreparedDefinition kDef_AL8RGB13W_AP{

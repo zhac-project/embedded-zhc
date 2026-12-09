@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/gledopto/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::gledopto {
 namespace {
@@ -30,12 +31,7 @@ const ::zhc::Expose kExposesGledoptoColorLight_GL_C_003P[] = {
     ::zhc::generic::kExposePowerOnBehavior,
 };
 // W3-T2: kFzGledoptoColorLight with this model's z2m m.light() meta / settings (settings).
-const ::zhc::FzConverter* const kFzGledoptoColorLight_GL_C_003P[] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColor,
-    &::zhc::generic::kFzPowerOnBehavior1,
-};
+static constexpr const auto& kFzGledoptoColorLight_GL_C_003P = ::zhc::shared_tables::kTbl_FzPtr_cad283c6efad;
 extern const PreparedDefinition kDef_GL_C_003P{
     .zigbee_models=kModels_GL_C_003P,
     .zigbee_models_count=sizeof(kModels_GL_C_003P)/sizeof(kModels_GL_C_003P[0]),

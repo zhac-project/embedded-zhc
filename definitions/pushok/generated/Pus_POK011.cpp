@@ -3,13 +3,11 @@
 // Tier 1: Pushok POK011 — illuminance sensor.
 // z2m-source: pushok.ts #POK011.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
-const FzConverter* const kFz_POK011[] = {
-    &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_POK011 = ::zhc::shared_tables::kTbl_FzPtr_9eabf1b7d499;
 
 constexpr const char* kModels_POK011[] = { "POK011" };
 
@@ -17,18 +15,9 @@ constexpr const char* kModels_POK011[] = { "POK011" };
 
 
 // --- hand-authored exposes block (z2m: illuminance, battery) ---
-constexpr Expose kAutoExposes[] = {
-    {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0,
-        ExposeCategory::Diagnostic},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0,
-        ExposeCategory::Diagnostic},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_ca7817191446;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0400},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b090d204faa5;
 // --- end hand-authored block ---
 
 extern const PreparedDefinition kDef_POK011{

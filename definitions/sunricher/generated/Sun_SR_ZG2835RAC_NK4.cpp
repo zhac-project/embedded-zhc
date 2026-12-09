@@ -9,6 +9,7 @@
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sunricher {
 namespace {
@@ -20,19 +21,11 @@ const FzConverter* const kFz_SR_ZG2835RAC_NK4[] = {
     &::zhc::generic::kFzPowerOnBehavior1,
     ZHC_FZ_COMMANDS_SCENES,
 };
-const TzConverter* const kTz_SR_ZG2835RAC_NK4[] = {
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzPowerOnBehavior1,
-};
+static constexpr const auto& kTz_SR_ZG2835RAC_NK4 = ::zhc::shared_tables::kTbl_TzPtr_c6df0dd1563c;
 constexpr const char* kModels_SR_ZG2835RAC_NK4[] = { "ZG2837RAC-K4" };
 
-constexpr ReportingSpec kMeterReports_Def_SR_ZG2835RAC_NK4[] = {
-    ZHC_METER_REPORTS_DEFAULT,
-};
-constexpr ConfigStep kMeterSteps_Def_SR_ZG2835RAC_NK4[] = {
-    ZHC_METER_READS_DEFAULT,
-};
+static constexpr const auto& kMeterReports_Def_SR_ZG2835RAC_NK4 = ::zhc::shared_tables::kTbl_ReportingSpec_759ab596c7a2;
+static constexpr const auto& kMeterSteps_Def_SR_ZG2835RAC_NK4 = ::zhc::shared_tables::kTbl_ConfigStep_b46e42596c31;
 }  // namespace
 
 

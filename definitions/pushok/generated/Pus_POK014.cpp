@@ -3,16 +3,14 @@
 // Tier 1: Pushok POK014 — external probe temperature sensor (k-type).
 // z2m-source: pushok.ts #POK014 (uses pushokExtend.extendedTemperature()).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
 // extendedTemperature in z2m reads measuredValue + a vendor offset 0xF001.
 // Generic kFzTemperature handles measuredValue; the 0xF001 fine-offset is
 // device-specific and not yet emulated here. Marked PARTIAL in PARITY doc.
-const FzConverter* const kFz_POK014[] = {
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzBattery,
-};
+static constexpr const auto& kFz_POK014 = ::zhc::shared_tables::kTbl_FzPtr_e03b09a219df;
 
 constexpr const char* kModels_POK014[] = { "POK014" };
 
@@ -20,19 +18,9 @@ constexpr const char* kModels_POK014[] = { "POK014" };
 
 
 // --- hand-authored exposes block ---
-constexpr Expose kAutoExposes[] = {
-    {"temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C",
-        "Measured temperature value", nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0,
-        ExposeCategory::Diagnostic},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0,
-        ExposeCategory::Diagnostic},
-};
+static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_6679794871d6;
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0402},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_331972b95e9a;
 // --- end hand-authored block ---
 
 extern const PreparedDefinition kDef_POK014{

@@ -4,17 +4,12 @@
 // Roller blind motor
 // z2m-source: third_reality.ts #TRZB3.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
-const FzConverter* const kFz_TRZB3[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzCoverPositionTiltZ2m,
-};
-const TzConverter* const kTz_TRZB3[] = {
-    &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
-};
+static constexpr const auto& kFz_TRZB3 = ::zhc::shared_tables::kTbl_FzPtr_c0de791708df;
+static constexpr const auto& kTz_TRZB3 = ::zhc::shared_tables::kTbl_TzPtr_41e783464c4c;
 constexpr const char* kModels_TRZB3[] = { "TRZB3" };
 
 }  // namespace
@@ -30,10 +25,7 @@ constexpr Expose kAutoExposes[] = {
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 
-constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
-    {1, 0x0102},
-};
+static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b7ca3479455d;
 // --- end auto-generated block ---
 
 extern const PreparedDefinition kDef_TRZB3{

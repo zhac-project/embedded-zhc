@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_ymldrmzx).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -12,12 +13,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ymldrmzx_preset_dp2[] = {
     { 2, "manual" },
 };
 
-constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ymldrmzx_screen_orientation_dp111[] = {
-    { 0, "up" },
-    { 1, "right" },
-    { 2, "down" },
-    { 3, "left" },
-};
+static constexpr const auto& kEnum__TZE284_ymldrmzx_screen_orientation_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c482fdb1c8d2;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ymldrmzx[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ymldrmzx_preset_dp2, sizeof(kEnum__TZE284_ymldrmzx_preset_dp2)/sizeof(kEnum__TZE284_ymldrmzx_preset_dp2[0]) },
