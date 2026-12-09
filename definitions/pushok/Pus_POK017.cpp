@@ -13,6 +13,7 @@
 // exposed as `heat_sensitivity` with no decoder) and status (genMultistateInput presentValue, off / on / moving /
 // stuck / middle) decode as m.enumLookup.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
@@ -25,8 +26,9 @@ constexpr const char* kPresets[] = {
 constexpr g::ZclAttrRow kPresetRows[] = { {0x0055, "thermostat_preset", 1, kPresetLut, sizeof(kPresetLut) / sizeof(kPresetLut[0])} };
 constexpr g::ZclAttrMap kPresetMap{ kPresetRows, sizeof(kPresetRows) / sizeof(kPresetRows[0]) };
 constexpr FzConverter kFzPreset = g::zcl_attr_fz("genMultistateOutput", &kPresetMap);
-constexpr g::ZclWriteSpec kPresetSpec{ "thermostat_preset", 0x0055, 0x21, 0, kPresetLut, sizeof(kPresetLut) / sizeof(kPresetLut[0]) };
-constexpr TzConverter kTzPreset = g::zcl_write_tz("genMultistateOutput", 0x0013, &kPresetSpec);
+// A number outside the lookup's 0..9 is refused (z2m getFromLookup throws; W6-T7b2 fix round 1, m-3).
+constexpr g::ZclWriteSpec kPresetSpec{ "thermostat_preset", 0x0055, 0x21, 0, kPresetLut, sizeof(kPresetLut) / sizeof(kPresetLut[0]), 0, 1, 0, 9 };
+constexpr TzConverter kTzPreset = g::type_range_write_tz("genMultistateOutput", 0x0013, &kPresetSpec);
 constexpr g::ZclWriteLookup kStatusLut[] = { {"off", 0}, {"on", 1}, {"moving", 2}, {"stuck", 3}, {"middle", 4} };
 constexpr const char* kStatuses[] = { "off", "on", "moving", "stuck", "middle" };
 constexpr g::ZclAttrRow kStatusRows[] = { {0x0055, "status", 1, kStatusLut, sizeof(kStatusLut) / sizeof(kStatusLut[0])} };

@@ -4677,6 +4677,56 @@ void w6_t7c_binary_enums() {
     check(vib && r_str(tuya_dp(*vib, 3, 0x04, {0x01}), "battery_state", "medium"), "w6_t7c enums: V04-Z10T dp 3 = 1 -> medium");
 }
 
+// W6-T7b2 fix round 1 (w6_t7b2-review.md m-1 / m-2 / m-3), done in W6-T7c.
+void w6_t7c_t7b2_fix1() {
+    // m-1: emergencyShutoffState has no per-attribute manufacturerCode in sber.ts; herdsman resolves it with the
+    // 0x152F code, another code or none.
+    const PreparedDefinition* s2 = named("SBDV-00202");
+    const PreparedDefinition* s5 = named("SBDV-00205");
+    if (!s2 || !s5) { check(false, "w6_t7c t7b2 m-1: Sber defs"); return; }
+    const std::vector<std::vector<std::uint8_t>> heads = { {0x1C, 0x2F, 0x15, 0x01}, {0x1C, 0x34, 0x12, 0x01}, {0x18, 0x01} };
+    for (const auto& h : heads) {
+        std::vector<std::uint8_t> f2 = h, f5 = h;
+        for (std::uint8_t b : {0x0A, 0x01, 0x30, 0x19, 0x05, 0x00}) f2.push_back(b);
+        for (std::uint8_t b : {0x0A, 0x01, 0x30, 0x19, 0x14, 0x00}) f5.push_back(b);
+        RuntimeContext& c1 = test_ctx();
+        const auto e2 = dispatch_zcl(*s2, 0xFCCF, 1, f2, c1);
+        RuntimeContext& c2 = test_ctx();
+        const auto e5 = dispatch_zcl(*s5, 0xFCCF, 1, f5, c2);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t7c t7b2 m-1: Sber emergencyShutoffState decodes with frame control 0x%02X code %02X%02X",
+                      h[0], h.size() > 2 ? h[2] : 0, h.size() > 2 ? h[1] : 0);
+        check(r_bool6(e2, "emergency_overvoltage", true) && r_bool6(e2, "emergency_overcurrent", true) &&
+                  r_bool6(e5, "emergency_overcurrent", true) && r_bool6(e5, "emergency_no_load", true), what);
+    }
+    // m-2: m.numeric precision 1 on the write (precisionRound(value, 1)): 45.55 -> 45.6, 21.37 -> 21.4.
+    const PreparedDefinition* p20 = named("POK020");
+    RuntimeContext& ctx = test_ctx();
+    if (p20) {
+        bytes_are(encode(*p20, "rod_position", real(45.55f), ctx), {0x10, 0x00, 0x02, 0x55, 0x00, 0x39, 0x66, 0x66, 0x36, 0x42},
+                  "w6_t7c t7b2 m-2: POK020 rod_position 45.55 -> 45.6");
+        bytes_are(encode(*p20, "external_temperature", real(21.37f), ctx), {0x10, 0x00, 0x02, 0x55, 0x00, 0x39, 0x33, 0x33, 0xAB, 0x41},
+                  "w6_t7c t7b2 m-2: POK020 external_temperature 21.37 -> 21.4");
+        check(!encode(*p20, "control_preset", num(3), ctx).r.ok && encode(*p20, "control_preset", str("aggressive"), ctx).r.ok,
+              "w6_t7c t7b2 m-3: POK020 control_preset 3 refused (0..2)");
+    } else check(false, "w6_t7c t7b2 m-2: POK020");
+    // m-3: numbers outside the lookup / herdsman's max are refused instead of being sent raw or truncated.
+    for (const char* m : {"MULTI-ZIG-SW", "QUAD-ZIG-SW"}) {
+        const PreparedDefinition* d = named(m);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t7c t7b2 m-3: %s switch_type 5 / 256 refused, multi-click sent", m);
+        check(d && !encode(*d, "switch_type_1", num(5), ctx).r.ok && !encode(*d, "switch_type_1", num(256), ctx).r.ok &&
+                  encode(*d, "switch_type_1", str("multi-click"), ctx).r.ok, what);
+    }
+    const PreparedDefinition* p17 = named("POK017");
+    check(p17 && !encode(*p17, "thermostat_preset", num(12), ctx).r.ok && encode(*p17, "thermostat_preset", str("level_9"), ctx).r.ok,
+          "w6_t7c t7b2 m-3: POK017 thermostat_preset 12 refused");
+    const PreparedDefinition* p1 = named("POK001");
+    check(p1 && !encode(*p1, "offline_action", num(99), ctx).r.ok && !encode(*p1, "offline_action", num(0), ctx).r.ok &&
+              encode(*p1, "offline_action", str("OPEN"), ctx).r.ok,
+          "w6_t7c t7b2 m-3: POK001 offline_action 99 / 0 refused (no such label value)");
+}
+
 // W6-T7c batch 2: definitions that exposed nothing although z2m exposes keys (plan W6-T7 zero-expose list).
 void w6_t7c_zero_expose() {
     RuntimeContext& ctx = test_ctx();
@@ -4820,6 +4870,7 @@ int main() {
     w6_t7b2_micasa_gas();
     w6_t7c_binary_enums();
     w6_t7c_zero_expose();
+    w6_t7c_t7b2_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

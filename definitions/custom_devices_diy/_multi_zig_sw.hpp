@@ -8,7 +8,7 @@
 //   fzLocal.multi_zig_sw_battery: genPowerCfg batteryVoltage (100 mV) -> voltage mV, battery = min((mV - 2200) / 8,
 //     100);
 //   tzLocal.multi_zig_sw_switch_type: switch_type_<n> on endpoint button_<n> -> genOnOffSwitchCfg switchType (enum8,
-//     switch 0 / multi-click 2; herdsman max 2), routed by the endpoint map.
+//     switch 0 / multi-click 2; herdsman max 2, numbers above it refused), routed by the endpoint map.
 //   z2m's fzLocal.multi_zig_sw_switch_config publishes `switch_type_button_<n>`, a key it does not expose; here the
 //   read-back of switchType is published under the exposed `switch_type_<n>` (suffixed `_button_<n>` by the map), the
 //   state z2m's write returns.
@@ -64,8 +64,10 @@ inline constexpr const char* kSwitchTypeValues[] = { "switch", "multi-click" };
     inline constexpr FzConverter kFzType##n =                                                                          \
         ::zhc::generic::on_endpoint(::zhc::generic::zcl_attr_fz("genOnOffSwitchCfg", &kTypeMap##n), (n) + 1);        \
     inline constexpr ::zhc::generic::ZclWriteSpec kTypeSpec##n{ "switch_type_" #n, 0x0000, 0x30, 0, kSwitchTypes,     \
-                                                                sizeof(kSwitchTypes) / sizeof(kSwitchTypes[0]) };    \
-    inline constexpr TzConverter kTzType##n = ::zhc::generic::zcl_write_tz("genOnOffSwitchCfg", 0x0007, &kTypeSpec##n);
+                                                                sizeof(kSwitchTypes) / sizeof(kSwitchTypes[0]),      \
+                                                                0, 1, 0, 2 };                                         \
+    inline constexpr TzConverter kTzType##n =                                                                          \
+        ::zhc::generic::type_range_write_tz("genOnOffSwitchCfg", 0x0007, &kTypeSpec##n);
 ZHC_MULTI_ZIG_SW_TYPE(1)
 ZHC_MULTI_ZIG_SW_TYPE(2)
 ZHC_MULTI_ZIG_SW_TYPE(3)

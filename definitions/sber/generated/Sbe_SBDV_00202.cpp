@@ -81,7 +81,9 @@ constexpr const char* kV_emergency_shutoff_recovery[] = { "disabled", "voltage_i
 constexpr ::zhc::generic::BitFlagRow kEmergencyRows[] = {
     {0x3001, 0x01, "emergency_overvoltage"}, {0x3001, 0x02, "emergency_undervoltage"},
     {0x3001, 0x04, "emergency_overcurrent"}, {0x3001, 0x08, "emergency_overheat"} };
-constexpr ::zhc::generic::BitFlagMap kEmergencyMap{ kEmergencyRows, sizeof(kEmergencyRows) / sizeof(kEmergencyRows[0]), 0x152F };
+// emergencyShutoffState has no per-attribute manufacturerCode in sber.ts: herdsman decodes it with any code or none
+// (W6-T7b2 fix round 1, m-1), so no code gate here.
+constexpr ::zhc::generic::BitFlagMap kEmergencyMap{ kEmergencyRows, sizeof(kEmergencyRows) / sizeof(kEmergencyRows[0]), 0 };
 constexpr FzConverter kFzEmergency = ::zhc::generic::bit_flags_fz("manuSpecificSDevices", &kEmergencyMap);
 const FzConverter* const kFz[] = {
     &kFzEmergency,

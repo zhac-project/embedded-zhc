@@ -12,6 +12,7 @@
 // (z2m `unknown_N`) publishes nothing.
 // z2m-source: pushok.ts #POK020
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
@@ -23,20 +24,22 @@ constexpr FzConverter kFzRod = g::zcl_attr_fz("genAnalogInput", &kRodMap);
 constexpr g::ZclAttrRow kRodPositionRows[] = { {0x0055, "rod_position", 1, nullptr, 0, 0, 1} };
 constexpr g::ZclAttrMap kRodPositionMap{ kRodPositionRows, sizeof(kRodPositionRows) / sizeof(kRodPositionRows[0]) };
 constexpr FzConverter kFzRodPosition = g::zcl_attr_fz("genAnalogOutput", &kRodPositionMap);
-constexpr g::ZclWriteSpec kRodPositionSpec{ "rod_position", 0x0055, 0x39, 0, nullptr, 0 };
-constexpr TzConverter kTzRodPosition = g::zcl_write_tz("genAnalogOutput", 0x000D, &kRodPositionSpec);
+// m.numeric precision 1: precisionRound(value, 1) before the write (W6-T7b2 fix round 1, m-2).
+constexpr g::PrecisionWrite kRodPositionSpec{ { "rod_position", 0x0055, 0x39, 0, nullptr, 0 }, 1 };
+constexpr TzConverter kTzRodPosition = g::precision_write_tz("genAnalogOutput", 0x000D, &kRodPositionSpec);
 constexpr g::ZclAttrRow kExtTempRows[] = { {0x0055, "external_temperature", 1, nullptr, 0, 0, 1} };
 constexpr g::ZclAttrMap kExtTempMap{ kExtTempRows, sizeof(kExtTempRows) / sizeof(kExtTempRows[0]) };
 constexpr FzConverter kFzExtTemp = g::zcl_attr_fz("genAnalogValue", &kExtTempMap);
-constexpr g::ZclWriteSpec kExtTempSpec{ "external_temperature", 0x0055, 0x39, 0, nullptr, 0 };
-constexpr TzConverter kTzExtTemp = g::zcl_write_tz("genAnalogValue", 0x000E, &kExtTempSpec);
+constexpr g::PrecisionWrite kExtTempSpec{ { "external_temperature", 0x0055, 0x39, 0, nullptr, 0 }, 1 };
+constexpr TzConverter kTzExtTemp = g::precision_write_tz("genAnalogValue", 0x000E, &kExtTempSpec);
 constexpr g::ZclWriteLookup kPresetLut[] = { {"conservative", 0}, {"moderate", 1}, {"aggressive", 2} };
 constexpr const char* kPresets[] = { "conservative", "moderate", "aggressive" };
 constexpr g::ZclAttrRow kPresetRows[] = { {0x0055, "control_preset", 1, kPresetLut, sizeof(kPresetLut) / sizeof(kPresetLut[0])} };
 constexpr g::ZclAttrMap kPresetMap{ kPresetRows, sizeof(kPresetRows) / sizeof(kPresetRows[0]) };
 constexpr FzConverter kFzPreset = g::zcl_attr_fz("genMultistateOutput", &kPresetMap);
-constexpr g::ZclWriteSpec kPresetSpec{ "control_preset", 0x0055, 0x21, 0, kPresetLut, sizeof(kPresetLut) / sizeof(kPresetLut[0]) };
-constexpr TzConverter kTzPreset = g::zcl_write_tz("genMultistateOutput", 0x0013, &kPresetSpec);
+// A number outside the lookup's 0..2 is refused (z2m getFromLookup throws; m-3).
+constexpr g::ZclWriteSpec kPresetSpec{ "control_preset", 0x0055, 0x21, 0, kPresetLut, sizeof(kPresetLut) / sizeof(kPresetLut[0]), 0, 1, 0, 2 };
+constexpr TzConverter kTzPreset = g::type_range_write_tz("genMultistateOutput", 0x0013, &kPresetSpec);
 constexpr g::ZclWriteLookup kAlarmLut[] = {
     {"ok", 0}, {"never_calibrated", 1}, {"calibration_error_p0", 2}, {"calibration_error_p1_not_found", 3},
     {"calibration_error_p1_too_close", 4}, {"calibration_error_p2_too_small", 5}, {"calibration_error_p2_not_found", 6},

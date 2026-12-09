@@ -8,6 +8,7 @@
 // generated _attrs.hpp.
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <span>
 #include <string_view>
 #include "definitions/_generic/_shared.hpp"
@@ -68,13 +69,23 @@ struct PrecisionWrite {
     ZclWriteSpec spec;
     std::int8_t  precision;
 };
+// A float32 Value as the decimal number it was typed as (45.55f -> 45.55, not 45.5499992…), so that rounding to
+// `precision` decimals matches z2m's precisionRound on the JS double (W6-T7b2 fix round 1, m-2).
+inline double float_as_decimal(float f) {
+    char buf[32];
+    for (int digits = 6; digits <= 9; ++digits) {
+        std::snprintf(buf, sizeof buf, "%.*g", digits, static_cast<double>(f));
+        if (std::strtof(buf, nullptr) == f) return std::strtod(buf, nullptr);
+    }
+    return static_cast<double>(f);
+}
 inline bool tz_precision_write(std::string_view key, const Value& input, const TzConverter& self,
                                const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
                                std::size_t& out_size) {
     out_size = 0;
     const auto* p = static_cast<const PrecisionWrite*>(self.user_config);
     double d = 0.0;
-    if (input.type == ValueType::Float)     d = input.f;
+    if (input.type == ValueType::Float)     d = float_as_decimal(input.f);
     else if (input.type == ValueType::Int)  d = static_cast<double>(input.i);
     else if (input.type == ValueType::Uint) d = static_cast<double>(input.u);
     else return false;   // z2m assertNumber

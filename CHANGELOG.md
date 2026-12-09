@@ -9,6 +9,12 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Sber alarms, Pushok and MULTI-/QUAD-ZIG-SW settings follow z2m more closely** (W6-T7b2 fix round 1): Sber
+  SBDV-00202 / SBDV-00205 alarm flags (over-voltage, over-current, overheat, no load) show however the device sends
+  the report (before: only with Sber's manufacturer code); POK020 `rod_position` / `external_temperature` writes
+  round to one decimal as z2m (45.55 → 45.6); a number written to a list setting (MULTI-/QUAD-ZIG-SW `switch_type`,
+  POK017 `thermostat_preset`, POK020 `control_preset`, POK001 `offline_action`) that is outside the list is refused
+  instead of being sent raw or cut (256 used to become "switch") — rules should write the words.
 - **Devices that showed nothing now show what z2m shows** (W6-T7c): SNTZ009 water leak sensor (`water_leak`),
   TS0222 light sensor (`battery`, `illuminance` in lux — it showed the raw register before; Tuya datapoint reports
   decoded too), SM0001 / Zemismart ZM-H7 switch (`state`, `power_on_behavior`), gq8b1uv dimmer (`state`,

@@ -113,7 +113,9 @@ constexpr const char* kV_output_mode[] = { "normal", "inverted" };
 // (0x4103) — bitmap16 attributes split into Bools.
 constexpr ::zhc::generic::BitFlagRow kEmergencyRows[] = {
     {0x3001, 0x04, "emergency_overcurrent"}, {0x3001, 0x08, "emergency_overheat"}, {0x3001, 0x10, "emergency_no_load"} };
-constexpr ::zhc::generic::BitFlagMap kEmergencyMap{ kEmergencyRows, sizeof(kEmergencyRows) / sizeof(kEmergencyRows[0]), 0x152F };
+// emergencyShutoffState has no per-attribute manufacturerCode in sber.ts: herdsman decodes it with any code or none
+// (W6-T7b2 fix round 1, m-1), so no code gate here.
+constexpr ::zhc::generic::BitFlagMap kEmergencyMap{ kEmergencyRows, sizeof(kEmergencyRows) / sizeof(kEmergencyRows[0]), 0 };
 constexpr FzConverter kFzEmergency = ::zhc::generic::bit_flags_fz("manuSpecificSDevices", &kEmergencyMap);
 constexpr ::zhc::generic::BitFlagRow kThermoFlagRows[] = {
     {0x4102, 0x01, "sensor_error_remote_disconnected"}, {0x4102, 0x02, "sensor_error_local_disconnected"},
