@@ -5243,6 +5243,112 @@ void w6_t7c2_w5_carry() {
     } else check(false, "w6_t7c2 w5: C3007 resolves");
 }
 
+// ── W6-T7b3: Third Reality per-model custom clusters ──────────────────
+// Rows from z2m v26.139.0's run per model (w6t5b/run.js: convertSet frames per value, fromZigbee per report; custom
+// clusters resolved as herdsman does), exposes from the oracle, configure from z2m's configure (custom reads added).
+void w6_t7b3_third_reality() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t7b3_3r_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t7b3_3r_models.inc"
+    };
+    check_t5_models(models, "w6_t7b3 third_reality");
+    check_t5_rows(rows, "w6_t7b3 third_reality");
+    RuntimeContext& ctx = test_ctx();
+    auto int_v = [](std::int64_t n) { Value v{}; v.type = ValueType::Int; v.i = n; return v; };
+    auto bytes = [&](const PreparedDefinition& d, const char* key, const Value& v) { return encode(d, key, v, ctx).bytes; };
+    auto refused = [&](const PreparedDefinition& d, const char* key, const Value& v) { return !encode(d, key, v, ctx).r.ok; };
+    using B = std::vector<std::uint8_t>;
+    // 3RWS18BZ: z2m m.binary sirenOnOff (valueOn ["ON", 1]); every Bool form the hub stores; IAS water_leak from the
+    // command and from a zoneStatus report, no tamper (zoneAttributes alarm_1 + battery_low).
+    if (const PreparedDefinition* d = named("3RWS18BZ")) {
+        const B on{0x14, 0x33, 0x12, 0x00, 0x02, 0x10, 0x00, 0x20, 0x01}, off{0x14, 0x33, 0x12, 0x00, 0x02, 0x10, 0x00, 0x20, 0x00};
+        check(bytes(*d, "water_leak_buzzer", yes()) == on && bytes(*d, "water_leak_buzzer", num(1)) == on &&
+              bytes(*d, "water_leak_buzzer", int_v(1)) == on && bytes(*d, "water_leak_buzzer", str("1")) == on &&
+              bytes(*d, "water_leak_buzzer", str("true")) == on && bytes(*d, "water_leak_buzzer", str("on")) == on &&
+              bytes(*d, "water_leak_buzzer", no()) == off && bytes(*d, "water_leak_buzzer", str("false")) == off &&
+              bytes(*d, "water_leak_buzzer", str("0")) == off && bytes(*d, "water_leak_buzzer", str("OFF")) == off &&
+              refused(*d, "water_leak_buzzer", num(2)) && refused(*d, "water_leak_buzzer", str("maybe")),
+              "w6_t7b3 3RWS18BZ: water_leak_buzzer takes every Bool form, refuses 2 / other words");
+        check(refused(*d, "water_leak_buzzer_alarm_mode", num(256)) &&
+                  bytes(*d, "water_leak_buzzer_alarm_mode", num(255)) == B({0x14, 0x33, 0x12, 0x00, 0x02, 0x11, 0x00, 0x20, 0xFF}),
+              "w6_t7b3 3RWS18BZ: buzzer minutes uint8 (256 refused)");
+        const auto c = dispatch_zcl(*d, 0x0500, 1, {0x19, 0x01, 0x00, 0x0D, 0x00, 0x00, 0x01, 0x00, 0x00}, ctx);
+        const auto r = dispatch_zcl(*d, 0x0500, 1, report(0x0002, 0x19, {0x01, 0x00}), ctx);
+        check(r_bool6(c, "water_leak", true) && r_bool6(c, "battery_low", true) && !c.merged.find("tamper") &&
+              r_bool6(r, "water_leak", true) && !find_expose(*d, "tamper"),
+              "w6_t7b3 3RWS18BZ: water_leak from command + report, no tamper");
+        const auto u = dispatch_zcl(*d, 0xFF01, 1, {0x18, 0x01, 0x0A, 0x10, 0x00, 0x20, 0x01}, ctx);
+        check(r_bool6(u, "water_leak_buzzer", true), "w6_t7b3 3RWS18BZ: buzzer report without the code decodes (herdsman by id)");
+    } else check(false, "w6_t7b3: 3RWS18BZ resolves");
+    // 3RSB02015Z: ir_remote ON = 0 (valueOn ["ON", 0x00]); herdsman attribute min / max refuse writes.
+    if (const PreparedDefinition* d = named("3RSB02015Z")) {
+        check(bytes(*d, "ir_remote", yes()) == B({0x14, 0x33, 0x12, 0x00, 0x02, 0x00, 0x00, 0x20, 0x00}) &&
+              bytes(*d, "ir_remote", str("OFF")) == B({0x14, 0x33, 0x12, 0x00, 0x02, 0x00, 0x00, 0x20, 0x01}) &&
+              bytes(*d, "bottom_balance_adjustment", int_v(-100)) == B({0x14, 0x33, 0x12, 0x00, 0x02, 0x01, 0x00, 0x28, 0x9C}) &&
+              refused(*d, "bottom_balance_adjustment", int_v(-101)) && refused(*d, "preset_bottom_position", num(49)) &&
+              refused(*d, "preset_bottom_position", num(4101)) && refused(*d, "estimated_usable_curtain_cycles", num(199)) &&
+              refused(*d, "estimated_usable_curtain_cycles", num(335)) &&
+              bytes(*d, "estimated_usable_curtain_cycles", num(200)) == B({0x14, 0x33, 0x12, 0x00, 0x02, 0x03, 0x00, 0x21, 0xC8, 0x00}),
+              "w6_t7b3 3RSB02015Z: ir_remote ON = 0, ranges as herdsman");
+        check(r_bool6(dispatch_zcl(*d, 0xFFF1, 1, {0x1C, 0x33, 0x12, 0x01, 0x0A, 0x00, 0x00, 0x20, 0x01}, ctx), "ir_remote", false),
+              "w6_t7b3 3RSB02015Z: infraredEnable 1 -> ir_remote OFF");
+    } else check(false, "w6_t7b3: 3RSB02015Z resolves");
+    // 3RWK0148Z: alarm_1 (zoneType generic), watering ranges.
+    if (const PreparedDefinition* d = named("3RWK0148Z")) {
+        const auto c = dispatch_zcl(*d, 0x0500, 1, {0x19, 0x01, 0x00, 0x05, 0x00, 0x00, 0x01, 0x00, 0x00}, ctx);
+        check(r_bool6(c, "alarm_1", true) && !c.merged.find("alarm") && !c.merged.find("tamper") &&
+              refused(*d, "watering_times", num(0)) && refused(*d, "watering_times", num(1801)) &&
+              refused(*d, "interval_day", num(31)) &&
+              bytes(*d, "watering_times", num(1800)) == B({0x14, 0x07, 0x14, 0x00, 0x02, 0x00, 0x00, 0x21, 0x08, 0x07}),
+              "w6_t7b3 3RWK0148Z: alarm_1, watering 1..1800 / 0..30");
+    } else check(false, "w6_t7b3: 3RWK0148Z resolves");
+    // 3RVS01031Z: fzLocal publishes an axis only when non-zero; cool_down_time max 7200.
+    if (const PreparedDefinition* d = named("3RVS01031Z")) {
+        const auto r = dispatch_zcl(*d, 0xFFF1, 1, {0x18, 0x01, 0x0A, 0x01, 0x00, 0x29, 0x00, 0x00, 0x02, 0x00, 0x29, 0xFB, 0xFF}, ctx);
+        const Value* y = r.merged.find("y_axis");
+        check(!r.merged.find("x_axis") && y && y->type == ValueType::Int && y->i == -5 &&
+              refused(*d, "cool_down_time", num(7201)),
+              "w6_t7b3 3RVS01031Z: x 0 left out, y -5, cool_down_time 7201 refused");
+    } else check(false, "w6_t7b3: 3RVS01031Z resolves");
+    // 3RPS01083Z: enumLookup takes its word only.
+    if (const PreparedDefinition* d = named("3RPS01083Z"))
+        check(refused(*d, "sensor_calibration", num(1)) && encode(*d, "sensor_calibration", str("Press"), ctx).r.ok,
+              "w6_t7b3 3RPS01083Z: sensor_calibration Press only");
+    else check(false, "w6_t7b3: 3RPS01083Z resolves");
+    // 3RSP02064Z: thresholds 1..3200, LED max 100 on genBasic (attribute code: a frame without it is not this attribute),
+    // binaries take Bool forms.
+    if (const PreparedDefinition* d = named("3RSP02064Z")) {
+        check(refused(*d, "power_rise_threshold", num(0)) && refused(*d, "power_drop_threshold", num(3201)) &&
+              refused(*d, "led_brightness", num(101)) &&
+              bytes(*d, "metering_only_mode", yes()) == B({0x14, 0x07, 0x14, 0x00, 0x02, 0x50, 0x00, 0x20, 0x01}) &&
+              bytes(*d, "overload_protection", str("true")) == B({0x14, 0x07, 0x14, 0x00, 0x02, 0x60, 0x00, 0x20, 0x01}) &&
+              bytes(*d, "overload_protection", int_v(0)) == B({0x14, 0x07, 0x14, 0x00, 0x02, 0x60, 0x00, 0x20, 0x00}) &&
+              !dispatch_zcl(*d, 0x0000, 1, {0x18, 0x01, 0x0A, 0x01, 0xFF, 0x20, 0x32}, ctx).merged.find("led_brightness"),
+              "w6_t7b3 3RSP02064Z: ranges, Bool forms, genBasic LED only with the code");
+    } else check(false, "w6_t7b3: 3RSP02064Z resolves");
+    for (const char* m : {"3RSP02028BZ", "3RSPE01044BZ"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7b3 %s: countdown 65536 / LED 101 refused, Reset only, onOff reporting", m);
+        check(d && refused(*d, "countdown_to_turn_off", num(65536)) && refused(*d, "led_brightness", num(101)) &&
+              refused(*d, "reset_total_energy", num(1)) && reports_attr(*d, 0x0006, 0x0000, 0, 3600), what);
+    }
+    // 3RKS030Z: set_weight_button is text (Number(value)); herdsman writeUInt8 refuses > 255 / < 0.
+    if (const PreparedDefinition* d = named("3RKS030Z")) {
+        check(bytes(*d, "set_weight_button", str("120")) == B({0x01, 0x00, 0x03, 0x78}) &&
+              bytes(*d, "set_weight_button", num(255)) == B({0x01, 0x00, 0x03, 0xFF}) &&
+              refused(*d, "set_weight_button", num(256)) && refused(*d, "set_weight_button", int_v(-1)) &&
+              refused(*d, "set_weight_button", str("abc")) && t5_num(dispatch_zcl(*d, 0x0001, 1, report(0x0021, 0x20, {0xC8}), ctx), "battery", 100),
+              "w6_t7b3 3RKS030Z: set_weight text / range, battery");
+        // fzLocal.scale_weight: `${pound}lb ${parseFloat((oz % 16).toFixed(2))}oz` (JS %: dividend's sign).
+        check(r_str(dispatch_zcl(*d, 0xFF0C, 1, report(0x0001, 0x29, {0xE8, 0x03}), ctx), "weight_pound_ounce", "2lb 3.27oz") &&
+              r_str(dispatch_zcl(*d, 0xFF0C, 1, report(0x0001, 0x29, {0x9C, 0xFF}), ctx), "weight_pound_ounce", "-1lb -3.53oz"),
+              "w6_t7b3 3RKS030Z: weight_pound_ounce as z2m prints it");
+    } else check(false, "w6_t7b3: 3RKS030Z resolves");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -5337,6 +5443,7 @@ int main() {
     w6_t7c2_w5_carry();
     w6_t7c2_fp400_hue();
     w6_t7c2_binbool();
+    w6_t7b3_third_reality();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

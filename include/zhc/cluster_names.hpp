@@ -304,6 +304,19 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF01, "manuSpecificSinope"},
     {0xFF01, "3rMotionV2SpecialCluster"},          // Third Reality 3RMS26Z (code 0x1407)
     {0xFF01, "3rSoilGen2SpecialCluster"},          // Third Reality 3RSM0347Z (code 0x1407)
+    // Third Reality per-model custom clusters (third_reality.ts deviceAddCustomCluster, W6-T7b3); herdsman
+    // resolves each by id on its own device, whatever code the frame carries.
+    {0xFF01, "3rWaterSensorcluster"},              // 3RWS18BZ (code 0x1233)
+    {0xFF01, "3rDoorSpecialCluster"},              // 3RDS17BZ (code 0x1233)
+    {0xFF01, "3rSpecialCluster"},                  // 3RTHS0324Z (code 0x1407)
+    {0xFF01, "3r24gRadarcluster"},                 // 3RPS01083Z (code 0x1407)
+    {0x042E, "3rAirQualitySensorCluster"},         // 3RAQ1096Z (code 0x1407)
+    {0x042E, "3r60gRadarSpecialCluster"},          // 3RPL01084Z (code 0x1407)
+    {0xFFF1, "3rSmartBlindGen2SpecialCluster"},    // 3RSB02015Z (code 0x1233)
+    {0xFFF1, "3rVirationSpecialcluster"},          // 3RVS01031Z (code 0x1233)
+    {0xFFF2, "3rWateringSpecialCluster"},          // 3RWK0148Z (code 0x1407)
+    {0xFF04, "3rColorLightSpecialCluster"},        // 3RCB01057Z (code 0x1407)
+    {0xFC00, "r3Specialcluster"},                  // 3RSNL02043Z (code 0x130D)
     {0xFF65, "SlackyDiyCustomCluster"},            // Slacky-DIY router tx power (code 0x6565)
     {0xFF66, "liXeePrivate"},
     {0xFC21, "shellyLightLevel"},                  // Shelly BLU H&T / door-window light level

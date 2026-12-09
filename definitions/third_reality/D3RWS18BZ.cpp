@@ -9,17 +9,50 @@
 // for a leak sensor whose state must surface as "water_leak". Swapped to the
 // typed kFzIasWaterLeakAlarm (zoneStatus bit 0 → "water_leak", + tamper/
 // battery_low) and renamed the expose key.
+// W6-T7b3: m.iasZoneAlarm({zoneType: "water_leak", zoneAttributes: ["alarm_1", "battery_low"]}) (command and
+// zoneStatus reports; z2m has no tamper here), the 3rWaterSensorcluster buzzer settings (0xFF01, code 0x1233:
+// sirenOnOff 0x0010 binary, sirenMinutes 0x0011 uint8) and z2m's configure.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr g::IasZoneAlarmCfg kIas{"water_leak", nullptr, g::kIasAlarm1 | g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+// herdsman resolves the custom cluster by id whatever code a report carries: the rows take any.
+constexpr g::ZclAttrRow kRows[] = { {0x0010, "water_leak_buzzer", 1, nullptr, 0, g::kZclAttrFlagBool},
+                                    {0x0011, "water_leak_buzzer_alarm_mode"} };
+constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
+constexpr FzConverter kFzSiren = g::zcl_attr_fz("3rWaterSensorcluster", &kMap);
+constexpr g::ZclWriteLookup kOnOff[] = { {"ON", 1}, {"OFF", 0} };
+constexpr g::ZclWriteSpec kBuzzer{"water_leak_buzzer", 0x0010, 0x20, 0x1233, kOnOff, sizeof(kOnOff) / sizeof(kOnOff[0])};
+constexpr TzConverter kTzBuzzer = g::binary_write_tz("3rWaterSensorcluster", 0xFF01, &kBuzzer);
+constexpr g::ZclWriteSpec kMinutes{"water_leak_buzzer_alarm_mode", 0x0011, 0x20, 0x1233, nullptr, 0, 0, 1, 0, 255};
+constexpr TzConverter kTzMinutes = g::type_range_write_tz("3rWaterSensorcluster", 0xFF01, &kMinutes);
 const FzConverter* const kFz_D3RWS18BZ[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasWaterLeakAlarm,
+    &kFzIas,
+    &kFzSiren,
 };
 const TzConverter* const kTz_D3RWS18BZ[] = {
     &::zhc::generic::kTzOnOff,
+    &kTzBuzzer,
+    &kTzMinutes,
+};
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x21, 0x00 };
+constexpr std::uint8_t kRead2[] = { 0x10, 0x00, 0x11, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFF01, 0x00, 0, kRead2, sizeof(kRead2), 0, 0x1233},
 };
 constexpr const char* kModels_D3RWS18BZ[] = { "3RWS18BZ" };
 
@@ -32,8 +65,11 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"water_leak_buzzer", ExposeType::Binary, Access::StateSet, nullptr, "Turns the water-leak detection buzzer on or off.", nullptr, 0},
+    {"water_leak_buzzer_alarm_mode", ExposeType::Numeric, Access::StateSet, "min",
+     "Sets the buzzers beeping mode for water-leak alerts.(0 = continuous;values = beeping duration (minutes).)", nullptr, 0,
+     ExposeCategory::State, 0, 255, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -54,6 +90,8 @@ extern const PreparedDefinition kDef_D3RWS18BZ{
     .to_zigbee=kTz_D3RWS18BZ, .to_zigbee_count=sizeof(kTz_D3RWS18BZ)/sizeof(kTz_D3RWS18BZ[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality

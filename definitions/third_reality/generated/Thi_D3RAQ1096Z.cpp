@@ -1,19 +1,42 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: ThirdReality 3RAQ1096Z — auto-generated.
-// Smart air quality sensor (CO2/VOC index deferred — needs custom 3rCO2SensorCluster)
+// Smart air quality sensor.
+// W6-T7b3: co2 (m.co2) and voc_index (3rAirQualitySensorCluster 0x042E, code 0x1407, vocIndex 0x0100 uint32,
+// STATE_GET) as z2m, with z2m's configure (temperature / humidity / co2 reporting, the vocIndex read).
 // z2m-source: third_reality.ts #3RAQ1096Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr g::ZclAttrRow kVocRows[] = { {0x0100, "voc_index"} };
+constexpr g::ZclAttrMap kVocMap{kVocRows, sizeof(kVocRows) / sizeof(kVocRows[0]), 0};
+constexpr FzConverter kFzVoc = g::zcl_attr_fz("3rAirQualitySensorCluster", &kVocMap);
 const FzConverter* const kFz_D3RAQ1096Z[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
+    &::zhc::generic::kFzCO2,
+    &kFzVoc,
 };
 
 constexpr const char* kModels_D3RAQ1096Z[] = { "3RAQ1096Z" };
+
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0x0000},
+    {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0x0000},
+    {1, 0x040D, 0x0000, 0x39, 10, 3600, 0x3851B717u, 0x0000},   // 0.00005 (z2m m.co2 reporting change)
+};
+constexpr std::uint8_t kRead0[] = { 0x00, 0x00 };
+constexpr std::uint8_t kReadVoc[] = { 0x00, 0x01 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0402, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0405, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x040D, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x042E, 0x00, 0, kReadVoc, sizeof(kReadVoc), 0, 0x1407},
+};
 
 }  // namespace
 
@@ -24,12 +47,15 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"co2", ExposeType::Numeric, Access::State, "ppm", "Measured value", nullptr, 0},
+    {"voc_index", ExposeType::Numeric, Access::State, "VOC Index points", "Measured VOC Index", nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
     {1, 0x0402},
     {1, 0x0405},
+    {1, 0x040D},
 };
 // --- end auto-generated block ---
 
@@ -44,6 +70,8 @@ extern const PreparedDefinition kDef_D3RAQ1096Z{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality

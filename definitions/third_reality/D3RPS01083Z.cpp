@@ -7,15 +7,42 @@
 // Parity fix: the generated def lowered the generic kFzIasZone (bare "alarm")
 // for a presence sensor whose state must surface as "occupancy". Swapped to the
 // typed kFzIasMotionAlarm (zoneStatus bit 0 → "occupancy", + tamper/battery_low)
-// and renamed the expose key. (Radar settings on mfr cluster 0xFF01 are
-// manuSpecific → deferred as infra.)
+// and renamed the expose key.
+// W6-T7b3: 3r24gRadarcluster (0xFF01, code 0x1407) sensor_calibration (enum Press = 1) and sensor_sensitivity
+// (uint8, expose 1..5) as z2m, with z2m's configure.
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr const char* kPressWords[] = { "Press" };
+constexpr g::ZclWriteLookup kPress[] = { {"Press", 1} };
+constexpr g::ZclAttrRow kRows[] = { {0x0003, "sensor_calibration", 1, kPress, sizeof(kPress) / sizeof(kPress[0])},
+    {0x0060, "sensor_sensitivity"} };
+constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
+constexpr FzConverter kFzRadar = g::zcl_attr_fz("3r24gRadarcluster", &kMap);
+constexpr g::ZclWriteSpec kSpecCal{"sensor_calibration", 0x0003, 0x20, 0x1407, kPress, sizeof(kPress) / sizeof(kPress[0])};
+constexpr TzConverter kTzCal = g::type_range_write_tz("3r24gRadarcluster", 0xFF01, &kSpecCal);
+constexpr g::ZclWriteSpec kSpecSens{"sensor_sensitivity", 0x0060, 0x20, 0x1407, nullptr, 0, 0, 1, 0, 255};
+constexpr TzConverter kTzSens = g::type_range_write_tz("3r24gRadarcluster", 0xFF01, &kSpecSens);
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x03, 0x00, 0x60, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFF01, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x1407},
+};
 const FzConverter* const kFz_D3RPS01083Z[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasMotionAlarm,
+    &kFzRadar,
+};
+const TzConverter* const kTz_D3RPS01083Z[] = {
+    &kTzCal,
+    &kTzSens,
 };
 
 constexpr const char* kModels_D3RPS01083Z[] = { "3RPS01083Z" };
@@ -30,6 +57,8 @@ constexpr Expose kAutoExposes[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"sensor_calibration", ExposeType::Enum, Access::StateSet, nullptr, "sensor calibration", kPressWords, 1},
+    {"sensor_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, "sensor sensitive", nullptr, 0, ExposeCategory::State, 1, 5, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -46,9 +75,11 @@ extern const PreparedDefinition kDef_D3RPS01083Z{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_D3RPS01083Z, .from_zigbee_count=sizeof(kFz_D3RPS01083Z)/sizeof(kFz_D3RPS01083Z[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz_D3RPS01083Z, .to_zigbee_count=sizeof(kTz_D3RPS01083Z)/sizeof(kTz_D3RPS01083Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality

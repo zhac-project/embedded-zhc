@@ -3,12 +3,33 @@
 // Tier 1: ThirdReality 3RSP02028BZ — auto-generated.
 // Zigbee / BLE smart plug with power
 // z2m-source: third_reality.ts #3RSP02028BZ.
+// W6-T7b3: 3rPlugGen2SpecialCluster (0xFF03, code 0x1233; dispatch label 3rDualPlugSpecialcluster) settings as z2m:
+// led_brightness (0x0010, max 100), reset_total_energy (enum Reset = 1), countdown_to_turn_off / _on (uint16); the
+// genOnOff reporting of z2m's configure (reporting.onOff) and the settings' configure read.
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr g::ZclWriteLookup kReset[] = { {"Reset", 1} };
+constexpr const char* kResetWords[] = { "Reset" };
+constexpr g::ZclAttrRow kPlugRows[] = { {0x0010, "led_brightness"},
+    {0x0000, "reset_total_energy", 1, kReset, sizeof(kReset) / sizeof(kReset[0])},
+    {0x0001, "countdown_to_turn_off"}, {0x0002, "countdown_to_turn_on"} };
+constexpr g::ZclAttrMap kPlugMap{kPlugRows, sizeof(kPlugRows) / sizeof(kPlugRows[0]), 0};
+constexpr FzConverter kFzPlug = g::zcl_attr_fz("3rDualPlugSpecialcluster", &kPlugMap);
+constexpr g::ZclWriteSpec kSpecLed{"led_brightness", 0x0010, 0x20, 0x1233, nullptr, 0, 0, 1, 0, 100};
+constexpr TzConverter kTzLed = g::type_range_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kSpecLed);
+constexpr g::ZclWriteSpec kSpecReset{"reset_total_energy", 0x0000, 0x20, 0x1233, kReset, sizeof(kReset) / sizeof(kReset[0])};
+constexpr TzConverter kTzReset = g::type_range_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kSpecReset);
+constexpr g::ZclWriteSpec kSpecOff{"countdown_to_turn_off", 0x0001, 0x21, 0x1233, nullptr, 0, 0, 1, 0, 65535};
+constexpr TzConverter kTzOff = g::type_range_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kSpecOff);
+constexpr g::ZclWriteSpec kSpecOn{"countdown_to_turn_on", 0x0002, 0x21, 0x1233, nullptr, 0, 0, 1, 0, 65535};
+constexpr TzConverter kTzOn = g::type_range_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kSpecOn);
+constexpr std::uint8_t kReadPlug[] = { 0x10, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00 };
 constexpr ::zhc::generic::MeterPin kMeterPinRows_D3RSP02028BZ[] = { {0x0302, 1, 3600000, 1}, {0x0601, 1, 10, 1}, {0x0603, 1, 1000, 1}, {0x0605, 1, 10, 1} };
 constexpr ::zhc::generic::MeterPins kMeterPins_D3RSP02028BZ{kMeterPinRows_D3RSP02028BZ, sizeof(kMeterPinRows_D3RSP02028BZ) / sizeof(kMeterPinRows_D3RSP02028BZ[0])};
 constexpr FzConverter kFzMeteringPinned_D3RSP02028BZ = ::zhc::generic::metering_fz(&kMeterPins_D3RSP02028BZ);
@@ -18,19 +39,26 @@ const FzConverter* const kFz_D3RSP02028BZ[] = {
     &kFzMeteringPinned_D3RSP02028BZ,
     &kFzElectricalPinned_D3RSP02028BZ,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzPlug,
 };
 const TzConverter* const kTz_D3RSP02028BZ[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &kTzLed,
+    &kTzReset,
+    &kTzOff,
+    &kTzOn,
 };
 constexpr const char* kModels_D3RSP02028BZ[] = { "3RSP02028BZ" };
 
 constexpr ReportingSpec kMeterReports_Def_D3RSP02028BZ[] = {
+    {1, 0x0006, 0x0000, 0x10, 0, 3600, 0, 0},
     {1, 0x0B04, 0x050B, 0x29, 5, 3600, 10, 0},
     {1, 0x0B04, 0x0508, 0x21, 5, 3600, 50, 0},
     {1, 0x0B04, 0x0505, 0x21, 5, 3600, 5, 0},
 };
 constexpr ConfigStep kMeterSteps_Def_D3RSP02028BZ[] = {
+    {ConfigStepOp::Read, 1, 0xFF03, 0x00, 0, kReadPlug, sizeof(kReadPlug), 0, 0x1233},
     ZHC_METER_READ_EP(1, 0x0B04, ::zhc::generic::kReadAcPowerScale),
     ZHC_METER_READ_EP(1, 0x0702, ::zhc::generic::kReadMeteringScale),
 };
@@ -47,6 +75,10 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
     {"power_factor", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"led_brightness", ExposeType::Numeric, Access::StateSet, "%", "Set the brightness of LED", nullptr, 0, ExposeCategory::State, 0, 100, 0},
+    {"reset_total_energy", ExposeType::Enum, Access::StateSet, nullptr, "Reset the sum of consumed energy", kResetWords, 1},
+    {"countdown_to_turn_off", ExposeType::Numeric, Access::StateSet, "s", "(ON-OFF)", nullptr, 0, ExposeCategory::State, 0, 65535, 0},
+    {"countdown_to_turn_on", ExposeType::Numeric, Access::StateSet, "s", "(OFF-ON)", nullptr, 0, ExposeCategory::State, 0, 65535, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -98,8 +98,10 @@ bool def_exposes(const PreparedDefinition& def, const char* key) {
 // raw on bit 0 (bit0 set -> key true). zoneType "contact" inverts in z2m
 // (contact = !bit0: bit0 set -> contact:false), so the contact callers pass
 // false. tamper/battery_low (bits 2/3) are unaffected.
+// `tamper`: false for a definition on z2m m.iasZoneAlarm whose zoneAttributes lack tamper (3RWS18BZ, W6-T7b3):
+// the key is not published at all.
 void check_alarm1(const PreparedDefinition& def, const char* sem,
-                  bool expect_on_bit0 = true) {
+                  bool expect_on_bit0 = true, bool tamper = true) {
     // semantic key must be a declared expose (regression guard against the
     // generic kFzIasZone, whose "alarm" key never matched the expose).
     assert(def_exposes(def, sem));
@@ -110,7 +112,8 @@ void check_alarm1(const PreparedDefinition& def, const char* sem,
     if (expect_on_bit0) assert(b_true(on.merged.find(sem)));
     else                assert(b_false(on.merged.find(sem)));
     assert(on.merged.find("alarm") == nullptr);       // bare key must be gone
-    assert(b_false(on.merged.find("tamper")));
+    if (tamper) assert(b_false(on.merged.find("tamper")));
+    else        assert(on.merged.find("tamper") == nullptr);
     assert(b_false(on.merged.find("battery_low")));
 
     auto off = dispatch_ias(def, ias_notif(0x0000));  // clear (bit0 clear)
@@ -122,7 +125,8 @@ void check_alarm1(const PreparedDefinition& def, const char* sem,
     assert(tb.any_matched);
     if (expect_on_bit0) assert(b_false(tb.merged.find(sem)));
     else                assert(b_true(tb.merged.find(sem)));
-    assert(b_true(tb.merged.find("tamper")));
+    if (tamper) assert(b_true(tb.merged.find("tamper")));
+    else        assert(tb.merged.find("tamper") == nullptr);
     assert(b_true(tb.merged.find("battery_low")));
 }
 
@@ -139,7 +143,7 @@ static void test_ds17bz()    { check_alarm1(devices::third_reality::kDef_D3RDS17
 static void test_dts01056z() { check_alarm1(devices::third_reality::kDef_D3RDTS01056Z, "contact", /*expect_on_bit0=*/false); }
 
 // ── water_leak — zoneStatus bit 0 ────────────────────────────────────
-static void test_ws18bz()  { check_alarm1(devices::third_reality::kDef_D3RWS18BZ,  "water_leak"); }
+static void test_ws18bz()  { check_alarm1(devices::third_reality::kDef_D3RWS18BZ,  "water_leak", true, /*tamper=*/false); }
 static void test_ws0218z() { check_alarm1(devices::third_reality::kDef_D3RWS0218Z, "water_leak"); }
 
 // ── vibration — zoneStatus bit 0 ─────────────────────────────────────

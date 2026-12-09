@@ -9,6 +9,17 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Third Reality settings on the per-model custom clusters** (W6-T7b3): water sensor 3RWS18BZ buzzer on / off and
+  beep minutes; door sensor 3RDS17BZ delay_open; blind 3RSB02015Z IR remote, bottom balance, bottom limit, curtain
+  cycles, last battery level; temperature / humidity sensor 3RTHS0324Z temperature, humidity and the three
+  calibrations; watering kit 3RWK0148Z watering time and interval; vibration sensor 3RVS01031Z cool-down time and the
+  x / y / z axes; presence sensor 3RPS01083Z calibration and sensitivity; plugs 3RSP02028BZ / 3RSPE01044BZ /
+  3RSP02064Z LED brightness, energy reset, countdowns (and on 3RSP02064Z metering-only mode and power rise / drop
+  thresholds); air quality sensor 3RAQ1096Z co2 and VOC index; scale 3RKS030Z battery. Writes are refused outside the
+  device's own attribute ranges, on / off settings take true / false, 1 / 0 and on / off. 3RWK0148Z `alarm` is now
+  `alarm_1` (water shortage) and 3RWK0148Z / 3RWS18BZ no longer publish `tamper` (z2m has none) — rules need the new
+  names (rule DSL bool = 1 / 0). 3RKS030Z `set_weight_button` is text (a number in text, 0..255) and
+  `weight_pound_ounce` prints as z2m ("0lb 0oz", not "0lb 0.00oz").
 - **On / off settings of Tuya devices publish true / false** (W6-T7c2): 67 keys that z2m shows as on / off switches but
   ZHAC published as words now publish a boolean, as every other on / off key — frost_protection (TV02 family ×15),
   breaker_status (MTG075 ×10), fingerbot `reverse` (×5), `window` / `window_open` / `window_detection`,

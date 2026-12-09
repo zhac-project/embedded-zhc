@@ -6,16 +6,57 @@
 // Parity fix: the generated def lowered the generic kFzIasZone (bare "alarm")
 // for a vibration sensor whose state must surface as "vibration". Swapped to the
 // typed kFzIasVibrationAlarm (zoneStatus bit 0 → "vibration", + tamper/
-// battery_low) and renamed the expose key. (x/y/z acceleration on the mfr accel
-// cluster via z2m fzLocal.thirdreality_acceleration is manuSpecific → deferred
-// as infra.)
+// battery_low) and renamed the expose key.
+// W6-T7b3: 3rVirationSpecialcluster (0xFFF1, code 0x1233) cool_down_time (uint16, max 7200) and the x / y / z
+// axis readings (int16, published as z2m's fzLocal: a zero axis is left out), z2m's configure.
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+// thirdreality_acceleration: "if (msg.data.xAxis)" — an axis reading of 0 publishes nothing.
+struct Axis { std::uint16_t attr; const char* key; };
+constexpr Axis kAxes[] = { {0x0001, "x_axis"}, {0x0002, "y_axis"}, {0x0003, "z_axis"} };
+bool fz_axes(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    bool any = false;
+    for (const Axis& a : kAxes) {
+        char id[8];
+        std::snprintf(id, sizeof id, "%u", static_cast<unsigned>(a.attr));
+        const Value* v = msg.payload.find(id);
+        if (!v || !((v->type == ValueType::Int && v->i != 0) || (v->type == ValueType::Uint && v->u != 0))) continue;
+        any |= out.put(a.key, *v);
+    }
+    return any;
+}
+constexpr FzConverter kFzAxes = [] {
+    FzConverter c = g::zcl_attr_fz("3rVirationSpecialcluster", nullptr);
+    c.fn = { .zcl_fn = fz_axes };
+    return c;
+}();
+constexpr g::ZclAttrRow kRows[] = { {0x0004, "cool_down_time"} };
+constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
+constexpr FzConverter kFzCool = g::zcl_attr_fz("3rVirationSpecialcluster", &kMap);
+constexpr g::ZclWriteSpec kSpecCool{"cool_down_time", 0x0004, 0x21, 0x1233, nullptr, 0, 0, 1, 0, 7200};
+constexpr TzConverter kTzCool = g::type_range_write_tz("3rVirationSpecialcluster", 0xFFF1, &kSpecCool);
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x04, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFFF1, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x1233},
+};
 const FzConverter* const kFz_D3RVS01031Z[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasVibrationAlarm,
+    &kFzCool,
+    &kFzAxes,
+};
+const TzConverter* const kTz_D3RVS01031Z[] = {
+    &kTzCool,
 };
 
 constexpr const char* kModels_D3RVS01031Z[] = { "3RVS01031Z" };
@@ -30,6 +71,10 @@ constexpr Expose kAutoExposes[] = {
     {"vibration", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"cool_down_time", ExposeType::Numeric, Access::StateSet, "s", "coolDownTime", nullptr, 0, ExposeCategory::State, 0, 7200, 0},
+    {"x_axis", ExposeType::Numeric, Access::State, nullptr, "X axis acceleration", nullptr, 0},
+    {"y_axis", ExposeType::Numeric, Access::State, nullptr, "Y axis acceleration", nullptr, 0},
+    {"z_axis", ExposeType::Numeric, Access::State, nullptr, "Z axis acceleration", nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -46,9 +91,11 @@ extern const PreparedDefinition kDef_D3RVS01031Z{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_D3RVS01031Z, .from_zigbee_count=sizeof(kFz_D3RVS01031Z)/sizeof(kFz_D3RVS01031Z[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz_D3RVS01031Z, .to_zigbee_count=sizeof(kTz_D3RVS01031Z)/sizeof(kTz_D3RVS01031Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality

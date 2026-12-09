@@ -26,12 +26,15 @@
 // to 255 — that is upstream's parameter type, not a choice made here.
 //
 // z2m-source: third_reality.ts #3RKS030Z (fzLocal.scale_weight).
+// W6-T7b3: battery (m.battery: genPowerCfg decode, bind, reporting, read), readWeight reporting from z2m's
+// configure; set_weight_button is text as z2m (a number in text is taken; outside 0..255 refused, not clamped).
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::alloc_str
 
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 
 namespace zhc::devices::third_reality {
 namespace {
@@ -60,12 +63,13 @@ bool fz_scale_weight(const DecodedMessage& msg,
     //      ounce = (totalOunces % 16) to 2 decimals.
     const double total_oz = static_cast<double>(gram) / 28.3495;
     const double pounds   = std::floor(total_oz / 16.0);
-    double ounces         = total_oz - pounds * 16.0;
-    // Round to two decimals the same way toFixed(2) does.
+    double ounces         = std::fmod(total_oz, 16.0);   // JS %: the dividend's sign
+    // Number.parseFloat(x.toFixed(2)) printed as a JS number: 2 decimals, no trailing zeros, no "-0" (W6-T7b3).
     ounces = std::round(ounces * 100.0) / 100.0;
+    if (ounces == 0.0) ounces = 0.0;
 
     char buf[48];
-    const int n = std::snprintf(buf, sizeof(buf), "%lldlb %.2foz",
+    const int n = std::snprintf(buf, sizeof(buf), "%lldlb %.6goz",
                                  static_cast<long long>(pounds), ounces);
     if (n > 0) {
         if (const char* stable = ctx.alloc_str(buf, static_cast<std::size_t>(n))) {
@@ -127,13 +131,19 @@ bool tz_scale_command(std::string_view,
     if (cmd->takes_u8) {
         // setWeight's payload is a single u8, so a manual entry is capped at
         // 255 grams by the device's own command definition.
-        std::int64_t grams = 0;
-        if      (input.type == ValueType::Int)   grams = input.i;
-        else if (input.type == ValueType::Uint)  grams = static_cast<std::int64_t>(input.u);
-        else if (input.type == ValueType::Float) grams = static_cast<std::int64_t>(input.f);
-        else return false;
-        if (grams < 0)   grams = 0;
-        if (grams > 255) grams = 255;
+        // z2m: Number(value) (the expose is text), then herdsman's writeUInt8 throws outside 0..255 and keeps
+        // the whole part of a fraction (W6-T7b3: was clamped). Text that is no number is refused.
+        double grams = 0;
+        if      (input.type == ValueType::Int)   grams = static_cast<double>(input.i);
+        else if (input.type == ValueType::Uint)  grams = static_cast<double>(input.u);
+        else if (input.type == ValueType::Float) grams = static_cast<double>(input.f);
+        else if (input.type == ValueType::StringRef && input.str && *input.str) {
+            char* end = nullptr;
+            grams = std::strtod(input.str, &end);
+            while (end && (*end == ' ' || *end == '\t')) ++end;
+            if (!end || *end != '\0') return false;
+        } else return false;
+        if (!(grams >= 0.0 && grams < 256.0)) return false;
         out_frame[3] = static_cast<std::uint8_t>(grams);
     }
     out_size = need;
@@ -158,7 +168,7 @@ ZHC_SCALE_TZ(kTzConvertUnits, "convert_gram_to_pound_ounce",  kCmdConvertUnits);
 
 #undef ZHC_SCALE_TZ
 
-const FzConverter* const kFz_3RKS030Z[] = { &kFzScaleWeight };
+const FzConverter* const kFz_3RKS030Z[] = { &kFzScaleWeight, &::zhc::generic::kFzBattery };
 const TzConverter* const kTz_3RKS030Z[] = {
     &kTzReset, &kTzStartReport, &kTzStopReport, &kTzSetWeight, &kTzConvertUnits,
 };
@@ -181,14 +191,26 @@ constexpr Expose kExposes_3RKS030Z[] = {
      "Start automatic weight reporting", kStartOpts, 1, ExposeCategory::Config},
     {"stop_report_button",  ExposeType::Enum, Access::Set, nullptr,
      "Stop automatic weight reporting", kStopOpts, 1, ExposeCategory::Config},
-    {"set_weight_button",   ExposeType::Numeric, Access::Set, "g",
-     "Manually set the weight", nullptr, 0, ExposeCategory::Config, 0, 255, 1},
+    {"set_weight_button",   ExposeType::String, Access::Set, nullptr,
+     "Manually set weight (input number, unit: gram)", nullptr, 0, ExposeCategory::Config},
     {"convert_gram_to_pound_ounce", ExposeType::Enum, Access::Set, nullptr,
      "Convert the displayed unit", kConvertOpts, 1, ExposeCategory::Config},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
+     ExposeCategory::Diagnostic, 0, 100, 0},
 };
 
 constexpr BindingSpec kBindings_3RKS030Z[] = {
     {1, kScaleCluster},
+    {1, 0x0001},
+};
+// z2m configure: readWeight reporting (INT16, 0 / 3600 / 1); m.battery percentage reporting + read.
+constexpr ReportingSpec kRep[] = {
+    {1, kScaleCluster, 0x0001, 0x29, 0, 3600, 1, 0x0000},
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
+};
+constexpr std::uint8_t kReadBattery[] = { 0x21, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery, sizeof(kReadBattery), 0, 0x0000},
 };
 
 }  // namespace
@@ -208,6 +230,8 @@ extern const PreparedDefinition kDef_3RKS030Z{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_3RKS030Z,
     .bindings_count=sizeof(kBindings_3RKS030Z)/sizeof(kBindings_3RKS030Z[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality

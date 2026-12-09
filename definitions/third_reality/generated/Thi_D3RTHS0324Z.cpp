@@ -3,10 +3,38 @@
 // Tier 1: ThirdReality 3RTHS0324Z — auto-generated.
 // Temperature and Humidity Sensor Lite Gen2
 // z2m-source: third_reality.ts #3RTHS0324Z.
+// W6-T7b3: temperature / humidity (m.temperature / m.humidity) and the 3rSpecialCluster (0xFF01, code 0x1407)
+// calibrations (int16, scale 100) as z2m, with z2m's configure (battery / temperature / humidity reporting, reads).
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr g::ZclAttrRow kRows[] = { {0x0031, "celsius_degree_calibration", 100}, {0x0032, "humidity_calibration", 100},
+    {0x0033, "fahrenheit_degree_calibration", 100} };
+constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
+constexpr FzConverter kFzCal = g::zcl_attr_fz("3rSpecialCluster", &kMap);
+constexpr g::ZclWriteSpec kSpecC{"celsius_degree_calibration", 0x0031, 0x29, 0x1407, nullptr, 0, 0, 100, -32768, 32767};
+constexpr TzConverter kTzC = g::zcl_write_tz("3rSpecialCluster", 0xFF01, &kSpecC);
+constexpr g::ZclWriteSpec kSpecH{"humidity_calibration", 0x0032, 0x29, 0x1407, nullptr, 0, 0, 100, -32768, 32767};
+constexpr TzConverter kTzH = g::zcl_write_tz("3rSpecialCluster", 0xFF01, &kSpecH);
+constexpr g::ZclWriteSpec kSpecF{"fahrenheit_degree_calibration", 0x0033, 0x29, 0x1407, nullptr, 0, 0, 100, -32768, 32767};
+constexpr TzConverter kTzF = g::zcl_write_tz("3rSpecialCluster", 0xFF01, &kSpecF);
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
+    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0x0000},
+    {1, 0x0405, 0x0000, 0x21, 10, 3600, 100, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x00, 0x00 };
+constexpr std::uint8_t kRead2[] = { 0x31, 0x00, 0x32, 0x00, 0x33, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0402, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0405, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFF01, 0x00, 0, kRead2, sizeof(kRead2), 0, 0x1407},
+};
 const FzConverter* const kFz_D3RTHS0324Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
@@ -14,9 +42,15 @@ const FzConverter* const kFz_D3RTHS0324Z[] = {
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandOffWithEffect,
     &::zhc::generic::kFzCommandToggle,
+    &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzHumidity,
+    &kFzCal,
 };
 const TzConverter* const kTz_D3RTHS0324Z[] = {
     &::zhc::generic::kTzOnOff,
+    &kTzC,
+    &kTzH,
+    &kTzF,
 };
 constexpr const char* kModels_D3RTHS0324Z[] = { "3RTHS0324Z" };
 
@@ -30,11 +64,18 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_3RTHS0324Z_action, sizeof(kW6V_3RTHS0324Z_action) / sizeof(kW6V_3RTHS0324Z_action[0])},
+    {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0},
+    {"celsius_degree_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Celsius degree calibration", nullptr, 0, ExposeCategory::State, -200, 200, 0},
+    {"humidity_calibration", ExposeType::Numeric, Access::StateSet, "%", "Humidity calibration", nullptr, 0, ExposeCategory::State, -100, 100, 0},
+    {"fahrenheit_degree_calibration", ExposeType::Numeric, Access::StateSet, "°F", "Fahrenheit degree calibration", nullptr, 0, ExposeCategory::State, -200, 200, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0001},
+    {1, 0x0402},
+    {1, 0x0405},
 };
 // --- end auto-generated block ---
 
@@ -49,6 +90,8 @@ extern const PreparedDefinition kDef_D3RTHS0324Z{
     .to_zigbee=kTz_D3RTHS0324Z, .to_zigbee_count=sizeof(kTz_D3RTHS0324Z)/sizeof(kTz_D3RTHS0324Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality

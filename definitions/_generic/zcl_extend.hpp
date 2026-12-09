@@ -6,6 +6,7 @@
 // an endpoint-bound decoder (z2m endpointNames), a decoder for a scale that is not a whole number, and a float32
 // write rounded to z2m's precision first, and an integer write refused outside its wire type. Used by the vendors'
 // generated _attrs.hpp.
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -144,6 +145,49 @@ inline bool tz_type_range_write(std::string_view key, const Value& input, const 
 constexpr TzConverter type_range_write_tz(const char* cluster, std::uint16_t cluster_id, const ZclWriteSpec* spec) {
     TzConverter c = zcl_write_tz(cluster, cluster_id, spec);
     c.fn = tz_type_range_write;
+    return c;
+}
+
+// z2m m.binary write (W6-T7b3): spec.lookup = {valueOn word, raw}, {valueOff word, raw}. Takes the words and every
+// form the hub stores for a Bool — true / false, 1 / 0, "1" / "0", "true" / "false", "on" / "off" (any case) — and
+// writes the raw value z2m sends for it (ir_remote: ON = 0). Anything else is refused.
+inline bool tz_binary_write(std::string_view key, const Value& input, const TzConverter& self,
+                            const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
+                            std::size_t& out_size) {
+    out_size = 0;
+    const auto* s = static_cast<const ZclWriteSpec*>(self.user_config);
+    if (!s || !s->lookup || s->lookup_count != 2) return false;
+    int on = -1;
+    if (input.type == ValueType::Bool) on = input.b ? 1 : 0;
+    else if (input.type == ValueType::Uint && input.u <= 1) on = static_cast<int>(input.u);
+    else if (input.type == ValueType::Int && (input.i == 0 || input.i == 1)) on = static_cast<int>(input.i);
+    else if (input.type == ValueType::StringRef && input.str) {
+        const std::string_view w = input.str;
+        auto is = [&](std::string_view a) {
+            if (a.size() != w.size()) return false;
+            for (std::size_t i = 0; i < a.size(); ++i)
+                if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(w[i])))
+                    return false;
+            return true;
+        };
+        if (is(s->lookup[0].label) || is("on") || is("true") || is("1")) on = 1;
+        else if (is(s->lookup[1].label) || is("off") || is("false") || is("0")) on = 0;
+    }
+    if (on < 0) return false;
+    ZclWriteSpec raw = *s;
+    raw.lookup = nullptr;
+    raw.lookup_count = 0;
+    raw.flags = static_cast<std::uint8_t>(raw.flags & ~kZclWriteFlagInvertBool);
+    Value v{};
+    v.type = ValueType::Uint;
+    v.u = on ? s->lookup[0].value : s->lookup[1].value;
+    TzConverter inner = self;
+    inner.user_config = &raw;
+    return tz_zcl_write_attr(key, v, inner, def, ctx, out_frame, out_size);
+}
+constexpr TzConverter binary_write_tz(const char* cluster, std::uint16_t cluster_id, const ZclWriteSpec* spec) {
+    TzConverter c = zcl_write_tz(cluster, cluster_id, spec);
+    c.fn = tz_binary_write;
     return c;
 }
 

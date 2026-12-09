@@ -3,17 +3,47 @@
 // Tier 1: ThirdReality 3RWK0148Z — auto-generated.
 // Smart watering kit
 // z2m-source: third_reality.ts #3RWK0148Z.
+// W6-T7b3: m.iasZoneAlarm({zoneType: "generic", zoneAttributes: ["alarm_1"]}) publishes alarm_1 (was alarm +
+// tamper from the generic IAS decoder; battery_low comes from genPowerCfg as z2m's m.battery lowStatus), the
+// 3rWateringSpecialCluster (0xFFF2, code 0x1407) watering_times 1..1800 / interval_day 0..30, z2m's configure.
+#include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr g::IasZoneAlarmCfg kIas{"alarm_1", nullptr, g::kIasAlarm1, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+constexpr g::ZclAttrRow kRows[] = { {0x0000, "watering_times"}, {0x0001, "interval_day"} };
+constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
+constexpr FzConverter kFzWater = g::zcl_attr_fz("3rWateringSpecialCluster", &kMap);
+constexpr g::ZclWriteSpec kSpecT{"watering_times", 0x0000, 0x21, 0x1407, nullptr, 0, 0, 1, 1, 1800};
+constexpr TzConverter kTzT = g::type_range_write_tz("3rWateringSpecialCluster", 0xFFF2, &kSpecT);
+constexpr g::ZclWriteSpec kSpecD{"interval_day", 0x0001, 0x20, 0x1407, nullptr, 0, 0, 1, 0, 30};
+constexpr TzConverter kTzD = g::type_range_write_tz("3rWateringSpecialCluster", 0xFFF2, &kSpecD);
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x00, 0x00 };
+constexpr std::uint8_t kRead2[] = { 0x00, 0x00, 0x01, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFFF2, 0x00, 0, kRead2, sizeof(kRead2), 0, 0x1407},
+};
 const FzConverter* const kFz_D3RWK0148Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
+    &kFzIas,
+    &kFzWater,
 };
 const TzConverter* const kTz_D3RWK0148Z[] = {
     &::zhc::generic::kTzOnOff,
+    &kTzT,
+    &kTzD,
 };
 constexpr const char* kModels_D3RWK0148Z[] = { "3RWK0148Z" };
 
@@ -25,9 +55,10 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm_1", ExposeType::Binary, Access::State, nullptr, "Water shortage warning", nullptr, 0},
+    {"watering_times", ExposeType::Numeric, Access::StateSet, "s", "watering times", nullptr, 0, ExposeCategory::State, 1, 1800, 0},
+    {"interval_day", ExposeType::Numeric, Access::StateSet, "Day", "interval day", nullptr, 0, ExposeCategory::State, 0, 30, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -48,6 +79,8 @@ extern const PreparedDefinition kDef_D3RWK0148Z{
     .to_zigbee=kTz_D3RWK0148Z, .to_zigbee_count=sizeof(kTz_D3RWK0148Z)/sizeof(kTz_D3RWK0148Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality

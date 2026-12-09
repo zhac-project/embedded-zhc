@@ -3,20 +3,57 @@
 // Tier 1: ThirdReality 3RSB02015Z — auto-generated.
 // Third Reality Blind Gen2
 // z2m-source: third_reality.ts #3RSB02015Z.
+// W6-T7b3: 3rSmartBlindGen2SpecialCluster (0xFFF1, code 0x1233) settings as z2m: ir_remote (infraredEnable,
+// ON = 0), bottom_balance_adjustment (int8 -100..100), preset_bottom_position (50..4100), estimated_usable_curtain_cycles
+// (200..334), battery_level_at_last_power_off (read); writes refused outside herdsman's attribute min / max; configure
+// as z2m (battery + lift reporting, the reads).
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr g::ZclAttrRow kRows[] = { {0x0000, "ir_remote", 1, nullptr, 0, g::kZclAttrFlagBool | g::kZclAttrFlagInvert},
+    {0x0001, "bottom_balance_adjustment"}, {0x0002, "preset_bottom_position"}, {0x0003, "estimated_usable_curtain_cycles"},
+    {0x0004, "battery_level_at_last_power_off"} };
+constexpr g::ZclAttrMap kMap{kRows, sizeof(kRows) / sizeof(kRows[0]), 0};
+constexpr FzConverter kFzBlind = g::zcl_attr_fz("3rSmartBlindGen2SpecialCluster", &kMap);
+constexpr g::ZclWriteLookup kIr[] = { {"ON", 0}, {"OFF", 1} };
+constexpr g::ZclWriteSpec kSpecIr{"ir_remote", 0x0000, 0x20, 0x1233, kIr, sizeof(kIr) / sizeof(kIr[0])};
+constexpr TzConverter kTzIr = g::binary_write_tz("3rSmartBlindGen2SpecialCluster", 0xFFF1, &kSpecIr);
+constexpr g::ZclWriteSpec kSpecBal{"bottom_balance_adjustment", 0x0001, 0x28, 0x1233, nullptr, 0, 0, 1, -100, 100};
+constexpr TzConverter kTzBal = g::type_range_write_tz("3rSmartBlindGen2SpecialCluster", 0xFFF1, &kSpecBal);
+constexpr g::ZclWriteSpec kSpecPos{"preset_bottom_position", 0x0002, 0x21, 0x1233, nullptr, 0, 0, 1, 50, 4100};
+constexpr TzConverter kTzPos = g::type_range_write_tz("3rSmartBlindGen2SpecialCluster", 0xFFF1, &kSpecPos);
+constexpr g::ZclWriteSpec kSpecCyc{"estimated_usable_curtain_cycles", 0x0003, 0x21, 0x1233, nullptr, 0, 0, 1, 200, 334};
+constexpr TzConverter kTzCyc = g::type_range_write_tz("3rSmartBlindGen2SpecialCluster", 0xFFF1, &kSpecCyc);
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0x0000},
+    {1, 0x0102, 0x0008, 0x20, 1, 65000, 1, 0x0000},
+};
+constexpr std::uint8_t kRead0[] = { 0x21, 0x00 };
+constexpr std::uint8_t kRead1[] = { 0x08, 0x00 };
+constexpr std::uint8_t kRead2[] = { 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0x0102, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x0000},
+    {ConfigStepOp::Read, 1, 0xFFF1, 0x00, 0, kRead2, sizeof(kRead2), 0, 0x1233},
+};
 const FzConverter* const kFz_D3RSB02015Z[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzCommandCoverOpen,
     &::zhc::generic::kFzCommandCoverClose,
     &::zhc::generic::kFzCommandCoverStop,
+    &kFzBlind,
 };
 const TzConverter* const kTz_D3RSB02015Z[] = {
     &::zhc::generic::kTzCoverPositionZ2m,
     &::zhc::generic::kTzCoverState,
+    &kTzIr,
+    &kTzBal,
+    &kTzPos,
+    &kTzCyc,
 };
 constexpr const char* kModels_D3RSB02015Z[] = { "3RSB02015Z" };
 
@@ -33,6 +70,11 @@ constexpr Expose kAutoExposes[] = {
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_3RSB02015Z_action, sizeof(kW6V_3RSB02015Z_action) / sizeof(kW6V_3RSB02015Z_action[0])},
+    {"ir_remote", ExposeType::Binary, Access::StateSet, nullptr, "IR Remote Function Enable/Disable", nullptr, 0},
+    {"bottom_balance_adjustment", ExposeType::Numeric, Access::StateSet, nullptr, "Adjusts the left-right balance of the shade's bottom bar(turns -100 ~ 100).", nullptr, 0, ExposeCategory::State, -100, 100, 0},
+    {"preset_bottom_position", ExposeType::Numeric, Access::StateSet, nullptr, "Preset the bottom limit position of the blind", nullptr, 0, ExposeCategory::State, 50, 4100, 0},
+    {"estimated_usable_curtain_cycles", ExposeType::Numeric, Access::StateSet, nullptr, "Indicates the estimated number of remaining curtain cycles, used to gauge the battery charge level(based on battery level).", nullptr, 0, ExposeCategory::State, 200, 334, 0},
+    {"battery_level_at_last_power_off", ExposeType::Numeric, Access::State, nullptr, "Stores the battery level recorded at the moment of the last power-off, used to help estimate the current battery capacity.", nullptr, 0, ExposeCategory::State, 0, 100, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -52,6 +94,8 @@ extern const PreparedDefinition kDef_D3RSB02015Z{
     .to_zigbee=kTz_D3RSB02015Z, .to_zigbee_count=sizeof(kTz_D3RSB02015Z)/sizeof(kTz_D3RSB02015Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality
