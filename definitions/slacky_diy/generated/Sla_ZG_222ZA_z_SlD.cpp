@@ -9,10 +9,14 @@
 // z2m-source: slacky_diy.ts #ZG-222ZA-z-SlD
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
 namespace g = ::zhc::generic;
+// W6-T7b2: m.iasZoneAlarm as z2m (zoneStatus command + attribute report / read; only the listed zoneAttributes).
+constexpr g::IasZoneAlarmCfg kIas{ "water_leak", nullptr, g::kIasAlarm1 | g::kIasBatteryLow, false };
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
 constexpr g::ZclWriteLookup kSwitchActions[] = { {"off", 0}, {"on", 1} };
 constexpr g::ZclAttrRow kSwitchCfgRows[] = {
     {0x0010, "switch_actions", 1, kSwitchActions, sizeof(kSwitchActions) / sizeof(kSwitchActions[0])}, };
@@ -20,7 +24,7 @@ constexpr g::ZclAttrMap kSwitchCfgMap{ kSwitchCfgRows, sizeof(kSwitchCfgRows) / 
 constexpr FzConverter kFzSwitchCfg = g::zcl_attr_fz("genOnOffSwitchCfg", &kSwitchCfgMap);
 constexpr g::ZclWriteSpec kSwitchActionsSpec{"switch_actions", 0x0010, 0x30, 0, kSwitchActions, sizeof(kSwitchActions) / sizeof(kSwitchActions[0])};
 constexpr TzConverter kTzSwitchActions = g::zcl_write_tz("genOnOffSwitchCfg", 0x0007, &kSwitchActionsSpec);
-const FzConverter* const kFz[] = { &g::kFzBattery, &g::kFzIasWaterLeakAlarm, ZHC_FZ_COMMANDS_ON_OFF, &kFzSwitchCfg };
+const FzConverter* const kFz[] = { &g::kFzBattery, &kFzIas, ZHC_FZ_COMMANDS_ON_OFF, &kFzSwitchCfg };
 const TzConverter* const kTz[] = { &kTzSwitchActions };
 constexpr const char* kVSwitchActions[] = { "off", "on" };
 constexpr const char* kVAction[] = { "on", "off", "toggle" };

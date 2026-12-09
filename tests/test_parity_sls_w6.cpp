@@ -4433,6 +4433,26 @@ void w6_t7b_fix1() {
     }
 }
 
+// ══ W6-T7b2 — the T7b leftovers ══════════════════════════════════════
+// Slacky Smoke / ZG-222ZA: m.iasZoneAlarm as z2m — zoneStatus from the command and the attribute, only the listed
+// zoneAttributes (ZG-222ZA: alarm_1 + battery_low, no tamper; Smoke: alarm_1 + tamper + battery_low).
+void w6_t7b2_slacky_ias() {
+    const PreparedDefinition* wl = named("ZG-222ZA-z-SlD");
+    const PreparedDefinition* sm = named("Smoke Sensor TLSR8258");
+    if (!wl || !sm) { check(false, "w6_t7b2 slacky: defs registered"); return; }
+    RuntimeContext& c1 = test_ctx();
+    const auto r1 = dispatch_zcl(*wl, 0x0500, 1, {0x19, 0x01, 0x00, 0x0D, 0x00, 0x00, 0x01, 0x00, 0x00}, c1);
+    check(r_bool6(r1, "water_leak", true) && r_bool6(r1, "battery_low", true) && !r1.merged.find("tamper"),
+          "w6_t7b2 slacky: ZG-222ZA status change 0x000D -> water_leak, battery_low, no tamper");
+    RuntimeContext& c2 = test_ctx();
+    const auto r2 = dispatch_zcl(*wl, 0x0500, 1, report(0x0002, 0x19, {0x01, 0x00}), c2);
+    check(r_bool6(r2, "water_leak", true) && r_bool6(r2, "battery_low", false), "w6_t7b2 slacky: ZG-222ZA zoneStatus report");
+    RuntimeContext& c3 = test_ctx();
+    const auto r3 = dispatch_zcl(*sm, 0x0500, 1, report(0x0002, 0x19, {0x05, 0x00}), c3);
+    check(r_bool6(r3, "smoke", true) && r_bool6(r3, "tamper", true) && r_bool6(r3, "battery_low", false),
+          "w6_t7b2 slacky: Smoke zoneStatus report 0x0005 -> smoke, tamper");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4509,6 +4529,7 @@ int main() {
     w6_t7b_halo();
     w6_t7b_fix1();
     w6_t7b_fix1_zg101k();
+    w6_t7b2_slacky_ias();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
