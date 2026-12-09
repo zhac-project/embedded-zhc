@@ -21,5 +21,8 @@ void w6_h3_rows() {
     check(f == 0, "w6_h3 fix1: full z2m tables, no wildcard behind a refused system_mode, \"true\" is no Bool");
     std::printf("w6 rows: %d shadowed by an earlier converter of the key on the dispatch path (z2m\'s order)\n",
                 g_w6_shadowed);
+    // W6-H3 fix 3 (N-4): the shadowed rows are known (CTM MBD-S / CTM_MBD_Dim state behind kTzOnOff and the like); a
+    // reordered converter list that hides more rows from the dispatch check fails here.
+    check(g_w6_shadowed == 33, "w6 rows: exactly the 33 known rows are won by an earlier converter of the key");
     check(m == 0, "w6_h3: dangerous / visible probes write (or refuse) as z2m; house rule = z2m's on / off words");
 }

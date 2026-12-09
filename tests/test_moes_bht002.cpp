@@ -404,7 +404,9 @@ static void test_preset() {
                x->enum_count == 2);
         assert(encode(*def, "preset", str_v("hold")) == hold);
         assert(encode(*def, "preset", str_v("program")) == program);
-        assert(encode(*def, "preset", str_v("auto")).empty());
+        // z2m moes_thermostat_mode: any other value sends DP2 1 + DP3 1 (W6-H3 fix 3, F2-2).
+        const Bytes neither = {0x01, 0x00, 0x00, 0x00, 0x01, 0x02, 0x04, 0x00, 0x01, 0x01, 0x03, 0x04, 0x00, 0x01, 0x01};
+        assert(encode(*def, "preset", str_v("auto")) == neither);
     }
 }
 

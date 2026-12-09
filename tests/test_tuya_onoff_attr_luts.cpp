@@ -55,20 +55,20 @@ using namespace zhc;
 namespace {
 
 const char* decode_attr(const PreparedDefinition& def, std::uint16_t attr,
-                        std::uint8_t value, const char* key) {
+                        std::uint8_t value, const char* key, std::uint16_t cluster = 0x0006) {
     const std::uint8_t bytes[] = {0x18, 0x42, 0x0A,
                                   static_cast<std::uint8_t>(attr & 0xFF),
                                   static_cast<std::uint8_t>(attr >> 8),
                                   0x30, value};   // enum8
     InboundApsFrame raw{};
-    raw.cluster_id   = 0x0006;
+    raw.cluster_id   = cluster;
     raw.src_endpoint = 1;
     raw.dst_endpoint = 1;
     raw.linkquality  = 0xC8;
     raw.data         = bytes;
     DecodedMessage msg{};
     assert(decode_frame(raw, {}, msg));
-    msg.cluster = cluster_id_to_name(0x0006);
+    msg.cluster = cluster_id_to_name(cluster);
     RuntimeContext ctx{};
     static DispatchResult r;   // keep StringRef storage alive past return
     r = dispatch_from_zigbee(msg, {}, def, raw, ctx);
@@ -113,10 +113,15 @@ int main() {
     };
     for (const auto* def : pob_defs) {
         const bool ts0001 = def == &devices::tuya::kDef_TS0001_bzzgvet0;   // the generic TS0001 keeps 0x8002 (W6-H3 fix 1 ruling)
-        assert(is(decode_attr(*def, 0x8002, 0, "power_on_behavior"), "off"));
-        assert(is(decode_attr(*def, 0x8002, 1, "power_on_behavior"), "on"));
-        assert(is(decode_attr(*def, 0x8002, 2, "power_on_behavior"), "previous"));
-        assert(decode_attr(*def, 0x8002, 3, "power_on_behavior") == nullptr);
+        // bzzgvet0 / p26flek3 read it where they write it: manuSpecificTuya3 0xD010 (z2m tuyaFz.power_on_behavior_2,
+        // W6-H3 fix 3 N-1); z2m has no 0x8002 reader there.
+        const auto attr = static_cast<std::uint16_t>(ts0001 ? 0xD010 : 0x8002);
+        const auto cl = static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006);
+        assert(is(decode_attr(*def, attr, 0, "power_on_behavior", cl), "off"));
+        assert(is(decode_attr(*def, attr, 1, "power_on_behavior", cl), "on"));
+        assert(is(decode_attr(*def, attr, 2, "power_on_behavior", cl), "previous"));
+        assert(decode_attr(*def, attr, 3, "power_on_behavior", cl) == nullptr);
+        if (ts0001) assert(decode_attr(*def, 0x8002, 0, "power_on_behavior") == nullptr);
         assert(encode(*def, "power_on_behavior", "off", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == 0);
         assert(encode(*def, "power_on_behavior", "on", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == 1);
         assert(encode(*def, "power_on_behavior", "previous", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == 2);

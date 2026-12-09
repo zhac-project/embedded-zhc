@@ -48,8 +48,10 @@ int w6_h2_rows(const H2Write* rows, std::size_t n, const char* tag, int show) {
             return d && q >= 0 && q < d->to_zigbee_count && d->to_zigbee[q] && d->to_zigbee[q]->key &&
                    std::strcmp(d->to_zigbee[q]->key, w.key) == 0;
         };
-        int c0 = is_key(w.conv) ? w.conv : is_key(w.conv + 1) ? w.conv + 1 : -1;
-        for (int q = 0; w.conv < 0 && d && c0 < 0 && q < d->to_zigbee_count; ++q)   // conv -1: the key's first converter
+        // conv -1, or a list that gained converters ahead of it (W6-H3 fix 1 / fix 3): the key's first converter.
+        // The dispatch check below covers the hub's real order either way.
+        int c0 = is_key(w.conv) ? w.conv : -1;
+        for (int q = 0; d && c0 < 0 && q < d->to_zigbee_count; ++q)
             if (is_key(q)) c0 = q;
         const TzConverter* t = c0 >= 0 ? d->to_zigbee[c0] : nullptr;
         if (!t) {

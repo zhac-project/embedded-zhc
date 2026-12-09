@@ -4284,12 +4284,12 @@
     {"4523430", 0, 2, "local_temperature_calibration", 's', "1", "1704280a"},   // visible
     {"4523430", 0, 2, "local_temperature_calibration", 's', "0", "17042800"},   // visible
     {"4523430", 0, 2, "local_temperature_calibration", 's', "5", "17042832"},   // visible
-    {"4523430", 0, 2, "local_temperature_calibration", 's', "abc", "17042880"},   // visible
-    {"4523430", 0, 2, "local_temperature_calibration", 's', "ON", "17042880"},   // visible
-    {"4523430", 0, 2, "local_temperature_calibration", 's', "on", "17042880"},   // visible
-    {"4523430", 0, 2, "local_temperature_calibration", 's', "OFF", "17042880"},   // visible
-    {"4523430", 0, 2, "local_temperature_calibration", 's', "off", "17042880"},   // visible
-    {"4523430", 0, 2, "local_temperature_calibration", 's', "true", "17042880"},   // visible
+    {"4523430", 0, 2, "local_temperature_calibration", 's', "abc", ""},   // owner-ruling-elko (2026-12-09): a word is refused; z2m writes NaN as 0x80 (-12.8 °C)
+    {"4523430", 0, 2, "local_temperature_calibration", 's', "ON", ""},   // owner-ruling-elko (2026-12-09): a word is refused; z2m writes NaN as 0x80 (-12.8 °C)
+    {"4523430", 0, 2, "local_temperature_calibration", 's', "on", ""},   // owner-ruling-elko (2026-12-09): a word is refused; z2m writes NaN as 0x80 (-12.8 °C)
+    {"4523430", 0, 2, "local_temperature_calibration", 's', "OFF", ""},   // owner-ruling-elko (2026-12-09): a word is refused; z2m writes NaN as 0x80 (-12.8 °C)
+    {"4523430", 0, 2, "local_temperature_calibration", 's', "off", ""},   // owner-ruling-elko (2026-12-09): a word is refused; z2m writes NaN as 0x80 (-12.8 °C)
+    {"4523430", 0, 2, "local_temperature_calibration", 's', "true", ""},   // owner-ruling-elko (2026-12-09): a word is refused; z2m writes NaN as 0x80 (-12.8 °C)
     {"4523430", 0, 2, "local_temperature_calibration", 'u', "100", ""},   // safety key
     // Elko 4523430 frost_guard
     {"4523430", 0, 8, "frost_guard", 'b', "true", "12041000"},   // dangerous
