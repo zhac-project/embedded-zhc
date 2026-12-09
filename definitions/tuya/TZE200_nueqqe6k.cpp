@@ -20,7 +20,7 @@ constexpr Expose kAutoExposes[] = {
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0006},
+    {1, 0xEF00},   // a Tuya curtain motor (z2m TS0601_cover_1 binds nothing): no genOnOff (W6-H5 fix 1, M5)
 };
 // --- end auto-generated block ---
 
@@ -60,12 +60,13 @@ constexpr FzConverter kH5Fz = ::zhc::tuya::legacy_tuya_cover_fz(&kH5Cfg);
 constexpr TzConverter kH5Pos = ::zhc::tuya::legacy_tuya_cover_tz("position", &kH5Cfg);
 constexpr TzConverter kH5State = ::zhc::tuya::legacy_tuya_cover_tz("state", &kH5Cfg);
 const FzConverter* const kH5FzList[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kH5Fz };
-const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State };
+// + legacy.tz.tuya_cover_options (fix 1).
+const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State, &::zhc::tuya::kTzLegacyTuyaCoverOptions };
 }  // namespace
 extern const PreparedDefinition kDefTZE200_nueqqe6k{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_nueqqe6k",.vendor="Tuya",
-    .meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverExposes[0]),.white_labels=kWhiteLabels_TZE200_nueqqe6k, .white_labels_count=sizeof(kWhiteLabels_TZE200_nueqqe6k)/sizeof(kWhiteLabels_TZE200_nueqqe6k[0]),
+    .meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes[0]),.white_labels=kWhiteLabels_TZE200_nueqqe6k, .white_labels_count=sizeof(kWhiteLabels_TZE200_nueqqe6k)/sizeof(kWhiteLabels_TZE200_nueqqe6k[0]),
     .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),
     .to_zigbee=kH5TzList, .to_zigbee_count=sizeof(kH5TzList)/sizeof(kH5TzList[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,

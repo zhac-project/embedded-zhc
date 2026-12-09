@@ -42,14 +42,15 @@ constexpr FzConverter kH5Fz = ::zhc::tuya::legacy_tuya_cover_fz(&kH5Cfg);
 constexpr TzConverter kH5Pos = ::zhc::tuya::legacy_tuya_cover_tz("position", &kH5Cfg);
 constexpr TzConverter kH5State = ::zhc::tuya::legacy_tuya_cover_tz("state", &kH5Cfg);
 const FzConverter* const kH5FzList[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kH5Fz };
-const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State };
+// + legacy.tz.tuya_cover_options (fix 1).
+const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State, &::zhc::tuya::kTzLegacyTuyaCoverOptions };
 }  // namespace
 extern const PreparedDefinition kDef_ZSTY_SM_1CTZG_US_W{
     .zigbee_models=kModels_ZSTY_SM_1CTZG_US_W, .zigbee_models_count=sizeof(kModels_ZSTY_SM_1CTZG_US_W)/sizeof(kModels_ZSTY_SM_1CTZG_US_W[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZSTY-SM-1CTZG-US-W", .vendor="Somgoms",
-    .meta=nullptr, .exposes=::zhc::tuya::kLegacyTuyaCoverExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverExposes[0]),
+    .meta=nullptr, .exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),
     .to_zigbee=kH5TzList, .to_zigbee_count=sizeof(kH5TzList)/sizeof(kH5TzList[0]),

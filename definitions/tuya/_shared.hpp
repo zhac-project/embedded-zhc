@@ -397,17 +397,22 @@ constexpr TzConverter legacy_tuya_cover_tz(const char* key, const LegacyTuyaCove
 // legacy.fz.tuya_cover (W6-H5): every datapoint of the message — DP2 (moving) / DP3 (arrived): position =
 // value & 0xFF (100 - that with cfg->invert), running = DP2, state OPEN (1..100) / CLOSE (0), only `running`
 // outside 0..100; DP105 → motor_speed; DP1 / 5 / 7 and the rest ignored. Later datapoints overwrite earlier keys.
-// The message is always claimed (z2m's converter takes it). Not ported: z2m's 3 s timer publishing running false.
+// The message is always claimed (z2m's converter takes it); only dataResponse / dataReport (0x01 / 0x02) are read,
+// and no duplicate-TSN filter applies (fix 1). Not ported: z2m's 3 s timer publishing running false.
 bool fz_legacy_tuya_cover(std::span<const TuyaDpRecord> dps, const DecodedMessage& msg, const FzConverter& self,
                           const PreparedDefinition& def, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 constexpr FzConverter legacy_tuya_cover_fz(const LegacyTuyaCoverCfg* cfg) {
-    return FzConverter{ .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya",
+    return FzConverter{ .family = FrameFamily::TuyaDp, .no_duplicate_filter = true, .cluster = "manuSpecificTuya",
                         .type_mask = type_bit(MessageType::Command), .command_id = WILDCARD_CMD_ID,
                         .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
                         .frame_flags_value = 0, .direction = Direction::ServerToClient,
                         .fn = { .tuya_fn = &fz_legacy_tuya_cover }, .user_config = cfg };
 }
 extern const FzConverter kFzLegacyTuyaCover;   // no inversion
+// legacy.tz.tuya_cover_options, key `options` (a JSON object text, W6-H5 fix 1): reverse_direction != null → DP5
+// enum truthy ? 1 : 0; then motor_speed != null → refused outside 0..255 (JS comparisons; z2m throws after the
+// direction already went out), else DP105 as a legacy 4-byte value of Number(motor_speed). Two frames when both.
+extern const TzConverter kTzLegacyTuyaCoverOptions;
 // tuya.valueConverter.tubularMotorDirection.from on datapoint *user_config (a std::uint8_t): a number by the lookup
 // (0 normal, 1 reversed, else nothing); any other datatype (Bool, string, raw) "back" → reversed, else normal.
 // Claims only that datapoint. (W6-H5, ZM25R1 DP5)
@@ -416,6 +421,9 @@ bool fz_tuya_tubular_motor_direction(std::span<const TuyaDpRecord> dps, const De
                                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 // The cover expose z2m's te.coverPosition() gives: state open / stop / close, position.
 extern const Expose kLegacyTuyaCoverExposes[2];
+// The same with z2m's `options` composite (motor_speed, reverse_direction) for the definitions whose z2m toZigbee
+// lists tuya_cover_options: written as a JSON object text.
+extern const Expose kLegacyTuyaCoverOptionsExposes[3];
 // z2m getFromLookup on a datapoint-map lookup key (the word as given, lower-cased, upper-cased; a number or a Bool
 // refused). On `state` the owner ruling first: Uint 0 / 1 / 2 = "open" / "close" / "stop", passed to
 // tz_tuya_datapoints with self.user_config (the map); a string goes to the map as given; any other value is

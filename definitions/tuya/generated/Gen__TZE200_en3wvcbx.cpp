@@ -67,14 +67,15 @@ constexpr FzConverter kH5Fz = ::zhc::tuya::legacy_tuya_cover_fz(&kH5Cfg);
 constexpr TzConverter kH5Pos = ::zhc::tuya::legacy_tuya_cover_tz("position", &kH5Cfg);
 constexpr TzConverter kH5State = ::zhc::tuya::legacy_tuya_cover_tz("state", &kH5Cfg);
 const FzConverter* const kH5FzList[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kH5Fz };
-const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State };
+// + legacy.tz.tuya_cover_options (fix 1).
+const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State, &::zhc::tuya::kTzLegacyTuyaCoverOptions };
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE200_en3wvcbx{
     .zigbee_models=kMGen__TZE200_en3wvcbx,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNGen__TZE200_en3wvcbx,.manufacturer_names_count=1,
     .model="TS0601__TZE200_en3wvcbx",.vendor="Tuya",
-    .meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverExposes[0]),
+    .meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_en3wvcbx, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_en3wvcbx)/sizeof(kWhiteLabels_Gen_TZE200_en3wvcbx[0]),
     .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),
     .to_zigbee=kH5TzList, .to_zigbee_count=sizeof(kH5TzList)/sizeof(kH5TzList[0]),

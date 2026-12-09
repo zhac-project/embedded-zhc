@@ -28,14 +28,18 @@ using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 // DP1 (the echoed command) is ignored.
 const FzConverter* const kFzCover[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &::zhc::tuya::kFzLegacyTuyaCover };
 const TzConverter* const kTzCover[] = {
+    &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState,
+    &::zhc::tuya::kTzLegacyTuyaCoverOptions,   // TS0601_cover_1 / M3TYW: tuya_cover_options (W6-H5 fix 1)
+    FX::tz_list[0],
+};
+// TS0601_cover_2 (eegnwoyw / fu14oapz / ogyg1y6b) has no tuya_cover_options in z2m: its own definition below.
+const TzConverter* const kTzCover2[] = {
     &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState, FX::tz_list[0],
 };
 constexpr const char* kM[]={"TS0601","TS0105"};
 constexpr const char* kN[]={
-    "_TZE200_4vobcgd3","_TZE284_4vobcgd3","_TZE200_5zbp6j0u","_TZE200_eegnwoyw",
-    "_TZE200_nkoabg8w","_TZE204_xu4a5rhj","_TZE600_ogyg1y6b",
-    // z2m v26.111.0 TS0601_cover_2 (#13208).
-    "_TZE200_fu14oapz",
+    "_TZE200_4vobcgd3","_TZE284_4vobcgd3","_TZE200_5zbp6j0u",
+    "_TZE200_nkoabg8w","_TZE204_xu4a5rhj",
     // Zemismart ZMS1-TYZ, upstream TS0601_cover_1; v26.111.0 added the _TZE284_
     // spelling (#13222). The generated per-manufacturer copy for _TZE204_ was a
     // genOnOff placeholder that decoded nothing for this motor — retired.
@@ -44,12 +48,20 @@ constexpr const char* kN[]={
     // batch). Until this window three generated per-manufacturer stubs claimed
     // these names and decoded the motor as a genOnOff switch — retired.
     "_TZE200_1fuxihti","_TZE204_1fuxihti","_TZE284_1fuxihti","_TZE28C1000000_1fuxihti", "_TZE200_m6lwazh9", "_TZE200_swlgvdlh", "_TZE200_2jwrgrro" };
-constexpr const char* kStateOpts[]={"open","stop","close"};
+// z2m TS0601_cover_2 (#13208, v26.111.0): split off in W6-H5 fix 1 — same reader / writers, no options.
+constexpr const char* kN2[]={"_TZE200_eegnwoyw","_TZE600_ogyg1y6b","_TZE200_fu14oapz"};
+constexpr const char* kStateOpts[]={"OPEN","CLOSE","STOP"};   // z2m Cover; what the reader publishes (W6-H5 fix 1)
 constexpr Expose kExp[]={
+    {"state",    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStateOpts, 3},
+    {"position", ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0},
+    {"options",  ExposeType::String,  Access::StateSet, nullptr, "{\"motor_speed\": 0..255, \"reverse_direction\": true / false}", nullptr, 0}};
+constexpr Expose kExp2[]={
     {"state",    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStateOpts, 3},
     {"position", ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0}};
 }
-constexpr FingerprintPair kFp_TS0601_cover[] = { {"zo2pocs", "_TYST11_fzo2pocs"}, {"dank5zs", "_TYST11_udank5zs"}, {"owvfni3", nullptr}, {"u1rkty3", nullptr}, {"aabybja", nullptr}, {"mcdj3aq", nullptr} };
+// zigbeeModel owvfni3 (old _TYST11_cowvfni3 modules) lives on TZE200_cover.cpp, with that maker's state enums
+// (W6-H5 fix 1, I2).
+constexpr FingerprintPair kFp_TS0601_cover[] = { {"zo2pocs", "_TYST11_fzo2pocs"}, {"dank5zs", "_TYST11_udank5zs"}, {"u1rkty3", nullptr}, {"aabybja", nullptr}, {"mcdj3aq", nullptr} };
 extern const PreparedDefinition kDefTS0601_cover{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover",
@@ -59,6 +71,16 @@ extern const PreparedDefinition kDefTS0601_cover{
     .to_zigbee=kTzCover,.to_zigbee_count=sizeof(kTzCover)/sizeof(kTzCover[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .fingerprints=kFp_TS0601_cover, .fingerprints_count=sizeof(kFp_TS0601_cover)/sizeof(kFp_TS0601_cover[0]),
+    .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
+};
+extern const PreparedDefinition kDefTS0601_cover_2{
+    .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
+    .manufacturer_names=kN2,.manufacturer_names_count=sizeof(kN2)/sizeof(kN2[0]),.model="TS0601_cover",
+    .vendor="Tuya",.meta=nullptr,.exposes=kExp2,.exposes_count=sizeof(kExp2)/sizeof(kExp2[0]),
+    .white_labels=nullptr,.white_labels_count=0,
+    .from_zigbee=kFzCover,.from_zigbee_count=sizeof(kFzCover)/sizeof(kFzCover[0]),
+    .to_zigbee=kTzCover2,.to_zigbee_count=sizeof(kTzCover2)/sizeof(kTzCover2[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
@@ -104,7 +126,9 @@ struct cfg_tilt { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
 using FXTilt=::zhc::tuya::factory::TuyaRw<cfg_tilt>;
 // z2m TS0601_cover_1: legacy.tz.tuya_cover_control for position / state (W6-H3 fix 5); tilt stays a datapoint.
 const TzConverter* const kTzTiltCover[] = {
-    &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState, FXTilt::tz_list[0],
+    &::zhc::tuya::kTzLegacyTuyaCoverPosition, &::zhc::tuya::kTzLegacyTuyaCoverState,
+    &::zhc::tuya::kTzLegacyTuyaCoverOptions,   // tuya_cover_options (W6-H5 fix 1)
+    FXTilt::tz_list[0],
 };
 // fzLocal.TS0601_cover_1_tilt: DP21 (1..4 bytes) → angle = min(180, value), tilt = round(angle × 100 / 180),
 // flip_angle = angle; next to legacy.fz.tuya_cover (W6-H5).
@@ -137,6 +161,7 @@ constexpr Expose kTiltExp[]={
     {"state",      ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStateOpts, 3},
     {"position",   ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0},
     {"tilt",       ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0},
+    {"options",    ExposeType::String,  Access::StateSet, nullptr, "{\"motor_speed\": 0..255, \"reverse_direction\": true / false}", nullptr, 0},
     {"flip_angle", ExposeType::Numeric, Access::StateSet, "\xC2\xB0", "Slat angle in degrees, same as tilt on a 0-180 scale",
      nullptr, 0, ExposeCategory::State, 0, 180, 1}};
 }

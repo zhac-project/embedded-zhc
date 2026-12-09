@@ -854,6 +854,7 @@ extern const PreparedDefinition kDef_ZG_205Z_A_CK;
 extern const PreparedDefinition kDefTS0601_switch_3g;
 extern const PreparedDefinition kDefTS0601_thermostat;
 extern const PreparedDefinition kDefTS0601_cover;
+extern const PreparedDefinition kDefTS0601_cover_2;   // W6-H5 fix 1: z2m TS0601_cover_2 makers
 // --- z2m v26.76.0 catch-up (Phase A) new Tuya-DP defs ---
 extern const PreparedDefinition kDef_TS0601_1gang_switch;
 extern const PreparedDefinition kDef_TS0601_2gang_switch;
@@ -2522,6 +2523,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0203_1,
     &kDef_MS_108ZR,
     &kDef_ZS06,
+    &kDefTS0601_cover_2,   // W6-H5 fix 1: last, so the other TS0601_cover entries keep their order
 };
 
 extern const std::size_t kTuyaRegistryCount =

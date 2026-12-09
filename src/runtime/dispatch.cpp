@@ -299,7 +299,7 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
         const FzConverter* cvt = def.from_zigbee[i];
         if (!cvt) continue;
         if (!selector_match(*cvt, msg, raw_frame)) continue;
-        if (dp_duplicate && cvt->family == FrameFamily::TuyaDp) continue;
+        if (dp_duplicate && cvt->family == FrameFamily::TuyaDp && !cvt->no_duplicate_filter) continue;
 
         FixedPayload<ZHC_FIXED_PAYLOAD_CAP> scratch{};
         bool emitted = false;

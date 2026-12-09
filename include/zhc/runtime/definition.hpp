@@ -224,6 +224,9 @@ struct FzConverter {
     // switch_scene, ikeaArrow*, styrbarCommandOn, ewelink_action, vendor handlers): an action it publishes for a
     // frame sent to a group carries no `action_group`. Sits in the padding after `family` (W6-H2).
     bool          no_action_group = false;
+    // A legacy Tuya converter in a definition that also reads tuya.fz.datapoints (Zemismart ZM25R1): z2m's
+    // duplicate-TSN filter is inside fz.datapoints only, so this one still sees a repeated TSN (W6-H5). In padding.
+    bool          no_duplicate_filter = false;
     const char*   cluster;              // nullptr = any cluster
     std::uint32_t type_mask;            // type_bit(MessageType::…) | …
     std::uint16_t command_id;           // WILDCARD_CMD_ID for any

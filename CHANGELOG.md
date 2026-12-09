@@ -23,7 +23,24 @@ across the ZHAC platform.
     writer (with `_TZE200_rmymn92d` / `_wmcdj3aq` / `_xaabybja` inverted and `_wmcdj3aq` / `_rddyvrci` state enums),
     and the cover expose (state, position). Rules or dashboards that used their old keys (`contact`, `humidity`,
     `power`, `state` true / false, …) need updating.
-  - Not ported: z2m's 3-second timer that publishes `running: false` when no arrival report comes.
+  - The makers whose z2m definition lists `tuya_cover_options` (TS0601_cover_1, M3TYW-2.0-13, Novo C10, Somgoms ×2)
+    take z2m's `options` object: `reverse_direction` → datapoint 5, `motor_speed` 0..255 → datapoint 105, in that
+    order; an out-of-range speed is refused after the direction went out, as z2m. The TS0601_cover_2 makers
+    (`_TZE200_eegnwoyw`, `_TZE200_fu14oapz`, `_TZE600_ogyg1y6b`) moved to their own definition, without it.
+  - Zemismart ZM25R1 gains z2m's `remote_pair` (on / off) and `upper` / `middle` / `lower_stroke_limit` (SET /
+    RESET), read and written. `motor_speed` keeps z2m's value type (a Bool or text report stays one).
+  - **Breaking for rules / dashboards / HA entities on these motors too:** `state` is now published as z2m's `OPEN`
+    / `CLOSE` from the position (before TS0601_cover / its inverted makers published the lower-case echo `open` /
+    `stop` / `close`, and `stop` is never published now), and the `state` expose lists `OPEN` / `CLOSE` / `STOP`, so
+    Home Assistant gets a full cover with open / close / stop; Zemismart ZM25R1's `state` changes from a Binary to
+    that enum and its `action` key is gone; BSEED, Novo C10 and the Somgoms motors no longer expose `motor_speed`
+    (still published).
+  - The old `_TYST11_cowvfni3` modules (zigbeeModel `owvfni3`) moved to the cowvfni3 definition: they now get its
+    state enums, so `open` no longer closes them. Every maker of these definitions was checked against z2m's
+    per-maker inversion and state enums. `_TZE28C1000000_vvvtcehj` is listed on its definition. The misported
+    definitions no longer bind genOnOff.
+  - Not ported: z2m's 3-second timer that publishes `running: false` when no arrival report comes (needs a hub-side
+    timer for `running`, as the shadow has for `vibration`); a raw-typed datapoint 105 (z2m publishes the Buffer).
 - **The last setting writes that differed from Zigbee2MQTT now match it** (W6-H3): every remaining probe where ZHAC
   wrote another value than z2m v26.139.0 + herdsman 11.3.0, or refused where z2m writes (or the reverse), was
   fixed — 3,513 probes on 191 device keys, plus z2m's lookup words the probes never sent. One owner ruling keeps
