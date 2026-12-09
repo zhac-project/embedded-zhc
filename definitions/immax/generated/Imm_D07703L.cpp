@@ -59,7 +59,7 @@ const char* word_of(const Value& in, const char* on, const char* off) {
     if (!std::strcmp(in.str, "0")) return off;
     return in.str;
 }
-// z2m-source: v26.139.0 legacy.ts etop_thermostat_system_mode: "off" → DP1 false; "heat" → DP1 true, then DP4
+// z2m-source: v26.139.0 legacy.ts etop_thermostat_system_mode: "off" → DP1 false; "heat" → DP1 true, 500 ms, then DP4
 // enum 0 (manual); "auto" → DP1 true, then DP4 enum 2; any other value sends nothing (W6-H3 fix 5).
 bool tz_system_mode_dp(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
                        RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
@@ -72,6 +72,7 @@ bool tz_system_mode_dp(std::string_view, const Value& in, const TzConverter&, co
         return put_dp_frame(out, n, 1, TuyaDpType::Bool, off ? 0 : 1);
     }
     if (off || ctx.tz_frame > 1) return false;
+    ctx.tz_gap_ms = 500;   // z2m: await utils.sleep(500) between the two datapoints (W6-H4)
     return put_dp_frame(out, n, 4, TuyaDpType::Enum, heat ? 0 : 2);
 }
 // etop_thermostat_away_mode: "ON" → DP1 true, then DP4 enum 1 (away); "OFF" → DP4 enum 0; anything else nothing.
@@ -83,7 +84,9 @@ bool tz_away_mode_dp(std::string_view, const Value& in, const TzConverter&, cons
     if (!on && !offw) return false;
     if (offw) return ctx.tz_frame == 0 && put_dp_frame(out, n, 4, TuyaDpType::Enum, 0);
     if (ctx.tz_frame == 0) { ctx.tz_frames_after = 1; return put_dp_frame(out, n, 1, TuyaDpType::Bool, 1); }
-    return ctx.tz_frame == 1 && put_dp_frame(out, n, 4, TuyaDpType::Enum, 1);
+    if (ctx.tz_frame != 1) return false;
+    ctx.tz_gap_ms = 500;   // utils.sleep(500), as system_mode
+    return put_dp_frame(out, n, 4, TuyaDpType::Enum, 1);
 }
 // tuya_thermostat_child_lock: DP7 bool value === "LOCK" (any other value sends false).
 bool tz_child_lock_dp(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,

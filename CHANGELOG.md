@@ -9,6 +9,30 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT): its settings now take effect, as in Zigbee2MQTT** (W6-H4).
+  The valve listens only for a few seconds after it reports, so z2m queues every setting and sends the queue when
+  the valve next reports its thermostat; ZHAC now does the same (the hub keeps the setting, the definition builds the
+  frame when it goes):
+  - `occupied_heating_setpoint` and `zone_mode` (manual / schedule / energy_saver / holiday) go as Schneider's
+    `wiserSmartSetSetpoint` command (0xE0) with the setpoint and zone mode kept at that moment (a setpoint the valve
+    reported or was turned to by hand counts; 20 °C and manual when none, as after z2m's configure), from the hub's
+    endpoint 11, rounded to 0.5 °C. Before, attribute 0x0012 was written, which the valve ignores.
+  - New, as z2m: `calibrate_valve` ("calibrate"), `open_window_detection`, `local_temperature_calibration`
+    (±2.5 °C, herdsman's range), `keypad_lockout` (unlock / lock1..lock5). A newer value of a setting replaces the
+    queued one in its place; the queue goes in the order the settings first came.
+  - Read side as z2m's `wiser_smart_thermostat`: `occupied_heating_setpoint` (before `current_heating_setpoint`),
+    `zone_mode`, `valve_calibration_status` (and `calibrate_valve` back to idle), `keypad_lockout`; the valve's own
+    setpoint command when turned by hand is read. The leftover `state` / `system_mode` (z2m has neither) are gone.
+  - Library: `TzConverter::src_endpoint` (the hub's endpoint a frame goes from), `TzDispatchResult::queue_key` /
+    `RuntimeContext::tz_flush` / `DispatchResult::flush_queue` (a setting held for the device's next report),
+    all in padding — no size change.
+- **Immax 07703L: 500 ms between its two datapoints**, as z2m (`system_mode` heat / auto and `away_mode` ON send DP1,
+  then DP4 half a second later). Library: `TzDispatchResult::gap_ms` (the hub's sender waits it, also when it resends
+  the frames to a sleeping device). Other z2m pauses between two frames of one write (Saswell SEA801 system_mode 3 s,
+  AE-720K double ON, DEVIreg below-15 °C pre-write, …) are in definitions that do not send both frames yet.
+- **Legacy Tuya curtain motors: `running` goes back to false 3 s after the last movement report**, as z2m's
+  `legacy.fz.tuya_cover` timer (a motor that never reports "arrived" no longer shows running for ever).
+  `FzConverter::running_reset_s` (in padding); the hub's timer does it.
 - **Tuya curtain motors on z2m's legacy cover converter now read (and write) as Zigbee2MQTT** (W6-H5): all 61
   registered definitions whose z2m reader is `legacy.fz.tuya_cover` — TS0601_cover_1 / _2 makers, M3TYW-2.0-13,
   BSEED_TS0601_cover, Novo C10-3E-1.2, Somgoms SM-1CTW-EU / ZSTY-SM-1CTZG-US-W, Zemismart ZM25R1:
@@ -111,10 +135,7 @@ across the ZHAC platform.
     keeps that value for the device's next read, ZHAC writes it. Shelly SBTR-001AEU takes 4–30 °C rounded to 0.1 °C;
     Pushok POK020 writes `Math.round(Number(v) × 100)` (a numeric string and `true` included), as z2m, and **a word
     writes 20.00 °C** (herdsman writes the attribute's default for NaN, JS `Number()` rules: `"inf"`, `"-0x10"` are
-    words; before refused). Known gap, not fixed:
-    EER53000's valve never reads attribute 0x0012 — z2m pushes the setpoint with Schneider's queued
-    `wiserSmartSetSetpoint` command from coordinator endpoint 11, which the hub cannot send yet (only endpoint 1 is
-    registered, and its send-when-awake queue holds no cluster commands); the setpoint control still has no effect.
+    words; before refused). (EER53000's setpoint: see W6-H4 above — it is now queued and pushed as z2m does.)
   - SR-ZG9093TRV `current_heating_setpoint`: any number within the 16-bit range is written (before, ±100 °C and
     beyond was refused), rounded to 0.5 °C as z2m, with z2m's one-decimal step first (21.24 → 21.5 °C; half-way
     negatives round up).

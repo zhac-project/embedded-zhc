@@ -282,6 +282,7 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
                                      const InboundApsFrame& raw_frame,
                                      RuntimeContext& ctx) {
     DispatchResult result{};
+    ctx.flush_queue = false;   // a converter of this frame may ask (W6-H4)
     unsigned dropped = 0;   // keys converters could not fit in their own output
     // z2m-source: lib/utils.ts addActionGroup / hasAlreadyProcessedMessage, src/lib/tuya.ts fz.datapoints.
     bool group_action = false;   // an `action` from a converter whose z2m twin calls addActionGroup
@@ -382,6 +383,7 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     if (def.on_event) {
         def.on_event(ctx.device_index, EventId::Checkin, ctx);
     }
+    result.flush_queue = ctx.flush_queue;
     return result;
 }
 
@@ -633,6 +635,8 @@ TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
         ctx.tz_consumed         = 0;
         ctx.tz_frames_before    = 0;
         ctx.tz_frames_after     = 0;
+        ctx.tz_gap_ms           = 0;
+        ctx.tz_queue_key        = nullptr;
         std::size_t n = 0;
         if (!cvt->fn(key, input, *cvt, def, ctx, out_frame, n)) continue;
         r.ok         = true;
@@ -643,6 +647,9 @@ TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
         r.frame_size = n;
         r.endpoint   = cvt->endpoint;
         r.profile_id = cvt->profile_id;
+        r.src_endpoint = cvt->src_endpoint;
+        r.gap_ms     = ctx.tz_gap_ms;
+        r.queue_key  = ctx.tz_queue_key;
         r.consumed   = ctx.tz_consumed;
         // The extra-frame counts are the main frame's (tz_frame 0) answer; a converter asking for more than the
         // sender may send gets none (its main frame still goes).

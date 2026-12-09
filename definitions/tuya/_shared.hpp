@@ -398,11 +398,12 @@ constexpr TzConverter legacy_tuya_cover_tz(const char* key, const LegacyTuyaCove
 // value & 0xFF (100 - that with cfg->invert), running = DP2, state OPEN (1..100) / CLOSE (0), only `running`
 // outside 0..100; DP105 → motor_speed; DP1 / 5 / 7 and the rest ignored. Later datapoints overwrite earlier keys.
 // The message is always claimed (z2m's converter takes it); only dataResponse / dataReport (0x01 / 0x02) are read,
-// and no duplicate-TSN filter applies (fix 1). Not ported: z2m's 3 s timer publishing running false.
+// and no duplicate-TSN filter applies (fix 1). z2m's timer publishing running false 3 s after the last DP2 (reset by
+// every DP2 / DP3) is the host's: running_reset_s (W6-H4).
 bool fz_legacy_tuya_cover(std::span<const TuyaDpRecord> dps, const DecodedMessage& msg, const FzConverter& self,
                           const PreparedDefinition& def, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 constexpr FzConverter legacy_tuya_cover_fz(const LegacyTuyaCoverCfg* cfg) {
-    return FzConverter{ .family = FrameFamily::TuyaDp, .no_duplicate_filter = true, .cluster = "manuSpecificTuya",
+    return FzConverter{ .family = FrameFamily::TuyaDp, .no_duplicate_filter = true, .running_reset_s = 3, .cluster = "manuSpecificTuya",
                         .type_mask = type_bit(MessageType::Command), .command_id = WILDCARD_CMD_ID,
                         .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
                         .frame_flags_value = 0, .direction = Direction::ServerToClient,
