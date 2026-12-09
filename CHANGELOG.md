@@ -25,12 +25,17 @@ across the ZHAC platform.
       some Tuya modes).
   - *Thermostat `system_mode`* (z2m's standard thermostat converter): an unknown word, or a mode word in another
     case (`HEAT`), now writes 0 = **off**, and any number goes out as given — z2m's own behaviour (before: refused).
+    z2m's legacy words `emergency heating` and `Sleep` write 5 / 9.
+  - *Child locks and enable switches take z2m's own words*: Namron, Sunricher SR-ZG9092A / 9093TRV / 9095B,
+    Schneider EKO07259 / WDE002497, Yandex YNDX-00518, HZC T000R_ZG write lock only for `LOCK`, Elko 4523430 only for
+    `lock`, amina S only for `enable` (any other word is unlock / disable, as z2m); `true` / `1` keep meaning the
+    expose's on value.
   - *Values now accepted*: a list word in upper or lower case (`LOW` for `low`, `on` for `ON`) on keys whose z2m
     converter tries both.
   - *Rounding*: a fraction on an integer setting is cut toward zero (2.7 → 2; before 3); scaled settings round half
     up as z2m (-0.25 × 10 → -2; before -3); thermostat setpoints round to 0.5 °C exactly as z2m.
-  - *On / off settings with z2m's binary converter*: `true` / `false` (what ZHAC's UIs and Home Assistant send)
-    write z2m's on / off value as before; of the words only the exact "on" word turns it on and **anything else
+  - *On / off settings with z2m's binary converter*: `true` / `false`, `1` / `0` and `"1"` / `"0"` (what ZHAC's UIs,
+    Home Assistant, rules, the cloud and toggle send) write the on / off value as before; of the words only the exact "on" word turns it on and **anything else
     writes OFF** — `"on"` in lower case on an `ON` / `OFF` key, `"lock"` on a `LOCK` / `UNLOCK` child lock (writes
     UNLOCK), a number. Some keys take truthiness instead (Aqara `power_outage_memory`: any non-empty word or non-zero
     number is on).
@@ -54,9 +59,11 @@ across the ZHAC platform.
 - **`action_group`** only where z2m adds it: IKEA STYRBAR now carries it on off / dim commands sent to a group (not
   on "on" or the arrows); Tuya scene / button converters, eWeLink, IKEA arrows, Aqara wall-switch actions and other
   vendor converters whose z2m twin does not add it no longer do.
-- **Tuya retransmits**: a `switch_scene` frame and **every Tuya datapoint frame** whose transaction number the device
-  sent in the last 10 s is dropped, as z2m (except Tuya BAC-002-ALZB / TYBAC-006 / TS0601_thermostat_thermosphere,
-  z2m `publishDuplicateTransaction`). A device that always sends the same number reports at most once per 10 s.
+- **Tuya retransmits**: a `switch_scene` frame and every Tuya datapoint frame whose transaction number the device
+  sent in the last 10 s is dropped, as z2m — only on definitions whose z2m twin reads datapoints with
+  `tuya.fz.datapoints` (135 definitions on z2m's legacy converters, e.g. Saswell TRVs, Moes BHT-002, Tuya covers,
+  keep every frame) and except Tuya BAC-002-ALZB / TYBAC-006 / TS0601_thermostat_thermosphere (z2m
+  `publishDuplicateTransaction`). A device that always sends the same number reports at most once per 10 s.
 - **U86KCJ-ZP**: only cluster-specific frames on cluster 65029 publish a scene (global frames no longer do).
 - **Library header batch** (W6-H):
   - **Fractional setting ranges**: a numeric setting can now carry z2m's decimal bounds and step
