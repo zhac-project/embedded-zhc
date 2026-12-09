@@ -27,6 +27,7 @@ const FzConverter* const kFz_SBRC_005B_B[] = {
 constexpr const char* kAutoOpts_SBRC_005B_B_action[] = {"on", "off", "brightness_step_up", "brightness_step_down"};
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0): action ---
 constexpr Expose kAutoExposes[] = {
+    {"action_group", ExposeType::Numeric, Access::State, nullptr, "Group where the action was triggered on", nullptr, 0},   // z2m addActionGroup (W6-H)
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts_SBRC_005B_B_action, 4},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},

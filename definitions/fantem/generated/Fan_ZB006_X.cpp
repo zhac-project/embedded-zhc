@@ -177,6 +177,7 @@ extern const PreparedDefinition kDef_ZB006_X{
     .to_zigbee=kTz_ZB006_X,   .to_zigbee_count=sizeof(kTz_ZB006_X)/sizeof(kTz_ZB006_X[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBindings_ZB006_X, .bindings_count=sizeof(kBindings_ZB006_X)/sizeof(kBindings_ZB006_X[0]),
+    .disable_action_group = true,   // z2m meta.disableActionGroup (W6-H)
 };
 
 }  // namespace zhc::devices::fantem

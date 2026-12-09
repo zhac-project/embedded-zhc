@@ -61,6 +61,7 @@ extern const PreparedDefinition kDef_E1812{
     .on_event                 = nullptr,
     .bindings                 = kBindings_E1812,
     .bindings_count           = sizeof(kBindings_E1812)/sizeof(kBindings_E1812[0]),
+    .disable_action_group = true,   // z2m meta.disableActionGroup (W6-H)
 };
 
 }  // namespace zhc::devices::ikea

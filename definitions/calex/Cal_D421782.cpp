@@ -53,6 +53,7 @@ extern const PreparedDefinition kDef_D421782{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kBindings_D421782,.bindings_count=sizeof(kBindings_D421782)/sizeof(kBindings_D421782[0]),
+    .disable_action_group = true,   // z2m meta.disableActionGroup (W6-H)
 };
 
 }  // namespace zhc::devices::calex

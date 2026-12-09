@@ -58,6 +58,7 @@ constexpr const char* kActionValues_MLI_404011_MLI_404049[] = {
 }  // namespace
 
 constexpr Expose kAutoExposes[] = {
+    {"action_group", ExposeType::Numeric, Access::State, nullptr, "Group where the action was triggered on", nullptr, 0},   // z2m addActionGroup (W6-H)
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr,
      kActionValues_MLI_404011_MLI_404049,
      sizeof(kActionValues_MLI_404011_MLI_404049)/sizeof(kActionValues_MLI_404011_MLI_404049[0])},

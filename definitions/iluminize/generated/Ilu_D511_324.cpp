@@ -27,6 +27,7 @@ const FzConverter* const kFz_D511_324[] = {
 };
 
 constexpr Expose kExposes_D511_324[] = {
+    {"action_group", ExposeType::Numeric, Access::State, nullptr, "Group where the action was triggered on", nullptr, 0},   // z2m addActionGroup (W6-H)
     { "action",  ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0 },
     { "battery", ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0 },
     { "voltage", ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0 },

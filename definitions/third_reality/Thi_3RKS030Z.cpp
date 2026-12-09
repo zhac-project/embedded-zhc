@@ -232,6 +232,7 @@ extern const PreparedDefinition kDef_3RKS030Z{
     .bindings_count=sizeof(kBindings_3RKS030Z)/sizeof(kBindings_3RKS030Z[0]),
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .disable_action_group = true,   // z2m meta.disableActionGroup (W6-H)
 };
 
 }  // namespace zhc::devices::third_reality

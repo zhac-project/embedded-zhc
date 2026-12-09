@@ -45,6 +45,7 @@ extern const PreparedDefinition kDef_E1841{
     .to_zigbee=kTz_E1841, .to_zigbee_count=sizeof(kTz_E1841)/sizeof(kTz_E1841[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .disable_action_group = true,   // z2m meta.disableActionGroup (W6-H)
 };
 
 }  // namespace zhc::devices::ikea
