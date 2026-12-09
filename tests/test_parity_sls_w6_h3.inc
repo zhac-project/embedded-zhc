@@ -13,6 +13,48 @@ const H2Write kW6H3Fix1[] = {
 #include "test_parity_sls_w6_h3_fix1.inc"
 };
 
+// W6-H3 fix 6: the new Tuya read paths against z2m's own fromZigbee (fzoracle.js): what z2m publishes for one
+// datapoint, "" = nothing. Exposed binary keys (child_lock, away_mode) publish true / false on the hub.
+struct FzRow { const char* model; std::uint8_t dp; std::uint8_t type; const char* hex; const char* want; };
+const FzRow kW6H3Fz[] = {
+#include "test_parity_sls_w6_h3_fz.inc"
+};
+int w6_h3_fz_rows() {
+    int miss = 0;
+    for (const FzRow& w : kW6H3Fz) {
+        const PreparedDefinition* d = named(w.model);
+        std::vector<std::uint8_t> data;
+        for (const char* h = w.hex; h[0] && h[1]; h += 2) data.push_back(static_cast<std::uint8_t>(std::strtoul(std::string(h, 2).c_str(), nullptr, 16)));
+        if (!d) { ++miss; continue; }
+        const DispatchResult r = tuya_dp(*d, w.dp, w.type, data);
+        int want_n = 0;
+        bool ok = true;
+        std::string s = w.want;
+        for (std::size_t p = 0; p < s.size();) {
+            std::size_t e = s.find(';', p); if (e == std::string::npos) e = s.size();
+            const std::string kv = s.substr(p, e - p); p = e + 1;
+            const std::size_t eq = kv.find('=');
+            const std::string k = kv.substr(0, eq), v = kv.substr(eq + 1);
+            ++want_n;
+            const Value* got = r.merged.find(k.c_str());
+            if (!got) { ok = false; continue; }
+            if (got->type == ValueType::Bool) ok &= v == (got->b ? "true" : "false");
+            else if (got->type == ValueType::StringRef) ok &= got->str && v == got->str;
+            else {
+                const double g = got->type == ValueType::Float ? got->f : got->type == ValueType::Int ? double(got->i) : double(got->u);
+                ok &= std::fabs(g - std::strtod(v.c_str(), nullptr)) < 1e-4;
+            }
+        }
+        ok &= r.merged.count == want_n;
+        if (!ok && miss++ < 20) {
+            std::printf("  w6_h3 fz: %s DP%u type %u %s -> got", w.model, w.dp, w.type, w.hex);
+            for (std::uint8_t i = 0; i < r.merged.count; ++i) std::printf(" %s", r.merged.items[i].key);
+            std::printf(", z2m \"%s\"\n", w.want);
+        }
+    }
+    return miss;
+}
+
 void w6_h3_rows() {
     const int m = w6_h2_rows(kW6H3Rows, sizeof(kW6H3Rows) / sizeof(kW6H3Rows[0]), "w6_h3", 40);
     std::printf("w6_h3: %d of %zu rows differ from z2m\n", m, sizeof(kW6H3Rows) / sizeof(kW6H3Rows[0]));
@@ -57,9 +99,20 @@ void w6_h3_rows() {
             check(r_str(tuya_dp(*im, 4, 0x04, {2}), "system_mode", "auto"), "w6_h3 fix5: 07703L DP4 2 → auto");
             check(r_str(tuya_dp(*im, 1, 0x01, {0}), "system_mode", "off"), "w6_h3 fix5: 07703L DP1 false → off");
             check(r_bool6(tuya_dp(*im, 13, 0x02, {0, 0, 0, 0x10}), "battery_low", true), "w6_h3 fix5: 07703L DP13 bit 4 → battery_low");
-            // ZM-CSW032-D: z2m's ZMCSW032D_cover_position sends nothing without time_close / time_open options.
+            // ZM-CSW032-D: ruling (fix 6) — position keeps its pre-W6-H3 goToLiftPercentage (z2m needs options).
             const PreparedDefinition* zm = named("ZM-CSW032-D");
-            check(zm && !encode(*zm, "position", real(50.0f), c).r.ok, "w6_h3 fix5: ZM-CSW032-D position refused (no options)");
+            check(zm && encode(*zm, "position", real(50.0f), c).bytes == std::vector<std::uint8_t>{0x11, 0x00, 0x05, 0x32},
+                  "w6_h3 fix6: ZM-CSW032-D position 50 → goToLiftPercentage 50 (ruling-zm-csw032d)");
+            // ST001 system_mode: two dataRequests (F5-3).
+            const PreparedDefinition* st = named("ST001");
+            if (st) {
+                bytes_are(encode(*st, "system_mode", str("cool"), c), tuya_frame({1, 0x01, 0x00, 0x01, 0x01}), "w6_h3 fix6: ST001 cool → DP1 true");
+                bytes_are(encode(*st, "system_mode", str("cool"), c, 1), tuya_frame({2, 0x04, 0x00, 0x01, 0x00}), "w6_h3 fix6: ST001 cool → then DP2 0");
+                check(!encode(*st, "system_mode", str("off"), c, 1).r.ok, "w6_h3 fix6: ST001 off is one frame");
+            }
+            const int fzm = w6_h3_fz_rows();
+            std::printf("w6_h3 fz: %d of %zu read rows differ from z2m\n", fzm, sizeof(kW6H3Fz) / sizeof(kW6H3Fz[0]));
+            check(fzm == 0, "w6_h3 fix6: ZM-AM02 / GM25TEQ / 07703L read as z2m's fromZigbee");
             // moes_thermostat_mode: DP2 (hold) then DP3 (schedule), two dataRequests as z2m.
             bytes_are(encode(*bht, "preset", str("hold"), c), tuya_frame({2, 0x04, 0x00, 0x01, 0x00}), "w6_h3 fix5: BHT-002 hold → DP2 0");
             check(c.tz_frames_after == 1, "w6_h3 fix5: BHT-002 preset has a second frame");

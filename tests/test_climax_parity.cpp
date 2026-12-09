@@ -153,7 +153,7 @@ void test_scm_5zbs() {
     assert(tz.ok);
     assert(tz.cluster_id == 0x0008);
     assert(tz.command_id == 0x04);
-    assert(tz.frame_size == 6);
+    assert(tz.frame_size == 8);   // z2m payload: level, transtime u16, optionsMask, optionsOverride (W6-H3 fix 6)
     assert(frame[2] == 0x04);    // moveToLevelWithOnOff
     assert(frame[3] == 255);     // 100 % -> 255 level
 }

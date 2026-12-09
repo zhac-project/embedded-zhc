@@ -685,9 +685,8 @@ void w5_t1_batch_b() {
         6, 0, 48, 12, 0, 46, 14, 30, 44, 17, 30, 42, 6, 0, 38, 12, 30, 40, 14, 30, 42, 18, 30, 40}),
           "ST001 schedule_text write");
     check(!encode(gl, "schedule_text", str("06:00/20 11:30/21")).ok, "ST001 schedule_text needs 12 segments");
-    const Encoded heat = encode(gl, "system_mode", str("heat"));
-    check(heat.ok && heat.frame.size() == 15 && heat.frame[5] == 1 && heat.frame[9] == 1 && heat.frame[10] == 2 &&
-          heat.frame[11] == 0x04 && heat.frame[14] == 1, "ST001 system_mode heat = DP1 on + DP2 1");
+    // z2m sends two dataRequests (W6-H3 fix 6, F5-3): DP1 on here; DP2 in the next frame (checked in w6_h3).
+    check(is_dp(encode(gl, "system_mode", str("heat")), 1, 0x01, {1}), "ST001 system_mode heat = DP1 on (frame 0)");
     check(is_dp(encode(gl, "system_mode", str("off")), 1, 0x01, {0}), "ST001 system_mode off = DP1 off");
     check(is_dp(encode(gl, "preset", str("manual")), 103, 0x01, {1}) &&
           is_dp(encode(gl, "child_lock", str("LOCK")), 40, 0x01, {1}) &&
