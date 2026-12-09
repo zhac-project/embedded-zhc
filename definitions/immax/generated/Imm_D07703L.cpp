@@ -4,13 +4,70 @@
 // Radiator valve
 // z2m-source: immax.ts #07703L.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
 
 namespace zhc::devices::immax {
 namespace {
+// z2m-source: v26.139.0 immax.ts 07703L is a Tuya TRV: legacy.tz.tuya_thermostat_current_heating_setpoint sends
+// datapoint 2 (heatingSetpoint) = Math.round(value * 10) as a 4-byte value (assertNumber), and legacy.fz.etop_thermostat
+// reads datapoint 2 back as value / 10 (W6-H3 fix 4; before, a ZCL setpoint write the valve does not take).
+namespace t = ::zhc::tuya;
+constexpr t::TuyaDpMapEntry kDp_D07703L[] = {
+    { 2, "current_heating_setpoint", TuyaDpType::Numeric, 10, nullptr, 0 },
+};
+constexpr t::TuyaDatapointMap kDpMap_D07703L{ kDp_D07703L, sizeof(kDp_D07703L) / sizeof(kDp_D07703L[0]) };
+constexpr FzConverter kFzDp_D07703L{
+    .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya", .type_mask = type_bit(MessageType::Command),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .tuya_fn = &t::fz_tuya_datapoints }, .user_config = &kDpMap_D07703L };
+// legacy convertDecimalValueTo4ByteHexArray: Number(v).toString(16).padStart(8, "0"), four 2-character chunks each
+// parseInt(chunk, 16) into a Buffer byte — a negative value keeps its "-" inside a chunk ("-14" → 00 00 00 14).
+// The fourth chunk is substring(6): every character left, so a value past 8 hex digits keeps its tail there.
+std::uint8_t js_hex_chunk(const char* c, bool rest = false) {
+    char b[24] = {};
+    std::strncpy(b, c, rest ? sizeof b - 1 : 2);
+    char* end = nullptr;
+    const long long v = std::strtoll(b, &end, 16);   // parseInt: leading sign and hex digits; none → NaN → Buffer 0
+    return end == b ? 0 : static_cast<std::uint8_t>(static_cast<unsigned long long>(v) & 0xFF);
+}
+bool tz_setpoint_dp(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                    std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    double v = 0;
+    if (in.type == ValueType::Float) v = in.f;
+    else if (in.type == ValueType::Int) v = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint) v = static_cast<double>(in.u);
+    else return false;
+    const double temp = std::floor(v * 10 + 0.5);   // JS Math.round
+    if (!std::isfinite(temp) || std::fabs(temp) > 9007199254740991.0 || out.size() < 13) return false;
+    const long long t10 = static_cast<long long>(temp);
+    char hex[32];
+    std::snprintf(hex, sizeof hex, t10 < 0 ? "-%llx" : "%llx", static_cast<unsigned long long>(t10 < 0 ? -t10 : t10));
+    char pad[40];
+    const std::size_t len = std::strlen(hex);
+    std::snprintf(pad, sizeof pad, "%s%s", len < 8 ? std::string(8 - len, '0').c_str() : "", hex);
+    const std::uint8_t f[] = {0x01, 0x00, 0x00, 0x00, 0x01, 2, static_cast<std::uint8_t>(TuyaDpType::Numeric), 0x00, 0x04,
+                              js_hex_chunk(pad), js_hex_chunk(pad + 2), js_hex_chunk(pad + 4), js_hex_chunk(pad + 6, true)};
+    std::memcpy(out.data(), f, sizeof f);
+    out_size = sizeof f;
+    return true;
+}
+constexpr TzConverter kTzSetpointDp_D07703L{
+    .key = "current_heating_setpoint", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+    .fn = &tz_setpoint_dp, .user_config = nullptr };
 const FzConverter* const kFz_D07703L[] = {
+    &kFzDp_D07703L,
     &::zhc::generic::kFzThermostat,
 };
 const TzConverter* const kTz_D07703L[] = {
+    &kTzSetpointDp_D07703L,
     &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_D07703L[] = { "losfena", "TS0601" };

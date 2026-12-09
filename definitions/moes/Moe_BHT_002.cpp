@@ -203,6 +203,22 @@ constexpr TuyaDpMapEntry kCalibEntry[] = {
 };
 constexpr TuyaDatapointMap kCalibMap{ kCalibEntry, sizeof(kCalibEntry)/sizeof(kCalibEntry[0]) };
 
+// z2m-source: v26.139.0 legacy.ts moes_thermostat_standby: sendDataPointBool(state = 1, value === "heat") — any
+// other value (true, a number, "HEAT") sends false (W6-H3 fix 4).
+bool tz_system_mode(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
+                    RuntimeContext&, std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    const std::uint8_t heat = in.type == ValueType::StringRef && in.str && std::strcmp(in.str, "heat") == 0;
+    const std::uint8_t frame[] = {0x01, 0x00, 0x00, 0x00, 0x01, 1, static_cast<std::uint8_t>(::zhc::TuyaDpType::Bool),
+                                  0x00, 0x01, heat};
+    if (out.size() < sizeof(frame)) return false;
+    std::memcpy(out.data(), frame, sizeof(frame));
+    out_size = sizeof(frame);
+    return true;
+}
+constexpr TzConverter kTzSystemMode{
+    .key = "system_mode", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+    .command_id = 0x00, .fn = &tz_system_mode, .user_config = nullptr };
 constexpr TzConverter kTzPreset{
     .key = "preset", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
     .command_id = 0x00, .fn = &tz_preset, .user_config = nullptr };
@@ -224,9 +240,9 @@ const FzConverter* const kFz_tenths_temp[] = { &::zhc::tuya::kFzTuyaMcuSyncTime,
 const FzConverter* const kFz_5toc8efa[]    = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kFzDp_5toc8efa };
 const FzConverter* const kFz_raw_temp[]    = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kFzDp_raw_temp };
 // Keyed converters first: the DP writer would send a negative offset as s32.
-const TzConverter* const kTz_tenths_temp[] = { &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_tenths_temp };
-const TzConverter* const kTz_5toc8efa[]    = { &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_5toc8efa };
-const TzConverter* const kTz_raw_temp[]    = { &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_raw_temp };
+const TzConverter* const kTz_tenths_temp[] = { &kTzSystemMode, &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_tenths_temp };
+const TzConverter* const kTz_5toc8efa[]    = { &kTzSystemMode, &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_5toc8efa };
+const TzConverter* const kTz_raw_temp[]    = { &kTzSystemMode, &kTzPreset, &kTzCalibration, &kTzProgram, &kTzDp_raw_temp };
 
 constexpr const char* kPresetValues[]  = { "hold", "program" };
 constexpr const char* kRunningValues[] = { "idle", "heat" };

@@ -93,6 +93,14 @@ across the ZHAC platform.
     does: only `"off"` powers off; **any other value — `false`, `0`, `"OFF"`, any word — powers on** (DP1 true), with
     the mode only for exact `cool` / `heat` / `fan_only`. BHT-002 `preset` sends z2m's pair for any value: `hold` =
     DP2 0 + DP3 1, `program` = DP2 1 + DP3 0, **anything else (`true`, numbers, `HOLD`) DP2 1 + DP3 1**.
+  - BHT-002 `system_mode` sends DP1 `value === "heat"` and Gluon ST001 `preset` DP103 `value === "manual"`, as z2m:
+    any other value — `true`, a number, `"HEAT"` — sends **false** (before: `true` / numbers sent true, other words
+    were refused).
+  - Immax 07703L `current_heating_setpoint` goes out as z2m's Tuya datapoint 2 (`Math.round(v × 10)`, z2m's 4-byte
+    encoding) and is read back from it; before, a ZCL setpoint write the valve does not take.
+  - **Shelly SBTR-001AEU uses z2m's key `occupied_heating_setpoint`** (expose, read and write; before
+    `current_heating_setpoint`), and its `system_mode` is an enum `off` / `auto` / `heat` as z2m reports it. Rules,
+    device timers and dashboards that use `current_heating_setpoint` on this valve need updating.
   - *Owner ruling (2026-12-09), the one approved deviation from z2m*: Elko 4523430 `local_temperature_calibration`
     refuses a word or a blank string (z2m writes it as 0x80 = −12.8 °C); numbers and numeric strings keep z2m's
     `Math.round(Number(v) × 10)`.

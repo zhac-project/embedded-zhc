@@ -158,11 +158,24 @@ bool tz_schedule_text(std::string_view, const Value& input, const TzConverter&, 
 constexpr TzConverter kTzSystemMode{
     .key = "system_mode", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
     .fn = tz_system_mode, .user_config = nullptr };
+// z2m-source: v26.139.0 gluon.ts DP103 preset: sendDataPointBool(103, v === "manual") — any other value (true, a
+// number, "MANUAL") sends false (W6-H3 fix 4).
+bool tz_preset(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+               std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (out.size() < 10) return false;
+    const std::uint8_t manual = input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "manual") == 0;
+    out_size = put_dp(out, put_header(out), 103, TuyaDpType::Bool, &manual, 1);
+    return true;
+}
+constexpr TzConverter kTzPreset{
+    .key = "preset", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+    .fn = tz_preset, .user_config = nullptr };
 constexpr TzConverter kTzScheduleText{
     .key = "schedule_text", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
     .fn = tz_schedule_text, .user_config = nullptr };
 // The two special writers first; every other key goes through the datapoint map.
-const TzConverter* const kTz[] = { &kTzSystemMode, &kTzScheduleText, FX::tz_list[0] };
+const TzConverter* const kTz[] = { &kTzSystemMode, &kTzPreset, &kTzScheduleText, FX::tz_list[0] };
 
 constexpr const char* kModeValues[] = { "off", "cool", "heat", "fan_only" };
 constexpr const char* kFanModeValues[] = { "low", "medium", "high", "auto" };
