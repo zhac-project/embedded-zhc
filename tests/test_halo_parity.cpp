@@ -179,12 +179,13 @@ void check_env(const PreparedDefinition& def) {
 }
 
 // EP2 colour light is structurally present: state/brightness/hue/saturation
-// exposed, endpoint_map -> {"light",2}, and the light clusters bound on EP2.
+// exposed with z2m's names (`_light`, as published; W6-T7b), endpoint_map -> {"light",2}, and the light clusters
+// bound on EP2.
 void check_light(const PreparedDefinition& def) {
-    assert(def_exposes(def, "state"));
-    assert(def_exposes(def, "brightness"));
-    assert(def_exposes(def, "hue"));
-    assert(def_exposes(def, "saturation"));
+    assert(def_exposes(def, "state_light"));
+    assert(def_exposes(def, "brightness_light"));
+    assert(def_exposes(def, "hue_light"));
+    assert(def_exposes(def, "saturation_light"));
 
     assert(def.endpoint_map != nullptr && def.endpoint_map_count == 1);
     assert(def.endpoint_map[0].endpoint == 2);

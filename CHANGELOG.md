@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **HaloSmartLabs HALO / HALO+ smoke & CO detectors: alert, self-test and hush states, CO ppm and the spoken room
+  name** decode as z2m; `room` can be set and `hush` / `test_cycle` started or cancelled from the hub (W6-T7b). The
+  night light's controls are listed under z2m's names (`state_light`, `brightness_light`, …; the published keys are
+  unchanged).
 - **Lixee ZLinky_TIC decodes every TIC value z2m does** (W6-T7b): the hand port read several attributes on wrong
   ids and never decoded its text values; now the tier registers 1-10, injection / max-power values, three-phase
   measurements, the standard-mode labels, messages, calendars and status register (text) arrive as in z2m (kWh with 2

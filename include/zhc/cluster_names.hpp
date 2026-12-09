@@ -184,6 +184,15 @@ inline const char* cluster_name(std::uint16_t cluster_id,
             case 0xFF23:  // Schneider heating/cooling output (S520619)
                 if (manufacturer_code == 0x105E) return cluster_id_to_name(cluster_id);
                 break;
+            case 0xFD00:  // HaloSmartLabs haloDeviceStatus / haloControl / haloSensors (halo_smart_labs.ts, code 0x1201)
+                if (manufacturer_code == 0x1201) return "haloDeviceStatus";
+                break;
+            case 0xFD01:
+                if (manufacturer_code == 0x1201) return "haloControl";
+                break;
+            case 0xFD02:
+                if (manufacturer_code == 0x1201) return "haloSensors";
+                break;
             case 0xFCA0:  // Bosch boschEnergyDevice (BMCT-RZ, BSP-FZ2, BSP-FD)
                 if (manufacturer_code == 0x1209) return "boschEnergyDevice";
                 break;
@@ -257,6 +266,9 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFEE7, "aminaControlCluster"},
     {0xFF03, "3rDualPlugSpecialcluster"},
     {0xFF16, "schneiderCycleTime"},
+    {0xFD00, "haloDeviceStatus"},                  // HaloSmartLabs (code 0x1201, W6-T7b)
+    {0xFD01, "haloControl"},
+    {0xFD02, "haloSensors"},
     // Never labelled.
     {0x0017, "manuSpecificOrvibo"},
     {0x0080, "aqaraFp400Sensitivity"},             // Aqara FP400 (no manufacturer code)

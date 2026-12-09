@@ -4276,6 +4276,26 @@ void w6_t7b_micasa() {
           "w6_t7b micasa: battery_low from batteryAlarmState, gas_counter_set SET-only");
 }
 
+// HaloSmartLabs: the room write and the hush / test_cycle commands as z2m sends them (endpoint 4, code 0x1201).
+void w6_t7b_halo() {
+    const PreparedDefinition* d = named("HALO");
+    if (!d) { check(false, "w6_t7b halo: def registered"); return; }
+    RuntimeContext& c1 = test_ctx();
+    const Encoded room = encode(*d, "room", str("office"), c1);
+    check(bytes_are(room, {0x14, 0x01, 0x12, 0x00, 0x02, 0x02, 0x00, 0x30, 0x0D}, "room"), "w6_t7b halo: room office -> 0xFD00 attr 2 = 0x0D");
+    RuntimeContext& c2 = test_ctx();
+    check(bytes_are(encode(*d, "hush", str("start"), c2), {0x15, 0x01, 0x12, 0x00, 0x01, 0x00}, "hush"),
+          "w6_t7b halo: hush start -> haloHush {value 0}");
+    RuntimeContext& c3 = test_ctx();
+    check(bytes_are(encode(*d, "test_cycle", str("Cancel"), c3), {0x15, 0x01, 0x12, 0x00, 0x00, 0x00}, "test_cycle"),
+          "w6_t7b halo: test_cycle Cancel -> haloTest {value 0} (z2m lower-cases)");
+    RuntimeContext& c4 = test_ctx();
+    check(!encode(*d, "hush", str("pause"), c4).r.ok, "w6_t7b halo: hush pause refused");
+    const TzConverter* rt = nullptr;
+    for (std::size_t i = 0; i < d->to_zigbee_count; ++i) if (d->to_zigbee[i] && d->to_zigbee[i]->key && std::strcmp(d->to_zigbee[i]->key, "room") == 0) rt = d->to_zigbee[i];
+    check(rt && rt->endpoint == 4 && rt->cluster_id == 0xFD00, "w6_t7b halo: room written on endpoint 4");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4349,6 +4369,7 @@ int main() {
     w6_t7b_bacchus();
     w6_t7b_edflab();
     w6_t7b_micasa();
+    w6_t7b_halo();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -36,5 +36,18 @@ namespace zhc::devices::halo_smart_labs {
 // EP3 zoneStatus bits:
 //   bit 0 (alarm_1)        → carbon_monoxide
 extern const ::zhc::FzConverter kFzHaloIasZone;
+// W6-T7b — z2m haloDeviceStatus / haloControl / haloSensors (custom clusters 0xFD00..0xFD02, code 0x1201,
+// endpoint 4): halo_alert_state (+ weather_alert) / room, halo_test_result + test_in_progress /
+// halo_hush_state + hush_active, co_ppm; the room write and the hush / test_cycle commands.
+extern const ::zhc::FzConverter kFzHaloStatus;
+extern const ::zhc::FzConverter kFzHaloControl;
+extern const ::zhc::FzConverter kFzHaloSensors;
+extern const ::zhc::TzConverter kTzHaloRoom;
+extern const ::zhc::TzConverter kTzHaloHush;
+extern const ::zhc::TzConverter kTzHaloTestCycle;
+extern const char* const kHaloAlertStates[15];
+extern const char* const kHaloTestStates[9];
+extern const char* const kHaloHushStates[4];
+extern const char* const kHaloRooms[18];
 
 }  // namespace zhc::devices::halo_smart_labs
