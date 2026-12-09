@@ -956,8 +956,14 @@ void test_tuya_namron() {
       auto x = d ? dispatch(*d, 0x0006, 1, r.span()) : DispatchResult{};
       check(d && r_str(x, "indicator_mode", "on/off") && expose_of(*d, "switch_type"), "TS0001 p26flek3 indicator_mode + switch_type"); }
     { const auto* d = resolved("TS0601", "_TZE204_wzre8hu2");
+      // W6-H5: the definition reads with legacy.fz.tuya_cover + fzLocal.TS0601_cover_1_tilt (no datapoint map).
+      const std::uint8_t b[] = {0, 0, 0, 90};
+      const TuyaDpRecord rec{21, 0x02, std::span<const std::uint8_t>(b, 4)};
+      DecodedMessage msg{}; msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya";
+      msg.type = MessageType::Command; msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1;
+      InboundApsFrame raw{}; raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
       FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o{};
-      if (d) dp_num(*d, 21, 90, ctx, o);
+      if (d) o = dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(&rec, 1), *d, raw, ctx).merged;
       check(d && approx(float_of(o, "tilt"), 50.f, 0.1f) && approx(float_of(o, "flip_angle"), 90.f), "cover_1 wzre8hu2 DP21 90 -> tilt 50 %");
       auto e = d ? encode(*d, "tilt", num(50)) : Encoded{};
       check(e.ok && e.cluster == 0xEF00 && e.frame.size() >= 4 && e.frame.back() == 90, "cover_1 tilt 50 % -> DP21 90"); }

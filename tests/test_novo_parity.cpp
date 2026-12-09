@@ -149,15 +149,12 @@ static void test_motor_speed_dp105_decodes() {
     assert(decode_numeric(d, 105, 7, "motor_speed") == 7);
 }
 
-// DP1 (state) -> OPEN / STOP / CLOSE, default getCoverStateEnums order.
+// DP1 (state): z2m's legacy.fz.tuya_cover ignores it ("not reliable between covers"); state comes from the position
+// (W6-H5).
 static void test_state_enum_decodes() {
     const auto& d = resolve_novo();
-    const char* s0 = decode_enum(d, 1, 0, "state");
-    assert(s0 && std::strcmp(s0, "OPEN") == 0);
-    const char* s1 = decode_enum(d, 1, 1, "state");
-    assert(s1 && std::strcmp(s1, "STOP") == 0);
-    const char* s2 = decode_enum(d, 1, 2, "state");
-    assert(s2 && std::strcmp(s2, "CLOSE") == 0);
+    assert(decode_enum(d, 1, 0, "state") == nullptr);
+    assert(decode_enum(d, 1, 2, "state") == nullptr);
 }
 
 int main() {

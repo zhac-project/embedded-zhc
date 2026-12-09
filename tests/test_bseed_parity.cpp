@@ -115,7 +115,8 @@ double as_num(const Value* v) {
 static void test_bseed_exposes_and_binding() {
     const auto& def = resolve("_TZE200_yenbr4om");
     assert(def_exposes(def, "position"));
-    assert(def_exposes(def, "motor_speed"));
+    // z2m exposes te.coverPosition() only; motor_speed is published, not exposed (W6-H5).
+    assert(def_exposes(def, "state"));
     assert(def_binds(def, 0xEF00) && "must bind the Tuya 0xEF00 cluster");
     assert(!def_binds(def, 0x0102) && "must NOT bind the dead ZCL cover cluster");
 }
