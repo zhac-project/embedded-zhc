@@ -34,7 +34,8 @@ struct cfg {
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
-const FzConverter* const kFz[] = { FX::fz_list[0], FX::fz_list[1] };
+constexpr FzConverter kFzDp = datapoints_fz(&cfg::dp_map);   // tuya.fz.datapoints + z2m's retransmit filter
+const FzConverter* const kFz[] = { FX::fz_list[0], &kFzDp };
 const TzConverter* const kTz[] = { &kTzBacklight2, FX::tz_list[0] };   // the raw DP 107 writer first
 constexpr const char* kOpts4[] = { "off", "on", "previous" };
 constexpr const char* kOpts5[] = { "off", "on", "previous" };

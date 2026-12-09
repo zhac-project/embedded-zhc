@@ -304,3 +304,103 @@ void w6_t7c3_sonoff_composites() {
     ctx.store_get = nullptr;
     ctx.device_index = 0;
 }
+
+// ── T7b5 fix round 1 (w6_t7b5-review.md I1, minors 1 / 2) ──
+// A Tuya dataReport with its TSN (tuya_dp sends TSN 0).
+DispatchResult t7c3_tuya_dp(const PreparedDefinition& d, std::uint8_t tsn, std::uint8_t dp, std::vector<std::uint8_t> data,
+                            RuntimeContext& c) {
+    const TuyaDpRecord rec{dp, 0x02, std::span<const std::uint8_t>(data.data(), data.size())};
+    DecodedMessage msg{};
+    msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya"; msg.type = MessageType::Command;
+    msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1;
+    msg.transaction_sequence = tsn;
+    InboundApsFrame raw{};
+    raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
+    return dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(&rec, 1), d, raw, c);
+}
+std::uint32_t g_t7c3_now = 1000;
+std::uint32_t t7c3_now() { return g_t7c3_now; }
+const char* g_t7c3_energy = nullptr;
+bool t7c3_kept_energy(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (!g_t7c3_energy || std::strcmp(key, "energy") || std::strlen(g_t7c3_energy) >= cap) return false;
+    std::strcpy(out, g_t7c3_energy);
+    return true;
+}
+void w6_t7c3_t7b5_fix1() {
+    RuntimeContext& ctx = test_ctx();
+    static RuntimeStore<2> store;
+    store.reset(0);
+    store.reset(1);
+    ctx.store = &store;
+    ctx.store_get = &RuntimeStore<2>::get;
+    ctx.now_ms = t7c3_now;
+    ctx.device_index = 0;
+    const PreparedDefinition* gpo = resolve("TS0601", "_TZE200_lq0ffndf");
+    const PreparedDefinition* au3 = resolve("TS0601", "_TZE200_4jvmbiph");
+    const PreparedDefinition* au1 = resolve("TS0601", "_TZE200_xnwxmj8z");
+    if (!is(gpo, "MG-GPO02Z") || !is(au3, "MG-AU03") || !is(au1, "MG-AU01ZLMV01-XX")) {
+        check(false, "w6_t7c3 t7b5 fix1: MakeGood defs resolve");
+        return;
+    }
+    // I1: z2m tuya.fz.datapoints drops a frame whose TSN it has just processed (hasAlreadyProcessedMessage).
+    g_t7c3_now = 1000;
+    const auto a = t7c3_tuya_dp(*gpo, 7, 20, {0x00, 0x00, 0x00, 0xFA}, ctx);   // 250 Wh
+    g_t7c3_now = 1300;
+    const auto b = t7c3_tuya_dp(*gpo, 7, 20, {0x00, 0x00, 0x00, 0xFA}, ctx);   // resent: same TSN
+    g_t7c3_now = 1500;
+    const auto c = t7c3_tuya_dp(*gpo, 8, 20, {0x00, 0x00, 0x00, 0x0A}, ctx);   // a new report
+    g_t7c3_now = 5000;
+    const auto e = t7c3_tuya_dp(*gpo, 8, 20, {0x00, 0x00, 0x00, 0x0A}, ctx);   // same TSN long after: new
+    check(r_float(a, "energy", 0.25) && !b.merged.find("energy") && b.any_matched && r_float(c, "energy", 0.26) &&
+              r_float(e, "energy", 0.27),
+          "w6_t7c3 t7b5 fix1: MakeGood energy — a resent frame (same TSN within 800 ms) is added once");
+    for (const PreparedDefinition* d : {au3, au1}) {
+        ctx.device_index = 1;
+        store.reset(1);
+        g_t7c3_now = 9000;
+        const auto x = t7c3_tuya_dp(*d, 3, 20, {0x00, 0x00, 0x00, 0x05}, ctx);
+        const auto y = t7c3_tuya_dp(*d, 3, 20, {0x00, 0x00, 0x00, 0x05}, ctx);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7c3 t7b5 fix1: %s energy resend dropped", d->model);
+        check(r_float(x, "energy", 0.005) && !y.merged.find("energy"), what);
+    }
+    // Restart: the total is seeded once from the kept energy (shadow text), then counts on.
+    ctx.device_index = 1;
+    store.reset(1);
+    ctx.state_text = t7c3_kept_energy;
+    g_t7c3_energy = "12.34";
+    g_t7c3_now = 20000;
+    check(r_float(t7c3_tuya_dp(*gpo, 40, 20, {0x00, 0x00, 0x00, 0x05}, ctx), "energy", 12.345),
+          "w6_t7c3 t7b5 fix1: MakeGood energy reseeded from the kept 12.34 kWh, + 5 Wh = 12.345");
+    g_t7c3_energy = nullptr;
+    ctx.state_text = nullptr;
+    // Minor 2 (re-graded): a full 10-transition heat + cool schedule (z2m sends it: 66 bytes) — the library encodes
+    // z2m's frame; the hub's 64-byte send buffer is a hub item.
+    const PreparedDefinition* r07 = named("THERM_SLACKY_DIY_R07");
+    if (!r07) { check(false, "w6_t7c3 t7b5 fix1: R07 registered"); return; }
+    std::string js = "{\"dayofweek\":\"monday\",\"transitions\":[";
+    std::vector<std::uint8_t> want = {0x01, 0x00, 0x01, 10, 0x02, 0x03};
+    for (int i = 0; i < 10; ++i) {
+        js += std::string(i ? "," : "") + "{\"transitionTime\":" + std::to_string(i * 60) +
+              ",\"heatSetpoint\":20,\"coolSetpoint\":25}";
+        const int t = i * 60;
+        want.insert(want.end(), {std::uint8_t(t), std::uint8_t(t >> 8), 0xD0, 0x07, 0xC4, 0x09});
+    }
+    js += "]}";
+    std::uint8_t big[128] = {};
+    ctx.tz_frame = 0;
+    const TzDispatchResult r = dispatch_to_zigbee(*r07, "weekly_schedule", str(js.c_str()), ctx,
+                                                  std::span<std::uint8_t>(big, sizeof big));
+    check(r.ok && r.frame_size == want.size() && std::equal(want.begin(), want.end(), big),
+          "w6_t7c3 t7b5 fix1: R07 weekly_schedule 10 transitions heat + cool = z2m's 66-byte frame");
+    // Minor 1: herdsman numoftrans max 10 — 11 transitions publish nothing; 0xFF (UINT8 non-value, NaN) = no
+    // transitions: {days, transitions: []} and an empty schedule_<day>.
+    std::vector<std::uint8_t> eleven = {0x09, 0x0B, 0x00, 11, 0x02, 0x01};
+    for (int i = 0; i < 11; ++i) eleven.insert(eleven.end(), {std::uint8_t(i), 0x00, 0xD0, 0x07});
+    const DispatchResult r11 = dispatch_zcl(*r07, 0x0201, 1, eleven, ctx);
+    const DispatchResult rff = dispatch_zcl(*r07, 0x0201, 1, {0x09, 0x0C, 0x00, 0xFF, 0x02, 0x01}, ctx);
+    check(!r11.merged.find("weekly_schedule") && !r11.merged.find("schedule_monday") &&
+              r_str(rff, "weekly_schedule", "\x1D{\"days\":[\"monday\"],\"transitions\":[]}") &&
+              r_str(rff, "schedule_monday", ""),
+          "w6_t7c3 t7b5 fix1: schedule decode — 11 transitions dropped, numoftrans 0xFF = none (z2m)");
+}

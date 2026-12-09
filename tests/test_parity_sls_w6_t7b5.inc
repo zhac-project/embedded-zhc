@@ -360,8 +360,12 @@ bool kept_backlight(std::uint16_t, const char* key, char* out, std::size_t cap) 
     std::strcpy(out, g_kept_backlight);
     return true;
 }
+// A clock that moves 1 s per frame: frames that share TSN 0 are not retransmits (W6-T7c3 dedup, T7b5 review I1).
+std::uint32_t g_t7b5_tick = 0;
+std::uint32_t t7b5_tick() { return g_t7b5_tick += 1000; }
 void w6_t7b5_makegood() {
     RuntimeContext& ctx = test_ctx();
+    ctx.now_ms = t7b5_tick;
     static RuntimeStore<2> store;
     store.reset(0);
     ctx.store = &store;

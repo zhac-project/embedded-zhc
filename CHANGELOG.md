@@ -39,7 +39,9 @@ across the ZHAC platform.
   as `relais_breakout` {relais1..relais8: 0 / 1} and its status register as `status_register_breakout` (contact_sec,
   organe_coupure, tarif_four / tarif_dist, tempo_jour / tempo_demain, pointe_mobile, …), decoded as z2m does.
 - **MakeGood MG-GPO02Z / MG-AU03 / MG-AU01ZLMV01-XX: energy and backlight colours** (W6-T7b5): `energy` (kWh) adds up
-  the increments the device reports (DP 20), as z2m does, and `backlight_color` is z2m's object {mode single / multi,
+  the increments the device reports (DP 20), as z2m does — a frame the device resends (same sequence number within
+  800 ms) is counted once, as z2m drops it (W6-T7c3); after a power cut the total restarts from the last value the
+  hub saved (up to 30 min of increments can be lost) — and `backlight_color` is z2m's object {mode single / multi,
   socket1..N {on_brightness, on_hue, on_saturation, off_brightness, off_hue, off_saturation}} — shown from DP 107 and
   written merged over the last known colours (missing features take z2m's defaults, values clamped).
 - **Slacky-DIY floor thermostats THERM_SLACKY_DIY_R01..R0D: the full z2m device** (W6-T7b5): the thirteen custom-
@@ -50,8 +52,10 @@ across the ZHAC platform.
   temperature — plus `weekly_schedule` (object, read and write) and the per-day `schedule_<day>` texts, with z2m's
   configure (binds, reporting, reads). OS_Thermostat_r01 / rK1 / r0b gain `weekly_schedule` too. **Renamed on
   R01..R0D: `current_heating_setpoint` → `occupied_heating_setpoint`; `system_mode` is now the word `off` / `heat`
-  (R07 also `cool` / `fan_only`) instead of an on/off value** — rules need the new names (rule DSL bool = 1/0 no
-  longer applies to system_mode).
+  (R07 also `cool` / `fan_only`) instead of an on/off value** — rules and device timers need the new names (rule DSL
+  bool = 1/0 no longer applies to system_mode). The schedule frame decode follows herdsman: more than 10 transitions
+  publish nothing, a numoftrans of 0xFF is an empty schedule (W6-T7c3). A full 10-transition heat + cool schedule
+  (R07) is 66 bytes: the library builds it, the hub's 64-byte send buffer still refuses it (hub item).
 - **Easyiot: lock PINs, Dooya pass-through and serial / calibration settings as z2m objects** (W6-T7b5): the ZB-ZL01
   door lock now sends `unlock_door` (PIN text), `unlock_door_with_timeout` {timeout, pin_code}, `ephemeral_pin_code`
   {start_time, end_time, userid, valid_times, pincode}, `ephemeral_clear_pin_code` {userid} and
@@ -61,7 +65,7 @@ across the ZHAC platform.
   settings are one `rs232_config` object {baud_rate, parity, stop_bits} sent in one frame, and ZB-24GMS02's
   calibration is one `auto_calibration` object {motion_coef, hold_coef, micro_coef}. **Removed: ZB-RS232 / ZB-RS485
   `baud_rate`, `parity`, `stop_bits` and ZB-24GMS02 `motion_coef`, `hold_coef`, `micro_coef`** (z2m has only the
-  objects) — rules need the new object keys; `ephemeral_clear_all_pin_code` is text now (any value still clears).
+  objects) — rules and device timers need the new object keys; `ephemeral_clear_all_pin_code` is text now (any value still clears).
 - **SONOFF water valves: irrigation plans as z2m objects** (W6-T7b4): SWV-ZF2, SWV-ZFE and SWV-ZNE publish the plan
   the valve reports as one `irrigation_plan_report` object (`irrigation_plan_report_1` / `_2` on SWV-ZF2) with z2m's
   fields (plan_index, enable_state, loop_type_mode, loop_type_interval_days, loop_type_week_days {sunday..saturday},

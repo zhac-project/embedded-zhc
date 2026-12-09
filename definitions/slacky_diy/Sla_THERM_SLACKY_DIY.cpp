@@ -102,11 +102,12 @@ constexpr const char* kDays[] = {"sunday", "monday", "tuesday", "wednesday", "th
 
 struct Transition { std::uint16_t time; bool has_heat, has_cool; std::int16_t heat, cool; };
 // herdsman LIST_THERMO_TRANSITIONS read: numoftrans entries of time u16 (+ heat i16 when mode bit 0, + cool i16 when
-// mode bit 1). False when the frame is short (herdsman throws: nothing published).
+// mode bit 1). False when the frame is short or numoftrans is over herdsman's max 10 (it throws: nothing published);
+// numoftrans 0xFF is the UINT8 non-value (NaN): no transitions.
 bool read_schedule(std::span<const std::uint8_t> b, std::uint8_t& days, std::uint8_t& mode, Transition* t,
                    std::size_t cap, std::size_t& n) {
     if (b.size() < 3) return false;
-    n = b[0]; days = b[1]; mode = b[2];
+    n = b[0] == 0xFF ? 0 : b[0]; days = b[1]; mode = b[2];
     if (n > cap) return false;
     std::size_t at = 3;
     for (std::size_t i = 0; i < n; ++i) {
@@ -130,7 +131,7 @@ int put_centi(char* p, std::size_t cap, std::int32_t raw) {
     if (!std::strcmp(b, "-0")) std::strcpy(b, "0");
     return std::snprintf(p, cap, "%s", b);
 }
-constexpr std::size_t kMaxTransitions = 64;   // a ZCL frame cannot carry more
+constexpr std::size_t kMaxTransitions = 10;   // herdsman numoftrans max
 // Appends with a bound; false once the buffer is full.
 struct Text {
     char* b; std::size_t cap; std::size_t n = 0; bool ok = true;
