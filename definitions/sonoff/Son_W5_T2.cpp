@@ -90,6 +90,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_generic/wall_clock.hpp"
 #include "definitions/sonoff/ewelink.hpp"
 #include "definitions/sonoff/ewelink_cmd.hpp"
 #include "zhc/runtime/attr_store.hpp"
@@ -688,13 +689,15 @@ constexpr g::ZclWriteSpec kPresenceSpecs[] = {
 constexpr TzConverter kTzPresence[] = {
     g::zcl_write_tz(kEw, 0xFC11, &kPresenceSpecs[0]), g::zcl_write_tz(kEw, 0xFC11, &kPresenceSpecs[1]),
     g::zcl_write_tz("msOccupancySensing", 0x0406, &kPresenceSpecs[2]) };
-// spatialLearning: command 0x04 [0x00, sequence u64 LE], default response on. z2m's sequence is Date.now(); the
-// library has no wall clock and sends the hub's uptime in ms (a unique sequence the sensor echoes). Answers:
+// spatialLearning: command 0x04 [0x00, sequence u64 LE], default response on. z2m's sequence is Date.now() (UTC
+// ms): the hub's clock (W6-T7c3, whole seconds × 1000), the hub's uptime in ms before SNTP (a unique sequence the
+// sensor echoes). Answers:
 // command 0x04 [0x01, seq, expected end] = Learning, [0x02, seq, state, reason] = Clear (0, 0) or Failed.
 bool tz_spatial(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                 std::span<std::uint8_t> out, std::size_t& n) {
     if (v.type != ValueType::StringRef || !v.str || std::strcmp(v.str, "start_learning") != 0) return false;
-    const std::uint64_t seq = ctx.now();
+    std::int64_t unix = 0;
+    const std::uint64_t seq = g::unix_now(ctx, unix) ? static_cast<std::uint64_t>(unix) * 1000 : ctx.now();
     std::uint8_t body[9] = { 0x00 };
     for (int i = 0; i < 8; ++i) body[1 + i] = static_cast<std::uint8_t>(seq >> (8 * i));
     return ::zhc::sonoff::ewelink_cmd_frame(out, n, 0x04, body, sizeof(body), true);

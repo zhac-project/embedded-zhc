@@ -1194,7 +1194,9 @@ void w5_t1_batch_g() {
         {"charging_current_limit", SS}, {"session_energy", S}, {"energy_meter_start", S}, {"energy_meter_now", S},
         {"charging_duration", S}, {"power", S}, {"voltage", S}, {"current", S}, {"energy", S}, {"voltage_phase_b", S},
         {"voltage_phase_c", S}, {"current_phase_b", S}, {"current_phase_c", S}, {"is_charging", S},
-        {"is_plug_connected", S}, {"plug_lock_state", S}}), "Charge exposes (all but the four datetimes)");
+        {"is_plug_connected", S}, {"plug_lock_state", S}, {"charging_start_datetime", S}, {"charging_end_datetime", S},
+        {"connected_start_datetime", S}, {"connected_end_datetime", S}}),
+          "Charge exposes (the four datetimes since W6-T7c3)");
     const DispatchResult cs = dispatch(ch, 0x001B, 1, Report(0x133D).u8(0xEF09, 0x20, 2)
         .raw(0xEF03, 0x23, {0x10, 0x27, 0, 0}).raw(0xEF04, 0x23, {0x2C, 0x4C, 0, 0})
         .raw(0xEF01, 0x23, {100, 0, 0, 0}).raw(0xEF02, 0x23, {0x2C, 0x01, 0, 0}).span());

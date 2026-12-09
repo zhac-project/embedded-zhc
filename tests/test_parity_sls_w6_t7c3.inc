@@ -495,3 +495,71 @@ void w6_t7c3_zero_expose() {
               reads(*sk, 0xFC7D, 0x0003) && reads(*sk, 0xFC7D, 0x0005) && reads(*sk, 0xFC7D, 0x0000),
           "w6_t7c3 E2007: configure (bind, reporting, reads)");
 }
+
+// ── Wall-clock ports (ctx.wall_clock, C9): Namron 4512795 clock answer, Futurehome Charge session datetimes,
+// SNZB-06P24 spatial-learning sequence ──
+struct T7c3Write { std::uint8_t ep; std::uint16_t cluster, attr; std::uint8_t type; std::vector<std::uint8_t> v; std::uint16_t mfr; };
+std::vector<T7c3Write> g_t7c3_writes;
+bool t7c3_write(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint16_t attr, std::uint8_t type,
+                const std::uint8_t* v, std::size_t len, std::uint16_t mfr) {
+    g_t7c3_writes.push_back({ep, cl, attr, type, std::vector<std::uint8_t>(v, v + len), mfr});
+    return true;
+}
+void w6_t7c3_wall_clock() {
+    RuntimeContext& ctx = t6b_ctx();   // UTC+1, 2026-12-08 07:30 local
+    g_t6b_kept = {};
+    ctx.configure_write = t7c3_write;
+    // Namron 4512795: 0x800a = 1 asks for the time — write 0x800b = local Unix seconds (UINT32), then 0x800a = 0.
+    const PreparedDefinition* nam = named("4512795");
+    if (!nam) { check(false, "w6_t7c3: Namron 4512795 registered"); return; }
+    g_t7c3_writes.clear();
+    dispatch_zcl(*nam, 0x0201, 1, report(0x800A, 0x10, {1}), ctx);
+    check(g_t7c3_writes.size() == 2 && g_t7c3_writes[0].cluster == 0x0201 && g_t7c3_writes[0].attr == 0x800B &&
+              g_t7c3_writes[0].type == 0x23 && g_t7c3_writes[0].v == std::vector<std::uint8_t>{0xF8, 0xB1, 0x17, 0x6B} &&
+              g_t7c3_writes[1].attr == 0x800A && g_t7c3_writes[1].type == 0x10 &&
+              g_t7c3_writes[1].v == std::vector<std::uint8_t>{0} && g_t7c3_writes[0].mfr == 0,
+          "w6_t7c3 Namron 4512795: time request answered (0x800b = 1796715000 local, 0x800a cleared)");
+    g_t7c3_writes.clear();
+    dispatch_zcl(*nam, 0x0201, 1, report(0x800A, 0x10, {0}), ctx);
+    ctx.wall_clock = nullptr;
+    dispatch_zcl(*nam, 0x0201, 1, report(0x800A, 0x10, {1}), ctx);
+    check(g_t7c3_writes.empty(), "w6_t7c3 Namron 4512795: no request, or no host clock: nothing written");
+    ctx.wall_clock = t6b_clock_utc1;
+    // Futurehome Charge (chargerSessionTimings): status changes stamped with toLocalISOString(now).
+    const PreparedDefinition* fh = named("Charge");
+    if (!fh) { check(false, "w6_t7c3: Futurehome Charge registered"); return; }
+    auto st = [&](std::uint8_t s) {
+        return dispatch_zcl(*fh, 0x001B, 1, {0x1C, 0x3D, 0x13, 0x01, 0x0A, 0x09, 0xEF, 0x30, s}, ctx);
+    };
+    const char* now = "2026-12-08T07:30:00+01:00";
+    const DispatchResult a = st(2);   // nothing kept: charging + plugged in start now
+    check(r_str(a, "charging_start_datetime", now) && r_str(a, "connected_start_datetime", now) &&
+              !a.merged.find("charging_end_datetime") && !a.merged.find("connected_end_datetime"),
+          "w6_t7c3 Charge: charging and connection start stamped");
+    g_t6b_kept = {{"is_charging", "true"}, {"is_plug_connected", "true"}};
+    const DispatchResult b = st(4);   // charging ended, still plugged in
+    const DispatchResult c = st(2);   // still charging: nothing new
+    g_t6b_kept = {{"is_charging", "false"}, {"is_plug_connected", "true"}};
+    const DispatchResult d = st(0);   // plugged out
+    check(r_str(b, "charging_end_datetime", now) && !b.merged.find("connected_start_datetime") &&
+              !c.merged.find("charging_start_datetime") && !c.merged.find("charging_end_datetime") &&
+              r_str(d, "connected_end_datetime", now) && !d.merged.find("charging_end_datetime"),
+          "w6_t7c3 Charge: charging end / plug-out stamped, unchanged status stamps nothing");
+    check(exposes_all(fh, {{"charging_start_datetime", Access::State}, {"charging_end_datetime", Access::State},
+                           {"connected_start_datetime", Access::State}, {"connected_end_datetime", Access::State}}, "Charge"),
+          "w6_t7c3 Charge: datetime exposes");
+    ctx.wall_clock = nullptr;
+    g_t6b_kept = {};
+    check(!st(2).merged.find("charging_start_datetime") && r_bool(st(2), "is_charging", true),
+          "w6_t7c3 Charge: no host clock: no datetimes, status still decoded");
+    // SNZB-06P24 spatialLearning: sequence = Date.now() (UTC ms) as u64 LE.
+    ctx.wall_clock = t6b_clock_utc1;
+    const PreparedDefinition* p24 = named("SNZB-06P24");
+    if (!p24) { check(false, "w6_t7c3: SNZB-06P24 registered"); return; }
+    bytes_are(encode(*p24, "spatial_learning", str("start_learning"), ctx),
+              {0x01, 0x00, 0x04, 0x00, 0x40, 0x42, 0x58, 0x54, 0xA2, 0x01, 0x00, 0x00},
+              "w6_t7c3 SNZB-06P24: spatial learning sequence = UTC milliseconds");
+    ctx.state_text = nullptr;
+    ctx.wall_clock = nullptr;
+    ctx.configure_write = nullptr;
+}

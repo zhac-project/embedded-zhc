@@ -12,13 +12,15 @@
 //   Simplify attributes on hvacThermostat (switches, enums, temperatures × 10 or × 100, numbers) — every one
 //   read at configure as z2m's extends do. Only hvacThermostat and genOnOff are bound (the device's binding
 //   table holds two entries).
-// Deferred: the clock sync fzSimplifyThermostat answers (0x800A == 1 -> write local time to 0x800B, then 0x800A
-//   false) — the library has no wall clock (RuntimeContext::now_ms is monotonic); identify; OTA.
+// Clock sync (W6-T7c3, ctx.wall_clock): fzSimplifyThermostat answers 0x800A == 1 by writing the local Unix time
+//   (edgeLocalTime: seconds since 1970 in local time) to 0x800B (UINT32), then 0x800A = false; nothing without the
+//   hub's clock. Deferred: identify; OTA.
 // z2m-source: namron.ts #4512795
 #include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_generic/wall_clock.hpp"
 
 namespace zhc::devices::namron {
 namespace {
@@ -202,9 +204,29 @@ const TzConverter* const kTz[] = {
     &g::kTzThermostatLocalTemperatureCalibration, &kTzChildLock,
     &kTzSimplify[0], &kTzSimplify[1], &kTzSimplify[2], &kTzSimplify[3], &kTzSimplify[4], &kTzSimplify[5], &kTzSimplify[6], &kTzSimplify[7], &kTzSimplify[8], &kTzSimplify[9], &kTzSimplify[10], &kTzSimplify[11], &kTzSimplify[12], &kTzSimplify[13], &kTzSimplify[14], &kTzSimplify[15], &kTzSimplify[16], &kTzSimplify[17], &kTzSimplify[18], &kTzSimplify[19], &kTzSimplify[20], &kTzSimplify[21], &kTzSimplify[22], &kTzSimplify[23], &kTzSimplify[24], &kTzSimplify[25], &kTzSimplify[26], &kTzSimplify[27], &kTzSimplify[28], &kTzSimplify[29], &kTzSimplify[30], &kTzSimplify[31], &kTzSimplify[32], &kTzSimplify[33], &kTzSimplify[34] };
 static_assert(sizeof(kTz) / sizeof(kTz[0]) == 5 + sizeof(kTzSimplify) / sizeof(kTzSimplify[0]));
+// fzSimplifyThermostat: the device asks for the time with 0x800A = 1.
+bool fz_clock_request(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
+    const Value* v = msg.payload.find("32778");   // 0x800A
+    if (!v || !((v->type == ValueType::Bool && v->b) || (v->type == ValueType::Uint && v->u == 1))) return false;
+    TimeAttrs t{};
+    if (!ctx.configure_write || !ctx.wall_clock || !ctx.wall_clock(t)) return false;
+    const auto local = static_cast<std::uint32_t>(std::int64_t(t.local_time) + g::kUnixAt2000);
+    const std::uint8_t time[] = { std::uint8_t(local), std::uint8_t(local >> 8), std::uint8_t(local >> 16),
+                                  std::uint8_t(local >> 24) };
+    static constexpr std::uint8_t kClear[] = { 0x00 };
+    return ctx.configure_write(ctx.device_index, msg.src_endpoint, 0x0201, 0x800B, 0x23, time, sizeof(time), 0) &&
+           ctx.configure_write(ctx.device_index, msg.src_endpoint, 0x0201, 0x800A, 0x10, kClear, sizeof(kClear), 0);
+}
+constexpr FzConverter kFzClockRequest{
+    .family = FrameFamily::Zcl, .cluster = "hvacThermostat",
+    .type_mask = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
+    .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .zcl_fn = fz_clock_request }, .user_config = nullptr };
 const FzConverter* const kFz[] = {
     &g::kFzThermostatZ2m, &g::kFzOnOff, &kFzSystemMode, &g::kFzHumidity, &g::kFzElectricalMeasurement, &g::kFzMetering,
-    &kFzSimplify, &kFzChildLock };
+    &kFzSimplify, &kFzChildLock, &kFzClockRequest };
 constexpr const char* kSystemModes[] = { "off", "heat" };
 constexpr const char* kRunningStates[] = { "idle", "heat" };
 constexpr const char* kOnOffValues[] = { "ON", "OFF" };

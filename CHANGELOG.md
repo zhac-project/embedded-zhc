@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Hub clock for three devices** (W6-T7c3): Namron 4512795 / 4512796 Simplify thermostats get their clock set when
+  they ask for it (as z2m); Futurehome Charge shows `charging_start_datetime`, `charging_end_datetime`,
+  `connected_start_datetime` and `connected_end_datetime` (the hub's local time when charging / the plug changes);
+  SONOFF SNZB-06P24 spatial learning sends z2m's time-based sequence. All need the hub's clock (SNTP).
 - **IKEA STARKVIND E2007 / E2006 air purifier and Tuya D3-DPWK-TY HVAC controller now work** (W6-T7c3): both were
   recognised but showed nothing. STARKVIND: `fan_state`, `fan_mode` (off / auto / 1..9), `fan_speed`, `pm25`,
   `air_quality`, `led_enable`, `child_lock`, `replace_filter`, `filter_age`, `device_age`, `identify`, with z2m's

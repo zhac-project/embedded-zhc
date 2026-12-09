@@ -11,10 +11,12 @@
 //   closuresDoorLock operatingMode (LOCK 2 / UNLOCK 0), plug_lock_state = lockState (1 -> true, 2 -> false),
 //   `state` UNLOCK = unlockDoor (empty PIN); power = totalActivePower (as reported); m.electricityMeter three-phase
 //   (energy pinned 1 / 1000, voltage / current per phase). Configure binds + reports as z2m.
-// Deferred, with the reason: charging_start_datetime / charging_end_datetime / connected_start_datetime /
-//   connected_end_datetime — z2m stamps the hub's local time when the status changes; the library has no wall
-//   clock (RuntimeContext::now_ms is monotonic). The signalState refresh z2m sends after a charging command
-//   (a second frame, its failure ignored) is not sent.
+//   chargerSessionTimings (W6-T7c3, ctx.wall_clock): charging_start / _end_datetime and connected_start / _end_datetime
+//   stamped with the hub's local time (toLocalISOString) when is_charging / is_plug_connected change against the kept
+//   values; z2m's null for the end stamp of a new session is left out (the library publishes no null); nothing
+//   without the hub's clock.
+// Deferred, with the reason: the signalState refresh z2m sends after a charging command (a second frame, its failure
+//   ignored) is not sent.
 // z2m-source: futurehome.ts #Charge
 #include <cctype>
 #include <cmath>
@@ -23,6 +25,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_generic/wall_clock.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::futurehome {
@@ -61,9 +64,25 @@ bool fz_session(const DecodedMessage& msg, const FzConverter&, const PreparedDef
     const Value* status = msg.payload.find("61193");   // 0xEF09
     bool any = false;
     if (status && status->type == ValueType::Uint) {
+        const bool charging = status->u == 2, plugged = status->u != 0;
+        // chargerSessionTimings: (meta.state.is_charging ?? false) against the new status, stamped with now.
+        const auto kept = [&](const char* key) {
+            char b[8] = {};
+            return ctx.state_text && ctx.state_text(ctx.device_index, key, b, sizeof(b)) &&
+                   (!std::strcmp(b, "true") || !std::strcmp(b, "1") || !std::strcmp(b, "ON"));
+        };
+        const bool was_charging = kept("is_charging"), was_plugged = kept("is_plug_connected");
+        static char now[32];   // .bss
+        if ((charging != was_charging || plugged != was_plugged) && g::local_iso_now(ctx, now, sizeof(now))) {
+            Value t{}; t.type = ValueType::StringRef; t.str = now;
+            if (charging && !was_charging) out.put("charging_start_datetime", t);
+            if (!charging && was_charging) out.put("charging_end_datetime", t);
+            if (plugged && !was_plugged) out.put("connected_start_datetime", t);
+            if (!plugged && was_plugged) out.put("connected_end_datetime", t);
+        }
         Value b{}; b.type = ValueType::Bool;
-        b.b = status->u == 2; out.put("is_charging", b);
-        b.b = status->u != 0; out.put("is_plug_connected", b);
+        b.b = charging; out.put("is_charging", b);
+        b.b = plugged; out.put("is_plug_connected", b);
         any = true;
     }
     const Value* vs = msg.payload.find("61187");   // 0xEF03 energyMeterStart (Wh)
@@ -196,6 +215,14 @@ constexpr Expose kExp[] = {
     NUM("voltage_phase_c", State, "V"), NUM("current_phase_b", State, "A"), NUM("current_phase_c", State, "A"),
     {"is_charging", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"is_plug_connected", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"charging_start_datetime", ExposeType::String, Access::State, nullptr, "Date and time when charging started.",
+     nullptr, 0},
+    {"charging_end_datetime", ExposeType::String, Access::State, nullptr, "Date and time when charging ended.", nullptr,
+     0},
+    {"connected_start_datetime", ExposeType::String, Access::State, nullptr,
+     "Date and time when the plug was connected.", nullptr, 0},
+    {"connected_end_datetime", ExposeType::String, Access::State, nullptr,
+     "Date and time when the plug was disconnected.", nullptr, 0},
     {"plug_lock_state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 #undef N
