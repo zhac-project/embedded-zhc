@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <initializer_list>
 #include <span>
@@ -4385,14 +4386,15 @@ void w6_t7b_fix1_zg101k() {
     if (!d) { check(false, "w6_t7b fix1: ZG-101K registered"); return; }
     g_fix1_store = {};
     check(action_is(zg101k_action(*d, 5, 0xFD, {0x00}, 1000), "single"), "w6_t7b fix1: ZG-101K tsn 5 single");
-    check(!zg101k_action(*d, 5, 0xFD, {0x00}, 1500), "w6_t7b fix1: ZG-101K same tsn within 800 ms -> nothing");
+    check(!zg101k_action(*d, 5, 0xFD, {0x00}, 1500), "w6_t7b fix1: ZG-101K same tsn within 10 s -> nothing");
     check(action_is(zg101k_action(*d, 6, 0xFD, {0x01}, 1600), "double"), "w6_t7b fix1: ZG-101K new tsn -> double");
     check(action_is(zg101k_action(*d, 7, 0x01, {}, 1700), "on"), "w6_t7b fix1: ZG-101K on");
     check(!zg101k_action(*d, 7, 0x01, {}, 1800), "w6_t7b fix1: ZG-101K on retransmit -> nothing");
     check(action_is(zg101k_action(*d, 8, 0x00, {}, 1900), "off"), "w6_t7b fix1: ZG-101K off");
     check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 2000), "rotate_left"), "w6_t7b fix1: ZG-101K rotate_left");
     check(!zg101k_action(*d, 10, 0x02, {}, 2100), "w6_t7b fix1: ZG-101K toggle publishes nothing (z2m)");
-    check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 3000), "rotate_left"), "w6_t7b fix1: ZG-101K same tsn after 800 ms -> again");
+    check(!zg101k_action(*d, 9, 0xFC, {0x01}, 3000), "w6_t7b fix1: ZG-101K same tsn 1 s later -> nothing (z2m 10 s, W6-H)");
+    check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 12100), "rotate_left"), "w6_t7b fix1: ZG-101K same tsn after 10 s -> again");
 }
 
 // W6-T7b fix round 1: worst-case frames for the text decoders, the 0xFF string length, Bacchus 1 / 0, HALO co_ppm.
@@ -4505,7 +4507,7 @@ void w6_t7b2_shelly() {
         const auto on1 = dispatch_zcl(*d, 0x0006, 1, {0x01, 0x02, 0x01}, c2);
         const auto sc = dispatch_zcl(*d, 0x0005, 2, {0x01, 0x03, 0x05, 0x00, 0x00, 0x02}, c3);
         const auto st = dispatch_zcl(*d, 0x0007, 2, report(0x0000, 0x30, {0x01}), c4);
-        check(exposes_all(d, {{"action", Access::State}, {"switch_type_sw1", Access::State}, {"state", Access::StateSet}}, m) &&
+        check(exposes_all(d, {{"action", Access::State}, {"switch_type_sw1", Access::StateSet}, {"state", Access::StateSet}}, m) &&
                   r_str(on2, "action", "input_1_on") && !on1.merged.find("action") && r_str(sc, "action", "input_1_double") &&
                   r_str(st, "switch_type_sw1", "momentary") && binds(*d, 0x0005) && reads(*d, 0x0007, 0x0000) &&
                   has_report(*d, 0x0006, 0x0000),
@@ -5589,6 +5591,7 @@ void w6_t7b3_third_reality() {
 #include "test_parity_sls_w6_t7b4.inc"
 #include "test_parity_sls_w6_t7b5.inc"
 #include "test_parity_sls_w6_t7c3.inc"
+#include "test_parity_sls_w6_h.inc"
 
 int main() {
     w6_t6a_fix1_audit();
@@ -5704,6 +5707,16 @@ int main() {
     w6_t7c3_wall_clock();
     w6_t7c3_t7b4_minors();
     w6_t7c3_halo_weather();
+    w6_h1_exposes_count();
+    w6_h2_fractional_bounds();
+    w6_h3_shelly_rpc();
+    w6_h4_action_group();
+    w6_h5_engo_idle();
+    w6_h6_app_version();
+    w6_h8_dedup();
+    w6_h9_level_memory();
+    w6_h_t7c3_fix1();
+    w6_h7_blast_radius();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -9,6 +9,34 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Library header batch** (W6-H):
+  - **Fractional setting ranges**: a numeric setting can now carry z2m's decimal bounds and step
+    (`Expose::value_decimals`). Used on SR-ZG9095B `floor_sensor_calibration` (-2.5..2.5 step 0.1), EFEKTA
+    `lux_factor` (0.1..30 / 0.1..10 / 0..50, step 0.1), AsteroID TP1 Z `pressure_offset_2` (±0.5 step 0.01) and
+    `temperature_offset` (step 0.1), SONOFF MINI-ZB1GSP / MINI-ZB2GS(-L) `delayed_power_on_time` (0.5..3599.5 step
+    0.5) and Slacky R06 (calibration ±9.9 step 0.1, hysteresis 0.5..10 step 0.5, setpoint step 0.5). The hub must
+    read the new field (it shows the raw bounds, e.g. -25..25, until it does).
+  - **Shelly Gen4 switch input type** (1 Mini / 1PM Mini / 1L / I4): `switch_type_swN` is now settable, sent as z2m
+    does through Shelly's RPC (`Input.SetConfig`, chunked JSON on endpoint 239 with Shelly's APS profile 0xC001).
+    **Shelly Power Strip 4 Gen4**: new per-socket `power_on_behavior_1..4` (off / on / previous / match_input,
+    `Switch.SetConfig`). Both need the hub to send the write's APS profile (`TzDispatchResult::profile_id`).
+  - **`action_group`**: a remote's command sent to a group now carries `action_group` (the group id), as z2m; exposed
+    on Halemeier HA-ZSM-MW2, iCasa ICZB-RM11S, Iluminize 511.324, Müller Licht tint remotes, Shelly SBRC-005B-B and
+    Trust ZYCT-202. Not on IKEA E1743 / E1841 / E1812 / E2001, Fantem ZB006-X, Calex 421782, Third Reality 3RKS030Z
+    (z2m `disableActionGroup`).
+  - **Engo E25-BATB / EONE**: `running_state` shows `idle` for every value that is not heat / cool (was nothing
+    for raw values above 7).
+  - **HOBEIAN ZG-101Z/D** (knob `_TZ3000_abrsvsou` with application version 145): its own definition (rotate
+    actions, operation mode, battery), as z2m; other versions stay ZG-101ZD. Needs the hub to pass the device's
+    application version to the matcher.
+  - **Tuya U86KCJ-ZP** scene switch: presses now publish `action` `scene_1..6` (was nothing).
+  - **Retransmitted frames** (Tuya buttons and knobs, MakeGood energy): a frame whose transaction number the device
+    sent in the last 10 s is dropped, as z2m (was 800 ms and one number). A Tuya button that always sends the same
+    number now fires at most once per 10 s, as in z2m. MakeGood energy no longer counts a late resend twice.
+  - **Multi-endpoint dimmers** (e.g. 2-channel dimmers): OFF with a transition now fades each channel through its
+    level and ON restores that channel's own brightness, as z2m (was a plain off / on).
+  - **SONOFF inching** (`inching_control_set`): `inching_time` rounds as z2m (0.73 s → 1.0 s).
+  - **Futurehome Charge**: a new charging session / plug-in clears the previous end time (`""`, z2m null).
 - **HaloSmartLabs HALO+ weather radio** (W6-T7c3): the detector's NOAA weather radio now shows
   `current_weather_alert`, `weather_playing_state`, `weather_location`, `weather_station` / `weather_frequency` and
   `weather_alerts_interest` (the list of alert codes that sound the speaker), and the hub can start / stop the radio

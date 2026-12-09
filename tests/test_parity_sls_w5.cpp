@@ -743,7 +743,7 @@ void w5_t1_batch_b() {
 }
 
 // Batch C: MySmartHouse DC meters, Shelly BLU + Gen4.
-#define S4_INPUT(sw) {"switch_type_" sw, S}, {"momentary_toggle_binding_" sw, SS}
+#define S4_INPUT(sw) {"switch_type_" sw, SS}, {"momentary_toggle_binding_" sw, SS}   // switch_type: RPC write (W6-H)
 #define S4EM_CH(n) {"power_" n, S}, {"voltage_" n, S}, {"ac_frequency_" n, S}, {"current_" n, S}, {"energy_" n, S}, \
     {"produced_energy_" n, S}
 #define BLU_LIGHT {"battery", S}, {"light_level", S}, {"dark_threshold", SS}, {"bright_threshold", SS}
@@ -827,7 +827,7 @@ void w5_t1_batch_c() {
     check(is_write(encode(l1, "momentary_toggle_binding", str("ON")), 0x0007, 0x0010, 0x30, 2) &&
           is_write(encode(l1, "momentary_toggle_binding", flag(false)), 0x0007, 0x0010, 0x30, 0),
           "S4SW-0A1X1EUL momentary_toggle_binding write");
-    check(!encode(l1, "switch_type", str("toggle")).ok, "S4SW-0A1X1EUL switch_type write deferred (RPC)");
+    check(encode(l1, "switch_type", str("toggle")).ok, "S4SW-0A1X1EUL switch_type written through Shelly RPC (W6-H)");
     check(configure_is(l1, {{0, 0x0006}, {2, 0x0006}, {2, 0x0005}, {3, 0x0006}, {3, 0x0005}},
                        {{0, 0x0006, 0x0000, 0x10, 0, 65000, 1}}) && l1.bindings_optional_count == 4 &&
           l1.config_steps_count == 1, "S4SW-0A1X1EUL configure");

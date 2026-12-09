@@ -350,10 +350,10 @@ void w6_t7c3_t7b5_fix1() {
     g_t7c3_now = 1500;
     const auto c = t7c3_tuya_dp(*gpo, 8, 20, {0x00, 0x00, 0x00, 0x0A}, ctx);   // a new report
     g_t7c3_now = 5000;
-    const auto e = t7c3_tuya_dp(*gpo, 8, 20, {0x00, 0x00, 0x00, 0x0A}, ctx);   // same TSN long after: new
+    const auto e = t7c3_tuya_dp(*gpo, 8, 20, {0x00, 0x00, 0x00, 0x0A}, ctx);   // same TSN 3.5 s later: a resend (W6-H)
     check(r_float(a, "energy", 0.25) && !b.merged.find("energy") && b.any_matched && r_float(c, "energy", 0.26) &&
-              r_float(e, "energy", 0.27),
-          "w6_t7c3 t7b5 fix1: MakeGood energy — a resent frame (same TSN within 800 ms) is added once");
+              !e.merged.find("energy") && e.any_matched,
+          "w6_t7c3 t7b5 fix1: MakeGood energy — a resent frame (same TSN within 10 s) is added once");
     for (const PreparedDefinition* d : {au3, au1}) {
         ctx.device_index = 1;
         store.reset(1);
@@ -534,8 +534,8 @@ void w6_t7c3_wall_clock() {
     const char* now = "2026-12-08T07:30:00+01:00";
     const DispatchResult a = st(2);   // nothing kept: charging + plugged in start now
     check(r_str(a, "charging_start_datetime", now) && r_str(a, "connected_start_datetime", now) &&
-              !a.merged.find("charging_end_datetime") && !a.merged.find("connected_end_datetime"),
-          "w6_t7c3 Charge: charging and connection start stamped");
+              r_str(a, "charging_end_datetime", "") && r_str(a, "connected_end_datetime", ""),
+          "w6_t7c3 Charge: charging and connection start stamped, the previous end cleared (z2m null; W6-H M5)");
     g_t6b_kept = {{"is_charging", "true"}, {"is_plug_connected", "true"}};
     const DispatchResult b = st(4);   // charging ended, still plugged in
     const DispatchResult c = st(2);   // still charging: nothing new
