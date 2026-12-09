@@ -563,3 +563,18 @@ void w6_t7c3_wall_clock() {
     ctx.wall_clock = nullptr;
     ctx.configure_write = nullptr;
 }
+
+// ── T7b4 review m-3: plan report start_time prints the whole hour count (z2m), not hours % 100 ──
+void w6_t7c3_t7b4_minors() {
+    RuntimeContext& ctx = t6b_ctx();
+    g_t6b_kept = {};
+    const PreparedDefinition* zne = named("SWV-ZNE");
+    if (!zne) { check(false, "w6_t7c3 m-3: SWV-ZNE registered"); return; }
+    const auto pr = dispatch_zcl(*zne, 0xFC11, 1, {0x19, 0x01, 0x09, 0x02, 0x01, 0x03, 0x41, 0x32, 0xAA, 0x05, 0x00, 0x01,
+        0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x1E, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x0F, 0x6B, 0x17, 0xD5, 0x20}, ctx);
+    const std::string t = t7c3_text(pr, "irrigation_plan_report");
+    check(t.find("\"start_time\":\"1193046:28\"") != std::string::npos,
+          "w6_t7c3 m-3: start 0xFFFFFFFF -> 1193046:28 (z2m), not 46:28");
+    ctx.state_text = nullptr;
+    ctx.wall_clock = nullptr;
+}

@@ -1403,7 +1403,6 @@ std::uint32_t be32(std::span<const std::uint8_t> b, std::size_t at) {
 constexpr const char* kScheduleStatus[] = { "start", "end", "running", "standby" };
 constexpr const char* kScheduleTypes[] = { "automatic", "manual" };
 constexpr const char* kIrrigationModes[] = { "duration", "capacity", "duration_with_interval" };
-constexpr const char* kAmountUnits[] = { "us_gallon", "liter", "imperial_gallon" };   // by amount-unit code
 // irrigationScheduleStatus (0x501F, per endpoint: irrigation_schedule_status object, the dispatch adds _<ep>; W6-T7c3,
 // was flat schedule_* keys) and rainDelayEndDatetime (0x5014: 0 = ended, "").
 // The plan / schedule irrigation mode: without a flow meter z2m shows duration_with_interval or duration.
@@ -1522,7 +1521,7 @@ bool fz_plan_report(const DecodedMessage& msg, const FzConverter& self, const Pr
     civil_from_days((std::int64_t(enable_dev) + kUnix2000) / 86400, y, mo, d);
     const std::uint32_t start = be32(p, 9);
     add("},\"enable_date\":\"%04d-%02u-%02u\",\"start_time\":\"%02u:%02u\",\"irrigation_mode\":\"%s\"", y, mo, d,
-        unsigned(start / 3600 % 100), unsigned(start % 3600 / 60), swv_mode(cfg, p[8]));
+        unsigned(start / 3600), unsigned(start % 3600 / 60), swv_mode(cfg, p[8]));
     add(",\"irrigation_total_duration\":%u,\"irrigation_duration\":%u,\"interval_duration\":%u", unsigned(be16(p, 13)),
         unsigned(be16(p, 15)), unsigned(be16(p, 17)));
     if (cfg.flow) {
@@ -1765,29 +1764,6 @@ constexpr const char* kAbnormalValues[] = {
 // state and set as z2m: the state is the object sent), irrigation_plan_remove_<ep> (z2m's {plan_index}) and
 // irrigation_plan_removed_report_<ep>.
 // sfx = "_1" / "_2" (SWV-ZF2) or "" (the one-outlet valves).
-#define PLAN_DAY(k, sfx) {"irrigation_plan_" k sfx, ExposeType::Binary, Access::State, nullptr, \
-    "Only effective when loop_type_mode is weekdays", nullptr, 0}
-#define PLAN_NUM(k, sfx, unit, lo, hi, d) {"irrigation_plan_" k sfx, ExposeType::Numeric, Access::State, unit, d, \
-    nullptr, 0, ExposeCategory::State, lo, hi, 0}
-#define PLAN_HEAD(sfx, modes) PLAN_NUM("index", sfx, nullptr, 0, 5, "Plan index"), \
-    {"irrigation_plan_enable_state" sfx, ExposeType::Binary, Access::State, nullptr, "Plan enabled", nullptr, 0}, \
-    {"irrigation_plan_loop_type_mode" sfx, ExposeType::Enum, Access::State, nullptr, "Loop type", N(kLoopModes)}, \
-    PLAN_NUM("loop_type_interval_days", sfx, nullptr, 1, 30, "Only effective when loop_type_mode is day_interval"), \
-    PLAN_DAY("sunday", sfx), PLAN_DAY("monday", sfx), PLAN_DAY("tuesday", sfx), PLAN_DAY("wednesday", sfx), \
-    PLAN_DAY("thursday", sfx), PLAN_DAY("friday", sfx), PLAN_DAY("saturday", sfx), \
-    {"irrigation_plan_enable_date" sfx, ExposeType::String, Access::State, nullptr, \
-     "Enable date in local YYYY-MM-DD format", nullptr, 0}, \
-    {"irrigation_plan_start_time" sfx, ExposeType::String, Access::State, nullptr, \
-     "Start time in local HH:mm format (24-hour, zero-padded)", nullptr, 0}, \
-    {"irrigation_plan_mode" sfx, ExposeType::Enum, Access::State, nullptr, "Irrigation mode", N(modes)}, \
-    PLAN_NUM("total_duration", sfx, "min", 0, 719, "Total irrigation duration"), \
-    PLAN_NUM("duration", sfx, "min", 1, 60, "Irrigation duration"), \
-    PLAN_NUM("interval_duration", sfx, "min", 1, 60, "Interval duration")
-#define PLAN_FLOW(sfx) \
-    {"irrigation_plan_amount_unit" sfx, ExposeType::Enum, Access::State, nullptr, "Irrigation amount unit", \
-     N(kAmountUnits)}, \
-    PLAN_NUM("amount", sfx, nullptr, 1, 10000, "Irrigation amount"), \
-    PLAN_NUM("fail_safe", sfx, "min", 0, 719, "Fail-safe timeout")
 #define PLAN_REPORT(sfx) {"irrigation_plan_report" sfx, ExposeType::String, Access::State, nullptr, \
     "Irrigation plan reported by the device: {plan_index, enable_state, loop_type_mode, loop_type_interval_days, " \
     "loop_type_week_days {sunday..saturday}, enable_date, start_time, irrigation_mode, irrigation_total_duration, " \
@@ -1883,13 +1859,9 @@ constexpr Expose kExpZne[] = {
 #undef ONE_COMMON
 #undef ONE_RAIN
 #undef PLAN
-#undef PLAN_HEAD
-#undef PLAN_FLOW
 #undef PLAN_TAIL
 #undef PLAN_DESC_FLOW
 #undef PLAN_DESC_NOFLOW
-#undef PLAN_DAY
-#undef PLAN_NUM
 #undef SCHED_STATUS
 #undef SCHED_STATUS_NOFLOW
 #undef SEASONAL

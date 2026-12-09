@@ -5702,6 +5702,7 @@ int main() {
     w6_t7c3_t7b5_fix1();
     w6_t7c3_zero_expose();
     w6_t7c3_wall_clock();
+    w6_t7c3_t7b4_minors();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
