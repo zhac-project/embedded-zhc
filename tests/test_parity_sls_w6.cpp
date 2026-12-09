@@ -5582,6 +5582,7 @@ void w6_t7b3_third_reality() {
 
 #include "test_parity_sls_w6_t7b4.inc"
 #include "test_parity_sls_w6_t7b5.inc"
+#include "test_parity_sls_w6_t7c3.inc"
 
 int main() {
     w6_t6a_fix1_audit();
@@ -5689,6 +5690,7 @@ int main() {
     w6_t7b5_slacky_therm();
     w6_t7b5_makegood();
     w6_t7b5_lixee();
+    w6_t7c3_os_thermostat();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

@@ -1697,7 +1697,7 @@ void w4_os_thermostat() {
               is_write(encode(*d, "min_heat_setpoint_limit", num(10)), 0x0201, 0x0015, 0x29, 1000) &&
               is_write(encode(*d, "programming_operation_mode", str("schedule")), 0x0201, 0x0025, 0x18, 1) &&
               encode(*d, "brightness", num(5)).cluster == 0x0008 &&
-              w4_exposes(*d, {"local_temperature", "current_heating_setpoint", "system_mode", "running_state",
+              w4_exposes(*d, {"local_temperature", "occupied_heating_setpoint", "system_mode", "running_state",
                               "programming_operation_mode", "local_temperature_calibration",
                               "min_heat_setpoint_limit", "max_heat_setpoint_limit", "outdoor_temperature",
                               "keypad_lockout", "sensor_used", "dead_band", "external_temperature_calibration",
@@ -1708,8 +1708,9 @@ void w4_os_thermostat() {
     }
     check(r_str(dispatch(r01, 0x0201, 1, pom.span()), "programming_operation_mode", "eco") &&
               is_enum(r01, "programming_operation_mode", 4) && is_enum(r0b, "programming_operation_mode", 2) &&
-              !w4_has(dispatch(r0b, 0x0201, 1, pom.span()), "programming_operation_mode"),
-          "OS_Thermostat: r01 modes setpoint/schedule/eco/schedule_with_eco, r0b setpoint/schedule");
+              r_str(dispatch(r0b, 0x0201, 1, pom.span()), "programming_operation_mode", "eco"),
+          "OS_Thermostat: r01 modes setpoint/schedule/eco/schedule_with_eco, r0b setpoint/schedule (fz.thermostat "
+          "publishes every constants word, W6-T7c3)");
     const DispatchResult a = dispatch(r01, 0x0009, 1, ac.span());
     const char* alarms = cluster_id_to_name(0x0009);
     check(alarms && std::strcmp(alarms, "genAlarms") == 0 && approx(r_float(a, "alarm_count"), 2.0f) &&

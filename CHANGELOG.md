@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Slacky-DIY OS_Thermostat_r01 / rK1 / r0b: z2m's thermostat names** (W6-T7c3): **renamed
+  `current_heating_setpoint` → `occupied_heating_setpoint` — rules and device timers need the new name** (a write to
+  the old key is still taken). The setpoint is rounded to half a degree on write, as z2m does, and `system_mode` now
+  reports its word (`off` / `heat`) instead of a raw number; `programming_operation_mode` reports every z2m word.
 - **Lixee ZLinky_TIC: relay and status-register breakdowns** (W6-T7b5): the meter's `relais` value is also published
   as `relais_breakout` {relais1..relais8: 0 / 1} and its status register as `status_register_breakout` (contact_sec,
   organe_coupure, tarif_four / tarif_dist, tempo_jour / tempo_demain, pointe_mobile, …), decoded as z2m does.

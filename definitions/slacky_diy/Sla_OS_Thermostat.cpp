@@ -13,8 +13,9 @@
 // (genLevelCtrl currentLevel, brightness_1 / brightness_2). r01 + rK1 add alarm_count (genAlarms
 // alarmCount); rK1 adds the external relay on/off on endpoints 1 and 2 (state_1 / state_2).
 // Every thermostat key stays bare through the skip list (z2m multiEndpointSkip, and the modern
-// numeric / enumLookup keys declared without endpointNames). House key current_heating_setpoint
-// stands for z2m's occupied_heating_setpoint (both are accepted on write).
+// numeric / enumLookup keys declared without endpointNames). fz.thermostat / tz.thermostat_occupied_heating_setpoint
+// under z2m's names (W6-T7c3): occupied_heating_setpoint (half-degree rounding), system_mode as its word; the old
+// house key current_heating_setpoint is still taken on write.
 // weekly_schedule (m.thermostat weeklySchedule: fz / tz.thermostat_weekly_schedule) from slacky_diy/_therm.hpp
 // (W6-T7b5). Not ported: tz.thermostat_clear_weekly_schedule (no expose), the weekly-transition reads, OTA.
 // z2m-source: slacky_diy.ts #OS_Thermostat_r01, #OS_Thermostat_rK1, #OS_Thermostat_r0b.
@@ -89,34 +90,37 @@ constexpr TzConverter kTzModes2 = zcl_write_tz("hvacThermostat", 0x0201, &kModes
 constexpr TzConverter kTzKeypad = zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kKeypadSpec);
 
 const FzConverter* const kFzR01[] = {
-    &::zhc::generic::kFzThermostat, &kFzTherm4, &kFzUi, &::zhc::generic::kFzBrightness, &kFzAlarmCount,
+    &::zhc::generic::kFzThermostatZ2m, &kFzTherm4, &kFzUi, &::zhc::generic::kFzBrightness, &kFzAlarmCount,
     &kFzSlackyWeeklySchedule,
 };
 const FzConverter* const kFzRK1[] = {
-    &::zhc::generic::kFzThermostat, &kFzTherm4, &kFzUi, &::zhc::generic::kFzBrightness, &kFzAlarmCount,
+    &::zhc::generic::kFzThermostatZ2m, &kFzTherm4, &kFzUi, &::zhc::generic::kFzBrightness, &kFzAlarmCount,
     &kFzSlackyWeeklySchedule,
     &::zhc::generic::kFzOnOff,
 };
 const FzConverter* const kFzR0b[] = {
-    &::zhc::generic::kFzThermostat, &kFzTherm2, &kFzUi, &::zhc::generic::kFzBrightness, &kFzSlackyWeeklySchedule,
+    &::zhc::generic::kFzThermostatZ2m, &kFzTherm2, &kFzUi, &::zhc::generic::kFzBrightness, &kFzSlackyWeeklySchedule,
 };
 const TzConverter* const kTzR01[] = {
     &kTzModes4, &kTzCalibration, &kTzMinLimit, &kTzMaxLimit, &kTzDeadBand, &kTzExtCalibration, &kTzSensor,
-    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
+    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
 };
 const TzConverter* const kTzRK1[] = {
     &kTzModes4, &kTzCalibration, &kTzMinLimit, &kTzMaxLimit, &kTzDeadBand, &kTzExtCalibration, &kTzSensor,
-    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzOnOff, &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
+    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
 };
 const TzConverter* const kTzR0b[] = {
     &kTzModes2, &kTzCalibration, &kTzMinLimit, &kTzMaxLimit, &kTzDeadBand, &kTzExtCalibration, &kTzSensor,
-    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
+    &kTzKeypad, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &::zhc::generic::kTzThermostat, &kTzSlackyWeeklySchedule,
 };
 
 constexpr auto kCfg = ExposeCategory::Config;
 #define OS_THERM_EXPOSES(MODE_LABELS)                                                                           \
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},                      \
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,             \
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,            \
      ExposeCategory::State, 5, 45, 0},                                                                          \
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes,                        \
      sizeof(kSystemModes) / sizeof(kSystemModes[0])},                                                           \
