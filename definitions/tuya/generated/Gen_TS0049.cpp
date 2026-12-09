@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = TS0049).
 // W6-T7c2 fix round 1: z2m's exposes (error_status, state, battery_state, countdown 0..255 min) on the datapoints
-// (sendData writes); the z2m-less `action` (genOnOff command decoder) is gone.
+// (sendData writes); the z2m-less `action` (genOnOff command decoder) is gone. Fix round 2: genOnOff bind dropped.
 // z2m-source: tuya.ts #TS0049
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/send_data.hpp"
@@ -62,9 +62,9 @@ constexpr Expose kAutoExposes[] = {
      ExposeCategory::State, 0, 255, 0},
 };
 
+// W6-T7c2 fix round 2: no genOnOff bind (z2m binds nothing; the genOnOff decoder it served is gone).
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0xEF00},
-    {1, 0x0006},
 };
 
 extern const PreparedDefinition kDefGen_TS0049{

@@ -30,7 +30,8 @@
 // so a first dim is moveToLevel and never the colour command (z2m falls to the colour command with hue /
 // saturation 100). W6-T7c2: a genLevelCtrl currentLevel report refreshes the kept brightness (z2m's globalStore
 // ignores reports); a kept hue / saturation 0 stays 0 (z2m `|| 100` turns it into 100); an xy write keeps the
-// hue / saturation of the xy colour (z2m never sends xy on these lights: its `color` {x, y} maps to the kept h / s).
+// hue / saturation of the xy colour by z2m's own xy -> hs (ColorXY.toHSV, W6-T7c2 fix round 2; z2m never sends xy
+// on these lights: its `color` {x, y} maps to the kept h / s).
 // The keys the converter does not take (color_xy, color_x / color_y) fall to the generic colour writer, which
 // also makes the hub's colour card writable, as on Skydance WZ5_dim_2.
 // fromZigbee [fz.on_off, tuya.fz.led_controller, fz.brightness, …tuyaLight]: led_controller decodes
@@ -228,25 +229,59 @@ bool tz_led_colour(std::string_view key, const Value& in, const TzConverter& sel
 
 // color_xy / color_x / color_y go out through the generic red-fix writer (kTzColorRedFix); the light is in colour
 // mode afterwards (z2m meta.state color_mode xy), so the next dim is the colour command (W3-T3 M3).
+// z2m's xy -> hs for the kept colour (lib/color.ts ColorXY.toRGB().toHSV(), syncColorState .rounded(0)): XYZ at
+// Y = 1, Wide RGB D65, the largest channel above 1 scaled down, NaN / negative channels 0, then HSV. Hue in degrees
+// (% 360) and saturation in % rounded as Math.round, then led_control's mapNumberRange to 0..254. A NaN result
+// (x / y the conversion cannot use, e.g. y = 0) is what z2m turns into 100 (`NaN || 100`) on the next colour command.
+// W6-T7c2 fix round 2 (review m-A): was the sRGB-gamma inverse, which lost saturation on mid-saturation colours.
+std::uint8_t js_round_u8(double v, bool& ok) {
+    if (std::isnan(v)) { ok = false; return 100; }
+    return to_u8(std::floor(v + 0.5));
+}
+void z2m_xy_hs(double x, double y, std::uint8_t& hue, std::uint8_t& sat) {
+    const double z = 1.0 - x - y;
+    const double Y = 1.0;   // Number((254 / 254).toFixed(2))
+    const double X = (Y / y) * x;
+    const double Z = (Y / y) * z;
+    double r = X * 1.656492 - Y * 0.354851 - Z * 0.255038;
+    double g = -X * 0.707196 + Y * 1.655397 + Z * 0.036152;
+    double b = X * 0.051713 - Y * 0.121364 + Z * 1.01153;
+    if (r > b && r > g && r > 1.0) { g = g / r; b = b / r; r = 1.0; }
+    else if (g > b && g > r && g > 1.0) { r = r / g; b = b / g; g = 1.0; }
+    else if (b > r && b > g && b > 1.0) { r = r / b; g = g / b; b = 1.0; }
+    r = std::isnan(r) || r < 0 ? 0 : r;
+    g = std::isnan(g) || g < 0 ? 0 : g;
+    b = std::isnan(b) || b < 0 ? 0 : b;
+    const double mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    const double mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    const double d = mx - mn;
+    double h = 0;
+    if (mx == mn) h = 0;
+    else if (mx == r) h = (g - b + d * (g < b ? 6 : 0)) / (6 * d);
+    else if (mx == g) h = (b - r + d * 2) / (6 * d);
+    else h = (r - g + d * 4) / (6 * d);
+    const double s = mx == 0 ? 0 : d / mx;
+    // ColorHSV: hue % 360; rounded(0) builds a new ColorHSV, so % 360 again (359.6 -> 360 -> 0).
+    const double hdeg = std::fmod(std::floor(std::fmod(h * 360, 360) + 0.5), 360);
+    const double spct = std::floor(s * 100 + 0.5);
+    bool ok = true;
+    hue = js_round_u8(hdeg * 254 / 360, ok);
+    sat = js_round_u8(spct * 254 / 100, ok);
+    if (!ok) { hue = 100; sat = 100; }
+}
 bool tz_led_xy(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def,
                RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     if (!kTzColorRedFix.fn(key, in, kTzColorRedFix, def, ctx, out, out_size)) return false;
     LedMem m = led_load(ctx);
     m.mode = kModeColour;
     // The kept hue / saturation become the xy colour sent (moveToColor 0x07 {x u16, y u16, …}), so a later dim
-    // carries this colour and not the previous HS pick (W6-T7c2 fix round 1, review I-2).
+    // carries this colour and not the previous HS pick (W6-T7c2 fix round 1, review I-2), by z2m's conversion.
     std::uint8_t bits = 0;
     if (out_size >= 7 && out[2] == 0x07) {
         const double x = ::zhc::color::xy_from_wire(static_cast<std::uint16_t>(out[3] | (out[4] << 8)));
         const double y = ::zhc::color::xy_from_wire(static_cast<std::uint16_t>(out[5] | (out[6] << 8)));
-        ::zhc::color::Rgb rgb{};
-        if (::zhc::color::xy_to_rgb(x, y, rgb)) {
-            double hd = 0, s01 = 0;
-            ::zhc::color::rgb_to_hs(rgb, hd, s01);
-            m.hue = to_u8(hd * 254.0 / 360.0);
-            m.sat = to_u8(s01 * 254.0);
-            bits = kHaveHue | kHaveSat;
-        }
+        z2m_xy_hs(x, y, m.hue, m.sat);
+        bits = kHaveHue | kHaveSat;
     }
     led_store(ctx, m, bits);
     return true;

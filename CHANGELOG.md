@@ -43,8 +43,11 @@ across the ZHAC platform.
   the 3RPL01084Z presence sensor R3 (was illuminance only) gains occupancy, TVOC, its radar / TVOC settings and its
   colour light (state, brightness, colour temperature, colour, effect, power-on behaviour).
 - **Lidl Livarno light bar keeps an xy colour when dimmed** (W6-T7c2 fix round 1): after a colour set as xy, the
-  next brightness change re-sent the previous hue / saturation pick; it now carries the xy colour. Tuya C3007 no
-  longer sets up battery-voltage reporting (z2m reports the percentage only).
+  next brightness change re-sent the previous hue / saturation pick; it now carries the xy colour, converted to hue /
+  saturation as z2m converts xy (fix round 2: pastel and mid-saturation colours keep their saturation; an xy z2m
+  cannot convert falls back to hue / saturation 100 as in z2m).
+- **Tuya C3007 battery reporting** (W6-T7c2 fix round 1): no longer sets up battery-voltage reporting (z2m reports
+  the percentage only).
 - **On / off settings of Tuya devices publish true / false** (W6-T7c2): 67 keys that z2m shows as on / off switches but
   ZHAC published as words now publish a boolean, as every other on / off key — frost_protection (TV02 family ×13,
   ME173, Fontastic; the TV02 reports it as a bool datapoint, now decoded, and turning it off switches to manual
@@ -75,8 +78,10 @@ across the ZHAC platform.
   `idle` when the thermostat stops (it stayed on `heat`), E25-BATB `preset` takes and shows `frost protection`;
   datapoint writes go out with z2m's `sendData` command on TYZGTH1CH-D1RF, LYAI-14, TS0049, QASZP, the TS0001
   fingerbot (`_TZ3210_dse8ogfy`, `_j4pdtz9v`, `_7vgttna6`, `_a04acm9s`, `_cm9mbpr1`), MTD085-ZB (`_TZ321C_fkzihax8`,
-  `_4slreunp`), EPJ-ZB and ZC-LP01 (the last four fingerprints in W6-T7c2 fix round 1; TS0049 now also shows z2m's
-  state / countdown / battery_state / error_status instead of a bare `action` — rules need the new names), and TS0225_EKAZA `presence_delay` becomes writable; Moes ZC-LP01 is a real
+  `_4slreunp`), EPJ-ZB and ZC-LP01 (five of these fingerprints — `_j4pdtz9v`, `_7vgttna6`, `_a04acm9s`, `_cm9mbpr1`,
+  `_4slreunp` — in W6-T7c2 fix round 1), and TS0225_EKAZA `presence_delay` becomes writable; TS0049 now shows z2m's
+  state / countdown / battery_state / error_status instead of a bare `action` (rules need the new names) and no longer
+  binds genOnOff; Moes ZC-LP01 is a real
   window-pusher definition (state, position, charging, automatic_mode, slow_mode, button_position, battery; model
   name `TS0601__TZ3210_5rta89nj` → `ZC-LP01`, rules and automations that name the model need the new name);
   Avatto ZWSH16 `temperature_unit` and TRV26 `running_state` write value datapoints, Futurehome thermostats can

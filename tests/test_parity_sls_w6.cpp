@@ -5287,6 +5287,35 @@ void w6_t7c2_fix1() {
         check(xy.r.ok && b.r.ok && b.bytes.size() == 8 && b.bytes[2] == 0x06 && (b.bytes[3] <= 3 || b.bytes[3] >= 251) &&
                   b.bytes[4] >= 250 && b.bytes[7] == 50,
               "w6_t7c2 fix1 I-2: Lidl hs green -> xy red -> brightness 50 = colour command with red's hue / saturation");
+        // W6-T7c2 fix round 2 (m-A): z2m's own xy -> hs (ColorXY.toRGB().toHSV(), rounded(0), mapNumberRange),
+        // values from z2m's code run on the wire xy: pastel red 251 / 165 (was 94 sat), warm white 23 / 206,
+        // orange 11 / 246, blue 169 / 246, green 87 / 254, D65 131 / 23; y = 0 (NaN) -> z2m's `|| 100`.
+        struct XyRow { const char* xy; std::uint8_t hue, sat; };
+        for (const XyRow& r : {XyRow{"0.45,0.31", 251, 165}, XyRow{"0.4576,0.4097", 23, 206}, XyRow{"0.58,0.38", 11, 246},
+                               XyRow{"0.15,0.06", 169, 246}, XyRow{"0.17,0.7", 87, 254}, XyRow{"0.3127,0.329", 131, 23}}) {
+            RuntimeStore<1> st{};
+            RuntimeContext& k = test_ctx();
+            k.store = &st; k.store_get = &RuntimeStore<1>::get; k.device_index = 0;
+            encode(*lidl, "color_hs", str("120,100"), k);
+            const Encoded x2 = encode(*lidl, "color_xy", str(r.xy), k);
+            const Encoded b2 = encode(*lidl, "brightness", num(50), k);
+            char what[120];
+            std::snprintf(what, sizeof what, "w6_t7c2 fix2 m-A: Lidl xy %s -> dim carries z2m's hue %u / sat %u", r.xy,
+                          unsigned(r.hue), unsigned(r.sat));
+            if (!(x2.r.ok && b2.r.ok && b2.bytes.size() == 8 && b2.bytes[3] == r.hue && b2.bytes[4] == r.sat))
+                std::printf("  got hue %d sat %d\n", b2.bytes.size() > 4 ? b2.bytes[3] : -1, b2.bytes.size() > 4 ? b2.bytes[4] : -1);
+            check(x2.r.ok && b2.r.ok && b2.bytes.size() == 8 && b2.bytes[3] == r.hue && b2.bytes[4] == r.sat, what);
+        }
+        {
+            RuntimeStore<1> st{};
+            RuntimeContext& k = test_ctx();
+            k.store = &st; k.store_get = &RuntimeStore<1>::get; k.device_index = 0;
+            encode(*lidl, "color_hs", str("120,100"), k);   // green 85 / 254 kept
+            const Encoded x2 = encode(*lidl, "color_xy", str("0.5,0"), k);
+            const Encoded b2 = encode(*lidl, "brightness", num(50), k);
+            check(!x2.r.ok || (b2.r.ok && b2.bytes.size() == 8 && b2.bytes[3] == 100 && b2.bytes[4] == 100),
+                  "w6_t7c2 fix2 m-A: Lidl xy 0.5,0 (z2m NaN) -> hue / sat 100, not the old green");
+        }
     } else check(false, "w6_t7c2 fix1 I-2: Lidl resolves");
     // N-1: every registered fingerprint of the 9 z2m tuyaSendCommand "sendData" definitions writes its datapoints with
     // command 0x04 (each writable expose whose write goes to 0xEF00).
@@ -5635,6 +5664,7 @@ int main() {
     w6_t7b3_gewiss();
     w6_t7c2_fix1();
     w6_t7b4_inovelli();
+    w6_t7c2_fix2();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

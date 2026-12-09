@@ -203,3 +203,17 @@ void w6_t7b4_inovelli() {
               "w6_t7b4 VZM36: configure = z2m (reads per endpoint, onOff reporting 1 + 2)");
     } else check(false, "w6_t7b4: VZM36 resolves");
 }
+
+// W6-T7c2 fix round 2 (review m-C): TS0049 decodes z2m's datapoints; no genOnOff bind (z2m binds nothing).
+void w6_t7c2_fix2() {
+    const PreparedDefinition* d = resolve("TS0049", "_TZ3000_any");
+    if (!d || !is(d, "TS0049")) { check(false, "w6_t7c2 fix2: TS0049 resolves"); return; }
+    check(r_num(tuya_dp(*d, 26, 0x02, {0x00, 0x00, 0x00, 0x05}), "error_status", 5) &&
+              r_bool(tuya_dp(*d, 101, 0x01, {0x01}), "state", true) &&
+              r_bool(tuya_dp(*d, 101, 0x01, {0x00}), "state", false) &&
+              r_num(tuya_dp(*d, 111, 0x02, {0x00, 0x00, 0x00, 0x3C}), "countdown", 60) &&
+              r_str(tuya_dp(*d, 115, 0x04, {0x00}), "battery_state", "low") &&
+              r_str(tuya_dp(*d, 115, 0x04, {0x02}), "battery_state", "high"),
+          "w6_t7c2 fix2 m-C: TS0049 error_status / state / countdown / battery_state decode");
+    check(!binds(*d, 0x0006), "w6_t7c2 fix2 m-C: TS0049 no genOnOff bind (z2m dump: none)");
+}
