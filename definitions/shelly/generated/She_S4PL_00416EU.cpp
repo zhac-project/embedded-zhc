@@ -15,11 +15,13 @@
 // reports with the changes this definition forces (power 6, current 60, ac_frequency 125, voltage 625,
 // energy 125000) on every endpoint that lists the cluster; the decoders scale each outlet by its own
 // pairs (metering.hpp).
-// Not ported (see the W2-T4 report): the Shelly RPC settings (LED UI, power_on_behavior_N) and the
-// Wi-Fi setup cluster — both talk on endpoint 239 with Shelly's own profile id (RPC as chunked JSON),
-// which the hub cannot send; identify.
+// power_on_behavior_N (PowerstripPowerOnBehavior, W6-H): Shelly RPC Switch.SetConfig {id: N - 1, config:
+// {initial_state}} as chunked JSON on endpoint 239 with Shelly's profile id 0xC001 (kTzShellyPowerOnBehavior; write
+// only, the device cannot report it). Not ported: the LED UI settings (PowerstripUI composites), the Wi-Fi setup
+// cluster; identify.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/shelly/_gen4_inputs.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -30,9 +32,16 @@ const FzConverter* const kFz_S4PL_00416EU[] = {
 };
 const TzConverter* const kTz_S4PL_00416EU[] = {
     &::zhc::generic::kTzOnOff,
+    &kTzShellyPowerOnBehavior,
 };
 constexpr ::zhc::EndpointLabel kEndpoints_S4PL_00416EU[] = { {"1", 1}, {"2", 2}, {"3", 3}, {"4", 4} };
+constexpr const char* kPowerOnBehavior_S4PL[] = { "off", "on", "previous", "match_input" };
+#define S4PL_POB(n)                                                                                                 \
+    {"power_on_behavior_" #n, ExposeType::Enum, Access::StateSet, nullptr,                                          \
+     "Behavior of the socket after a power outage. 'previous' restores the last known state.", kPowerOnBehavior_S4PL, \
+     sizeof(kPowerOnBehavior_S4PL) / sizeof(kPowerOnBehavior_S4PL[0]), ExposeCategory::Config}
 constexpr Expose kExposes_S4PL_00416EU[] = {
+    S4PL_POB(1), S4PL_POB(2), S4PL_POB(3), S4PL_POB(4),
     {"state_1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

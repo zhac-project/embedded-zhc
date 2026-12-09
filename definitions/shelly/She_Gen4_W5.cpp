@@ -18,12 +18,12 @@
 //   binds.
 // S4EM-002CXCEU: state_1 (relay on endpoint 1) and two meter channels on endpoints 2 / 3 (power, voltage,
 //   current, ac_frequency, energy, produced_energy, suffixed _2 / _3).
-// Deferred, with the reason: the Wi-Fi setup cluster and the Shelly RPC transport (switch_type writes go through
-//   Input.SetConfig RPC; the firmware refuses a ZCL write) — both live on endpoint 239 with Shelly's own
-//   profile id as chunked JSON, which the hub cannot send (as on S4PL-00416EU), so switch_type is read-only;
-//   the switchType pre-read z2m does before a momentary_toggle_binding write (the hub writes without reading;
+// switch_type writes go through the Shelly RPC Input.SetConfig (chunked JSON on endpoint 239, APS profile 0xC001:
+//   TzConverter::profile_id, W6-H; the firmware refuses a ZCL write). Deferred, with the reason: the Wi-Fi setup
+//   cluster; the switchType pre-read z2m does before a momentary_toggle_binding write (the hub writes without reading;
 //   the device keeps its own rule); identify.
 // z2m-source: shelly.ts #S4SW-0A1X1EUL #S4SN-0A24X #S4DM-0010WW #S4EM-002CXCEU
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 
@@ -119,7 +119,7 @@ constexpr std::uint8_t kReadSwitchTypeActions[] = { 0x00, 0x00, 0x10, 0x00 };
 constexpr const char* kSwitchTypeValues[] = { "toggle", "momentary" };
 
 #define SHELLY_INPUT_EXPOSES(sw)                                                                            \
-    {"switch_type_" sw, ExposeType::Enum, Access::State, nullptr, "Switch input type", kSwitchTypeValues,        \
+    {"switch_type_" sw, ExposeType::Enum, Access::StateSet, nullptr, "Switch input type", kSwitchTypeValues,     \
      sizeof(kSwitchTypeValues) / sizeof(kSwitchTypeValues[0]), ExposeCategory::Config},                      \
     {"momentary_toggle_binding_" sw, ExposeType::Binary, Access::StateSet, nullptr,                            \
      "Enable or disable toggle commands for a direct group binding with a momentary input", nullptr, 0,       \
@@ -130,12 +130,107 @@ constexpr const char* kSwitchTypeValues[] = { "toggle", "momentary" };
 
 }  // namespace
 
+namespace {
+// ── Shelly RPC over Zigbee (z2m shellyRpcSend, W6-H) ─────────────────
+// One RPC = JSON {"id":1,"method":M,"params":{"id":N,"config":{F:W}}} written to shellyRPCCluster 0xFC01 (Shelly
+// manufacturer code 0x1490, disable default response) on endpoint 239 with APS profile 0xC001: first txCtl (UINT32
+// 0x0001 = the JSON's length), then the JSON in 40-character CHAR_STR chunks on data 0x0000. The main frame is
+// txCtl, the chunks are the extra frames after it (at most three: a JSON up to 120 characters). N is the input /
+// socket number of the endpoint the key names ("swN" / "N" label) minus one.
+struct RpcWord { const char* in; const char* out; };
+struct ShellyRpc {
+    const char*    method;
+    const char*    field;
+    const RpcWord* words;
+    std::uint8_t   word_count;
+    bool           any_case;        // getFromLookup: the word, its lower or upper case
+    bool           needs_endpoint;  // z2m assertString(meta.endpoint_name): no socket, no write
+};
+constexpr std::uint16_t kShellyMfr = 0x1490;
+constexpr std::size_t   kRpcChunk = 40;
+// tzLocal.switch_input_type: Input.SetConfig {id: swN - 1 (0 without a name), config: {type}}.
+constexpr RpcWord kInputTypes[] = { {"toggle", "switch"}, {"momentary", "button"} };
+constexpr ShellyRpc kRpcInputType{ "Input.SetConfig", "type", kInputTypes, 2, true, false };
+// PowerstripPowerOnBehavior: Switch.SetConfig {id: N - 1, config: {initial_state}}, previous -> restore_last. z2m
+// passes any other text through; here only the expose's four words go into the JSON.
+constexpr RpcWord kInitialStates[] = { {"off", "off"}, {"on", "on"}, {"previous", "restore_last"},
+                                       {"match_input", "match_input"} };
+constexpr ShellyRpc kRpcInitialState{ "Switch.SetConfig", "initial_state", kInitialStates, 4, false, true };
+
+int rpc_switch_id(const PreparedDefinition& def, std::uint8_t ep) {
+    for (std::uint8_t i = 0; ep && def.endpoint_map && i < def.endpoint_map_count; ++i) {
+        const EndpointLabel& l = def.endpoint_map[i];
+        if (l.endpoint != ep || !l.label) continue;
+        const char* p = (l.label[0] == 's' && l.label[1] == 'w') ? l.label + 2 : l.label;
+        if (*p < '1' || *p > '9' || p[1]) return -1;
+        return *p - '1';
+    }
+    return -1;
+}
+bool rpc_word_is(const char* in, const char* want, bool any_case) {
+    if (!any_case) return std::strcmp(in, want) == 0;
+    std::size_t i = 0;
+    for (; in[i] && want[i]; ++i) {
+        const char c = (in[i] >= 'A' && in[i] <= 'Z') ? static_cast<char>(in[i] + 32) : in[i];
+        if (c != want[i]) return false;
+    }
+    return !in[i] && !want[i];
+}
+bool tz_shelly_rpc(std::string_view, const Value& v, const TzConverter& self, const PreparedDefinition& def,
+                   RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    const auto* rpc = static_cast<const ShellyRpc*>(self.user_config);
+    if (!rpc || v.type != ValueType::StringRef || !v.str) return false;
+    const char* word = nullptr;
+    for (std::uint8_t i = 0; i < rpc->word_count && !word; ++i)
+        if (rpc_word_is(v.str, rpc->words[i].in, rpc->any_case)) word = rpc->words[i].out;
+    if (!word) return false;
+    int id = rpc_switch_id(def, ctx.tz_endpoint);
+    if (id < 0) {
+        if (rpc->needs_endpoint) return false;
+        id = 0;   // z2m: meta.endpoint_name ?? "1"
+    }
+    char json[128];
+    const int len = std::snprintf(json, sizeof json, "{\"id\":1,\"method\":\"%s\",\"params\":{\"id\":%d,\"config\":{\"%s\":\"%s\"}}}",
+                                  rpc->method, id, rpc->field, word);
+    if (len <= 0 || static_cast<std::size_t>(len) >= sizeof json) return false;
+    const std::size_t chunks = (static_cast<std::size_t>(len) + kRpcChunk - 1) / kRpcChunk;
+    if (chunks >= kTzMaxFrames) return false;
+    const std::uint8_t hdr[] = { 0x14, std::uint8_t(kShellyMfr & 0xFF), std::uint8_t(kShellyMfr >> 8), 0x00, 0x02 };
+    if (ctx.tz_frame == 0) {   // txCtl
+        if (out.size() < sizeof hdr + 7) return false;
+        std::memcpy(out.data(), hdr, sizeof hdr);
+        const std::uint8_t body[] = { 0x01, 0x00, 0x23, std::uint8_t(len), std::uint8_t(len >> 8), 0x00, 0x00 };
+        std::memcpy(out.data() + sizeof hdr, body, sizeof body);
+        n = sizeof hdr + sizeof body;
+        ctx.tz_frames_after = static_cast<std::uint8_t>(chunks);
+        return true;
+    }
+    if (ctx.tz_frame > chunks) return false;
+    const std::size_t off = (ctx.tz_frame - 1u) * kRpcChunk;
+    const std::size_t clen = std::min(kRpcChunk, static_cast<std::size_t>(len) - off);
+    if (out.size() < sizeof hdr + 4 + clen) return false;
+    std::memcpy(out.data(), hdr, sizeof hdr);
+    out[5] = 0x00; out[6] = 0x00; out[7] = 0x42; out[8] = static_cast<std::uint8_t>(clen);
+    std::memcpy(out.data() + 9, json + off, clen);
+    n = 9 + clen;
+    return true;
+}
+constexpr TzConverter shelly_rpc_tz(const char* key, const ShellyRpc* rpc) {
+    return TzConverter{ .key = key, .cluster = "shellyRPCCluster", .cluster_id = 0xFC01, .command_id = 0x02,
+                        .fn = tz_shelly_rpc, .user_config = rpc, .endpoint = 239, .profile_id = 0xC001 };
+}
+constexpr TzConverter kTzSwitchType = shelly_rpc_tz("switch_type", &kRpcInputType);
+}  // namespace
+
 // Shared with the Mini Gen4 definitions (_gen4_inputs.hpp).
 constinit const FzConverter kFzShellyInputOn = kFzInputOn;
 constinit const FzConverter kFzShellyInputOff = kFzInputOff;
 constinit const FzConverter kFzShellyInputToggle = kFzInputToggle;
 constinit const FzConverter kFzShellyInputScene = kFzInputScene;
 constinit const FzConverter kFzShellySwitchType = kFzSwitchType;
+constinit const TzConverter kTzShellySwitchType = kTzSwitchType;
+constinit const TzConverter kTzShellyPowerOnBehavior = shelly_rpc_tz("power_on_behavior", &kRpcInitialState);
 
 namespace {
 
@@ -151,7 +246,7 @@ constexpr Expose kExp_1L[] = {
 const FzConverter* const kFz_1L[] = {
     &g::kFzOnOff, &kFzInputOn, &kFzInputOff, &kFzInputToggle, &kFzInputScene, &kFzMomentaryToggleBinding,
     &kFzSwitchType };
-const TzConverter* const kTz_1L[] = { &g::kTzOnOff, &kTzMomentaryToggleBinding };
+const TzConverter* const kTz_1L[] = { &g::kTzOnOff, &kTzMomentaryToggleBinding, &kTzSwitchType };
 constexpr ::zhc::EndpointLabel kEp_1L[] = { {"sw1", 2}, {"sw2", 3} };
 constexpr BindingSpec kBind_1L[] = { {0, 0x0006}, {2, 0x0006}, {2, 0x0005}, {3, 0x0006}, {3, 0x0005} };
 constexpr ReportingSpec kRep_1L[] = { {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0} };
@@ -169,7 +264,7 @@ constexpr Expose kExp_I4[] = {
 };
 const FzConverter* const kFz_I4[] = {
     &kFzInputOn, &kFzInputOff, &kFzInputToggle, &kFzInputScene, &kFzMomentaryToggleBinding, &kFzSwitchType };
-const TzConverter* const kTz_I4[] = { &kTzMomentaryToggleBinding };
+const TzConverter* const kTz_I4[] = { &kTzMomentaryToggleBinding, &kTzSwitchType };
 constexpr ::zhc::EndpointLabel kEp_I4[] = { {"sw1", 1}, {"sw2", 2}, {"sw3", 3}, {"sw4", 4} };
 constexpr BindingSpec kBind_I4[] = {
     {1, 0x0006}, {1, 0x0005}, {2, 0x0006}, {2, 0x0005}, {3, 0x0006}, {3, 0x0005}, {4, 0x0006}, {4, 0x0005} };

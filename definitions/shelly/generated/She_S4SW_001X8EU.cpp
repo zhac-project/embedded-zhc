@@ -5,10 +5,9 @@
 // W6-T7b2: z2m's input decoders (fzLocal.one_switch_input_events / _scene_events / switch_input_type, shared from
 // She_Gen4_W5.cpp): action input_1_<on|off|toggle|single|double|triple|hold> and switch_type_sw1 from the input on
 // endpoint 2 (shellyDeviceEndpoints {sw1: 2}); configure as z2m: genOnOff + genScenes bound on endpoint 2 (skipped
-// when the input is not wired), switchType read, onOff reporting (m.onOff). Deferred: the switch_type write (Shelly
-// RPC Input.SetConfig as chunked JSON on endpoint 239 with Shelly's profile id 0xC001: the hub's write path has no
-// per-frame APS profile — TzDispatchResult in the protected dispatch.hpp), so switch_type is read-only as on the 1L /
-// I4; the Wi-Fi setup cluster (owner decision); identify.
+// when the input is not wired), switchType read, onOff reporting (m.onOff). switch_type_sw1 is written as z2m does:
+// Shelly RPC Input.SetConfig as chunked JSON on endpoint 239 with Shelly's profile id 0xC001 (kTzShellySwitchType,
+// W6-H; the host must send TzDispatchResult::profile_id). Deferred: the Wi-Fi setup cluster (owner decision); identify.
 // z2m-source: shelly.ts #S4SW-001X8EU
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/shelly/_gen4_inputs.hpp"
@@ -22,6 +21,7 @@ const FzConverter* const kFz_S4SW_001X8EU[] = {
 };
 const TzConverter* const kTz_S4SW_001X8EU[] = {
     &::zhc::generic::kTzOnOff,
+    &kTzShellySwitchType,   // Shelly RPC Input.SetConfig (W6-H)
 };
 constexpr const char* kModels_S4SW_001X8EU[] = { "Mini1", "1 Mini" };
 constexpr const char* kShellyMiniActions[] = { "input_1_on", "input_1_off", "input_1_toggle", "input_1_single",
@@ -41,7 +41,7 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kShellyMiniActions,
      sizeof(kShellyMiniActions) / sizeof(kShellyMiniActions[0])},
-    {"switch_type_sw1", ExposeType::Enum, Access::State, nullptr, "Switch input type", kShellySwitchTypes,
+    {"switch_type_sw1", ExposeType::Enum, Access::StateSet, nullptr, "Switch input type", kShellySwitchTypes,
      sizeof(kShellySwitchTypes) / sizeof(kShellySwitchTypes[0]), ExposeCategory::Config},
 };
 

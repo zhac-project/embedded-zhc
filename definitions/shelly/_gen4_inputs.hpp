@@ -16,5 +16,10 @@ extern const FzConverter kFzShellyInputOff;
 extern const FzConverter kFzShellyInputToggle;
 extern const FzConverter kFzShellyInputScene;
 extern const FzConverter kFzShellySwitchType;
+// Shelly RPC writers (z2m shellyRpcSend, She_Gen4_W5.cpp): switch_type -> Input.SetConfig {type} (tzLocal.
+// switch_input_type), power_on_behavior -> Switch.SetConfig {initial_state} per socket (PowerstripPowerOnBehavior).
+// txCtl then 40-character data chunks on 0xFC01, endpoint 239, APS profile 0xC001.
+extern const TzConverter kTzShellySwitchType;
+extern const TzConverter kTzShellyPowerOnBehavior;
 
 }  // namespace zhc::devices::shelly
