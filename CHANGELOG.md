@@ -50,6 +50,8 @@ across the ZHAC platform.
     - CTM mTouch Astro `device_enabled` is genOnOff 0x2201 without a manufacturer code; CTM mTouch One `system_mode`
       writes power status (1030) = 0 for `off` and operation mode (1058) = 3 for `heat`, not `systemMode`; its
       `load` / `display_text` / `frost_guard` go out without a manufacturer code (z2m writes them by numeric id).
+    - manufacturer codes as z2m sends them: SONOFF SNZB-09P `alarm_sound_enable` / `alarm_light_enable` (0x1286),
+      Yandex YNDX-00591 `max_position` / `min_position` (0x132F); STLO-34 / HT402 `peak_demand_icon` without one.
   - *House rule audit* (`true` / `1` / `1.0` / `"1"` = on, unchanged): on keys whose z2m on-word writes 0, `true` now
     writes what the on-word writes — **Niko 170-33505 / 170-34605 `child_lock`: `true` / `1` now LOCK (0), before
     UNLOCK**; Tuya TS0001 `backlight_mode`, Legrand 064882 `device_mode` (`true` = `pilot_on`), CTM mTouch Astro

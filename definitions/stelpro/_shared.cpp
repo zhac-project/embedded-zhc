@@ -170,7 +170,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecStelproKeypadLockout{"keypad_lockout
 // peak_demand_icon: HT402 only. Standard manu-write to attr 0x4012
 // (u8) at mfgcode 0x1185. The TS calls this "stelpro_peak_demand_
 // event_icon" — encoded as a writeAttributes here for v1.
-constexpr ::zhc::generic::ZclWriteSpec kSpecStelproPeakDemandIcon{"peak_demand_icon", 0x4105, 0x21, kStelproMfg, nullptr, 0, ::zhc::generic::kZclWriteFlagNaNNonValue | ::zhc::generic::kZclWriteRaw, 3600};
+constexpr ::zhc::generic::ZclWriteSpec kSpecStelproPeakDemandIcon{"peak_demand_icon", 0x4105, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteFlagNaNNonValue | ::zhc::generic::kZclWriteRaw, 3600};
 
 }  // namespace
 

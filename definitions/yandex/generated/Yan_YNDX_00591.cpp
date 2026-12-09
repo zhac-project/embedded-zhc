@@ -7,13 +7,13 @@
 
 namespace zhc::devices::yandex {
 namespace {
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_YNDX_00591_max_position{ "max_position", 0xF001, 0x20, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_YNDX_00591_max_position{ "max_position", 0xF001, 0x20, 0x132F, nullptr, 0 };   // z2m-source: v26.139.0 Yandex manufacturer code (W6-H3)
 constexpr TzConverter kTzWrite_YNDX_00591_max_position{
     .key="max_position", .cluster="closuresWindowCovering",
     .cluster_id=0x0102, .command_id=0x02,
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_YNDX_00591_max_position };
-constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_YNDX_00591_min_position{ "min_position", 0xF002, 0x20, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kWriteSpec_YNDX_00591_min_position{ "min_position", 0xF002, 0x20, 0x132F, nullptr, 0 };
 constexpr TzConverter kTzWrite_YNDX_00591_min_position{
     .key="min_position", .cluster="closuresWindowCovering",
     .cluster_id=0x0102, .command_id=0x02,

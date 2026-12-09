@@ -604,8 +604,8 @@ bool fz_supply_read(const DecodedMessage& msg, const FzConverter&, const Prepare
 constexpr FzConverter kFzSirenSupply = ew_fz(fz_supply_read, nullptr, kEw);
 constexpr ::zhc::generic::ZclWriteLookup kH3Lk_kSirenSpecs_2[] = {{"siren_classic", 0}, {"siren_steady", 1}, {"siren_rising", 3}, {"siren_warning", 5}, {"siren_rapid", 6}, {"siren_emergency", 8}, {"tone_chirp", 2}, {"tone_hi_lo", 4}, {"tone_intermittent", 7}, {"tone_pulse", 9}, {"chime_doorbell", 10}, {"chime_classic_clock", 11}, {"chime_electronic_clock", 12}, {"chime_bright", 13}, {"chime_soft", 14}};   // W6-H3: z2m's words / values
 constexpr g::ZclWriteSpec kSirenSpecs[] = {
-    {"alarm_sound_enable", 0x2026, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
-    {"alarm_light_enable", 0x2022, 0x10, 0, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
+    {"alarm_sound_enable", 0x2026, 0x10, 0x1286, LK(kOnOff), ::zhc::generic::kZclWriteBinary},   // z2m-source: v26.139.0 manufacturerCode SONOFF (W6-H3)
+    {"alarm_light_enable", 0x2022, 0x10, 0x1286, LK(kOnOff), ::zhc::generic::kZclWriteBinary},
     {"alarm_sound_type", 0x2023, 0x30, 0, kH3Lk_kSirenSpecs_2, sizeof(kH3Lk_kSirenSpecs_2) / sizeof(kH3Lk_kSirenSpecs_2[0])},
     {"alarm_volume_level", 0x2024, 0x30, 0, LK(kVolume)},
     {"alarm_duration", 0x2025, 0x21, 0, nullptr, 0},
