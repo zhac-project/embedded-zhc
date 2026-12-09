@@ -9,6 +9,7 @@
 #include "zhc/cluster_names.hpp"
 #include "zhc/runtime/attr_store.hpp"   // kStepFlagEveryEndpoint
 #include "zhc/runtime/poll.hpp"         // is_poll_step
+#include "zhc/runtime/store.hpp"        // already_processed
 
 namespace zhc {
 
@@ -282,11 +283,22 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
                                      RuntimeContext& ctx) {
     DispatchResult result{};
     unsigned dropped = 0;   // keys converters could not fit in their own output
+    // z2m-source: lib/utils.ts addActionGroup / hasAlreadyProcessedMessage, src/lib/tuya.ts fz.datapoints.
+    bool group_action = false;   // an `action` from a converter whose z2m twin calls addActionGroup
+    // z2m tuya.fz.datapoints starts with utils.hasAlreadyProcessedMessage: a datapoint frame whose TSN the endpoint
+    // sent in the last 10 s (five kept, not re-armed) is dropped whole — checked once per frame here, so the
+    // datapoint converters of one definition do not see each other's TSN — unless meta.publishDuplicateTransaction.
+    bool dp_duplicate = false;
+    if (msg.family == FrameFamily::TuyaDp && !def.publish_duplicate_transaction)
+        if (DeviceRuntimeState* st = ctx.device_state())
+            dp_duplicate = already_processed(*st, msg.src_endpoint, msg.transaction_sequence, ctx.now());
+    if (dp_duplicate) result.any_matched = true;   // handled: dropped, as z2m
 
     for (std::uint8_t i = 0; i < def.from_zigbee_count; ++i) {
         const FzConverter* cvt = def.from_zigbee[i];
         if (!cvt) continue;
         if (!selector_match(*cvt, msg, raw_frame)) continue;
+        if (dp_duplicate && cvt->family == FrameFamily::TuyaDp) continue;
 
         FixedPayload<ZHC_FIXED_PAYLOAD_CAP> scratch{};
         bool emitted = false;
@@ -302,6 +314,7 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
 
         if (emitted) {
             result.any_matched = true;
+            if (!cvt->no_action_group && has_action(scratch, def)) group_action = true;
             // A full `merged` no longer stops the walk: later converters still
             // run (their keys may replace ones already there), and every key
             // that does not fit is counted below.
@@ -339,10 +352,11 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     // z2m addActionGroup: a command action the device sent to a group carries `action_group` = the group id
     // (fz.command_* on genScenes / genOnOff / genLevelCtrl / closuresWindowCovering / lightingColorCtrl and
     // ssIasAce panic / emergency; not ssIasAce arm, not IAS zone notifications), unless the definition has
-    // meta.disableActionGroup. After the suffixing: z2m never suffixes it.
+    // meta.disableActionGroup or the action came only from converters marked no_action_group (W6-H2). After the
+    // suffixing: z2m never suffixes it.
     if (msg.group_id && !def.disable_action_group && msg.family == FrameFamily::Zcl &&
         msg.type == MessageType::Command && is_action_group_cluster(raw_frame.cluster_id, msg.command_id) &&
-        has_action(result.merged, def)) {
+        group_action && has_action(result.merged, def)) {
         Value g{};
         g.type = ValueType::Uint;
         g.u = msg.group_id;

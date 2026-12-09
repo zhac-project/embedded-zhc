@@ -220,6 +220,10 @@ constexpr std::uint32_t type_bit(MessageType t) {
 //     them to first-class selectors.
 struct FzConverter {
     FrameFamily   family;
+    // The z2m converter this one stands for never calls addActionGroup (Tuya on_off_action / multi_action /
+    // switch_scene, ikeaArrow*, styrbarCommandOn, ewelink_action, vendor handlers): an action it publishes for a
+    // frame sent to a group carries no `action_group`. Sits in the padding after `family` (W6-H2).
+    bool          no_action_group = false;
     const char*   cluster;              // nullptr = any cluster
     std::uint32_t type_mask;            // type_bit(MessageType::…) | …
     std::uint16_t command_id;           // WILDCARD_CMD_ID for any
@@ -470,6 +474,9 @@ struct PreparedDefinition {
     // z2m `meta.disableActionGroup`: no `action_group` on a command action sent to a group (dispatch adds it for
     // every other definition, as z2m's addActionGroup). Sits in the tail padding.
     bool                   disable_action_group = false;
+    // z2m `meta.publishDuplicateTransaction`: the retransmit filter (5 TSNs / 10 s, already_processed) lets every
+    // frame through (Tuya BAC-002-ALZB, TYBAC-006, TS0601_thermostat_thermosphere). Tail padding too.
+    bool                   publish_duplicate_transaction = false;
 };
 
 }  // namespace zhc
