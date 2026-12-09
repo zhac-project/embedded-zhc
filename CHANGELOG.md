@@ -42,6 +42,7 @@ across the ZHAC platform.
   On the 32-bit targets `Expose` is 32 B (was 36) and `PreparedDefinition` 108 B (was 136). The P4 image went from
   6,836,416 to 6,452,576 B. Values, order and every reader are unchanged. Unaligned members load misaligned unless
   the code is built with `-mstrict-align`; the firmware builds zhc_adapter that way (W6-S fix 1).
+  `zhc/config.hpp` now `#error`s in a RISC-V TU built without it (W6-S fix 2).
 - **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT): its settings now take effect, as in Zigbee2MQTT** (W6-H4).
   The valve listens only for a few seconds after it reports, so z2m queues every setting and sends the queue when
   the valve next reports its thermostat; ZHAC now does the same (the hub keeps the setting, the definition builds the

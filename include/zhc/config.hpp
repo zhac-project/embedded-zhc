@@ -20,6 +20,11 @@
 // The firmware builds zhc_adapter (the only component reading these structs)
 // with -mstrict-align on RISC-V; a host build may load misaligned (x86 allows it).
 // W6-S (2026-12-09): ~0.38 MB of the P4 image was padding.
+// GCC defines __riscv_misaligned_avoid exactly when -mstrict-align is on (esp-14.2 and esp-15.2): a RISC-V
+// TU without it would read these tables with misaligned loads again (W6-S fix 2).
+#if defined(__riscv) && !defined(__riscv_misaligned_avoid)
+#error "zhc: packed ZHC tables need -mstrict-align on RISC-V (see zhac_adapter's CMakeLists.txt)"
+#endif
 #if defined(__GNUC__) || defined(__clang__)
 #define ZHC_PACKED_TABLE __attribute__((packed, aligned(4)))
 #else
