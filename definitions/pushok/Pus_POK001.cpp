@@ -13,14 +13,12 @@
 //   battery_type  genMultistateOutput 0x0013  u16 lookup        read + write
 //   stall_time    genMultistateValue  0x0014  u16, seconds      read + write
 //
-// NOT wired — both are SINGLE-precision floats on the wire (analog clusters)
-// and neither the attribute decoder nor the write encoder has a float32 path:
-//   offline_action genAnalogOutput 0x000D  (NONE 1 / CLOSE_RESTORE 2 /
-//                  OPEN_RESTORE 3 / CLOSE 4 / OPEN 5)
-//   end_lag        genAnalogValue  0x000E  (0..15 degrees)
-// Neither is exposed, so nothing looks alive that is not.
+//   offline_action genAnalogOutput 0x000D  float lookup (NONE 1 / CLOSE_RESTORE 2 / OPEN_RESTORE 3 / CLOSE 4 /
+//                  OPEN 5)                 read + write (W6-T7b2)
+//   end_lag        genAnalogValue  0x000E  float, 0..15 degrees    read + write (W6-T7b2)
+// + battery_low (m.battery lowStatus: kFzBattery's batteryAlarmState decode; W6-T7b2). Deferred: identify.
 //
-// z2m-source: pushok.ts #POK001.
+// z2m-source: pushok.ts #POK001
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/pushok/_shared.hpp"
 
@@ -121,6 +119,23 @@ POK_FZ(kFzBatteryType, "genMultistateOutput", fz_battery_type)
 POK_FZ(kFzStallTime,   "genMultistateValue",  fz_stall_time)
 #undef POK_FZ
 
+namespace g = ::zhc::generic;
+constexpr g::ZclWriteLookup kOfflineActionLut[] = {
+    {"NONE", 1}, {"CLOSE_RESTORE", 2}, {"OPEN_RESTORE", 3}, {"CLOSE", 4}, {"OPEN", 5} };
+constexpr const char* kOfflineActionLabels[] = { "NONE", "CLOSE_RESTORE", "OPEN_RESTORE", "CLOSE", "OPEN" };
+constexpr g::ZclAttrRow kOfflineActionRows[] = {
+    {0x0055, "offline_action", 1, kOfflineActionLut, sizeof(kOfflineActionLut) / sizeof(kOfflineActionLut[0])} };
+constexpr g::ZclAttrMap kOfflineActionMap{ kOfflineActionRows, sizeof(kOfflineActionRows) / sizeof(kOfflineActionRows[0]) };
+constexpr FzConverter kFzOfflineAction = g::zcl_attr_fz("genAnalogOutput", &kOfflineActionMap);
+constexpr g::ZclWriteSpec kSpecOfflineAction{ "offline_action", 0x0055, 0x39, 0, kOfflineActionLut,
+                                              sizeof(kOfflineActionLut) / sizeof(kOfflineActionLut[0]) };
+constexpr TzConverter kTzOfflineAction = g::zcl_write_tz("genAnalogOutput", 0x000D, &kSpecOfflineAction);
+constexpr g::ZclAttrRow kEndLagRows[] = { {0x0055, "end_lag"} };
+constexpr g::ZclAttrMap kEndLagMap{ kEndLagRows, sizeof(kEndLagRows) / sizeof(kEndLagRows[0]) };
+constexpr FzConverter kFzEndLag = g::zcl_attr_fz("genAnalogValue", &kEndLagMap);
+constexpr g::ZclWriteSpec kSpecEndLag{ "end_lag", 0x0055, 0x39, 0, nullptr, 0 };
+constexpr TzConverter kTzEndLag = g::zcl_write_tz("genAnalogValue", 0x000E, &kSpecEndLag);
+
 const FzConverter* const kFz_POK001[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBattery,
@@ -129,6 +144,8 @@ const FzConverter* const kFz_POK001[] = {
     &kFzKamikaze,
     &kFzBatteryType,
     &kFzStallTime,
+    &kFzOfflineAction,
+    &kFzEndLag,
 };
 
 // Writes: plain ZCL Write Attributes on presentValue. Bool inputs coerce to
@@ -164,6 +181,8 @@ const TzConverter* const kTz_POK001[] = {
     &kTzKamikaze,
     &kTzBatteryType,
     &kTzStallTime,
+    &kTzOfflineAction,
+    &kTzEndLag,
 };
 
 constexpr const char* kModels_POK001[] = { "POK001" };
@@ -183,6 +202,14 @@ constexpr Expose kExposes_POK001[] = {
      kBatteryTypeLabels, 3, ExposeCategory::Config},
     {"stall_time", ExposeType::Numeric, Access::StateSet, "s", "Timeout for state transition",
      nullptr, 0, ExposeCategory::Config, 0, 60, 1},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates whether the battery of the device is almost empty",
+     nullptr, 0, ExposeCategory::Diagnostic},
+    {"end_lag", ExposeType::Numeric, Access::StateSet, "°", "Endstop lag angle (wrong value can cause damage)",
+     nullptr, 0, ExposeCategory::Config, 0, 15, 1},
+    {"offline_action", ExposeType::Enum, Access::StateSet, nullptr,
+     "What the valve does when the coordinator stops answering. The RESTORE variants return to the previous position "
+     "once it answers again", kOfflineActionLabels, sizeof(kOfflineActionLabels) / sizeof(kOfflineActionLabels[0]),
+     ExposeCategory::Config},
 };
 
 constexpr BindingSpec kBindings_POK001[] = {

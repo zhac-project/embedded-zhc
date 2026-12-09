@@ -4377,7 +4377,12 @@ std::size_t zcl_type_len(std::uint8_t t) {
 // tank_height). Anything that is not a finite number is refused.
 bool zcl_coerce_float(const Value& in, const ZclWriteSpec& s, std::uint32_t& out) {
     double d = 0.0;
-    if (in.type == ValueType::Float)     d = static_cast<double>(in.f);
+    if (in.type == ValueType::StringRef && in.str && s.lookup) {   // an enumLookup on a single-float attribute (W6-T7b2)
+        bool found = false;
+        for (std::uint8_t i = 0; i < s.lookup_count && !found; ++i)
+            if (s.lookup[i].label && std::strcmp(s.lookup[i].label, in.str) == 0) { d = s.lookup[i].value; found = true; }
+        if (!found) return false;
+    } else if (in.type == ValueType::Float) d = static_cast<double>(in.f);
     else if (in.type == ValueType::Int)  d = static_cast<double>(in.i);
     else if (in.type == ValueType::Uint) d = static_cast<double>(in.u);
     else return false;
@@ -4568,6 +4573,9 @@ bool fz_zcl_attr_map(const DecodedMessage& msg,
             if (v->type == ValueType::Uint)      raw = static_cast<std::int64_t>(v->u);
             else if (v->type == ValueType::Int)  raw = v->i;
             else if (v->type == ValueType::Bool) raw = v->b ? 1 : 0;
+            // A whole single-float presentValue (genAnalog*) names its label as z2m's getFromLookup does (W6-T7b2).
+            else if (v->type == ValueType::Float && std::isfinite(v->f) && v->f == std::floor(v->f) &&
+                     std::fabs(v->f) < 2147483648.0f) raw = static_cast<std::int64_t>(v->f);
             else continue;
             // A signed attribute's lookup holds a negative value as its uint32 bit pattern (MODKAM "-4dbm" =
             // 0xFFFFFFFC), so a signed raw compares against the value read back as int32.

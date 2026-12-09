@@ -9,7 +9,13 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
-- **Shelly 1 Mini / 1PM Mini Gen4 (and 1 / 1PM Gen4): the wired switch input shows as `action`
+- **Pushok valves, vent and router show and set their vendor settings** (W6-T7b2): POK001 `offline_action`,
+  `end_lag` and `battery_low`; POK012 `battery_state`, `ac_status`, `battery_defect`; POK017 `thermostat_preset`
+  (was listed as `heat_sensitivity`) and `status`; POK020 rod zero / length / position (position settable, in %),
+  `external_temperature`, `control_preset` (was listed as `control_steps`), `sensor_source` and the calibration
+  `alarm`. These were listed before but never decoded; rules need the new names. Library: an enum on a single-float
+  attribute (genAnalog* presentValue) now decodes and writes its labels, as z2m.
+- **Shelly 1 Mini / 1PM Mini Gen4 (and the 1PM Gen4): the wired switch input shows as `action`
   (`input_1_on` / `_off` / `_toggle` / `_single` / `_double` / `_triple` / `_hold`) and `switch_type_sw1`** as z2m,
   with z2m's input binds, switchType read and onOff reporting (re-pair or reconfigure to get them). `switch_type` is
   read-only on the hub: z2m sets it over Shelly's RPC channel, which the hub cannot send yet (W6-T7b2).

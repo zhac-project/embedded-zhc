@@ -4476,6 +4476,73 @@ void w6_t7b2_shelly() {
     }
 }
 
+// Pushok POK001 / 012 / 017 / 020: the vendor rows (single floats on genAnalog*, multistate lookups, IAS bits, the
+// pok020Thermostat extras), values and write frames from z2m's converters + herdsman's encoding.
+void w6_t7b2_pushok() {
+    const PreparedDefinition* p1 = named("POK001");
+    const PreparedDefinition* p12 = named("POK012");
+    const PreparedDefinition* p17 = named("POK017");
+    const PreparedDefinition* p20 = named("POK020");
+    if (!p1 || !p12 || !p17 || !p20) { check(false, "w6_t7b2 pushok: defs registered"); return; }
+    auto rx = [](const PreparedDefinition& d, std::uint16_t cl, const std::vector<std::uint8_t>& f) {
+        RuntimeContext& ctx = test_ctx();
+        return dispatch_zcl(d, cl, 1, f, ctx);
+    };
+    auto tx = [](const PreparedDefinition& d, const char* key, const Value& v) {
+        RuntimeContext& ctx = test_ctx();
+        return encode(d, key, v, ctx);
+    };
+    // POK001
+    check(exposes_all(p1, {{"battery_low", Access::State}, {"end_lag", Access::StateSet}, {"offline_action", Access::StateSet}}, "POK001"),
+          "w6_t7b2 pushok: POK001 exposes");
+    check(r_str(rx(*p1, 0x000D, report_float(0x0055, 4.0f)), "offline_action", "CLOSE"), "w6_t7b2 pushok: POK001 offline_action 4.0 -> CLOSE");
+    const Encoded oa = tx(*p1, "offline_action", str("OPEN"));
+    check(bytes_are(oa, {0x10, 0x00, 0x02, 0x55, 0x00, 0x39, 0x00, 0x00, 0xA0, 0x40}, "offline_action") && oa.r.cluster_id == 0x000D,
+          "w6_t7b2 pushok: POK001 offline_action OPEN -> genAnalogOutput presentValue 5.0");
+    check(!tx(*p1, "offline_action", str("open")).r.ok, "w6_t7b2 pushok: POK001 offline_action open refused (lookup is upper case)");
+    check(r_num(rx(*p1, 0x000E, report_float(0x0055, 7.0f)), "end_lag", 7), "w6_t7b2 pushok: POK001 end_lag 7");
+    const Encoded el = tx(*p1, "end_lag", num(3));
+    check(bytes_are(el, {0x10, 0x00, 0x02, 0x55, 0x00, 0x39, 0x00, 0x00, 0x40, 0x40}, "end_lag") && el.r.cluster_id == 0x000E,
+          "w6_t7b2 pushok: POK001 end_lag 3 -> genAnalogValue presentValue 3.0");
+    check(!tx(*p1, "end_lag", num(16)).r.ok, "w6_t7b2 pushok: POK001 end_lag 16 refused (valueMax 15)");
+    check(r_bool6(rx(*p1, 0x0001, {0x18, 0x01, 0x0A, 0x3E, 0x00, 0x1B, 0x01, 0x00, 0x00, 0x00}), "battery_low", true),
+          "w6_t7b2 pushok: POK001 battery_low from batteryAlarmState");
+    // POK012
+    check(r_str(rx(*p12, 0x0012, report(0x0055, 0x21, {0x02, 0x00})), "battery_state", "full"), "w6_t7b2 pushok: POK012 battery_state 2 -> full");
+    const auto ias = rx(*p12, 0x0500, report(0x0002, 0x19, {0x80, 0x02}));
+    check(r_bool6(ias, "ac_status", true) && r_bool6(ias, "battery_defect", true) && !ias.merged.find("tamper") &&
+              !ias.merged.find("battery_low"),
+          "w6_t7b2 pushok: POK012 zoneStatus 0x0280 -> ac_status, battery_defect only");
+    // POK017
+    check(r_str(rx(*p17, 0x0013, report(0x0055, 0x21, {0x03, 0x00})), "thermostat_preset", "level_3") &&
+              r_str(rx(*p17, 0x0012, report(0x0055, 0x21, {0x04, 0x00})), "status", "middle"),
+          "w6_t7b2 pushok: POK017 thermostat_preset / status decode");
+    const Encoded tp = tx(*p17, "thermostat_preset", str("level_9"));
+    check(bytes_are(tp, {0x10, 0x00, 0x02, 0x55, 0x00, 0x21, 0x09, 0x00}, "thermostat_preset") && tp.r.cluster_id == 0x0013,
+          "w6_t7b2 pushok: POK017 thermostat_preset level_9 -> genMultistateOutput 9");
+    // POK020
+    check(r_num(rx(*p20, 0x000C, report_float(0x006A, 12.34f)), "rod_zero_position", 12.3) &&
+              r_num(rx(*p20, 0x000C, report_float(0x0055, 25.06f)), "rod_length", 25.1) &&
+              r_num(rx(*p20, 0x000D, report_float(0x0055, 45.5f)), "rod_position", 45.5) &&
+              r_num(rx(*p20, 0x000E, report_float(0x0055, 21.24f)), "external_temperature", 21.2),
+          "w6_t7b2 pushok: POK020 rod / external_temperature floats, precision 1");
+    const Encoded rp = tx(*p20, "rod_position", real(45.5f));
+    check(bytes_are(rp, {0x10, 0x00, 0x02, 0x55, 0x00, 0x39, 0x00, 0x00, 0x36, 0x42}, "rod_position") && rp.r.cluster_id == 0x000D,
+          "w6_t7b2 pushok: POK020 rod_position 45.5 -> genAnalogOutput");
+    check(!tx(*p20, "rod_position", num(101)).r.ok, "w6_t7b2 pushok: POK020 rod_position 101 refused");
+    const Encoded et = tx(*p20, "external_temperature", real(-10.5f));
+    check(bytes_are(et, {0x10, 0x00, 0x02, 0x55, 0x00, 0x39, 0x00, 0x00, 0x28, 0xC1}, "external_temperature") && et.r.cluster_id == 0x000E,
+          "w6_t7b2 pushok: POK020 external_temperature -10.5 -> genAnalogValue");
+    check(r_str(rx(*p20, 0x0013, report(0x0055, 0x21, {0x01, 0x00})), "control_preset", "moderate") &&
+              bytes_are(tx(*p20, "control_preset", str("aggressive")), {0x10, 0x00, 0x02, 0x55, 0x00, 0x21, 0x02, 0x00}, "control_preset"),
+          "w6_t7b2 pushok: POK020 control_preset");
+    const auto th = rx(*p20, 0x0201, {0x18, 0x01, 0x0A, 0x1A, 0x00, 0x18, 0x03, 0x1D, 0x00, 0x18, 0x02});
+    check(r_str(th, "sensor_source", "external") && r_str(th, "alarm", "calibration_error_p0"),
+          "w6_t7b2 pushok: POK020 remoteSensing 3 -> external, alarmMask 2 -> calibration_error_p0");
+    check(bytes_are(tx(*p20, "sensor_source", str("external")), {0x10, 0x00, 0x02, 0x1A, 0x00, 0x18, 0x01}, "sensor_source"),
+          "w6_t7b2 pushok: POK020 sensor_source external -> remoteSensing 1");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4554,6 +4621,7 @@ int main() {
     w6_t7b_fix1_zg101k();
     w6_t7b2_slacky_ias();
     w6_t7b2_shelly();
+    w6_t7b2_pushok();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

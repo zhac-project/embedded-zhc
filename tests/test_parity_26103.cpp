@@ -220,7 +220,8 @@ void test_pok001() {
     auto w = dispatch_to_zigbee(def, "inverted", v, ctx, frame);
     check(w.ok && w.cluster_id == 0x0010, "inverted write routed to genBinaryOutput");
     check(frame_is(frame, w.frame_size, {0x10, 0x00, 0x02, 0x55, 0x00, 0x10, 0x01}), "inverted write frame");
-    check(!has_expose(def, "offline_action"), "offline_action not exposed (no float32 path)");
+    // W6-T7b2: offline_action / end_lag are wired now (single-float genAnalog* rows, checked in zhc_parity_sls_w6_tests).
+    check(has_expose(def, "offline_action") && has_expose(def, "end_lag"), "offline_action / end_lag exposed");
 }
 
 void test_bosch_rm230z() {
