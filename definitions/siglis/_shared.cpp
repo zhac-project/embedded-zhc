@@ -55,10 +55,8 @@ bool fz_zigfred_button_event(const DecodedMessage& msg, const FzConverter&,
 
 extern const FzConverter kFzZigfredButtonEvent{
     .family            = FrameFamily::Zcl,
-    // Cluster name is documentation-only here: the decoder leaves
-    // `DecodedMessage::cluster` null (id→name mapping is a dispatch-layer
-    // concern), so cluster_match() falls through to the command-id /
-    // type / direction filters below. Kept for parity readability.
+    // The decoder labels 0xFC42 "manuSpecificSiglisZigfred" (cluster_names.hpp), so only frames of that
+    // cluster reach this converter; an unlabelled frame matches by id (cluster_name_denotes).
     .cluster           = "manuSpecificSiglisZigfred",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0x02,   // siglisZigfredButtonEvent

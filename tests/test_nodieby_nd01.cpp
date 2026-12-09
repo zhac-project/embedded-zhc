@@ -26,7 +26,7 @@ int main() {
     const PreparedDefinition& def = devices::nodieby::kDef_ND_01;
     int seen = 0;
     for (const char* key : {"led_brightness", "volume", "sensitivity", "alarm_duration", "alarm_delay"})
-        for (std::uint8_t i = 0; i < def.exposes_count; ++i)
+        for (std::size_t i = 0; i < def.exposes_count; ++i)
             if (std::strcmp(def.exposes[i].name, key) == 0) {
                 assert(def.exposes[i].access == Access::StateSet);
                 ++seen;

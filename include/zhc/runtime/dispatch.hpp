@@ -321,6 +321,7 @@ struct TzDispatchResult {
     std::uint32_t consumed{0};       // RuntimeContext::tz_consumed: message keys this frame carries too
     std::uint8_t  frames_before{0};  // extra frames to send before this one (tz_frame 0 call only)
     std::uint8_t  frames_after{0};   // extra frames to send after it
+    std::uint16_t profile_id{0};     // the converter's TzConverter::profile_id: APS profile, 0 = host default (HA)
 };
 
 // Walk `def.to_zigbee` looking for a TzConverter that claims `key`.
@@ -339,6 +340,7 @@ struct TzDispatchResult {
 //      value and message on every call. An extra frame may name another
 //      cluster (r.cluster_id); the endpoint is the main frame's.
 //   3. Read-back (r.read_back, with manu_code) after the main frame.
+//   4. Every frame of the key goes out with APS profile r.profile_id when it is non-zero (Shelly RPC 0xC001).
 // A host that ignores all this sends the main frame of each key: what it did
 // before the hooks existed.
 TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,

@@ -39,7 +39,7 @@ const PreparedDefinition& find_zs05() {
 }
 
 bool has_expose(const PreparedDefinition& d, const char* name) {
-    for (std::uint8_t i = 0; i < d.exposes_count; ++i) {
+    for (std::size_t i = 0; i < d.exposes_count; ++i) {
         if (d.exposes[i].name != nullptr &&
             std::strcmp(d.exposes[i].name, name) == 0) {
             return true;

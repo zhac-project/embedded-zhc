@@ -338,7 +338,7 @@ extern const FzConverter kFzIasAceEmergency;
 //                            (Bool) or StringRef "stop"/"burglar"/
 //                            "fire"/"emergency"/"police_panic"/etc.
 //                            Mirrors z2m tz.warning_simple shorthand.
-//   kTzIasWdSquawk        — cmd 0x02 (squawk). Accepts Bool
+//   kTzIasWdSquawk        — cmd 0x01 (squawk). Accepts Bool
 //                            (true=armed/false=disarmed) or
 //                            StringRef "system_is_armed" /
 //                            "system_is_disarmed".
@@ -641,8 +641,10 @@ extern const FzConverter kFzLock;
 // is a fade (z2m tz.light_onoff_brightness): moveToLevelWithOnOff on cluster
 // 0x0008 (ctx.tz_cluster_override), to level 0 for OFF and back to the
 // brightness the light had for ON. The remembered level and the "turned off
-// with a transition" flag are one slot per device (a multi-endpoint light keeps
-// plain genOnOff). Without a transition this is the plain genOnOff command.
+// with a transition" flag are kept per endpoint (DeviceRuntimeState::level_mem,
+// keyed by ctx.tz_endpoint; the shadow keys read are suffixed by the endpoint's
+// label on a multi-endpoint light). Without a transition this is the plain
+// genOnOff command.
 bool tz_on_off(std::string_view key,
                 const Value& input,
                 const TzConverter& self,
@@ -926,7 +928,7 @@ constexpr ZclWriteSpec thermostat_celsius_spec(const char* key, std::uint16_t at
 //                       table does not know are dropped (z2m publishes
 //                       undefined, which never reaches state).
 //   * kZclAttrFlagBool -> nonzero raw publishes Bool true (kZclAttrFlagInvert:
-//                       false).
+//                       false; kZclAttrFlagBoolExact: only raw 1 is true).
 //   * `divisor` > 1  -> Float raw / divisor (z2m `scale: N` on the read).
 //   * `precision` >= 0 -> then rounded to that many decimals, Float (z2m
 //                       `precision: N`: precisionRound, Math.round half up).
@@ -938,6 +940,9 @@ constexpr ZclWriteSpec thermostat_celsius_spec(const char* key, std::uint16_t at
 inline constexpr std::uint8_t kZclAttrFlagBool = 0x01;
 // With kZclAttrFlagBool: publish the opposite (z2m valueOn: ["ON", 0]).
 inline constexpr std::uint8_t kZclAttrFlagInvert = 0x02;
+// With kZclAttrFlagBool: only raw 1 is true, anything else false — z2m m.binary publishes valueOff for every value
+// that is not valueOn (water_leak_buzzer / metering_only_mode / tvoc_alert_enable raw 2 -> OFF; T7b3 fix round 1).
+inline constexpr std::uint8_t kZclAttrFlagBoolExact = 0x04;
 
 struct ZclAttrRow {
     std::uint16_t attr_id;

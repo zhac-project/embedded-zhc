@@ -267,8 +267,8 @@ extern const FzConverter kFzColorTemperature{
 // family owns its range on the definitions that wire it, so two families that
 // overlap must never share a definition:
 //   generic light: ColorMem 24..31, second light's ColorMem 8..15 (only on a
-//                  def with two colour endpoints), LevelMem 20..23 (fades, only
-//                  on a def without an endpoint map);
+//                  def with two colour endpoints); the fade level memory has its
+//                  own per-endpoint slots (DeviceRuntimeState::level_mem, W6-H);
 //   Lumi: action-dedup ring 2..15, hold / opple / sensor state from byte 0;
 //   Ensystec leak protect: 0..29;
 //   from byte 0 (0..5 at most): SONOFF detach, Tuya temperature unit / floor
@@ -288,7 +288,7 @@ constexpr std::size_t  kColorMem2Off = 8;    // a second colour endpoint's
 constexpr std::uint8_t kColorTag = 0xC1;
 constexpr std::uint8_t kHaveX = 1, kHaveY = 2, kHaveHue = 4, kHaveSat = 8;
 static_assert(sizeof(ColorMem) == 8, "fits scratch[24..31]");
-static_assert(kColorMem2Off + sizeof(ColorMem) <= 20, "below the LevelMem at 20");
+static_assert(kColorMem2Off + sizeof(ColorMem) <= kColorMemOff, "below the first light's ColorMem");
 
 // ZCL colorMode values, the index into kColorModes.
 constexpr std::uint8_t kModeHs = 0, kModeXy = 1, kModeColorTemp = 2;
@@ -2638,38 +2638,42 @@ bool write_header(std::span<std::uint8_t> out, std::uint8_t cmd_id,
 // A light turned off with a transition goes through genLevelCtrl
 // (moveToLevelWithOnOff 0), so it must come back through it to the brightness
 // it had: the level and a "turned off with a transition" flag live in the
-// device's runtime scratch (bytes 20..23, below the ColorMem at 24; nothing
-// else writes there). One slot per device, so a multi-endpoint light would
-// share it; those keep plain genOnOff (see light_fade_writer). Without a store
-// the memory is simply absent.
+// device's level memory, one slot per endpoint the write goes to
+// (DeviceRuntimeState::level_mem, keyed by ctx.tz_endpoint; z2m keeps them per
+// endpoint in its state). Without a store the memory is simply absent.
 namespace {
-struct LevelMem {
-    std::uint8_t level{0};   // brightness when the light was last faded off, 0 = none
-    std::uint8_t flags{0};   // kLevelFaded
-    std::uint8_t tag{0};     // kLevelTag once written
-};
-constexpr std::size_t  kLevelMemOff = 20;
-constexpr std::uint8_t kLevelTag = 0xB1;
 constexpr std::uint8_t kLevelFaded = 1;
-static_assert(kLevelMemOff + sizeof(LevelMem) <= kColorMemOff, "fits scratch[20..23]");
 
-bool level_mem_load(RuntimeContext& ctx, LevelMem& m) {
+// The slot of this write's endpoint, else an empty one for it (the memory is
+// then all zero). False without a store.
+bool level_mem_load(RuntimeContext& ctx, LevelMemory& m) {
     DeviceRuntimeState* st = ctx.device_state();
     if (!st) return false;
-    std::memcpy(&m, st->scratch.data() + kLevelMemOff, sizeof(m));
-    if (m.tag != kLevelTag) { m = LevelMem{}; m.tag = kLevelTag; }
+    m = LevelMemory{ctx.tz_endpoint, 0, 0};
+    for (const LevelMemory& s : st->level_mem)
+        if ((s.level || s.flags) && s.endpoint == ctx.tz_endpoint) m = s;
     return true;
 }
-void level_mem_store(RuntimeContext& ctx, const LevelMem& m) {
-    if (DeviceRuntimeState* st = ctx.device_state())
-        std::memcpy(st->scratch.data() + kLevelMemOff, &m, sizeof(m));
+// Writes the endpoint's slot (or frees it when level and flags are 0). A fifth
+// endpoint takes the first slot. ponytail: four endpoints per device remember a
+// fade; add slots if a light ever needs more.
+void level_mem_store(RuntimeContext& ctx, const LevelMemory& m) {
+    DeviceRuntimeState* st = ctx.device_state();
+    if (!st) return;
+    LevelMemory* at = nullptr;
+    for (LevelMemory& s : st->level_mem)
+        if ((s.level || s.flags) && s.endpoint == m.endpoint) at = &s;
+    for (LevelMemory& s : st->level_mem)
+        if (!at && !s.level && !s.flags) at = &s;
+    if (!at) at = &st->level_mem[0];
+    *at = m;
 }
 
 // The light is no longer where a fade left it (brightness written, or turned
 // off plainly while on, as z2m clears turnedOffWithTransition): drop the
 // remembered level and the fact, so the next ON does not jump back to it.
 void level_mem_forget(RuntimeContext& ctx) {
-    LevelMem m{};
+    LevelMemory m{};
     if (level_mem_load(ctx, m) && (m.level || m.flags)) {
         m.level = 0;
         m.flags = 0;
@@ -2677,42 +2681,55 @@ void level_mem_forget(RuntimeContext& ctx) {
     }
 }
 
-int shadow_on(const RuntimeContext& ctx);
-int shadow_brightness(const RuntimeContext& ctx);
+int shadow_on(const PreparedDefinition& def, const RuntimeContext& ctx);
+int shadow_brightness(const PreparedDefinition& def, const RuntimeContext& ctx);
 const TzConverter* light_fade_writer(const PreparedDefinition& def);
 // A light sent to level 0 (z2m brightness === 0 → moveToLevelWithOnOff 0): as z2m, remember the level it had
 // when the shadow says it was on, and that it went off through the level, so the next ON restores it (fix round 1
-// M2). Single-endpoint lights only (the memory is per device).
+// M2), per endpoint.
 void remember_off_level(const PreparedDefinition& def, RuntimeContext& ctx) {
-    LevelMem m{};
-    if (!light_fade_writer(def) || shadow_on(ctx) != 1 || !level_mem_load(ctx, m)) return;
-    if (const int b = shadow_brightness(ctx)) m.level = static_cast<std::uint8_t>(b);
+    LevelMemory m{};
+    if (!light_fade_writer(def) || shadow_on(def, ctx) != 1 || !level_mem_load(ctx, m)) return;
+    if (const int b = shadow_brightness(def, ctx)) m.level = static_cast<std::uint8_t>(b);
     m.flags = static_cast<std::uint8_t>(m.flags | kLevelFaded);
     level_mem_store(ctx, m);
 }
 
+// The kept key of `base` for the endpoint this write goes to: `<base>_<label>` on a definition with an endpoint
+// map (the hub keeps state_l2), else `base`.
+const char* shadow_key(const PreparedDefinition& def, const RuntimeContext& ctx, const char* base, char (&buf)[32]) {
+    for (std::uint8_t i = 0; ctx.tz_endpoint && def.endpoint_map && i < def.endpoint_map_count; ++i) {
+        const EndpointLabel& l = def.endpoint_map[i];
+        if (l.endpoint != ctx.tz_endpoint || !l.label) continue;
+        const int w = std::snprintf(buf, sizeof buf, "%s_%s", base, l.label);
+        return (w > 0 && static_cast<std::size_t>(w) < sizeof buf) ? buf : base;
+    }
+    return base;
+}
 // The shadow's on/off state, from the host's text ("1"/"0" from the hub's
 // shadow, or "ON"/"OFF"): 1 on, 0 off, -1 unknown (no hook, nothing kept).
-int shadow_on(const RuntimeContext& ctx) {
+int shadow_on(const PreparedDefinition& def, const RuntimeContext& ctx) {
     static const char* const kLabels[] = {"1", "ON", "0", "OFF"};
-    const int i = ctx.state_index("state", kLabels, 4);
+    char k[32];
+    const int i = ctx.state_index(shadow_key(def, ctx, "state", k), kLabels, 4);
     return i < 0 ? -1 : (i < 2 ? 1 : 0);
 }
 // The shadow's brightness clamped to 1..254; 0 when unknown or zero.
-int shadow_brightness(const RuntimeContext& ctx) {
+int shadow_brightness(const PreparedDefinition& def, const RuntimeContext& ctx) {
     char b[48];
-    if (!ctx.state_text || !ctx.state_text(ctx.device_index, "brightness", b, sizeof b)) return 0;
+    char k[32];
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, shadow_key(def, ctx, "brightness", k), b, sizeof b))
+        return 0;
     b[sizeof b - 1] = '\0';
     char* end = nullptr;
     const long v = std::strtol(b, &end, 10);
     if (end == b || *end != '\0' || v < 1) return 0;
     return v > 254 ? 254 : static_cast<int>(v);
 }
-// Only a single-endpoint def that writes `brightness` on genLevelCtrl fades: it
-// is the light's own level the fade moves, and the memory is per device.
+// A def that writes `brightness` on genLevelCtrl fades: it is the light's own
+// level the fade moves (per endpoint on a multi-endpoint light, W6-H).
 // Returns that brightness writer (its variant says how the fade frame looks), else null.
 const TzConverter* light_fade_writer(const PreparedDefinition& def) {
-    if (def.endpoint_map_count != 0) return nullptr;
     for (std::uint8_t i = 0; def.to_zigbee && i < def.to_zigbee_count; i++) {
         const TzConverter* c = def.to_zigbee[i];
         if (c && c->key && c->cluster_id == 0x0008 && std::strcmp(c->key, "brightness") == 0) return c;
@@ -2762,21 +2779,21 @@ bool on_off_plain(std::uint8_t cmd, const TzConverter& self, const PreparedDefin
     // and so does any case above that does not apply.
     const TzConverter* fade = self.cluster_id == 0x0006 ? light_fade_writer(def) : nullptr;
     if (fade) {
-        const int  cur    = shadow_on(ctx);
+        const int  cur    = shadow_on(def, ctx);
         const int  target = cmd != 0x02 ? cmd : (cur < 0 ? -1 : !cur);   // -1: toggle of an unknown state
         const bool timed  = transition_specified(ctx);
-        LevelMem   mem{};
+        LevelMemory mem{};
         const bool have   = level_mem_load(ctx, mem);
         int level = -1;                                 // -1: no fade
         if (target == 0 && timed) {
             if (cur == 1) {
-                const int b = shadow_brightness(ctx);
+                const int b = shadow_brightness(def, ctx);
                 if (b) mem.level = static_cast<std::uint8_t>(b);
             }
             mem.flags = static_cast<std::uint8_t>(mem.flags | kLevelFaded);
             level = 0;
         } else if (target == 1 && (timed || (mem.flags & kLevelFaded))) {
-            level = mem.level ? mem.level : shadow_brightness(ctx);
+            level = mem.level ? mem.level : shadow_brightness(def, ctx);
             if (!level) level = 254;
             mem.flags = static_cast<std::uint8_t>(mem.flags & ~kLevelFaded);
             mem.level = 0;      // used up: the next ON falls back to the shadow, then 254
@@ -3008,7 +3025,7 @@ int take_level(RuntimeContext& ctx) {
 bool light_state_and_level(const PreparedDefinition& def, RuntimeContext& ctx, const TzConverter& state_writer,
                            const TzConverter& level_writer, std::uint8_t cmd, int level, bool from_state,
                            std::span<std::uint8_t> out_frame, std::size_t& out_size) {
-    const int cur = shadow_on(ctx);
+    const int cur = shadow_on(def, ctx);
     const int target = cmd != 0x02 ? cmd : (cur == 1 ? 0 : 1);   // z2m: unknown toggles to on
     if (level_writer.command_id == 0x00) {
         // z2m moveToLevelWithOnOffDisable: OFF (+ level) → the state frame alone; ON + N → moveToLevel N, and when
@@ -3169,9 +3186,9 @@ namespace {
 // on the u16 mired scale; a bound outside 0..65535 counts as undeclared.
 bool color_temp_range(const PreparedDefinition& def, std::int32_t& lo, std::int32_t& hi) {
     if (!def.exposes) return false;
-    for (std::uint8_t i = 0; i < def.exposes_count; i++) {
+    for (std::size_t i = 0; i < def.exposes_count; i++) {
         const auto& e = def.exposes[i];
-        if (e.name && std::strcmp(e.name, "color_temp") == 0 && e.value_max > e.value_min &&
+        if (e.name && std::strcmp(e.name, "color_temp") == 0 && e.value_decimals == 0 && e.value_max > e.value_min &&
             e.value_min >= 0 && e.value_max <= 0xFFFF) {
             lo = e.value_min; hi = e.value_max;
             return true;
@@ -3295,7 +3312,7 @@ namespace {
 
 bool has_expose(const PreparedDefinition& def, const char* name) {
     if (!def.exposes) return false;
-    for (std::uint8_t i = 0; i < def.exposes_count; i++)
+    for (std::size_t i = 0; i < def.exposes_count; i++)
         if (def.exposes[i].name && std::strcmp(def.exposes[i].name, name) == 0) return true;
     return false;
 }
@@ -3304,7 +3321,7 @@ bool has_expose(const PreparedDefinition& def, const char* name) {
 bool has_expose_or_suffixed(const PreparedDefinition& def, const char* name) {
     if (!def.exposes) return false;
     const std::size_t n = std::strlen(name);
-    for (std::uint8_t i = 0; i < def.exposes_count; i++) {
+    for (std::size_t i = 0; i < def.exposes_count; i++) {
         const char* e = def.exposes[i].name;
         if (e && std::strncmp(e, name, n) == 0 && (e[n] == '\0' || e[n] == '_')) return true;
     }
@@ -4415,10 +4432,11 @@ bool zcl_coerce_float(const Value& in, const ZclWriteSpec& s, std::uint32_t& out
 // when it declares them. ponytail: exact name only; a suffixed (per-endpoint) expose
 // goes unchecked.
 bool in_expose_range(const PreparedDefinition& def, std::string_view key, double v) {
-    for (std::uint8_t i = 0; def.exposes && i < def.exposes_count; ++i) {
+    for (std::size_t i = 0; def.exposes && i < def.exposes_count; ++i) {
         const Expose& e = def.exposes[i];
         if (e.type != ExposeType::Numeric || !e.name || key != e.name || e.value_max <= e.value_min) continue;
-        return v >= e.value_min && v <= e.value_max;
+        // value_decimals (W6-H): fractional bounds; a tiny slack keeps 0.1f (0.100000001) inside 0.1.
+        return v >= expose_min(e) - 1e-6 && v <= expose_max(e) + 1e-6;
     }
     return true;
 }
@@ -6088,12 +6106,11 @@ extern const FzConverter kFzCO2{
 //       Already-scaled integer ppm reports pass through unscaled. Key
 //       is `co` (Numeric); NOT `carbon_monoxide` (z2m's IAS bool binary).
 //
-// NOTE: cluster ids 0x042A and 0x040C are NOT yet in
-// include/zhc/cluster_names.hpp, so the decoder leaves `msg.cluster`
-// null for them and dispatch matches via its null-is-any rule. Add both
-// ids to that table when wiring these into a combo air-quality device —
-// otherwise kFzPm25 and kFzCO can both claim the same unlabelled
-// measuredValue frame.
+// NOTE: dispatch matches a converter's cluster name against the frame's
+// cluster id (cluster_name_denotes) when the decoder leaves `msg.cluster`
+// null; there is no null-is-any rule any more (D1). Keep 0x042A / 0x040C
+// named in include/zhc/cluster_names.hpp so each converter sees only its
+// own cluster's measuredValue frames.
 
 namespace {
 

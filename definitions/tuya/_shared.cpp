@@ -622,6 +622,12 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                     return true;
                 }
             }
+            if (e.flags & kTuyaDpFlagLookupFallback) {   // z2m lookup(..., fallback): the last row's word
+                Value v{}; v.type = ValueType::StringRef;
+                v.str = e.enum_table[e.enum_count - 1].label;
+                out.put(e.out_key, v);
+                return true;
+            }
             return false;  // unmapped enum value
         }
         case TuyaDpType::Numeric: {
@@ -635,6 +641,12 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                         out.put(e.out_key, v);
                         return true;
                     }
+                }
+                if (e.flags & kTuyaDpFlagLookupFallback) {
+                    Value v{}; v.type = ValueType::StringRef;
+                    v.str = e.enum_table[e.enum_count - 1].label;
+                    out.put(e.out_key, v);
+                    return true;
                 }
                 return false;  // unmapped number, as upstream
             }
@@ -1029,38 +1041,17 @@ constexpr TuyaActionConfig kCfgActPerEp { /*prefix=*/true  };
 //
 // Tuya scene-switch buttons retransmit each press 2-3× with the SAME
 // transaction-sequence byte. Without dedup, rules fire 2-3× per press.
-// z2m solves this with `utils.hasAlreadyProcessedMessage` keyed on
-// `(ieee, tsn)` inside an ~500 ms window. We mirror the shape but key
-// on `RuntimeContext::device_index` with an 800 ms window — Tuya retx
-// spacing exceeds typical Zigbee retry intervals.
-//
-// State lives on `DeviceRuntimeState` so each device has its own slot
-// (no cross-device interference, no test-order coupling). Devices
-// without a backing store (host fixtures with no RuntimeStore wired)
+// z2m v26.139.0 drops them with `utils.hasAlreadyProcessedMessage`: the last
+// five TSNs per device + endpoint, each for 10 s after it is first seen
+// (a duplicate does not re-arm it). The library's already_processed()
+// (zhc/runtime/store.hpp) is that filter, per device (DeviceRuntimeState).
+// Devices without a backing store (host fixtures with no RuntimeStore wired)
 // skip dedup and surface every frame. device_index 0 is a real device
 // (the hub gives it to the first device it hears after boot) and dedups
 // like any other.
-
-constexpr std::uint32_t kDedupWindowMs = 800;
-
-bool is_action_retransmit(RuntimeContext& ctx,
-                           std::uint8_t   tsn,
-                           std::uint32_t  now_ms) {
+bool is_action_retransmit(RuntimeContext& ctx, std::uint8_t endpoint, std::uint8_t tsn, std::uint32_t now_ms) {
     DeviceRuntimeState* st = ctx.device_state();
-    if (!st) return false;
-    if (st->tuya_action_seen) {
-        const std::uint32_t age = now_ms - st->tuya_action_last_ms;
-        if (st->tuya_action_last_tsn == tsn && age < kDedupWindowMs) {
-            // Refresh timestamp so a stuck retx burst stays suppressed
-            // even past the initial window.
-            st->tuya_action_last_ms = now_ms;
-            return true;
-        }
-    }
-    st->tuya_action_last_tsn = tsn;
-    st->tuya_action_last_ms  = now_ms;
-    st->tuya_action_seen     = true;
-    return false;
+    return st && already_processed(*st, endpoint, tsn, now_ms);
 }
 
 }  // namespace
@@ -1083,9 +1074,7 @@ bool fz_tuya_action(const DecodedMessage& msg, const FzConverter& self,
     // Dedup retx before any decode work — same (device, tsn) within
     // window returns "matched but no output", so the dispatcher won't
     // log it as unhandled and the rules engine sees no `action` field.
-    if (is_action_retransmit(ctx,
-                              msg.transaction_sequence,
-                              ctx.now())) {
+    if (is_action_retransmit(ctx, msg.src_endpoint, msg.transaction_sequence, ctx.now())) {
         return true;
     }
 

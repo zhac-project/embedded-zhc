@@ -173,7 +173,7 @@ bool bytes_are(const std::vector<std::uint8_t>& got, std::initializer_list<std::
 }
 
 const Expose* expose_of(const PreparedDefinition& def, const char* name) {
-    for (std::uint8_t i = 0; i < def.exposes_count; ++i)
+    for (std::size_t i = 0; i < def.exposes_count; ++i)
         if (def.exposes[i].name && std::strcmp(def.exposes[i].name, name) == 0) return &def.exposes[i];
     return nullptr;
 }

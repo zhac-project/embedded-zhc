@@ -141,8 +141,12 @@ bool same_clusters(const std::uint16_t* list, std::uint8_t n, std::span<const st
 
 // z2m isFingerprintMatch's `endpoints` part: the device has exactly the layout's endpoint ids, each with the
 // layout's profile, device id and (when given) cluster lists. Lists compare as sets (z2m: arrays in order; the
-// descriptors list them ascending, as z2m's fingerprints do). z2m's `type: "Router"` is not checked.
-bool layout_fits(const EndpointLayout& l, std::span<const DeviceEndpoint> eps) {
+// descriptors list them ascending, as z2m's fingerprints do). z2m's `type: "Router"` is not checked. A layout with an
+// `app_version` also needs the device's applicationVersion to be that one (-1 = unknown never is); one without
+// endpoints checks only that.
+bool layout_fits(const EndpointLayout& l, std::span<const DeviceEndpoint> eps, int app_version) {
+    if (l.app_version >= 0 && app_version != l.app_version) return false;
+    if (!l.endpoints) return true;
     if (eps.empty() || eps.size() != l.count) return false;
     for (std::uint8_t i = 0; i < l.count; ++i) {
         const EndpointFingerprint& f = l.endpoints[i];
@@ -166,11 +170,11 @@ bool row_names(const FingerprintPair& fp, const char* model, const char* manu) {
 // Pass 0: an exact (modelID, manufacturerName) fingerprint pair; a pair with a layout only when the device's
 // endpoints fit it.
 bool has_fingerprint_pair(const PreparedDefinition& def, const char* model,
-                          const char* manu, std::span<const DeviceEndpoint> eps) {
+                          const char* manu, std::span<const DeviceEndpoint> eps, int app_version) {
     if (!def.fingerprints) return false;
     for (std::uint8_t i = 0; i < def.fingerprints_count; ++i) {
         const FingerprintPair& fp = def.fingerprints[i];
-        if (row_names(fp, model, manu) && (!fp.layout || layout_fits(*fp.layout, eps))) return true;
+        if (row_names(fp, model, manu) && (!fp.layout || layout_fits(*fp.layout, eps, app_version))) return true;
     }
     return false;
 }
@@ -182,7 +186,7 @@ bool vetoed(const PreparedDefinition& def, const char* model, const char* manu,
     if (eps.empty() || !def.fingerprints) return false;
     for (std::uint8_t i = 0; i < def.fingerprints_count; ++i) {
         const FingerprintPair& fp = def.fingerprints[i];
-        if (fp.layout && row_names(fp, model, manu)) return true;
+        if (fp.layout && fp.layout->endpoints && row_names(fp, model, manu)) return true;
     }
     return false;
 }
@@ -263,13 +267,22 @@ const PreparedDefinition* find_definition(
     const char* manufacturer_name,
     std::span<const PreparedDefinition* const> full,
     std::span<const DeviceEndpoint> eps) {
+    return find_definition(model_id, manufacturer_name, full, eps, -1);
+}
+
+const PreparedDefinition* find_definition(
+    const char* model_id,
+    const char* manufacturer_name,
+    std::span<const PreparedDefinition* const> full,
+    std::span<const DeviceEndpoint> eps,
+    int app_version) {
     if (!model_id || !*model_id) return nullptr;
 
     // Pass 0: exact (modelID, manufacturerName) pair, first def in registry
     // order. Ahead of every model pass so a plain-model sibling listed
     // earlier cannot take a device whose pair another def lists.
     for (const auto* def : full) {
-        if (def && has_fingerprint_pair(*def, model_id, manufacturer_name, eps)) return def;
+        if (def && has_fingerprint_pair(*def, model_id, manufacturer_name, eps, app_version)) return def;
     }
 
     // Every later pass skips the defs the device's endpoints ruled out.

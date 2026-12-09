@@ -202,7 +202,7 @@ void test_effect_bad_label_rejected() {
 // ── the wrong power_on_behavior must be GONE ─────────────────────────
 void test_power_on_behavior_removed() {
     const auto& d = devices::ysrsai::kDef_YSR_MINI_01_rgbcct;
-    for (std::uint8_t i = 0; i < d.exposes_count; ++i) {
+    for (std::size_t i = 0; i < d.exposes_count; ++i) {
         assert(std::strcmp(d.exposes[i].name, "power_on_behavior") != 0);
     }
     // and there is no tz converter claiming it
@@ -254,7 +254,7 @@ void check_takes_color_hex(const PreparedDefinition& def) {
 // own converters.
 void check_z2m_rows(const PreparedDefinition& def, std::int32_t lo, std::int32_t hi) {
     bool x = false, y = false, ct = false;
-    for (std::uint8_t i = 0; i < def.exposes_count; ++i) {
+    for (std::size_t i = 0; i < def.exposes_count; ++i) {
         const Expose& e = def.exposes[i];
         if (std::strcmp(e.name, "color_x") == 0) x = e.access == Access::StateSet;
         if (std::strcmp(e.name, "color_y") == 0) y = e.access == Access::StateSet;

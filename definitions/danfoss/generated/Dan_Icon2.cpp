@@ -7,8 +7,9 @@
 // icon_battery; custom attributes with the 0x1246 code. configure = z2m's (endpoint 0 = every room endpoint:
 // z2m configures the rooms the device has). Exposes = z2m's full room set (z2m drops rooms the device lacks).
 // Not ported: preheat_command (no expose; Icon2 tz only), step 0.5 of the setpoint exposes (int bounds).
-// exposes_count is uint8_t (protected header, header batch): running_state_N (= output_status_N) and
-// icon2_pre_heat_status_N are decoded and published but not in the expose list (276 > 255).
+// running_state_N (= output_status_N) and icon2_pre_heat_status_N are decoded and published but not in the expose
+// list (276 > 255): exposes_count is 16-bit since W6-H, but the hub's expose loops (zhc_adapter) still use an 8-bit
+// index and would never end — the 30 rows wait for that hub change.
 // z2m-source: danfoss.ts #Icon2.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"

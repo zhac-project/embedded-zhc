@@ -63,10 +63,14 @@ struct Rig {
         std::memset(buf, 0xEE, sizeof buf);
         return dispatch_to_zigbee(def, key, v, ctx, buf);
     }
-    // LevelMem: scratch[20] level, [21] flags, [22] tag 0xB1.
-    std::uint8_t level() const { return store.devices[0].scratch[20]; }
-    std::uint8_t flags() const { return store.devices[0].scratch[21]; }
-    std::uint8_t tag()   const { return store.devices[0].scratch[22]; }
+    // The fade memory: DeviceRuntimeState::level_mem, the slot in use (W6-H: per endpoint, out of scratch).
+    zhc::LevelMemory slot() const {
+        for (const auto& m : store.devices[0].level_mem)
+            if (m.level || m.flags) return m;
+        return {};
+    }
+    std::uint8_t level() const { return slot().level; }
+    std::uint8_t flags() const { return slot().flags; }
 };
 
 bool frame_is(const TzDispatchResult& r, const std::uint8_t* buf, std::uint16_t cluster,
@@ -205,8 +209,7 @@ void onoff_fade_off() {
     CHECK(frame_is(r, g.buf, kLevel, 0x04, {0x00, 0x19, 0x00, 0x00, 0x00}));
     CHECK(g.level() == 200);
     CHECK(g.flags() != 0);
-    CHECK(g.tag() == 0xB1);
-    CHECK(g.store.devices[0].scratch[23] == 0);             // 20..23 is the whole LevelMem slot
+    CHECK(g.store.devices[0].scratch[20] == 0 && g.store.devices[0].scratch[23] == 0);   // not in scratch any more
 }
 
 void onoff_fade_on_restores() {
@@ -354,14 +357,15 @@ void onoff_transition_non_light_stays_genonoff() {
     CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kOnOff, 0x01, {}));
 }
 
-// R9: a multi-endpoint light keeps plain genOnOff for `state`, even with a transition.
-void onoff_transition_multi_endpoint_stays_genonoff() {
+// R9, changed in W6-H: a multi-endpoint light fades too (z2m: per endpoint), with the memory of the endpoint the
+// write goes to (level_mem; this rig names none, so the bare shadow keys).
+void onoff_transition_multi_endpoint_fades() {
     Rig g; auto def = def_of(kLightTz);
     def.endpoint_map = kEps; def.endpoint_map_count = 2;
     shadow("1", "200");
     g.ctx.transition_ds = 25;
-    CHECK(frame_is(g.send(def, "state", str("OFF")), g.buf, kOnOff, 0x00, {}));
-    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kOnOff, 0x01, {}));
+    CHECK(frame_is(g.send(def, "state", str("OFF")), g.buf, kLevel, 0x04, {0x00, 0x19, 0x00, 0x00, 0x00}));
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xC8, 0x19, 0x00, 0x00, 0x00}));
     CHECK(g.flags() == 0);
     // Its brightness still takes the transition.
     CHECK(frame_is(g.send(def, "brightness", uns(128)), g.buf, kLevel, 0x04, {0x80, 0x19, 0x00, 0x00, 0x00}));
@@ -496,7 +500,7 @@ int main() {
         CASE(onoff_plain_without_transition_unchanged),
         CASE(transition_zero_is_specified),
         CASE(onoff_transition_non_light_stays_genonoff),
-        CASE(onoff_transition_multi_endpoint_stays_genonoff),
+        CASE(onoff_transition_multi_endpoint_fades),
         CASE(toggle_transition_unknown_state_plain_toggle),
         CASE(toggle_transition_resolves_from_shadow),
         CASE(fade_on_without_saved_uses_254),

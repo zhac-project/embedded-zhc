@@ -247,6 +247,9 @@ struct TzConverter {
     // endpoint the caller asked for. Non-zero wins over the endpoint the
     // adapter would take from an endpoint_map suffix or default_endpoint.
     std::uint8_t  endpoint = 0;
+    // The APS profile the frame goes out with, for a write z2m sends with `profileId` (Shelly RPC: 0xC001 on
+    // endpoint 239). 0 = the host's default (Home Automation 0x0104). Sits in padding: no size change.
+    std::uint16_t profile_id = 0;
 };
 
 // Bits for `PreparedDefinition::meter_poll` (z2m
@@ -274,9 +277,13 @@ inline constexpr std::uint16_t kNoClusters[1] = {0};
 
 // The whole endpoint list a fingerprint requires: the device has exactly these
 // endpoint ids, each as described (z2m isFingerprintMatch).
+// `app_version` >= 0: z2m's fingerprint `applicationVersion` too (Basic 0x0001): matches only when the host passes
+// the device's application version and it is this one (HOBEIAN ZG-101Z/D: 145). A layout with `endpoints` null
+// checks the version alone. Sits in padding: no size change.
 struct EndpointLayout {
     const EndpointFingerprint* endpoints;
     std::uint8_t               count;
+    std::int16_t               app_version = -1;
 };
 
 // One z2m `fingerprint: [{modelID, manufacturerName}]` entry. Matched
@@ -287,7 +294,8 @@ struct EndpointLayout {
 //     `zigbeeModel` on a definition that is otherwise gated by manufacturer
 //     names (matched in the plain-model passes, after the gated ones, as an
 //     ungated sibling right after this definition would be).
-//   layout != nullptr: z2m's `endpoints` too. Matches only when the host
+//   layout != nullptr: z2m's `endpoints` and / or `applicationVersion` too (see EndpointLayout; a layout
+//     with endpoints null checks the version alone, and vetoes nothing). Endpoints: matches only when the host
 //     passes the device's endpoints (find_definition's endpoint overload) and
 //     they fit; with endpoints known and no layout fitting, this definition
 //     cannot take the model id in any later pass either.
@@ -319,7 +327,9 @@ struct PreparedDefinition {
     const char*  vendor;
     const void*  meta;                   // typed per-device, left opaque here
     const Expose* exposes;
-    std::uint8_t  exposes_count;
+    // 16-bit: Danfoss Icon2 exposes 276. Loop over it with a std::size_t / uint16_t index (an 8-bit one never
+    // ends). Same struct size as the old 8-bit field (it takes the padding after it).
+    std::uint16_t exposes_count;
     const WhiteLabel* white_labels;
     std::uint8_t      white_labels_count;
     const FzConverter* const* from_zigbee;
@@ -456,6 +466,10 @@ struct PreparedDefinition {
     // `zigbee_models` is then nullptr with count 0 (every reader copes).
     const FingerprintPair* fingerprints = nullptr;
     std::uint8_t           fingerprints_count = 0;
+
+    // z2m `meta.disableActionGroup`: no `action_group` on a command action sent to a group (dispatch adds it for
+    // every other definition, as z2m's addActionGroup). Sits in the tail padding.
+    bool                   disable_action_group = false;
 };
 
 }  // namespace zhc

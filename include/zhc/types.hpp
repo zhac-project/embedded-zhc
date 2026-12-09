@@ -174,8 +174,24 @@ struct Expose {
     // explicit bounds (additive — they override the name-based default).
     std::int32_t value_min  = 0;
     std::int32_t value_max  = 0;
-    std::int32_t value_step = 0;   // 0 = unspecified
+    std::int16_t value_step = 0;   // 0 = unspecified
+    // Fractional bounds (z2m withValueMin(-2.5) / withValueStep(0.5)): min, max and step count in units of
+    // 10^-value_decimals (SR-ZG9095B ±2.5 step 0.1 = -25, 25, 1 with 1). 0 = whole numbers, as before. The step
+    // became 16-bit to make room: the struct keeps its size (36 B on the 32-bit targets). Read them through
+    // expose_min / expose_max / expose_step below.
+    std::uint8_t value_decimals = 0;
 };
+static_assert(sizeof(Expose) == (sizeof(void*) == 8 ? 56 : 36), "Expose grew: ~32k rows in flash");
+
+// The expose's bounds and step in its own unit (value_decimals applied).
+inline double expose_scale(const Expose& e) {
+    double s = 1.0;
+    for (std::uint8_t i = 0; i < e.value_decimals && i < 9; ++i) s *= 10.0;
+    return s;
+}
+inline double expose_min(const Expose& e) { return e.value_min / expose_scale(e); }
+inline double expose_max(const Expose& e) { return e.value_max / expose_scale(e); }
+inline double expose_step(const Expose& e) { return e.value_step / expose_scale(e); }
 
 // Decoded form of an inbound frame after the core parser runs. Members:
 //   unknown_key_scratch — storage for decimal-formatted unknown attr ids.

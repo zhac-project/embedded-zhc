@@ -234,7 +234,7 @@ void check_light_settings_have_state() {
     int seen = 0;
     auto sweep = [&](const PreparedDefinition* const* reg, std::size_t n) {
         for (std::size_t i = 0; i < n; ++i)
-            for (std::uint8_t j = 0; j < reg[i]->exposes_count; ++j) {
+            for (std::size_t j = 0; j < reg[i]->exposes_count; ++j) {
                 const Expose& e = reg[i]->exposes[j];
                 if (std::strcmp(e.name, "do_not_disturb") != 0 &&
                     std::strcmp(e.name, "color_power_on_behavior") != 0) continue;

@@ -17,10 +17,6 @@
 
 namespace zhc::generic {
 
-// With kZclAttrFlagBool: only raw 1 is true, anything else false — z2m m.binary publishes valueOff for every value
-// that is not valueOn (water_leak_buzzer / metering_only_mode / tvoc_alert_enable raw 2 -> OFF; T7b3 fix round 1).
-inline constexpr std::uint8_t kZclAttrFlagBoolExact = 0x04;
-
 // An FzConverter that only takes frames from `ep` (z2m endpointName on a single endpoint).
 constexpr FzConverter on_endpoint(FzConverter c, std::uint8_t ep) {
     c.endpoint = ep;
@@ -122,7 +118,7 @@ inline bool tz_type_range_write(std::string_view key, const Value& input, const 
     // endpoint suffix, `switch_type_1_button_1`) refuses numbers.
     const bool number = input.type == ValueType::Float || input.type == ValueType::Int || input.type == ValueType::Uint;
     if (s->lookup && number)
-        for (std::uint8_t i = 0; def.exposes && i < def.exposes_count; ++i) {
+        for (std::size_t i = 0; def.exposes && i < def.exposes_count; ++i) {
             const Expose& e = def.exposes[i];
             if (e.type != ExposeType::Enum || !e.name) continue;
             const std::string_view n = e.name;

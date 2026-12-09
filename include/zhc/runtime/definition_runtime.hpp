@@ -74,4 +74,14 @@ const PreparedDefinition* find_definition(
     std::span<const PreparedDefinition* const> registry,
     std::span<const DeviceEndpoint> endpoints);
 
+// The same, with the device's Basic applicationVersion (0x0001) known as well: fingerprint rows whose layout names
+// an `app_version` match only when it is this one (z2m isFingerprintMatch applicationVersion). -1 = unknown: such
+// rows never match (z2m: undefined !== 145), the overloads above.
+const PreparedDefinition* find_definition(
+    const char* model_id,
+    const char* manufacturer_name,
+    std::span<const PreparedDefinition* const> registry,
+    std::span<const DeviceEndpoint> endpoints,
+    int app_version);
+
 }  // namespace zhc

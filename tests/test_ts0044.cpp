@@ -214,7 +214,7 @@ static void test_unknown_cmd_does_not_match() {
 //
 // Tuya buttons retransmit each press 2-3× with the same transaction
 // sequence byte. The unified converter remembers (device_index, tsn)
-// and silently swallows a repeat within the 800 ms window — `any_matched`
+// and silently swallows a repeat within 10 s (z2m: five TSNs kept) — `any_matched`
 // is still set (converter ran, so dispatcher won't log "unhandled"),
 // but no `action` key reaches `merged` so the rules engine doesn't
 // fire twice on a single press.

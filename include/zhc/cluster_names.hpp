@@ -296,6 +296,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC09, "manuSpecificYokisChannel"},
     {0xFC0B, "manuSpecificYokisTemperatureMeasurement"},   // Yokis TLC / TLM / GALET (code 0x132D)
     {0xFC10, "h2ActionEvent"},                     // Coselig
+    {0xFE05, "65029"},                             // Tuya U86KCJ-ZP / TS0026 scene keys (z2m raw cluster 65029)
     {0xFC7F, "ikeaDots64639"},                     // IKEA dots remotes fw 1.0.012 raw frames (z2m cluster 64639)
     {0xFC80, "tradfriButton"},                     // IKEA dots remotes (code 0x117C)
     {0xFC7D, "manuSpecificIkeaAirPurifier"},       // IKEA STARKVIND E2007 (code 0x117C, W6-T7c3)

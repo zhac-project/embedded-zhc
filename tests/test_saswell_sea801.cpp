@@ -216,7 +216,7 @@ static void test_exposes() {
     const auto& d = devices::saswell::kDef_SEA801;
     for (const char* day : days) {
         bool found = false;
-        for (std::uint8_t i = 0; i < d.exposes_count; ++i) {
+        for (std::size_t i = 0; i < d.exposes_count; ++i) {
             if (std::strcmp(d.exposes[i].name, day) == 0) {
                 assert(d.exposes[i].type == ExposeType::String);
                 assert(d.exposes[i].access == Access::StateSet);

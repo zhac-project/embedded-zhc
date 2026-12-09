@@ -178,17 +178,7 @@ inline constexpr std::uint8_t kTuyaDpFlagBoolEnum       = 0x08;
 // one Tuya enum DP on smoke / gas / leak detectors. Honours
 // kTuyaDpFlagInvertBool (inverts the final boolean) for symmetry.
 inline constexpr std::uint8_t kTuyaDpFlagEnumBool       = 0x10;
-// Moes weekly "Program" schedule (Tuya DP101 `moesSchedule`, BHT-002 family).
-// The raw DP is a 36-byte payload = 3 day-groups [weekdays, saturday, sunday],
-// each group = 4 periods, each period = 3 bytes [hour:1][minute:1][temp*2:1]
-// (temperature = byte / 2.0, 0.5 °C steps). Decode emits ONE round-trippable
-// string under key `program`:
-//   "<wd_p1..p4> | <sat_p1..p4> | <sun_p1..p4>"
-// with each period formatted "HH:MM/T.t" (same shape as kTuyaDpFlagScheduleDay)
-// and groups joined by " | ". Encode parses that string back to the 36 bytes
-// and sends the whole DP atomically (stateless — no shadow merge). Works on a
-// Raw DP (BytesRef on the wire). See codec in tuya/_shared.cpp.
-inline constexpr std::uint8_t kTuyaDpFlagMoesSchedule   = 0x20;
+// 0x20 is free (was the Moes BHT-002 schedule codec, removed in W6-T6a2 fix round 1).
 // Lookup over a NUMERIC datapoint — z2m `valueConverterBasic.lookup({normal: 0,
 // scanning: 1, ...})` with plain numbers (no `tuya.enum()`), which upstream
 // sends and receives as datapoint type 2 (s32) rather than 4 (enum). The wire
@@ -216,6 +206,10 @@ inline constexpr std::uint16_t kTuyaDpFlagSigned8       = 0x100;
 // `(v << 16) >> 16` (ZT08 temperatures: 0x0000FFF6 = -1.0 °C). Decode only:
 // the low 16 bits as int16_t, then the usual divisor. Read-only DPs.
 inline constexpr std::uint16_t kTuyaDpFlagSigned16      = 0x200;
+// z2m `lookup({heat: enum(2), cool: enum(3)}, "idle")`: the lookup's fallback word. On an Enum /
+// NumericLookup entry, a raw value no row names publishes the LAST row's label instead of nothing (put the
+// fallback row last; its own value still decodes and encodes as usual). Engo E25-BATB / EONE running_state.
+inline constexpr std::uint16_t kTuyaDpFlagLookupFallback = 0x400;
 
 struct TuyaDatapointMap {
     const TuyaDpMapEntry* entries;

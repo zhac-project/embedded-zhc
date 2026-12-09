@@ -3,7 +3,7 @@
 //
 // REPORT.md §2.4 #1 — the decoder must stamp the ZCL cluster name so dispatch
 // can filter converters by cluster. Manufacturer-specific frames are left
-// UNLABELLED (nullptr → dispatch fail-open, unchanged) because the same numeric
+// UNLABELLED (nullptr: dispatch then matches each converter's cluster name by id, cluster_name_denotes) because the same numeric
 // cluster id collides across vendors (0xFC01 = Niko/Legrand/Ubisys, 0x0000 =
 // genBasic vs vsmart, …) — see CLUSTER_NAMES_AUDIT.md. A manufacturer-code-aware
 // labeller is the documented follow-up.
@@ -48,7 +48,7 @@ static void test_decode_labels_standard_cluster() {
     assert(std::strcmp(msg.cluster, "genOnOff") == 0);
 }
 
-// A manufacturer-specific frame must stay unlabelled (fail-open preserved).
+// A manufacturer-specific frame must stay unlabelled (matched by id in dispatch).
 static void test_decode_leaves_mfg_specific_unlabelled() {
     // FC = cluster-specific(0x01) | manufacturer(0x04); mfg code 0x1234; seq; cmd.
     const std::uint8_t body[] = { 0x05, 0x34, 0x12, 0x42, 0x00 };
@@ -157,11 +157,11 @@ static void test_decode_mfg_labels_unique_custom() {
 }
 
 // Unknown mfg on a handled collision id, plus the existing-table collisions
-// (0xFC00/0xFC11/0xFF01) and orvibo (0x0017), stay fail-open — NOT mislabelled.
+// (0xFC00/0xFC11/0xFF01) and orvibo (0x0017), stay unlabelled — NOT mislabelled.
 static void test_decode_mfg_ambiguous_stays_failopen() {
     static const std::uint16_t ids[] = {
         0xFC01, 0xFC03, 0x0000,   // handled ids, but with an unknown mfg code
-        0xFC00, 0xFC11, 0xFF01,   // existing-table collisions — left fail-open
+        0xFC00, 0xFC11, 0xFF01,   // existing-table collisions — left unlabelled
         0x0017,                    // orvibo — no mfg discriminator
     };
     for (std::uint16_t id : ids) {
@@ -170,7 +170,7 @@ static void test_decode_mfg_ambiguous_stays_failopen() {
         DecodedMessage msg{};
         assert(decode_frame(raw, {}, msg));
         assert(msg.manufacturer_specific);
-        assert(msg.cluster == nullptr);   // fail-open, not mislabelled
+        assert(msg.cluster == nullptr);   // unlabelled, not mislabelled
     }
 }
 

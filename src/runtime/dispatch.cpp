@@ -255,6 +255,26 @@ bool emit_unmapped_tuya_dps(std::span<const TuyaDpRecord> dps,
 
 }  // namespace
 
+namespace {
+// The clusters of z2m's command converters that call addActionGroup.
+bool is_action_group_cluster(std::uint16_t cluster, std::uint16_t cmd) {
+    switch (cluster) {
+        case 0x0005: case 0x0006: case 0x0008: case 0x0102: case 0x0300: return true;
+        case 0x0501: return cmd == 0x02 || cmd == 0x04;   // ssIasAce emergency / panic (not arm)
+        default: return false;
+    }
+}
+// An `action` (or, with endpoint_action_suffix, `action_<label>`) among the published keys.
+bool has_action(const FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& p, const PreparedDefinition& def) {
+    for (std::uint8_t i = 0; i < p.count; ++i) {
+        const char* k = p.items[i].key;
+        if (!k || std::strncmp(k, "action", 6) != 0) continue;
+        if (k[6] == '\0' || (def.endpoint_action_suffix && k[6] == '_')) return true;
+    }
+    return false;
+}
+}  // namespace
+
 DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
                                      std::span<const TuyaDpRecord> tuya_dps,
                                      const PreparedDefinition& def,
@@ -315,6 +335,18 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
                 lookup_endpoint_label(def, msg.src_endpoint)) {
             result.unsuffixed_keys = rewrite_keys_with_endpoint(result.merged, *lbl, def, ctx);
         }
+    }
+    // z2m addActionGroup: a command action the device sent to a group carries `action_group` = the group id
+    // (fz.command_* on genScenes / genOnOff / genLevelCtrl / closuresWindowCovering / lightingColorCtrl and
+    // ssIasAce panic / emergency; not ssIasAce arm, not IAS zone notifications), unless the definition has
+    // meta.disableActionGroup. After the suffixing: z2m never suffixes it.
+    if (msg.group_id && !def.disable_action_group && msg.family == FrameFamily::Zcl &&
+        msg.type == MessageType::Command && is_action_group_cluster(raw_frame.cluster_id, msg.command_id) &&
+        has_action(result.merged, def)) {
+        Value g{};
+        g.type = ValueType::Uint;
+        g.u = msg.group_id;
+        result.merged.put("action_group", g);
     }
     dropped += result.merged.dropped;
     result.dropped_keys = static_cast<std::uint8_t>(dropped < 0xFF ? dropped : 0xFF);
@@ -595,6 +627,7 @@ TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
         r.command_id = cvt->command_id;
         r.frame_size = n;
         r.endpoint   = cvt->endpoint;
+        r.profile_id = cvt->profile_id;
         r.consumed   = ctx.tz_consumed;
         // The extra-frame counts are the main frame's (tz_frame 0) answer; a converter asking for more than the
         // sender may send gets none (its main frame still goes).

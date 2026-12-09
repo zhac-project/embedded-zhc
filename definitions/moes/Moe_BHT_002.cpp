@@ -234,7 +234,7 @@ constexpr const char* kSensorValues[]  = { "IN", "AL", "OU" };
 // z2m ranges: setpoint 5-90, deadzone 0-5 step 1, max limit 0-80, min limit 1-10
 // (max 5 until z2m v26.126.0..v26.133.0 widened it, #33715),
 // calibration -30..30.
-constexpr std::array<Expose, 12> exposes(std::int32_t setpoint_step) {
+constexpr std::array<Expose, 12> exposes(std::int16_t setpoint_step) {
     using ::zhc::Access;
     using ::zhc::ExposeCategory;
     return {{
