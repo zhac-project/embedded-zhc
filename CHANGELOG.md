@@ -11,12 +11,14 @@ across the ZHAC platform.
 ### Changed
 - **The last setting writes that differed from Zigbee2MQTT now match it** (W6-H3): every remaining probe where ZHAC
   wrote another value than z2m v26.139.0 + herdsman 11.3.0, or refused where z2m writes (or the reverse), was
-  fixed — 3,513 probes on 191 device keys; one probe is kept on purpose (the word `"true"` on Legrand 064882
-  `device_mode`, the house rule's label). **Rules and device timers that send such values need updating.**
+  fixed — 3,513 probes on 191 device keys, plus z2m's lookup words the probes never sent. One owner ruling keeps
+  the old write: the generic Tuya TS0001 `power_on_behavior` (below). **Rules and device timers that send such
+  values need updating.**
   - *Values now refused* (nothing is sent; before, a value went out):
     - fractions, numbers and `true` / `false` on thermostat modes and keypad locks whose z2m converter takes words
       only — before, a fraction such as 0.5 was cut to 0 and sent as **off / unlock**: CTM mTouch One `system_mode`
-      (`off` / `heat` only), ShinaSystem HQM-300Z `system_mode` (`off` / `cool` / `heat`, any case), Sunricher
+      (`off` / `heat` only), ShinaSystem HQM-300Z `system_mode` (`off` / `cool` / `heat` / `away` / `schedule`, any
+      case), Sunricher
       SR-ZG9093TRV `system_mode` (exact mode words; legacy `Sleep` / `emergency heating` refused), Plugwise 170-01
       `keypad_lockout` (`no_lockout` / `level_1` / `level_2`; `lock1` … refused);
     - numbers other than 0 / 1 on CTM `state` (MBD-S, CTM_MBD_Dim), mTouch One `child_lock` / `frost_guard`, mTouch
@@ -27,7 +29,8 @@ across the ZHAC platform.
       that overflow 16 bits (19 h and up); Inovelli 4512783/4512784 panel brightness, holiday and max heat
       temperature outside z2m's ranges; ShinaSystem GCM-300Z close timeouts above 1,092 minutes.
   - *Values now accepted* as z2m writes them: `ON` / `OFF`, `LOCK` / `UNLOCK` on the CTM / KMPCIL keys above (before
-    refused); Sber SBDV-00205 `system_mode` `Sleep` (= 9); Inovelli VZM31 `Toggle`; CTM mTouch One `display_text`
+    refused); Sber SBDV-00205 `system_mode` takes z2m's whole thermostat table (`auto`, `cool`, `fan_only` …
+    and the legacy `Sleep` = 9; before those wrote 0 = off); Inovelli VZM31 `Toggle`; CTM mTouch One `display_text`
     (any text; before refused); AirWick `reset_counter` (any value writes `true`) and interval minutes 0; HT-SLM-2
     `off` / `low` / `medium` / `high`; L101Z `min_setpoint_deadband` as a numeric string; Inovelli VZM30/31 numbers
     that are no list value (written as 0, z2m's valueMap); Elko 4523430 `local_temperature_calibration` `true` and
@@ -37,15 +40,17 @@ across the ZHAC platform.
     KD-R01D, SP-P05D/P06D/P06E, WP-P09D; `button_lock` on WP-P01D / ZNQBCZ11LM; AirWick `program_*_enabled`; Neptun
     Smart switches): only the exact on-word turns it on, **any other number or word writes OFF** (before refused, or
     Neptun's `"On"` wrote ON).
-  - *Words that now write another value*: lock words `lock1` / `lock2` on Stelpro SMT402 / SMT402AD / ST218 /
+  - *Words that now write another value*: lock words `lock1` … `lock5` on Stelpro SMT402 / SMT402AD / ST218 /
     STZB402 / SORB, Stello STLO-34 / HT402 and Viessmann ZK03840 `keypad_lockout` now lock (before 0 = **unlock**);
     Plugwise 170-01 `level_1` / `level_2` lock (before unlock); TRV-ZBL `valve_travel_calibration` writes 1;
     HQM-300Z `COOL` = cool (before off).
   - *Attribute / type fixes* (the device got another attribute or type than z2m sends):
     - door lock `sound_volume` (Yale, Nimly, Heimgard, Danalock … 36 models) is UINT8 (0x20), not ENUM8; Legrand
       064882 `device_mode` is DATA16 (0x09); Perenio PEHPL0X default state is UINT8;
-    - Tuya TS0001 `power_on_behavior` goes to manuSpecificTuya3 0xD010 (z2m registers `power_on_behavior_2` first for
-      the whole definition); TS0001 `backlight_mode` to 0x5000; Tuya ZG-204ZV `motion_detection_sensitivity` to
+    - Tuya TS0001 `_TZ3000_bzzgvet0` / `_TZ3000_p26flek3` `power_on_behavior` goes to manuSpecificTuya3 0xD010, as
+      z2m exposes it for those two; every other TS0001 keeps genOnOff 0x8002 (owner ruling: z2m registers
+      `power_on_behavior_2` for the whole definition but exposes it only there, and a common TS0001 relay has no
+      0xE001 cluster); TS0001 `backlight_mode` to 0x5000; Tuya ZG-204ZV `motion_detection_sensitivity` to
       0x0012; STLO-34 / HT402 `peak_demand_icon` to 0x4105 UINT16 in seconds (hours × 3600);
     - CTM mTouch Astro `device_enabled` is genOnOff 0x2201 without a manufacturer code; CTM mTouch One `system_mode`
       writes power status (1030) = 0 for `off` and operation mode (1058) = 3 for `heat`, not `systemMode`; its
@@ -54,9 +59,17 @@ across the ZHAC platform.
       Yandex YNDX-00591 `max_position` / `min_position` (0x132F); STLO-34 / HT402 `peak_demand_icon` without one.
   - *House rule audit* (`true` / `1` / `1.0` / `"1"` = on, unchanged): on keys whose z2m on-word writes 0, `true` now
     writes what the on-word writes — **Niko 170-33505 / 170-34605 `child_lock`: `true` / `1` now LOCK (0), before
-    UNLOCK**; Tuya TS0001 `backlight_mode`, Legrand 064882 `device_mode` (`true` = `pilot_on`), CTM mTouch Astro
+    UNLOCK**; Tuya TS0001 `backlight_mode`, Legrand 064882 `device_mode` (Bool `true` = `pilot_on`; the string
+    `"true"` / `"false"` in any case is refused, as z2m), CTM mTouch Astro
     `device_enabled`. All 794 binary keys checked: 740 match z2m's on / off words, 54 have words z2m does not write.
-    A whole-number float `1.0` / `0.0` on a binary key now means on / off too.
+    A whole-number float `1.0` / `0.0` on a binary key now means on / off too. A Bool (`true` or `false`) on a key whose
+    converter is z2m's binary converter but whose expose is not binary now writes OFF (z2m: anything but the exact
+    on-word is OFF; before, `true` wrote the on value) — every definition, not only the ones W6-H3 touched.
+  - *Thermostats*: the generic thermostat writer no longer writes a key that the device's own converter owns —
+    neither a value that converter refused (before, e.g. HQM-300Z `system_mode` `"abc"` went out as 0 = **off**,
+    SR-ZG9093TRV `"Sleep"` as 9, mTouch One `"OFF"` as `systemMode`) nor ahead of it (Elko 4523430 `system_mode`
+    numbers went to `systemMode`; now its own converter writes them, as z2m; SR-ZG9093TRV `current_heating_setpoint`
+    100 °C and up is now refused). `state` words on genOnOff take any case (`on`, `Off`, `toggle`), as z2m's on_off.
   - Tuya PJ-1203A (`_TZE204_81yrt3lo`, `_TZE284_81yrt3lo`) no longer skips the repeated-datapoint filter (its z2m
     converter wraps the standard datapoint decoder).
 - **Settings now write exactly what Zigbee2MQTT writes** (W6-H2, owner rule "exactly as z2m"): every attribute
