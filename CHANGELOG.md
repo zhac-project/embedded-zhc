@@ -20,6 +20,11 @@ across the ZHAC platform.
   `alarm_1` (water shortage) and 3RWK0148Z / 3RWS18BZ no longer publish `tamper` (z2m has none) — rules need the new
   names (rule DSL bool = 1 / 0). 3RKS030Z `set_weight_button` is text (a number in text, 0..255) and
   `weight_pound_ounce` prints as z2m ("0lb 0oz", not "0lb 0.00oz").
+- **Third Reality lights and the R3 presence sensor complete** (W6-T7b3): bulbs 3RSL011Z / 3RSL012Z and colour lights
+  3RCB01057Z / 3RSNL02043Z gain `effect` (colour lights with colorloop), 3RCB01057Z `start_bind`; the night light
+  3RSNL02043Z gains colour, illuminance and occupancy from its private motion attribute and zoneStatus reports;
+  the 3RPL01084Z presence sensor R3 (was illuminance only) gains occupancy, TVOC, its radar / TVOC settings and its
+  colour light (state, brightness, colour temperature, colour, effect, power-on behaviour).
 - **Lidl Livarno light bar keeps an xy colour when dimmed** (W6-T7c2 fix round 1): after a colour set as xy, the
   next brightness change re-sent the previous hue / saturation pick; it now carries the xy colour. Tuya C3007 no
   longer sets up battery-voltage reporting (z2m reports the percentage only).

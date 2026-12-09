@@ -10,21 +10,50 @@
 // the typed kFzIasMotionAlarm (zoneStatus bit 0 → "occupancy", + tamper/
 // battery_low) and renamed the expose key; the genOnOff/genLevelCtrl light path
 // is unchanged.
+// W6-T7b3: m.light({color: true}) completed — colour (kFzColor / kTzColor, xy flattened as color_x / color_y as every
+// ZHAC colour light), effect (+ colorloop); illuminance (m.illuminance: decode, bind, reporting, read); occupancy from
+// the private r3Specialcluster (0xFC00, code 0x130D) attribute 2 bit 0 (fzLocal.thirdreality_private_motion_sensor) and
+// from zoneStatus reports and commands (fz.ias_occupancy_alarm_1_report: + tamper / battery_low); m.light reads.
+#include "definitions/_generic/light_configure.hpp"
+#include "definitions/_generic/bit_flags.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr const char* kEffects[] = {
+    "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect", "colorloop", "stop_colorloop" };
+constexpr g::IasZoneAlarmCfg kIas{"occupancy", nullptr, g::kIasAlarm1 | g::kIasTamper | g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+constexpr g::BitFlagRow kMotionRows[] = { {0x0002, 0x0001, "occupancy"} };
+constexpr g::BitFlagMap kMotionMap{kMotionRows, sizeof(kMotionRows) / sizeof(kMotionRows[0]), 0};
+constexpr FzConverter kFzPrivateMotion = g::bit_flags_fz("r3Specialcluster", &kMotionMap);
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0400, 0x0000, 0x21, 10, 3600, 5, 0x0000},
+};
+constexpr std::uint8_t kReadLux[] = { 0x00, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    g::kConfigReadLightColor[0], g::kConfigReadLightColor[1],
+    {ConfigStepOp::Read, 1, 0x0400, 0x00, 0, kReadLux, sizeof(kReadLux), 0, 0x0000},
+};
 const FzConverter* const kFz_D3RSNL02043Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzIasMotionAlarm,
     &::zhc::generic::kFzPowerOnBehavior1,
+    &kFzIas,
+    &kFzPrivateMotion,
+    &::zhc::generic::kFzColor,
+    &::zhc::generic::kFzIlluminance,
 };
 const TzConverter* const kTz_D3RSNL02043Z[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzEffect,
+    &::zhc::generic::kTzEffectColorLoop,
 };
 constexpr const char* kModels_D3RSNL02043Z[] = { "3RSNL02043Z" };
 
@@ -39,12 +68,17 @@ constexpr Expose kAutoExposes[] = {
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposePowerOnBehavior,
+    {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"effect", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light (e.g. make light blink for a few seconds)", kEffects, sizeof(kEffects) / sizeof(kEffects[0])},
+    {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     {1, 0x0008},
     {1, 0x0500},
+    {1, 0x0400},
 };
 // --- end auto-generated block ---
 
@@ -59,6 +93,8 @@ extern const PreparedDefinition kDef_D3RSNL02043Z{
     .to_zigbee=kTz_D3RSNL02043Z, .to_zigbee_count=sizeof(kTz_D3RSNL02043Z)/sizeof(kTz_D3RSNL02043Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality

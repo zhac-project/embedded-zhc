@@ -5321,6 +5321,65 @@ void w6_t7c2_fix1() {
     check(bad == 0, what);
 }
 
+// W6-T7b3 Third Reality lights: m.light effect / colour / configure, 3RPL01084Z radar settings, 3RSNL02043Z private
+// motion bit and illuminance, 3RCB01057Z start_bind.
+void w6_t7b3_third_reality_lights() {
+    const std::vector<T5Row> rows = {
+#include "test_parity_sls_w6_t7b3_3r_lights_rows.inc"
+    };
+    const std::vector<T5Model> models = {
+#include "test_parity_sls_w6_t7b3_3r_lights_models.inc"
+    };
+    check_t5_models(models, "w6_t7b3 3r lights");
+    check_t5_rows(rows, "w6_t7b3 3r lights");
+    RuntimeContext& ctx = test_ctx();
+    auto refused = [&](const PreparedDefinition& d, const char* key, const Value& v) { return !encode(d, key, v, ctx).r.ok; };
+    auto effect_values = [](const PreparedDefinition& d) {
+        const Expose* e = find_expose(d, "effect");
+        std::string all;
+        for (std::size_t i = 0; e && i < e->enum_count; ++i) { all += e->enum_values[i]; all += ','; }
+        return all;
+    };
+    // e.effect(): identify effects; colorloop / stop_colorloop only with colour (m.light effect + color).
+    for (const char* m : {"3RSL011Z", "3RSL012Z"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7b3 %s: effect = identify effects, blink -> genIdentify triggerEffect", m);
+        const Encoded e = d ? encode(*d, "effect", str("blink"), ctx) : Encoded{};
+        check(d && effect_values(*d) == "blink,breathe,okay,channel_change,finish_effect,stop_effect," && e.r.ok &&
+              e.r.cluster_id == 0x0003 && refused(*d, "effect", str("colorloop")), what);
+    }
+    for (const char* m : {"3RPL01084Z", "3RSNL02043Z", "3RCB01057Z"}) {
+        const PreparedDefinition* d = named(m);
+        char what[96];
+        std::snprintf(what, sizeof what, "w6_t7b3 %s: effect with colorloop (colour light)", m);
+        const Encoded e = d ? encode(*d, "effect", str("colorloop"), ctx) : Encoded{};
+        check(d && effect_values(*d) == "blink,breathe,okay,channel_change,finish_effect,stop_effect,colorloop,stop_colorloop," &&
+              e.r.ok && e.r.cluster_id == 0x0300, what);
+    }
+    if (const PreparedDefinition* d = named("3RPL01084Z")) {
+        check(refused(*d, "presence_sensor_sensitivity", num(0)) && refused(*d, "presence_sensor_sensitivity", num(7)) &&
+              refused(*d, "tvoc_alert_threshold", num(2999)) && refused(*d, "tvoc_alert_threshold", num(50001)) &&
+              refused(*d, "motion_detect_sensitivity_level", num(21)) && refused(*d, "presence_hold_time_level", num(5)) &&
+              refused(*d, "tvoc_sensor_calibration", num(1)) &&
+              encode(*d, "tvoc_alert_enable", yes(), ctx).bytes == std::vector<std::uint8_t>{0x14, 0x07, 0x14, 0x00, 0x02, 0x07, 0xF0, 0x20, 0x01} &&
+              encode(*d, "color_x", real(0.3f), ctx).r.ok && encode(*d, "color_temp", num(300), ctx).r.ok,
+              "w6_t7b3 3RPL01084Z: herdsman ranges, Bool forms, colour + color_temp writes");
+    } else check(false, "w6_t7b3: 3RPL01084Z resolves");
+    if (const PreparedDefinition* d = named("3RSNL02043Z")) {
+        // thirdreality_private_motion_sensor: occupancy = (attr 2 & 1) > 0; fz.ias_occupancy_alarm_1_report.
+        const auto p2 = dispatch_zcl(*d, 0xFC00, 1, {0x1C, 0x0D, 0x13, 0x01, 0x0A, 0x02, 0x00, 0x20, 0x02}, ctx);
+        const auto p3 = dispatch_zcl(*d, 0xFC00, 1, {0x18, 0x01, 0x0A, 0x02, 0x00, 0x20, 0x03}, ctx);
+        const auto z = dispatch_zcl(*d, 0x0500, 1, report(0x0002, 0x19, {0x01, 0x00}), ctx);
+        check(r_bool6(p2, "occupancy", false) && r_bool6(p3, "occupancy", true) && r_bool6(z, "occupancy", true) &&
+              encode(*d, "color_x", real(0.3f), ctx).r.ok,
+              "w6_t7b3 3RSNL02043Z: private motion bit 0, zoneStatus report occupancy, colour writable");
+    } else check(false, "w6_t7b3: 3RSNL02043Z resolves");
+    if (const PreparedDefinition* d = named("3RCB01057Z"))
+        check(refused(*d, "start_bind", num(1)) && refused(*d, "start_bind", str("Bind")), "w6_t7b3 3RCB01057Z: start_bind word only");
+    else check(false, "w6_t7b3: 3RCB01057Z resolves");
+}
+
 // ── W6-T7b3: Third Reality per-model custom clusters ──────────────────
 // Rows from z2m v26.139.0's run per model (w6t5b/run.js: convertSet frames per value, fromZigbee per report; custom
 // clusters resolved as herdsman does), exposes from the oracle, configure from z2m's configure (custom reads added).
@@ -5522,6 +5581,7 @@ int main() {
     w6_t7c2_fp400_hue();
     w6_t7c2_binbool();
     w6_t7b3_third_reality();
+    w6_t7b3_third_reality_lights();
     w6_t7c2_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);

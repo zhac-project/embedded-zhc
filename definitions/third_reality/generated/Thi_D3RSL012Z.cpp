@@ -3,6 +3,9 @@
 // Tier 1: ThirdReality 3RSL012Z — auto-generated.
 // Smart light BR30
 // z2m-source: third_reality.ts #3RSL012Z.
+// W6-T7b3: m.light effect (genIdentify triggerEffect; no colour, so no colorloop) and m.light's configure reads
+// (colorCapabilities, colorTempPhysicalMin / Max).
+#include "definitions/_generic/light_configure.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
@@ -22,6 +25,7 @@ const TzConverter* const kTz_D3RSL012Z[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzEffect,
 };
 constexpr const char* kModels_D3RSL012Z[] = { "3RSL012Z" };
 
@@ -36,6 +40,7 @@ constexpr Expose kAutoExposes[] = {
     ::zhc::generic::kExposeColorTempStartup,
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 150, 500},
     {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
+    {"effect", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light (e.g. make light blink for a few seconds)", ::zhc::generic::kIdentifyEffectValues, sizeof(::zhc::generic::kIdentifyEffectValues) / sizeof(::zhc::generic::kIdentifyEffectValues[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -56,6 +61,7 @@ extern const PreparedDefinition kDef_D3RSL012Z{
     .to_zigbee=kTz_D3RSL012Z, .to_zigbee_count=sizeof(kTz_D3RSL012Z)/sizeof(kTz_D3RSL012Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .config_steps=::zhc::generic::kConfigReadLightColor, .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 
 }  // namespace zhc::devices::third_reality

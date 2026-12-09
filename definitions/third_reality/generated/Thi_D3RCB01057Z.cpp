@@ -3,11 +3,30 @@
 // Tier 1: ThirdReality 3RCB01057Z — auto-generated.
 // Smart Color Bulb ZL1
 // z2m-source: third_reality.ts #3RCB01057Z.
+// W6-T7b3: m.light effect (identify effects + colorloop), start_bind on 3rColorLightSpecialCluster (0xFF04, code
+// 0x1407, allowBind 0x0020 uint8 max 1, enum StartBind = 1), configure = m.light reads + the allowBind read.
+#include "definitions/_generic/light_configure.hpp"
+#include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+namespace g = ::zhc::generic;
+constexpr const char* kEffects[] = {
+    "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect", "colorloop", "stop_colorloop" };
+constexpr const char* kStartBindWords[] = { "StartBind" };
+constexpr g::ZclWriteLookup kStartBind[] = { {"StartBind", 1} };
+constexpr g::ZclAttrRow kBindRows[] = { {0x0020, "start_bind", 1, kStartBind, sizeof(kStartBind) / sizeof(kStartBind[0])} };
+constexpr g::ZclAttrMap kBindMap{kBindRows, sizeof(kBindRows) / sizeof(kBindRows[0]), 0};
+constexpr FzConverter kFzStartBind = g::zcl_attr_fz("3rColorLightSpecialCluster", &kBindMap);
+constexpr g::ZclWriteSpec kSpecBind{"start_bind", 0x0020, 0x20, 0x1407, kStartBind, sizeof(kStartBind) / sizeof(kStartBind[0]), 0, 1, 0, 1};
+constexpr TzConverter kTzStartBind = g::type_range_write_tz("3rColorLightSpecialCluster", 0xFF04, &kSpecBind);
+constexpr std::uint8_t kReadBind[] = { 0x20, 0x00 };
+constexpr ConfigStep kSteps[] = {
+    g::kConfigReadLightColor[0], g::kConfigReadLightColor[1],
+    {ConfigStepOp::Read, 1, 0xFF04, 0x00, 0, kReadBind, sizeof(kReadBind), 0, 0x1407},
+};
 const FzConverter* const kFz_D3RCB01057Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
@@ -15,6 +34,7 @@ const FzConverter* const kFz_D3RCB01057Z[] = {
     &::zhc::generic::kFzColorTempStartup,
     &::zhc::generic::kFzColorTemperature,
     &::zhc::generic::kFzColor,
+    &kFzStartBind,
 };
 const TzConverter* const kTz_D3RCB01057Z[] = {
     &::zhc::generic::kTzOnOff,
@@ -23,6 +43,9 @@ const TzConverter* const kTz_D3RCB01057Z[] = {
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzEffect,
+    &::zhc::generic::kTzEffectColorLoop,
+    &kTzStartBind,
 };
 // 3RCB1097Z new upstream (R10 R044); 3RCB1095Z was only a white label here.
 constexpr const char* kModels_D3RCB01057Z[] = { "3RCB01057Z", "3RCB02070Z", "3RCB1095Z", "3RCB1097Z" };
@@ -42,6 +65,8 @@ constexpr Expose kAutoExposes[] = {
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
+    {"effect", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light (e.g. make light blink for a few seconds)", kEffects, sizeof(kEffects) / sizeof(kEffects[0])},
+    {"start_bind", ExposeType::Enum, Access::StateSet, nullptr, "Start bind", kStartBindWords, sizeof(kStartBindWords) / sizeof(kStartBindWords[0])},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -68,6 +93,7 @@ extern const PreparedDefinition kDef_D3RCB01057Z{
     .to_zigbee=kTz_D3RCB01057Z, .to_zigbee_count=sizeof(kTz_D3RCB01057Z)/sizeof(kTz_D3RCB01057Z[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::third_reality
