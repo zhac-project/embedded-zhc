@@ -320,9 +320,41 @@ void w6h4_fix2() {
     }
 }
 
+// W6-H4 fix round 3 (I1): z2m keeps the configure defaults before its first await, so a configure that fails at a
+// bind or a reporting row still leaves them, and the valve's reads are answered.
+bool f3_bind_fail(std::uint16_t, std::uint8_t, std::uint16_t, std::uint8_t) { return false; }
+bool f3_rep_fail(std::uint16_t, std::uint8_t, std::uint16_t, std::uint16_t, std::uint8_t, std::uint16_t, std::uint16_t,
+                 std::uint32_t, std::uint16_t) { return false; }
+
+void w6h4_fix3() {
+    const PreparedDefinition* d = named("EER53000");
+    if (!d) { check(false, "w6h4 fix3: EER53000 registered"); return; }
+    const ClusterAttrStore saved = g_cluster_attr_store;
+    g_cluster_attr_store = ClusterAttrStore{&h4_get, &h4_save, nullptr};
+    for (int fail_bind = 1; fail_bind >= 0; --fail_bind) {
+        g_h4_kept.clear();
+        RuntimeContext ctx = test_ctx();
+        ctx.device_index = 0;
+        ctx.configure_bind = &f1_bind;
+        ctx.configure_bind_to = fail_bind ? &f3_bind_fail : &f1_bind_to;
+        ctx.configure_report = fail_bind ? &f2_rep : &f3_rep_fail;
+        ctx.configure_read = &f2_read; ctx.configure_cmd = nullptr; ctx.configure_write = nullptr;
+        ctx.configure_sleep = nullptr;
+        const bool ok = run_configure(*d, ctx);
+        ctx.configure_cmd = &f1_cmd;
+        g_f1_cmds.clear();
+        (void)dispatch_zcl(*d, 0x0201, 11, {0x00, 0x42, 0x00, 0x15, 0x00, 0x16, 0x00, 0x12, 0x00, 0x1c, 0x00}, ctx);
+        check(!ok && g_f1_cmds.size() == 1 && g_f1_cmds[0].body == "15000029bc0216000029b80b12000029d0071c00003004",
+              fail_bind ? "w6h4 fix3: EER53000 configure fails at a bind: the reads still get z2m's defaults"
+                        : "w6h4 fix3: EER53000 configure fails at a reporting row: the reads still get z2m's defaults");
+    }
+    g_cluster_attr_store = saved;
+}
+
 void w6h4_fix1() {
     w6h4_fix1_vact_bind();
     w6h4_fix1_vact_read();
     w6h4_fix1_pauses();
     w6h4_fix2();
+    w6h4_fix3();
 }
