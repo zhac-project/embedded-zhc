@@ -10,7 +10,7 @@
 //   * E1525/E1745 TRADFRI motion sensor   -> phantom light  (now battery)
 //   * E2112       VINDSTYRKA air quality  -> phantom light  (now temp+humidity)
 //   * E1746       TRADFRI signal repeater -> phantom light  (now empty, z2m exposes:[])
-//   * E2007       STARKVIND air purifier  -> phantom light  (now empty; channels are
+//   * E2007       STARKVIND air purifier  -> phantom light  (W6-T7c3: the air purifier; channels are
 //                                            manuSpecific 0xfc7d, INFRA)
 //   * E2134       VALLHORN motion sensor  -> battery-only; occupancy + illuminance
 //                                            (msOccupancySensing 0x0406 /
@@ -169,9 +169,10 @@ static void test_repeater_purifier_no_phantom_light() {
 
     const auto& pur = devices::ikea::kDef_E2007;
     assert_not_light(pur);
-    assert(pur.exposes_count == 0);
-    assert(pur.from_zigbee_count == 0);
-    // STARKVIND keeps its white-label (E2006) but no functional channels.
+    // W6-T7c3: ikeaAirPurifier on manuSpecificIkeaAirPurifier (test_parity_sls_w6 w6_t7c3_zero_expose checks it).
+    assert(def_exposes(pur, "fan_mode") && def_exposes(pur, "pm25") && def_exposes(pur, "identify"));
+    assert(pur.from_zigbee_count == 1);
+    // STARKVIND keeps its white-label (E2006).
     assert(pur.white_labels_count == 1);
 }
 

@@ -294,6 +294,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC10, "h2ActionEvent"},                     // Coselig
     {0xFC7F, "ikeaDots64639"},                     // IKEA dots remotes fw 1.0.012 raw frames (z2m cluster 64639)
     {0xFC80, "tradfriButton"},                     // IKEA dots remotes (code 0x117C)
+    {0xFC7D, "manuSpecificIkeaAirPurifier"},       // IKEA STARKVIND E2007 (code 0x117C, W6-T7c3)
     {0xFF03, "sunricherFF03"},                     // Sunricher Pro remotes raw frames (z2m cluster 65283)
     {0xFF03, "sunricherRemote"},                   // Sunricher SR-ZG2856-Pro (z2m custom cluster)
     {0xFF03, "candeoRotaryRemoteControl"},         // Candeo C-ZB-SR5BR

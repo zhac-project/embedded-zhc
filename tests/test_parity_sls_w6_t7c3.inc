@@ -404,3 +404,94 @@ void w6_t7c3_t7b5_fix1() {
               r_str(rff, "schedule_monday", ""),
           "w6_t7c3 t7b5 fix1: schedule decode — 11 transitions dropped, numoftrans 0xFF = none (z2m)");
 }
+
+// ── Zero-expose definitions: Tuya D3-DPWK-TY (legacy tuya_thermostat), IKEA E2007 STARKVIND (ikeaAirPurifier) ──
+std::vector<std::uint8_t> t7c3_tail(const Encoded& e, std::size_t from) {
+    return e.r.ok && e.bytes.size() > from ? std::vector<std::uint8_t>(e.bytes.begin() + long(from), e.bytes.end())
+                                          : std::vector<std::uint8_t>{};
+}
+void w6_t7c3_zero_expose() {
+    constexpr Access S = Access::State, SW = Access::StateSet;
+    RuntimeContext& ctx = test_ctx();
+    using B = std::vector<std::uint8_t>;
+    const PreparedDefinition* d3 = resolve("6dfgetq", nullptr);
+    if (!is(d3, "D3-DPWK-TY")) { check(false, "w6_t7c3: D3-DPWK-TY resolves"); return; }
+    check(exposes_all(d3, {{"current_heating_setpoint", SW}, {"local_temperature", S}, {"system_mode", SW},
+                           {"running_state", S}}, "D3-DPWK-TY"),
+          "w6_t7c3 D3-DPWK-TY: z2m's climate exposes");
+    // legacy tuya_thermostat: DP 2 setpoint / 10, DP 3 local temperature / 10, DP 109 valve position (running_state heat
+    // when non-zero), DP 106 force mode → system_mode (thermostatSystemModes3), DP 5 fan_mode; tuya_dimmer DP 1 state.
+    check(r_num(tuya_dp(*d3, 2, 0x02, {0x00, 0x00, 0x00, 0xD7}, &ctx), "current_heating_setpoint", 21.5) &&
+              r_num(tuya_dp(*d3, 3, 0x02, {0x00, 0x00, 0x00, 0xDF}, &ctx), "local_temperature", 22.3) &&
+              r_str(tuya_dp(*d3, 109, 0x02, {0x00, 0x00, 0x00, 0x1E}, &ctx), "running_state", "heat") &&
+              r_num(tuya_dp(*d3, 109, 0x02, {0x00, 0x00, 0x00, 0x1E}, &ctx), "position", 30) &&
+              r_str(tuya_dp(*d3, 109, 0x02, {0x00, 0x00, 0x00, 0x00}, &ctx), "running_state", "idle") &&
+              r_str(tuya_dp(*d3, 106, 0x04, {0x02}, &ctx), "system_mode", "off") &&
+              r_str(tuya_dp(*d3, 106, 0x04, {0x01}, &ctx), "system_mode", "heat") &&
+              r_str(tuya_dp(*d3, 5, 0x04, {0x03}, &ctx), "fan_mode", "auto") &&
+              !tuya_dp(*d3, 4, 0x04, {0x02}, &ctx).merged.find("system_mode"),
+          "w6_t7c3 D3-DPWK-TY: datapoint decodes (DP 4 is no system_mode report)");
+    // Writes: setpoint Math.round(v × 10) value DP 2; system_mode → DP 4 enum by thermostatSystemModes2 (off unknown
+    // there: z2m throws); fan_mode DP 5 enum.
+    check(t7c3_tail(encode(*d3, "current_heating_setpoint", real(21.5f), ctx), 5) == B{2, 0x02, 0x00, 0x04, 0, 0, 0, 0xD7} &&
+              t7c3_tail(encode(*d3, "system_mode", str("heat"), ctx), 5) == B{4, 0x04, 0x00, 0x01, 0x02} &&
+              t7c3_tail(encode(*d3, "system_mode", str("auto"), ctx), 5) == B{4, 0x04, 0x00, 0x01, 0x00} &&
+              !encode(*d3, "system_mode", str("off"), ctx).r.ok &&
+              t7c3_tail(encode(*d3, "fan_mode", str("high"), ctx), 5) == B{5, 0x04, 0x00, 0x01, 0x02},
+          "w6_t7c3 D3-DPWK-TY: setpoint / system_mode / fan_mode writes");
+
+    const PreparedDefinition* sk = resolve("STARKVIND Air purifier", nullptr);
+    if (!is(sk, "E2007") || resolve("STARKVIND Air purifier table", nullptr) != sk) {
+        check(false, "w6_t7c3: E2007 resolves (both ids)");
+        return;
+    }
+    check(exposes_all(sk, {{"fan_state", SW}, {"fan_mode", SW}, {"fan_speed", S}, {"pm25", S}, {"air_quality", S},
+                           {"led_enable", SW}, {"child_lock", SW}, {"replace_filter", S}, {"filter_age", S},
+                           {"device_age", S}}, "E2007"),
+          "w6_t7c3 E2007: ikeaAirPurifier exposes");
+    // manuSpecificIkeaAirPurifier 0xFC7D, IKEA code 0x117C (and the frame without the code: by cluster id).
+    auto rep = [&](std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> v) {
+        B f = {0x1C, 0x7C, 0x11, 0x01, 0x0A, std::uint8_t(attr), std::uint8_t(attr >> 8), type};
+        f.insert(f.end(), v);
+        return dispatch_zcl(*sk, 0xFC7D, 1, f, ctx);
+    };
+    const DispatchResult pm = rep(0x0004, 0x21, {15, 0});
+    const DispatchResult pmu = rep(0x0004, 0x21, {0xFF, 0xFF});
+    check(r_num(pm, "pm25", 15) && r_str(pm, "air_quality", "good") && r_num(pmu, "pm25", -1) &&
+              r_str(pmu, "air_quality", "unknown") && r_str(rep(0x0004, 0x21, {0x2C, 0x01}), "air_quality", "hazardous") &&
+              r_str(rep(0x0004, 0x21, {0x21, 0x03}), "air_quality", "out_of_range") &&
+              r_str(dispatch_zcl(*sk, 0xFC7D, 1, report(0x0004, 0x21, {10, 0}), ctx), "air_quality", "excellent"),
+          "w6_t7c3 E2007: pm25 / air_quality (EU AQI bands, 65535 = -1 unknown)");
+    const DispatchResult fm = rep(0x0006, 0x20, {30});
+    check(r_str(fm, "fan_mode", "5") && r_bool(fm, "fan_state", true) && r_str(rep(0x0006, 0x20, {11}), "fan_mode", "1.2") &&
+              r_str(rep(0x0006, 0x20, {1}), "fan_mode", "auto") && r_str(rep(0x0006, 0x20, {0}), "fan_mode", "off") &&
+              r_bool(rep(0x0006, 0x20, {0}), "fan_state", false) && r_num(rep(0x0007, 0x20, {50}), "fan_speed", 9) &&
+              r_num(rep(0x0007, 0x20, {5}), "fan_speed", 0),
+          "w6_t7c3 E2007: fan_mode / fan_state / fan_speed");
+    const DispatchResult fr = rep(0x0000, 0x23, {0x80, 0xF4, 0x03, 0x00});   // 259200
+    check(r_bool(fr, "replace_filter", true) && r_num(fr, "filter_age", 259200) &&
+              r_bool(rep(0x0000, 0x23, {0x7F, 0xF4, 0x03, 0x00}), "replace_filter", false) &&
+              r_num(rep(0x0008, 0x23, {0x10, 0x00, 0x00, 0x00}), "device_age", 16) &&
+              r_bool(rep(0x0003, 0x10, {0}), "led_enable", true) && r_bool(rep(0x0005, 0x10, {1}), "child_lock", true) &&
+              r_bool(rep(0x0005, 0x10, {0}), "child_lock", false),
+          "w6_t7c3 E2007: filter / device age, led_enable (0 = on), child_lock");
+    auto wr = [](std::uint16_t attr, std::uint8_t type, std::uint8_t v) {
+        return B{0x14, 0x7C, 0x11, 0x00, 0x02, std::uint8_t(attr), std::uint8_t(attr >> 8), type, v};
+    };
+    bytes_are(encode(*sk, "fan_mode", str("5"), ctx), wr(0x0006, 0x20, 30), "w6_t7c3 E2007: fan_mode 5 -> 30");
+    bytes_are(encode(*sk, "fan_mode", num(3), ctx), wr(0x0006, 0x20, 20), "w6_t7c3 E2007: fan_mode 3 (number) -> 20");
+    bytes_are(encode(*sk, "fan_mode", str("Auto"), ctx), wr(0x0006, 0x20, 1), "w6_t7c3 E2007: fan_mode auto -> 1");
+    bytes_are(encode(*sk, "fan_state", str("ON"), ctx), wr(0x0006, 0x20, 1), "w6_t7c3 E2007: fan_state ON -> auto");
+    bytes_are(encode(*sk, "fan_state", no(), ctx), wr(0x0006, 0x20, 0), "w6_t7c3 E2007: fan_state false -> off");
+    bytes_are(encode(*sk, "child_lock", str("LOCK"), ctx), wr(0x0005, 0x10, 1), "w6_t7c3 E2007: child_lock LOCK");
+    bytes_are(encode(*sk, "child_lock", no(), ctx), wr(0x0005, 0x10, 0), "w6_t7c3 E2007: child_lock false = UNLOCK");
+    bytes_are(encode(*sk, "led_enable", yes(), ctx), wr(0x0003, 0x10, 0), "w6_t7c3 E2007: led_enable true -> 0");
+    bytes_are(encode(*sk, "led_enable", str("false"), ctx), wr(0x0003, 0x10, 1), "w6_t7c3 E2007: led_enable false -> 1");
+    check(!encode(*sk, "fan_mode", str("turbo"), ctx).r.ok && !encode(*sk, "fan_mode", str("1.3"), ctx).r.ok &&
+              !encode(*sk, "fan_mode", num(60), ctx).r.ok && !encode(*sk, "child_lock", num(1), ctx).r.ok,
+          "w6_t7c3 E2007: refusals (unknown word, a fan mode that is no whole raw value, past a byte, child_lock number)");
+    check(binds(*sk, 0xFC7D) && reports_attr(*sk, 0xFC7D, 0x0004, 60, 3600) && reports_attr(*sk, 0xFC7D, 0x0000, 3600, 3600) &&
+              reports_attr(*sk, 0xFC7D, 0x0006, 0, 3600) && reports_attr(*sk, 0xFC7D, 0x0007, 0, 3600) &&
+              reads(*sk, 0xFC7D, 0x0003) && reads(*sk, 0xFC7D, 0x0005) && reads(*sk, 0xFC7D, 0x0000),
+          "w6_t7c3 E2007: configure (bind, reporting, reads)");
+}

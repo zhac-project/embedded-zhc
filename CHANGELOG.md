@@ -9,6 +9,11 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **IKEA STARKVIND E2007 / E2006 air purifier and Tuya D3-DPWK-TY HVAC controller now work** (W6-T7c3): both were
+  recognised but showed nothing. STARKVIND: `fan_state`, `fan_mode` (off / auto / 1..9), `fan_speed`, `pm25`,
+  `air_quality`, `led_enable`, `child_lock`, `replace_filter`, `filter_age`, `device_age`, `identify`, with z2m's
+  reporting setup. D3-DPWK-TY: `current_heating_setpoint`, `local_temperature`, `system_mode`, `running_state` (plus
+  the fan mode and power datapoints z2m decodes).
 - **SONOFF relays and plugs: z2m's detach-relay, inching and power-protector objects** (W6-T7c3): ZBM5-2C / ZBM5-3C
   (-120 and -80/86), MINI-ZB2GS, MINI-ZB2GS-L and MINI-ZB1GSP show and set `detach_relay_mode` {detach_relay_outlet1..3:
   ENABLE / DISABLE}; BASIC-ZB1GSP, S61SZBTPB and MINI-ZB1GSP set `inching_control_set` {inching_control, inching_time,
