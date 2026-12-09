@@ -37,7 +37,7 @@ constexpr Expose kExp[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
     {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
     {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
-    {"lux_factor", ExposeType::Numeric, Access::StateSet, nullptr, "Lux factor", nullptr, 0, ExposeCategory::Config},
+    {"lux_factor", ExposeType::Numeric, Access::StateSet, nullptr, "Lux factor", nullptr, 0, ExposeCategory::Config, 1, 300, 1, 1}   /* 0.1..30 step 0.1 */,
     {"reading_interval", ExposeType::Numeric, Access::StateSet, "min", "Setting the time in minutes, by default 10 minutes", nullptr, 0, ExposeCategory::Config, 1, 360, 0},
     {"lower_level", ExposeType::Numeric, Access::StateSet, "%", "Lower level of soil moisture 0% is:", nullptr, 0, ExposeCategory::Config, 0, 99, 0},
     {"upper_level", ExposeType::Numeric, Access::StateSet, "%", "Upper level of soil moisture 100% is:", nullptr, 0, ExposeCategory::Config, 1, 100, 0},

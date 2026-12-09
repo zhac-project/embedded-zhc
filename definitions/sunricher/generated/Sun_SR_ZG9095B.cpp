@@ -84,7 +84,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_SR_ZG9095B_running_state, sizeof(kW6V_SR_ZG9095B_running_state) / sizeof(kW6V_SR_ZG9095B_running_state[0])},
     {"control_sequence_of_operation", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_SR_ZG9095B_control_sequence_of_operation, sizeof(kW6V_SR_ZG9095B_control_sequence_of_operation) / sizeof(kW6V_SR_ZG9095B_control_sequence_of_operation[0])},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
-    {"floor_sensor_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -2, 2},
+    {"floor_sensor_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -25, 25, 1, 1},   // -2.5..2.5 step 0.1
 };
 
 constexpr BindingSpec kAutoBindings[] = {

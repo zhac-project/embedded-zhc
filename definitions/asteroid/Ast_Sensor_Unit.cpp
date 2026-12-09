@@ -27,7 +27,7 @@ const TzConverter* const kTz_Sensor_Unit_T1_Z[] = {
 constexpr Expose kExp_Sensor_Unit_T1_Z[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
     {"sensor_status", ExposeType::Binary, Access::State, nullptr, "DS18B20 connection status", nullptr, 0, ExposeCategory::Diagnostic},
-    {"temperature_offset", ExposeType::Numeric, Access::StateSet, "°C", "Temperature offset", nullptr, 0, ExposeCategory::Config, -10, 10, 0},
+    {"temperature_offset", ExposeType::Numeric, Access::StateSet, "°C", "Temperature offset", nullptr, 0, ExposeCategory::Config, -100, 100, 1, 1},   // -10..10 step 0.1
     {"reset_pairing", ExposeType::Enum, Access::Set, nullptr, "Reset Zigbee pairing (device leaves the network)", kLb_RESET_f599b5, sizeof(kLb_RESET_f599b5) / sizeof(kLb_RESET_f599b5[0]), ExposeCategory::Config},
 };
 constexpr BindingSpec kBind_Sensor_Unit_T1_Z[] = { {1, 0x0402}, {1, 0x000F} };
@@ -83,8 +83,8 @@ constexpr Expose kExp_Sensor_Unit_TP1_Z[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
     {"pressure", ExposeType::Numeric, Access::State, "hPa", "The measured liquid pressure", nullptr, 0, ExposeCategory::State},
     {"sensor_status", ExposeType::Binary, Access::State, nullptr, "XDB401 connection status", nullptr, 0, ExposeCategory::Diagnostic},
-    {"temperature_offset_1", ExposeType::Numeric, Access::StateSet, "°C", "Temperature offset", nullptr, 0, ExposeCategory::Config, -10, 10, 0},
-    {"pressure_offset_2", ExposeType::Numeric, Access::StateSet, "bar", "Pressure offset", nullptr, 0, ExposeCategory::Config},
+    {"temperature_offset_1", ExposeType::Numeric, Access::StateSet, "°C", "Temperature offset", nullptr, 0, ExposeCategory::Config, -100, 100, 1, 1},   // -10..10 step 0.1
+    {"pressure_offset_2", ExposeType::Numeric, Access::StateSet, "bar", "Pressure offset", nullptr, 0, ExposeCategory::Config, -50, 50, 1, 2},   // -0.5..0.5 step 0.01
     {"display_1", ExposeType::Binary, Access::StateSet, nullptr, "Display on/off", nullptr, 0, ExposeCategory::Config},
     {"reset_pairing_2", ExposeType::Enum, Access::Set, nullptr, "Reset Zigbee pairing (device leaves the network)", kLb_RESET_f599b5, sizeof(kLb_RESET_f599b5) / sizeof(kLb_RESET_f599b5[0]), ExposeCategory::Config},
 };

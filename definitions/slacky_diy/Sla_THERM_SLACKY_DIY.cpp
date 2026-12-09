@@ -22,8 +22,8 @@
 // (the word, its lower or upper case); brightness_day / _night = moveToLevel on endpoint 1 / 2. Every write outside
 // its wire type is refused (herdsman throws). Binary keys publish Bool (true = z2m's value_on).
 // Not ported: setpoint_raise_lower and manuf_name (z2m converters without an expose), OTA. Fractional expose bounds
-// (R06 calibration ±9.9, hysteresis 0.5 / step 0.5, R0B limits step 0.5) are left unset (integer Expose bounds:
-// header batch).
+// (W6-H, Expose::value_decimals): R06 calibration ±9.9 step 0.1, hysteresis 0.5..10 step 0.5, setpoint step 0.5; the
+// other models' 0.5 steps (setpoints, R0B / R0D hysteresis and limits) are still whole-number bounds.
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -841,13 +841,13 @@ constexpr Expose kExpR06[] = {
     {"brightness_level", ExposeType::Enum, Access::StateSet, nullptr, "Screen brightness", kER06_brightness_level, sizeof(kER06_brightness_level) / sizeof(kER06_brightness_level[0])},
     {"programming_operation_mode", ExposeType::Enum, Access::StateSet, nullptr, "Setpoint or Schedule mode", kER06_programming_operation_mode, sizeof(kER06_programming_operation_mode) / sizeof(kER06_programming_operation_mode[0])},
     {"sensor", ExposeType::Enum, Access::StateSet, nullptr, "Select temperature sensor to use", kER06_sensor, sizeof(kER06_sensor) / sizeof(kER06_sensor[0])},
-    {"hysteresis_temperature", ExposeType::Numeric, Access::StateSet, "°C", "The delta between local_temperature and current_heating_setpoint to trigger activity", nullptr, 0},
+    {"hysteresis_temperature", ExposeType::Numeric, Access::StateSet, "°C", "The delta between local_temperature and current_heating_setpoint to trigger activity", nullptr, 0, ExposeCategory::State, 5, 100, 5, 1},   // 0.5..10 step 0.5
     {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", "Maximum Heating set point limit", nullptr, 0, ExposeCategory::State, 15, 95, 1},
     {"frost_protect_on_off", ExposeType::Binary, Access::StateSet, nullptr, "Frost protection", nullptr, 0},
     {"heat_protect", ExposeType::Numeric, Access::StateSet, "°C", "Protection against maximum heating temperature", nullptr, 0, ExposeCategory::State, 35, 60, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0},
-    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 45, 0},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Offset to add/subtract to the local temperature", nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 50, 450, 5, 1},   // 5..45 step 0.5
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::State, -99, 99, 1, 1},   // -9.9..9.9 step 0.1
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kER06_system_mode, sizeof(kER06_system_mode) / sizeof(kER06_system_mode[0])},
     {"running_state", ExposeType::Enum, Access::State, nullptr, "The current running state", kER06_running_state, sizeof(kER06_running_state) / sizeof(kER06_running_state[0])},
     {"weekly_schedule", ExposeType::String, Access::StateSet, nullptr, "Weekly schedule: {dayofweek: [days], transitions: [{transitionTime, heatSetpoint}]}", nullptr, 0},

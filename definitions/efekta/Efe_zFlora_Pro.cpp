@@ -40,7 +40,7 @@ constexpr Expose kExp[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
     {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
     {"illuminance", ExposeType::Numeric, Access::State, "lx", "Measured illuminance. 0 = too low to be measured", nullptr, 0, ExposeCategory::State},
-    {"lux_factor", ExposeType::Numeric, Access::StateSet, nullptr, "Lux factor", nullptr, 0, ExposeCategory::Config},
+    {"lux_factor", ExposeType::Numeric, Access::StateSet, nullptr, "Lux factor", nullptr, 0, ExposeCategory::Config, 1, 300, 1, 1}   /* 0.1..30 step 0.1 */,
     {"reading_interval", ExposeType::Numeric, Access::StateSet, "min", "Setting the time in minutes, by default 3 minutes", nullptr, 0, ExposeCategory::Config, 1, 360, 0},
     {"smart_sleep", ExposeType::Binary, Access::StateSet, nullptr, "Enable Smart Sleep, short wakeup every 7 seconds", nullptr, 0, ExposeCategory::Config},
     {"tx_radio_power", ExposeType::Enum, Access::StateSet, nullptr, "Set TX Radio Power, dbm", kLb_0dbm_9a460e, sizeof(kLb_0dbm_9a460e) / sizeof(kLb_0dbm_9a460e[0]), ExposeCategory::Config},

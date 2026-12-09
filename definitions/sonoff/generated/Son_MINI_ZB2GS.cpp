@@ -70,7 +70,7 @@ constexpr const char* kActionOpts_MINI_ZB2GS[] = {
      "External trigger mode, which can be one of edge, pulse, following(off), following(on).", kTrigger, \
      sizeof(kTrigger) / sizeof(kTrigger[0]), ExposeCategory::Config}, \
     {"delayed_power_on_time_" l, ExposeType::Numeric, Access::StateSet, "seconds", "Delayed Power-on time", \
-     nullptr, 0, ExposeCategory::Config, 0, 3600, 0}
+     nullptr, 0, ExposeCategory::Config, 5, 35995, 5, 1}   /* 0.5..3599.5 step 0.5 */
 constexpr Expose kExposes_MINI_ZB2GS[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
      kActionOpts_MINI_ZB2GS, sizeof(kActionOpts_MINI_ZB2GS)/sizeof(kActionOpts_MINI_ZB2GS[0])},
