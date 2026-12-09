@@ -4453,6 +4453,29 @@ void w6_t7b2_slacky_ias() {
           "w6_t7b2 slacky: Smoke zoneStatus report 0x0005 -> smoke, tamper");
 }
 
+// Shelly 1 Mini / 1PM Mini Gen4: input actions and switch_type_sw1 from endpoint 2 (z2m fzLocal one_switch_input_*).
+void w6_t7b2_shelly() {
+    for (const char* m : {"S4SW-001X8EU", "S4SW-001P8EU"}) {
+        const PreparedDefinition* d = named(m);
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t7b2 shelly: %s", m);
+        if (!d) { check(false, what); continue; }
+        RuntimeContext& c1 = test_ctx();
+        RuntimeContext& c2 = test_ctx();
+        RuntimeContext& c3 = test_ctx();
+        RuntimeContext& c4 = test_ctx();
+        const auto on2 = dispatch_zcl(*d, 0x0006, 2, {0x01, 0x01, 0x01}, c1);
+        const auto on1 = dispatch_zcl(*d, 0x0006, 1, {0x01, 0x02, 0x01}, c2);
+        const auto sc = dispatch_zcl(*d, 0x0005, 2, {0x01, 0x03, 0x05, 0x00, 0x00, 0x02}, c3);
+        const auto st = dispatch_zcl(*d, 0x0007, 2, report(0x0000, 0x30, {0x01}), c4);
+        check(exposes_all(d, {{"action", Access::State}, {"switch_type_sw1", Access::State}, {"state", Access::StateSet}}, m) &&
+                  r_str(on2, "action", "input_1_on") && !on1.merged.find("action") && r_str(sc, "action", "input_1_double") &&
+                  r_str(st, "switch_type_sw1", "momentary") && binds(*d, 0x0005) && reads(*d, 0x0007, 0x0000) &&
+                  has_report(*d, 0x0006, 0x0000),
+              what);
+    }
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4530,6 +4553,7 @@ int main() {
     w6_t7b_fix1();
     w6_t7b_fix1_zg101k();
     w6_t7b2_slacky_ias();
+    w6_t7b2_shelly();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

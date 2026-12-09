@@ -2,9 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Shelly S4SW-001P8EU — auto-generated.
 // 1PM Mini Gen 4
-// z2m-source: shelly.ts #S4SW-001P8EU.
+// W6-T7b2: z2m's input decoders (fzLocal.one_switch_input_events / _scene_events / switch_input_type, shared from
+// She_Gen4_W5.cpp): action input_1_<on|off|toggle|single|double|triple|hold> and switch_type_sw1 from the input on
+// endpoint 2 (shellyDeviceEndpoints {sw1: 2}); configure as z2m: genOnOff + genScenes bound on endpoint 2 (skipped
+// when the input is not wired), switchType read, onOff reporting (m.onOff). Deferred: the switch_type write (Shelly
+// RPC Input.SetConfig as chunked JSON on endpoint 239 with Shelly's profile id 0xC001: the hub's write path has no
+// per-frame APS profile — TzDispatchResult in the protected dispatch.hpp), so switch_type is read-only as on the 1L /
+// I4; the Wi-Fi setup cluster (owner decision); identify.
+// z2m-source: shelly.ts #S4SW-001P8EU
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/shelly/_gen4_inputs.hpp"
 
 namespace zhc::devices::shelly {
 namespace {
@@ -12,6 +20,7 @@ const FzConverter* const kFz_S4SW_001P8EU[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzElectricalMeasurement,   // m.electricityMeter cluster "both" (W6-T3b)
     &::zhc::generic::kFzMetering,
+    &kFzShellyInputOn, &kFzShellyInputOff, &kFzShellyInputToggle, &kFzShellyInputScene, &kFzShellySwitchType,
 };
 const TzConverter* const kTz_S4SW_001P8EU[] = {
     &::zhc::generic::kTzOnOff,
@@ -21,7 +30,13 @@ const TzConverter* const kTz_S4SW_001P8EU[] = {
 constexpr const char* kModels_S4SW_001P8EU[] = { "Mini1PM", "1PM Mini", "1PM" };
 constexpr ::zhc::WhiteLabel kWhiteLabels_S4SW_001P8EU[] = { {"Shelly", "S4SW-001P16EU"} };
 
+constexpr const char* kShellyMiniActions[] = { "input_1_on", "input_1_off", "input_1_toggle", "input_1_single",
+                                               "input_1_double", "input_1_triple", "input_1_hold" };
+constexpr const char* kShellySwitchTypes[] = { "toggle", "momentary" };
+constexpr ::zhc::EndpointLabel kEp[] = { {"sw1", 2} };
+constexpr std::uint8_t kReadSwitchType[] = { 0x00, 0x00 };
 constexpr ReportingSpec kMeterReports_Def_S4SW_001P8EU[] = {
+    {0, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},   // m.onOff
     ZHC_METER_REPORTS_DEFAULT,
     ZHC_METER_REPORT_SCALED(0x0B04, 0x0300, 0x21, 10, 65000, 1000),
     ZHC_METER_REPORT_SCALED(0x0702, 0x0001, 0x25, 10, 65000, 100),
@@ -32,6 +47,7 @@ constexpr ConfigStep kMeterSteps_Def_S4SW_001P8EU[] = {
     ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcVoltageScale),
     ZHC_METER_READ(0x0B04, ::zhc::generic::kReadAcFrequencyScale),
     ZHC_METER_READ(0x0702, ::zhc::generic::kReadMeteringScale),
+    {ConfigStepOp::Read, 0, 0x0007, 0, kStepFlagEveryEndpoint, kReadSwitchType, sizeof(kReadSwitchType), 0, 0},
 };
 }  // namespace
 
@@ -45,11 +61,16 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"produced_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kShellyMiniActions,
+     sizeof(kShellyMiniActions) / sizeof(kShellyMiniActions[0])},
+    {"switch_type_sw1", ExposeType::Enum, Access::State, nullptr, "Switch input type", kShellySwitchTypes,
+     sizeof(kShellySwitchTypes) / sizeof(kShellySwitchTypes[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0006},
     ZHC_METER_BIND,
+    {2, 0x0006}, {2, 0x0005},   // the input endpoint exists only when an input is wired
 };
 // --- end auto-generated block ---
 
@@ -64,11 +85,12 @@ extern const PreparedDefinition kDef_S4SW_001P8EU{
     .to_zigbee=kTz_S4SW_001P8EU, .to_zigbee_count=sizeof(kTz_S4SW_001P8EU)/sizeof(kTz_S4SW_001P8EU[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-.bindings_optional_count=2,
+.bindings_optional_count=4,
 .reports=kMeterReports_Def_S4SW_001P8EU,
 .reports_count=sizeof(kMeterReports_Def_S4SW_001P8EU)/sizeof(kMeterReports_Def_S4SW_001P8EU[0]),
 .config_steps=kMeterSteps_Def_S4SW_001P8EU,
 .config_steps_count=sizeof(kMeterSteps_Def_S4SW_001P8EU)/sizeof(kMeterSteps_Def_S4SW_001P8EU[0]),
+.endpoint_map=kEp, .endpoint_map_count=sizeof(kEp)/sizeof(kEp[0]),
 };
 
 }  // namespace zhc::devices::shelly

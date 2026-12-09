@@ -30,6 +30,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/shelly/_gen4_inputs.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::shelly {
@@ -126,6 +127,17 @@ constexpr const char* kSwitchTypeValues[] = { "toggle", "momentary" };
 #define SHELLY_INPUT_ACTIONS(n)                                                                              \
     "input_" #n "_on", "input_" #n "_off", "input_" #n "_toggle", "input_" #n "_single", "input_" #n "_double", \
     "input_" #n "_triple", "input_" #n "_hold"
+
+}  // namespace
+
+// Shared with the Mini Gen4 definitions (_gen4_inputs.hpp).
+constinit const FzConverter kFzShellyInputOn = kFzInputOn;
+constinit const FzConverter kFzShellyInputOff = kFzInputOff;
+constinit const FzConverter kFzShellyInputToggle = kFzInputToggle;
+constinit const FzConverter kFzShellyInputScene = kFzInputScene;
+constinit const FzConverter kFzShellySwitchType = kFzSwitchType;
+
+namespace {
 
 // ── S4SW-0A1X1EUL ("1L") ────────────────────────────────────────────
 constexpr const char* kModels_1L[] = { "1L" };

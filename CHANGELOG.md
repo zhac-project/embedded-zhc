@@ -9,6 +9,10 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Shelly 1 Mini / 1PM Mini Gen4 (and 1 / 1PM Gen4): the wired switch input shows as `action`
+  (`input_1_on` / `_off` / `_toggle` / `_single` / `_double` / `_triple` / `_hold`) and `switch_type_sw1`** as z2m,
+  with z2m's input binds, switchType read and onOff reporting (re-pair or reconfigure to get them). `switch_type` is
+  read-only on the hub: z2m sets it over Shelly's RPC channel, which the hub cannot send yet (W6-T7b2).
 - **SlackyDiy Smoke Sensor TLSR8258 / ZG-222ZA water-leak sensor: alarm states also from zoneStatus reports and
   reads** (z2m m.iasZoneAlarm), and ZG-222ZA no longer publishes a `tamper` key z2m does not have (W6-T7b2).
 - **HaloSmartLabs HALO / HALO+ smoke & CO detectors: alert, self-test and hush states, CO ppm and the spoken room
