@@ -76,9 +76,11 @@ void w6h4_fix1_vact_read() {
     };
     for (const Case& c : cases) {
         g_h4_kept.clear();
-        for (const auto& k : c.kept) h4_save(0, 11, 0x0201, k.first, k.second);
         RuntimeContext ctx = test_ctx();
         ctx.device_index = 0;
+        // z2m's configure keeps the defaults the answers use (fix round 2: before it, nothing is answered).
+        if (d->configure) d->configure(0, ctx);
+        for (const auto& k : c.kept) h4_save(0, 11, 0x0201, k.first, k.second);
         ctx.configure_cmd = &f1_cmd;
         g_f1_cmds.clear();
         std::vector<std::uint8_t> f;
@@ -210,8 +212,117 @@ void w6h4_fix1_pauses() {
                   "w6h4 fix1: DEVIreg setpoint 5: 15 °C first, 3 s, 5 °C");
 }
 
+// W6-H4 fix round 2, against z2m v26.139.0 (w6h4_fix1.js).
+struct F2Rep { std::uint8_t ep; std::uint16_t cl, attr; std::uint8_t type; std::uint16_t mn, mx; std::uint32_t ch; };
+std::vector<F2Rep> g_f2_reps;
+bool f2_rep(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint16_t attr, std::uint8_t type, std::uint16_t mn,
+            std::uint16_t mx, std::uint32_t ch, std::uint16_t) {
+    g_f2_reps.push_back({ep, cl, attr, type, mn, mx, ch});
+    return true;
+}
+struct F2Read { std::uint8_t ep; std::uint16_t cl; std::string attrs; };
+std::vector<F2Read> g_f2_reads;
+bool f2_read(std::uint16_t, std::uint8_t ep, std::uint16_t cl, const std::uint8_t* ids, std::uint8_t n, std::uint16_t) {
+    g_f2_reads.push_back({ep, cl, h4_hex(ids, n * 2u)});
+    return true;
+}
+
+void w6h4_fix2() {
+    const PreparedDefinition* d = named("EER53000");
+    if (!d) { check(false, "w6h4 fix2: EER53000 registered"); return; }
+    const ClusterAttrStore saved = g_cluster_attr_store;
+    g_cluster_attr_store = ClusterAttrStore{&h4_get, &h4_save, nullptr};
+    // 1. configure reporting as z2m: batteryVoltage {3600, 65000, 0} + read, localTemp / occupiedHeatingSetpoint
+    //    {0, 3600, 10}, hvacUserInterfaceCfg keypadLockout {60, 3600, 1}, all on endpoint 11.
+    {
+        g_h4_kept.clear();
+        RuntimeContext ctx = test_ctx();
+        ctx.device_index = 0;
+        ctx.configure_bind = &f1_bind; ctx.configure_bind_to = &f1_bind_to; ctx.configure_report = &f2_rep;
+        ctx.configure_read = &f2_read; ctx.configure_cmd = nullptr; ctx.configure_write = nullptr;
+        ctx.configure_sleep = nullptr;
+        g_f2_reps.clear(); g_f2_reads.clear();
+        (void)run_configure(*d, ctx);
+        const F2Rep want[] = {{11, 0x0001, 0x0020, 0x20, 3600, 65000, 0}, {11, 0x0201, 0x0000, 0x29, 0, 3600, 10},
+                              {11, 0x0201, 0x0012, 0x29, 0, 3600, 10}, {11, 0x0204, 0x0001, 0x30, 60, 3600, 1}};
+        bool ok = g_f2_reps.size() == std::size(want);
+        for (std::size_t i = 0; ok && i < std::size(want); ++i) {
+            const F2Rep& g = g_f2_reps[i]; const F2Rep& w = want[i];
+            ok = g.ep == w.ep && g.cl == w.cl && g.attr == w.attr && g.type == w.type && g.mn == w.mn && g.mx == w.mx &&
+                 g.ch == w.ch;
+        }
+        if (!ok) for (const F2Rep& g : g_f2_reps)
+            std::printf("  report ep %u cl %04X attr %04X type %02X %u..%u ch %u\n", g.ep, g.cl, g.attr, g.type, g.mn,
+                        g.mx, unsigned(g.ch));
+        check(ok, "w6h4 fix2: EER53000 configures reporting as z2m (battery, temperature, setpoint, keypad lockout)");
+        check(g_f2_reads.size() == 1 && g_f2_reads[0].ep == 11 && g_f2_reads[0].cl == 0x0001 &&
+                  g_f2_reads[0].attrs == "2000",
+              "w6h4 fix2: EER53000 configure reads batteryVoltage (reporting.batteryVoltage)");
+        // ... and keeps z2m's defaults: a read now gets 7 / 30 / 20 °C and heat.
+        ctx.configure_cmd = &f1_cmd;
+        g_f1_cmds.clear();
+        (void)dispatch_zcl(*d, 0x0201, 11, {0x00, 0x42, 0x00, 0x15, 0x00, 0x16, 0x00, 0x12, 0x00, 0x1c, 0x00}, ctx);
+        check(g_f1_cmds.size() == 1 && g_f1_cmds[0].body == "15000029bc0216000029b80b12000029d0071c00003004",
+              "w6h4 fix2: after configure the reads get z2m's configure defaults");
+    }
+    // 2. Before configure z2m has nothing kept: a named attribute is not answered; 0xE010 alone is (value ?? 1).
+    {
+        g_h4_kept.clear();
+        RuntimeContext ctx = test_ctx();
+        ctx.device_index = 0;
+        ctx.configure_cmd = &f1_cmd;
+        g_f1_cmds.clear();
+        (void)dispatch_zcl(*d, 0x0201, 11, {0x00, 0x42, 0x00, 0x12, 0x00}, ctx);
+        check(g_f1_cmds.empty(), "w6h4 fix2: before configure a setpoint read is not answered (z2m)");
+        (void)dispatch_zcl(*d, 0x0201, 11, {0x00, 0x42, 0x00, 0x12, 0x00, 0x10, 0xe0}, ctx);
+        check(g_f1_cmds.empty(), "w6h4 fix2: before configure setpoint + zone is not answered (z2m)");
+        (void)dispatch_zcl(*d, 0x0201, 11, {0x00, 0x42, 0x00, 0x10, 0xe0}, ctx);
+        check(g_f1_cmds.size() == 1 && g_f1_cmds[0].body == "10e0003001",
+              "w6h4 fix2: before configure the zone mode alone is answered with 1 (z2m value ?? 1)");
+    }
+    g_cluster_attr_store = saved;
+
+    // 3. SEA801 system_mode: z2m's climate enum (off / heat / auto); DP101 -> heat / off, DP108 on -> auto.
+    const PreparedDefinition* sas = named("SEA801-Zigbee/SEA802-Zigbee");
+    if (sas) {
+        const Expose* e = find_expose(*sas, "system_mode");
+        bool ok = e && e->type == ExposeType::Enum && e->enum_count == 3 && !std::strcmp(e->enum_values[0], "off") &&
+                  !std::strcmp(e->enum_values[1], "heat") && !std::strcmp(e->enum_values[2], "auto");
+        check(ok, "w6h4 fix2: SEA801 system_mode is z2m's enum off / heat / auto");
+        auto mode_of = [&](std::uint8_t dp, std::uint8_t v) -> std::string {
+            const DispatchResult r = tuya_dp(*sas, dp, 0x01, {v});
+            const Value* m = r.merged.find("system_mode");
+            return m && m->type == ValueType::StringRef ? m->str : (m ? "?" : "-");
+        };
+        check(mode_of(101, 1) == "heat" && mode_of(101, 0) == "off" && mode_of(108, 1) == "auto" && mode_of(108, 0) == "-",
+              "w6h4 fix2: SEA801 DP101 -> heat / off, DP108 on -> auto, off -> nothing (legacy saswell_thermostat)");
+        // A boolean compares unequal to "off": z2m turns the valve on, schedule off.
+        auto dp = [](std::uint8_t id, bool v) {
+            char b[24];
+            std::snprintf(b, sizeof b, "0100000001%02x0100010%d", id, v ? 1 : 0);
+            return std::string(b);
+        };
+        f1_frames_are(f1_write(*sas, "system_mode", no()), {{0, dp(101, true)}, {3000, dp(108, false)}},
+                      "w6h4 fix2: SEA801 system_mode false: as z2m (not \"off\": DP101 on)");
+    } else {
+        check(false, "w6h4 fix2: SEA801 registered");
+    }
+
+    // 6. The reply-from-endpoint-11 bit is its own (F4).
+    check(kStepFlagSrcEndpoint11 == 0x80 && kStepFlagSrcEndpoint11 != kStepFlagPoll,
+          "w6h4 fix2: kStepFlagSrcEndpoint11 is 0x80, not kStepFlagPoll's 0x40");
+
+    // 7. DEVIreg refuses a non-number setpoint (utils.assertNumber), as z2m (F5).
+    if (const PreparedDefinition* devi = named("140F1170")) {
+        RuntimeContext& ctx = test_ctx();
+        check(!encode(*devi, "occupied_heating_setpoint", str("21"), ctx, 0).r.ok,
+              "w6h4 fix2: DEVIreg occupied_heating_setpoint \"21\": refused (z2m assertNumber)");
+    }
+}
+
 void w6h4_fix1() {
     w6h4_fix1_vact_bind();
     w6h4_fix1_vact_read();
     w6h4_fix1_pauses();
+    w6h4_fix2();
 }
