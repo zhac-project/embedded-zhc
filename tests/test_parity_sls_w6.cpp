@@ -5728,6 +5728,7 @@ int main() {
     w6_h2_icon2();
     w6_h2_minors();
     w6_h2_r06_setpoint();
+    w6_h2_fix1();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

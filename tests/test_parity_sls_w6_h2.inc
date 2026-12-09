@@ -23,6 +23,9 @@ const H2Write kW6H2Writes[] = {
 const H2Write kW6H2Safety[] = {
 #include "test_parity_sls_w6_h2_safety.inc"
 };
+const H2Write kW6H2Fix1[] = {
+#include "test_parity_sls_w6_h2_fix1.inc"
+};
 
 const PreparedDefinition* nth_named(const char* model, int nth) {
     int n = 0;
@@ -186,6 +189,37 @@ void w6_h2_minors() {
         char what[96];
         std::snprintf(what, sizeof what, "w6_h2: %s keeps duplicate transactions (z2m meta)", manu);
         check(d && d->publish_duplicate_transaction, what);
+    }
+    ctx.store = nullptr;
+    ctx.store_get = nullptr;
+    ctx.now_ms = nullptr;
+}
+
+// Fix round 1: C-1 the house rule on binary keys (1 / 0 / "1" / "0" / true / false = on / off, as HA, rules, the cloud
+// and toggle send them), I-1 z2m's own lock / enable words, M-1 a numeric key beside a binary one, M-3 z2m's legacy
+// system modes; I-2 a legacy-converter Tuya definition keeps a second report with the same TSN (z2m filters only in
+// tuya.fz.datapoints).
+void w6_h2_fix1() {
+    const int m = w6_h2_rows(kW6H2Fix1, sizeof(kW6H2Fix1) / sizeof(kW6H2Fix1[0]), "w6_h2 fix1", 40);
+    std::printf("w6_h2 fix1: %d of %zu explicit rows wrong\n", m, sizeof(kW6H2Fix1) / sizeof(kW6H2Fix1[0]));
+    check(m == 0, "w6_h2 fix1: house rule on binary keys, z2m lock / enable words, M-1, M-3");
+    RuntimeContext& ctx = test_ctx();
+    static RuntimeStore<2> store;
+    store.reset(0);
+    ctx.store = &store;
+    ctx.store_get = &RuntimeStore<2>::get;
+    ctx.device_index = 0;
+    ctx.now_ms = h2_now;
+    const PreparedDefinition* sas = nth_named("SEA801-Zigbee/SEA802-Zigbee", 0);
+    if (is(sas, "SEA801-Zigbee/SEA802-Zigbee")) {
+        g_h2_now = 300000;
+        const auto a = t7c3_tuya_dp(*sas, 40, 102, {0x00, 0x00, 0x00, 0xD7}, ctx);
+        g_h2_now = 301000;
+        const auto b = t7c3_tuya_dp(*sas, 40, 103, {0x00, 0x00, 0x00, 0xC8}, ctx);
+        check(a.merged.find("local_temperature") && b.merged.find("current_heating_setpoint"),
+              "w6_h2 fix1: Saswell (legacy fz) publishes a second report with the same TSN 1 s later, as z2m");
+    } else {
+        check(false, "w6_h2 fix1: Saswell SEA801 resolves");
     }
     ctx.store = nullptr;
     ctx.store_get = nullptr;
