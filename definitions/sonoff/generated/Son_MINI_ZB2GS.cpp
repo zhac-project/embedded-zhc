@@ -11,7 +11,7 @@
 //
 // Per channel: state_lN, power_on_behavior_lN, external_trigger_mode_lN,
 // delayed_power_on_state_channel_1_l1 / _2_l2, delayed_power_on_time_lN; device-wide (bare):
-// network_indicator, turbo_mode, detach_relay_outlet1 / 2 (see ewelink.hpp). The external
+// network_indicator, turbo_mode, detach_relay_mode (object, see ewelink.hpp). The external
 // switch's actions carry the channel in the value, as z2m: toggle_l1, double_click_l2, … (the
 // genOnOff toggle command plus 0xFC11 attribute 0x0028 2 double_click / 3 long_press / 4 switch_on /
 // 5 switch_off; z2m gates the attribute on firmware >= 1.1.2 — older firmware never sends it).
@@ -50,14 +50,12 @@ const TzConverter* const kTz_MINI_ZB2GS[] = {
     &::zhc::sonoff::kTzEwDelayedState1,
     &::zhc::sonoff::kTzEwDelayedState2,
     &::zhc::sonoff::kTzEwDelayedTime,
-    &::zhc::sonoff::kTzEwDetach1,
-    &::zhc::sonoff::kTzEwDetach2,
+    &::zhc::sonoff::kTzEwDetach,
 };
 constexpr const char* kModels_MINI_ZB2GS[] = { "MINI-ZB2GS" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_MINI_ZB2GS[] = { {"l1", 1}, {"l2", 2} };
-constexpr const char* kSkip_MINI_ZB2GS[] = { "network_indicator", "turbo_mode", "detach_relay_outlet1",
-                                             "detach_relay_outlet2" };
+constexpr const char* kSkip_MINI_ZB2GS[] = { "network_indicator", "turbo_mode", "detach_relay_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kTrigger = ::zhc::sonoff::kEwTriggerModeValues;
 constexpr const char* kActionOpts_MINI_ZB2GS[] = {
@@ -77,10 +75,7 @@ constexpr Expose kExposes_MINI_ZB2GS[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
      kActionOpts_MINI_ZB2GS, sizeof(kActionOpts_MINI_ZB2GS)/sizeof(kActionOpts_MINI_ZB2GS[0])},
     CHANNEL("l1"), CHANNEL("l2"),
-    {"detach_relay_outlet1", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable detach relay.", nullptr, 0,
-     ExposeCategory::Config},
-    {"detach_relay_outlet2", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable detach relay.", nullptr, 0,
-     ExposeCategory::Config},
+    ZHC_EW_DETACH_EXPOSE("detach_relay_outlet1, detach_relay_outlet2"),
     {"network_indicator", ExposeType::Binary, Access::StateSet, nullptr,
      "Network indicator settings, turn off/on the blue online status network indicator.", nullptr, 0,
      ExposeCategory::Config},

@@ -1661,9 +1661,9 @@ void w5_t2_batch_b() {
     {"weekly_schedule_wednesday", SS}, {"weekly_schedule_thursday", SS}, {"weekly_schedule_friday", SS}, \
     {"weekly_schedule_saturday", SS}, {"remote_temperature_linkage", SS}, {"remote_setpoint_temperature", SS}, \
     {"open_window_detected", S}
-#define PROTECTOR {"max_current_protect", SS}, {"max_power_protect", SS}, {"max_voltage_protect_enabled", SS}, \
-    {"max_voltage_protect", SS}, {"min_voltage_protect_enabled", SS}, {"min_voltage_protect", SS}
-#define INCHING {"inching_control", W}, {"inching_time", W}, {"inching_mode", W}
+// W6-T7c3: power_protector / inching_control_set / detach_relay_mode are z2m's objects (were flat keys).
+#define PROTECTOR {"power_protector", SS}
+#define INCHING {"inching_control_set", W}
 #define PROTECT {"outlet_control_protect", SS}, {"ac_current_max_overload_enable", SS}, \
     {"ac_current_max_overload", SS}, {"ac_voltage_max_overload_enable", SS}, {"ac_voltage_max_overload", SS}, \
     {"ac_power_max_overload_enable", SS}, {"ac_power_max_overload", SS}
@@ -1685,10 +1685,10 @@ const Row kRowsT2C[] = {
         INCHING, {"clear_history", W}}},
     {"MINI-ZB1GSP", "SONOFF", "MINI-ZB1GSP", {{"state", SS}, {"power_on_behavior", SS}, {"network_indicator", SS},
         {"turbo_mode", SS}, {"delayed_power_on_state", SS}, {"delayed_power_on_time", SS},
-        {"external_trigger_mode", SS}, {"detach_relay_outlet1", SS}, METER, {"frequency", S}, {"today_runtime", S},
+        {"external_trigger_mode", SS}, {"detach_relay_mode", SS}, METER, {"frequency", S}, {"today_runtime", S},
         {"lifetime", S}, {"energy_today", S}, {"energy_month", S}, {"total_energy", S}, OUTPUT,
         {"device_overheated", S}, {"metering_communication_error", S}, {"overload_protection", S}, {"action", S},
-        INCHING, PROTECTOR, {"external_switch_only_recovery", SS}, {"auto_recovery", SS}}},
+        INCHING, PROTECTOR}},
     {"MINI-ZB1GP", "SONOFF", "MINI-ZB1GP", {{"network_indicator", SS}, {"turbo_mode", SS}, METER,
         {"energy_today", S}, {"energy_month", S}, {"total_energy", S}, OUTPUT, {"metering_communication_error", S},
         {"overload_protection", S}, PROTECTOR}},
@@ -1787,7 +1787,7 @@ void w5_t2_batch_c() {
     check(r_str(dispatch(mini, 0xFC11, 1, Report().u8(0x0028, 0x20, 2).span()), "action", "double_click") &&
           approx(r_float(dispatch(mini, 0xFC11, 1, Report().raw(0x7004, 0x23, {0xDC, 0x05, 0, 0}).span()), "current"), 1.5f) &&
           r_bool(dispatch(mini, 0xFC11, 1, Report().u8(0x0014, 0x10, 1).span()), "delayed_power_on_state", true) &&
-          is_write(encode(mini, "detach_relay_outlet1", flag(true)), 0xFC11, 0x0019, 0x18, 1),
+          is_write(encode(mini, "detach_relay_mode", str("{\"detach_relay_outlet1\":true}")), 0xFC11, 0x0019, 0x18, 1),
           "MINI-ZB1GSP action / current / delayed power-on / detach");
     check(configure_is(mini, {{1, 0x0006}, {1, 0xFC11}}, {}) && has_read(mini, 0xFC11, {0x0010, 0x7016}), "MINI-ZB1GSP configure");
     const PreparedDefinition& minigp = def_for("MINI-ZB1GP", "SONOFF");
@@ -2308,18 +2308,19 @@ void w5_t1_fix1_fp400() {
 void w5_t2_fix1() {
     std::printf("W5-T2 fix round 1\n");
     const PreparedDefinition& basic = def_for("BASIC-ZB1GSP", "SONOFF");
-    // inching_control_set flattened: protocolData 0x01 (code 0x1286) [01 17 07 80 mode ch time_lo time_hi 00 00 xor].
+    // inching_control_set (one object since W6-T7c3): protocolData 0x01 (code 0x1286) [01 17 07 80 mode ch time_lo
+    // time_hi 00 00 xor]; w6_t7c3_sonoff_composites checks the object forms.
     g_kept = {};
-    check(frame_is(encode_kept(basic, "inching_time", real(10)), 0xFC11,
+    check(frame_is(encode_kept(basic, "inching_control_set", str("{\"inching_time\":10}")), 0xFC11,
                    {0x05, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, 0x81, 0x00, 0x14, 0x00, 0x00, 0x00, 0x04}),
           "BASIC-ZB1GSP inching time (enabled, mode ON by default)");
-    g_kept = {{"inching_control", "0"}, {"inching_time", "10"}};
-    check(frame_is(encode_kept(basic, "inching_mode", flag(false)), 0xFC11,
+    g_kept = {{"inching_control_set", "{\"inching_control\":\"DISABLE\",\"inching_time\":10}"}};
+    check(frame_is(encode_kept(basic, "inching_control_set", str("{\"inching_mode\":\"OFF\"}")), 0xFC11,
                    {0x05, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x85}),
           "BASIC-ZB1GSP inching mode with kept control / time");
     g_kept = {};
-    check(!encode_kept(basic, "inching_time", real(3600)).ok &&
-          encode_kept(def_for("MINI-ZB1GSP", "SONOFF"), "inching_time", real(3600)).ok &&
+    check(!encode_kept(basic, "inching_control_set", str("{\"inching_time\":3600}")).ok &&
+          encode_kept(def_for("MINI-ZB1GSP", "SONOFF"), "inching_control_set", str("{\"inching_time\":3600}")).ok &&
           frame_is(encode_kept(basic, "clear_history", str("clear")), 0xFC11, {0x01, 0x00, 0x0C, 0x02, 0x01, 0x00}) &&
           !encode_kept(basic, "clear_history", str("x")).ok, "inching ranges / clear_history");
     // SNZB-06P24 spatial learning.
@@ -2468,24 +2469,23 @@ void w5_t2b() {
         0x01, 0x10, 0x27, 0x00, 0x00, 0x80, 0x84, 0x1E, 0x00, 0x01, 0x90, 0xD0, 0x03, 0x80, 0xA0, 0x86, 0x01, 0x00,
         0x00, 0x01}).v;
     const DispatchResult pp = dispatch_kept(mini, 0xFC11, 1, scene);
-    check(approx(r_float(pp, "max_current_protect"), 10) && approx(r_float(pp, "max_power_protect"), 2000) &&
-          r_bool(pp, "max_voltage_protect_enabled", true) && approx(r_float(pp, "max_voltage_protect"), 250) &&
-          r_bool(pp, "min_voltage_protect_enabled", false) && approx(r_float(pp, "min_voltage_protect"), 100) &&
-          r_bool(pp, "external_switch_only_recovery", true) && r_bool(pp, "auto_recovery", false),
+    // W6-T7c3: one power_protector object (w6_t7c3_sonoff_composites checks it whole).
+    const Value* ppo = pp.merged.find("power_protector");
+    check(ppo && ppo->type == ValueType::StringRef && std::strstr(ppo->str, "\"max_current_protect\":10,") &&
+          std::strstr(ppo->str, "\"external_switch_only_recovery\":true,\"auto_recovery\":false}"),
           "MINI-ZB1GSP power_protector report");
-    check(!r_has(dispatch_kept(def_for("MINI-ZB1GP", "SONOFF"), 0xFC11, 1, scene), "auto_recovery") &&
-          approx(r_float(dispatch_kept(def_for("MINI-ZB1GP", "SONOFF"), 0xFC11, 1, scene), "max_power_protect"), 2000),
-          "MINI-ZB1GP power_protector without the switch fields");
-    g_kept = {{"max_power_protect", "2000"}, {"max_voltage_protect_enabled", "1"}, {"max_voltage_protect", "250"},
-              {"min_voltage_protect_enabled", "0"}, {"min_voltage_protect", "100"},
-              {"external_switch_only_recovery", "1"}, {"auto_recovery", "0"}};
-    check(frame_is(encode_kept(mini, "max_current_protect", real(12)), 0xFC11,
+    const DispatchResult ppg = dispatch_kept(def_for("MINI-ZB1GP", "SONOFF"), 0xFC11, 1, scene);
+    const Value* ppgo = ppg.merged.find("power_protector");
+    check(ppgo && ppgo->type == ValueType::StringRef && !std::strstr(ppgo->str, "auto_recovery") &&
+          std::strstr(ppgo->str, "\"max_power_protect\":2000,"), "MINI-ZB1GP power_protector without the switch fields");
+    check(frame_is(encode_kept(mini, "power_protector", str("{\"max_current_protect\":12,\"max_power_protect\":2000,"
+                   "\"max_voltage_protect_enabled\":true,\"max_voltage_protect\":250,\"min_voltage_protect_enabled\":false,"
+                   "\"min_voltage_protect\":100,\"external_switch_only_recovery\":true,\"auto_recovery\":false}")), 0xFC11,
                    {0x10, 0x00, 0x02, 0x16, 0x70, 0x48, 0x20, 0x19, 0x00, 0x00, 0x01, 0x01, 0x02, 0x14, 0x01, 0xE0, 0x2E,
                     0x00, 0x00, 0x80, 0x84, 0x1E, 0x00, 0x01, 0x90, 0xD0, 0x03, 0x80, 0xA0, 0x86, 0x01, 0x00, 0x00,
                     0x01}) &&
-          !encode_kept(mini, "max_current_protect", real(17)).ok, "MINI-ZB1GSP power_protector write (others kept)");
-    g_kept = {{"max_power_protect", "2000"}};
-    check(!encode_kept(mini, "max_current_protect", real(12)).ok, "power_protector needs every other value kept");
+          !encode_kept(mini, "power_protector", str("{\"max_current_protect\":12}")).ok,
+          "MINI-ZB1GSP power_protector write (every field, as z2m)");
     g_kept = {};
 }
 
@@ -2788,10 +2788,16 @@ void w5_t2c_fix2() {
     const std::vector<std::uint8_t> rsp{0x18, 0x02, 0x01, 0x16, 0x70, 0x00, 0x48, 0x20, 0x19, 0x00, 0x00, 0x01, 0x01,
         0x02, 0x14, 0x01, 0x10, 0x27, 0x00, 0x00, 0x80, 0x84, 0x1E, 0x00, 0x01, 0x90, 0xD0, 0x03, 0x80, 0xA0, 0x86, 0x01,
         0x00, 0x00, 0x01};
+    // The object text lives in the converter's buffer until the next frame (the hub copies it at once): read each
+    // result before the next dispatch.
     const DispatchResult gsp = dispatch_kept(def_for("MINI-ZB1GSP", "SONOFF"), 0xFC11, 1, rsp);
+    const Value* gspo = gsp.merged.find("power_protector");
+    const bool gsp_ok = gspo && gspo->type == ValueType::StringRef && std::strstr(gspo->str, "\"auto_recovery\":false}");
     const DispatchResult gp = dispatch_kept(def_for("MINI-ZB1GP", "SONOFF"), 0xFC11, 1, rsp);
-    check(approx(r_float(gsp, "max_current_protect"), 10) && r_bool(gsp, "auto_recovery", false) &&
-          approx(r_float(gp, "max_power_protect"), 2000) && !r_has(gp, "auto_recovery"),
+    const Value* gpo = gp.merged.find("power_protector");
+    check(gsp_ok && gpo &&
+          gpo->type == ValueType::StringRef && std::strstr(gpo->str, "\"max_power_protect\":2000,") &&
+          !std::strstr(gpo->str, "auto_recovery"),
           "MINI power_protector read response (GSP, GP)");
 }
 

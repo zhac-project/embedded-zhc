@@ -14,11 +14,11 @@
 // BITMAP8, bit N-1 = outlet N).
 //
 // One decoder per definition, its features picked by an EwelinkCfg. z2m's composite
-// detach_relay_mode is published flat: detach_relay_outlet1..N (Bool, N = the definition's
-// channels). A write of one outlet sends the whole bitmap, as z2m: the other outlets from the last
-// bitmap the device reported or the hub wrote (DeviceRuntimeState::scratch[0], lost on restart), 0
-// before any — z2m's own value for an outlet its composite leaves out (it reads nothing first).
-// Device-wide keys (network_indicator, turbo_mode, device_work_mode, detach_relay_outletN) belong in
+// detach_relay_mode is one object {detach_relay_outlet1..3: ENABLE / DISABLE} (W6-T7c3; was flat
+// Bool keys). A write sends the whole bitmap: an outlet the object leaves out keeps the last bitmap
+// the device reported or the hub wrote (DeviceRuntimeState::scratch[0], lost on restart), 0 before
+// any — z2m's own value for an outlet its composite leaves out (it reads nothing first).
+// Device-wide keys (network_indicator, turbo_mode, device_work_mode, detach_relay_mode) belong in
 // the definition's endpoint_skip_keys; the per-channel ones are suffixed by its endpoint_map.
 
 #include <cstdint>
@@ -90,19 +90,18 @@ inline constexpr TzConverter kTzEwDelayedState2 =
 inline constexpr TzConverter kTzEwDelayedTime = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwDelayedTimeSpec);
 inline constexpr TzConverter kTzEwTriggerMode = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwTriggerModeSpec);
 
-// detach_relay_outletN (Bool, or z2m's ENABLE / DISABLE): detachRelayMode2 0x0019 BITMAP8, written
-// whole with default responses on (z2m defaultResponseOptions). user_config = the outlet's bit.
+// detach_relay_mode {detach_relay_outlet1..3: ENABLE / DISABLE or a Bool}: detachRelayMode2 0x0019
+// BITMAP8 (bit N-1 = outlet N, as z2m whatever the relay count), written whole with default responses
+// on (z2m defaultResponseOptions). Other words, arrays and plain text are refused.
 bool tz_ewelink_detach(std::string_view key, const Value& input, const TzConverter& self,
                        const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out_frame,
                        std::size_t& out_size);
-inline constexpr std::uint8_t kEwOutletBits[] = { 0x01, 0x02, 0x04 };
-constexpr TzConverter ewelink_detach_tz(const char* key, const std::uint8_t* bit) {
-    return TzConverter{ .key = key, .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11, .command_id = 0x02,
-                        .fn = tz_ewelink_detach, .user_config = bit };
-}
-inline constexpr TzConverter kTzEwDetach1 = ewelink_detach_tz("detach_relay_outlet1", &kEwOutletBits[0]);
-inline constexpr TzConverter kTzEwDetach2 = ewelink_detach_tz("detach_relay_outlet2", &kEwOutletBits[1]);
-inline constexpr TzConverter kTzEwDetach3 = ewelink_detach_tz("detach_relay_outlet3", &kEwOutletBits[2]);
+inline constexpr TzConverter kTzEwDetach{ .key = "detach_relay_mode", .cluster = "manuSpecificWoolley",
+                                          .cluster_id = 0xFC11, .command_id = 0x02, .fn = tz_ewelink_detach,
+                                          .user_config = nullptr };
+// The detach_relay_mode expose (z2m: composite, ALL, config; the outlets it names in its description).
+#define ZHC_EW_DETACH_EXPOSE(outlets) {"detach_relay_mode", ExposeType::String, Access::StateSet, nullptr, \
+    "Relay separation mode: {" outlets ": ENABLE / DISABLE}", nullptr, 0, ExposeCategory::Config}
 
 // Expose value lists.
 inline constexpr const char* kEwTriggerModeValues[] = { "edge", "pulse", "following(off)", "following(on)" };

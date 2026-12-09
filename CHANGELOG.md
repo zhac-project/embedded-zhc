@@ -9,6 +9,16 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **SONOFF relays and plugs: z2m's detach-relay, inching and power-protector objects** (W6-T7c3): ZBM5-2C / ZBM5-3C
+  (-120 and -80/86), MINI-ZB2GS, MINI-ZB2GS-L and MINI-ZB1GSP show and set `detach_relay_mode` {detach_relay_outlet1..3:
+  ENABLE / DISABLE}; BASIC-ZB1GSP, S61SZBTPB and MINI-ZB1GSP set `inching_control_set` {inching_control, inching_time,
+  inching_mode}; MINI-ZB1GSP / MINI-ZB1GP show and set `power_protector` {max_current_protect, max_power_protect,
+  max_voltage_protect_enabled, max_voltage_protect, min_voltage_protect_enabled, min_voltage_protect (GSP also
+  external_switch_only_recovery, auto_recovery)} — every field required on write, as z2m. **Removed:
+  `detach_relay_outlet1` / `_2` / `_3`, `inching_control`, `inching_time`, `inching_mode`, `max_current_protect`,
+  `max_power_protect`, `max_voltage_protect_enabled`, `max_voltage_protect`, `min_voltage_protect_enabled`,
+  `min_voltage_protect`, `external_switch_only_recovery`, `auto_recovery` — rules and device timers need the new names**
+  (the object keys).
 - **SONOFF SWV-ZF2 / SWV-ZFE / SWV-ZNE water valves: z2m's setting and status objects** (W6-T7c3): the seasonal
   adjustment is one `seasonal_watering_adjustment` object {january..december}, the alarms one `valve_alarm_settings`
   object {enable_alarm_water_shortage, enable_alarm_water_leak, enable_water_shortage_auto_close,

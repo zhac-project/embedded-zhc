@@ -121,6 +121,7 @@ bool put_bool(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, bool b)
     Value v{}; v.type = ValueType::Bool; v.b = b;
     return out.put(key, v);
 }
+bool put_text(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const char* s);
 bool put_float(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, float f) {
     Value v{}; v.type = ValueType::Float; v.f = f;
     return out.put(key, v);
@@ -195,12 +196,39 @@ int bool_word(const Value& v, const char* on, const char* off) {
     }
     return -1;
 }
-int kept_word(const RuntimeContext& ctx, const char* key, const char* on, const char* off) {
-    char b[48];
-    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, b, sizeof b)) return -1;
-    b[sizeof b - 1] = '\0';
-    Value v{}; v.type = ValueType::StringRef; v.str = b;
-    return bool_word(v, on, off);
+// A written composite (the set value's JSON text; a leading text mark, as the hub keeps it, is skipped).
+bool object_of(const Value& v, JsonSpan& o) {
+    if (v.type != ValueType::StringRef || !v.str) return false;
+    const char* t = v.str[0] == kJsonTextMark ? v.str + 1 : v.str;
+    return json_parse(t, kTextMax + 1, o) && o.kind() == '{';
+}
+// The kept object of a composite key (z2m's meta.state[key]), parsed in `buf`.
+bool kept_object(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap, JsonSpan& o) {
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, buf, cap)) return false;
+    buf[cap - 1] = '\0';
+    Value v{}; v.type = ValueType::StringRef; v.str = buf;
+    return object_of(v, o);
+}
+// A composite member: the written object's, else the kept object's.
+bool member_of(JsonSpan w, const JsonSpan* kept, const char* name, JsonSpan& v) {
+    return json_member(w, name, v) || (kept && json_member(*kept, name, v));
+}
+// Number(v) of a JSON number or numeric text; null, bools and other text are refused (house rule: z2m would coerce
+// them to 0 / 1 / NaN).
+bool json_num_of(JsonSpan v, double& d) {
+    if (json_number(v, d)) return std::isfinite(d);
+    char b[32];
+    char* end = nullptr;
+    return json_string(v, b, sizeof b) && *b && ((d = std::strtod(b, &end)), *end == '\0') && std::isfinite(d);
+}
+bool truthy(JsonSpan v) {   // JavaScript truthiness of a JSON value
+    double d = 0;
+    switch (v.kind()) {
+        case 't': case '{': case '[': return true;
+        case 'f': case 'n': case '\0': return false;
+        case '"': return v.n > 2;
+        default: return json_number(v, d) && d != 0;
+    }
 }
 constexpr TzConverter ew_cmd_tz(const char* key, TzFn fn, std::uint8_t cmd, const void* cfg = nullptr,
                                 std::uint16_t cluster_id = 0xFC11, const char* cluster = "manuSpecificWoolley") {
@@ -209,33 +237,37 @@ constexpr TzConverter ew_cmd_tz(const char* key, TzFn fn, std::uint8_t cmd, cons
 }
 
 // ── eWeLink commands (z2m sonoffExtend) ─────────────────────────────
-// inchingControlSet, flattened: inching_control (ENABLE / DISABLE), inching_time (0.5 s steps up to the
-// definition's maximum, user_config), inching_mode (ON / OFF). A write of one sends all three, the other two from
-// the kept state; z2m treats a missing control / mode as enabled / ON and a missing time as 0.
-bool tz_inching(std::string_view key, const Value& v, const TzConverter& self, const PreparedDefinition&,
+// inching_control_set (z2m inchingControlSet, Set; W6-T7c3, was flat inching_control / _time / _mode): one object
+// {inching_control ENABLE / DISABLE, inching_time 0.5 s steps up to the definition's maximum (user_config),
+// inching_mode ON / OFF; a Bool for either word}. A field left out comes from the kept object (z2m keeps the object
+// sent as its state), else z2m's default: enabled, ON, time 0. Other words, a time outside 0.5..max refused.
+bool tz_inching(std::string_view, const Value& v, const TzConverter& self, const PreparedDefinition&,
                 RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     const double max_time = *static_cast<const double*>(self.user_config);
-    int control = kept_word(ctx, "inching_control", "ENABLE", "DISABLE");
-    int mode = kept_word(ctx, "inching_mode", "ON", "OFF");
+    JsonSpan w, k, f;
+    if (!object_of(v, w)) return false;
+    static char kept[kTextMax + 1];   // .bss
+    const JsonSpan* kp = kept_object(ctx, "inching_control_set", kept, sizeof kept, k) ? &k : nullptr;
+    const auto word = [&](const char* name, const char* on, const char* off) {   // 1 / 0, -1 refused
+        bool b = true;
+        char t[12];
+        if (!member_of(w, kp, name, f) || json_bool(f, b)) return b ? 1 : 0;
+        if (!json_string(f, t, sizeof t)) return -1;
+        return !std::strcmp(t, on) ? 1 : !std::strcmp(t, off) ? 0 : -1;
+    };
+    const int control = word("inching_control", "ENABLE", "DISABLE"), mode = word("inching_mode", "ON", "OFF");
     double time = 0;
-    if (!kept_num(ctx, "inching_time", time)) time = 0;
-    if (key == "inching_control") { if ((control = bool_word(v, "ENABLE", "DISABLE")) < 0) return false; }
-    else if (key == "inching_mode") { if ((mode = bool_word(v, "ON", "OFF")) < 0) return false; }
-    else if (!num_of(v, time) || time < 0.5 || time > max_time) return false;
-    const long half = static_cast<long>(time * 2 + 0.5);
+    if (control < 0 || mode < 0) return false;
+    if (member_of(w, kp, "inching_time", f) && (!json_num_of(f, time) || time < 0.5 || time > max_time)) return false;
+    const long half = std::lround(time * 2);   // Math.round((time * 2).toFixed(1))
     const std::uint8_t data[] = { std::uint8_t((control != 0 ? 0x80 : 0x00) | (mode != 0 ? 0x01 : 0x00)), 0x00,
                                   std::uint8_t(half & 0xFF), std::uint8_t((half >> 8) & 0xFF), 0x00, 0x00 };
     return ::zhc::sonoff::ewelink_protocol_frame(out, n, 0x17, data, sizeof(data));
 }
 constexpr double kInchingMax = 3599.5;
 constexpr double kInchingMaxMini = 86399.5;
-constexpr TzConverter kTzInching[] = {
-    ew_cmd_tz("inching_control", tz_inching, 0x01, &kInchingMax), ew_cmd_tz("inching_time", tz_inching, 0x01, &kInchingMax),
-    ew_cmd_tz("inching_mode", tz_inching, 0x01, &kInchingMax) };
-constexpr TzConverter kTzInchingMini[] = {
-    ew_cmd_tz("inching_control", tz_inching, 0x01, &kInchingMaxMini),
-    ew_cmd_tz("inching_time", tz_inching, 0x01, &kInchingMaxMini),
-    ew_cmd_tz("inching_mode", tz_inching, 0x01, &kInchingMaxMini) };
+constexpr TzConverter kTzInching = ew_cmd_tz("inching_control_set", tz_inching, 0x01, &kInchingMax);
+constexpr TzConverter kTzInchingMini = ew_cmd_tz("inching_control_set", tz_inching, 0x01, &kInchingMaxMini);
 // clearConsumptionHistory: clearHistory 0x0C {deviceType 2, deviceLength 1, eventType 0}, default response on.
 bool tz_clear_history(std::string_view, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
                       std::span<std::uint8_t> out, std::size_t& n) {
@@ -247,12 +279,12 @@ constexpr TzConverter kTzClearHistory = ew_cmd_tz("clear_history", tz_clear_hist
 constexpr const char* kClearValues[] = { "clear" };
 
 constexpr bool kFlag = true;
-// power_protector (z2m localFastSceneConfiguration, MINI): attribute 0x7016, an ARRAY of uint8 [0x00, 0x01, 0x01,
-// then records type, length, value]; type 2 is the protector: [enabled, max current mA u32, max power mW u32,
-// external switch only recovery, max voltage mV u32 (bit 31 = enabled), min voltage likewise, auto recovery, 1].
-// Flattened as the composite's features; a write sends the whole record (fc 0x10, as herdsman's write), the
-// values not written from the kept state; z2m needs every field, so a missing kept value refuses the write. The
-// switch fields exist on MINI-ZB1GSP only (user_config set); MINI-ZB1GP writes them false, as z2m's cached default.
+// power_protector (z2m localFastSceneConfiguration, MINI; W6-T7c3: z2m's object, was flat keys): attribute 0x7016, an
+// ARRAY of uint8 [0x00, 0x01, 0x01, then records type, length, value]; type 2 is the protector: [enabled, max current
+// mA u32, max power mW u32, external switch only recovery, max voltage mV u32 (bit 31 = enabled), min voltage
+// likewise, auto recovery, 1]. A write sends the whole record (fc 0x10, as herdsman's write) and needs every field,
+// as z2m: numbers JSON numbers in range, the enables JSON Bools (z2m throws otherwise). The switch fields exist on
+// MINI-ZB1GSP only (user_config set); MINI-ZB1GP writes them from the kept object, else false (z2m's cached value).
 std::uint32_t le32(std::span<const std::uint8_t> b, std::size_t at) {
     return std::uint32_t(b[at]) | std::uint32_t(b[at + 1]) << 8 | std::uint32_t(b[at + 2]) << 16 |
            std::uint32_t(b[at + 3]) << 24;
@@ -270,17 +302,19 @@ bool fz_protector(const DecodedMessage& msg, const FzConverter& self, const Prep
         i += len;
         if (type != 0x02 || len < 19) continue;
         const std::uint32_t mx = le32(val, 10), mn = le32(val, 14);
-        put_float(out, "max_current_protect", le32(val, 1) / 1000.0f);
-        put_float(out, "max_power_protect", le32(val, 5) / 1000.0f);
-        put_bool(out, "max_voltage_protect_enabled", mx & 0x80000000u);
-        put_float(out, "max_voltage_protect", (mx & 0x7FFFFFFFu) / 1000.0f);
-        put_bool(out, "min_voltage_protect_enabled", mn & 0x80000000u);
-        put_float(out, "min_voltage_protect", (mn & 0x7FFFFFFFu) / 1000.0f);
-        if (self.user_config) {
-            put_bool(out, "external_switch_only_recovery", val[9] == 1);
-            put_bool(out, "auto_recovery", val[18] == 1);
-        }
-        return true;
+        static char buf[320];   // ~280 bytes at most; .bss
+        int w = std::snprintf(buf, sizeof buf, "%c{\"max_current_protect\":%.15g,\"max_power_protect\":%.15g,"
+            "\"max_voltage_protect_enabled\":%s,\"max_voltage_protect\":%.15g,\"min_voltage_protect_enabled\":%s,"
+            "\"min_voltage_protect\":%.15g", kJsonTextMark, le32(val, 1) / 1000.0, le32(val, 5) / 1000.0,
+            mx & 0x80000000u ? "true" : "false", (mx & 0x7FFFFFFFu) / 1000.0, mn & 0x80000000u ? "true" : "false",
+            (mn & 0x7FFFFFFFu) / 1000.0);
+        if (w < 0 || std::size_t(w) >= sizeof buf) return false;
+        const int t = self.user_config
+            ? std::snprintf(buf + w, sizeof buf - std::size_t(w), ",\"external_switch_only_recovery\":%s,\"auto_recovery\":%s}",
+                            val[9] == 1 ? "true" : "false", val[18] == 1 ? "true" : "false")
+            : std::snprintf(buf + w, sizeof buf - std::size_t(w), "}");
+        if (t < 0 || std::size_t(w + t) >= sizeof buf) return false;
+        return put_text(out, "power_protector", buf);
     }
     return false;
 }
@@ -290,49 +324,46 @@ constexpr ProtNum kProtNums[] = {
     {"min_voltage_protect", 85, 277} };
 constexpr const char* kProtBools[] = {
     "max_voltage_protect_enabled", "min_voltage_protect_enabled", "external_switch_only_recovery", "auto_recovery" };
-bool tz_protector(std::string_view key, const Value& v, const TzConverter& self, const PreparedDefinition&,
+bool tz_protector(std::string_view, const Value& v, const TzConverter& self, const PreparedDefinition&,
                   RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     const bool has_switch = self.user_config != nullptr;
+    JsonSpan o, f, k;
+    if (!object_of(v, o)) return false;
     double num[4];
-    int flag[4];
+    bool flag[4] = {};
+    for (int i = 0; i < 4; ++i)   // utils.isNumber + finite, then the range
+        if (!json_member(o, kProtNums[i].key, f) || !json_number(f, num[i]) || !std::isfinite(num[i]) ||
+            num[i] < kProtNums[i].min || num[i] > kProtNums[i].max) return false;
+    static char kept[kTextMax + 1];   // .bss
+    const bool has_k = !has_switch && kept_object(ctx, "power_protector", kept, sizeof kept, k);
     for (int i = 0; i < 4; ++i) {
-        const bool mine = key == kProtNums[i].key;
-        if (mine ? !num_of(v, num[i]) : !kept_num(ctx, kProtNums[i].key, num[i])) return false;
-        if (num[i] < kProtNums[i].min - 1e-9 || num[i] > kProtNums[i].max + 1e-9) return false;
-    }
-    for (int i = 0; i < 4; ++i) {
-        if (i >= 2 && !has_switch) { flag[i] = 0; continue; }
-        flag[i] = key == kProtBools[i] ? bool_word(v, "true", "false") : kept_word(ctx, kProtBools[i], "true", "false");
-        if (flag[i] < 0) return false;
+        if (i < 2 || has_switch) {
+            if (!json_member(o, kProtBools[i], f) || !json_bool(f, flag[i])) return false;
+        } else if (has_k && json_member(k, kProtBools[i], f) && !json_bool(f, flag[i])) {
+            flag[i] = false;   // a cached field that is no Bool: z2m's false
+        }
     }
     auto u32 = [](std::uint8_t* p, std::uint32_t x) { for (int i = 0; i < 4; ++i) p[i] = std::uint8_t(x >> (8 * i)); };
-    std::uint8_t f[34] = { 0x10, 0x00, 0x02, 0x16, 0x70, 0x48, 0x20, 0x19, 0x00, 0x00, 0x01, 0x01, 0x02, 0x14, 0x01 };
-    u32(f + 15, std::uint32_t(std::lround(num[0] * 1000)));
-    u32(f + 19, std::uint32_t(std::lround(num[1] * 1000)));
-    f[23] = std::uint8_t(flag[2]);
-    u32(f + 24, (flag[0] ? 0x80000000u : 0) | (std::uint32_t(std::lround(num[2] * 1000)) & 0x7FFFFFFFu));
-    u32(f + 28, (flag[1] ? 0x80000000u : 0) | (std::uint32_t(std::lround(num[3] * 1000)) & 0x7FFFFFFFu));
-    f[32] = std::uint8_t(flag[3]);
-    f[33] = 0x01;
-    if (out.size() < sizeof(f)) return false;
-    std::memcpy(out.data(), f, sizeof(f));
-    n = sizeof(f);
+    std::uint8_t fr[34] = { 0x10, 0x00, 0x02, 0x16, 0x70, 0x48, 0x20, 0x19, 0x00, 0x00, 0x01, 0x01, 0x02, 0x14, 0x01 };
+    u32(fr + 15, std::uint32_t(std::lround(num[0] * 1000)));
+    u32(fr + 19, std::uint32_t(std::lround(num[1] * 1000)));
+    fr[23] = flag[2] ? 1 : 0;
+    u32(fr + 24, (flag[0] ? 0x80000000u : 0) | (std::uint32_t(std::lround(num[2] * 1000)) & 0x7FFFFFFFu));
+    u32(fr + 28, (flag[1] ? 0x80000000u : 0) | (std::uint32_t(std::lround(num[3] * 1000)) & 0x7FFFFFFFu));
+    fr[32] = flag[3] ? 1 : 0;
+    fr[33] = 0x01;
+    if (out.size() < sizeof(fr)) return false;
+    std::memcpy(out.data(), fr, sizeof(fr));
+    n = sizeof(fr);
     return true;
 }
 constexpr FzConverter kFzProtectorSwitch = ew_fz(fz_protector, &kFlag);
 constexpr FzConverter kFzProtector = ew_fz(fz_protector);
-#define PROT_TZ(k, cfg) TzConverter{ .key = k, .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11, \
-    .command_id = 0x02, .fn = tz_protector, .user_config = cfg }
-constexpr TzConverter kTzProtectorSwitch[] = {
-    PROT_TZ("max_current_protect", &kFlag), PROT_TZ("max_power_protect", &kFlag),
-    PROT_TZ("max_voltage_protect_enabled", &kFlag), PROT_TZ("max_voltage_protect", &kFlag),
-    PROT_TZ("min_voltage_protect_enabled", &kFlag), PROT_TZ("min_voltage_protect", &kFlag),
-    PROT_TZ("external_switch_only_recovery", &kFlag), PROT_TZ("auto_recovery", &kFlag) };
-constexpr TzConverter kTzProtector[] = {
-    PROT_TZ("max_current_protect", nullptr), PROT_TZ("max_power_protect", nullptr),
-    PROT_TZ("max_voltage_protect_enabled", nullptr), PROT_TZ("max_voltage_protect", nullptr),
-    PROT_TZ("min_voltage_protect_enabled", nullptr), PROT_TZ("min_voltage_protect", nullptr) };
-#undef PROT_TZ
+constexpr TzConverter kTzProtectorSwitch{ .key = "power_protector", .cluster = "manuSpecificWoolley",
+                                          .cluster_id = 0xFC11, .command_id = 0x02, .fn = tz_protector,
+                                          .user_config = &kFlag };
+constexpr TzConverter kTzProtector{ .key = "power_protector", .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11,
+                                    .command_id = 0x02, .fn = tz_protector, .user_config = nullptr };
 
 // ── relays and meters ───────────────────────────────────────────────
 // power: signedInt32MilliToValue; current: / 1000, 0 unless the relay is ON (BASIC / S61, user_config set).
@@ -418,16 +449,12 @@ const FzConverter* const kFzMiniGsp[] = {
 const FzConverter* const kFzMiniGp[] = { &kFzEwNetTurbo, &kFzPower, &kFzMeter, &kFzFault, &kFzProtector };
 const TzConverter* const kTzProtected[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &kTzProt[0], &kTzProt[1], &kTzProt[2],
-    &kTzProt[3], &kTzProt[4], &kTzProt[5], &kTzProt[6], &kTzInching[0], &kTzInching[1], &kTzInching[2],
+    &kTzProt[3], &kTzProt[4], &kTzProt[5], &kTzProt[6], &kTzInching,
     &kTzClearHistory };
 const TzConverter* const kTzMiniGsp[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProt[7],
-    &s::kTzEwDelayedTime, &s::kTzEwTriggerMode, &s::kTzEwDetach1, &kTzInchingMini[0], &kTzInchingMini[1],
-    &kTzInchingMini[2], &kTzProtectorSwitch[0], &kTzProtectorSwitch[1], &kTzProtectorSwitch[2],
-    &kTzProtectorSwitch[3], &kTzProtectorSwitch[4], &kTzProtectorSwitch[5], &kTzProtectorSwitch[6],
-    &kTzProtectorSwitch[7] };
-const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProtector[0],
-    &kTzProtector[1], &kTzProtector[2], &kTzProtector[3], &kTzProtector[4], &kTzProtector[5] };
+    &s::kTzEwDelayedTime, &s::kTzEwTriggerMode, &s::kTzEwDetach, &kTzInchingMini, &kTzProtectorSwitch };
+const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProtector };
 
 #define N(a) a, sizeof(a) / sizeof(a[0])
 #define RO(k, unit) {k, ExposeType::Numeric, Access::State, unit, nullptr, nullptr, 0}
@@ -444,44 +471,42 @@ const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTur
     CFG_NUM("ac_power_max_overload", "W", 1, 8000)
 #define METER RO("power", "W"), RO("current", "A"), RO("voltage", "V")
 #define OUTPUT RO("output_energy_today", "kWh"), RO("output_energy_month", "kWh"), RO("total_output_energy", "kWh")
-#define INCHING(max) {"inching_control", ExposeType::Binary, Access::Set, nullptr, "Enable / disable inching", nullptr, \
-     0, ExposeCategory::Config}, \
-    {"inching_time", ExposeType::Numeric, Access::Set, "seconds", "Time after which the switch is toggled back", \
-     nullptr, 0, ExposeCategory::Config, 0, max, 0}, \
-    {"inching_mode", ExposeType::Binary, Access::Set, nullptr, "Inching turns the switch on (ON) or off (OFF)", \
-     nullptr, 0, ExposeCategory::Config}
-// max_current_protect: z2m's minimum is 0.1 A; Expose bounds are whole numbers, so 0 here and tz_protector refuses
-// below 0.1 (W5-T2b review M2).
-#define PROTECTOR CFG_NUM("max_current_protect", "A", 0, 16), CFG_NUM("max_power_protect", "W", 2, 3840), \
-    CFG_BOOL("max_voltage_protect_enabled"), CFG_NUM("max_voltage_protect", "V", 85, 277), \
-    CFG_BOOL("min_voltage_protect_enabled"), CFG_NUM("min_voltage_protect", "V", 85, 277)
+#define INCHING(max) {"inching_control_set", ExposeType::String, Access::Set, nullptr, \
+    "Inching: the switch turns off (on) by itself a set time after each turn on (off): {inching_control ENABLE / " \
+    "DISABLE, inching_time 0.5-" max " s (0.5 s steps), inching_mode ON / OFF}", nullptr, 0, ExposeCategory::Config}
+// power_protector (z2m composite, STATE_SET; W6-T7c3, was flat keys).
+#define SWITCH_DESC ", external_switch_only_recovery, auto_recovery"
+#define PROTECTOR(sw) {"power_protector", ExposeType::String, Access::StateSet, nullptr, \
+    "Power protector: {max_current_protect 0.1-16 A, max_power_protect 2-3840 W, max_voltage_protect_enabled, " \
+    "max_voltage_protect 85-277 V, min_voltage_protect_enabled, min_voltage_protect 85-277 V" sw "}", nullptr, 0, \
+    ExposeCategory::Config}
 #define CLEAR {"clear_history", ExposeType::Enum, Access::Set, nullptr, nullptr, N(kClearValues)}
 constexpr const char* kDetachActionValues[] = { "single_click", "double_click", "long_press", "switch_on", "switch_off" };
 constexpr Expose kExpBasic[] = {
     RELAY, CFG_BOOL("network_indicator"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
-    RO("energy_yesterday", "kWh"), RO("total_energy", "kWh"), OUTPUT, PROTECT, INCHING(3600), CLEAR };
+    RO("energy_yesterday", "kWh"), RO("total_energy", "kWh"), OUTPUT, PROTECT, INCHING("3599.5"), CLEAR };
 constexpr Expose kExpS61[] = {
     RELAY, CFG_BOOL("network_indicator"), METER, RO("total_energy_consumption", "kWh"), RO("energy_today", "kWh"),
-    RO("energy_month", "kWh"), RO("energy_yesterday", "kWh"), PROTECT, INCHING(3600), CLEAR };
+    RO("energy_month", "kWh"), RO("energy_yesterday", "kWh"), PROTECT, INCHING("3599.5"), CLEAR };
 constexpr Expose kExpMiniGsp[] = {
     RELAY, CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), CFG_BOOL("delayed_power_on_state"),
     CFG_NUM("delayed_power_on_time", "s", 0, 3600),
     {"external_trigger_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(s::kEwTriggerModeValues),
      ExposeCategory::Config},
-    CFG_BOOL("detach_relay_outlet1"),
+    ZHC_EW_DETACH_EXPOSE("detach_relay_outlet1"),
     METER, RO("frequency", "Hz"), RO("today_runtime", "h"), RO("lifetime", "h"), RO("energy_today", "kWh"),
     RO("energy_month", "kWh"), RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("device_overheated"),
     DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection"),
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
-     N(kDetachActionValues)}, INCHING(86400), PROTECTOR, CFG_BOOL("external_switch_only_recovery"),
-    CFG_BOOL("auto_recovery") };
+     N(kDetachActionValues)}, INCHING("86399.5"), PROTECTOR(SWITCH_DESC) };
 constexpr Expose kExpMiniGp[] = {
     CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
     RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection"),
-    PROTECTOR };
+    PROTECTOR("") };
 #undef RELAY
 #undef INCHING
 #undef PROTECTOR
+#undef SWITCH_DESC
 #undef CLEAR
 #undef PROTECT
 #undef METER
@@ -1129,7 +1154,6 @@ bool is_u16(double d) { return d >= 0 && d <= 0xFFFF && d == std::floor(d); }
 constexpr const char* kMonths[] = { "january", "february", "march", "april", "may", "june", "july", "august",
                                     "september", "october", "november", "december" };
 constexpr const char* kManualModes[] = { "duration", "capacity" };
-bool put_text(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const char* s);
 // seasonalWateringAdjustment (0x501E) as z2m's seasonal_watering_adjustment object {january..december: tenths}; an
 // array of fewer than 12 months publishes nothing (z2m logs an error).
 bool put_seasonal(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const DecodedMessage& msg) {
@@ -1146,40 +1170,6 @@ bool put_seasonal(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const DecodedMessage
     buf[n++] = '}';
     buf[n] = '\0';
     return put_text(out, "seasonal_watering_adjustment", buf);
-}
-// A written composite (the set value's JSON text; a leading text mark, as the hub keeps it, is skipped).
-bool object_of(const Value& v, JsonSpan& o) {
-    if (v.type != ValueType::StringRef || !v.str) return false;
-    const char* t = v.str[0] == kJsonTextMark ? v.str + 1 : v.str;
-    return json_parse(t, kTextMax + 1, o) && o.kind() == '{';
-}
-// The kept object of a composite key (z2m's meta.state[key]), parsed in `buf`.
-bool kept_object(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap, JsonSpan& o) {
-    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, buf, cap)) return false;
-    buf[cap - 1] = '\0';
-    Value v{}; v.type = ValueType::StringRef; v.str = buf;
-    return object_of(v, o);
-}
-// A composite member: the written object's, else the kept object's.
-bool member_of(JsonSpan w, const JsonSpan* kept, const char* name, JsonSpan& v) {
-    return json_member(w, name, v) || (kept && json_member(*kept, name, v));
-}
-// Number(v) of a JSON number or numeric text; null, bools and other text are refused (house rule: z2m would coerce
-// them to 0 / 1 / NaN).
-bool json_num_of(JsonSpan v, double& d) {
-    if (json_number(v, d)) return std::isfinite(d);
-    char b[32];
-    char* end = nullptr;
-    return json_string(v, b, sizeof b) && *b && ((d = std::strtod(b, &end)), *end == '\0') && std::isfinite(d);
-}
-bool truthy(JsonSpan v) {   // JavaScript truthiness of a JSON value
-    double d = 0;
-    switch (v.kind()) {
-        case 't': case '{': case '[': return true;
-        case 'f': case 'n': case '\0': return false;
-        case '"': return v.n > 2;
-        default: return json_number(v, d) && d != 0;
-    }
 }
 // seasonal_watering_adjustment (0x501E): Math.round(clamp(Number(month), 0.1, 2) * 10) per month; a month the object
 // does not give comes from the kept object, else z2m's 1.
@@ -1972,16 +1962,14 @@ constexpr ConfigCallbackFn kCbPanel[] = { sonoff_schedule_ask, sonoff_schedule_a
 constexpr const char* kMValve[] = { "SWV-ZF2" };
 constexpr const char* kMZfe[] = { "SWV-ZFE", "SWV-ZFU" };
 constexpr const char* kMZne[] = { "SWV-ZNE", "SWV-ZNU" };
-// One outlet: ewelink.cpp sizes detach_relay_outletN by the endpoint map; every key stays bare.
+// One outlet: ewelink.cpp keeps the detach bitmap to the endpoint map's outlets; every key stays bare.
 constexpr EndpointLabel kEpMini[] = { {"l1", 1} };
 constexpr const char* kSkipMini[] = {
     "state", "power_on_behavior", "network_indicator", "turbo_mode", "delayed_power_on_state", "delayed_power_on_time",
-    "external_trigger_mode", "detach_relay_outlet1", "power", "current", "voltage", "frequency", "today_runtime",
+    "external_trigger_mode", "detach_relay_mode", "power", "current", "voltage", "frequency", "today_runtime",
     "lifetime", "energy_today", "energy_month", "total_energy", "output_energy_today", "output_energy_month",
     "total_output_energy", "device_overheated", "metering_communication_error", "overload_protection", "action",
-    "inching_control", "inching_time", "inching_mode", "max_current_protect", "max_power_protect",
-    "max_voltage_protect_enabled", "max_voltage_protect", "min_voltage_protect_enabled", "min_voltage_protect",
-    "external_switch_only_recovery", "auto_recovery" };
+    "inching_control_set", "power_protector" };
 }  // namespace
 
 #define CNT(a) sizeof(a) / sizeof(a[0])

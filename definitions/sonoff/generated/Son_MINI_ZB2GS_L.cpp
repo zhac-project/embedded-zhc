@@ -10,7 +10,7 @@
 //   and externalTriggerMode {0, 3600, 1} on both endpoints.
 //
 // Keys and actions as MINI-ZB2GS (state_lN, power_on_behavior_lN, external_trigger_mode_lN,
-// delayed_power_on_*, detach_relay_outletN; actions toggle_l1, double_click_l2, …).
+// delayed_power_on_*, detach_relay_mode (object, W6-T7c3); actions toggle_l1, double_click_l2, …).
 // Not ported: the configure-time reads.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sonoff/ewelink.hpp"
@@ -43,13 +43,12 @@ const TzConverter* const kTz_MINI_ZB2GS_L[] = {
     &::zhc::sonoff::kTzEwDelayedState1,
     &::zhc::sonoff::kTzEwDelayedState2,
     &::zhc::sonoff::kTzEwDelayedTime,
-    &::zhc::sonoff::kTzEwDetach1,
-    &::zhc::sonoff::kTzEwDetach2,
+    &::zhc::sonoff::kTzEwDetach,
 };
 constexpr const char* kModels_MINI_ZB2GS_L[] = { "MINI-ZB2GS-L" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_MINI_ZB2GS_L[] = { {"l1", 1}, {"l2", 2} };
-constexpr const char* kSkip_MINI_ZB2GS_L[] = { "detach_relay_outlet1", "detach_relay_outlet2" };
+constexpr const char* kSkip_MINI_ZB2GS_L[] = { "detach_relay_mode" };
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
 constexpr auto& kTrigger = ::zhc::sonoff::kEwTriggerModeValues;
 constexpr const char* kActionOpts_MINI_ZB2GS_L[] = {
@@ -69,10 +68,7 @@ constexpr Expose kExposes_MINI_ZB2GS_L[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
      kActionOpts_MINI_ZB2GS_L, sizeof(kActionOpts_MINI_ZB2GS_L)/sizeof(kActionOpts_MINI_ZB2GS_L[0])},
     CHANNEL("l1"), CHANNEL("l2"),
-    {"detach_relay_outlet1", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable detach relay.", nullptr, 0,
-     ExposeCategory::Config},
-    {"detach_relay_outlet2", ExposeType::Binary, Access::StateSet, nullptr, "Enable/disable detach relay.", nullptr, 0,
-     ExposeCategory::Config},
+    ZHC_EW_DETACH_EXPOSE("detach_relay_outlet1, detach_relay_outlet2"),
     {"delayed_power_on_state_channel_1_l1", ExposeType::Binary, Access::StateSet, nullptr,
      "Delayed Power-on State(Channel 1)", nullptr, 0, ExposeCategory::Config},
     {"delayed_power_on_state_channel_2_l2", ExposeType::Binary, Access::StateSet, nullptr,

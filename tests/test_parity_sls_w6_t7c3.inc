@@ -175,3 +175,132 @@ void w6_t7c3_swv() {
           "w6_t7c3 swv: no host clock: times left out");
     ctx.state_text = nullptr;
 }
+
+// ── SONOFF eWeLink composites: detach_relay_mode (detachRelayModeControl), inching_control_set (inchingControlSet),
+// power_protector (localFastSceneConfiguration) — z2m objects instead of the flat keys ──
+void w6_t7c3_sonoff_composites() {
+    constexpr Access W = Access::Set, SW = Access::StateSet;
+    RuntimeContext& ctx = t6b_ctx();
+    g_t6b_kept = {};
+    static RuntimeStore<2> store;
+    store.reset(0);
+    store.reset(1);
+    ctx.store = &store;
+    ctx.store_get = &RuntimeStore<2>::get;
+    ctx.device_index = 0;
+    using B = std::vector<std::uint8_t>;
+    char what[160];
+    for (const char* m : {"ZBM5-2C-120", "ZBM5-3C-120", "MINI-ZB2GS", "MINI-ZB2GS-L", "MINI-ZB1GSP"}) {
+        const PreparedDefinition* d = named(m);
+        std::snprintf(what, sizeof what, "w6_t7c3 %s: detach_relay_mode composite (no detach_relay_outletN)", m);
+        check(d && exposes_all(d, {{"detach_relay_mode", SW}}, m) && !find_expose(*d, "detach_relay_outlet1") &&
+                  !encode(*d, "detach_relay_outlet1", yes(), ctx).r.ok,
+              what);
+    }
+    const PreparedDefinition* z3 = named("ZBM5-3C-120");
+    const PreparedDefinition* gs2 = named("MINI-ZB2GS");
+    const PreparedDefinition* gsp = named("MINI-ZB1GSP");
+    const PreparedDefinition* gp = named("MINI-ZB1GP");
+    const PreparedDefinition* basic = named("BASIC-ZB1GSP");
+    const PreparedDefinition* s61 = named("S61SZBTPB");
+    if (!z3 || !gs2 || !gsp || !gp || !basic || !s61) { check(false, "w6_t7c3 sonoff composites: defs registered"); return; }
+    // fz: all three outlets, ENABLE / DISABLE (z2m publishes outlet3 whatever the relay count).
+    check(t7c3_text_is(dispatch_zcl(*z3, 0xFC11, 1, report(0x0019, 0x18, {0x05}), ctx), "detach_relay_mode",
+                       "\x1D{\"detach_relay_outlet1\":\"ENABLE\",\"detach_relay_outlet2\":\"DISABLE\","
+                       "\"detach_relay_outlet3\":\"ENABLE\"}") &&
+              t7c3_text_is(dispatch_zcl(*gsp, 0xFC11, 1, report(0x0019, 0x18, {0x00}), ctx), "detach_relay_mode",
+                           "\x1D{\"detach_relay_outlet1\":\"DISABLE\",\"detach_relay_outlet2\":\"DISABLE\","
+                           "\"detach_relay_outlet3\":\"DISABLE\"}"),
+          "w6_t7c3: detach_relay_mode report");
+    // tz: writeAttributes detachRelayMode2 BITMAP8, default response on. A written outlet: ENABLE / DISABLE (or a
+    // Bool); one left out: the last bitmap known (reported or written), else 0 (z2m).
+    const B d1 = {0x00, 0x00, 0x02, 0x19, 0x00, 0x18, 0x01};
+    ctx.device_index = 1;   // nothing known
+    bytes_are(encode(*gs2, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"ENABLE\",\"detach_relay_outlet2\":"
+                                                    "\"DISABLE\"}"), ctx), d1, "w6_t7c3: detach_relay_mode write, outlet 2 off");
+    ctx.device_index = 0;
+    dispatch_zcl(*gs2, 0xFC11, 1, report(0x0019, 0x18, {0x02}), ctx);   // outlet 2 detached
+    bytes_are(encode(*gs2, "detach_relay_mode", str("{\"detach_relay_outlet1\":true}"), ctx),
+              B{0x00, 0x00, 0x02, 0x19, 0x00, 0x18, 0x03}, "w6_t7c3: detach_relay_mode write keeps the reported outlet 2");
+    bytes_are(encode(*z3, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"DISABLE\",\"detach_relay_outlet2\":"
+                                                   "\"DISABLE\",\"detach_relay_outlet3\":\"ENABLE\"}"), ctx),
+              B{0x00, 0x00, 0x02, 0x19, 0x00, 0x18, 0x04}, "w6_t7c3: ZBM5-3C detach outlet 3");
+    check(!encode(*gs2, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"maybe\"}"), ctx).r.ok &&
+              !encode(*gs2, "detach_relay_mode", str("{\"detach_relay_outlet1\":1}"), ctx).r.ok &&
+              !encode(*gs2, "detach_relay_mode", str("[\"ENABLE\"]"), ctx).r.ok &&
+              !encode(*gs2, "detach_relay_mode", str("ENABLE"), ctx).r.ok,
+          "w6_t7c3: detach_relay_mode refuses unknown words, arrays, plain text");
+    // inching_control_set (Set): protocolData 0x01, code 0x1286, [01 17 07 80 mode ch time_lo time_hi 00 00 xor].
+    for (const PreparedDefinition* d : {basic, s61, gsp}) {
+        std::snprintf(what, sizeof what, "w6_t7c3 %s: inching_control_set composite (no flat inching keys)", d->model);
+        check(exposes_all(d, {{"inching_control_set", W}}, d->model) && !find_expose(*d, "inching_time") &&
+                  !find_expose(*d, "inching_control") && !encode(*d, "inching_time", num(10), ctx).r.ok,
+              what);
+    }
+    auto inch = [](std::uint8_t mode, std::uint8_t lo, std::uint8_t hi, std::uint8_t x) {
+        return B{0x05, 0x86, 0x12, 0x00, 0x01, 0x01, 0x17, 0x07, 0x80, mode, 0x00, lo, hi, 0x00, 0x00, x};
+    };
+    bytes_are(encode(*basic, "inching_control_set", str("{\"inching_control\":\"ENABLE\",\"inching_time\":10,"
+                                                         "\"inching_mode\":\"ON\"}"), ctx), inch(0x81, 0x14, 0, 0x04),
+              "w6_t7c3: inching_control_set 10 s, enabled, ON");
+    bytes_are(encode(*basic, "inching_control_set", str("{}"), ctx), inch(0x81, 0, 0, 0x10),
+              "w6_t7c3: inching_control_set {} = z2m's enabled / ON / 0");
+    bytes_are(encode(*gsp, "inching_control_set", str("{\"inching_time\":\"10.3\",\"inching_control\":true}"), ctx),
+              inch(0x81, 0x15, 0, 0x05), "w6_t7c3: inching time 10.3 s -> 21 half seconds");
+    g_t6b_kept = {{"inching_control_set", "{\"inching_control\":\"DISABLE\",\"inching_time\":10,\"inching_mode\":\"ON\"}"}};
+    bytes_are(encode(*basic, "inching_control_set", str("{\"inching_mode\":\"OFF\"}"), ctx), inch(0x00, 0x14, 0, 0x85),
+              "w6_t7c3: inching_control_set merged over the kept object");
+    g_t6b_kept = {};
+    check(!encode(*basic, "inching_control_set", str("{\"inching_time\":3600}"), ctx).r.ok &&
+              encode(*gsp, "inching_control_set", str("{\"inching_time\":3600}"), ctx).r.ok &&
+              !encode(*basic, "inching_control_set", str("{\"inching_time\":0.2}"), ctx).r.ok &&
+              !encode(*basic, "inching_control_set", str("{\"inching_time\":\"x\"}"), ctx).r.ok &&
+              !encode(*basic, "inching_control_set", str("{\"inching_control\":\"maybe\"}"), ctx).r.ok &&
+              !encode(*basic, "inching_control_set", str("{\"inching_mode\":null}"), ctx).r.ok &&
+              !encode(*basic, "inching_control_set", str("[]"), ctx).r.ok,
+          "w6_t7c3: inching_control_set ranges and refusals");
+    // power_protector (STATE_SET): localFastSceneConfiguration 0x7016, scene type 2.
+    check(exposes_all(gsp, {{"power_protector", SW}}, "MINI-ZB1GSP") && exposes_all(gp, {{"power_protector", SW}}, "MINI-ZB1GP") &&
+              !find_expose(*gsp, "max_current_protect") && !find_expose(*gp, "min_voltage_protect") &&
+              !find_expose(*gsp, "auto_recovery") && !encode(*gsp, "max_current_protect", num(12), ctx).r.ok,
+          "w6_t7c3: power_protector composite (no flat keys)");
+    const std::vector<std::uint8_t> scene = report(0x7016, 0x48, {0x20, 0x19, 0x00, 0x00, 0x01, 0x01, 0x02, 0x14,
+        0x01, 0x10, 0x27, 0x00, 0x00, 0x80, 0x84, 0x1E, 0x00, 0x01, 0x90, 0xD0, 0x03, 0x80, 0xA0, 0x86, 0x01, 0x00, 0x00, 0x01});
+    check(t7c3_text_is(dispatch_zcl(*gsp, 0xFC11, 1, scene, ctx), "power_protector",
+                       "\x1D{\"max_current_protect\":10,\"max_power_protect\":2000,\"max_voltage_protect_enabled\":true,"
+                       "\"max_voltage_protect\":250,\"min_voltage_protect_enabled\":false,\"min_voltage_protect\":100,"
+                       "\"external_switch_only_recovery\":true,\"auto_recovery\":false}") &&
+              t7c3_text_is(dispatch_zcl(*gp, 0xFC11, 1, scene, ctx), "power_protector",
+                           "\x1D{\"max_current_protect\":10,\"max_power_protect\":2000,\"max_voltage_protect_enabled\":true,"
+                           "\"max_voltage_protect\":250,\"min_voltage_protect_enabled\":false,\"min_voltage_protect\":100}"),
+          "w6_t7c3: power_protector report (GSP with the switch fields, GP without)");
+    const char* full = "{\"max_current_protect\":12,\"max_power_protect\":2000,\"max_voltage_protect_enabled\":true,"
+                       "\"max_voltage_protect\":250,\"min_voltage_protect_enabled\":false,\"min_voltage_protect\":100,"
+                       "\"external_switch_only_recovery\":true,\"auto_recovery\":false}";
+    const B pp = {0x10, 0x00, 0x02, 0x16, 0x70, 0x48, 0x20, 0x19, 0x00, 0x00, 0x01, 0x01, 0x02, 0x14, 0x01, 0xE0, 0x2E,
+                  0x00, 0x00, 0x80, 0x84, 0x1E, 0x00, 0x01, 0x90, 0xD0, 0x03, 0x80, 0xA0, 0x86, 0x01, 0x00, 0x00, 0x01};
+    B pp_gp = pp;
+    pp_gp[23] = 0x00;
+    bytes_are(encode(*gsp, "power_protector", str(full), ctx), pp, "w6_t7c3: power_protector write (GSP)");
+    bytes_are(encode(*gp, "power_protector", str(full), ctx), pp_gp,
+              "w6_t7c3: power_protector write (GP: switch fields from the kept object, else false)");
+    check(!encode(*gsp, "power_protector", str("{\"max_current_protect\":12}"), ctx).r.ok &&
+              !encode(*gp, "power_protector", str("{\"max_current_protect\":17,\"max_power_protect\":2000,"
+                  "\"max_voltage_protect_enabled\":true,\"max_voltage_protect\":250,\"min_voltage_protect_enabled\":false,"
+                  "\"min_voltage_protect\":100}"), ctx).r.ok &&
+              !encode(*gp, "power_protector", str("{\"max_current_protect\":\"12\",\"max_power_protect\":2000,"
+                  "\"max_voltage_protect_enabled\":true,\"max_voltage_protect\":250,\"min_voltage_protect_enabled\":false,"
+                  "\"min_voltage_protect\":100}"), ctx).r.ok &&
+              !encode(*gp, "power_protector", str("{\"max_current_protect\":12,\"max_power_protect\":2000,"
+                  "\"max_voltage_protect_enabled\":1,\"max_voltage_protect\":250,\"min_voltage_protect_enabled\":false,"
+                  "\"min_voltage_protect\":100}"), ctx).r.ok &&
+              !encode(*gsp, "power_protector", str("{\"max_current_protect\":12,\"max_power_protect\":2000,"
+                  "\"max_voltage_protect_enabled\":true,\"max_voltage_protect\":250,\"min_voltage_protect_enabled\":false,"
+                  "\"min_voltage_protect\":100}"), ctx).r.ok,
+          "w6_t7c3: power_protector refuses a missing field, out of range, text numbers, non-bools (z2m throws)");
+    ctx.state_text = nullptr;
+    ctx.wall_clock = nullptr;
+    ctx.store = nullptr;
+    ctx.store_get = nullptr;
+    ctx.device_index = 0;
+}

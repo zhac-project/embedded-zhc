@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: shared sonoff converter — SONOFF eWeLink 0xFC11 relay settings decoder + detach writer, see ewelink.hpp.
+// W6-T7c3: detach_relay_mode is z2m's object (was flat detach_relay_outletN).
 // z2m-source: sonoff.ts sonoffExtend (externalSwitchTriggerMode, detachRelayModeControl) + the
 // m.binary / m.numeric / m.enumLookup rows of the multi-channel switches.
 #include "definitions/sonoff/ewelink.hpp"
@@ -9,6 +10,7 @@
 #include <cstring>
 
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::device_state
+#include "zhc/runtime/json_text.hpp"
 
 namespace zhc::sonoff {
 namespace {
@@ -80,9 +82,12 @@ bool fz_ewelink_switch(const DecodedMessage& msg, const FzConverter& self, const
     if ((f & kEwDeviceWorkMode) && as_int(attr(msg, 0x0018), v) && v >= 0 && v <= 1)
         any |= put_str(out, "device_work_mode", kEwDeviceWorkModeValues[v]);
     if ((f & kEwDetachRelay) && as_int(attr(msg, 0x0019), v)) {
-        static constexpr const char* kOutletKeys[kMaxOutlets] = { "detach_relay_outlet1", "detach_relay_outlet2",
-                                                                  "detach_relay_outlet3" };
-        for (std::size_t i = 0; i < outlet_count(def); ++i) any |= put_bool(out, kOutletKeys[i], (v >> i) & 1);
+        // z2m's detach_relay_mode object: all three outlets, ENABLE / DISABLE, whatever the relay count.
+        static char buf[128];   // 118 bytes; .bss
+        const auto word = [&](int i) { return (v >> i) & 1 ? "ENABLE" : "DISABLE"; };
+        const int w = std::snprintf(buf, sizeof buf, "%c{\"detach_relay_outlet1\":\"%s\",\"detach_relay_outlet2\":\"%s\","
+                                    "\"detach_relay_outlet3\":\"%s\"}", kJsonTextMark, word(0), word(1), word(2));
+        if (w > 0 && static_cast<std::size_t>(w) < sizeof buf) any |= put_str(out, "detach_relay_mode", buf);
         if (DeviceRuntimeState* st = ctx.device_state())
             st->scratch[kDetachSlot] = static_cast<std::uint8_t>(kDetachKnown | (v & outlet_mask(def)));
     }
@@ -92,17 +97,28 @@ bool fz_ewelink_switch(const DecodedMessage& msg, const FzConverter& self, const
 bool tz_ewelink_detach(std::string_view, const Value& input, const TzConverter& self, const PreparedDefinition& def,
                        RuntimeContext& ctx, std::span<std::uint8_t> out_frame, std::size_t& out_size) {
     out_size = 0;
-    const auto* bit = static_cast<const std::uint8_t*>(self.user_config);
-    if (!bit || !(*bit & outlet_mask(def))) return false;
-    bool on = false;
-    if (input.type == ValueType::Bool) on = input.b;
-    else if (input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "ENABLE") == 0) on = true;
-    else if (!(input.type == ValueType::StringRef && input.str && std::strcmp(input.str, "DISABLE") == 0)) return false;
+    JsonSpan o{};
+    if (input.type != ValueType::StringRef || !input.str ||
+        !json_parse(input.str[0] == kJsonTextMark ? input.str + 1 : input.str, kTextMax + 1, o) || o.kind() != '{')
+        return false;
     DeviceRuntimeState* st = ctx.device_state();
     std::uint8_t mask = 0;
     if (st && (st->scratch[kDetachSlot] & kDetachKnown))
         mask = static_cast<std::uint8_t>(st->scratch[kDetachSlot] & outlet_mask(def));
-    mask = static_cast<std::uint8_t>(on ? (mask | *bit) : (mask & ~*bit));
+    static constexpr const char* kOutletKeys[kMaxOutlets] = { "detach_relay_outlet1", "detach_relay_outlet2",
+                                                              "detach_relay_outlet3" };
+    for (std::size_t i = 0; i < kMaxOutlets; ++i) {
+        JsonSpan f{};
+        if (!json_member(o, kOutletKeys[i], f)) continue;   // left out: the last known bit
+        char w[10];
+        bool on = false;
+        if (!json_bool(f, on)) {   // a Bool, or z2m's ENABLE / DISABLE
+            if (!json_string(f, w, sizeof w) || (std::strcmp(w, "ENABLE") && std::strcmp(w, "DISABLE"))) return false;
+            on = w[0] == 'E';
+        }
+        const auto bit = static_cast<std::uint8_t>(1u << i);
+        mask = static_cast<std::uint8_t>(on ? (mask | bit) : (mask & ~bit));
+    }
     static constexpr ::zhc::generic::ZclWriteSpec kSpec{ nullptr, 0x0019, 0x18, 0, nullptr, 0,
                                                          ::zhc::generic::kZclWriteFlagDefaultResponse };
     static constexpr TzConverter kWrite = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kSpec);

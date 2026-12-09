@@ -2539,16 +2539,15 @@ Value flt(float f) { Value v{}; v.type = ValueType::Float; v.f = f; return v; }
 
 // Every expose of the z2m oracle, per model. Left out: identify (round-level class), Sonoff
 // inching_control_set / programmable_stepper_seqN and Sunricher calibrate (deferred, see the
-// report). detach_relay_outletN: z2m's composite detach_relay_mode, flattened (fix round 1: writable).
+// report). detach_relay_mode: z2m's composite, one object since W6-T7c3 (was flat detach_relay_outletN).
 #define T5_SM_LIGHT(l) {"state_" l, SS}, {"brightness_" l, SS}, {"effect_" l, W}, {"power_on_behavior_" l, SS}
 #define T5_TERNCY(l) {"state_" l, SS}, {"power_on_behavior_" l, SS}, {"operation_mode_" l, SS}, \
     {"wireless_led_status_" l, SS}, {"led_feedback_mode_" l, S}
 #define T5_METER3 {"power_3", S}, {"voltage_3", S}, {"current_3", S}, {"energy_3", S}
-#define T5_ZBM5_COMMON {"device_work_mode", S}, {"network_indicator", SS}, {"detach_relay_outlet1", SS}, \
-    {"detach_relay_outlet2", SS}, {"action", S}
+#define T5_ZBM5_COMMON {"device_work_mode", S}, {"network_indicator", SS}, {"detach_relay_mode", SS}, {"action", S}
 #define T5_MINI_COMMON {"action", S}, {"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS}, \
     {"power_on_behavior_l2", SS}, {"external_trigger_mode_l1", SS}, {"external_trigger_mode_l2", SS}, \
-    {"detach_relay_outlet1", SS}, {"detach_relay_outlet2", SS}, {"delayed_power_on_state_channel_1_l1", SS}, \
+    {"detach_relay_mode", SS}, {"delayed_power_on_state_channel_1_l1", SS}, \
     {"delayed_power_on_state_channel_2_l2", SS}, {"delayed_power_on_time_l1", SS}, {"delayed_power_on_time_l2", SS}
 #define T5_MOTION {"state_1", SS}, {"brightness_1", SS}, {"effect_1", W}, {"power_on_behavior_1", SS}, \
     {"occupancy_2", S}, {"illuminance_3", S}, {"dimming_brightness_curve", SS}, \
@@ -2577,11 +2576,9 @@ const Row kRowsT5[] = {
     {"ZBM5-2C-80/86", "x", "ZBM5-2C-80/86", {{"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS},
         {"power_on_behavior_l2", SS}, T5_ZBM5_COMMON}},
     {"ZBM5-3C-120", "x", "ZBM5-3C-120", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
-        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, T5_ZBM5_COMMON,
-        {"detach_relay_outlet3", SS}}},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, T5_ZBM5_COMMON}},
     {"ZBM5-3C-80/86", "x", "ZBM5-3C-80/86", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS},
-        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, T5_ZBM5_COMMON,
-        {"detach_relay_outlet3", SS}}},
+        {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, T5_ZBM5_COMMON}},
     {"1719SP-PS2-02", "x", "SP-PS2-02", {{"state_left", SS}, {"state_right", SS}, {"power_on_behavior_left", SS},
         {"power_on_behavior_right", SS}}},
     {"1719SP-PS3-02", "x", "SP-PS3-02", {{"state_left", SS}, {"state_center", SS}, {"state_right", SS},
@@ -2865,8 +2862,9 @@ void w2_t5_settings() {
     const DispatchResult g = zcl_report("MINI-ZB2GS", "x", 0xFC11, 1, Report().u8(0x0001, 0x10, 1).u16(0x0012, 0x29, 20)
                                                                          .u8(0x0019, 0x18, 0x02));
     check(r_bool(g, "network_indicator", true) && r_bool(g, "turbo_mode", true) &&
-              r_bool(g, "detach_relay_outlet1", false) && r_bool(g, "detach_relay_outlet2", true) &&
-              !g.merged.find("detach_relay_outlet3") && !g.merged.find("network_indicator_l1"),
+              r_str(g, "detach_relay_mode", "\x1D{\"detach_relay_outlet1\":\"DISABLE\",\"detach_relay_outlet2\":\"ENABLE\","
+                                            "\"detach_relay_outlet3\":\"DISABLE\"}") &&
+              !g.merged.find("network_indicator_l1"),
           "MINI-ZB2GS device settings decode (bare)");
     check(r_bool(zcl_report("MINI-ZB2GS", "x", 0xFC11, 1, Report().u16(0x0012, 0x29, 9)), "turbo_mode", false),
           "MINI-ZB2GS turbo_mode off");
@@ -2881,7 +2879,8 @@ void w2_t5_settings() {
     check(r_str(zcl_report("ZBM5-2C-120", "x", 0xFC11, 1, Report().u8(0x0018, 0x20, 1)), "device_work_mode",
                 "Zigbee router"), "ZBM5 device_work_mode decode");
     const DispatchResult z3 = zcl_report("ZBM5-3C-120", "x", 0xFC11, 1, Report().u8(0x0019, 0x18, 0x05));
-    check(r_bool(z3, "detach_relay_outlet1", true) && r_bool(z3, "detach_relay_outlet3", true), "ZBM5-3C detach relays");
+    check(r_str(z3, "detach_relay_mode", "\x1D{\"detach_relay_outlet1\":\"ENABLE\",\"detach_relay_outlet2\":\"DISABLE\","
+                                         "\"detach_relay_outlet3\":\"ENABLE\"}"), "ZBM5-3C detach relays");
 
     // Sunricher.
     check(r_str(zcl_report("ON/OFF (2CH)", "Sunricher", 0x0000, 1, Report(0x1224).u8(0x8803, 0x20, 2)),
@@ -2982,33 +2981,36 @@ void w2_t5_fix1() {
         const std::vector<std::uint8_t> want{0x00, 0x00, 0x02, 0x19, 0x00, 0x18, mask};
         return e.ok && e.cluster == 0xFC11 && e.endpoint == 0 && e.frame == want;
     };
+    // W6-T7c3: detach_relay_mode is one object; an outlet left out keeps the last known bit.
     const PreparedDefinition& mini = def_for("MINI-ZB2GS", "x");
-    check(detach(encode(mini, "detach_relay_outlet2", flag(true)), 0x02) &&
-              detach(encode(def_for("MINI-ZB2GS-L", "x"), "detach_relay_outlet1", flag(true)), 0x01),
-          "detach write, no store: the one outlet");
-    check(detach(encode(mini, "detach_relay_outlet2", flag(true), &ctx_for(0)), 0x02) &&
-              detach(encode(mini, "detach_relay_outlet1", str("ENABLE"), &ctx_for(0)), 0x03) &&
-              detach(encode(mini, "detach_relay_outlet2", flag(false), &ctx_for(0)), 0x01) &&
-              detach(encode(mini, "detach_relay_outlet1", str("DISABLE"), &ctx_for(0)), 0x00),
+    const auto obj = [](const char* t) { return str(t); };
+    check(detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}")), 0x02) &&
+              detach(encode(def_for("MINI-ZB2GS-L", "x"), "detach_relay_mode", obj("{\"detach_relay_outlet1\":\"ENABLE\"}")),
+                     0x01),
+          "detach write, no store: the outlets written");
+    check(detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}"), &ctx_for(0)), 0x02) &&
+              detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":\"ENABLE\"}"), &ctx_for(0)), 0x03) &&
+              detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet2\":false}"), &ctx_for(0)), 0x01) &&
+              detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":\"DISABLE\"}"), &ctx_for(0)), 0x00),
           "detach writes before any report: from 0, then the hub's own writes");
-    // The device reports 0x06: outlet 2 on (bit 2 is no outlet of a two-channel relay; z2m's two-outlet
-    // composite writes it 0).
+    // The device reports 0x06: outlet 2 on (bit 2 is no outlet of a two-channel relay: not kept).
     dispatch_in(ctx_for(1), mini, 0xFC11, 1, Report().u8(0x0019, 0x18, 0x06).span());
-    check(detach(encode(mini, "detach_relay_outlet1", flag(true), &ctx_for(1)), 0x03),
+    check(detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":true}"), &ctx_for(1)), 0x03),
           "MINI-ZB2GS detach write keeps the reported outlet 2");
-    const PreparedDefinition& z3 = def_for("ZBM5-3C-120", "x");
-    dispatch_in(ctx_for(2), z3, 0xFC11, 1, Report().u8(0x0019, 0x18, 0x05).span());
-    check(detach(encode(z3, "detach_relay_outlet2", flag(true), &ctx_for(2)), 0x07) &&
-              detach(encode(z3, "detach_relay_outlet3", flag(false), &ctx_for(2)), 0x03),
+    const PreparedDefinition& z3w = def_for("ZBM5-3C-120", "x");
+    dispatch_in(ctx_for(2), z3w, 0xFC11, 1, Report().u8(0x0019, 0x18, 0x05).span());
+    check(detach(encode(z3w, "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}"), &ctx_for(2)), 0x07) &&
+              detach(encode(z3w, "detach_relay_mode", obj("{\"detach_relay_outlet3\":false}"), &ctx_for(2)), 0x03),
           "ZBM5-3C detach writes keep the other outlets");
-    check(!encode(def_for("ZBM5-2C-120", "x"), "detach_relay_outlet3", flag(true)).ok &&
-              !encode(mini, "detach_relay_outlet1", str("maybe")).ok &&
-              detach(encode(def_for("ZBM5-2C-80/86", "x"), "detach_relay_outlet2", flag(true)), 0x02),
-          "detach: no outlet 3 on two channels, unknown text refused");
-    // M8: the ZBM5-2C publishes outlets 1-2 only.
+    check(!encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":\"maybe\"}")).ok &&
+              !encode(mini, "detach_relay_outlet1", flag(true)).ok &&
+              detach(encode(def_for("ZBM5-2C-80/86", "x"), "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}")), 0x02),
+          "detach: unknown word refused, flat key gone");
+    // z2m publishes all three outlets whatever the relay count.
     const DispatchResult z2 = zcl_report("ZBM5-2C-120", "x", 0xFC11, 1, Report().u8(0x0019, 0x18, 0x07));
-    check(r_bool(z2, "detach_relay_outlet2", true) && !z2.merged.find("detach_relay_outlet3"),
-          "ZBM5-2C detach outlets 1-2 only");
+    check(r_str(z2, "detach_relay_mode", "\x1D{\"detach_relay_outlet1\":\"ENABLE\",\"detach_relay_outlet2\":\"ENABLE\","
+                                         "\"detach_relay_outlet3\":\"ENABLE\"}"),
+          "ZBM5-2C detach object (z2m: outlets 1-3)");
     // M8: external_trigger_mode outside z2m's lookup reads edge; delayed_power_on_state_channel_2 writer.
     check(r_str(zcl_report("MINI-ZB2GS", "x", 0xFC11, 1, Report().u8(0x0016, 0x20, 7)), "external_trigger_mode_l1",
                 "edge") &&

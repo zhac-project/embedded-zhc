@@ -5698,6 +5698,7 @@ int main() {
     w6_t7b5_lixee();
     w6_t7c3_os_thermostat();
     w6_t7c3_swv();
+    w6_t7c3_sonoff_composites();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;
