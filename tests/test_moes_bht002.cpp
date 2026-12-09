@@ -364,11 +364,13 @@ static void test_system_mode_off_encodes_dp1_false() {
         assert(encode(*def, "system_mode", str_v("off")) == dp_frame(1, 0x01, {0x00}));
 }
 
-// Only `off` and `heat` exist on this thermostat; z2m's expose lists no other.
+// z2m legacy moes_thermostat_standby: sendDataPointBool(1, value === "heat") — any other value (`cool`, `auto`,
+// `HEAT`, true) sends DP1 false (W6-H3 fix 4).
 static void test_system_mode_cool_refused() {
     for (const auto* def : kFamily) {
-        assert(encode(*def, "system_mode", str_v("cool")).empty());
-        assert(encode(*def, "system_mode", str_v("auto")).empty());
+        assert(encode(*def, "system_mode", str_v("cool")) == dp_frame(1, 0x01, {0x00}));
+        assert(encode(*def, "system_mode", str_v("auto")) == dp_frame(1, 0x01, {0x00}));
+        assert(encode(*def, "system_mode", str_v("HEAT")) == dp_frame(1, 0x01, {0x00}));
     }
 }
 
