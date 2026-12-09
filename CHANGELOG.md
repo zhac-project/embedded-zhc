@@ -9,6 +9,18 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Lights and switches from the W3 tail follow z2m** (W6-T7c2): the Lidl Livarno Lux light bar keeps colour mode
+  after an xy colour write (the next dim no longer drops it to white), counts a kept brightness 0 as 100 and takes
+  the level the light reports; Lidl HG08633 / 14153806L and Tuya CK-BL702-AL-01 (7009 firmwares) are full colour
+  lights (brightness, colour temperature, xy colour, effects, do-not-disturb, colour power-on behaviour; the bogus
+  battery / voltage are gone); Zemismart KES-606US-L1 writes `power_on_behavior` where z2m does (Tuya cluster
+  0xE001, 4 values listed, `toggle` refused); Moes SR-ZS gains per-gang `state_l1..l3`, `power_on_behavior_l1..l3`,
+  `switch_mode_l1..l3`, `backlight_mode` and its scene-button `action` (the bare `state` is gone); Dresden FLS-PP uses
+  z2m's endpoints 10 / 11 and per-channel keys `*_rgb` / `*_white` with `color_temp_startup`, `effect` and
+  `power_on_behavior` (bare keys and hue / saturation gone); L&S 756200030 keys are renamed `state_l11` →
+  `state_11` (… `_14`, z2m's endpoint names) and gain `color_temp_startup`, `effect`, `power_on_behavior` per channel.
+  Binds follow z2m (none on FLS-PP, 756200030, SR-ZS, CK-BL702-AL-01, HG08633, 14153806L). Rules and automations
+  that name the renamed keys need the new names; re-interview to get the new lists.
 - **Colour-loop remote presses and the Hue 929003711201 binds follow z2m** (W6-T7c): `action_update_flags` of a
   `color_loop_set` press is now an object `{action, direction, time, start_hue}` of on / off values, as z2m (it was a
   number) — rules that read it need the new form; Philips 929003711201 binds only on / off and the Hue button

@@ -1,30 +1,33 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 3: Zemismart KES-606US-L1 1-gang light switch (z2m v26.115.1 window).
-// TS0001 `_TZ3000_w5s3mbyn`: on/off + Tuya power_on_behavior (genOnOff 0x8002)
-// + indicator_mode (0x8001); configure = magic packet + onOff bind.
-// z2m-source: zemismart.ts #KES-606US-L1.
+// Tier 3: Zemismart KES-606US-L1 1-gang light switch.
+// TS0001 `_TZ3000_w5s3mbyn`: tuyaBase + m.onOff() + fz/tz tuya power_on_behavior_2 + indicator_mode (0x8001);
+// configure = magic packet + onOff bind, m.onOff reporting + startUpOnOff read.
+// power_on_behavior: the definition's tuya.tz.power_on_behavior_2 (manuSpecificTuya3 0xD010 {off, on, previous})
+// comes before m.onOff's writer, so it takes every write; the expose is m.onOff's 4 values (toggle refused, as
+// z2m's lookup). Reports: tuya.fz.power_on_behavior_2 and m.onOff's fz.power_on_behavior (startUpOnOff 0x4003).
+// z2m-source: zemismart.ts #KES-606US-L1
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
-constexpr std::uint8_t kReadOnOffAttrs[] = { 0x00, 0x00, 0x02, 0x80 };   // onOff, 0x8002
+constexpr std::uint8_t kReadOnOffAttrs[] = { 0x00, 0x00, 0x03, 0x40 };   // onOff, startUpOnOff
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
-    &::zhc::tuya::kFzTuyaPowerOnBehavior,
+    &::zhc::generic::kFzPowerOnBehavior1,
+    &::zhc::tuya::kFzTuyaPowerOnBehavior2,
     &::zhc::tuya::kFzTuyaIndicatorMode,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
-    &::zhc::tuya::kTzTuyaPowerOnBehavior,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior2,
     &::zhc::tuya::kTzTuyaIndicatorMode,
 };
-constexpr const char* kOpts1[] = { "off", "previous", "on" };
 constexpr const char* kOpts2[] = { "off", "off/on", "on/off", "on" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kOpts1, 3, ExposeCategory::Config},
+    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", ::zhc::generic::kPowerOnBehaviorValues, sizeof(::zhc::generic::kPowerOnBehaviorValues) / sizeof(::zhc::generic::kPowerOnBehaviorValues[0]), ExposeCategory::Config},
     {"indicator_mode", ExposeType::Enum, Access::StateSet, nullptr, "LED indicator mode", kOpts2, 4, ExposeCategory::Config},
 };
 constexpr const char* kM[] = { "TS0001" };

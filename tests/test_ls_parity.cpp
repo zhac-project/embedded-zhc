@@ -177,10 +177,11 @@ static void test_lights() {
     check_light(kDef_D756200027, "state", "brightness", "color_temp");
 
     // 756200030 is the 4-channel variant: keys are EP-suffixed and it
-    // carries an endpoint_map so the dispatcher rewrites <key>_l<N>.
+    // carries an endpoint_map so the dispatcher rewrites <key>_<N> (z2m's
+    // endpoint names 11..14, W6-T7c2).
     assert(kDef_D756200030.endpoint_map != nullptr);
-    check_light(kDef_D756200030, "state_l11", "brightness_l11", "color_temp_l11");
-    assert(def_exposes(kDef_D756200030, "state_l14"));
+    check_light(kDef_D756200030, "state_11", "brightness_11", "color_temp_11");
+    assert(def_exposes(kDef_D756200030, "state_14"));
 }
 
 int main() {

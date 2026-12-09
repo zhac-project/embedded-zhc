@@ -4862,6 +4862,123 @@ void w6_t7c_zero_expose() {
     }
 }
 
+// W6-T7c2 batch 1: the W3 tail (Lidl led_control kept state, red-fix tuyaLight defs, KES-606US-L1, per-endpoint
+// settings).
+void w6_t7c2_w3_tail() {
+    const PreparedDefinition* lidl = resolve("TS0505B", "_TZ3210_iystcadi");
+    if (!is(lidl, "14149505L/14149506L_2")) { check(false, "w6_t7c2 w3: Lidl light bar resolves"); return; }
+    auto rig = [](RuntimeStore<1>& store) -> RuntimeContext& {
+        RuntimeContext& c = test_ctx();
+        c.store = &store; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+        return c;
+    };
+    {   // W3-T3 M3: an xy write (generic red-fix writer) puts the light in colour mode, so the next dim is the colour
+        // command (z2m meta.state color_mode xy != color_temp), not moveToLevel.
+        RuntimeStore<1> store{};
+        RuntimeContext& c = rig(store);
+        encode(*lidl, "color_temp", num(300), c);
+        const Encoded xy = encode(*lidl, "color_xy", str("0.701,0.299"), c);
+        const Encoded b = encode(*lidl, "brightness", num(50), c);
+        check(xy.r.ok && xy.r.cluster_id == 0x0300 && b.r.ok && b.r.cluster_id == 0x0300 && b.bytes.size() == 8 && b.bytes[2] == 0x06 &&
+                  b.bytes[7] == 50,
+              "w6_t7c2 w3: Lidl color_temp, then color_xy, then brightness 50 -> colour command 0x06 (kept mode colour)");
+    }
+    {   // W3-T3 M1: kept brightness 0 counts as 100 (z2m globalStore brightness || 100).
+        RuntimeStore<1> store{};
+        RuntimeContext& c = rig(store);
+        encode(*lidl, "brightness", num(0), c);
+        const Encoded hs = encode(*lidl, "color_hs", str("120,100"), c);
+        check(hs.r.ok && hs.bytes.size() == 8 && hs.bytes[7] == 100, "w6_t7c2 w3: Lidl kept brightness 0 -> colour write at 100");
+    }
+    {   // W3-T3 M2: a genLevelCtrl currentLevel report refreshes the kept brightness.
+        RuntimeStore<1> store{};
+        RuntimeContext& c = rig(store);
+        encode(*lidl, "color_hs", str("0,100"), c);
+        dispatch_zcl(*lidl, 0x0008, 1, report(0x0000, 0x20, {0x32}), c);
+        const Encoded hs = encode(*lidl, "color_hs", str("120,100"), c);
+        check(hs.r.ok && hs.bytes.size() == 8 && hs.bytes[7] == 0x32, "w6_t7c2 w3: Lidl currentLevel report 50 -> next colour write at 50");
+    }
+    // Red-fix tuyaLight definitions (were state / battery / voltage stubs).
+    RuntimeContext& ctx = test_ctx();
+    struct Light { const PreparedDefinition* d; const char* model; bool hs; };
+    const Light lights[] = {
+        {resolve("TS0504B", "_TZ3210_sroezl0s"), "14153806L", false},
+        {resolve("TS0505B", "_TZ3000_lxw3zcdk"), "HG08633", true},
+        {named("CK-BL702-AL-01"), "CK-BL702-AL-01", false},
+    };
+    for (const Light& l : lights) {
+        char what[128];
+        std::snprintf(what, sizeof what, "w6_t7c2 w3: %s tuyaLight exposes (state, brightness, color_temp, xy, effect, dnd, cpob)", l.model);
+        const bool ok = is(l.d, l.model) &&
+            exposes_all(l.d, {{"state", Access::StateSet}, {"brightness", Access::StateSet}, {"color_temp", Access::StateSet},
+                              {"color_x", Access::StateSet}, {"color_y", Access::StateSet}, {"effect", Access::Set},
+                              {"do_not_disturb", Access::StateSet}, {"color_power_on_behavior", Access::StateSet}}, l.model) &&
+            !find_expose(*l.d, "battery") && !find_expose(*l.d, "voltage") &&
+            (!l.hs || exposes_all(l.d, {{"hue", Access::StateSet}, {"saturation", Access::StateSet}}, l.model));
+        check(ok, what);
+        if (!is(l.d, l.model)) continue;
+        const Encoded xy = encode(*l.d, "color_xy", str("0.701,0.299"), ctx);
+        std::snprintf(what, sizeof what, "w6_t7c2 w3: %s color_xy 0.701,0.299 -> red-fixed moveToColor", l.model);
+        check(xy.r.ok && xy.r.cluster_id == 0x0300 && xy.bytes.size() == 11 && xy.bytes[2] == 0x07 && xy.bytes[3] == 0x5A &&
+                  xy.bytes[4] == 0xB3 && xy.bytes[5] == 0x9F && xy.bytes[6] == 0x4C, what);
+    }
+    if (const PreparedDefinition* ck = named("CK-BL702-AL-01")) {
+        const Expose* ct = find_expose(*ck, "color_temp");
+        const Expose* pob = find_expose(*ck, "power_on_behavior");
+        check(ct && ct->value_min == 142 && ct->value_max == 500 && pob && pob->enum_count == 4 && ck->bindings_count == 0,
+              "w6_t7c2 w3: CK-BL702-AL-01 color_temp 142..500, power_on_behavior (4 values), no binds (z2m dump)");
+        check(encode(*ck, "brightness", num(100), ctx).r.cluster_id == 0x0008 &&
+                  r_str(dispatch_zcl(*ck, 0x0006, 1, report(0x4003, 0x30, {0xFF}), ctx), "power_on_behavior", "previous"),
+              "w6_t7c2 w3: CK-BL702-AL-01 brightness -> genLevelCtrl, startUpOnOff 0xFF -> previous");
+    }
+    // KES-606US-L1: tuya.tz.power_on_behavior_2 (manuSpecificTuya3 0xD010 {off 0, on 1, previous 2}) wins over m.onOff's.
+    if (const PreparedDefinition* kes = named("KES-606US-L1")) {
+        const Expose* pob = find_expose(*kes, "power_on_behavior");
+        check(pob && pob->enum_count == 4, "w6_t7c2 w3: KES-606US-L1 power_on_behavior lists m.onOff's 4 values");
+        const Encoded w = encode(*kes, "power_on_behavior", str("previous"), ctx);
+        check(w.r.ok && w.r.cluster_id == 0xE001 && w.bytes.size() == 7 && w.bytes[3] == 0x10 && w.bytes[4] == 0xD0 && w.bytes[5] == 0x30 &&
+                  w.bytes[6] == 0x02, "w6_t7c2 w3: KES-606US-L1 power_on_behavior previous -> manuSpecificTuya3 0xD010 = 2");
+        check(!encode(*kes, "power_on_behavior", str("toggle"), ctx).r.ok, "w6_t7c2 w3: KES-606US-L1 power_on_behavior toggle refused (z2m lookup)");
+        check(r_str(dispatch_zcl(*kes, 0xE001, 1, report(0xD010, 0x30, {0x01}), ctx), "power_on_behavior", "on"),
+              "w6_t7c2 w3: KES-606US-L1 0xE001 0xD010 = 1 -> on");
+    } else check(false, "w6_t7c2 w3: KES-606US-L1");
+    // L&S 756200030: endpoint names 11..14 as z2m, per-endpoint color_temp_startup / power_on_behavior / effect.
+    if (const PreparedDefinition* ls = named("756200030")) {
+        check(exposes_all(ls, {{"state_11", Access::StateSet}, {"brightness_14", Access::StateSet}, {"color_temp_12", Access::StateSet},
+                               {"color_temp_startup_13", Access::StateSet}, {"power_on_behavior_11", Access::StateSet},
+                               {"effect_14", Access::Set}}, "756200030") &&
+                  !find_expose(*ls, "state_l11") && ls->bindings_count == 0,
+              "w6_t7c2 w3: 756200030 per-endpoint keys _11.._14 (z2m names), no binds (z2m dump)");
+        check(r_str(dispatch_zcl(*ls, 0x0006, 12, report(0x4003, 0x30, {0x01}), ctx), "power_on_behavior_12", "on"),
+              "w6_t7c2 w3: 756200030 startUpOnOff 1 on endpoint 12 -> power_on_behavior_12 on");
+    } else check(false, "w6_t7c2 w3: 756200030");
+    // Dresden FLS-PP: deviceEndpoints {rgb: 10, white: 11}, m.light per endpoint.
+    if (const PreparedDefinition* fls = named("FLS-PP")) {
+        check(exposes_all(fls, {{"state_rgb", Access::StateSet}, {"color_x_white", Access::StateSet}, {"color_temp_startup_rgb", Access::StateSet},
+                                {"power_on_behavior_white", Access::StateSet}, {"effect_rgb", Access::Set}}, "FLS-PP") &&
+                  !find_expose(*fls, "state") && fls->bindings_count == 0,
+              "w6_t7c2 w3: FLS-PP per-endpoint rgb / white keys, no binds (z2m dump)");
+        check(r_bool6(dispatch_zcl(*fls, 0x0006, 11, report(0x0000, 0x10, {0x01}), ctx), "state_white", true) ||
+                  r_str(dispatch_zcl(*fls, 0x0006, 11, report(0x0000, 0x10, {0x01}), ctx), "state_white", "ON"),
+              "w6_t7c2 w3: FLS-PP onOff on endpoint 11 -> state_white");
+    } else check(false, "w6_t7c2 w3: FLS-PP");
+    // Moes SR-ZS: tuyaOnOff l1..l3 (powerOnBehavior2, switchMode) + scene buttons + tuyaLedIndicator.
+    if (const PreparedDefinition* sr = named("SR-ZS")) {
+        check(exposes_all(sr, {{"state_l1", Access::StateSet}, {"state_l3", Access::StateSet}, {"power_on_behavior_l2", Access::StateSet},
+                               {"switch_mode_l3", Access::StateSet}, {"backlight_mode", Access::StateSet}, {"action", Access::State}}, "SR-ZS") &&
+                  !find_expose(*sr, "state"),
+              "w6_t7c2 w3: SR-ZS per-gang state / power_on_behavior / switch_mode, backlight_mode, action");
+        check(r_str(dispatch_zcl(*sr, 0x0006, 2, {0x11, 0x05, 0xFD, 0x00}, ctx), "action", "button_2_down"),
+              "w6_t7c2 w3: SR-ZS commandTuyaAction value 0 on endpoint 2 -> button_2_down");
+        check(r_str(dispatch_zcl(*sr, 0xE001, 3, report(0xD010, 0x30, {0x02}), ctx), "power_on_behavior_l3", "previous"),
+              "w6_t7c2 w3: SR-ZS 0xE001 0xD010 = 2 on endpoint 3 -> power_on_behavior_l3 previous");
+        bytes_are(encode(*sr, "backlight_mode", str("inverted"), ctx), {0x10, 0x00, 0x02, 0x01, 0x80, 0x30, 0x02},
+                  "w6_t7c2 w3: SR-ZS backlight_mode inverted -> genOnOff 0x8001 = 2");
+        bytes_are(encode(*sr, "switch_mode", str("scene"), ctx), {0x10, 0x00, 0x02, 0x20, 0xD0, 0x30, 0x01},
+                  "w6_t7c2 w3: SR-ZS switch_mode scene -> manuSpecificTuya3 0xD020 = 1");
+    } else check(false, "w6_t7c2 w3: SR-ZS");
+}
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -4951,6 +5068,7 @@ int main() {
     w6_t7c_renames();
     w6_t7c_ledger();
     w6_t7c_t7a_deferred();
+    w6_t7c2_w3_tail();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

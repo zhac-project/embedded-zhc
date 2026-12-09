@@ -22,7 +22,9 @@
 // write): the mode, hue, saturation and brightness this converter last sent, or the device last reported
 // (tuyaRgbMode, colorMode, currentHue / currentSaturation, tuyaBrightness), live in DeviceRuntimeState::scratch
 // [0..4] (as the Skydance WZ5_dim_2 port, TS0505B.cpp); what scratch lacks (after a hub restart) comes from the
-// hub shadow (ctx.state_text), else hue / saturation / brightness 100 as z2m.
+// hub shadow (ctx.state_text), else hue / saturation / brightness 100 as z2m. A kept brightness 0 reads as 100
+// (z2m `|| 100`); an xy write keeps mode colour; a genLevelCtrl currentLevel report refreshes the kept
+// brightness (W6-T7c2, W3-T3 M1 / M3 / M2).
 // Deviations from z2m (W3-T3 rulings): a brightness write in colour mode carries the new level (z2m re-sends the
 // kept one: it reads `value` only from an object); an unknown mode (fresh pairing, nothing kept) counts as white,
 // so a first dim is moveToLevel and never the colour command (z2m falls to the colour command with hue /
@@ -97,6 +99,7 @@ LedMem led_load(RuntimeContext& ctx) {
     if (!(have & kHaveHue)) m.hue = kept_u8(ctx, "hue", 100);
     if (!(have & kHaveSat)) m.sat = kept_u8(ctx, "saturation", 100);
     if (!(have & kHaveBri)) m.bri = kept_u8(ctx, "brightness", 100);
+    if (m.bri == 0) m.bri = 100;   // z2m `globalStore brightness || 100` (W3-T3 M1)
     return m;
 }
 // Keep `m` (mode always; hue / saturation / brightness by `bits`).
@@ -221,6 +224,20 @@ bool tz_led_colour(std::string_view key, const Value& in, const TzConverter& sel
     return true;
 }
 
+// color_xy / color_x / color_y go out through the generic red-fix writer (kTzColorRedFix); the light is in colour
+// mode afterwards (z2m meta.state color_mode xy), so the next dim is the colour command (W3-T3 M3).
+bool tz_led_xy(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def,
+               RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    if (!kTzColorRedFix.fn(key, in, kTzColorRedFix, def, ctx, out, out_size)) return false;
+    LedMem m = led_load(ctx);
+    m.mode = kModeColour;
+    led_store(ctx, m, 0);
+    return true;
+}
+constexpr TzConverter kTzLedXy{
+    .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300,
+    .command_id = 0x07, .fn = &tz_led_xy, .user_config = nullptr };
+
 constexpr TzConverter kTzLedLevel{
     .key = "brightness", .cluster = "genLevelCtrl", .cluster_id = 0x0008,
     .command_id = 0x00, .fn = &tz_led_level, .user_config = nullptr };
@@ -278,12 +295,39 @@ constexpr FzConverter kFzLedController{
     .user_config       = nullptr,
 };
 
+// genLevelCtrl currentLevel (kFzBrightness publishes it): the level changed at the light / a remote is the kept
+// brightness from now on (W3-T3 M2; z2m's globalStore ignores reports). Publishes nothing.
+bool fz_led_level_keep(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>&) {
+    const Value* v = msg.payload.find("0");
+    if (!v || v->type != ValueType::Uint || v->u > 254) return false;
+    LedMem m{};
+    m.bri = static_cast<std::uint8_t>(v->u);
+    led_store(ctx, m, kHaveBri);
+    return false;
+}
+constexpr FzConverter kFzLedLevelKeep{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genLevelCtrl",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_led_level_keep },
+    .user_config       = nullptr,
+};
+
 // The frame's tuyaRgbMode wins over a remembered mode (kFzColor runs first).
 const FzConverter* const kFz[] = {
     &kFzOnOff, &kFzBrightness, &kFzColorTemperature, &kFzColor, &kFzLedController,
-    &::zhc::tuya::kFzTuyaBrightness };
+    &::zhc::tuya::kFzTuyaBrightness, &kFzLedLevelKeep };
+// kTzLedXy sends the xy keys through kTzColorRedFix (z2m's applyRedFix writer, listed after it as the def's colour
+// writer) and keeps the mode.
 const TzConverter* const kTzLidl[] = {
-    &kTzOnOff, &kTzLedLevel, &kTzLedColourMireds, &kTzColorRedFix, &kTzEffect, &kTzEffectColorLoop,
+    &kTzOnOff, &kTzLedLevel, &kTzLedColourMireds, &kTzLedXy, &kTzColorRedFix, &kTzEffect, &kTzEffectColorLoop,
     &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 const TzConverter* const kTzLed[] = {
     &kTzOnOff, &kTzLedLevel, &kTzLedColourMapped, &kTzEffect, &::zhc::tuya::kTzTuyaDoNotDisturb };

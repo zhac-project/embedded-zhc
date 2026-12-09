@@ -10,12 +10,16 @@
 //                        moveToLevelWithOnOffDisable, color {modes [hs, xy], enhancedHue false}}) + tuya do_not_disturb
 //   GKZ-LB431RGBCW-E26   _TZ3210_cnicaghm (Hejhome) tuyaLight({colorTemp [153, 500], color: true}), meta applyRedFix,
 //                        m.poll genBasic appVersion every 120 s (the firmware leaves the network without it)
+//   (W6-T7c2, were state / battery / voltage stubs in generated/:)
+//   CK-BL702-AL-01       zigbeeModel CK-BL702-AL-01(7009_*) tuyaLight({colorTemp [142, 500], color: true}) +
+//                        tz/fz.power_on_behavior, meta moveToLevelWithOnOffDisable
+//   (Lidl HG08633 / 14153806L, the same tuyaLight: lidl/generated/Lid_HG08633.cpp, Lid_D14153806L.cpp)
 // tuyaLight = m.light without power_on_behavior / color_temp_startup, + tuya.fz.brightness (genLevelCtrl 0xF000),
 // do_not_disturb, color_power_on_behavior (with colour); applyRedFix on by default. color_mode as z2m's
 // fz.color_colortemp publishes it (no z2m expose; the hub shows it). Configure as z2m (configureReporting
 // false): no binds, no reporting; light.ts configure reads colorCapabilities and colorTempPhysicalMin / Max.
 // Not ported: the colorCapabilities cache write (z2m host bookkeeping), power source "when unknown".
-// z2m-source: tuya.ts #TS0505B_2, #TS0505B_3, #CK-BL702-AL-01_1, #GKZ-LB431RGBCW-E26
+// z2m-source: tuya.ts #TS0505B_2, #TS0505B_3, #CK-BL702-AL-01_1, #GKZ-LB431RGBCW-E26, #CK-BL702-AL-01
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/light_configure.hpp"
@@ -93,6 +97,18 @@ constexpr ConfigStep kConfigGkz[] = {
     kConfigReadLightColor[0], kConfigReadLightColor[1],
     { ConfigStepOp::Read, 1, 0x0000, 0, ::zhc::kStepFlagPoll, kPollAppVersion, sizeof(kPollAppVersion), 120, 0 },
 };
+
+// ── CK-BL702-AL-01 (7009 firmwares; toZigbee [tz.power_on_behavior] first, brightness as moveToLevel) ──
+constexpr const char* kModelsCk7009[] = {
+    "CK-BL702-AL-01(7009_Z102LG03-1)", "CK-BL702-AL-01(7009_Z102LG04-1)", "CK-BL702-AL-01(7009_Z102LG04-2)" };
+constexpr Expose kExposesCk7009[] = {
+    kExposePowerOnBehavior, ROW_STATE, ROW_BRIGHTNESS, ROW_CT(142, 500), ROWS_XY, ROW_MODE, ROW_EFFECT, ROW_DND,
+    ROW_CPOB };
+const FzConverter* const kFzCk7009[] = {
+    &kFzOnOff, &kFzBrightness, &kFzColorTemperature, &kFzColor, &::zhc::tuya::kFzTuyaBrightness, &kFzPowerOnBehavior1 };
+const TzConverter* const kTzCk7009[] = {
+    &kTzPowerOnBehavior1, &kTzOnOff, &kTzBrightnessMoveToLevel, &kTzColorTemp, &kTzColorRedFix, &kTzEffect,
+    &kTzEffectColorLoop, &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 #undef ROW_STATE
 #undef ROW_BRIGHTNESS
 #undef ROW_CT
@@ -155,5 +171,18 @@ extern const PreparedDefinition kDef_GKZ_LB431RGBCW_E26{
     .to_zigbee=kTzTuyaLight, .to_zigbee_count=sizeof(kTzTuyaLight)/sizeof(kTzTuyaLight[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigGkz, .config_steps_count=sizeof(kConfigGkz)/sizeof(kConfigGkz[0]),
+};
+
+extern const PreparedDefinition kDef_CK_BL702_AL_01{
+    .zigbee_models=kModelsCk7009, .zigbee_models_count=sizeof(kModelsCk7009)/sizeof(kModelsCk7009[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="CK-BL702-AL-01", .vendor="Tuya",
+    .meta=nullptr, .exposes=kExposesCk7009, .exposes_count=sizeof(kExposesCk7009)/sizeof(kExposesCk7009[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=kFzCk7009, .from_zigbee_count=sizeof(kFzCk7009)/sizeof(kFzCk7009[0]),
+    .to_zigbee=kTzCk7009, .to_zigbee_count=sizeof(kTzCk7009)/sizeof(kTzCk7009[0]),
+    .configure=nullptr, .on_event=nullptr,
+    .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
 };
 }  // namespace zhc::devices::tuya

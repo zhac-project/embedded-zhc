@@ -1703,7 +1703,7 @@ void w2_t3_fix2() {
     struct One { const char* zm; std::uint8_t ep; const char* key; const PreparedDefinition* def = nullptr; };
     for (const One& o : {One{"zigfred uno", 5, "color_xy_l1"}, One{"zigfred plus", 5, "color_xy_l1"},
                          One{"lumi.light.acn032", 2, "color_xy_rgb"}, One{"lumi.dimmer.rcbac1", 1, "color_xy_l1"},
-                         One{"EBF-RGB-ZMB-CLB", 3, "color_xy_rgb"}, One{"FLS-PP3", 1, "color_xy_rgb"},
+                         One{"EBF-RGB-ZMB-CLB", 3, "color_xy_rgb"},   // FLS-PP: two colour endpoints since W6-T7c2
                          One{"LGT001", 1, "color_xy_switch"},
                          One{"HOMA1001", 11, "color_xy_rgb", &devices::shenzhen_homa::kDef_HOMA1001_RGBW}}) {
         RuntimeStore<1> st{};
