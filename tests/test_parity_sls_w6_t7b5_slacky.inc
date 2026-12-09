@@ -290,7 +290,7 @@ const ThermExp kThermExp[] = {
     {"THERM_SLACKY_DIY_R0D", "settings_reset", ExposeType::Enum, Access::Set},
     {"THERM_SLACKY_DIY_R0D", "weekly_schedule", ExposeType::String, Access::StateSet},
 };
-struct ThermWrite { const char* model; const char* key; Value v; std::uint16_t cluster; std::uint8_t ep; std::vector<std::uint8_t> frame; };
+struct ThermWrite { const char* model; const char* key; Value v; std::uint16_t cluster; std::uint8_t ep; Bytes frame; };
 inline Value therm_int(std::int64_t n) { Value v{}; v.type = ValueType::Int; v.i = n; return v; }
 const ThermWrite kThermWrites[] = {
     {"THERM_SLACKY_DIY_R01", "child_lock", str("LOCK"), 0x0204, 1, {0x10, 0x00, 0x02, 0x01, 0x00, 0x30, 0x01}},
@@ -744,7 +744,7 @@ const ThermWrite kThermWrites[] = {
     {"THERM_SLACKY_DIY_R0D", "settings_reset", str("Default"), 0x0201, 1, {0x10, 0x00, 0x02, 0x06, 0xF0, 0x10, 0x01}},
 };
 enum class DK { Bool, Str, Num };
-struct ThermDecode { const char* model; std::uint16_t cluster; std::uint8_t ep; std::vector<std::uint8_t> frame; const char* key; DK kind; bool b; double n; const char* s; };
+struct ThermDecode { const char* model; std::uint16_t cluster; std::uint8_t ep; Bytes frame; const char* key; DK kind; bool b; double n; const char* s; };
 const ThermDecode kThermDecodes[] = {
     {"THERM_SLACKY_DIY_R01", 0x0204, 1, {0x18, 0x01, 0x0A, 0x01, 0x00, 0x30, 0x00}, "child_lock", DK::Bool, false, 0, nullptr},
     {"THERM_SLACKY_DIY_R01", 0x0204, 1, {0x18, 0x01, 0x0A, 0x01, 0x00, 0x30, 0x01}, "child_lock", DK::Bool, true, 0, nullptr},

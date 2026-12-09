@@ -91,6 +91,29 @@
 
 using namespace zhc;
 
+// A byte list a table row can hold at compile time. The rows used to carry std::vector<std::uint8_t>, so every row of
+// a table was a run-time constructor call plus its cleanup: one function with thousands of them took the compiler
+// more than 7 GB under ASan + UBSan (-fsanitize=null / alignment checks on each call, growing with the square of the
+// rows in the function). A Bytes row is constant data; a list longer than the capacity fails to compile.
+struct Bytes {
+    static constexpr std::size_t kCap = 96;
+    std::uint8_t b[kCap]{};
+    std::size_t  n = 0;
+    constexpr Bytes() = default;
+    constexpr Bytes(std::initializer_list<std::uint8_t> l) {
+        if (l.size() > kCap) throw "Bytes: list longer than kCap";   // not a constant expression: a compile error
+        for (std::uint8_t x : l) b[n++] = x;
+    }
+    constexpr std::size_t size() const { return n; }
+    constexpr bool empty() const { return n == 0; }
+    constexpr const std::uint8_t* data() const { return b; }
+    constexpr const std::uint8_t* begin() const { return b; }
+    constexpr const std::uint8_t* end() const { return b + n; }
+    constexpr std::uint8_t operator[](std::size_t i) const { return b[i]; }
+    operator std::vector<std::uint8_t>() const { return std::vector<std::uint8_t>(b, b + n); }
+    bool operator==(const std::vector<std::uint8_t>& v) const { return v.size() == n && std::equal(v.begin(), v.end(), b); }
+};
+
 namespace {
 
 int g_failures = 0;
@@ -172,11 +195,13 @@ const Expose* find_expose(const PreparedDefinition& d, const char* name) {
     return nullptr;
 }
 
-Value str(const char* s)   { Value v{}; v.type = ValueType::StringRef; v.str = s; return v; }
-Value num(std::uint64_t n) { Value v{}; v.type = ValueType::Uint; v.u = n; return v; }
-Value real(float f)        { Value v{}; v.type = ValueType::Float; v.f = f; return v; }
-Value yes()                { Value v{}; v.type = ValueType::Bool; v.b = true; return v; }
-Value no()                 { Value v{}; v.type = ValueType::Bool; v.b = false; return v; }
+// constexpr: the row tables below are built from these, and a table of run-time constructor calls costs the
+// compiler the square of its rows per function under ASan + UBSan (see Bytes).
+constexpr Value str(const char* s)   { Value v{}; v.type = ValueType::StringRef; v.str = s; return v; }
+constexpr Value num(std::uint64_t n) { Value v{}; v.type = ValueType::Uint; v.u = n; return v; }
+constexpr Value real(float f)        { Value v{}; v.type = ValueType::Float; v.f = f; return v; }
+constexpr Value yes()                { Value v{}; v.type = ValueType::Bool; v.b = true; return v; }
+constexpr Value no()                 { Value v{}; v.type = ValueType::Bool; v.b = false; return v; }
 
 // One write frame: tz_frame `frame` of `key`, with the message `msg` (the hub's per-endpoint key list).
 struct Encoded { TzDispatchResult r{}; std::vector<std::uint8_t> bytes; };
@@ -1750,7 +1775,7 @@ void w6_t4_actions() {
     // Fix round 1 (I-1): each kept remote decodes a command frame z2m turns into `action`, and the word is one of the
     // exposed values. The library's generic command decoders = z2m's command_* converters (cluster/command per
     // model from z2m's own fromZigbee). Definitions whose z2m action comes from vendor converters: expose reverted.
-    struct F { const char* model; std::uint16_t cluster; std::uint8_t cmd; std::vector<std::uint8_t> payload; };
+    struct F { const char* model; std::uint16_t cluster; std::uint8_t cmd; Bytes payload; };
     const F frames[] = {
         {"RDM005", 0x0006, 0x01, {}},  // kFzCommandOn
         {"S520530W", 0x0006, 0x01, {}},  // kFzCommandOn
@@ -2080,9 +2105,9 @@ void w6_t4_fix2() {
 // another key (checked by the caller).
 struct SetRow {
     const char* model; const char* prop; int access; std::uint16_t cluster;
-    std::vector<std::uint8_t> write; std::vector<std::uint8_t> report; char kind; const char* expect; Value value;
+    Bytes write; Bytes report; char kind; const char* expect; Value value;
 };
-void check_settings(const std::vector<SetRow>& rows, const char* tag) {
+void check_settings(std::span<const SetRow> rows, const char* tag) {
     RuntimeContext& ctx = test_ctx();
     for (const SetRow& s : rows) {
         const PreparedDefinition* d = named(s.model);
@@ -2110,7 +2135,7 @@ void check_settings(const std::vector<SetRow>& rows, const char* tag) {
     }
 }
 void w6_t4b_attr_settings() {
-    const std::vector<SetRow> rows = {
+    static constexpr SetRow rows[] = {
         {"5715", "external_switch_type", 3, 0x0000, {0x14, 0x24, 0x12, 0x00, 0x02, 0x03, 0x88, 0x20, 0x00}, {0x1C, 0x24, 0x12, 0x01, 0x0A, 0x03, 0x88, 0x20, 0x00}, 'S', "push_button", str("push_button")},
         {"5715", "external_switch_type", 3, 0x0000, {0x14, 0x24, 0x12, 0x00, 0x02, 0x03, 0x88, 0x20, 0x01}, {0x1C, 0x24, 0x12, 0x01, 0x0A, 0x03, 0x88, 0x20, 0x01}, 'S', "normal_on_off", str("normal_on_off")},
         {"5715", "external_switch_type", 3, 0x0000, {0x14, 0x24, 0x12, 0x00, 0x02, 0x03, 0x88, 0x20, 0x02}, {0x1C, 0x24, 0x12, 0x01, 0x0A, 0x03, 0x88, 0x20, 0x02}, 'S', "three_way", str("three_way")},
@@ -2419,7 +2444,7 @@ void w6_t4b_attr_settings() {
 // source endpoint, write frame, report frame, kind (S word, N number, B bool), expected, written value.
 struct T5Row {
     const char* zm; const char* model; const char* prop; const char* key; int access; std::uint16_t cluster;
-    std::uint8_t ep; std::vector<std::uint8_t> write; std::vector<std::uint8_t> report; char kind; const char* expect;
+    std::uint8_t ep; Bytes write; Bytes report; char kind; const char* expect;
     Value value;
 };
 struct T5Model { const char* zm; const char* model; const char* exposes; const char* configure; };
@@ -2445,7 +2470,7 @@ const PreparedDefinition* resolve_zm(const char* zm) {
     return resolve(id.c_str(), bar[1] ? bar + 1 : nullptr);
 }
 
-void check_t5_rows(const std::vector<T5Row>& rows, const char* tag) {
+void check_t5_rows(std::span<const T5Row> rows, const char* tag) {
     RuntimeContext& ctx = test_ctx();
     for (const T5Row& s : rows) {
         const PreparedDefinition* d = resolve_zm(s.zm);
@@ -2474,7 +2499,7 @@ void check_t5_rows(const std::vector<T5Row>& rows, const char* tag) {
 
 // Every oracle expose (identify excepted: the hub adds it from the descriptors) with z2m's type and access, and the
 // configure: each cluster z2m binds, each attribute it reports (min / max) or reads at configure.
-void check_t5_models(const std::vector<T5Model>& models, const char* tag) {
+void check_t5_models(std::span<const T5Model> models, const char* tag) {
     for (const T5Model& m : models) {
         const PreparedDefinition* d = resolve_zm(m.zm);
         char what[200];
@@ -2522,10 +2547,10 @@ void check_t5_models(const std::vector<T5Model>& models, const char* tag) {
 }
 
 void w6_t5_efekta() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t5_efekta_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t5_efekta_models.inc"
     };
     check_t5_models(models, "w6_t5 efekta");
@@ -2535,10 +2560,10 @@ void w6_t5_efekta() {
 // Batch B: AsteroID Sensor Units (float32 offset writes), Bacchus Flower_Sensor_v2 / v4 / Water level meter, Pushok
 // POK002_POK007, SlackyDiy CO2 sensors R01 / R02 and TS0201-z-SlD — all extends of the supported kinds.
 void w6_t5_batch_b() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t5_b_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t5_b_models.inc"
     };
     check_t5_models(models, "w6_t5 b");
@@ -2551,10 +2576,10 @@ void w6_t5_batch_b() {
 // custom clusters resolved as herdsman does) and the oracle exposes + z2m's configure.
 // Lytko: legacy L101Z-* (fz.thermostat + fzLocal, keys _l1.._l4) and L101Ze-* (lytkoExtend + m.thermostat on 3 / 4).
 void w6_t5b_lytko() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t5b_lytko_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t5b_lytko_models.inc"
     };
     check_t5_models(models, "w6_t5b lytko");
@@ -2582,10 +2607,10 @@ void w6_t5b_lytko() {
 // Batch B: Diyruz, CustomDevicesDiy, Pushok, Bacchus Mercury, Sprut Bed.box, Easyiot ZB-LTH01 — every definition whose
 // exposes all map to a library converter or to an attribute row inferred from z2m's own converters (w6t5b/gen_full.py).
 void w6_t5b_batch_b() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t5b_b_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t5b_b_models.inc"
     };
     check_t5_models(models, "w6_t5b b");
@@ -2639,10 +2664,10 @@ void w6_t4b_fix1() {
 // Danfoss Icon / Icon2: fz.thermostat + fzLocal danfoss_thermostat / icon_floor_sensor / icon_regulator /
 // icon_battery per room endpoint (keys _l1.._l16 / _1.._232), custom attributes only with the 0x1246 code.
 void w6_t6a_danfoss() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6a_danfoss_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6a_danfoss_models.inc"
     };
     check_t5_models(models, "w6_t6a danfoss");
@@ -2675,10 +2700,10 @@ void w6_t6a_danfoss() {
 
 // Danfoss Ally 014G2461 (+ Hive UK7004240, Popp 701721): danfossExtend.* as z2m.
 void w6_t6a_danfoss_ally() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6a_ally_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6a_ally_models.inc"
     };
     check_t5_models(models, "w6_t6a ally");
@@ -2749,10 +2774,10 @@ void w6_t6a_danfoss_ally() {
 
 // SONOFF TRVZB: fz.thermostat + customSonoffTrvzb (0xFC11) extends, sonoffExtend.weeklySchedule.
 void w6_t6a_trvzb() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6a_trvzb_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6a_trvzb_models.inc"
     };
     check_t5_models(models, "w6_t6a trvzb");
@@ -2798,10 +2823,10 @@ bool bosch_kept(std::uint16_t, const char* key, char* out, std::size_t cap) {
     return true;
 }
 void w6_t6a_bosch() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6a_bosch_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6a_bosch_models.inc"
     };
     check_t5_models(models, "w6_t6a bosch");
@@ -2978,10 +3003,10 @@ void w6_t6a_eurotronic() {
 
 // W6-T6a2 Sinope thermostats: fzLocal.thermostat / fzLocal.sinope / tzLocal (manuSpecificSinope 0xFF01, code 0x119C).
 void w6_t6a2_sinope() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6a2_sinope_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6a2_sinope_models.inc"
     };
     check_t5_models(models, "w6_t6a2 sinope");
@@ -3301,10 +3326,10 @@ void w6_t6a2_lidl() {
 // W6-T6a2 Onokom AC adapters: 11 base models + their OK-AC-H-…-A twins (z2m: separate definitions), onokomExtend
 // (m.numeric / m.binary / m.enumLookup on hvacThermostat / hvacFanCtrl, code 0x4703), generated by w6t5b/gen_full.py.
 void w6_t6a2_onokom() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6a2_onokom_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6a2_onokom_models.inc"
     };
     check_t5_models(models, "w6_t6a2 onokom");
@@ -3316,10 +3341,10 @@ void w6_t6a2_onokom() {
 
 // W6-T6a2 Hive SLR2 / SLR2b / SLR2c: fz.thermostat / tz.thermostat_* on the heat (5) and water (6) endpoints.
 void w6_t6a2_hive() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6a2_hive_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6a2_hive_models.inc"
     };
     check_t5_models(models, "w6_t6a2 hive");
@@ -3361,7 +3386,7 @@ void w6_t6a2_hive() {
 // throws (EFEKTA_PST_V1 reading_interval, expose 10..300 as z2m); a float32 write with scale 10 goes out as
 // Math.round(v * 10) (Bacchus tank_height, modernExtend numeric convertSet).
 void w6_fix_t5() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
         {"MODKAM_Flower", "MODKAM_Flower", "tx_radio_power", "tx_radio_power", 3, 0x0001, 1, {0x10, 0x00, 0x02, 0x36, 0x02, 0x28, 0xFC}, {0x18, 0x01, 0x0A, 0x36, 0x02, 0x28, 0xFC}, 'S', "-4dbm", str("-4dbm")},
         {"MODKAM_Flower", "MODKAM_Flower", "tx_radio_power", "tx_radio_power", 3, 0x0001, 1, {0x10, 0x00, 0x02, 0x36, 0x02, 0x28, 0x04}, {0x18, 0x01, 0x0A, 0x36, 0x02, 0x28, 0x04}, 'S', "4dbm", str("4dbm")},
         {"EFEKTA_PST_V1", "EFEKTA_PST_V1", "reading_interval", "reading_interval", 3, 0x0001, 1, {0x10, 0x00, 0x02, 0x01, 0x02, 0x28, 0x7F}, {0x18, 0x01, 0x0A, 0x01, 0x02, 0x28, 0x7F}, 'N', "127", num(127)},
@@ -3666,10 +3691,10 @@ void w6_t6b_sonoff() {
 // (fz.ias_smoke_alarm_1 zoneStatus bit 8), remotes' action (fz.command_arm / command_emergency), HS2WL temperature,
 // HS15A-M m.iasWarning (frames as w6_t4_ias_wd: stop info 0 / 0 s, the burglar object info 18 / 5 s / duty 50).
 void w6_t6b_heiman() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6b_heiman_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6b_heiman_models.inc"
     };
     check_t5_models(models, "w6_t6b heiman");
@@ -3719,10 +3744,10 @@ void w6_t6b_heiman() {
 // W6-T6b Inovelli VZM30 / VZM31 / VZM32 / VZM35: every manuSpecificInovelli (+ MMWave) parameter z2m exposes, rows
 // from z2m's run (decode per attribute, write frame per value with code 0x122F), configure reads in z2m's chunks.
 void w6_t6b_inovelli() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6b_inovelli_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6b_inovelli_models.inc"
     };
     check_t5_models(models, "w6_t6b inovelli");
@@ -3737,10 +3762,10 @@ void w6_t6b_inovelli() {
 // W6-T6b Yokis: the manuSpecificYokis* settings of 11 definitions from z2m's run (power_failure_mode = z2m's enum,
 // ledger 256); command-only exposes (timers, blink, pulse, long-on, press / release, factory reset) not ported.
 void w6_t6b_yokis() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6b_yokis_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6b_yokis_models.inc"
     };
     check_t5_models(models, "w6_t6b yokis");
@@ -3750,10 +3775,10 @@ void w6_t6b_yokis() {
 // W6-T6b Shelly: shellyLightLevel (0xFC21, code 0x1490) on SBHT-103C (from z2m's run) and SBDW-203C (+ thresholds):
 // light_level lookup, dark / bright threshold UINT24 writes as z2m, configure bind / reporting / read.
 void w6_t6b_shelly() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6b_shelly_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6b_shelly_models.inc"
     };
     check_t5_models(models, "w6_t6b shelly");
@@ -3779,10 +3804,10 @@ void w6_t6b_shelly() {
 // W6-T6b Third Reality: 7 definitions from z2m's run (buttons' multistate action, temperature / humidity / soil,
 // 3RSM0347Z calibrations on 3rSoilGen2SpecialCluster, 3RAP0149BZ dirty level).
 void w6_t6b_third_reality() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6b_3r_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6b_3r_models.inc"
     };
     check_t5_models(models, "w6_t6b third_reality");
@@ -3791,10 +3816,10 @@ void w6_t6b_third_reality() {
 
 // W6-T6b Gewiss GWA1501 / GWA1502: input_1 / input_2 (genBinaryInput presentValue per endpoint) as z2m.
 void w6_t6b_gewiss() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6b_gewiss_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6b_gewiss_models.inc"
     };
     check_t5_models(models, "w6_t6b gewiss");
@@ -3804,10 +3829,10 @@ void w6_t6b_gewiss() {
 // W6-T6b Sber SBDV-00196 / 00197 / 00199 / 00200 / 00202 / 00205: manuSpecificSDevices settings (LED indicator HSB,
 // double click, relay modes, protections, thermostat attributes …) from z2m's run.
 void w6_t6b_sber() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6b_sber_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6b_sber_models.inc"
     };
     check_t5_models(models, "w6_t6b sber");
@@ -3862,7 +3887,7 @@ void w6_t6b_gl_spi_206p() {
 // the remote-style commands the light sends, value listed in the expose; EBF_RGB_Zm binds genOnOff (z2m dump).
 void w6_t6b_awox_eglo() {
     RuntimeContext& ctx = test_ctx();
-    struct F { const char* model; std::uint16_t cluster; std::uint8_t cmd; std::vector<std::uint8_t> payload; const char* want; };
+    struct F { const char* model; std::uint16_t cluster; std::uint8_t cmd; Bytes payload; const char* want; };
     const F frames[] = {
         {"EBF_RGB_Zm", 0x0006, 0x01, {}, "on"},
         {"EBF_RGB_Zm", 0x0006, 0x02, {}, "toggle"},
@@ -4018,7 +4043,7 @@ void w6_t7a_binary_audit() {
 // word z2m's fromZigbee publishes for each real command frame (herdsman parses the bytes), the configure binds
 // (endpoint 0 in a definition = every endpoint).
 struct T7aList { const char* model; std::vector<const char*> values; };
-struct T7aFrame { const char* model; std::uint16_t cluster; std::uint8_t ep; std::vector<std::uint8_t> zcl; const char* want; };
+struct T7aFrame { const char* model; std::uint16_t cluster; std::uint8_t ep; Bytes zcl; const char* want; };
 struct T7aBind { const char* model; std::uint8_t ep; std::uint16_t cluster; };
 // The rows' checks, shared by W6-T7a and W6-T7b (tag names the slice in each message).
 void check_action_rows(std::span<const T7aList> lists, std::span<const T7aFrame> frames, std::span<const T7aBind> bind_rows,
@@ -4104,7 +4129,7 @@ void w6_t7a_actions() {
               "w6_t7a: color_loop_set -> action_action / direction / time (z2m command_color_loop_set)");
     }
     // Sunricher Pro remotes: action_buttons as JSON text of z2m's list (z2m run on the same frames).
-    struct Btn { const char* model; std::vector<std::uint8_t> zcl; const char* want; };
+    struct Btn { const char* model; Bytes zcl; const char* want; };
     const Btn btns[] = {
         {"SR-ZG9002K16-Pro", {0x01, 0x31, 0x01, 0x01, 0x80, 0x00, 0x02}, "[\"k16\"]"},
         {"SR-ZG9002KR12-Pro", {0x01, 0x32, 0x01, 0x01, 0x04, 0x01, 0x03}, "[\"k1\",\"k9\"]"},
@@ -4141,10 +4166,10 @@ void w6_t7a_actions() {
 
 // W6-T6b Lixee ZiPulses: fzZiPulses (multiplier / divisor / unitOfMeasure) + tzSeMetering, energy from fz.metering.
 void w6_t6b_lixee() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t6b_lixee_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t6b_lixee_models.inc"
     };
     check_t5_models(models, "w6_t6b lixee");
@@ -4213,7 +4238,7 @@ void w6_t6b_fix1() {
 // Rows from z2m v26.139.0 itself (zhac-tools parity/sls_2026_12_07/w6t7b/gen.js): action lists / words / binds as
 // W6-T7a, plus every other key z2m publishes for a frame (value as JSON text; a Binary expose compares as Bool, z2m's
 // "ON" / "OFF" words included).
-struct T7bKv { const char* model; std::uint16_t cluster; std::uint8_t ep; std::vector<std::uint8_t> zcl; const char* key; const char* want; };
+struct T7bKv { const char* model; std::uint16_t cluster; std::uint8_t ep; Bytes zcl; const char* key; const char* want; };
 bool kv_matches(const PreparedDefinition& d, const DispatchResult& r, const T7bKv& k) {
     const Value* v = r.merged.find(k.key);
     if (!v) { std::printf("  %s: nothing\n", k.key); return false; }
@@ -4257,10 +4282,10 @@ void w6_t7b_rows() {
 }
 // SlackyDiy settings rows (gen_full from z2m's run) and the remotes' / relays' exposes beside `action`.
 void w6_t7b_slacky() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t7b_slacky_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t7b_slacky_models.inc"
     };
     check_t5_models(models, "w6_t7b slacky");
@@ -4269,10 +4294,10 @@ void w6_t7b_slacky() {
 
 // Bacchus: settings rows from z2m's run, and the hand writers (binaryWithOnOffCommand, timeHHMM) with z2m's frames.
 void w6_t7b_bacchus() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t7b_bacchus_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t7b_bacchus_models.inc"
     };
     check_t5_models(models, "w6_t7b bacchus");
@@ -5384,10 +5409,10 @@ void w6_t7c2_fix1() {
 // W6-T7b3 Third Reality lights: m.light effect / colour / configure, 3RPL01084Z radar settings, 3RSNL02043Z private
 // motion bit and illuminance, 3RCB01057Z start_bind.
 void w6_t7b3_third_reality_lights() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t7b3_3r_lights_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t7b3_3r_lights_models.inc"
     };
     check_t5_models(models, "w6_t7b3 3r lights");
@@ -5444,7 +5469,7 @@ void w6_t7b3_third_reality_lights() {
 // 255 / 100 (frames from z2m's run: 50 % -> 127, 100 % -> 255; raw 1 -> 0.392…), shutter opening / closing time
 // (closuresWindowCovering 0x0101 / 0x0102 with the code), GWA1201 power_on_behavior.
 void w6_t7b3_gewiss() {
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
         {"GWA1201_TWO_WAY_SWITCH", "GWA1201_TWO_WAY_SWITCH", "state:b:3,power_on_behavior:e:3,led_standby_brightness:n:3",
          "B0006,R0006.0000.0.65000,D0006.0000,D0006.4003,DFD79.0001"},
         {"GWA1231_SHUTTER", "GWA1531", "state:e:3,position:n:3,opening_time:n:3,closing_time:n:3,led_standby_brightness:n:3,led_moving_brightness:n:3",
@@ -5492,10 +5517,10 @@ void w6_t7b3_gewiss() {
 // Rows from z2m v26.139.0's run per model (w6t5b/run.js: convertSet frames per value, fromZigbee per report; custom
 // clusters resolved as herdsman does), exposes from the oracle, configure from z2m's configure (custom reads added).
 void w6_t7b3_third_reality() {
-    const std::vector<T5Row> rows = {
+    static constexpr T5Row rows[] = {
 #include "test_parity_sls_w6_t7b3_3r_rows.inc"
     };
-    const std::vector<T5Model> models = {
+    static constexpr T5Model models[] = {
 #include "test_parity_sls_w6_t7b3_3r_models.inc"
     };
     check_t5_models(models, "w6_t7b3 third_reality");

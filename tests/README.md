@@ -209,6 +209,16 @@ cluster-command bodies). Tests that hit those paths can:
 
 `test_zosung_ir.cpp` is the reference example.
 
+## Big row tables: constant data, not `std::vector` members
+
+CI builds the host tests under ASan + UBSan (`-fno-sanitize-recover=all`). A table whose rows hold a
+`std::vector` (or any run-time constructor call) is initialised row by row inside one function, and the compiler's
+time and memory for that function grow with the square of its rows: `test_parity_sls_w6.cpp` needed more than
+7 GB until its rows became constant data. Keep generated row tables constant: byte lists as `Bytes`, values from the
+`constexpr` helpers (`str()`, `num()`, ...), the table as `static constexpr Row rows[] = {...}` read through a
+`std::span<const Row>`. `Bytes` (in `test_parity_sls_w6.cpp`) fails to compile on a list longer than its capacity.
+Check a new big table with `/usr/bin/time -v` on one translation unit built with the CI flags before pushing.
+
 ## Running the suite
 
 ```bash
