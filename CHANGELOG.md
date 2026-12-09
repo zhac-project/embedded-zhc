@@ -9,6 +9,20 @@ across the ZHAC platform.
 ## [Unreleased]
 
 ### Changed
+- **Inovelli LED effects, fan control and the VZM36 canopy module** (W6-T7b4): VZM30-SN / VZM31-SN / VZM32-SN /
+  VZM35-SN take `led_effect` and `individual_led_effect` as objects, like z2m (e.g. `{"effect": "chase", "color": 100,
+  "level": 80, "duration": 30}`; individual adds `"led": "1"`..`"7"`) and report `notificationComplete` when a
+  notification ends; VZM30 / VZM31 / VZM32 gain `energy_reset`; VZM31-SN gains `dimmingAlgorithm`,
+  `auxDetectionLevel` and `dumbDetectionLevel` (firmware 3.05 / 3.07). VZM35-SN fan: `fan_state`, `fan_mode`
+  (off / low / smart / medium / high / on) and `breezeMode` (object of speed1..5 / time1..5; reported back as
+  `breeze_mode`). **Renamed on VZM35-SN: `state` → `fan_state`, `brightness` → `fan_mode`** (z2m has no light keys on
+  this fan controller). VZM36 is now z2m's definition: light `state` / `brightness` on endpoint 1, fan `fan_state` /
+  `fan_mode` / `breezeMode` on endpoint 2, and every parameter per endpoint with z2m's names — **renamed: the old
+  unsuffixed `dimmingSpeedUpRemote`, `rampRateOffToOnRemote`, `dimmingSpeedDownRemote`, `rampRateOnToOffRemote`,
+  `autoTimerOff`, `defaultLevelRemote`, `stateAfterPowerRestored`, `minimumLevel`, `maximumLevel`, `smartBulbMode` are
+  now `<name>_1` (light) and `<name>_2` (fan)**; `smartBulbMode_*` / `outputMode_*` take z2m's words. Rules need the
+  new names (rule DSL bool = 1 / 0). Configure as z2m (binds, onOff reporting on both endpoints, parameter reads) —
+  re-configure a paired VZM36.
 - **Third Reality settings on the per-model custom clusters** (W6-T7b3): water sensor 3RWS18BZ buzzer on / off and
   beep minutes; door sensor 3RDS17BZ delay_open; blind 3RSB02015Z IR remote, bottom balance, bottom limit, curtain
   cycles, last battery level; temperature / humidity sensor 3RTHS0324Z temperature, humidity and the three

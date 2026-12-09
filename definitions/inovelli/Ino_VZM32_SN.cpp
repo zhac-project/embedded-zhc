@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Inovelli VZM32-SN — uses shared inovelli converters.
 // mmWave Zigbee Dimmer
+// W6-T7b4: led_effect / individual_led_effect / notificationComplete / energy_reset.
 // z2m-source: inovelli.ts #VZM32-SN.
 // W6-T6b: z2m's parameter set (manuSpecificInovelli + MMWave) merged from the z2m run.
 // Graduated from generated/ to wire the scene/button-tap `action`
@@ -295,6 +296,7 @@ const FzConverter* const kFz_VZM32_SN[] = {
     &kFzMeteringPinned_VZM32_SN,
     &::zhc::generic::kFzIlluminance,
     &kFzInovelliSceneAction,  // z2m supportsButtonTaps → action <button>_<click>
+    &kFzInoLedEffectComplete,   // W6-T7b4 notificationComplete
 };
 const TzConverter* const kTz_VZM32_SN[] = {
     &kTzA0,
@@ -391,6 +393,9 @@ const TzConverter* const kTz_VZM32_SN[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     // Inovelli manuSpec writeable parameters (cluster 0xFC31, mfg 0x122f).
+    &kTzInoLedEffect,
+    &kTzInoIndividualLedEffect,
+    &kTzInoEnergyReset,
 };
 constexpr const char* kModels_VZM32_SN[] = { "VZM32-SN" };
 
@@ -536,6 +541,9 @@ constexpr Expose kAutoExposes[] = {
     {"mmWaveDepthMin", ExposeType::Numeric, Access::StateSet, nullptr, "Defines the detection area in front of the switch", nullptr, 0, ExposeCategory::Config, 0, 600, 0},
     {"mmWaveDepthMax", ExposeType::Numeric, Access::StateSet, nullptr, "Defines the detection area in front of the switch", nullptr, 0, ExposeCategory::Config, 0, 600, 0},
     {"occupancy", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device detected occupancy", nullptr, 0, ExposeCategory::State},
+    // W6-T7b4: inovelli.m.ledEffects() + energyReset()
+    ZHC_INO_LED_EFFECT_EXPOSES,
+    ZHC_INO_ENERGY_RESET_EXPOSE,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

@@ -5534,6 +5534,8 @@ void w6_t7b3_third_reality() {
     } else check(false, "w6_t7b3: 3RKS030Z resolves");
 }
 
+#include "test_parity_sls_w6_t7b4.inc"
+
 int main() {
     w6_t6a_fix1_audit();
     w6_t1_overflow();
@@ -5632,6 +5634,7 @@ int main() {
     w6_t7b3_third_reality_lights();
     w6_t7b3_gewiss();
     w6_t7c2_fix1();
+    w6_t7b4_inovelli();
     if (g_failures) {
         std::printf("zhc_parity_sls_w6_tests: %d FAILED\n", g_failures);
         return 1;

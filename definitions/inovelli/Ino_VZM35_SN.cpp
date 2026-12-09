@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Inovelli VZM35-SN — uses shared inovelli converters.
 // Fan controller (mains-powered; NOT battery-operated)
+// W6-T7b4: fan_state / fan_mode / breezeMode (fan on endpoint 1, replaces state / brightness), led_effect / individual_led_effect / notificationComplete.
 // z2m-source: inovelli.ts #VZM35-SN.
 // W6-T6b: z2m's parameter set (manuSpecificInovelli) merged from the z2m run.
 // Graduated from generated/ to wire the scene/button-tap `action`
@@ -221,9 +222,11 @@ constexpr std::uint8_t kInoRead6[] = { 0x55, 0x00, 0x56, 0x00, 0x57, 0x00, 0x58,
 constexpr std::uint8_t kInoRead7[] = { 0x07, 0x01, 0x09, 0x00, 0x0A, 0x00, 0x15, 0x00, 0x02, 0x01, 0x17, 0x00, 0x1E, 0x00, 0x1F, 0x00 };
 const FzConverter* const kFz_VZM35_SN[] = {
     &kFzA0,
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBrightness,  // genLevelCtrl drives fan_mode in z2m
+    &kFzInoFanStateEp1,     // W6-T7b4 inovelli.m.fan({endpointId: 1}): genOnOff -> fan_state
+    &kFzInoFanModeEp1,      // genLevelCtrl currentLevel -> fan_mode
+    &kFzInoBreezeModeEp1,   // breezeMode -> breeze_mode
     &kFzInovelliSceneAction,  // z2m supportsButtonTaps → action <button>_<click>
+    &kFzInoLedEffectComplete,   // W6-T7b4 notificationComplete
 };
 const TzConverter* const kTz_VZM35_SN[] = {
     &kTzA0,
@@ -299,16 +302,19 @@ const TzConverter* const kTz_VZM35_SN[] = {
     &kTzA70,
     &kTzA71,
     &kTzA72,
-    &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzBrightness,
+    &kTzInoFanStateEp1,
+    &kTzInoFanModeEp1,
+    &kTzInoBreezeModeEp1,
     // Inovelli manuSpec writeable parameters (cluster 0xFC31, mfg 0x122f).
     // Subset of COMMON_DIMMER_ATTRIBUTES that VZM35 uses for fan
     // ramp/min/max/output-mode (3-speed vs exhaust on-off).
+    &kTzInoLedEffect,
+    &kTzInoIndividualLedEffect,
 };
 
 constexpr Expose kAutoExposes[] = {
-    {"state",     ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    // W6-T7b4: z2m's fan (was state / brightness, which z2m does not have on this model).
+    ZHC_INO_FAN_EXPOSES,
     // z2m e.action(BUTTON_TAP_SEQUENCES) — scene/button taps.
     {"action", ExposeType::Enum, Access::State, nullptr, "<button>_<click>", nullptr, 0},
     // VZM35 fan-specific parameter exposes (subset of COMMON_DIMMER).
@@ -390,6 +396,8 @@ constexpr Expose kAutoExposes[] = {
     {"quickStartTime", ExposeType::Numeric, Access::StateSet, nullptr, "Duration of full power output while fan tranisitions from Off to On. In 60th of second. 0 = disable, 1 = 1/60s, 60 = 1s", nullptr, 0, ExposeCategory::Config, 0, 60, 0},
     {"nonNeutralAuxMediumGear", ExposeType::Numeric, Access::StateSet, nullptr, "Identification value in Non-nuetral, medium gear, aux switch", nullptr, 0, ExposeCategory::Config, 42, 135, 0},
     {"nonNeutralAuxLowGear", ExposeType::Numeric, Access::StateSet, nullptr, "Identification value in Non-nuetral, low gear, aux switch", nullptr, 0, ExposeCategory::Config, 42, 135, 0},
+    // W6-T7b4: inovelli.m.ledEffects()
+    ZHC_INO_LED_EFFECT_EXPOSES,
 };
 
 constexpr BindingSpec kAutoBindings[] = {

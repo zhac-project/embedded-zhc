@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Inovelli VZM30-SN — uses shared inovelli converters.
 // On/off switch (with bound dimmer support)
+// W6-T7b4: led_effect / individual_led_effect / notificationComplete / energy_reset.
 // z2m-source: inovelli.ts #VZM30-SN.
 // W6-T6b: z2m's parameter set (manuSpecificInovelli) merged from the z2m run.
 // Graduated from generated/ to wire the scene/button-tap `action`
@@ -232,6 +233,7 @@ const FzConverter* const kFz_VZM30_SN[] = {
     &kFzElectricalPinned_VZM30_SN,
     &kFzMeteringPinned_VZM30_SN,
     &kFzInovelliSceneAction,  // z2m supportsButtonTaps → action <button>_<click>
+    &kFzInoLedEffectComplete,   // W6-T7b4 notificationComplete
 };
 const TzConverter* const kTz_VZM30_SN[] = {
     &kTzA0,
@@ -309,6 +311,9 @@ const TzConverter* const kTz_VZM30_SN[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     // Inovelli manuSpec writeable parameters (cluster 0xFC31, mfg 0x122f).
+    &kTzInoLedEffect,
+    &kTzInoIndividualLedEffect,
+    &kTzInoEnergyReset,
 };
 constexpr const char* kModels_VZM30_SN[] = { "VZM30-SN" };
 
@@ -429,6 +434,9 @@ constexpr Expose kAutoExposes[] = {
     {"outputMode", ExposeType::Enum, Access::StateSet, nullptr, "Use device as a Dimmer or an On/Off switch. Only applies when controlling bound devices.", kV_outputMode, sizeof(kV_outputMode) / sizeof(kV_outputMode[0]), ExposeCategory::Config},
     {"temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value", nullptr, 0, ExposeCategory::State},
     {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0, ExposeCategory::State},
+    // W6-T7b4: inovelli.m.ledEffects() + energyReset()
+    ZHC_INO_LED_EFFECT_EXPOSES,
+    ZHC_INO_ENERGY_RESET_EXPOSE,
 };
 
 constexpr BindingSpec kAutoBindings[] = {
