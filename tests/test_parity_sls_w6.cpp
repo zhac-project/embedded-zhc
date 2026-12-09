@@ -2756,7 +2756,8 @@ void w6_t6a_danfoss_ally() {
     check(r_str(dispatch_zcl(*d, 0x0201, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x31, 0x40, 0x10, 0x01}, ctx), "running_state", "heat"),
           "w6_t6a ally: heat_required 1 → running_state heat");
     ctx.ep_scratch_used = 0;
-    const Value* vd = dispatch_zcl(*d, 0x0204, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x00, 0x40, 0x30, 0x01}, ctx).merged.find("viewing_direction");
+    const auto vr = dispatch_zcl(*d, 0x0204, 1, {0x1C, 0x46, 0x12, 0x01, 0x0A, 0x00, 0x40, 0x30, 0x01}, ctx);
+    const Value* vd = vr.merged.find("viewing_direction");   // vr outlives vd: a pointer into a temporary result dangles
     check(vd && vd->type == ValueType::Bool && !vd->b, "w6_t6a ally: viewing_direction raw 1 → normal (z2m)");
     bytes_are(encode(*d, "thermostat_orientation", yes(), ctx), {0x14, 0x46, 0x12, 0x00, 0x02, 0x14, 0x40, 0x10, 0x01},
               "w6_t6a ally: thermostat_orientation true → vertical");
@@ -2861,7 +2862,8 @@ void w6_t6a_bosch() {
     check(!dispatch_zcl(*ra, 0x0201, 1, {0x18, 0x01, 0x0A, 0x07, 0x40, 0x30, 0x01}, ctx).merged.find("operating_mode"),
           "w6_t6a bosch: operatingMode without the Bosch code → not decoded");
     ctx.ep_scratch_used = 0;
-    const Value* led = dispatch_zcl(*rm230, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x23, 0x40, 0x30, 0x07}, ctx).merged.find("humidity_alarm_led");
+    const auto led_res = dispatch_zcl(*rm230, 0x0201, 1, {0x1C, 0x09, 0x12, 0x01, 0x0A, 0x23, 0x40, 0x30, 0x07}, ctx);   // kept alive: led points into it
+    const Value* led = led_res.merged.find("humidity_alarm_led");
     check(led && led->type == ValueType::Bool && led->b, "w6_t6a bosch: humidityAlarmLed 7 → ON");
     // valve_adapt_process: calibrateValve only while the kept status allows it; boost ON refused unless system_mode heat.
     check(!encode(*ra, "valve_adapt_process", str("adapt"), ctx).r.ok, "w6_t6a bosch: valve_adapt_process refused without status");
@@ -3088,10 +3090,12 @@ void w6_t6a2_sinope() {
     check(cb && wr && g2->config_callbacks_count == 1, "w6_t6a2 sinope: G2 configure writes time + second screen auto");
     // HP6000ZB: its own converters (z2m sinope.ts #HP6000ZB).
     ctx.ep_scratch_used = 0;
-    const Value* sw = dispatch_zcl(*hp, 0xFF01, 1, report(0x0262, 0x30, {0x02}), ctx).merged.find("swing_mode");
+    const auto sw_res = dispatch_zcl(*hp, 0xFF01, 1, report(0x0262, 0x30, {0x02}), ctx);   // kept alive: sw points into it
+    const Value* sw = sw_res.merged.find("swing_mode");
     check(sw && sw->type == ValueType::Bool && !sw->b, "w6_t6a2 sinope: HP6000ZB swing_mode 2 → OFF (=== 1)");
     ctx.ep_scratch_used = 0;
-    const Value* led = dispatch_zcl(*hp, 0xFF01, 1, report(0x0265, 0x30, {0x01}), ctx).merged.find("display_led");
+    const auto led_res = dispatch_zcl(*hp, 0xFF01, 1, report(0x0265, 0x30, {0x01}), ctx);   // kept alive: led points into it
+    const Value* led = led_res.merged.find("display_led");
     check(led && led->type == ValueType::Bool && led->b, "w6_t6a2 sinope: HP6000ZB display_led 1 → ON");
     ctx.ep_scratch_used = 0;
     check(r_str(dispatch_zcl(*hp, 0x0201, 1, report(0x001C, 0x30, {0x06}), ctx), "system_mode", "fan_only"),
@@ -4350,7 +4354,8 @@ void w6_t7b_edflab() {
     std::vector<std::uint8_t> f = {0x18, 0x02, 0x0A, 0x06, 0x01, 0x44, 0xFF, 0x00};
     f.insert(f.end(), 255, 'x');
     RuntimeContext& c2 = test_ctx();
-    const Value* v = dispatch_zcl(*d, 0x070D, 1, f, c2).merged.find("current_tariff_label");
+    const auto v_res = dispatch_zcl(*d, 0x070D, 1, f, c2);   // kept alive: v points into it
+    const Value* v = v_res.merged.find("current_tariff_label");
     check(v && v->type == ValueType::StringRef && v->str && std::strlen(v->str) == 63, "w6_t7b edflab: 255-byte label cut to 63");
 }
 
@@ -4401,8 +4406,9 @@ void w6_t7b_halo() {
 RuntimeStore<4> g_fix1_store{};
 std::uint32_t g_fix1_ms = 0;
 std::uint32_t fix1_now() { return g_fix1_ms; }
-const Value* zg101k_action(const PreparedDefinition& d, std::uint8_t tsn, std::uint8_t cmd, std::initializer_list<std::uint8_t> body,
-                           std::uint32_t at_ms) {
+// Returns the result itself: `action` points into it, so the caller reads it before the full expression ends.
+DispatchResult zg101k_action(const PreparedDefinition& d, std::uint8_t tsn, std::uint8_t cmd, std::initializer_list<std::uint8_t> body,
+                             std::uint32_t at_ms) {
     std::vector<std::uint8_t> f = {0x01, tsn, cmd};
     f.insert(f.end(), body.begin(), body.end());
     RuntimeContext& ctx = test_ctx();
@@ -4411,23 +4417,23 @@ const Value* zg101k_action(const PreparedDefinition& d, std::uint8_t tsn, std::u
     ctx.store_get = &decltype(g_fix1_store)::get;
     ctx.now_ms = fix1_now;
     g_fix1_ms = at_ms;
-    return dispatch_zcl(d, 0x0006, 1, f, ctx).merged.find("action");
+    return dispatch_zcl(d, 0x0006, 1, f, ctx);
 }
 bool action_is(const Value* v, const char* want) { return v && v->type == ValueType::StringRef && v->str && std::strcmp(v->str, want) == 0; }
 void w6_t7b_fix1_zg101k() {
     const PreparedDefinition* d = named("ZG-101K");
     if (!d) { check(false, "w6_t7b fix1: ZG-101K registered"); return; }
     g_fix1_store = {};
-    check(action_is(zg101k_action(*d, 5, 0xFD, {0x00}, 1000), "single"), "w6_t7b fix1: ZG-101K tsn 5 single");
-    check(!zg101k_action(*d, 5, 0xFD, {0x00}, 1500), "w6_t7b fix1: ZG-101K same tsn within 10 s -> nothing");
-    check(action_is(zg101k_action(*d, 6, 0xFD, {0x01}, 1600), "double"), "w6_t7b fix1: ZG-101K new tsn -> double");
-    check(action_is(zg101k_action(*d, 7, 0x01, {}, 1700), "on"), "w6_t7b fix1: ZG-101K on");
-    check(!zg101k_action(*d, 7, 0x01, {}, 1800), "w6_t7b fix1: ZG-101K on retransmit -> nothing");
-    check(action_is(zg101k_action(*d, 8, 0x00, {}, 1900), "off"), "w6_t7b fix1: ZG-101K off");
-    check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 2000), "rotate_left"), "w6_t7b fix1: ZG-101K rotate_left");
-    check(!zg101k_action(*d, 10, 0x02, {}, 2100), "w6_t7b fix1: ZG-101K toggle publishes nothing (z2m)");
-    check(!zg101k_action(*d, 9, 0xFC, {0x01}, 3000), "w6_t7b fix1: ZG-101K same tsn 1 s later -> nothing (z2m 10 s, W6-H)");
-    check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 12100), "rotate_left"), "w6_t7b fix1: ZG-101K same tsn after 10 s -> again");
+    check(action_is(zg101k_action(*d, 5, 0xFD, {0x00}, 1000).merged.find("action"), "single"), "w6_t7b fix1: ZG-101K tsn 5 single");
+    check(!zg101k_action(*d, 5, 0xFD, {0x00}, 1500).merged.find("action"), "w6_t7b fix1: ZG-101K same tsn within 10 s -> nothing");
+    check(action_is(zg101k_action(*d, 6, 0xFD, {0x01}, 1600).merged.find("action"), "double"), "w6_t7b fix1: ZG-101K new tsn -> double");
+    check(action_is(zg101k_action(*d, 7, 0x01, {}, 1700).merged.find("action"), "on"), "w6_t7b fix1: ZG-101K on");
+    check(!zg101k_action(*d, 7, 0x01, {}, 1800).merged.find("action"), "w6_t7b fix1: ZG-101K on retransmit -> nothing");
+    check(action_is(zg101k_action(*d, 8, 0x00, {}, 1900).merged.find("action"), "off"), "w6_t7b fix1: ZG-101K off");
+    check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 2000).merged.find("action"), "rotate_left"), "w6_t7b fix1: ZG-101K rotate_left");
+    check(!zg101k_action(*d, 10, 0x02, {}, 2100).merged.find("action"), "w6_t7b fix1: ZG-101K toggle publishes nothing (z2m)");
+    check(!zg101k_action(*d, 9, 0xFC, {0x01}, 3000).merged.find("action"), "w6_t7b fix1: ZG-101K same tsn 1 s later -> nothing (z2m 10 s, W6-H)");
+    check(action_is(zg101k_action(*d, 9, 0xFC, {0x01}, 12100).merged.find("action"), "rotate_left"), "w6_t7b fix1: ZG-101K same tsn after 10 s -> again");
 }
 
 // W6-T7b fix round 1: worst-case frames for the text decoders, the 0xFF string length, Bacchus 1 / 0, HALO co_ppm.
@@ -4460,7 +4466,8 @@ void w6_t7b_fix1() {
     u.insert(u.end(), 62, 'x');
     u.push_back(0xC3); u.push_back(0xA9);
     RuntimeContext& c1 = test_ctx();
-    const Value* lbl = dispatch_zcl(*erl, 0x070D, 1, u, c1).merged.find("current_tariff_label");
+    const auto lbl_res = dispatch_zcl(*erl, 0x070D, 1, u, c1);   // kept alive: lbl points into it
+    const Value* lbl = lbl_res.merged.find("current_tariff_label");
     check(lbl && lbl->type == ValueType::StringRef && lbl->str && std::strlen(lbl->str) == 62,
           "w6_t7b fix1: a cut label drops the split UTF-8 character");
     // m-5: a 0xFF / 0xFFFF string length is the non-value (herdsman: empty) and the frame goes on.
