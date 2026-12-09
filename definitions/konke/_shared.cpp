@@ -89,6 +89,7 @@ extern const ::zhc::FzConverter kFzKonkeAction{
 
 extern const ::zhc::FzConverter kFzKonkeSceneAction{
     .family            = ::zhc::FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genScenes",
     .type_mask         = ::zhc::type_bit(::zhc::MessageType::Command),
     .command_id        = 0x05,

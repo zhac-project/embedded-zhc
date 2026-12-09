@@ -16,7 +16,9 @@ namespace {
 
 bool fz_scene_65029(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (msg.raw_data.empty()) return false;
+    // Only a cluster-specific frame reaches z2m as `raw` (its data the frame); a global one on 65029 parses to an
+    // attributeReport there (W6-H2, review M7).
+    if (msg.raw_data.empty() || (msg.raw_data.front() & 0x03) != 0x01) return false;
     const bool first = self.user_config != nullptr;
     const unsigned id = first ? msg.raw_data.front() : msg.raw_data.back();
     char buf[12];

@@ -72,6 +72,7 @@ bool fz_easyiot_action(const DecodedMessage& msg,
 
 extern const FzConverter kFzEasyiotAction{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = WILDCARD_CMD_ID,

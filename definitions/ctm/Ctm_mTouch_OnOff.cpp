@@ -77,6 +77,7 @@ bool fz_command_on_off(const DecodedMessage& msg,
 
 const FzConverter kFzCommandOnOff{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = WILDCARD_CMD_ID,

@@ -45,6 +45,7 @@ bool fz_on_off_action(const DecodedMessage& msg, const FzConverter&,
 
 constexpr FzConverter kFzOnOffAction{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = type_bit(MessageType::AttributeReport),
     .command_id        = WILDCARD_CMD_ID,

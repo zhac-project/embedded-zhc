@@ -4,6 +4,7 @@
 // z2m-source: makegood.ts energyConverter, backlightColorConverter
 #include "definitions/makegood/_shared.hpp"
 
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -61,14 +62,10 @@ bool expand_energy(const ::zhc::tuya::TuyaDpMapEntry&, const Value& raw, Runtime
     return out.put("energy", v);
 }
 
-// z2m tuya.fz.datapoints starts with utils.hasAlreadyProcessedMessage: a frame whose TSN the endpoint sent in the
-// last 10 s (five kept, not re-armed by a duplicate) is dropped. Tuya modules resend a dataReport with the same TSN,
-// and DP 20 is an increment, so a resent one would be counted twice: consumed, nothing published. Only the datapoint
-// commands reach this converter (FrameFamily::TuyaDp), as z2m's types are the data reports.
+// z2m tuya.fz.datapoints starts with utils.hasAlreadyProcessedMessage: a resent dataReport (DP 20 is an increment)
+// would be counted twice. The dispatcher applies that filter to every datapoint frame now (W6-H2), once per frame.
 bool fz_datapoints(std::span<const TuyaDpRecord> dps, const DecodedMessage& msg, const FzConverter& self,
                    const PreparedDefinition& def, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (DeviceRuntimeState* st = ctx.device_state())
-        if (already_processed(*st, msg.src_endpoint, msg.transaction_sequence, ctx.now())) return true;
     return ::zhc::tuya::fz_tuya_datapoints(dps, msg, self, def, ctx, out);
 }
 
@@ -123,6 +120,10 @@ bool tz_backlight(std::string_view, const Value& in, const TzConverter& self, co
     if (in.type != ValueType::StringRef || !in.str || !json_parse(in.str, kTextMax + 1, cfg) || cfg.kind() != '{')
         return false;
     // The kept object (meta.state.backlight_color), when there is one that parses; its values came from the device.
+    // Leased (W6-H2, review M8): on another task at the same time the write is refused, the bytes never shared.
+    static std::atomic_flag busy = ATOMIC_FLAG_INIT;
+    if (busy.test_and_set(std::memory_order_acquire)) return false;
+    struct Release { std::atomic_flag& f; ~Release() { f.clear(std::memory_order_release); } } release{busy};
     static char kept_buf[kTextMax + 1];   // .bss
     JsonSpan cur{};
     bool have_cur = false;

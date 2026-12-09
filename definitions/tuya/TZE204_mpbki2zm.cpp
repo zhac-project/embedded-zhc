@@ -79,5 +79,6 @@ extern const PreparedDefinition kDef__TZE204_mpbki2zm{
     .to_zigbee=kTz__TZE204_mpbki2zm,
     .to_zigbee_count=sizeof(kTz__TZE204_mpbki2zm)/sizeof(kTz__TZE204_mpbki2zm[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .publish_duplicate_transaction=true };   // z2m meta.publishDuplicateTransaction (W6-H2)
 }  // namespace zhc::devices::tuya

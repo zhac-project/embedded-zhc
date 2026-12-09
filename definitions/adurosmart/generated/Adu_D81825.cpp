@@ -34,6 +34,7 @@ bool fz_d81825_step(const ::zhc::DecodedMessage& msg,
 
 constexpr ::zhc::FzConverter kFzD81825Step{
     .family            = ::zhc::FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genLevelCtrl",
     .type_mask         = ::zhc::type_bit(::zhc::MessageType::Command),
     .command_id        = 0x02,

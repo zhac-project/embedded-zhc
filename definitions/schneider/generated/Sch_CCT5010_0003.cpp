@@ -28,6 +28,7 @@ bool fz_scene_actions(const DecodedMessage& msg, const FzConverter&, const Prepa
 }
 constexpr FzConverter kFzSceneActions{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genScenes",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = WILDCARD_CMD_ID,

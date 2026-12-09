@@ -34,6 +34,7 @@ bool fz_almond_click(const DecodedMessage& msg, const FzConverter&,
 
 extern const FzConverter kFzAlmondClick{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "ssIasAce",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0x00,            // commandArm

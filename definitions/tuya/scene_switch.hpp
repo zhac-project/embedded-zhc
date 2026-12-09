@@ -35,6 +35,7 @@ inline bool fz_tuya_scene_action(const DecodedMessage& msg, const FzConverter&, 
 
 inline constexpr FzConverter kFzTuyaSceneAction{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0xFD,

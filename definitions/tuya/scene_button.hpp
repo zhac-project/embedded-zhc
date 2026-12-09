@@ -35,6 +35,7 @@ inline bool fz_tuya_scene_button(const DecodedMessage& msg, const FzConverter&, 
 
 inline constexpr FzConverter kFzTuyaSceneButton{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0xFD,

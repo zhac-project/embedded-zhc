@@ -51,6 +51,7 @@ bool fz_s4dm_input_scene(const DecodedMessage& msg, const FzConverter&,
 
 constexpr FzConverter kFzInputScene_S4DM_0A101WWL{
     .family            = FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genScenes",
     .type_mask         = type_bit(MessageType::Command),
     .command_id        = 0x05,   // recall

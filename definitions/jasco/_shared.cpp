@@ -43,6 +43,7 @@ bool fz_cmd_off_state(const ::zhc::DecodedMessage&,
 
 const ::zhc::FzConverter kFzCommandOnState{
     .family            = ::zhc::FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = ::zhc::type_bit(::zhc::MessageType::Command),
     .command_id        = 0x01,   // ZCL genOnOff cmd On
@@ -57,6 +58,7 @@ const ::zhc::FzConverter kFzCommandOnState{
 
 const ::zhc::FzConverter kFzCommandOffState{
     .family            = ::zhc::FrameFamily::Zcl,
+    .no_action_group   = true,
     .cluster           = "genOnOff",
     .type_mask         = ::zhc::type_bit(::zhc::MessageType::Command),
     .command_id        = 0x00,   // ZCL genOnOff cmd Off

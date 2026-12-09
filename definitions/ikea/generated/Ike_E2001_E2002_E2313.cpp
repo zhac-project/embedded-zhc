@@ -43,7 +43,7 @@ constexpr Expose kExposes_E2001_E2002_E2313[] = {
 };
 
 const FzConverter* const kFz_E2001_E2002_E2313[] = {
-    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzStyrbarCommandOn,   // z2m styrbarCommandOn: no action_group
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop,
@@ -83,7 +83,6 @@ extern const PreparedDefinition kDef_E2001_E2002_E2313{
     .on_event                 = nullptr,
     .bindings                 = kBindings_E2001_E2002_E2313,
     .bindings_count           = sizeof(kBindings_E2001_E2002_E2313)/sizeof(kBindings_E2001_E2002_E2313[0]),
-    .disable_action_group = true,   // z2m meta.disableActionGroup (W6-H)
 };
 
 }  // namespace zhc::devices::ikea
