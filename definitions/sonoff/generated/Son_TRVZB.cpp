@@ -7,7 +7,10 @@
 // (the definition answers genTime reads). configure = z2m's.
 // Binary exposes publish true / false (child_lock LOCK = true, open_window ON = true).
 // Not as z2m: several weekly_schedule_<day> keys in one message go out one frame per day (z2m batches days with the
-// same schedule into one frame — same schedules on the device); the 0.5 / 0.1 / 0.2 expose steps (int bounds).
+// same schedule into one frame — same schedules on the device).
+// SONOFF + MiBoxer parity round, task 7: the fractional expose bounds and steps (value_decimals: setpoint / timer target /
+// frost 4..35 step 0.5, calibration -12.7..12.7 step 0.2, external 0..99.9 step 0.1, accuracy -1..-0.2 step 0.2) and the reads
+// of every other m.numeric / m.binary / m.enumLookup attribute at configure.
 // z2m-source: sonoff.ts #TRVZB.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
@@ -19,6 +22,7 @@
 #include <cstring>
 #include <string_view>
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -268,20 +272,20 @@ const TzConverter* const kTz[] = {
     &kTzSchedule[6],
 };
 constexpr Expose kExp[] = {
-    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 4, 35, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 40, 350, 5, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0, ExposeCategory::State},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::State},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::State, -127, 127, 2, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the thermostat", kV_system_mode, sizeof(kV_system_mode) / sizeof(kV_system_mode[0]), ExposeCategory::State},
     {"running_state", ExposeType::Enum, Access::State, nullptr, "The current running state", kV_running_state, sizeof(kV_running_state) / sizeof(kV_running_state[0]), ExposeCategory::State},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
-    {"timer_mode_target_temp", ExposeType::Numeric, Access::StateSet, "°C", "In timer mode, the temperature can be set to 4-35 ℃.", nullptr, 0, ExposeCategory::Config, 4, 35, 0},
+    {"timer_mode_target_temp", ExposeType::Numeric, Access::StateSet, "°C", "In timer mode, the temperature can be set to 4-35 ℃.", nullptr, 0, ExposeCategory::Config, 40, 350, 5, 1},
     {"temporary_mode_duration", ExposeType::Numeric, Access::StateSet, "minutes", "Boost Mode: Sets maximum TRV temperature for up to 180 minutes.Timer Mode: Customizes temperature and duration, up to 24 hours.", nullptr, 0, ExposeCategory::Config, 0, 1440, 1},
     {"temporary_mode_select", ExposeType::Enum, Access::StateSet, nullptr, "Boost mode: Activates maximum TRV temperature for a user-defined duration, enabling rapid heating. Timer Mode: Allows customization of temperature and duration for precise heating control.After the set duration, the system will return to its previous normal mode and temperature.", kV_temporary_mode_select, sizeof(kV_temporary_mode_select) / sizeof(kV_temporary_mode_select[0]), ExposeCategory::Config},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables physical input on the device", nullptr, 0, ExposeCategory::Config},
     {"open_window", ExposeType::Binary, Access::StateSet, nullptr, "Automatically turns off the radiator when local temperature drops by more than 1.5°C in 4.5 minutes.", nullptr, 0, ExposeCategory::Config},
-    {"frost_protection_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Minimum temperature at which to automatically turn on the radiator, if system mode is off, to prevent pipes freezing.", nullptr, 0, ExposeCategory::Config, 4, 35, 0},
+    {"frost_protection_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Minimum temperature at which to automatically turn on the radiator, if system mode is off, to prevent pipes freezing.", nullptr, 0, ExposeCategory::Config, 40, 350, 5, 1},
     {"temperature_sensor_select", ExposeType::Enum, Access::StateSet, nullptr, "Select the temperature source used for control.local_temperature: Uses the built-in sensor.remote_temperature: Uses the external temperature sensor.remote_source_offline: The external sensor is offline, so the device automatically uses the built-in sensor.When the external sensor reconnects, the device reports 0x03 and switches back to the external temperature sensor.", kV_temperature_sensor_select, sizeof(kV_temperature_sensor_select) / sizeof(kV_temperature_sensor_select[0]), ExposeCategory::State},
-    {"external_temperature_input", ExposeType::Numeric, Access::StateSet, "°C", "The value of an external temperature sensor. Note: synchronisation of this value with the external temperature sensor needs to happen outside of Zigbee2MQTT.", nullptr, 0, ExposeCategory::Config},
+    {"external_temperature_input", ExposeType::Numeric, Access::StateSet, "°C", "The value of an external temperature sensor. Note: synchronisation of this value with the external temperature sensor needs to happen outside of Zigbee2MQTT.", nullptr, 0, ExposeCategory::Config, 0, 999, 1, 1},
     {"idle_steps", ExposeType::Numeric, Access::State, nullptr, "Number of steps used for calibration (no-load steps)", nullptr, 0, ExposeCategory::Diagnostic},
     {"closing_steps", ExposeType::Numeric, Access::State, nullptr, "Number of steps it takes to close the valve", nullptr, 0, ExposeCategory::Diagnostic},
     {"valve_opening_limit_voltage", ExposeType::Numeric, Access::State, "mV", "Valve opening limit voltage", nullptr, 0, ExposeCategory::Diagnostic},
@@ -289,7 +293,7 @@ constexpr Expose kExp[] = {
     {"valve_motor_running_voltage", ExposeType::Numeric, Access::State, "mV", "Valve motor running voltage", nullptr, 0, ExposeCategory::Diagnostic},
     {"valve_opening_degree", ExposeType::Numeric, Access::StateSet, "%", "Valve open position (percentage) control. If the opening degree is set to 100%, the valve is fully open when it is opened. If the opening degree is set to 0%, the valve is fully closed when it is opened, and the default value is 100%. Note: only version v1.1.4 or higher is supported.", nullptr, 0, ExposeCategory::Config, 0, 100, 1},
     {"valve_closing_degree", ExposeType::Numeric, Access::StateSet, "%", "Valve closed position (percentage) control. If the closing degree is set to 100%, the valve is fully closed when it is closed. If the closing degree is set to 0%, the valve is fully opened when it is closed, and the default value is 100%. Note: Only version v1.1.4 or higher is supported.", nullptr, 0, ExposeCategory::Config, 0, 100, 1},
-    {"temperature_accuracy", ExposeType::Numeric, Access::StateSet, "°C", "Temperature control accuracy. The range is -0.2 ~ -1°C, with an interval of 0.2, and the default is -1. If the temperature control accuracy is selected as -1°C (default value) and the target temperature is 26 degrees, then TRVZB will close the valve when the room temperature reaches 26 degrees and open the valve at 25 degrees. If -0.4°C is chosen as the temperature control accuracy, then the valve will close when the room temperature reaches 26 degrees and open at 25.6 degrees.Note: Only version v1.3.0 or higher is supported.", nullptr, 0, ExposeCategory::Config},
+    {"temperature_accuracy", ExposeType::Numeric, Access::StateSet, "°C", "Temperature control accuracy. The range is -0.2 ~ -1°C, with an interval of 0.2, and the default is -1. If the temperature control accuracy is selected as -1°C (default value) and the target temperature is 26 degrees, then TRVZB will close the valve when the room temperature reaches 26 degrees and open the valve at 25 degrees. If -0.4°C is chosen as the temperature control accuracy, then the valve will close when the room temperature reaches 26 degrees and open at 25.6 degrees.Note: Only version v1.3.0 or higher is supported.", nullptr, 0, ExposeCategory::Config, -10, -2, 2, 1},
     {"weekly_schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "The preset heating schedule to use when the system mode is set to \"auto\" (indicated with ⏲ on the TRV). Up to 6 transitions can be defined per day, where a transition is expressed in the format 'HH:mm/temperature', each separated by a space. The first transition for each day must start at 00:00 and the valid temperature range is 4-35°C (in 0.5°C steps). The temperature will be set at the time of the first transition until the time of the next transition, e.g. '04:00/20 10:00/25' will result in the temperature being set to 20°C at 04:00 until 10:00, when it will change to 25°C.", nullptr, 0, ExposeCategory::Config},
     {"weekly_schedule_monday", ExposeType::String, Access::StateSet, nullptr, "The preset heating schedule to use when the system mode is set to \"auto\" (indicated with ⏲ on the TRV). Up to 6 transitions can be defined per day, where a transition is expressed in the format 'HH:mm/temperature', each separated by a space. The first transition for each day must start at 00:00 and the valid temperature range is 4-35°C (in 0.5°C steps). The temperature will be set at the time of the first transition until the time of the next transition, e.g. '04:00/20 10:00/25' will result in the temperature being set to 20°C at 04:00 until 10:00, when it will change to 25°C.", nullptr, 0, ExposeCategory::Config},
     {"weekly_schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "The preset heating schedule to use when the system mode is set to \"auto\" (indicated with ⏲ on the TRV). Up to 6 transitions can be defined per day, where a transition is expressed in the format 'HH:mm/temperature', each separated by a space. The first transition for each day must start at 00:00 and the valid temperature range is 4-35°C (in 0.5°C steps). The temperature will be set at the time of the first transition until the time of the next transition, e.g. '04:00/20 10:00/25' will result in the temperature being set to 20°C at 04:00 until 10:00, when it will change to 25°C.", nullptr, 0, ExposeCategory::Config},
@@ -311,6 +315,12 @@ constexpr std::uint8_t kRead1[] = { 0x00, 0x00, 0x00, 0x60, 0x02, 0x60, 0x03, 0x
 constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0201, 0x00, 0, kRead0, sizeof(kRead0), 0, 0x0000},
     {ConfigStepOp::Read, 1, 0xFC11, 0x00, 0, kRead1, sizeof(kRead1), 0, 0x0000},
+    // The extends' reads (setupConfigureForReporting, every GET attribute): timer_mode_target_temp, temporary_mode_duration /
+    // _select, external_temperature_input, valve_opening / closing_degree, temperature_accuracy, smart_temperature_control,
+    // screen_orientation (the other m.numeric / m.binary attributes are in the definition's own read above).
+    ::zhc::sonoff::ew_read<0x6016, 0x6015, 0x6014, 0x600D>(),
+    ::zhc::sonoff::ew_read<0x600B, 0x600C, 0x6011, 0x6017>(),
+    ::zhc::sonoff::ew_read<0x0021>(),
 };
 constexpr const char* kModels[] = { "TRVZB" };
 
@@ -320,7 +330,7 @@ extern const PreparedDefinition kDef_TRVZB{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="TRVZB", .vendor="Sonoff",
+    .model="TRVZB", .vendor="SONOFF",
     .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),

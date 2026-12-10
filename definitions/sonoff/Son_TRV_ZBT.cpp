@@ -27,6 +27,9 @@
 //     is a JSON object past the hub's 1,023-byte text bound (a day: 3 series of 24 points of about 75 bytes, about
 //     5.4 KB; even one hour of three series is about 250 bytes, a month 3 x 30 points);
 //   - identify, OTA.
+// SONOFF + MiBoxer parity round, task 7: the fractional bounds and steps of the exposes through value_decimals (setpoint,
+//   temporary_mode_target_temperature and remote_setpoint_temperature 5..30 step 0.5, frost 5..15 step 0.5, calibration
+//   -10..10 step 0.2, external_temperature_input 0..99.9 step 0.1, temperature_accuracy -1..-0.2 step 0.2).
 // TRV-ZBL (z2m sonoff.ts #TRV-ZBL) shares these converters; see its block below kRep.
 // z2m-source: sonoff.ts #TRV-ZBT #TRV-ZBL
 #include <algorithm>
@@ -757,10 +760,10 @@ constexpr const char* kBluetoothValues[] = { "start", "stop" };
 constexpr const char* kBluetoothStatus[] = { "success", "fail" };
 constexpr Expose kExp[] = {
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, DEG, "Temperature setpoint", nullptr, 0,
-     ExposeCategory::State, 5, 30, 0},
+     ExposeCategory::State, 50, 300, 5, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, DEG, "Current temperature measured on the device", nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, DEG,
-     "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::Config, -10, 10, 0},
+     "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::Config, -100, 100, 2, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the thermostat", N(kModes)},
     {"running_state", ExposeType::Enum, Access::State, nullptr, "The current running state", N(kRunning)},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
@@ -770,11 +773,11 @@ constexpr Expose kExp[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
     {"open_window", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
     {"frost_protection_temperature", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0,
-     ExposeCategory::Config, 5, 15, 0},
+     ExposeCategory::Config, 50, 150, 5, 1},
     {"temperature_sensor_select", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kSensorValues),
      ExposeCategory::Config},
     {"external_temperature_input", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0,
-     ExposeCategory::Config, 0, 100, 0},
+     ExposeCategory::Config, 0, 999, 1, 1},
     DIAG("idle_steps", nullptr), DIAG("closing_steps", nullptr), DIAG("valve_opening_limit_voltage", "mV"),
     DIAG("valve_closing_limit_voltage", "mV"), DIAG("valve_motor_running_voltage", "mV"),
     {"heating_valve_position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config,
@@ -782,7 +785,7 @@ constexpr Expose kExp[] = {
     {"idle_valve_position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config,
      0, 100, 1},
     {"temperature_accuracy", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0, ExposeCategory::Config,
-     -1, 0, 0},
+     -10, -2, 2, 1},
     {"smart_temperature_control", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0,
      ExposeCategory::Config},
     {"temporary_mode_mode", ExposeType::Enum, Access::StateSet, nullptr, "Temporary mode: boost or timer",
@@ -791,7 +794,7 @@ constexpr Expose kExp[] = {
      "Boost Mode: Sets maximum TRV temperature for up to 180 minutes. Timer Mode: Customizes temperature and "
      "duration, up to 24 hours.", nullptr, 0, ExposeCategory::State, 1, 1440, 1},
     {"temporary_mode_target_temperature", ExposeType::Numeric, Access::StateSet, DEG,
-     "Target temperature of the timer mode (boost uses 30)", nullptr, 0, ExposeCategory::State, 5, 30, 0},
+     "Target temperature of the timer mode (boost uses 30)", nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"low_battery_valve_state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kLowBatteryValues),
      ExposeCategory::Config},
     {"schedule_active_group", ExposeType::Enum, Access::StateSet, nullptr,
@@ -805,7 +808,7 @@ constexpr Expose kExp[] = {
      "Enables or disables target temperature linkage with the thermostat.", nullptr, 0},
     {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG,
      "Target temperature received from the thermostat while linkage is enabled.",
-     nullptr, 0, ExposeCategory::State, 5, 30, 0},
+     nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"open_window_detected", ExposeType::Binary, Access::State, nullptr, "An open window was detected", nullptr, 0},
     {"heat_percentage_hour", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic,
      0, 100, 1},
@@ -821,10 +824,10 @@ constexpr Expose kExp[] = {
 constexpr const char* kOrientationValues[] = { "standard", "flipped" };
 constexpr Expose kExpZbl[] = {
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, DEG, "Temperature setpoint", nullptr, 0,
-     ExposeCategory::State, 5, 30, 0},
+     ExposeCategory::State, 50, 300, 5, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, DEG, "Current temperature measured on the device", nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, DEG,
-     "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::Config, -10, 10, 0},
+     "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::Config, -100, 100, 2, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the thermostat", N(kModes)},
     {"running_state", ExposeType::Enum, Access::State, nullptr, "The current running state", N(kRunning)},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
@@ -835,11 +838,11 @@ constexpr Expose kExpZbl[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
     {"open_window", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
     {"frost_protection_temperature", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0,
-     ExposeCategory::Config, 5, 15, 0},
+     ExposeCategory::Config, 50, 150, 5, 1},
     {"temperature_sensor_select", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kSensorValues),
      ExposeCategory::Config},
     {"external_temperature_input", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0,
-     ExposeCategory::Config, 0, 100, 0},
+     ExposeCategory::Config, 0, 999, 1, 1},
     DIAG("idle_steps", nullptr), DIAG("closing_steps", nullptr), DIAG("valve_opening_limit_voltage", "mV"),
     DIAG("valve_closing_limit_voltage", "mV"), DIAG("valve_motor_running_voltage", "mV"),
     {"heating_valve_position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config,
@@ -847,7 +850,7 @@ constexpr Expose kExpZbl[] = {
     {"idle_valve_position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config,
      0, 100, 1},
     {"temperature_accuracy", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0, ExposeCategory::Config,
-     -1, 0, 0},
+     -10, -2, 2, 1},
     {"smart_temperature_control", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0,
      ExposeCategory::Config},
     {"low_battery_valve_state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kLowBatteryValues),
@@ -864,7 +867,7 @@ constexpr Expose kExpZbl[] = {
      "Boost Mode: Sets maximum TRV temperature for up to 180 minutes. Timer Mode: Customizes temperature and "
      "duration, up to 24 hours.", nullptr, 0, ExposeCategory::State, 1, 1440, 1},
     {"temporary_mode_target_temperature", ExposeType::Numeric, Access::StateSet, DEG,
-     "Target temperature of the timer mode (boost uses 30)", nullptr, 0, ExposeCategory::State, 5, 30, 0},
+     "Target temperature of the timer mode (boost uses 30)", nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"schedule_active_group", ExposeType::Enum, Access::StateSet, nullptr,
      "Schedule group the valve follows in auto mode", N(kGroups)},
     {"schedule_group_to_edit", ExposeType::Enum, Access::StateSet, nullptr,
@@ -876,7 +879,7 @@ constexpr Expose kExpZbl[] = {
      "Enables or disables target temperature linkage with the thermostat.", nullptr, 0},
     {"remote_setpoint_temperature", ExposeType::Numeric, Access::StateSet, DEG,
      "Target temperature received from the thermostat while linkage is enabled.",
-     nullptr, 0, ExposeCategory::State, 5, 30, 0},
+     nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"open_window_detected", ExposeType::Binary, Access::State, nullptr, "An open window was detected", nullptr, 0},
 };
 #undef SCHED
