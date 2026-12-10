@@ -35,7 +35,7 @@ constexpr Expose kExposes_DL41_03_10_R_ZB[] = {
     {"color_y",    ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue",        ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Controls state after power outage: false = on, true = restore previous state. Power-cycle twice to ignore this setting and force on", nullptr, 0, ExposeCategory::Config},
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 

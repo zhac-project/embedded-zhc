@@ -28,7 +28,7 @@ const ::zhc::Expose kExposes_D404062[] = {
       nullptr, nullptr, nullptr, 0 },
     { "color_hs",   ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet,
       nullptr, nullptr, nullptr, 0 },
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Controls state after power outage: false = on, true = restore previous state. Power-cycle twice to ignore this setting and force on", nullptr, 0, ExposeCategory::Config},
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 static constexpr const auto& kFz_D404062 = ::zhc::shared_tables::kTbl_FzPtr_b5568e08bbc0;

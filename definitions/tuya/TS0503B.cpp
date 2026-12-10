@@ -22,7 +22,7 @@ constexpr Expose kAutoExposes[] = {
     {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Controls state after power outage: false = on, true = restore previous state. Power-cycle twice to ignore this setting and force on", nullptr, 0, ExposeCategory::Config},
     {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kW6CpobValues, 3, ExposeCategory::Config},
 };
 

@@ -23,7 +23,7 @@ constexpr Expose kExposes_QS_Zigbee_D02_TRIAC_2C_LN[] = {
     { "state_l2",          ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "brightness_l2",     ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "min_brightness_l2", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Controls state after power outage: false = on, true = restore previous state. Power-cycle twice to ignore this setting and force on", nullptr, 0, ExposeCategory::Config},
 };
 static constexpr const auto& kBindings_QS_Zigbee_D02_TRIAC_2C_LN = ::zhc::shared_tables::kTbl_BindingSpec_2bb9f8ad74f0;
 }  // namespace

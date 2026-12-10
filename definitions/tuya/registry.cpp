@@ -764,6 +764,7 @@ extern const PreparedDefinition kDefTS0222_solar_light;
 extern const PreparedDefinition kDefTS030F;
 extern const PreparedDefinition kDefTS0501A;
 extern const PreparedDefinition kDefTS0501B;
+extern const PreparedDefinition kDefTS0501B_moveToLevel;
 extern const PreparedDefinition kDefTS0502A;
 extern const PreparedDefinition kDefTS0502B;
 extern const PreparedDefinition kDefTS0502B_v2;
@@ -2014,6 +2015,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS030F,
     &kDefTS0501A,
     &kDefTS0501B,
+    &kDefTS0501B_moveToLevel,
     &kDefTS0502A,
     &kDefTS0502B,
     &kDefTS0502B_v2,

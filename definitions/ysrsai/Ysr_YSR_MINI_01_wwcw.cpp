@@ -33,7 +33,7 @@ constexpr Expose kExp_min_YSR_MINI_01_wwcw[] = {
     { "state",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,   nullptr, nullptr, 0 },
     { "brightness", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr,   nullptr, nullptr, 0 },
     { "color_temp", ExposeType::Numeric, ::zhc::Access::StateSet, "mired",   nullptr, nullptr, 0 },
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Do not disturb mode, when enabled this function will keep the light OFF after a power outage", nullptr, 0, ExposeCategory::Config},
+    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Controls state after power outage: false = on, true = restore previous state. Power-cycle twice to ignore this setting and force on", nullptr, 0, ExposeCategory::Config},
 };
 static constexpr const auto& kBind_min_YSR_MINI_01_wwcw = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 

@@ -8,17 +8,24 @@
 // Task 1: SONOFF S60ZBTPF / S60ZBTPG plug (sonoff.ts:11279 / 11411): eWeLink meter on 0xFC11 (power and current zeroed
 // unless the kept state is ON, genOnOff off clears them), network_indicator, outlet_control_protect, energy_*,
 // inching_control_set, overload_protection (attribute 0x7003, a CHAR_STR record), configure as z2m.
+//
+// Task 2: MiBoxer CT lights, tuya.ts TS0502B (FUT035Z+ / E2-ZR / PZ2; three registrations) and TS0501B (FUT036Z):
+// tuyaLight exposes (bounds, effect without colorloop, do_not_disturb text), genLevelCtrl 0xF000 brightness, the
+// FUT035Z RF colour-temperature frame (only what herdsman cannot parse), configure reporting, moveToLevel twin.
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
+#include <iterator>
 #include <span>
 #include <string>
 #include <utility>
 #include <vector>
 #include "definitions/sonoff/ewelink.hpp"
+#include "zhc/devices/miboxer_registry.hpp"
 #include "zhc/devices/sonoff_registry.hpp"
+#include "zhc/devices/tuya_registry.hpp"
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
@@ -556,6 +563,300 @@ void s60_configure() {
     }
 }
 
+
+// ═══════════════════════════════════════════════════════════════════════
+// Task 2: MiBoxer CT lights, TS0502B and TS0501B (tuya.ts:8727 / 5902, lib/tuya.ts tuyaLight)
+// ═══════════════════════════════════════════════════════════════════════
+std::span<const PreparedDefinition* const> tuya_all() {
+    return std::span<const PreparedDefinition* const>(devices::tuya::kTuyaRegistry, devices::tuya::kTuyaRegistryCount);
+}
+const PreparedDefinition* resolve_tuya(const char* model, const char* manu) { return find_definition(model, manu, tuya_all()); }
+
+// z2m tuyaExposes.doNotDisturb (lib/tuya.ts:875) and e.effect() (lib/exposes.ts:1084).
+constexpr const char* kDndText =
+    "Controls state after power outage: false = on, true = restore previous state. Power-cycle twice to ignore this setting and force on";
+constexpr const char* kEffectText = "Triggers an effect on the light (e.g. make light blink for a few seconds)";
+constexpr const char* kEffectValues[] = {"blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect"};
+
+Value num_u(std::uint64_t n) { Value v{}; v.type = ValueType::Uint; v.u = n; return v; }
+Rec u16(std::uint16_t a, std::uint16_t v) { return {a, 0x21, {std::uint8_t(v), std::uint8_t(v >> 8)}}; }
+
+// The three TS0502B registrations (z2m: zigbeeModel TS0502B + fingerprint TS0503B/_TZB210_lmqquxus; the RF unit is
+// the same definition, told apart in z2m by fzLocal.FUT035ZrfColorTemp's manufacturerName guard).
+struct Ts0502b { const char* label; const char* model; const char* manu; };
+constexpr Ts0502b kTs0502b[] = {
+    {"TS0502B", "TS0502B", "_TZ3210_frm6149r"},
+    {"TS0502B (TS0503B fingerprint)", "TS0503B", "_TZB210_lmqquxus"},
+    {"TS0502B (RF unit)", "TS0502B", "_TZB210_ue01a0s2"},
+};
+// TS0501B: the bare model, and the one manufacturer z2m sets moveToLevelWithOnOffDisable for.
+constexpr Ts0502b kTs0501b[] = {
+    {"TS0501B", "TS0501B", "_TZ3210_dxroobu3"},
+    {"TS0501B (_TZ3218_ofguu6mz)", "TS0501B", "_TZ3218_ofguu6mz"},
+};
+
+bool effect_values_are_z2m(const Expose& e) {
+    if (e.enum_count != std::size(kEffectValues)) return false;
+    for (std::size_t i = 0; i < e.enum_count; ++i)
+        if (std::strcmp(e.enum_values[i], kEffectValues[i]) != 0) return false;
+    return true;
+}
+// A tuyaLight expose: z2m's light features (state, brightness 0..254), then the extras.
+void check_light_rows(const PreparedDefinition& d, const char* label) {
+    char what[160];
+    const Expose* st = find_expose(d, "state");
+    std::snprintf(what, sizeof what, "%s: state is StateSet", label);
+    check(st && st->access == Access::StateSet, what);
+    const Expose* br = find_expose(d, "brightness");
+    std::snprintf(what, sizeof what, "%s: brightness StateSet 0..254", label);
+    check(br && br->access == Access::StateSet && expose_min(*br) == 0 && expose_max(*br) == 254, what);
+    const Expose* fx = find_expose(d, "effect");
+    std::snprintf(what, sizeof what, "%s: effect is Set, z2m's six values (no colorloop), z2m's text", label);
+    check(fx && fx->access == Access::Set && effect_values_are_z2m(*fx) && fx->description &&
+              std::strcmp(fx->description, kEffectText) == 0, what);
+    const Expose* dnd = find_expose(d, "do_not_disturb");
+    std::snprintf(what, sizeof what, "%s: do_not_disturb StateSet, config, z2m's description", label);
+    check(dnd && dnd->access == Access::StateSet && dnd->category == ExposeCategory::Config && dnd->description &&
+              std::strcmp(dnd->description, kDndText) == 0, what);
+}
+
+void ct_exposes() {
+    for (const Ts0502b& u : kTs0502b) {
+        char what[160];
+        const PreparedDefinition* d = resolve_tuya(u.model, u.manu);
+        std::snprintf(what, sizeof what, "%s (%s / %s) resolves to model TS0502B", u.label, u.model, u.manu);
+        check(d && std::strcmp(d->model, "TS0502B") == 0, what);
+        if (!d) continue;
+        check_light_rows(*d, u.label);
+        const Expose* ct = find_expose(*d, "color_temp");
+        std::snprintf(what, sizeof what, "%s: color_temp StateSet mired 153..500", u.label);
+        check(ct && ct->access == Access::StateSet && ct->unit && std::strcmp(ct->unit, "mired") == 0 &&
+                  expose_min(*ct) == 153 && expose_max(*ct) == 500, what);
+        // z2m's list is these five and nothing else (oracle z2m_exposes.json): no colour_temp_startup, no power_on_behavior.
+        std::snprintf(what, sizeof what, "%s: exactly state, brightness, color_temp, effect, do_not_disturb", u.label);
+        check(d->exposes_count == 5, what);
+    }
+    for (const Ts0502b& u : kTs0501b) {
+        char what[160];
+        const PreparedDefinition* d = resolve_tuya(u.model, u.manu);
+        std::snprintf(what, sizeof what, "%s resolves to model TS0501B", u.label);
+        check(d && std::strcmp(d->model, "TS0501B") == 0, what);
+        if (!d) continue;
+        check_light_rows(*d, u.label);
+        // tuyaLight({doNotDisturb: true}) without colorTemp: no colour temperature at all.
+        std::snprintf(what, sizeof what, "%s: no color_temp, exactly state, brightness, effect, do_not_disturb", u.label);
+        check(!find_expose(*d, "color_temp") && d->exposes_count == 4, what);
+    }
+    // The two TS0501B registrations are two definitions (the twin carries moveToLevelWithOnOffDisable).
+    check(resolve_tuya("TS0501B", "_TZ3218_ofguu6mz") != resolve_tuya("TS0501B", "_TZ3210_dxroobu3"),
+          "TS0501B _TZ3218_ofguu6mz is its own registration");
+    // The ECODO repeater (also TS0501B, _TZ3210_cmnwaylf) is not swallowed by either.
+    const PreparedDefinition* rep = resolve_tuya("TS0501B", "_TZ3210_cmnwaylf");
+    check(rep && std::strcmp(rep->model, "ECD-ZB-REPEATER") == 0, "ECD-ZB-REPEATER still resolves for _TZ3210_cmnwaylf");
+}
+
+// tuya.ts:8741-8757 whiteLabel list of TS0502B, in z2m's order (oracle: 15 entries).
+void ct_white_labels() {
+    struct Wl { const char* vendor; const char* model; };
+    const Wl want[] = {
+        {"Mercator Ikuü", "SMI7040"}, {"Mercator Ikuü", "SMD9300"}, {"Aldi", "F122SB62H22A4.5W"}, {"Sibling", "Light-ZSLL"},
+        {"MiBoxer", "FUT035Z+"}, {"MiBoxer", "E2-ZR"}, {"MiBoxer", "PZ2"}, {"Lidl", "14156408L"}, {"EcoDim", "ED-10032"},
+        {"ECODO", "ECD-48V-MGT"}, {"Mercator Ikuü", "SMCL01-ZB"}, {"LUUMR", "10024773"}, {"LUUMR", "10010339"},
+        {"ECODO", "ECD-SS12"}, {"ECODO", "DR-MW-2436"} };
+    for (const Ts0502b& u : kTs0502b) {
+        const PreparedDefinition* d = resolve_tuya(u.model, u.manu);
+        if (!d) { check(false, "white labels: def"); continue; }
+        char what[160];
+        std::snprintf(what, sizeof what, "%s: %zu white labels, z2m has 15", u.label, std::size_t(d->white_labels_count));
+        check(d->white_labels_count == std::size(want), what);
+        for (const Wl& w : want) {
+            bool found = false;
+            for (std::size_t i = 0; i < d->white_labels_count; ++i)
+                found = found || (std::strcmp(d->white_labels[i].vendor, w.vendor) == 0 &&
+                                  std::strcmp(d->white_labels[i].model, w.model) == 0);
+            std::snprintf(what, sizeof what, "%s: white label %s %s", u.label, w.vendor, w.model);
+            check(found, what);
+        }
+    }
+    // TS0501B keeps its two (tuya.ts:5911).
+    const PreparedDefinition* d = resolve_tuya("TS0501B", "_TZ3210_dxroobu3");
+    check(d && d->white_labels_count == 2 && std::strcmp(d->white_labels[0].model, "FUT036Z") == 0 &&
+              std::strcmp(d->white_labels[1].model, "SMFL20W-ZB") == 0, "TS0501B white labels FUT036Z, SMFL20W-ZB");
+}
+
+// ── tuyaFz.brightness (lib/tuya.ts:3875): genLevelCtrl attribute 0xF000 0..1000, mapNumberRange to 0..255 ──
+void ct_brightness_f000() {
+    const Ts0502b* all[] = {&kTs0502b[0], &kTs0502b[1], &kTs0502b[2], &kTs0501b[0], &kTs0501b[1]};
+    for (const Ts0502b* u : all) {
+        const PreparedDefinition* d = resolve_tuya(u->model, u->manu);
+        if (!d) { check(false, "0xF000: def"); continue; }
+        char what[160];
+        RuntimeContext& ctx = fresh_ctx();
+        // 400 -> 102 exactly; 500 -> 127.5, Math.round -> 128; 1 -> 0.255 -> 0.
+        DispatchResult r = dispatch(*d, 0x0008, report({u16(0xF000, 400)}), ctx);
+        std::snprintf(what, sizeof what, "%s: report 0xF000 = 400 -> brightness 102", u->label);
+        check(approx(f_of(r, "brightness"), 102), what);
+        r = dispatch(*d, 0x0008, report({u16(0xF000, 500)}), ctx);
+        std::snprintf(what, sizeof what, "%s: report 0xF000 = 500 -> brightness 128", u->label);
+        check(approx(f_of(r, "brightness"), 128), what);
+        r = dispatch(*d, 0x0008, read_response({u16(0xF000, 1)}), ctx);
+        std::snprintf(what, sizeof what, "%s: read response 0xF000 = 1 -> brightness 0", u->label);
+        check(approx(f_of(r, "brightness"), 0), what);
+        // The plain currentLevel still decodes.
+        r = dispatch(*d, 0x0008, report({u8(0x0000, 200)}), ctx);
+        std::snprintf(what, sizeof what, "%s: currentLevel 200 still -> brightness 200", u->label);
+        check(approx(f_of(r, "brightness"), 200), what);
+    }
+}
+
+// ── tz.effect (toZigbee.ts:1488): genIdentify triggerEffect {effectid, effectvariant 0} ──
+void ct_effect_encode() {
+    struct E { const char* label; std::uint8_t id; };
+    const E effects[] = {{"blink", 0}, {"breathe", 1}, {"okay", 2}, {"channel_change", 11}, {"finish_effect", 254}, {"stop_effect", 255}};
+    const Ts0502b* all[] = {&kTs0502b[0], &kTs0502b[1], &kTs0502b[2], &kTs0501b[0], &kTs0501b[1]};
+    for (const Ts0502b* u : all) {
+        const PreparedDefinition* d = resolve_tuya(u->model, u->manu);
+        if (!d) { check(false, "effect: def"); continue; }
+        RuntimeContext& ctx = fresh_ctx();
+        for (const E& e : effects) {
+            char what[160];
+            std::snprintf(what, sizeof what, "%s: effect %s -> genIdentify triggerEffect %u 0", u->label, e.label, unsigned(e.id));
+            const Enc enc = encode(*d, "effect", str(e.label), ctx);
+            check(enc.ok && enc.cluster == 0x0003 && enc.frame.size() == 5 && enc.frame[2] == 0x40 && enc.frame[3] == e.id &&
+                      enc.frame[4] == 0x00, what);
+        }
+        // Not in the list z2m exposes for these lights (colorloop is added only with colour).
+        char what[160];
+        std::snprintf(what, sizeof what, "%s: effect colorloop is not written", u->label);
+        check(!encode(*d, "effect", str("colorloop"), ctx).ok, what);
+    }
+}
+
+// ── fzLocal.FUT035ZrfColorTemp (tuya.ts:1790): `raw`, which herdsman emits only for a frame it cannot parse ──
+// The last two bytes of the frame, little endian, 0..1000: color_temp = Math.round(500 - raw * 347 / 1000).
+void ct_rf_guard() {
+    const PreparedDefinition* rf = resolve_tuya("TS0502B", "_TZB210_ue01a0s2");
+    const PreparedDefinition* plain = resolve_tuya("TS0502B", "_TZ3210_frm6149r");
+    if (!rf || !plain) { check(false, "rf: defs"); return; }
+    RuntimeContext& ctx = fresh_ctx();
+    // The frames herdsman parses (foundation 0x00..0x16): z2m never hands them to a `raw` converter.
+    // Default Response to a colour command (cmd 0x0A moveToColorTemp, status SUCCESS): last two bytes 0A 00 = 10.
+    DispatchResult r = dispatch(*rf, 0x0300, {0x18, 0x10, 0x0B, 0x0A, 0x00}, ctx);
+    check(!has(r, "color_temp"), "rf: Default Response on 0x0300 gives no color_temp");
+    // Configure Reporting Response, all attributes SUCCESS (a single status byte): last two bytes 07 00 = 7.
+    r = dispatch(*rf, 0x0300, {0x18, 0x11, 0x07, 0x00}, ctx);
+    check(!has(r, "color_temp"), "rf: Configure Reporting Response on 0x0300 gives no color_temp");
+    // Write Attributes Response: 04 00 = 4.
+    r = dispatch(*rf, 0x0300, {0x18, 0x12, 0x04, 0x00}, ctx);
+    check(!has(r, "color_temp"), "rf: Write Attributes Response on 0x0300 gives no color_temp");
+    // Report Attributes of colorTemperature (a parsed frame): the attribute decoder answers, the RF one does not add
+    // a second value (z2m: the report carries 0x00F4 as its last two bytes; it is a parsed frame).
+    r = dispatch(*rf, 0x0300, {0x18, 0x13, 0x0A, 0x07, 0x00, 0x21, 0xF4, 0x01}, ctx);
+    check(approx(f_of(r, "color_temp"), 500), "rf: colorTemperature report stays the attribute value (500), not the RF formula");
+    // The RF frame: a cluster-specific server-to-client command no cluster definition has (herdsman: parse fails, `raw`).
+    // 500 -> 500 - 173.5 = 326.5, Math.round = 327 (rounds the whole sum, not the 173.5).
+    r = dispatch(*rf, 0x0300, {0x19, 0x2A, 0x00, 0xF4, 0x01}, ctx);
+    check(approx(f_of(r, "color_temp"), 327), "rf: raw 500 -> color_temp 327");
+    r = dispatch(*rf, 0x0300, {0x19, 0x2B, 0x00, 0x00, 0x00}, ctx);
+    check(approx(f_of(r, "color_temp"), 500), "rf: raw 0 -> color_temp 500");
+    r = dispatch(*rf, 0x0300, {0x19, 0x2C, 0x00, 0xE8, 0x03}, ctx);
+    check(approx(f_of(r, "color_temp"), 153), "rf: raw 1000 -> color_temp 153");
+    r = dispatch(*rf, 0x0300, {0x19, 0x2D, 0x00, 0xFA, 0x00}, ctx);
+    check(approx(f_of(r, "color_temp"), 413), "rf: raw 250 -> color_temp 413 (500 - 86.75)");
+    r = dispatch(*rf, 0x0300, {0x19, 0x2E, 0x00, 0xE9, 0x03}, ctx);
+    check(!has(r, "color_temp"), "rf: raw 1001 is out of range, nothing");
+    // A foundation command herdsman does not know (id above 0x16) is unparseable there too: `raw`. 0x16 (discover
+    // attributes extended response) is the last one it knows.
+    r = dispatch(*rf, 0x0300, {0x18, 0x2F, 0x30, 0xF4, 0x01}, ctx);
+    check(approx(f_of(r, "color_temp"), 327), "rf: unknown foundation command, raw 500 -> 327");
+    r = dispatch(*rf, 0x0300, {0x18, 0x32, 0x16, 0xF4, 0x01}, ctx);
+    check(!has(r, "color_temp"), "rf: foundation command 0x16 (known to herdsman) gives no color_temp");
+    r = dispatch(*rf, 0x0300, {0x18, 0x33, 0x17, 0xF4, 0x01}, ctx);
+    check(approx(f_of(r, "color_temp"), 327), "rf: foundation command 0x17 (unknown to herdsman) is raw, 327");
+    // The manufacturerName guard: any other TS0502B ignores the RF frame.
+    r = dispatch(*plain, 0x0300, {0x19, 0x30, 0x00, 0xF4, 0x01}, ctx);
+    check(!has(r, "color_temp"), "rf: the other TS0502B registration ignores the RF frame");
+    // The Configure Reporting Response of the other registrations is silent as well.
+    r = dispatch(*plain, 0x0300, {0x18, 0x31, 0x07, 0x00}, ctx);
+    check(!has(r, "color_temp"), "rf: plain TS0502B Configure Reporting Response gives no color_temp");
+}
+
+// ── Configure ──
+// TS0502B: tuyaLight({configureReporting: true}) = m.light's configure — lightConfigure reads (colorCapabilities, the
+// physical colour-temperature limits), then per cluster bind + Configure Reporting + read — after the definition's own
+// configure (saveClusterAttributeKeyValue, tuya.configureMagicPacket: the genBasic read). index.ts:296: definition first.
+// onOff {MIN 0, MAX 65000, 1}, currentLevel {5 s, MAX, 1}, colorTemperature {10 s, MAX, 1} (modernExtend.ts:1475-1481);
+// the extend runs last and nothing else reports these attributes, so these are the final values.
+void ct_configure() {
+    for (const Ts0502b& u : kTs0502b) {
+        const PreparedDefinition* d = resolve_tuya(u.model, u.manu);
+        if (!d) { check(false, "configure: def"); continue; }
+        char what[160];
+        std::snprintf(what, sizeof what, "%s: binds genOnOff, genLevelCtrl, lightingColorCtrl on endpoint 1", u.label);
+        check(has_bind(*d, 0x0006) && has_bind(*d, 0x0008) && has_bind(*d, 0x0300), what);
+        std::snprintf(what, sizeof what, "%s: reports onOff {0, 65000, 1}, currentLevel {5, 65000, 1}, colorTemperature {10, 65000, 1}", u.label);
+        check(d->reports_count == 3 && has_report(*d, 0x0006, 0x0000, 0x10, 0, 65000, 1) &&
+                  has_report(*d, 0x0008, 0x0000, 0x20, 5, 65000, 1) && has_report(*d, 0x0300, 0x0007, 0x21, 10, 65000, 1), what);
+        std::snprintf(what, sizeof what, "%s: reads colorCapabilities and colorTempPhysicalMin / Max (light.ts:98)", u.label);
+        check(reads(*d, 0x0300, {0x400A}) && reads(*d, 0x0300, {0x400B, 0x400C}), what);
+        std::snprintf(what, sizeof what, "%s: reads the three reported attributes back (setupAttributes read)", u.label);
+        check(reads(*d, 0x0006, {0x0000}) && reads(*d, 0x0008, {0x0000}) && reads(*d, 0x0300, {0x0007}), what);
+        std::snprintf(what, sizeof what, "%s: magic packet, genBasic manufacturerName zclVersion appVersion modelId powerSource 0xFFFE", u.label);
+        check(reads(*d, 0x0000, {0x0004, 0x0000, 0x0001, 0x0005, 0x0007, 0xFFFE}), what);
+    }
+    // TS0501B: tuyaLight({doNotDisturb: true}), configureReporting off: no binds, no reporting; only lightConfigure's reads.
+    for (const Ts0502b& u : kTs0501b) {
+        const PreparedDefinition* d = resolve_tuya(u.model, u.manu);
+        if (!d) { check(false, "configure: def"); continue; }
+        char what[160];
+        std::snprintf(what, sizeof what, "%s: no binds, no reporting", u.label);
+        check(d->bindings_count == 0 && d->reports_count == 0, what);
+        std::snprintf(what, sizeof what, "%s: reads colorCapabilities and colorTempPhysicalMin / Max", u.label);
+        check(reads(*d, 0x0300, {0x400A}) && reads(*d, 0x0300, {0x400B, 0x400C}), what);
+    }
+}
+
+// ── moveToLevelWithOnOffDisable for _TZ3218_ofguu6mz only (tuya.ts:5915; toZigbee.ts:1292) ──
+void ct_move_to_level() {
+    const PreparedDefinition* base = resolve_tuya("TS0501B", "_TZ3210_dxroobu3");
+    const PreparedDefinition* twin = resolve_tuya("TS0501B", "_TZ3218_ofguu6mz");
+    if (!base || !twin) { check(false, "moveToLevel: defs"); return; }
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state("ON");
+    // brightness 100 while ON: moveToLevelWithOnOff (cmd 0x04) normally, moveToLevel (cmd 0x00) with the flag;
+    // payload {level, transtime u16 0, optionsMask 0, optionsOverride 0}.
+    const Enc a = encode(*base, "brightness", num_u(100), ctx);
+    check(a.ok && a.cluster == 0x0008 && a.frame.size() == 8 && a.frame[2] == 0x04 && a.frame[3] == 100 && a.frame[4] == 0x00 &&
+              a.frame[5] == 0x00 && a.frame[6] == 0x00 && a.frame[7] == 0x00, "TS0501B: brightness 100 -> moveToLevelWithOnOff");
+    const Enc b = encode(*twin, "brightness", num_u(100), ctx);
+    check(b.ok && b.cluster == 0x0008 && b.frame.size() == 8 && b.frame[2] == 0x00 && b.frame[3] == 100 &&
+              b.frame[4] == 0x00 && b.frame[5] == 0x00 && b.frame[6] == 0x00 && b.frame[7] == 0x00,
+          "TS0501B _TZ3218_ofguu6mz: brightness 100 -> moveToLevel");
+    kept_state(nullptr);
+}
+
+// ── do_not_disturb text (lib/tuya.ts:875): no Tuya / MiBoxer light carries the old description ──
+void ct_dnd_text() {
+    unsigned seen = 0;
+    auto scan = [&](const PreparedDefinition* const* reg, std::size_t n, const char* what) {
+        for (std::size_t i = 0; i < n; ++i) {
+            const PreparedDefinition* d = reg[i];
+            for (std::size_t k = 0; d && k < d->exposes_count; ++k) {
+                const Expose& e = d->exposes[k];
+                if (std::strcmp(e.name, "do_not_disturb") != 0 || !e.description) continue;
+                ++seen;
+                if (std::strcmp(e.description, kDndText) != 0) {
+                    std::printf("  %s %s: do_not_disturb says \"%s\"\n", what, d->model, e.description);
+                    check(false, "do_not_disturb carries z2m's description");
+                }
+            }
+        }
+    };
+    scan(devices::tuya::kTuyaRegistry, devices::tuya::kTuyaRegistryCount, "tuya");
+    scan(devices::miboxer::kMiboxerRegistry, devices::miboxer::kMiboxerRegistryCount, "miboxer");
+    check(seen >= 8, "do_not_disturb rows were scanned");
+}
+
 }  // namespace
 
 int main() {
@@ -567,6 +868,14 @@ int main() {
     s60_overload_encode();
     s60_overload_decode();
     s60_configure();
+    ct_exposes();
+    ct_white_labels();
+    ct_brightness_f000();
+    ct_effect_encode();
+    ct_rf_guard();
+    ct_configure();
+    ct_move_to_level();
+    ct_dnd_text();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_sonoff_miboxer_tests: all checks passed\n");
     return 0;

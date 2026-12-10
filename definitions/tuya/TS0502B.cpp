@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: Tuya TS0502B tunable-white v2. z2m-source: tuya.ts #TS0502B.
 //
+// z2m = fzLocal.FUT035ZrfColorTemp + tuyaLight({colorTemp: [153, 500], configureReporting: true}) + configure
+// (colorCapabilities cache, tuya.configureMagicPacket). Exposes state, brightness, color_temp 153..500, effect (the
+// six identify effects, no colorloop), do_not_disturb; brightness also from genLevelCtrl 0xF000 (tuyaFz.brightness);
+// binds and reporting as m.light (below).
+//
 // Two registrations:
 //   - kDefTS0502B      — primary, matches any device reporting
 //                        zigbeeModel="TS0502B" regardless of manu.
@@ -23,12 +28,28 @@
 //                        MiBoxer RF variant picks it up — same effect,
 //                        resolved at match time instead of decode time.
 #include "definitions/_generic/_shared.hpp"
-#include "definitions/tuya/_shared.hpp"
+#include "definitions/_generic/light_configure.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/light_rows.hpp"
 namespace zhc::devices::tuya {
 namespace {
-static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_22407487ab11;
-static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_30adc471e3bd;
+// The shared CT tables (kTbl_*_22407487ab11 / _30adc471e3bd / _8929f9dc232e) serve other lights too; these three
+// definitions carry their own, as z2m's list differs (0xF000 brightness, effect, 153..500, no shared description).
+const FzConverter* const kFz[] = {
+    &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness, &::zhc::generic::kFzColorTemperature,
+    &::zhc::tuya::kFzTuyaBrightness };
+const TzConverter* const kTz[] = {
+    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness, &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzEffect, &::zhc::tuya::kTzTuyaDoNotDisturb };
+constexpr Expose kExposes[] = {
+    ::zhc::tuya::kExposeLightState,
+    ::zhc::tuya::kExposeLightBrightness,
+    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", "Color temperature of this light", nullptr, 0,
+     ExposeCategory::State, 153, 500, 0},
+    ::zhc::tuya::kExposeLightEffect,
+    ::zhc::tuya::kExposeDoNotDisturb,
+};
 
 constexpr const char* kModels[]    = { "TS0502B" };
 constexpr const char* kModels_v2[] = { "TS0503B" };
@@ -41,13 +62,21 @@ constexpr const char* kManus_v2[]  = { "_TZB210_lmqquxus" };
 // little-endian 0..1000 position on the lamp's own scale, which z2m maps
 // onto mireds as `round(500 - raw * 347 / 1000)` — i.e. 500 mired at 0
 // down to 153 mired at 1000. Values outside 0..1000 are rejected.
+// z2m's `raw` is a frame herdsman could not parse (controller.ts:1120: no parsed ZclFrame). It parses every
+// foundation command 0x00..0x16 (Default / Write / Configure Reporting responses among them) and no cluster-specific
+// server-to-client command of lightingColorCtrl, so those frames never reach the converter there; here the decoder
+// files every foundation command that is not read / read response / write / report as Raw, and the function drops
+// the ones herdsman parses. Only cluster-specific frames (type Command, server to client) and unknown foundation
+// ids (above 0x16) are left.
 constexpr const char* kManus_rf[]  = { "_TZB210_ue01a0s2" };
+constexpr std::uint16_t kHerdsmanLastFoundationCmd = 0x16;   // discoverExtRsp, foundation.ts
 
 bool fz_fut035z_rf_color_temp(const DecodedMessage& msg,
                                const FzConverter&,
                                const PreparedDefinition&,
                                RuntimeContext&,
                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (msg.type == MessageType::Raw && msg.command_id <= kHerdsmanLastFoundationCmd) return false;
     // z2m reads the tail of the WHOLE frame buffer (msg.data), so use
     // raw_data rather than the header-stripped raw_body.
     const auto data = msg.raw_data;
@@ -58,11 +87,10 @@ bool fz_fut035z_rf_color_temp(const DecodedMessage& msg,
         static_cast<std::uint16_t>(static_cast<std::uint16_t>(data[data.size() - 1]) << 8);
     if (raw > 1000) return false;
 
-    // round(500 - raw * 347 / 1000) in integer arithmetic.
-    const std::int32_t scaled = (static_cast<std::int32_t>(raw) * 347 + 500) / 1000;
-
+    // Math.round(500 - raw * 347 / 1000): the whole sum is rounded (half up), not the product — raw 500 is
+    // 326.5 -> 327. 500500 - raw * 347 is positive for every raw <= 1000.
     Value ct{}; ct.type = ValueType::Int;
-    ct.i = 500 - scaled;
+    ct.i = (500500 - static_cast<std::int32_t>(raw) * 347) / 1000;
     out.put("color_temp", ct);
     return true;
 }
@@ -84,24 +112,19 @@ const FzConverter kFzFut035zRfColorTemp{
 
 const FzConverter* const kFz_rf[] = {
     &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness,
-    &::zhc::generic::kFzColorTemperature, &kFzFut035zRfColorTemp };
+    &::zhc::generic::kFzColorTemperature, &::zhc::tuya::kFzTuyaBrightness, &kFzFut035zRfColorTemp };
 }
 
-static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_8929f9dc232e;
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
-static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
-
-// z2m TS0502B `configure:` — the tuyaLight extend (`configureReporting:
-// true`) binds + sets up reporting on genOnOff / genLevelCtrl /
-// lightingColorCtrl, then the device-level `configure` runs
-// `tuya.configureMagicPacket`. The binds are already declared in
-// `kAutoBindings`; what was missing is the reporting kick-off and the
-// magic packet, both of which ZHC drives as Read steps.
+// z2m TS0502B configure. index.ts runs the definition's own configure first (saveClusterAttributeKeyValue
+// colorCapabilities, tuya.configureMagicPacket), then each extend's: tuyaLight -> m.light({configureReporting: true})
+// = lightConfigure (read colorCapabilities, colorTempPhysicalMin / Max on every endpoint with lightingColorCtrl),
+// then per cluster bind + Configure Reporting + read (setupAttributes). The library runs bindings and reports first,
+// then these steps in order.
 //
-// `saveClusterAttributeKeyValue("lightingColorCtrl",{colorCapabilities:
-// 16})` from z2m primes herdsman's attribute cache so it stops asking
-// the device for colorCapabilities — that is a host-side cache write
-// with no over-air traffic, so there is nothing to port to a step.
+// The cache write primes herdsman's attribute cache so it stops asking for colorCapabilities — host-side, no
+// over-air traffic. Not ported: configureSetPowerSourceWhenUnknown (host bookkeeping).
 //
 // Magic-packet attrs (genBasic, cluster 0x0000), little-endian attr ids:
 //   manufacturerName(0x0004) zclVersion(0x0000) appVersion(0x0001)
@@ -111,20 +134,28 @@ constexpr std::uint8_t kMagicAttrs_TS0502B[] = {
     0x05, 0x00,  0x07, 0x00,  0xFE, 0xFF,
 };
 
-// Per-cluster reporting kick — a Read forces the light to start
-// streaming the attribute (z2m's `configureReporting`). onOff (0x0006
-// attr 0x0000), currentLevel (0x0008 attr 0x0000), colorTemperature
-// (0x0300 attr 0x0007).
+// modernExtend.ts:1473-1481 (MIN = 0, MAX = 65000): onOff {0, MAX, 1}, currentLevel {5 s, MAX, 1},
+// colorTemperature {10 s, MAX, 1}. Not kReportsLightCCT_1ep (0 / 3600 s there). No other configure reports these
+// attributes afterwards, so these are the values the device ends with.
+constexpr ReportingSpec kReports_TS0502B[] = {
+    { 1, 0x0006, 0x0000, 0x10, 0,  65000, 1, 0 },
+    { 1, 0x0008, 0x0000, 0x20, 5,  65000, 1, 0 },
+    { 1, 0x0300, 0x0007, 0x21, 10, 65000, 1, 0 },
+};
+
+// setupAttributes' read after each Configure Reporting: onOff (0x0006 attr 0x0000), currentLevel (0x0008 attr
+// 0x0000), colorTemperature (0x0300 attr 0x0007).
 constexpr std::uint8_t kReadOnOff_TS0502B[] = { 0x00, 0x00 };
 constexpr std::uint8_t kReadLevel_TS0502B[] = { 0x00, 0x00 };
 constexpr std::uint8_t kReadColor_TS0502B[] = { 0x07, 0x00 };  // colorTemperature
 
-// Configure pipeline — settle, magic packet, then per-cluster reporting
-// reads. Mirrors the Kurvia CT-light port (`kConfig_ZBCL`).
+// Settle, magic packet, lightConfigure's colour reads, then the per-cluster reads.
 constexpr ConfigStep kConfigSteps_TS0502B[] = {
     { ConfigStepOp::Wait, 0, 0,      0x00, 0, nullptr, 0, 300 },
     { ConfigStepOp::Read, 1, 0x0000, 0x00, 0,
       kMagicAttrs_TS0502B, sizeof(kMagicAttrs_TS0502B), 1500 },
+    ::zhc::generic::kConfigReadLightColor[0],
+    ::zhc::generic::kConfigReadLightColor[1],
     { ConfigStepOp::Read, 1, 0x0006, 0x00, 0,
       kReadOnOff_TS0502B, sizeof(kReadOnOff_TS0502B), 0 },
     { ConfigStepOp::Read, 1, 0x0008, 0x00, 0,
@@ -147,8 +178,12 @@ constexpr WhiteLabel kWhiteLabels_TS0502B[] = {
     {"MiBoxer",       "PZ2"},
     {"Lidl",          "14156408L"},
     {"EcoDim",        "ED-10032"},
+    {"ECODO",         "ECD-48V-MGT"},
     {"Mercator Ikuü", "SMCL01-ZB"},
     {"LUUMR",         "10024773"},
+    {"LUUMR",         "10010339"},
+    {"ECODO",         "ECD-SS12"},
+    {"ECODO",         "DR-MW-2436"},
 };
 
 extern const PreparedDefinition kDefTS0502B{
@@ -156,13 +191,14 @@ extern const PreparedDefinition kDefTS0502B{
     .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS0502B",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=kWhiteLabels_TS0502B,
     .white_labels_count=sizeof(kWhiteLabels_TS0502B)/sizeof(kWhiteLabels_TS0502B[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
-    .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
 };
@@ -174,13 +210,14 @@ extern const PreparedDefinition kDefTS0502B_v2{
     .manufacturer_names=kManus_v2,
     .manufacturer_names_count=sizeof(kManus_v2)/sizeof(kManus_v2[0]),
     .model="TS0502B",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=kWhiteLabels_TS0502B,
     .white_labels_count=sizeof(kWhiteLabels_TS0502B)/sizeof(kWhiteLabels_TS0502B[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
-    .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
 };
@@ -192,13 +229,14 @@ extern const PreparedDefinition kDefTS0502B_rf{
     .manufacturer_names=kManus_rf,
     .manufacturer_names_count=sizeof(kManus_rf)/sizeof(kManus_rf[0]),
     .model="TS0502B",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=kWhiteLabels_TS0502B,
     .white_labels_count=sizeof(kWhiteLabels_TS0502B)/sizeof(kWhiteLabels_TS0502B[0]),
     .from_zigbee=kFz_rf,.from_zigbee_count=sizeof(kFz_rf)/sizeof(kFz_rf[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
-    .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
 };
