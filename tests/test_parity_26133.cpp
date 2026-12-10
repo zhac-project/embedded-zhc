@@ -1882,8 +1882,8 @@ void w3_h2_ss_z2n() {
     check(has_binding(d, 0x0020), "SS-Z2N binds genPollCtrl (m.bindCluster)");
     check(has_expose(d, "soil_moisture") && has_expose(d, "temperature") && has_expose(d, "comfort_temperature_max") &&
           has_expose(d, "humidity_aver_in_hour") && has_expose(d, "refresh_measurements") &&
-          !has_expose(d, "temperature_status") && !has_expose(d, "frost_risk_status"),
-          "SS-Z2N exposes the 0xFC11 settings + hour stats; derived status keys deferred");
+          has_expose(d, "temperature_status") && has_expose(d, "humidity_status") && has_expose(d, "frost_risk_status"),
+          "SS-Z2N exposes the 0xFC11 settings + hour stats and the derived status keys (SONOFF/MiBoxer parity round, Task 5)");
 }
 
 void w3_h2_th03() {

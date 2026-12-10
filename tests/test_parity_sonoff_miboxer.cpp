@@ -21,6 +21,10 @@
 // Task 4: SONOFF correctness bugs: fz.ewelink_action (SNZB-01 / 01P, Develco SBTZB-110), SNZB-01-KF / 01M buttons, the
 // iasZoneAlarm family (SNZB-04 / 04P / 04PR2 / 03 / 05P), eWeLink tamper, SNZB-03P / MG1_5RZ occupancy, the endpoint-layout
 // fingerprints (TH01 / WB01 / DS01 / 66666), S61SZBTPB total_energy_consumption and SWV irrigation_plan_remove.
+//
+// Task 5: SONOFF temperature / humidity sensors: the shared eWeLink 0xFC11 settings and calibrations (SNZB-02D / 02DR2 /
+// 02P / 02LD / 02WD / 02B / 02M / 02UL, SS-Z2N), calculated dew_point / vpd, the SNZB-02 sanity clamps, m.battery()
+// percentage only, configure reads, SS-Z2N derived status keys and comfort pair check.
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -1921,6 +1925,861 @@ void t4_swv_remove() {
           "SWV-ZF2 exposes irrigation_plan_remove_1 / _2 as composites");
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// Task 5: SONOFF temperature / humidity sensors (sonoff.ts SNZB-02 family 9283-9700, 9972, 12731-12860, 13935, 14455)
+// Wire bytes and values come from z2m: m.numeric / m.enumLookup (value / 100, Math.round(value * 100)), fz.battery
+// (m.battery: pct only), sonoffExtend.temperatureHumidityCalculatedValues (sonoff.ts:8228), fzLocal.SNZB02_temperature
+// (sonoff.ts:1671), ssZ2nClassifyStatus (sonoff.ts:9040).
+// ═══════════════════════════════════════════════════════════════════════
+Rec i16(std::uint16_t a, std::int16_t v) { return {a, 0x29, {std::uint8_t(v & 0xFF), std::uint8_t((v >> 8) & 0xFF)}}; }
+Value flt(double d) { Value v{}; v.type = ValueType::Float; v.f = static_cast<float>(d); return v; }
+void kept_set(std::initializer_list<std::pair<const char*, const char*>> kv) {
+    g_kept.clear();
+    for (const auto& [k, v] : kv) g_kept.push_back({k, v});
+}
+// Write Attributes, no manufacturer code, default response off: fc 0x10, tsn, 0x02, attr, type, value (little endian).
+Bytes wr(std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> val) {
+    Bytes b{0x10, 0x00, 0x02, std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), type};
+    b.insert(b.end(), val.begin(), val.end());
+    return b;
+}
+const PreparedDefinition* th(const char* model) {
+    const PreparedDefinition* d = resolve(model);
+    if (!d) { char w[80]; std::snprintf(w, sizeof w, "T5: %s resolves", model); check(false, w); }
+    return d;
+}
+
+struct ThExpose { const char* name; Access acc; const char* unit; double mn, mx, step; };
+// Numeric exposes: access, unit and, when mx > mn, bounds and step (z2m withValueMin / Max / Step).
+void th_check(const PreparedDefinition& d, const ThExpose& w) {
+    char what[160];
+    const Expose* e = find_expose(d, w.name);
+    std::snprintf(what, sizeof what, "%s: expose %s (access)", d.model, w.name);
+    check(e && e->access == w.acc, what);
+    if (!e) return;
+    if (w.unit) {
+        std::snprintf(what, sizeof what, "%s: expose %s unit %s", d.model, w.name, w.unit);
+        check(e->unit && std::strcmp(e->unit, w.unit) == 0, what);
+    }
+    if (w.mx > w.mn) {
+        std::snprintf(what, sizeof what, "%s: expose %s bounds %g..%g step %g", d.model, w.name, w.mn, w.mx, w.step);
+        check(approx(expose_min(*e), w.mn, 1e-9) && approx(expose_max(*e), w.mx, 1e-9) &&
+                  approx(expose_step(*e), w.step, 1e-9), what);
+    }
+}
+constexpr Access kS = Access::State, kSW = Access::StateSet;
+// The shared set (SNZB-02D / 02DR2, sonoff.ts:9380-9470; 02UL differs only in the temperature bounds).
+void th_comfort_exposes(const PreparedDefinition& d, double tmin, double tmax) {
+    th_check(d, {"comfort_temperature_min", kSW, "°C", tmin, tmax, 0.1});
+    th_check(d, {"comfort_temperature_max", kSW, "°C", tmin, tmax, 0.1});
+    th_check(d, {"comfort_humidity_min", kSW, "%", 5, 95, 0.1});
+    th_check(d, {"comfort_humidity_max", kSW, "%", 5, 95, 0.1});
+    for (const char* n : {"comfort_temperature_min", "comfort_temperature_max", "comfort_humidity_min", "comfort_humidity_max",
+                          "temperature_units", "temperature_calibration", "humidity_calibration"}) {
+        const Expose* e = find_expose(d, n);
+        char what[100];
+        std::snprintf(what, sizeof what, "%s: %s is a config expose", d.model, n);
+        check(!e || e->category == ExposeCategory::Config, what);
+    }
+}
+void th_units_expose(const PreparedDefinition& d) {
+    const Expose* u = find_expose(d, "temperature_units");
+    char what[100];
+    std::snprintf(what, sizeof what, "%s: temperature_units enum celsius / fahrenheit, config", d.model);
+    check(u && u->access == kSW && u->type == ExposeType::Enum && all_enum(u, {"celsius", "fahrenheit"}) &&
+              u->category == ExposeCategory::Config, what);
+}
+bool lacks(const PreparedDefinition& d, const char* name) { return find_expose(d, name) == nullptr; }
+
+void t5_exposes() {
+    // SNZB-02D (sonoff.ts:9362): m.battery() / temperature / humidity, no voltage; seven 0xFC11 settings.
+    if (const PreparedDefinition* d = th("SNZB-02D")) {
+        for (const char* n : {"battery", "temperature", "humidity"}) th_check(*d, {n, kS, nullptr, 0, 0, 0});
+        check(lacks(*d, "voltage"), "SNZB-02D: no voltage expose (m.battery() is percentage only)");
+        th_comfort_exposes(*d, -10, 60);
+        th_units_expose(*d);
+        th_check(*d, {"temperature_calibration", kSW, "°C", -50, 50, 0.1});
+        th_check(*d, {"humidity_calibration", kSW, "%", -50, 50, 0.1});
+        check(lacks(*d, "dew_point") && lacks(*d, "vpd"), "SNZB-02D: no calculated values (z2m has none)");
+    }
+    // SNZB-02DR2 (sonoff.ts:9577): m.battery({voltage: true}), the same seven settings.
+    if (const PreparedDefinition* d = th("SNZB-02DR2")) {
+        for (const char* n : {"battery", "voltage", "temperature", "humidity"}) th_check(*d, {n, kS, nullptr, 0, 0, 0});
+        th_comfort_exposes(*d, -10, 60);
+        th_units_expose(*d);
+        th_check(*d, {"temperature_calibration", kSW, "°C", -50, 50, 0.1});
+        th_check(*d, {"humidity_calibration", kSW, "%", -50, 50, 0.1});
+    }
+    // SNZB-02P (sonoff.ts:9972): the two calibrations only, no voltage.
+    if (const PreparedDefinition* d = th("SNZB-02P")) {
+        for (const char* n : {"battery", "temperature", "humidity"}) th_check(*d, {n, kS, nullptr, 0, 0, 0});
+        check(lacks(*d, "voltage"), "SNZB-02P: no voltage expose (m.battery({percentage: true}))");
+        th_check(*d, {"temperature_calibration", kSW, "°C", -50, 50, 0.1});
+        th_check(*d, {"humidity_calibration", kSW, "%", -50, 50, 0.1});
+    }
+    // SNZB-02LD (sonoff.ts:9477): the calibration steps by 0.1 (valueStep: 0.1).
+    if (const PreparedDefinition* d = th("SNZB-02LD")) {
+        th_check(*d, {"battery", kS, nullptr, 0, 0, 0});
+        th_check(*d, {"temperature", kS, nullptr, 0, 0, 0});
+        th_units_expose(*d);
+        th_check(*d, {"temperature_calibration", kSW, "°C", -50, 50, 0.1});
+        check(lacks(*d, "humidity") && lacks(*d, "humidity_calibration"), "SNZB-02LD: no humidity");
+    }
+    // SNZB-02WD (sonoff.ts:9520): m.battery({voltage: true}); both calibrations step 0.1.
+    if (const PreparedDefinition* d = th("SNZB-02WD")) {
+        for (const char* n : {"battery", "voltage", "temperature", "humidity"}) th_check(*d, {n, kS, nullptr, 0, 0, 0});
+        th_units_expose(*d);
+        th_check(*d, {"temperature_calibration", kSW, "°C", -50, 50, 0.1});
+        th_check(*d, {"humidity_calibration", kSW, "%", -50, 50, 0.1});
+    }
+    // SNZB-02B (sonoff.ts:12731): calculated values and both calibrations, humidity 0..100, no voltage.
+    if (const PreparedDefinition* d = th("SNZB-02B")) {
+        for (const char* n : {"battery", "temperature"}) th_check(*d, {n, kS, nullptr, 0, 0, 0});
+        th_check(*d, {"humidity", kS, "%", 0, 100, 0});
+        th_check(*d, {"dew_point", kS, "°C", 0, 0, 0});
+        th_check(*d, {"vpd", kS, "kPa", 0, 0, 0});
+        check(lacks(*d, "voltage"), "SNZB-02B: no voltage expose (m.battery())");
+        th_check(*d, {"temperature_calibration", kSW, "°C", -50, 50, 0.1});
+        th_check(*d, {"humidity_calibration", kSW, "%", -50, 50, 0.1});
+        const Expose* t = find_expose(*d, "temperature_calibration");
+        check(t && t->description && std::strstr(t->description, "button on the top"), "SNZB-02B: calibration says wake the device with the button on the top");
+    }
+    // SNZB-02M (sonoff.ts:12786): pressure + pressure_calibration -200..200 step 0.1 hPa.
+    if (const PreparedDefinition* d = th("SNZB-02M")) {
+        for (const char* n : {"battery", "temperature", "pressure"}) th_check(*d, {n, kS, nullptr, 0, 0, 0});
+        th_check(*d, {"humidity", kS, "%", 0, 100, 0});
+        th_check(*d, {"dew_point", kS, "°C", 0, 0, 0});
+        th_check(*d, {"vpd", kS, "kPa", 0, 0, 0});
+        check(lacks(*d, "voltage"), "SNZB-02M: no voltage expose (m.battery())");
+        th_check(*d, {"temperature_calibration", kSW, "°C", -50, 50, 0.1});
+        th_check(*d, {"humidity_calibration", kSW, "%", -50, 50, 0.1});
+        th_check(*d, {"pressure_calibration", kSW, "hPa", -200, 200, 0.1});
+    }
+    // SNZB-02UL (sonoff.ts:13935): comfort temperature 0..50 (not -10..60), units, calibrations, calculated values.
+    if (const PreparedDefinition* d = th("SNZB-02UL")) {
+        for (const char* n : {"battery", "temperature", "humidity"}) th_check(*d, {n, kS, nullptr, 0, 0, 0});
+        th_check(*d, {"dew_point", kS, "°C", 0, 0, 0});
+        th_check(*d, {"vpd", kS, "kPa", 0, 0, 0});
+        check(lacks(*d, "voltage"), "SNZB-02UL: no voltage expose (m.battery())");
+        th_comfort_exposes(*d, 0, 50);
+        th_units_expose(*d);
+        th_check(*d, {"temperature_calibration", kSW, "°C", -50, 50, 0.1});
+        th_check(*d, {"humidity_calibration", kSW, "%", -50, 50, 0.1});
+    }
+    // SNZB-02 (sonoff.ts:9283) keeps its four exposes, voltage included (e.battery_voltage()).
+    if (const PreparedDefinition* d = th("SNZB-02")) {
+        for (const char* n : {"battery", "temperature", "humidity", "voltage"}) th_check(*d, {n, kS, nullptr, 0, 0, 0});
+        check(d->exposes_count == 4, "SNZB-02: exactly the four z2m exposes");
+    }
+    // SS-Z2N (sonoff.ts:14455): the calibration steps by 0.1 (±10); the derived status enums.
+    if (const PreparedDefinition* d = th("SS-Z2N")) {
+        th_check(*d, {"temperature_calibration", kSW, "°C", -10, 10, 0.1});
+        th_check(*d, {"humidity_calibration", kSW, "%", -100, 100, 1});
+        for (const auto& [n, vals] : std::initializer_list<std::pair<const char*, std::initializer_list<const char*>>>{
+                 {"temperature_status", {"Low", "Normal", "High"}}, {"humidity_status", {"Low", "Normal", "High"}},
+                 {"frost_risk_status", {"Risk", "Normal"}}}) {
+            const Expose* e = find_expose(*d, n);
+            char what[100];
+            std::snprintf(what, sizeof what, "SS-Z2N: %s is a state-only enum", n);
+            check(e && e->access == kS && all_enum(e, vals), what);
+        }
+    }
+}
+
+// ── 0xFC11 settings: decode (m.numeric value / 100, m.enumLookup) and encode (Math.round(value * 100)) ──
+void t5_settings_decode() {
+    RuntimeContext& ctx = fresh_ctx();
+    for (const char* model : {"SNZB-02D", "SNZB-02DR2", "SNZB-02UL"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        char what[140];
+        DispatchResult r = dispatch(*d, kEw, report({i16(0x0004, -1050), i16(0x0003, 2750), u16(0x0005, 3500), u16(0x0006, 7525),
+                                                     i16(0x2003, -150), i16(0x2004, 250)}), ctx);
+        std::snprintf(what, sizeof what, "%s: comfort temperature / humidity and both calibrations decode (value / 100)", model);
+        check(approx(f_of(r, "comfort_temperature_min"), -10.5) && approx(f_of(r, "comfort_temperature_max"), 27.5) &&
+                  approx(f_of(r, "comfort_humidity_min"), 35.0) && approx(f_of(r, "comfort_humidity_max"), 75.25) &&
+                  approx(f_of(r, "temperature_calibration"), -1.5) && approx(f_of(r, "humidity_calibration"), 2.5), what);
+        r = dispatch(*d, kEw, report({u16(0x0007, 1)}), ctx);
+        std::snprintf(what, sizeof what, "%s: temperature_units 1 = fahrenheit", model);
+        check(s_is(r, "temperature_units", "fahrenheit"), what);
+        r = dispatch(*d, kEw, read_response({u16(0x0007, 0)}), ctx);
+        std::snprintf(what, sizeof what, "%s: a read response carries temperature_units 0 = celsius", model);
+        check(s_is(r, "temperature_units", "celsius"), what);
+        r = dispatch(*d, kEw, report({u16(0x0007, 2)}), ctx);
+        std::snprintf(what, sizeof what, "%s: temperature_units outside the lookup publishes nothing", model);
+        check(!has(r, "temperature_units"), what);
+    }
+    // A device only decodes what z2m exposes for it: 02P has the calibrations, no comfort / units rows.
+    if (const PreparedDefinition* d = th("SNZB-02P")) {
+        DispatchResult r = dispatch(*d, kEw, report({i16(0x2003, 55), i16(0x2004, -75), i16(0x0004, 100), u16(0x0007, 1)}), ctx);
+        check(approx(f_of(r, "temperature_calibration"), 0.55) && approx(f_of(r, "humidity_calibration"), -0.75) &&
+                  !has(r, "comfort_temperature_min") && !has(r, "temperature_units"), "SNZB-02P: only the two calibrations decode");
+    }
+    if (const PreparedDefinition* d = th("SNZB-02LD")) {
+        DispatchResult r = dispatch(*d, kEw, report({u16(0x0007, 1), i16(0x2003, -20), i16(0x2004, 5)}), ctx);
+        check(s_is(r, "temperature_units", "fahrenheit") && approx(f_of(r, "temperature_calibration"), -0.2) && !has(r, "humidity_calibration"),
+              "SNZB-02LD: units + temperature calibration, no humidity calibration");
+    }
+    if (const PreparedDefinition* d = th("SNZB-02WD")) {
+        DispatchResult r = dispatch(*d, kEw, report({u16(0x0007, 0), i16(0x2003, 100), i16(0x2004, -100)}), ctx);
+        check(s_is(r, "temperature_units", "celsius") && approx(f_of(r, "temperature_calibration"), 1.0) &&
+                  approx(f_of(r, "humidity_calibration"), -1.0), "SNZB-02WD: units + both calibrations");
+    }
+    // SNZB-02B / 02M: calibrations (INT16 / 100); 02M also pressure_calibration 0x2007 and its pressure 0x0004 INT32 / 100.
+    for (const char* model : {"SNZB-02B", "SNZB-02M"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        DispatchResult r = dispatch(*d, kEw, report({i16(0x2003, -325), i16(0x2004, 1000)}), ctx);
+        char what[100];
+        std::snprintf(what, sizeof what, "%s: temperature / humidity calibration decode", model);
+        check(approx(f_of(r, "temperature_calibration"), -3.25) && approx(f_of(r, "humidity_calibration"), 10.0), what);
+    }
+    if (const PreparedDefinition* d = th("SNZB-02M")) {
+        DispatchResult r = dispatch(*d, kEw, report({i16(0x2007, -2050)}), ctx);
+        check(approx(f_of(r, "pressure_calibration"), -20.5), "SNZB-02M: pressure_calibration 0x2007 -2050 -> -20.5");
+        r = dispatch(*d, 0x0403, report({i32(0x0004, 101325)}), ctx);
+        check(approx(f_of(r, "pressure"), 1013.25), "SNZB-02M: pressure 0x0403 0x0004 INT32 101325 -> 1013.25");
+        r = dispatch(*d, 0x0403, read_response({i32(0x0004, 98012)}), ctx);
+        check(approx(f_of(r, "pressure"), 980.12), "SNZB-02M: a pressure read response decodes");
+    }
+}
+
+void t5_settings_encode() {
+    RuntimeContext& ctx = fresh_ctx();
+    // The same wire bytes for every device that exposes the key: attribute, type, Math.round(value * 100) little endian.
+    for (const char* model : {"SNZB-02D", "SNZB-02DR2", "SNZB-02UL"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        char what[140];
+        std::snprintf(what, sizeof what, "%s: comfort_temperature_min -10.5 -> 0x0004 INT16 -1050", model);
+        bytes_are(encode(*d, "comfort_temperature_min", flt(-10.5), ctx), wr(0x0004, 0x29, {0xE6, 0xFB}), what);
+        std::snprintf(what, sizeof what, "%s: comfort_temperature_max 27.5 -> 0x0003 INT16 2750", model);
+        bytes_are(encode(*d, "comfort_temperature_max", flt(27.5), ctx), wr(0x0003, 0x29, {0xBE, 0x0A}), what);
+        std::snprintf(what, sizeof what, "%s: comfort_humidity_min 35 -> 0x0005 UINT16 3500", model);
+        bytes_are(encode(*d, "comfort_humidity_min", flt(35), ctx), wr(0x0005, 0x21, {0xAC, 0x0D}), what);
+        std::snprintf(what, sizeof what, "%s: comfort_humidity_max 75.25 -> 0x0006 UINT16 7525", model);
+        bytes_are(encode(*d, "comfort_humidity_max", flt(75.25), ctx), wr(0x0006, 0x21, {0x65, 0x1D}), what);
+        std::snprintf(what, sizeof what, "%s: temperature_units fahrenheit -> 0x0007 UINT16 1", model);
+        bytes_are(encode(*d, "temperature_units", str("fahrenheit"), ctx), wr(0x0007, 0x21, {0x01, 0x00}), what);
+        std::snprintf(what, sizeof what, "%s: temperature_calibration -1.5 -> 0x2003 INT16 -150", model);
+        bytes_are(encode(*d, "temperature_calibration", flt(-1.5), ctx), wr(0x2003, 0x29, {0x6A, 0xFF}), what);
+        std::snprintf(what, sizeof what, "%s: humidity_calibration 2.5 -> 0x2004 INT16 250", model);
+        bytes_are(encode(*d, "humidity_calibration", flt(2.5), ctx), wr(0x2004, 0x29, {0xFA, 0x00}), what);
+        // A value z2m would also refuse: a word for a number, an unknown unit.
+        std::snprintf(what, sizeof what, "%s: temperature_units 'kelvin' is refused", model);
+        check(!encode(*d, "temperature_units", str("kelvin"), ctx).ok, what);
+    }
+    for (const char* model : {"SNZB-02P", "SNZB-02B", "SNZB-02M", "SNZB-02WD"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        char what[140];
+        std::snprintf(what, sizeof what, "%s: both calibrations write 0x2003 / 0x2004 INT16 x100", model);
+        bytes_are(encode(*d, "temperature_calibration", flt(-1.5), ctx), wr(0x2003, 0x29, {0x6A, 0xFF}), what);
+        bytes_are(encode(*d, "humidity_calibration", flt(2.5), ctx), wr(0x2004, 0x29, {0xFA, 0x00}), what);
+    }
+    if (const PreparedDefinition* d = th("SNZB-02LD")) {
+        bytes_are(encode(*d, "temperature_calibration", flt(-1.5), ctx), wr(0x2003, 0x29, {0x6A, 0xFF}), "SNZB-02LD: temperature_calibration -1.5");
+        bytes_are(encode(*d, "temperature_units", str("celsius"), ctx), wr(0x0007, 0x21, {0x00, 0x00}), "SNZB-02LD: temperature_units celsius");
+        check(!encode(*d, "humidity_calibration", flt(1), ctx).ok, "SNZB-02LD: no humidity_calibration write (z2m has none)");
+    }
+    if (const PreparedDefinition* d = th("SNZB-02P"))
+        check(!encode(*d, "temperature_units", str("celsius"), ctx).ok && !encode(*d, "comfort_humidity_min", flt(40), ctx).ok,
+              "SNZB-02P: no units / comfort writes (z2m has none)");
+    if (const PreparedDefinition* d = th("SNZB-02M"))
+        bytes_are(encode(*d, "pressure_calibration", flt(-20.5), ctx), wr(0x2007, 0x29, {0xFE, 0xF7}), "SNZB-02M: pressure_calibration -20.5 -> 0x2007 INT16 -2050");
+    // A calibration outside INT16 after x100 is refused by herdsman's type range (400 * 100 = 40000).
+    if (const PreparedDefinition* d = th("SNZB-02D"))
+        check(!encode(*d, "temperature_calibration", flt(400), ctx).ok, "SNZB-02D: calibration 400 (x100 = 40000) does not fit INT16, refused");
+}
+
+// ── Battery: m.battery() publishes the percentage only; m.battery({voltage: true}) adds voltage ──
+void t5_battery() {
+    RuntimeContext& ctx = fresh_ctx();
+    // batteryVoltage 0x0020 = 30 (3000 mV), batteryPercentageRemaining 0x0021 = 151 (75.5 %)
+    const Bytes both = report({u8(0x0020, 30), u8(0x0021, 151)});
+    for (const char* model : {"SNZB-02D", "SNZB-02P", "SNZB-02LD", "SNZB-02B", "SNZB-02M", "SNZB-02UL", "SS-Z2N"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        char what[120];
+        DispatchResult r = dispatch(*d, 0x0001, both, ctx);
+        std::snprintf(what, sizeof what, "%s: battery 75.5 and no voltage (m.battery() voltage false)", model);
+        check(approx(f_of(r, "battery"), 75.5) && !has(r, "voltage"), what);
+        r = dispatch(*d, 0x0001, read_response({u8(0x0021, 200)}), ctx);
+        std::snprintf(what, sizeof what, "%s: a read response 200 = battery 100", model);
+        check(approx(f_of(r, "battery"), 100.0), what);
+        r = dispatch(*d, 0x0001, report({u8(0x0021, 255), u8(0x0020, 255)}), ctx);
+        std::snprintf(what, sizeof what, "%s: 255 is invalid, publishes nothing", model);
+        check(!has(r, "battery") && !has(r, "voltage"), what);
+    }
+    for (const char* model : {"SNZB-02WD", "SNZB-02DR2", "SNZB-02"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        char what[120];
+        DispatchResult r = dispatch(*d, 0x0001, both, ctx);
+        std::snprintf(what, sizeof what, "%s: battery 75.5 and voltage 3000", model);
+        check(approx(f_of(r, "battery"), 75.5) && approx(f_of(r, "voltage"), 3000.0), what);
+    }
+}
+
+// ── Calculated values: sonoffExtend.temperatureHumidityCalculatedValues (sonoff.ts:8228) ──
+// Expected numbers are z2m's own `calculate` run in node (zhac-tools one-off, verbatim formula).
+struct Dew { double t, h; bool dew; double dew_point, vpd; };
+void t5_dew_point() {
+    const Dew rows[] = {
+        {21.5, 55, true, 12.1, 1.15},   {23.62, 52, true, 13.2, 1.4},   {-5.25, 80.5, true, -8.1, 0.08},
+        {30, 100, true, 30, 0},         {10, 0.01, true, -78.5, 1.23},  {40, 95.55, true, 39.1, 0.33},
+        {-20, 5, true, -49.8, 0.12},    {25.55, 45.45, true, 12.9, 1.79}, {-0.05, 60, true, -6.9, 0.24},
+        {21.5, 0, false, 0, 2.56},      {0, 0, false, 0, 0.61},
+    };
+    for (const char* model : {"SNZB-02B", "SNZB-02M", "SNZB-02UL"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        RuntimeContext& ctx = fresh_ctx();
+        for (const Dew& w : rows) {
+            char tv[24], hv[24], what[200];
+            std::snprintf(tv, sizeof tv, "%g", w.t);
+            std::snprintf(hv, sizeof hv, "%g", w.h);
+            const auto raw_t = std::int16_t(std::lround(w.t * 100));
+            const auto raw_h = std::uint16_t(std::lround(w.h * 100));
+            // A temperature report: the frame's temperature, the kept humidity (meta.state.humidity).
+            kept_set({{"humidity", hv}});
+            DispatchResult r = dispatch(*d, 0x0402, report({i16(0x0000, raw_t)}), ctx);
+            std::snprintf(what, sizeof what, "%s: t=%s h=%s (temperature frame): dew_point %g vpd %g%s", model, tv, hv, w.dew_point, w.vpd,
+                          w.dew ? "" : " (humidity 0: vpd only)");
+            check(approx(f_of(r, "temperature"), raw_t / 100.0) && approx(f_of(r, "vpd"), w.vpd, 1e-4) &&
+                      (w.dew ? approx(f_of(r, "dew_point"), w.dew_point, 1e-4) : !has(r, "dew_point")), what);
+            // A humidity report: the frame's humidity, the kept temperature (meta.state.temperature).
+            kept_set({{"temperature", tv}});
+            r = dispatch(*d, 0x0405, report({u16(0x0000, raw_h)}), ctx);
+            std::snprintf(what, sizeof what, "%s: t=%s h=%s (humidity frame): dew_point %g vpd %g", model, tv, hv, w.dew_point, w.vpd);
+            check(approx(f_of(r, "humidity"), raw_h / 100.0) && approx(f_of(r, "vpd"), w.vpd, 1e-4) &&
+                      (w.dew ? approx(f_of(r, "dew_point"), w.dew_point, 1e-4) : !has(r, "dew_point")), what);
+        }
+        char what[140];
+        // Read responses count too (type attributeReport + readResponse).
+        kept_set({{"humidity", "55"}});
+        DispatchResult r = dispatch(*d, 0x0402, read_response({i16(0x0000, 2150)}), ctx);
+        std::snprintf(what, sizeof what, "%s: a temperature read response gives dew_point 12.1, vpd 1.15", model);
+        check(approx(f_of(r, "dew_point"), 12.1, 1e-4) && approx(f_of(r, "vpd"), 1.15, 1e-4), what);
+        // Without the other value (nothing kept, or kept text that is not a number) nothing is calculated.
+        kept_set({});
+        r = dispatch(*d, 0x0402, report({i16(0x0000, 2150)}), ctx);
+        std::snprintf(what, sizeof what, "%s: no kept humidity -> temperature only", model);
+        check(has(r, "temperature") && !has(r, "dew_point") && !has(r, "vpd"), what);
+        r = dispatch(*d, 0x0405, report({u16(0x0000, 5500)}), ctx);
+        std::snprintf(what, sizeof what, "%s: no kept temperature -> humidity only", model);
+        check(has(r, "humidity") && !has(r, "dew_point") && !has(r, "vpd"), what);
+        kept_set({{"humidity", "n/a"}});
+        r = dispatch(*d, 0x0402, report({i16(0x0000, 2150)}), ctx);
+        std::snprintf(what, sizeof what, "%s: kept humidity that is not a number -> nothing calculated", model);
+        check(!has(r, "dew_point") && !has(r, "vpd"), what);
+        // A frame without measuredValue (another attribute) calculates nothing.
+        kept_set({{"humidity", "55"}});
+        r = dispatch(*d, 0x0402, report({i16(0x0001, 100)}), ctx);
+        std::snprintf(what, sizeof what, "%s: a temperature frame without measuredValue calculates nothing", model);
+        check(!has(r, "dew_point") && !has(r, "vpd"), what);
+    }
+    // No calculated values on the sensors z2m gives none (SNZB-02D, SNZB-02P ...).
+    for (const char* model : {"SNZB-02D", "SNZB-02P", "SNZB-02WD", "SNZB-02"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        RuntimeContext& ctx = fresh_ctx();
+        kept_set({{"humidity", "55"}});
+        DispatchResult r = dispatch(*d, 0x0402, report({i16(0x0000, 2150)}), ctx);
+        char what[100];
+        std::snprintf(what, sizeof what, "%s: no dew_point / vpd", model);
+        check(!has(r, "dew_point") && !has(r, "vpd"), what);
+    }
+    kept_set({});
+}
+
+// ── SNZB-02: fzLocal.SNZB02_temperature (-33 < t < 100, sonoff.ts:1671) and fz.humidity (0..100, fromZigbee.ts:498) ──
+void t5_snzb02_sane() {
+    const PreparedDefinition* d = th("SNZB-02");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    kept_set({});
+    struct Row { std::int16_t raw; bool published; };
+    for (const Row& r : {Row{2150, true}, Row{9999, true}, Row{10000, false}, Row{-3299, true}, Row{-3300, false}, Row{-3276, true},
+                         Row{-32768, false}, Row{32767, false}}) {
+        char what[100];
+        DispatchResult res = dispatch(*d, 0x0402, report({i16(0x0000, r.raw)}), ctx);
+        std::snprintf(what, sizeof what, "SNZB-02: temperature raw %d is %s", r.raw, r.published ? "published" : "dropped");
+        check(r.published ? approx(f_of(res, "temperature"), r.raw / 100.0) : !has(res, "temperature"), what);
+    }
+    DispatchResult res = dispatch(*d, 0x0402, read_response({i16(0x0000, 12000)}), ctx);
+    check(!has(res, "temperature"), "SNZB-02: a read response of 120 degrees is dropped too");
+    struct HRow { std::uint16_t raw; bool published; };
+    for (const HRow& r : {HRow{0, true}, HRow{5200, true}, HRow{10000, true}, HRow{10001, false}, HRow{65535, false}}) {
+        char what[100];
+        res = dispatch(*d, 0x0405, report({u16(0x0000, r.raw)}), ctx);
+        std::snprintf(what, sizeof what, "SNZB-02: humidity raw %u is %s (fz.humidity: 0..100)", r.raw, r.published ? "published" : "dropped");
+        check(r.published ? approx(f_of(res, "humidity"), r.raw / 100.0) : !has(res, "humidity"), what);
+    }
+    // Other SONOFF sensors use m.temperature / m.humidity: no clamp there.
+    if (const PreparedDefinition* o = th("SNZB-02D")) {
+        res = dispatch(*o, 0x0402, report({i16(0x0000, 12000)}), ctx);
+        check(approx(f_of(res, "temperature"), 120.0), "SNZB-02D: m.temperature publishes 120 (no clamp)");
+    }
+}
+
+// ── Configure: binds, reporting and the reads setupConfigureForReporting makes for GET attributes ──
+bool reports_with_change(const PreparedDefinition& d, std::uint16_t cl, std::uint16_t at, std::uint8_t type, std::uint16_t mn,
+                         std::uint16_t mx, std::uint32_t ch) { return has_report(d, cl, at, type, mn, mx, ch); }
+// Every id is read by some step (how the ids are chunked is the definition's business; steps_small bounds it).
+bool rd(const PreparedDefinition& d, std::uint16_t cl, std::initializer_list<std::uint16_t> ids) {
+    for (std::uint16_t id : ids) if (!reads(d, cl, {id})) return false;
+    return true;
+}
+// A Read step carries at most four 0xFC11 attributes (z2m's chunks of 4), and every step fits one frame.
+bool steps_small(const PreparedDefinition& d) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i)
+        if (d.config_steps[i].op == ConfigStepOp::Read && d.config_steps[i].cluster_id == kEw && d.config_steps[i].payload_len > 8) return false;
+    return true;
+}
+void t5_configure() {
+    // temperature() / humidity() defaults {10 s, 1 h, 100}; m.battery() {1 h, MAX, 10} (modernExtend.ts:978 / 1020 / 393).
+    for (const char* model : {"SNZB-02D", "SNZB-02DR2", "SNZB-02P"}) {
+        const PreparedDefinition* d = th(model);
+        if (!d) continue;
+        char what[160];
+        std::snprintf(what, sizeof what, "%s binds genPowerCfg, temperature, humidity, genPollCtrl", model);
+        check(has_bind(*d, 0x0001) && has_bind(*d, 0x0402) && has_bind(*d, 0x0405) && has_bind(*d, 0x0020), what);
+        std::snprintf(what, sizeof what, "%s reports temperature / humidity {10, 3600, 100}, battery %% {3600, 65000, 10}", model);
+        check(reports_with_change(*d, 0x0402, 0x0000, 0x29, 10, 3600, 100) && reports_with_change(*d, 0x0405, 0x0000, 0x21, 10, 3600, 100) &&
+                  reports_with_change(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 10), what);
+        std::snprintf(what, sizeof what, "%s reads battery %%, temperature, humidity at configure", model);
+        check(rd(*d, 0x0001, {0x0021}) && rd(*d, 0x0402, {0x0000}) && rd(*d, 0x0405, {0x0000}), what);
+        std::snprintf(what, sizeof what, "%s: no 0xFC11 read step over four attributes", model);
+        check(steps_small(*d), what);
+    }
+    const PreparedDefinition* dr2 = th("SNZB-02DR2");
+    if (dr2) {
+        check(reports_with_change(*dr2, 0x0001, 0x0020, 0x20, 3600, 65000, 10) && rd(*dr2, 0x0001, {0x0020}),
+              "SNZB-02DR2: m.battery({voltageReporting}) reports and reads the voltage {3600, 65000, 10} too");
+        check(rd(*dr2, kEw, {0x600E}), "SNZB-02DR2: reads 0x600E (the status the remote source reads back)");
+    }
+    if (const PreparedDefinition* d = th("SNZB-02D")) {
+        check(no_report(*d, 0x0001, 0x0020), "SNZB-02D: no voltage reporting (m.battery())");
+        check(rd(*d, kEw, {0x0004, 0x0003, 0x0005, 0x0006}) && rd(*d, kEw, {0x0007, 0x2003, 0x2004}),
+              "SNZB-02D reads the seven 0xFC11 settings (all ALL)");
+    }
+    if (dr2) check(rd(*dr2, kEw, {0x0004, 0x0003, 0x0005, 0x0006}) && rd(*dr2, kEw, {0x0007, 0x2003, 0x2004}),
+                   "SNZB-02DR2 reads the seven 0xFC11 settings");
+    if (const PreparedDefinition* d = th("SNZB-02P"))
+        check(rd(*d, kEw, {0x2003, 0x2004}) && no_report(*d, 0x0001, 0x0020), "SNZB-02P reads both calibrations, no voltage report");
+    // SNZB-02LD: temperature {5, 3600, 20}.
+    if (const PreparedDefinition* d = th("SNZB-02LD")) {
+        check(has_bind(*d, 0x0001) && has_bind(*d, 0x0402) && has_bind(*d, 0x0020) &&
+                  reports_with_change(*d, 0x0402, 0x0000, 0x29, 5, 3600, 20) && reports_with_change(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 10),
+              "SNZB-02LD binds and reports as z2m");
+        check(rd(*d, 0x0001, {0x0021}) && rd(*d, 0x0402, {0x0000}) && rd(*d, kEw, {0x0007, 0x2003}),
+              "SNZB-02LD reads battery %, temperature, units and the calibration");
+    }
+    // SNZB-02WD: temperature {5, 3600, 20}, humidity {5, 3600, 100}, battery + voltage.
+    if (const PreparedDefinition* d = th("SNZB-02WD")) {
+        check(has_bind(*d, 0x0001) && has_bind(*d, 0x0402) && has_bind(*d, 0x0405) && has_bind(*d, 0x0020) &&
+                  reports_with_change(*d, 0x0402, 0x0000, 0x29, 5, 3600, 20) && reports_with_change(*d, 0x0405, 0x0000, 0x21, 5, 3600, 100) &&
+                  reports_with_change(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 10) && reports_with_change(*d, 0x0001, 0x0020, 0x20, 3600, 65000, 10),
+              "SNZB-02WD binds and reports as z2m");
+        check(rd(*d, 0x0001, {0x0021}) && rd(*d, 0x0001, {0x0020}) && rd(*d, 0x0402, {0x0000}) && rd(*d, 0x0405, {0x0000}) &&
+                  rd(*d, kEw, {0x0007, 0x2003, 0x2004}), "SNZB-02WD reads battery, voltage, temperature, humidity, units and both calibrations");
+    }
+    // SNZB-02B: {5, 3600, 20} / {5, 3600, 100}; genPollCtrl bound.
+    if (const PreparedDefinition* d = th("SNZB-02B")) {
+        check(has_bind(*d, 0x0001) && has_bind(*d, 0x0402) && has_bind(*d, 0x0405) && has_bind(*d, 0x0020) &&
+                  reports_with_change(*d, 0x0402, 0x0000, 0x29, 5, 3600, 20) && reports_with_change(*d, 0x0405, 0x0000, 0x21, 5, 3600, 100) &&
+                  reports_with_change(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 10), "SNZB-02B binds (genPollCtrl too) and reports as z2m");
+        check(rd(*d, 0x0001, {0x0021}) && rd(*d, 0x0402, {0x0000}) && rd(*d, 0x0405, {0x0000}) && rd(*d, kEw, {0x2003, 0x2004}),
+              "SNZB-02B reads battery %, temperature, humidity and both calibrations");
+    }
+    // SNZB-02M: pressure 0x0403 0x0004 INT32 {5, 3600, 50}, read; three calibrations.
+    if (const PreparedDefinition* d = th("SNZB-02M")) {
+        check(has_bind(*d, 0x0001) && has_bind(*d, 0x0402) && has_bind(*d, 0x0405) && has_bind(*d, 0x0403) && has_bind(*d, 0x0020) &&
+                  reports_with_change(*d, 0x0402, 0x0000, 0x29, 5, 3600, 20) && reports_with_change(*d, 0x0405, 0x0000, 0x21, 5, 3600, 100) &&
+                  reports_with_change(*d, 0x0403, 0x0004, 0x2B, 5, 3600, 50) && reports_with_change(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 10),
+              "SNZB-02M binds (genPollCtrl too) and reports, battery % included");
+        check(rd(*d, 0x0001, {0x0021}) && rd(*d, 0x0402, {0x0000}) && rd(*d, 0x0405, {0x0000}) && rd(*d, 0x0403, {0x0004}) &&
+                  rd(*d, kEw, {0x2003, 0x2004, 0x2007}), "SNZB-02M reads battery %, temperature, humidity, pressure and the three calibrations");
+    }
+    // SNZB-02UL: {5, 1800, 20} / {5, 1800, 100}, genOnOff bound by the definition's own configure.
+    if (const PreparedDefinition* d = th("SNZB-02UL")) {
+        check(has_bind(*d, 0x0001) && has_bind(*d, 0x0402) && has_bind(*d, 0x0405) && has_bind(*d, 0x0020) && has_bind(*d, 0x0006) &&
+                  reports_with_change(*d, 0x0402, 0x0000, 0x29, 5, 1800, 20) && reports_with_change(*d, 0x0405, 0x0000, 0x21, 5, 1800, 100) &&
+                  reports_with_change(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 10), "SNZB-02UL binds (genPollCtrl, genOnOff) and reports as z2m");
+        check(rd(*d, 0x0001, {0x0021}) && rd(*d, 0x0402, {0x0000}) && rd(*d, 0x0405, {0x0000}) &&
+                  rd(*d, kEw, {0x0004, 0x0003, 0x0007, 0x0005}) && rd(*d, kEw, {0x0006, 0x2003, 0x2004}),
+              "SNZB-02UL reads battery %, temperature, humidity, then comfort min / max, units, comfort humidity, calibrations");
+    }
+    // SNZB-02 (sonoff.ts:9333): a plain configure with reporting {30, 3600, 20} / {30, 3600, 100}, battery {3600, 65000, 0}.
+    if (const PreparedDefinition* d = th("SNZB-02")) {
+        check(has_bind(*d, 0x0402) && has_bind(*d, 0x0405) && has_bind(*d, 0x0001) &&
+                  reports_with_change(*d, 0x0402, 0x0000, 0x29, 30, 3600, 20) && reports_with_change(*d, 0x0405, 0x0000, 0x21, 30, 3600, 100) &&
+                  reports_with_change(*d, 0x0001, 0x0020, 0x20, 3600, 65000, 0) && reports_with_change(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 0),
+              "SNZB-02 reports temperature {30, 3600, 20}, humidity {30, 3600, 100}, battery voltage and % {3600, 65000, 0}");
+        check(rd(*d, 0x0001, {0x0020}) && rd(*d, 0x0001, {0x0021}), "SNZB-02 reads battery voltage and % after reporting them (reporting.ts:60-68)");
+    }
+}
+
+// ── SS-Z2N (sonoff.ts:9036-9115, 14455): derived status keys, comfort pair check, battery reporting, configure reads ──
+void t5_ssz2n() {
+    const PreparedDefinition* d = th("SS-Z2N");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    // temperature_status / frost_risk_status come with every temperature report, humidity_status with every soil moisture
+    // report: value < min Low, > max High, else Normal (equal to a limit is Normal); frost: value < threshold Risk.
+    kept_set({{"comfort_temperature_min", "8"}, {"comfort_temperature_max", "32"}, {"frost_protection_temperature", "5"},
+              {"comfort_humidity_min", "15"}, {"comfort_humidity_max", "30"}});
+    struct T { std::int16_t raw; const char* status; const char* frost; };
+    for (const T& t : {T{2500, "Normal", "Normal"}, T{3300, "High", "Normal"}, T{700, "Low", "Normal"}, T{800, "Normal", "Normal"},
+                       T{3200, "Normal", "Normal"}, T{3201, "High", "Normal"}, T{400, "Low", "Risk"}, T{500, "Low", "Normal"},
+                       T{799, "Low", "Normal"}, T{-1000, "Low", "Risk"}}) {
+        char what[140];
+        DispatchResult r = dispatch(*d, 0x0402, report({i16(0x0000, t.raw)}), ctx);
+        std::snprintf(what, sizeof what, "SS-Z2N: temperature %g -> temperature_status %s, frost_risk_status %s", t.raw / 100.0, t.status, t.frost);
+        check(approx(f_of(r, "temperature"), t.raw / 100.0) && s_is(r, "temperature_status", t.status) && s_is(r, "frost_risk_status", t.frost), what);
+    }
+    DispatchResult r = dispatch(*d, 0x0402, read_response({i16(0x0000, 3300)}), ctx);
+    check(s_is(r, "temperature_status", "High"), "SS-Z2N: a temperature read response gives the status too");
+    for (const auto& [raw, status] : std::initializer_list<std::pair<std::uint16_t, const char*>>{
+             {2550, "Normal"}, {2999, "Normal"}, {3000, "Normal"}, {3001, "High"}, {1500, "Normal"}, {1499, "Low"}, {0, "Low"}}) {
+        char what[120];
+        r = dispatch(*d, 0x0408, report({u16(0x0000, raw)}), ctx);
+        std::snprintf(what, sizeof what, "SS-Z2N: soil moisture %g -> humidity_status %s", raw / 100.0, status);
+        check(approx(f_of(r, "soil_moisture"), raw / 100.0) && s_is(r, "humidity_status", status), what);
+    }
+    // A missing (or non-numeric) limit: no status (ssZ2nClassifyStatus returns undefined).
+    kept_set({{"comfort_temperature_min", "8"}});
+    r = dispatch(*d, 0x0402, report({i16(0x0000, 2500)}), ctx);
+    check(has(r, "temperature") && !has(r, "temperature_status") && !has(r, "frost_risk_status"), "SS-Z2N: no kept max / frost threshold -> no status");
+    kept_set({{"comfort_temperature_min", "x"}, {"comfort_temperature_max", "32"}, {"frost_protection_temperature", "5"}});
+    r = dispatch(*d, 0x0402, report({i16(0x0000, 2500)}), ctx);
+    check(!has(r, "temperature_status") && s_is(r, "frost_risk_status", "Normal"), "SS-Z2N: a kept limit that is no number -> no temperature_status, frost still");
+    kept_set({});
+    r = dispatch(*d, 0x0408, report({u16(0x0000, 2000)}), ctx);
+    check(has(r, "soil_moisture") && !has(r, "humidity_status"), "SS-Z2N: no kept humidity limits -> no humidity_status");
+    // A frame without measuredValue changes nothing.
+    kept_set({{"comfort_temperature_min", "8"}, {"comfort_temperature_max", "32"}, {"frost_protection_temperature", "5"}});
+    r = dispatch(*d, 0x0402, report({i16(0x0001, 100)}), ctx);
+    check(!has(r, "temperature_status") && !has(r, "frost_risk_status"), "SS-Z2N: a temperature frame without measuredValue gives no status");
+
+    // The comfort write refuses an inverted pair (ssZ2nThresholdConvertSet): min >= kept max, max <= kept min; nothing is sent.
+    kept_set({{"comfort_temperature_min", "8"}, {"comfort_temperature_max", "32"}, {"comfort_humidity_min", "15"}, {"comfort_humidity_max", "30"}});
+    check(!encode(*d, "comfort_temperature_min", flt(32), ctx).ok && !encode(*d, "comfort_temperature_min", flt(33), ctx).ok,
+          "SS-Z2N: comfort_temperature_min >= kept max is refused");
+    bytes_are(encode(*d, "comfort_temperature_min", flt(31.5), ctx), wr(0x0004, 0x29, {0x4E, 0x0C}), "SS-Z2N: comfort_temperature_min 31.5 -> 0x0004 INT16 3150");
+    check(!encode(*d, "comfort_temperature_max", flt(8), ctx).ok && !encode(*d, "comfort_temperature_max", flt(7), ctx).ok,
+          "SS-Z2N: comfort_temperature_max <= kept min is refused");
+    bytes_are(encode(*d, "comfort_temperature_max", flt(8.5), ctx), wr(0x0003, 0x29, {0x52, 0x03}), "SS-Z2N: comfort_temperature_max 8.5 -> 0x0003 INT16 850");
+    check(!encode(*d, "comfort_humidity_min", flt(30), ctx).ok, "SS-Z2N: comfort_humidity_min >= kept max is refused");
+    bytes_are(encode(*d, "comfort_humidity_min", flt(29), ctx), wr(0x0005, 0x21, {0x54, 0x0B}), "SS-Z2N: comfort_humidity_min 29 -> 0x0005 UINT16 2900");
+    check(!encode(*d, "comfort_humidity_max", flt(15), ctx).ok, "SS-Z2N: comfort_humidity_max <= kept min is refused");
+    bytes_are(encode(*d, "comfort_humidity_max", flt(16), ctx), wr(0x0006, 0x21, {0x40, 0x06}), "SS-Z2N: comfort_humidity_max 16 -> 0x0006 UINT16 1600");
+    // A number only (utils.assertNumber): text is refused.
+    check(!encode(*d, "comfort_temperature_min", str("20"), ctx).ok, "SS-Z2N: comfort_temperature_min '20' (text) is refused");
+    // No kept pair: the write goes out (z2m: typeof cachedPair !== "number").
+    kept_set({});
+    bytes_are(encode(*d, "comfort_temperature_min", flt(50), ctx), wr(0x0004, 0x29, {0x88, 0x13}), "SS-Z2N: no kept max -> comfort_temperature_min 50 is written");
+    // The frost threshold has no pair: written as m.numeric (Math.round(value * 100)).
+    bytes_are(encode(*d, "frost_protection_temperature", flt(5), ctx), wr(0x6002, 0x29, {0xF4, 0x01}), "SS-Z2N: frost_protection_temperature 5 -> 0x6002 INT16 500");
+
+    // m.battery({percentageReportingConfig: {1620, 1740, 2}}): reported and read.
+    check(has_report(*d, 0x0001, 0x0021, 0x20, 1620, 1740, 2), "SS-Z2N reports battery % {1620, 1740, 2}");
+    check(has_report(*d, 0x0402, 0x0000, 0x29, 120, 3600, 100) && has_report(*d, 0x0408, 0x0000, 0x21, 120, 3600, 300),
+          "SS-Z2N keeps temperature {120, 3600, 100} and soil moisture {120, 3600, 300}");
+    check(has_bind(*d, 0x0001) && has_bind(*d, 0x0402) && has_bind(*d, 0x0408) && has_bind(*d, 0x0020), "SS-Z2N binds battery, temperature, soil moisture, genPollCtrl");
+    // setupConfigureForReporting reads every GET attribute: battery %, temperature, soil moisture, the 0xFC11 settings and hour statistics.
+    check(rd(*d, 0x0001, {0x0021}) && rd(*d, 0x0402, {0x0000}) && rd(*d, 0x0408, {0x0000}), "SS-Z2N reads battery %, temperature, soil moisture");
+    check(rd(*d, kEw, {0x2003, 0x2004, 0x202D, 0x0004, 0x0003, 0x0005, 0x0006, 0x6002, 0x202A, 0x202B, 0x202C,
+                       0x2008, 0x2009, 0x200A, 0x200B, 0x200C, 0x200D}), "SS-Z2N reads the calibrations, interval, comfort / frost limits, enables and hour statistics");
+    check(steps_small(*d), "SS-Z2N: no 0xFC11 read step over four attributes");
+    // Existing decode stays.
+    r = dispatch(*d, kEw, report({i16(0x2003, -50), u16(0x202D, 4), u8(0x202A, 1), i16(0x2008, 2345), u16(0x0005, 1500)}), ctx);
+    check(approx(f_of(r, "temperature_calibration"), -0.5) && s_is(r, "measure_interval", "1_hour") && b_is(r, "temperature_threshold_enable", true) &&
+              approx(f_of(r, "temperature_max_in_hour"), 23.45) && approx(f_of(r, "comfort_humidity_min"), 15.0), "SS-Z2N: the 0xFC11 decode is unchanged");
+    r = dispatch(*d, 0x0001, report({u8(0x0021, 151), u8(0x0020, 30)}), ctx);
+    check(approx(f_of(r, "battery"), 75.5) && !has(r, "voltage"), "SS-Z2N: battery % only");
+    kept_set({});
+}
+
+// ── Several frames per write (RuntimeContext::tz_frame): frame 0 is the main one, 1..before go first, then after ──
+struct Enc3 { bool ok = false; std::uint16_t cluster = 0; Bytes frame; TzReadBack rb{}; std::uint8_t before = 0, after = 0; };
+Enc3 encode_n(const PreparedDefinition& d, const char* key, const Value& v, RuntimeContext& ctx, std::uint8_t frame_no) {
+    Enc3 e{};
+    std::uint8_t buf[96] = {};
+    ctx.tz_frame = frame_no;
+    const TzDispatchResult r = dispatch_to_zigbee(d, key, v, ctx, std::span<std::uint8_t>(buf, sizeof(buf)));
+    ctx.tz_frame = 0;
+    if (!r.ok) return e;
+    e.ok = true; e.cluster = r.cluster_id; e.rb = r.read_back; e.before = r.frames_before; e.after = r.frames_after;
+    e.frame.assign(buf, buf + r.frame_size);
+    return e;
+}
+bool bytes_n(const Enc3& e, const Bytes& want, const char* what) {
+    const bool ok = e.ok && e.frame == want;
+    if (!ok) {
+        std::printf("  %s: got %s:", what, e.ok ? "" : "(refused)");
+        for (std::uint8_t b : e.frame) std::printf(" %02X", b);
+        std::printf("\n");
+    }
+    check(ok, what);
+    return ok;
+}
+// Write Attributes of an ARRAY of UINT8 (0x48, element type 0x20, count, elements): fc 0x10, tsn, 0x02, attr, 0x48, 0x20, count.
+Bytes arr(std::uint16_t attr, const Bytes& el) {
+    Bytes b{0x10, 0x00, 0x02, std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), 0x48, 0x20, std::uint8_t(el.size() & 0xFF), std::uint8_t(el.size() >> 8)};
+    b.insert(b.end(), el.begin(), el.end());
+    return b;
+}
+Rec array_rec(std::uint16_t attr, const Bytes& el) {   // an ARRAY attribute of a report (type 0x48, element type 0x20, count)
+    Bytes v{0x20, std::uint8_t(el.size() & 0xFF), std::uint8_t(el.size() >> 8)};
+    v.insert(v.end(), el.begin(), el.end());
+    return {attr, 0x48, v};
+}
+struct CmdRec { bool called = false; std::uint8_t ep = 0; std::uint16_t cluster = 0; std::uint8_t cmd = 0; Bytes payload; std::uint8_t flags = 0;
+                std::uint16_t manu = 0; std::uint8_t tsn = 0; };
+CmdRec g_cmd_rec;
+bool cmd_hook(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint8_t cmd, const std::uint8_t* p, std::uint8_t n, std::uint8_t flags,
+              std::uint16_t manu, std::uint8_t tsn) {
+    g_cmd_rec = {true, ep, cl, cmd, Bytes(p, p + n), flags, manu, tsn};
+    return true;
+}
+bool is_state_only(const Enc& e) { return e.ok && e.frame.empty(); }
+
+// ── SNZB-02UL remote sensor data (sonoffExtend.remoteSensorData, sonoff.ts:4237) and weather (:4358) ──
+void t5_ul_remote_weather() {
+    const PreparedDefinition* d = th("SNZB-02UL");
+    if (!d) return;
+    // Exposes: tz-only config rows; periodic_weather_updates is SET only.
+    th_check(*d, {"remote_sensors_state", kSW, nullptr, 0, 0, 0});
+    th_check(*d, {"remote_temperature", kSW, "°C", -20, 60, 0.1});
+    th_check(*d, {"remote_humidity", kSW, "%", 5, 95, 0});
+    th_check(*d, {"remote_pressure", kSW, "hPa", 700, 1100, 0.1});
+    check(all_enum(find_expose(*d, "remote_sensors_state"), {"enable", "disable"}), "SNZB-02UL: remote_sensors_state enable / disable");
+    for (const char* n : {"remote_sensors_state", "remote_temperature", "remote_humidity", "remote_pressure", "periodic_weather_updates", "weather"}) {
+        const Expose* e = find_expose(*d, n);
+        char what[100];
+        std::snprintf(what, sizeof what, "SNZB-02UL: %s is a config expose", n);
+        check(e && e->category == ExposeCategory::Config, what);
+    }
+    check(expose_is(*d, "periodic_weather_updates", Access::Set) && all_enum(find_expose(*d, "periodic_weather_updates"), {"enable"}),
+          "SNZB-02UL: periodic_weather_updates is a set-only enum {enable}");
+    check(expose_is(*d, "weather", kSW) && all_enum(find_expose(*d, "weather"), {"sunny", "partly_cloudy", "overcast", "rain", "snow", "windy"}),
+          "SNZB-02UL: weather enum sunny .. windy");
+
+    RuntimeContext& ctx = fresh_ctx();
+    kept_set({});
+    // remote_temperature: INT16 x100, one item [type 0, id 0, state 1 (enable), length 2, value] under the 0x601E array header
+    // [01 01 00 03, L = 1 + item bytes, count] (buildItem / writePayload, sonoff.ts:4194-4222).
+    bytes_are(encode(*d, "remote_temperature", flt(21.5), ctx), arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x07, 0x01, 0x00, 0x00, 0x01, 0x02, 0x66, 0x08}),
+              "SNZB-02UL: remote_temperature 21.5 -> 0x601E [.. 00 00 01 02 66 08]");
+    bytes_are(encode(*d, "remote_temperature", flt(-5.25), ctx), arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x07, 0x01, 0x00, 0x00, 0x01, 0x02, 0xF3, 0xFD}),
+              "SNZB-02UL: remote_temperature -5.25 -> INT16 -525");
+    bytes_are(encode(*d, "remote_humidity", flt(55.5), ctx), arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x07, 0x01, 0x01, 0x00, 0x01, 0x02, 0xAE, 0x15}),
+              "SNZB-02UL: remote_humidity 55.5 -> type 1 UINT16 5550");
+    bytes_are(encode(*d, "remote_pressure", flt(1013.2), ctx), arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x09, 0x01, 0x02, 0x00, 0x01, 0x04, 0xC8, 0x8B, 0x01, 0x00}),
+              "SNZB-02UL: remote_pressure 1013.2 -> type 2 INT32 101320");
+    // Values the Buffer write functions refuse (RangeError): INT16 / UINT16 / INT32 after x100.
+    check(!encode(*d, "remote_temperature", flt(400), ctx).ok && !encode(*d, "remote_humidity", flt(-1), ctx).ok &&
+              !encode(*d, "remote_humidity", flt(700), ctx).ok, "SNZB-02UL: a remote value that overflows its type is refused");
+    check(!encode(*d, "remote_temperature", str("21.5"), ctx).ok, "SNZB-02UL: remote_temperature as text is refused");
+    // remote_sensors_state: enable keeps the state only; disable writes three items with state 0 and no value.
+    check(is_state_only(encode(*d, "remote_sensors_state", str("enable"), ctx)), "SNZB-02UL: remote_sensors_state enable sends nothing (state only)");
+    bytes_are(encode(*d, "remote_sensors_state", str("disable"), ctx),
+              arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x0D, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00}),
+              "SNZB-02UL: remote_sensors_state disable -> three items, state 0, no value");
+    check(!encode(*d, "remote_sensors_state", str("sleep"), ctx).ok, "SNZB-02UL: remote_sensors_state 'sleep' is refused");
+    // While the remote sources are disabled (kept state "disable") a value is only kept.
+    kept_set({{"remote_sensors_state", "disable"}});
+    check(is_state_only(encode(*d, "remote_temperature", flt(21.5), ctx)) && is_state_only(encode(*d, "remote_humidity", flt(50), ctx)) &&
+              is_state_only(encode(*d, "remote_pressure", flt(1000), ctx)), "SNZB-02UL: values are state only while remote_sensors_state is disable");
+    kept_set({{"remote_sensors_state", "enable"}});
+    check(encode(*d, "remote_temperature", flt(21.5), ctx).ok && !encode(*d, "remote_temperature", flt(21.5), ctx).frame.empty(),
+          "SNZB-02UL: enable -> the value goes out");
+    kept_set({});
+
+    // periodic_weather_updates: longitude 0x5016 = 114057900, latitude 0x5017 = 22543100 (INT32), one write of both.
+    bytes_are(encode(*d, "periodic_weather_updates", str("enable"), ctx),
+              Bytes{0x10, 0x00, 0x02, 0x16, 0x50, 0x2B, 0xAC, 0x62, 0xCC, 0x06, 0x17, 0x50, 0x2B, 0xFC, 0xFA, 0x57, 0x01},
+              "SNZB-02UL: periodic_weather_updates -> 0x5016 / 0x5017 INT32 in one write");
+    check(!encode(*d, "periodic_weather_updates", str("disable"), ctx).ok, "SNZB-02UL: periodic_weather_updates 'disable' is refused (only 'enable' exists)");
+    // weather: a reply command (0x14, manufacturer 0x1286, no default response) [0x00, 0x01, value], sent to the device.
+    const std::pair<const char*, std::uint8_t> kWeather[] = {{"sunny", 0}, {"partly_cloudy", 1}, {"overcast", 2}, {"rain", 3}, {"snow", 4}, {"windy", 5}};
+    for (const auto& [w, v] : kWeather) {
+        char what[100];
+        std::snprintf(what, sizeof what, "SNZB-02UL: weather %s -> cmd 0x14 [00 01 %02X]", w, v);
+        bytes_are(encode(*d, "weather", str(w), ctx), Bytes{0x15, 0x86, 0x12, 0x00, 0x14, 0x00, 0x01, v}, what);
+    }
+    check(!encode(*d, "weather", str("hail"), ctx).ok, "SNZB-02UL: weather 'hail' is refused");
+    // The device's request (command 0x14, a 9-byte payload, type 0) is answered with [type, 0x01, kept weather or 0] and its TSN.
+    ctx.configure_cmd = cmd_hook;
+    const Bytes req{0x1D, 0x86, 0x12, 0x37, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};   // server to client, manufacturer code
+    kept_set({{"weather", "snow"}});
+    g_cmd_rec = {};
+    dispatch(*d, kEw, req, ctx);
+    check(g_cmd_rec.called && g_cmd_rec.cluster == kEw && g_cmd_rec.cmd == 0x14 && g_cmd_rec.payload == Bytes{0x00, 0x01, 0x04} &&
+              g_cmd_rec.manu == 0x1286 && g_cmd_rec.tsn == 0x37 && (g_cmd_rec.flags & kStepFlagReplyTsn) && (g_cmd_rec.flags & kStepFlagDisableDefaultResponse) &&
+              !(g_cmd_rec.flags & kStepFlagServerToClient) && !(g_cmd_rec.flags & kStepFlagProfileWide),
+          "SNZB-02UL: the weather request is answered [00 01 snow] with its TSN, cluster-specific, manufacturer 0x1286, no default response");
+    kept_set({});
+    g_cmd_rec = {};
+    dispatch(*d, kEw, req, ctx);
+    check(g_cmd_rec.called && g_cmd_rec.payload == Bytes{0x00, 0x01, 0x00}, "SNZB-02UL: no weather chosen -> the reply says sunny (0)");
+    g_cmd_rec = {};
+    dispatch(*d, kEw, Bytes{0x1D, 0x86, 0x12, 0x38, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, ctx);   // 8 bytes
+    check(!g_cmd_rec.called, "SNZB-02UL: a request payload that is not 9 bytes is not answered");
+    g_cmd_rec = {};
+    dispatch(*d, kEw, Bytes{0x1D, 0x86, 0x12, 0x39, 0x14, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, ctx);   // type 1
+    check(!g_cmd_rec.called, "SNZB-02UL: a request of another type is not answered");
+    g_cmd_rec = {};
+    dispatch(*d, kEw, Bytes{0x1D, 0x86, 0x12, 0x3A, 0x15, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, ctx);   // command 0x15
+    check(!g_cmd_rec.called, "SNZB-02UL: another command id is not answered");
+    ctx.configure_cmd = nullptr;
+}
+
+// ── SNZB-02DR2 remote source (sonoffExtend.snzb02dr2RemoteSource, sonoff.ts:1972) ──
+void t5_dr2_remote_source() {
+    const PreparedDefinition* d = th("SNZB-02DR2");
+    if (!d) return;
+    const char* const kStates[] = {"unbound", "online", "offline", "restored"};
+    th_check(*d, {"remote_source_status", kSW, nullptr, 0, 0, 0});
+    check(all_enum(find_expose(*d, "remote_source_status"), {"unbound", "using", "offline"}) &&
+              find_expose(*d, "remote_source_status")->category == ExposeCategory::Config, "SNZB-02DR2: remote_source_status unbound / using / offline, config");
+    for (int src = 1; src <= 2; ++src) {
+        char n[48];
+        std::snprintf(n, sizeof n, "source_%d_temperature", src);
+        th_check(*d, {n, kSW, "°C", -20, 60, 0.1});
+        std::snprintf(n, sizeof n, "source_%d_humidity", src);
+        th_check(*d, {n, kSW, "%", 0, 99.9, 0.1});
+        for (const char* m : {"temperature", "humidity"}) {
+            std::snprintf(n, sizeof n, "source_%d_%s_state", src, m);
+            const Expose* e = find_expose(*d, n);
+            char what[160];
+            std::snprintf(what, sizeof what, "SNZB-02DR2: %s enum unbound / online / offline / restored", n);
+            check(e && e->access == kSW && all_enum(e, {kStates[0], kStates[1], kStates[2], kStates[3]}), what);
+        }
+    }
+    RuntimeContext& ctx = fresh_ctx();
+    kept_set({});
+
+    // ── decode: 0x600E status, 0x601E items ──
+    DispatchResult r = dispatch(*d, kEw, report({u8(0x600E, 1)}), ctx);
+    check(s_is(r, "remote_source_status", "using"), "SNZB-02DR2: 0x600E 1 -> remote_source_status using");
+    check(s_is(dispatch(*d, kEw, report({u8(0x600E, 0)}), ctx), "remote_source_status", "unbound") &&
+              s_is(dispatch(*d, kEw, read_response({u8(0x600E, 2)}), ctx), "remote_source_status", "offline") &&
+              !has(dispatch(*d, kEw, report({u8(0x600E, 3)}), ctx), "remote_source_status"), "SNZB-02DR2: 0x600E 0 / 2 / 3 -> unbound / offline / nothing");
+    // two items: source 1 temperature 21.5 online, source 1 humidity 55 restored
+    const Bytes two{0x01, 0x01, 0x00, 0x03, 0x0D, 0x02, 0x00, 0x00, 0x01, 0x02, 0x66, 0x08, 0x01, 0x00, 0x03, 0x02, 0x7C, 0x15};
+    r = dispatch(*d, kEw, report({array_rec(0x601E, two)}), ctx);
+    check(s_is(r, "source_1_temperature_state", "online") && approx(f_of(r, "source_1_temperature"), 21.5) &&
+              s_is(r, "source_1_humidity_state", "restored") && approx(f_of(r, "source_1_humidity"), 55.0) &&
+              s_is(r, "remote_source_status", "using") && !has(r, "source_2_temperature"), "SNZB-02DR2: 0x601E two items decode, status using (an online / restored item)");
+    r = dispatch(*d, kEw, read_response({u8(0x600E, 2), array_rec(0x601E, two)}), ctx);
+    check(s_is(r, "remote_source_status", "offline") && approx(f_of(r, "source_1_temperature"), 21.5),
+          "SNZB-02DR2: a status in the same read response wins over the items'");
+    // source 2 temperature -5.5 offline with a value: the state and the value both publish
+    r = dispatch(*d, kEw, report({array_rec(0x601E, {0x01, 0x01, 0x00, 0x03, 0x07, 0x01, 0x00, 0x01, 0x02, 0x02, 0xDA, 0xFD})}), ctx);
+    check(s_is(r, "source_2_temperature_state", "offline") && approx(f_of(r, "source_2_temperature"), -5.5) && !has(r, "remote_source_status"),
+          "SNZB-02DR2: source 2 temperature -5.5 offline (INT16), no status from an offline item");
+    // an empty list: status unbound (when the frame has none), every state unbound
+    r = dispatch(*d, kEw, report({array_rec(0x601E, {0x01, 0x01, 0x00, 0x03, 0x01, 0x00})}), ctx);
+    check(s_is(r, "remote_source_status", "unbound") && s_is(r, "source_1_temperature_state", "unbound") && s_is(r, "source_2_temperature_state", "unbound") &&
+              s_is(r, "source_1_humidity_state", "unbound") && s_is(r, "source_2_humidity_state", "unbound"), "SNZB-02DR2: an empty item list -> all unbound");
+    r = dispatch(*d, kEw, report({u8(0x600E, 1), array_rec(0x601E, {0x01, 0x01, 0x00, 0x03, 0x01, 0x00})}), ctx);
+    check(s_is(r, "remote_source_status", "using") && s_is(r, "source_1_humidity_state", "unbound"), "SNZB-02DR2: an empty list keeps the status of 0x600E");
+    // an unbound item: its state; z2m sets the value null, the hub keeps no null (the stale value stays)
+    r = dispatch(*d, kEw, report({array_rec(0x601E, {0x01, 0x01, 0x00, 0x03, 0x05, 0x01, 0x00, 0x01, 0x00, 0x00})}), ctx);
+    check(s_is(r, "source_2_temperature_state", "unbound") && !has(r, "source_2_temperature") && !has(r, "remote_source_status"),
+          "SNZB-02DR2: an unbound item publishes its state only");
+    // lists z2m's parser rejects publish nothing: wrong header, length byte, count, a humidity above 100.00, a duplicate
+    for (const Bytes& bad : {Bytes{0x02, 0x01, 0x00, 0x03, 0x01, 0x00}, Bytes{0x01, 0x01, 0x00, 0x03, 0x02, 0x00},
+                             Bytes{0x01, 0x01, 0x00, 0x03, 0x01, 0x05},
+                             Bytes{0x01, 0x01, 0x00, 0x03, 0x07, 0x01, 0x01, 0x00, 0x01, 0x02, 0x11, 0x27},
+                             Bytes{0x01, 0x01, 0x00, 0x03, 0x09, 0x02, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00},
+                             Bytes{0x01, 0x01, 0x00, 0x03, 0x05, 0x01, 0x00, 0x00, 0x01, 0x01}}) {
+        r = dispatch(*d, kEw, report({array_rec(0x601E, bad)}), ctx);
+        check(!has(r, "remote_source_status") && !has(r, "source_1_temperature_state") && !has(r, "source_1_humidity_state") &&
+                  !has(r, "source_2_temperature_state"), "SNZB-02DR2: a list z2m's parser rejects publishes nothing");
+    }
+
+    // ── encode ──
+    // A value with the gate closed (no kept status): status using first (before frame), then the items = the cached snapshot
+    // with the new item first; z2m reads 0x600E + 0x601E afterwards.
+    const Bytes t21{0x01, 0x01, 0x00, 0x03, 0x07, 0x01, 0x00, 0x00, 0x01, 0x02, 0x66, 0x08};
+    Enc3 m = encode_n(*d, "source_1_temperature", flt(21.5), ctx, 0);
+    bytes_n(m, arr(0x601E, t21), "SNZB-02DR2: source_1_temperature 21.5 -> items [00 00 01 02 66 08]");
+    check(m.before == 1 && m.after == 0 && m.rb.count == 2 && m.rb.cluster[0] == kEw && m.rb.attr[0] == 0x600E && m.rb.attr[1] == 0x601E,
+          "SNZB-02DR2: one frame before (the gate), the read-back of 0x600E + 0x601E");
+    bytes_n(encode_n(*d, "source_1_temperature", flt(21.5), ctx, 1), wr(0x600E, 0x20, {0x01}), "SNZB-02DR2: the frame before = write 0x600E using");
+    // With the gate open (kept status using or offline): the items only.
+    kept_set({{"remote_source_status", "using"}});
+    m = encode_n(*d, "source_1_temperature", flt(21.5), ctx, 0);
+    bytes_n(m, arr(0x601E, t21), "SNZB-02DR2: status using kept -> items only");
+    check(m.before == 0 && m.after == 0 && m.rb.count == 2, "SNZB-02DR2: no extra frame when the status is using");
+    kept_set({{"remote_source_status", "offline"}});
+    check(encode_n(*d, "source_1_temperature", flt(21.5), ctx, 0).before == 0, "SNZB-02DR2: status offline kept -> the gate is open too");
+    kept_set({{"remote_source_status", "unbound"}});
+    check(encode_n(*d, "source_1_temperature", flt(21.5), ctx, 0).before == 1, "SNZB-02DR2: status unbound kept -> the gate is closed");
+    // With the gate closed the kept items join the write (buildCachedRemoteSourceSnapshot): source 2 temperature (state online)
+    // and source 1 humidity (a value, no state: online), in the order temperature 1, 2, humidity 1, 2.
+    kept_set({{"source_2_temperature", "19.25"}, {"source_2_temperature_state", "online"}, {"source_1_humidity", "40"}});
+    m = encode_n(*d, "source_1_temperature", flt(21.5), ctx, 0);
+    bytes_n(m, arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x13, 0x03, 0x00, 0x00, 0x01, 0x02, 0x66, 0x08, 0x00, 0x01, 0x01, 0x02, 0x85, 0x07, 0x01, 0x00, 0x01, 0x02, 0xA0, 0x0F}),
+            "SNZB-02DR2: the cached source 2 temperature and source 1 humidity join the write");
+    check(m.before == 1, "SNZB-02DR2: ... after the status write (gate closed)");
+    // With the gate open (status using) the item goes alone.
+    kept_set({{"remote_source_status", "using"}, {"source_2_temperature", "19.25"}, {"source_2_temperature_state", "online"}, {"source_1_humidity", "40"}});
+    m = encode_n(*d, "source_1_temperature", flt(21.5), ctx, 0);
+    bytes_n(m, arr(0x601E, t21), "SNZB-02DR2: status using kept -> the new item alone, the cached ones stay on the device");
+    check(m.before == 0, "SNZB-02DR2: ... no status write");
+    // A cached item that is offline carries no value; an unbound one is left out; restored keeps its value.
+    kept_set({{"source_1_temperature_state", "offline"}, {"source_2_humidity", "50.5"}, {"source_2_humidity_state", "restored"},
+              {"source_1_humidity_state", "unbound"}});
+    bytes_n(encode_n(*d, "source_1_temperature", flt(-5.5), ctx, 0),
+            arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x0D, 0x02, 0x00, 0x00, 0x01, 0x02, 0xDA, 0xFD, 0x01, 0x01, 0x03, 0x02, 0xBA, 0x13}),
+            "SNZB-02DR2: an unbound cached item is left out, a restored one keeps its value");
+    kept_set({{"source_2_temperature_state", "offline"}});
+    bytes_n(encode_n(*d, "source_1_humidity", flt(40), ctx, 0),
+            arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x0B, 0x02, 0x01, 0x00, 0x01, 0x02, 0xA0, 0x0F, 0x00, 0x01, 0x02, 0x00}),
+            "SNZB-02DR2: an offline cached item goes without a value");
+    // A state key writes one item with no value.
+    kept_set({{"remote_source_status", "using"}});
+    bytes_n(encode_n(*d, "source_1_humidity_state", str("offline"), ctx, 0), arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x05, 0x01, 0x01, 0x00, 0x02, 0x00}),
+            "SNZB-02DR2: source_1_humidity_state offline -> item [01 00 02 00]");
+    bytes_n(encode_n(*d, "source_2_temperature_state", str("unbound"), ctx, 0), arr(0x601E, {0x01, 0x01, 0x00, 0x03, 0x05, 0x01, 0x00, 0x01, 0x00, 0x00}),
+            "SNZB-02DR2: source_2_temperature_state unbound -> item [00 01 00 00]");
+    // remote_source_status: unbound / offline write 0x600E only; using writes it, then the cached items when there are any.
+    kept_set({});
+    m = encode_n(*d, "remote_source_status", str("unbound"), ctx, 0);
+    bytes_n(m, wr(0x600E, 0x20, {0x00}), "SNZB-02DR2: remote_source_status unbound -> 0x600E 0");
+    check(m.before == 0 && m.after == 0 && m.rb.count == 2, "SNZB-02DR2: ... and reads 0x600E + 0x601E back");
+    bytes_n(encode_n(*d, "remote_source_status", str("offline"), ctx, 0), wr(0x600E, 0x20, {0x02}), "SNZB-02DR2: remote_source_status offline -> 0x600E 2");
+    m = encode_n(*d, "remote_source_status", str("using"), ctx, 0);
+    bytes_n(m, wr(0x600E, 0x20, {0x01}), "SNZB-02DR2: remote_source_status using, nothing cached -> 0x600E 1 only");
+    check(m.before == 0, "SNZB-02DR2: ... no items to follow");
+    kept_set({{"source_1_temperature", "21.5"}, {"source_1_temperature_state", "online"}});
+    m = encode_n(*d, "remote_source_status", str("using"), ctx, 0);
+    bytes_n(m, arr(0x601E, t21), "SNZB-02DR2: remote_source_status using with a cached item -> the items are the main frame");
+    check(m.before == 1, "SNZB-02DR2: ... after the status write");
+    bytes_n(encode_n(*d, "remote_source_status", str("using"), ctx, 1), wr(0x600E, 0x20, {0x01}), "SNZB-02DR2: ... which is 0x600E 1");
+    // Refused (z2m throws): out of range values, a non-number, an unknown word.
+    kept_set({});
+    check(!encode(*d, "source_1_temperature", flt(60.01), ctx).ok && !encode(*d, "source_1_temperature", flt(-20.01), ctx).ok &&
+              !encode(*d, "source_1_humidity", flt(100), ctx).ok && !encode(*d, "source_1_humidity", flt(-0.01), ctx).ok,
+          "SNZB-02DR2: temperature outside -20..60 and humidity outside 0..99.9 are refused");
+    check(encode(*d, "source_1_temperature", flt(60), ctx).ok && encode(*d, "source_1_temperature", flt(-20), ctx).ok && encode(*d, "source_2_humidity", flt(99.9), ctx).ok &&
+              encode(*d, "source_2_humidity", flt(0), ctx).ok, "SNZB-02DR2: the range ends are accepted");
+    check(!encode(*d, "source_1_temperature", str("21"), ctx).ok && !encode(*d, "source_1_temperature_state", str("lost"), ctx).ok &&
+              !encode(*d, "remote_source_status", str("on"), ctx).ok && !encode(*d, "source_1_humidity_state", flt(1), ctx).ok,
+          "SNZB-02DR2: text for a number, an unknown state / status word, a number for a word are refused");
+    // A cached value that no longer encodes (z2m's encodeRemoteSourceValue throws) refuses the write.
+    kept_set({{"source_2_temperature", "75"}, {"source_2_temperature_state", "online"}});
+    check(!encode(*d, "source_1_temperature", flt(21.5), ctx).ok, "SNZB-02DR2: a cached value out of range refuses the write (gate closed)");
+    kept_set({{"remote_source_status", "using"}, {"source_2_temperature", "75"}, {"source_2_temperature_state", "online"}});
+    check(encode(*d, "source_1_temperature", flt(21.5), ctx).ok, "SNZB-02DR2: ... an open gate does not look at the cache");
+    kept_set({});
+}
+
 }  // namespace
 
 int main() {
@@ -1965,6 +2824,16 @@ int main() {
     t4_matching();
     t4_s61_energy();
     t4_swv_remove();
+    t5_exposes();
+    t5_settings_decode();
+    t5_settings_encode();
+    t5_battery();
+    t5_dew_point();
+    t5_snzb02_sane();
+    t5_configure();
+    t5_ssz2n();
+    t5_ul_remote_weather();
+    t5_dr2_remote_source();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_sonoff_miboxer_tests: all checks passed\n");
     return 0;

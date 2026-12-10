@@ -12,15 +12,16 @@
 // TH sensor that reports neither is broken, so this is graduated to a
 // hand-maintained Tier-2 parent override.
 //
-// fz.SNZB02_temperature is fz.temperature (measuredValue / 100.0) plus a
-// -33..100 °C sanity clamp guarding the SNZB-02's occasional garbage
-// reports (z2m issue #13640). The generic kFzTemperature decoder applies
-// the identical /100.0 scaling, so it is at parity for every in-range
-// value; the clamp is a robustness nicety, not a semantic difference.
-// Humidity (msRelativeHumidity, /100.0) maps directly to kFzHumidity.
-
+// fz.SNZB02_temperature (sonoff.ts:1671) is fz.temperature (measuredValue / 100.0)
+// published only when -33 < t < 100 °C, guarding the SNZB-02's occasional garbage
+// reports (z2m issue #13640); fz.humidity (fromZigbee.ts:498) publishes only 0..100 %
+// (issue #798). Both are ported (ewelink.hpp). Configure (sonoff.ts:9333): bind
+// temperature, humidity, battery; report temperature {30 s, 1 h, 0.2 °C}, humidity
+// {30 s, 1 h, 1 %}, battery voltage and percentage {1 h, MAX, 0}, both read after
+// their reporting (reporting.ts:60-68).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -31,9 +32,19 @@ constexpr const char* kModels_SNZB_02[] = {
 
 static constexpr const auto& kExposes_SNZB_02 = ::zhc::shared_tables::kTbl_Expose_13f97ebf5e4a;
 
-static constexpr const auto& kFz_SNZB_02 = ::zhc::shared_tables::kTbl_FzPtr_1768e48a367b;
+const FzConverter* const kFz_SNZB_02[] = {
+    &::zhc::sonoff::kFzEwTemperatureSane, &::zhc::sonoff::kFzEwHumiditySane, &::zhc::generic::kFzBattery,
+};
 
 static constexpr const auto& kBindings_SNZB_02 = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
+
+constexpr ReportingSpec kReports_SNZB_02[] = {
+    { 1, 0x0402, 0x0000, 0x29, 30, 3600, 20, 0 },
+    { 1, 0x0405, 0x0000, 0x21, 30, 3600, 100, 0 },
+    { 1, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0 },
+    { 1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0 },
+};
+constexpr ConfigStep kSteps_SNZB_02[] = { ::zhc::sonoff::kEwReadVoltStep, ::zhc::sonoff::kEwReadPctStep };
 
 constexpr WhiteLabel kWhiteLabels_SNZB_02[] = {
     { "eWeLink", "RHK08" },
@@ -80,6 +91,10 @@ extern const PreparedDefinition kDef_SNZB_02{
     .on_event                 = nullptr,
     .bindings                 = kBindings_SNZB_02,
     .bindings_count           = sizeof(kBindings_SNZB_02)/sizeof(kBindings_SNZB_02[0]),
+    .reports                  = kReports_SNZB_02,
+    .reports_count            = sizeof(kReports_SNZB_02)/sizeof(kReports_SNZB_02[0]),
+    .config_steps             = kSteps_SNZB_02,
+    .config_steps_count       = sizeof(kSteps_SNZB_02)/sizeof(kSteps_SNZB_02[0]),
     .fingerprints=kFp_SNZB_02, .fingerprints_count=sizeof(kFp_SNZB_02)/sizeof(kFp_SNZB_02[0]),
 };
 

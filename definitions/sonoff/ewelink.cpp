@@ -332,4 +332,107 @@ bool tz_ewelink_overload(std::string_view, const Value& v, const TzConverter& se
     return true;
 }
 
+// ── Temperature / humidity sensors (Task 5) ──────────────────────────
+namespace {
+// measuredValue (attribute 0, INT16 or UINT16) as the raw number.
+bool measured_raw(const DecodedMessage& msg, double& raw) {
+    const Value* v = attr(msg, 0x0000);
+    if (!v) return false;
+    if (v->type == ValueType::Uint) { raw = static_cast<double>(v->u); return true; }
+    if (v->type == ValueType::Int)  { raw = static_cast<double>(v->i); return true; }
+    return false;
+}
+// utils.precisionRound: Math.round(x * 10^p) / 10^p (round half up), no negative zero.
+double precision_round(double x, int digits) {
+    const double f = digits == 1 ? 10.0 : 100.0;
+    const double r = std::floor(x * f + 0.5) / f;
+    return r == 0 ? 0.0 : r;
+}
+bool put_float(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, double d) {
+    if (!std::isfinite(d)) return false;   // z2m would publish NaN / Infinity (JSON null); the hub keeps no such value
+    Value v{}; v.type = ValueType::Float; v.f = static_cast<float>(d);
+    return out.put(key, v);
+}
+// sonoff.ts:8228 `calculate`.
+bool put_calculated(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, double temperature, double humidity) {
+    const double saturated = 0.61078 * std::exp((17.27 * temperature) / (temperature + 237.3));
+    const double actual = (humidity / 100) * saturated;
+    const double vpd = precision_round(saturated - actual, 2);
+    if (humidity <= 0) return put_float(out, "vpd", vpd);
+    const double alpha = (17.27 * temperature) / (temperature + 237.7) + std::log(humidity / 100);
+    const double dew_point = precision_round((237.7 * alpha) / (17.27 - alpha), 1);
+    const bool d = put_float(out, "dew_point", dew_point);
+    return put_float(out, "vpd", vpd) || d;
+}
+}  // namespace
+
+bool ew_kept_text(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap) {
+    if (!ctx.state_text || !cap || !ctx.state_text(ctx.device_index, key, buf, cap)) return false;
+    buf[cap - 1] = '\0';
+    return true;
+}
+
+bool ew_kept_number(const RuntimeContext& ctx, const char* key, double& d) {
+    char b[48];
+    if (!ew_kept_text(ctx, key, b, sizeof b)) return false;
+    char* end = nullptr;
+    d = std::strtod(b, &end);
+    return end != b && *end == '\0' && std::isfinite(d);
+}
+
+bool ew_array_write(std::span<std::uint8_t> out, std::size_t& n, std::uint16_t attr, const std::uint8_t* elements, std::size_t len) {
+    n = 0;
+    if (len > 0xFFFF || out.size() < 9 + len) return false;
+    const std::uint8_t head[] = { 0x10, 0x00, 0x02, static_cast<std::uint8_t>(attr & 0xFF), static_cast<std::uint8_t>(attr >> 8), 0x48, 0x20,
+                                  static_cast<std::uint8_t>(len & 0xFF), static_cast<std::uint8_t>(len >> 8) };
+    std::memcpy(out.data(), head, sizeof head);
+    if (len) std::memcpy(out.data() + sizeof head, elements, len);
+    n = sizeof head + len;
+    return true;
+}
+
+bool fz_ewelink_battery_pct(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr(msg, 0x0021);   // batteryPercentageRemaining, half percent; 255 = invalid
+    if (!v || v->type != ValueType::Uint || v->u >= 255) return false;
+    Value b{};
+    if (v->u % 2) { b.type = ValueType::Float; b.f = static_cast<float>(v->u) / 2.0f; }   // precisionRound(raw / 2, 2)
+    else          { b.type = ValueType::Uint;  b.u = v->u / 2; }
+    return out.put("battery", b);
+}
+
+bool fz_ewelink_temperature_sane(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    double raw = 0;
+    if (!measured_raw(msg, raw)) return false;
+    const double t = raw / 100.0;
+    if (!(t > -33 && t < 100)) return false;   // https://github.com/Koenkk/zigbee2mqtt/issues/13640
+    Value v{}; v.type = ValueType::Float; v.f = static_cast<float>(raw) / 100.0f;
+    return out.put("temperature", v);
+}
+
+bool fz_ewelink_humidity_sane(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    double raw = 0;
+    if (!measured_raw(msg, raw)) return false;
+    const double h = raw / 100.0;
+    if (!(h >= 0 && h <= 100)) return false;   // https://github.com/Koenkk/zigbee2mqtt/issues/798
+    Value v{}; v.type = ValueType::Float; v.f = static_cast<float>(raw) / 100.0f;
+    return out.put("humidity", v);
+}
+
+bool fz_ewelink_dew_temperature(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    double raw = 0, humidity = 0;
+    if (!measured_raw(msg, raw) || !ew_kept_number(ctx, "humidity", humidity)) return false;
+    return put_calculated(out, raw / 100.0, humidity);
+}
+
+bool fz_ewelink_dew_humidity(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                             FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    double raw = 0, temperature = 0;
+    if (!measured_raw(msg, raw) || !ew_kept_number(ctx, "temperature", temperature)) return false;
+    return put_calculated(out, temperature, raw / 100.0);
+}
+
 }  // namespace zhc::sonoff

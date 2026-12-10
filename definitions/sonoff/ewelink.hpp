@@ -21,6 +21,7 @@
 // Device-wide keys (network_indicator, turbo_mode, device_work_mode, detach_relay_mode) belong in
 // the definition's endpoint_skip_keys; the per-channel ones are suffixed by its endpoint_map.
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -223,5 +224,144 @@ inline constexpr ::zhc::generic::ZclAttrRow kEwIlluminationRows[] = {
     { 0x2001, "illumination", 1, kEwIlluminationLookup, sizeof(kEwIlluminationLookup) / sizeof(kEwIlluminationLookup[0]) } };
 inline constexpr ::zhc::generic::ZclAttrMap kEwIlluminationMap{ kEwIlluminationRows, 1 };
 inline constexpr FzConverter kFzEwIllumination = ::zhc::generic::zcl_attr_fz("manuSpecificWoolley", &kEwIlluminationMap);
+
+// ── Temperature / humidity sensors: SNZB-02D / 02DR2 / 02P / 02LD / 02WD / 02B / 02M / 02UL and SS-Z2N (Task 5) ──
+// One table of the 0xFC11 settings z2m gives them (sonoff.ts: m.numeric scale 100 over INT16 / UINT16, m.enumLookup over
+// UINT16, no manufacturer code): a definition lists the rows, write converters and exposes it has. Decode is value / 100
+// with no rounding (m.numeric without `precision`); a write is Math.round(value * 100), refused when it does not fit the
+// attribute's type. Every one of them is `ALL` in z2m: readable, writable, and read at configure (ew_read below).
+inline constexpr ::zhc::generic::ZclWriteLookup kEwUnitsLookup[] = { {"celsius", 0}, {"fahrenheit", 1} };
+inline constexpr const char* kEwUnitsValues[] = { "celsius", "fahrenheit" };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowComfortTMax{ 0x0003, "comfort_temperature_max", 100 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowComfortTMin{ 0x0004, "comfort_temperature_min", 100 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowComfortHMin{ 0x0005, "comfort_humidity_min", 100 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowComfortHMax{ 0x0006, "comfort_humidity_max", 100 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowUnits{ 0x0007, "temperature_units", 1, kEwUnitsLookup, 2 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowTempCal{ 0x2003, "temperature_calibration", 100 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowHumCal{ 0x2004, "humidity_calibration", 100 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowPressCal{ 0x2007, "pressure_calibration", 100 };
+
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSpecComfortTMax{ "comfort_temperature_max", 0x0003, 0x29, 0, nullptr, 0, 0, 100 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSpecComfortTMin{ "comfort_temperature_min", 0x0004, 0x29, 0, nullptr, 0, 0, 100 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSpecComfortHMin{ "comfort_humidity_min", 0x0005, 0x21, 0, nullptr, 0, 0, 100 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSpecComfortHMax{ "comfort_humidity_max", 0x0006, 0x21, 0, nullptr, 0, 0, 100 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSpecUnits{ "temperature_units", 0x0007, 0x21, 0, kEwUnitsLookup, 2 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSpecTempCal{ "temperature_calibration", 0x2003, 0x29, 0, nullptr, 0, 0, 100 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSpecHumCal{ "humidity_calibration", 0x2004, 0x29, 0, nullptr, 0, 0, 100 };
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSpecPressCal{ "pressure_calibration", 0x2007, 0x29, 0, nullptr, 0, 0, 100 };
+
+inline constexpr TzConverter kTzEwComfortTMax = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSpecComfortTMax);
+inline constexpr TzConverter kTzEwComfortTMin = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSpecComfortTMin);
+inline constexpr TzConverter kTzEwComfortHMin = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSpecComfortHMin);
+inline constexpr TzConverter kTzEwComfortHMax = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSpecComfortHMax);
+inline constexpr TzConverter kTzEwUnits = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSpecUnits);
+inline constexpr TzConverter kTzEwTempCal = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSpecTempCal);
+inline constexpr TzConverter kTzEwHumCal = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSpecHumCal);
+inline constexpr TzConverter kTzEwPressCal = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSpecPressCal);
+
+// A config expose of these (z2m: numeric ALL, category config, valueStep 0.1): bounds in °C / % / hPa, tenths as steps.
+constexpr Expose ew_setting(const char* name, const char* unit, const char* description, double min, double max) {
+    const auto tenths = [](double v) { return static_cast<std::int32_t>(v * 10 + (v < 0 ? -0.5 : 0.5)); };
+    return Expose{ name, ExposeType::Numeric, Access::StateSet, unit, description, nullptr, 0, ExposeCategory::Config,
+                   tenths(min), tenths(max), 1, 1 };
+}
+// The enum (z2m m.enumLookup {celsius: 0, fahrenheit: 1}, config).
+inline constexpr Expose kEwUnitsExpose{ "temperature_units", ExposeType::Enum, Access::StateSet, nullptr,
+    "The unit of the temperature displayed on the device screen. Note: wake up the device by pressing the button on the back "
+    "before changing this value.", kEwUnitsValues, 2, ExposeCategory::Config };
+inline constexpr Expose kEwDewPointExpose{ "dew_point", ExposeType::Numeric, Access::State, "°C", "Calculated dew point temperature",
+                                           nullptr, 0 };
+inline constexpr Expose kEwVpdExpose{ "vpd", ExposeType::Numeric, Access::State, "kPa", "Calculated vapor pressure deficit", nullptr, 0 };
+// m.battery() / m.temperature() / m.humidity() exposes (modernExtend.ts:393 / 978 / 1020; the humidity one is z2m's
+// {valueMin: 0, valueMax: 100} on SNZB-02B / 02M).
+inline constexpr Expose kEwBatteryExpose{ "battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
+                                          ExposeCategory::Diagnostic, 0, 100, 0 };
+inline constexpr Expose kEwVoltageExpose{ "voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts",
+                                          nullptr, 0, ExposeCategory::Diagnostic };
+inline constexpr Expose kEwTemperatureExpose{ "temperature", ExposeType::Numeric, Access::State, "°C", "Measured temperature value",
+                                              nullptr, 0 };
+inline constexpr Expose kEwHumidityExpose{ "humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0 };
+inline constexpr Expose kEwHumidity100Expose{ "humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0,
+                                              ExposeCategory::State, 0, 100, 0 };
+// The words z2m repeats on these rows.
+#define ZHC_EW_WAKE_BACK " Note: wake up the device by pressing the button on the back before changing this value."
+// SNZB-02D / 02DR2 comfort rows (sonoff.ts:9380-9440).
+#define ZHC_EW_DESC_TMIN_02D "Minimum temperature that is considered comfortable. The device will display \u2744\uFE0F when the temperature is lower than this value." ZHC_EW_WAKE_BACK
+#define ZHC_EW_DESC_TMAX_02D "Maximum temperature that is considered comfortable. The device will display \U0001F525 when the temperature is higher than this value." ZHC_EW_WAKE_BACK
+#define ZHC_EW_DESC_HMIN_02D "Minimum relative humidity that is considered comfortable. The device will display \u2600\uFE0F when the humidity is lower than this value." ZHC_EW_WAKE_BACK
+#define ZHC_EW_DESC_HMAX_02D "Maximum relative humidity that is considered comfortable. The device will display \U0001F4A7 when the humidity is higher than this value." ZHC_EW_WAKE_BACK
+inline constexpr const char* kEwDescTempCal = "Offset to add/subtract to the reported temperature";
+inline constexpr const char* kEwDescHumCal = "Offset to add/subtract to the reported relative humidity";
+
+// ── Decoders ──
+// m.battery() without `voltage`: the percentage only (batteryPercentageRemaining / 2, 255 invalid); no voltage, no
+// battery_low (its lowStatus is off). With voltage it is fz.battery's, kFzBattery.
+bool fz_ewelink_battery_pct(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                            RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// SNZB-02 (fzLocal.SNZB02_temperature, sonoff.ts:1671; fz.humidity, fromZigbee.ts:498): the sensor sometimes reports
+// strange values, so temperature is published only when -33 < t < 100 and humidity only when 0 <= h <= 100.
+bool fz_ewelink_temperature_sane(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                                 RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool fz_ewelink_humidity_sane(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                              RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// sonoffExtend.temperatureHumidityCalculatedValues (sonoff.ts:8228): dew_point (1 dp) and vpd (2 dp) from the frame's value
+// and the other one the device published last (z2m: meta.state; here ctx.state_text: the hub's kept state). A frame without
+// the other value, or with a kept text that is no number, calculates nothing; humidity <= 0 gives vpd only.
+bool fz_ewelink_dew_temperature(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                                RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool fz_ewelink_dew_humidity(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                             RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+constexpr FzConverter ewelink_zcl_fz(const char* cluster, FromZigbeeFn fn) {
+    return FzConverter{
+        .family            = FrameFamily::Zcl,
+        .cluster           = cluster,
+        .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+        .command_id        = WILDCARD_CMD_ID,
+        .attr_id           = WILDCARD_ATTR_ID,
+        .endpoint          = WILDCARD_ENDPOINT,
+        .frame_flags_mask  = 0,
+        .frame_flags_value = 0,
+        .direction         = Direction::ServerToClient,
+        .fn                = { .zcl_fn = fn },
+        .user_config       = nullptr,
+    };
+}
+inline constexpr FzConverter kFzEwBatteryPct = ewelink_zcl_fz("genPowerCfg", fz_ewelink_battery_pct);
+inline constexpr FzConverter kFzEwTemperatureSane = ewelink_zcl_fz("msTemperatureMeasurement", fz_ewelink_temperature_sane);
+inline constexpr FzConverter kFzEwHumiditySane = ewelink_zcl_fz("msRelativeHumidity", fz_ewelink_humidity_sane);
+inline constexpr FzConverter kFzEwDewTemperature = ewelink_zcl_fz("msTemperatureMeasurement", fz_ewelink_dew_temperature);
+inline constexpr FzConverter kFzEwDewHumidity = ewelink_zcl_fz("msRelativeHumidity", fz_ewelink_dew_humidity);
+
+// ── Shared helpers of the temperature / humidity sensors' composite writers ──
+// The hub's kept text of a key (z2m: meta.state[key]); false when nothing is kept, or the text does not fit `cap`.
+bool ew_kept_text(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap);
+// The kept number: the text must spell a finite number as a whole (z2m: utils.isNumber(meta.state[key])).
+bool ew_kept_number(const RuntimeContext& ctx, const char* key, double& d);
+// Write Attributes of one ARRAY of UINT8 attribute (z2m {value: {elementType: UINT8, elements}, type: ARRAY}; the hub's
+// decoder reads the same layout): fc 0x10 (no default response), tsn, 0x02, attribute, 0x48, element type 0x20, count, elements.
+bool ew_array_write(std::span<std::uint8_t> out, std::size_t& n, std::uint16_t attr, const std::uint8_t* elements, std::size_t len);
+
+// ── Configure reads ──
+// setupConfigureForReporting reads every GET attribute (modernExtend.ts:237) in chunks of four; a step is one read of up to
+// four attributes of one cluster on endpoint 1: `ew_read<0x0004, 0x0003>()` (0xFC11) or `ew_read<0x0000>(0x0402)`.
+template <std::uint16_t... Ids>
+inline constexpr std::array<std::uint8_t, 2 * sizeof...(Ids)> kEwAttrBytes = [] {
+    constexpr std::uint16_t ids[] = { Ids... };
+    std::array<std::uint8_t, 2 * sizeof...(Ids)> a{};
+    for (std::size_t i = 0; i < sizeof...(Ids); ++i) {
+        a[2 * i]     = static_cast<std::uint8_t>(ids[i] & 0xFF);
+        a[2 * i + 1] = static_cast<std::uint8_t>(ids[i] >> 8);
+    }
+    return a;
+}();
+template <std::uint16_t... Ids>
+constexpr ConfigStep ew_read(std::uint16_t cluster = 0xFC11) {
+    static_assert(sizeof...(Ids) >= 1 && sizeof...(Ids) <= 4, "z2m reads at most four attributes at a time");
+    return ConfigStep{ ConfigStepOp::Read, 1, cluster, 0, 0, kEwAttrBytes<Ids...>.data(),
+                       static_cast<std::uint8_t>(2 * sizeof...(Ids)), 0, 0 };
+}
+inline constexpr ConfigStep kEwReadTempStep = ew_read<0x0000>(0x0402);       // m.temperature access STATE_GET
+inline constexpr ConfigStep kEwReadHumStep  = ew_read<0x0000>(0x0405);       // m.humidity
+inline constexpr ConfigStep kEwReadSoilStep = ew_read<0x0000>(0x0408);       // m.soilMoisture
 
 }  // namespace zhc::sonoff
