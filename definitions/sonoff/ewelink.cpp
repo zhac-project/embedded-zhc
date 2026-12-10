@@ -1,14 +1,20 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: shared sonoff converter — SONOFF eWeLink 0xFC11 relay settings decoder + detach writer, see ewelink.hpp.
+// Tier 2: shared sonoff converter — SONOFF eWeLink 0xFC11 relay settings decoder + detach / inching / overload writers,
+// see ewelink.hpp.
 // W6-T7c3: detach_relay_mode is z2m's object (was flat detach_relay_outletN).
-// z2m-source: sonoff.ts sonoffExtend (externalSwitchTriggerMode, detachRelayModeControl) + the
-// m.binary / m.numeric / m.enumLookup rows of the multi-channel switches.
+// z2m-source: sonoff.ts sonoffExtend (externalSwitchTriggerMode, detachRelayModeControl, inchingControlSet,
+// overloadProtection) + the m.binary / m.numeric / m.enumLookup rows of the multi-channel switches.
+// #S60ZBTPF #S60ZBTPG
 #include "definitions/sonoff/ewelink.hpp"
 
+#include <atomic>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
+#include "definitions/sonoff/ewelink_cmd.hpp"   // ewelink_protocol_frame
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::device_state
 #include "zhc/runtime/json_text.hpp"
 
@@ -125,6 +131,204 @@ bool tz_ewelink_detach(std::string_view, const Value& input, const TzConverter& 
     Value v{}; v.type = ValueType::Uint; v.u = mask;
     if (!::zhc::generic::tz_zcl_write_attr(self.key, v, kWrite, def, ctx, out_frame, out_size)) return false;
     if (st) st->scratch[kDetachSlot] = static_cast<std::uint8_t>(kDetachKnown | mask);
+    return true;
+}
+
+// ── Composite writers' helpers ───────────────────────────────────────
+bool object_of(const Value& v, JsonSpan& o) {
+    if (v.type != ValueType::StringRef || !v.str) return false;
+    const char* t = v.str[0] == kJsonTextMark ? v.str + 1 : v.str;
+    return json_parse(t, kTextMax + 1, o) && o.kind() == '{';
+}
+
+namespace {
+std::atomic_flag g_kept_busy = ATOMIC_FLAG_INIT;
+char* kept_storage() {
+    ZHC_PSRAM_BSS static char buf[kKeptCap];   // .bss
+    return buf;
+}
+}  // namespace
+KeptBuf::KeptBuf() : p(g_kept_busy.test_and_set(std::memory_order_acquire) ? nullptr : kept_storage()) {}
+KeptBuf::~KeptBuf() { if (p) g_kept_busy.clear(std::memory_order_release); }
+
+bool kept_object(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap, JsonSpan& o) {
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, buf, cap)) return false;
+    buf[cap - 1] = '\0';
+    Value v{}; v.type = ValueType::StringRef; v.str = buf;
+    return object_of(v, o);
+}
+
+bool member_of(JsonSpan w, const JsonSpan* kept, const char* name, JsonSpan& v) {
+    return json_member(w, name, v) || (kept && json_member(*kept, name, v));
+}
+
+bool json_num_of(JsonSpan v, double& d) {
+    if (json_number(v, d)) return std::isfinite(d);
+    char b[32];
+    char* end = nullptr;
+    return json_string(v, b, sizeof b) && *b && ((d = std::strtod(b, &end)), *end == '\0') && std::isfinite(d);
+}
+
+namespace {
+// The endpoint_map label of the endpoint a write goes to (the sender's RuntimeContext::tz_endpoint), nullptr if none.
+const char* tz_label(const PreparedDefinition& def, const RuntimeContext& ctx) {
+    for (std::size_t i = 0; ctx.tz_endpoint && i < def.endpoint_map_count; ++i)
+        if (def.endpoint_map[i].endpoint == ctx.tz_endpoint && def.endpoint_map[i].label) return def.endpoint_map[i].label;
+    return nullptr;
+}
+// dst = base, or base_label.
+bool named(char (&dst)[48], const char* base, const char* label) {
+    const int w = label ? std::snprintf(dst, sizeof dst, "%s_%s", base, label) : std::snprintf(dst, sizeof dst, "%s", base);
+    return w > 0 && static_cast<std::size_t>(w) < sizeof dst;
+}
+}  // namespace
+
+// ── inching_control_set ──────────────────────────────────────────────
+bool tz_ewelink_inching(std::string_view, const Value& v, const TzConverter& self, const PreparedDefinition& def,
+                        RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    const auto* cfg = static_cast<const EwInchingCfg*>(self.user_config);
+    JsonSpan w, k, f;
+    if (!cfg || !object_of(v, w)) return false;
+    const char* label = cfg->per_channel ? tz_label(def, ctx) : nullptr;
+    char control_key[48], time_key[48], mode_key[48], kept_key[48];
+    if (!named(control_key, "inching_control", label) || !named(time_key, "inching_time", label) ||
+        !named(mode_key, "inching_mode", label) || !named(kept_key, "inching_control_set", label))
+        return false;
+    const KeptBuf lease;
+    char* const kept = lease.p;
+    if (!kept) return false;
+    const JsonSpan* kp = kept_object(ctx, kept_key, kept, kKeptCap, k) ? &k : nullptr;
+    const auto word = [&](const char* name, const char* on, const char* off) {   // 1 / 0, -1 refused
+        bool b = true;
+        char t[12];
+        if (!member_of(w, kp, name, f) || json_bool(f, b)) return b ? 1 : 0;
+        if (!json_string(f, t, sizeof t)) return -1;
+        return !std::strcmp(t, on) ? 1 : !std::strcmp(t, off) ? 0 : -1;
+    };
+    const int control = word(control_key, "ENABLE", "DISABLE"), mode = word(mode_key, "ON", "OFF");
+    double time = 0;
+    if (control < 0 || mode < 0) return false;
+    if (member_of(w, kp, time_key, f) && (!json_num_of(f, time) || time < 0.5 || time > cfg->max_time)) return false;
+    // Math.round(Number((time * 2).toFixed(1))): rounded twice, to tenths first (0.73 s -> 1.5 -> 2 half seconds).
+    const double tenths = std::floor(time * 20 + 0.5) / 10;
+    const long half = static_cast<long>(std::floor(tenths + 0.5));
+    const std::uint8_t channel = label && !std::strcmp(label, "l2") ? 0x01 : 0x00;   // z2m: endpoint_name === "l2"
+    const std::uint8_t data[] = { std::uint8_t((control != 0 ? 0x80 : 0x00) | (mode != 0 ? 0x01 : 0x00)), channel,
+                                  std::uint8_t(half & 0xFF), std::uint8_t((half >> 8) & 0xFF), 0x00, 0x00 };
+    return ewelink_protocol_frame(out, n, 0x17, data, sizeof(data));
+}
+
+// ── overload_protection ──────────────────────────────────────────────
+namespace {
+constexpr std::uint16_t kOverloadAttr = 0x7003;
+
+// JavaScript's `x & 0xff` / `x >> 8` on a double: ToInt32, i.e. the value cut toward zero and wrapped to 32 bits.
+std::uint32_t js_int32_bits(double x) {
+    if (!std::isfinite(x)) return 0;
+    double t = std::trunc(x);
+    t = std::fmod(t, 4294967296.0);
+    if (t < 0) t += 4294967296.0;
+    return static_cast<std::uint32_t>(t);
+}
+}  // namespace
+
+bool fz_ewelink_overload(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr(msg, kOverloadAttr);
+    if (!v || v->type != ValueType::BytesRef || v->bytes.empty()) return false;
+    const auto c = v->bytes;   // the CHAR_STR content: [config type, sub-length, flag bytes, values]
+    // z2m reads flags at raw offsets that are c[2..] of a single-record read response (config type 1: a current byte,
+    // 2: voltage, 3: power, 4: all three; other types carry none).
+    std::size_t i = 2;
+    std::uint8_t cur = 0, vol = 0, pow = 0;
+    const auto flag = [&](std::uint8_t& dst) { if (i >= c.size()) return false; dst = c[i++]; return true; };
+    switch (c[0]) {
+        case 1: if (!flag(cur)) return false; break;
+        case 2: if (!flag(vol)) return false; break;
+        case 3: if (!flag(pow)) return false; break;
+        case 4: if (!flag(cur) || !flag(vol) || !flag(pow)) return false; break;
+        default: break;
+    }
+    // Flag 1 = maximum, 2 = minimum, 3 = both; the values follow in the order below, only those that are set.
+    const auto has_max = [](std::uint8_t f) { return f == 1 || f == 3; };
+    const auto has_min = [](std::uint8_t f) { return f == 2 || f == 3; };
+    double max_c = 0, min_c = 0, max_v = 0, min_v = 0, max_p = 0, min_p = 0;
+    const auto value = [&](bool present, double& dst) {
+        if (!present) return true;
+        if (i + 4 > c.size()) return false;   // z2m's readUInt32LE throws: nothing is published
+        const std::uint32_t u = std::uint32_t(c[i]) | std::uint32_t(c[i + 1]) << 8 | std::uint32_t(c[i + 2]) << 16 |
+                                std::uint32_t(c[i + 3]) << 24;
+        dst = u / 1000.0;
+        i += 4;
+        return true;
+    };
+    if (!value(has_max(cur), max_c) || !value(has_min(cur), min_c) || !value(has_max(vol), max_v) ||
+        !value(has_min(vol), min_v) || !value(has_max(pow), max_p) || !value(has_min(pow), min_p))
+        return false;
+    const auto word = [](bool on) { return on ? "ENABLE" : "DISABLE"; };
+    ZHC_PSRAM_BSS static char buf[320];   // ~290 bytes at most; .bss
+    const int w = std::snprintf(buf, sizeof buf,
+        "%c{\"enable_max_voltage\":\"%s\",\"enable_min_current\":\"%s\",\"enable_min_power\":\"%s\","
+        "\"enable_min_voltage\":\"%s\",\"max_current\":%.15g,\"max_power\":%.15g,\"max_voltage\":%.15g,"
+        "\"min_current\":%.15g,\"min_power\":%.15g,\"min_voltage\":%.15g}", kJsonTextMark, word(has_max(vol)),
+        word(has_min(cur)), word(has_min(pow)), word(has_min(vol)), max_c, max_p, max_v, min_c, min_p, min_v);
+    if (w <= 0 || static_cast<std::size_t>(w) >= sizeof buf) return false;
+    return put_str(out, "overload_protection", buf);
+}
+
+bool tz_ewelink_overload(std::string_view, const Value& v, const TzConverter& self, const PreparedDefinition&,
+                         RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    const auto* lim = static_cast<const EwOverloadLimits*>(self.user_config);
+    JsonSpan w, f;
+    if (!lim || !object_of(v, w)) return false;
+    // 1000 * Number(value.x ?? 0): absent = 0, a JSON number or numeric text; anything else is refused (house rule).
+    const auto number = [&](const char* name, double& d) {
+        d = 0;
+        if (!json_member(w, name, f)) return true;
+        if (!json_num_of(f, d)) return false;
+        d *= 1000;
+        return true;
+    };
+    const auto enabled = [&](const char* name) {   // only the exact word ENABLE enables
+        char t[10];
+        return json_member(w, name, f) && json_string(f, t, sizeof t) && !std::strcmp(t, "ENABLE");
+    };
+    double max_c, min_c, max_v, min_v, max_p, min_p;
+    if (!number("max_current", max_c) || !number("min_current", min_c) || !number("max_voltage", max_v) ||
+        !number("min_voltage", min_v) || !number("max_power", max_p) || !number("min_power", min_p))
+        return false;
+    if (max_c == 0) max_c = lim->max_current_a * 1000;
+    if (max_p == 0) max_p = lim->max_power_w * 1000;
+    // [N-1, 0x04, N-3, current flags, voltage flags, power flags, values...]; byte 0 is the ZCL string length, which
+    // herdsman writes as the array's first byte (a CHAR_STR byte array goes out raw).
+    std::uint8_t b[30] = { 0, 0x04, 0, 1, 0, 1 };
+    std::size_t i = 6;
+    const auto put = [&](double x) {
+        const std::uint32_t u = js_int32_bits(x);
+        for (int s = 0; s < 32; s += 8) b[i++] = static_cast<std::uint8_t>(u >> s);
+    };
+    put(max_c);
+    if (enabled("enable_min_current")) { b[3] |= 2; put(min_c); }
+    if (enabled("enable_max_voltage")) { b[4] |= 1; put(max_v); }
+    if (enabled("enable_min_voltage")) { b[4] |= 2; put(min_v); }
+    put(max_p);
+    if (enabled("enable_min_power")) { b[5] |= 2; put(min_p); }
+    b[0] = static_cast<std::uint8_t>(i - 1);
+    b[2] = static_cast<std::uint8_t>(b[0] - 2);
+    // z2m throws when an enabled minimum is not below its maximum (the maxima after their defaults).
+    if ((b[3] == 3 && min_c >= max_c) || (b[4] == 3 && min_v >= max_v) || (b[5] == 3 && min_p >= max_p)) return false;
+    // writeAttributes 0x7003 CHAR_STR, default response requested (z2m defaultResponseOptions), then read it back.
+    if (out.size() < 6 + i) return false;
+    const std::uint8_t head[] = { 0x00, 0x00, 0x02, static_cast<std::uint8_t>(kOverloadAttr & 0xFF),
+                                  static_cast<std::uint8_t>(kOverloadAttr >> 8), 0x42 };
+    std::memcpy(out.data(), head, sizeof head);
+    std::memcpy(out.data() + sizeof head, b, i);
+    n = sizeof head + i;
+    ctx.read_back = TzReadBack{};
+    ctx.read_back.cluster[0] = 0xFC11;
+    ctx.read_back.attr[0]    = kOverloadAttr;
+    ctx.read_back.count      = 1;
+    ctx.read_back.delay_ms   = 500;
     return true;
 }
 

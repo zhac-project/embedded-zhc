@@ -21,9 +21,13 @@
 // Device-wide keys (network_indicator, turbo_mode, device_work_mode, detach_relay_mode) belong in
 // the definition's endpoint_skip_keys; the per-channel ones are suffixed by its endpoint_map.
 
+#include <cstddef>
 #include <cstdint>
+#include <span>
+#include <string_view>
 
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/json_text.hpp"   // JsonSpan
 
 namespace zhc::sonoff {
 
@@ -102,5 +106,96 @@ inline constexpr TzConverter kTzEwDetach{ .key = "detach_relay_mode", .cluster =
 // Expose value lists.
 inline constexpr const char* kEwTriggerModeValues[] = { "edge", "pulse", "following(off)", "following(on)" };
 inline constexpr const char* kEwDeviceWorkModeValues[] = { "Zigbee end device", "Zigbee router" };
+
+// ── Composite writers (hoisted from Son_W5_T2.cpp's anonymous namespace; S60ZBTPF / S60ZBTPG round) ──
+// A written composite: the set value's JSON text (a leading text mark, as the hub keeps it, is skipped).
+bool object_of(const Value& v, JsonSpan& o);
+// One buffer for the kept objects the composite writers merge (inching, power protector, seasonal adjustment, valve
+// alarm: the hub prints them in at most ~320 bytes). A kept text that does not fit counts as none (z2m's defaults) —
+// W6-T7c3 review M4: 4 x 1 KB -> 384 B of .bss. Leased (W6-H2, review M8): a writer that finds it in use on another
+// task refuses its write instead of sharing the bytes (the hub sends from one task today, so it never waits).
+inline constexpr std::size_t kKeptCap = 384;
+struct KeptBuf {
+    char* p;
+    KeptBuf();
+    ~KeptBuf();
+    KeptBuf(const KeptBuf&) = delete;
+    KeptBuf& operator=(const KeptBuf&) = delete;
+};
+// The kept object of a composite key (z2m's meta.state[key]), parsed in `buf`.
+bool kept_object(const RuntimeContext& ctx, const char* key, char* buf, std::size_t cap, JsonSpan& o);
+// A composite member: the written object's, else the kept object's.
+bool member_of(JsonSpan w, const JsonSpan* kept, const char* name, JsonSpan& v);
+// Number(v) of a JSON number or numeric text; null, bools and other text are refused (house rule: z2m would coerce
+// them to 0 / 1 / NaN).
+bool json_num_of(JsonSpan v, double& d);
+
+// ── inching_control_set (z2m sonoffExtend.inchingControlSet, Set) ──
+// One object {inching_control ENABLE / DISABLE, inching_time 0.5 s steps up to max_time, inching_mode ON / OFF; a Bool
+// for either word}. A field left out comes from the kept object (z2m keeps the object sent as its state), else z2m's
+// default: enabled, ON, time 0. Other words, a time outside 0.5..max_time refused. protocolData 0x01, sub 0x17, code
+// 0x1286, the record [01 17 07 80 mode channel t_lo t_hi 00 00 xor].
+// per_channel (z2m endpointNames ["l1", "l2"]): the write's endpoint (RuntimeContext::tz_endpoint) names its
+// endpoint_map label; the object's members and the kept object are then inching_control_<label> / inching_time_<label>
+// / inching_mode_<label> / inching_control_set_<label>, and the record's channel byte is 1 for "l2" (else 0).
+struct EwInchingCfg {
+    double max_time;     // seconds
+    bool   per_channel;
+};
+bool tz_ewelink_inching(std::string_view key, const Value& v, const TzConverter& self, const PreparedDefinition& def,
+                        RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n);
+constexpr TzConverter ewelink_inching_tz(const EwInchingCfg* cfg) {
+    return TzConverter{ .key = "inching_control_set", .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11,
+                        .command_id = 0x01, .fn = tz_ewelink_inching, .user_config = cfg };
+}
+inline constexpr EwInchingCfg kEwInching{ 3599.5, false };       // z2m's default maxTime
+inline constexpr EwInchingCfg kEwInchingMini{ 86399.5, false };  // inchingControlSet({}, 86399.5)
+inline constexpr TzConverter kTzEwInching = ewelink_inching_tz(&kEwInching);
+inline constexpr TzConverter kTzEwInchingMini = ewelink_inching_tz(&kEwInchingMini);
+#define ZHC_EW_INCHING_EXPOSE(max) {"inching_control_set", ExposeType::String, Access::Set, nullptr, \
+    "Inching: the switch turns off (on) by itself a set time after each turn on (off): {inching_control ENABLE / " \
+    "DISABLE, inching_time 0.5-" max " s (0.5 s steps), inching_mode ON / OFF}", nullptr, 0, ExposeCategory::Config}
+
+// ── overload_protection (z2m sonoffExtend.overloadProtection(powerMaxLimit, currentMaxLimit), STATE_SET) ──
+// Attribute 0x7003 of 0xFC11, a CHAR_STR record [type, sub-length, flags, u32 LE values in mA / mV / mW]; z2m's
+// object {enable_max_voltage, enable_min_current, enable_min_power, enable_min_voltage: ENABLE / DISABLE, max_current,
+// max_power, max_voltage, min_current, min_power, min_voltage}. The decoder reads the attribute's own value (z2m's
+// fixed raw-frame offset only fits a single-record read response). The writer sends the whole record (Write
+// Attributes, default response requested, no manufacturer code) and asks for 0x7003 back.
+struct EwOverloadLimits {
+    double max_power_w;     // powerMaxLimit: the default of max_power and the bound the expose names
+    double max_current_a;   // currentMaxLimit
+};
+bool fz_ewelink_overload(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                         RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tz_ewelink_overload(std::string_view key, const Value& v, const TzConverter& self, const PreparedDefinition& def,
+                         RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n);
+inline constexpr FzConverter kFzEwOverload{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "manuSpecificWoolley",
+    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_ewelink_overload },
+    .user_config       = nullptr,
+};
+constexpr TzConverter ewelink_overload_tz(const EwOverloadLimits* limits) {
+    return TzConverter{ .key = "overload_protection", .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11,
+                        .command_id = 0x02, .fn = tz_ewelink_overload, .user_config = limits };
+}
+inline constexpr EwOverloadLimits kEwOverloadS60F{ 4000, 17 };   // S60ZBTPF
+inline constexpr EwOverloadLimits kEwOverloadS60G{ 3250, 14 };   // S60ZBTPG
+inline constexpr TzConverter kTzEwOverloadS60F = ewelink_overload_tz(&kEwOverloadS60F);
+inline constexpr TzConverter kTzEwOverloadS60G = ewelink_overload_tz(&kEwOverloadS60G);
+// The expose: z2m's composite (ALL), its members and bounds in the description; max_w / max_a are the model's limits.
+#define ZHC_EW_OVERLOAD_EXPOSE(max_w, max_a) {"overload_protection", ExposeType::String, Access::StateSet, nullptr, \
+    "Over load protection, max power and max current are required,other is optional: {max_power 0.1-" max_w " W, " \
+    "enable_min_power ENABLE / DISABLE, min_power 0.1-" max_w " W, enable_max_voltage ENABLE / DISABLE, " \
+    "max_voltage 165-277 V, enable_min_voltage ENABLE / DISABLE, min_voltage 165-277 V, max_current 0.1-" max_a " A, " \
+    "enable_min_current ENABLE / DISABLE, min_current 0.1-" max_a " A}", nullptr, 0}
 
 }  // namespace zhc::sonoff
