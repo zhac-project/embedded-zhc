@@ -13,10 +13,9 @@
 // applyRedFix (z2m meta + tuyaLight color default: xy 0.701 / 0.299 goes out as
 // 0.7006 / 0.2993), configure as z2m's tuyaLight without configureReporting: no
 // binds, no reporting, light.ts reads colorCapabilities and colorTempPhysicalMin / Max.
-// Not ported: the TS0505B_1 transition workaround (tzLocal.TS0505B_1_transitionFixesOnOffBrightness: a write
-// without `transition` goes out with 0.1 s, OFF alone as plain Off, and the state is read back after the fade; the
-// writers have no per-definition default transition, and the delayed read is a hub-cannot), the colorCapabilities
-// cache, power source "when unknown".
+// The TS0505B_1 transition workaround (tzLocal.TS0505B_1_transitionFixesOnOffBrightness: a write without
+// `transition` goes out with 0.1 s, OFF alone as plain Off) is kTzTransitionFix below; the state read after the fade
+// is a hub-cannot. Not ported: the colorCapabilities cache, power source "when unknown".
 // z2m-source: tuya.ts #TS0505B_1 (v26.105.0).
 //
 // Skydance WZ5_dim_2 (TS0505B _TZB210_3zfp8mki, z2m v26.139.0, at the end):
@@ -38,6 +37,7 @@
 // gives the hub's colour card its write access.
 #include <cstdlib>
 #include <cstring>
+#include <strings.h>   // strcasecmp
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/light_configure.hpp"
@@ -50,9 +50,49 @@
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_9b1ea8054350;
-// tuyaLight with colour (applyRedFix): the shared list; the twin sends brightness as moveToLevel.
-static constexpr const auto& kTz = ::zhc::tuya::kTzTuyaLightColor;
+// z2m tzLocal.TS0505B_1_transitionFixesOnOffBrightness (tuya.ts:1514), first in the definition's toZigbee and wrapping
+// tz.light_onoff_brightness (keys state, brightness, brightness_percent): this bulb treats a transition of 0 as 1 s, so
+// when the transition is 0 or missing,
+//   - state OFF (message.state is the string "off"): the transition is erased, a plain Off (the message becomes {state: OFF});
+//   - anything else: the write goes out as if the message had transition 0.1 s (transtime 1).
+// A transition above 0 is the sender's and stays. Colour converters are not wrapped there, and not here.
+// Not ported: the state read it schedules after the fade (setTimeout(transition + 0.1 s) of tz.on_off.convertGet; the hub
+// has no per-command delayed read), so a light that switched itself off at the end of an earlier fade is not noticed.
+//
+// A wildcard converter that always declines: dispatch_to_zigbee runs a converter's fn before it picks one, and the
+// context is the sender's for this one key (zhac_tz builds a fresh RuntimeContext per key), so what it sets in
+// ctx.transition_ds is what the real converter below reads. The writer lookups (light_state_writer / light_level_writer /
+// light_fade_writer) skip a converter without a key, so a state + brightness message still goes out as one frame.
+bool tz_ts0505b1_transition(std::string_view key, const Value& input, const TzConverter&, const PreparedDefinition&,
+                            RuntimeContext& ctx, std::span<std::uint8_t>, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "state" && key != "brightness" && key != "brightness_percent") return false;
+    if (transition_time(ctx) != 0) return false;
+    const Value* st = key == "state" ? &input : nullptr;
+    for (std::uint8_t i = 0; !st && ctx.tz_message && i < ctx.tz_message_count && i < 32; ++i)
+        if (ctx.tz_message[i].key && std::strcmp(ctx.tz_message[i].key, "state") == 0) st = &ctx.tz_message[i].value;
+    // z2m: a string, lower-cased, equal to "off"; the hub also sends the booleans and numbers it takes for off.
+    bool off = false;
+    if (st && st->type == ValueType::StringRef && st->str) off = strcasecmp(st->str, "off") == 0;
+    else if (st && st->type == ValueType::Bool) off = !st->b;
+    else if (st && st->type == ValueType::Uint) off = st->u == 0;
+    else if (st && st->type == ValueType::Int) off = st->i == 0;
+    ctx.transition_ds = off ? kTransitionUnset : std::uint16_t{1};
+    return false;
+}
+constexpr TzConverter kTzTransitionFix{
+    .key = nullptr, .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x04,
+    .fn = &tz_ts0505b1_transition, .user_config = nullptr };
+
+// tuyaLight with colour (applyRedFix); the twin sends brightness as moveToLevel.
+const TzConverter* const kTz[] = {
+    &kTzTransitionFix,
+    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColorRedFix,
+    &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
+    &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 const TzConverter* const kTzMoveToLevel[] = {
+    &kTzTransitionFix,
     &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightnessMoveToLevel,
     &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColorRedFix,
     &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,

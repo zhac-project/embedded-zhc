@@ -1346,16 +1346,111 @@ void rem_generic_converters() {
 void rem_configure() {
     const PreparedDefinition* d = resolve_mb("TS1002", "_TZ3000_xwh1e22x");
     if (!d) { check(false, "FUT089Z configure: def"); return; }
-    // z2m binds nothing (configure = magic packet, miboxerSetZones, tuyaSetup). The genPowerCfg bind stays: the hub
-    // gets the battery from it (z2m reads it by other means) and a bind adds no unicast copy of a group command.
-    check(!has_bind(*d, 0x0006) && !has_bind(*d, 0x0008) && !has_bind(*d, 0x0300),
-          "FUT089Z: no genOnOff / genLevelCtrl / lightingColorCtrl binds (a remote that also unicasts would double-fire)");
-    check(d->bindings_count == 1 && has_bind(*d, 0x0001), "FUT089Z: genPowerCfg bind only");
+    // z2m binds nothing (configure = magic packet, miboxerSetZones, tuyaSetup; miboxer.ts:267-287) and gets the battery
+    // without a bind: no bind at all, not even genPowerCfg (a bind to a sleepy remote at configure buys nothing).
+    check(d->bindings_count == 0 && !has_bind(*d, 0x0001) && !has_bind(*d, 0x0006) && !has_bind(*d, 0x0008) && !has_bind(*d, 0x0300),
+          "FUT089Z: no binds at all (a remote that also unicasts would double-fire)");
     // The sequence itself is unchanged: magic packet read, genGroups 0xF0 miboxerSetZones, genBasic 0xF0 tuyaSetup.
     unsigned cmds = 0;
     for (std::size_t i = 0; i < d->config_steps_count; ++i)
         if (d->config_steps[i].op == ConfigStepOp::Cmd) ++cmds;
     check(cmds == 2 && reads(*d, 0x0000, {0x0004, 0x0000, 0x0001, 0x0005, 0x0007, 0xFFFE}), "FUT089Z: magic packet, setZones, tuyaSetup unchanged");
+}
+
+
+// ── tzLocal.TS0505B_1_transitionFixesOnOffBrightness (tuya.ts:1514) ──
+// The bulb treats transition 0 as 1 s. For state / brightness / brightness_percent with a transition of 0 or none:
+// state OFF (message.state a string "off") erases the transition (a plain Off); anything else goes out as if the
+// message had transition 0.1 (transtime 1). A transition the sender gave (> 0) is untouched; the colour converters are
+// not wrapped. Only the state read after the fade (setTimeout 100 ms + the fade) is not ported (the hub cannot).
+void cl_transition_fix() {
+    const PreparedDefinition* base = resolve_mb("TS0505B", "_TZ3210_klv2wul0");
+    const PreparedDefinition* twin = resolve_mb("TS0505B", "_TZB210_uoiqhjqe");
+    if (!base || !twin) { check(false, "transition fix: defs"); return; }
+    // moveToLevelWithOnOff (0x04) / moveToLevel (0x00): {level, transtime u16 LE, optionsMask 0, optionsOverride 0}.
+    auto level_frame = [](const Enc& e, std::uint8_t cmd, std::uint8_t level, std::uint16_t tt) {
+        return e.ok && e.cluster == 0x0008 && e.frame.size() == 8 && e.frame[2] == cmd && e.frame[3] == level &&
+               e.frame[4] == (tt & 0xFF) && e.frame[5] == (tt >> 8) && e.frame[6] == 0x00 && e.frame[7] == 0x00;
+    };
+    auto plain = [](const Enc& e, std::uint8_t cmd) {
+        return e.ok && e.cluster == 0x0006 && e.frame.size() == 3 && e.frame[2] == cmd;
+    };
+    // brightness without a transition, and with an explicit 0: transtime 1 (not the 1 s fade of transtime 0).
+    kept_state("ON");
+    for (std::uint16_t given : {kTransitionUnset, std::uint16_t{0}}) {
+        char what[160];
+        RuntimeContext& c1 = fresh_ctx();
+        c1.transition_ds = given;
+        std::snprintf(what, sizeof what, "TS0505B_1: brightness 100, transition %s -> moveToLevelWithOnOff, transtime 1",
+                      given == kTransitionUnset ? "none" : "0");
+        check(level_frame(encode(*base, "brightness", num_u(100), c1), 0x04, 100, 1), what);
+        RuntimeContext& c2 = fresh_ctx();
+        c2.transition_ds = given;
+        std::snprintf(what, sizeof what, "TS0505B_1 twin: brightness 100, transition %s -> moveToLevel, transtime 1",
+                      given == kTransitionUnset ? "none" : "0");
+        check(level_frame(encode(*twin, "brightness", num_u(100), c2), 0x00, 100, 1), what);
+    }
+    // A transition the sender gave is the sender's: 2 s = transtime 20.
+    RuntimeContext& c3 = fresh_ctx();
+    c3.transition_ds = 20;
+    check(level_frame(encode(*base, "brightness", num_u(100), c3), 0x04, 100, 20), "TS0505B_1: brightness 100 with transition 2 s -> transtime 20");
+    // state OFF while on, with no transition or an explicit 0: z2m erases the transition, a plain Off (an explicit 0 would
+    // otherwise be a moveToLevelWithOnOff 0 fade).
+    for (std::uint16_t given : {kTransitionUnset, std::uint16_t{0}}) {
+        char what[160];
+        for (const PreparedDefinition* d : {base, twin}) {
+            RuntimeContext& c = fresh_ctx();
+            c.transition_ds = given;
+            std::snprintf(what, sizeof what, "TS0505B_1%s: state OFF, transition %s -> plain genOnOff Off",
+                          d == twin ? " twin" : "", given == kTransitionUnset ? "none" : "0");
+            check(plain(encode(*d, "state", str("OFF"), c), 0x00), what);
+        }
+    }
+    // state OFF with brightness in the same message: z2m replaces the message by {state: OFF}: still one plain Off.
+    {
+        RuntimeContext& c = fresh_ctx();
+        const KeyValue msg[] = {{"state", str("OFF")}, {"brightness", num_u(100)}};
+        c.tz_message = msg; c.tz_message_count = 2; c.transition_ds = 0;
+        check(plain(encode(*base, "state", str("OFF"), c), 0x00), "TS0505B_1: state OFF + brightness, transition 0 -> plain Off");
+        RuntimeContext& c2 = fresh_ctx();
+        c2.tz_message = msg; c2.tz_message_count = 2; c2.transition_ds = kTransitionUnset;
+        check(plain(encode(*base, "brightness", num_u(100), c2), 0x00), "TS0505B_1: brightness keyed call of that message -> the same plain Off");
+    }
+    // OFF with a transition the sender gave: the fade to 0 (moveToLevelWithOnOff 0, transtime 30).
+    {
+        RuntimeContext& c = fresh_ctx();
+        c.transition_ds = 30;
+        check(level_frame(encode(*base, "state", str("OFF"), c), 0x04, 0, 30), "TS0505B_1: state OFF with transition 3 s -> fade to 0, transtime 30");
+    }
+    // state ON while off, no transition: as a transition of 0.1 s (z2m: message {state: ON, transition: 0.1}):
+    // moveToLevelWithOnOff to the previous level (254 when none is known), transtime 1.
+    kept_state("OFF");
+    {
+        RuntimeContext& c = fresh_ctx();
+        check(level_frame(encode(*base, "state", str("ON"), c), 0x04, 254, 1), "TS0505B_1: state ON, no transition -> moveToLevelWithOnOff 254, transtime 1");
+    }
+    // state ON + brightness in one message stays one frame: moveToLevelWithOnOff 100, transtime 1.
+    {
+        RuntimeContext& c = fresh_ctx();
+        const KeyValue msg[] = {{"state", str("ON")}, {"brightness", num_u(100)}};
+        c.tz_message = msg; c.tz_message_count = 2;
+        check(level_frame(encode(*base, "state", str("ON"), c), 0x04, 100, 1), "TS0505B_1: state ON + brightness 100 -> one moveToLevelWithOnOff 100, transtime 1");
+    }
+    kept_state(nullptr);
+    // The colour converters are not wrapped in z2m: colour temperature keeps transtime 0 (moveToColorTemp: ct u16,
+    // transtime u16, options).
+    {
+        RuntimeContext& c = fresh_ctx();
+        const Enc e = encode(*base, "color_temp", num_u(300), c);
+        check(e.ok && e.cluster == 0x0300 && e.frame.size() == 9 && e.frame[2] == 0x0A && e.frame[3] == 0x2C && e.frame[4] == 0x01 &&
+                  e.frame[5] == 0x00 && e.frame[6] == 0x00, "TS0505B_1: color_temp keeps transtime 0");
+    }
+    // The wrapper is not a converter of its own: it never claims a key or leaves a frame behind.
+    {
+        RuntimeContext& c = fresh_ctx();
+        const Enc e = encode(*base, "effect", str("blink"), c);
+        check(e.ok && e.cluster == 0x0003 && e.frame.size() == 5, "TS0505B_1: effect still reaches its converter");
+    }
 }
 
 }  // namespace
@@ -1384,6 +1479,7 @@ int main() {
     cl_effect_encode();
     cl_red_fix();
     cl_configure();
+    cl_transition_fix();
     pir_zone_status();
     pir_configure();
     pir_matching();

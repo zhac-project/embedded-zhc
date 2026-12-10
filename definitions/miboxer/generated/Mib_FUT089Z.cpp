@@ -19,7 +19,6 @@
 // zone_actions: one key next to action and action_group.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
-#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::miboxer {
 namespace {
@@ -144,10 +143,9 @@ constexpr WhiteLabel kWhiteLabels_FUT089Z[] = {
     { "Ledron", "YK-16" },   // same firmware, sold under Ledron branding
 };
 
-// z2m binds nothing (configure = magic packet, miboxerSetZones, tuyaSetup): the remote's commands are group-addressed,
-// and a bind of genOnOff / genLevelCtrl / lightingColorCtrl only adds unicast copies z2m ignores. genPowerCfg stays
-// (z2m gets the battery by other means; the hub's battery state comes from this bind).
-static constexpr const auto& kBindings_FUT089Z = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+// z2m binds nothing (configure = magic packet, miboxerSetZones, tuyaSetup; miboxer.ts:267-287): the remote's commands
+// are group-addressed, a bind of genOnOff / genLevelCtrl / lightingColorCtrl only adds unicast copies z2m ignores, and
+// z2m gets the battery without a genPowerCfg bind (a bind to a sleepy remote at configure buys nothing). No bindings.
 
 // Tuya "magic packet" attrs (genBasic): manufacturerName, zclVersion,
 // appVersion, modelIdentifier, powerSource, attributeReportingStatus.
@@ -176,11 +174,9 @@ constexpr std::uint8_t kZones_FUT089Z[] = {
 };
 
 // Ordered configure pipeline for FUT089Z:
-//   1. 800 ms wait — bindings[] fire sync from run_configure via
-//      ZDO_BIND_REQ → SRSP only. The actual ZDO_BIND_RSP AREQ from the
-//      device lands several hundred ms later. Without this settle
-//      window the magic packet read races with bind processing and
-//      comes back 0xF0 ZMacTransactionExpired.
+//   1. 800 ms wait — settle before the first frame (it covered the bind
+//      responses while the definition still bound clusters; the binds are
+//      gone, the wait is kept; it costs nothing).
 //   2. genBasic Read "magic packet" — unlocks Tuya firmware.
 //   3. 500 ms wait — device is busy streaming back a 6-attribute
 //      ReadAttributesResponse; without this pause the follow-up
@@ -225,8 +221,8 @@ extern const PreparedDefinition kDef_FUT089Z{
     .to_zigbee_count          = 0,
     .configure                = nullptr,
     .on_event                 = nullptr,
-    .bindings                 = kBindings_FUT089Z,
-    .bindings_count           = sizeof(kBindings_FUT089Z)/sizeof(kBindings_FUT089Z[0]),
+    .bindings                 = nullptr,
+    .bindings_count           = 0,
     .reports                  = nullptr,
     .reports_count            = 0,
     .config_steps             = kConfigSteps_FUT089Z,

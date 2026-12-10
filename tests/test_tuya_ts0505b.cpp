@@ -201,9 +201,10 @@ void check_def(const PreparedDefinition& def, std::uint8_t brightness_cmd) {
     const Sent c = send(def, "color_xy", str_v("0.3,0.4"));
     assert(c.cluster == 0x0300 && c.frame.size() == 11 && c.frame[2] == 0x07);
 
-    // Brightness: moveToLevelWithOnOff, or moveToLevel for the six.
+    // Brightness: moveToLevelWithOnOff, or moveToLevel for the six. Without a transition it goes out with transtime 1
+    // (0.1 s): z2m's TS0505B_1_transitionFixesOnOffBrightness, the bulb treats 0 as a 1 s fade.
     const Sent b = send(def, "brightness", uint_v(100));
-    assert(b.cluster == 0x0008 && b.frame == (Bytes{0x11, 0x00, brightness_cmd, 100, 0x00, 0x00, 0x00, 0x00}));
+    assert(b.cluster == 0x0008 && b.frame == (Bytes{0x11, 0x00, brightness_cmd, 100, 0x01, 0x00, 0x00, 0x00}));
 
     // effect: identify effects on genIdentify triggerEffect …
     const Sent blink = send(def, "effect", str_v("blink"));
