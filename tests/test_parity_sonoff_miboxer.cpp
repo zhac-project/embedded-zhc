@@ -3650,8 +3650,10 @@ Bytes startup_rep(std::uint8_t tsn, std::uint8_t v) { return {0x18, tsn, 0x0A, 0
 bool any_state(const DispatchResult& r) { return has(r, "state") || has(r, "state_1") || has(r, "state_l1"); }
 bool state_is(const DispatchResult& r, bool on) { return b_is(r, "state", on) || b_is(r, "state_1", on) || b_is(r, "state_l1", on); }
 void t7_skip_duplicate() {
-    const char* const models[] = {"BASICZBR3", "S31ZB", "S40ZBTPB", "S60ZBTPF", "S60ZBTPG", "S61SZBTPB", "BASIC-ZB1GSP", "MINI-ZB1GSP",
-                                  "MINI-ZB1GS", "SWV", "SWV-ZFE", "SWV-ZF2", "SWV-ZNE"};
+    // The ten whose state comes from the extend's fz.on_off_skip_duplicate_transaction alone. S60ZBTPF / G and MINI-ZB1GSP list
+    // fzLocal.on_off_clear_electricity too, which calls plain fz.on_off: z2m publishes their state on every frame (below).
+    const char* const models[] = {"BASICZBR3", "S31ZB", "S40ZBTPB", "S61SZBTPB", "BASIC-ZB1GSP", "MINI-ZB1GS", "SWV", "SWV-ZFE",
+                                  "SWV-ZF2", "SWV-ZNE"};
     for (const char* model : models) {
         const PreparedDefinition* d = by_model(model);
         if (!d) continue;
@@ -3681,9 +3683,10 @@ void t7_skip_duplicate() {
         std::snprintf(w, sizeof w, "T7 %s: after 10 s TSN 7 is new again", model);
         check(state_is(go(onoff_rep(7, 1)), true), w);
     }
-    // The S60 / MINI-ZB1GSP converter publishes power 0 and current 0 for an off report also when it is a duplicate:
-    // fzLocal.on_off_clear_electricity has no duplicate test of its own (sonoff.ts:1612).
-    for (const char* model : {"S60ZBTPF", "MINI-ZB1GSP"}) {
+    // fzLocal.on_off_clear_electricity (sonoff.ts:1612) calls plain fz.on_off (fromZigbee.ts:949: no duplicate test) and adds power 0
+    // and current 0 to an off report: S60ZBTPF / G and MINI-ZB1GSP publish state, power and current on a duplicate TSN too (the
+    // extend's skip-duplicate copy only suppresses its own second copy of the same `state`).
+    for (const char* model : {"S60ZBTPF", "S60ZBTPG", "MINI-ZB1GSP"}) {
         const PreparedDefinition* d = by_model(model);
         if (!d) continue;
         RuntimeStore<1> st{};
@@ -3699,8 +3702,8 @@ void t7_skip_duplicate() {
         char w[120];
         std::snprintf(w, sizeof w, "T7 %s: off report -> state OFF, power 0, current 0", model);
         check(b_is(a, "state", false) && approx(f_of(a, "power"), 0) && approx(f_of(a, "current"), 0), w);
-        std::snprintf(w, sizeof w, "T7 %s: the duplicate off report publishes no state but still power 0 / current 0", model);
-        check(!has(b, "state") && approx(f_of(b, "power"), 0) && approx(f_of(b, "current"), 0), w);
+        std::snprintf(w, sizeof w, "T7 %s: the duplicate off report still publishes state OFF, power 0 and current 0 (z2m)", model);
+        check(b_is(b, "state", false) && approx(f_of(b, "power"), 0) && approx(f_of(b, "current"), 0), w);
     }
     // Definitions z2m gives no skipDuplicateTransaction keep every frame (no TSN filter).
     {

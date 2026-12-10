@@ -368,9 +368,9 @@ constexpr FzConverter kFzPower = ew_fz(fz_ew_power);
 // (the S60 keeps reporting its last values after it switches off).
 bool fz_on_off_clear(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def, RuntimeContext& ctx,
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    // z2m: on_off_clear_electricity first, then the extend's fz.on_off_skip_duplicate_transaction (skipDuplicateTransaction): the
-    // state is dropped for a repeated TSN, the clear is not (it has no duplicate test of its own).
-    if (!g::fz_on_off_skip_duplicate(msg, self, def, ctx, out)) return false;
+    // z2m's converter calls plain fz.on_off (fromZigbee.ts:949, no duplicate test), so the state and the clear are published on every
+    // frame, a repeated TSN included; the extend's fz.on_off_skip_duplicate_transaction only drops its own second copy of `state`.
+    if (!g::fz_on_off(msg, self, def, ctx, out)) return false;
     const Value* v = attr_of(msg, "0");   // onOff
     if (v && ((v->type == ValueType::Bool && !v->b) || (v->type == ValueType::Uint && v->u == 0))) {
         put_float(out, "power", 0.0f);
