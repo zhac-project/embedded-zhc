@@ -620,8 +620,10 @@ constexpr ConfigStep kStepsMini[] = { {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kRea
 // three energies (STATE_GET: basicZB1GSPConfigureReadAttributes / the extends); S61 also reads currentSummDelivered (STATE_GET).
 constexpr ConfigStep kStepsBasic[] = {
     kStepsMeter[0], kStepsMeter[1], kStepsMeter[2], s::ew_read<0x0001, 0x7009, 0x700A, 0x700B>() };
+// S61's m.onOff reads onOff and startUpOnOff after its report (modernExtend.ts:633-646); BASIC's m.onOff has configureReporting false.
 constexpr ConfigStep kStepsS61[] = {
-    kStepsMeter[0], kStepsMeter[1], kStepsMeter[2], s::ew_read<0x0001, 0x7009, 0x700A, 0x700B>(), s::ew_read<0x0000>(0x0702) };
+    s::ew_read<0x0000, 0x4003>(0x0006), kStepsMeter[0], kStepsMeter[1], kStepsMeter[2], s::ew_read<0x0001, 0x7009, 0x700A, 0x700B>(),
+    s::ew_read<0x0000>(0x0702) };
 // MINI-ZB1GS / 1GSP / 1GP configure (sonoff.ts:13930 / 13490 / 13640): m.onOff reports {MIN, MAX, 1} = {0, 65000, 1} (GS, GSP; the
 // definition binds only) and reads onOff / startUpOnOff; setupConfigureForReporting reads every m.binary / m.numeric attribute (the
 // 0x0016 / 0x0019 extends add no configure, so those are not read); the definition reads faultCode; the hub adds 0x7016 (above).

@@ -2365,8 +2365,9 @@ DispatchResult w3_h5_frame(const PreparedDefinition& d, std::uint16_t cluster, s
 
 void w3_h5_mini_zbd() {
     std::printf("W3h5 SONOFF MINI-ZBD\n");
-    // z2m names it ZBMINIR2 (sonoff.ts:11669) with MINI-ZBD as the white label; both Zigbee model ids still resolve to it.
-    resolves({"MINI-ZBD", "SONOFF", "ZBMINIR2"});
+    // z2m names it ZBMINIR2 (sonoff.ts:11669) and shows the white label's model "MINI-ZBD" for a unit that reports modelID MINI-ZBD
+    // (index.ts:508-518): one definition per id, the same converters.
+    resolves({"MINI-ZBD", "SONOFF", "MINI-ZBD"});
     resolves({"ZBMINIR2", "SONOFF", "ZBMINIR2"});
     const PreparedDefinition& d = def_for("MINI-ZBD", "SONOFF");
     Report on; on.u8(0x0028, 0x20, 4);

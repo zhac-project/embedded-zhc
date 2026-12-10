@@ -115,17 +115,21 @@ inline constexpr ::zhc::generic::ZclWriteLookup kEwMovingLookup[] = { {"stop", 0
 inline constexpr const char* kEwMotorActionValues[] = { "none", "start_automatic", "start_manual", "clear", "manual_2_fully_opened", "manual_3_fully_closed" };
 inline constexpr const char* kEwMotorStatusValues[] = { "Uncalibrated", "Calibrated" };
 inline constexpr const char* kEwMovingValues[] = { "stop", "forward", "reverse" };
-inline constexpr ::zhc::generic::ZclAttrRow kEwRowMotorAction{ 0x5001, "motor_travel_calibration_action", 1, kEwMotorActionLookup, 6 };
-inline constexpr ::zhc::generic::ZclAttrRow kEwRowMotorStatus{ 0x5012, "motor_travel_calibration_status", 1, kEwMotorStatusLookup, 2 };
-inline constexpr ::zhc::generic::ZclAttrRow kEwRowMoving{ 0x5013, "moving", 1, kEwMovingLookup, 3 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowMotorAction{ 0x5001, "motor_travel_calibration_action", 1, kEwMotorActionLookup,
+    sizeof(kEwMotorActionLookup) / sizeof(kEwMotorActionLookup[0]) };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowMotorStatus{ 0x5012, "motor_travel_calibration_status", 1, kEwMotorStatusLookup,
+    sizeof(kEwMotorStatusLookup) / sizeof(kEwMotorStatusLookup[0]) };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowMoving{ 0x5013, "moving", 1, kEwMovingLookup, sizeof(kEwMovingLookup) / sizeof(kEwMovingLookup[0]) };
 
 inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedStateSpec{"delayed_power_on_state", 0x0014, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 inline constexpr ::zhc::generic::ZclWriteSpec kEwDetachBinarySpec{"detach_relay_mode", 0x0017, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 inline constexpr ::zhc::generic::ZclWriteSpec kEwSingleSwitchSpec{"single_switch_mode", 0x6038, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
-inline constexpr ::zhc::generic::ZclWriteSpec kEwMotorActionSpec{"motor_travel_calibration_action", 0x5001, 0x20, 0, kEwMotorActionLookup, 6};
+inline constexpr ::zhc::generic::ZclWriteSpec kEwMotorActionSpec{"motor_travel_calibration_action", 0x5001, 0x20, 0, kEwMotorActionLookup,
+    sizeof(kEwMotorActionLookup) / sizeof(kEwMotorActionLookup[0])};
 // ZBMicro rf_turbo_mode: radioPowerWithManuCode (0x0012 INT16) with manufacturer code 0x1286, written with manufacturerOptions
 // (sonoff.ts:53: code 0x1286, default responses on): fc 0x04.
-inline constexpr ::zhc::generic::ZclWriteSpec kEwRfTurboSpec{"rf_turbo_mode", 0x0012, 0x29, 0x1286, kEwTurboValues, 2,
+inline constexpr ::zhc::generic::ZclWriteSpec kEwRfTurboSpec{"rf_turbo_mode", 0x0012, 0x29, 0x1286, kEwTurboValues,
+    sizeof(kEwTurboValues) / sizeof(kEwTurboValues[0]),
     ::zhc::generic::kZclWriteBinaryBool | ::zhc::generic::kZclWriteFlagDefaultResponse};
 inline constexpr TzConverter kTzEwDelayedState = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwDelayedStateSpec);
 inline constexpr TzConverter kTzEwDetachBinary = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwDetachBinarySpec);
@@ -153,7 +157,8 @@ inline constexpr const char* kEwDeviceWorkModeValues[] = { "Zigbee end device", 
 #define ZHC_EW_DESC_TRIGGER "External trigger mode, which can be one of edge, pulse, following(off), following(on). " \
     "The appropriate triggering mode can be selected according to the type of external switch to achieve a better use experience."
 inline constexpr Expose kEwExposeExternalTrigger{ "external_trigger_mode", ExposeType::Enum, Access::StateSet, nullptr, ZHC_EW_DESC_TRIGGER,
-                                                  kEwTriggerModeValues, 4, ExposeCategory::Config };
+                                                  kEwTriggerModeValues, sizeof(kEwTriggerModeValues) / sizeof(kEwTriggerModeValues[0]),
+                                                  ExposeCategory::Config };
 // m.binary delayed_power_on_state / m.numeric delayed_power_on_time (ZBMINIR2, MINI-ZBDIM): 0.5 .. 3599.5 s in half seconds.
 inline constexpr Expose kEwExposeDelayedState{ "delayed_power_on_state", ExposeType::Binary, Access::StateSet, nullptr, "Delayed Power-on State",
                                                nullptr, 0, ExposeCategory::Config };

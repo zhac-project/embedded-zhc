@@ -2961,13 +2961,9 @@ void t6_zbmicro() {
 }
 
 // ── ZBMINIR2 (sonoff.ts:11669): model ZBMINIR2, white label MINI-ZBD, eight settings ──
-void t6_zbminir2() {
-    const PreparedDefinition* d = t6("ZBMINIR2");
-    const PreparedDefinition* old = t6("MINI-ZBD");
-    if (!d || !old) return;
-    check(d == old, "ZBMINIR2: both Zigbee model ids resolve to one definition");
-    check(std::strcmp(d->model, "ZBMINIR2") == 0, "ZBMINIR2: model name ZBMINIR2 (z2m)");
-    check(whitelabel_is(*d, "SONOFF", "MINI-ZBD"), "ZBMINIR2: white label {SONOFF, MINI-ZBD}");
+// The same converters, exposes and configure for the unit that reports modelID `id` (ZBMINIR2 or MINI-ZBD).
+void t6_zbminir2_checks(const PreparedDefinition* d, const char* id) {
+    (void)id;
     RuntimeContext& ctx = fresh_ctx();
     kept_state(nullptr);
     t6_exp(*d, {{"state", kT6SW}, {"power_on_behavior", kT6SW}, {"network_indicator", kT6SW}, {"turbo_mode", kT6SW},
@@ -3014,6 +3010,22 @@ void t6_zbminir2() {
           "ZBMINIR2 reads externalTriggerMode and the m.binary / m.numeric attributes");
     check(never_reads(*d, 0x0006, 0x4003), "ZBMINIR2: no startUpOnOff read (m.onOff configureReporting false)");
     check(steps_at_most(*d, 4), "ZBMINIR2: no 0xFC11 read step over four attributes");
+}
+// z2m: model ZBMINIR2 (white label MINI-ZBD) for a ZBMINIR2 unit, and the white label's own model "MINI-ZBD" for a unit that
+// reports modelID MINI-ZBD (findByDevice replaces `model` by the fingerprint match, index.ts:508-518): two definitions, one set of
+// converters. A MINI-ZBD unit keeps the name it had before this round.
+void t6_zbminir2() {
+    const PreparedDefinition* r2 = t6("ZBMINIR2");
+    const PreparedDefinition* zbd = t6("MINI-ZBD");
+    if (!r2 || !zbd) return;
+    check(r2 != zbd, "ZBMINIR2 / MINI-ZBD: one definition per Zigbee model id");
+    check(std::strcmp(r2->model, "ZBMINIR2") == 0, "ZBMINIR2: model name ZBMINIR2 (z2m)");
+    check(std::strcmp(zbd->model, "MINI-ZBD") == 0, "MINI-ZBD: the unit keeps z2m's white-label model name MINI-ZBD");
+    check(whitelabel_is(*r2, "SONOFF", "MINI-ZBD"), "ZBMINIR2: white label {SONOFF, MINI-ZBD}");
+    check(models_lists("ZBMINIR2") == 1 && models_lists("MINI-ZBD") == 1, "ZBMINIR2 / MINI-ZBD: each id is listed by one registered definition");
+    check(r2->vendor && zbd->vendor && std::strcmp(r2->vendor, "SONOFF") == 0 && std::strcmp(zbd->vendor, "SONOFF") == 0, "ZBMINIR2 / MINI-ZBD: vendor SONOFF");
+    t6_zbminir2_checks(r2, "ZBMINIR2");
+    t6_zbminir2_checks(zbd, "MINI-ZBD");
 }
 
 // ── ZBM5-1C / 2C / 3C (sonoff.ts:11738-11897) ──
@@ -3451,6 +3463,10 @@ void t6_basic_s61() {
     // Reads: the m.binary network_indicator, the three energies (STATE_GET), the metering sum (STATE_GET).
     check(reads_ep(*s, 1, kEw, {0x0001}) && reads_ep(*s, 1, kEw, {0x7009}) && reads_ep(*s, 1, kEw, {0x700A}) && reads_ep(*s, 1, kEw, {0x700B}) &&
               reads_ep(*s, 1, 0x0702, {0x0000}), "S61SZBTPB reads networkLed, the energies and currentSummDelivered at configure");
+    // m.onOff({configureReporting: true}) reads onOff and then startUpOnOff after its report (modernExtend.ts:633-646); BASIC's m.onOff
+    // has configureReporting false and reads neither.
+    check(reads_ep(*s, 1, 0x0006, {0x0000, 0x4003}), "S61SZBTPB reads onOff and startUpOnOff at configure");
+    check(never_reads(*b, 0x0006, 0x0000) && never_reads(*b, 0x0006, 0x4003), "BASIC-ZB1GSP reads neither (m.onOff configureReporting false)");
 }
 
 // ── SNZB-06P24, SNZB-09P, SNZB-03PR2, SNZT-03P ──

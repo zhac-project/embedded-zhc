@@ -15,6 +15,7 @@ extern const PreparedDefinition kDef_MINI_ZB1GS;
 extern const PreparedDefinition kDef_MINI_ZB2GS;
 extern const PreparedDefinition kDef_MINI_ZB2GS_L;
 extern const PreparedDefinition kDefSonoff_MINI_ZBD;
+extern const PreparedDefinition kDefSonoff_ZBMINIR2;
 extern const PreparedDefinition kDef_MINI_ZBDIM;
 extern const PreparedDefinition kDef_MINI_ZBRBS;
 extern const PreparedDefinition kDef_NSPanelP_Router;
@@ -88,6 +89,7 @@ const PreparedDefinition* const kSonoffRegistry[] = {
     &kDef_MINI_ZB1GS,
     &kDef_MINI_ZB2GS,
     &kDef_MINI_ZB2GS_L,
+    &kDefSonoff_ZBMINIR2,
     &kDefSonoff_MINI_ZBD,
     &kDef_MINI_ZBDIM,
     &kDef_MINI_ZBRBS,
