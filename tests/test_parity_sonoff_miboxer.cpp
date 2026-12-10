@@ -801,8 +801,6 @@ void ct_configure() {
         check(reads(*d, 0x0300, {0x400A}) && reads(*d, 0x0300, {0x400B, 0x400C}), what);
         std::snprintf(what, sizeof what, "%s: reads the three reported attributes back (setupAttributes read)", u.label);
         check(reads(*d, 0x0006, {0x0000}) && reads(*d, 0x0008, {0x0000}) && reads(*d, 0x0300, {0x0007}), what);
-        std::snprintf(what, sizeof what, "%s: magic packet, genBasic manufacturerName zclVersion appVersion modelId powerSource 0xFFFE", u.label);
-        check(reads(*d, 0x0000, {0x0004, 0x0000, 0x0001, 0x0005, 0x0007, 0xFFFE}), what);
     }
     // TS0501B: tuyaLight({doNotDisturb: true}), configureReporting off: no binds, no reporting; only lightConfigure's reads.
     for (const Ts0502b& u : kTs0501b) {
@@ -813,6 +811,82 @@ void ct_configure() {
         check(d->bindings_count == 0 && d->reports_count == 0, what);
         std::snprintf(what, sizeof what, "%s: reads colorCapabilities and colorTempPhysicalMin / Max", u.label);
         check(reads(*d, 0x0300, {0x400A}) && reads(*d, 0x0300, {0x400B, 0x400C}), what);
+    }
+}
+
+// ── Configure order on the device (index.ts:296: the definition's configure first, then the extends') ──
+// z2m sends tuya.configureMagicPacket (genBasic read) before anything else; the extend's lightConfigure reads and
+// the bind / Configure Reporting / read per cluster follow. run_configure runs bindings, reports, then steps, so the
+// magic packet goes in a `configure_first` callback; the colour reads stay steps and so follow the reporting.
+struct CfgOp { char kind; std::uint8_t ep; std::uint16_t cl; std::uint16_t attr; std::string attrs; };
+std::vector<CfgOp> g_cfg;
+bool cfg_bind(std::uint16_t, std::uint8_t ep, std::uint16_t cl) { g_cfg.push_back({'b', ep, cl, 0, ""}); return true; }
+bool cfg_report(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint16_t attr, std::uint8_t, std::uint16_t,
+                std::uint16_t, std::uint32_t, std::uint16_t) {
+    g_cfg.push_back({'r', ep, cl, attr, ""});
+    return true;
+}
+bool cfg_read(std::uint16_t, std::uint8_t ep, std::uint16_t cl, const std::uint8_t* ids, std::uint8_t n, std::uint16_t manu) {
+    std::string a;
+    for (std::uint8_t i = 0; i < n; ++i) {
+        char t[8];
+        std::snprintf(t, sizeof t, "%04X ", unsigned(ids[2 * i] | (ids[2 * i + 1] << 8)));
+        a += t;
+    }
+    g_cfg.push_back({manu ? 'M' : 'R', ep, cl, 0, a});
+    return true;
+}
+void cfg_sleep(std::uint16_t) {}
+
+void ct_configure_order() {
+    for (const Ts0502b& u : kTs0502b) {
+        const PreparedDefinition* d = resolve_tuya(u.model, u.manu);
+        if (!d) { check(false, "configure order: def"); continue; }
+        char what[200];
+        RuntimeContext& ctx = fresh_ctx();
+        ctx.configure_bind = cfg_bind; ctx.configure_report = cfg_report; ctx.configure_read = cfg_read;
+        ctx.configure_sleep = cfg_sleep; ctx.configure_cmd = nullptr; ctx.configure_write = nullptr;
+        g_cfg.clear();
+        const bool ok = run_configure(*d, ctx);
+        std::snprintf(what, sizeof what, "%s: configure succeeds", u.label);
+        check(ok, what);
+        auto at = [&](char kind, std::uint16_t cl, const char* attrs) {   // index of the first matching op, -1 = none
+            for (std::size_t i = 0; i < g_cfg.size(); ++i)
+                if (g_cfg[i].kind == kind && g_cfg[i].cl == cl && (!attrs || g_cfg[i].attrs == attrs)) return int(i);
+            return -1;
+        };
+        const int magic = at('R', 0x0000, "0004 0000 0001 0005 0007 FFFE ");
+        const int bind0 = at('b', 0x0006, nullptr);
+        const int rep0 = at('r', 0x0006, nullptr);
+        const int caps = at('R', 0x0300, "400A ");
+        const int lims = at('R', 0x0300, "400B 400C ");
+        int last_rep = -1;
+        for (std::size_t i = 0; i < g_cfg.size(); ++i) if (g_cfg[i].kind == 'r') last_rep = int(i);
+        std::snprintf(what, sizeof what, "%s: the magic packet read is the first thing sent (index %d)", u.label, magic);
+        check(magic == 0, what);
+        std::snprintf(what, sizeof what, "%s: binds and Configure Reporting follow it (bind %d, first report %d)", u.label, bind0, rep0);
+        check(magic >= 0 && bind0 > magic && rep0 > bind0, what);
+        std::snprintf(what, sizeof what, "%s: the colour reads follow the reporting (caps %d, limits %d, last report %d)", u.label, caps, lims, last_rep);
+        check(last_rep >= 0 && caps > last_rep && lims > caps, what);
+        std::snprintf(what, sizeof what, "%s: the magic packet is sent once, on endpoint 1", u.label);
+        unsigned n = 0;
+        for (const CfgOp& o : g_cfg) if (o.kind == 'R' && o.cl == 0x0000) { ++n; check(o.ep == 1, what); }
+        check(n == 1, what);
+    }
+    // TS0501B's configure does not touch genBasic (z2m: tuyaLight without the magic packet).
+    for (const Ts0502b& u : kTs0501b) {
+        const PreparedDefinition* d = resolve_tuya(u.model, u.manu);
+        if (!d) { check(false, "configure order: def"); continue; }
+        RuntimeContext& ctx = fresh_ctx();
+        ctx.configure_bind = cfg_bind; ctx.configure_report = cfg_report; ctx.configure_read = cfg_read;
+        ctx.configure_sleep = cfg_sleep; ctx.configure_cmd = nullptr; ctx.configure_write = nullptr;
+        g_cfg.clear();
+        char what[160];
+        std::snprintf(what, sizeof what, "%s: configure sends no genBasic read and no bind / report", u.label);
+        bool basic = false, other = false;
+        const bool ok = run_configure(*d, ctx);
+        for (const CfgOp& o : g_cfg) { basic = basic || o.cl == 0x0000; other = other || o.kind == 'b' || o.kind == 'r'; }
+        check(ok && !basic && !other, what);
     }
 }
 
@@ -874,6 +948,7 @@ int main() {
     ct_effect_encode();
     ct_rf_guard();
     ct_configure();
+    ct_configure_order();
     ct_move_to_level();
     ct_dnd_text();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }

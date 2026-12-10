@@ -4,7 +4,9 @@
 // `configure:` (tuyaLight `configureReporting:true` + magic packet); the
 // ZHC parent def previously had `config_steps=nullptr`. This asserts the
 // configure pipeline is now wired on BOTH registrations and drives the
-// three light clusters plus the genBasic magic-packet read.
+// three light clusters; the genBasic magic-packet read is the definition's
+// `configure_first` callback (z2m sends it before the reporting; its order
+// against the binds and reports is checked in test_parity_sonoff_miboxer.cpp).
 
 // Keep assert() live even under -DNDEBUG (Release).
 #ifdef NDEBUG
@@ -34,23 +36,14 @@ bool has_read_on_cluster(const PreparedDefinition& def, std::uint16_t cluster) {
     return false;
 }
 
-bool has_wait(const PreparedDefinition& def) {
-    for (std::uint8_t i = 0; i < def.config_steps_count; ++i) {
-        if (def.config_steps[i].op == ConfigStepOp::Wait) return true;
-    }
-    return false;
-}
-
 void check_def(const PreparedDefinition& def) {
     // config_steps must now be present.
     assert(def.config_steps != nullptr);
-    assert(def.config_steps_count >= 4);
+    assert(def.config_steps_count >= 5);   // colour reads x2 + onOff / level / colourTemperature
 
-    // Settle wait before any radio traffic.
-    assert(has_wait(def));
-
-    // Magic packet — Read on genBasic (0x0000).
-    assert(has_read_on_cluster(def, 0x0000));
+    // Magic packet (a genBasic Read) goes out first, from the configure_first callback, not as a step.
+    assert(def.configure != nullptr && def.configure_first);
+    assert(!has_read_on_cluster(def, 0x0000));
 
     // Reporting kick on the three CCT-light clusters (binds already in
     // kAutoBindings; these Reads start the device streaming).

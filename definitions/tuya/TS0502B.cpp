@@ -32,6 +32,7 @@
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/light_rows.hpp"
+#include "zhc/runtime/dispatch.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // The shared CT tables (kTbl_*_22407487ab11 / _30adc471e3bd / _8929f9dc232e) serve other lights too; these three
@@ -117,11 +118,13 @@ const FzConverter* const kFz_rf[] = {
 
 static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
-// z2m TS0502B configure. index.ts runs the definition's own configure first (saveClusterAttributeKeyValue
+// z2m TS0502B configure. index.ts:296 runs the definition's own configure first (saveClusterAttributeKeyValue
 // colorCapabilities, tuya.configureMagicPacket), then each extend's: tuyaLight -> m.light({configureReporting: true})
 // = lightConfigure (read colorCapabilities, colorTempPhysicalMin / Max on every endpoint with lightingColorCtrl),
-// then per cluster bind + Configure Reporting + read (setupAttributes). The library runs bindings and reports first,
-// then these steps in order.
+// then per cluster bind + Configure Reporting + read (setupAttributes). The library runs bindings, reports, then the
+// steps, so the magic packet goes in a `configure_first` callback (before any bind, as z2m sends it before the
+// reporting) and the colour reads and per-cluster reads are steps after the reporting. (z2m reads the colour
+// attributes before it reports; that order is not kept, the reads are of static attributes.)
 //
 // The cache write primes herdsman's attribute cache so it stops asking for colorCapabilities — host-side, no
 // over-air traffic. Not ported: configureSetPowerSourceWhenUnknown (host bookkeeping).
@@ -133,6 +136,16 @@ constexpr std::uint8_t kMagicAttrs_TS0502B[] = {
     0x04, 0x00,  0x00, 0x00,  0x01, 0x00,
     0x05, 0x00,  0x07, 0x00,  0xFE, 0xFF,
 };
+
+// Settle, then the genBasic read. Not a step: it must go out before the binds and the reporting. z2m's
+// ignoreUnsupportedAttribute only swallows an "unsupported attribute" answer; a ConfigureFn cannot abort the
+// configure, so a send failure here is not retried (the reporting and the steps still run).
+static void configure_magic_packet(std::uint16_t device_index, RuntimeContext& ctx) {
+    if (ctx.configure_sleep) ctx.configure_sleep(300);
+    if (ctx.configure_read)
+        ctx.configure_read(device_index, 1, 0x0000, kMagicAttrs_TS0502B,
+                           static_cast<std::uint8_t>(sizeof(kMagicAttrs_TS0502B) / 2), 0);
+}
 
 // modernExtend.ts:1473-1481 (MIN = 0, MAX = 65000): onOff {0, MAX, 1}, currentLevel {5 s, MAX, 1},
 // colorTemperature {10 s, MAX, 1}. Not kReportsLightCCT_1ep (0 / 3600 s there). No other configure reports these
@@ -149,11 +162,8 @@ constexpr std::uint8_t kReadOnOff_TS0502B[] = { 0x00, 0x00 };
 constexpr std::uint8_t kReadLevel_TS0502B[] = { 0x00, 0x00 };
 constexpr std::uint8_t kReadColor_TS0502B[] = { 0x07, 0x00 };  // colorTemperature
 
-// Settle, magic packet, lightConfigure's colour reads, then the per-cluster reads.
+// lightConfigure's colour reads, then the per-cluster reads.
 constexpr ConfigStep kConfigSteps_TS0502B[] = {
-    { ConfigStepOp::Wait, 0, 0,      0x00, 0, nullptr, 0, 300 },
-    { ConfigStepOp::Read, 1, 0x0000, 0x00, 0,
-      kMagicAttrs_TS0502B, sizeof(kMagicAttrs_TS0502B), 1500 },
     ::zhc::generic::kConfigReadLightColor[0],
     ::zhc::generic::kConfigReadLightColor[1],
     { ConfigStepOp::Read, 1, 0x0006, 0x00, 0,
@@ -196,11 +206,12 @@ extern const PreparedDefinition kDefTS0502B{
     .white_labels_count=sizeof(kWhiteLabels_TS0502B)/sizeof(kWhiteLabels_TS0502B[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
-    .configure=nullptr,.on_event=nullptr,
+    .configure=&configure_magic_packet,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
+    .configure_first=true,
 };
 
 extern const PreparedDefinition kDefTS0502B_v2{
@@ -215,11 +226,12 @@ extern const PreparedDefinition kDefTS0502B_v2{
     .white_labels_count=sizeof(kWhiteLabels_TS0502B)/sizeof(kWhiteLabels_TS0502B[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
-    .configure=nullptr,.on_event=nullptr,
+    .configure=&configure_magic_packet,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
+    .configure_first=true,
 };
 
 extern const PreparedDefinition kDefTS0502B_rf{
@@ -234,10 +246,11 @@ extern const PreparedDefinition kDefTS0502B_rf{
     .white_labels_count=sizeof(kWhiteLabels_TS0502B)/sizeof(kWhiteLabels_TS0502B[0]),
     .from_zigbee=kFz_rf,.from_zigbee_count=sizeof(kFz_rf)/sizeof(kFz_rf[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
-    .configure=nullptr,.on_event=nullptr,
+    .configure=&configure_magic_packet,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
+    .configure_first=true,
 };
 }
