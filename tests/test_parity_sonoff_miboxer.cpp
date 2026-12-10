@@ -29,6 +29,10 @@
 // Task 6: SONOFF relays, switches, dimmer, curtain and the remaining small rows (ZBMicro, ZBMINIR2, ZBM5-1C / 2C / 3C,
 // MINI-ZBRBS, MINI-ZB2GS / -L, MINI-ZBDIM, MINI-ZB1GS / 1GSP / 1GP, BASIC-ZB1GSP, S61SZBTPB, SNZB-06P24 / 09P / 03PR2,
 // SNZT-03P, SWV-*): eWeLink settings, inching per channel, the programmable stepper, detach semantics, configure.
+//
+// Task 7: SONOFF sweep: vendor "SONOFF", power_source_override, the router identity definitions (NSPanelP-Router, Dongle-PMG24,
+// ZBDongle-E, Dongle-M, Dongle-LMG21), the m.onOff configure of the plain relays, fz.on_off_skip_duplicate_transaction, ZBMINIL2
+// external_trigger_mode, ssIasZone binds, white labels, SNZB-05P / 06P, TRV / TP-WGZBA fractional bounds, configure reads.
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -3551,6 +3555,354 @@ void t6_swv() {
 
 }  // namespace
 
+
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+// Task 7: SONOFF sweep. Vendor spelling, power source, router identity definitions, m.onOff configure,
+// fz.on_off_skip_duplicate_transaction, ZBMINIL2 external_trigger_mode, ssIasZone binds, the remaining white labels,
+// SNZB-05P / SNZB-06P, fractional bounds of the TRVs and TP-WGZBA, configure reads.
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+const PreparedDefinition* by_model(const char* model) {   // the registered SONOFF definition with this model name
+    for (const PreparedDefinition* d : sonoff_all()) if (d->model && std::strcmp(d->model, model) == 0) return d;
+    char w[96]; std::snprintf(w, sizeof w, "T7: %s is registered", model); check(false, w);
+    return nullptr;
+}
+
+// z2m spells the vendor "SONOFF" on every model of sonoff.ts (and "MiBoxer" on miboxer.ts).
+void t7_vendor() {
+    unsigned n = 0;
+    for (const PreparedDefinition* d : sonoff_all()) {
+        ++n;
+        if (!d->vendor || std::strcmp(d->vendor, "SONOFF") != 0) {
+            std::printf("  %s: vendor %s\n", d->model, d->vendor ? d->vendor : "(null)");
+            check(false, "T7: every SONOFF definition says vendor SONOFF");
+        }
+    }
+    check(n >= 70, "T7: the SONOFF registry is not empty");
+    for (std::size_t i = 0; i < devices::miboxer::kMiboxerRegistryCount; ++i)
+        check(std::strcmp(devices::miboxer::kMiboxerRegistry[i]->vendor, "MiBoxer") == 0, "T7: MiBoxer definitions say vendor MiBoxer");
+}
+
+// Router identity definitions (Dongle-PP10 shape): z2m wires fz.linkquality_from_basic only (transport metadata) and, for the
+// dongles with m.forcePowerSource, Mains. ZBDongle-E also exposes light_indicator_level (state only).
+void t7_identity() {
+    struct Id { const char* zigbee; const char* model; std::uint8_t ps; };
+    const Id ids[] = {
+        {"NSPanelP-Router", "NSPanelP-Router", 0}, {"Cuber ZLI Router", "NSPanelP-Router", 0},
+        {"Dongle-PMG24_ZBRouter", "Dongle-PMG24", 0}, {"Dongle-M_ZBRouter", "Dongle-M", 1},
+        {"Dongle-LMG21_ZBRouter", "Dongle-LMG21", 1}, {"DONGLE-E_R", "ZBDongle-E", 1},
+        {"Dongle-PP10", "Dongle-PP10", 1}, {"Dongle-MP10_ZBRouter", "Dongle-MP10", 1} };
+    for (const Id& id : ids) {
+        char w[160];
+        const PreparedDefinition* d = resolve(id.zigbee);
+        std::snprintf(w, sizeof w, "T7 identity: %s resolves to %s", id.zigbee, id.model);
+        check(d && std::strcmp(d->model, id.model) == 0, w);
+        if (!d) continue;
+        const bool dongle_e = std::strcmp(id.model, "ZBDongle-E") == 0;
+        std::snprintf(w, sizeof w, "T7 identity: %s has no tz, bindings, reports or configure steps", id.model);
+        check(d->to_zigbee_count == 0 && d->bindings_count == 0 && d->reports_count == 0 && d->config_steps_count == 0, w);
+        std::snprintf(w, sizeof w, "T7 identity: %s exposes %s", id.model, dongle_e ? "light_indicator_level only" : "nothing");
+        check(d->exposes_count == (dongle_e ? 1u : 0u) && d->from_zigbee_count == (dongle_e ? 1u : 0u), w);
+        std::snprintf(w, sizeof w, "T7 identity: %s power source override %u", id.model, id.ps);
+        check(d->power_source_override == id.ps, w);
+        RuntimeContext& ctx = fresh_ctx();
+        kept_state(nullptr);
+        check(!has(dispatch(*d, kOnOff, report({boolean(0x0000, 1)}), ctx), "state"), "T7 identity: a genOnOff report publishes no state");
+    }
+    const PreparedDefinition* e = resolve("DONGLE-E_R");
+    if (!e) return;
+    RuntimeContext& ctx = fresh_ctx();
+    const Expose* x = find_expose(*e, "light_indicator_level");
+    check(x && x->type == ExposeType::Numeric && x->access == Access::State && !x->unit &&
+              x->description && std::strcmp(x->description, "Brightness of the indicator light") == 0,
+          "T7 ZBDongle-E: light_indicator_level numeric, state, z2m's description");
+    check(approx(f_of(dispatch(*e, 0x0008, report({u8(0x0000, 200)}), ctx), "light_indicator_level"), 200),
+          "T7 ZBDongle-E: genLevelCtrl currentLevel -> light_indicator_level (z2m's fzLocal.router_config sets it but never returns it)");
+    check(!has(dispatch(*e, 0x0008, Bytes{0x18, 0x01, 0x0B, 0x00, 0x00}, ctx), "light_indicator_level"),
+          "T7 ZBDongle-E: a Default Response publishes nothing");
+}
+
+// z2m's final power source: m.forcePowerSource / device.powerSource in the definition's configure, and the battery sensors
+// whose m.battery() the T/H round carried here.
+void t7_power_source() {
+    struct Ps { const char* model; std::uint8_t ps; };
+    const Ps table[] = {
+        {"ZBMINI-L", 1}, {"ZBMINIL2", 1}, {"ZBMINI", 1}, {"SA-028/SA-029", 1}, {"Z111PL0H-1JX", 1}, {"ZBDongle-E", 1},
+        {"Dongle-M", 1}, {"Dongle-LMG21", 1}, {"CAM-Router", 1}, {"ZBCurtain", 3},
+        {"SNZB-02", 3}, {"SNZB-05P", 3}, {"SNZB-02B", 3}, {"SNZB-02D", 3}, {"SNZB-02DR2", 3}, {"SNZB-02LD", 3}, {"SNZB-02WD", 3},
+        {"SNZB-02P", 3}, {"SNZB-02M", 3}, {"SNZB-02UL", 3}, {"SS-Z2N", 3},
+        {"NSPanelP-Router", 0}, {"Dongle-PMG24", 0} };
+    for (const Ps& p : table) {
+        const PreparedDefinition* d = by_model(p.model);
+        char w[120];
+        std::snprintf(w, sizeof w, "T7: %s power_source_override %u (z2m %s)", p.model, p.ps,
+                      p.ps == 1 ? "Mains (single phase)" : p.ps == 3 ? "Battery" : "none");
+        check(d && d->power_source_override == p.ps, w);
+    }
+}
+
+// fromZigbee.ts:986 on_off_skip_duplicate_transaction: a genOnOff report / read response that carries onOff and whose ZCL
+// transaction number the endpoint sent in the last 10 s (five kept, a duplicate does not re-arm) publishes nothing.
+std::uint32_t g_t7_now = 1000;
+std::uint32_t t7_now() { return g_t7_now; }
+Bytes onoff_rep(std::uint8_t tsn, std::uint8_t on) { return {0x18, tsn, 0x0A, 0x00, 0x00, 0x10, on}; }
+Bytes onoff_rsp(std::uint8_t tsn, std::uint8_t on) { return {0x18, tsn, 0x01, 0x00, 0x00, 0x00, 0x10, on}; }
+Bytes startup_rep(std::uint8_t tsn, std::uint8_t v) { return {0x18, tsn, 0x0A, 0x03, 0x40, 0x30, v}; }
+bool any_state(const DispatchResult& r) { return has(r, "state") || has(r, "state_1") || has(r, "state_l1"); }
+bool state_is(const DispatchResult& r, bool on) { return b_is(r, "state", on) || b_is(r, "state_1", on) || b_is(r, "state_l1", on); }
+void t7_skip_duplicate() {
+    const char* const models[] = {"BASICZBR3", "S31ZB", "S40ZBTPB", "S60ZBTPF", "S60ZBTPG", "S61SZBTPB", "BASIC-ZB1GSP", "MINI-ZB1GSP",
+                                  "MINI-ZB1GS", "SWV", "SWV-ZFE", "SWV-ZF2", "SWV-ZNE"};
+    for (const char* model : models) {
+        const PreparedDefinition* d = by_model(model);
+        if (!d) continue;
+        RuntimeStore<1> st{};
+        g_t7_now = 1000;
+        auto go = [&](const Bytes& f) -> DispatchResult {
+            RuntimeContext& c = fresh_ctx();
+            c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0; c.now_ms = t7_now;
+            kept_state(nullptr);
+            return dispatch(*d, kOnOff, f, c);
+        };
+        char w[160];
+        std::snprintf(w, sizeof w, "T7 %s: the first report with TSN 7 gives state ON", model);
+        check(state_is(go(onoff_rep(7, 1)), true), w);
+        DispatchResult dup = go(onoff_rep(7, 0));
+        std::snprintf(w, sizeof w, "T7 %s: the same TSN again (even another value) publishes no state, the frame counts as handled", model);
+        check(!any_state(dup) && dup.any_matched, w);
+        std::snprintf(w, sizeof w, "T7 %s: a read response with that TSN is a duplicate too", model);
+        check(!any_state(go(onoff_rsp(7, 1))), w);
+        std::snprintf(w, sizeof w, "T7 %s: TSN 8 is new", model);
+        check(state_is(go(onoff_rep(8, 0)), false), w);
+        // A frame without onOff (only startUpOnOff) does not use up its number: z2m tests msg.data.onOff first.
+        go(startup_rep(9, 1));
+        std::snprintf(w, sizeof w, "T7 %s: a startUpOnOff report does not consume its TSN", model);
+        check(state_is(go(onoff_rep(9, 1)), true), w);
+        g_t7_now += 10001;
+        std::snprintf(w, sizeof w, "T7 %s: after 10 s TSN 7 is new again", model);
+        check(state_is(go(onoff_rep(7, 1)), true), w);
+    }
+    // The S60 / MINI-ZB1GSP converter publishes power 0 and current 0 for an off report also when it is a duplicate:
+    // fzLocal.on_off_clear_electricity has no duplicate test of its own (sonoff.ts:1612).
+    for (const char* model : {"S60ZBTPF", "MINI-ZB1GSP"}) {
+        const PreparedDefinition* d = by_model(model);
+        if (!d) continue;
+        RuntimeStore<1> st{};
+        g_t7_now = 1000;
+        auto go = [&](const Bytes& f) -> DispatchResult {
+            RuntimeContext& c = fresh_ctx();
+            c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0; c.now_ms = t7_now;
+            kept_state(nullptr);
+            return dispatch(*d, kOnOff, f, c);
+        };
+        DispatchResult a = go(onoff_rep(20, 0));
+        DispatchResult b = go(onoff_rep(20, 0));
+        char w[120];
+        std::snprintf(w, sizeof w, "T7 %s: off report -> state OFF, power 0, current 0", model);
+        check(b_is(a, "state", false) && approx(f_of(a, "power"), 0) && approx(f_of(a, "current"), 0), w);
+        std::snprintf(w, sizeof w, "T7 %s: the duplicate off report publishes no state but still power 0 / current 0", model);
+        check(!has(b, "state") && approx(f_of(b, "power"), 0) && approx(f_of(b, "current"), 0), w);
+    }
+    // Definitions z2m gives no skipDuplicateTransaction keep every frame (no TSN filter).
+    {
+        const PreparedDefinition* d = by_model("ZBMINI");
+        RuntimeStore<1> st{};
+        auto go = [&](const Bytes& f) -> DispatchResult {
+            RuntimeContext& c = fresh_ctx();
+            c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+            return dispatch(*d, kOnOff, f, c);
+        };
+        go(onoff_rep(5, 1));
+        check(state_is(go(onoff_rep(5, 1)), true), "T7 ZBMINI: m.onOff without skipDuplicateTransaction publishes a repeated TSN");
+    }
+}
+
+// m.onOff configure (modernExtend.ts:633-646): bind genOnOff, report onOff {MIN, MAX, 1} = {0, 65000, 1}, read onOff, and with
+// power_on_behavior read startUpOnOff too. configureReporting false (BASICZBR3, S31ZB): nothing but the definition's own bind.
+void t7_onoff_configure() {
+    struct R { const char* model; bool startup; };
+    for (const R& r : {R{"ZBMINI-L", true}, R{"ZBMINIL2", true}, R{"ZBMINI", false}, R{"S26R2ZB", false}, R{"S40ZBTPB", false},
+                       R{"SA-028/SA-029", true}, R{"Z111PL0H-1JX", false}}) {
+        const PreparedDefinition* d = by_model(r.model);
+        if (!d) continue;
+        char w[160];
+        std::snprintf(w, sizeof w, "T7 %s: binds genOnOff", r.model);
+        check(has_bind_ep(*d, 1, 0x0006), w);
+        std::snprintf(w, sizeof w, "T7 %s: reports onOff {0, 65000, 1}, once", r.model);
+        check(has_report_ep(*d, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_count(*d, 1, 0x0006, 0x0000) == 1, w);
+        std::snprintf(w, sizeof w, "T7 %s: reads onOff%s", r.model, r.startup ? " and startUpOnOff" : " (no power_on_behavior: no startUpOnOff)");
+        check(reads_ep(*d, 1, 0x0006, {0x0000}) && (r.startup ? reads_ep(*d, 1, 0x0006, {0x0000, 0x4003}) : never_reads(*d, 0x0006, 0x4003)), w);
+        std::snprintf(w, sizeof w, "T7 %s: power_on_behavior %s", r.model, r.startup ? "exposed" : "not exposed (powerOnBehavior false)");
+        check(expose_is(*d, "power_on_behavior", Access::StateSet) == r.startup, w);
+    }
+    for (const char* model : {"BASICZBR3", "S31ZB"}) {
+        const PreparedDefinition* d = by_model(model);
+        if (!d) continue;
+        char w[120];
+        std::snprintf(w, sizeof w, "T7 %s: configureReporting false: bind only, no report, no read", model);
+        check(has_bind_ep(*d, 1, 0x0006) && d->reports_count == 0 && d->config_steps_count == 0, w);
+    }
+}
+
+// ZBMINIL2 (sonoff.ts:9155): m.onOff + externalSwitchTriggerMode({values: [edge, pulse]}) behind a firmware gate; configure binds
+// 0xFC11 and reads externalTriggerMode (with default response). Unknown firmware: the 0xFC11 bind is optional.
+void t7_zbminil2() {
+    const PreparedDefinition* d = by_model("ZBMINIL2");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    const Expose* x = find_expose(*d, "external_trigger_mode");
+    check(x && x->access == Access::StateSet && x->category == ExposeCategory::Config && all_enum(x, {"edge", "pulse"}) &&
+              x->description && std::strncmp(x->description, "External trigger mode, which can be one of edge, pulse. ", 55) == 0,
+          "T7 ZBMINIL2: external_trigger_mode enum edge / pulse, config, z2m's description");
+    check(s_is(dispatch(*d, kEw, report({u8(0x0016, 0)}), ctx), "external_trigger_mode", "edge") &&
+              s_is(dispatch(*d, kEw, report({u8(0x0016, 1)}), ctx), "external_trigger_mode", "pulse") &&
+              s_is(dispatch(*d, kEw, report({u8(0x0016, 2)}), ctx), "external_trigger_mode", "following(off)") &&
+              s_is(dispatch(*d, kEw, report({u8(0x0016, 130)}), ctx), "external_trigger_mode", "following(on)") &&
+              s_is(dispatch(*d, kEw, report({u8(0x0016, 7)}), ctx), "external_trigger_mode", "edge"),
+          "T7 ZBMINIL2: 0 edge, 1 pulse, 2 following(off), 130 following(on), an unknown value edge");
+    bytes_are(encode(*d, "external_trigger_mode", str("pulse"), ctx), wrd(0x0016, 0x20, {1}), "T7 ZBMINIL2 external_trigger_mode pulse (default response)");
+    bytes_are(encode(*d, "external_trigger_mode", str("edge"), ctx), wrd(0x0016, 0x20, {0}), "T7 ZBMINIL2 external_trigger_mode edge");
+    check(!encode(*d, "external_trigger_mode", str("sometimes"), ctx).ok, "T7 ZBMINIL2: an unknown word is refused");
+    check(has_bind_ep(*d, 1, kEw) && d->bindings_optional_count >= 1 && d->bindings[d->bindings_count - 1].cluster_id == kEw,
+          "T7 ZBMINIL2: binds 0xFC11, optional (z2m binds it only on firmware that has it)");
+    check(reads_ep(*d, 1, kEw, {0x0016}), "T7 ZBMINIL2: reads externalTriggerMode");
+    check(s_is(dispatch(*d, kOnOff, report({e8(0x4003, 1)}), ctx), "power_on_behavior", "on"), "T7 ZBMINIL2: power_on_behavior decodes");
+    check(has_report_ep(*d, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1), "T7 ZBMINIL2: onOff reported {0, 65000, 1}");
+}
+
+// ZBCurtain (sonoff.ts:9889): e.cover_position() + e.battery(); fz.battery still publishes the voltage, unexposed.
+void t7_curtain() {
+    const PreparedDefinition* d = by_model("ZBCurtain");
+    if (!d) return;
+    check(!find_expose(*d, "voltage") && find_expose(*d, "battery") && find_expose(*d, "position") && find_expose(*d, "state"),
+          "T7 ZBCurtain: exposes battery, state, position and no voltage");
+    RuntimeContext& ctx = fresh_ctx();
+    DispatchResult r = dispatch(*d, 0x0001, report({u8(0x0021, 180), u8(0x0020, 30)}), ctx);
+    check(approx(f_of(r, "battery"), 90) && has(r, "voltage"), "T7 ZBCurtain: the battery report still publishes battery and voltage (fz.battery)");
+}
+
+// Sensors: white labels (sonoff.ts:9208-9260), ssIasZone binds (z2m binds nothing for the iasZoneAlarm sensors; SNZB-01-KF binds it),
+// SNZB-05P (m.battery() + m.forcePowerSource Battery), SNZB-06P exposes.
+void t7_sensors() {
+    const PreparedDefinition* s1 = by_model("SNZB-01");
+    if (s1) {
+        check(s1->white_labels_count == 3 && whitelabel_is(*s1, "eWeLink", "RHK07") && whitelabel_is(*s1, "eWeLink", "SNZB-01_eWeLink") &&
+                  whitelabel_is(*s1, "eWeLink", "CK-TLSR8656-SS5-01(7000)"), "T7 SNZB-01: white labels RHK07, SNZB-01_eWeLink, CK-TLSR8656-SS5-01(7000)");
+    }
+    const PreparedDefinition* s4 = by_model("SNZB-04");
+    if (s4) {
+        check(s4->white_labels_count == 5 && whitelabel_is(*s4, "eWeLink", "RHK06") && whitelabel_is(*s4, "eWeLink", "SNZB-04_eWeLink") &&
+                  whitelabel_is(*s4, "eWeLink", "CK-TLSR8656-SS5-01(7003)") && whitelabel_is(*s4, "Tuya", "WL-19DWZ") &&
+                  whitelabel_is(*s4, "zbeacon", "DS01"), "T7 SNZB-04: five white labels incl. Tuya WL-19DWZ and zbeacon DS01");
+    }
+    for (const char* m : {"SNZB-04", "SNZB-04P", "SNZB-04PR2", "SNZB-03", "SNZB-05P"}) {
+        const PreparedDefinition* d = by_model(m);
+        if (!d) continue;
+        char w[120];
+        std::snprintf(w, sizeof w, "T7 %s: no ssIasZone bind (z2m iasZoneAlarm without zoneStatusReporting configures none), genPowerCfg stays", m);
+        check(!has_bind_ep(*d, 1, 0x0500) && has_bind_ep(*d, 1, 0x0001), w);
+    }
+    check(has_bind_ep(*by_model("SNZB-01-KF"), 1, 0x0500), "T7 SNZB-01-KF keeps its ssIasZone bind (z2m's own configure)");
+    const PreparedDefinition* t2 = by_model("SNZB-02");
+    if (t2) {
+        bool all_optional = t2->reports_count == 4 && t2->bindings_optional_count == t2->bindings_count;
+        for (std::size_t i = 0; i < t2->reports_count; ++i) all_optional = all_optional && (t2->reports[i].flags & kReportFlagOptional);
+        check(all_optional, "T7 SNZB-02: every bind and report optional (z2m's configure is one try / catch, issue 5562)");
+    }
+    const PreparedDefinition* w5 = by_model("SNZB-05P");
+    if (w5) {
+        check(find_expose(*w5, "battery") && find_expose(*w5, "water_leak") && find_expose(*w5, "battery_low") && !find_expose(*w5, "voltage") &&
+                  w5->exposes_count == 3, "T7 SNZB-05P: exposes battery, water_leak, battery_low (m.battery() has no voltage)");
+        RuntimeContext& ctx = fresh_ctx();
+        DispatchResult r = dispatch(*w5, 0x0001, report({u8(0x0021, 200), u8(0x0020, 30)}), ctx);
+        check(approx(f_of(r, "battery"), 100) && !has(r, "voltage"), "T7 SNZB-05P: battery percentage only, no voltage");
+        check(has_report_ep(*w5, 1, 0x0001, 0x0021, 0x20, 3600, 65000, 10) && report_count(*w5, 1, 0x0001, 0x0020) == 0,
+              "T7 SNZB-05P: battery percentage reported {3600, 65000, 10} (m.battery() default), no voltage report");
+        check(reads_ep(*w5, 1, 0x0001, {0x0021}), "T7 SNZB-05P: reads the battery percentage");
+        check(b_is(dispatch(*w5, 0x0500, ias_cmd(0x0001), ctx), "water_leak", true), "T7 SNZB-05P: the water_leak decode stays");
+    }
+    const PreparedDefinition* p6 = by_model("SNZB-06P");
+    if (p6) {
+        const Expose* t = find_expose(*p6, "occupancy_timeout");
+        const Expose* s = find_expose(*p6, "occupancy_sensitivity");
+        check(t && !t->unit && t->category == ExposeCategory::State && expose_min(*t) == 15 && expose_max(*t) == 65535,
+              "T7 SNZB-06P: occupancy_timeout has no unit and no category (m.numeric without them), 15..65535");
+        check(s && s->category == ExposeCategory::State, "T7 SNZB-06P: occupancy_sensitivity has no category");
+    }
+}
+
+// TRVZB / TRV-ZBT / TRV-ZBL / TP-WGZBA: fractional bounds and steps through value_decimals (sonoff.ts:10183-10440, 531-569, 4131-4160,
+// 4470-4505), and the TRVZB's extend reads.
+void t7_trv() {
+    constexpr Access SW = Access::StateSet;
+    const char* const DEGC = "\xC2\xB0""C";
+    const PreparedDefinition* v = by_model("TRVZB");
+    if (v) {
+        t6_num(*v, "occupied_heating_setpoint", SW, DEGC, 4, 35, 0.5);
+        t6_num(*v, "local_temperature_calibration", SW, DEGC, -12.7, 12.7, 0.2);
+        t6_num(*v, "timer_mode_target_temp", SW, DEGC, 4, 35, 0.5);
+        t6_num(*v, "frost_protection_temperature", SW, DEGC, 4, 35, 0.5);
+        t6_num(*v, "external_temperature_input", SW, DEGC, 0, 99.9, 0.1);
+        t6_num(*v, "temperature_accuracy", SW, DEGC, -1, -0.2, 0.2);
+        for (std::uint16_t id : {0x6016, 0x6015, 0x6014, 0x600D, 0x600B, 0x600C, 0x6011, 0x6017, 0x0021}) {
+            char w[100];
+            std::snprintf(w, sizeof w, "T7 TRVZB: configure reads 0xFC11 0x%04X", id);
+            check(reads_ep(*v, 1, kEw, {id}), w);
+        }
+        check(reads_ep(*v, 1, kEw, {0x0000, 0x6000, 0x6002}) && reads_ep(*v, 1, 0x0201, {0x0010}), "T7 TRVZB: the definition's own reads stay");
+    }
+    for (const char* m : {"TRV-ZBT", "TRV-ZBL"}) {
+        const PreparedDefinition* d = by_model(m);
+        if (!d) continue;
+        t6_num(*d, "occupied_heating_setpoint", SW, DEGC, 5, 30, 0.5);
+        t6_num(*d, "local_temperature_calibration", SW, DEGC, -10, 10, 0.2);
+        t6_num(*d, "frost_protection_temperature", SW, DEGC, 5, 15, 0.5);
+        t6_num(*d, "external_temperature_input", SW, DEGC, 0, 99.9, 0.1);
+        t6_num(*d, "temperature_accuracy", SW, DEGC, -1, -0.2, 0.2);
+        t6_num(*d, "temporary_mode_target_temperature", SW, DEGC, 5, 30, 0.5);
+        t6_num(*d, "remote_setpoint_temperature", SW, DEGC, 5, 30, 0.5);
+    }
+    const PreparedDefinition* tp = by_model("TP-WGZBA");
+    if (tp) {
+        t6_num(*tp, "occupied_heating_setpoint", SW, DEGC, 5, 30, 0.5);
+        t6_num(*tp, "local_temperature_calibration", SW, DEGC, -10, 10, 0.2);
+        t6_num(*tp, "frost_protection_temperature", SW, DEGC, 5, 15, 0.5);
+        t6_num(*tp, "ntc_overheat_protection_temperature", SW, DEGC, 20, 50, 0.5);
+        t6_num(*tp, "hysteresis_low", SW, DEGC, -2.6, -0.2, 0.2);
+        t6_num(*tp, "hysteresis_high", SW, DEGC, 0, 2.6, 0.2);
+        t6_num(*tp, "temporary_mode_target_temperature", SW, DEGC, 5, 30, 0.5);
+        t6_num(*tp, "external_temperature_input", SW, DEGC, 0, 99.9, 0.1);
+        for (const char* k : {"standby_brightness", "active_brightness", "night_brightness"}) t6_num(*tp, k, SW, nullptr, 0, 8, 1);
+    }
+}
+
+// Configure reads the Task 6 review left over (M2 / M3): ZBM5 reads networkLed / deviceWorkMode on every endpoint that lists
+// 0xFC11 (m.binary / m.enumLookup without endpointName), BASIC-ZB1GSP reads the output-energy numerics too (the extends' reads run
+// on every firmware, only their exposes are gated).
+void t7_reads() {
+    for (const char* m : {"ZBM5-1C-120", "ZBM5-1C-80/86", "ZBM5-2C-120", "ZBM5-2C-80/86", "ZBM5-3C-120", "ZBM5-3C-80/86"}) {
+        const PreparedDefinition* d = by_model(m);
+        if (!d) continue;
+        char w[100];
+        std::snprintf(w, sizeof w, "T7 %s: networkLed / deviceWorkMode read on every endpoint with 0xFC11", m);
+        check(reads_ep(*d, 0, kEw, {0x0001, 0x0018}), w);
+    }
+    // Task 6 review M1: the two-channel inching expose names the suffixed members the writer accepts.
+    if (const PreparedDefinition* z = by_model("MINI-ZB2GS")) {
+        for (const char* ch : {"l1", "l2"}) {
+            char key[40], member[40];
+            std::snprintf(key, sizeof key, "inching_control_set_%s", ch);
+            std::snprintf(member, sizeof member, "inching_time_%s ", ch);
+            const Expose* e = find_expose(*z, key);
+            check(e && e->description && std::strstr(e->description, member), "T7 MINI-ZB2GS: inching_control_set_lN description names the suffixed members");
+        }
+    }
+    const PreparedDefinition* b = by_model("BASIC-ZB1GSP");
+    if (b) check(reads_ep(*b, 1, kEw, {0x7018, 0x7019, 0x701F}), "T7 BASIC-ZB1GSP: reads the output energies 0x7018 / 0x7019 / 0x701F");
+    check(never_reads(*by_model("S61SZBTPB"), kEw, 0x7018), "T7 S61SZBTPB: no output-energy read (z2m has none there)");
+}
+
+
 int main() {
     s60_exposes();
     s60_meter();
@@ -3615,6 +3967,16 @@ int main() {
     t6_basic_s61();
     t6_sensors();
     t6_swv();
+    t7_vendor();
+    t7_identity();
+    t7_power_source();
+    t7_skip_duplicate();
+    t7_onoff_configure();
+    t7_zbminil2();
+    t7_curtain();
+    t7_sensors();
+    t7_trv();
+    t7_reads();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_sonoff_miboxer_tests: all checks passed\n");
     return 0;
