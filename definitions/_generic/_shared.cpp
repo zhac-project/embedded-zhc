@@ -656,6 +656,8 @@ bool fz_cmd_move_to_level(const DecodedMessage& msg, const FzConverter&,
     return true;
 }
 
+// z2m command_move_to_color_temp (fromZigbee.ts:1664): action "color_temperature_move", action_color_temperature =
+// colortemp, action_transition_time = transtime (raw, tenths of a second as sent; not / 10 as the level / step ones).
 bool fz_cmd_move_to_color_temp(const DecodedMessage& msg, const FzConverter&,
                                  const PreparedDefinition&, RuntimeContext&,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
@@ -666,11 +668,19 @@ bool fz_cmd_move_to_color_temp(const DecodedMessage& msg, const FzConverter&,
         const std::uint16_t ct = static_cast<std::uint16_t>(msg.raw_data[off]) |
                                   (static_cast<std::uint16_t>(msg.raw_data[off + 1]) << 8);
         Value v{}; v.type = ValueType::Uint; v.u = ct;
-        out.put("color_temperature", v);
+        out.put("action_color_temperature", v);
+    }
+    if (msg.raw_data.size() >= off + 4) {
+        const std::uint16_t tt = static_cast<std::uint16_t>(msg.raw_data[off + 2]) |
+                                  (static_cast<std::uint16_t>(msg.raw_data[off + 3]) << 8);
+        Value t{}; t.type = ValueType::Uint; t.u = tt;
+        out.put("action_transition_time", t);
     }
     return true;
 }
 
+// z2m command_move_to_hue_and_saturation (fromZigbee.ts:1588): action "move_to_hue_and_saturation", action_hue,
+// action_saturation and action_transition_time (raw), as sent.
 bool fz_cmd_move_to_hue_and_sat(const DecodedMessage& msg, const FzConverter&,
                                   const PreparedDefinition&, RuntimeContext&,
                                   FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
@@ -679,9 +689,15 @@ bool fz_cmd_move_to_hue_and_sat(const DecodedMessage& msg, const FzConverter&,
     const std::size_t off = zcl_hdr_len(msg);
     if (msg.raw_data.size() >= off + 2) {
         Value h{}; h.type = ValueType::Uint; h.u = msg.raw_data[off];
-        out.put("hue", h);
+        out.put("action_hue", h);
         Value s{}; s.type = ValueType::Uint; s.u = msg.raw_data[off + 1];
-        out.put("saturation", s);
+        out.put("action_saturation", s);
+    }
+    if (msg.raw_data.size() >= off + 4) {
+        const std::uint16_t tt = static_cast<std::uint16_t>(msg.raw_data[off + 2]) |
+                                  (static_cast<std::uint16_t>(msg.raw_data[off + 3]) << 8);
+        Value t{}; t.type = ValueType::Uint; t.u = tt;
+        out.put("action_transition_time", t);
     }
     return true;
 }
@@ -5246,6 +5262,42 @@ extern const FzConverter kFzIasZoneConfig{
     .frame_flags_value = 0,
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_ias_zone_config },
+    .user_config       = nullptr,
+};
+
+// ── fz_ias_occupancy_alarm_1_report (ssIasZone zoneStatus attribute) ─
+//
+// z2m fz.ias_occupancy_alarm_1_report (fromZigbee.ts:1239): type ["attributeReport", "readResponse"] of ssIasZone,
+// zoneStatus (attr 0x0002) present: occupancy = bit 0, tamper = bit 2, battery_low = bit 3. The command twin is
+// kFzIasMotionAlarm. Attribute reports and read responses only: a Default / Write / Configure Reporting Response
+// on the cluster is not handed to it (z2m's stack parses them as foundation commands, not as an attribute report).
+// Moved here from tuya/ZP01.cpp (Task 3, TS0202 / PIR1-ZB).
+bool fz_ias_occupancy_alarm_1_report(const DecodedMessage& msg,
+                                     const FzConverter&,
+                                     const PreparedDefinition&,
+                                     RuntimeContext&,
+                                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("2");
+    if (!v || v->type != ValueType::Uint) return false;
+    Value o{}; o.type = ValueType::Bool;
+    o.b = (v->u & 0x0001) != 0; out.put("occupancy", o);
+    o.b = (v->u & 0x0004) != 0; out.put("tamper", o);
+    o.b = (v->u & 0x0008) != 0; out.put("battery_low", o);
+    return true;
+}
+
+extern const FzConverter kFzIasOccupancyAlarm1Report{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "ssIasZone",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_ias_occupancy_alarm_1_report },
     .user_config       = nullptr,
 };
 

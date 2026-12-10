@@ -3274,7 +3274,7 @@ const ColorRow kColorRows[] = {
     {"FL 290 C", "Innr", &generic::kTzColorEnhancedHue},
     {"FLS-H", "DresdenElektronik", &generic::kTzColor},
     {"FLS-PP", "DresdenElektronik", &generic::kTzColor},
-    {"FUT038Z", "Miboxer", &generic::kTzColorRedFix},
+    {"FUT038Z", "MiBoxer", &generic::kTzColorRedFix},
     {"FZCWD2HW-YH", "Feibit", &generic::kTzColorEnhancedHue},
     {"FZCWF2LW-BW", "Feibit", &generic::kTzColorEnhancedHue},
     {"GD-ZCRGB012", "Giderwel", &generic::kTzColor},
@@ -3497,7 +3497,10 @@ void w3t2_fix1() {
         const PreparedDefinition& d = def_by_model(model);
         expect_cmd(encode(d, "color_xy", str("0.701,0.299")), 0x0300, 0x07, {0x5A, 0xB3, 0x9F, 0x4C, 0x00, 0x00, 0x00, 0x00},
                    "applyRedFix on a former fill-in colour light");
-        check(find_expose(d, "color_x") && find_expose(d, "color_mode") && binds(d, 0x0300), "colour block rows + 0x0300 bind");
+        // TS0503B (z2m tuyaLight without configureReporting, sonoff_miboxer Task 3) binds nothing.
+        const bool want_bind = std::strcmp(model, "TS0503B") != 0;
+        check(find_expose(d, "color_x") && find_expose(d, "color_mode") && binds(d, 0x0300) == want_bind,
+              "colour block rows + 0x0300 bind (not TS0503B)");
     }
     check(find_expose(def_by_model("OPL 130 C"), "hue") && find_expose(def_by_model("TS0504B"), "color_temp") &&
           !find_expose(def_by_model("TS0503A"), "color_temp"), "colour block = z2m's colour modes");

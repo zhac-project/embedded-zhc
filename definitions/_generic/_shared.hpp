@@ -612,6 +612,9 @@ extern const FzConverter kFzIasZoneAlarmOnly;
 // — both can fire on the same frame, decoder uses empty AttrKeyEntry
 // span so keys land as decimal strings.
 extern const FzConverter kFzIasZoneConfig;
+// z2m fz.ias_occupancy_alarm_1_report: ssIasZone attribute report / read response of zoneStatus (0x0002) ->
+// occupancy (bit 0), tamper (bit 2), battery_low (bit 3). TS0202, ZP01; the command twin is kFzIasMotionAlarm.
+extern const FzConverter kFzIasOccupancyAlarm1Report;
 extern const FzConverter kFzFanMode;
 extern const FzConverter kFzLock;
 

@@ -12,6 +12,11 @@
 // Task 2: MiBoxer CT lights, tuya.ts TS0502B (FUT035Z+ / E2-ZR / PZ2; three registrations) and TS0501B (FUT036Z):
 // tuyaLight exposes (bounds, effect without colorloop, do_not_disturb text), genLevelCtrl 0xF000 brightness, the
 // FUT035Z RF colour-temperature frame (only what herdsman cannot parse), configure reporting, moveToLevel twin.
+//
+// Task 3: MiBoxer colour lights, PIR and remote: FUT038Z (miboxer.ts:295), TS0503B / FUT037Z (tuya.ts:5848), TS0505B_1
+// (tuya.ts:5649; model name, red fix, no reporting), TS0202 / PIR1-ZB (tuya.ts:5970; ssIasZone zoneStatus attribute
+// report, battery configure, no tamper for the Nedis unit, WHD02 pair) and FUT089Z (miboxer.ts:295 / :121; z2m's
+// action_* keys, group-only commands, no bindings).
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -22,6 +27,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/sonoff/ewelink.hpp"
 #include "zhc/devices/miboxer_registry.hpp"
 #include "zhc/devices/sonoff_registry.hpp"
@@ -931,6 +937,427 @@ void ct_dnd_text() {
     check(seen >= 8, "do_not_disturb rows were scanned");
 }
 
+
+// ═══════════════════════════════════════════════════════════════════════
+// Task 3: MiBoxer colour lights, PIR and remote
+// ═══════════════════════════════════════════════════════════════════════
+// The hub's merge order for the vendors involved: Tuya first, MiBoxer after (a manufacturer-listed MiBoxer definition
+// wins in find_definition's Tuya-styled pass whatever its place).
+std::span<const PreparedDefinition* const> mb_all() {
+    static std::vector<const PreparedDefinition*> v;
+    if (v.empty()) {
+        for (std::size_t i = 0; i < devices::tuya::kTuyaRegistryCount; ++i) v.push_back(devices::tuya::kTuyaRegistry[i]);
+        for (std::size_t i = 0; i < devices::miboxer::kMiboxerRegistryCount; ++i) v.push_back(devices::miboxer::kMiboxerRegistry[i]);
+    }
+    return std::span<const PreparedDefinition* const>(v.data(), v.size());
+}
+const PreparedDefinition* resolve_mb(const char* model, const char* manu) { return find_definition(model, manu, mb_all()); }
+
+constexpr const char* kEffectValuesColor[] = {"blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect",
+                                              "colorloop", "stop_colorloop"};
+constexpr const char* kCpobText = "Power on behavior state";
+
+// tuyaLight with colour: FUT038Z colorTemp [153, 500] + xy, TS0503B xy only, TS0505B_1 colorTemp [153, 500] + xy.
+struct ColourUnit { const char* label; const char* model; const char* manu; const char* z2m_model; const char* vendor; bool ct; };
+constexpr ColourUnit kColour[] = {
+    {"FUT038Z", "TS0504B", "_TZ3210_ttkgurpb", "FUT038Z", "MiBoxer", true},
+    {"TS0503B (FUT037Z)", "TS0503B", "_TZ3210_778drfdt", "TS0503B", "Tuya", false},
+    {"TS0505B_1", "TS0505B", "_TZ3210_klv2wul0", "TS0505B_1", "Tuya", true},
+    {"TS0505B_1 (moveToLevel twin)", "TS0505B", "_TZB210_uoiqhjqe", "TS0505B_1", "Tuya", true},
+};
+
+void cl_exposes() {
+    for (const ColourUnit& u : kColour) {
+        char what[200];
+        const PreparedDefinition* d = resolve_mb(u.model, u.manu);
+        std::snprintf(what, sizeof what, "%s resolves to z2m model %s, vendor %s", u.label, u.z2m_model, u.vendor);
+        check(d && d->model && std::strcmp(d->model, u.z2m_model) == 0 && d->vendor && std::strcmp(d->vendor, u.vendor) == 0, what);
+        if (!d) continue;
+        // z2m (oracle): state, brightness, [color_temp], color (x, y), effect, do_not_disturb, color_power_on_behavior.
+        // color_mode is the hub's own listing of what fz.color_colortemp publishes. No hue / saturation: xy only.
+        std::snprintf(what, sizeof what, "%s: exactly the z2m features (+ color_mode)", u.label);
+        check(d->exposes_count == (u.ct ? 9u : 8u), what);
+        const Expose* st = find_expose(*d, "state");
+        const Expose* br = find_expose(*d, "brightness");
+        std::snprintf(what, sizeof what, "%s: state and brightness (0..254) StateSet", u.label);
+        check(st && st->access == Access::StateSet && br && br->access == Access::StateSet && expose_min(*br) == 0 &&
+                  expose_max(*br) == 254, what);
+        const Expose* ct = find_expose(*d, "color_temp");
+        std::snprintf(what, sizeof what, "%s: color_temp %s", u.label, u.ct ? "StateSet mired 153..500" : "absent");
+        if (u.ct)
+            check(ct && ct->access == Access::StateSet && ct->unit && std::strcmp(ct->unit, "mired") == 0 && expose_min(*ct) == 153 &&
+                      expose_max(*ct) == 500, what);
+        else
+            check(!ct, what);
+        const Expose* cx = find_expose(*d, "color_x");
+        const Expose* cy = find_expose(*d, "color_y");
+        std::snprintf(what, sizeof what, "%s: color_x / color_y StateSet, no hue / saturation", u.label);
+        check(cx && cx->access == Access::StateSet && cy && cy->access == Access::StateSet && !find_expose(*d, "hue") &&
+                  !find_expose(*d, "saturation"), what);
+        const Expose* cm = find_expose(*d, "color_mode");
+        std::snprintf(what, sizeof what, "%s: color_mode is read-only", u.label);
+        check(cm && cm->access == Access::State, what);
+        const Expose* fx = find_expose(*d, "effect");
+        bool fx8 = fx && fx->enum_count == std::size(kEffectValuesColor);
+        for (std::size_t i = 0; fx8 && i < fx->enum_count; ++i) fx8 = std::strcmp(fx->enum_values[i], kEffectValuesColor[i]) == 0;
+        std::snprintf(what, sizeof what, "%s: effect is Set, the six identify effects + colorloop + stop_colorloop, z2m's text", u.label);
+        check(fx && fx->access == Access::Set && fx8 && fx->description && std::strcmp(fx->description, kEffectText) == 0, what);
+        const Expose* dnd = find_expose(*d, "do_not_disturb");
+        std::snprintf(what, sizeof what, "%s: do_not_disturb StateSet, config, z2m's description", u.label);
+        check(dnd && dnd->access == Access::StateSet && dnd->category == ExposeCategory::Config && dnd->description &&
+                  std::strcmp(dnd->description, kDndText) == 0, what);
+        const Expose* cp = find_expose(*d, "color_power_on_behavior");
+        constexpr const char* kCpob[] = {"initial", "previous", "customized"};
+        bool cp3 = cp && cp->enum_count == 3;
+        for (std::size_t i = 0; cp3 && i < 3; ++i) cp3 = std::strcmp(cp->enum_values[i], kCpob[i]) == 0;
+        std::snprintf(what, sizeof what, "%s: color_power_on_behavior StateSet, config, initial / previous / customized", u.label);
+        check(cp && cp->access == Access::StateSet && cp->category == ExposeCategory::Config && cp3 && cp->description &&
+                  std::strcmp(cp->description, kCpobText) == 0, what);
+    }
+    // The two TS0505B_1 registrations are two definitions (moveToLevelWithOnOffDisable lists eight manufacturers).
+    check(resolve_mb("TS0505B", "_TZ3210_klv2wul0") != resolve_mb("TS0505B", "_TZB210_uoiqhjqe"),
+          "TS0505B_1: the moveToLevel twin is its own registration");
+}
+
+// tuya.ts:5649 whiteLabel list: 59 entries (oracle); the three ZHAC lacked.
+void cl_white_labels() {
+    const PreparedDefinition* d = resolve_mb("TS0505B", "_TZ3210_klv2wul0");
+    if (!d) { check(false, "TS0505B_1 white labels: def"); return; }
+    auto has_wl = [&](const char* vendor, const char* model) {
+        for (std::size_t i = 0; i < d->white_labels_count; ++i)
+            if (std::strcmp(d->white_labels[i].vendor, vendor) == 0 && std::strcmp(d->white_labels[i].model, model) == 0) return true;
+        return false;
+    };
+    check(d->white_labels_count == 59, "TS0505B_1: 59 white labels, as z2m (oracle)");
+    check(has_wl("ECODO", "BU-GU10-Zigbee"), "TS0505B_1 white label ECODO BU-GU10-Zigbee");
+    check(has_wl("Ledisons", "LDN22-RGBWW5"), "TS0505B_1 white label Ledisons LDN22-RGBWW5");
+    check(has_wl("ECODO", "PSL-24V/RGBCW/ECD"), "TS0505B_1 white label ECODO PSL-24V/RGBCW/ECD");
+    check(has_wl("MiBoxer", "FUT039Z") && has_wl("MiBoxer", "E3-ZR") && has_wl("TechToy", "_TZ3210_iw0zkcu8"),
+          "TS0505B_1 keeps its MiBoxer / TechToy labels");
+    const PreparedDefinition* t = resolve_mb("TS0503B", "_TZ3210_778drfdt");
+    check(t && t->white_labels_count == 2, "TS0503B keeps its two white labels");
+    if (t) {
+        bool fut = false;
+        for (std::size_t i = 0; i < t->white_labels_count; ++i)
+            fut = fut || (std::strcmp(t->white_labels[i].vendor, "MiBoxer") == 0 && std::strcmp(t->white_labels[i].model, "FUT037Z") == 0);
+        check(fut, "TS0503B white label MiBoxer FUT037Z");
+    }
+}
+
+// tuyaFz.brightness (lib/tuya.ts:3875): every tuyaLight definition decodes genLevelCtrl 0xF000.
+void cl_brightness_f000() {
+    for (const ColourUnit& u : kColour) {
+        const PreparedDefinition* d = resolve_mb(u.model, u.manu);
+        if (!d) { check(false, "0xF000: def"); continue; }
+        char what[160];
+        RuntimeContext& ctx = fresh_ctx();
+        DispatchResult r = dispatch(*d, 0x0008, report({u16(0xF000, 400)}), ctx);
+        std::snprintf(what, sizeof what, "%s: report 0xF000 = 400 -> brightness 102", u.label);
+        check(approx(f_of(r, "brightness"), 102), what);
+        r = dispatch(*d, 0x0008, read_response({u16(0xF000, 500)}), ctx);
+        std::snprintf(what, sizeof what, "%s: read response 0xF000 = 500 -> brightness 128", u.label);
+        check(approx(f_of(r, "brightness"), 128), what);
+        r = dispatch(*d, 0x0008, report({u8(0x0000, 200)}), ctx);
+        std::snprintf(what, sizeof what, "%s: currentLevel 200 still -> brightness 200", u.label);
+        check(approx(f_of(r, "brightness"), 200), what);
+    }
+}
+
+// tz.effect (toZigbee.ts:1488): the identify effects, and with colour colorloop / stop_colorloop = moveHue.
+void cl_effect_encode() {
+    struct E { const char* label; std::uint8_t id; };
+    const E effects[] = {{"blink", 0}, {"breathe", 1}, {"okay", 2}, {"channel_change", 11}, {"finish_effect", 254}, {"stop_effect", 255}};
+    for (const ColourUnit& u : kColour) {
+        const PreparedDefinition* d = resolve_mb(u.model, u.manu);
+        if (!d) { check(false, "effect: def"); continue; }
+        RuntimeContext& ctx = fresh_ctx();
+        for (const E& e : effects) {
+            char what[160];
+            std::snprintf(what, sizeof what, "%s: effect %s -> genIdentify triggerEffect %u 0", u.label, e.label, unsigned(e.id));
+            const Enc enc = encode(*d, "effect", str(e.label), ctx);
+            check(enc.ok && enc.cluster == 0x0003 && enc.frame.size() == 5 && enc.frame[2] == 0x40 && enc.frame[3] == e.id &&
+                      enc.frame[4] == 0x00, what);
+        }
+        char what[160];
+        // colorloop: speed = round(255 / 15) = 17, moveHue up; stop: moveHue stop, rate 1 (toZigbee.ts:1495-1501, 1230-1236).
+        const Enc up = encode(*d, "effect", str("colorloop"), ctx);
+        std::snprintf(what, sizeof what, "%s: effect colorloop -> moveHue up, rate 17", u.label);
+        check(up.ok && up.cluster == 0x0300 && up.frame.size() == 7 && up.frame[2] == 0x01 && up.frame[3] == 0x01 &&
+                  up.frame[4] == 17 && up.frame[5] == 0x00 && up.frame[6] == 0x00, what);
+        const Enc stop = encode(*d, "effect", str("stop_colorloop"), ctx);
+        std::snprintf(what, sizeof what, "%s: effect stop_colorloop -> moveHue stop, rate 1", u.label);
+        check(stop.ok && stop.cluster == 0x0300 && stop.frame.size() == 7 && stop.frame[2] == 0x01 && stop.frame[3] == 0x00 &&
+                  stop.frame[4] == 1, what);
+    }
+}
+
+// applyRedFix (tuya.ts:5748 meta, tuyaLight color default): xy 0.701 / 0.299 goes out as 0.7006 / 0.2993.
+void cl_red_fix() {
+    for (const ColourUnit& u : kColour) {
+        const PreparedDefinition* d = resolve_mb(u.model, u.manu);
+        if (!d) { check(false, "red fix: def"); continue; }
+        RuntimeContext& ctx = fresh_ctx();
+        char what[160];
+        const Enc plain = encode(*d, "color_xy", str("0.5,0.25"), ctx);
+        std::snprintf(what, sizeof what, "%s: xy 0.5 / 0.25 -> moveToColor 0x8000 0x4000", u.label);
+        check(plain.ok && plain.cluster == 0x0300 && plain.frame.size() == 11 && plain.frame[2] == 0x07 && plain.frame[3] == 0x00 &&
+                  plain.frame[4] == 0x80 && plain.frame[5] == 0x00 && plain.frame[6] == 0x40, what);
+        const Enc red = encode(*d, "color_xy", str("0.701,0.299"), ctx);
+        std::snprintf(what, sizeof what, "%s: xy 0.701 / 0.299 -> 0.7006 / 0.2993 (applyRedFix)", u.label);
+        check(red.ok && red.cluster == 0x0300 && red.frame.size() == 11 && red.frame[2] == 0x07 && red.frame[3] == 0x5A &&
+                  red.frame[4] == 0xB3 && red.frame[5] == 0x9F && red.frame[6] == 0x4C, what);
+    }
+}
+
+// Configure: tuyaLight without configureReporting = light.ts configure only: no binds, no reporting, the two colour reads
+// (colorCapabilities, colorTempPhysicalMin / Max). Nothing else goes out (no genBasic magic packet).
+void cl_configure() {
+    for (const ColourUnit& u : kColour) {
+        const PreparedDefinition* d = resolve_mb(u.model, u.manu);
+        if (!d) { check(false, "colour configure: def"); continue; }
+        char what[160];
+        std::snprintf(what, sizeof what, "%s: no binds, no reporting", u.label);
+        check(d->bindings_count == 0 && d->reports_count == 0, what);
+        std::snprintf(what, sizeof what, "%s: reads colorCapabilities and colorTempPhysicalMin / Max (light.ts:98)", u.label);
+        check(reads(*d, 0x0300, {0x400A}) && reads(*d, 0x0300, {0x400B, 0x400C}), what);
+        RuntimeContext& ctx = fresh_ctx();
+        ctx.configure_bind = cfg_bind; ctx.configure_report = cfg_report; ctx.configure_read = cfg_read;
+        ctx.configure_sleep = cfg_sleep; ctx.configure_cmd = nullptr; ctx.configure_write = nullptr;
+        g_cfg.clear();
+        const bool ok = run_configure(*d, ctx);
+        bool only_colour_reads = !g_cfg.empty();
+        for (const CfgOp& o : g_cfg) only_colour_reads = only_colour_reads && o.kind == 'R' && o.cl == 0x0300;
+        std::snprintf(what, sizeof what, "%s: configure sends only the colour reads", u.label);
+        check(ok && only_colour_reads, what);
+    }
+}
+
+// ── TS0202 / PIR1-ZB (tuya.ts:5970) ──
+// fz.ias_occupancy_alarm_1_report (fromZigbee.ts:1239): ssIasZone zoneStatus (0x0002) in an attribute report or a read
+// response; type ["attributeReport", "readResponse"], so a Default / Write / Configure Reporting Response gives nothing.
+void pir_zone_status() {
+    struct Unit { const char* label; const char* manu; const char* model; };
+    const Unit units[] = {{"PIR1-ZB (_TZ3040_wqmtjsyk)", "_TZ3040_wqmtjsyk", "TS0202"}, {"ZP01 (moved converter)", "_TZ3000_lf56vpxj", "ZP01"}};
+    for (const Unit& u : units) {
+        const PreparedDefinition* d = resolve_mb("TS0202", u.manu);
+        char what[160];
+        std::snprintf(what, sizeof what, "%s resolves to %s", u.label, u.model);
+        check(d && std::strcmp(d->model, u.model) == 0, what);
+        if (!d) continue;
+        RuntimeContext& ctx = fresh_ctx();
+        // Report Attributes: zoneStatus (0x0002, map16 0x19) = 0x0005: alarm_1 (bit 0) + tamper (bit 2).
+        DispatchResult r = dispatch(*d, 0x0500, {0x18, 0x01, 0x0A, 0x02, 0x00, 0x19, 0x05, 0x00}, ctx);
+        std::snprintf(what, sizeof what, "%s: zoneStatus report 0x0005 -> occupancy, tamper, no battery_low", u.label);
+        check(b_is(r, "occupancy", true) && b_is(r, "tamper", true) && b_is(r, "battery_low", false), what);
+        // 0x0008: battery_low only.
+        r = dispatch(*d, 0x0500, {0x18, 0x02, 0x0A, 0x02, 0x00, 0x19, 0x08, 0x00}, ctx);
+        std::snprintf(what, sizeof what, "%s: zoneStatus report 0x0008 -> battery_low only", u.label);
+        check(b_is(r, "occupancy", false) && b_is(r, "tamper", false) && b_is(r, "battery_low", true), what);
+        // Read Attributes Response (status 0): the same.
+        r = dispatch(*d, 0x0500, {0x18, 0x03, 0x01, 0x02, 0x00, 0x00, 0x19, 0x01, 0x00}, ctx);
+        std::snprintf(what, sizeof what, "%s: zoneStatus read response 0x0001 -> occupancy", u.label);
+        check(b_is(r, "occupancy", true) && b_is(r, "tamper", false) && b_is(r, "battery_low", false), what);
+        // Review focus 1: Default Response (0x0B), Write Attributes Response (0x04), Configure Reporting Response (0x07).
+        r = dispatch(*d, 0x0500, {0x18, 0x04, 0x0B, 0x00, 0x00}, ctx);
+        std::snprintf(what, sizeof what, "%s: Default Response gives no state", u.label);
+        check(!has(r, "occupancy") && !has(r, "tamper") && !has(r, "battery_low"), what);
+        r = dispatch(*d, 0x0500, {0x18, 0x05, 0x04, 0x00}, ctx);
+        std::snprintf(what, sizeof what, "%s: Write Attributes Response gives no state", u.label);
+        check(!has(r, "occupancy") && !has(r, "tamper") && !has(r, "battery_low"), what);
+        r = dispatch(*d, 0x0500, {0x18, 0x06, 0x07, 0x00}, ctx);
+        std::snprintf(what, sizeof what, "%s: Configure Reporting Response gives no state", u.label);
+        check(!has(r, "occupancy") && !has(r, "tamper") && !has(r, "battery_low"), what);
+        // A read response that failed (status 0x86, no value) and an attribute other than zoneStatus: nothing.
+        r = dispatch(*d, 0x0500, {0x18, 0x07, 0x01, 0x02, 0x00, 0x86}, ctx);
+        std::snprintf(what, sizeof what, "%s: a failed zoneStatus read gives no state", u.label);
+        check(!has(r, "occupancy") && !has(r, "tamper") && !has(r, "battery_low"), what);
+        r = dispatch(*d, 0x0500, {0x18, 0x08, 0x0A, 0x01, 0x00, 0x31, 0x0D, 0x00}, ctx);   // zoneType, not zoneStatus
+        std::snprintf(what, sizeof what, "%s: another ssIasZone attribute gives no state", u.label);
+        check(!has(r, "occupancy") && !has(r, "tamper") && !has(r, "battery_low"), what);
+        // The zone status change notification (command 0x00, server to client) still decodes (fz.ias_occupancy_alarm_1).
+        r = dispatch(*d, 0x0500, {0x19, 0x09, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00}, ctx);
+        std::snprintf(what, sizeof what, "%s: zone status change notification 0x0005 -> occupancy, tamper", u.label);
+        check(b_is(r, "occupancy", true) && b_is(r, "tamper", true) && b_is(r, "battery_low", false), what);
+    }
+}
+
+void pir_configure() {
+    const PreparedDefinition* d = resolve_mb("TS0202", "_TZ3040_wqmtjsyk");
+    if (!d) { check(false, "PIR configure: def"); return; }
+    // z2m: bind genPowerCfg; batteryPercentageRemaining and batteryVoltage {HOUR 3600, MAX 65000, change 0}, each read
+    // back; reporting and read in try/catch. No bind of ssIasZone (IAS enrolment is the hub's own).
+    check(d->bindings_count == 1 && has_bind(*d, 0x0001) && !has_bind(*d, 0x0500), "PIR1-ZB: binds genPowerCfg only");
+    check(d->reports_count == 2 && has_report(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 0) && has_report(*d, 0x0001, 0x0020, 0x20, 3600, 65000, 0),
+          "PIR1-ZB: batteryPercentageRemaining and batteryVoltage report {3600, 65000, 0}");
+    bool optional = d->reports_count == 2;
+    for (std::size_t i = 0; i < d->reports_count; ++i) optional = optional && (d->reports[i].flags & kReportFlagOptional);
+    check(optional, "PIR1-ZB: a refused report does not abort configure (z2m try/catch)");
+    check(reads(*d, 0x0001, {0x0021}) && reads(*d, 0x0001, {0x0020}), "PIR1-ZB: reads both battery attributes back");
+    RuntimeContext& ctx = fresh_ctx();
+    ctx.configure_bind = cfg_bind; ctx.configure_report = cfg_report; ctx.configure_read = cfg_read;
+    ctx.configure_sleep = cfg_sleep; ctx.configure_cmd = nullptr; ctx.configure_write = nullptr;
+    g_cfg.clear();
+    check(run_configure(*d, ctx), "PIR1-ZB: configure succeeds");
+    int bind = -1, rep = -1, rd = -1;
+    for (std::size_t i = 0; i < g_cfg.size(); ++i) {
+        if (g_cfg[i].kind == 'b' && bind < 0) bind = int(i);
+        if (g_cfg[i].kind == 'r' && rep < 0) rep = int(i);
+        if (g_cfg[i].kind == 'R' && g_cfg[i].cl == 0x0001 && rd < 0) rd = int(i);
+    }
+    check(bind == 0 && rep > bind && rd > rep, "PIR1-ZB: bind, then Configure Reporting, then the reads");
+}
+
+void pir_matching() {
+    // z2m: fingerprint {WHD02, _TZ3000_hktqahrq} + zigbeeModel TS0202; a bare WHD02 is not the PIR.
+    const PreparedDefinition* a = resolve_mb("WHD02", "_TZ3000_hktqahrq");
+    check(a && std::strcmp(a->model, "TS0202") == 0, "WHD02 / _TZ3000_hktqahrq resolves to TS0202");
+    const PreparedDefinition* b = resolve_mb("WHD02", "_TZ3000_unknown1");
+    check(!b || std::strcmp(b->model, "TS0202") != 0, "WHD02 from any other manufacturer is not the TS0202 PIR");
+    // The wall-switch module of the same manufacturer still resolves to WHD02 (TS0001 pair).
+    const PreparedDefinition* w = resolve_mb("TS0001", "_TZ3000_hktqahrq");
+    check(w && std::strcmp(w->model, "WHD02") == 0, "TS0001 / _TZ3000_hktqahrq is still the WHD02 switch module");
+    // z2m's TS0202 white labels: 11, without ZP01 (its own definition).
+    const PreparedDefinition* d = resolve_mb("TS0202", "_TZ3040_wqmtjsyk");
+    if (!d) { check(false, "PIR white labels: def"); return; }
+    bool zp01 = false, pir = false;
+    for (std::size_t i = 0; i < d->white_labels_count; ++i) {
+        zp01 = zp01 || std::strcmp(d->white_labels[i].model, "ZP01") == 0;
+        pir = pir || (std::strcmp(d->white_labels[i].vendor, "MiBoxer") == 0 && std::strcmp(d->white_labels[i].model, "PIR1-ZB") == 0);
+    }
+    check(d->white_labels_count == 11 && !zp01 && pir, "TS0202: 11 white labels (oracle), MiBoxer PIR1-ZB, no ZP01");
+}
+
+// exposes(device): z2m drops tamper for _TZ3000_nss8amz9 (Nedis ZBSM10WT) and _TZ3000_bsvqrxru (which TS0202_1 matches first).
+void pir_tamper() {
+    const PreparedDefinition* nedis = resolve_mb("TS0202", "_TZ3000_nss8amz9");
+    const PreparedDefinition* pir = resolve_mb("TS0202", "_TZ3040_wqmtjsyk");
+    if (!nedis || !pir) { check(false, "PIR tamper: defs"); return; }
+    check(std::strcmp(nedis->model, "TS0202") == 0 && nedis != pir, "Nedis ZBSM10WT (_TZ3000_nss8amz9) is its own TS0202 registration");
+    check(!find_expose(*nedis, "tamper") && find_expose(*nedis, "occupancy") && find_expose(*nedis, "battery_low") &&
+              find_expose(*nedis, "battery") && find_expose(*nedis, "voltage"),
+          "Nedis ZBSM10WT: occupancy, battery_low, battery, voltage and no tamper");
+    check(find_expose(*pir, "tamper") && pir->exposes_count == 5, "TS0202: occupancy, battery_low, battery, voltage, tamper");
+    // Same decode, same configure as the generic one.
+    RuntimeContext& ctx = fresh_ctx();
+    const DispatchResult r = dispatch(*nedis, 0x0500, {0x18, 0x01, 0x0A, 0x02, 0x00, 0x19, 0x01, 0x00}, ctx);
+    check(b_is(r, "occupancy", true), "Nedis ZBSM10WT decodes the zoneStatus report");
+    check(nedis->bindings_count == 1 && has_bind(*nedis, 0x0001) && nedis->reports_count == 2, "Nedis ZBSM10WT: same configure as the TS0202");
+    // The unit TS0202_1 claims (z2m lists it there first) stays on TS0202_1.
+    const PreparedDefinition* hw = resolve_mb("TS0202", "_TZ3000_bsvqrxru");
+    check(hw && std::strcmp(hw->model, "TS0202_1") == 0, "_TZ3000_bsvqrxru stays on TS0202_1");
+}
+
+// ── FUT089Z (miboxer.ts:121 miboxerFut089zControls; fromZigbee.ts:1588 / :1664 / the level converter) ──
+Bytes cmd(std::uint8_t fc, std::uint8_t tsn, std::uint8_t id, std::initializer_list<std::uint8_t> body) {
+    Bytes b{fc, tsn, id};
+    b.insert(b.end(), body.begin(), body.end());
+    return b;
+}
+// A frame addressed to `group` (0 = unicast): InboundApsFrame.group_id.
+DispatchResult dispatch_group(const PreparedDefinition& d, std::uint16_t cluster, const Bytes& frame, std::uint16_t group,
+                              RuntimeContext& ctx) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = 1; raw.dst_endpoint = 1; raw.linkquality = 0xC8; raw.group_id = group;
+    raw.data = std::span<const std::uint8_t>(frame.data(), frame.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) { check(false, "decode_frame"); return {}; }
+    return dispatch_from_zigbee(msg, {}, d, raw, ctx);
+}
+bool u_is(const DispatchResult& r, const char* key, std::uint64_t want) {
+    const Value* v = r.merged.find(key);
+    return v && v->type == ValueType::Uint && v->u == want;
+}
+
+void rem_exposes() {
+    const PreparedDefinition* d = resolve_mb("TS1002", "_TZ3000_xwh1e22x");
+    if (!d) { check(false, "FUT089Z: def"); return; }
+    check(std::strcmp(d->model, "FUT089Z") == 0 && d->vendor && std::strcmp(d->vendor, "MiBoxer") == 0, "FUT089Z resolves, vendor MiBoxer");
+    const PreparedDefinition* l = resolve_mb("TS1002", "_TZ3000_zwszqdpy");
+    check(l == d, "Ledron YK-16 (_TZ3000_zwszqdpy) is the same definition");
+    // z2m exposes battery, voltage, action; the numerics hue / saturation / color_temperature exist there only behind the
+    // expose_values option (an option the hub has no store for), and their keys are action_*.
+    check(find_expose(*d, "battery") && find_expose(*d, "voltage") && find_expose(*d, "action"), "FUT089Z: battery, voltage, action");
+    check(!find_expose(*d, "color_temperature") && !find_expose(*d, "hue") && !find_expose(*d, "saturation"),
+          "FUT089Z: no option-gated color_temperature / hue / saturation exposes");
+}
+
+void rem_actions() {
+    const PreparedDefinition* d = resolve_mb("TS1002", "_TZ3000_xwh1e22x");
+    if (!d) { check(false, "FUT089Z actions: def"); return; }
+    RuntimeContext& ctx = fresh_ctx();
+    DispatchResult r;
+    // moveToColorTemp (lightingColorCtrl 0x0A): colortemp u16 370, transtime u16 10; to group 103. z2m: action
+    // color_temperature_move, action_color_temperature 370, action_transition_time 10 (raw, no / 10), action_group 103.
+    r = dispatch_group(*d, 0x0300, cmd(0x11, 0x21, 0x0A, {0x72, 0x01, 0x0A, 0x00}), 103, ctx);
+    check(s_is(r, "action", "color_temperature_move") && u_is(r, "action_color_temperature", 370) &&
+              u_is(r, "action_transition_time", 10) && u_is(r, "action_group", 103), "FUT089Z: move_to_color_temp -> action_color_temperature 370, transition 10 (raw)");
+    check(!has(r, "color_temperature"), "FUT089Z: move_to_color_temp publishes no `color_temperature`");
+    check(u_is(r, "zone", 3), "FUT089Z: the hub's zone = group - 100 stays");
+    // moveToHueAndSaturation (0x06): hue 127, saturation 254, transtime 7; group 101.
+    r = dispatch_group(*d, 0x0300, cmd(0x11, 0x22, 0x06, {0x7F, 0xFE, 0x07, 0x00}), 101, ctx);
+    check(s_is(r, "action", "move_to_hue_and_saturation") && u_is(r, "action_hue", 127) && u_is(r, "action_saturation", 254) &&
+              u_is(r, "action_transition_time", 7) && u_is(r, "action_group", 101), "FUT089Z: move_to_hue_and_saturation -> action_hue / action_saturation / transition 7 (raw)");
+    check(!has(r, "hue") && !has(r, "saturation"), "FUT089Z: move_to_hue_and_saturation publishes no `hue` / `saturation`");
+    // on / off / moveToLevel (transtime / 10) keep working when sent to a group.
+    r = dispatch_group(*d, 0x0006, cmd(0x11, 0x23, 0x01, {}), 105, ctx);
+    check(s_is(r, "action", "on") && u_is(r, "action_group", 105) && u_is(r, "zone", 5), "FUT089Z: on to group 105");
+    r = dispatch_group(*d, 0x0006, cmd(0x11, 0x24, 0x00, {}), 105, ctx);
+    check(s_is(r, "action", "off") && u_is(r, "action_group", 105), "FUT089Z: off to group 105");
+    r = dispatch_group(*d, 0x0008, cmd(0x11, 0x25, 0x00, {100, 0x14, 0x00}), 102, ctx);
+    check(s_is(r, "action", "brightness_move_to_level") && u_is(r, "action_level", 100) && approx(f_of(r, "action_transition_time"), 2.0) &&
+              u_is(r, "action_group", 102), "FUT089Z: move_to_level to group 102 -> action_level 100, transition 2 (/ 10)");
+    r = dispatch_group(*d, 0x0008, cmd(0x11, 0x26, 0x04, {200, 0x00, 0x00}), 102, ctx);
+    check(s_is(r, "action", "brightness_move_to_level") && u_is(r, "action_level", 200), "FUT089Z: move_to_level_with_on_off to a group");
+    // miboxer.ts:58-81: a command without a group id (unicast) gives nothing.
+    r = dispatch_group(*d, 0x0006, cmd(0x11, 0x27, 0x01, {}), 0, ctx);
+    check(!has(r, "action"), "FUT089Z: unicast on gives no action");
+    r = dispatch_group(*d, 0x0006, cmd(0x11, 0x28, 0x00, {}), 0, ctx);
+    check(!has(r, "action"), "FUT089Z: unicast off gives no action");
+    r = dispatch_group(*d, 0x0008, cmd(0x11, 0x29, 0x00, {100, 0x14, 0x00}), 0, ctx);
+    check(!has(r, "action") && !has(r, "action_level"), "FUT089Z: unicast move_to_level gives no action");
+    r = dispatch_group(*d, 0x0008, cmd(0x11, 0x2A, 0x04, {100, 0x14, 0x00}), 0, ctx);
+    check(!has(r, "action"), "FUT089Z: unicast move_to_level_with_on_off gives no action");
+    r = dispatch_group(*d, 0x0300, cmd(0x11, 0x2B, 0x0A, {0x72, 0x01, 0x0A, 0x00}), 0, ctx);
+    check(!has(r, "action") && !has(r, "action_color_temperature"), "FUT089Z: unicast move_to_color_temp gives no action");
+    r = dispatch_group(*d, 0x0300, cmd(0x11, 0x2C, 0x06, {0x7F, 0xFE, 0x07, 0x00}), 0, ctx);
+    check(!has(r, "action") && !has(r, "action_hue"), "FUT089Z: unicast move_to_hue_and_saturation gives no action");
+    // Not wrapped in z2m: battery (genPowerCfg 0x0021 half percent) and the Tuya scene action (genOnOff 0xFD).
+    r = dispatch_group(*d, 0x0001, report({u8(0x0021, 180)}), 0, ctx);
+    check(approx(f_of(r, "battery"), 90), "FUT089Z: battery report still decodes (unicast)");
+    r = dispatch_group(*d, 0x0006, cmd(0x11, 0x2D, 0xFD, {0x03}), 0, ctx);
+    check(s_is(r, "action", "switch_scene") && u_is(r, "action_scene", 3), "FUT089Z: switch_scene still decodes (unicast)");
+}
+
+// The generic converters themselves (every other definition that lists them): z2m's keys, from a bare definition.
+void rem_generic_converters() {
+    const FzConverter* const fz[] = {&generic::kFzCommandMoveToColorTemp, &generic::kFzCommandMoveToHueAndSaturation};
+    PreparedDefinition d{};
+    d.model = "generic-remote"; d.from_zigbee = fz; d.from_zigbee_count = 2;
+    RuntimeContext& ctx = fresh_ctx();
+    DispatchResult r = dispatch(d, 0x0300, cmd(0x11, 0x31, 0x0A, {0x72, 0x01, 0x0A, 0x00}), ctx);
+    check(s_is(r, "action", "color_temperature_move") && u_is(r, "action_color_temperature", 370) && u_is(r, "action_transition_time", 10) &&
+              !has(r, "color_temperature"), "generic move_to_color_temp -> action_color_temperature + action_transition_time (fromZigbee.ts:1664)");
+    r = dispatch(d, 0x0300, cmd(0x11, 0x32, 0x06, {0x7F, 0xFE, 0x07, 0x00}), ctx);
+    check(s_is(r, "action", "move_to_hue_and_saturation") && u_is(r, "action_hue", 127) && u_is(r, "action_saturation", 254) &&
+              u_is(r, "action_transition_time", 7) && !has(r, "hue") && !has(r, "saturation"),
+          "generic move_to_hue_and_saturation -> action_hue / action_saturation / action_transition_time (fromZigbee.ts:1588)");
+}
+
+void rem_configure() {
+    const PreparedDefinition* d = resolve_mb("TS1002", "_TZ3000_xwh1e22x");
+    if (!d) { check(false, "FUT089Z configure: def"); return; }
+    // z2m binds nothing (configure = magic packet, miboxerSetZones, tuyaSetup). The genPowerCfg bind stays: the hub
+    // gets the battery from it (z2m reads it by other means) and a bind adds no unicast copy of a group command.
+    check(!has_bind(*d, 0x0006) && !has_bind(*d, 0x0008) && !has_bind(*d, 0x0300),
+          "FUT089Z: no genOnOff / genLevelCtrl / lightingColorCtrl binds (a remote that also unicasts would double-fire)");
+    check(d->bindings_count == 1 && has_bind(*d, 0x0001), "FUT089Z: genPowerCfg bind only");
+    // The sequence itself is unchanged: magic packet read, genGroups 0xF0 miboxerSetZones, genBasic 0xF0 tuyaSetup.
+    unsigned cmds = 0;
+    for (std::size_t i = 0; i < d->config_steps_count; ++i)
+        if (d->config_steps[i].op == ConfigStepOp::Cmd) ++cmds;
+    check(cmds == 2 && reads(*d, 0x0000, {0x0004, 0x0000, 0x0001, 0x0005, 0x0007, 0xFFFE}), "FUT089Z: magic packet, setZones, tuyaSetup unchanged");
+}
+
 }  // namespace
 
 int main() {
@@ -951,6 +1378,20 @@ int main() {
     ct_configure_order();
     ct_move_to_level();
     ct_dnd_text();
+    cl_exposes();
+    cl_white_labels();
+    cl_brightness_f000();
+    cl_effect_encode();
+    cl_red_fix();
+    cl_configure();
+    pir_zone_status();
+    pir_configure();
+    pir_matching();
+    pir_tamper();
+    rem_exposes();
+    rem_actions();
+    rem_generic_converters();
+    rem_configure();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_sonoff_miboxer_tests: all checks passed\n");
     return 0;

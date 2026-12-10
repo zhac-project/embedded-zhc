@@ -10,9 +10,13 @@
 // seems to be broken, leading to the light randomly switching off for levels
 // lower than some threshold"): their brightness goes out as moveToLevel —
 // second definition.
-// Not ported: applyRedFix (nudges Home Assistant's exact red 0.701/0.299),
-// the TS0505B_1 transition workaround (ZHAC sends no transition), the
-// colorCapabilities cache, power source "when unknown".
+// applyRedFix (z2m meta + tuyaLight color default: xy 0.701 / 0.299 goes out as
+// 0.7006 / 0.2993), configure as z2m's tuyaLight without configureReporting: no
+// binds, no reporting, light.ts reads colorCapabilities and colorTempPhysicalMin / Max.
+// Not ported: the TS0505B_1 transition workaround (tzLocal.TS0505B_1_transitionFixesOnOffBrightness: a write
+// without `transition` goes out with 0.1 s, OFF alone as plain Off, and the state is read back after the fade; the
+// writers have no per-definition default transition, and the delayed read is a hub-cannot), the colorCapabilities
+// cache, power source "when unknown".
 // z2m-source: tuya.ts #TS0505B_1 (v26.105.0).
 //
 // Skydance WZ5_dim_2 (TS0505B _TZB210_3zfp8mki, z2m v26.139.0, at the end):
@@ -36,7 +40,9 @@
 #include <cstring>
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
-#include "definitions/tuya/_shared.hpp"   // kReportsLightRGBCCT_1ep, tuyaLight extras
+#include "definitions/_generic/light_configure.hpp"
+#include "definitions/tuya/_shared.hpp"   // kReportsLightRGBCCT_1ep (WZ5_dim_2), tuyaLight extras
+#include "definitions/tuya/light_rows.hpp"
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
@@ -44,14 +50,11 @@
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_9b1ea8054350;
-const TzConverter* const kTz[] = {
-    &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
-    &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColor,
-    &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
-    &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
+// tuyaLight with colour (applyRedFix): the shared list; the twin sends brightness as moveToLevel.
+static constexpr const auto& kTz = ::zhc::tuya::kTzTuyaLightColor;
 const TzConverter* const kTzMoveToLevel[] = {
     &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightnessMoveToLevel,
-    &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColor,
+    &::zhc::generic::kTzColorTemp, &::zhc::generic::kTzColorRedFix,
     &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
     &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 constexpr const char* kModels[] = { "TS0505B" };
@@ -69,20 +72,16 @@ constexpr const char* kColorPowerOn[] = { "initial", "previous", "customized" };
 // StateSet as z2m (its convertSet hands the value back as state), so the hub
 // shows what was set last.
 constexpr Expose kExposes[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0,
-     ExposeCategory::State, 153, 500, 1},
-    {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::tuya::kExposeLightState,
+    ::zhc::tuya::kExposeLightBrightness,
+    ::zhc::tuya::kExposeLightColorTemp153_500,
+    ::zhc::tuya::kExposeLightColorX,
+    ::zhc::tuya::kExposeLightColorY,
     // Which of the above the light shows: hs / xy / color_temp (kFzColor).
-    {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, 3},
-    {"effect", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light",
-     kEffects, 8},
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0,
-     ExposeCategory::Config},
-    {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state",
-     kColorPowerOn, 3, ExposeCategory::Config},
+    ::zhc::tuya::kExposeLightColorMode,
+    ::zhc::tuya::kExposeLightEffectColor,
+    ::zhc::tuya::kExposeDoNotDisturb,
+    ::zhc::tuya::kExposeColorPowerOnBehavior,
 };
 
 static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
@@ -144,24 +143,28 @@ constexpr WhiteLabel kWhiteLabels[] = {
     {"MiBoxer", "FUTC11ZR"},
     {"TechToy", "_TZ3210_iw0zkcu8"},
     {"LUUMR", "10010128"},
+    {"ECODO", "BU-GU10-Zigbee"},
     {"KOJIMA", "GX53-RGB-WW-CW-7W-ZGB"},
+    {"Ledisons", "LDN22-RGBWW5"},
+    {"ECODO", "PSL-24V/RGBCW/ECD"},
 };
 }  // namespace
 
-// Reporting: onOff + currentLevel + colorTemperature + currentX + currentY
-// (kReportsLightRGBCCT_1ep); every reported cluster is bound on EP1.
+// z2m TS0505B_1 = tuyaLight without configureReporting: no binds, no reporting; light.ts configure reads
+// colorCapabilities and colorTempPhysicalMin / Max.
 extern const PreparedDefinition kDefTS0505B{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
-    .model="TS0505B",.vendor="Tuya",
+    .model="TS0505B_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=kWhiteLabels,.white_labels_count=sizeof(kWhiteLabels)/sizeof(kWhiteLabels[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
-    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
-    .reports=::zhc::tuya::kReportsLightRGBCCT_1ep,
-    .reports_count=::zhc::tuya::kReportsLightRGBCCT_1ep_count,
+    .bindings=nullptr,.bindings_count=0,
+    .reports=nullptr,.reports_count=0,
+    .config_steps=::zhc::generic::kConfigReadLightColor,
+    .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 
 extern const PreparedDefinition kDefTS0505B_moveToLevel{
@@ -169,15 +172,16 @@ extern const PreparedDefinition kDefTS0505B_moveToLevel{
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManusMoveToLevel,
     .manufacturer_names_count=sizeof(kManusMoveToLevel)/sizeof(kManusMoveToLevel[0]),
-    .model="TS0505B",.vendor="Tuya",
+    .model="TS0505B_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTzMoveToLevel,.to_zigbee_count=sizeof(kTzMoveToLevel)/sizeof(kTzMoveToLevel[0]),
     .configure=nullptr,.on_event=nullptr,
-    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
-    .reports=::zhc::tuya::kReportsLightRGBCCT_1ep,
-    .reports_count=::zhc::tuya::kReportsLightRGBCCT_1ep_count,
+    .bindings=nullptr,.bindings_count=0,
+    .reports=nullptr,.reports_count=0,
+    .config_steps=::zhc::generic::kConfigReadLightColor,
+    .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 
 // ── Skydance WZ5_dim_2 ──────────────────────────────────────────────────────

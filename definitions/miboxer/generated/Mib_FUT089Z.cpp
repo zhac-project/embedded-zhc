@@ -1,21 +1,61 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Miboxer FUT089Z — RGB+CCT battery remote.
+// Tier 1: MiBoxer FUT089Z — RGB+CCT battery remote.
 //
-// z2m-source: zigbee-herdsman-converters/src/devices/miboxer.ts (FUT089Z).
+// z2m-source: miboxer.ts #FUT089Z (miboxerFut089zControls).
 //
-// The device is a Tuya-OEM TS1002 relabelled by MiBoxer. It sends
-// cluster-specific commands on genOnOff / genLevelCtrl /
-// lightingColorCtrl, plus the Tuya-private `tuyaAction` (0xFD) on
-// genOnOff for scene selection. We map each to a plain `action`
-// string — zone-aware suffixes (z2m's `zone_N` option) are deferred
-// since they rely on runtime group-to-zone config.
+// The device is a Tuya-OEM TS1002 relabelled by MiBoxer. It sends cluster-specific commands on genOnOff /
+// genLevelCtrl / lightingColorCtrl to its zone groups (zone 1..8 = group 101..108), plus the Tuya-private
+// `tuyaAction` (0xFD) on genOnOff for scene selection. Decoded as z2m does:
+//   - on / off / move_to_level / move_to_color_temp / move_to_hue_and_saturation: z2m wraps the generic converters
+//     (createZoneAwareConverter) so a command WITHOUT a group id (unicast) gives nothing; only group-addressed frames
+//     give an action. The same here (fz_group_only).
+//   - keys as the generic z2m converters: action_level, action_color_temperature, action_hue, action_saturation,
+//     action_transition_time, action_group.
+//   - battery (genPowerCfg) and switch_scene (genOnOff 0xFD) are not wrapped there, and not here.
+// Not ported: z2m's device options (zone_N_group_id, zone_actions = `<action>_zone_N` suffixes, expose_values =
+// numeric hue / saturation / color_temperature / level sensors) and the deviceOptionsChanged handler that re-sends
+// miboxerSetZones — the hub has no option store. `zone` (1..8, the group id - 100) is the hub's stand-in for
+// zone_actions: one key next to action and action_group.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::miboxer {
 namespace {
+
+// ── fz_group_only ───────────────────────────────────────────────────
+//
+// z2m createZoneAwareConverter (miboxer.ts:58-81): getZoneSuffixFromGroupId(msg.groupID) is null for a frame with no
+// group id, and the converter then returns nothing. `self.user_config` is the generic converter it wraps.
+bool fz_group_only(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                   RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (msg.group_id == 0) return false;
+    const auto* base = static_cast<const FzConverter*>(self.user_config);
+    return base->fn.zcl_fn(msg, *base, def, ctx, out);
+}
+// The wrapped converter's selectors (cluster, command), server-bound command, any endpoint.
+#define ZHC_FUT089Z_GROUP_ONLY(name, base, clus, cmd)                       \
+    constexpr FzConverter name{                                             \
+        .family            = FrameFamily::Zcl,                              \
+        .cluster           = clus,                                          \
+        .type_mask         = type_bit(MessageType::Command),                \
+        .command_id        = cmd,                                           \
+        .attr_id           = WILDCARD_ATTR_ID,                              \
+        .endpoint          = WILDCARD_ENDPOINT,                             \
+        .frame_flags_mask  = 0,                                             \
+        .frame_flags_value = 0,                                             \
+        .direction         = Direction::ClientToServer,                     \
+        .fn                = { .zcl_fn = fz_group_only },                   \
+        .user_config       = &::zhc::generic::base,                         \
+    }
+ZHC_FUT089Z_GROUP_ONLY(kFzGroupOn,            kFzCommandOn,                    "genOnOff",          0x01);
+ZHC_FUT089Z_GROUP_ONLY(kFzGroupOff,           kFzCommandOff,                   "genOnOff",          0x00);
+ZHC_FUT089Z_GROUP_ONLY(kFzGroupMoveToLevel,   kFzCommandMoveToLevel,           "genLevelCtrl",      0x00);
+ZHC_FUT089Z_GROUP_ONLY(kFzGroupMoveToLevelOn, kFzCommandMoveToLevelWithOnOff,  "genLevelCtrl",      0x04);
+ZHC_FUT089Z_GROUP_ONLY(kFzGroupMoveToColorTemp, kFzCommandMoveToColorTemp,     "lightingColorCtrl", 0x0A);
+ZHC_FUT089Z_GROUP_ONLY(kFzGroupMoveToHueSat,  kFzCommandMoveToHueAndSaturation, "lightingColorCtrl", 0x06);
+#undef ZHC_FUT089Z_GROUP_ONLY
 
 // ── fz_fut089z_zone ─────────────────────────────────────────────────
 //
@@ -67,23 +107,16 @@ constexpr const char* kActions_FUT089Z[] = {
     "switch_scene",
 };
 
+// z2m exposes battery, voltage and action; action_level / action_scene (published, not exposed there) and `zone` are
+// the hub's own listings. hue / saturation / color_temperature exist in z2m only behind the expose_values option
+// (no option store here); the keys are action_color_temperature / action_hue / action_saturation.
 constexpr Expose kExposes_FUT089Z[] = {
     { "action",            ExposeType::Enum,    Access::State,
       nullptr, nullptr,
       kActions_FUT089Z, sizeof(kActions_FUT089Z)/sizeof(kActions_FUT089Z[0]) },
     { "action_scene",      ExposeType::Numeric, Access::State,
       nullptr, nullptr, nullptr, 0 },
-    // Companion numerics parsed from the moved-to command payloads.
-    // Always exposed — the upstream z2m device gates them behind an
-    // `expose_values=true` device option we don't have a runtime
-    // framework for yet. Consumers can ignore the keys they don't want.
     { "action_level",      ExposeType::Numeric, Access::State,
-      nullptr, nullptr, nullptr, 0 },
-    { "color_temperature", ExposeType::Numeric, Access::State,
-      "mired", nullptr, nullptr, 0 },
-    { "hue",               ExposeType::Numeric, Access::State,
-      nullptr, nullptr, nullptr, 0 },
-    { "saturation",        ExposeType::Numeric, Access::State,
       nullptr, nullptr, nullptr, 0 },
     // `zone` (1..8) is synthesised by `fz_fut089z_zone` from the
     // frame's groupID — the remote sends each zone's commands under
@@ -97,11 +130,11 @@ constexpr Expose kExposes_FUT089Z[] = {
 };
 
 const FzConverter* const kFz_FUT089Z[] = {
-    &::zhc::generic::kFzCommandOn,
-    &::zhc::generic::kFzCommandOff,
-    &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
-    &::zhc::generic::kFzCommandMoveToColorTemp,
-    &::zhc::generic::kFzCommandMoveToHueAndSaturation,
+    &kFzGroupOn,
+    &kFzGroupOff,
+    &kFzGroupMoveToLevel, &kFzGroupMoveToLevelOn,
+    &kFzGroupMoveToColorTemp,
+    &kFzGroupMoveToHueSat,
     &::zhc::generic::kFzBattery,
     &::zhc::tuya::kFzTuyaSwitchScene,
     &kFz_FUT089Z_Zone,   // synthetic `zone = groupID - 100`
@@ -111,11 +144,10 @@ constexpr WhiteLabel kWhiteLabels_FUT089Z[] = {
     { "Ledron", "YK-16" },   // same firmware, sold under Ledron branding
 };
 
-// Bind each source cluster to the coordinator so the remote actually
-// routes its outgoing command frames our way. genPowerCfg gets a bind
-// so battery reports arrive — the device doesn't report spontaneously
-// without it.
-static constexpr const auto& kBindings_FUT089Z = ::zhc::shared_tables::kTbl_BindingSpec_c050508bf23e;
+// z2m binds nothing (configure = magic packet, miboxerSetZones, tuyaSetup): the remote's commands are group-addressed,
+// and a bind of genOnOff / genLevelCtrl / lightingColorCtrl only adds unicast copies z2m ignores. genPowerCfg stays
+// (z2m gets the battery by other means; the hub's battery state comes from this bind).
+static constexpr const auto& kBindings_FUT089Z = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 
 // Tuya "magic packet" attrs (genBasic): manufacturerName, zclVersion,
 // appVersion, modelIdentifier, powerSource, attributeReportingStatus.
@@ -181,7 +213,7 @@ extern const PreparedDefinition kDef_FUT089Z{
     .manufacturer_names       = kManus_FUT089Z,
     .manufacturer_names_count = sizeof(kManus_FUT089Z)/sizeof(kManus_FUT089Z[0]),
     .model                    = "FUT089Z",
-    .vendor                   = "Miboxer",
+    .vendor                   = "MiBoxer",
     .meta                     = nullptr,
     .exposes                  = kExposes_FUT089Z,
     .exposes_count            = sizeof(kExposes_FUT089Z)/sizeof(kExposes_FUT089Z[0]),

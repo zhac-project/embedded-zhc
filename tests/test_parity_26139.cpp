@@ -309,6 +309,8 @@ float r_float(const DispatchResult& r, const char* key) {
 // the same definition as at 8639f99 (model, expose keys, converter lists).
 // These pass before AND after wave 1 by design — the one exception to the
 // "a check must fail before the change" rule. Baselines recorded at 8639f99.
+// sonoff_miboxer Task 3 moved the TS0505B pin on purpose (z2m's model name TS0505B_1; tuyaLight without
+// configureReporting: no binds, no reports); the TS011F pin and the rest of the TS0505B pin are as recorded.
 std::string sig(const PreparedDefinition& d) {
     std::string s = d.model ? d.model : "?";
     s += "|manus " + std::to_string(d.manufacturer_names_count) + "|exposes ";
@@ -335,11 +337,11 @@ void w1_owner_pins() {
     std::printf("W1 owner pins (TS0505B_1, TS011F)\n");
     const struct { const char* zm; const char* manu; const char* want; } pins[] = {
         {"TS0505B", "_TZ3210_klv2wul0",
-         "TS0505B|manus 0|exposes state,brightness,color_temp,color_x,color_y,color_mode,effect,do_not_disturb,"
+         "TS0505B_1|manus 0|exposes state,brightness,color_temp,color_x,color_y,color_mode,effect,do_not_disturb,"
          "color_power_on_behavior,|fz genOnOff/3/65535/65535,genLevelCtrl/3/65535/65535,genLevelCtrl/3/65535/65535,"
          "lightingColorCtrl/3/65535/65535,lightingColorCtrl/3/65535/65535,|tz state@6/0,brightness@8/4,"
          "color_temp@768/10,*@768/7,effect@3/64,effect@768/1,do_not_disturb@768/250,color_power_on_behavior@768/249,"
-         "|binds 3 reports 5"},
+         "|binds 0 reports 0"},
         {"TS011F", "_TZ3000_okaz9tjs",
          "TS011F|manus 1|exposes state,power_on_behavior,power,voltage,current,energy,|fz genOnOff/3/65535/65535,"
          "haElectricalMeasurement/3/65535/65535,seMetering/3/65535/65535,genOnOff/3/65535/65535,"

@@ -24,38 +24,10 @@
 namespace zhc::devices::tuya {
 namespace {
 
-// z2m fz.ias_occupancy_alarm_1_report: zoneStatus attribute (0x0002).
-bool fz_zone_status_report(const ::zhc::DecodedMessage& msg, const FzConverter&,
-                           const PreparedDefinition&, ::zhc::RuntimeContext&,
-                           ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const ::zhc::Value* v = msg.payload.find("2");
-    if (!v || v->type != ::zhc::ValueType::Uint) return false;
-    ::zhc::Value o{}; o.type = ::zhc::ValueType::Bool;
-    o.b = (v->u & 0x0001) != 0; out.put("occupancy", o);
-    o.b = (v->u & 0x0004) != 0; out.put("tamper", o);
-    o.b = (v->u & 0x0008) != 0; out.put("battery_low", o);
-    return true;
-}
-constexpr FzConverter kFzZoneStatusReport{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "ssIasZone",
-    .type_mask         = type_bit(MessageType::AttributeReport) |
-                         type_bit(MessageType::ReadResponse),
-    .command_id        = WILDCARD_CMD_ID,
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ServerToClient,
-    .fn                = { .zcl_fn = fz_zone_status_report },
-    .user_config       = nullptr,
-};
-
-
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasMotionAlarm,   // cmd 0x00 → occupancy + tamper + battery_low
     &::zhc::generic::kFzBattery,
-    &kFzZoneStatusReport,
+    &::zhc::generic::kFzIasOccupancyAlarm1Report,   // zoneStatus attribute 0x0002
     &::zhc::generic::kFzIasZoneConfig,    // 0x0013 / 0xF001 → sensitivity / keep_time
 };
 // The shared ZM35HQ writes (tuya/zm35hq.hpp; W5-T5 review M4, W6-T7c2).
