@@ -533,6 +533,13 @@ bool has_bind(const PreparedDefinition& d, std::uint16_t cl) {
         if (d.bindings[i].endpoint == 1 && d.bindings[i].cluster_id == cl) return true;
     return false;
 }
+// The ssIasZone bind is the LAST row and the only optional one (kept until the hub's IAS enrolment, C11, is
+// hardware-verified); genPowerCfg stays mandatory before it. z2m itself binds nothing: a deliberate deviation.
+bool ias_bind_optional(const PreparedDefinition& d) {
+    const std::size_t n = d.bindings_count;
+    return n == 2 && d.bindings_optional_count == 1 && d.bindings[0].endpoint == 1 && d.bindings[0].cluster_id == 0x0001 &&
+           d.bindings[1].endpoint == 1 && d.bindings[1].cluster_id == 0x0500;
+}
 // A Read step on `cl` listing every id in `ids`.
 bool reads(const PreparedDefinition& d, std::uint16_t cl, std::initializer_list<std::uint16_t> ids) {
     for (std::size_t i = 0; i < d.config_steps_count; ++i) {
@@ -1204,8 +1211,9 @@ void pir_configure() {
     const PreparedDefinition* d = resolve_mb("TS0202", "_TZ3040_wqmtjsyk");
     if (!d) { check(false, "PIR configure: def"); return; }
     // z2m: bind genPowerCfg; batteryPercentageRemaining and batteryVoltage {HOUR 3600, MAX 65000, change 0}, each read
-    // back; reporting and read in try/catch. No bind of ssIasZone (IAS enrolment is the hub's own).
-    check(d->bindings_count == 1 && has_bind(*d, 0x0001) && !has_bind(*d, 0x0500), "PIR1-ZB: binds genPowerCfg only");
+    // back; reporting and read in try/catch. z2m binds no ssIasZone; ZHAC keeps it as the last, OPTIONAL row until the
+    // hub's IAS enrolment (C11) is hardware-verified.
+    check(ias_bind_optional(*d), "PIR1-ZB: binds genPowerCfg, plus ssIasZone as an optional last row (C11 not HW-verified)");
     check(d->reports_count == 2 && has_report(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 0) && has_report(*d, 0x0001, 0x0020, 0x20, 3600, 65000, 0),
           "PIR1-ZB: batteryPercentageRemaining and batteryVoltage report {3600, 65000, 0}");
     bool optional = d->reports_count == 2;
@@ -1260,7 +1268,7 @@ void pir_tamper() {
     RuntimeContext& ctx = fresh_ctx();
     const DispatchResult r = dispatch(*nedis, 0x0500, {0x18, 0x01, 0x0A, 0x02, 0x00, 0x19, 0x01, 0x00}, ctx);
     check(b_is(r, "occupancy", true), "Nedis ZBSM10WT decodes the zoneStatus report");
-    check(nedis->bindings_count == 1 && has_bind(*nedis, 0x0001) && nedis->reports_count == 2, "Nedis ZBSM10WT: same configure as the TS0202");
+    check(ias_bind_optional(*nedis) && nedis->reports_count == 2, "Nedis ZBSM10WT: same configure as the TS0202 (optional ssIasZone bind too)");
     // The unit TS0202_1 claims (z2m lists it there first) stays on TS0202_1.
     const PreparedDefinition* hw = resolve_mb("TS0202", "_TZ3000_bsvqrxru");
     check(hw && std::strcmp(hw->model, "TS0202_1") == 0, "_TZ3000_bsvqrxru stays on TS0202_1");
@@ -3784,7 +3792,8 @@ void t7_curtain() {
     check(approx(f_of(r, "battery"), 90) && has(r, "voltage"), "T7 ZBCurtain: the battery report still publishes battery and voltage (fz.battery)");
 }
 
-// Sensors: white labels (sonoff.ts:9208-9260), ssIasZone binds (z2m binds nothing for the iasZoneAlarm sensors; SNZB-01-KF binds it),
+// Sensors: white labels (sonoff.ts:9208-9260), ssIasZone binds (z2m binds nothing for the iasZoneAlarm sensors; ZHAC keeps the
+// bind as an optional row until C11 is HW-verified; SNZB-01-KF binds it in z2m too),
 // SNZB-05P (m.battery() + m.forcePowerSource Battery), SNZB-06P exposes.
 void t7_sensors() {
     const PreparedDefinition* s1 = by_model("SNZB-01");
@@ -3802,8 +3811,8 @@ void t7_sensors() {
         const PreparedDefinition* d = by_model(m);
         if (!d) continue;
         char w[120];
-        std::snprintf(w, sizeof w, "T7 %s: no ssIasZone bind (z2m iasZoneAlarm without zoneStatusReporting configures none), genPowerCfg stays", m);
-        check(!has_bind_ep(*d, 1, 0x0500) && has_bind_ep(*d, 1, 0x0001), w);
+        std::snprintf(w, sizeof w, "T7 %s: genPowerCfg stays, ssIasZone kept as an optional last bind (C11 not HW-verified)", m);
+        check(ias_bind_optional(*d), w);
     }
     check(has_bind_ep(*by_model("SNZB-01-KF"), 1, 0x0500), "T7 SNZB-01-KF keeps its ssIasZone bind (z2m's own configure)");
     const PreparedDefinition* t2 = by_model("SNZB-02");

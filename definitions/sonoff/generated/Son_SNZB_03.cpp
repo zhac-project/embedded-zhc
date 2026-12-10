@@ -31,9 +31,11 @@ constexpr Expose kAutoExposes[] = {
 };
 }  // namespace
 
-// z2m: m.iasZoneAlarm without zoneStatusReporting configures nothing, ewelinkBattery() binds genPowerCfg only: no ssIasZone bind (task 7;
-// the hub enrols a zone through its ZoneEnrollRequest answer, not through a bind).
-constexpr BindingSpec kAutoBindings[] = { {1, 0x0001} };
+// z2m: m.iasZoneAlarm without zoneStatusReporting configures nothing, ewelinkBattery() binds genPowerCfg only: z2m binds no ssIasZone.
+// DELIBERATE DEVIATION: ZHAC keeps {1, 0x0500} as the LAST, OPTIONAL bind (bindings_optional_count = 1) until the hub's IAS enrolment
+// (C11, interview-time iasCieAddr write) is hardware-verified; an earlier round ruled IAS binds stay until then. Drop it once
+// the C11 release gate is ticked (zhac-tools/parity/sls_2026_12_07/END_OF_ROUND.md).
+constexpr BindingSpec kAutoBindings[] = { {1, 0x0001}, {1, 0x0500} };
 
 
 constexpr WhiteLabel kWhiteLabels_SNZB_03[] = {
@@ -64,6 +66,7 @@ extern const PreparedDefinition kDef_SNZB_03{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=1,
     .reports=kZ2mReports,
     .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
     .config_steps=kZ2mReads, .config_steps_count=sizeof(kZ2mReads)/sizeof(kZ2mReads[0]),

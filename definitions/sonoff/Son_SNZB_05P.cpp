@@ -11,7 +11,7 @@
 // Besisglas WL01 (besisglas.ts, the "Zbeacon" SNZB-05P) is a z2m definition of its own; here such a unit
 // resolves through the SNZB-05P zigbeeModel, as before (no Besisglas definition is ported).
 // SONOFF + MiBoxer parity round, task 7: m.battery() with its defaults (percentage only, no voltage; reported {3600, 65000, 10} and
-// read at configure), no ssIasZone bind (m.iasZoneAlarm configures none), power source Battery (m.forcePowerSource).
+// read at configure), z2m binds no ssIasZone (m.iasZoneAlarm configures none; ZHAC keeps it as an optional bind, see kBindings_SNZB_05P), power source Battery (m.forcePowerSource).
 // z2m-source: sonoff.ts #SNZB-05P.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sonoff/ewelink.hpp"
@@ -29,7 +29,10 @@ constexpr Expose kExposes_SNZB_05P[] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates whether the battery of the device is almost empty", nullptr, 0,
      ExposeCategory::Diagnostic},
 };
-constexpr BindingSpec kBindings_SNZB_05P[] = { {1, 0x0001} };
+// z2m binds genPowerCfg only (m.battery); ZHAC also keeps ssIasZone {1, 0x0500} as the LAST, OPTIONAL bind (bindings_optional_count = 1)
+// until the hub's IAS enrolment (C11) is hardware-verified: a deliberate deviation, a water-leak alarm must not depend on an
+// unverified path. Drop it once the C11 release gate is ticked (zhac-tools/parity/sls_2026_12_07/END_OF_ROUND.md).
+constexpr BindingSpec kBindings_SNZB_05P[] = { {1, 0x0001}, {1, 0x0500} };
 constexpr ReportingSpec kReports_SNZB_05P[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
 constexpr ConfigStep kSteps_SNZB_05P[] = { s::kEwReadPctStep };
 
@@ -46,6 +49,7 @@ extern const PreparedDefinition kDef_SNZB_05P{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_SNZB_05P, .bindings_count=sizeof(kBindings_SNZB_05P)/sizeof(kBindings_SNZB_05P[0]),
+    .bindings_optional_count=1,
     .reports=kReports_SNZB_05P, .reports_count=sizeof(kReports_SNZB_05P)/sizeof(kReports_SNZB_05P[0]),
     .config_steps=kSteps_SNZB_05P, .config_steps_count=sizeof(kSteps_SNZB_05P)/sizeof(kSteps_SNZB_05P[0]),
     .power_source_override=3,   // ZCL Basic 0x0007 = Battery (m.forcePowerSource)

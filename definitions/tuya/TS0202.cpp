@@ -10,7 +10,7 @@
 //
 // kFzIasMotionAlarm decodes the zone status change notification (command 0x00), kFzIasOccupancyAlarm1Report the
 // zoneStatus attribute (report / read response). IAS Zone enrolment is global (zigbee_mgr zcl_maybe_respond_ias_enroll),
-// so ssIasZone is not bound; ZHC's ConfigStepOp has no Write op precisely because IAS enroll never needs one.
+// ssIasZone is only an optional bind (see kBindings); ZHC's ConfigStepOp has no Write op precisely because IAS enroll never needs one.
 // The two reports are optional (a refusal does not abort the configure) and the reads are `every endpoint` reads,
 // which a failure does not abort either: z2m's try/catch.
 #include "definitions/_generic/_shared.hpp"
@@ -35,8 +35,11 @@ constexpr Expose kExposes[] = {
 // z2m exposes(device): no tamper for _TZ3000_nss8amz9 (Nedis ZBSM10WT).
 constexpr std::size_t kExposesNoTamperCount = sizeof(kExposes) / sizeof(kExposes[0]) - 1;
 
-// binds genPowerCfg only (one row, as ZP01 / z2m reporting.bind).
-static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
+// z2m binds genPowerCfg only (reporting.bind) and no ssIasZone. DELIBERATE DEVIATION: ZHAC keeps ssIasZone {1, 0x0500} as the LAST,
+// OPTIONAL bind (bindings_optional_count = 1) until the hub's IAS enrolment (C11, interview-time iasCieAddr write) is
+// hardware-verified; an earlier round ruled IAS binds stay until then. This reaches every TS0202 white label (MiBoxer PIR1-ZB,
+// Nedis, Niceboy, Luminea, ...). Drop it once the C11 release gate is ticked (zhac-tools/parity/sls_2026_12_07/END_OF_ROUND.md).
+static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;  // {1, 0x0001}, {1, 0x0500}
 // reporting.batteryPercentageRemaining / batteryVoltage: HOUR .. MAX, change 0.
 constexpr ReportingSpec kReports[] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0, kReportFlagOptional},
@@ -76,6 +79,7 @@ extern const PreparedDefinition kDefTS0202{
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .bindings_optional_count=1,
     .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kConfigSteps,.config_steps_count=sizeof(kConfigSteps)/sizeof(kConfigSteps[0]),
     .fingerprints=kFp,.fingerprints_count=sizeof(kFp)/sizeof(kFp[0]),
@@ -93,6 +97,7 @@ extern const PreparedDefinition kDefTS0202_noTamper{
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .bindings_optional_count=1,
     .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kConfigSteps,.config_steps_count=sizeof(kConfigSteps)/sizeof(kConfigSteps[0]),
 };
