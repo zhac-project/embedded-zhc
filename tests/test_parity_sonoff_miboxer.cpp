@@ -3327,6 +3327,212 @@ void t6_zbdim() {
     check(steps_at_most(*d, 4), "MINI-ZBDIM: no 0xFC11 read step over four attributes");
 }
 
+// ── MINI-ZB1GS (sonoff.ts:13854): MINI-ZB1GSP without the meter and the protector ──
+void t6_zb1gs() {
+    const PreparedDefinition* d = t6("MINI-ZB1GS");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    check(d_vendor_is("MINI-ZB1GS", "SONOFF") && std::strcmp(d->model, "MINI-ZB1GS") == 0, "MINI-ZB1GS: vendor SONOFF");
+    t6_exp(*d, {{"state", kT6SW}, {"power_on_behavior", kT6SW}, {"network_indicator", kT6SW}, {"turbo_mode", kT6SW}, {"inching_control_set", kT6W},
+                {"delayed_power_on_state", kT6SW}, {"delayed_power_on_time", kT6SW}, {"external_trigger_mode", kT6SW}, {"detach_relay_mode", kT6SW},
+                {"action", kT6S}, {"device_overheated", kT6S}});
+    t6_num(*d, "delayed_power_on_time", kT6SW, "s", 0.5, 3599.5, 0.5);
+    check(!find_expose(*d, "power") && !find_expose(*d, "current") && !find_expose(*d, "metering_communication_error") &&
+              !find_expose(*d, "overload_protection") && !find_expose(*d, "power_protector"), "MINI-ZB1GS: no meter, no protector, only the overheat fault");
+    const Expose* oh = find_expose(*d, "device_overheated");
+    check(oh && oh->category == ExposeCategory::Diagnostic, "MINI-ZB1GS: device_overheated is diagnostic");
+    check(all_enum(find_expose(*d, "action"), {"single_click", "double_click", "long_press", "switch_on", "switch_off"}), "MINI-ZB1GS: action values");
+    // faultCodeMiniZb1gs: TLV type 7, length 2; bit 0 is device_overheated and nothing else is published.
+    DispatchResult r = dispatch(*d, kEw, report({u32(0x0010, 0x07020001)}), ctx);
+    check(b_is(r, "device_overheated", true) && !has(r, "metering_communication_error") && !has(r, "overload_protection"), "MINI-ZB1GS: fault bit 0 -> device_overheated only");
+    r = dispatch(*d, kEw, report({u32(0x0010, 0x07020006)}), ctx);
+    check(b_is(r, "device_overheated", false) && !has(r, "metering_communication_error") && !has(r, "overload_protection"), "MINI-ZB1GS: bits 1 / 2 are no keys here");
+    check(!has(dispatch(*d, kEw, report({u32(0x0010, 0x06020001)}), ctx), "device_overheated"), "MINI-ZB1GS: a TLV of another type publishes nothing");
+    r = dispatch(*d, kEw, report({boolean(0x0001, 1), i16r(0x0012, 0x14), boolean(0x0014, 1), u16r(0x0015, 7), u8(0x0016, 1), bm8(0x0019, 0x01), u8(0x0028, 5)}), ctx);
+    check(b_is(r, "network_indicator", true) && b_is(r, "turbo_mode", true) && b_is(r, "delayed_power_on_state", true) && approx(f_of(r, "delayed_power_on_time"), 3.5) &&
+              s_is(r, "external_trigger_mode", "pulse") && detach_is(r, "ENABLE", "DISABLE", "DISABLE") && s_is(r, "action", "switch_off"),
+          "MINI-ZB1GS decodes the 0xFC11 settings and the external switch action");
+    check(!has(r, "state_l1") && (b_is(dispatch(*d, kOnOff, report({boolean(0x0000, 1)}), ctx), "state", true) ||
+                                  s_is(dispatch(*d, kOnOff, report({boolean(0x0000, 1)}), ctx), "state", "ON")), "MINI-ZB1GS: bare keys, onOff -> state");
+    bytes_are(encode(*d, "network_indicator", yes(), ctx), wr(0x0001, 0x10, {1}), "MINI-ZB1GS network_indicator");
+    bytes_are(encode(*d, "turbo_mode", yes(), ctx), wr(0x0012, 0x29, {0x14, 0x00}), "MINI-ZB1GS turbo_mode");
+    bytes_are(encode(*d, "delayed_power_on_state", yes(), ctx), wr(0x0014, 0x10, {1}), "MINI-ZB1GS delayed_power_on_state");
+    bytes_are(encode(*d, "delayed_power_on_time", flt(2), ctx), wr(0x0015, 0x21, {4, 0}), "MINI-ZB1GS delayed_power_on_time 2 s");
+    bytes_are(encode(*d, "external_trigger_mode", str("following(on)"), ctx), wrd(0x0016, 0x20, {130}), "MINI-ZB1GS external_trigger_mode, default response");
+    bytes_are(encode(*d, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"ENABLE\"}"), ctx), wrd(0x0019, 0x18, {0x01}), "MINI-ZB1GS detach outlet1");
+    check(encode(*d, "inching_control_set", str("{\"inching_time\":86399.5}"), ctx).ok && !encode(*d, "inching_control_set", str("{\"inching_time\":86400}"), ctx).ok,
+          "MINI-ZB1GS inching up to 86399.5");
+    // Configure: bind genOnOff + 0xFC11, onOff {0, 65000, 1}, read faultCode; the extends read 0x0001 / 0x0012 / 0x0014 / 0x0015 only
+    // (externalSwitchTriggerMode and detachRelayModeControl add no configure, so 0x0016 / 0x0019 are not read).
+    check(has_bind_ep(*d, 1, 0x0006) && has_bind_ep(*d, 1, kEw), "MINI-ZB1GS binds genOnOff + 0xFC11");
+    check(has_report_ep(*d, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_count(*d, 1, 0x0006, 0x0000) == 1, "MINI-ZB1GS reports onOff {0, 65000, 1}");
+    check(reads_ep(*d, 1, 0x0006, {0x0000, 0x4003}) && reads_ep(*d, 1, kEw, {0x0010}) && reads_ep(*d, 1, kEw, {0x0001, 0x0012, 0x0014, 0x0015}),
+          "MINI-ZB1GS reads onOff / startUpOnOff, faultCode and the m.binary / m.numeric attributes");
+    check(never_reads(*d, kEw, 0x0016) && never_reads(*d, kEw, 0x0019), "MINI-ZB1GS: 0x0016 / 0x0019 are not read at configure (their extends have no configure)");
+    check(steps_at_most(*d, 4), "MINI-ZB1GS: no 0xFC11 read step over four attributes");
+}
+
+// ── MINI-ZB1GSP / MINI-ZB1GP (sonoff.ts:13273 / 13501) ──
+void t6_zb1gsp_gp() {
+    const PreparedDefinition* g = t6("MINI-ZB1GSP");
+    const PreparedDefinition* p = t6("MINI-ZB1GP");
+    if (!g || !p) return;
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state("ON");
+    // fzLocal.on_off_clear_electricity: an onOff report of 0 also publishes power 0 and current 0.
+    DispatchResult r = dispatch(*g, kOnOff, report({boolean(0x0000, 0)}), ctx);
+    check((s_is(r, "state", "OFF") || b_is(r, "state", false)) && f_of(r, "power") == 0 && f_of(r, "current") == 0, "MINI-ZB1GSP: onOff 0 publishes power 0 and current 0");
+    r = dispatch(*g, kOnOff, report({boolean(0x0000, 1)}), ctx);
+    check(!has(r, "power") && !has(r, "current"), "MINI-ZB1GSP: onOff 1 publishes no power / current");
+    // m.numeric precision 2 on today_runtime / lifetime (scale 3600).
+    r = dispatch(*g, kEw, report({u32(0x701C, 5410), u32(0x701D, 1000)}), ctx);
+    check(approx(f_of(r, "today_runtime"), 1.5, 1e-9) && approx(f_of(r, "lifetime"), 0.28, 1e-6), "MINI-ZB1GSP: today_runtime / lifetime rounded to 2 decimals (1.5, 0.28)");
+    // Configure: onOff {0, 65000, 1}; the reads of every GET attribute (the 0x0016 / 0x0019 reads of the findings do not exist in z2m).
+    check(has_report_ep(*g, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_count(*g, 1, 0x0006, 0x0000) == 1, "MINI-ZB1GSP reports onOff {0, 65000, 1}");
+    check(reads_ep(*g, 1, 0x0006, {0x0000, 0x4003}), "MINI-ZB1GSP reads onOff / startUpOnOff");
+    for (std::uint16_t id : {0x0001, 0x0012, 0x0014, 0x0015, 0x7006, 0x7004, 0x7005, 0x7029, 0x701C, 0x701D, 0x7009, 0x7018, 0x700A, 0x7019, 0x701E, 0x701F, 0x0010, 0x7016}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "MINI-ZB1GSP reads 0xFC11 0x%04X at configure", unsigned(id));
+        check(reads_ep(*g, 1, kEw, {id}), what);
+    }
+    check(never_reads(*g, kEw, 0x0016) && never_reads(*g, kEw, 0x0019), "MINI-ZB1GSP: 0x0016 / 0x0019 are not read (z2m's externalSwitchTriggerMode / detach extends have no configure)");
+    check(steps_at_most(*g, 4), "MINI-ZB1GSP: no 0xFC11 read step over four attributes");
+    // MINI-ZB1GP: only the rows z2m has numerics for (no energy_yesterday, frequency, run times, delayed power-on, action).
+    r = dispatch(*p, kEw, report({u32(0x700B, 5000), u32(0x7029, 5000), u32(0x701C, 3600), u32(0x701D, 3600), boolean(0x0014, 1), u8(0x0028, 2)}), ctx);
+    check(!has(r, "energy_yesterday") && !has(r, "frequency") && !has(r, "today_runtime") && !has(r, "lifetime") && !has(r, "delayed_power_on_state") && !has(r, "action"),
+          "MINI-ZB1GP publishes only what z2m has numerics for");
+    r = dispatch(*p, kEw, report({u32(0x7009, 1500), u32(0x700A, 2500), u32(0x7005, 230000), u32(0x701E, 9000), u32(0x7018, 100), u32(0x7019, 200), u32(0x701F, 300)}), ctx);
+    check(approx(f_of(r, "energy_today"), 1.5) && approx(f_of(r, "energy_month"), 2.5) && approx(f_of(r, "voltage"), 230) && approx(f_of(r, "total_energy"), 9) &&
+              approx(f_of(r, "output_energy_today"), 0.1) && approx(f_of(r, "output_energy_month"), 0.2) && approx(f_of(r, "total_output_energy"), 0.3),
+          "MINI-ZB1GP decodes the energies, voltage and the output energies");
+    for (std::uint16_t id : {0x0001, 0x0012, 0x7004, 0x7005, 0x7006, 0x7009, 0x700A, 0x7018, 0x7019, 0x701E, 0x701F, 0x0010}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "MINI-ZB1GP reads 0xFC11 0x%04X at configure", unsigned(id));
+        check(reads_ep(*p, 1, kEw, {id}), what);
+    }
+    check(steps_at_most(*p, 4), "MINI-ZB1GP: no 0xFC11 read step over four attributes");
+}
+
+// ── BASIC-ZB1GSP (sonoff.ts:12874) and S61SZBTPB (sonoff.ts:14078): protection bounds, reads, S61 power ──
+void t6_basic_s61() {
+    const PreparedDefinition* b = t6("BASIC-ZB1GSP");
+    const PreparedDefinition* s = t6("S61SZBTPB");
+    if (!b || !s) return;
+    RuntimeContext& ctx = fresh_ctx();
+    t6_num(*b, "ac_current_max_overload", kT6SW, "A", 0.1, 32, 0.1);
+    t6_num(*b, "ac_voltage_max_overload", kT6SW, "V", 85, 277, 1);
+    t6_num(*b, "ac_power_max_overload", kT6SW, "W", 10, 7680, 1);
+    t6_num(*s, "ac_current_max_overload", kT6SW, "A", 0.1, 15, 0.1);
+    t6_num(*s, "ac_voltage_max_overload", kT6SW, "V", 85, 277, 1);
+    t6_num(*s, "ac_power_max_overload", kT6SW, "W", 10, 3600, 1);
+    for (const PreparedDefinition* d : {b, s})
+        for (const char* n : {"ac_current_max_overload", "ac_voltage_max_overload", "ac_power_max_overload", "ac_current_max_overload_enable"}) t6_cfg(*d, n);
+    // basicZB1GSPConfigureReadAttributes: the three energies join the meter reads; networkLed is an m.binary ALL.
+    check(reads_ep(*b, 1, kEw, {0x7009}) && reads_ep(*b, 1, kEw, {0x700A}) && reads_ep(*b, 1, kEw, {0x700B}) && reads_ep(*b, 1, kEw, {0x0001}),
+          "BASIC-ZB1GSP reads energy today / month / yesterday and networkLed");
+    // S61SZBTPB: power AND current 0 unless the kept state is ON, power unsigned (sonoff.ts:14141-14149).
+    kept_state("ON");
+    DispatchResult r = dispatch(*s, kEw, report({u32(0x7006, 41500), u32(0x7004, 1500)}), ctx);
+    check(approx(f_of(r, "power"), 41.5) && approx(f_of(r, "current"), 1.5), "S61SZBTPB: power / current / 1000 while ON");
+    r = dispatch(*s, kEw, report({u32(0x7006, 3000000000u)}), ctx);   // above the int32 range: a signed reading would be negative
+    check(approx(f_of(r, "power"), 3000000), "S61SZBTPB: power is unsigned (z2m: raw / 1000, not a signed reading)");
+    kept_state("OFF");
+    r = dispatch(*s, kEw, report({u32(0x7006, 41500), u32(0x7004, 1500)}), ctx);
+    check(f_of(r, "power") == 0 && f_of(r, "current") == 0, "S61SZBTPB: power and current are 0 while OFF");
+    kept_state(nullptr);
+    // BASIC keeps z2m's signed power / current zeroing only for the current.
+    kept_state("OFF");
+    r = dispatch(*b, kEw, report({u32(0x7006, 0xFFFFFA24u), u32(0x7004, 1500)}), ctx);
+    check(approx(f_of(r, "power"), -1.5) && f_of(r, "current") == 0, "BASIC-ZB1GSP: power signed and kept, current 0 while OFF (unchanged)");
+    kept_state(nullptr);
+    // m.onOff(configureReporting) follows the definition's own reporting.onOff {1, 1800, 0}: the final entry is {0, 65000, 1}.
+    check(has_report_ep(*s, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_count(*s, 1, 0x0006, 0x0000) == 1, "S61SZBTPB reports onOff {0, 65000, 1}, once (not {1, 1800, 0})");
+    // Reads: the m.binary network_indicator, the three energies (STATE_GET), the metering sum (STATE_GET).
+    check(reads_ep(*s, 1, kEw, {0x0001}) && reads_ep(*s, 1, kEw, {0x7009}) && reads_ep(*s, 1, kEw, {0x700A}) && reads_ep(*s, 1, kEw, {0x700B}) &&
+              reads_ep(*s, 1, 0x0702, {0x0000}), "S61SZBTPB reads networkLed, the energies and currentSummDelivered at configure");
+}
+
+// ── SNZB-06P24, SNZB-09P, SNZB-03PR2, SNZT-03P ──
+void t6_sensors() {
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    // SNZB-06P24 (sonoff.ts:13187): m.illuminance({reporting: false}) is read once; m.occupancy({reporting: false}) is NOT (it adds no
+    // configure); pir_o_to_u_delay / illuminance_calibration / radar_sensitivity are ALL, so they are read.
+    const PreparedDefinition* p24 = t6("SNZB-06P24");
+    if (p24) {
+        check(reads_ep(*p24, 1, 0x0400, {0x0000}) && reads_ep(*p24, 1, kEw, {0x2018, 0x2021}) && reads_ep(*p24, 1, 0x0406, {0x0010}) && reads_ep(*p24, 1, kEw, {0x2016}),
+              "SNZB-06P24 reads illuminance, the calibration, the radar sensitivity, the delay and the zones");
+        check(never_reads(*p24, 0x0406, 0x0000), "SNZB-06P24: occupancy is not read at configure (m.occupancy reporting false adds no configure)");
+        // herdsman's pirOToUDelay has max 0xFFFE: z2m cannot write 65535 either (the expose says 65535).
+        Value v{}; v.type = ValueType::Uint; v.u = 65534;
+        check(encode(*p24, "pir_o_to_u_delay", v, ctx).ok, "SNZB-06P24: pir_o_to_u_delay 65534 writes");
+        v.u = 65535;
+        check(!encode(*p24, "pir_o_to_u_delay", v, ctx).ok, "SNZB-06P24: pir_o_to_u_delay 65535 refused (herdsman attribute max 0xFFFE)");
+        t6_num(*p24, "pir_o_to_u_delay", kT6SW, "s", 15, 65535, 0);   // valueMin 15, valueMax 65535, no valueStep
+    }
+    // SNZB-09P (sonoff.ts:13656): the chime presets 10..14 decode and are in the expose.
+    const PreparedDefinition* siren = t6("SNZB-09P");
+    if (siren) {
+        const char* const chimes[] = {"chime_doorbell", "chime_classic_clock", "chime_electronic_clock", "chime_bright", "chime_soft"};
+        for (std::uint8_t i = 0; i < 5; ++i) {
+            char what[100];
+            std::snprintf(what, sizeof what, "SNZB-09P: alarm_sound_type %u -> %s", unsigned(10 + i), chimes[i]);
+            check(s_is(dispatch(*siren, kEw, report({e8(0x2023, std::uint8_t(10 + i))}), ctx), "alarm_sound_type", chimes[i]), what);
+        }
+        check(s_is(dispatch(*siren, kEw, report({e8(0x2023, 3)}), ctx), "alarm_sound_type", "siren_rising") && !has(dispatch(*siren, kEw, report({e8(0x2023, 15)}), ctx), "alarm_sound_type"),
+              "SNZB-09P: the base presets stay, 15 publishes nothing");
+        const Expose* st = find_expose(*siren, "alarm_sound_type");
+        check(st && st->enum_count == 15 && all_enum(st, {"siren_classic", "siren_steady", "siren_rising", "siren_warning", "siren_rapid", "siren_emergency", "tone_chirp",
+                                                         "tone_hi_lo", "tone_intermittent", "tone_pulse", "chime_doorbell", "chime_classic_clock", "chime_electronic_clock",
+                                                         "chime_bright", "chime_soft"}), "SNZB-09P: alarm_sound_type lists all 15 presets (z2m docs / dummy device)");
+        // setupConfigureForReporting reads every GET attribute without the manufacturer code (herdsman read, no options); the definition
+        // reads spilt with it.
+        check(reads_ep(*siren, 1, kEw, {0x0024, 0x2026, 0x2022, 0x2023}) && reads_ep(*siren, 1, kEw, {0x2024, 0x2025}) && reads_ep(*siren, 1, kEw, {0x2000}, 0x1286),
+              "SNZB-09P reads power_supply_mode, the alarm settings (no manufacturer code) and spilt (code 0x1286)");
+        check(steps_at_most(*siren, 4), "SNZB-09P: no 0xFC11 read step over four attributes");
+    }
+    // SNZB-03PR2 / SNZT-03P (sonoff.ts:13792 / 14375): illuminance and the battery % are read once; occupancy is not.
+    for (const char* model : {"SNZB-03PR2", "SNZT-03P"}) {
+        const PreparedDefinition* d = t6(model);
+        if (!d) continue;
+        char what[140];
+        std::snprintf(what, sizeof what, "%s reads illuminance, battery %%, the delay and the offset at configure", model);
+        check(reads_ep(*d, 1, 0x0400, {0x0000}) && reads_ep(*d, 1, 0x0001, {0x0021}) && reads_ep(*d, 1, 0x0406, {0x0010}) && reads_ep(*d, 1, kEw, {0x2018}), what);
+        std::snprintf(what, sizeof what, "%s: occupancy is not read at configure", model);
+        check(never_reads(*d, 0x0406, 0x0000), what);
+        std::snprintf(what, sizeof what, "%s binds genPowerCfg and reports the battery %% {3600, 65000, 10}", model);
+        check((has_bind_ep(*d, 1, 0x0001) || has_bind_ep(*d, 0, 0x0001)) &&
+                  (has_report_ep(*d, 1, 0x0001, 0x0021, 0x20, 3600, 65000, 10) || has_report_ep(*d, 0, 0x0001, 0x0021, 0x20, 3600, 65000, 10)), what);
+    }
+}
+
+// ── SWV-ZFE / SWV-ZF2 / SWV-ZNE (sonoff.ts:12316 / 12454 / 12624) ──
+void t6_swv() {
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    const PreparedDefinition* zfe = t6("SWV-ZFE");
+    const PreparedDefinition* zne = t6("SWV-ZNE");
+    const PreparedDefinition* zf2 = t6("SWV-ZF2");
+    if (!zfe || !zne || !zf2) return;
+    check(whitelabel_is(*zfe, "SONOFF", "SWV-ZFU"), "SWV-ZFE: white label {SONOFF, SWV-ZFU}");
+    check(whitelabel_is(*zne, "SONOFF", "SWV-ZNU"), "SWV-ZNE: white label {SONOFF, SWV-ZNU}");
+    check(resolve("SWV-ZFU") == zfe && resolve("SWV-ZNU") == zne, "SWV: the white-label model ids still resolve to their definitions");
+    // SWV-ZF2 on legacy firmware: irrigation_amount_unit is an expose and a write (manualDefaultSettings(true)).
+    t6_exp(*zf2, {{"irrigation_amount_unit", kT6SW}});
+    check(all_enum(find_expose(*zf2, "irrigation_amount_unit"), {"us_gallon", "liter"}), "SWV-ZF2: irrigation_amount_unit us_gallon / liter");
+    t6_cfg(*zf2, "irrigation_amount_unit");
+    g_kept = {{"irrigation_amount_unit", "us_gallon"}, {"irrigation_mode", "duration"}, {"irrigation_amount", "100"}, {"fail_safe", "30"}, {"irrigation_duration", "5"}};
+    bytes_are(encode(*zf2, "irrigation_amount_unit", str("liter"), ctx),
+              arr(0x501D, {0x00, 0x00, 0x05, 0x00, 0x05, 0x00, 0x0A, 0x01, 0x00, 0x64, 0x00, 0x1E}), "SWV-ZF2 irrigation_amount_unit liter: the manual defaults rewritten with unit code 1");
+    g_kept.clear();
+    // Configure reads: child_lock (every endpoint with 0xFC11), real-time / hourly duration on both outlets, the volumes on every endpoint.
+    check(reads_ep(*zf2, 0, kEw, {0x0000, 0x5007, 0x501B}) && reads_ep(*zf2, 1, kEw, {0x5006, 0x501C}) && reads_ep(*zf2, 2, kEw, {0x5006, 0x501C}),
+          "SWV-ZF2 reads child_lock, the real-time / hourly durations (ep 1 and 2) and the volumes");
+    check(reads_ep(*zf2, 1, kEw, {0x500C}), "SWV-ZF2 keeps its valveAbnormalState read");
+    check(steps_at_most(*zf2, 5), "SWV-ZF2: no 0xFC11 read step over five attributes");
+}
+
 }  // namespace
 
 int main() {
@@ -3388,6 +3594,11 @@ int main() {
     t6_zbrbs();
     t6_zb2gs();
     t6_zbdim();
+    t6_zb1gs();
+    t6_zb1gsp_gp();
+    t6_basic_s61();
+    t6_sensors();
+    t6_swv();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_sonoff_miboxer_tests: all checks passed\n");
     return 0;

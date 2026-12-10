@@ -1778,7 +1778,7 @@ const OracleRow kOracleRows[] = {
     {"MEG5116-0300/MEG5171-0000", "Schneider", {"on_off_transition_time", "on_transition_time", "off_transition_time", "execute_if_off", "on_level", "current_level_startup"}, false, {}},
     {"MEG5126-0300/MEG5171-0000", "Schneider", {"on_off_transition_time", "on_transition_time", "off_transition_time", "execute_if_off", "on_level", "current_level_startup"}, false, {}},
     {"MG-AU03GPOZLP-XX", "Tuya", {"power_on_behavior"}, false, {"off", "previous", "on"}},
-    {"MINI-ZB1GS", "Sonoff", {"power_on_behavior"}, false, {"off", "on", "toggle", "previous"}},
+    {"MINI-ZB1GS", "SONOFF", {"power_on_behavior"}, false, {"off", "on", "toggle", "previous"}},
     {"MINI-ZB1GSP", "SONOFF", {"power_on_behavior"}, false, {"off", "on", "toggle", "previous"}},
     {"MINI-ZBDIM", "SONOFF", {"power_on_behavior"}, false, {"off", "on", "toggle", "previous"}},
     {"ML-ST-BP-DIM", "MElec", {"power_on_behavior"}, false, {"off", "on", "toggle", "previous"}},

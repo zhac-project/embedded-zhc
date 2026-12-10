@@ -5,9 +5,12 @@
 //   batteryPercentageRemaining {1 h, MAX, 10}); pir_occupied_to_unoccupied_delay = msOccupancySensing 0x0010 (uint16,
 //   5-60 s; the device may also report it as raw attribute 15360 / 0x3C00, which z2m accepts too);
 //   illumination_compensation_offset = 0xFC11 0x2018 (int16, lx, -1000..1000). Both read at configure.
-// Deferred: OTA; configure reads of reported attributes.
+// 2026-12-10 (SONOFF + MiBoxer parity, task 6): m.illuminance({reporting: false}) and m.battery() are read once at configure too;
+// m.occupancy({reporting: false}) adds no configure (modernExtend.ts:1244: nothing is read when reporting is false).
+// Deferred: OTA.
 // z2m-source: sonoff.ts #SNZB-03PR2
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
@@ -44,6 +47,8 @@ constexpr std::uint8_t kReadOffset[] = { 0x18, 0x20 };
 constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0406, 0, 0, kReadDelay, sizeof(kReadDelay), 0, 0},
     {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadOffset, sizeof(kReadOffset), 0, 0},
+    ::zhc::sonoff::ew_read<0x0000>(0x0400),   // illuminance
+    ::zhc::sonoff::kEwReadPctStep,            // battery percentage
 };
 constexpr const char* kModels[] = { "SNZB-03PR2" };
 }  // namespace

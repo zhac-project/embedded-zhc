@@ -5,8 +5,12 @@
 // time msOccupancySensing 0x0010 (u16 s; this firmware may report it
 // under 0x3C00 too, z2m accepts both) and the eWeLink 0xFC11 attribute
 // 0x2018 illumination_compensation_offset (int16 lx).
+// 2026-12-10 (SONOFF + MiBoxer parity, task 6): configure reads as z2m: the delay and the offset (m.numeric ALL), illuminance
+// (m.illuminance({reporting: false}), read once) and the battery percentage (m.battery()); m.occupancy({reporting: false}) adds no
+// configure.
 // z2m-source: sonoff.ts #SNZT-03P.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
@@ -45,6 +49,12 @@ constexpr Expose kExp[] = {
 constexpr const char* kM[] = { "SNZT-03P" };
 static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
 static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
+constexpr ConfigStep kSteps[] = {
+    ::zhc::sonoff::ew_read<0x0010>(0x0406),   // pir_occupied_to_unoccupied_delay
+    ::zhc::sonoff::ew_read<0x2018>(),         // illumination_compensation_offset
+    ::zhc::sonoff::ew_read<0x0000>(0x0400),   // illuminance
+    ::zhc::sonoff::kEwReadPctStep,            // battery percentage
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_SNZT_03P{
@@ -59,6 +69,7 @@ extern const PreparedDefinition kDef_SNZT_03P{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
 };
 
 }  // namespace zhc::devices::sonoff

@@ -84,8 +84,13 @@
 //   _month / _yesterday, outlet_control_protect, network_indicator), genOnOff off publishes power 0 and current 0
 //   (fzLocal.on_off_clear_electricity), inching_control_set and overload_protection (0x7003, ewelink.hpp), configure as
 //   z2m (binds, reports, reads). Deferred: skipDuplicateTransaction (hub-level dedup), GET of the 0xFC11 values, OTA.
-// z2m-source: sonoff.ts #BASIC-ZB1GSP #S61SZBTPB #S60ZBTPF #S60ZBTPG #MINI-ZB1GSP #MINI-ZB1GP #SNZB-09P #SNZB-06P24 #TP-WGZBA #SWV-ZF2
-//   #SWV-ZFE #SWV-ZNE
+// 2026-12-10 (SONOFF + MiBoxer parity, task 6): MINI-ZB1GS re-homed here (MINI-ZB1GSP without the meter and the protector, only the
+//   overheat fault); MINI-ZB1GSP on_off_clear_electricity, runtime precision 2, onOff {0, 65000, 1} and the m.binary / m.numeric
+//   configure reads; MINI-ZB1GP without the rows z2m has no numeric for; BASIC / S61 protection limits (PROTECT(max A, max W)), S61
+//   power as the S60's (0 unless ON, unsigned) and onOff {0, 65000, 1}; SNZB-09P chime presets and configure reads; SNZB-06P24
+//   illuminance / calibration reads; SWV white labels, SWV-ZF2 irrigation_amount_unit and its configure reads.
+// z2m-source: sonoff.ts #BASIC-ZB1GSP #S61SZBTPB #S60ZBTPF #S60ZBTPG #MINI-ZB1GS #MINI-ZB1GSP #MINI-ZB1GP #SNZB-09P #SNZB-06P24 #TP-WGZBA
+//   #SWV-ZF2 #SWV-ZFE #SWV-ZNE
 #include <atomic>
 #include <algorithm>
 #include <cctype>
@@ -372,19 +377,28 @@ bool fz_on_off_clear(const DecodedMessage& msg, const FzConverter& self, const P
 }
 constexpr FzConverter kFzOnOffClear = ew_fz(fz_on_off_clear, nullptr, "genOnOff");
 
-// MINI fault code: TLV type 7, length 2, bits; user_config non-null = has a switch (device_overheated).
+// MINI fault code: TLV type 7, length 2, bits; user_config (a const std::uint8_t) picks the keys the model has: MINI-ZB1GSP all
+// three (faultCodeMiniZb1gsp hasSwitch), MINI-ZB1GP without device_overheated, MINI-ZB1GS only device_overheated
+// (faultCodeMiniZb1gs, "1GS only provides overheat detection").
+constexpr std::uint8_t kFaultOverheat = 0x1, kFaultMeter = 0x2, kFaultOverload = 0x4;
+constexpr std::uint8_t kFaultsGsp = kFaultOverheat | kFaultMeter | kFaultOverload, kFaultsGp = kFaultMeter | kFaultOverload,
+                       kFaultsGs = kFaultOverheat;
 bool fz_fault(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext&,
               FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const Value* v = attr_of(msg, "16");   // 0x0010
     if (!v || v->type != ValueType::Uint) return false;
     const std::uint32_t tlv = static_cast<std::uint32_t>(v->u);
     if (((tlv >> 24) & 0xFF) != 0x07 || ((tlv >> 16) & 0xFF) != 0x02) return false;
-    if (self.user_config) put_bool(out, "device_overheated", tlv & 0x1);
-    put_bool(out, "metering_communication_error", tlv & 0x2);
-    return put_bool(out, "overload_protection", tlv & 0x4);
+    const std::uint8_t keys = self.user_config ? *static_cast<const std::uint8_t*>(self.user_config) : kFaultsGp;
+    bool any = false;
+    if (keys & kFaultOverheat) any |= put_bool(out, "device_overheated", tlv & 0x1);
+    if (keys & kFaultMeter) any |= put_bool(out, "metering_communication_error", tlv & 0x2);
+    if (keys & kFaultOverload) any |= put_bool(out, "overload_protection", tlv & 0x4);
+    return any;
 }
-constexpr FzConverter kFzFaultSwitch = ew_fz(fz_fault, &kFlag);
-constexpr FzConverter kFzFault = ew_fz(fz_fault);
+constexpr FzConverter kFzFaultSwitch = ew_fz(fz_fault, &kFaultsGsp);
+constexpr FzConverter kFzFault = ew_fz(fz_fault, &kFaultsGp);
+constexpr FzConverter kFzFaultGs = ew_fz(fz_fault, &kFaultsGs);
 
 constexpr g::ZclWriteLookup kDetachActions[] = {
     {"single_click", 1}, {"double_click", 2}, {"long_press", 3}, {"switch_on", 4}, {"switch_off", 5} };
@@ -392,7 +406,7 @@ constexpr g::ZclAttrRow kMeterRows[] = {
     {0x7005, "voltage", 1000}, {0x7009, "energy_today", 1000}, {0x700A, "energy_month", 1000},
     {0x700B, "energy_yesterday", 1000}, {0x701E, "total_energy", 1000}, {0x7018, "output_energy_today", 1000},
     {0x7019, "output_energy_month", 1000}, {0x701F, "total_output_energy", 1000}, {0x7029, "frequency", 100},
-    {0x701C, "today_runtime", 3600}, {0x701D, "lifetime", 3600},
+    {0x701C, "today_runtime", 3600, nullptr, 0, 0, 2}, {0x701D, "lifetime", 3600, nullptr, 0, 0, 2},   // m.numeric precision 2
     {0x7007, "outlet_control_protect", 1, nullptr, 0, g::kZclAttrFlagBool},
     {0x700C, "ac_current_max_overload_enable", 1, nullptr, 0, g::kZclAttrFlagBool},
     {0x700D, "ac_current_max_overload", 1000},
@@ -406,6 +420,16 @@ constexpr g::ZclAttrRow kMeterRows[] = {
 };
 constexpr g::ZclAttrMap kMeterMap{ kMeterRows, sizeof(kMeterRows) / sizeof(kMeterRows[0]) };
 constexpr FzConverter kFzMeter = g::zcl_attr_fz(kEw, &kMeterMap);
+// MINI-ZB1GP: only the rows z2m has numerics for (no energy_yesterday, frequency, run times, delayed power-on or action).
+constexpr g::ZclAttrRow kMeterRowsGp[] = {
+    {0x7005, "voltage", 1000}, {0x7009, "energy_today", 1000}, {0x700A, "energy_month", 1000}, {0x701E, "total_energy", 1000},
+    {0x7018, "output_energy_today", 1000}, {0x7019, "output_energy_month", 1000}, {0x701F, "total_output_energy", 1000} };
+constexpr g::ZclAttrMap kMeterMapGp{ kMeterRowsGp, sizeof(kMeterRowsGp) / sizeof(kMeterRowsGp[0]) };
+constexpr FzConverter kFzMeterGp = g::zcl_attr_fz(kEw, &kMeterMapGp);
+// MINI-ZB1GS: delayed power-on (plain keys) and the external switch's action.
+constexpr g::ZclAttrRow kRowsGs[] = { s::kEwRowDelayedState, s::kEwRowDelayedTime, {0x0028, "action", 1, LK(kDetachActions)} };
+constexpr g::ZclAttrMap kMapGs{ kRowsGs, sizeof(kRowsGs) / sizeof(kRowsGs[0]) };
+constexpr FzConverter kFzRowsGs = g::zcl_attr_fz(kEw, &kMapGs);
 // S60ZBTPF / S60ZBTPG (z2m m.numeric scale 1000 rows, m.binary outlet_control_protect valueOn [true, 1]: only a raw 1 is true).
 constexpr g::ZclAttrRow kMeterRowsS60[] = {
     {0x7005, "voltage", 1000}, {0x7009, "energy_today", 1000}, {0x700A, "energy_month", 1000},
@@ -438,13 +462,17 @@ constexpr TzConverter kTzProt[] = { W(0), W(1), W(2), W(3), W(4), W(5), W(6), W(
 const FzConverter* const kFzBasic[] = {
     &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter };
 // total_energy_consumption: currentSummDelivered x multiplier / divisor (z2m sonoff.ts:14187; fallbacks 1 / 1000).
+// S61: power AND current 0 unless the kept state is ON, power as parsed (sonoff.ts:14141-14149), the same rule as the S60.
 const FzConverter* const kFzS61[] = {
-    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter, &g::kFzMeteringTotalEnergyConsumption };
+    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerS60, &kFzMeter, &g::kFzMeteringTotalEnergyConsumption };
 const FzConverter* const kFzS60[] = {
     &kFzOnOffClear, &g::kFzMetering, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerS60, &kFzMeterS60, &s::kFzEwOverload };
+// fzLocal.on_off_clear_electricity first (sonoff.ts:13276): fz.on_off, and an onOff of 0 also publishes power 0 and current 0.
 const FzConverter* const kFzMiniGsp[] = {
-    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzPower, &kFzMeter, &kFzFaultSwitch, &kFzProtectorSwitch };
-const FzConverter* const kFzMiniGp[] = { &kFzEwNetTurbo, &kFzPower, &kFzMeter, &kFzFault, &kFzProtector };
+    &kFzOnOffClear, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzPower, &kFzMeter, &kFzFaultSwitch, &kFzProtectorSwitch };
+const FzConverter* const kFzMiniGp[] = { &kFzEwNetTurbo, &kFzPower, &kFzMeterGp, &kFzFault, &kFzProtector };
+// MINI-ZB1GS (sonoff.ts:13854): MINI-ZB1GSP without the meter and the protector.
+const FzConverter* const kFzMiniGs[] = { &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzRowsGs, &kFzFaultGs };
 const TzConverter* const kTzProtected[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &kTzProt[0], &kTzProt[1], &kTzProt[2],
     &kTzProt[3], &kTzProt[4], &kTzProt[5], &kTzProt[6], &s::kTzEwInching,
@@ -459,6 +487,9 @@ const TzConverter* const kTzMiniGsp[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProt[7],
     &s::kTzEwDelayedTime, &s::kTzEwTriggerMode, &s::kTzEwDetach, &s::kTzEwInchingMini, &kTzProtectorSwitch };
 const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProtector };
+const TzConverter* const kTzMiniGs[] = {
+    &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &s::kTzEwTurboMode, &kTzProt[7],
+    &s::kTzEwDelayedTime, &s::kTzEwTriggerMode, &s::kTzEwDetach, &s::kTzEwInchingMini };
 
 #define N(a) a, sizeof(a) / sizeof(a[0])
 #define RO(k, unit) {k, ExposeType::Numeric, Access::State, unit, nullptr, nullptr, 0}
@@ -469,10 +500,17 @@ const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTur
 #define RELAY {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0}, \
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(g::kPowerOnBehaviorValues), \
      ExposeCategory::Config}
-#define PROTECT CFG_BOOL("outlet_control_protect"), CFG_BOOL("ac_current_max_overload_enable"), \
-    CFG_NUM("ac_current_max_overload", "A", 0, 32), CFG_BOOL("ac_voltage_max_overload_enable"), \
-    CFG_NUM("ac_voltage_max_overload", "V", 1, 300), CFG_BOOL("ac_power_max_overload_enable"), \
-    CFG_NUM("ac_power_max_overload", "W", 1, 8000)
+// The protection exposes (m.numeric, scale 1000, config): current 0.1..max_a step 0.1 A (tenths), voltage 85..277 V, power
+// 10..max_w W, the last two in whole steps. BASIC-ZB1GSP 0.1..32 A / 10..7680 W (sonoff.ts:13091-13149), S61SZBTPB 0.1..15 A /
+// 10..3600 W (sonoff.ts:14078): PROTECT(tenths of the current limit, power limit).
+#define PROTECT(max_a_tenths, max_w) CFG_BOOL("outlet_control_protect"), CFG_BOOL("ac_current_max_overload_enable"), \
+    {"ac_current_max_overload", ExposeType::Numeric, Access::StateSet, "A", "AC current overload threshold", nullptr, 0, \
+     ExposeCategory::Config, 1, max_a_tenths, 1, 1}, CFG_BOOL("ac_voltage_max_overload_enable"), \
+    {"ac_voltage_max_overload", ExposeType::Numeric, Access::StateSet, "V", \
+     "AC voltage overload threshold (runtime validated by detected supply band)", nullptr, 0, ExposeCategory::Config, 85, 277, 1}, \
+    CFG_BOOL("ac_power_max_overload_enable"), \
+    {"ac_power_max_overload", ExposeType::Numeric, Access::StateSet, "W", \
+     "AC power overload threshold (runtime validated by detected supply band)", nullptr, 0, ExposeCategory::Config, 10, max_w, 1}
 #define METER RO("power", "W"), RO("current", "A"), RO("voltage", "V")
 #define OUTPUT RO("output_energy_today", "kWh"), RO("output_energy_month", "kWh"), RO("total_output_energy", "kWh")
 // power_protector (z2m composite, STATE_SET; W6-T7c3, was flat keys).
@@ -485,10 +523,10 @@ const TzConverter* const kTzMiniGp[] = { &s::kTzEwNetworkIndicator, &s::kTzEwTur
 constexpr const char* kDetachActionValues[] = { "single_click", "double_click", "long_press", "switch_on", "switch_off" };
 constexpr Expose kExpBasic[] = {
     RELAY, CFG_BOOL("network_indicator"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
-    RO("energy_yesterday", "kWh"), RO("total_energy", "kWh"), OUTPUT, PROTECT, ZHC_EW_INCHING_EXPOSE("3599.5"), CLEAR };
+    RO("energy_yesterday", "kWh"), RO("total_energy", "kWh"), OUTPUT, PROTECT(320, 7680), ZHC_EW_INCHING_EXPOSE("3599.5"), CLEAR };
 constexpr Expose kExpS61[] = {
     RELAY, CFG_BOOL("network_indicator"), METER, RO("total_energy_consumption", "kWh"), RO("energy_today", "kWh"),
-    RO("energy_month", "kWh"), RO("energy_yesterday", "kWh"), PROTECT, ZHC_EW_INCHING_EXPOSE("3599.5"), CLEAR };
+    RO("energy_month", "kWh"), RO("energy_yesterday", "kWh"), PROTECT(150, 3600), ZHC_EW_INCHING_EXPOSE("3599.5"), CLEAR };
 // S60ZBTPF / S60ZBTPG (sonoff.ts:11279 / 11411): m.onOff, energy (fz.metering), the 0xFC11 rows, inching, overload.
 #define S60(overload) RELAY, RO("energy", "kWh"), CFG_BOOL("network_indicator"), METER, RO("energy_yesterday", "kWh"), \
     RO("energy_today", "kWh"), RO("energy_month", "kWh"), ZHC_EW_INCHING_EXPOSE("3599.5"), \
@@ -508,6 +546,15 @@ constexpr Expose kExpMiniGsp[] = {
     DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection"),
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
      N(kDetachActionValues)}, ZHC_EW_INCHING_EXPOSE("86399.5"), PROTECTOR(SWITCH_DESC) };
+constexpr Expose kExpMiniGs[] = {
+    RELAY, CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), CFG_BOOL("delayed_power_on_state"),
+    {"delayed_power_on_time", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::Config,
+     5, 35995, 5, 1},   // 0.5..3599.5 step 0.5
+    {"external_trigger_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(s::kEwTriggerModeValues),
+     ExposeCategory::Config},
+    ZHC_EW_DETACH_EXPOSE("detach_relay_outlet1"),
+    {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)",
+     N(kDetachActionValues)}, ZHC_EW_INCHING_EXPOSE("86399.5"), DIAG_BOOL("device_overheated") };
 constexpr Expose kExpMiniGp[] = {
     CFG_BOOL("network_indicator"), CFG_BOOL("turbo_mode"), METER, RO("energy_today", "kWh"), RO("energy_month", "kWh"),
     RO("total_energy", "kWh"), OUTPUT, DIAG_BOOL("metering_communication_error"), DIAG_BOOL("overload_protection"),
@@ -527,8 +574,10 @@ constexpr ReportingSpec kRepBasic[] = {
     EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50),
     EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2),
     {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0} };   // reporting.currentSummDelivered (W6-T3b)
+// S61SZBTPB: the definition's reporting.onOff {1, 1800, 0} runs first and m.onOff({configureReporting: true}) then reports
+// {MIN, MAX, 1} = {0, 65000, 1} (as the S60 below): only the final entry is sent.
 constexpr ReportingSpec kRepS61[] = {
-    {1, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
     EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50),
     EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2),
     {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0} };   // reporting.currentSummDelivered (W6-T3b)
@@ -567,13 +616,35 @@ constexpr ConfigStep kStepsS60[] = {
 // z2m's MINI-ZB1GP cluster lacks 0x7016, the GP may answer unsupported).
 constexpr std::uint8_t kReadFault[] = { 0x10, 0x00, 0x16, 0x70 };
 constexpr ConfigStep kStepsMini[] = { {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadFault, sizeof(kReadFault), 0, 0} };
+// BASIC-ZB1GSP / S61SZBTPB: the reads the definition's list and the extends add to kStepsMeter: networkLed (m.binary ALL) and the
+// three energies (STATE_GET: basicZB1GSPConfigureReadAttributes / the extends); S61 also reads currentSummDelivered (STATE_GET).
+constexpr ConfigStep kStepsBasic[] = {
+    kStepsMeter[0], kStepsMeter[1], kStepsMeter[2], s::ew_read<0x0001, 0x7009, 0x700A, 0x700B>() };
+constexpr ConfigStep kStepsS61[] = {
+    kStepsMeter[0], kStepsMeter[1], kStepsMeter[2], s::ew_read<0x0001, 0x7009, 0x700A, 0x700B>(), s::ew_read<0x0000>(0x0702) };
+// MINI-ZB1GS / 1GSP / 1GP configure (sonoff.ts:13930 / 13490 / 13640): m.onOff reports {MIN, MAX, 1} = {0, 65000, 1} (GS, GSP; the
+// definition binds only) and reads onOff / startUpOnOff; setupConfigureForReporting reads every m.binary / m.numeric attribute (the
+// 0x0016 / 0x0019 extends add no configure, so those are not read); the definition reads faultCode; the hub adds 0x7016 (above).
+constexpr ReportingSpec kRepMiniOnOff[] = { {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0} };
+constexpr ConfigStep kStepsMiniGs[] = {
+    s::ew_read<0x0010>(), s::ew_read<0x0000, 0x4003>(0x0006), s::ew_read<0x0001, 0x0012, 0x0014, 0x0015>() };
+constexpr ConfigStep kStepsMiniGsp[] = {
+    kStepsMini[0], s::ew_read<0x0000, 0x4003>(0x0006), s::ew_read<0x0001, 0x0012, 0x0014, 0x0015>(),
+    s::ew_read<0x7006, 0x7004, 0x7005, 0x7029>(), s::ew_read<0x701C, 0x701D, 0x7009, 0x7018>(),
+    s::ew_read<0x700A, 0x7019, 0x701E, 0x701F>() };
+constexpr ConfigStep kStepsMiniGp[] = {
+    kStepsMini[0], s::ew_read<0x0001, 0x0012, 0x7004, 0x7005>(), s::ew_read<0x7006, 0x7009, 0x700A, 0x7018>(),
+    s::ew_read<0x7019, 0x701E, 0x701F>() };
 
 // ── SNZB-09P ────────────────────────────────────────────────────────
 constexpr g::ZclWriteLookup kSupply[] = { {"battery", 0}, {"external", 1} };
+// m.enumLookup alarm_sound_type: the ten base presets and the five chimes of firmware >= 1.1.9 (sonoff.ts:13744; the expose gate is
+// firmware only, the lookup always has all fifteen).
 constexpr g::ZclWriteLookup kSound[] = {
     {"siren_classic", 0x00}, {"siren_steady", 0x01}, {"siren_rising", 0x03}, {"siren_warning", 0x05},
     {"siren_rapid", 0x06}, {"siren_emergency", 0x08}, {"tone_chirp", 0x02}, {"tone_hi_lo", 0x04},
-    {"tone_intermittent", 0x07}, {"tone_pulse", 0x09} };
+    {"tone_intermittent", 0x07}, {"tone_pulse", 0x09}, {"chime_doorbell", 0x0A}, {"chime_classic_clock", 0x0B},
+    {"chime_electronic_clock", 0x0C}, {"chime_bright", 0x0D}, {"chime_soft", 0x0E} };
 constexpr g::ZclWriteLookup kVolume[] = { {"low", 0x00}, {"medium", 0x01}, {"high", 0x02}, {"max", 0x03} };
 constexpr g::ZclAttrRow kSirenRows[] = {
     {0x0024, "power_supply_mode", 1, LK(kSupply)},
@@ -655,7 +726,8 @@ const TzConverter* const kTzSirenList[] = { &kTzSiren[0], &kTzSiren[1], &kTzSire
 constexpr const char* kSupplyValues[] = { "battery", "external" };
 constexpr const char* kSoundValues[] = {
     "siren_classic", "siren_steady", "siren_rising", "siren_warning", "siren_rapid", "siren_emergency", "tone_chirp",
-    "tone_hi_lo", "tone_intermittent", "tone_pulse" };
+    "tone_hi_lo", "tone_intermittent", "tone_pulse", "chime_doorbell", "chime_classic_clock", "chime_electronic_clock",
+    "chime_bright", "chime_soft" };
 constexpr const char* kVolumeValues[] = { "low", "medium", "high", "max" };
 constexpr Expose kExpSiren[] = {
     {"power_supply_mode", ExposeType::Enum, Access::State, nullptr, "Current power source of the device.",
@@ -675,8 +747,11 @@ constexpr Expose kExpSiren[] = {
 constexpr BindingSpec kBindSiren[] = { {1, 0xFC11}, {0, 0x0001} };
 static constexpr const auto& kRepSiren = ::zhc::shared_tables::kTbl_ReportingSpec_2b8e22fbb6ec;
 constexpr std::uint8_t kReadSpilt[] = { 0x00, 0x20 };
+// The definition reads spilt with manufacturer code 0x1286; setupConfigureForReporting reads every GET attribute without any
+// (herdsman's read gets no options there): power_supply_mode, the alarm enables, sound type, volume and duration.
 constexpr ConfigStep kStepsSiren[] = {
-    {ConfigStepOp::Read, 1, 0xFC11, 0, kStepFlagManuSpecific, kReadSpilt, sizeof(kReadSpilt), 0, 0x1286} };
+    {ConfigStepOp::Read, 1, 0xFC11, 0, kStepFlagManuSpecific, kReadSpilt, sizeof(kReadSpilt), 0, 0x1286},
+    s::ew_read<0x0024, 0x2026, 0x2022, 0x2023>(), s::ew_read<0x2024, 0x2025>() };
 
 // ── SNZB-06P24 ──────────────────────────────────────────────────────
 constexpr const char* kZoneKeys[] = { "enable_occupancy_zone_1", "enable_occupancy_zone_2", "enable_occupancy_zone_3",
@@ -777,9 +852,12 @@ constexpr Expose kExpPresence[] = {
 static constexpr const auto& kBindPresence = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 constexpr std::uint8_t kReadDelay[] = { 0x10, 0x00 };
 constexpr std::uint8_t kReadZones[] = { 0x16, 0x20 };
+// z2m: the definition reads the delay and the zones, then m.illuminance({reporting: false}) is read once and the m.numeric settings
+// (ALL) are read: illuminance_calibration 0x2018, radar_sensitivity 0x2021. m.occupancy({reporting: false}) adds no configure.
 constexpr ConfigStep kStepsPresence[] = {
     {ConfigStepOp::Read, 1, 0x0406, 0, 0, kReadDelay, sizeof(kReadDelay), 0, 0},
-    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZones, sizeof(kReadZones), 0, 0} };
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadZones, sizeof(kReadZones), 0, 0},
+    s::ew_read<0x0000>(0x0400), s::ew_read<0x2018, 0x2021>() };
 
 // ── TP-WGZBA ────────────────────────────────────────────────────────
 constexpr g::ZclWriteLookup kLock[] = { {"LOCK", 1}, {"UNLOCK", 0}, {"true", 1}, {"false", 0} };
@@ -1746,9 +1824,11 @@ constexpr FzConverter kFzGenTime{
 const FzConverter* const kFzValveList[] = { &g::kFzOnOff, &kFzFlow, &g::kFzBattery, &kFzValve, &kFzValveAttrs,
                                             &kFzGenTime, &kFzValveSettings, &kFzValveStatus,
                                             &kFzPlanReport, &kFzPlanReportC, &kFzPlanRemoved, &kFzPlanRemovedC };
+// irrigation_amount_unit: manualDefaultSettings(true) exposes it on firmware < 1.0.9 (sonoff.ts:5694; the hub does not know the
+// firmware, as the SWV-ZFE it is always exposed and written).
 const TzConverter* const kTzValveList[] = { &g::kTzOnOff, &kTzValveLock, &kTzValveSettings[0], &kTzValveSettings[1],
     &kTzValveSettings[2], &kTzValveSettings[3], &kTzValveSettings[4], &kTzValveSettings[5], &kTzValveSettings[6],
-    &kTzRainDelay, &kTzPlanRemove, &kTzPlanSettings };
+    &kTzAmountUnit, &kTzRainDelay, &kTzPlanRemove, &kTzPlanSettings };
 constexpr const char* kAbnormalValues[] = {
     "normal",
     "water_shortage_channel_1",
@@ -1830,6 +1910,7 @@ constexpr const char* kAbnormalValues[] = {
 #define PLAN(sfx) PLAN_REPORT(sfx), PLAN_TAIL(sfx, PLAN_DESC_FLOW), \
     {"irrigation_plan_removed_report" sfx, ExposeType::Numeric, Access::State, nullptr, \
      "Local irrigation plan removed report", nullptr, 0, ExposeCategory::State, 0, 5, 0}
+constexpr const char* kManualUnits[] = { "us_gallon", "liter" };
 constexpr Expose kExpValve[] = {
     {"flow", ExposeType::Numeric, Access::State, "m\xC2\xB3/h", "Current water flow", nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
@@ -1848,6 +1929,8 @@ constexpr Expose kExpValve[] = {
     {"irrigation_mode", ExposeType::Enum, Access::StateSet, nullptr, "Default mode for manual irrigation",
      N(kManualModes), ExposeCategory::Config},
     CFG_NUM("irrigation_amount", nullptr, 0, 10000), CFG_NUM("fail_safe", "min", 0, 719),
+    {"irrigation_amount_unit", ExposeType::Enum, Access::StateSet, nullptr, "Default manual irrigation unit", N(kManualUnits),
+     ExposeCategory::Config},
     SEASONAL, VALVE_ALARM, SCHED_STATUS("_1"), SCHED_STATUS("_2"),
     {"rain_delay", ExposeType::String, Access::Set, nullptr,
      "Schedule delay end time in ISO format with timezone (e.g. YYYY-MM-DDTHH:mm:ss+08:00), or \"0\" to disable",
@@ -1859,7 +1942,6 @@ constexpr Expose kExpValve[] = {
 // W6-T6b one-outlet valves (z2m sonoff.ts SWV-ZFE / SWV-ZNE): the same keys without the outlet suffix; ZNE has no
 // flow meter (no amounts, units, fail-safe, alarms or abnormal state; irrigation mode duration /
 // duration_with_interval). Both answer the genTime read as SWV-ZF2.
-constexpr const char* kManualUnits[] = { "us_gallon", "liter" };
 constexpr const char* kAbnormalSingleValues[] = {
     "normal", "water_shortage", "water_leakage", "water_shortage,water_leakage", "fail_safe",
     "water_shortage,fail_safe", "water_leakage,fail_safe", "water_shortage,water_leakage,fail_safe" };
@@ -1927,10 +2009,13 @@ constexpr std::uint8_t kReadOnOff[] = { 0x00, 0x00 };
 // Fix round 1 (I3): also the manual defaults, seasonal adjustment and alarm arrays, so a one-field write finds the
 // others kept.
 constexpr std::uint8_t kReadAbnormal[] = { 0x0C, 0x50, 0x21, 0x50, 0x1D, 0x50, 0x1E, 0x50, 0x20, 0x50 };
+// SWV-ZF2: setupConfigureForReporting reads child_lock (0x0000, m.binary ALL) and the volumes (0x5007 / 0x501B, no endpoint names) on
+// every endpoint that lists 0xFC11, the real-time / hourly durations (0x5006 / 0x501C, endpointNames ["1", "2"]) on both outlets.
 constexpr ConfigStep kStepsValve[] = {
     {ConfigStepOp::Read, 1, 0x0006, 0, 0, kReadOnOff, sizeof(kReadOnOff), 0, 0},
     {ConfigStepOp::Read, 2, 0x0006, 0, 0, kReadOnOff, sizeof(kReadOnOff), 0, 0},
-    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadAbnormal, sizeof(kReadAbnormal), 0, 0} };
+    {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadAbnormal, sizeof(kReadAbnormal), 0, 0},
+    s::ew_read_every<0x0000, 0x5007, 0x501B>(), s::ew_read<0x5006, 0x501C>(0xFC11, 0, 1), s::ew_read<0x5006, 0x501C>(0xFC11, 0, 2) };
 // W6-T6b SWV-ZFE / SWV-ZNE. Converters: the SWV-ZF2 ones with the valve's SwvCfg (no outlet check, no suffix; ZNE
 // without the flow-meter fields).
 const FzConverter* const kFzZfeList[] = { &g::kFzOnOff, &g::kFzBattery, &kFzValve1, &kFzRtZfe, &kFzZfeAttrs,
@@ -1972,6 +2057,7 @@ constexpr const char* kMBasic[] = { "BASIC-ZB1GSP" };
 constexpr const char* kMS61[] = { "S61SZBTPB" };
 constexpr const char* kMS60F[] = { "S60ZBTPF" };
 constexpr const char* kMS60G[] = { "S60ZBTPG" };
+constexpr const char* kMMiniGs[] = { "MINI-ZB1GS" };
 constexpr const char* kMMiniGsp[] = { "MINI-ZB1GSP" };
 constexpr const char* kMMiniGp[] = { "MINI-ZB1GP" };
 constexpr const char* kMSiren[] = { "SNZB-09P" };
@@ -1981,6 +2067,8 @@ constexpr ConfigCallbackFn kCbPanel[] = { sonoff_schedule_ask, sonoff_schedule_a
 constexpr const char* kMValve[] = { "SWV-ZF2" };
 constexpr const char* kMZfe[] = { "SWV-ZFE", "SWV-ZFU" };
 constexpr const char* kMZne[] = { "SWV-ZNE", "SWV-ZNU" };
+constexpr WhiteLabel kWlZfe[] = { {"SONOFF", "SWV-ZFU"} };   // sonoff.ts:12318: the unit sold with US plugs
+constexpr WhiteLabel kWlZne[] = { {"SONOFF", "SWV-ZNU"} };   // sonoff.ts:12626
 // One outlet: ewelink.cpp keeps the detach bitmap to the endpoint map's outlets; every key stays bare.
 static constexpr const auto& kEpMini = ::zhc::shared_tables::kTbl_EndpointLabel_6f975611f8bf;
 constexpr const char* kSkipMini[] = {
@@ -1992,32 +2080,38 @@ constexpr const char* kSkipMini[] = {
 }  // namespace
 
 #define CNT(a) sizeof(a) / sizeof(a[0])
-#define SON_DEF(var, models, mdl, exp, fz, tz)                                                              \
+#define SON_DEF_BODY(var, models, mdl, exp, fz, tz, wl, wl_count)                                           \
     extern const PreparedDefinition var{                                                                    \
         .zigbee_models = models, .zigbee_models_count = CNT(models), .manufacturer_name_prefix = nullptr,   \
         .manufacturer_names = nullptr, .manufacturer_names_count = 0, .model = mdl, .vendor = "SONOFF",     \
-        .meta = nullptr, .exposes = exp, .exposes_count = CNT(exp), .white_labels = nullptr,                \
-        .white_labels_count = 0, .from_zigbee = fz, .from_zigbee_count = CNT(fz), .to_zigbee = tz,          \
+        .meta = nullptr, .exposes = exp, .exposes_count = CNT(exp), .white_labels = wl,                     \
+        .white_labels_count = wl_count, .from_zigbee = fz, .from_zigbee_count = CNT(fz), .to_zigbee = tz,   \
         .to_zigbee_count = CNT(tz), .configure = nullptr, .on_event = nullptr,
+#define SON_DEF(var, models, mdl, exp, fz, tz) SON_DEF_BODY(var, models, mdl, exp, fz, tz, nullptr, 0)
+#define SON_DEF_WL(var, models, mdl, exp, fz, tz, wl) SON_DEF_BODY(var, models, mdl, exp, fz, tz, wl, CNT(wl))
 SON_DEF(kDef_BASIC_ZB1GSP, kMBasic, "BASIC-ZB1GSP", kExpBasic, kFzBasic, kTzProtected)
     .bindings = kBindMeterPlug, .bindings_count = CNT(kBindMeterPlug), .reports = kRepBasic,
-    .reports_count = CNT(kRepBasic), .config_steps = kStepsMeter, .config_steps_count = CNT(kStepsMeter), };
+    .reports_count = CNT(kRepBasic), .config_steps = kStepsBasic, .config_steps_count = CNT(kStepsBasic), };
 SON_DEF(kDef_S61SZBTPB, kMS61, "S61SZBTPB", kExpS61, kFzS61, kTzProtected)
     .bindings = kBindMeterPlug, .bindings_count = CNT(kBindMeterPlug), .reports = kRepS61,
-    .reports_count = CNT(kRepS61), .config_steps = kStepsMeter, .config_steps_count = CNT(kStepsMeter), };
+    .reports_count = CNT(kRepS61), .config_steps = kStepsS61, .config_steps_count = CNT(kStepsS61), };
 SON_DEF(kDef_S60ZBTPF, kMS60F, "S60ZBTPF", kExpS60F, kFzS60, kTzS60F)
     .bindings = kBindMeterPlug, .bindings_count = CNT(kBindMeterPlug), .reports = kRepS60F,
     .reports_count = CNT(kRepS60F), .config_steps = kStepsS60, .config_steps_count = CNT(kStepsS60), };
 SON_DEF(kDef_S60ZBTPG, kMS60G, "S60ZBTPG", kExpS60G, kFzS60, kTzS60G)
     .bindings = kBindMeterPlug, .bindings_count = CNT(kBindMeterPlug), .reports = kRepS60G,
     .reports_count = CNT(kRepS60G), .config_steps = kStepsS60, .config_steps_count = CNT(kStepsS60), };
+SON_DEF(kDef_MINI_ZB1GS, kMMiniGs, "MINI-ZB1GS", kExpMiniGs, kFzMiniGs, kTzMiniGs)
+    .bindings = kBindMini, .bindings_count = CNT(kBindMini), .reports = kRepMiniOnOff, .reports_count = CNT(kRepMiniOnOff),
+    .config_steps = kStepsMiniGs, .config_steps_count = CNT(kStepsMiniGs), .endpoint_map = kEpMini,
+    .endpoint_map_count = CNT(kEpMini), .endpoint_skip_keys = kSkipMini, .endpoint_skip_keys_count = CNT(kSkipMini), };
 SON_DEF(kDef_MINI_ZB1GSP, kMMiniGsp, "MINI-ZB1GSP", kExpMiniGsp, kFzMiniGsp, kTzMiniGsp)
-    .bindings = kBindMini, .bindings_count = CNT(kBindMini), .config_steps = kStepsMini,
-    .config_steps_count = CNT(kStepsMini), .endpoint_map = kEpMini, .endpoint_map_count = CNT(kEpMini),
-    .endpoint_skip_keys = kSkipMini, .endpoint_skip_keys_count = CNT(kSkipMini), };
+    .bindings = kBindMini, .bindings_count = CNT(kBindMini), .reports = kRepMiniOnOff, .reports_count = CNT(kRepMiniOnOff),
+    .config_steps = kStepsMiniGsp, .config_steps_count = CNT(kStepsMiniGsp), .endpoint_map = kEpMini,
+    .endpoint_map_count = CNT(kEpMini), .endpoint_skip_keys = kSkipMini, .endpoint_skip_keys_count = CNT(kSkipMini), };
 SON_DEF(kDef_MINI_ZB1GP, kMMiniGp, "MINI-ZB1GP", kExpMiniGp, kFzMiniGp, kTzMiniGp)
-    .bindings = kBindMini, .bindings_count = CNT(kBindMini), .config_steps = kStepsMini,
-    .config_steps_count = CNT(kStepsMini), };
+    .bindings = kBindMini, .bindings_count = CNT(kBindMini), .config_steps = kStepsMiniGp,
+    .config_steps_count = CNT(kStepsMiniGp), };
 SON_DEF(kDef_SNZB_09P, kMSiren, "SNZB-09P", kExpSiren, kFzSirenList, kTzSirenList)
     .bindings = kBindSiren, .bindings_count = CNT(kBindSiren), .reports = kRepSiren, .reports_count = CNT(kRepSiren),
     .config_steps = kStepsSiren, .config_steps_count = CNT(kStepsSiren), };
@@ -2032,13 +2126,15 @@ SON_DEF(kDef_SWV_ZF2, kMValve, "SWV-ZF2", kExpValve, kFzValveList, kTzValveList)
     .config_steps = kStepsValve, .config_steps_count = CNT(kStepsValve), .endpoint_map = kEpValve,
     .endpoint_map_count = CNT(kEpValve), .endpoint_skip_keys = kSkipValve,
     .endpoint_skip_keys_count = CNT(kSkipValve), };
-SON_DEF(kDef_SWV_ZFE, kMZfe, "SWV-ZFE", kExpZfe, kFzZfeList, kTzZfeList)
+SON_DEF_WL(kDef_SWV_ZFE, kMZfe, "SWV-ZFE", kExpZfe, kFzZfeList, kTzZfeList, kWlZfe)
     .bindings = kBindOne, .bindings_count = CNT(kBindOne), .reports = kRepOne, .reports_count = CNT(kRepOne),
     .config_steps = kStepsZfe, .config_steps_count = CNT(kStepsZfe), };
-SON_DEF(kDef_SWV_ZNE, kMZne, "SWV-ZNE", kExpZne, kFzZneList, kTzZneList)
+SON_DEF_WL(kDef_SWV_ZNE, kMZne, "SWV-ZNE", kExpZne, kFzZneList, kTzZneList, kWlZne)
     .bindings = kBindOne, .bindings_count = CNT(kBindOne), .reports = kRepOne, .reports_count = CNT(kRepOne),
     .config_steps = kStepsZne, .config_steps_count = CNT(kStepsZne), };
+#undef SON_DEF_WL
 #undef SON_DEF
+#undef SON_DEF_BODY
 #undef CNT
 
 }  // namespace zhc::devices::sonoff

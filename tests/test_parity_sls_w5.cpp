@@ -1721,7 +1721,10 @@ const Row kRowsT2C[] = {
         {"hour_irrigation_duration_2", S}, {"hour_irrigation_volume", S}, {"water_flow_unit", SS},
         {"irrigation_duration", SS}, {"irrigation_mode", SS}, {"irrigation_amount", SS}, {"fail_safe", SS},
         {"seasonal_watering_adjustment", SS}, {"valve_alarm_settings", SS}, SCHED_STATUS("1"), SCHED_STATUS("2"),
-        {"rain_delay", W}, {"rain_delay_end_datetime", S}, PLAN("1"), PLAN("2")}},
+        {"rain_delay", W}, {"rain_delay_end_datetime", S}, PLAN("1"), PLAN("2"),
+        // Legacy firmware (< 1.0.9) shows it (sonoff.ts:5694: manualDefaultSettings(true) hides it from the dummy device the oracle
+        // is made of and from newer firmware); the hub does not know the firmware, as for the SWV-ZFE (SONOFF + MiBoxer parity task 6).
+        {"irrigation_amount_unit", SS}}},
 };
 #undef SCHED_STATUS
 #undef PLAN
@@ -1775,7 +1778,7 @@ void w5_t2_batch_c() {
     check(approx(r_float(dispatch(s61, 0x0702, 1, Report().raw(0x0000, 0x25, {100, 0, 0, 0, 0, 0}).span()),
                          "total_energy_consumption"), 0.1f) &&
           configure_is(s61, {{1, 0x0006}, {1, 0xFC11}, {1, 0x0702}},
-                       {{1, 0x0006, 0x0000, 0x10, 1, 1800, 0}, {1, 0xFC11, 0x700A, 0x23, 60, 3600, 50},
+                       {{1, 0x0006, 0x0000, 0x10, 0, 65000, 1}, {1, 0xFC11, 0x700A, 0x23, 60, 3600, 50},
                         {1, 0xFC11, 0x700B, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x7009, 0x23, 60, 3600, 50},
                         {1, 0xFC11, 0x701E, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x7006, 0x23, 10, 65000, 0},
                         {1, 0xFC11, 0x7004, 0x23, 10, 65000, 2},
@@ -1792,7 +1795,9 @@ void w5_t2_batch_c() {
           r_bool(dispatch(mini, 0xFC11, 1, Report().u8(0x0014, 0x10, 1).span()), "delayed_power_on_state", true) &&
           is_write(encode(mini, "detach_relay_mode", str("{\"detach_relay_outlet1\":true}")), 0xFC11, 0x0019, 0x18, 1),
           "MINI-ZB1GSP action / current / delayed power-on / detach");
-    check(configure_is(mini, {{1, 0x0006}, {1, 0xFC11}}, {}) && has_read(mini, 0xFC11, {0x0010, 0x7016}), "MINI-ZB1GSP configure");
+    // m.onOff(configureReporting: true) reports onOff {MIN, MAX, 1} (the definition only binds and reads faultCode).
+    check(configure_is(mini, {{1, 0x0006}, {1, 0xFC11}}, {{1, 0x0006, 0x0000, 0x10, 0, 65000, 1}}) &&
+              has_read(mini, 0xFC11, {0x0010, 0x7016}), "MINI-ZB1GSP configure");
     const PreparedDefinition& minigp = def_for("MINI-ZB1GP", "SONOFF");
     const DispatchResult gf = dispatch(minigp, 0xFC11, 1, Report().raw(0x0010, 0x23, {0x07, 0x00, 0x02, 0x07}).span());
     check(!r_has(gf, "device_overheated") && r_bool(gf, "metering_communication_error", true), "MINI-ZB1GP fault code");
