@@ -419,9 +419,6 @@ constexpr s::EwelinkCfg kEwMiniGsp{ s::kEwNetworkIndicator | s::kEwTurboMode | s
 constexpr FzConverter kFzEwNet = s::ewelink_fz(&kEwNet);
 constexpr FzConverter kFzEwNetTurbo = s::ewelink_fz(&kEwNetTurbo);
 constexpr FzConverter kFzEwMiniGsp = s::ewelink_fz(&kEwMiniGsp);
-constexpr g::ZclAttrRow kSummRows[] = { {0x0000, "total_energy_consumption"} };
-constexpr g::ZclAttrMap kSummMap{ kSummRows, 1 };
-constexpr FzConverter kFzSumm = g::zcl_attr_fz("seMetering", &kSummMap);
 
 constexpr g::ZclWriteLookup kOnOff[] = { {"ON", 1}, {"OFF", 0}, {"true", 1}, {"false", 0} };
 constexpr g::ZclWriteSpec kProtSpecs[] = {
@@ -440,8 +437,9 @@ constexpr TzConverter kTzProt[] = { W(0), W(1), W(2), W(3), W(4), W(5), W(6), W(
 
 const FzConverter* const kFzBasic[] = {
     &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter };
+// total_energy_consumption: currentSummDelivered x multiplier / divisor (z2m sonoff.ts:14187; fallbacks 1 / 1000).
 const FzConverter* const kFzS61[] = {
-    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter, &kFzSumm };
+    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter, &g::kFzMeteringTotalEnergyConsumption };
 const FzConverter* const kFzS60[] = {
     &kFzOnOffClear, &g::kFzMetering, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerS60, &kFzMeterS60, &s::kFzEwOverload };
 const FzConverter* const kFzMiniGsp[] = {
@@ -1581,13 +1579,20 @@ bool fz_plan_removed(const DecodedMessage& msg, const FzConverter&, const Prepar
     if ((msg.src_endpoint != 1 && msg.src_endpoint != 2) || p.empty()) return false;
     return put_float(out, kPlanRemovedKeys[msg.src_endpoint - 1], p[0]);
 }
-// irrigationPlanRemove (0x07, disableDefaultResponse): irrigation_plan_remove_<ep> = the plan index.
+// irrigationPlanRemove (0x07, disableDefaultResponse): irrigation_plan_remove_<ep> = z2m's composite {plan_index}
+// (sonoff.ts:7378: assertObject, Number(plan_index) & 0xff). An object without a usable plan_index is refused (z2m
+// would remove plan 0 on a missing one); a bare number is still taken, as the numeric expose of the earlier releases.
 bool tz_plan_remove(std::string_view, const Value& v, const TzConverter& self, const PreparedDefinition&,
                     RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     double d = 0;
-    if ((!swv_cfg(self.user_config).single && ctx.tz_endpoint != 1 && ctx.tz_endpoint != 2) || !num_of(v, d) || d < 0 ||
-        d > 255 || d != std::floor(d))
+    if (!swv_cfg(self.user_config).single && ctx.tz_endpoint != 1 && ctx.tz_endpoint != 2) return false;
+    JsonSpan o, member;
+    if (object_of(v, o)) {
+        if (!json_member(o, "plan_index", member) || !json_num_of(member, d)) return false;
+    } else if (!num_of(v, d)) {
         return false;
+    }
+    if (d < 0 || d > 255 || d != std::floor(d)) return false;
     const std::uint8_t body[1] = { std::uint8_t(d) };
     return s::ewelink_cmd_frame(out, n, 0x07, body, 1, false);
 }
@@ -1808,8 +1813,8 @@ constexpr const char* kAbnormalValues[] = {
     nullptr, 0}
 #define PLAN_TAIL(sfx, desc) \
     {"irrigation_plan_settings" sfx, ExposeType::String, Access::StateSet, nullptr, desc, nullptr, 0}, \
-    {"irrigation_plan_remove" sfx, ExposeType::Numeric, Access::Set, nullptr, \
-     "The index of the irrigation plan to remove", nullptr, 0, ExposeCategory::State, 0, 5, 0}
+    {"irrigation_plan_remove" sfx, ExposeType::String, Access::Set, nullptr, \
+     "Remove irrigation plan: {plan_index 0-5: the index of the irrigation plan to remove}", nullptr, 0}
 #define PLAN_DESC_FLOW \
      "Set irrigation plan: one object {plan_index 0-5, enable_state, loop_type_mode (odd_days / even_days / " \
      "day_interval / weekdays), loop_type_interval_days 1-30, loop_type_week_days {sunday..saturday}, enable_date " \

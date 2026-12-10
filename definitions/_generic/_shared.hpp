@@ -312,6 +312,13 @@ extern const FzConverter kFzIasMotionAlarm2;
 // iLightsIn HSSA18-Z-MID (Zhaga module).
 extern const FzConverter kFzIasOccupancyAlarm1;
 extern const FzConverter kFzIasOccupancyAlarm2;
+// z2m m.iasZoneAlarm({zoneType, zoneAttributes: ["alarm_1", "battery_low"]}) (modernExtend.ts:1819): the alarm key and
+// `battery_low`, no `tamper`, from the status change notification AND from a zoneStatus attribute report / read
+// response. Contact is inverted (contact = !bit 0). SONOFF SNZB-04 / 04P / 04PR2 (contact), SNZB-03 (occupancy), SNZB-05P
+// (water_leak). The existing kFzIas*Alarm converters above keep the status change notification only.
+extern const FzConverter kFzIasZoneAlarmContact;
+extern const FzConverter kFzIasZoneAlarmOccupancy;
+extern const FzConverter kFzIasZoneAlarmWaterLeak;
 
 // ColorCtrl move-style command decoders (z2m fz.command_move_hue /
 // fz.command_move_to_color / fz.command_move_color_temperature).
@@ -446,9 +453,9 @@ extern const FzConverter kFzOnOffCountdown;
 //
 // z2m-source: fromZigbee.ts `fz.ewelink_action`. genOnOff command
 // codes are repurposed as click types:
-//   0x00 off    → "double"
-//   0x01 on     → "single"
-//   0x02 toggle → "long"
+//   0x00 off    → "long"
+//   0x01 on     → "double"
+//   0x02 toggle → "single"
 // Direction is Client→Server; payload is empty (body is the cmd_id
 // alone). Used by any device that decorates genOnOff commands with
 // eWeLink's 3-click convention.
@@ -574,6 +581,11 @@ extern const TzConverter kTzCoverTiltZ2m;
 extern const FzConverter kFzCoverPositionViaBrightness;
 extern const FzConverter kFzCoverStateViaOnOff;
 extern const FzConverter kFzMetering;
+// SONOFF S61SZBTPB `total_energy_consumption` (sonoff.ts:14180): currentSummDelivered (seMetering 0x0000) x multiplier /
+// divisor, the pair as the device reported it (the frame's, else the host's kept one: seMetering 0x0301 / 0x0302,
+// like kFzMetering), with z2m's fallbacks multiplier 1 / divisor 1000 for a pair that is missing or 0, and 0xFFFFFFFFFFFF
+// (invalid) dropped. Unrounded, as z2m (the key has no default precision).
+extern const FzConverter kFzMeteringTotalEnergyConsumption;
 extern const FzConverter kFzElectricalMeasurement;
 // genBinaryInput (0x000F) presentValue (attr 0x0055) → "input" (Bool).
 // Mirrors z2m `m.binary({cluster:"genBinaryInput",

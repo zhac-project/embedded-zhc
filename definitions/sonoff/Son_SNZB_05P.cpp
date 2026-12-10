@@ -6,14 +6,17 @@
 // misreports Basic 0x0007. Otherwise a verbatim copy.
 // Zigbee water sensor. m.iasZoneAlarm({zoneType:"water_leak", zoneAttributes:
 // ["alarm_1","battery_low"]}) -> `water_leak`, not the generic `alarm` (v26.125.0
-// window; Besisglas WL01 rides on this def).
+// window), from the status change notification AND a zoneStatus report / read response, with
+// `battery_low` and no zone `tamper` (SONOFF/MiBoxer parity round, 2026-12-10).
+// Besisglas WL01 (besisglas.ts, the "Zbeacon" SNZB-05P) is a z2m definition of its own; here such a unit
+// resolves through the SNZB-05P zigbeeModel, as before (no Besisglas definition is ported).
 // z2m-source: sonoff.ts #SNZB-05P.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
-static constexpr const auto& kFz_SNZB_05P = ::zhc::shared_tables::kTbl_FzPtr_373c13b0beb6;
+const FzConverter* const kFz_SNZB_05P[] = { &::zhc::generic::kFzBattery, &::zhc::generic::kFzIasZoneAlarmWaterLeak };
 
 constexpr const char* kModels_SNZB_05P[] = { "SNZB-05P" };
 
@@ -26,10 +29,6 @@ static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_8d
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 // --- end auto-generated block ---
 
-constexpr FingerprintPair kFp_SNZB_05P[] = {
-    {"SNZB-05P", "Zbeacon"},  // upstream besisglas/WL01 not ported
-};
-
 extern const PreparedDefinition kDef_SNZB_05P{
     .zigbee_models=kModels_SNZB_05P, .zigbee_models_count=sizeof(kModels_SNZB_05P)/sizeof(kModels_SNZB_05P[0]),
     .manufacturer_name_prefix=nullptr,
@@ -41,7 +40,6 @@ extern const PreparedDefinition kDef_SNZB_05P{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-    .fingerprints=kFp_SNZB_05P, .fingerprints_count=sizeof(kFp_SNZB_05P)/sizeof(kFp_SNZB_05P[0]),
 };
 
 }  // namespace zhc::devices::sonoff

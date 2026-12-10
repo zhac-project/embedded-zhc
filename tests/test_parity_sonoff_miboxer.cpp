@@ -17,6 +17,11 @@
 // (tuya.ts:5649; model name, red fix, no reporting), TS0202 / PIR1-ZB (tuya.ts:5970; ssIasZone zoneStatus attribute
 // report, battery configure, no tamper for the Nedis unit, WHD02 pair) and FUT089Z (miboxer.ts:295 / :121; z2m's
 // action_* keys, group-only commands, no bindings).
+//
+// Task 4: SONOFF correctness bugs: fz.ewelink_action (SNZB-01 / 01P, Develco SBTZB-110), SNZB-01-KF / 01M buttons, the
+// iasZoneAlarm family (SNZB-04 / 04P / 04PR2 / 03 / 05P), eWeLink tamper, SNZB-03P / MG1_5RZ occupancy, the endpoint-layout
+// fingerprints (TH01 / WB01 / DS01 / 66666), S61SZBTPB total_energy_consumption and SWV irrigation_plan_remove.
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -33,6 +38,7 @@
 #include "zhc/devices/sonoff_registry.hpp"
 #include "zhc/devices/tuya_registry.hpp"
 #include "zhc/runtime/definition.hpp"
+#include "zhc/runtime/attr_store.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/types.hpp"
@@ -1453,6 +1459,468 @@ void cl_transition_fix() {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// Task 4: SONOFF correctness bugs: buttons (SNZB-01 family), IAS sensors, occupancy, matching, S61 energy, SWV remove
+// ═══════════════════════════════════════════════════════════════════════
+// A frame from endpoint `ep` (the 4-way button names its key after it).
+DispatchResult dispatch_ep(const PreparedDefinition& d, std::uint16_t cluster, std::uint8_t ep, const Bytes& frame,
+                           RuntimeContext& ctx) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+    raw.data = std::span<const std::uint8_t>(frame.data(), frame.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) { check(false, "decode_frame"); return {}; }
+    return dispatch_from_zigbee(msg, {}, d, raw, ctx);
+}
+// A Read step of `cl` for attribute `id` carrying manufacturer code `manu`.
+bool reads_manu(const PreparedDefinition& d, std::uint16_t cl, std::uint16_t id, std::uint16_t manu) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op != ConfigStepOp::Read || s.cluster_id != cl || s.manu_code != manu) continue;
+        for (std::size_t k = 0; k + 1 < s.payload_len; k += 2)
+            if ((s.payload[k] | (s.payload[k + 1] << 8)) == id) return true;
+    }
+    return false;
+}
+// ssIasZone zone status change notification (command 0x00, server to client) and a zoneStatus attribute report.
+Bytes ias_cmd(std::uint16_t status) { return {0x09, 0x42, 0x00, std::uint8_t(status), std::uint8_t(status >> 8), 0x00, 0x00, 0x00, 0x00}; }
+Bytes ias_rep(std::uint16_t status) { return {0x18, 0x43, 0x0A, 0x02, 0x00, 0x19, std::uint8_t(status), std::uint8_t(status >> 8)}; }
+Bytes ias_rsp(std::uint16_t status) { return {0x18, 0x44, 0x01, 0x02, 0x00, 0x00, 0x19, std::uint8_t(status), std::uint8_t(status >> 8)}; }
+bool all_enum(const Expose* e, std::initializer_list<const char*> values) {
+    if (!e || e->type != ExposeType::Enum || e->enum_count != values.size()) return false;
+    std::size_t i = 0;
+    for (const char* v : values) if (std::strcmp(e->enum_values[i++], v) != 0) return false;
+    return true;
+}
+bool expose_is(const PreparedDefinition& d, const char* name, Access a) {
+    const Expose* e = find_expose(d, name);
+    return e && e->access == a;
+}
+bool no_report(const PreparedDefinition& d, std::uint16_t cl, std::uint16_t at) {
+    for (std::size_t i = 0; i < d.reports_count; ++i)
+        if (d.reports[i].cluster_id == cl && d.reports[i].attr_id == at) return false;
+    return true;
+}
+
+// ── fz.ewelink_action (fromZigbee.ts:1974) and the ewelinkAction / ewelinkBattery configure (lib/ewelink.ts:660-690) ──
+void t4_ewelink_action() {
+    for (const char* zm : {"SNZB-01", "SNZB-01P"}) {
+        const PreparedDefinition* d = resolve(zm);
+        char what[140];
+        std::snprintf(what, sizeof what, "%s resolves", zm);
+        check(d && std::strcmp(d->model, zm) == 0, what);
+        if (!d) continue;
+        RuntimeContext& ctx = fresh_ctx();
+        // commandToggle (0x02) -> single, commandOn (0x01) -> double, commandOff (0x00) -> long.
+        struct Row { std::uint8_t id; const char* action; };
+        for (const Row& r : {Row{0x02, "single"}, Row{0x01, "double"}, Row{0x00, "long"}}) {
+            std::snprintf(what, sizeof what, "%s: genOnOff command 0x%02X -> %s", zm, r.id, r.action);
+            check(s_is(dispatch(*d, kOnOff, cmd(0x01, 0x11, r.id, {}), ctx), "action", r.action), what);
+        }
+        std::snprintf(what, sizeof what, "%s: another genOnOff command gives no action", zm);
+        check(!has(dispatch(*d, kOnOff, cmd(0x01, 0x12, 0x40, {}), ctx), "action"), what);
+        std::snprintf(what, sizeof what, "%s: action single / double / long, battery, voltage", zm);
+        check(all_enum(find_expose(*d, "action"), {"single", "double", "long"}) && expose_is(*d, "action", Access::State) &&
+                  expose_is(*d, "battery", Access::State) && expose_is(*d, "voltage", Access::State), what);
+        // ewelinkAction binds genOnOff (output), the battery extend genPowerCfg.
+        std::snprintf(what, sizeof what, "%s binds genOnOff and genPowerCfg", zm);
+        check(has_bind(*d, 0x0006) && has_bind(*d, 0x0001), what);
+        // The battery reads (setupConfigureForReporting access STATE_GET).
+        std::snprintf(what, sizeof what, "%s reads batteryPercentageRemaining and batteryVoltage at configure", zm);
+        check(reads(*d, 0x0001, {0x0021}) && reads(*d, 0x0001, {0x0020}), what);
+    }
+    // SNZB-01: ewelinkBattery {3600, 7200, 2} / {3600, 7200, 100}.
+    const PreparedDefinition* b = resolve("WB01");
+    check(b && std::strcmp(b->model, "SNZB-01") == 0 && has_report(*b, 0x0001, 0x0021, 0x20, 3600, 7200, 2) &&
+              has_report(*b, 0x0001, 0x0020, 0x20, 3600, 7200, 100), "SNZB-01 reports battery {3600, 7200, 2} and voltage {3600, 7200, 100}");
+    // SNZB-01P: m.battery with percentage {3600, 7200, 0} and voltage {3600, 7200, 0}.
+    const PreparedDefinition* p = resolve("SNZB-01P");
+    check(p && has_report(*p, 0x0001, 0x0021, 0x20, 3600, 7200, 0) && has_report(*p, 0x0001, 0x0020, 0x20, 3600, 7200, 0),
+          "SNZB-01P reports battery and voltage {3600, 7200, 0}");
+    // The battery decoder stays (half percent, mV).
+    if (p) {
+        RuntimeContext& ctx = fresh_ctx();
+        DispatchResult r = dispatch(*p, 0x0001, report({u8(0x0021, 180), u8(0x0020, 30)}), ctx);
+        check(approx(f_of(r, "battery"), 90) && approx(f_of(r, "voltage"), 3000), "SNZB-01P battery 90 %, voltage 3000 mV");
+    }
+}
+
+// ── SNZB-01-KF: fz.command_status_change_notification_action (fromZigbee.ts:1982) ──
+void t4_kf() {
+    const PreparedDefinition* d = resolve("KF01");
+    check(d && std::strcmp(d->model, "SNZB-01-KF") == 0, "KF01 resolves to SNZB-01-KF");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    check(all_enum(find_expose(*d, "action"), {"off", "single"}) && expose_is(*d, "action", Access::State) &&
+              expose_is(*d, "battery", Access::State) && expose_is(*d, "voltage", Access::State) && !find_expose(*d, "state"),
+          "SNZB-01-KF: action off / single, battery, voltage, no switch state");
+    // The whole zonestatus value through {0 off, 1 single, 2 double, 3 hold}, as the converter does.
+    struct Row { std::uint16_t status; const char* action; };
+    for (const Row& r : {Row{0, "off"}, Row{1, "single"}, Row{2, "double"}, Row{3, "hold"}}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "SNZB-01-KF: zonestatus %u -> %s", unsigned(r.status), r.action);
+        check(s_is(dispatch(*d, 0x0500, ias_cmd(r.status), ctx), "action", r.action), what);
+    }
+    check(!has(dispatch(*d, 0x0500, ias_cmd(4), ctx), "action"), "SNZB-01-KF: an unknown zonestatus gives no action");
+    check(!has(dispatch(*d, 0x0500, ias_cmd(1), ctx), "state"), "SNZB-01-KF: the IAS frame publishes no switch state");
+    check(!has(dispatch(*d, kOnOff, cmd(0x01, 0x21, 0x01, {}), ctx), "state") &&
+              !has(dispatch(*d, kOnOff, cmd(0x01, 0x22, 0x01, {}), ctx), "action"), "SNZB-01-KF: genOnOff gives neither state nor action");
+    check(!encode(*d, "state", str("ON"), ctx).ok, "SNZB-01-KF: no on/off writer (z2m toZigbee is empty)");
+    // z2m binds ssIasZone (and genPowerCfg for the battery), not genOnOff.
+    check(has_bind(*d, 0x0500) && has_bind(*d, 0x0001) && !has_bind(*d, 0x0006), "SNZB-01-KF binds ssIasZone and genPowerCfg only");
+    check(has_report(*d, 0x0001, 0x0021, 0x20, 3600, 7200, 2) && has_report(*d, 0x0001, 0x0020, 0x20, 3600, 7200, 100) &&
+              reads(*d, 0x0001, {0x0021}) && reads(*d, 0x0001, {0x0020}), "SNZB-01-KF ewelinkBattery reports and reads stay");
+}
+
+// ── SNZB-01M: fzLocal.key_action_event on 0xFC12 (sonoff.ts:1592) ──
+void t4_01m() {
+    const PreparedDefinition* d = resolve("SNZB-01M");
+    check(d && std::strcmp(d->model, "SNZB-01M") == 0, "SNZB-01M resolves");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    const char* const kAll[] = {
+        "single_button_1", "double_button_1", "long_button_1", "triple_button_1",
+        "single_button_2", "double_button_2", "long_button_2", "triple_button_2",
+        "single_button_3", "double_button_3", "long_button_3", "triple_button_3",
+        "single_button_4", "double_button_4", "long_button_4", "triple_button_4"};
+    const Expose* a = find_expose(*d, "action");
+    bool same = a && a->type == ExposeType::Enum && a->enum_count == std::size(kAll);
+    for (std::size_t i = 0; same && i < std::size(kAll); ++i) same = std::strcmp(a->enum_values[i], kAll[i]) == 0;
+    check(same && a->access == Access::State, "SNZB-01M: action with z2m's 16 values");
+    check(expose_is(*d, "battery", Access::State) && !find_expose(*d, "voltage") && !find_expose(*d, "state"),
+          "SNZB-01M: battery only (no voltage, no switch state)");
+    // keyActionEvent (0xFC12 attribute 0x0000, UINT8): 1 single, 2 double, 3 long, 4 triple, named after the source endpoint.
+    const char* const kEvents[] = {"single", "double", "long", "triple"};
+    for (std::uint8_t ep = 1; ep <= 4; ++ep)
+        for (std::uint8_t v = 1; v <= 4; ++v) {
+            char want[40], what[80];
+            std::snprintf(want, sizeof want, "%s_button_%u", kEvents[v - 1], unsigned(ep));
+            std::snprintf(what, sizeof what, "SNZB-01M: endpoint %u event %u -> %s", unsigned(ep), unsigned(v), want);
+            check(s_is(dispatch_ep(*d, 0xFC12, ep, report({u8(0x0000, v)}), ctx), "action", want), what);
+        }
+    check(s_is(dispatch_ep(*d, 0xFC12, 2, read_response({u8(0x0000, 3)}), ctx), "action", "long_button_2"),
+          "SNZB-01M: a read response decodes too");
+    check(!has(dispatch_ep(*d, 0xFC12, 1, report({u8(0x0000, 0)}), ctx), "action") &&
+              !has(dispatch_ep(*d, 0xFC12, 1, report({u8(0x0000, 5)}), ctx), "action"),
+          "SNZB-01M: an unknown event gives no action (getFromLookup throws)");
+    check(!has(dispatch_ep(*d, kOnOff, 1, cmd(0x01, 0x31, 0x02, {}), ctx), "action") &&
+              !has(dispatch_ep(*d, kOnOff, 1, cmd(0x01, 0x32, 0x02, {}), ctx), "state"), "SNZB-01M: genOnOff is not a button here");
+    check(!encode(*d, "state", str("ON"), ctx).ok, "SNZB-01M: no on/off writer");
+    // m.battery({percentage: true, percentageReporting: true}): {1_HOUR, MAX, 10} and the read; binds genPowerCfg only.
+    check(has_report(*d, 0x0001, 0x0021, 0x20, 3600, 65000, 10) && no_report(*d, 0x0001, 0x0020) && reads(*d, 0x0001, {0x0021}),
+          "SNZB-01M reports battery {3600, 65000, 10} and reads it");
+    check(has_bind(*d, 0x0001) && !has_bind(*d, 0x0006), "SNZB-01M binds genPowerCfg, not genOnOff");
+    check(approx(f_of(dispatch(*d, 0x0001, report({u8(0x0021, 150)}), ctx), "battery"), 75), "SNZB-01M battery 75 %");
+}
+
+// ── m.iasZoneAlarm({zoneType, zoneAttributes: [alarm_1, battery_low]}) (modernExtend.ts:1819) ──
+struct IasUnit { const char* zm; const char* model; const char* key; bool invert; bool eweTamper; };
+constexpr IasUnit kIas[] = {
+    {"SNZB-04", "SNZB-04", "contact", true, false},
+    {"SNZB-04P", "SNZB-04P", "contact", true, true},
+    {"SNZB-04PR2", "SNZB-04PR2", "contact", true, true},
+    {"SNZB-03", "SNZB-03", "occupancy", false, false},
+    {"SNZB-05P", "SNZB-05P", "water_leak", false, false},
+};
+void t4_ias() {
+    for (const IasUnit& u : kIas) {
+        const PreparedDefinition* d = resolve(u.zm);
+        char what[160];
+        std::snprintf(what, sizeof what, "%s resolves", u.model);
+        check(d && std::strcmp(d->model, u.model) == 0, what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "%s exposes %s, battery_low, battery; no `alarm`", u.model, u.key);
+        check(expose_is(*d, u.key, Access::State) && expose_is(*d, "battery_low", Access::State) &&
+                  expose_is(*d, "battery", Access::State) && !find_expose(*d, "alarm"), what);
+        if (std::strcmp(u.model, "SNZB-05P") != 0) {   // z2m's SNZB-05P is m.battery(): percentage only (voltage is Task 7)
+            std::snprintf(what, sizeof what, "%s exposes voltage", u.model);
+            check(expose_is(*d, "voltage", Access::State), what);
+        }
+        std::snprintf(what, sizeof what, "%s: tamper is exposed %s", u.model, u.eweTamper ? "(0xFC11)" : "not at all (z2m has no zone tamper)");
+        check(u.eweTamper ? expose_is(*d, "tamper", Access::State) : !find_expose(*d, "tamper"), what);
+        RuntimeContext& ctx = fresh_ctx();
+        // bit 0 = alarm_1 (contact is inverted: bit 0 set = open = contact false), bit 2 tamper (never published), bit 3 battery_low.
+        struct Row { std::uint16_t status; bool alarm; bool low; };
+        for (const Row& r : {Row{0x0000, false, false}, Row{0x0001, true, false}, Row{0x0008, false, true}, Row{0x0005, true, false},
+                             Row{0x000D, true, true}}) {
+            const bool want = u.invert ? !r.alarm : r.alarm;
+            for (int path = 0; path < 3; ++path) {
+                const Bytes f = path == 0 ? ias_cmd(r.status) : path == 1 ? ias_rep(r.status) : ias_rsp(r.status);
+                const DispatchResult res = dispatch(*d, 0x0500, f, ctx);
+                std::snprintf(what, sizeof what, "%s: zone status 0x%04X via %s -> %s %s, battery_low %s, no alarm / zone tamper", u.model,
+                              unsigned(r.status), path == 0 ? "status change" : path == 1 ? "report" : "read response", u.key,
+                              want ? "true" : "false", r.low ? "true" : "false");
+                check(b_is(res, u.key, want) && b_is(res, "battery_low", r.low) && !has(res, "alarm") && !has(res, "tamper") &&
+                          !has(res, "alarm_1"), what);
+            }
+        }
+        // Review focus 1: frames z2m's stack never hands to the converter.
+        const Bytes defaults[] = {{0x18, 0x50, 0x0B, 0x00, 0x00}, {0x18, 0x51, 0x04, 0x00}, {0x18, 0x52, 0x07, 0x00}};
+        for (const Bytes& f : defaults) {
+            const DispatchResult res = dispatch(*d, 0x0500, f, ctx);
+            std::snprintf(what, sizeof what, "%s: a Default / Write / Configure Reporting Response gives no state", u.model);
+            check(!has(res, u.key) && !has(res, "battery_low") && !has(res, "tamper"), what);
+        }
+        std::snprintf(what, sizeof what, "%s: a failed zoneStatus read and another zone attribute give no state", u.model);
+        check(!has(dispatch(*d, 0x0500, {0x18, 0x53, 0x01, 0x02, 0x00, 0x86}, ctx), u.key) &&
+                  !has(dispatch(*d, 0x0500, {0x18, 0x54, 0x0A, 0x01, 0x00, 0x31, 0x0D, 0x00}, ctx), u.key), what);
+    }
+}
+
+// ── eWeLink tamper: 0xFC11 attribute 0x2000 UINT8 (m.binary valueOn [true, 1]), manufacturer code 0x1286 ──
+void t4_tamper() {
+    for (const char* zm : {"SNZB-04P", "SNZB-04PR2"}) {
+        const PreparedDefinition* d = resolve(zm);
+        char what[140];
+        if (!d) { check(false, "tamper: def"); continue; }
+        RuntimeContext& ctx = fresh_ctx();
+        std::snprintf(what, sizeof what, "%s: 0xFC11 0x2000 = 1 -> tamper true, 0 -> false", zm);
+        check(b_is(dispatch(*d, kEw, report({u8(0x2000, 1)}), ctx), "tamper", true) &&
+                  b_is(dispatch(*d, kEw, report({u8(0x2000, 0)}), ctx), "tamper", false), what);
+        std::snprintf(what, sizeof what, "%s: any value other than 1 is false (valueOff for everything else)", zm);
+        check(b_is(dispatch(*d, kEw, report({u8(0x2000, 2)}), ctx), "tamper", false), what);
+        std::snprintf(what, sizeof what, "%s: a read response decodes too", zm);
+        check(b_is(dispatch(*d, kEw, read_response({u8(0x2000, 1)}), ctx), "tamper", true), what);
+        // The frame carrying the COOLKIT manufacturer code (FC bit 2, code 0x1286 little endian before the TSN).
+        std::snprintf(what, sizeof what, "%s: a frame with manufacturer code 0x1286 decodes", zm);
+        check(b_is(dispatch(*d, kEw, {0x1C, 0x86, 0x12, 0x01, 0x0A, 0x00, 0x20, 0x20, 0x01}, ctx), "tamper", true), what);
+        // The IAS tamper bit is not the source: a zone status with bit 2 changes nothing.
+        std::snprintf(what, sizeof what, "%s: the zone's tamper bit publishes nothing", zm);
+        check(!has(dispatch(*d, 0x0500, ias_cmd(0x0004), ctx), "tamper"), what);
+        std::snprintf(what, sizeof what, "%s reads 0xFC11 0x2000 with manufacturer code 0x1286 at configure", zm);
+        check(reads_manu(*d, kEw, 0x2000, 0x1286), what);
+    }
+    // SNZB-04P: ewelinkBattery {3600, 7200, 2} / {3600, 7200, 100}; SNZB-04PR2: percentage {3600, 7200, 2}, the voltage only read.
+    const PreparedDefinition* p = resolve("SNZB-04P");
+    check(p && has_report(*p, 0x0001, 0x0021, 0x20, 3600, 7200, 2) && has_report(*p, 0x0001, 0x0020, 0x20, 3600, 7200, 100) &&
+              reads(*p, 0x0001, {0x0021}) && reads(*p, 0x0001, {0x0020}), "SNZB-04P: ewelinkBattery reports and reads stay");
+    const PreparedDefinition* r2 = resolve("SNZB-04PR2");
+    check(r2 && has_report(*r2, 0x0001, 0x0021, 0x20, 3600, 7200, 2) && no_report(*r2, 0x0001, 0x0020) &&
+              reads(*r2, 0x0001, {0x0021}) && reads(*r2, 0x0001, {0x0020}) && has_bind(*r2, 0x0001),
+          "SNZB-04PR2: battery {3600, 7200, 2} reported, voltage only read (voltageReportingConfig false), genPowerCfg bound");
+    // Configure order on the device: the tamper read follows the reports.
+    if (p) {
+        RuntimeContext& ctx = fresh_ctx();
+        ctx.configure_bind = cfg_bind; ctx.configure_report = cfg_report; ctx.configure_read = cfg_read;
+        ctx.configure_sleep = cfg_sleep;
+        g_cfg.clear();
+        check(run_configure(*p, ctx), "SNZB-04P: configure succeeds");
+        bool tamper_read = false;
+        for (const CfgOp& o : g_cfg) tamper_read = tamper_read || (o.kind == 'M' && o.cl == kEw && o.attrs == "2000 ");
+        check(tamper_read, "SNZB-04P: the manufacturer-coded tamper read goes out");
+    }
+}
+
+// ── SNZB-03P (sonoff.ts:10067) and MG1_5RZ (sonoff.ts:10142): msOccupancySensing ──
+void t4_occupancy() {
+    const PreparedDefinition* d = resolve("SNZB-03P");
+    check(d && std::strcmp(d->model, "SNZB-03P") == 0, "SNZB-03P resolves");
+    if (d) {
+        const Expose* mt = find_expose(*d, "motion_timeout");
+        check(expose_is(*d, "occupancy", Access::State) && mt && mt->access == Access::StateSet && mt->value_min == 5 &&
+                  mt->value_max == 60 && !mt->unit && expose_is(*d, "battery", Access::State) && expose_is(*d, "voltage", Access::State) &&
+                  all_enum(find_expose(*d, "illumination"), {"dim", "bright"}) && expose_is(*d, "illumination", Access::State) &&
+                  !find_expose(*d, "state"), "SNZB-03P exposes occupancy, motion_timeout 5-60, illumination dim / bright, battery, voltage; no state");
+        RuntimeContext& ctx = fresh_ctx();
+        check(b_is(dispatch(*d, 0x0406, report({{0x0000, 0x18, {1}}}), ctx), "occupancy", true) &&
+                  b_is(dispatch(*d, 0x0406, report({{0x0000, 0x18, {0}}}), ctx), "occupancy", false) &&
+                  b_is(dispatch(*d, 0x0406, read_response({{0x0000, 0x18, {1}}}), ctx), "occupancy", true),
+              "SNZB-03P: occupancy = bit 0 of msOccupancySensing 0x0000");
+        check(approx(f_of(dispatch(*d, 0x0406, report({u16(0x0020, 30)}), ctx), "motion_timeout"), 30),
+              "SNZB-03P: ultrasonicOToUDelay 0x0020 -> motion_timeout");
+        check(s_is(dispatch(*d, kEw, report({u8(0x2001, 0)}), ctx), "illumination", "dim") &&
+                  s_is(dispatch(*d, kEw, report({u8(0x2001, 1)}), ctx), "illumination", "bright") &&
+                  !has(dispatch(*d, kEw, report({u8(0x2001, 2)}), ctx), "illumination"), "SNZB-03P: 0xFC11 0x2001 -> illumination dim 0 / bright 1");
+        // The motion_timeout write: UINT16 on 0x0406 0x0020, 5..60.
+        bytes_are(encode(*d, "motion_timeout", num_u(30), ctx), {0x10, 0x00, 0x02, 0x20, 0x00, 0x21, 30, 0}, "SNZB-03P: motion_timeout 30 writes 0x0020 UINT16");
+        check(!encode(*d, "motion_timeout", num_u(4), ctx).ok && !encode(*d, "motion_timeout", num_u(61), ctx).ok,
+              "SNZB-03P: motion_timeout outside 5..60 is refused");
+        check(!encode(*d, "state", str("ON"), ctx).ok, "SNZB-03P: no on/off writer");
+        // Configure: bind msOccupancySensing and genPowerCfg; occupancy {MIN, 1_HOUR, 0}; battery as ewelinkBattery; the reads.
+        check(has_bind(*d, 0x0406) && has_bind(*d, 0x0001) && !has_bind(*d, 0x0006), "SNZB-03P binds msOccupancySensing and genPowerCfg");
+        check(has_report(*d, 0x0406, 0x0000, 0x18, 0, 3600, 0) && has_report(*d, 0x0001, 0x0021, 0x20, 3600, 7200, 2) &&
+                  has_report(*d, 0x0001, 0x0020, 0x20, 3600, 7200, 100), "SNZB-03P reports occupancy {0, 3600, 0} and the ewelinkBattery pair");
+        check(reads(*d, 0x0406, {0x0000, 0x0020}) && reads(*d, 0x0001, {0x0021}) && reads(*d, 0x0001, {0x0020}),
+              "SNZB-03P reads occupancy, motion_timeout and both battery attributes");
+    }
+    const PreparedDefinition* m = resolve("MG1_5RZ");
+    check(m && std::strcmp(m->model, "MG1_5RZ") == 0, "MG1_5RZ resolves");
+    if (m) {
+        const Expose* o2u = find_expose(*m, "occupied_to_unoccupied_delay");
+        const Expose* u2o = find_expose(*m, "unoccupied_to_occupied_delay");
+        check(expose_is(*m, "occupancy", Access::State) && o2u && o2u->access == Access::StateSet && o2u->value_min == 60 && o2u->value_max == 65535 &&
+                  u2o && u2o->access == Access::StateSet && u2o->value_min == 0 && u2o->value_max == 65535 &&
+                  all_enum(find_expose(*m, "occupancy_sensitivity"), {"low", "medium", "high"}) &&
+                  expose_is(*m, "occupancy_sensitivity", Access::StateSet) && !find_expose(*m, "state") && !find_expose(*m, "battery") &&
+                  !find_expose(*m, "voltage"), "MG1_5RZ exposes z2m's four keys (no state, battery, voltage)");
+        RuntimeContext& ctx = fresh_ctx();
+        check(b_is(dispatch(*m, 0x0406, report({{0x0000, 0x18, {1}}}), ctx), "occupancy", true) &&
+                  approx(f_of(dispatch(*m, 0x0406, report({u16(0x0020, 90)}), ctx), "occupied_to_unoccupied_delay"), 90) &&
+                  approx(f_of(dispatch(*m, 0x0406, report({u16(0x0021, 5)}), ctx), "unoccupied_to_occupied_delay"), 5) &&
+                  s_is(dispatch(*m, 0x0406, report({u8(0x0022, 1)}), ctx), "occupancy_sensitivity", "low") &&
+                  s_is(dispatch(*m, 0x0406, report({u8(0x0022, 2)}), ctx), "occupancy_sensitivity", "medium") &&
+                  s_is(dispatch(*m, 0x0406, read_response({u8(0x0022, 3)}), ctx), "occupancy_sensitivity", "high") &&
+                  !has(dispatch(*m, 0x0406, report({u8(0x0022, 0)}), ctx), "occupancy_sensitivity"),
+              "MG1_5RZ decodes occupancy, both delays and the sensitivity lookup 1 / 2 / 3");
+        bytes_are(encode(*m, "occupied_to_unoccupied_delay", num_u(120), ctx), {0x10, 0x00, 0x02, 0x20, 0x00, 0x21, 120, 0},
+                  "MG1_5RZ: occupied_to_unoccupied_delay writes 0x0020 UINT16");
+        bytes_are(encode(*m, "unoccupied_to_occupied_delay", num_u(3), ctx), {0x10, 0x00, 0x02, 0x21, 0x00, 0x21, 3, 0},
+                  "MG1_5RZ: unoccupied_to_occupied_delay writes 0x0021 UINT16");
+        bytes_are(encode(*m, "occupancy_sensitivity", str("high"), ctx), {0x10, 0x00, 0x02, 0x22, 0x00, 0x20, 3},
+                  "MG1_5RZ: occupancy_sensitivity high writes 0x0022 UINT8 3");
+        check(!encode(*m, "occupied_to_unoccupied_delay", num_u(59), ctx).ok, "MG1_5RZ: occupied_to_unoccupied_delay below 60 is refused");
+        check(!encode(*m, "state", str("ON"), ctx).ok, "MG1_5RZ: no on/off writer");
+        // m.occupancy({reporting: false}): no bind, no report; the three settings are read at configure.
+        check(m->bindings_count == 0 && m->reports_count == 0 && reads(*m, 0x0406, {0x0020, 0x0021, 0x0022}),
+              "MG1_5RZ: no binds, no reports, reads 0x0020 / 0x0021 / 0x0022");
+    }
+}
+
+// ── Matching: z2m's endpoint-layout fingerprints (sonoff.ts:9212 / 9288-9310 / 9750-9768) ──
+// `find_definition` with the device's simple descriptors. Layouts: the contact / motion sensors (device id 1026, in
+// 0 3 1280 1, out 3) and the temperature sensors (770, in 0 3 1026 1029 1, out 3).
+constexpr std::uint16_t kCtxIn[] = {0x0000, 0x0003, 0x0500, 0x0001}, kCtxOut[] = {0x0003};
+constexpr std::uint16_t kThIn[] = {0x0000, 0x0003, 0x0402, 0x0405, 0x0001}, kThOut[] = {0x0003};
+constexpr std::uint16_t kBtnIn[] = {0x0000, 0x0003, 0x0001}, kBtnOut[] = {0x0003, 0x0006};
+const PreparedDefinition* resolve_eps(const char* model, const char* manu, std::uint16_t device_id,
+                                      std::span<const std::uint16_t> in, std::span<const std::uint16_t> out) {
+    const DeviceEndpoint ep{1, 260, device_id, in, out};
+    return find_definition(model, manu, sonoff_all(), std::span<const DeviceEndpoint>(&ep, 1));
+}
+bool is_model(const PreparedDefinition* d, const char* model) { return d && std::strcmp(d->model, model) == 0; }
+void t4_matching() {
+    // TH01 from eWeLink with the contact layout is the SNZB-04 (sonoff.ts:9212); with the temperature layout, or no
+    // endpoints known, it stays the SNZB-02 (its zigbeeModel).
+    check(is_model(resolve_eps("TH01", "eWeLink", 1026, kCtxIn, kCtxOut), "SNZB-04"), "TH01 + eWeLink + contact layout -> SNZB-04");
+    check(is_model(resolve_eps("TH01", "eWeLink", 770, kThIn, kThOut), "SNZB-02"), "TH01 + eWeLink + temperature layout -> SNZB-02");
+    check(is_model(find_definition("TH01", "eWeLink", sonoff_all()), "SNZB-02"), "TH01 + eWeLink, endpoints unknown -> SNZB-02 (as before)");
+    check(is_model(find_definition("TH01", "Zbeacon", sonoff_all()), "SNZB-02") &&
+              is_model(resolve_eps("TH01", "Zbeacon", 1026, kCtxIn, kCtxOut), "SNZB-02"), "TH01 + Zbeacon -> SNZB-02 whatever the endpoints");
+    // WB01 and DS01 reuse the button's / contact sensor's model id on a temperature sensor (sonoff.ts:9288 / 9302).
+    check(is_model(resolve_eps("WB01", "eWeLink", 770, kThIn, kThOut), "SNZB-02"), "WB01 + eWeLink + temperature layout -> SNZB-02");
+    check(is_model(resolve_eps("WB01", "eWeLink", 0x0006, kBtnIn, kBtnOut), "SNZB-01"), "WB01 + eWeLink + button layout -> SNZB-01");
+    check(is_model(find_definition("WB01", "eWeLink", sonoff_all()), "SNZB-01"), "WB01, endpoints unknown -> SNZB-01 (as before)");
+    check(is_model(resolve_eps("DS01", "eWeLink", 770, kThIn, kThOut), "SNZB-02"), "DS01 + eWeLink + temperature layout -> SNZB-02");
+    check(is_model(resolve_eps("DS01", "eWeLink", 1026, kCtxIn, kCtxOut), "SNZB-04"), "DS01 + eWeLink + contact layout -> SNZB-04");
+    check(is_model(find_definition("DS01", "eWeLink", sonoff_all()), "SNZB-04"), "DS01, endpoints unknown -> SNZB-04 (as before)");
+    // 66666: temperature layout -> SNZB-02 (sonoff.ts:9296), motion layout -> SNZB-03 (sonoff.ts:9753).
+    check(is_model(resolve_eps("66666", "eWeLink", 770, kThIn, kThOut), "SNZB-02"), "66666 + eWeLink + temperature layout -> SNZB-02");
+    check(is_model(resolve_eps("66666", "eWeLink", 1026, kCtxIn, kCtxOut), "SNZB-03"), "66666 + eWeLink + motion layout -> SNZB-03");
+    // The hub passes no endpoints yet: a 66666 unit keeps landing on SNZB-03 (tests/test_domraem_parity.cpp R14).
+    check(is_model(find_definition("66666", "eWeLink", sonoff_all()), "SNZB-03"), "66666, endpoints unknown -> SNZB-03 (as before)");
+    // The SNZB-03 modelID is z2m's single candidate: it resolves whatever the endpoints are.
+    check(is_model(resolve_eps("SNZB-03", "eWeLink", 1026, kCtxIn, kCtxOut), "SNZB-03") &&
+              is_model(find_definition("SNZB-03", "eWeLink", sonoff_all()), "SNZB-03"), "SNZB-03 + eWeLink -> SNZB-03");
+    // Besisglas MS01 / WL01 are z2m's own definitions (besisglas.ts), not SONOFF's: the SONOFF definitions carry no pair
+    // for them. The units still resolve to the SONOFF twins through their zigbeeModel (no Besisglas definition here).
+    for (const char* zm : {"SNZB-03", "SNZB-05P"}) {
+        const PreparedDefinition* d = resolve(zm);
+        bool zbeacon = false;
+        for (std::size_t i = 0; d && i < d->fingerprints_count; ++i)
+            zbeacon = zbeacon || (d->fingerprints[i].manufacturer && (std::strcmp(d->fingerprints[i].manufacturer, "zbeacon") == 0 ||
+                                                                      std::strcmp(d->fingerprints[i].manufacturer, "Zbeacon") == 0));
+        char what[100];
+        std::snprintf(what, sizeof what, "%s carries no Besisglas (zbeacon) fingerprint pair", zm);
+        check(d && !zbeacon, what);
+    }
+    check(is_model(find_definition("MS01", "zbeacon", sonoff_all()), "SNZB-03") &&
+              is_model(find_definition("SNZB-05P", "Zbeacon", sonoff_all()), "SNZB-05P"),
+          "Besisglas MS01 / WL01 units still resolve (stand-in, as before)");
+}
+
+// ── S61SZBTPB total_energy_consumption (sonoff.ts:14187): currentSummDelivered * multiplier / divisor ──
+std::vector<std::pair<std::array<std::uint32_t, 4>, std::uint32_t>> g_scale;   // {device, ep, cluster, attr} -> value
+bool scale_get(std::uint16_t idx, std::uint8_t ep, std::uint16_t cl, std::uint16_t attr, std::uint32_t* v) {
+    for (const auto& [k, val] : g_scale)
+        if (k == std::array<std::uint32_t, 4>{idx, ep, cl, attr}) { *v = val; return true; }
+    return false;
+}
+void scale_save(std::uint16_t idx, std::uint8_t ep, std::uint16_t cl, std::uint16_t attr, std::uint32_t v) {
+    for (auto& [k, val] : g_scale)
+        if (k == std::array<std::uint32_t, 4>{idx, ep, cl, attr}) { val = v; return; }
+    g_scale.push_back({{idx, ep, cl, attr}, v});
+}
+Rec u48(std::uint16_t a, std::uint64_t v) {
+    Rec r{a, 0x25, {}};
+    for (int i = 0; i < 6; ++i) r.val.push_back(std::uint8_t(v >> (8 * i)));
+    return r;
+}
+Rec u24(std::uint16_t a, std::uint32_t v) { return {a, 0x22, {std::uint8_t(v), std::uint8_t(v >> 8), std::uint8_t(v >> 16)}}; }
+void t4_s61_energy() {
+    const PreparedDefinition* d = resolve("S61SZBTPB");
+    check(d && std::strcmp(d->model, "S61SZBTPB") == 0, "S61SZBTPB resolves");
+    if (!d) return;
+    g_scale.clear();
+    g_cluster_attr_store = ClusterAttrStore{&scale_get, &scale_save, nullptr};
+    RuntimeContext& ctx = fresh_ctx();
+    // No pair known: z2m's fallback multiplier 1 / divisor 1000, so 12345 Wh is 12.345 kWh.
+    DispatchResult r = dispatch(*d, 0x0702, report({u48(0x0000, 12345)}), ctx);
+    check(approx(f_of(r, "total_energy_consumption"), 12.345, 1e-4), "S61SZBTPB: 12345 with no pair -> 12.345 (1 / 1000)");
+    // The pair in the same frame (herdsman stores it before the converter runs): 1 / 100.
+    r = dispatch(*d, 0x0702, report({u48(0x0000, 12345), u24(0x0301, 1), u24(0x0302, 100)}), ctx);
+    check(approx(f_of(r, "total_energy_consumption"), 123.45, 1e-3), "S61SZBTPB: pair in the frame (1 / 100) -> 123.45");
+    // Kept for the next frame, which carries the reading alone.
+    r = dispatch(*d, 0x0702, report({u48(0x0000, 5000)}), ctx);
+    check(approx(f_of(r, "total_energy_consumption"), 50.0, 1e-3), "S61SZBTPB: the kept pair applies to a later report (5000 -> 50)");
+    // A multiplier of 3 and a divisor of 1000.
+    r = dispatch(*d, 0x0702, read_response({u24(0x0301, 3), u24(0x0302, 1000), u48(0x0000, 2000)}), ctx);
+    check(approx(f_of(r, "total_energy_consumption"), 6.0, 1e-3), "S61SZBTPB: multiplier 3, divisor 1000 -> 2000 gives 6");
+    // A multiplier or divisor of 0 falls back (z2m `|| 1` / `|| 1000`).
+    g_scale.clear();
+    r = dispatch(*d, 0x0702, report({u24(0x0301, 0), u24(0x0302, 0), u48(0x0000, 7000)}), ctx);
+    check(approx(f_of(r, "total_energy_consumption"), 7.0, 1e-3), "S61SZBTPB: pair 0 / 0 falls back to 1 / 1000");
+    // The invalid reading 0xFFFFFFFFFFFF publishes nothing.
+    r = dispatch(*d, 0x0702, report({u48(0x0000, 0xFFFFFFFFFFFFull)}), ctx);
+    check(!has(r, "total_energy_consumption"), "S61SZBTPB: 0xFFFFFFFFFFFF is dropped");
+    // A frame of only the pair still keeps it.
+    g_scale.clear();
+    dispatch(*d, 0x0702, report({u24(0x0302, 10)}), ctx);
+    r = dispatch(*d, 0x0702, report({u48(0x0000, 100)}), ctx);
+    check(approx(f_of(r, "total_energy_consumption"), 10.0, 1e-3), "S61SZBTPB: a pair-only frame is kept (divisor 10 -> 100 gives 10)");
+    g_cluster_attr_store = ClusterAttrStore{};
+}
+
+// ── SWV irrigation_plan_remove (sonoff.ts:7366): a composite {plan_index} ──
+void t4_swv_remove() {
+    constexpr const char* kOne = "{\"plan_index\":3}";
+    const PreparedDefinition* zfe = resolve("SWV-ZFE");
+    const PreparedDefinition* zne = resolve("SWV-ZNE");
+    const PreparedDefinition* zf2 = resolve("SWV-ZF2");
+    check(zfe && zne && zf2, "SWV valves resolve");
+    if (!zfe || !zne || !zf2) return;
+    RuntimeContext& ctx = fresh_ctx();
+    // z2m: irrigationPlanRemove command 0x07 [plan_index], disableDefaultResponse -> fc 0x11.
+    bytes_are(encode(*zfe, "irrigation_plan_remove", str(kOne), ctx), {0x11, 0x00, 0x07, 0x03}, "SWV-ZFE: {plan_index 3} removes plan 3");
+    bytes_are(encode(*zne, "irrigation_plan_remove", str(kOne), ctx), {0x11, 0x00, 0x07, 0x03}, "SWV-ZNE: {plan_index 3} removes plan 3");
+    // The hub keeps a composite as JSON text behind a text mark.
+    bytes_are(encode(*zfe, "irrigation_plan_remove", str("\x1D{\"plan_index\":0}"), ctx), {0x11, 0x00, 0x07, 0x00},
+              "SWV-ZFE: the marked text of a composite works, plan 0");
+    bytes_are(encode(*zfe, "irrigation_plan_remove", str("{\"plan_index\":\"5\"}"), ctx), {0x11, 0x00, 0x07, 0x05},
+              "SWV-ZFE: numeric text is a number (z2m Number())");
+    // ZF2: the outlet is the write's endpoint (irrigation_plan_remove_1 / _2).
+    ctx.tz_endpoint = 2;
+    bytes_are(encode(*zf2, "irrigation_plan_remove", str("{\"plan_index\":1}"), ctx), {0x11, 0x00, 0x07, 0x01}, "SWV-ZF2 outlet 2: {plan_index 1}");
+    ctx.tz_endpoint = 0;
+    check(!encode(*zf2, "irrigation_plan_remove", str(kOne), ctx).ok, "SWV-ZF2: no outlet, no write");
+    // Not an object, no plan_index, null, not a whole number, out of range: nothing is sent (z2m would remove plan 0 on NaN).
+    for (const char* bad : {"{}", "{\"plan_index\":null}", "{\"plan_index\":1.5}", "{\"plan_index\":-1}", "{\"plan_index\":256}",
+                            "{\"plan_index\":\"x\"}", "{\"plan_index\":true}", "[3]", "plan"}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "SWV-ZFE: %s is refused", bad);
+        check(!encode(*zfe, "irrigation_plan_remove", str(bad), ctx).ok, what);
+    }
+    // The expose is the composite (a set-only object), no longer a bare number.
+    for (const PreparedDefinition* d : {zfe, zne}) {
+        const Expose* e = find_expose(*d, "irrigation_plan_remove");
+        check(e && e->type == ExposeType::String && e->access == Access::Set && e->description && std::strstr(e->description, "plan_index"),
+              "SWV expose irrigation_plan_remove is a set-only composite naming plan_index");
+    }
+    // ZF2 carries one per outlet.
+    check(find_expose(*zf2, "irrigation_plan_remove_1") && find_expose(*zf2, "irrigation_plan_remove_1")->type == ExposeType::String &&
+              find_expose(*zf2, "irrigation_plan_remove_2") && find_expose(*zf2, "irrigation_plan_remove_2")->type == ExposeType::String,
+          "SWV-ZF2 exposes irrigation_plan_remove_1 / _2 as composites");
+}
+
 }  // namespace
 
 int main() {
@@ -1488,6 +1956,15 @@ int main() {
     rem_actions();
     rem_generic_converters();
     rem_configure();
+    t4_ewelink_action();
+    t4_kf();
+    t4_01m();
+    t4_ias();
+    t4_tamper();
+    t4_occupancy();
+    t4_matching();
+    t4_s61_energy();
+    t4_swv_remove();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_sonoff_miboxer_tests: all checks passed\n");
     return 0;

@@ -1770,8 +1770,10 @@ void w5_t2_batch_c() {
                         {1, 0x0702, 0x0000, 0x25, 5, 3600, 257}}) &&   // reporting.currentSummDelivered (W6-T3b)
           has_read(basic, 0xFC11, {0x7004, 0x7005, 0x7006, 0x7003, 0x7007, 0x701E}), "BASIC-ZB1GSP configure");
     const PreparedDefinition& s61 = def_for("S61SZBTPB", "SONOFF");
-    check(r_float(dispatch(s61, 0x0702, 1, Report().raw(0x0000, 0x25, {100, 0, 0, 0, 0, 0}).span()),
-                  "total_energy_consumption") == 100 &&
+    // sonoff.ts:14187: currentSummDelivered x multiplier / divisor, fallbacks 1 / 1000 (Task 4 of the SONOFF / MiBoxer round:
+    // the raw 100 was published as 100, about 1000 times too large).
+    check(approx(r_float(dispatch(s61, 0x0702, 1, Report().raw(0x0000, 0x25, {100, 0, 0, 0, 0, 0}).span()),
+                         "total_energy_consumption"), 0.1f) &&
           configure_is(s61, {{1, 0x0006}, {1, 0xFC11}, {1, 0x0702}},
                        {{1, 0x0006, 0x0000, 0x10, 1, 1800, 0}, {1, 0xFC11, 0x700A, 0x23, 60, 3600, 50},
                         {1, 0xFC11, 0x700B, 0x23, 60, 3600, 50}, {1, 0xFC11, 0x7009, 0x23, 60, 3600, 50},

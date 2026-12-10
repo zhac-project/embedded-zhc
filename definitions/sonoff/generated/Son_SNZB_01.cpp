@@ -4,10 +4,13 @@
 //
 // z2m-source: sonoff.ts #SNZB-01.  Exposes `action` with values
 // single / double / long; uses `fz.ewelink_action` which reinterprets
-// `genOnOff` command ids (0x01/0x00/0x02) as click types.
+// `genOnOff` commands as click types (toggle 0x02 single, on 0x01 double, off 0x00 long) and
+// ewelinkBattery(): percentage {3600, 7200, 2} and voltage {3600, 7200, 100} reported and read at configure
+// (SONOFF/MiBoxer parity round, 2026-12-10).
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -35,6 +38,8 @@ constexpr Expose kExposes_SNZB_01[] = {
 static constexpr const auto& kFz_SNZB_01 = ::zhc::shared_tables::kTbl_FzPtr_b86e8fbefe9e;
 
 static constexpr const auto& kBindings_SNZB_01 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
+static constexpr const auto& kReports_SNZB_01 = ::zhc::shared_tables::kTbl_ReportingSpec_6d3052b90dd2;
+constexpr ConfigStep kReads_SNZB_01[] = { ::zhc::sonoff::kEwReadPctStep, ::zhc::sonoff::kEwReadVoltStep };
 
 }  // namespace
 
@@ -59,6 +64,10 @@ extern const PreparedDefinition kDef_SNZB_01{
     .on_event                 = nullptr,
     .bindings                 = kBindings_SNZB_01,
     .bindings_count           = sizeof(kBindings_SNZB_01)/sizeof(kBindings_SNZB_01[0]),
+    .reports                  = kReports_SNZB_01,
+    .reports_count            = sizeof(kReports_SNZB_01)/sizeof(kReports_SNZB_01[0]),
+    .config_steps             = kReads_SNZB_01,
+    .config_steps_count       = sizeof(kReads_SNZB_01)/sizeof(kReads_SNZB_01[0]),
 };
 
 }  // namespace zhc::devices::sonoff

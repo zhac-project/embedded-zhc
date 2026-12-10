@@ -1437,11 +1437,18 @@ struct IasAlarmLabel { const char* alarm_1; std::uint8_t bit = 0; bool invert = 
 bool fz_ias_typed(const DecodedMessage& msg, const FzConverter& self,
                    const PreparedDefinition&, RuntimeContext&,
                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const std::size_t hdr = msg.manufacturer_specific ? 5 : 3;
-    if (msg.raw_data.size() < hdr + 2) return false;
-    const std::uint16_t status =
-        static_cast<std::uint16_t>(msg.raw_data[hdr]) |
-        (static_cast<std::uint16_t>(msg.raw_data[hdr + 1]) << 8);
+    std::uint16_t status;
+    if (msg.type == MessageType::Command) {   // commandStatusChangeNotification (0x00): zoneStatus is its first field
+        if (msg.command_id != 0x00) return false;
+        const std::size_t hdr = msg.manufacturer_specific ? 5 : 3;
+        if (msg.raw_data.size() < hdr + 2) return false;
+        status = static_cast<std::uint16_t>(msg.raw_data[hdr]) |
+                 (static_cast<std::uint16_t>(msg.raw_data[hdr + 1]) << 8);
+    } else {   // attributeReport / readResponse of zoneStatus (0x0002), the converters built by ZHC_IAS_ZONE_ALARM_CVT
+        const Value* v = msg.payload.find("2");
+        if (!v || v->type != ValueType::Uint) return false;
+        status = static_cast<std::uint16_t>(v->u);
+    }
 
     const auto* cfg = reinterpret_cast<const IasAlarmLabel*>(self.user_config);
     if (!cfg || !cfg->alarm_1) return false;
@@ -1512,6 +1519,11 @@ constexpr IasAlarmLabel kLbl_AlarmOnly   { "alarm",           0, false, true };
 constexpr IasAlarmLabel kLbl_Test        { "test",            1 };
 // zoneType "pressure", zoneAttributes ["alarm_1", "battery_low"] (Tuya C3007 pressure pad, W6-T7c2).
 constexpr IasAlarmLabel kLbl_Pressure    { "pressure",        0, false, false, true };
+// z2m m.iasZoneAlarm({zoneType, zoneAttributes: ["alarm_1", "battery_low"]}) (SONOFF SNZB-04 / 04P / 04PR2 / 03 / 05P):
+// the alarm key and battery_low, no tamper, from the status change notification AND a zoneStatus report / read response.
+constexpr IasAlarmLabel kLbl_ZoneContact   { "contact",    0, true,  false, true };   // contact = !bit 0
+constexpr IasAlarmLabel kLbl_ZoneOccupancy { "occupancy",  0, false, false, true };
+constexpr IasAlarmLabel kLbl_ZoneWaterLeak { "water_leak", 0, false, false, true };
 
 }  // namespace
 
@@ -1558,6 +1570,30 @@ ZHC_IAS_TYPED_CVT(kFzIasWaterLeakAlarmOnly, &kLbl_WaterLeakOnly);
 ZHC_IAS_TYPED_CVT(kFzIasGenericAlarmOnly, &kLbl_AlarmOnly);
 ZHC_IAS_TYPED_CVT(kFzIasTestBit,        &kLbl_Test);
 ZHC_IAS_TYPED_CVT(kFzIasPressureAlarm,  &kLbl_Pressure);   // declared in _generic/ias_extra.hpp
+
+// modernExtend.ts:1964: type ["commandStatusChangeNotification", "attributeReport", "readResponse"]. A Default /
+// Write / Configure Reporting Response on the cluster is none of those (herdsman parses them as foundation
+// commands), and any other cluster command (zone enroll request) is not the converter's: fz_ias_typed checks the id.
+#define ZHC_IAS_ZONE_ALARM_CVT(name, cfg_ptr)                              \
+    extern const FzConverter name{                                         \
+        .family            = FrameFamily::Zcl,                             \
+        .cluster           = "ssIasZone",                                  \
+        .type_mask         = type_bit(MessageType::Command) |              \
+                             type_bit(MessageType::AttributeReport) |      \
+                             type_bit(MessageType::ReadResponse),          \
+        .command_id        = WILDCARD_CMD_ID,                              \
+        .attr_id           = WILDCARD_ATTR_ID,                             \
+        .endpoint          = WILDCARD_ENDPOINT,                            \
+        .frame_flags_mask  = 0,                                            \
+        .frame_flags_value = 0,                                            \
+        .direction         = Direction::ServerToClient,                    \
+        .fn                = { .zcl_fn = fz_ias_typed },                   \
+        .user_config       = cfg_ptr,                                      \
+    }
+ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmContact,   &kLbl_ZoneContact);
+ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmOccupancy, &kLbl_ZoneOccupancy);
+ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmWaterLeak, &kLbl_ZoneWaterLeak);
+#undef ZHC_IAS_ZONE_ALARM_CVT
 
 // ── ssIasAce arm / panic command decoders ───────────────────────────
 //
@@ -2177,14 +2213,16 @@ extern const TzConverter kTzAcLouverPosition = zcl_write_tz("hvacThermostat", 0x
 
 namespace {
 
+// z2m fz.ewelink_action (fromZigbee.ts:1974): commandToggle (0x02) -> single, commandOn (0x01) -> double,
+// commandOff (0x00) -> long. SNZB-01 / SNZB-01P and Develco SBTZB-110. (Was 0x00 double, 0x01 single, 0x02 long.)
 bool fz_ewelink_action(const DecodedMessage& msg, const FzConverter&,
                         const PreparedDefinition&, RuntimeContext&,
                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const char* label = nullptr;
     switch (msg.command_id) {
-        case 0x00: label = "double"; break;
-        case 0x01: label = "single"; break;
-        case 0x02: label = "long";   break;
+        case 0x00: label = "long";   break;
+        case 0x01: label = "double"; break;
+        case 0x02: label = "single"; break;
         default:   return false;
     }
     return emit_action(label, out);
@@ -5672,6 +5710,39 @@ extern const FzConverter kFzMetering{
     .frame_flags_value = 0,
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_metering },
+    .user_config       = nullptr,
+};
+
+// z2m's S61SZBTPB total_energy_consumption (sonoff.ts:14187-14201): value * (multiplier || 1) / (divisor || 1000).
+namespace {
+bool fz_metering_total_energy_consumption(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+                                          RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const bool scale = keep_scale_attrs(msg, ctx, 0x0702, kMeteringScaleAttrs,
+                                        sizeof(kMeteringScaleAttrs) / sizeof(kMeteringScaleAttrs[0]));
+    double raw = 0;
+    if (!meter_num(msg.payload.find("0"), raw) || raw == 281474976710655.0) return scale;   // 0xFFFFFFFFFFFF
+    const std::uint32_t mul = scale_value(msg, ctx, 0x0702, 0x0301);
+    const std::uint32_t div = scale_value(msg, ctx, 0x0702, 0x0302);
+    Value o{};
+    o.type = ValueType::Float;
+    o.f = static_cast<float>(raw * (mul ? mul : 1u) / (div ? div : 1000u));
+    meter_put(out, "total_energy_consumption", o);
+    return true;
+}
+}  // namespace
+
+extern const FzConverter kFzMeteringTotalEnergyConsumption{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "seMetering",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_metering_total_energy_consumption },
     .user_config       = nullptr,
 };
 

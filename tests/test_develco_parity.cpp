@@ -26,7 +26,7 @@
 //    battery, not an alarm sensor; the generated def fabricated "alarm"
 //    + "tamper" via kFzIasZone. z2m exposes only battery. Stripped.
 //
-//  * Wrong device class: SBTZB-110 is a button (fz.ewelink_action ->
+//  * Wrong device class: SBTZB-110 is a button (fz.ewelink_action: toggle ->
 //    action="single"), not an on/off switch. Re-wired to kFzEwelinkAction
 //    and exposes "action" instead of a controllable "state".
 //
@@ -283,12 +283,19 @@ static void test_sbtzb_action() {
     assert(!def_exposes(def, "state"));        // not a controllable switch
     assert(def.to_zigbee_count == 0);          // no on/off TZ
 
-    // genOnOff cmd 0x01 (On) -> action "single" per fz.ewelink_action.
-    auto r = dispatch_onoff_cmd(def, 0x01);
+    // fz.ewelink_action (fromZigbee.ts:1974): commandToggle (0x02) -> "single", commandOn (0x01) -> "double",
+    // commandOff (0x00) -> "long".
+    auto r = dispatch_onoff_cmd(def, 0x02);
     assert(r.any_matched);
     const Value* a = r.merged.find("action");
     assert(a && a->type == ValueType::StringRef && a->str
            && std::strcmp(a->str, "single") == 0);
+    struct Click { std::uint8_t cmd; const char* want; };
+    for (const Click& c : {Click{0x01, "double"}, Click{0x00, "long"}}) {
+        const auto x = dispatch_onoff_cmd(def, c.cmd);
+        const Value* v = x.merged.find("action");
+        assert(v && v->type == ValueType::StringRef && v->str && std::strcmp(v->str, c.want) == 0);
+    }
     // The raw on/off "state" must never be published.
     assert(r.merged.find("state") == nullptr);
 }

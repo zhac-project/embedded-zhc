@@ -198,4 +198,30 @@ inline constexpr TzConverter kTzEwOverloadS60G = ewelink_overload_tz(&kEwOverloa
     "max_voltage 165-277 V, enable_min_voltage ENABLE / DISABLE, min_voltage 165-277 V, max_current 0.1-" max_a " A, " \
     "enable_min_current ENABLE / DISABLE, min_current 0.1-" max_a " A}", nullptr, 0}
 
+
+// ── Battery sensors and buttons (lib/ewelink.ts ewelinkBattery / m.battery): configure reads ──
+// setupConfigureForReporting(..., access STATE_GET) reads each battery attribute after its reporting is set up.
+inline constexpr std::uint8_t kEwReadPct[]  = { 0x21, 0x00 };   // batteryPercentageRemaining
+inline constexpr std::uint8_t kEwReadVolt[] = { 0x20, 0x00 };   // batteryVoltage
+inline constexpr ConfigStep kEwReadPctStep{ ConfigStepOp::Read, 1, 0x0001, 0, 0, kEwReadPct, sizeof(kEwReadPct), 0, 0 };
+inline constexpr ConfigStep kEwReadVoltStep{ ConfigStepOp::Read, 1, 0x0001, 0, 0, kEwReadVolt, sizeof(kEwReadVolt), 0, 0 };
+
+// ── eWeLink tamper (SNZB-04P / SNZB-04PR2: m.binary 0xFC11 attribute 0x2000 UINT8, valueOn [true, 1], STATE_GET) ──
+// Only a raw 1 is true. z2m reads it with manufacturer code 0x1286 (COOLKIT) on a GET; the configure read here carries
+// the code too (as the SNZT-04P's), and a report with or without the code decodes.
+inline constexpr ::zhc::generic::ZclAttrRow kEwTamperRows[] = {
+    { 0x2000, "tamper", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool | ::zhc::generic::kZclAttrFlagBoolExact } };
+inline constexpr ::zhc::generic::ZclAttrMap kEwTamperMap{ kEwTamperRows, 1 };
+inline constexpr FzConverter kFzEwTamper = ::zhc::generic::zcl_attr_fz("manuSpecificWoolley", &kEwTamperMap);
+inline constexpr std::uint8_t kEwReadTamper[] = { 0x00, 0x20 };
+inline constexpr ConfigStep kEwReadTamperStep{ ConfigStepOp::Read, 1, 0xFC11, 0, 0, kEwReadTamper, sizeof(kEwReadTamper), 0, 0x1286 };
+
+// ── illumination (SNZB-03P, SNZB-06P: m.enumLookup {dim: 0, bright: 1}, 0xFC11 attribute 0x2001 UINT8, STATE) ──
+inline constexpr ::zhc::generic::ZclWriteLookup kEwIlluminationLookup[] = { {"dim", 0}, {"bright", 1} };
+inline constexpr const char* kEwIlluminationValues[] = { "dim", "bright" };
+inline constexpr ::zhc::generic::ZclAttrRow kEwIlluminationRows[] = {
+    { 0x2001, "illumination", 1, kEwIlluminationLookup, sizeof(kEwIlluminationLookup) / sizeof(kEwIlluminationLookup[0]) } };
+inline constexpr ::zhc::generic::ZclAttrMap kEwIlluminationMap{ kEwIlluminationRows, 1 };
+inline constexpr FzConverter kFzEwIllumination = ::zhc::generic::zcl_attr_fz("manuSpecificWoolley", &kEwIlluminationMap);
+
 }  // namespace zhc::sonoff

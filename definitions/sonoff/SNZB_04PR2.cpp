@@ -1,35 +1,36 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 3: hand-authored z2m v26.76.0 parity port (Phase B).
-// Sonoff SNZB-04PR2 — Contact sensor (z2m v26.76.0 parity).
-//
-// z2m-source: sonoff.ts #SNZB-04PR2. Graduated from the generated stub to add
-// the battery surface introduced by z2m's `m.battery({voltage: true})` extend
-// (delta v26.35->v26.76 added `m:battery`): the stub already wired the
-// `kFzBattery` decoder but declared no battery/voltage exposes and bound only
-// the IAS zone cluster (0x0500). This adds the `battery` (%) + `voltage` (mV)
-// exposes and the genPowerCfg (0x0001) binding to match. contact/tamper/
-// battery_low continue to come from the IAS zone-alarm path (0x0500); z2m's
-// manu-specific eWeLink 0xFC11 tamper attribute is covered here via the IAS
-// zone-status tamper bit, so no custom-cluster converter is added.
+// Tier 3: SONOFF SNZB-04PR2 contact sensor (z2m sonoff.ts #SNZB-04PR2), hand-kept; SONOFF/MiBoxer parity round
+// (2026-12-10). m.iasZoneAlarm({zoneType: "contact", zoneAttributes: ["alarm_1", "battery_low"]}): `contact` (= !bit 0)
+// and `battery_low` from the status change notification and a zoneStatus report / read response, no `alarm`; `tamper`
+// from the eWeLink attribute 0xFC11 0x2000 (m.binary, not the zone's bit); m.battery({voltage: true}) with the
+// percentage reported {3600, 7200, 2} and the voltage only read (voltageReportingConfig false).
+// z2m-source: sonoff.ts #SNZB-04PR2.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
-static constexpr const auto& kFz_SNZB_04PR2 = ::zhc::shared_tables::kTbl_FzPtr_7269c8309c42;
+namespace s = ::zhc::sonoff;
+const FzConverter* const kFz_SNZB_04PR2[] = {
+    &::zhc::generic::kFzIasZoneAlarmContact, &s::kFzEwTamper, &::zhc::generic::kFzBattery };
 
 constexpr const char* kModels_SNZB_04PR2[] = { "SNZB-04PR2" };
 
-}  // namespace
-
 constexpr Expose kAutoExposes[] = {
-    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"contact", ExposeType::Binary, Access::State, nullptr, "Indicates whether the device is opened or closed", nullptr, 0},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr,
+     "Indicates whether the battery of the device is almost empty", nullptr, 0, ExposeCategory::Diagnostic},
+    {"tamper", ExposeType::Binary, Access::State, nullptr, "Tamper-proof status", nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "mV", "Reported battery voltage in millivolts", nullptr, 0,
+     ExposeCategory::Diagnostic},
 };
+
+constexpr ReportingSpec kReports[] = { {1, 0x0001, 0x0021, 0x20, 3600, 7200, 2, 0} };
+constexpr ConfigStep kReads[] = { s::kEwReadTamperStep, s::kEwReadPctStep, s::kEwReadVoltStep };
+}  // namespace
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_8f76959aa466;
 
@@ -44,6 +45,8 @@ extern const PreparedDefinition kDef_SNZB_04PR2{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=kReads, .config_steps_count=sizeof(kReads)/sizeof(kReads[0]),
 };
 
 }  // namespace zhc::devices::sonoff

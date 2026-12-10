@@ -5,6 +5,7 @@
 // switch with battery and voltage.
 // z2m-source: sonoff.ts #SNZB-06P.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 #include <cmath>
 #include <iterator>
@@ -15,21 +16,14 @@ using namespace ::zhc::generic;
 
 constexpr const char* kModels[] = {"SNZB-06P"};
 constexpr const char* kSensitivityLabels[] = {"low", "medium", "high"};
-constexpr const char* kLightLabels[] = {"dim", "bright"};
 constexpr ZclWriteLookup kSensitivity[] = {{"low", 1}, {"medium", 2}, {"high", 3}};
-constexpr ZclWriteLookup kLight[] = {{"dim", 0}, {"bright", 1}};
 constexpr ZclAttrRow kSettings[] = {
     {0x0020, "occupancy_timeout"},
     {0x0022, "occupancy_sensitivity", 1, kSensitivity, std::size(kSensitivity)},
 };
-constexpr ZclAttrRow kIllumination[] = {
-    {0x2001, "illumination", 1, kLight, std::size(kLight)},
-};
 constexpr ZclAttrMap kSettingsMap{kSettings, std::size(kSettings)};
-constexpr ZclAttrMap kLightMap{kIllumination, std::size(kIllumination)};
 constexpr auto kFzSettings = zcl_attr_fz("msOccupancySensing", &kSettingsMap);
-constexpr auto kFzLight = zcl_attr_fz("manuSpecificWoolley", &kLightMap);
-const FzConverter* const kFz[] = {&kFzOccupancy, &kFzSettings, &kFzLight};
+const FzConverter* const kFz[] = {&kFzOccupancy, &kFzSettings, &::zhc::sonoff::kFzEwIllumination};
 
 constexpr ZclWriteSpec kTimeoutSpec{"occupancy_timeout", 0x0020, 0x21, 0, nullptr, 0};
 constexpr ZclWriteSpec kSensitivitySpec{
@@ -62,7 +56,8 @@ constexpr Expose kExposes[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"occupancy_timeout", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::Config, 15, 65535, 1},
     {"occupancy_sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSensitivityLabels, std::size(kSensitivityLabels), ExposeCategory::Config},
-    {"illumination", ExposeType::Enum, Access::State, nullptr, nullptr, kLightLabels, std::size(kLightLabels)},
+    {"illumination", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::sonoff::kEwIlluminationValues,
+     std::size(::zhc::sonoff::kEwIlluminationValues)},
 };
 // Refresh all readable attributes together. Illumination is reported only.
 constexpr std::uint8_t kReadOccupancy[] = {0x00, 0x00, 0x20, 0x00, 0x22, 0x00};

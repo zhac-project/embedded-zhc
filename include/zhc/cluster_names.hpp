@@ -327,6 +327,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFF65, "SlackyDiyCustomCluster"},            // Slacky-DIY router tx power (code 0x6565)
     {0xFF66, "liXeePrivate"},
     {0xFC21, "shellyLightLevel"},                  // Shelly BLU H&T / door-window light level
+    {0xFC12, "customSonoffSnzb01m"},               // SONOFF SNZB-01M key_action_event (z2m deviceAddCustomCluster, no code)
     {0xFC31, "manuSpecificInovelli"},              // Inovelli (code 0x122F)
     {0xFC32, "manuSpecificInovelliMMWave"},
 };

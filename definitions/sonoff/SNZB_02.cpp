@@ -44,7 +44,20 @@ constexpr WhiteLabel kWhiteLabels_SNZB_02[] = {
 
 }  // namespace
 
-constexpr FingerprintPair kFp_SNZB_02[] = { {"TH01", "Zbeacon"} };
+// z2m fingerprints (sonoff.ts:9288-9310): eWeLink units that reuse the button's (WB01), the contact sensor's (DS01) and a
+// generic (66666) model id on a temperature sensor, told apart by their simple descriptor (device id 770, clusters 0 3
+// 1026 1029 1, output 3); and the Zbeacon TH01 by name alone. Rows with a layout match only when the host passes the
+// device's endpoints (the hub does not yet): without them WB01 / DS01 stay on SNZB-01 / SNZB-04 (their zigbeeModel).
+namespace {
+constexpr std::uint16_t kThIn[]  = {0, 3, 1026, 1029, 1};
+constexpr std::uint16_t kThOut[] = {3};
+constexpr EndpointFingerprint kThEp[] = { {1, 260, 770, kThIn, 5, kThOut, 1} };
+constexpr EndpointLayout kThLayout{kThEp, 1};
+}  // namespace
+constexpr FingerprintPair kFp_SNZB_02[] = {
+    {"WB01", "eWeLink", &kThLayout}, {"66666", "eWeLink", &kThLayout}, {"DS01", "eWeLink", &kThLayout},
+    {"TH01", "Zbeacon"},
+};
 
 extern const PreparedDefinition kDef_SNZB_02{
     .zigbee_models            = kModels_SNZB_02,
