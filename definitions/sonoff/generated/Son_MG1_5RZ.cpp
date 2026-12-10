@@ -55,7 +55,7 @@ extern const PreparedDefinition kDef_MG1_5RZ{
     .zigbee_models=kModels_MG1_5RZ, .zigbee_models_count=sizeof(kModels_MG1_5RZ)/sizeof(kModels_MG1_5RZ[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="MG1_5RZ", .vendor="Sonoff",
+    .model="MG1_5RZ", .vendor="SONOFF",
     .meta=nullptr, .exposes=kExposes, .exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_MG1_5RZ, .from_zigbee_count=sizeof(kFz_MG1_5RZ)/sizeof(kFz_MG1_5RZ[0]),

@@ -40,6 +40,12 @@ static constexpr const auto& kFz_SNZB_01 = ::zhc::shared_tables::kTbl_FzPtr_b86e
 static constexpr const auto& kBindings_SNZB_01 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 static constexpr const auto& kReports_SNZB_01 = ::zhc::shared_tables::kTbl_ReportingSpec_6d3052b90dd2;
 constexpr ConfigStep kReads_SNZB_01[] = { ::zhc::sonoff::kEwReadPctStep, ::zhc::sonoff::kEwReadVoltStep };
+// sonoff.ts:9234: eWeLink RHK07 and the two modelID white labels (their fingerprints are matched by zigbee model here).
+constexpr WhiteLabel kWhiteLabels_SNZB_01[] = {
+    {"eWeLink", "RHK07"},
+    {"eWeLink", "SNZB-01_eWeLink"},
+    {"eWeLink", "CK-TLSR8656-SS5-01(7000)"},
+};
 
 }  // namespace
 
@@ -54,8 +60,8 @@ extern const PreparedDefinition kDef_SNZB_01{
     .meta                     = nullptr,
     .exposes                  = kExposes_SNZB_01,
     .exposes_count            = sizeof(kExposes_SNZB_01)/sizeof(kExposes_SNZB_01[0]),
-    .white_labels             = nullptr,
-    .white_labels_count       = 0,
+    .white_labels             = kWhiteLabels_SNZB_01,
+    .white_labels_count       = sizeof(kWhiteLabels_SNZB_01)/sizeof(kWhiteLabels_SNZB_01[0]),
     .from_zigbee              = kFz_SNZB_01,
     .from_zigbee_count        = sizeof(kFz_SNZB_01)/sizeof(kFz_SNZB_01[0]),
     .to_zigbee                = nullptr,

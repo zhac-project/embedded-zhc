@@ -31,7 +31,9 @@ constexpr Expose kAutoExposes[] = {
 };
 }  // namespace
 
-static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_8f76959aa466;
+// z2m: m.iasZoneAlarm without zoneStatusReporting configures nothing, ewelinkBattery() binds genPowerCfg only: no ssIasZone bind (task 7;
+// the hub enrols a zone through its ZoneEnrollRequest answer, not through a bind).
+constexpr BindingSpec kAutoBindings[] = { {1, 0x0001} };
 
 
 constexpr WhiteLabel kWhiteLabels_SNZB_03[] = {
@@ -55,7 +57,7 @@ extern const PreparedDefinition kDef_SNZB_03{
     .zigbee_models=kModels_SNZB_03, .zigbee_models_count=sizeof(kModels_SNZB_03)/sizeof(kModels_SNZB_03[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="SNZB-03", .vendor="Sonoff",
+    .model="SNZB-03", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=kWhiteLabels_SNZB_03, .white_labels_count=sizeof(kWhiteLabels_SNZB_03)/sizeof(kWhiteLabels_SNZB_03[0]),
     .from_zigbee=kFz_SNZB_03, .from_zigbee_count=sizeof(kFz_SNZB_03)/sizeof(kFz_SNZB_03[0]),

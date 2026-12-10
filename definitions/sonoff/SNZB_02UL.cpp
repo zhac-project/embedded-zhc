@@ -196,7 +196,7 @@ extern const PreparedDefinition kDef_SNZB_02UL{
     .zigbee_models=kModels_SNZB_02UL, .zigbee_models_count=sizeof(kModels_SNZB_02UL)/sizeof(kModels_SNZB_02UL[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="SNZB-02UL", .vendor="Sonoff",
+    .model="SNZB-02UL", .vendor="SONOFF",
     .meta=nullptr, .exposes=kExposes_SNZB_02UL, .exposes_count=sizeof(kExposes_SNZB_02UL)/sizeof(kExposes_SNZB_02UL[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SNZB_02UL, .from_zigbee_count=sizeof(kFz_SNZB_02UL)/sizeof(kFz_SNZB_02UL[0]),
@@ -205,5 +205,6 @@ extern const PreparedDefinition kDef_SNZB_02UL{
     .bindings=kBindings_SNZB_02UL, .bindings_count=sizeof(kBindings_SNZB_02UL)/sizeof(kBindings_SNZB_02UL[0]),
     .reports=kReports_SNZB_02UL, .reports_count=sizeof(kReports_SNZB_02UL)/sizeof(kReports_SNZB_02UL[0]),
     .config_steps=kSteps_SNZB_02UL, .config_steps_count=sizeof(kSteps_SNZB_02UL)/sizeof(kSteps_SNZB_02UL[0]),
+    .power_source_override=3,   // ZCL Basic 0x0007 = Battery (z2m m.battery() / device.powerSource = "Battery")
 };
 }  // namespace zhc::devices::sonoff

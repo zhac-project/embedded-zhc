@@ -64,7 +64,7 @@ extern const PreparedDefinition kDef_SNZB_01M{
     .zigbee_models=kModels_SNZB_01M, .zigbee_models_count=sizeof(kModels_SNZB_01M)/sizeof(kModels_SNZB_01M[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="SNZB-01M", .vendor="Sonoff",
+    .model="SNZB-01M", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SNZB_01M, .from_zigbee_count=sizeof(kFz_SNZB_01M)/sizeof(kFz_SNZB_01M[0]),

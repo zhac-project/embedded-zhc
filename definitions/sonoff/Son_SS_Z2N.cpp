@@ -250,7 +250,7 @@ extern const PreparedDefinition kDef_SS_Z2N{
     .zigbee_models=kModels_SS_Z2N, .zigbee_models_count=sizeof(kModels_SS_Z2N)/sizeof(kModels_SS_Z2N[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="SS-Z2N", .vendor="Sonoff",
+    .model="SS-Z2N", .vendor="SONOFF",
     .meta=nullptr, .exposes=kExposes_SS_Z2N, .exposes_count=sizeof(kExposes_SS_Z2N)/sizeof(kExposes_SS_Z2N[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SS_Z2N, .from_zigbee_count=sizeof(kFz_SS_Z2N)/sizeof(kFz_SS_Z2N[0]),
@@ -259,6 +259,7 @@ extern const PreparedDefinition kDef_SS_Z2N{
     .bindings=kBindings_SS_Z2N, .bindings_count=sizeof(kBindings_SS_Z2N)/sizeof(kBindings_SS_Z2N[0]),
     .reports=kReports_SS_Z2N, .reports_count=sizeof(kReports_SS_Z2N)/sizeof(kReports_SS_Z2N[0]),
     .config_steps=kSteps_SS_Z2N, .config_steps_count=sizeof(kSteps_SS_Z2N)/sizeof(kSteps_SS_Z2N[0]),
+    .power_source_override=3,   // ZCL Basic 0x0007 = Battery (z2m m.battery() / device.powerSource = "Battery")
 };
 
 }  // namespace zhc::devices::sonoff

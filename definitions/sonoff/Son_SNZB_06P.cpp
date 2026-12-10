@@ -54,8 +54,9 @@ constexpr TzConverter kTzSensitivity{"occupancy_sensitivity", "msOccupancySensin
 const TzConverter* const kTz[] = {&kTzTimeout, &kTzSensitivity};
 constexpr Expose kExposes[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"occupancy_timeout", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::Config, 15, 65535, 1},
-    {"occupancy_sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSensitivityLabels, std::size(kSensitivityLabels), ExposeCategory::Config},
+    // z2m m.numeric / m.enumLookup without unit and entityCategory (sonoff.ts:10108): neither a unit nor a category.
+    {"occupancy_timeout", ExposeType::Numeric, Access::StateSet, nullptr, "Occupied to unoccupied delay", nullptr, 0, ExposeCategory::State, 15, 65535, 1},
+    {"occupancy_sensitivity", ExposeType::Enum, Access::StateSet, nullptr, "Sensitivity of human presence detection", kSensitivityLabels, std::size(kSensitivityLabels), ExposeCategory::State},
     {"illumination", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::sonoff::kEwIlluminationValues,
      std::size(::zhc::sonoff::kEwIlluminationValues)},
 };
@@ -69,7 +70,7 @@ constexpr ConfigStep kSteps[] = {
 extern const PreparedDefinition kDef_SNZB_06P{
     .zigbee_models=kModels, .zigbee_models_count=std::size(kModels),
     .manufacturer_name_prefix=nullptr, .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="SNZB-06P", .vendor="Sonoff",
+    .model="SNZB-06P", .vendor="SONOFF",
     .meta=nullptr, .exposes=kExposes, .exposes_count=std::size(kExposes),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=std::size(kFz),

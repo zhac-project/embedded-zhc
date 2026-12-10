@@ -33,7 +33,9 @@ constexpr EndpointLayout kCtxLayout{kCtxEp, 1};
 
 constexpr FingerprintPair kFp_SNZB_04[] = { {"TH01", "eWeLink", &kCtxLayout} };
 
-static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_8f76959aa466;
+// z2m: m.iasZoneAlarm without zoneStatusReporting configures nothing, ewelinkBattery() binds genPowerCfg only: no ssIasZone bind (task 7;
+// the hub enrols a zone through its ZoneEnrollRequest answer, not through a bind).
+constexpr BindingSpec kAutoBindings[] = { {1, 0x0001} };
 
 // z2m ewelinkBattery(): percentage {3600, 7200, 2}, voltage {3600, 7200, 100}.
 static constexpr const auto& kZ2mReports = ::zhc::shared_tables::kTbl_ReportingSpec_6d3052b90dd2;
@@ -42,6 +44,8 @@ constexpr WhiteLabel kWhiteLabels_SNZB_04[] = {
     {"eWeLink","RHK06"},
     {"eWeLink","SNZB-04_eWeLink"},
     {"eWeLink","CK-TLSR8656-SS5-01(7003)"},
+    {"Tuya","WL-19DWZ"},   // tuya.whitelabel("Tuya", "WL-19DWZ", ..., ["_TZ3000_n2egfsli"]): a contact sensor of its own
+    {"zbeacon","DS01"},    // tuya.whitelabel("zbeacon", "DS01", ..., ["zbeacon", "Zbeacon"])
 };
 // z2m configure reads (W6-T3; the hub supplement did these before C5D).
 constexpr ConfigStep kZ2mReads[] = { ::zhc::sonoff::kEwReadPctStep, ::zhc::sonoff::kEwReadVoltStep };
@@ -50,7 +54,7 @@ extern const PreparedDefinition kDef_SNZB_04{
     .zigbee_models=kModels_SNZB_04, .zigbee_models_count=sizeof(kModels_SNZB_04)/sizeof(kModels_SNZB_04[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="SNZB-04", .vendor="Sonoff",
+    .model="SNZB-04", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=kWhiteLabels_SNZB_04, .white_labels_count=sizeof(kWhiteLabels_SNZB_04)/sizeof(kWhiteLabels_SNZB_04[0]),
     .from_zigbee=kFz_SNZB_04, .from_zigbee_count=sizeof(kFz_SNZB_04)/sizeof(kFz_SNZB_04[0]),

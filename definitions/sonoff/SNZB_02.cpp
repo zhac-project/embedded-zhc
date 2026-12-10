@@ -38,11 +38,13 @@ const FzConverter* const kFz_SNZB_02[] = {
 
 static constexpr const auto& kBindings_SNZB_02 = ::zhc::shared_tables::kTbl_BindingSpec_244f40dc1530;
 
+// z2m runs the whole block in try / catch ("Not required for all", issue 5562): a unit that refuses a bind or a report does not
+// fail the configure. Every bind and report is optional here (bindings_optional_count, kReportFlagOptional).
 constexpr ReportingSpec kReports_SNZB_02[] = {
-    { 1, 0x0402, 0x0000, 0x29, 30, 3600, 20, 0 },
-    { 1, 0x0405, 0x0000, 0x21, 30, 3600, 100, 0 },
-    { 1, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0 },
-    { 1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0 },
+    { 1, 0x0402, 0x0000, 0x29, 30, 3600, 20, 0, kReportFlagOptional },
+    { 1, 0x0405, 0x0000, 0x21, 30, 3600, 100, 0, kReportFlagOptional },
+    { 1, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0, kReportFlagOptional },
+    { 1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0, kReportFlagOptional },
 };
 constexpr ConfigStep kSteps_SNZB_02[] = { ::zhc::sonoff::kEwReadVoltStep, ::zhc::sonoff::kEwReadPctStep };
 
@@ -77,7 +79,7 @@ extern const PreparedDefinition kDef_SNZB_02{
     .manufacturer_names       = nullptr,
     .manufacturer_names_count = 0,
     .model                    = "SNZB-02",
-    .vendor                   = "Sonoff",
+    .vendor                   = "SONOFF",
     .meta                     = nullptr,
     .exposes                  = kExposes_SNZB_02,
     .exposes_count            = sizeof(kExposes_SNZB_02)/sizeof(kExposes_SNZB_02[0]),
@@ -91,10 +93,12 @@ extern const PreparedDefinition kDef_SNZB_02{
     .on_event                 = nullptr,
     .bindings                 = kBindings_SNZB_02,
     .bindings_count           = sizeof(kBindings_SNZB_02)/sizeof(kBindings_SNZB_02[0]),
+    .bindings_optional_count  = sizeof(kBindings_SNZB_02)/sizeof(kBindings_SNZB_02[0]),
     .reports                  = kReports_SNZB_02,
     .reports_count            = sizeof(kReports_SNZB_02)/sizeof(kReports_SNZB_02[0]),
     .config_steps             = kSteps_SNZB_02,
     .config_steps_count       = sizeof(kSteps_SNZB_02)/sizeof(kSteps_SNZB_02[0]),
+    .power_source_override=3,   // ZCL Basic 0x0007 = Battery (z2m m.battery() / device.powerSource = "Battery")
     .fingerprints=kFp_SNZB_02, .fingerprints_count=sizeof(kFp_SNZB_02)/sizeof(kFp_SNZB_02[0]),
 };
 
