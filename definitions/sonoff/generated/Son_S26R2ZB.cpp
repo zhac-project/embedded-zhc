@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Sonoff S26R2ZB — auto-generated.
+// Tier 2: SONOFF S26R2ZB, hand-kept (was auto-generated); SONOFF + MiBoxer parity round (2026-12-10, task 7).
 // Zigbee smart plug
+// m.onOff({powerOnBehavior: false}): m.onOff() with configureReporting: bind genOnOff, report onOff {0, 65000, 1}, read onOff.
 // z2m-source: sonoff.ts #S26R2ZB.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -25,13 +27,15 @@ extern const PreparedDefinition kDef_S26R2ZB{
     .zigbee_models=kModels_S26R2ZB, .zigbee_models_count=sizeof(kModels_S26R2ZB)/sizeof(kModels_S26R2ZB[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="S26R2ZB", .vendor="Sonoff",
+    .model="S26R2ZB", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_S26R2ZB, .from_zigbee_count=sizeof(kFz_S26R2ZB)/sizeof(kFz_S26R2ZB[0]),
     .to_zigbee=kTz_S26R2ZB, .to_zigbee_count=sizeof(kTz_S26R2ZB)/sizeof(kTz_S26R2ZB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=::zhc::sonoff::kEwOnOffReport, .reports_count=sizeof(::zhc::sonoff::kEwOnOffReport)/sizeof(::zhc::sonoff::kEwOnOffReport[0]),
+    .config_steps=::zhc::sonoff::kEwOnOffReads, .config_steps_count=sizeof(::zhc::sonoff::kEwOnOffReads)/sizeof(::zhc::sonoff::kEwOnOffReads[0]),
 };
 
 }  // namespace zhc::devices::sonoff

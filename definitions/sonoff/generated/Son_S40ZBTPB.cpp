@@ -1,14 +1,18 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Sonoff S40ZBTPB — auto-generated.
+// Tier 2: SONOFF S40ZBTPB, hand-kept (was auto-generated); SONOFF + MiBoxer parity round (2026-12-10, task 7).
 // 15A Zigbee smart plug
+// m.onOff({powerOnBehavior: false, skipDuplicateTransaction: true}): m.onOff() with configureReporting: bind genOnOff, report onOff {0, 65000, 1}, read onOff;
+// fz.on_off_skip_duplicate_transaction (kFzOnOffSkipDuplicate).
 // z2m-source: sonoff.ts #S40ZBTPB.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_generic/on_off_skip_duplicate.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
-static constexpr const auto& kFz_S40ZBTPB = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+const FzConverter* const kFz_S40ZBTPB[] = { &::zhc::generic::kFzOnOffSkipDuplicate };
 static constexpr const auto& kTz_S40ZBTPB = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_S40ZBTPB[] = { "S40LITE" };
 
@@ -25,13 +29,15 @@ extern const PreparedDefinition kDef_S40ZBTPB{
     .zigbee_models=kModels_S40ZBTPB, .zigbee_models_count=sizeof(kModels_S40ZBTPB)/sizeof(kModels_S40ZBTPB[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="S40ZBTPB", .vendor="Sonoff",
+    .model="S40ZBTPB", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_S40ZBTPB, .from_zigbee_count=sizeof(kFz_S40ZBTPB)/sizeof(kFz_S40ZBTPB[0]),
     .to_zigbee=kTz_S40ZBTPB, .to_zigbee_count=sizeof(kTz_S40ZBTPB)/sizeof(kTz_S40ZBTPB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=::zhc::sonoff::kEwOnOffReport, .reports_count=sizeof(::zhc::sonoff::kEwOnOffReport)/sizeof(::zhc::sonoff::kEwOnOffReport[0]),
+    .config_steps=::zhc::sonoff::kEwOnOffReads, .config_steps_count=sizeof(::zhc::sonoff::kEwOnOffReads)/sizeof(::zhc::sonoff::kEwOnOffReads[0]),
 };
 
 }  // namespace zhc::devices::sonoff

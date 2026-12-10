@@ -212,9 +212,12 @@ inline constexpr EwInchingCfg kEwInchingChannels{ 3599.5, true };  // inchingCon
 inline constexpr TzConverter kTzEwInching = ewelink_inching_tz(&kEwInching);
 inline constexpr TzConverter kTzEwInchingMini = ewelink_inching_tz(&kEwInchingMini);
 inline constexpr TzConverter kTzEwInchingChannels = ewelink_inching_tz(&kEwInchingChannels);
-#define ZHC_EW_INCHING_EXPOSE_AS(name, max) {name, ExposeType::String, Access::Set, nullptr, \
-    "Inching: the switch turns off (on) by itself a set time after each turn on (off): {inching_control ENABLE / " \
-    "DISABLE, inching_time 0.5-" max " s (0.5 s steps), inching_mode ON / OFF}", nullptr, 0, ExposeCategory::Config}
+// `sfx` is the endpoint suffix of a two-channel switch ("_l1"): z2m's withEndpoint suffixes the composite's features too, so the
+// writer takes inching_control_l1 / inching_time_l1 / inching_mode_l1 and the description names them so.
+#define ZHC_EW_INCHING_EXPOSE_SFX(name, max, sfx) {name, ExposeType::String, Access::Set, nullptr, \
+    "Inching: the switch turns off (on) by itself a set time after each turn on (off): {inching_control" sfx " ENABLE / " \
+    "DISABLE, inching_time" sfx " 0.5-" max " s (0.5 s steps), inching_mode" sfx " ON / OFF}", nullptr, 0, ExposeCategory::Config}
+#define ZHC_EW_INCHING_EXPOSE_AS(name, max) ZHC_EW_INCHING_EXPOSE_SFX(name, max, "")
 #define ZHC_EW_INCHING_EXPOSE(max) ZHC_EW_INCHING_EXPOSE_AS("inching_control_set", max)
 
 // ── programmable_stepper_seq1..4 (z2m sonoffExtend.programmableStepperSequence, sonoff.ts:2544; MINI-ZB2GS) ──
@@ -461,5 +464,12 @@ constexpr ConfigStep ew_read_every(std::uint16_t cluster = 0xFC11) { return ew_r
 inline constexpr ConfigStep kEwReadTempStep = ew_read<0x0000>(0x0402);       // m.temperature access STATE_GET
 inline constexpr ConfigStep kEwReadHumStep  = ew_read<0x0000>(0x0405);       // m.humidity
 inline constexpr ConfigStep kEwReadSoilStep = ew_read<0x0000>(0x0408);       // m.soilMoisture
+
+// m.onOff() with configureReporting (modernExtend.ts:633-646): bind genOnOff, report onOff {MIN, MAX, 1} = {0, 65000, 1}
+// (it runs after the definition's own configure, so it is the final entry on the device), read onOff, and with
+// power_on_behavior read startUpOnOff too. The plain relays of Task 7 share these.
+inline constexpr ReportingSpec kEwOnOffReport[] = { {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0} };
+inline constexpr ConfigStep kEwOnOffReads[] = { ew_read<0x0000>(0x0006) };
+inline constexpr ConfigStep kEwOnOffStartUpReads[] = { ew_read<0x0000, 0x4003>(0x0006) };
 
 }  // namespace zhc::sonoff

@@ -20,7 +20,7 @@ constexpr const char* kModels_ZBCurtain[] = { "ZBCurtain" };
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cover state (C3 fix round 1)
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    // z2m exposes e.cover_position() and e.battery() only: no `voltage` (fz.battery still publishes it when the motor reports it).
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
@@ -33,7 +33,7 @@ extern const PreparedDefinition kDef_ZBCurtain{
     .zigbee_models=kModels_ZBCurtain, .zigbee_models_count=sizeof(kModels_ZBCurtain)/sizeof(kModels_ZBCurtain[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="ZBCurtain", .vendor="Sonoff",
+    .model="ZBCurtain", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_ZBCurtain, .from_zigbee_count=sizeof(kFz_ZBCurtain)/sizeof(kFz_ZBCurtain[0]),

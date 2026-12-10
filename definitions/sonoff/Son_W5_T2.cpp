@@ -101,6 +101,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_generic/on_off_skip_duplicate.hpp"
 #include "definitions/_generic/wall_clock.hpp"
 #include "definitions/sonoff/ewelink.hpp"
 #include "definitions/sonoff/ewelink_cmd.hpp"
@@ -367,7 +368,9 @@ constexpr FzConverter kFzPower = ew_fz(fz_ew_power);
 // (the S60 keeps reporting its last values after it switches off).
 bool fz_on_off_clear(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def, RuntimeContext& ctx,
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (!g::fz_on_off(msg, self, def, ctx, out)) return false;
+    // z2m: on_off_clear_electricity first, then the extend's fz.on_off_skip_duplicate_transaction (skipDuplicateTransaction): the
+    // state is dropped for a repeated TSN, the clear is not (it has no duplicate test of its own).
+    if (!g::fz_on_off_skip_duplicate(msg, self, def, ctx, out)) return false;
     const Value* v = attr_of(msg, "0");   // onOff
     if (v && ((v->type == ValueType::Bool && !v->b) || (v->type == ValueType::Uint && v->u == 0))) {
         put_float(out, "power", 0.0f);
@@ -460,11 +463,11 @@ constexpr TzConverter kTzProt[] = { W(0), W(1), W(2), W(3), W(4), W(5), W(6), W(
 #undef W
 
 const FzConverter* const kFzBasic[] = {
-    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter };
+    &g::kFzOnOffSkipDuplicate, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerOff0, &kFzMeter };
 // total_energy_consumption: currentSummDelivered x multiplier / divisor (z2m sonoff.ts:14187; fallbacks 1 / 1000).
 // S61: power AND current 0 unless the kept state is ON, power as parsed (sonoff.ts:14141-14149), the same rule as the S60.
 const FzConverter* const kFzS61[] = {
-    &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerS60, &kFzMeter, &g::kFzMeteringTotalEnergyConsumption };
+    &g::kFzOnOffSkipDuplicate, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerS60, &kFzMeter, &g::kFzMeteringTotalEnergyConsumption };
 const FzConverter* const kFzS60[] = {
     &kFzOnOffClear, &g::kFzMetering, &g::kFzPowerOnBehavior1, &kFzEwNet, &kFzPowerS60, &kFzMeterS60, &s::kFzEwOverload };
 // fzLocal.on_off_clear_electricity first (sonoff.ts:13276): fz.on_off, and an onOff of 0 also publishes power 0 and current 0.
@@ -472,7 +475,7 @@ const FzConverter* const kFzMiniGsp[] = {
     &kFzOnOffClear, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzPower, &kFzMeter, &kFzFaultSwitch, &kFzProtectorSwitch };
 const FzConverter* const kFzMiniGp[] = { &kFzEwNetTurbo, &kFzPower, &kFzMeterGp, &kFzFault, &kFzProtector };
 // MINI-ZB1GS (sonoff.ts:13854): MINI-ZB1GSP without the meter and the protector.
-const FzConverter* const kFzMiniGs[] = { &g::kFzOnOff, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzRowsGs, &kFzFaultGs };
+const FzConverter* const kFzMiniGs[] = { &g::kFzOnOffSkipDuplicate, &g::kFzPowerOnBehavior1, &kFzEwMiniGsp, &kFzRowsGs, &kFzFaultGs };
 const TzConverter* const kTzProtected[] = {
     &g::kTzOnOff, &g::kTzPowerOnBehavior1, &s::kTzEwNetworkIndicator, &kTzProt[0], &kTzProt[1], &kTzProt[2],
     &kTzProt[3], &kTzProt[4], &kTzProt[5], &kTzProt[6], &s::kTzEwInching,
@@ -497,6 +500,9 @@ const TzConverter* const kTzMiniGs[] = {
 #define CFG_BOOL(k) {k, ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config}
 #define CFG_NUM(k, unit, lo, hi) {k, ExposeType::Numeric, Access::StateSet, unit, nullptr, nullptr, 0, \
     ExposeCategory::Config, lo, hi, 0}
+// A numeric config expose with a step and fractional bounds in units of 10^-dec (z2m withValueMin(-2.6) / withValueStep(0.2)).
+#define CFG_NUMD(k, unit, lo, hi, step, dec) {k, ExposeType::Numeric, Access::StateSet, unit, nullptr, nullptr, 0, \
+    ExposeCategory::Config, lo, hi, step, dec}
 #define RELAY {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0}, \
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(g::kPowerOnBehaviorValues), \
      ExposeCategory::Config}
@@ -618,8 +624,11 @@ constexpr std::uint8_t kReadFault[] = { 0x10, 0x00, 0x16, 0x70 };
 constexpr ConfigStep kStepsMini[] = { {ConfigStepOp::Read, 1, 0xFC11, 0, 0, kReadFault, sizeof(kReadFault), 0, 0} };
 // BASIC-ZB1GSP / S61SZBTPB: the reads the definition's list and the extends add to kStepsMeter: networkLed (m.binary ALL) and the
 // three energies (STATE_GET: basicZB1GSPConfigureReadAttributes / the extends); S61 also reads currentSummDelivered (STATE_GET).
+// The output-energy numerics (0x7018 / 0x7019 / 0x701F) are read on every firmware: withConditionalExpose gates their exposes only
+// (lib/sonoff.ts:303), so the extends' STATE_GET reads stay.
 constexpr ConfigStep kStepsBasic[] = {
-    kStepsMeter[0], kStepsMeter[1], kStepsMeter[2], s::ew_read<0x0001, 0x7009, 0x700A, 0x700B>() };
+    kStepsMeter[0], kStepsMeter[1], kStepsMeter[2], s::ew_read<0x0001, 0x7009, 0x700A, 0x700B>(),
+    s::ew_read<0x7018, 0x7019, 0x701F>() };
 // S61's m.onOff reads onOff and startUpOnOff after its report (modernExtend.ts:633-646); BASIC's m.onOff has configureReporting false.
 constexpr ConfigStep kStepsS61[] = {
     s::ew_read<0x0000, 0x4003>(0x0006), kStepsMeter[0], kStepsMeter[1], kStepsMeter[2], s::ew_read<0x0001, 0x7009, 0x700A, 0x700B>(),
@@ -1061,33 +1070,33 @@ constexpr const char* kPanelModes[] = { "off", "auto", "heat" };
 constexpr const char* kPanelRunning[] = { "idle", "heat" };
 constexpr const char* kRadarLevelValues[] = { "low", "medium", "high" };
 #define DEG "\xC2\xB0""C"
-#define BRIGHT(k) CFG_NUM(k, nullptr, 0, 8)
+#define BRIGHT(k) CFG_NUMD(k, nullptr, 0, 8, 1, 0)   // sonoffTpWgzbaBrightnessRange {0, 8, step 1}
 #define PANEL_SCHED(k) {k, ExposeType::String, Access::StateSet, nullptr, \
     "The preset heating schedule to use when the system mode is set to \"auto\". Up to 12 transitions can be " \
     "defined per day, where a transition is expressed in the format 'HH:mm/temperature'. The first transition for " \
     "each day must start at 00:00 and the valid temperature range is 5-30" DEG ".", nullptr, 0, ExposeCategory::Config}
 constexpr Expose kExpPanel[] = {
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, DEG, "Temperature setpoint", nullptr, 0,
-     ExposeCategory::State, 5, 30, 0},
+     ExposeCategory::State, 50, 300, 5, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, DEG, "Current temperature measured on the device",
      nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, DEG,
-     "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::Config, -10, 10, 0},
+     "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::Config, -100, 100, 2, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the thermostat", N(kPanelModes)},
     {"running_state", ExposeType::Enum, Access::State, nullptr, "The current running state", N(kPanelRunning)},
-    CFG_BOOL("child_lock"), CFG_BOOL("open_window"), CFG_NUM("frost_protection_temperature", DEG, 5, 15),
+    CFG_BOOL("child_lock"), CFG_BOOL("open_window"), CFG_NUMD("frost_protection_temperature", DEG, 50, 150, 5, 1),
     {kUnderfloor, ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kRelayValues), ExposeCategory::Config},
     {kBoiler, ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kRelayValues), ExposeCategory::Config},
     {"ntc_temperature", ExposeType::Numeric, Access::State, DEG, "Current external NTC temperature", nullptr, 0},
     {"ntc_sensor_status", ExposeType::Enum, Access::State, nullptr, "Status of the external NTC sensor.",
      N(kNtcStatus), ExposeCategory::Diagnostic},
-    CFG_BOOL("ntc_overheat_protection"), CFG_NUM("ntc_overheat_protection_temperature", DEG, 20, 50),
+    CFG_BOOL("ntc_overheat_protection"), CFG_NUMD("ntc_overheat_protection_temperature", DEG, 200, 500, 5, 1),
     CFG_BOOL("radar_detection"),
     {"radar_sensitivity", ExposeType::Enum, Access::StateSet, nullptr, nullptr, N(kRadarLevelValues),
      ExposeCategory::Config},
     CFG_BOOL("radar_do_not_disturb"), BRIGHT("standby_brightness"), BRIGHT("active_brightness"), CFG_BOOL("night_mode"),
     BRIGHT("night_brightness"), CFG_BOOL("bluetooth_pairing"),
-    CFG_NUM("hysteresis_low", DEG, -3, 0), CFG_NUM("hysteresis_high", DEG, 0, 3),
+    CFG_NUMD("hysteresis_low", DEG, -26, -2, 2, 1), CFG_NUMD("hysteresis_high", DEG, 0, 26, 2, 1),
     {"radar_do_not_disturb_period", ExposeType::String, Access::StateSet, nullptr, "HH:mm-HH:mm", nullptr, 0,
      ExposeCategory::Config},
     {"night_mode_period", ExposeType::String, Access::StateSet, nullptr, "HH:mm-HH:mm", nullptr, 0,
@@ -1101,11 +1110,11 @@ constexpr Expose kExpPanel[] = {
     {"temporary_mode_duration", ExposeType::Numeric, Access::StateSet, "minutes", nullptr, nullptr, 0,
      ExposeCategory::State, 1, 1440, 1},
     {"temporary_mode_target_temperature", ExposeType::Numeric, Access::StateSet, DEG, nullptr, nullptr, 0,
-     ExposeCategory::State, 5, 30, 0},
+     ExposeCategory::State, 50, 300, 5, 1},
     {"temperature_sensor_select", ExposeType::Enum, Access::StateSet, nullptr,
      "Temperature source used for control", N(kSensorSelectValues)},
     {"external_temperature_input", ExposeType::Numeric, Access::StateSet, DEG,
-     "The value of an external temperature sensor", nullptr, 0, ExposeCategory::Config, 0, 100, 0},
+     "The value of an external temperature sensor", nullptr, 0, ExposeCategory::Config, 0, 999, 1, 1},
     // tpWgzbaWeeklySchedule (W5-T2c).
     {"schedule_active_group", ExposeType::Enum, Access::StateSet, nullptr,
      "The schedule group currently used in Auto mode.", N(kPanelGroups), ExposeCategory::Config},
@@ -1823,7 +1832,7 @@ constexpr FzConverter kFzGenTime{
     .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
     .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ClientToServer,
     .fn = { .zcl_fn = fz_gen_time }, .user_config = nullptr };
-const FzConverter* const kFzValveList[] = { &g::kFzOnOff, &kFzFlow, &g::kFzBattery, &kFzValve, &kFzValveAttrs,
+const FzConverter* const kFzValveList[] = { &g::kFzOnOffSkipDuplicate, &kFzFlow, &g::kFzBattery, &kFzValve, &kFzValveAttrs,
                                             &kFzGenTime, &kFzValveSettings, &kFzValveStatus,
                                             &kFzPlanReport, &kFzPlanReportC, &kFzPlanRemoved, &kFzPlanRemovedC };
 // irrigation_amount_unit: manualDefaultSettings(true) exposes it on firmware < 1.0.9 (sonoff.ts:5694; the hub does not know the
@@ -2020,10 +2029,10 @@ constexpr ConfigStep kStepsValve[] = {
     s::ew_read_every<0x0000, 0x5007, 0x501B>(), s::ew_read<0x5006, 0x501C>(0xFC11, 0, 1), s::ew_read<0x5006, 0x501C>(0xFC11, 0, 2) };
 // W6-T6b SWV-ZFE / SWV-ZNE. Converters: the SWV-ZF2 ones with the valve's SwvCfg (no outlet check, no suffix; ZNE
 // without the flow-meter fields).
-const FzConverter* const kFzZfeList[] = { &g::kFzOnOff, &g::kFzBattery, &kFzValve1, &kFzRtZfe, &kFzZfeAttrs,
+const FzConverter* const kFzZfeList[] = { &g::kFzOnOffSkipDuplicate, &g::kFzBattery, &kFzValve1, &kFzRtZfe, &kFzZfeAttrs,
                                           &kFzGenTime, &kFzValveSettings, &kFzValveStatusZfe, &kFzPlanReportZfe,
                                           &kFzPlanReportZfeC };
-const FzConverter* const kFzZneList[] = { &g::kFzOnOff, &g::kFzBattery, &kFzRtZne, &kFzZneAttrs, &kFzGenTime,
+const FzConverter* const kFzZneList[] = { &g::kFzOnOffSkipDuplicate, &g::kFzBattery, &kFzRtZne, &kFzZneAttrs, &kFzGenTime,
                                           &kFzValveSettingsZne, &kFzValveStatusZne, &kFzPlanReportZne,
                                           &kFzPlanReportZneC };
 const TzConverter* const kTzZfeList[] = { &g::kTzOnOff, &kTzValveLock, &kTzValveSettings[0], &kTzValveSettings[1],

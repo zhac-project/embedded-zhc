@@ -15,7 +15,7 @@ extern const PreparedDefinition kDef_CAM_Router{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="CAM-Router", .vendor="Sonoff",
+    .model="CAM-Router", .vendor="SONOFF",
     .meta=nullptr, .exposes=nullptr, .exposes_count=0,
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=nullptr, .from_zigbee_count=0,

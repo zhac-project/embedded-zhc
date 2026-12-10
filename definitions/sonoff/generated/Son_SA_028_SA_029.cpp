@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Sonoff SA-028/SA-029 — auto-generated.
+// Tier 2: SONOFF SA-028/SA-029, hand-kept (was auto-generated); SONOFF + MiBoxer parity round (2026-12-10, task 7).
 // Smart Plug
+// m.onOff() + m.forcePowerSource Mains: m.onOff() with configureReporting: bind genOnOff, report onOff {0, 65000, 1}, read onOff and startUpOnOff; power_source_override Mains.
 // z2m-source: sonoff.ts #SA-028/SA-029.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -30,13 +32,16 @@ extern const PreparedDefinition kDef_SA_028_SA_029{
     .zigbee_models=kModels_SA_028_SA_029, .zigbee_models_count=sizeof(kModels_SA_028_SA_029)/sizeof(kModels_SA_028_SA_029[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="SA-028/SA-029", .vendor="Sonoff",
+    .model="SA-028/SA-029", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=kWhiteLabels_SA_028_SA_029, .white_labels_count=sizeof(kWhiteLabels_SA_028_SA_029)/sizeof(kWhiteLabels_SA_028_SA_029[0]),
     .from_zigbee=kFz_SA_028_SA_029, .from_zigbee_count=sizeof(kFz_SA_028_SA_029)/sizeof(kFz_SA_028_SA_029[0]),
     .to_zigbee=kTz_SA_028_SA_029, .to_zigbee_count=sizeof(kTz_SA_028_SA_029)/sizeof(kTz_SA_028_SA_029[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=::zhc::sonoff::kEwOnOffReport, .reports_count=sizeof(::zhc::sonoff::kEwOnOffReport)/sizeof(::zhc::sonoff::kEwOnOffReport[0]),
+    .config_steps=::zhc::sonoff::kEwOnOffStartUpReads, .config_steps_count=sizeof(::zhc::sonoff::kEwOnOffStartUpReads)/sizeof(::zhc::sonoff::kEwOnOffStartUpReads[0]),
+    .power_source_override=1,   // ZCL Basic 0x0007 = Mains (single phase)
 };
 
 }  // namespace zhc::devices::sonoff

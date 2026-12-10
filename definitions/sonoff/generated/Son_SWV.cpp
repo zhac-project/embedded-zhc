@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include "definitions/_generic/on_off_skip_duplicate.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/json_text.hpp"
@@ -121,7 +122,7 @@ constexpr TzConverter kTzTimed{ .key = "cyclic_timed_irrigation", .cluster = kEw
 constexpr TzConverter kTzQuant{ .key = "cyclic_quantitative_irrigation", .cluster = kEw, .cluster_id = 0xFC11,
                                 .command_id = 0x02, .fn = tz_cyclic, .user_config = nullptr };
 
-const FzConverter* const kFz[] = { &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBattery, &kFzFlow, &kFzEw, &kFzSwv };
+const FzConverter* const kFz[] = { &::zhc::generic::kFzOnOffSkipDuplicate, &::zhc::generic::kFzBattery, &kFzFlow, &kFzEw, &kFzSwv };
 const TzConverter* const kTz[] = { &::zhc::generic::kTzOnOff, &kTzAutoClose, &kTzTimed, &kTzQuant };
 constexpr const char* kStatusValues[] = { "normal_state", "water_shortage", "water_leakage",
                                           "water_shortage & water_leakage" };

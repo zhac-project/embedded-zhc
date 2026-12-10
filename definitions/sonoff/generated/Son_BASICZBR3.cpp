@@ -1,14 +1,17 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Sonoff BASICZBR3 — auto-generated.
+// Tier 2: SONOFF BASICZBR3, hand-kept (was auto-generated); SONOFF + MiBoxer parity round (2026-12-10, task 7).
 // Zigbee smart switch
+// m.onOff({powerOnBehavior: false, skipDuplicateTransaction: true, configureReporting: false}): fz.on_off_skip_duplicate_transaction
+// (kFzOnOffSkipDuplicate), no reporting and no read (z2m: "configureReporting fails for this device"); the hub keeps its bind of genOnOff.
 // z2m-source: sonoff.ts #BASICZBR3.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_generic/on_off_skip_duplicate.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
-static constexpr const auto& kFz_BASICZBR3 = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+const FzConverter* const kFz_BASICZBR3[] = { &::zhc::generic::kFzOnOffSkipDuplicate };
 static constexpr const auto& kTz_BASICZBR3 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_BASICZBR3[] = { "BASICZBR3" };
 
@@ -25,7 +28,7 @@ extern const PreparedDefinition kDef_BASICZBR3{
     .zigbee_models=kModels_BASICZBR3, .zigbee_models_count=sizeof(kModels_BASICZBR3)/sizeof(kModels_BASICZBR3[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="BASICZBR3", .vendor="Sonoff",
+    .model="BASICZBR3", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_BASICZBR3, .from_zigbee_count=sizeof(kFz_BASICZBR3)/sizeof(kFz_BASICZBR3[0]),

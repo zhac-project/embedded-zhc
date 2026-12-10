@@ -1,14 +1,17 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Sonoff S31ZB — auto-generated.
+// Tier 2: SONOFF S31ZB, hand-kept (was auto-generated); SONOFF + MiBoxer parity round (2026-12-10, task 7).
 // Zigbee smart plug (US version)
+// m.onOff({powerOnBehavior: false, skipDuplicateTransaction: true, configureReporting: false}): fz.on_off_skip_duplicate_transaction
+// (kFzOnOffSkipDuplicate); the definition's configure only binds genOnOff.
 // z2m-source: sonoff.ts #S31ZB.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/_generic/on_off_skip_duplicate.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
-static constexpr const auto& kFz_S31ZB = ::zhc::shared_tables::kTbl_FzPtr_02104c5f0369;
+const FzConverter* const kFz_S31ZB[] = { &::zhc::generic::kFzOnOffSkipDuplicate };
 static constexpr const auto& kTz_S31ZB = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_S31ZB[] = { "S31 Lite zb" };
 
@@ -25,7 +28,7 @@ extern const PreparedDefinition kDef_S31ZB{
     .zigbee_models=kModels_S31ZB, .zigbee_models_count=sizeof(kModels_S31ZB)/sizeof(kModels_S31ZB[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="S31ZB", .vendor="Sonoff",
+    .model="S31ZB", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_S31ZB, .from_zigbee_count=sizeof(kFz_S31ZB)/sizeof(kFz_S31ZB[0]),

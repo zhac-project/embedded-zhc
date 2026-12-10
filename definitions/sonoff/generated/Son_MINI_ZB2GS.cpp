@@ -52,7 +52,7 @@ constexpr Expose kExposes_MINI_ZB2GS[] = {
     z::kActionExpose,
     ZHC_ZB2GS_CHANNEL("l1"), ZHC_ZB2GS_CHANNEL("l2"),
     ZHC_EW_DETACH_EXPOSE("detach_relay_outlet1, detach_relay_outlet2"),
-    ZHC_EW_INCHING_EXPOSE_AS("inching_control_set_l1", "3599.5"), ZHC_EW_INCHING_EXPOSE_AS("inching_control_set_l2", "3599.5"),
+    ZHC_EW_INCHING_EXPOSE_SFX("inching_control_set_l1", "3599.5", "_l1"), ZHC_EW_INCHING_EXPOSE_SFX("inching_control_set_l2", "3599.5", "_l2"),
     {"network_indicator", ExposeType::Binary, Access::StateSet, nullptr,
      "Network indicator settings, turn off/on the blue online status network indicator.", nullptr, 0,
      ExposeCategory::Config},

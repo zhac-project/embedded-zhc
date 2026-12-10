@@ -100,16 +100,16 @@ inline constexpr ReportingSpec kReports3[] = {
     {3, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0},
 };
 // The reads: genOnOff [onOff, startUpOnOff] on every channel, 0xFC11 [faultCode, deviceWorkMode, detachRelayMode2] and
-// networkLed on endpoint 1.
+// networkLed / deviceWorkMode on every endpoint that lists 0xFC11 (m.binary / m.enumLookup without endpointName).
 inline constexpr ConfigStep kSteps1[] = {
-    ew_read<0x0000, 0x4003>(0x0006), ew_read<0x0010, 0x0018, 0x0019>(), ew_read<0x0001>(),
+    ew_read<0x0000, 0x4003>(0x0006), ew_read<0x0010, 0x0018, 0x0019>(), ew_read_every<0x0001, 0x0018>(),
 };
 inline constexpr ConfigStep kSteps2[] = {
-    ew_read<0x0000, 0x4003>(0x0006), ew_read<0x0010, 0x0018, 0x0019>(), ew_read<0x0001>(),
+    ew_read<0x0000, 0x4003>(0x0006), ew_read<0x0010, 0x0018, 0x0019>(), ew_read_every<0x0001, 0x0018>(),
     ew_read<0x0000, 0x4003>(0x0006, 0, 2),
 };
 inline constexpr ConfigStep kSteps3[] = {
-    ew_read<0x0000, 0x4003>(0x0006), ew_read<0x0010, 0x0018, 0x0019>(), ew_read<0x0001>(),
+    ew_read<0x0000, 0x4003>(0x0006), ew_read<0x0010, 0x0018, 0x0019>(), ew_read_every<0x0001, 0x0018>(),
     ew_read<0x0000, 0x4003>(0x0006, 0, 2), ew_read<0x0000, 0x4003>(0x0006, 0, 3),
 };
 

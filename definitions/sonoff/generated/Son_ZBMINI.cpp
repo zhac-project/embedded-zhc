@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Sonoff ZBMINI — auto-generated.
+// Tier 2: SONOFF ZBMINI, hand-kept (was auto-generated); SONOFF + MiBoxer parity round (2026-12-10, task 7).
 // Zigbee two way smart switch
+// m.onOff({powerOnBehavior: false}) + m.forcePowerSource Mains: m.onOff() with configureReporting: bind genOnOff, report onOff {0, 65000, 1}, read onOff; power_source_override Mains.
 // z2m-source: sonoff.ts #ZBMINI.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -25,13 +27,16 @@ extern const PreparedDefinition kDef_ZBMINI{
     .zigbee_models=kModels_ZBMINI, .zigbee_models_count=sizeof(kModels_ZBMINI)/sizeof(kModels_ZBMINI[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="ZBMINI", .vendor="Sonoff",
+    .model="ZBMINI", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_ZBMINI, .from_zigbee_count=sizeof(kFz_ZBMINI)/sizeof(kFz_ZBMINI[0]),
     .to_zigbee=kTz_ZBMINI, .to_zigbee_count=sizeof(kTz_ZBMINI)/sizeof(kTz_ZBMINI[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=::zhc::sonoff::kEwOnOffReport, .reports_count=sizeof(::zhc::sonoff::kEwOnOffReport)/sizeof(::zhc::sonoff::kEwOnOffReport[0]),
+    .config_steps=::zhc::sonoff::kEwOnOffReads, .config_steps_count=sizeof(::zhc::sonoff::kEwOnOffReads)/sizeof(::zhc::sonoff::kEwOnOffReads[0]),
+    .power_source_override=1,   // ZCL Basic 0x0007 = Mains (single phase)
 };
 
 }  // namespace zhc::devices::sonoff

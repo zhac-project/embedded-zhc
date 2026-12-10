@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Sonoff Z111PL0H-1JX — auto-generated.
+// Tier 2: SONOFF Z111PL0H-1JX, hand-kept (was auto-generated); SONOFF + MiBoxer parity round (2026-12-10, task 7).
 // Smart Plug
+// m.onOff({powerOnBehavior: false}) + m.forcePowerSource Mains: m.onOff() with configureReporting: bind genOnOff, report onOff {0, 65000, 1}, read onOff; power_source_override Mains.
 // z2m-source: sonoff.ts #Z111PL0H-1JX.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sonoff/ewelink.hpp"
 
 namespace zhc::devices::sonoff {
 namespace {
@@ -29,13 +31,16 @@ extern const PreparedDefinition kDef_Z111PL0H_1JX{
     .zigbee_models=kModels_Z111PL0H_1JX, .zigbee_models_count=sizeof(kModels_Z111PL0H_1JX)/sizeof(kModels_Z111PL0H_1JX[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="Z111PL0H-1JX", .vendor="Sonoff",
+    .model="Z111PL0H-1JX", .vendor="SONOFF",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=kWhiteLabels_Z111PL0H_1JX, .white_labels_count=sizeof(kWhiteLabels_Z111PL0H_1JX)/sizeof(kWhiteLabels_Z111PL0H_1JX[0]),
     .from_zigbee=kFz_Z111PL0H_1JX, .from_zigbee_count=sizeof(kFz_Z111PL0H_1JX)/sizeof(kFz_Z111PL0H_1JX[0]),
     .to_zigbee=kTz_Z111PL0H_1JX, .to_zigbee_count=sizeof(kTz_Z111PL0H_1JX)/sizeof(kTz_Z111PL0H_1JX[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=::zhc::sonoff::kEwOnOffReport, .reports_count=sizeof(::zhc::sonoff::kEwOnOffReport)/sizeof(::zhc::sonoff::kEwOnOffReport[0]),
+    .config_steps=::zhc::sonoff::kEwOnOffReads, .config_steps_count=sizeof(::zhc::sonoff::kEwOnOffReads)/sizeof(::zhc::sonoff::kEwOnOffReads[0]),
+    .power_source_override=1,   // ZCL Basic 0x0007 = Mains (single phase)
 };
 
 }  // namespace zhc::devices::sonoff

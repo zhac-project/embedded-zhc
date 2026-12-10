@@ -25,6 +25,8 @@
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::alloc_str
 #include "zhc/runtime/json_text.hpp"
 #include "zhc/runtime/expose_range.hpp"   // default_numeric_range
+#include "zhc/runtime/store.hpp"          // already_processed (kFzOnOffSkipDuplicate)
+#include "definitions/_generic/on_off_skip_duplicate.hpp"
 
 namespace zhc::generic {
 
@@ -62,6 +64,37 @@ extern const FzConverter kFzOnOff{
     .frame_flags_value = 0,
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_on_off },
+    .user_config       = nullptr,
+};
+
+// ── fz_on_off_skip_duplicate ────────────────────────────────────────
+
+bool fz_on_off_skip_duplicate(const DecodedMessage& msg,
+                              const FzConverter& self,
+                              const PreparedDefinition& def,
+                              RuntimeContext& ctx,
+                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    // z2m tests msg.data.onOff first, so a frame without it (startUpOnOff only) never touches the TSN store.
+    const Value* v = msg.payload.find("0");
+    if (!v || (v->type != ValueType::Bool && v->type != ValueType::Uint)) return false;
+    if (!def.publish_duplicate_transaction)
+        if (DeviceRuntimeState* st = ctx.device_state())
+            if (already_processed(*st, msg.src_endpoint, msg.transaction_sequence, ctx.now())) return true;
+    return fz_on_off(msg, self, def, ctx, out);
+}
+
+extern const FzConverter kFzOnOffSkipDuplicate{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genOnOff",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_on_off_skip_duplicate },
     .user_config       = nullptr,
 };
 
