@@ -213,7 +213,8 @@ void w6_t7c3_sonoff_composites() {
                            "\"detach_relay_outlet3\":\"DISABLE\"}"),
           "w6_t7c3: detach_relay_mode report");
     // tz: writeAttributes detachRelayMode2 BITMAP8, default response on. A written outlet: ENABLE / DISABLE (or a
-    // Bool); one left out: the last bitmap known (reported or written), else 0 (z2m).
+    // Bool); one left out is cleared (z2m: a bit is set only for value[outlet] === "ENABLE", sonoff.ts:5204-5218; SONOFF +
+    // MiBoxer parity task 6 — it used to keep the last bitmap known).
     const B d1 = {0x00, 0x00, 0x02, 0x19, 0x00, 0x18, 0x01};
     ctx.device_index = 1;   // nothing known
     bytes_are(encode(*gs2, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"ENABLE\",\"detach_relay_outlet2\":"
@@ -221,7 +222,7 @@ void w6_t7c3_sonoff_composites() {
     ctx.device_index = 0;
     dispatch_zcl(*gs2, 0xFC11, 1, report(0x0019, 0x18, {0x02}), ctx);   // outlet 2 detached
     bytes_are(encode(*gs2, "detach_relay_mode", str("{\"detach_relay_outlet1\":true}"), ctx),
-              B{0x00, 0x00, 0x02, 0x19, 0x00, 0x18, 0x03}, "w6_t7c3: detach_relay_mode write keeps the reported outlet 2");
+              B{0x00, 0x00, 0x02, 0x19, 0x00, 0x18, 0x01}, "w6_t7c3: detach_relay_mode write clears the reported outlet 2 it leaves out");
     bytes_are(encode(*z3, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"DISABLE\",\"detach_relay_outlet2\":"
                                                    "\"DISABLE\",\"detach_relay_outlet3\":\"ENABLE\"}"), ctx),
               B{0x00, 0x00, 0x02, 0x19, 0x00, 0x18, 0x04}, "w6_t7c3: ZBM5-3C detach outlet 3");

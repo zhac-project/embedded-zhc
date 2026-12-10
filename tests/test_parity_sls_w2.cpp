@@ -2752,23 +2752,24 @@ void w2_t5_configure() {
     const PreparedDefinition& pir = def_for("HK-DIM-PIR", "x");
     check(has_bind(pir, 1, 0x0006) && has_bind(pir, 1, 0x0008) && !find_report(pir, 1, 0x0006, 0x0000),
           "SR-ZG9032A-PIR binds, no on/off reporting");
-    // Sonoff configure: genOnOff + 0xFC11 bound, onOff {1, 1800, 0} (ZBM5: 1800 / 1805 / 1810);
-    // MINI-ZB2GS(-L) also report externalTriggerMode {0, 3600, 1} on both channels.
+    // Sonoff configure: genOnOff + 0xFC11 bound, onOff {0, 65000, 1} on every channel: z2m's definition reports {1, 1800, 0}
+    // (ZBM5: 1800 / 1805 / 1810) and m.onOff's configure, which runs after it (index.ts:296), replaces that with {MIN, MAX, 1}
+    // (SONOFF + MiBoxer parity task 6); MINI-ZB2GS(-L) also report externalTriggerMode {0, 3600, 1} on both channels.
     for (const char* zm : {"MINI-ZB2GS", "MINI-ZB2GS-L"}) {
         const PreparedDefinition& d = def_for(zm, "x");
         for (std::uint8_t ep : {1, 2})
             check(has_bind(d, ep, 0x0006) && has_bind(d, ep, 0xFC11) &&
-                      report_is(d, ep, 0x0006, 0x0000, 0x10, 1, 1800, 0) &&
+                      report_is(d, ep, 0x0006, 0x0000, 0x10, 0, 65000, 1) &&
                       report_is(d, ep, 0xFC11, 0x0016, 0x20, 0, 3600, 1), "MINI-ZB2GS configure");
     }
     for (const char* zm : {"ZBM5-3C-120", "ZBM5-3C-80/86"}) {
         const PreparedDefinition& d = def_for(zm, "x");
         check(has_bind(d, 1, 0xFC11) && !has_bind(d, 2, 0xFC11) && has_bind(d, 3, 0x0006) &&
-                  report_is(d, 1, 0x0006, 0x0000, 0x10, 1, 1800, 0) && report_is(d, 2, 0x0006, 0x0000, 0x10, 1, 1805, 0) &&
-                  report_is(d, 3, 0x0006, 0x0000, 0x10, 1, 1810, 0), "ZBM5-3C configure");
+                  report_is(d, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_is(d, 2, 0x0006, 0x0000, 0x10, 0, 65000, 1) &&
+                  report_is(d, 3, 0x0006, 0x0000, 0x10, 0, 65000, 1), "ZBM5-3C configure");
     }
     const PreparedDefinition& z2 = def_for("ZBM5-2C-80/86", "x");
-    check(has_bind(z2, 2, 0x0006) && report_is(z2, 2, 0x0006, 0x0000, 0x10, 1, 1805, 0), "ZBM5-2C-80/86 configure");
+    check(has_bind(z2, 2, 0x0006) && report_is(z2, 2, 0x0006, 0x0000, 0x10, 0, 65000, 1), "ZBM5-2C-80/86 configure");
     // QS-Zigbee-SEC02-Mod: m.commands* bind genOnOff / genLevelCtrl / lightingColorCtrl / genScenes, localAction
     // genMultistateInput, operation_mode reports customRelayControl {0, 65000, 0}, per channel.
     const PreparedDefinition& sec = def_for("QS-Zigbee-SEC02-Mod", "x");
@@ -2983,7 +2984,8 @@ void w2_t5_fix1() {
         const std::vector<std::uint8_t> want{0x00, 0x00, 0x02, 0x19, 0x00, 0x18, mask};
         return e.ok && e.cluster == 0xFC11 && e.endpoint == 0 && e.frame == want;
     };
-    // W6-T7c3: detach_relay_mode is one object; an outlet left out keeps the last known bit.
+    // W6-T7c3: detach_relay_mode is one object. SONOFF + MiBoxer parity task 6: an outlet left out is cleared (z2m's convertSet
+    // sets a bit only for value[outlet] === "ENABLE", sonoff.ts:5204-5218), it no longer keeps the last known bit.
     const PreparedDefinition& mini = def_for("MINI-ZB2GS", "x");
     const auto obj = [](const char* t) { return str(t); };
     check(detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}")), 0x02) &&
@@ -2991,19 +2993,19 @@ void w2_t5_fix1() {
                      0x01),
           "detach write, no store: the outlets written");
     check(detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}"), &ctx_for(0)), 0x02) &&
-              detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":\"ENABLE\"}"), &ctx_for(0)), 0x03) &&
-              detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet2\":false}"), &ctx_for(0)), 0x01) &&
+              detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":\"ENABLE\"}"), &ctx_for(0)), 0x01) &&
+              detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet2\":false}"), &ctx_for(0)), 0x00) &&
               detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":\"DISABLE\"}"), &ctx_for(0)), 0x00),
-          "detach writes before any report: from 0, then the hub's own writes");
-    // The device reports 0x06: outlet 2 on (bit 2 is no outlet of a two-channel relay: not kept).
+          "detach writes: only the outlets named ENABLE are set, whatever the hub wrote before");
+    // The device reports 0x06: outlet 2 on; a write that leaves outlet 2 out clears it (z2m).
     dispatch_in(ctx_for(1), mini, 0xFC11, 1, Report().u8(0x0019, 0x18, 0x06).span());
-    check(detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":true}"), &ctx_for(1)), 0x03),
-          "MINI-ZB2GS detach write keeps the reported outlet 2");
+    check(detach(encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":true}"), &ctx_for(1)), 0x01),
+          "MINI-ZB2GS detach write clears the reported outlet 2 it leaves out");
     const PreparedDefinition& z3w = def_for("ZBM5-3C-120", "x");
     dispatch_in(ctx_for(2), z3w, 0xFC11, 1, Report().u8(0x0019, 0x18, 0x05).span());
-    check(detach(encode(z3w, "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}"), &ctx_for(2)), 0x07) &&
-              detach(encode(z3w, "detach_relay_mode", obj("{\"detach_relay_outlet3\":false}"), &ctx_for(2)), 0x03),
-          "ZBM5-3C detach writes keep the other outlets");
+    check(detach(encode(z3w, "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}"), &ctx_for(2)), 0x02) &&
+              detach(encode(z3w, "detach_relay_mode", obj("{\"detach_relay_outlet3\":true}"), &ctx_for(2)), 0x04),
+          "ZBM5-3C detach writes clear the other outlets");
     check(!encode(mini, "detach_relay_mode", obj("{\"detach_relay_outlet1\":\"maybe\"}")).ok &&
               !encode(mini, "detach_relay_outlet1", flag(true)).ok &&
               detach(encode(def_for("ZBM5-2C-80/86", "x"), "detach_relay_mode", obj("{\"detach_relay_outlet2\":true}")), 0x02),

@@ -15,9 +15,9 @@
 //
 // One decoder per definition, its features picked by an EwelinkCfg. z2m's composite
 // detach_relay_mode is one object {detach_relay_outlet1..3: ENABLE / DISABLE} (W6-T7c3; was flat
-// Bool keys). A write sends the whole bitmap: an outlet the object leaves out keeps the last bitmap
-// the device reported or the hub wrote (DeviceRuntimeState::scratch[0], lost on restart), 0 before
-// any — z2m's own value for an outlet its composite leaves out (it reads nothing first).
+// Bool keys). A write sends the whole bitmap, and an outlet the object leaves out is cleared: z2m's
+// convertSet tests value[outlet] === "ENABLE" for each of the three (sonoff.ts:5204-5218) and writes 0
+// for every other (2026-12-10, SONOFF + MiBoxer parity task 6; it used to keep the last reported bit).
 // Device-wide keys (network_indicator, turbo_mode, device_work_mode, detach_relay_mode) belong in
 // the definition's endpoint_skip_keys; the per-channel ones are suffixed by its endpoint_map.
 
@@ -28,6 +28,7 @@
 #include <string_view>
 
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/attr_store.hpp"   // kStepFlagEveryEndpoint
 #include "zhc/runtime/json_text.hpp"   // JsonSpan
 
 namespace zhc::sonoff {
@@ -38,6 +39,8 @@ inline constexpr std::uint8_t kEwDelayedPowerOn   = 0x04;   // state per channel
 inline constexpr std::uint8_t kEwExternalTrigger  = 0x08;
 inline constexpr std::uint8_t kEwDeviceWorkMode   = 0x10;
 inline constexpr std::uint8_t kEwDetachRelay      = 0x20;
+// ZBMicro rf_turbo_mode: 0xFC11 0x0012 (radioPowerWithManuCode), only in frames carrying manufacturer code 0x1286; 0x14 is true.
+inline constexpr std::uint8_t kEwRfTurboMode      = 0x40;
 
 struct EwelinkCfg { std::uint8_t features; };
 
@@ -78,9 +81,11 @@ inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedState1Spec{"delayed_powe
 inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedState2Spec{"delayed_power_on_state_channel_2", 0x0014, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
 // 0.5 .. 3599.5 s in half seconds.
 inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedTimeSpec{"delayed_power_on_time", 0x0015, 0x21, 0, nullptr, 0, 0, 2};
+// externalSwitchTriggerMode's convertSet writes with defaultResponseOptions (sonoff.ts:5110): the write asks for a default response.
 inline constexpr ::zhc::generic::ZclWriteSpec kEwTriggerModeSpec{ "external_trigger_mode", 0x0016, 0x20, 0,
                                                                    kEwTriggerModes,
-                                                                   sizeof(kEwTriggerModes) / sizeof(kEwTriggerModes[0]) };
+                                                                   sizeof(kEwTriggerModes) / sizeof(kEwTriggerModes[0]),
+                                                                   ::zhc::generic::kZclWriteFlagDefaultResponse };
 inline constexpr TzConverter kTzEwNetworkIndicator =
     ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwNetworkIndicatorSpec);
 inline constexpr TzConverter kTzEwTurboMode = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwTurboModeSpec);
@@ -90,6 +95,43 @@ inline constexpr TzConverter kTzEwDelayedState2 =
     ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwDelayedState2Spec);
 inline constexpr TzConverter kTzEwDelayedTime = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwDelayedTimeSpec);
 inline constexpr TzConverter kTzEwTriggerMode = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwTriggerModeSpec);
+
+// ── Single-attribute rows of the one-relay devices (Task 6): plain keys, one attribute each ──
+// m.binary delayed_power_on_state (0x0014 BOOLEAN) and m.numeric delayed_power_on_time (0x0015 UINT16, scale 2): ZBMINIR2, MINI-ZBDIM.
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowDelayedState{ 0x0014, "delayed_power_on_state", 1, nullptr, 0,
+    ::zhc::generic::kZclAttrFlagBool | ::zhc::generic::kZclAttrFlagBoolExact };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowDelayedTime{ 0x0015, "delayed_power_on_time", 2 };
+// ZBMINIR2 detach_relay_mode: a plain m.binary on detachRelayMode 0x0017 BOOLEAN (not the 0x0019 composite).
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowDetachBinary{ 0x0017, "detach_relay_mode", 1, nullptr, 0,
+    ::zhc::generic::kZclAttrFlagBool | ::zhc::generic::kZclAttrFlagBoolExact };
+// MINI-ZBRBS single_switch_mode: m.binary on singleSwitchMode 0x6038 BOOLEAN.
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowSingleSwitch{ 0x6038, "single_switch_mode", 1, nullptr, 0,
+    ::zhc::generic::kZclAttrFlagBool | ::zhc::generic::kZclAttrFlagBoolExact };
+// MINI-ZBRBS motor calibration: m.enumLookup over UINT8 0x5001 (ALL), 0x5012 and 0x5013 (STATE_GET).
+inline constexpr ::zhc::generic::ZclWriteLookup kEwMotorActionLookup[] = {
+    {"none", 0}, {"start_automatic", 2}, {"start_manual", 3}, {"clear", 4}, {"manual_2_fully_opened", 7}, {"manual_3_fully_closed", 8} };
+inline constexpr ::zhc::generic::ZclWriteLookup kEwMotorStatusLookup[] = { {"Uncalibrated", 0}, {"Calibrated", 1} };
+inline constexpr ::zhc::generic::ZclWriteLookup kEwMovingLookup[] = { {"stop", 0}, {"forward", 1}, {"reverse", 2} };
+inline constexpr const char* kEwMotorActionValues[] = { "none", "start_automatic", "start_manual", "clear", "manual_2_fully_opened", "manual_3_fully_closed" };
+inline constexpr const char* kEwMotorStatusValues[] = { "Uncalibrated", "Calibrated" };
+inline constexpr const char* kEwMovingValues[] = { "stop", "forward", "reverse" };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowMotorAction{ 0x5001, "motor_travel_calibration_action", 1, kEwMotorActionLookup, 6 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowMotorStatus{ 0x5012, "motor_travel_calibration_status", 1, kEwMotorStatusLookup, 2 };
+inline constexpr ::zhc::generic::ZclAttrRow kEwRowMoving{ 0x5013, "moving", 1, kEwMovingLookup, 3 };
+
+inline constexpr ::zhc::generic::ZclWriteSpec kEwDelayedStateSpec{"delayed_power_on_state", 0x0014, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+inline constexpr ::zhc::generic::ZclWriteSpec kEwDetachBinarySpec{"detach_relay_mode", 0x0017, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+inline constexpr ::zhc::generic::ZclWriteSpec kEwSingleSwitchSpec{"single_switch_mode", 0x6038, 0x10, 0, nullptr, 0, ::zhc::generic::kZclWriteBinaryBool};
+inline constexpr ::zhc::generic::ZclWriteSpec kEwMotorActionSpec{"motor_travel_calibration_action", 0x5001, 0x20, 0, kEwMotorActionLookup, 6};
+// ZBMicro rf_turbo_mode: radioPowerWithManuCode (0x0012 INT16) with manufacturer code 0x1286, written with manufacturerOptions
+// (sonoff.ts:53: code 0x1286, default responses on): fc 0x04.
+inline constexpr ::zhc::generic::ZclWriteSpec kEwRfTurboSpec{"rf_turbo_mode", 0x0012, 0x29, 0x1286, kEwTurboValues, 2,
+    ::zhc::generic::kZclWriteBinaryBool | ::zhc::generic::kZclWriteFlagDefaultResponse};
+inline constexpr TzConverter kTzEwDelayedState = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwDelayedStateSpec);
+inline constexpr TzConverter kTzEwDetachBinary = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwDetachBinarySpec);
+inline constexpr TzConverter kTzEwSingleSwitch = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwSingleSwitchSpec);
+inline constexpr TzConverter kTzEwMotorAction = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwMotorActionSpec);
+inline constexpr TzConverter kTzEwRfTurbo = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kEwRfTurboSpec);
 
 // detach_relay_mode {detach_relay_outlet1..3: ENABLE / DISABLE or a Bool}: detachRelayMode2 0x0019
 // BITMAP8 (bit N-1 = outlet N, as z2m whatever the relay count), written whole with default responses
@@ -107,6 +149,16 @@ inline constexpr TzConverter kTzEwDetach{ .key = "detach_relay_mode", .cluster =
 // Expose value lists.
 inline constexpr const char* kEwTriggerModeValues[] = { "edge", "pulse", "following(off)", "following(on)" };
 inline constexpr const char* kEwDeviceWorkModeValues[] = { "Zigbee end device", "Zigbee router" };
+// externalSwitchTriggerMode's description (sonoff.ts:5073).
+#define ZHC_EW_DESC_TRIGGER "External trigger mode, which can be one of edge, pulse, following(off), following(on). " \
+    "The appropriate triggering mode can be selected according to the type of external switch to achieve a better use experience."
+inline constexpr Expose kEwExposeExternalTrigger{ "external_trigger_mode", ExposeType::Enum, Access::StateSet, nullptr, ZHC_EW_DESC_TRIGGER,
+                                                  kEwTriggerModeValues, 4, ExposeCategory::Config };
+// m.binary delayed_power_on_state / m.numeric delayed_power_on_time (ZBMINIR2, MINI-ZBDIM): 0.5 .. 3599.5 s in half seconds.
+inline constexpr Expose kEwExposeDelayedState{ "delayed_power_on_state", ExposeType::Binary, Access::StateSet, nullptr, "Delayed Power-on State",
+                                               nullptr, 0, ExposeCategory::Config };
+inline constexpr Expose kEwExposeDelayedTime{ "delayed_power_on_time", ExposeType::Numeric, Access::StateSet, "seconds", "Delayed Power-on time",
+                                              nullptr, 0, ExposeCategory::Config, 5, 35995, 5, 1 };
 
 // ── Composite writers (hoisted from Son_W5_T2.cpp's anonymous namespace; S60ZBTPF / S60ZBTPG round) ──
 // A written composite: the set value's JSON text (a leading text mark, as the hub keeps it, is skipped).
@@ -151,11 +203,48 @@ constexpr TzConverter ewelink_inching_tz(const EwInchingCfg* cfg) {
 }
 inline constexpr EwInchingCfg kEwInching{ 3599.5, false };       // z2m's default maxTime
 inline constexpr EwInchingCfg kEwInchingMini{ 86399.5, false };  // inchingControlSet({}, 86399.5)
+inline constexpr EwInchingCfg kEwInchingChannels{ 3599.5, true };  // inchingControlSet({endpointNames: ["l1", "l2"]}): MINI-ZB2GS
 inline constexpr TzConverter kTzEwInching = ewelink_inching_tz(&kEwInching);
 inline constexpr TzConverter kTzEwInchingMini = ewelink_inching_tz(&kEwInchingMini);
-#define ZHC_EW_INCHING_EXPOSE(max) {"inching_control_set", ExposeType::String, Access::Set, nullptr, \
+inline constexpr TzConverter kTzEwInchingChannels = ewelink_inching_tz(&kEwInchingChannels);
+#define ZHC_EW_INCHING_EXPOSE_AS(name, max) {name, ExposeType::String, Access::Set, nullptr, \
     "Inching: the switch turns off (on) by itself a set time after each turn on (off): {inching_control ENABLE / " \
     "DISABLE, inching_time 0.5-" max " s (0.5 s steps), inching_mode ON / OFF}", nullptr, 0, ExposeCategory::Config}
+#define ZHC_EW_INCHING_EXPOSE(max) ZHC_EW_INCHING_EXPOSE_AS("inching_control_set", max)
+
+// ── programmable_stepper_seq1..4 (z2m sonoffExtend.programmableStepperSequence, sonoff.ts:2544; MINI-ZB2GS) ──
+// Attribute 0x0022 of 0xFC11, an ARRAY of UINT8: [0x01, length, count, then 8 bytes per sequence: (enable_stepper << 7) | (seq - 1),
+// switch_outlet - 1, (enable_double_press << 7) | (interval >> 8), interval & 0xFF, four step bytes (enable_step 0x80 | relay_outlet_1
+// 0x01 | relay_outlet_2 0x02)]. The report becomes one composite object per sequence it carries (z2m: attributeReport only); a write
+// sends one sequence as the 11-byte record [0x01, 9, 1, ...]. z2m's convertSet does not look at the values; here switch_outlet must be
+// 1..2 and double_press_interval 0..32767 (the expose bounds), the flags JSON Bools, a step left out is all clear (`?? {}`).
+// The keys are device-wide: list them in the definition's endpoint_skip_keys.
+bool fz_ewelink_stepper(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
+                        RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tz_ewelink_stepper(std::string_view key, const Value& v, const TzConverter& self, const PreparedDefinition& def,
+                        RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n);
+inline constexpr FzConverter kFzEwStepper{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "manuSpecificWoolley",
+    .type_mask         = type_bit(MessageType::AttributeReport),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_ewelink_stepper },
+    .user_config       = nullptr,
+};
+#define ZHC_EW_STEPPER_TZ(n) TzConverter{ .key = "programmable_stepper_seq" n, .cluster = "manuSpecificWoolley", .cluster_id = 0xFC11, \
+                                          .command_id = 0x02, .fn = tz_ewelink_stepper, .user_config = nullptr }
+inline constexpr TzConverter kTzEwStepper[4] = { ZHC_EW_STEPPER_TZ("1"), ZHC_EW_STEPPER_TZ("2"), ZHC_EW_STEPPER_TZ("3"), ZHC_EW_STEPPER_TZ("4") };
+#undef ZHC_EW_STEPPER_TZ
+#define ZHC_EW_STEPPER_EXPOSE(n) {"programmable_stepper_seq" n, ExposeType::String, Access::StateSet, nullptr, \
+    "Configure programmable stepper sequence " n ". {enable_stepper, switch_outlet 1-2, enable_double_press, " \
+    "double_press_interval 0-32767 ms, step_1..step_4: {enable_step, relay_outlet_1, relay_outlet_2}}", nullptr, 0, ExposeCategory::Config}
+inline constexpr const char* kEwStepperKeys[] = { "programmable_stepper_seq1", "programmable_stepper_seq2", "programmable_stepper_seq3",
+                                                  "programmable_stepper_seq4" };
 
 // ── overload_protection (z2m sonoffExtend.overloadProtection(powerMaxLimit, currentMaxLimit), STATE_SET) ──
 // Attribute 0x7003 of 0xFC11, a CHAR_STR record [type, sub-length, flags, u32 LE values in mA / mV / mW]; z2m's
@@ -354,12 +443,16 @@ inline constexpr std::array<std::uint8_t, 2 * sizeof...(Ids)> kEwAttrBytes = [] 
     }
     return a;
 }();
+// `manu` is a manufacturer code (z2m's manufacturerOptions); `ep` 0 with kStepFlagEveryEndpoint reads on every endpoint that lists the
+// cluster (z2m's getEndpointsWithCluster(device, cluster, "input")), `ew_read_every` below.
 template <std::uint16_t... Ids>
-constexpr ConfigStep ew_read(std::uint16_t cluster = 0xFC11) {
+constexpr ConfigStep ew_read(std::uint16_t cluster = 0xFC11, std::uint16_t manu = 0, std::uint8_t ep = 1, std::uint8_t flags = 0) {
     static_assert(sizeof...(Ids) >= 1 && sizeof...(Ids) <= 4, "z2m reads at most four attributes at a time");
-    return ConfigStep{ ConfigStepOp::Read, 1, cluster, 0, 0, kEwAttrBytes<Ids...>.data(),
-                       static_cast<std::uint8_t>(2 * sizeof...(Ids)), 0, 0 };
+    return ConfigStep{ ConfigStepOp::Read, ep, cluster, 0, flags, kEwAttrBytes<Ids...>.data(),
+                       static_cast<std::uint8_t>(2 * sizeof...(Ids)), 0, manu };
 }
+template <std::uint16_t... Ids>
+constexpr ConfigStep ew_read_every(std::uint16_t cluster = 0xFC11) { return ew_read<Ids...>(cluster, 0, 0, kStepFlagEveryEndpoint); }
 inline constexpr ConfigStep kEwReadTempStep = ew_read<0x0000>(0x0402);       // m.temperature access STATE_GET
 inline constexpr ConfigStep kEwReadHumStep  = ew_read<0x0000>(0x0405);       // m.humidity
 inline constexpr ConfigStep kEwReadSoilStep = ew_read<0x0000>(0x0408);       // m.soilMoisture

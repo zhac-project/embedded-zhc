@@ -3,6 +3,7 @@
 // Tier 2: shared sonoff converter — SONOFF eWeLink 0xFC11 relay settings decoder + detach / inching / overload writers,
 // see ewelink.hpp.
 // W6-T7c3: detach_relay_mode is z2m's object (was flat detach_relay_outletN).
+// 2026-12-10 (SONOFF + MiBoxer parity, task 6): a detach write clears the outlets its object leaves out (z2m); rf_turbo_mode.
 // z2m-source: sonoff.ts sonoffExtend (externalSwitchTriggerMode, detachRelayModeControl, inchingControlSet,
 // overloadProtection) + the m.binary / m.numeric / m.enumLookup rows of the multi-channel switches.
 // #S60ZBTPF #S60ZBTPG
@@ -21,17 +22,7 @@
 namespace zhc::sonoff {
 namespace {
 
-// scratch[0]: kDetachKnown | the outlet bits of the last detachRelayMode2 reported or written; 0 = none.
-constexpr std::size_t  kDetachSlot  = 0;
-constexpr std::uint8_t kDetachKnown = 0x80;
-constexpr std::size_t  kMaxOutlets  = 3;
-std::size_t outlet_count(const PreparedDefinition& def) {
-    return def.endpoint_map_count < kMaxOutlets ? def.endpoint_map_count : kMaxOutlets;
-}
-// The definition's outlets: z2m's composite has detach_relay_outlet1..N, the bits above N written 0.
-std::uint8_t outlet_mask(const PreparedDefinition& def) {
-    return static_cast<std::uint8_t>((1u << outlet_count(def)) - 1);
-}
+constexpr std::size_t kMaxOutlets = 3;   // z2m's detach_relay_mode composite has outlets 1..3 whatever the relay count
 
 const Value* attr(const DecodedMessage& msg, std::uint16_t id) {
     char key[8];
@@ -58,8 +49,8 @@ bool put_str(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const ch
 
 }  // namespace
 
-bool fz_ewelink_switch(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
-                       RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+bool fz_ewelink_switch(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                       RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const auto* cfg = static_cast<const EwelinkCfg*>(self.user_config);
     if (!cfg) return false;
     const std::uint8_t f = cfg->features;
@@ -68,6 +59,9 @@ bool fz_ewelink_switch(const DecodedMessage& msg, const FzConverter& self, const
     // m.binary valueOn [true, 1] / [true, 0x14]: the on value is true, anything else false.
     if ((f & kEwNetworkIndicator) && as_int(attr(msg, 0x0001), v)) any |= put_bool(out, "network_indicator", v == 1);
     if ((f & kEwTurboMode) && as_int(attr(msg, 0x0012), v)) any |= put_bool(out, "turbo_mode", v == 0x14);
+    // radioPowerWithManuCode: z2m's getAttributeValue finds it only in a frame that carries manufacturer code 0x1286; valueOn [true, 0x14].
+    if ((f & kEwRfTurboMode) && msg.manufacturer_specific && msg.manufacturer_code == 0x1286 && as_int(attr(msg, 0x0012), v))
+        any |= put_bool(out, "rf_turbo_mode", v == 0x14);
     if (f & kEwDelayedPowerOn) {
         // endpointName l1 / l2: the channel's own key, from its endpoint only.
         static constexpr const char* kStateKeys[] = { "delayed_power_on_state_channel_1",
@@ -94,8 +88,6 @@ bool fz_ewelink_switch(const DecodedMessage& msg, const FzConverter& self, const
         const int w = std::snprintf(buf, sizeof buf, "%c{\"detach_relay_outlet1\":\"%s\",\"detach_relay_outlet2\":\"%s\","
                                     "\"detach_relay_outlet3\":\"%s\"}", kJsonTextMark, word(0), word(1), word(2));
         if (w > 0 && static_cast<std::size_t>(w) < sizeof buf) any |= put_str(out, "detach_relay_mode", buf);
-        if (DeviceRuntimeState* st = ctx.device_state())
-            st->scratch[kDetachSlot] = static_cast<std::uint8_t>(kDetachKnown | (v & outlet_mask(def)));
     }
     return any;
 }
@@ -107,31 +99,26 @@ bool tz_ewelink_detach(std::string_view, const Value& input, const TzConverter& 
     if (input.type != ValueType::StringRef || !input.str ||
         !json_parse(input.str[0] == kJsonTextMark ? input.str + 1 : input.str, kTextMax + 1, o) || o.kind() != '{')
         return false;
-    DeviceRuntimeState* st = ctx.device_state();
+    // z2m: a bit is set when value["detach_relay_outletN"] === "ENABLE", and every other outlet (left out, DISABLE) is 0.
     std::uint8_t mask = 0;
-    if (st && (st->scratch[kDetachSlot] & kDetachKnown))
-        mask = static_cast<std::uint8_t>(st->scratch[kDetachSlot] & outlet_mask(def));
     static constexpr const char* kOutletKeys[kMaxOutlets] = { "detach_relay_outlet1", "detach_relay_outlet2",
                                                               "detach_relay_outlet3" };
     for (std::size_t i = 0; i < kMaxOutlets; ++i) {
         JsonSpan f{};
-        if (!json_member(o, kOutletKeys[i], f)) continue;   // left out: the last known bit
+        if (!json_member(o, kOutletKeys[i], f)) continue;   // left out: cleared
         char w[10];
         bool on = false;
         if (!json_bool(f, on)) {   // a Bool, or z2m's ENABLE / DISABLE
             if (!json_string(f, w, sizeof w) || (std::strcmp(w, "ENABLE") && std::strcmp(w, "DISABLE"))) return false;
             on = w[0] == 'E';
         }
-        const auto bit = static_cast<std::uint8_t>(1u << i);
-        mask = static_cast<std::uint8_t>(on ? (mask | bit) : (mask & ~bit));
+        if (on) mask = static_cast<std::uint8_t>(mask | (1u << i));
     }
     static constexpr ::zhc::generic::ZclWriteSpec kSpec{ nullptr, 0x0019, 0x18, 0, nullptr, 0,
                                                          ::zhc::generic::kZclWriteFlagDefaultResponse };
     static constexpr TzConverter kWrite = ::zhc::generic::zcl_write_tz("manuSpecificWoolley", 0xFC11, &kSpec);
     Value v{}; v.type = ValueType::Uint; v.u = mask;
-    if (!::zhc::generic::tz_zcl_write_attr(self.key, v, kWrite, def, ctx, out_frame, out_size)) return false;
-    if (st) st->scratch[kDetachSlot] = static_cast<std::uint8_t>(kDetachKnown | mask);
-    return true;
+    return ::zhc::generic::tz_zcl_write_attr(self.key, v, kWrite, def, ctx, out_frame, out_size);
 }
 
 // ── Composite writers' helpers ───────────────────────────────────────
@@ -216,6 +203,86 @@ bool tz_ewelink_inching(std::string_view, const Value& v, const TzConverter& sel
     const std::uint8_t data[] = { std::uint8_t((control != 0 ? 0x80 : 0x00) | (mode != 0 ? 0x01 : 0x00)), channel,
                                   std::uint8_t(half & 0xFF), std::uint8_t((half >> 8) & 0xFF), 0x00, 0x00 };
     return ewelink_protocol_frame(out, n, 0x17, data, sizeof(data));
+}
+
+// ── programmable_stepper_seq1..4 ─────────────────────────────────────
+namespace {
+constexpr std::size_t kStepperSeqs = 4;
+constexpr std::size_t kStepperText = 416;   // the longest object is 409 bytes with its mark
+}  // namespace
+
+bool fz_ewelink_stepper(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = attr(msg, 0x0022);
+    if (!v || v->type != ValueType::BytesRef || v->bytes.size() < 3 + 3) return false;
+    const auto a = v->bytes.subspan(3);   // after the element type and the count
+    if (a[0] != 0x01) return false;
+    ZHC_PSRAM_BSS static char bufs[kStepperSeqs][kStepperText];   // one text per sequence of the report; .bss (~1.6 KB)
+    static constexpr const char* kKeys[kStepperSeqs] = { "programmable_stepper_seq1", "programmable_stepper_seq2",
+                                                         "programmable_stepper_seq3", "programmable_stepper_seq4" };
+    const auto flag = [](std::uint8_t on) { return on ? "true" : "false"; };
+    bool any = false;
+    for (std::size_t i = 0, off = 3; i < a[2] && off + 8 <= a.size(); ++i, off += 8) {
+        const std::size_t seq = (a[off] & 0x7F) + 1;
+        if (seq > kStepperSeqs) continue;   // z2m would publish an unexposed key
+        char* const buf = bufs[seq - 1];
+        int w = std::snprintf(buf, kStepperText, "%c{\"enable_stepper\":%s,\"switch_outlet\":%u,\"enable_double_press\":%s,"
+                              "\"double_press_interval\":%u", kJsonTextMark, flag(a[off] & 0x80), unsigned(a[off + 1]) + 1,
+                              flag(a[off + 2] & 0x80), unsigned(((a[off + 2] & 0x7F) << 8) | a[off + 3]));
+        for (std::size_t j = 0; j < 4 && w > 0 && static_cast<std::size_t>(w) < kStepperText; ++j) {
+            const std::uint8_t b = a[off + 4 + j];
+            const int t = std::snprintf(buf + w, kStepperText - static_cast<std::size_t>(w),
+                ",\"step_%u\":{\"enable_step\":%s,\"relay_outlet_1\":%s,\"relay_outlet_2\":%s}", unsigned(j) + 1, flag(b & 0x80),
+                flag(b & 0x01), flag(b & 0x02));
+            w = t < 0 ? t : w + t;
+        }
+        if (w > 0 && static_cast<std::size_t>(w) + 1 < kStepperText) {
+            buf[w] = '}';
+            buf[w + 1] = '\0';
+            any |= put_str(out, kKeys[seq - 1], buf);
+        }
+    }
+    return any;
+}
+
+bool tz_ewelink_stepper(std::string_view key, const Value& v, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                        std::span<std::uint8_t> out, std::size_t& n) {
+    static constexpr std::string_view kPrefix = "programmable_stepper_seq";
+    if (key.size() != kPrefix.size() + 1 || key.substr(0, kPrefix.size()) != kPrefix) return false;
+    const int seq = key.back() - '0';
+    JsonSpan o, f;
+    if (seq < 1 || seq > static_cast<int>(kStepperSeqs) || !object_of(v, o)) return false;
+    // A flag: a JSON Bool, absent = false (undefined is falsy in z2m); anything else is refused.
+    const auto flag = [](JsonSpan obj, const char* name, bool& b) {
+        JsonSpan m{};
+        b = false;
+        return !json_member(obj, name, m) || json_bool(m, b);
+    };
+    // A whole number in [lo, hi], absent = `absent` (z2m: undefined gives 0 after its `& 0xff`).
+    const auto whole = [&](const char* name, double lo, double hi, double absent, double& d) {
+        d = absent;
+        if (!json_member(o, name, f)) return true;
+        return json_num_of(f, d) && d >= lo && d <= hi && d == std::floor(d);
+    };
+    bool enable = false, dbl = false;
+    double outlet = 1, interval = 0;
+    if (!flag(o, "enable_stepper", enable) || !flag(o, "enable_double_press", dbl) || !whole("switch_outlet", 1, 2, 1, outlet) ||
+        !whole("double_press_interval", 0, 32767, 0, interval)) return false;
+    const auto iv = static_cast<unsigned>(interval);
+    std::uint8_t el[11] = { 0x01, 9, 1, static_cast<std::uint8_t>((enable ? 0x80 : 0x00) | ((seq - 1) & 0x7F)),
+                            static_cast<std::uint8_t>(outlet - 1), static_cast<std::uint8_t>((dbl ? 0x80 : 0x00) | ((iv >> 8) & 0x7F)),
+                            static_cast<std::uint8_t>(iv & 0xFF) };
+    static constexpr const char* kSteps[4] = { "step_1", "step_2", "step_3", "step_4" };
+    for (std::size_t i = 0; i < 4; ++i) {
+        JsonSpan step{};
+        bool e = false, r1 = false, r2 = false;
+        if (json_member(o, kSteps[i], step)) {   // `value.step_N ?? {}`
+            if (step.kind() != '{' || !flag(step, "enable_step", e) || !flag(step, "relay_outlet_1", r1) || !flag(step, "relay_outlet_2", r2))
+                return false;
+        }
+        el[7 + i] = static_cast<std::uint8_t>((e ? 0x80 : 0) | (r1 ? 0x01 : 0) | (r2 ? 0x02 : 0));
+    }
+    return ew_array_write(out, n, 0x0022, el, sizeof el);
 }
 
 // ── overload_protection ──────────────────────────────────────────────

@@ -25,6 +25,10 @@
 // Task 5: SONOFF temperature / humidity sensors: the shared eWeLink 0xFC11 settings and calibrations (SNZB-02D / 02DR2 /
 // 02P / 02LD / 02WD / 02B / 02M / 02UL, SS-Z2N), calculated dew_point / vpd, the SNZB-02 sanity clamps, m.battery()
 // percentage only, configure reads, SS-Z2N derived status keys and comfort pair check.
+//
+// Task 6: SONOFF relays, switches, dimmer, curtain and the remaining small rows (ZBMicro, ZBMINIR2, ZBM5-1C / 2C / 3C,
+// MINI-ZBRBS, MINI-ZB2GS / -L, MINI-ZBDIM, MINI-ZB1GS / 1GSP / 1GP, BASIC-ZB1GSP, S61SZBTPB, SNZB-06P24 / 09P / 03PR2,
+// SNZT-03P, SWV-*): eWeLink settings, inching per channel, the programmable stepper, detach semantics, configure.
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -45,6 +49,7 @@
 #include "zhc/runtime/attr_store.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/store.hpp"
 #include "zhc/types.hpp"
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
@@ -2780,6 +2785,548 @@ void t5_dr2_remote_source() {
     kept_set({});
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// Task 6: SONOFF relays, switches, dimmer, curtain and the remaining small rows: ZBMicro, ZBMINIR2, ZBM5-1C / 2C / 3C,
+// MINI-ZBRBS, MINI-ZB2GS / -L, MINI-ZBDIM, MINI-ZB1GS / 1GSP / 1GP, BASIC-ZB1GSP, S61SZBTPB, SNZB-06P24, SNZB-09P,
+// SNZB-03PR2, SNZT-03P, SWV-*. Bytes and values come from sonoff.ts / modernExtend.ts (v26.139.0): m.onOff, m.binary,
+// m.numeric, m.enumLookup, sonoffExtend.*, and herdsman's writeCharStr / cluster table, never from the code under test.
+// The final on-device configure is what counts: the definition's configure runs first (index.ts:296), then each extend's
+// (m.onOff {MIN, MAX, 1} = {0, 65000, 1} replaces an earlier {1, 1800, 0}).
+// ═══════════════════════════════════════════════════════════════════════
+Rec u16r(std::uint16_t a, std::uint16_t v) { return {a, 0x21, {std::uint8_t(v & 0xFF), std::uint8_t(v >> 8)}}; }
+Rec e8(std::uint16_t a, std::uint8_t v) { return {a, 0x30, {v}}; }
+Rec bm8(std::uint16_t a, std::uint8_t v) { return {a, 0x18, {v}}; }
+Rec i16r(std::uint16_t a, std::int16_t v) { return {a, 0x29, {std::uint8_t(v & 0xFF), std::uint8_t((v >> 8) & 0xFF)}}; }
+// A manufacturer-specific (0x1286) attribute report: fc 0x1C, code, tsn, 0x0A.
+Bytes mreport(std::initializer_list<Rec> recs) {
+    Bytes b{0x1C, 0x86, 0x12, 0x01, 0x0A};
+    for (const Rec& r : recs) {
+        b.push_back(std::uint8_t(r.attr)); b.push_back(std::uint8_t(r.attr >> 8)); b.push_back(r.type);
+        b.insert(b.end(), r.val.begin(), r.val.end());
+    }
+    return b;
+}
+bool has_report_ep(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cl, std::uint16_t at, std::uint8_t type,
+                   std::uint16_t mn, std::uint16_t mx, std::uint32_t ch) {
+    for (std::size_t i = 0; i < d.reports_count; ++i) {
+        const ReportingSpec& r = d.reports[i];
+        if (r.endpoint == ep && r.cluster_id == cl && r.attr_id == at && r.attr_type == type && r.min_interval == mn &&
+            r.max_interval == mx && r.reportable_change == ch && r.manufacturer_code == 0) return true;
+    }
+    return false;
+}
+unsigned report_count(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cl, std::uint16_t at) {
+    unsigned n = 0;
+    for (std::size_t i = 0; i < d.reports_count; ++i)
+        n += d.reports[i].endpoint == ep && d.reports[i].cluster_id == cl && d.reports[i].attr_id == at;
+    return n;
+}
+bool has_bind_ep(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cl) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].endpoint == ep && d.bindings[i].cluster_id == cl) return true;
+    return false;
+}
+// A Read step of `cl` carrying manufacturer code `manu` that lists every id, on endpoint `ep` (0: the every-endpoint read).
+bool reads_ep(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cl, std::initializer_list<std::uint16_t> ids,
+              std::uint16_t manu = 0) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op != ConfigStepOp::Read || s.cluster_id != cl || s.manu_code != manu) continue;
+        const bool every = s.endpoint == 0 && (s.flags & kStepFlagEveryEndpoint);
+        if (ep == 0 ? !every : (s.endpoint != ep && !every)) continue;
+        bool all = true;
+        for (std::uint16_t id : ids) {
+            bool found = false;
+            for (std::size_t k = 0; k + 1 < s.payload_len; k += 2) found = found || (s.payload[k] | (s.payload[k + 1] << 8)) == id;
+            all = all && found;
+        }
+        if (all) return true;
+    }
+    return false;
+}
+// No Read step lists `id` of `cl` (any endpoint, any manufacturer code).
+bool never_reads(const PreparedDefinition& d, std::uint16_t cl, std::uint16_t id) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op != ConfigStepOp::Read || s.cluster_id != cl) continue;
+        for (std::size_t k = 0; k + 1 < s.payload_len; k += 2)
+            if ((s.payload[k] | (s.payload[k + 1] << 8)) == id) return false;
+    }
+    return true;
+}
+// Every 0xFC11 Read step lists at most `max_ids` attributes (z2m reads in chunks of four; one answer fits one APS frame).
+bool steps_at_most(const PreparedDefinition& d, std::size_t max_ids) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i)
+        if (d.config_steps[i].op == ConfigStepOp::Read && d.config_steps[i].cluster_id == kEw && d.config_steps[i].payload_len > 2 * max_ids)
+            return false;
+    return true;
+}
+bool whitelabel_is(const PreparedDefinition& d, const char* vendor, const char* model) {
+    for (std::size_t i = 0; i < d.white_labels_count; ++i)
+        if (std::strcmp(d.white_labels[i].vendor, vendor) == 0 && std::strcmp(d.white_labels[i].model, model) == 0) return true;
+    return false;
+}
+unsigned models_lists(const char* model) {   // registered definitions that list `model` as a Zigbee model
+    unsigned n = 0;
+    for (const PreparedDefinition* d : sonoff_all())
+        for (std::size_t i = 0; i < d->zigbee_models_count; ++i) n += d->zigbee_models[i] && std::strcmp(d->zigbee_models[i], model) == 0;
+    return n;
+}
+const PreparedDefinition* t6(const char* model) {
+    const PreparedDefinition* d = resolve(model);
+    if (!d) { char w[80]; std::snprintf(w, sizeof w, "T6: %s resolves", model); check(false, w); }
+    return d;
+}
+// A numeric expose: access, unit and, when mx > mn, bounds and step.
+void t6_num(const PreparedDefinition& d, const char* name, Access a, const char* unit, double mn, double mx, double step) {
+    char what[160];
+    const Expose* e = find_expose(d, name);
+    std::snprintf(what, sizeof what, "%s: expose %s numeric, access", d.model, name);
+    check(e && e->type == ExposeType::Numeric && e->access == a, what);
+    if (!e) return;
+    if (unit) {
+        std::snprintf(what, sizeof what, "%s: %s unit %s", d.model, name, unit);
+        check(e->unit && std::strcmp(e->unit, unit) == 0, what);
+    }
+    if (mx > mn) {
+        std::snprintf(what, sizeof what, "%s: %s bounds %g..%g step %g", d.model, name, mn, mx, step);
+        check(approx(expose_min(*e), mn, 1e-9) && approx(expose_max(*e), mx, 1e-9) && approx(expose_step(*e), step, 1e-9), what);
+    }
+}
+void t6_exp(const PreparedDefinition& d, std::initializer_list<std::pair<const char*, Access>> list) {
+    for (const auto& [name, acc] : list) {
+        char what[120];
+        std::snprintf(what, sizeof what, "%s: expose %s (access)", d.model, name);
+        check(expose_is(d, name, acc), what);
+    }
+}
+void t6_cfg(const PreparedDefinition& d, const char* name) {
+    const Expose* e = find_expose(d, name);
+    char what[120];
+    std::snprintf(what, sizeof what, "%s: %s is a config expose", d.model, name);
+    check(e && e->category == ExposeCategory::Config, what);
+}
+constexpr Access kT6S = Access::State, kT6SW = Access::StateSet, kT6W = Access::Set;
+const Bytes kNoFrame;
+// Write Attributes, default response requested (z2m defaultResponseOptions): fc 0x00.
+Bytes wrd(std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> val) {
+    Bytes b{0x00, 0x00, 0x02, std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), type};
+    b.insert(b.end(), val.begin(), val.end());
+    return b;
+}
+bool d_vendor_is(const char* model, const char* vendor) {
+    const PreparedDefinition* d = resolve(model);
+    return d && d->vendor && std::strcmp(d->vendor, vendor) == 0;
+}
+const char* const kDetachAll = "\x1D{\"detach_relay_outlet1\":\"%s\",\"detach_relay_outlet2\":\"%s\",\"detach_relay_outlet3\":\"%s\"}";
+bool detach_is(const DispatchResult& r, const char* a, const char* b, const char* c) {
+    char want[160];
+    std::snprintf(want, sizeof want, kDetachAll, a, b, c);
+    return s_is(r, "detach_relay_mode", want);
+}
+
+// ── ZBMicro (sonoff.ts:11640): m.onOff, rf_turbo_mode (radioPowerWithManuCode, code 0x1286), inching_control_set ──
+void t6_zbmicro() {
+    const PreparedDefinition* d = t6("ZBMicro");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    t6_exp(*d, {{"state", kT6SW}, {"power_on_behavior", kT6SW}, {"rf_turbo_mode", kT6SW}, {"inching_control_set", kT6W}});
+    t6_cfg(*d, "rf_turbo_mode");
+    const Expose* rf = find_expose(*d, "rf_turbo_mode");
+    check(rf && rf->type == ExposeType::Binary && rf->description && std::strcmp(rf->description, "Enable/disable Radio power turbo mode") == 0,
+          "ZBMicro: rf_turbo_mode is a binary with z2m's description");
+    check(d->vendor && std::strcmp(d->vendor, "SONOFF") == 0, "ZBMicro: vendor SONOFF");
+    // m.binary valueOn [true, 0x14]: only 0x14 is true; it must come with manufacturer code 0x1286 (radioPowerWithManuCode).
+    check(b_is(dispatch(*d, kEw, mreport({i16r(0x0012, 0x14)}), ctx), "rf_turbo_mode", true), "ZBMicro: 0x0012 = 0x14 with code 0x1286 -> rf_turbo_mode true");
+    check(b_is(dispatch(*d, kEw, mreport({i16r(0x0012, 0x09)}), ctx), "rf_turbo_mode", false), "ZBMicro: 0x0012 = 0x09 -> false");
+    check(b_is(dispatch(*d, kEw, mreport({i16r(0x0012, 0x05)}), ctx), "rf_turbo_mode", false), "ZBMicro: any value but 0x14 is false");
+    check(!has(dispatch(*d, kEw, report({i16r(0x0012, 0x14)}), ctx), "rf_turbo_mode"),
+          "ZBMicro: a 0x0012 report without the manufacturer code is radioPower, not rf_turbo_mode (nothing published)");
+    // Write with the manufacturer code and default responses (manufacturerOptions): fc 0x04, 0x1286, tsn, 0x02, 0x0012 INT16.
+    bytes_are(encode(*d, "rf_turbo_mode", yes(), ctx), Bytes{0x04, 0x86, 0x12, 0x00, 0x02, 0x12, 0x00, 0x29, 0x14, 0x00}, "ZBMicro rf_turbo_mode true");
+    Value no{}; no.type = ValueType::Bool; no.b = false;
+    bytes_are(encode(*d, "rf_turbo_mode", no, ctx), Bytes{0x04, 0x86, 0x12, 0x00, 0x02, 0x12, 0x00, 0x29, 0x09, 0x00}, "ZBMicro rf_turbo_mode false");
+    // inchingControlSet() default maxTime 3599.5.
+    const Bytes head{0x05, 0x86, 0x12, 0x00, 0x01};
+    bytes_are(encode(*d, "inching_control_set", str("{\"inching_control\":\"ENABLE\",\"inching_time\":1,\"inching_mode\":\"ON\"}"), ctx),
+              cat(head, {0x01, 0x17, 0x07, 0x80, 0x81, 0x00, 0x02, 0x00, 0x00, 0x00, 0x12}), "ZBMicro inching 1 s");
+    check(!encode(*d, "inching_control_set", str("{\"inching_time\":3600}"), ctx).ok, "ZBMicro inching above 3599.5 refused");
+    // Configure: the definition binds genOnOff only; its onOff {1, 1800, 0} is replaced by m.onOff's {0, 65000, 1}.
+    check(has_bind_ep(*d, 1, 0x0006) && !has_bind_ep(*d, 1, kEw), "ZBMicro binds genOnOff only");
+    check(has_report_ep(*d, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_count(*d, 1, 0x0006, 0x0000) == 1,
+          "ZBMicro reports onOff {0, 65000, 1} (m.onOff after the definition's {1, 1800, 0}), once");
+    check(reads_ep(*d, 1, 0x0006, {0x0000, 0x4003}) && reads_ep(*d, 1, kEw, {0x0012}, 0x1286),
+          "ZBMicro reads onOff / startUpOnOff and radioPowerWithManuCode (code 0x1286)");
+}
+
+// ── ZBMINIR2 (sonoff.ts:11669): model ZBMINIR2, white label MINI-ZBD, eight settings ──
+void t6_zbminir2() {
+    const PreparedDefinition* d = t6("ZBMINIR2");
+    const PreparedDefinition* old = t6("MINI-ZBD");
+    if (!d || !old) return;
+    check(d == old, "ZBMINIR2: both Zigbee model ids resolve to one definition");
+    check(std::strcmp(d->model, "ZBMINIR2") == 0, "ZBMINIR2: model name ZBMINIR2 (z2m)");
+    check(whitelabel_is(*d, "SONOFF", "MINI-ZBD"), "ZBMINIR2: white label {SONOFF, MINI-ZBD}");
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    t6_exp(*d, {{"state", kT6SW}, {"power_on_behavior", kT6SW}, {"network_indicator", kT6SW}, {"turbo_mode", kT6SW},
+                {"delayed_power_on_state", kT6SW}, {"delayed_power_on_time", kT6SW}, {"detach_relay_mode", kT6SW},
+                {"external_trigger_mode", kT6SW}, {"inching_control_set", kT6W}, {"action", kT6S}});
+    t6_num(*d, "delayed_power_on_time", kT6SW, "seconds", 0.5, 3599.5, 0.5);
+    const Expose* dt = find_expose(*d, "detach_relay_mode");
+    check(dt && dt->type == ExposeType::Binary && dt->description && std::strcmp(dt->description, "Enable/Disable detach relay mode") == 0,
+          "ZBMINIR2: detach_relay_mode is a plain binary (0x0017), not the 0x0019 composite");
+    const Expose* ni = find_expose(*d, "network_indicator");
+    check(ni && ni->description && std::strcmp(ni->description, "Network indicator Settings, turn off/turn on the online network indicator.") == 0,
+          "ZBMINIR2: network_indicator description as z2m");
+    for (const char* n : {"network_indicator", "turbo_mode", "delayed_power_on_state", "delayed_power_on_time", "detach_relay_mode", "external_trigger_mode"})
+        t6_cfg(*d, n);
+    check(all_enum(find_expose(*d, "external_trigger_mode"), {"edge", "pulse", "following(off)", "following(on)"}),
+          "ZBMINIR2: external_trigger_mode values");
+    // Decode (each from its m.binary / m.numeric / externalSwitchTriggerMode converter).
+    DispatchResult r = dispatch(*d, kEw, report({boolean(0x0001, 1), i16r(0x0012, 0x14), boolean(0x0014, 1), u16r(0x0015, 7), boolean(0x0017, 1)}), ctx);
+    check(b_is(r, "network_indicator", true) && b_is(r, "turbo_mode", true) && b_is(r, "delayed_power_on_state", true) &&
+              approx(f_of(r, "delayed_power_on_time"), 3.5) && b_is(r, "detach_relay_mode", true),
+          "ZBMINIR2 decodes network_indicator / turbo_mode / delayed_power_on_* (time / 2) / detach_relay_mode (0x0017, plain key)");
+    r = dispatch(*d, kEw, report({boolean(0x0001, 0), i16r(0x0012, 0x09), boolean(0x0014, 0), boolean(0x0017, 0)}), ctx);
+    check(b_is(r, "network_indicator", false) && b_is(r, "turbo_mode", false) && b_is(r, "delayed_power_on_state", false) &&
+              b_is(r, "detach_relay_mode", false), "ZBMINIR2: the off values");
+    check(s_is(dispatch(*d, kEw, report({u8(0x0016, 130)}), ctx), "external_trigger_mode", "following(on)") &&
+              s_is(dispatch(*d, kEw, report({u8(0x0016, 7)}), ctx), "external_trigger_mode", "edge"),
+          "ZBMINIR2: external_trigger_mode 130 -> following(on), an unknown value -> edge");
+    check(s_is(dispatch(*d, kEw, report({u8(0x0028, 2)}), ctx), "action", "double_click"), "ZBMINIR2: the external switch action stays");
+    check(s_is(dispatch(*d, kOnOff, report({e8(0x4003, 1)}), ctx), "power_on_behavior", "on"), "ZBMINIR2: power_on_behavior decodes (m.onOff)");
+    // Writes: m.binary / m.numeric (fc 0x10), externalSwitchTriggerMode with default responses (fc 0x00).
+    bytes_are(encode(*d, "network_indicator", yes(), ctx), wr(0x0001, 0x10, {1}), "ZBMINIR2 network_indicator");
+    bytes_are(encode(*d, "turbo_mode", yes(), ctx), wr(0x0012, 0x29, {0x14, 0x00}), "ZBMINIR2 turbo_mode (no manufacturer code)");
+    bytes_are(encode(*d, "delayed_power_on_state", yes(), ctx), wr(0x0014, 0x10, {1}), "ZBMINIR2 delayed_power_on_state");
+    bytes_are(encode(*d, "delayed_power_on_time", flt(1.5), ctx), wr(0x0015, 0x21, {3, 0}), "ZBMINIR2 delayed_power_on_time 1.5 s = 3");
+    bytes_are(encode(*d, "detach_relay_mode", yes(), ctx), wr(0x0017, 0x10, {1}), "ZBMINIR2 detach_relay_mode true");
+    bytes_are(encode(*d, "external_trigger_mode", str("pulse"), ctx), wrd(0x0016, 0x20, {1}), "ZBMINIR2 external_trigger_mode pulse, default response");
+    bytes_are(encode(*d, "power_on_behavior", str("on"), ctx), wr(0x4003, 0x30, {1}), "ZBMINIR2 power_on_behavior on");
+    check(encode(*d, "inching_control_set", str("{\"inching_time\":3599.5}"), ctx).ok && !encode(*d, "inching_control_set", str("{\"inching_time\":3600}"), ctx).ok,
+          "ZBMINIR2 inching 0.5..3599.5");
+    // Configure: binds genOnOff + 0xFC11; m.onOff has configureReporting false, so the definition's {1, 1800, 0} stays.
+    check(has_bind_ep(*d, 1, 0x0006) && has_bind_ep(*d, 1, kEw), "ZBMINIR2 binds genOnOff and 0xFC11");
+    check(has_report_ep(*d, 1, 0x0006, 0x0000, 0x10, 1, 1800, 0) && report_count(*d, 1, 0x0006, 0x0000) == 1, "ZBMINIR2 reports onOff {1, 1800, 0}, once");
+    check(reads_ep(*d, 1, kEw, {0x0016}) && reads_ep(*d, 1, kEw, {0x0001, 0x0012, 0x0014, 0x0015}) && reads_ep(*d, 1, kEw, {0x0017}),
+          "ZBMINIR2 reads externalTriggerMode and the m.binary / m.numeric attributes");
+    check(never_reads(*d, 0x0006, 0x4003), "ZBMINIR2: no startUpOnOff read (m.onOff configureReporting false)");
+    check(steps_at_most(*d, 4), "ZBMINIR2: no 0xFC11 read step over four attributes");
+}
+
+// ── ZBM5-1C / 2C / 3C (sonoff.ts:11738-11897) ──
+void t6_zbm5() {
+    // One registered definition per Zigbee model id: "ZBM5-1C-120" was listed by two.
+    check(models_lists("ZBM5-1C-120") == 1 && models_lists("ZBM5-1C-80/86") == 1, "ZBM5-1C: each model id is listed by one registered definition");
+    const PreparedDefinition* c120 = t6("ZBM5-1C-120");
+    const PreparedDefinition* c86 = t6("ZBM5-1C-80/86");
+    if (!c120 || !c86) return;
+    check(c120 != c86 && std::strcmp(c120->model, "ZBM5-1C-120") == 0 && std::strcmp(c86->model, "ZBM5-1C-80/86") == 0,
+          "ZBM5-1C: the 120 and the 80/86 definitions keep their model names");
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    for (const PreparedDefinition* d : {c120, c86}) {
+        t6_exp(*d, {{"state", kT6SW}, {"power_on_behavior", kT6SW}, {"device_work_mode", kT6S}, {"network_indicator", kT6SW},
+                    {"detach_relay_mode", kT6SW}, {"action", kT6S}});
+        char what[120];
+        std::snprintf(what, sizeof what, "%s: action enum is toggle only", d->model);
+        check(all_enum(find_expose(*d, "action"), {"toggle"}), what);
+        std::snprintf(what, sizeof what, "%s: no per-channel suffix (one gang)", d->model);
+        check(d->endpoint_map_count == 0 && !find_expose(*d, "state_l1"), what);
+        DispatchResult r = dispatch(*d, kEw, report({u8(0x0018, 1), boolean(0x0001, 1), bm8(0x0019, 0x01)}), ctx);
+        std::snprintf(what, sizeof what, "%s decodes device_work_mode / network_indicator / detach_relay_mode", d->model);
+        check(s_is(r, "device_work_mode", "Zigbee router") && b_is(r, "network_indicator", true) && detach_is(r, "ENABLE", "DISABLE", "DISABLE"), what);
+        r = dispatch(*d, kOnOff, Bytes{0x01, 0x05, 0x02}, ctx);   // the external switch's genOnOff toggle command
+        std::snprintf(what, sizeof what, "%s: genOnOff toggle -> action toggle", d->model);
+        check(s_is(r, "action", "toggle"), what);
+        r = dispatch(*d, kOnOff, report({boolean(0x0000, 1)}), ctx);
+        std::snprintf(what, sizeof what, "%s: onOff -> state ON", d->model);
+        check(s_is(r, "state", "ON") || b_is(r, "state", true), what);
+        // detach_relay_mode {detach_relay_outlet1} on 0x0019 BITMAP8, default response; an outlet the object leaves out is 0.
+        std::snprintf(what, sizeof what, "%s detach outlet1 ENABLE", d->model);
+        bytes_are(encode(*d, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"ENABLE\"}"), ctx), wrd(0x0019, 0x18, {0x01}), what);
+        std::snprintf(what, sizeof what, "%s detach outlet1 DISABLE", d->model);
+        bytes_are(encode(*d, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"DISABLE\"}"), ctx), wrd(0x0019, 0x18, {0x00}), what);
+        std::snprintf(what, sizeof what, "%s binds genOnOff + 0xFC11 on endpoint 1", d->model);
+        check(has_bind_ep(*d, 1, 0x0006) && has_bind_ep(*d, 1, kEw), what);
+        std::snprintf(what, sizeof what, "%s reports onOff {0, 65000, 1} (m.onOff after {1, 1800, 0}), once", d->model);
+        check(has_report_ep(*d, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_count(*d, 1, 0x0006, 0x0000) == 1, what);
+        std::snprintf(what, sizeof what, "%s reads onOff / startUpOnOff and 0xFC11 0x0010 / 0x0018 / 0x0019, 0x0001", d->model);
+        check(reads_ep(*d, 1, 0x0006, {0x0000, 0x4003}) && reads_ep(*d, 1, kEw, {0x0010, 0x0018, 0x0019}) && reads_ep(*d, 1, kEw, {0x0001}), what);
+        std::snprintf(what, sizeof what, "%s: no 0xFC11 read step over four attributes", d->model);
+        check(steps_at_most(*d, 4), what);
+    }
+    // 2C / 3C: onOff {0, 65000, 1} on every endpoint, genOnOff reads on each, the 0xFC11 reads on endpoint 1.
+    struct Unit { const char* model; std::uint8_t eps; };
+    for (const Unit& u : {Unit{"ZBM5-2C-120", 2}, Unit{"ZBM5-2C-80/86", 2}, Unit{"ZBM5-3C-120", 3}, Unit{"ZBM5-3C-80/86", 3}}) {
+        const PreparedDefinition* d = t6(u.model);
+        if (!d) continue;
+        char what[140];
+        for (std::uint8_t ep = 1; ep <= u.eps; ++ep) {
+            std::snprintf(what, sizeof what, "%s endpoint %u: onOff {0, 65000, 1}, once, and the genOnOff read", u.model, unsigned(ep));
+            check(has_report_ep(*d, ep, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_count(*d, ep, 0x0006, 0x0000) == 1 &&
+                      reads_ep(*d, ep, 0x0006, {0x0000, 0x4003}), what);
+        }
+        std::snprintf(what, sizeof what, "%s reads 0xFC11 0x0010 / 0x0018 / 0x0019 and 0x0001", u.model);
+        check(reads_ep(*d, 1, kEw, {0x0010, 0x0018, 0x0019}) && reads_ep(*d, 1, kEw, {0x0001}) && steps_at_most(*d, 4), what);
+    }
+    check(d_vendor_is("ZBM5-2C-120", "SONOFF") && d_vendor_is("ZBM5-3C-120", "SONOFF") && d_vendor_is("ZBM5-1C-120", "SONOFF"), "ZBM5: vendor SONOFF");
+}
+
+// ── detach_relay_mode clears the outlets the object leaves out (sonoff.ts:5204-5218: value[x] === "ENABLE") ──
+void t6_detach_clears() {
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    const PreparedDefinition* two = t6("MINI-ZB2GS");
+    const PreparedDefinition* three = t6("ZBM5-3C-120");
+    const PreparedDefinition* l = t6("MINI-ZB2GS-L");
+    if (!two || !three || !l) return;
+    static RuntimeStore<2> store{};
+    ctx.store = &store; ctx.store_get = &RuntimeStore<2>::get; ctx.device_index = 0;
+    // The device reported outlet 2 (and 3) on; a write that names only outlet 1 clears the others, as z2m's does.
+    dispatch(*two, kEw, report({bm8(0x0019, 0x06)}), ctx);
+    bytes_are(encode(*two, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"ENABLE\"}"), ctx), wrd(0x0019, 0x18, {0x01}),
+              "MINI-ZB2GS detach: an outlet left out is cleared, not kept");
+    dispatch(*three, kEw, report({bm8(0x0019, 0x05)}), ctx);
+    bytes_are(encode(*three, "detach_relay_mode", str("{\"detach_relay_outlet2\":true}"), ctx), wrd(0x0019, 0x18, {0x02}),
+              "ZBM5-3C detach: outlets 1 and 3 left out are cleared");
+    bytes_are(encode(*three, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"ENABLE\",\"detach_relay_outlet3\":\"ENABLE\"}"), ctx),
+              wrd(0x0019, 0x18, {0x05}), "ZBM5-3C detach: outlets 1 + 3");
+    bytes_are(encode(*l, "detach_relay_mode", str("{\"detach_relay_outlet2\":\"ENABLE\",\"detach_relay_outlet1\":\"DISABLE\"}"), ctx),
+              wrd(0x0019, 0x18, {0x02}), "MINI-ZB2GS-L detach: DISABLE and ENABLE");
+    bytes_are(encode(*l, "detach_relay_mode", str("{}"), ctx), wrd(0x0019, 0x18, {0x00}), "MINI-ZB2GS-L detach: an empty object clears every outlet");
+    check(!encode(*l, "detach_relay_mode", str("{\"detach_relay_outlet1\":\"maybe\"}"), ctx).ok, "detach: an unknown word is still refused");
+    ctx.store = nullptr; ctx.store_get = nullptr; ctx.device_index = 0;
+}
+
+// ── MINI-ZBRBS (sonoff.ts:11898): roller shutter ──
+void t6_zbrbs() {
+    const PreparedDefinition* d = t6("MINI-ZBRBS");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    t6_exp(*d, {{"state", kT6SW}, {"position", kT6SW}, {"motor_travel_calibration_action", kT6SW}, {"motor_travel_calibration_status", kT6S},
+                {"moving", kT6S}, {"external_trigger_mode", kT6SW}, {"single_switch_mode", kT6SW}});
+    check(d->vendor && std::strcmp(d->vendor, "SONOFF") == 0, "MINI-ZBRBS: vendor SONOFF");
+    check(all_enum(find_expose(*d, "motor_travel_calibration_action"),
+                   {"none", "start_automatic", "start_manual", "clear", "manual_2_fully_opened", "manual_3_fully_closed"}),
+          "MINI-ZBRBS: motor_travel_calibration_action values");
+    check(all_enum(find_expose(*d, "motor_travel_calibration_status"), {"Uncalibrated", "Calibrated"}) &&
+              all_enum(find_expose(*d, "moving"), {"stop", "forward", "reverse"}), "MINI-ZBRBS: status / moving values");
+    t6_cfg(*d, "motor_travel_calibration_action");
+    t6_cfg(*d, "external_trigger_mode");
+    t6_cfg(*d, "single_switch_mode");
+    DispatchResult r = dispatch(*d, kEw, report({u8(0x5001, 3), u8(0x5012, 1), u8(0x5013, 2), u8(0x0016, 1), boolean(0x6038, 1)}), ctx);
+    check(s_is(r, "motor_travel_calibration_action", "start_manual") && s_is(r, "motor_travel_calibration_status", "Calibrated") &&
+              s_is(r, "moving", "reverse") && s_is(r, "external_trigger_mode", "pulse") && b_is(r, "single_switch_mode", true),
+          "MINI-ZBRBS decodes the calibration enums, moving, external_trigger_mode and single_switch_mode");
+    r = dispatch(*d, kEw, report({u8(0x5001, 5), u8(0x5012, 9), u8(0x5013, 3)}), ctx);
+    check(!has(r, "motor_travel_calibration_action") && !has(r, "motor_travel_calibration_status") && !has(r, "moving"),
+          "MINI-ZBRBS: values the lookups lack publish nothing");
+    check(s_is(dispatch(*d, kEw, report({u8(0x5001, 0)}), ctx), "motor_travel_calibration_action", "none"), "MINI-ZBRBS: calibration action 0 = none");
+    bytes_are(encode(*d, "motor_travel_calibration_action", str("start_automatic"), ctx), wr(0x5001, 0x20, {2}), "MINI-ZBRBS calibration start_automatic");
+    bytes_are(encode(*d, "motor_travel_calibration_action", str("manual_3_fully_closed"), ctx), wr(0x5001, 0x20, {8}), "MINI-ZBRBS calibration manual_3_fully_closed");
+    bytes_are(encode(*d, "single_switch_mode", yes(), ctx), wr(0x6038, 0x10, {1}), "MINI-ZBRBS single_switch_mode true");
+    bytes_are(encode(*d, "external_trigger_mode", str("following(off)"), ctx), wrd(0x0016, 0x20, {2}), "MINI-ZBRBS external_trigger_mode following(off)");
+    check(!encode(*d, "motor_travel_calibration_status", str("Calibrated"), ctx).ok && !encode(*d, "moving", str("stop"), ctx).ok,
+          "MINI-ZBRBS: status and moving are read-only");
+    // The cover itself stays: state OPEN, position.
+    check(encode(*d, "state", str("OPEN"), ctx).ok && encode(*d, "position", flt(50), ctx).ok, "MINI-ZBRBS cover writes stay");
+    // m.windowCovering: bind 0x0102, report the lift percentage {1, 65000, 1} and read it; the definition's read of
+    // radioPower / 0x0016 / 0x5012 / 0x5013; the extends' reads of 0x5001 and 0x6038.
+    check(has_bind_ep(*d, 1, 0x0102) && has_report_ep(*d, 1, 0x0102, 0x0008, 0x20, 1, 65000, 1), "MINI-ZBRBS binds 0x0102, reports currentPositionLiftPercentage {1, 65000, 1}");
+    check(reads_ep(*d, 1, 0x0102, {0x0008}) && reads_ep(*d, 1, kEw, {0x0012, 0x0016, 0x5012, 0x5013}) && reads_ep(*d, 1, kEw, {0x5001}) &&
+              reads_ep(*d, 1, kEw, {0x6038}), "MINI-ZBRBS reads the lift position, 0x0012 / 0x0016 / 0x5012 / 0x5013, 0x5001 and 0x6038");
+    check(steps_at_most(*d, 4), "MINI-ZBRBS: no 0xFC11 read step over four attributes");
+}
+
+// ── MINI-ZB2GS / MINI-ZB2GS-L (sonoff.ts:11975 / 12063) ──
+void t6_zb2gs() {
+    const PreparedDefinition* d = t6("MINI-ZB2GS");
+    const PreparedDefinition* l = t6("MINI-ZB2GS-L");
+    if (!d || !l) return;
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    t6_exp(*d, {{"inching_control_set_l1", kT6W}, {"inching_control_set_l2", kT6W}, {"programmable_stepper_seq1", kT6SW},
+                {"programmable_stepper_seq2", kT6SW}, {"programmable_stepper_seq3", kT6SW}, {"programmable_stepper_seq4", kT6SW},
+                {"state_l1", kT6SW}, {"state_l2", kT6SW}, {"network_indicator", kT6SW}, {"turbo_mode", kT6SW}, {"detach_relay_mode", kT6SW}});
+    for (const char* n : {"inching_control_set_l1", "inching_control_set_l2", "programmable_stepper_seq1", "programmable_stepper_seq4"}) t6_cfg(*d, n);
+    check(!find_expose(*l, "inching_control_set_l1") && !find_expose(*l, "programmable_stepper_seq1"), "MINI-ZB2GS-L has neither inching nor stepper");
+    check(d_vendor_is("MINI-ZB2GS", "SONOFF") && d_vendor_is("MINI-ZB2GS-L", "SONOFF"), "MINI-ZB2GS / -L: vendor SONOFF");
+    // inchingControlSet({endpointNames: [l1, l2]}): members suffixed, channel byte 0 / 1, max 3599.5.
+    const Bytes head{0x05, 0x86, 0x12, 0x00, 0x01};
+    ctx.tz_endpoint = 2;
+    bytes_are(encode(*d, "inching_control_set",
+                     str("{\"inching_control_l2\":\"ENABLE\",\"inching_time_l2\":1,\"inching_mode_l2\":\"ON\"}"), ctx),
+              cat(head, {0x01, 0x17, 0x07, 0x80, 0x81, 0x01, 0x02, 0x00, 0x00, 0x00, 0x13}), "MINI-ZB2GS inching_control_set_l2: channel byte 1");
+    ctx.tz_endpoint = 1;
+    bytes_are(encode(*d, "inching_control_set",
+                     str("{\"inching_control_l1\":\"DISABLE\",\"inching_time_l1\":10,\"inching_mode_l1\":\"OFF\"}"), ctx),
+              cat(head, {0x01, 0x17, 0x07, 0x80, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x85}), "MINI-ZB2GS inching_control_set_l1: channel byte 0");
+    check(!encode(*d, "inching_control_set", str("{\"inching_time_l1\":3600}"), ctx).ok, "MINI-ZB2GS inching above 3599.5 refused");
+    ctx.tz_endpoint = 0;
+    // Configure: onOff {0, 65000, 1} on both endpoints (the definition's {1, 1800, 0} is replaced), 0x0016 {0, 3600, 1}.
+    for (const PreparedDefinition* x : {d, l}) {
+        char what[160];
+        for (std::uint8_t ep : {std::uint8_t(1), std::uint8_t(2)}) {
+            std::snprintf(what, sizeof what, "%s endpoint %u: binds genOnOff + 0xFC11", x->model, unsigned(ep));
+            check(has_bind_ep(*x, ep, 0x0006) && has_bind_ep(*x, ep, kEw), what);
+            std::snprintf(what, sizeof what, "%s endpoint %u: onOff {0, 65000, 1} once, externalTriggerMode {0, 3600, 1}", x->model, unsigned(ep));
+            check(has_report_ep(*x, ep, 0x0006, 0x0000, 0x10, 0, 65000, 1) && report_count(*x, ep, 0x0006, 0x0000) == 1 &&
+                      has_report_ep(*x, ep, kEw, 0x0016, 0x20, 0, 3600, 1), what);
+            std::snprintf(what, sizeof what, "%s endpoint %u reads onOff / startUpOnOff", x->model, unsigned(ep));
+            check(reads_ep(*x, ep, 0x0006, {0x0000, 0x4003}), what);
+        }
+        std::snprintf(what, sizeof what, "%s reads 0xFC11 0x0014 / 0x0015 / 0x0016 / 0x0019 on endpoint 1, 0x0014 / 0x0015 / 0x0016 on endpoint 2", x->model);
+        check(reads_ep(*x, 1, kEw, {0x0014, 0x0015, 0x0016, 0x0019}) && reads_ep(*x, 2, kEw, {0x0014, 0x0015, 0x0016}), what);
+        std::snprintf(what, sizeof what, "%s: no 0xFC11 read step over four attributes", x->model);
+        check(steps_at_most(*x, 4), what);
+    }
+    check(reads_ep(*d, 0, kEw, {0x0001, 0x0012}) || reads_ep(*d, 1, kEw, {0x0001, 0x0012}), "MINI-ZB2GS reads network_indicator and turbo_mode (m.binary ALL)");
+    check(!reads_ep(*l, 1, kEw, {0x0001}) && !reads_ep(*l, 1, kEw, {0x0012}), "MINI-ZB2GS-L has no network_indicator / turbo_mode to read");
+
+    // programmableStepperSequence: attribute 0x0022, an ARRAY of UINT8 [0x01, len, count, 8 bytes per sequence]; report only.
+    // Sequence 3, enabled, outlet 2, double press 300 ms, four steps.
+    const Bytes seq3{0x82, 0x01, 0x81, 0x2C, 0x83, 0x01, 0x00, 0x82};
+    Bytes el{0x01, 0x09, 0x01};
+    el.insert(el.end(), seq3.begin(), seq3.end());
+    DispatchResult r = dispatch(*d, kEw, report({array_rec(0x0022, el)}), ctx);
+    check(s_is(r, "programmable_stepper_seq3",
+               "\x1D{\"enable_stepper\":true,\"switch_outlet\":2,\"enable_double_press\":true,\"double_press_interval\":300,"
+               "\"step_1\":{\"enable_step\":true,\"relay_outlet_1\":true,\"relay_outlet_2\":true},"
+               "\"step_2\":{\"enable_step\":false,\"relay_outlet_1\":true,\"relay_outlet_2\":false},"
+               "\"step_3\":{\"enable_step\":false,\"relay_outlet_1\":false,\"relay_outlet_2\":false},"
+               "\"step_4\":{\"enable_step\":true,\"relay_outlet_1\":false,\"relay_outlet_2\":true}}"),
+          "MINI-ZB2GS stepper report: sequence 3 as z2m's programmable_stepper_seq3 object");
+    check(!has(r, "programmable_stepper_seq1") && !has(r, "programmable_stepper_seq2"), "MINI-ZB2GS stepper report: only the sequences it carries");
+    // Two sequences in one report: 1 (disabled, outlet 1, no double press, 0 ms) and 4 (enabled, outlet 2, 32767 ms).
+    Bytes two{0x01, 0x11, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x83, 0x01, 0xFF, 0xFF, 0x80, 0x80, 0x80, 0x80};
+    r = dispatch(*d, kEw, report({array_rec(0x0022, two)}), ctx);
+    check(s_is(r, "programmable_stepper_seq1",
+               "\x1D{\"enable_stepper\":false,\"switch_outlet\":1,\"enable_double_press\":false,\"double_press_interval\":0,"
+               "\"step_1\":{\"enable_step\":false,\"relay_outlet_1\":false,\"relay_outlet_2\":false},"
+               "\"step_2\":{\"enable_step\":false,\"relay_outlet_1\":false,\"relay_outlet_2\":false},"
+               "\"step_3\":{\"enable_step\":false,\"relay_outlet_1\":false,\"relay_outlet_2\":false},"
+               "\"step_4\":{\"enable_step\":false,\"relay_outlet_1\":false,\"relay_outlet_2\":false}}") &&
+              s_is(r, "programmable_stepper_seq4",
+                   "\x1D{\"enable_stepper\":true,\"switch_outlet\":2,\"enable_double_press\":true,\"double_press_interval\":32767,"
+                   "\"step_1\":{\"enable_step\":true,\"relay_outlet_1\":false,\"relay_outlet_2\":false},"
+                   "\"step_2\":{\"enable_step\":true,\"relay_outlet_1\":false,\"relay_outlet_2\":false},"
+                   "\"step_3\":{\"enable_step\":true,\"relay_outlet_1\":false,\"relay_outlet_2\":false},"
+                   "\"step_4\":{\"enable_step\":true,\"relay_outlet_1\":false,\"relay_outlet_2\":false}}"),
+          "MINI-ZB2GS stepper report: two sequences, each its own key");
+    Bytes bad = el;
+    bad[0] = 0x02;
+    check(!has(dispatch(*d, kEw, report({array_rec(0x0022, bad)}), ctx), "programmable_stepper_seq3"), "MINI-ZB2GS stepper report: array[0] != 1 publishes nothing");
+    // Write: the 11-byte record [01, 9, 1, (enable << 7) | (seq - 1), outlet - 1, (double << 7) | (interval >> 8), interval & 0xFF, 4 steps].
+    const char* obj = "{\"enable_stepper\":true,\"switch_outlet\":2,\"enable_double_press\":true,\"double_press_interval\":300,"
+                      "\"step_1\":{\"enable_step\":true,\"relay_outlet_1\":true,\"relay_outlet_2\":false},"
+                      "\"step_2\":{\"enable_step\":false,\"relay_outlet_1\":false,\"relay_outlet_2\":true},"
+                      "\"step_4\":{\"enable_step\":true,\"relay_outlet_1\":true,\"relay_outlet_2\":true}}";
+    bytes_are(encode(*d, "programmable_stepper_seq2", str(obj), ctx),
+              arr(0x0022, {0x01, 0x09, 0x01, 0x81, 0x01, 0x81, 0x2C, 0x81, 0x02, 0x00, 0x83}), "MINI-ZB2GS stepper seq2 write");
+    bytes_are(encode(*d, "programmable_stepper_seq4",
+                     str("{\"enable_stepper\":false,\"switch_outlet\":1,\"enable_double_press\":false,\"double_press_interval\":0}"), ctx),
+              arr(0x0022, {0x01, 0x09, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}), "MINI-ZB2GS stepper seq4: steps left out are 0");
+    check(!encode(*d, "programmable_stepper_seq1", str("5"), ctx).ok && !encode(*d, "programmable_stepper_seq1", yes(), ctx).ok,
+          "MINI-ZB2GS stepper write: not an object refused");
+    check(!encode(*d, "programmable_stepper_seq1", str("{\"enable_stepper\":true,\"switch_outlet\":3,\"enable_double_press\":false,\"double_press_interval\":0}"), ctx).ok &&
+              !encode(*d, "programmable_stepper_seq1", str("{\"enable_stepper\":true,\"switch_outlet\":1,\"enable_double_press\":false,\"double_press_interval\":32768}"), ctx).ok,
+          "MINI-ZB2GS stepper write: outlet 1..2, interval 0..32767");
+    // The per-endpoint external trigger write carries default responses (externalSwitchTriggerMode: defaultResponseOptions).
+    ctx.tz_endpoint = 2;
+    bytes_are(encode(*d, "external_trigger_mode", str("pulse"), ctx), wrd(0x0016, 0x20, {1}), "MINI-ZB2GS external_trigger_mode: default response");
+    ctx.tz_endpoint = 0;
+}
+
+// ── MINI-ZBDIM (sonoff.ts:12130) ──
+void t6_zbdim() {
+    const PreparedDefinition* d = t6("MINI-ZBDIM");
+    if (!d) return;
+    RuntimeContext& ctx = fresh_ctx();
+    kept_state(nullptr);
+    check(d_vendor_is("MINI-ZBDIM", "SONOFF"), "MINI-ZBDIM: vendor SONOFF");
+    t6_exp(*d, {{"state", kT6SW}, {"brightness", kT6SW}, {"power_on_behavior", kT6SW}, {"current", kT6S}, {"voltage", kT6S}, {"power", kT6S},
+                {"delayed_power_on_state", kT6SW}, {"delayed_power_on_time", kT6SW}, {"inching_control_set", kT6W}, {"external_trigger_mode", kT6SW},
+                {"set_calibration_action", kT6W}, {"calibration_status", kT6S}, {"calibration_progress", kT6S}, {"min_brightness_threshold", kT6SW},
+                {"max_brightness_threshold", kT6SW}, {"level_for_calibration", kT6S}, {"dimmer_transition_time", kT6SW}, {"dimming_light_rate", kT6SW}});
+    t6_num(*d, "current", kT6S, "A", 0, 0, 0);
+    t6_num(*d, "voltage", kT6S, "V", 0, 0, 0);
+    t6_num(*d, "power", kT6S, "W", 0, 0, 0);
+    t6_num(*d, "delayed_power_on_time", kT6SW, "seconds", 0.5, 3599.5, 0.5);
+    t6_num(*d, "calibration_progress", kT6S, "%", 0, 100, 1);
+    t6_num(*d, "min_brightness_threshold", kT6SW, "%", 1, 99, 1);
+    t6_num(*d, "max_brightness_threshold", kT6SW, "%", 2, 100, 1);
+    t6_num(*d, "level_for_calibration", kT6S, "%", 1, 100, 1);
+    t6_num(*d, "dimmer_transition_time", kT6SW, "s", 0, 5, 0.1);
+    const Expose* cur = find_expose(*d, "current");
+    check(cur && std::fabs(expose_step(*cur) - 0.01) < 1e-9, "MINI-ZBDIM: current step 0.01");
+    check(all_enum(find_expose(*d, "external_trigger_mode"), {"edge", "pulse", "double pulse", "triple pulse"}), "MINI-ZBDIM: external_trigger_mode is the dimmer lookup");
+    check(all_enum(find_expose(*d, "set_calibration_action"), {"start", "stop"}), "MINI-ZBDIM: set_calibration_action start / stop");
+    check(all_enum(find_expose(*d, "calibration_status"), {"uncalibrated", "calibrating", "calibration_failed", "calibrated"}), "MINI-ZBDIM: calibration_status values");
+    check(all_enum(find_expose(*d, "dimming_light_rate"), {"1x", "2x", "3x", "4x", "5x"}), "MINI-ZBDIM: dimming_light_rate 1x..5x");
+    for (const char* n : {"delayed_power_on_state", "delayed_power_on_time", "inching_control_set", "external_trigger_mode", "set_calibration_action",
+                          "min_brightness_threshold", "max_brightness_threshold", "dimmer_transition_time", "dimming_light_rate"}) t6_cfg(*d, n);
+    for (const char* n : {"calibration_status", "calibration_progress", "level_for_calibration"}) {
+        const Expose* e = find_expose(*d, n);
+        char what[100];
+        std::snprintf(what, sizeof what, "MINI-ZBDIM: %s is a diagnostic expose", n);
+        check(e && e->category == ExposeCategory::Diagnostic, what);
+    }
+    // Decode: m.numeric scale 1000 (UINT32), unsigned power.
+    DispatchResult r = dispatch(*d, kEw, report({u32(0x7004, 1500), u32(0x7005, 230123), u32(0x7006, 41500)}), ctx);
+    check(approx(f_of(r, "current"), 1.5) && approx(f_of(r, "voltage"), 230.123) && approx(f_of(r, "power"), 41.5),
+          "MINI-ZBDIM decodes current / voltage / power (/ 1000)");
+    r = dispatch(*d, kEw, report({u32(0x7006, 3000000000u)}), ctx);   // above the int32 range: a signed reading would be negative
+    check(approx(f_of(r, "power"), 3000000), "MINI-ZBDIM power is unsigned (no signed reading)");
+    r = dispatch(*d, kEw, report({boolean(0x0014, 1), u16r(0x0015, 7), u8(0x0016, 3), u8(0x001E, 3), u8(0x0020, 45), u32(0x001F, 25)}), ctx);
+    check(b_is(r, "delayed_power_on_state", true) && approx(f_of(r, "delayed_power_on_time"), 3.5) && s_is(r, "external_trigger_mode", "double pulse") &&
+              s_is(r, "calibration_status", "calibrated") && approx(f_of(r, "calibration_progress"), 45) && approx(f_of(r, "dimmer_transition_time"), 2.5),
+          "MINI-ZBDIM decodes delayed power-on, the dimmer trigger lookup, calibration status / progress, transition time (/ 10)");
+    check(s_is(dispatch(*d, kEw, report({u8(0x0016, 4)}), ctx), "external_trigger_mode", "triple pulse") && !has(dispatch(*d, kEw, report({u8(0x0016, 2)}), ctx), "external_trigger_mode"),
+          "MINI-ZBDIM: external_trigger_mode 4 = triple pulse; 2 (not in the dimmer lookup) publishes nothing");
+    // Brightness thresholds: scale 2.55, precision 0.
+    r = dispatch(*d, kEw, report({u8(0x4001, 26), u8(0x4002, 255), u8(0x4006, 128)}), ctx);
+    check(approx(f_of(r, "min_brightness_threshold"), 10) && approx(f_of(r, "max_brightness_threshold"), 100) && approx(f_of(r, "level_for_calibration"), 50),
+          "MINI-ZBDIM thresholds: raw / 2.55 rounded (26 -> 10, 255 -> 100, 128 -> 50)");
+    // dimming_light_rate: only 1..5 publish (the device reports 0 until it is calibrated).
+    check(s_is(dispatch(*d, kEw, report({u8(0x4003, 3)}), ctx), "dimming_light_rate", "3x") && !has(dispatch(*d, kEw, report({u8(0x4003, 0)}), ctx), "dimming_light_rate") &&
+              !has(dispatch(*d, kEw, report({u8(0x4003, 6)}), ctx), "dimming_light_rate"), "MINI-ZBDIM dimming_light_rate: 3 -> 3x, 0 and 6 publish nothing");
+    // Writes.
+    bytes_are(encode(*d, "delayed_power_on_state", yes(), ctx), wr(0x0014, 0x10, {1}), "MINI-ZBDIM delayed_power_on_state");
+    bytes_are(encode(*d, "delayed_power_on_time", flt(10), ctx), wr(0x0015, 0x21, {20, 0}), "MINI-ZBDIM delayed_power_on_time 10 s");
+    bytes_are(encode(*d, "external_trigger_mode", str("triple pulse"), ctx), wr(0x0016, 0x20, {4}), "MINI-ZBDIM external_trigger_mode triple pulse (a plain enum write)");
+    bytes_are(encode(*d, "set_calibration_action", str("start"), ctx), Bytes{0x10, 0x00, 0x02, 0x1D, 0x00, 0x42, 0x03, 0x01, 0x01, 0x01},
+              "MINI-ZBDIM set_calibration_action start: CHAR_STR bytes 03 01 01 01 (herdsman writes the array as is)");
+    bytes_are(encode(*d, "set_calibration_action", str("stop"), ctx), Bytes{0x10, 0x00, 0x02, 0x1D, 0x00, 0x42, 0x03, 0x01, 0x01, 0x02}, "MINI-ZBDIM set_calibration_action stop");
+    bytes_are(encode(*d, "min_brightness_threshold", flt(20), ctx), wr(0x4001, 0x20, {51}), "MINI-ZBDIM min_brightness_threshold 20 % = 51");
+    bytes_are(encode(*d, "max_brightness_threshold", flt(100), ctx), wr(0x4002, 0x20, {255}), "MINI-ZBDIM max_brightness_threshold 100 % = 255");
+    bytes_are(encode(*d, "dimmer_transition_time", flt(2.5), ctx), wr(0x001F, 0x23, {25, 0, 0, 0}), "MINI-ZBDIM dimmer_transition_time 2.5 s = 25");
+    bytes_are(encode(*d, "dimming_light_rate", str("4x"), ctx), wr(0x4003, 0x20, {4}), "MINI-ZBDIM dimming_light_rate 4x");
+    check(!encode(*d, "dimming_light_rate", str("6x"), ctx).ok && !encode(*d, "calibration_status", str("calibrated"), ctx).ok && !encode(*d, "level_for_calibration", flt(5), ctx).ok &&
+              !encode(*d, "max_brightness_threshold", str("high"), ctx).ok, "MINI-ZBDIM: unknown rate, read-only keys and a word for a number are refused");
+    const Bytes head{0x05, 0x86, 0x12, 0x00, 0x01};
+    bytes_are(encode(*d, "inching_control_set", str("{\"inching_control\":\"ENABLE\",\"inching_time\":86399.5,\"inching_mode\":\"ON\"}"), ctx),
+              cat(head, {0x01, 0x17, 0x07, 0x80, 0x81, 0x00, 0xFF, 0xA2, 0x00, 0x00, 0x4D}),
+              "MINI-ZBDIM inching 86399.5 s: 172799 half seconds, z2m's `& 0xff` / `>> 8 & 0xff` keep the low 16 bits (0xA2FF)");
+    check(!encode(*d, "inching_control_set", str("{\"inching_time\":86400}"), ctx).ok, "MINI-ZBDIM inching above 86399.5 refused");
+    // Configure: m.light(configureReporting) binds genOnOff + genLevelCtrl, reports onOff {0, 65000, 1} and currentLevel {5, 65000, 1};
+    // power {10 s, MAX, 0} binds 0xFC11; the reads of the definition and of every GET attribute.
+    check(has_bind_ep(*d, 1, 0x0006) && has_bind_ep(*d, 1, 0x0008) && has_bind_ep(*d, 1, kEw), "MINI-ZBDIM binds genOnOff, genLevelCtrl, 0xFC11");
+    check(has_report_ep(*d, 1, 0x0006, 0x0000, 0x10, 0, 65000, 1) && has_report_ep(*d, 1, 0x0008, 0x0000, 0x20, 5, 65000, 1) &&
+              has_report_ep(*d, 1, kEw, 0x7006, 0x23, 10, 65000, 0), "MINI-ZBDIM reports onOff {0, 65000, 1}, currentLevel {5, 65000, 1}, power {10, 65000, 0}");
+    check(reads_ep(*d, 1, 0x0006, {0x0000}) && reads_ep(*d, 1, 0x0008, {0x0000}), "MINI-ZBDIM reads onOff and currentLevel");
+    for (std::uint16_t id : {0x0016, 0x001E, 0x4001, 0x4002, 0x4003, 0x4006, 0x7004, 0x7005, 0x7006, 0x0014, 0x0015, 0x0020, 0x001F}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "MINI-ZBDIM reads 0xFC11 0x%04X at configure", unsigned(id));
+        check(reads_ep(*d, 1, kEw, {id}), what);
+    }
+    check(never_reads(*d, kEw, 0x001D), "MINI-ZBDIM: set_calibration_action is SET only, never read");
+    check(steps_at_most(*d, 4), "MINI-ZBDIM: no 0xFC11 read step over four attributes");
+}
+
 }  // namespace
 
 int main() {
@@ -2834,6 +3381,13 @@ int main() {
     t5_ssz2n();
     t5_ul_remote_weather();
     t5_dr2_remote_source();
+    t6_zbmicro();
+    t6_zbminir2();
+    t6_zbm5();
+    t6_detach_clears();
+    t6_zbrbs();
+    t6_zb2gs();
+    t6_zbdim();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_sonoff_miboxer_tests: all checks passed\n");
     return 0;
