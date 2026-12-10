@@ -525,8 +525,14 @@ void s60_configure() {
         char what[140];
         std::snprintf(what, sizeof what, "%s binds genOnOff, 0xFC11, seMetering on endpoint 1", u.model);
         check(has_bind(*d, 0x0006) && has_bind(*d, 0xFC11) && has_bind(*d, 0x0702), what);
-        std::snprintf(what, sizeof what, "%s reports onOff {1, 1800, 0}", u.model);
-        check(has_report(*d, 0x0006, 0x0000, 0x10, 1, 1800, 0), what);
+        // The plug ends with m.onOff's {MIN, MAX, 1} = {0, 65000, 1}: the definition's own reporting.onOff {1, 1800, 0}
+        // runs first (index.ts:296) and the extend's configure (modernExtend.ts:633-636) then replaces it on the device.
+        // Only the final entry is sent: a second one for the same attribute would be replaced anyway.
+        std::snprintf(what, sizeof what, "%s reports onOff {0, 65000, 1} (z2m's final value), once", u.model);
+        unsigned on_off_specs = 0;
+        for (std::size_t i = 0; i < d->reports_count; ++i)
+            if (d->reports[i].cluster_id == 0x0006 && d->reports[i].attr_id == 0x0000) ++on_off_specs;
+        check(has_report(*d, 0x0006, 0x0000, 0x10, 0, 65000, 1) && on_off_specs == 1, what);
         std::snprintf(what, sizeof what, "%s reports current {10, 65000, 2} and power {10, 65000, %u}", u.model,
                       static_cast<unsigned>(u.power_change));
         check(has_report(*d, 0xFC11, 0x7004, 0x23, 10, 65000, 2) &&

@@ -534,10 +534,12 @@ constexpr ReportingSpec kRepS61[] = {
     EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50),
     EW_REP(0x701E, 60, 3600, 50), EW_REP(0x7006, 10, 65000, 0), EW_REP(0x7004, 10, 65000, 2),
     {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0} };   // reporting.currentSummDelivered (W6-T3b)
-// S60ZBTPF / S60ZBTPG (sonoff.ts:11391-11407 + the extends): onOff {1, 1800, 0}; 0xFC11 current {10 s, MAX, 2} and power
-// {10 s, MAX, 1 (F) / 0 (G)}; the energies {60, 1 h, 50}; currentSummDelivered {5, 1 h, 257}.
+// S60ZBTPF / S60ZBTPG (sonoff.ts:11391-11407 + the extends): onOff {MIN, MAX, 1} = {0, 65000, 1}: the definition's own
+// reporting.onOff {1, 1800, 0} runs first (index.ts:296) and m.onOff's configure (modernExtend.ts:633-636) replaces it
+// on the plug, so only the final entry is sent; 0xFC11 current {10 s, MAX, 2} and power {10 s, MAX, 1 (F) / 0 (G)};
+// the energies {60, 1 h, 50}; currentSummDelivered {5, 1 h, 257}.
 #define S60_REP(power_change) \
-    {1, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0}, EW_REP(0x7004, 10, 65000, 2), EW_REP(0x7006, 10, 65000, power_change), \
+    {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0}, EW_REP(0x7004, 10, 65000, 2), EW_REP(0x7006, 10, 65000, power_change), \
     EW_REP(0x700A, 60, 3600, 50), EW_REP(0x700B, 60, 3600, 50), EW_REP(0x7009, 60, 3600, 50), \
     {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0}
 constexpr ReportingSpec kRepS60F[] = { S60_REP(1) };
