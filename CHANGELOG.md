@@ -100,7 +100,7 @@ The detail entries below name every key.
   when it is on; they never updated before). Senoro.Win v2 `alarm_state`, `setup_mode`, `alarm_siren`,
   `vibration_siren`, `close_signal`, `magnetic_status`, XZ-AKT101 `air_switch`, RM28-LE `motor_fault`, PIMS3028
   `auto_power`, `fault`, `switch`, GSKS-ZB `tamper`, HD-T1000 `window_detection`, `frost_protection`,
-  `child_lock`, TRV603-WZ `window_detection` and M9-zigbee-SL `presence` publish `true` / `false` (they were
+  `child_lock`, TRV603-WZ `window_detection` and M9-zigbee-SL / M9-zigbee-SL-2 `presence` publish `true` / `false` (they were
   numbers or nothing).
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
