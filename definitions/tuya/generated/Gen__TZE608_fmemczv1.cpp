@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0603 / _TZE608_fmemczv1).
-// Edited by hand (2026-12-11 Tuya parity, Task 7): state is a decode-only Bool row (write held, Task 64), DP12 ignored, genBasic bound. z2m-source: tuya.ts #TS0603
+// Edited by hand (2026-12-11 Tuya parity, Task 7): state is a decode-only Bool row (write disabled by owner decision 2026-12-11), DP12 ignored, genBasic bound. z2m-source: tuya.ts #TS0603
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -28,8 +28,8 @@ const FzConverter* const kFz__TZE608_fmemczv1[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZE608_fmemczv1,
 };
-// No toZigbee: z2m writes `state` (STATE_SET, DP1 bool), which moves the door. Remote door control is held for an owner
-// decision (Task 64, with GDC311ZBQ1 `trigger`), so nothing here writes a datapoint. `garage_door_contact` is read-only in z2m too.
+// No toZigbee: z2m writes `state` (STATE_SET, DP1 bool), which moves the door. The owner decided (2026-12-11) that the hub
+// does not move garage doors (same for GDC311ZBQ1 `trigger`), so nothing here writes a datapoint. `garage_door_contact` is read-only in z2m too.
 constexpr const char* kM__TZE608_fmemczv1[] = { "TS0603" };
 constexpr const char* kN__TZE608_fmemczv1[] = { "_TZE608_fmemczv1" };
 // z2m binds genBasic on endpoint 1 (tuya.ts:16519-16522).

@@ -5,7 +5,7 @@
 // legacy fz does), DP3 garage_door_contact (INVERTED: Boolean(!value) — closed when wire 0), DP12 "naive and misleading" status,
 // ignored (claimed, nothing published). configure binds genBasic on endpoint 1 (tuya.ts:16499-16500).
 // z2m also exposes `trigger` (STATE_SET) and writes DP1 bool (legacy.ts:4630-4637, a momentary action). That writer is NOT here:
-// it opens a physical garage door, so it waits for an owner decision (Task 64, security review). Read-only until then:
+// it opens a physical garage door, and the owner decided (2026-12-11) the hub does not move garage doors. Read-only:
 // factory::TuyaOnOff has no toZigbee, and `trigger` is not exposed.
 // Best-effort, not hardware-verified.
 // z2m-source: tuya.ts #GDC311ZBQ1

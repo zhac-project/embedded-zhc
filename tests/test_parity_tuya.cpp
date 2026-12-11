@@ -43,7 +43,7 @@
 // Time Alarm 0, Run Time Alarm 1, Normal 2}, exposes trigger, countdown, garage_door_contact, run_time, open_alarm_time, status.
 // TS0603 (TS0603 / _TZE608_c75zqghm ...): DP1 `state` raw (a bool), DP3 trueFalseInvert, DP12 claimed and dropped, binds genBasic.
 // GDC311ZBQ1 (TS0601 / _TZE200_wfxuhoea, lib/legacy.ts:2603-2622 matsee_garage_door_opener): DP1 report -> action "trigger",
-// DP3 Boolean(!value), DP12 ignored, binds genBasic; `trigger` stays unwritable until Task 64 (owner decision).
+// DP3 Boolean(!value), DP12 ignored, binds genBasic; `trigger` stays unwritable (owner decision 2026-12-11).
 //
 // Task 8: dataQuery on device announce (lib/tuya.ts:4742-4752 tuyaBase queryOnDeviceAnnounce: on "deviceAnnounce" the first
 // endpoint gets manuSpecificTuya dataQuery {}). z2m sets it on TS0601_smoke_co (tuya.ts:14088), ZAS-01P (:31332) and JKD-839Z
@@ -1324,7 +1324,7 @@ void t7_opener() {
 
 // TS0603: tuya.ts:16509-16531. meta.tuyaDatapoints [1 state raw] [3 garage_door_contact trueFalseInvert] [12 null null]; binds
 // genBasic on endpoint 1; exposes `state` binary STATE_SET (true/false) and `garage_door_contact` binary STATE. Four fingerprints.
-// ZHAC decodes `state` (a bool DP1) but holds the write: remote door control waits for the owner decision (Task 64).
+// ZHAC decodes `state` (a bool DP1) but holds the write: the owner decided (2026-12-11) the hub does not move garage doors.
 void t7_ts0603() {
     const char* const names[] = {"_TZE608_c75zqghm", "_TZE608_fmemczv1", "_TZE608_xkr8gep3", "_TZE608_lapuuoke"};
     RuntimeContext& ctx = test_ctx();
@@ -1338,10 +1338,10 @@ void t7_ts0603() {
         check(b_is(tuya_report(*d, 1, 0x01, {0x00}, ctx), "state", false), what);
         // `state` moves a physical door. z2m writes it (STATE_SET, a bool DP1), but ZHAC refused every `state` write before this
         // task (the Numeric row refused the Bool a Binary expose sends); decoding it must not switch remote door control on, so the
-        // write stays held with GDC311ZBQ1 `trigger` until the owner decides (Task 64, owner question Q1).
-        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `state` true is refused (door control held, Task 64)", n);
+        // write disabled, as GDC311ZBQ1 `trigger` (owner decision 2026-12-11).
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `state` true is refused (owner decision: read-only)", n);
         check(!encode(*d, "state", bval(true), ctx).ok, what);
-        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `state` false is refused (door control held, Task 64)", n);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `state` false is refused (owner decision: read-only)", n);
         check(!encode(*d, "state", bval(false), ctx).ok, what);
         std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `state` as a number is refused too", n);
         check(!encode(*d, "state", ival(1), ctx).ok && !encode(*d, "state", uval(1), ctx).ok, what);
@@ -1366,7 +1366,7 @@ void t7_ts0603() {
 
 // GDC311ZBQ1: tuya.ts:16489-16507, lib/legacy.ts:2603-2622 (matsee_garage_door_opener): DP1 report -> action "trigger" whatever
 // the value; DP3 contact = Boolean(!value); DP12 "naive and misleading", ignored. configure binds genBasic. exposes trigger
-// (STATE_SET) and garage_door_contact (STATE); the trigger writer is Task 64 (owner decision), so nothing writes DP1 here.
+// (STATE_SET) and garage_door_contact (STATE); no trigger writer (owner decision 2026-12-11), so nothing writes DP1 here.
 void t7_gdc311() {
     RuntimeContext& ctx = test_ctx();
     const PreparedDefinition* first = resolve("TS0601", "_TZE200_wfxuhoea");
@@ -1394,15 +1394,15 @@ void t7_gdc311() {
     check(b_is(tuya_report(d, 3, 0x01, {0x01}, ctx), "garage_door_contact", false), "t7_garage: GDC311ZBQ1 DP3 bool 1 -> garage_door_contact false");
     check(tuya_report(d, 12, 0x04, {0x01}, ctx).merged.count == 0, "t7_garage: GDC311ZBQ1 a DP12-only frame publishes nothing (z2m ignores it)");
     check(binds(d, 1, 0x0000), "t7_garage: GDC311ZBQ1 binds genBasic on endpoint 1");
-    // Exposes: garage_door_contact State (z2m STATE, not writable); `trigger` is not exposed and not writable until Task 64.
+    // Exposes: garage_door_contact State (z2m STATE, not writable); `trigger` is not exposed and not writable (owner decision 2026-12-11).
     check(binary_state(d, "garage_door_contact"), "t7_garage: GDC311ZBQ1 garage_door_contact is Binary, State");
     const Expose* act = find_expose(d, "action");
     check(act && act->type == ExposeType::Enum && act->access == Access::State && act->enum_count == 1 && act->enum_values &&
           std::strcmp(act->enum_values[0], "trigger") == 0, "t7_garage: GDC311ZBQ1 action is Enum, State, [trigger]");
     check(d.exposes_count == 2, "t7_garage: GDC311ZBQ1 exposes garage_door_contact and action only");
-    check(!find_expose(d, "trigger"), "t7_garage: GDC311ZBQ1 has no `trigger` expose yet (Task 64)");
+    check(!find_expose(d, "trigger"), "t7_garage: GDC311ZBQ1 has no `trigger` expose (owner decision)");
     check(!encode(d, "trigger", bval(true), ctx).ok && !encode(d, "trigger", bval(false), ctx).ok,
-          "t7_garage: GDC311ZBQ1 `trigger` is not writable (Task 64)");
+          "t7_garage: GDC311ZBQ1 `trigger` is not writable (owner decision)");
     check(!encode(d, "action", str("trigger"), ctx).ok && !encode(d, "garage_door_contact", bval(true), ctx).ok,
           "t7_garage: GDC311ZBQ1 `action` and `garage_door_contact` are not writable");
 }

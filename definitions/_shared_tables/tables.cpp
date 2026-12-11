@@ -1851,7 +1851,7 @@ constexpr ::zhc::Expose kTbl_Expose_59e097def7eb[4] = {
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 constexpr ::zhc::Expose kTbl_Expose_5b1faa09effe[2] = {
-    {"state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},   // z2m STATE_SET; write held (Task 64)
+    {"state", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},   // z2m STATE_SET; read-only by owner decision 2026-12-11
     {"garage_door_contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 constexpr ::zhc::Expose kTbl_Expose_5b8d5db8536e[4] = {
