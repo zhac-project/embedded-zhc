@@ -102,6 +102,10 @@
 // (lib/tuya.ts:1586-1614; EAYCBM-Z-1P tuya.ts:3314) always sends every alarm in table order, {...meta.state, ...meta.message}. valueConverter.threshold
 // (lib/tuya.ts:1910-1922; TS0601_din_2 :14517, _din_3 :14583, EA4161C-BI :22957) reads DP17 as two 4-byte [state, protection, value hi, value lo]
 // records into threshold_N / threshold_N_protection / threshold_N_value and has no write.
+//
+// Task 22: DP18 settings of the energy meters and the TS0601_rcbo protection thresholds (details at the t22_ section: spm01v25Thresholds /
+// spm02Thresholds tuya.ts:826-992, the data_report_duration templates of SPM01V2 / SPM02V2.5 / SDM01 :19144 / :19455 / :19622,
+// tzLocal.TS0601_rcbo_threshold :1441-1495, legacy hoch_din lib/legacy.ts:2793-2830 and :6606-6640).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -5230,6 +5234,566 @@ void t21_raw_thresholds() {
     if (std::getenv("T21_DUMP_RAW_USERS")) t21_dump_raw_users();
 }
 
+// ── Task 22: energy meter DP18 settings and TS0601_rcbo protection thresholds ───────────────────
+// z2m devices/tuya.ts: spm01v25Thresholds :826-906 (SPM01V2.5 DP18, 24 bytes), spm02Thresholds :910-992 (SPM02 DP18, 28 bytes), the
+// data_report_duration templates of SPM01V2 :19144-19199 (24 bytes, records 1 3 4 7 8 9), SPM02V2.5 :19455-19506 and SDM01 :19622-19673 (32 bytes,
+// records 1 2 3 4 5 7 8 9; SDM01 x2), tzLocal.TS0601_rcbo_threshold :1441-1495 (DP110 8 B, DP111 5 B, DP112 3 B, DP109 8 B, command sendData 0x04),
+// lib/legacy.ts toZigbee.hoch_din :6606-6640 (trip "clear" -> DP116 bool true, clear_device_data -> DP115 bool true, both sendData) and
+// fromZigbee.hoch_din :2793-2830 (the packed settings).
+using T22Kept = std::vector<T21Kept>;
+RuntimeContext& t22_ctx(const T22Kept& kept) {
+    g_t21_kept = kept;
+    RuntimeContext& c = test_ctx();
+    c.state_text = &t21_kept_text;
+    return c;
+}
+T22Kept t22_without(const T22Kept& kept, const char* key) {
+    T22Kept k;
+    for (const T21Kept& e : kept) if (std::strcmp(e.key, key) != 0) k.push_back(e);
+    return k;
+}
+T22Kept t22_set(const T22Kept& kept, const char* key, const char* text) {
+    T22Kept k = t22_without(kept, key);
+    k.push_back({key, text});
+    return k;
+}
+// setData (cmd 0) or sendData (cmd 4) frame of one Raw datapoint.
+Bytes t22_frame(std::uint8_t cmd, std::uint8_t dp, const Bytes& payload) {
+    Bytes f = {0x01, 0x00, cmd, 0x00, 0x01, dp, 0x00, 0x00, static_cast<std::uint8_t>(payload.size())};
+    f.insert(f.end(), payload.begin(), payload.end());
+    return f;
+}
+bool t22_write(const PreparedDefinition& d, const T22Kept& kept, const char* key, const Value& v, const Bytes& want, const char* what) {
+    return bytes_are(encode(d, key, v, t22_ctx(kept)), want, what);
+}
+bool t22_refused(const PreparedDefinition& d, const T22Kept& kept, const char* key, const Value& v, const char* what) {
+    const bool ok = !encode(d, key, v, t22_ctx(kept)).ok;
+    check(ok, what);
+    return ok;
+}
+// With the state kept in full the write goes out; with any ONE of `siblings` missing it is refused (z2m would send its default for it).
+void t22_each_missing(const PreparedDefinition& d, const T22Kept& kept, const char* key, const Value& v, std::initializer_list<const char*> siblings,
+                      const char* who) {
+    char what[240];
+    std::snprintf(what, sizeof what, "%s: %s writes when the whole state is known", who, key);
+    check(encode(d, key, v, t22_ctx(kept)).ok, what);
+    for (const char* s : siblings) {
+        if (std::strcmp(s, key) == 0) continue;
+        std::snprintf(what, sizeof what, "%s: %s with %s unknown is refused (z2m would send a default)", who, key, s);
+        t22_refused(d, t22_without(kept, s), key, v, what);
+    }
+}
+bool t22_expose(const PreparedDefinition& d, const char* key, ExposeType type, Access access, std::int32_t lo, std::int32_t hi, const char* unit, const char* who) {
+    const Expose* e = find_expose(d, key);
+    char what[200];
+    std::snprintf(what, sizeof what, "%s: %s is a %s expose, access %d, %d..%d %s", who, key, type == ExposeType::Binary ? "binary" : type == ExposeType::Enum ? "enum" : "numeric",
+                  static_cast<int>(access), lo, hi, unit ? unit : "");
+    const bool ok = e && e->access == access && e->type == type &&
+                    (type != ExposeType::Numeric || (e->value_min == lo && e->value_max == hi && e->value_decimals == 0 &&
+                                                     ((!unit && !e->unit) || (unit && e->unit && std::strcmp(unit, e->unit) == 0))));
+    check(ok, what);
+    return ok;
+}
+struct T22Bad { const char* key; Value v; const char* why; };
+
+// ── SPM01V2.5 (TS0601 / _TZE200_ / _TZE204_ / _TZE284_iwn0gpzz; tuya.ts:19344-19429, spm01v25Thresholds :826-906) ──
+void t22_spm01v25() {
+    const char* const who = "t22_spm01v25";
+    char what[260];
+    const T22Kept kept = {
+        {"over_current_alarm", "1"}, {"over_current_threshold", "60"}, {"over_voltage_alarm", "1"}, {"over_voltage_threshold", "253"},
+        {"under_voltage_alarm", "0"}, {"under_voltage_threshold", "180"}, {"reverse_energy_alarm", "1"}, {"data_report_duration", "60"},
+        {"device_locating", "0"},
+    };
+    // The block, in z2m's order: [1, on, thr] [3, on, thr] [4, on, thr] [7, on, 0] [8, 1, dur] [9, on, 0] = 24 bytes.
+    auto blk = [](std::uint8_t oc_on, std::uint8_t oc, std::uint8_t ov_on, std::uint8_t ov_hi, std::uint8_t ov, std::uint8_t uv_on, std::uint8_t uv,
+                  std::uint8_t rev_on, std::uint8_t dur_hi, std::uint8_t dur, std::uint8_t loc_on) -> Bytes {
+        return {1, oc_on, 0, oc, 3, ov_on, ov_hi, ov, 4, uv_on, 0, uv, 7, rev_on, 0, 0, 8, 1, dur_hi, dur, 9, loc_on, 0, 0};
+    };
+    for (const char* m : {"_TZE200_iwn0gpzz", "_TZE204_iwn0gpzz", "_TZE284_iwn0gpzz"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        std::snprintf(what, sizeof what, "%s: %s resolves to SPM01V2.5", who, m);
+        check(d != nullptr && is(d, "SPM01V2.5"), what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "%s: %s over_current_threshold 40 -> DP18 24 bytes, the other records from the state", who, m);
+        t22_write(*d, kept, "over_current_threshold", uval(40), t22_frame(0, 18, blk(1, 40, 1, 0, 253, 0, 180, 1, 0, 60, 0)), what);
+    }
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_iwn0gpzz");
+    if (!d) return;
+    t22_write(*d, kept, "over_current_alarm", bval(false), t22_frame(0, 18, blk(0, 60, 1, 0, 253, 0, 180, 1, 0, 60, 0)), "t22_spm01v25: over_current_alarm false -> [1,0,0,60]");
+    t22_write(*d, kept, "over_voltage_threshold", ival(250), t22_frame(0, 18, blk(1, 60, 1, 0, 250, 0, 180, 1, 0, 60, 0)), "t22_spm01v25: over_voltage_threshold 250");
+    t22_write(*d, kept, "over_voltage_alarm", str("OFF"), t22_frame(0, 18, blk(1, 60, 0, 0, 253, 0, 180, 1, 0, 60, 0)), "t22_spm01v25: over_voltage_alarm \"OFF\" (z2m's word) -> 0");
+    t22_write(*d, kept, "under_voltage_threshold", real(200.0f), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 200, 1, 0, 60, 0)), "t22_spm01v25: under_voltage_threshold 200.0 -> 200");
+    t22_write(*d, kept, "under_voltage_alarm", bval(true), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 1, 180, 1, 0, 60, 0)),
+              "t22_spm01v25: under_voltage_alarm true (a Bool, as the Binary expose publishes) -> 1");
+    t22_write(*d, kept, "reverse_energy_alarm", str("0"), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 180, 0, 0, 60, 0)), "t22_spm01v25: reverse_energy_alarm \"0\" -> [7,0,0,0]");
+    t22_write(*d, kept, "device_locating", bval(true), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 180, 1, 0, 60, 1)), "t22_spm01v25: device_locating true -> [9,1,0,0]");
+    // data_report_duration: id 8 = [8, 1, max(30, clamp(round(v), 5, 3600))] (tuya.ts:889-901).
+    t22_write(*d, kept, "data_report_duration", uval(120), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 180, 1, 0, 120, 0)), "t22_spm01v25: data_report_duration 120 -> [8,1,0,120]");
+    t22_write(*d, kept, "data_report_duration", uval(10), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 180, 1, 0, 30, 0)), "t22_spm01v25: data_report_duration 10 -> the device gets 30 (z2m max(30, dur))");
+    t22_write(*d, kept, "data_report_duration", uval(3), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 180, 1, 0, 30, 0)), "t22_spm01v25: data_report_duration 3 -> clamped to 5, sent as 30");
+    t22_write(*d, kept, "data_report_duration", uval(4000), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 180, 1, 0x0E, 0x10, 0)), "t22_spm01v25: data_report_duration 4000 -> clamped to 3600 = 0x0E10");
+    t22_write(*d, kept, "data_report_duration", real(89.5f), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 180, 1, 0, 90, 0)), "t22_spm01v25: data_report_duration 89.5 -> Math.round 90");
+    t22_write(*d, kept, "data_report_duration", str("90"), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 180, 1, 0, 90, 0)), "t22_spm01v25: data_report_duration \"90\" -> 90");
+    // The written threshold at both ends of the expose range; and past them.
+    t22_write(*d, kept, "over_current_threshold", uval(1), t22_frame(0, 18, blk(1, 1, 1, 0, 253, 0, 180, 1, 0, 60, 0)), "t22_spm01v25: over_current_threshold 1 (min)");
+    t22_write(*d, kept, "over_current_threshold", uval(63), t22_frame(0, 18, blk(1, 63, 1, 0, 253, 0, 180, 1, 0, 60, 0)), "t22_spm01v25: over_current_threshold 63 (max)");
+    t22_write(*d, kept, "over_voltage_threshold", uval(220), t22_frame(0, 18, blk(1, 60, 1, 0, 220, 0, 180, 1, 0, 60, 0)), "t22_spm01v25: over_voltage_threshold 220 (min)");
+    t22_write(*d, kept, "over_voltage_threshold", uval(280), t22_frame(0, 18, blk(1, 60, 1, 0x01, 0x18, 0, 180, 1, 0, 60, 0)), "t22_spm01v25: over_voltage_threshold 280 (max) -> 16 bit 0x0118");
+    t22_write(*d, kept, "under_voltage_threshold", uval(100), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 100, 1, 0, 60, 0)), "t22_spm01v25: under_voltage_threshold 100 (min)");
+    t22_write(*d, kept, "under_voltage_threshold", uval(220), t22_frame(0, 18, blk(1, 60, 1, 0, 253, 0, 220, 1, 0, 60, 0)), "t22_spm01v25: under_voltage_threshold 220 (max)");
+    const T22Bad bad[] = {
+        {"over_current_threshold", uval(0), "0"}, {"over_current_threshold", uval(64), "64"}, {"over_current_threshold", ival(-1), "-1"},
+        {"over_current_threshold", real(63.5f), "63.5"}, {"over_current_threshold", str("many"), "\"many\""}, {"over_current_threshold", bval(true), "true"},
+        {"over_voltage_threshold", uval(219), "219"}, {"over_voltage_threshold", uval(281), "281"}, {"over_voltage_threshold", uval(65536), "65536"},
+        {"under_voltage_threshold", uval(99), "99"}, {"under_voltage_threshold", uval(221), "221"},
+        {"over_current_alarm", str("maybe"), "\"maybe\""}, {"over_current_alarm", uval(2), "2"}, {"device_locating", real(0.5f), "0.5"},
+        {"reverse_energy_alarm", str(""), "\"\""}, {"data_report_duration", str("soon"), "\"soon\""}, {"data_report_duration", bval(true), "true"},
+    };
+    for (const T22Bad& b : bad) {
+        std::snprintf(what, sizeof what, "t22_spm01v25: %s %s is refused, nothing is sent", b.key, b.why);
+        t22_refused(*d, kept, b.key, b.v, what);
+    }
+    t22_each_missing(*d, kept, "over_current_threshold", uval(40),
+                     {"over_current_alarm", "over_voltage_alarm", "over_voltage_threshold", "under_voltage_alarm", "under_voltage_threshold", "reverse_energy_alarm",
+                      "data_report_duration", "device_locating"}, who);
+    t22_each_missing(*d, kept, "device_locating", bval(true),
+                     {"over_current_alarm", "over_current_threshold", "over_voltage_alarm", "over_voltage_threshold", "under_voltage_alarm", "under_voltage_threshold",
+                      "reverse_energy_alarm", "data_report_duration"}, who);
+    // A kept value that is no number / word counts as unknown (the write never repeats what it cannot read); a kept value past the expose range
+    // goes back as it is (it is the device's own, not the user's).
+    t22_refused(*d, t22_set(kept, "over_current_threshold", "high"), "device_locating", bval(true), "t22_spm01v25: a kept threshold that is no number is unknown: refused");
+    t22_refused(*d, t22_set(kept, "over_current_alarm", "maybe"), "device_locating", bval(true), "t22_spm01v25: a kept alarm that is no ON / OFF is unknown: refused");
+    t22_write(*d, t22_set(kept, "over_current_threshold", "0"), "device_locating", bval(true), t22_frame(0, 18, blk(1, 0, 1, 0, 253, 0, 180, 1, 0, 60, 1)),
+              "t22_spm01v25: a kept over_current_threshold of 0 (the device's own value) is sent back unchanged");
+    // Several keys of one message: ONE frame with all the new values, every key of the block consumed (z2m sends the same full frame once per key).
+    {
+        const KeyValue msg[] = {{"over_voltage_threshold", uval(250)}, {"over_voltage_alarm", bval(false)}, {"data_report_duration", uval(300)}};
+        RuntimeContext& c = t22_ctx(t22_without(t22_without(t22_without(kept, "over_voltage_threshold"), "over_voltage_alarm"), "data_report_duration"));
+        c.tz_message = msg; c.tz_message_count = 3;
+        bytes_are(encode(*d, "over_voltage_threshold", uval(250), c), t22_frame(0, 18, blk(1, 60, 0, 0, 250, 0, 180, 1, 0x01, 0x2C, 0)),
+                  "t22_spm01v25: threshold + alarm + duration in one message (none of them kept) -> one frame with all three");
+        check((c.tz_consumed & 6u) == 6u, "t22_spm01v25: the other two keys of the message are consumed (no second frame)");
+    }
+    // The report, as spm01v25Thresholds: the nine keys; a flag byte other than 1 is OFF (`{0: OFF, 1: ON}[b] ?? "OFF"`).
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r = tuya_report(*d, 18, 0x00, {1, 1, 0, 63, 3, 0, 1, 3, 4, 1, 0, 180, 7, 1, 0, 0, 8, 1, 0, 60, 9, 0, 0, 0}, ctx);
+    check(b_is(r, "over_current_alarm", true) && i_of(r, "over_current_threshold", 63) && b_is(r, "over_voltage_alarm", false) && i_of(r, "over_voltage_threshold", 259) &&
+          b_is(r, "under_voltage_alarm", true) && i_of(r, "under_voltage_threshold", 180) && b_is(r, "reverse_energy_alarm", true) &&
+          i_of(r, "data_report_duration", 60) && b_is(r, "device_locating", false), "t22_spm01v25: DP18 report -> the nine keys with z2m's values");
+    const DispatchResult r2 = tuya_report(*d, 18, 0x00, {1, 2, 0, 63, 3, 255, 0, 250, 4, 0, 0, 180, 7, 3, 0, 0, 8, 1, 0, 60, 9, 2, 0, 0}, ctx);
+    check(b_is(r2, "over_current_alarm", false) && b_is(r2, "over_voltage_alarm", false) && b_is(r2, "reverse_energy_alarm", false) && b_is(r2, "device_locating", false) &&
+          i_of(r2, "over_current_threshold", 63) && i_of(r2, "over_voltage_threshold", 250), "t22_spm01v25: a flag byte 2 / 255 / 3 is OFF, as z2m (it was published as ON); the values still publish");
+    // Exposes: the nine keys are StateSet with z2m's bounds (tuya.ts:19382-19397); the high-power pair stays State.
+    t22_expose(*d, "data_report_duration", ExposeType::Numeric, Access::StateSet, 5, 3600, "s", who);
+    t22_expose(*d, "over_current_threshold", ExposeType::Numeric, Access::StateSet, 1, 63, "A", who);
+    t22_expose(*d, "over_voltage_threshold", ExposeType::Numeric, Access::StateSet, 220, 280, "V", who);
+    t22_expose(*d, "under_voltage_threshold", ExposeType::Numeric, Access::StateSet, 100, 220, "V", who);
+    for (const char* k : {"over_current_alarm", "over_voltage_alarm", "under_voltage_alarm", "reverse_energy_alarm", "device_locating"})
+        t22_expose(*d, k, ExposeType::Binary, Access::StateSet, 0, 0, nullptr, who);
+    const Expose* dd = find_expose(*d, "data_report_duration");
+    check(dd && dd->description && std::strstr(dd->description, "V3.2.2"), "t22_spm01v25: data_report_duration keeps z2m's firmware warning (V3.2.2)");
+    const Expose* hp = find_expose(*d, "high_power_threshold");
+    check(hp && hp->access == Access::State && !encode(*d, "high_power_threshold", uval(5), t22_ctx(kept)).ok, "t22_spm01v25: high_power_threshold stays read-only");
+    check(!encode(*d, "unbalanced_load_threshold", uval(10), t22_ctx(kept)).ok && !encode(*d, "phase_loss_alarm", bval(true), t22_ctx(kept)).ok,
+          "t22_spm01v25: SPM02's unbalanced_load / phase_loss keys are not written on a SPM01V2.5");
+    // The frame is a setData (command 0) frame like the other DP writes of the definition.
+    {
+        std::uint8_t buf[96] = {};
+        const TzDispatchResult tr = dispatch_to_zigbee(*d, "device_locating", bval(true), t22_ctx(kept), std::span<std::uint8_t>(buf, sizeof buf));
+        check(tr.ok && tr.cluster_id == 0xEF00 && tr.command_id == 0x00 && tr.frame_size == 9 + 24, "t22_spm01v25: cluster 0xEF00, command 0, 33 bytes");
+    }
+}
+
+// ── SPM02 (TS0601 / _TZE200_ / _TZE204_ / _TZE284_ves1ycwx; tuya.ts:19074-19130, spm02Thresholds :910-992) ──
+void t22_spm02() {
+    const char* const who = "t22_spm02";
+    char what[260];
+    const T22Kept kept = {
+        {"over_current_alarm", "1"}, {"over_current_threshold", "60"}, {"unbalanced_load_alarm", "0"}, {"unbalanced_load_threshold", "10"},
+        {"over_voltage_alarm", "1"}, {"over_voltage_threshold", "253"}, {"under_voltage_alarm", "0"}, {"under_voltage_threshold", "180"},
+        {"phase_loss_alarm", "1"}, {"reverse_energy_alarm", "1"}, {"device_locating", "0"},
+    };
+    // [1 over current] [2 unbalanced] [3 over voltage] [4 under voltage] [5 phase loss, 0] [7 reverse, 0] [9 locate, 0] = 28 bytes.
+    struct S { std::uint8_t oc_on, oc, ub_on, ub, ov_on, ov, uv_on, uv, loss, rev, loc; };
+    auto blk = [](const S& s) -> Bytes {
+        return {1, s.oc_on, 0, s.oc, 2, s.ub_on, 0, s.ub, 3, s.ov_on, 0, s.ov, 4, s.uv_on, 0, s.uv, 5, s.loss, 0, 0, 7, s.rev, 0, 0, 9, s.loc, 0, 0};
+    };
+    const S base{1, 60, 0, 10, 1, 253, 0, 180, 1, 1, 0};
+    for (const char* m : {"_TZE200_ves1ycwx", "_TZE204_ves1ycwx", "_TZE284_ves1ycwx"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        std::snprintf(what, sizeof what, "%s: %s resolves to SPM02", who, m);
+        check(d != nullptr && is(d, "SPM02"), what);
+        if (!d) continue;
+        S s = base; s.oc = 32;
+        std::snprintf(what, sizeof what, "%s: %s over_current_threshold 32 -> DP18 28 bytes", who, m);
+        t22_write(*d, kept, "over_current_threshold", uval(32), t22_frame(0, 18, blk(s)), what);
+    }
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_ves1ycwx");
+    if (!d) return;
+    auto with = [&](auto f) { S s = base; f(s); return t22_frame(0, 18, blk(s)); };
+    t22_write(*d, kept, "over_current_alarm", bval(false), with([](S& s) { s.oc_on = 0; }), "t22_spm02: over_current_alarm false");
+    t22_write(*d, kept, "unbalanced_load_threshold", uval(100), with([](S& s) { s.ub = 100; }), "t22_spm02: unbalanced_load_threshold 100 (max)");
+    t22_write(*d, kept, "unbalanced_load_threshold", uval(1), with([](S& s) { s.ub = 1; }), "t22_spm02: unbalanced_load_threshold 1 (min)");
+    t22_write(*d, kept, "unbalanced_load_alarm", str("ON"), with([](S& s) { s.ub_on = 1; }), "t22_spm02: unbalanced_load_alarm ON");
+    t22_write(*d, kept, "over_voltage_threshold", uval(240), with([](S& s) { s.ov = 240; }), "t22_spm02: over_voltage_threshold 240");
+    t22_write(*d, kept, "over_voltage_alarm", bval(false), with([](S& s) { s.ov_on = 0; }), "t22_spm02: over_voltage_alarm false");
+    t22_write(*d, kept, "under_voltage_threshold", uval(150), with([](S& s) { s.uv = 150; }), "t22_spm02: under_voltage_threshold 150");
+    t22_write(*d, kept, "under_voltage_alarm", bval(true), with([](S& s) { s.uv_on = 1; }), "t22_spm02: under_voltage_alarm true");
+    t22_write(*d, kept, "phase_loss_alarm", bval(false), with([](S& s) { s.loss = 0; }), "t22_spm02: phase_loss_alarm false -> [5,0,0,0]");
+    t22_write(*d, kept, "reverse_energy_alarm", bval(false), with([](S& s) { s.rev = 0; }), "t22_spm02: reverse_energy_alarm false -> [7,0,0,0]");
+    t22_write(*d, kept, "device_locating", bval(true), with([](S& s) { s.loc = 1; }), "t22_spm02: device_locating true -> [9,1,0,0]");
+    const T22Bad bad[] = {
+        {"unbalanced_load_threshold", uval(0), "0"}, {"unbalanced_load_threshold", uval(101), "101"}, {"over_current_threshold", uval(64), "64"},
+        {"over_voltage_threshold", uval(219), "219"}, {"under_voltage_threshold", uval(221), "221"}, {"phase_loss_alarm", str("maybe"), "\"maybe\""},
+        {"device_locating", uval(2), "2"}, {"over_current_alarm", str("loud"), "\"loud\""},
+    };
+    for (const T22Bad& b : bad) {
+        std::snprintf(what, sizeof what, "t22_spm02: %s %s is refused", b.key, b.why);
+        t22_refused(*d, kept, b.key, b.v, what);
+    }
+    t22_each_missing(*d, kept, "phase_loss_alarm", bval(false),
+                     {"over_current_alarm", "over_current_threshold", "unbalanced_load_alarm", "unbalanced_load_threshold", "over_voltage_alarm", "over_voltage_threshold",
+                      "under_voltage_alarm", "under_voltage_threshold", "reverse_energy_alarm", "device_locating"}, who);
+    // The report decode keeps its keys (ids 1-4 alarm + value, 5 / 7 / 9 flag only), a flag byte other than 1 is OFF.
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r = tuya_report(*d, 18, 0x00, {1, 1, 0, 60, 2, 0, 0, 10, 3, 1, 0, 253, 4, 0, 0, 180, 5, 1, 0, 0, 7, 2, 0, 0, 9, 0, 0, 0}, ctx);
+    check(b_is(r, "over_current_alarm", true) && i_of(r, "over_current_threshold", 60) && b_is(r, "unbalanced_load_alarm", false) && i_of(r, "unbalanced_load_threshold", 10) &&
+          b_is(r, "over_voltage_alarm", true) && i_of(r, "over_voltage_threshold", 253) && b_is(r, "under_voltage_alarm", false) && i_of(r, "under_voltage_threshold", 180) &&
+          b_is(r, "phase_loss_alarm", true) && b_is(r, "reverse_energy_alarm", false) && b_is(r, "device_locating", false) && !has(r, "dp_18"),
+          "t22_spm02: DP18 report -> the eleven keys (reverse flag byte 2 is OFF)");
+    // Exposes (tuya.ts:19092-19099).
+    t22_expose(*d, "over_current_threshold", ExposeType::Numeric, Access::StateSet, 1, 63, "A", who);
+    t22_expose(*d, "unbalanced_load_threshold", ExposeType::Numeric, Access::StateSet, 1, 100, "%", who);
+    t22_expose(*d, "over_voltage_threshold", ExposeType::Numeric, Access::StateSet, 220, 280, "V", who);
+    t22_expose(*d, "under_voltage_threshold", ExposeType::Numeric, Access::StateSet, 100, 220, "V", who);
+    for (const char* k : {"over_current_alarm", "unbalanced_load_alarm", "over_voltage_alarm", "under_voltage_alarm", "phase_loss_alarm", "reverse_energy_alarm", "device_locating"})
+        t22_expose(*d, k, ExposeType::Binary, Access::StateSet, 0, 0, nullptr, who);
+    check(!encode(*d, "data_report_duration", uval(60), t22_ctx(kept)).ok && !encode(*d, "high_power_alarm", bval(true), t22_ctx(kept)).ok,
+          "t22_spm02: SPM01V2.5's data_report_duration / high_power keys are not written on a SPM02");
+}
+
+// ── data_report_duration fixed templates: SPM01V2 (tuya.ts:19144-19199), SPM02V2.5 (:19455-19506), SDM01 (:19622-19673) ──
+// z2m builds the whole DP18 block from fixed factory records and the duration: no state is read. Records sent besides the duration:
+// over current ON / 60 A [1,1,0,0x3C], unbalanced OFF / 10 % [2,0,0,0x0A] (32-byte ones), over voltage ON / 253 V [3,1,0,0xFD], under voltage OFF / 180 V
+// [4,0,0,0xB4], phase loss ON [5,1,0,0] (32-byte ones), reverse energy ON [7,1,0,0], locate OFF [9,0,0,0].
+void t22_templates() {
+    const char* const who = "t22_templates";
+    char what[260];
+    auto t24 = [](std::uint8_t hi, std::uint8_t lo) { return t22_frame(0, 18, {1, 1, 0, 0x3C, 3, 1, 0, 0xFD, 4, 0, 0, 0xB4, 7, 1, 0, 0, 8, 1, hi, lo, 9, 0, 0, 0}); };
+    auto t32 = [](std::uint8_t hi, std::uint8_t lo) {
+        return t22_frame(0, 18, {1, 1, 0, 0x3C, 2, 0, 0, 0x0A, 3, 1, 0, 0xFD, 4, 0, 0, 0xB4, 5, 1, 0, 0, 7, 1, 0, 0, 8, 1, hi, lo, 9, 0, 0, 0});
+    };
+    // SPM01V2: _TZE200_ / _TZE204_ / _TZE284_qhlxve78, min 30.
+    for (const char* m : {"_TZE200_qhlxve78", "_TZE204_qhlxve78", "_TZE284_qhlxve78"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        std::snprintf(what, sizeof what, "%s: %s resolves", who, m);
+        check(d != nullptr, what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "%s: SPM01V2 %s data_report_duration 60 -> the 24-byte DP18 frame [1,1,0,60, 3,1,0,253, 4,0,0,180, 7,1,0,0, 8,1,0,60, 9,0,0,0]", who, m);
+        bytes_are(encode(*d, "data_report_duration", uval(60), t22_ctx({})), t24(0, 60), what);
+    }
+    const PreparedDefinition* v2 = resolve("TS0601", "_TZE204_qhlxve78");
+    if (v2) {
+        bytes_are(encode(*v2, "data_report_duration", uval(30), t22_ctx({})), t24(0, 30), "t22_templates: SPM01V2 30 -> 0x001E");
+        bytes_are(encode(*v2, "data_report_duration", uval(29), t22_ctx({})), t24(0, 30), "t22_templates: SPM01V2 29 -> clamped to 30");
+        bytes_are(encode(*v2, "data_report_duration", uval(1), t22_ctx({})), t24(0, 30), "t22_templates: SPM01V2 1 -> clamped to 30");
+        bytes_are(encode(*v2, "data_report_duration", uval(3600), t22_ctx({})), t24(0x0E, 0x10), "t22_templates: SPM01V2 3600 -> 0x0E10");
+        bytes_are(encode(*v2, "data_report_duration", uval(4000), t22_ctx({})), t24(0x0E, 0x10), "t22_templates: SPM01V2 4000 -> clamped to 3600");
+        bytes_are(encode(*v2, "data_report_duration", real(59.5f), t22_ctx({})), t24(0, 60), "t22_templates: SPM01V2 59.5 -> Math.round 60");
+        bytes_are(encode(*v2, "data_report_duration", real(59.4f), t22_ctx({})), t24(0, 59), "t22_templates: SPM01V2 59.4 -> 59");
+        bytes_are(encode(*v2, "data_report_duration", str("120"), t22_ctx({})), t24(0, 120), "t22_templates: SPM01V2 \"120\" -> 120");
+        bytes_are(encode(*v2, "data_report_duration", real(1e30f), t22_ctx({})), t24(0x0E, 0x10), "t22_templates: SPM01V2 a huge duration is clamped to 3600, as z2m");
+        check(!encode(*v2, "data_report_duration", str("soon"), t22_ctx({})).ok && !encode(*v2, "data_report_duration", bval(true), t22_ctx({})).ok,
+              "t22_templates: SPM01V2 a duration that is no number is refused (z2m would send 10)");
+        t22_expose(*v2, "data_report_duration", ExposeType::Numeric, Access::Set, 30, 3600, nullptr, who);
+        const Expose* e = find_expose(*v2, "data_report_duration");
+        check(e && e->description && std::strstr(e->description, "V3.1.3"), "t22_templates: SPM01V2 keeps z2m's firmware warning (V3.1.3)");
+        RuntimeContext& ctx = test_ctx();
+        const DispatchResult r = tuya_report(*v2, 18, 0x00, {1, 1, 0, 60, 3, 1, 0, 253, 4, 0, 0, 180, 7, 1, 0, 0, 8, 1, 0, 60, 9, 0, 0, 0}, ctx);
+        check(!has(r, "dp_18") && !has(r, "data_report_duration"), "t22_templates: SPM01V2 a DP18 report publishes nothing (z2m has no from), not as dp_18 either");
+    }
+    // SPM02V2.5: _TZE200_ / _TZE204_ / _TZE284_ny94onlb, min 30, the 32-byte template.
+    for (const char* m : {"_TZE200_ny94onlb", "_TZE204_ny94onlb", "_TZE284_ny94onlb"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        std::snprintf(what, sizeof what, "%s: %s resolves", who, m);
+        check(d != nullptr, what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "%s: SPM02V2.5 %s data_report_duration 60 -> the 32-byte DP18 frame", who, m);
+        bytes_are(encode(*d, "data_report_duration", uval(60), t22_ctx({})), t32(0, 60), what);
+    }
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_ny94onlb")) {
+        bytes_are(encode(*d, "data_report_duration", uval(10), t22_ctx({})), t32(0, 30), "t22_templates: SPM02V2.5 10 -> clamped to 30");
+        bytes_are(encode(*d, "data_report_duration", uval(3600), t22_ctx({})), t32(0x0E, 0x10), "t22_templates: SPM02V2.5 3600 -> 0x0E10");
+        bytes_are(encode(*d, "data_report_duration", uval(9999), t22_ctx({})), t32(0x0E, 0x10), "t22_templates: SPM02V2.5 9999 -> clamped to 3600");
+        t22_expose(*d, "data_report_duration", ExposeType::Numeric, Access::Set, 30, 3600, nullptr, who);
+        const DispatchResult r = tuya_report(*d, 18, 0x00, {1, 1, 0, 60, 2, 0, 0, 10, 3, 1, 0, 253, 4, 0, 0, 180, 5, 1, 0, 0, 7, 1, 0, 0, 8, 1, 0, 60, 9, 0, 0, 0}, test_ctx());
+        check(!has(r, "dp_18") && !has(r, "data_report_duration"), "t22_templates: SPM02V2.5 a DP18 report publishes nothing");
+    }
+    // SDM01: _TZE200_ / _TZE204_ugekduaj, 5..3600, the value is sent twice (the meter reports twice within the interval).
+    for (const char* m : {"_TZE200_ugekduaj", "_TZE204_ugekduaj"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        std::snprintf(what, sizeof what, "%s: %s resolves", who, m);
+        check(d != nullptr, what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "%s: SDM01 %s data_report_duration 60 -> value x 2 = 120 in the 32-byte frame", who, m);
+        bytes_are(encode(*d, "data_report_duration", uval(60), t22_ctx({})), t32(0, 120), what);
+    }
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_ugekduaj")) {
+        bytes_are(encode(*d, "data_report_duration", uval(5), t22_ctx({})), t32(0, 10), "t22_templates: SDM01 5 -> 10");
+        bytes_are(encode(*d, "data_report_duration", uval(3), t22_ctx({})), t32(0, 10), "t22_templates: SDM01 3 -> clamped to 5, sent as 10");
+        bytes_are(encode(*d, "data_report_duration", uval(30), t22_ctx({})), t32(0, 60), "t22_templates: SDM01 30 -> 60");
+        bytes_are(encode(*d, "data_report_duration", uval(3600), t22_ctx({})), t32(0x1C, 0x20), "t22_templates: SDM01 3600 -> 7200 = 0x1C20");
+        bytes_are(encode(*d, "data_report_duration", uval(4000), t22_ctx({})), t32(0x1C, 0x20), "t22_templates: SDM01 4000 -> clamped to 3600, 7200");
+        bytes_are(encode(*d, "data_report_duration", real(7.5f), t22_ctx({})), t32(0, 16), "t22_templates: SDM01 7.5 -> Math.round 8, x 2 = 16");
+        check(!encode(*d, "data_report_duration", str("soon"), t22_ctx({})).ok, "t22_templates: SDM01 a duration that is no number is refused");
+        t22_expose(*d, "data_report_duration", ExposeType::Numeric, Access::Set, 5, 3600, nullptr, who);
+        const DispatchResult r = tuya_report(*d, 18, 0x00, {1, 1, 0, 60, 2, 0, 0, 10, 3, 1, 0, 253, 4, 0, 0, 180, 5, 1, 0, 0, 7, 1, 0, 0, 8, 1, 0, 60, 9, 0, 0, 0}, test_ctx());
+        check(!has(r, "dp_18") && !has(r, "data_report_duration"), "t22_templates: SDM01 a DP18 report publishes nothing");
+        // The other rows of the shared table keep working.
+        const DispatchResult en = tuya_report(*d, 1, 0x02, {0, 0, 0x04, 0xD2}, test_ctx());
+        check(approx(f_of(en, "energy"), 12.34) && !has(en, "dp_1"), "t22_templates: SDM01 DP1 energy /100 still decodes");
+    }
+}
+
+// ── TS0601_rcbo (TS0601 / _TZE200_hkdl5fmv, _TZE284_hkdl5fmv; tuya.ts:16892, tzLocal.TS0601_rcbo_threshold :1441-1495) ──
+void t22_rcbo_decode() {
+    const char* const who = "t22_rcbo_decode";
+    for (const char* m : {"_TZE200_hkdl5fmv", "_TZE284_hkdl5fmv"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        char what[200];
+        std::snprintf(what, sizeof what, "%s: %s resolves", who, m);
+        check(d != nullptr, what);
+        if (!d) continue;
+        RuntimeContext& ctx = test_ctx();
+        // DP110 hochVoltageThreshold (legacy.ts:2793): [ov be16 /10, trip, alarm, uv be16 /10, trip, alarm].
+        const DispatchResult v = tuya_report(*d, 110, 0x00, {0x0A, 0xF0, 1, 0, 0x05, 0xDC, 0, 1}, ctx);
+        std::snprintf(what, sizeof what, "%s: %s DP110 [0AF0,1,0, 05DC,0,1] -> over_voltage 280 trip ON alarm OFF, under_voltage 150 trip OFF alarm ON", who, m);
+        check(approx(f_of(v, "over_voltage_threshold"), 280.0) && b_is(v, "over_voltage_trip", true) && b_is(v, "over_voltage_alarm", false) &&
+              approx(f_of(v, "under_voltage_threshold"), 150.0) && b_is(v, "under_voltage_trip", false) && b_is(v, "under_voltage_alarm", true) && !has(v, "dp_110"), what);
+        const DispatchResult v2 = tuya_report(*d, 110, 0x00, {0x09, 0xC9, 0, 1, 0x01, 0xF4, 1, 0}, ctx);
+        check(approx(f_of(v2, "over_voltage_threshold"), 250.5) && approx(f_of(v2, "under_voltage_threshold"), 50.0), "t22_rcbo_decode: DP110 0.1 V steps (250.5, 50.0)");
+        // DP111 hochCurrentThreshold: [oc be24 /1000, trip, alarm].
+        const DispatchResult c = tuya_report(*d, 111, 0x00, {0x00, 0xF6, 0x18, 1, 0}, ctx);
+        check(approx(f_of(c, "over_current_threshold"), 63.0) && b_is(c, "over_current_trip", true) && b_is(c, "over_current_alarm", false) && !has(c, "dp_111"),
+              "t22_rcbo_decode: DP111 [00F618,1,0] -> over_current 63 trip ON alarm OFF");
+        check(approx(f_of(tuya_report(*d, 111, 0x00, {0x01, 0x86, 0xA0, 0, 1}, ctx), "over_current_threshold"), 100.0), "t22_rcbo_decode: DP111 24 bits: 100000 -> 100");
+        // DP112 hochTemperatureThreshold: [t (a set high bit is negative: (v - 128) * -1), trip, alarm].
+        const DispatchResult t = tuya_report(*d, 112, 0x00, {0x50, 1, 0}, ctx);
+        check(i_of(t, "over_temperature_threshold", 80) && b_is(t, "over_temperature_trip", true) && b_is(t, "over_temperature_alarm", false) && !has(t, "dp_112"),
+              "t22_rcbo_decode: DP112 [80,1,0] -> over_temperature 80 trip ON alarm OFF");
+        check(i_of(tuya_report(*d, 112, 0x00, {0x85, 0, 1}, ctx), "over_temperature_threshold", -5), "t22_rcbo_decode: DP112 0x85 -> -5");
+        // DP109 hochLeakageParameters: [days, hours, auto, leak be16, trip, alarm, self_test].
+        const DispatchResult l = tuya_report(*d, 109, 0x00, {7, 10, 1, 0, 30, 1, 0, 0}, ctx);
+        check(i_of(l, "self_test_auto_days", 7) && i_of(l, "self_test_auto_hours", 10) && b_is(l, "self_test_auto", true) && i_of(l, "over_leakage_current_threshold", 30) &&
+              b_is(l, "over_leakage_current_trip", true) && b_is(l, "over_leakage_current_alarm", false) && s_is(l, "self_test", "clear") && !has(l, "dp_109"),
+              "t22_rcbo_decode: DP109 [7,10,1,0,30,1,0,0] -> days 7, hours 10, auto ON, leakage 30 trip ON alarm OFF, self_test clear");
+        check(s_is(tuya_report(*d, 109, 0x00, {0, 0, 0, 0x01, 0x2C, 0, 1, 1}, ctx), "self_test", "test") &&
+              i_of(tuya_report(*d, 109, 0x00, {0, 0, 0, 0x01, 0x2C, 0, 1, 1}, ctx), "over_leakage_current_threshold", 300),
+              "t22_rcbo_decode: DP109 byte 7 = 1 -> self_test test; 16-bit leakage 300");
+        // A payload shorter than the record publishes nothing (z2m would publish NaN).
+        check(!has(tuya_report(*d, 110, 0x00, {0x0A, 0xF0, 1, 0, 0x05, 0xDC, 0}, ctx), "over_voltage_threshold") && !has(tuya_report(*d, 111, 0x00, {0, 0xF6, 0x18, 1}, ctx), "over_current_threshold") &&
+              !has(tuya_report(*d, 112, 0x00, {0x50, 1}, ctx), "over_temperature_threshold") && !has(tuya_report(*d, 109, 0x00, {7, 10, 1, 0, 30, 1, 0}, ctx), "self_test"),
+              "t22_rcbo_decode: a payload shorter than its record publishes nothing");
+        // DP116 hochLocking: trip = value ? "trip" : "clear".
+        check(s_is(tuya_report(*d, 116, 0x01, {1}, ctx), "trip", "trip") && s_is(tuya_report(*d, 116, 0x01, {0}, ctx), "trip", "clear"), "t22_rcbo_decode: DP116 true -> trip \"trip\", false -> \"clear\"");
+        // The earlier rows are untouched.
+        check(b_is(tuya_report(*d, 1, 0x01, {1}, ctx), "state", true) && b_is(tuya_report(*d, 29, 0x01, {1}, ctx), "child_lock", true) &&
+              approx(f_of(tuya_report(*d, 101, 0x00, {0x08, 0xFC}, ctx), "voltage"), 230.0), "t22_rcbo_decode: state / child_lock / voltage still decode");
+    }
+}
+
+void t22_rcbo_write() {
+    const char* const who = "t22_rcbo_write";
+    char what[260];
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_hkdl5fmv");
+    const PreparedDefinition* d2 = resolve("TS0601", "_TZE284_hkdl5fmv");
+    if (!d || !d2) { check(false, "t22_rcbo_write: both fingerprints resolve"); return; }
+    const T22Kept kV = {{"over_voltage_threshold", "280"}, {"over_voltage_trip", "1"}, {"over_voltage_alarm", "0"},
+                        {"under_voltage_threshold", "150"}, {"under_voltage_trip", "0"}, {"under_voltage_alarm", "1"}};
+    const T22Kept kC = {{"over_current_threshold", "63"}, {"over_current_trip", "1"}, {"over_current_alarm", "0"}};
+    const T22Kept kT = {{"over_temperature_threshold", "80"}, {"over_temperature_trip", "0"}, {"over_temperature_alarm", "1"}};
+    const T22Kept kL = {{"self_test_auto_days", "7"}, {"self_test_auto_hours", "10"}, {"self_test_auto", "1"}, {"over_leakage_current_threshold", "30"},
+                        {"over_leakage_current_trip", "1"}, {"over_leakage_current_alarm", "0"}, {"self_test", "test"}};
+    auto f = [](std::uint8_t dp, const Bytes& p) { return t22_frame(0x04, dp, p); };   // sendData, as z2m's sendDataPointRaw(..., "sendData")
+    for (const PreparedDefinition* m : {d, d2}) {
+        std::snprintf(what, sizeof what, "%s: %s over_voltage_threshold 250 -> DP110 sendData [0x09C4, 1, 0, 0x05DC, 0, 1] (the others from the state)", who, m == d ? "_TZE200" : "_TZE284");
+        t22_write(*m, kV, "over_voltage_threshold", uval(250), f(110, {0x09, 0xC4, 1, 0, 0x05, 0xDC, 0, 1}), what);
+    }
+    // DP110: Math.round(v * 10) as be16, then trip, alarm; for each of the six keys.
+    t22_write(*d, kV, "over_voltage_threshold", real(250.5f), f(110, {0x09, 0xC9, 1, 0, 0x05, 0xDC, 0, 1}), "t22_rcbo_write: over_voltage_threshold 250.5 -> 2505");
+    t22_write(*d, kV, "over_voltage_threshold", uval(200), f(110, {0x07, 0xD0, 1, 0, 0x05, 0xDC, 0, 1}), "t22_rcbo_write: over_voltage_threshold 200 (min)");
+    t22_write(*d, kV, "over_voltage_threshold", uval(300), f(110, {0x0B, 0xB8, 1, 0, 0x05, 0xDC, 0, 1}), "t22_rcbo_write: over_voltage_threshold 300 (max)");
+    t22_write(*d, kV, "over_voltage_trip", bval(false), f(110, {0x0A, 0xF0, 0, 0, 0x05, 0xDC, 0, 1}), "t22_rcbo_write: over_voltage_trip false");
+    t22_write(*d, kV, "over_voltage_alarm", str("ON"), f(110, {0x0A, 0xF0, 1, 1, 0x05, 0xDC, 0, 1}), "t22_rcbo_write: over_voltage_alarm \"ON\"");
+    t22_write(*d, kV, "under_voltage_threshold", uval(120), f(110, {0x0A, 0xF0, 1, 0, 0x04, 0xB0, 0, 1}), "t22_rcbo_write: under_voltage_threshold 120 -> 1200");
+    t22_write(*d, kV, "under_voltage_threshold", uval(50), f(110, {0x0A, 0xF0, 1, 0, 0x01, 0xF4, 0, 1}), "t22_rcbo_write: under_voltage_threshold 50 (min of the superset: _TZE200_hkdl5fmv reports 50)");
+    t22_write(*d, kV, "under_voltage_threshold", uval(215), f(110, {0x0A, 0xF0, 1, 0, 0x08, 0x66, 0, 1}), "t22_rcbo_write: under_voltage_threshold 215 (max)");
+    t22_write(*d, kV, "under_voltage_trip", bval(true), f(110, {0x0A, 0xF0, 1, 0, 0x05, 0xDC, 1, 1}), "t22_rcbo_write: under_voltage_trip true");
+    t22_write(*d, kV, "under_voltage_alarm", bval(false), f(110, {0x0A, 0xF0, 1, 0, 0x05, 0xDC, 0, 0}), "t22_rcbo_write: under_voltage_alarm false");
+    // DP111: Math.round(v * 1000) as be24, trip, alarm.
+    t22_write(*d, kC, "over_current_threshold", uval(32), f(111, {0x00, 0x7D, 0x00, 1, 0}), "t22_rcbo_write: over_current_threshold 32 -> DP111 [32000 be24, 1, 0]");
+    t22_write(*d, kC, "over_current_threshold", uval(1), f(111, {0x00, 0x03, 0xE8, 1, 0}), "t22_rcbo_write: over_current_threshold 1 (min)");
+    t22_write(*d, kC, "over_current_threshold", uval(100), f(111, {0x01, 0x86, 0xA0, 1, 0}), "t22_rcbo_write: over_current_threshold 100 (max) -> 100000 needs the third byte");
+    t22_write(*d, kC, "over_current_threshold", real(63.5f), f(111, {0x00, 0xF8, 0x0C, 1, 0}), "t22_rcbo_write: over_current_threshold 63.5 -> 63500");
+    t22_write(*d, kC, "over_current_trip", bval(false), f(111, {0x00, 0xF6, 0x18, 0, 0}), "t22_rcbo_write: over_current_trip false");
+    t22_write(*d, kC, "over_current_alarm", bval(true), f(111, {0x00, 0xF6, 0x18, 1, 1}), "t22_rcbo_write: over_current_alarm true");
+    // DP112: [t or |t| + 128, trip, alarm].
+    t22_write(*d, kT, "over_temperature_threshold", uval(85), f(112, {85, 0, 1}), "t22_rcbo_write: over_temperature_threshold 85 -> DP112 [85, 0, 1]");
+    t22_write(*d, kT, "over_temperature_threshold", uval(30), f(112, {30, 0, 1}), "t22_rcbo_write: over_temperature_threshold 30 (min)");
+    t22_write(*d, kT, "over_temperature_threshold", uval(100), f(112, {100, 0, 1}), "t22_rcbo_write: over_temperature_threshold 100 (max)");
+    t22_write(*d, kT, "over_temperature_trip", bval(true), f(112, {80, 1, 1}), "t22_rcbo_write: over_temperature_trip true");
+    t22_write(*d, kT, "over_temperature_alarm", bval(false), f(112, {80, 0, 0}), "t22_rcbo_write: over_temperature_alarm false");
+    t22_write(*d, t22_set(kT, "over_temperature_threshold", "-5"), "over_temperature_trip", bval(true), f(112, {133, 1, 1}),
+              "t22_rcbo_write: a kept threshold of -5 goes back as |t| + 128 = 133");
+    // DP109: [days, hours, auto, leak be16, trip, alarm, 0]; byte 7 starts a trip test: 0, though the state says self_test "test".
+    t22_write(*d, kL, "over_leakage_current_threshold", uval(50), f(109, {7, 10, 1, 0, 50, 1, 0, 0}), "t22_rcbo_write: over_leakage_current_threshold 50 -> DP109 (byte 7 is 0 although self_test is \"test\")");
+    t22_write(*d, kL, "over_leakage_current_threshold", uval(10), f(109, {7, 10, 1, 0, 10, 1, 0, 0}), "t22_rcbo_write: over_leakage_current_threshold 10 (min)");
+    t22_write(*d, kL, "over_leakage_current_threshold", uval(100), f(109, {7, 10, 1, 0, 100, 1, 0, 0}), "t22_rcbo_write: over_leakage_current_threshold 100 (max)");
+    t22_write(*d, kL, "over_leakage_current_trip", bval(false), f(109, {7, 10, 1, 0, 30, 0, 0, 0}), "t22_rcbo_write: over_leakage_current_trip false");
+    t22_write(*d, kL, "over_leakage_current_alarm", bval(true), f(109, {7, 10, 1, 0, 30, 1, 1, 0}), "t22_rcbo_write: over_leakage_current_alarm true");
+    // Out of the expose range (tuya.ts:16947-17007): refused.
+    const T22Bad bad[] = {
+        {"over_voltage_threshold", uval(199), "199"}, {"over_voltage_threshold", uval(301), "301"}, {"under_voltage_threshold", uval(49), "49"},
+        {"under_voltage_threshold", uval(216), "216"}, {"over_current_threshold", uval(0), "0"}, {"over_current_threshold", uval(101), "101"},
+        {"over_current_threshold", real(0.5f), "0.5"}, {"over_temperature_threshold", uval(29), "29"}, {"over_temperature_threshold", uval(101), "101"},
+        {"over_leakage_current_threshold", uval(9), "9"}, {"over_leakage_current_threshold", uval(101), "101"}, {"over_voltage_threshold", str("high"), "\"high\""},
+        {"over_voltage_trip", str("maybe"), "\"maybe\""}, {"over_current_alarm", uval(2), "2"}, {"over_leakage_current_trip", real(0.5f), "0.5"},
+    };
+    for (const T22Bad& b : bad) {
+        const T22Kept& k = std::strstr(b.key, "voltage") ? kV : !std::strncmp(b.key, "over_current", 12) ? kC : !std::strncmp(b.key, "over_temperature", 16) ? kT : kL;
+        std::snprintf(what, sizeof what, "t22_rcbo_write: %s %s is refused", b.key, b.why);
+        t22_refused(*d, k, b.key, b.v, what);
+    }
+    // A setting of the same record the hub has not seen: refused. z2m would send its default (80 C, 280 V, 150 V, 63 A, 30 mA, trip / alarm OFF,
+    // self test 0 days / 0 h) and so switch off a trip the user had on.
+    t22_each_missing(*d, kV, "over_voltage_threshold", uval(250),
+                     {"over_voltage_threshold", "over_voltage_trip", "over_voltage_alarm", "under_voltage_threshold", "under_voltage_trip", "under_voltage_alarm"}, who);
+    t22_each_missing(*d, kV, "under_voltage_alarm", bval(true),
+                     {"over_voltage_threshold", "over_voltage_trip", "over_voltage_alarm", "under_voltage_threshold", "under_voltage_trip", "under_voltage_alarm"}, who);
+    t22_each_missing(*d, kC, "over_current_trip", bval(true), {"over_current_threshold", "over_current_trip", "over_current_alarm"}, who);
+    t22_each_missing(*d, kT, "over_temperature_alarm", bval(true), {"over_temperature_threshold", "over_temperature_trip", "over_temperature_alarm"}, who);
+    t22_each_missing(*d, kL, "over_leakage_current_threshold", uval(40),
+                     {"self_test_auto_days", "self_test_auto_hours", "self_test_auto", "over_leakage_current_threshold", "over_leakage_current_trip", "over_leakage_current_alarm"}, who);
+    t22_refused(*d, {}, "over_current_threshold", uval(32), "t22_rcbo_write: nothing kept at all: over_current_threshold is refused");
+    t22_refused(*d, t22_set(kC, "over_current_trip", "maybe"), "over_current_threshold", uval(32), "t22_rcbo_write: a kept trip that is no ON / OFF is unknown: refused");
+    t22_refused(*d, t22_set(kL, "self_test_auto_days", "300"), "over_leakage_current_threshold", uval(40), "t22_rcbo_write: a kept self-test day count that does not fit a byte: refused");
+    // A kept threshold outside the expose range (the device's own value, e.g. 50 V under voltage on some units) goes back unchanged.
+    t22_write(*d, t22_set(kV, "under_voltage_threshold", "40"), "over_voltage_trip", bval(false), f(110, {0x0A, 0xF0, 0, 0, 0x01, 0x90, 0, 1}),
+              "t22_rcbo_write: a kept under_voltage_threshold of 40 (the device's own) is sent back unchanged");
+    // Several keys of one record in one message: one frame, all of them consumed; the keys of another record are not touched.
+    {
+        const KeyValue msg[] = {{"over_voltage_threshold", uval(250)}, {"over_voltage_trip", bval(false)}, {"over_current_threshold", uval(32)}};
+        RuntimeContext& c = t22_ctx(t22_without(t22_without(kV, "over_voltage_threshold"), "over_voltage_trip"));
+        for (const T21Kept& k : kC) g_t21_kept.push_back(k);
+        c.tz_message = msg; c.tz_message_count = 3;
+        bytes_are(encode(*d, "over_voltage_threshold", uval(250), c), f(110, {0x09, 0xC4, 0, 0, 0x05, 0xDC, 0, 1}),
+                  "t22_rcbo_write: over_voltage threshold + trip in one message (neither kept) -> one DP110 frame");
+        check((c.tz_consumed & 2u) != 0 && (c.tz_consumed & 4u) == 0, "t22_rcbo_write: the trip key is consumed, the over_current key of the other record is not");
+        bytes_are(encode(*d, "over_current_threshold", uval(32), c), f(111, {0x00, 0x7D, 0x00, 1, 0}), "t22_rcbo_write: ... and over_current_threshold then writes its own DP111 frame");
+    }
+    // sendData (command 4), cluster 0xEF00.
+    {
+        std::uint8_t buf[96] = {};
+        const TzDispatchResult tr = dispatch_to_zigbee(*d, "over_current_alarm", bval(true), t22_ctx(kC), std::span<std::uint8_t>(buf, sizeof buf));
+        check(tr.ok && tr.cluster_id == 0xEF00 && tr.command_id == 0x04 && tr.frame_size == 9 + 5 && buf[2] == 0x04, "t22_rcbo_write: cluster 0xEF00, command 4 (sendData), 14 bytes");
+    }
+    // The writes the definition had keep their frames (setData, command 0).
+    t22_write(*d, {}, "state", bval(true), tuya_frame({1, 0x01, 0x00, 0x01, 0x01}), "t22_rcbo_write: state still writes DP1 bool (setData)");
+    t22_write(*d, {}, "child_lock", bval(true), tuya_frame({29, 0x01, 0x00, 0x01, 0x01}), "t22_rcbo_write: child_lock still writes DP29 bool");
+    check(!encode(*d, "voltage", real(230.0f), t22_ctx({})).ok, "t22_rcbo_write: voltage is still read-only");
+    // Exposes (tuya.ts:16962-17015): the superset of the under voltage minimum (50, the _TZE200_ unit reports it).
+    t22_expose(*d, "over_temperature_threshold", ExposeType::Numeric, Access::StateSet, 30, 100, "°C", who);
+    t22_expose(*d, "over_voltage_threshold", ExposeType::Numeric, Access::StateSet, 200, 300, "V", who);
+    t22_expose(*d, "under_voltage_threshold", ExposeType::Numeric, Access::StateSet, 50, 215, "V", who);
+    t22_expose(*d, "over_current_threshold", ExposeType::Numeric, Access::StateSet, 1, 100, "A", who);
+    t22_expose(*d, "over_leakage_current_threshold", ExposeType::Numeric, Access::StateSet, 10, 100, "mA", who);
+    for (const char* k : {"over_temperature", "over_voltage", "under_voltage", "over_current", "over_leakage_current"}) {
+        char t[64], a[64];
+        std::snprintf(t, sizeof t, "%s_trip", k);
+        std::snprintf(a, sizeof a, "%s_alarm", k);
+        t22_expose(*d, t, ExposeType::Binary, Access::StateSet, 0, 0, nullptr, who);
+        t22_expose(*d, a, ExposeType::Binary, Access::StateSet, 0, 0, nullptr, who);
+    }
+    t22_expose(*d, "self_test_auto_days", ExposeType::Numeric, Access::State, 0, 0, "d", who);
+    t22_expose(*d, "self_test_auto_hours", ExposeType::Numeric, Access::State, 0, 0, "h", who);
+    t22_expose(*d, "self_test_auto", ExposeType::Binary, Access::State, 0, 0, nullptr, who);
+    t22_expose(*d, "self_test", ExposeType::Enum, Access::State, 0, 0, nullptr, who);
+    t22_expose(*d, "trip", ExposeType::Enum, Access::StateSet, 0, 0, nullptr, who);
+    t22_expose(*d, "clear_device_data", ExposeType::Enum, Access::Set, 0, 0, nullptr, who);
+    // The keys the definition already decoded and wrote, listed with z2m's access (tuya.ts:16903-16920): a list with only the settings would hide them.
+    t22_expose(*d, "state", ExposeType::Binary, Access::StateSet, 0, 0, nullptr, who);
+    t22_expose(*d, "child_lock", ExposeType::Binary, Access::StateSet, 0, 0, nullptr, who);
+    t22_expose(*d, "countdown_timer", ExposeType::Numeric, Access::StateSet, 0, 86400, "s", who);
+    t22_expose(*d, "voltage", ExposeType::Numeric, Access::State, 0, 0, "V", who);
+    t22_expose(*d, "current", ExposeType::Numeric, Access::State, 0, 0, "A", who);
+    t22_expose(*d, "power", ExposeType::Numeric, Access::State, 0, 0, "W", who);
+    t22_expose(*d, "energy", ExposeType::Numeric, Access::State, 0, 0, "kWh", who);
+    t22_expose(*d, "temperature", ExposeType::Numeric, Access::State, 0, 0, "°C", who);
+    // Every expose the list names has a reader or a writer behind it (a StateSet / State key is decoded by this definition's fz or written by its tz).
+    check(!find_expose(*d, "power_on_behavior"), "t22_rcbo_write: power_on_behavior is not listed: it writes, but the hub does not read it back yet");
+}
+
+void t22_rcbo_pulses() {
+    const char* const who = "t22_rcbo_pulses";
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_hkdl5fmv");
+    if (!d) { check(false, "t22_rcbo_pulses: _TZE284_hkdl5fmv resolves"); return; }
+    // legacy.ts:6620-6638: trip "clear" -> sendDataPointBool(116, true, "sendData"); "trip" sends nothing; clear_device_data -> sendDataPointBool(115, true, "sendData").
+    const Bytes trip = {0x01, 0x00, 0x04, 0x00, 0x01, 116, 0x01, 0x00, 0x01, 0x01};
+    const Bytes clr  = {0x01, 0x00, 0x04, 0x00, 0x01, 115, 0x01, 0x00, 0x01, 0x01};
+    bytes_are(encode(*d, "trip", str("clear"), t22_ctx({})), trip, "t22_rcbo_pulses: trip \"clear\" -> DP116 bool true, sendData");
+    bytes_are(encode(*d, "clear_device_data", str(""), t22_ctx({})), clr, "t22_rcbo_pulses: clear_device_data \"\" (z2m's one enum value) -> DP115 bool true, sendData");
+    bytes_are(encode(*d, "clear_device_data", str("clear"), t22_ctx({})), clr, "t22_rcbo_pulses: clear_device_data \"clear\" (the word the hub shows) -> DP115 bool true");
+    check(!encode(*d, "trip", str("trip"), t22_ctx({})).ok, "t22_rcbo_pulses: trip \"trip\" sends nothing (z2m sends nothing; the breaker is never tripped by the hub)");
+    check(!encode(*d, "trip", bval(true), t22_ctx({})).ok && !encode(*d, "trip", str("CLEAR2"), t22_ctx({})).ok && !encode(*d, "trip", uval(1), t22_ctx({})).ok,
+          "t22_rcbo_pulses: trip with a Bool / 1 / another word is refused");
+    check(!encode(*d, "clear_device_data", bval(true), t22_ctx({})).ok && !encode(*d, "clear_device_data", str("ON"), t22_ctx({})).ok &&
+          !encode(*d, "clear_device_data", uval(1), t22_ctx({})).ok && !encode(*d, "clear_device_data", str("wipe"), t22_ctx({})).ok,
+          "t22_rcbo_pulses: clear_device_data (it erases the energy data) takes only \"\" or \"clear\": a Bool / 1 / ON / another word is refused");
+    {
+        std::uint8_t buf[96] = {};
+        const TzDispatchResult tr = dispatch_to_zigbee(*d, "trip", str("clear"), t22_ctx({}), std::span<std::uint8_t>(buf, sizeof buf));
+        check(tr.ok && tr.cluster_id == 0xEF00 && tr.command_id == 0x04 && tr.frame_size == 10, "t22_rcbo_pulses: cluster 0xEF00, command 4");
+    }
+    (void)who;
+}
+
+// Hook table: the six new writers, each with its id, expander, encoder and keys; no two share an id.
+void t22_hook_table() {
+    const std::uint8_t ids[] = {tuya::kTuyaRawWriterMeterV25, tuya::kTuyaRawWriterMeterSpm02, tuya::kTuyaRawWriterDurationSpm01V2,
+                                tuya::kTuyaRawWriterDurationSpm02V25, tuya::kTuyaRawWriterDurationSdm01, tuya::kTuyaRawWriterRcbo};
+    for (std::uint8_t id : ids) {
+        const tuya::TuyaRawWriter* w = nullptr;
+        for (std::size_t i = 0; i < tuya::kTuyaRawWritersCount; ++i)
+            if (tuya::kTuyaRawWriters[i].id == id) w = &tuya::kTuyaRawWriters[i];
+        char what[120];
+        std::snprintf(what, sizeof what, "t22_hook_table: writer id %u is registered with an expander, an encoder and keys", id);
+        check(w && w->expand && w->encode && w->keys && w->n_keys > 0, what);
+    }
+    const tuya::TuyaDpMapEntry rows[] = {
+        tuya::dp::meter_block(18, &tuya::kTuyaThreshold3, tuya::kTuyaRawWriterMeterV25), tuya::dp::meter_block(18, &tuya::kTuyaThreshold3, tuya::kTuyaRawWriterMeterSpm02),
+        tuya::dp::report_duration(18, tuya::kTuyaRawWriterDurationSpm01V2), tuya::dp::report_duration(18, tuya::kTuyaRawWriterDurationSpm02V25),
+        tuya::dp::report_duration(18, tuya::kTuyaRawWriterDurationSdm01), tuya::dp::rcbo_settings(110),
+    };
+    for (std::size_t i = 0; i < std::size(rows); ++i) {
+        check(tuya::tuya_raw_writer(rows[i]) != nullptr, "t22_hook_table: every new row kind has a writer");
+        for (std::size_t k = i + 1; k < std::size(rows); ++k)
+            check(tuya::tuya_raw_writer(rows[i]) != tuya::tuya_raw_writer(rows[k]), "t22_hook_table: rows of different writers resolve to different writers");
+    }
+    check(tuya::tuya_raw_writer(rows[0]) && tuya::tuya_raw_writer(rows[0])->id == tuya::kTuyaRawWriterMeterV25 &&
+          tuya::tuya_raw_writer(rows[1])->id == tuya::kTuyaRawWriterMeterSpm02, "t22_hook_table: two rows with one expander and two ids find their own writer");
+}
+
+void t22_raw_meters() {
+    t22_spm01v25();
+    t22_spm02();
+    t22_templates();
+    t22_rcbo_decode();
+    t22_rcbo_write();
+    t22_rcbo_pulses();
+    t22_hook_table();
+}
+
 }  // namespace
 
 int main() {
@@ -5259,6 +5823,7 @@ int main() {
     t20_to6_action();
     t20_data_request();
     t21_raw_thresholds();
+    t22_raw_meters();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

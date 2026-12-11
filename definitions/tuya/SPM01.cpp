@@ -15,6 +15,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/raw_write.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -70,8 +71,8 @@ extern const PreparedDefinition kDef_SPM01{
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr };
 
 // ── SPM01V2.5 / SPM02 (z2m v26.133.0, #13599) ─────────────────────────
-// Thresholds are read-only (multi-key RMW writes not ported) and DP18 id 8 is
-// emitted as-is (no sticky "keep the user's < 30 s interval" rule).
+// The DP18 settings write (raw_write.cpp: the whole block is re-sent, the settings the write does not touch from the same message or the kept
+// state, z2m's defaults never) and DP18 id 8 is emitted as-is (no sticky "keep the user's < 30 s interval" rule: the hub polls every 10 s).
 // energy_reset follows Nou_D4Z: write false (what upstream's `reset` sends for
 // "RESET").
 //
@@ -116,7 +117,7 @@ struct cfg_spm01v25 {
         ::zhc::tuya::dp::fault_bitmap(9, "faults", &kFaultTable),
         ::zhc::tuya::dp::binary(16, "energy_reset"),
         ::zhc::tuya::dp::thresholds(17, &kV25Set1),
-        ::zhc::tuya::dp::thresholds(18, &kV25),
+        ::zhc::tuya::dp::meter_block(18, &kV25, ::zhc::tuya::kTuyaRawWriterMeterV25),
         ::zhc::tuya::dp::numeric(23, "produced_energy", 100),
         ::zhc::tuya::dp::numeric(29, "power", 1),
         ::zhc::tuya::dp::numeric(32, "ac_frequency", 100),
@@ -136,15 +137,17 @@ constexpr Expose kExposesV25[] = {
     { "produced_energy", ExposeType::Numeric, ::zhc::Access::State, "kWh", "Total reverse active energy", nullptr, 0 },
     { "power_factor", ExposeType::Numeric, ::zhc::Access::State, "%", nullptr, nullptr, 0 },
     { "ac_frequency", ExposeType::Numeric, ::zhc::Access::State, "Hz", nullptr, nullptr, 0 },
-    { "data_report_duration", ExposeType::Numeric, ::zhc::Access::State, "s", "Data report duration", nullptr, 0 },
-    { "over_current_alarm",      ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_current_threshold",  ExposeType::Numeric, ::zhc::Access::State, "A", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_voltage_alarm",      ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_voltage_threshold",  ExposeType::Numeric, ::zhc::Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "under_voltage_alarm",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "under_voltage_threshold", ExposeType::Numeric, ::zhc::Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "reverse_energy_alarm",    ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "device_locating",         ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "data_report_duration", ExposeType::Numeric, ::zhc::Access::StateSet, "s",
+      "WARNING: You must update device firmware to V3.2.2 before changing this setting! Use Tuya gateway/app to update firmware. Data report duration set (Threshold value range 30~3600 seconds)",
+      nullptr, 0, ExposeCategory::State, 5, 3600 },
+    { "over_current_alarm",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "over_current_threshold",  ExposeType::Numeric, ::zhc::Access::StateSet, "A", nullptr, nullptr, 0, ExposeCategory::Config, 1, 63 },
+    { "over_voltage_alarm",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "over_voltage_threshold",  ExposeType::Numeric, ::zhc::Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::Config, 220, 280 },
+    { "under_voltage_alarm",     ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "under_voltage_threshold", ExposeType::Numeric, ::zhc::Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::Config, 100, 220 },
+    { "reverse_energy_alarm",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "device_locating",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
     { "high_power_threshold", ExposeType::Numeric, ::zhc::Access::State, "kW", nullptr, nullptr, 0, ExposeCategory::Diagnostic },
     { "high_power_alarm",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic },
     { "faults", ExposeType::String, ::zhc::Access::State, nullptr,
@@ -178,7 +181,7 @@ struct cfg_spm02 {
         ::zhc::tuya::dp::phase_variant2_with_phase(8, &kPhaseZ),
         ::zhc::tuya::dp::fault_bitmap(9, "faults", &kFaultTable),
         ::zhc::tuya::dp::binary(12, "energy_reset"),
-        ::zhc::tuya::dp::thresholds(18, &kSpm02),
+        ::zhc::tuya::dp::meter_block(18, &kSpm02, ::zhc::tuya::kTuyaRawWriterMeterSpm02),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };
@@ -197,17 +200,17 @@ constexpr Expose kExposes02[] = {
     { "produced_energy", ExposeType::Numeric, ::zhc::Access::State, "kWh", "Total reverse active energy", nullptr, 0 },
     { "energy_reset", ExposeType::Binary, ::zhc::Access::Set, nullptr,
       "Write false to reset the energy counters (the wire value upstream sends for RESET)", nullptr, 0, ExposeCategory::Config },
-    { "over_current_alarm",        ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_current_threshold",    ExposeType::Numeric, ::zhc::Access::State, "A", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "unbalanced_load_alarm",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "unbalanced_load_threshold", ExposeType::Numeric, ::zhc::Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_voltage_alarm",        ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_voltage_threshold",    ExposeType::Numeric, ::zhc::Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "under_voltage_alarm",       ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "under_voltage_threshold",   ExposeType::Numeric, ::zhc::Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "phase_loss_alarm",          ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "reverse_energy_alarm",      ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "device_locating",           ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "over_current_alarm",        ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "over_current_threshold",    ExposeType::Numeric, ::zhc::Access::StateSet, "A", nullptr, nullptr, 0, ExposeCategory::Config, 1, 63 },
+    { "unbalanced_load_alarm",     ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "unbalanced_load_threshold", ExposeType::Numeric, ::zhc::Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config, 1, 100 },
+    { "over_voltage_alarm",        ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "over_voltage_threshold",    ExposeType::Numeric, ::zhc::Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::Config, 220, 280 },
+    { "under_voltage_alarm",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "under_voltage_threshold",   ExposeType::Numeric, ::zhc::Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::Config, 100, 220 },
+    { "phase_loss_alarm",          ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "reverse_energy_alarm",      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
+    { "device_locating",           ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
     { "faults", ExposeType::String, ::zhc::Access::State, nullptr,
       "Active faults, comma separated; empty when none", nullptr, 0, ExposeCategory::Diagnostic },
 };

@@ -731,8 +731,9 @@ void w2_spm() {
               bool_is(t8, "reverse_energy_alarm", true) && float_of(t8, "data_report_duration") == 60.0f &&
               bool_is(t8, "device_locating", false) && !t8.find("unbalanced_load_alarm"), "V2.5 DP18 spm01v25Thresholds");
         const Expose* oc = find_expose(d, "over_current_threshold");
-        check(oc && oc->access == Access::State && has_expose(d, "faults") && has_expose(d, "energy_reset"),
-              "V2.5 thresholds read-only, faults + energy_reset exposed");
+        // Task 22 (Tuya parity): z2m makes the nine DP18 settings ea.STATE_SET (tuya.ts:19382-19397), they write now.
+        check(oc && oc->access == Access::StateSet && has_expose(d, "faults") && has_expose(d, "energy_reset"),
+              "V2.5 thresholds writable (z2m ea.STATE_SET), faults + energy_reset exposed");
     }
     {
         const PreparedDefinition& d = def_for("TS0601", "_TZE200_ves1ycwx");

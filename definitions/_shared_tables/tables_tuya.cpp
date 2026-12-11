@@ -29,6 +29,7 @@
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/tv02_frost.hpp"
 #include "zhc/runtime/dispatch.hpp"
@@ -759,10 +760,11 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_607a86aad407[5] = {
     { 18, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 20, "clear_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_608eca51e4e5[33] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_608eca51e4e5[34] = {
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 15, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::report_duration(18, ::zhc::tuya::kTuyaRawWriterDurationSdm01),   // z2m tuya.ts:19622, a fixed template (x 2)
     { 101, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 102, "voltage_a", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 103, "current_a", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
@@ -825,8 +827,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6495adca03d0[14] = {
     { 110, "power_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 111, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6611689e73d3[14] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6611689e73d3[15] = {
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    ::zhc::tuya::dp::report_duration(18, ::zhc::tuya::kTuyaRawWriterDurationSpm02V25),   // z2m tuya.ts:19455, a fixed template
     { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
@@ -1801,10 +1804,11 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d72f32359f34[3] = {
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21[0]) },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d7d7624d3bdd[7] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d7d7624d3bdd[8] = {
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 15, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::report_duration(18, ::zhc::tuya::kTuyaRawWriterDurationSpm01V2),   // z2m tuya.ts:19144, a fixed template
     { 101, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 102, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 103, "current", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },

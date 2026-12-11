@@ -30,7 +30,8 @@
 // It writes the payload bytes to `payload[0 .. len)` (never more than `cap`) and returns true, or returns false to
 // refuse the write, which is what z2m does when a value it needs is undefined (getFromLookup / toNumber throw).
 //
-// z2m-source: lib/tuya.ts threshold_2 / threshold_3 / valueConverterBasic.thresholdBlocks.
+// z2m-source: lib/tuya.ts threshold_2 / threshold_3 / valueConverterBasic.thresholdBlocks; devices/tuya.ts spm01v25Thresholds /
+// spm02Thresholds / the data_report_duration templates (SPM01V2, SPM02V2.5, SDM01) / tzLocal.TS0601_rcbo_threshold.
 
 #include <cstddef>
 #include <cstdint>
@@ -48,6 +49,12 @@ using TuyaRawEncodeFn = bool (*)(const TuyaDpMapEntry& e, std::string_view key, 
 inline constexpr std::uint8_t kTuyaRawWriterThreshold2      = 1;
 inline constexpr std::uint8_t kTuyaRawWriterThreshold3      = 2;
 inline constexpr std::uint8_t kTuyaRawWriterThresholdBlocks = 3;
+inline constexpr std::uint8_t kTuyaRawWriterMeterV25         = 4;   // SPM01V2.5 DP18 settings block
+inline constexpr std::uint8_t kTuyaRawWriterMeterSpm02       = 5;   // SPM02 DP18 settings block
+inline constexpr std::uint8_t kTuyaRawWriterDurationSpm01V2  = 6;   // SPM01V2 DP18 fixed template
+inline constexpr std::uint8_t kTuyaRawWriterDurationSpm02V25 = 7;   // SPM02V2.5 DP18 fixed template
+inline constexpr std::uint8_t kTuyaRawWriterDurationSdm01    = 8;   // SDM01 DP18 fixed template (x2)
+inline constexpr std::uint8_t kTuyaRawWriterRcbo             = 9;   // TS0601_rcbo DP109 / 110 / 111 / 112
 
 struct TuyaRawWriter {
     TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the lookup key of a writer with no id)
@@ -104,7 +111,45 @@ inline constexpr TuyaThresholdDef kTuyaThreshold3Defs[] = {
 };
 inline constexpr TuyaThresholdTable kTuyaThreshold3{ kTuyaThreshold3Defs, std::size(kTuyaThreshold3Defs) };
 
+// ── energy meter settings (z2m devices/tuya.ts) ──
+//
+// DP18 of the SPM / SDM meters is ONE block the device takes whole, so a write of one setting re-sends the others:
+//   meter block (SPM01V2.5 :856-906, SPM02 :949-992)  [id, on, hi, lo] records in z2m's order, each value from the message, else the kept state
+//                 (z2m has defaults: over-current ON / 60 A, unbalanced OFF / 10 %, over-voltage ON / 253 V, under-voltage OFF / 180 V, phase
+//                 loss ON, reverse energy ON, report duration 10 s, locate OFF; a write that needs a value neither the message nor the state has is
+//                 REFUSED here, the defaults are never sent for a setting the hub has not seen). SPM01V2.5: ids 1, 3, 4, 7, 8, 9 (24 bytes);
+//                 SPM02: ids 1, 2, 3, 4, 5, 7, 9 (28 bytes). A flag record is [id, on, 0, 0]; id 8 is [8, 1, duration hi, lo] with the duration
+//                 max(30, clamp(round(v), 5, 3600)). A written threshold outside the expose range is refused.
+//   fixed template (SPM01V2 :19144, SPM02V2.5 :19455, SDM01 :19622)  `data_report_duration` alone, the other records z2m's factory values.
+// Every writer here decodes with `tuya_dp_expand_meter_block` (the report as spm01v25Thresholds / spm02Thresholds: a flag is ON only for the
+// byte 1) or, for the templates, claims the datapoint and publishes nothing (z2m has no `from` for them).
+bool tuya_dp_expand_meter_block(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// ── TS0601_rcbo packed settings (z2m tzLocal.TS0601_rcbo_threshold tuya.ts:1441-1495, legacy fz hoch_din lib/legacy.ts:2793-2830) ──
+//
+// DP110 over / under voltage (8 B), DP111 over current (5 B), DP112 over temperature (3 B), DP109 leakage + self test (8 B): each settings
+// record is re-sent whole, the settings the write does not touch from the kept state. z2m falls back to defaults (80 C, 280 V, 150 V, 63 A,
+// 30 mA, every trip / alarm OFF, self test 0 days / 0 h) for a setting it has not seen; here such a write is refused, a trip switch the hub has
+// not seen is never sent as OFF. Byte 7 of DP109 (start a trip test) is always 0. A written threshold outside the expose range is refused.
+// One expander decodes the four datapoints (by `e.dp_id`).
+bool tuya_dp_expand_rcbo(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
 namespace dp {
+
+// The settings block of SPM01V2.5 (`kTuyaRawWriterMeterV25`) or SPM02 (`kTuyaRawWriterMeterSpm02`); `table` lists the records for decode and routing.
+constexpr TuyaDpMapEntry meter_block(std::uint8_t dp_id, const TuyaThresholdTable* table, std::uint8_t writer_id) {
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, writer_id, 0, 0.0f, &tuya_dp_expand_meter_block, table };
+}
+// `data_report_duration` written as a fixed template (writer id `kTuyaRawWriterDuration...`); a report of the datapoint publishes nothing.
+constexpr TuyaDpMapEntry report_duration(std::uint8_t dp_id, std::uint8_t writer_id) {
+    return { dp_id, "data_report_duration", TuyaDpType::Raw, 1, nullptr, writer_id, 0, 0.0f, &tuya_dp_expand_ignore, nullptr };
+}
+// TS0601_rcbo DP109 / 110 / 111 / 112.
+constexpr TuyaDpMapEntry rcbo_settings(std::uint8_t dp_id) {
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterRcbo, 0, 0.0f, &tuya_dp_expand_rcbo, nullptr };
+}
 
 // z2m valueConverter.threshold_2 on DP `dp_id` (decode and write, see above).
 constexpr TuyaDpMapEntry threshold_2(std::uint8_t dp_id, const TuyaThresholdTable* table) {
