@@ -37,6 +37,13 @@
 // tuyaBase({dp: true})): DP7 contact (trueFalseInvert), DP3 vibration, DP4 battery, DP6 vibration_sensitivity 0..50, no IAS.
 // TS0207_water_leak_detector (tuya.ts:6145): exposes water_leak, battery_low, battery, tamper; configure binds genPowerCfg,
 // batteryPercentageRemaining {HOUR, MAX, 0} + read.
+//
+// Task 7: garage door openers (tuya.ts:16424-16531). TS0601_garage_door_opener (TS0601 / _TZE200_nklqjk62 ...): DP3
+// `garage_door_contact` is dpBinary valueOn [true, false] (wire bool 0 -> true = closed, 1 -> false), DP12 `status` enum {Open
+// Time Alarm 0, Run Time Alarm 1, Normal 2}, exposes trigger, countdown, garage_door_contact, run_time, open_alarm_time, status.
+// TS0603 (TS0603 / _TZE608_c75zqghm ...): DP1 `state` raw (a bool), DP3 trueFalseInvert, DP12 claimed and dropped, binds genBasic.
+// GDC311ZBQ1 (TS0601 / _TZE200_wfxuhoea, lib/legacy.ts:2603-2622 matsee_garage_door_opener): DP1 report -> action "trigger",
+// DP3 Boolean(!value), DP12 ignored, binds genBasic; `trigger` stays unwritable until Task 64 (owner decision).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -1175,6 +1182,152 @@ void t6_water_contact() {
     t6_ts0207();
 }
 
+// ── Task 7: garage door openers ─────────────────────────────────────
+// A Numeric expose the way z2m's dpNumeric builds it: StateSet, unit, bounds, no step.
+bool numeric_set(const PreparedDefinition& d, const char* key, const char* unit, std::int32_t lo, std::int32_t hi) {
+    const Expose* e = find_expose(d, key);
+    return e && e->type == ExposeType::Numeric && e->access == Access::StateSet && e->unit && std::strcmp(e->unit, unit) == 0 &&
+           e->value_min == lo && e->value_max == hi && e->value_step == 0;
+}
+bool binary_set(const PreparedDefinition& d, const char* key) {
+    const Expose* e = find_expose(d, key);
+    return e && e->type == ExposeType::Binary && e->access == Access::StateSet;
+}
+
+// TS0601_garage_door_opener: tuya.ts:16424-16488. dpBinary garage_door_contact DP3 valueOn [true, false] valueOff [false, true]
+// (lib/tuya.ts:4826-4850: from = value === valueOn[1] ? valueOn[0] : valueOff[0]): the DP false -> published true (closed), the
+// DP true -> false (open). It compares with `===`, so the device must send a bool; z2m declares the datapoint `type: bool`.
+void t7_opener() {
+    const char* const names[] = {"_TZE200_nklqjk62", "_TZE204_nklqjk62", "_TZE284_nklqjk62", "_TZE204_jktmrpoj"};
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* first = resolve("TS0601", names[0]);
+    if (!first) { check(false, "t7_garage: TS0601/_TZE200_nklqjk62 resolves"); return; }
+    for (const char* n : names) {
+        char what[120];
+        const PreparedDefinition* d = resolve("TS0601", n);
+        std::snprintf(what, sizeof what, "t7_garage: opener %s resolves to the one definition", n);
+        check(d == first, what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "t7_garage: opener %s DP3 bool 0 -> garage_door_contact true (closed)", n);
+        check(b_is(tuya_report(*d, 3, 0x01, {0x00}, ctx), "garage_door_contact", true), what);
+        std::snprintf(what, sizeof what, "t7_garage: opener %s DP3 bool 1 -> garage_door_contact false (open)", n);
+        check(b_is(tuya_report(*d, 3, 0x01, {0x01}, ctx), "garage_door_contact", false), what);
+    }
+    const PreparedDefinition& d = *first;
+    check(only_row(d, 3, "garage_door_contact", TuyaDpType::Bool), "t7_garage: opener DP3 is one Bool row garage_door_contact");
+    // DP12 status, a lookup over an enum datapoint.
+    check(s_is(tuya_report(d, 12, 0x04, {0x02}, ctx), "status", "Normal"), "t7_garage: opener DP12 enum 2 -> status Normal");
+    check(s_is(tuya_report(d, 12, 0x04, {0x00}, ctx), "status", "Open Time Alarm"), "t7_garage: opener DP12 enum 0 -> status Open Time Alarm");
+    check(s_is(tuya_report(d, 12, 0x04, {0x01}, ctx), "status", "Run Time Alarm"), "t7_garage: opener DP12 enum 1 -> status Run Time Alarm");
+    check(!has(tuya_report(d, 12, 0x04, {0x03}, ctx), "status"), "t7_garage: opener DP12 enum 3 (not in the lookup) publishes no status");
+    check(only_row(d, 12, "status", TuyaDpType::Enum), "t7_garage: opener DP12 is one Enum row status");
+    // The other rows decode as before.
+    check(i_of(tuya_report(d, 2, 0x02, {0, 0, 0, 30}, ctx), "countdown", 30), "t7_garage: opener DP2 value 30 -> countdown 30");
+    check(i_of(tuya_report(d, 4, 0x02, {0, 0, 0, 20}, ctx), "run_time", 20), "t7_garage: opener DP4 value 20 -> run_time 20");
+    check(i_of(tuya_report(d, 5, 0x02, {0, 0, 1, 0}, ctx), "open_alarm_time", 256), "t7_garage: opener DP5 value 256 -> open_alarm_time 256");
+    // Exposes: trigger, countdown, garage_door_contact, run_time, open_alarm_time, status (tuya.ts:16434-16487).
+    check(d.exposes_count == 6, "t7_garage: opener exposes exactly six keys");
+    check(binary_set(d, "trigger"), "t7_garage: opener trigger is Binary, StateSet");
+    check(numeric_set(d, "countdown", "s", 0, 43200), "t7_garage: opener countdown is Numeric, StateSet, s, 0..43200");
+    check(binary_state(d, "garage_door_contact"), "t7_garage: opener garage_door_contact is Binary, State (readOnly)");
+    check(numeric_set(d, "run_time", "s", 0, 120), "t7_garage: opener run_time is Numeric, StateSet, s, 0..120");
+    check(numeric_set(d, "open_alarm_time", "s", 0, 86400), "t7_garage: opener open_alarm_time is Numeric, StateSet, s, 0..86400");
+    const Expose* st = find_expose(d, "status");
+    check(st && st->type == ExposeType::Enum && st->access == Access::State && st->enum_count == 3 && st->enum_values &&
+          std::strcmp(st->enum_values[0], "Open Time Alarm") == 0 && std::strcmp(st->enum_values[1], "Run Time Alarm") == 0 &&
+          std::strcmp(st->enum_values[2], "Normal") == 0, "t7_garage: opener status is Enum, State, [Open Time Alarm, Run Time Alarm, Normal]");
+    // Writes keep their frames: trigger is the existing bool writer (z2m valueOn [true, true]), the settings are value datapoints.
+    bytes_are(encode(d, "trigger", bval(true), ctx), tuya_frame({1, 0x01, 0, 1, 1}), "t7_garage: opener trigger true -> DP1 bool 1 (unchanged)");
+    bytes_are(encode(d, "trigger", bval(false), ctx), tuya_frame({1, 0x01, 0, 1, 0}), "t7_garage: opener trigger false -> DP1 bool 0 (unchanged)");
+    bytes_are(encode(d, "countdown", uval(60), ctx), tuya_frame({2, 0x02, 0, 4, 0, 0, 0, 60}), "t7_garage: opener countdown 60 -> DP2 value 60");
+    bytes_are(encode(d, "run_time", uval(10), ctx), tuya_frame({4, 0x02, 0, 4, 0, 0, 0, 10}), "t7_garage: opener run_time 10 -> DP4 value 10");
+    bytes_are(encode(d, "open_alarm_time", uval(300), ctx), tuya_frame({5, 0x02, 0, 4, 0, 0, 1, 0x2C}),
+              "t7_garage: opener open_alarm_time 300 -> DP5 value 300");
+}
+
+// TS0603: tuya.ts:16509-16531. meta.tuyaDatapoints [1 state raw] [3 garage_door_contact trueFalseInvert] [12 null null]; binds
+// genBasic on endpoint 1; exposes `state` binary STATE_SET (true/false) and `garage_door_contact` binary STATE. Four fingerprints.
+void t7_ts0603() {
+    const char* const names[] = {"_TZE608_c75zqghm", "_TZE608_fmemczv1", "_TZE608_xkr8gep3", "_TZE608_lapuuoke"};
+    RuntimeContext& ctx = test_ctx();
+    for (const char* n : names) {
+        const PreparedDefinition* d = resolve("TS0603", n);
+        char what[140];
+        if (!d) { std::snprintf(what, sizeof what, "t7_garage: TS0603/%s resolves", n); check(false, what); continue; }
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s DP1 bool 1 -> state true", n);
+        check(b_is(tuya_report(*d, 1, 0x01, {0x01}, ctx), "state", true), what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s DP1 bool 0 -> state false", n);
+        check(b_is(tuya_report(*d, 1, 0x01, {0x00}, ctx), "state", false), what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s state true -> DP1 bool 1", n);
+        bytes_are(encode(*d, "state", bval(true), ctx), tuya_frame({1, 0x01, 0, 1, 1}), what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s state false -> DP1 bool 0", n);
+        bytes_are(encode(*d, "state", bval(false), ctx), tuya_frame({1, 0x01, 0, 1, 0}), what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s DP1 is one Bool row `state` (no Numeric row left)", n);
+        check(only_row(*d, 1, "state", TuyaDpType::Bool), what);
+        // DP3 trueFalseInvert (unchanged): the DP false -> closed.
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s DP3 bool 0 -> garage_door_contact true", n);
+        check(b_is(tuya_report(*d, 3, 0x01, {0x00}, ctx), "garage_door_contact", true), what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s DP3 bool 1 -> garage_door_contact false", n);
+        check(b_is(tuya_report(*d, 3, 0x01, {0x01}, ctx), "garage_door_contact", false), what);
+        // [12, null, null]: a DP12-only frame publishes nothing (no raw dp_12).
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s a DP12-only frame publishes nothing", n);
+        check(tuya_report(*d, 12, 0x04, {0x02}, ctx).merged.count == 0, what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s binds genBasic on endpoint 1", n);
+        check(binds(*d, 1, 0x0000), what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s exposes state (Binary StateSet) and garage_door_contact (Binary State)", n);
+        check(d->exposes_count == 2 && binary_set(*d, "state") && binary_state(*d, "garage_door_contact"), what);
+    }
+}
+
+// GDC311ZBQ1: tuya.ts:16489-16507, lib/legacy.ts:2603-2622 (matsee_garage_door_opener): DP1 report -> action "trigger" whatever
+// the value; DP3 contact = Boolean(!value); DP12 "naive and misleading", ignored. configure binds genBasic. exposes trigger
+// (STATE_SET) and garage_door_contact (STATE); the trigger writer is Task 64 (owner decision), so nothing writes DP1 here.
+void t7_gdc311() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* first = resolve("TS0601", "_TZE200_wfxuhoea");
+    if (!first) { check(false, "t7_garage: TS0601/_TZE200_wfxuhoea resolves"); return; }
+    check(resolve("TS0601", "_TZE204_wfxuhoea") == first, "t7_garage: GDC311ZBQ1 _TZE204_wfxuhoea resolves to the same definition");
+    const PreparedDefinition& d = *first;
+    struct Wire { const char* what; std::uint8_t type; std::vector<std::uint8_t> zero, one; };
+    const Wire wires[] = {
+        {"bool", 0x01, {0x00}, {0x01}},
+        {"enum", 0x04, {0x00}, {0x01}},
+        {"value", 0x02, {0, 0, 0, 0}, {0, 0, 0, 1}},
+    };
+    for (const Wire& w : wires) {
+        char what[120];
+        std::snprintf(what, sizeof what, "t7_garage: GDC311ZBQ1 DP1 %s 1 -> action trigger", w.what);
+        check(s_is(tuya_report(d, 1, w.type, w.one, ctx), "action", "trigger"), what);
+        std::snprintf(what, sizeof what, "t7_garage: GDC311ZBQ1 DP1 %s 0 -> action trigger (any value)", w.what);
+        check(s_is(tuya_report(d, 1, w.type, w.zero, ctx), "action", "trigger"), what);
+    }
+    check(!has(tuya_report(d, 1, 0x01, {0x01}, ctx), "trigger"), "t7_garage: GDC311ZBQ1 DP1 publishes no `trigger` state key (z2m: action only)");
+    check(dp_count(d, 1, "action", TuyaDpType::Bool).on_dp == 1 && dp_count(d, 1, "action", TuyaDpType::Bool).typed == 1,
+          "t7_garage: GDC311ZBQ1 DP1 is one Bool row `action`");
+    // DP3 (unchanged): Boolean(!value).
+    check(b_is(tuya_report(d, 3, 0x01, {0x00}, ctx), "garage_door_contact", true), "t7_garage: GDC311ZBQ1 DP3 bool 0 -> garage_door_contact true");
+    check(b_is(tuya_report(d, 3, 0x01, {0x01}, ctx), "garage_door_contact", false), "t7_garage: GDC311ZBQ1 DP3 bool 1 -> garage_door_contact false");
+    check(tuya_report(d, 12, 0x04, {0x01}, ctx).merged.count == 0, "t7_garage: GDC311ZBQ1 a DP12-only frame publishes nothing (z2m ignores it)");
+    check(binds(d, 1, 0x0000), "t7_garage: GDC311ZBQ1 binds genBasic on endpoint 1");
+    // Exposes: garage_door_contact State (z2m STATE, not writable); `trigger` is not exposed and not writable until Task 64.
+    check(binary_state(d, "garage_door_contact"), "t7_garage: GDC311ZBQ1 garage_door_contact is Binary, State");
+    const Expose* act = find_expose(d, "action");
+    check(act && act->type == ExposeType::Enum && act->access == Access::State && act->enum_count == 1 && act->enum_values &&
+          std::strcmp(act->enum_values[0], "trigger") == 0, "t7_garage: GDC311ZBQ1 action is Enum, State, [trigger]");
+    check(d.exposes_count == 2, "t7_garage: GDC311ZBQ1 exposes garage_door_contact and action only");
+    check(!find_expose(d, "trigger"), "t7_garage: GDC311ZBQ1 has no `trigger` expose yet (Task 64)");
+    check(!encode(d, "trigger", bval(true), ctx).ok && !encode(d, "trigger", bval(false), ctx).ok,
+          "t7_garage: GDC311ZBQ1 `trigger` is not writable (Task 64)");
+    check(!encode(d, "action", str("trigger"), ctx).ok && !encode(d, "garage_door_contact", bval(true), ctx).ok,
+          "t7_garage: GDC311ZBQ1 `action` and `garage_door_contact` are not writable");
+}
+
+void t7_garage() {
+    t7_opener();
+    t7_ts0603();
+    t7_gdc311();
+}
+
 }  // namespace
 
 int main() {
@@ -1185,6 +1338,7 @@ int main() {
     t4_gas_rows();
     t5_ias_safety();
     t6_water_contact();
+    t7_garage();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

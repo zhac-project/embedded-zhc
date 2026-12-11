@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0603 / _TZE608_fmemczv1).
+// Edited by hand (2026-12-11 Tuya parity, Task 7): state is a Bool row, DP12 ignored, genBasic bound. z2m-source: tuya.ts #TS0603
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -9,7 +10,7 @@ namespace zhc::devices::tuya {
 namespace {
 
 static constexpr const auto& kEntries__TZE608_fmemczv1 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_bf3b0118882d;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE608_fmemczv1{ kEntries__TZE608_fmemczv1, 2 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE608_fmemczv1{ kEntries__TZE608_fmemczv1, sizeof(kEntries__TZE608_fmemczv1)/sizeof(kEntries__TZE608_fmemczv1[0]) };
 constexpr FzConverter kFzDp__TZE608_fmemczv1{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -38,6 +39,8 @@ constexpr TzConverter kTzDp__TZE608_fmemczv1{
 const TzConverter* const kTz__TZE608_fmemczv1[] = { &kTzDp__TZE608_fmemczv1 };
 constexpr const char* kM__TZE608_fmemczv1[] = { "TS0603" };
 constexpr const char* kN__TZE608_fmemczv1[] = { "_TZE608_fmemczv1" };
+// z2m binds genBasic on endpoint 1 (tuya.ts:16519-16522).
+constexpr BindingSpec kBind__TZE608_fmemczv1[] = { {1, 0x0000} };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 static constexpr const auto& kAutoExposes__TZE608_fmemczv1 = ::zhc::shared_tables::kTbl_Expose_5b1faa09effe;
 // --- end auto-generated exposes ---
@@ -54,5 +57,6 @@ extern const PreparedDefinition kDefGen__TZE608_fmemczv1{
     .to_zigbee=kTz__TZE608_fmemczv1,
     .to_zigbee_count=sizeof(kTz__TZE608_fmemczv1)/sizeof(kTz__TZE608_fmemczv1[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .bindings=kBind__TZE608_fmemczv1, .bindings_count=sizeof(kBind__TZE608_fmemczv1)/sizeof(kBind__TZE608_fmemczv1[0]) };
 }  // namespace zhc::devices::tuya

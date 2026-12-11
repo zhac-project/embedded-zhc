@@ -1448,9 +1448,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bee462013b9e[15] = {
     { 111, "arm_delay_beep_sound", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 112, "user_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bf3b0118882d[2] = {
-    { 1, "state", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bf3b0118882d[3] = {
+    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 3, "garage_door_contact", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
+    { 12, nullptr, ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &::zhc::tuya::tuya_dp_expand_ignore, nullptr },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bfa3c875dcb5[16] = {
     { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_25057b60a27a, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25057b60a27a)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25057b60a27a[0]) },
