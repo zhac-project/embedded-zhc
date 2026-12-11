@@ -120,6 +120,15 @@
 // :315-333, bit 14 `magnetism`) is on DP9 of TS0601_din_1 (:14160), RMDZB-1PNL63 (:14229), STB3L-125-ZJ (:14344), ZXB3-125 (:14488), TS0601_din_4
 // (:24249), SMKG-2KNL-SD (:28376); circuitBreakerFaults1 (bit 14 `negative_power`) stays on SPM01 / SPM02 / SPM01V2.5 / Nous D4Z / D4Z-M. SDM01
 // (:19676-19703, sdm01V2Only / sdm01Variant :1750-1762). Expected values: scripts/t26_z2m_vectors.js (z2m's own converters; task-26-z2m-vectors.txt).
+//
+// Task 27: tuyaOnOff settings of the TS011F-type plugs (lib/tuya.ts:5103-5338 tuyaOnOff, :3150-3270 tuyaTz, :3908-4010 tuyaFz, :3356 / :4062
+// on_off_countdown). TS011F_plug_1 (tuya.ts:13519-13667; zigbeeModel TS011F, so every TS011F plug no other definition claims) = countdown, power_outage_memory
+// {on, off, restore} (genOnOff 0x8002; NOT power_on_behavior), switch_type_button {release, press} (manuSpecificTuya3 0xD030), indicator_mode {off, off/on,
+// on/off, on} (0x8001), child_lock (0x8000), electrical + metering; TS0121_plug (:13452-13512) = power_outage_memory + indicator_mode {off, off/on, on/off}
+// only; TS011F_plug_3 (:13709-13761) = plug_1 without switch_type_button; TS011F_with_threshold (:18546-18600) already had the settings. The meter rule of
+// tuya.fz.TS011F_electrical_measurement (lib/tuya.ts:4091-4137) is on plug_1 and with_threshold only (TS0121 and plug_3 use fz.electrical_measurement): while
+// meta.state.state is OFF every haElectricalMeasurement frame also publishes `power` 0 (only power: current and voltage stay as reported). Expected values:
+// scripts/t27_z2m_vectors.js (z2m's own converters; output in task-27-z2m-vectors.txt).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -7595,6 +7604,248 @@ void t26_sdm01_v1_v2() {
     for (const char* m : {"_TZE204_ugekduaj", "_TZE200_ugekduaj"}) t26_sdm01(m);
 }
 
+// ── Task 27: tuyaOnOff settings of the TS011F-type plugs ────────────
+// What the shadow answers for `state` (zhc_state_text: a Bool is "1" / "0", a word is the word); nullptr = nothing kept.
+const char* g_t27_state = nullptr;
+bool t27_state_text(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (!g_t27_state || std::strcmp(key, "state") != 0) return false;
+    std::snprintf(out, cap, "%s", g_t27_state);
+    return true;
+}
+// A context for one decode: with the hub's hook (the kept `state` text) or, with `hook` false, without any.
+RuntimeContext& t27_ctx(const char* state, bool hook = true) {
+    RuntimeContext& c = test_ctx();
+    g_t27_state = state;
+    c.state_text = hook ? &t27_state_text : nullptr;
+    return c;
+}
+std::uint8_t g_t27_tsn = 0x30;
+// One attribute report (command 0x0A) / read response (command 0x01, status 0) record.
+DispatchResult t27_rep(const PreparedDefinition& d, std::uint16_t cluster, std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> v,
+                       RuntimeContext& ctx, bool read_response = false) {
+    Bytes f = {0x18, ++g_t27_tsn, std::uint8_t(read_response ? 0x01 : 0x0A), std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8)};
+    if (read_response) f.push_back(0x00);
+    f.push_back(type);
+    f.insert(f.end(), v.begin(), v.end());
+    return zcl(d, cluster, f, ctx);
+}
+// A write of one attribute as the hub sends it (header 10 00 02, attribute little endian, type, value).
+Bytes t27_wr(std::uint16_t attr, std::uint8_t type, std::uint8_t v) { return {0x10, 0x00, 0x02, std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), type, v}; }
+Bytes t27_countdown_frame(std::uint16_t s) {   // onWithTimedOff {ctrlbits 0, ontime, offwaittime}
+    return {0x11, 0x00, 0x42, 0x00, std::uint8_t(s & 0xFF), std::uint8_t(s >> 8), std::uint8_t(s & 0xFF), std::uint8_t(s >> 8)};
+}
+
+bool t27_enum(const PreparedDefinition& d, const char* key, std::initializer_list<const char*> vals, ExposeCategory cat, bool with_cat = true) {
+    const Expose* e = find_expose(d, key);
+    if (!e || e->type != ExposeType::Enum || e->access != Access::StateSet || e->enum_count != vals.size()) return false;
+    if (with_cat && e->category != cat) return false;
+    std::size_t i = 0;
+    for (const char* v : vals)
+        if (std::strcmp(e->enum_values[i++], v) != 0) return false;
+    return true;
+}
+
+// Which settings of the bundle a definition has (z2m exposes list, oracle).
+struct T27Has {
+    bool countdown, child_lock, button, indicator_on;   // indicator_on: the `on` word of indicator_mode is in the expose (TS0121: not)
+    bool config_category;                                // z2m .withCategory("config") on the enums (tuyaExposes); TS0121 uses plain e.enum
+};
+constexpr T27Has kT27Plug1{true, true, true, true, true};
+constexpr T27Has kT27Plug3{true, true, false, true, true};
+constexpr T27Has kT27Th{true, true, false, true, true};
+constexpr T27Has kT27Ts0121{false, false, false, false, false};
+
+void t27_settings(const PreparedDefinition* d, const char* who, const T27Has& h, bool power_on_behavior_alias = false) {
+    char w[220];
+    auto ck = [&](bool ok, const char* what) { std::snprintf(w, sizeof w, "t27_plugs: %s %s", who, what); check(ok, w); };
+    if (!d) { ck(false, "resolves"); return; }
+    const ExposeCategory cfg = ExposeCategory::Config;
+
+    // Exposes (oracle: tuyaOnOff order state, countdown, power_outage_memory, switch_type_button, indicator_mode, power, current, voltage, energy, child_lock).
+    const Expose* st = find_expose(*d, "state");
+    ck(st && st->type == ExposeType::Binary && st->access == Access::StateSet, "exposes state (binary, set)");
+    ck(t27_enum(*d, "power_outage_memory", {"on", "off", "restore"}, cfg, h.config_category), "power_outage_memory is an enum {on, off, restore}");
+    if (h.indicator_on) ck(t27_enum(*d, "indicator_mode", {"off", "off/on", "on/off", "on"}, cfg, h.config_category), "indicator_mode is an enum {off, off/on, on/off, on}");
+    else ck(t27_enum(*d, "indicator_mode", {"off", "off/on", "on/off"}, cfg, h.config_category), "indicator_mode is an enum {off, off/on, on/off}");
+    ck(!find_expose(*d, "power_on_behavior"), "no power_on_behavior expose (z2m has power_outage_memory instead)");
+    const Expose* cd = find_expose(*d, "countdown");
+    if (h.countdown)
+        ck(cd && cd->type == ExposeType::Numeric && cd->access == Access::StateSet && cd->value_min == 0 && cd->value_max == 43200 && cd->value_step == 1 &&
+               cd->unit && std::strcmp(cd->unit, "s") == 0, "countdown is a number 0..43200 s step 1");
+    else ck(!cd, "no countdown");
+    const Expose* cl = find_expose(*d, "child_lock");
+    if (h.child_lock) ck(cl && cl->type == ExposeType::Binary && cl->access == Access::StateSet, "child_lock is a binary (set)");
+    else ck(!cl, "no child_lock");
+    if (h.button) ck(t27_enum(*d, "switch_type_button", {"release", "press"}, cfg), "switch_type_button is an enum {release, press}");
+    else ck(!find_expose(*d, "switch_type_button"), "no switch_type_button");
+    for (const char* k : {"power", "current", "voltage", "energy"}) ck(find_expose(*d, k), "still exposes the meter keys");
+
+    // Decode: genOnOff 0x8002 -> power_outage_memory (never power_on_behavior), 0x8001 -> indicator_mode, 0x8000 -> child_lock, 0x4001 / 0x4002 -> countdown,
+    // manuSpecificTuya3 0xD030 -> switch_type_button. z2m's own results are in task-27-z2m-vectors.txt.
+    RuntimeContext& c0 = test_ctx();
+    const char* pom[] = {"off", "on", "restore"};
+    for (std::uint8_t raw = 0; raw < 3; ++raw) {
+        const DispatchResult r = t27_rep(*d, 0x0006, 0x8002, 0x30, {raw}, c0);
+        ck(s_is(r, "power_outage_memory", pom[raw]) && !has(r, "power_on_behavior"), "0x8002 decodes as power_outage_memory");
+    }
+    ck(!has(t27_rep(*d, 0x0006, 0x8002, 0x30, {3}, c0), "power_outage_memory"), "0x8002 = 3 decodes to nothing");
+    const char* ind[] = {"off", "off/on", "on/off", "on"};
+    for (std::uint8_t raw = 0; raw < 4; ++raw) ck(s_is(t27_rep(*d, 0x0006, 0x8001, 0x30, {raw}, c0), "indicator_mode", ind[raw]), "0x8001 decodes as indicator_mode");
+    ck(!has(t27_rep(*d, 0x0006, 0x8001, 0x30, {4}, c0), "indicator_mode"), "0x8001 = 4 decodes to nothing");
+    if (h.child_lock) {
+        ck(b_is(t27_rep(*d, 0x0006, 0x8000, 0x10, {1}, c0), "child_lock", true), "0x8000 = 1 -> child_lock true (LOCK)");
+        ck(b_is(t27_rep(*d, 0x0006, 0x8000, 0x10, {0}, c0), "child_lock", false), "0x8000 = 0 -> child_lock false (UNLOCK)");
+    } else ck(!has(t27_rep(*d, 0x0006, 0x8000, 0x10, {1}, c0), "child_lock"), "0x8000 is not decoded");
+    if (h.countdown) {
+        ck(i_of(t27_rep(*d, 0x0006, 0x4001, 0x21, {0x78, 0x00}, c0), "countdown", 120), "onTime 120 -> countdown 120");
+        ck(i_of(t27_rep(*d, 0x0006, 0x4001, 0x21, {0x00, 0x00}, c0), "countdown", 0), "onTime 0 -> countdown 0");
+        ck(i_of(t27_rep(*d, 0x0006, 0x4002, 0x21, {0x3C, 0x00}, c0), "countdown", 60), "offWaitTime 60 -> countdown 60");
+        const Bytes both = {0x18, ++g_t27_tsn, 0x0A, 0x01, 0x40, 0x21, 0x78, 0x00, 0x02, 0x40, 0x21, 0x3C, 0x00};
+        ck(i_of(zcl(*d, 0x0006, both, c0), "countdown", 60), "onTime 120 + offWaitTime 60 in one report -> countdown 60 (the later fz wins, as z2m)");
+    } else ck(!has(t27_rep(*d, 0x0006, 0x4001, 0x21, {0x78, 0x00}, c0), "countdown"), "onTime is not decoded");
+    if (h.button) {
+        ck(s_is(t27_rep(*d, 0xE001, 0xD030, 0x30, {0}, c0), "switch_type_button", "release"), "0xD030 = 0 -> release");
+        ck(s_is(t27_rep(*d, 0xE001, 0xD030, 0x30, {1}, c0), "switch_type_button", "press"), "0xD030 = 1 -> press");
+        ck(!has(t27_rep(*d, 0xE001, 0xD030, 0x30, {2}, c0), "switch_type_button"), "0xD030 = 2 decodes to nothing");
+    } else ck(!has(t27_rep(*d, 0xE001, 0xD030, 0x30, {1}, c0), "switch_type_button"), "0xD030 is not decoded");
+
+    // Write: z2m tuyaTz (power_on_behavior_1 / backlight_indicator_mode_1 / child_lock / switch_type_button / on_off_countdown).
+    auto wrote = [&](const char* key, const Value& v, std::uint16_t cluster, const Bytes& want, const char* what) {
+        const Enc e = encode(*d, key, v, test_ctx());
+        ck(e.ok && e.cluster == cluster && e.frame == want, what);
+    };
+    auto refused = [&](const char* key, const Value& v, const char* what) { ck(!encode(*d, key, v, test_ctx()).ok, what); };
+    wrote("power_outage_memory", str("on"), 0x0006, t27_wr(0x8002, 0x30, 1), "write power_outage_memory on -> 0x8002 = 1");
+    wrote("power_outage_memory", str("off"), 0x0006, t27_wr(0x8002, 0x30, 0), "write power_outage_memory off -> 0x8002 = 0");
+    wrote("power_outage_memory", str("restore"), 0x0006, t27_wr(0x8002, 0x30, 2), "write power_outage_memory restore -> 0x8002 = 2");
+    refused("power_outage_memory", str("previous"), "power_outage_memory previous is refused");
+    if (power_on_behavior_alias) {   // z2m's power_on_behavior_1 also answers the key power_on_behavior (off 0 / on 1 / previous 2)
+        wrote("power_on_behavior", str("off"), 0x0006, t27_wr(0x8002, 0x30, 0), "write power_on_behavior off (z2m converter key) -> 0x8002 = 0");
+        wrote("power_on_behavior", str("previous"), 0x0006, t27_wr(0x8002, 0x30, 2), "write power_on_behavior previous (z2m converter key) -> 0x8002 = 2");
+        refused("power_on_behavior", str("restore"), "power_on_behavior restore is refused");
+    }
+    for (std::uint8_t raw = 0; raw < 4; ++raw) wrote("indicator_mode", str(ind[raw]), 0x0006, t27_wr(0x8001, 0x30, raw), "write indicator_mode -> 0x8001");
+    refused("indicator_mode", str("toggle"), "indicator_mode toggle is refused");
+    if (h.child_lock) {
+        wrote("child_lock", str("LOCK"), 0x0006, t27_wr(0x8000, 0x10, 1), "write child_lock LOCK -> 0x8000 = true");
+        wrote("child_lock", str("UNLOCK"), 0x0006, t27_wr(0x8000, 0x10, 0), "write child_lock UNLOCK -> 0x8000 = false");
+        wrote("child_lock", str("lock"), 0x0006, t27_wr(0x8000, 0x10, 1), "write child_lock lock -> 0x8000 = true");
+        wrote("child_lock", str("unlock"), 0x0006, t27_wr(0x8000, 0x10, 0), "write child_lock unlock -> 0x8000 = false");
+        refused("child_lock", str("ON"), "child_lock ON is refused (z2m: not lock / unlock)");
+    } else refused("child_lock", str("LOCK"), "no child_lock writer");
+    if (h.button) {
+        wrote("switch_type_button", str("release"), 0xE001, t27_wr(0xD030, 0x30, 0), "write switch_type_button release -> manuSpecificTuya3 0xD030 = 0");
+        wrote("switch_type_button", str("press"), 0xE001, t27_wr(0xD030, 0x30, 1), "write switch_type_button press -> manuSpecificTuya3 0xD030 = 1");
+        refused("switch_type_button", str("toggle"), "switch_type_button toggle is refused");
+    } else refused("switch_type_button", str("press"), "no switch_type_button writer");
+    if (h.countdown) {
+        wrote("countdown", uval(0), 0x0006, t27_countdown_frame(0), "write countdown 0 -> onWithTimedOff 0 / 0");
+        wrote("countdown", uval(120), 0x0006, t27_countdown_frame(120), "write countdown 120 -> onWithTimedOff 120 / 120");
+        wrote("countdown", uval(43200), 0x0006, t27_countdown_frame(43200), "write countdown 43200 -> onWithTimedOff 43200 / 43200");
+        refused("countdown", uval(43201), "countdown 43201 is refused");
+        refused("countdown", ival(-1), "countdown -1 is refused");
+        refused("countdown", real(1.5f), "countdown 1.5 is refused (z2m: integer)");
+    } else refused("countdown", uval(120), "no countdown writer");
+    wrote("state", str("ON"), 0x0006, {0x11, 0x00, 0x01}, "state ON still sends on");
+    wrote("state", str("OFF"), 0x0006, {0x11, 0x00, 0x00}, "state OFF still sends off");
+}
+
+// The `power` rule of tuya.fz.TS011F_electrical_measurement (lib/tuya.ts:4131-4134): state OFF -> every haElectricalMeasurement frame also publishes
+// power 0; current and voltage stay as reported. With `rule` false (fz.electrical_measurement: TS0121, plug_3) nothing changes.
+void t27_meter(const PreparedDefinition* d, const char* who, bool rule) {
+    char w[220];
+    auto ck = [&](bool ok, const char* what) { std::snprintf(w, sizeof w, "t27_meter: %s %s", who, what); check(ok, w); };
+    if (!d) { ck(false, "resolves"); return; }
+    // rmsVoltage 232 V, rmsCurrent 111 (acCurrentDivisor 1000 -> 0.111 A; the shared meter decoder rounds to two decimals as z2m's publisher does: 0.11), activePower 18 W.
+    const Bytes all3 = {0x18, 0x42, 0x0A, 0x05, 0x05, 0x21, 0xE8, 0x00, 0x08, 0x05, 0x21, 0x6F, 0x00, 0x0B, 0x05, 0x29, 0x12, 0x00};
+    for (const char* off : {"0", "OFF"}) {
+        RuntimeContext& c = t27_ctx(off);
+        const DispatchResult r = zcl(*d, 0x0B04, all3, c);
+        if (rule) ck(f_of(r, "power") == 0 && approx(f_of(r, "current"), 0.111, 0.0015) && f_of(r, "voltage") == 232, "state OFF: power 0, current 0.111 and voltage 232 as reported");
+        else ck(f_of(r, "power") == 18 && approx(f_of(r, "current"), 0.111, 0.0015) && f_of(r, "voltage") == 232, "state OFF: the meter reads as reported");
+        const DispatchResult p = t27_rep(*d, 0x0B04, 0x050B, 0x29, {0x12, 0x00}, t27_ctx(off));
+        ck(f_of(p, "power") == (rule ? 0 : 18), "state OFF: activePower 18 alone");
+        const DispatchResult v = t27_rep(*d, 0x0B04, 0x0505, 0x21, {0xE8, 0x00}, t27_ctx(off));
+        ck(f_of(v, "voltage") == 232 && has(v, "power") == rule && (!rule || f_of(v, "power") == 0), "state OFF: a voltage-only frame adds power 0 (z2m)");
+        const DispatchResult a = t27_rep(*d, 0x0B04, 0x0603, 0x21, {0xE8, 0x03}, t27_ctx(off));
+        ck(has(a, "power") == rule && (!rule || f_of(a, "power") == 0), "state OFF: a frame with no reading still publishes power 0 (z2m)");
+        const DispatchResult rr = t27_rep(*d, 0x0B04, 0x050B, 0x29, {0x12, 0x00}, t27_ctx(off), true);
+        ck(f_of(rr, "power") == (rule ? 0 : 18), "state OFF: a read response (the poll) too");
+    }
+    for (const char* on : {"1", "ON"}) {
+        const DispatchResult r = zcl(*d, 0x0B04, all3, t27_ctx(on));
+        ck(f_of(r, "power") == 18 && approx(f_of(r, "current"), 0.111, 0.0015), "state ON: the meter reads as reported");
+        const DispatchResult v = t27_rep(*d, 0x0B04, 0x0505, 0x21, {0xE8, 0x00}, t27_ctx(on));
+        ck(!has(v, "power"), "state ON: a voltage-only frame has no power");
+    }
+    const DispatchResult none = zcl(*d, 0x0B04, all3, t27_ctx(nullptr));
+    ck(f_of(none, "power") == 18, "state not kept: power as reported");
+    const DispatchResult nohook = zcl(*d, 0x0B04, all3, t27_ctx(nullptr, false));
+    ck(f_of(nohook, "power") == 18, "no state hook: power as reported");
+    g_t27_state = nullptr;
+}
+
+void t27_plugs() {
+    // TS011F_plug_1: zigbeeModel TS011F + its five fingerprints + the white labels; the generic fingerprints land on it too.
+    for (const char* manu : {"_TZ3000_typdpbpg", "_TZ3008_tary5dvv", "_TZ3210_iooniers", "_TZ3000_okaz9tjs"}) {
+        char who[64];
+        std::snprintf(who, sizeof who, "TS011F/%s", manu);
+        t27_settings(resolve("TS011F", manu), who, kT27Plug1, true);
+    }
+    t27_settings(resolve("TS011F", nullptr), "TS011F (no manufacturer)", kT27Plug1, true);
+    // TS011F_plug_3 (fingerprints by manufacturer here: _TZ3000_2uollq9d, _TZ3000_cehuw1lw): countdown is new, switch_type_button is not z2m's.
+    t27_settings(resolve("TS011F", "_TZ3000_2uollq9d"), "plug_3 _TZ3000_2uollq9d", kT27Plug3);
+    t27_settings(resolve("TS011F", "_TZ3000_cehuw1lw"), "plug_3 _TZ3000_cehuw1lw", kT27Plug3);
+    // TS011F_with_threshold already had the bundle; its two definitions (temperature or not).
+    t27_settings(resolve("TS011F", "_TZ3000_cayepv1a"), "with_threshold _TZ3000_cayepv1a", kT27Th);
+    t27_settings(resolve("TS011F", "_TZ3000_303avxxt"), "with_threshold _TZ3000_303avxxt", kT27Th);
+    // TS0121_plug: power_outage_memory and indicator_mode (three words in the expose, all four decoded and written, as the z2m converters).
+    t27_settings(resolve("TS0121", "_TZ3000_8nkb7mof"), "TS0121", kT27Ts0121);
+    const PreparedDefinition* t121 = resolve("TS0121", "_TZ3000_8nkb7mof");
+    if (t121) {
+        // The oracle's order: state, power, current, voltage, energy, power_outage_memory, indicator_mode.
+        check(t121->exposes_count == 7, "t27_plugs: TS0121 has exactly the seven exposes of z2m");
+        // z2m's expose omits `on`, its converters do not.
+        const DispatchResult r = t27_rep(*t121, 0x0006, 0x8001, 0x30, {3}, test_ctx());
+        check(s_is(r, "indicator_mode", "on"), "t27_plugs: TS0121 0x8001 = 3 still decodes as on (z2m converter)");
+    }
+}
+
+void t27_meter_rule() {
+    // plug_1: the generic fingerprint, a z2m fingerprint, the Elivco LSPA9 def (polled every 60 s, see below); with_threshold: both defs.
+    t27_meter(resolve("TS011F", "_TZ3000_typdpbpg"), "TS011F_plug_1 _TZ3000_typdpbpg", true);
+    t27_meter(resolve("TS011F", "_TZ3008_tary5dvv"), "TS011F_plug_1 _TZ3008_tary5dvv", true);
+    t27_meter(resolve("TS011F", nullptr), "TS011F_plug_1 (no manufacturer)", true);
+    t27_meter(resolve("TS011F", "_TZ3000_okaz9tjs"), "TS011F_plug_1 _TZ3000_okaz9tjs", true);
+    t27_meter(resolve("TS011F", "_TZ3000_cayepv1a"), "TS011F_with_threshold _TZ3000_cayepv1a", true);
+    t27_meter(resolve("TS011F", "_TZ3000_303avxxt"), "TS011F_with_threshold _TZ3000_303avxxt", true);
+    // fz.electrical_measurement (no rule): TS0121_plug, TS011F_plug_3.
+    t27_meter(resolve("TS0121", "_TZ3000_8nkb7mof"), "TS0121_plug", false);
+    t27_meter(resolve("TS011F", "_TZ3000_2uollq9d"), "TS011F_plug_3 _TZ3000_2uollq9d", false);
+    t27_meter(resolve("TS011F", "_TZ3000_cehuw1lw"), "TS011F_plug_3 _TZ3000_cehuw1lw", false);
+    // The Elivco LSPA9 keeps its poll (electrical + metering); the generic plug_1 has none.
+    const PreparedDefinition* okaz = resolve("TS011F", "_TZ3000_okaz9tjs");
+    const PreparedDefinition* gen = resolve("TS011F", "_TZ3000_typdpbpg");
+    check(okaz && okaz->meter_poll == (kMeterPollElectrical | kMeterPollMetering), "t27_meter: _TZ3000_okaz9tjs is still polled (electrical + metering)");
+    check(gen && gen->meter_poll == 0, "t27_meter: the generic TS011F plug has no poll");
+}
+
+// z2m tuyaBase (TS0121_plug, tuya.ts:13501) and configureMagicPacket (TS011F_plug_1, :13594): the packet goes first. kDefTS0121 and the generic kDefTS011F were
+// left out of Task 11 for a per-definition check (task-11-report "Deferred"); both z2m definitions send it.
+void t27_magic() {
+    static const T11Pair kPairs[] = {
+        {"TS0121", "_TZ3000_8nkb7mof"}, {"TS011F", "_TZ3000_typdpbpg"}, {"TS011F", "_TZ3008_tary5dvv"}, {"TS011F", "_TZ3210_iooniers"},
+    };
+    t11_pairs(kPairs, std::size(kPairs), 1, "t27:");
+    // TS0121 still ends with its genOnOff read (z2m tuya.ts:13488: onOff, moesStartUpOnOff 0x8002, tuyaBacklightMode 0x8001).
+    Rec r;
+    bool resolved = false;
+    t11_configure("TS0121", "_TZ3000_8nkb7mof", r, resolved);
+    bool end_read = false;
+    for (const Sent& s : r.reads) end_read |= s.cluster == 0x0006 && s.payload == Bytes{0x00, 0x00, 0x02, 0x80, 0x01, 0x80};
+    check(resolved && end_read, "t27_magic: TS0121 still reads onOff / 0x8002 / 0x8001 at the end of configure");
+}
+
 }  // namespace
 
 int main() {
@@ -7632,6 +7883,9 @@ int main() {
     t25_zxb3();
     t26_power_faults();
     t26_sdm01_v1_v2();
+    t27_plugs();
+    t27_meter_rule();
+    t27_magic();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

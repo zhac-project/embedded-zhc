@@ -117,10 +117,21 @@ int main() {
         // W6-H3 fix 3 N-1); z2m has no 0x8002 reader there.
         const auto attr = static_cast<std::uint16_t>(ts0001 ? 0xD010 : 0x8002);
         const auto cl = static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006);
-        assert(is(decode_attr(*def, attr, 0, "power_on_behavior", cl), "off"));
-        assert(is(decode_attr(*def, attr, 1, "power_on_behavior", cl), "on"));
-        assert(is(decode_attr(*def, attr, 2, "power_on_behavior", cl), "previous"));
-        assert(decode_attr(*def, attr, 3, "power_on_behavior", cl) == nullptr);
+        // Task 27: z2m's TS011F_plug_1 (tuya.ts:13582-13587, powerOutageMemory) reads 0x8002 with tuyaFz.power_outage_memory (lib/tuya.ts:3908-3917):
+        // key power_outage_memory, {0 off, 1 on, 2 restore}, never power_on_behavior. Its power_on_behavior_1 writer still answers power_on_behavior.
+        const bool pom = def == &devices::tuya::kDefTS011F || def == &devices::tuya::kDefTS011F_okaz9tjs;
+        if (pom) {
+            assert(is(decode_attr(*def, attr, 0, "power_outage_memory", cl), "off"));
+            assert(is(decode_attr(*def, attr, 1, "power_outage_memory", cl), "on"));
+            assert(is(decode_attr(*def, attr, 2, "power_outage_memory", cl), "restore"));
+            assert(decode_attr(*def, attr, 3, "power_outage_memory", cl) == nullptr);
+            assert(decode_attr(*def, attr, 2, "power_on_behavior", cl) == nullptr);
+        } else {
+            assert(is(decode_attr(*def, attr, 0, "power_on_behavior", cl), "off"));
+            assert(is(decode_attr(*def, attr, 1, "power_on_behavior", cl), "on"));
+            assert(is(decode_attr(*def, attr, 2, "power_on_behavior", cl), "previous"));
+            assert(decode_attr(*def, attr, 3, "power_on_behavior", cl) == nullptr);
+        }
         if (ts0001) assert(decode_attr(*def, 0x8002, 0, "power_on_behavior") == nullptr);
         assert(encode(*def, "power_on_behavior", "off", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == 0);
         assert(encode(*def, "power_on_behavior", "on", static_cast<std::uint16_t>(ts0001 ? 0xE001 : 0x0006)) == 1);

@@ -312,7 +312,11 @@ float r_float(const DispatchResult& r, const char* key) {
 // "a check must fail before the change" rule. Baselines recorded at 8639f99.
 // sonoff_miboxer Task 3 moved the TS0505B pin on purpose (z2m's model name TS0505B_1; tuyaLight without
 // configureReporting: no binds, no reports; the transition-fix converter z2m puts first in its toZigbee, `*@8/4`);
-// the TS011F pin and the rest of the TS0505B pin are as recorded.
+// the rest of the TS0505B pin is as recorded. Tuya parity Task 27 moved the TS011F pin on purpose (z2m tuya.ts:13519-13667, the Elivco LSPA9
+// is a TS011F_plug_1 white label; tuyaOnOff({powerOutageMemory, onOffCountdown, indicatorMode, childLock, switchTypeButton,
+// electricalMeasurements: TS011F_electrical_measurement}), oracle props state, countdown, power_outage_memory, switch_type_button, indicator_mode,
+// power, current, voltage, energy, child_lock: no power_on_behavior): the keys, the settings converters and the state-OFF power rule are the new
+// ones; binds 3 and reports 0 are as recorded.
 std::string sig(const PreparedDefinition& d) {
     std::string s = d.model ? d.model : "?";
     s += "|manus " + std::to_string(d.manufacturer_names_count) + "|exposes ";
@@ -345,9 +349,11 @@ void w1_owner_pins() {
          "color_temp@768/10,*@768/7,effect@3/64,effect@768/1,do_not_disturb@768/250,color_power_on_behavior@768/249,"
          "|binds 0 reports 0"},
         {"TS011F", "_TZ3000_okaz9tjs",
-         "TS011F|manus 1|exposes state,power_on_behavior,power,voltage,current,energy,|fz genOnOff/3/65535/65535,"
-         "haElectricalMeasurement/3/65535/65535,seMetering/3/65535/65535,genOnOff/3/65535/65535,"
-         "|tz state@6/0,power_on_behavior@6/2,|binds 3 reports 0"},
+         "TS011F|manus 1|exposes state,countdown,power_outage_memory,switch_type_button,indicator_mode,power,voltage,current,energy,"
+         "child_lock,|fz genOnOff/3/65535/65535,genOnOff/3/65535/65535,genOnOff/3/65535/65535,manuSpecificTuya3/3/65535/65535,"
+         "genOnOff/3/65535/65535,haElectricalMeasurement/3/65535/65535,haElectricalMeasurement/3/65535/65535,seMetering/3/65535/65535,"
+         "genOnOff/3/65535/65535,|tz state@6/0,countdown@6/66,power_outage_memory@6/2,power_on_behavior@6/2,indicator_mode@6/2,child_lock@6/2,"
+         "switch_type_button@57345/2,|binds 3 reports 0"},
     };
     for (const auto& p : pins) {
         const std::string got = sig(def_for(p.zm, p.manu));

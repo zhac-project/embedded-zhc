@@ -8,10 +8,11 @@
 //   seMetering; rmsVoltage {5, 1 h, 5} / rmsCurrent {5, 1 h, 50} / activePower {5, 1 h, 10} / currentSummDelivered
 //   {5, 1 h, 257}; acCurrentDivisor 1000 + metering divisor 100 (pinned here).
 //   _TZ3000_303avxxt / _TZ3000_ibefeicf / _TZ3000_zjchz7pd: no temperature exposes (z2m predicate), same converters.
-// Deferred: identify (round class); TS011F_electrical_measurement's 0-value hold (z2m publishes a 0 power / current /
-// voltage only after twice the reporting interval + 1 s, and power 0 while the state is OFF): published as reported.
+// TS011F_electrical_measurement: power 0 while the state is OFF (kFzTs011fPowerOff, tuya/ts011f_meter.hpp). Deferred: identify (round class); its
+// 0-value hold (z2m publishes a 0 power / current / voltage only after twice the reporting interval + 1 s): published as reported.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/ts011f_meter.hpp"
 #include <cstdlib>
 #include <cstring>
 #include "definitions/_generic/metering.hpp"
@@ -138,6 +139,7 @@ const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaIndicatorMode,
     &::zhc::tuya::kFzTuyaChildLock,
     &kFzElectrical,
+    &::zhc::tuya::kFzTs011fPowerOff,
     &kFzMetering,
 };
 const TzConverter* const kTz[] = {

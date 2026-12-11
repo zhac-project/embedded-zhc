@@ -165,7 +165,9 @@ void check_read_response_decode() {
 
 void check_shape(const PreparedDefinition& def) {
     assert(find_expose(def, "state"));
-    assert(find_expose(def, "power_on_behavior"));
+    // Task 27: z2m TS011F_plug_1 exposes power_outage_memory, not power_on_behavior (tuya.ts:13585, oracle props).
+    assert(find_expose(def, "power_outage_memory"));
+    assert(!find_expose(def, "power_on_behavior"));
     check_measure_expose(def, "power",   "W");
     check_measure_expose(def, "voltage", "V");
     check_measure_expose(def, "current", "A");
@@ -210,20 +212,22 @@ void check_okaz_configure() {
     assert(g_magic_attrs_ok);
 }
 
-// z2m tuya.fz/tz power_on_behavior_1: genOnOff 0x8002 (moesStartUpOnOff)
-// off=0 / on=1 / previous=2 — three values, no "toggle".
+// z2m tuyaOnOff({powerOutageMemory}) (tuya.ts:13585): genOnOff 0x8002 (moesStartUpOnOff) off=0 / on=1 / restore=2 as `power_outage_memory`
+// (tuyaFz.power_outage_memory, lib/tuya.ts:3908-3917; the expose lists on, off, restore). tuyaTz.power_on_behavior_1 (lib/tuya.ts:3150) also answers
+// the key power_on_behavior {off 0, on 1, previous 2}: the write below still works, no `toggle`.
 void check_power_on_behavior(const PreparedDefinition& def) {
-    const Expose* e = find_expose(def, "power_on_behavior");
+    const Expose* e = find_expose(def, "power_outage_memory");
     assert(e && e->type == ExposeType::Enum && e->access == Access::StateSet);
     assert(e->enum_count == 3);
-    const char* want[] = {"off", "on", "previous"};
+    const char* want[] = {"on", "off", "restore"};
     for (int i = 0; i < 3; ++i) assert(std::strcmp(e->enum_values[i], want[i]) == 0);
 
-    // Report 0x8002 enum8 = 2 → "previous".
+    // Report 0x8002 enum8 = 2 → "restore".
     const std::vector<std::uint8_t> rep = {0x18, 0x44, 0x0A, 0x02, 0x80, 0x30, 0x02};
     auto r = dispatch_zcl(def, 0x0006, "genOnOff", rep);
-    const Value* v = r.merged.find("power_on_behavior");
-    assert(v && v->type == ValueType::StringRef && std::strcmp(v->str, "previous") == 0);
+    const Value* v = r.merged.find("power_outage_memory");
+    assert(v && v->type == ValueType::StringRef && std::strcmp(v->str, "restore") == 0);
+    assert(!r.merged.find("power_on_behavior"));
 
     // Write "previous" → writeAttributes 0x8002 enum8 = 2.
     std::uint8_t frame[32]{};
@@ -232,6 +236,12 @@ void check_power_on_behavior(const PreparedDefinition& def) {
     auto w = dispatch_to_zigbee(def, "power_on_behavior", in, ctx, frame);
     assert(w.ok && w.cluster_id == 0x0006 && w.frame_size == 7);
     const std::uint8_t exp[] = {0x10, 0x00, 0x02, 0x02, 0x80, 0x30, 0x02};
+    assert(std::memcmp(frame, exp, sizeof(exp)) == 0);
+
+    // Write "restore" to power_outage_memory → the same frame.
+    in.str = "restore";
+    w = dispatch_to_zigbee(def, "power_outage_memory", in, ctx, frame);
+    assert(w.ok && w.cluster_id == 0x0006 && w.frame_size == 7);
     assert(std::memcmp(frame, exp, sizeof(exp)) == 0);
 
     // "toggle" is not a TS011F value.

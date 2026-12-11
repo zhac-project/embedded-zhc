@@ -5,6 +5,8 @@
 // z2m-source: tuya.ts #TS011F_plug_3
 // W6-T3: z2m tuyaOnOff electricalMeasurements decode with the pairs z2m's configure saves (acCurrent 1/1000,
 // seMetering 1/100) + electricityMeasurementPoll (no binds, no reporting: the plug is read every 60 s).
+// Task 27: tuyaOnOff({powerOutageMemory, onOffCountdown, indicatorMode, childLock}) (tuya.ts:13739-13745): the countdown was missing. Not
+// TS011F_electrical_measurement (this definition has the plain fz.electrical_measurement) and no switch_type_button.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
@@ -22,6 +24,7 @@ constexpr FzConverter kFzEm_TS011F_plug_3 = ::zhc::generic::electrical_measureme
 constexpr FzConverter kFzMet_TS011F_plug_3 = ::zhc::generic::metering_fz(&kPinSet_TS011F_plug_3);
 const FzConverter* const kFz_TS011F_plug_3[] = {
     &::zhc::generic::kFzOnOff,
+    &::zhc::generic::kFzOnOffCountdown,
     &kFzEm_TS011F_plug_3,
     &kFzMet_TS011F_plug_3,
     &::zhc::tuya::kFzTuyaChildLock,
@@ -30,6 +33,7 @@ const FzConverter* const kFz_TS011F_plug_3[] = {
 };
 const TzConverter* const kTz_TS011F_plug_3[] = {
     &::zhc::generic::kTzOnOff,
+    &::zhc::generic::kTzOnWithTimedOff,
     &::zhc::tuya::kTzTuyaChildLock,
     &::zhc::tuya::kTzTuyaIndicatorMode,
     &::zhc::tuya::kTzTuyaPowerOutageMemory,
@@ -45,6 +49,7 @@ constexpr const char* kW6bIndicatorValues[] = {"off", "off/on", "on/off", "on"};
 constexpr const char* kW6bPomValues[] = {"on", "off", "restore"};   // W6-T4b: z2m tuyaOnOff settings
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"countdown", ExposeType::Numeric, Access::StateSet, "s", "Toggle the device after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
     {"power",   ExposeType::Numeric, Access::State, "W",   nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A",   nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "V",   nullptr, nullptr, 0},
