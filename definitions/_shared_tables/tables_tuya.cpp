@@ -154,10 +154,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0d76ccfcae67[16] = {
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0de239fca441[6] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 2, "gas_value", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 10, "preheat", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 10, "preheat", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 11, "fault_alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 13, "alarm_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 13, "alarm_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0e12aa13d9bd[7] = {
     { 1, "water_consumed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -180,10 +180,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_1449e09a4a9f[8] = {
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_1456c9b6712b[5] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 8, "self_test", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 8, "self_test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 9, "self_test_result", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2[0]) },
     { 11, "fault_alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_14ac790ea353[13] = {
     { 3, "soil_moisture", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -1242,15 +1242,16 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_a2fc078c2e86[21] = {
     { 104, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 105, "frost_protection_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_a9f645746510[8] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_a9f645746510[9] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 2, "gas_value", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 6, "alarm_ringtone", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_35fb0e814111, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_35fb0e814111)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_35fb0e814111[0]) },
     { 7, "alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "self_test", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 8, "self_test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 9, "self_test_result", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2[0]) },
-    { 10, "preheat", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 10, "preheat", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(13),   // z2m [13, null, null]: alarm_switch, "unclear what it does"
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_ab9f630403e6[9] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -3279,6 +3280,16 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_de4828ea2ec1[4] = {
     { 1, "check_success" },
     { 2, "check_failure" },
     { 3, "others" },
+};
+// z2m lookup({none: 0, fault: 1, serious_fault: 2, sensor_fault: 3, probe_fault: 4, power_fault: 5}), plain numbers — JKD-816COM-Z
+// and ZB-DG03 DP11 fault (tuya.ts:5263, :30441).
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_fault6[6] = {
+    { 0, "none" },
+    { 1, "fault" },
+    { 2, "serious_fault" },
+    { 3, "sensor_fault" },
+    { 4, "probe_fault" },
+    { 5, "power_fault" },
 };
 // z2m lookup({checking: 0, check_success: 1, check_failure: 2}) — HS2SA-1 / ZSS-HM-SSD01 DP9 self_test (tuya.ts:13862).
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_self_test3[3] = {

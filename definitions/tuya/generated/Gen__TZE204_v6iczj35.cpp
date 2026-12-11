@@ -3,15 +3,21 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_v6iczj35).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
+
+static constexpr const auto& kEnum__TZE204_v6iczj35_fault_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_fault6;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_v6iczj35[] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 10, "preheat", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    // z2m lookup({none: 0, ... power_fault: 5}) with plain numbers (tuya.ts:5263): a value datapoint.
+    ::zhc::tuya::dp::numeric_lookup(11, "fault", kEnum__TZE204_v6iczj35_fault_dp11, sizeof(kEnum__TZE204_v6iczj35_fault_dp11)/sizeof(kEnum__TZE204_v6iczj35_fault_dp11[0])),
     { 12, "lifecycle", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_v6iczj35{ kEntries__TZE204_v6iczj35, 3 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_v6iczj35{ kEntries__TZE204_v6iczj35, sizeof(kEntries__TZE204_v6iczj35)/sizeof(kEntries__TZE204_v6iczj35[0]) };
 constexpr FzConverter kFzDp__TZE204_v6iczj35{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

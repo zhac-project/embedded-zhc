@@ -12,7 +12,7 @@ static constexpr const auto& kEnum__TZE200_ioxkjvuz_self_test_result_dp9 = ::zhc
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ioxkjvuz[] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 9, "self_test_result", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ioxkjvuz_self_test_result_dp9, sizeof(kEnum__TZE200_ioxkjvuz_self_test_result_dp9)/sizeof(kEnum__TZE200_ioxkjvuz_self_test_result_dp9[0]) },
-    { 16, "preheat", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "preheat", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ioxkjvuz{ kEntries__TZE200_ioxkjvuz, 3 };
 constexpr FzConverter kFzDp__TZE200_ioxkjvuz{

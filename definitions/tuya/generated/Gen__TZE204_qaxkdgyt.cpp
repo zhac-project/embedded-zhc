@@ -2,22 +2,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_qaxkdgyt).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 static constexpr const auto& kEnum__TZE204_qaxkdgyt_self_test_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_de4828ea2ec1;
+static constexpr const auto& kEnum__TZE204_qaxkdgyt_fault_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_fault6;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_qaxkdgyt[] = {
-    { 1, "gas", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "gas_value", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "carbon_monoxide", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 18, "carbon_monoxide", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 19, "co", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 9, "self_test", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_qaxkdgyt_self_test_dp9, sizeof(kEnum__TZE204_qaxkdgyt_self_test_dp9)/sizeof(kEnum__TZE204_qaxkdgyt_self_test_dp9[0]) },
+    // z2m lookup({none: 0, ... power_fault: 5}) with plain numbers (tuya.ts:30441): a value datapoint.
+    ::zhc::tuya::dp::numeric_lookup(11, "fault", kEnum__TZE204_qaxkdgyt_fault_dp11, sizeof(kEnum__TZE204_qaxkdgyt_fault_dp11)/sizeof(kEnum__TZE204_qaxkdgyt_fault_dp11[0])),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_qaxkdgyt{ kEntries__TZE204_qaxkdgyt, 6 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_qaxkdgyt{ kEntries__TZE204_qaxkdgyt, sizeof(kEntries__TZE204_qaxkdgyt)/sizeof(kEntries__TZE204_qaxkdgyt[0]) };
 constexpr FzConverter kFzDp__TZE204_qaxkdgyt{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

@@ -13,7 +13,7 @@ static constexpr const auto& kEnum__TZE204_chbyv06x_alarm_ringtone_dp6 = ::zhc::
 static constexpr const auto& kEnum__TZE204_chbyv06x_self_test_result_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2;
 
 static constexpr const auto& kEntries__TZE204_chbyv06x = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_a9f645746510;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_chbyv06x{ kEntries__TZE204_chbyv06x, 8 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_chbyv06x{ kEntries__TZE204_chbyv06x, sizeof(kEntries__TZE204_chbyv06x)/sizeof(kEntries__TZE204_chbyv06x[0]) };
 constexpr FzConverter kFzDp__TZE204_chbyv06x{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

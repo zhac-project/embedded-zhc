@@ -19,6 +19,12 @@
 // Task 3: smoke alarm datapoints (tuya.ts:13810-14090). TS0601_smoke_co DP1 (enum {alarm, none, detecting, unknown} ->
 // smoke_state + smoke), genBasic bind; the boolean DPs behind Binary exposes (tamper, silence, self_test, alarm_switch,
 // device_fault, test) are Bool rows that read and write a Bool; HS2SA-1 / ZSS-HM-SSD01 DP9 self_test; smoke_3 exposes.
+//
+// Task 4: gas and CO detector datapoints (tuya.ts:5046-5280, :30410-30460). TS0601_gas_sensor_1/2/4, GA01 and JKD-816COM-Z:
+// `valueConverter.raw` behind binary exposes is a Bool row (read and write a Bool); gas_sensor_2 ignores DP13
+// (`[13, null, null]`) and `_TZE28C1000000_chbyv06x` is on its definition; JKD-816COM-Z and ZB-DG03 DP11 `fault` is a plain-number
+// lookup (a value datapoint, none 0 .. power_fault 5); DCR-CO `co` and the other read-only sensor keys are State when the
+// expose list is derived from the datapoint map.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -84,6 +90,7 @@
 #include "zhc/zcl/decoder.hpp"
 #include "zhc/zcl/tuya_dp.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
 #include "test_ctx.hpp"
 
 using namespace zhc;
@@ -653,6 +660,188 @@ void t3_smoke_rows() {
     t3_pa44z();
 }
 
+// ── Task 4: gas / CO detectors ──────────────────────────────────────
+// A boolean datapoint behind `key`, as t3_bool_dp (decode both ways, one Bool row, write as a Bool when `writable`).
+void t4_bool_dp(const PreparedDefinition& d, const char* who, std::uint8_t dp, const char* key, bool writable) {
+    RuntimeContext& ctx = test_ctx();
+    char what[160];
+    DispatchResult r = tuya_report(d, dp, 0x01, {0x01}, ctx);
+    std::snprintf(what, sizeof what, "t4_gas_rows: %s DP%u bool 1 -> %s true", who, unsigned(dp), key);
+    check(b_is(r, key, true), what);
+    r = tuya_report(d, dp, 0x01, {0x00}, ctx);
+    std::snprintf(what, sizeof what, "t4_gas_rows: %s DP%u bool 0 -> %s false", who, unsigned(dp), key);
+    check(b_is(r, key, false), what);
+    std::snprintf(what, sizeof what, "t4_gas_rows: %s DP%u is one Bool row `%s` (no Numeric row left)", who, unsigned(dp), key);
+    check(only_row(d, dp, key, TuyaDpType::Bool), what);
+    if (!writable) return;
+    std::snprintf(what, sizeof what, "t4_gas_rows: %s %s true -> DP%u bool 1", who, key, unsigned(dp));
+    bytes_are(encode(d, key, bval(true), ctx), tuya_frame({dp, 0x01, 0, 1, 1}), what);
+    std::snprintf(what, sizeof what, "t4_gas_rows: %s %s false -> DP%u bool 0", who, key, unsigned(dp));
+    bytes_are(encode(d, key, bval(false), ctx), tuya_frame({dp, 0x01, 0, 1, 0}), what);
+}
+
+// z2m `lookup({none: 0, fault: 1, serious_fault: 2, sensor_fault: 3, probe_fault: 4, power_fault: 5})`, plain numbers: the
+// device reports a value datapoint (type 2). Task 16 adds the decode-only enum twin; an enum-typed report is not read here.
+void t4_fault_dp(const PreparedDefinition& d, const char* who) {
+    RuntimeContext& ctx = test_ctx();
+    static const char* const words[] = {"none", "fault", "serious_fault", "sensor_fault", "probe_fault", "power_fault"};
+    for (std::uint8_t i = 0; i < 6; ++i) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t4_gas_rows: %s DP11 value %u -> fault \"%s\"", who, unsigned(i), words[i]);
+        check(s_is(tuya_report(d, 11, 0x02, {0, 0, 0, i}, ctx), "fault", words[i]), what);
+    }
+    char what[160];
+    std::snprintf(what, sizeof what, "t4_gas_rows: %s DP11 value 6 publishes no fault (z2m lookup throws)", who);
+    check(!has(tuya_report(d, 11, 0x02, {0, 0, 0, 6}, ctx), "fault"), what);
+    std::snprintf(what, sizeof what, "t4_gas_rows: %s DP11 is one Numeric row `fault`", who);
+    check(only_row(d, 11, "fault", TuyaDpType::Numeric), what);
+}
+
+// The datapoint map a definition decodes with (its fz_tuya_datapoints converter).
+const tuya::TuyaDatapointMap* dp_map_of(const PreparedDefinition& d) {
+    for (std::uint8_t i = 0; i < d.from_zigbee_count; ++i) {
+        const FzConverter* f = d.from_zigbee[i];
+        if (f && f->family == FrameFamily::TuyaDp && f->fn.tuya_fn == &tuya::fz_tuya_datapoints && f->user_config)
+            return static_cast<const tuya::TuyaDatapointMap*>(f->user_config);
+    }
+    return nullptr;
+}
+
+// TS0601_gas_sensor_1 (tuya.ts:5055; _TZE200_ggev5fsl, _TZE200_u319yc66, _TZE200_kvpwq8z7, _TZE204_kvpwq8z7): DP8 self_test and
+// DP16 silence are `raw` behind tuya.exposes.selfTest() / silence() (Binary, STATE_SET).
+void t4_gas_sensor_1() {
+    RuntimeContext& ctx = test_ctx();
+    for (const char* mfr : {"_TZE200_ggev5fsl", "_TZE200_u319yc66", "_TZE200_kvpwq8z7", "_TZE204_kvpwq8z7"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        if (!d) { check(false, "t4_gas_rows: gas_sensor_1 fingerprint resolves"); continue; }
+        char who[64];
+        std::snprintf(who, sizeof who, "gas_sensor_1 %s", mfr);
+        t4_bool_dp(*d, who, 8, "self_test", true);
+        t4_bool_dp(*d, who, 16, "silence", true);
+        // Unchanged: DP1 gas trueFalse0 (wire 0 = gas), DP11 fault_alarm trueFalse1.
+        check(b_is(tuya_report(*d, 1, 0x01, {0x00}, ctx), "gas", true), "t4_gas_rows: gas_sensor_1 DP1 bool 0 -> gas true");
+        check(b_is(tuya_report(*d, 11, 0x01, {0x01}, ctx), "fault_alarm", true), "t4_gas_rows: gas_sensor_1 DP11 bool 1 -> fault_alarm true");
+    }
+}
+
+// TS0601_gas_sensor_2 (tuya.ts:5079; _TZE200_yojqa8xn, _TZE204_zougpkpy, _TZE204_chbyv06x, _TZE204_yojqa8xn, _TZE284_chbyv06x,
+// _TZE28C1000000_chbyv06x): DP8 self_test, DP16 silence raw (STATE_SET), DP10 preheat raw (STATE); `[13, null, null]` drops DP13.
+void t4_gas_sensor_2() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* c28 = resolve("TS0601", "_TZE28C1000000_chbyv06x");
+    check(c28 && c28 == resolve("TS0601", "_TZE284_chbyv06x"), "t4_gas_rows: _TZE28C1000000_chbyv06x is the _TZE284_chbyv06x definition");
+    for (const char* mfr : {"_TZE200_yojqa8xn", "_TZE204_zougpkpy", "_TZE204_chbyv06x", "_TZE204_yojqa8xn", "_TZE284_chbyv06x",
+                            "_TZE28C1000000_chbyv06x"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        if (!d) { check(false, "t4_gas_rows: gas_sensor_2 fingerprint resolves"); continue; }
+        char who[64];
+        std::snprintf(who, sizeof who, "gas_sensor_2 %s", mfr);
+        t4_bool_dp(*d, who, 8, "self_test", true);
+        t4_bool_dp(*d, who, 16, "silence", true);
+        t4_bool_dp(*d, who, 10, "preheat", false);
+        // DP13 (alarm_switch) is ignored: a frame with only DP13 publishes nothing, whatever its wire type.
+        char what[160];
+        for (std::uint8_t type : {std::uint8_t(0x01), std::uint8_t(0x02), std::uint8_t(0x04)}) {
+            const DispatchResult r = tuya_report(*d, 13, type, type == 0x02 ? std::vector<std::uint8_t>{0, 0, 0, 1} : std::vector<std::uint8_t>{1}, ctx);
+            std::snprintf(what, sizeof what, "t4_gas_rows: %s DP13 (type %u) publishes nothing (no dp_13, no alarm_switch)", who, unsigned(type));
+            check(!has(r, "dp_13") && !has(r, "alarm_switch"), what);
+        }
+        std::snprintf(what, sizeof what, "t4_gas_rows: %s DP13 is one row, with no key", who);
+        check(dp_count(*d, 13, "alarm_switch", TuyaDpType::Raw).on_dp == 1 && dp_count(*d, 13, "alarm_switch", TuyaDpType::Raw).with_key == 0, what);
+        // Unchanged: DP1 gas trueFalseEnum0, DP2 gas_value / 10, DP9 self_test_result.
+        check(b_is(tuya_report(*d, 1, 0x04, {0x00}, ctx), "gas", true), "t4_gas_rows: gas_sensor_2 DP1 enum 0 -> gas true");
+        check(f_of(tuya_report(*d, 2, 0x02, {0, 0, 0, 25}, ctx), "gas_value") > 2.49 &&
+              f_of(tuya_report(*d, 2, 0x02, {0, 0, 0, 25}, ctx), "gas_value") < 2.51, "t4_gas_rows: gas_sensor_2 DP2 value 25 -> gas_value 2.5");
+    }
+}
+
+// TS0601_gas_sensor_4 (tuya.ts:5144; _TZE200_mby4kbtq, _TZE204_mby4kbtq, _TZE204_uo8qcagc, _TZE284_uo8qcagc): DP10 preheat (STATE),
+// DP13 alarm_switch and DP16 silence (STATE_SET) are `raw`. GA01 (tuya.ts:5228; _TZE200_ioxkjvuz): DP16 preheat (STATE).
+void t4_gas_sensor_4_ga01() {
+    for (const char* mfr : {"_TZE200_mby4kbtq", "_TZE204_mby4kbtq", "_TZE204_uo8qcagc", "_TZE284_uo8qcagc"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        if (!d) { check(false, "t4_gas_rows: gas_sensor_4 fingerprint resolves"); continue; }
+        char who[64];
+        std::snprintf(who, sizeof who, "gas_sensor_4 %s", mfr);
+        t4_bool_dp(*d, who, 10, "preheat", false);
+        t4_bool_dp(*d, who, 13, "alarm_switch", true);
+        t4_bool_dp(*d, who, 16, "silence", true);
+        check(b_is(tuya_report(*d, 1, 0x01, {0x00}, test_ctx()), "gas", true), "t4_gas_rows: gas_sensor_4 DP1 bool 0 -> gas true");
+    }
+    const PreparedDefinition* ga = resolve("TS0601", "_TZE200_ioxkjvuz");
+    if (!ga) { check(false, "t4_gas_rows: GA01 _TZE200_ioxkjvuz resolves"); return; }
+    t4_bool_dp(*ga, "GA01", 16, "preheat", false);
+    check(b_is(tuya_report(*ga, 1, 0x01, {0x00}, test_ctx()), "gas", true), "t4_gas_rows: GA01 DP1 bool 0 -> gas true");
+}
+
+// JKD-816COM-Z (tuya.ts:30410; _TZE204_qaxkdgyt): DP1 gas, DP18 carbon_monoxide, DP16 silence are `raw` behind binary exposes
+// (no inversion); DP11 fault is a plain-number lookup. ZB-DG03 (tuya.ts:5247; _TZE204_v6iczj35): DP11 fault, same lookup.
+void t4_jkd_zbdg03() {
+    const PreparedDefinition* jkd = resolve("TS0601", "_TZE204_qaxkdgyt");
+    if (!jkd) { check(false, "t4_gas_rows: JKD-816COM-Z _TZE204_qaxkdgyt resolves"); }
+    else {
+        t4_bool_dp(*jkd, "JKD-816COM-Z", 1, "gas", false);
+        t4_bool_dp(*jkd, "JKD-816COM-Z", 18, "carbon_monoxide", false);
+        t4_bool_dp(*jkd, "JKD-816COM-Z", 16, "silence", true);
+        t4_fault_dp(*jkd, "JKD-816COM-Z");
+        // Unchanged: DP2 gas_value, DP19 co (raw), DP9 self_test lookup.
+        check(i_of(tuya_report(*jkd, 19, 0x02, {0, 0, 0, 12}, test_ctx()), "co", 12), "t4_gas_rows: JKD-816COM-Z DP19 value 12 -> co 12");
+        check(s_is(tuya_report(*jkd, 9, 0x04, {0x01}, test_ctx()), "self_test", "check_success"), "t4_gas_rows: JKD-816COM-Z DP9 enum 1 -> self_test check_success");
+    }
+    const PreparedDefinition* zb = resolve("TS0601", "_TZE204_v6iczj35");
+    if (!zb) { check(false, "t4_gas_rows: ZB-DG03 _TZE204_v6iczj35 resolves"); return; }
+    t4_fault_dp(*zb, "ZB-DG03");
+    // Unchanged: DP1 gas trueFalseEnum0, DP10 preheat trueFalse1, DP12 lifecycle trueFalse0.
+    check(b_is(tuya_report(*zb, 1, 0x04, {0x00}, test_ctx()), "gas", true), "t4_gas_rows: ZB-DG03 DP1 enum 0 -> gas true");
+    check(b_is(tuya_report(*zb, 10, 0x04, {0x01}, test_ctx()), "preheat", true), "t4_gas_rows: ZB-DG03 DP10 enum 1 -> preheat true");
+    check(b_is(tuya_report(*zb, 12, 0x04, {0x00}, test_ctx()), "lifecycle", true), "t4_gas_rows: ZB-DG03 DP12 enum 0 -> lifecycle true");
+}
+
+// DCR-CO (tuya.ts:5046; _TZE200_7bztmfm1, _TZE204_7bztmfm1): e.carbon_monoxide() and e.co() are State, `co` in ppm (exposes.ts:1019).
+// The definition carries no expose list: the hub derives it from the datapoint map, and read_only_key() is what marks `co` State.
+// The same list gains `battery_level` (exposes.ts: enum, STATE) and `formaldehyd` (exposes.ts:1097, mg/m³, STATE).
+void t4_dcr_co_exposes() {
+    Expose ex[8];
+    const char* labels[8];
+    for (const char* mfr : {"_TZE200_7bztmfm1", "_TZE204_7bztmfm1"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        const tuya::TuyaDatapointMap* map = d ? dp_map_of(*d) : nullptr;
+        if (!map) { check(false, "t4_gas_rows: DCR-CO resolves and carries a datapoint map"); continue; }
+        const std::size_t n = d->exposes_count ? d->exposes_count : tuya::exposes_from_dp_map(*map, ex, 8, labels, 8);
+        const Expose* const exs = d->exposes_count ? d->exposes : ex;
+        auto find = [&](const char* k) -> const Expose* {
+            for (std::size_t i = 0; i < n; ++i) if (exs[i].name && std::strcmp(exs[i].name, k) == 0) return &exs[i];
+            return nullptr;
+        };
+        const Expose* co = find("co");
+        const Expose* cm = find("carbon_monoxide");
+        check(co && co->type == ExposeType::Numeric && co->access == Access::State && co->unit && std::strcmp(co->unit, "ppm") == 0,
+              "t4_gas_rows: DCR-CO `co` is Numeric, State, ppm");
+        check(cm && cm->type == ExposeType::Binary && cm->access == Access::State, "t4_gas_rows: DCR-CO `carbon_monoxide` is Binary, State");
+    }
+    // Every derived expose list: these three keys are read-only (State), with z2m's unit.
+    static const tuya::TuyaEnumEntry kLevel[] = {{0, "low"}, {1, "middle"}, {2, "high"}};
+    const tuya::TuyaDpMapEntry rows[] = {
+        tuya::dp::numeric(1, "co", 1),
+        tuya::dp::enum_lookup(2, "battery_level", kLevel, 3),
+        tuya::dp::numeric(3, "formaldehyd", 1),
+    };
+    const tuya::TuyaDatapointMap synth{rows, 3};
+    const std::size_t n = tuya::exposes_from_dp_map(synth, ex, 8, labels, 8);
+    check(n == 3, "t4_gas_rows: co, battery_level, formaldehyd derive three exposes");
+    check(n == 3 && ex[0].access == Access::State && ex[0].unit && std::strcmp(ex[0].unit, "ppm") == 0, "t4_gas_rows: derived `co` State, ppm");
+    check(n == 3 && ex[1].type == ExposeType::Enum && ex[1].access == Access::State, "t4_gas_rows: derived `battery_level` Enum, State");
+    check(n == 3 && ex[2].access == Access::State && ex[2].unit && std::strcmp(ex[2].unit, "mg/m³") == 0, "t4_gas_rows: derived `formaldehyd` State, mg/m3");
+}
+
+void t4_gas_rows() {
+    t4_gas_sensor_1();
+    t4_gas_sensor_2();
+    t4_gas_sensor_4_ga01();
+    t4_jkd_zbdg03();
+    t4_dcr_co_exposes();
+}
+
 }  // namespace
 
 int main() {
@@ -660,6 +849,7 @@ int main() {
     t2_pa44z_match();
     t2_sa12izl();
     t3_smoke_rows();
+    t4_gas_rows();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
