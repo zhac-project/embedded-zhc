@@ -43,12 +43,14 @@ constexpr TzConverter kTzDp__TZE284_mul9abs3{
 };
 // tuya acmelec_ae720k_state_double_on (z2m toZigbee of this device): String(value).toLowerCase() === "on" -> DP1 true,
 // utils.sleep(220), DP1 true again ("AE-720K requires ON twice, similar to pressing ON twice on device"); any other
-// value -> DP1 false (W6-H4 fix 1). Ahead of the datapoint writer, which would send DP1 once.
+// value -> DP1 false (W6-H4 fix 1). Ahead of the datapoint writer, which would send DP1 once. z2m only ever gets the
+// words; the hub's web UI sends a Bool, so a Bool, the number 1 and the words ON / on all mean on (value_as_bool). A
+// value value_as_bool does not read (a word like "toggle", the number 2) stays off, as in z2m: anything but "on" is false.
 bool tz_ae720k_state(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                      std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
-    bool on = in.type == ValueType::StringRef && in.str && std::strlen(in.str) == 2;
-    on = on && (in.str[0] | 0x20) == 'o' && (in.str[1] | 0x20) == 'n';
+    bool on = false;
+    if (!::zhc::tuya::value_as_bool(in, on)) on = false;
     if (ctx.tz_frame == 0 && on) ctx.tz_frames_after = 1;
     else if (ctx.tz_frame != 0 && (!on || ctx.tz_frame != 1)) return false;
     if (ctx.tz_frame == 1) ctx.tz_gap_ms = 220;

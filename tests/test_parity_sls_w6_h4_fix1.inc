@@ -171,7 +171,8 @@ void w6h4_fix1_pauses() {
     f1_frames_are(f1_write(*ae, "state", str("on")), {{0, on1}, {220, on1}}, "w6h4 fix1: AE-720K state on: DP1 twice");
     f1_frames_are(f1_write(*ae, "state", str("OFF")), {{0, off1}}, "w6h4 fix1: AE-720K state OFF: DP1 false once");
     f1_frames_are(f1_write(*ae, "state", str("toggle")), {{0, off1}}, "w6h4 fix1: AE-720K state toggle: DP1 false (z2m)");
-    f1_frames_are(f1_write(*ae, "state", yes()), {{0, off1}}, "w6h4 fix1: AE-720K state true: DP1 false (z2m: \"true\" is not \"on\")");
+    // Task 1 of the Tuya round (SYNTHESIS Q2): the web UI sends a Bool, so a Bool true is on (z2m only ever gets the words).
+    f1_frames_are(f1_write(*ae, "state", yes()), {{0, on1}, {220, on1}}, "w6h4 fix1: AE-720K state Bool true: DP1 twice, 220 ms apart (Tuya round Task 1)");
 
     // SEA801, legacy saswell_thermostat_mode: DP101 = value !== "off", 3 s, DP108 = value === "auto".
     const PreparedDefinition* sas = named("SEA801-Zigbee/SEA802-Zigbee");

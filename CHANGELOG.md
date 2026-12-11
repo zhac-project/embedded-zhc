@@ -1344,6 +1344,7 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   `led_indicator` can actually be changed. `target_distance`, `motion_detection_distance`, the
   sensitivities, `presence_keep_time` and `led_indicator` keep decoding from that cluster, and
   `led_indicator` now also decodes when the sensor reports it as a boolean.
+- ACMELEC AE-720K air conditioner controller: switching on from the web UI no longer switches it off. The `state` write now reads a Bool, the number 1 and the words ON / on as on (two frames 220 ms apart, as z2m) and a Bool false, 0, OFF / off as off; a word or number it does not read stays off, as in z2m.
 
 ## [v2026120401] - 2026-12-04
 

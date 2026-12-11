@@ -3530,6 +3530,9 @@ target_link_libraries(zhc_parity_sls_w6_tests PRIVATE zhc_definitions)
 # SONOFF + MiBoxer z2m parity round (2026-12-10): one test file, one section per task.
 add_executable(zhc_parity_sonoff_miboxer_tests tests/test_parity_sonoff_miboxer.cpp)
 target_link_libraries(zhc_parity_sonoff_miboxer_tests PRIVATE zhc_definitions)
+# Tuya z2m parity round (2026-12-11): one test file, one section per task.
+add_executable(zhc_parity_tuya_tests tests/test_parity_tuya.cpp)
+target_link_libraries(zhc_parity_tuya_tests PRIVATE zhc_definitions)
 add_executable(zhc_reply_path_tests tests/test_reply_path.cpp)
 target_link_libraries(zhc_reply_path_tests PRIVATE zhc_definitions)
 # Dispatch: a converter sees only frames of its own cluster (unlabelled ids by id, D1).
@@ -4045,6 +4048,7 @@ add_test(NAME zhc_parity_sls_w3_tests       COMMAND zhc_parity_sls_w3_tests)
 add_test(NAME zhc_parity_sls_w4_tests       COMMAND zhc_parity_sls_w4_tests)
 add_test(NAME zhc_parity_sls_w6_tests       COMMAND zhc_parity_sls_w6_tests)
 add_test(NAME zhc_parity_sonoff_miboxer_tests COMMAND zhc_parity_sonoff_miboxer_tests)
+add_test(NAME zhc_parity_tuya_tests          COMMAND zhc_parity_tuya_tests)
 add_test(NAME zhc_reply_path_tests          COMMAND zhc_reply_path_tests)
 add_test(NAME zhc_dispatch_cluster_match_tests COMMAND zhc_dispatch_cluster_match_tests)
 add_test(NAME zhc_light_color_values_tests   COMMAND zhc_light_color_values_tests)

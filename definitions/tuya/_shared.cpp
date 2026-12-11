@@ -1302,8 +1302,8 @@ constexpr TuyaEnumEntry kLockUnlockWords[] = { {1, "LOCK"}, {0, "UNLOCK"} };
 bool encode_bool(const TuyaDpMapEntry& e, const Value& in,
                   std::uint8_t out_val[1]) {
     bool b = false;
-    if      (in.type == ValueType::Bool) b = in.b;
-    else if (in.type == ValueType::Uint) b = in.u != 0;
+    // Any non-zero number is on here, as it always was; value_as_bool takes 0 and 1 only.
+    if      (in.type == ValueType::Uint) b = in.u != 0;
     else if (in.type == ValueType::Int)  b = in.i != 0;
     else if (in.type == ValueType::StringRef && in.str) {
         const TuyaEnumEntry* w = nullptr;
@@ -1318,7 +1318,7 @@ bool encode_bool(const TuyaDpMapEntry& e, const Value& in,
         if (!w) return false;
         b = w->value != 0;
     }
-    else return false;
+    else if (!value_as_bool(in, b)) return false;   // a Bool (anything else is refused)
     if (e.flags & kTuyaDpFlagInvertBool) b = !b;
     out_val[0] = b ? 1 : 0;
     return true;
@@ -1527,6 +1527,26 @@ constexpr std::uint8_t kSaswellFirstDayDp     = 123;  // Sunday; 129 = Saturday
 constexpr std::uint8_t kSaswellModeSevenDay   = 4;
 
 }  // namespace
+
+// The words besides onOff's ON / OFF that value_as_bool takes (lookup_label folds the case).
+static constexpr TuyaEnumEntry kTrueFalseWords[] = { {1, "true"}, {0, "false"}, {1, "1"}, {0, "0"} };
+
+bool value_as_bool(const Value& in, bool& out) {
+    switch (in.type) {
+        case ValueType::Bool: out = in.b; return true;
+        case ValueType::Uint: if (in.u > 1) return false; out = in.u == 1; return true;
+        case ValueType::Int:  if (in.i < 0 || in.i > 1) return false; out = in.i == 1; return true;
+        case ValueType::StringRef: {
+            if (!in.str) return false;
+            const TuyaEnumEntry* w = lookup_label(kOnOffWords, 2, in.str, 3);
+            if (!w) w = lookup_label(kTrueFalseWords, static_cast<std::uint8_t>(std::size(kTrueFalseWords)), in.str, 3);
+            if (!w) return false;
+            out = w->value != 0;
+            return true;
+        }
+        default: return false;
+    }
+}
 
 bool tz_tuya_datapoints(std::string_view key,
                          const Value& input,

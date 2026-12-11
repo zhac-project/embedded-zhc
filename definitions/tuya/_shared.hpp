@@ -61,6 +61,16 @@ bool force_time_updates(const PreparedDefinition& def,
                         const char* manufacturer_name,
                         const char* model_id);
 
+// ── value_as_bool ──────────────────────────────────────────────────
+//
+// A written value as a boolean, for the hand-written writers of a Tuya
+// boolean (z2m gets the words "ON" / "OFF" from MQTT; the hub's web UI, rules
+// and Lua send a Bool or a number). Takes a Bool; a Uint / Int that is 0 or 1;
+// a string "ON" / "OFF" / "true" / "false" / "1" / "0" in any letter case.
+// Anything else -- another number, another word, a float, no string -- returns
+// false and leaves `out` alone: the writer refuses it.
+bool value_as_bool(const Value& in, bool& out);
+
 // ── fz_tuya_datapoints ─────────────────────────────────────────────
 //
 // Meta-driven generic for the ~287 Tuya devices that use the DP-stream
