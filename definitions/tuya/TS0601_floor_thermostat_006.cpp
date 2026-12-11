@@ -196,8 +196,6 @@ extern const PreparedDefinition kDef_TS0601_floor_thermostat_jrtvxwvy{
     .from_zigbee=FXJ::fz_list,.from_zigbee_count=FXJ::fz_count,
     .to_zigbee=FXJ::tz_list,.to_zigbee_count=FXJ::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .tuya_time_start=2 };
 
 }  // namespace zhc::devices::tuya

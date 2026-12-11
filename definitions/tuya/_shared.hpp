@@ -559,8 +559,8 @@ inline constexpr std::uint8_t kTuyaMagicPacketAttrs[] = {
     0x04, 0x00,  0x00, 0x00,  0x01, 0x00,
     0x05, 0x00,  0x07, 0x00,  0xFE, 0xFF,
 };
-// The same as a one-step `config_steps` list on EP1. tuya_base_configure()
-// is a no-op, so a def that needs the packet points `config_steps` here.
+// The same as a one-step `config_steps` list on EP1, for a def that sends the packet without
+// tuya_base_configure() / magic_packet() (those send it themselves: never both on one def).
 extern const ::zhc::ConfigStep kConfigStepsTuyaMagicPacket[];
 inline constexpr std::uint8_t  kConfigStepsTuyaMagicPacketCount = 1;
 

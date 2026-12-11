@@ -53,7 +53,7 @@ extern const PreparedDefinition kDef_ZSTY_SM_1CTZG_US_W{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),
     .to_zigbee=kH5TzList, .to_zigbee_count=sizeof(kH5TzList)/sizeof(kH5TzList[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .configure=nullptr, .on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 

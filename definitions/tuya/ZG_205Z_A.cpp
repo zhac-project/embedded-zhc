@@ -89,8 +89,6 @@ extern const PreparedDefinition kDef_ZG_205Z_A_TS0225{
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .fingerprints=kFp_ZG_205Z_A, .fingerprints_count=sizeof(kFp_ZG_205Z_A)/sizeof(kFp_ZG_205Z_A[0]),
 };
 
@@ -103,8 +101,6 @@ extern const PreparedDefinition kDef_ZG_205Z_A_CK{
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .fingerprints=kFp_ZG_205Z_A_CK, .fingerprints_count=sizeof(kFp_ZG_205Z_A_CK)/sizeof(kFp_ZG_205Z_A_CK[0]),
 };
 

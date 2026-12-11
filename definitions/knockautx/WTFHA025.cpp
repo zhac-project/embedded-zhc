@@ -57,8 +57,6 @@ extern const PreparedDefinition kDef_WTFHA025{
     .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .tuya_time_start=1,
 };
 

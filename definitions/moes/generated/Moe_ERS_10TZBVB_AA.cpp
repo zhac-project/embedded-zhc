@@ -68,7 +68,7 @@ extern const PreparedDefinition kDef_ERS_10TZBVB_AA{
     .white_labels=kWhiteLabels_ERS_10TZBVB_AA, .white_labels_count=sizeof(kWhiteLabels_ERS_10TZBVB_AA)/sizeof(kWhiteLabels_ERS_10TZBVB_AA[0]),
     .from_zigbee=kFz_ERS_10TZBVB_AA, .from_zigbee_count=sizeof(kFz_ERS_10TZBVB_AA)/sizeof(kFz_ERS_10TZBVB_AA[0]),
     .to_zigbee=kTz_ERS_10TZBVB_AA, .to_zigbee_count=sizeof(kTz_ERS_10TZBVB_AA)/sizeof(kTz_ERS_10TZBVB_AA[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),

@@ -222,8 +222,6 @@ extern const PreparedDefinition kDef_ST001{
     .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .tuya_time_start=1,   // timeStart "1970"
 };
 

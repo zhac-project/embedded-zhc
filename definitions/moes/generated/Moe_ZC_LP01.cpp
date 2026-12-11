@@ -96,8 +96,6 @@ extern const PreparedDefinition kDef_ZC_LP01{
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
 };
 
 }  // namespace zhc::devices::moes

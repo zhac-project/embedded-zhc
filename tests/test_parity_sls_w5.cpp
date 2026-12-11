@@ -15,6 +15,7 @@
 #include <span>
 #include <string>
 #include <vector>
+#include "definitions/tuya/extend.hpp"
 #include "zhc/devices/adeo_registry.hpp"
 #include "zhc/devices/adurosmart_registry.hpp"
 #include "zhc/devices/aurora_lighting_registry.hpp"
@@ -342,10 +343,13 @@ bool configure_is(const PreparedDefinition& d, std::initializer_list<CBind> bind
     if (!ok) std::printf("  %s: %u binds / %u reports\n", d.model, unsigned(d.bindings_count), unsigned(d.reports_count));
     return ok;
 }
-// The Tuya magic packet (tuya.configureMagicPacket / tuyaBase configure) as config steps.
+// The Tuya magic packet (tuya.configureMagicPacket / tuyaBase configure) goes out exactly once: from the ConfigureFn
+// (tuya_base_configure() / magic_packet(), which send it since Task 11) or from the first config step, never from both.
 bool has_magic_packet(const PreparedDefinition& d) {
-    return d.config_steps_count >= 1 && d.config_steps[0].op == ConfigStepOp::Read &&
-           d.config_steps[0].cluster_id == 0x0000 && d.config_steps[0].payload_len == 12;
+    const bool step = d.config_steps_count >= 1 && d.config_steps[0].op == ConfigStepOp::Read &&
+                      d.config_steps[0].cluster_id == 0x0000 && d.config_steps[0].payload_len == 12;
+    const bool fn = d.configure == ::zhc::tuya::extend::tuya_base_configure() || d.configure == ::zhc::tuya::extend::magic_packet();
+    return step != fn;
 }
 constexpr CRep kRepBattery{1, 0x0001, 0x0021, 0x20, 3600, 65000, 10};   // m.battery()
 

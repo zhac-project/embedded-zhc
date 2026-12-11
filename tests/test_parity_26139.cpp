@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/extend.hpp"
 #include "zhc/cluster_names.hpp"
 #include "zhc/devices/adeo_registry.hpp"
 #include "zhc/devices/adurosmart_registry.hpp"
@@ -1998,7 +1999,9 @@ void w5_tuya_new_ts0601() {
     resolves({"TS0601", "_TZE204_vw5ufrvc", "TS0601_air_quality_sensor_3"});
     const PreparedDefinition& a = def_for("TS0601", "_TZE204_vw5ufrvc");
     check(float_of(dp_num(a, 19, 45), "humidity") == 45.0f && approx(float_of(dp_num(a, 18, 215), "temperature"), 21.5f) &&
-          float_of(dp_num(a, 2, 600), "co2") == 600.0f && a.config_steps_count > 0,
+          float_of(dp_num(a, 2, 600), "co2") == 600.0f &&
+          // tuyaBase (tuya.ts:4939-4943): the magic packet, sent once by the ConfigureFn (Task 11), no config step beside it.
+          a.configure == ::zhc::tuya::extend::tuya_base_configure() && a.config_steps_count == 0,
           "air_quality_sensor_3 DPs (humidity raw)");
     resolves({"TS0601", "_TZE204_jrtvxwvy", "TS0601_floor_thermostat_jrtvxwvy"});
     const PreparedDefinition& f = def_for("TS0601", "_TZE204_jrtvxwvy");

@@ -47,7 +47,7 @@ extern const PreparedDefinition kDefTZE200_cover{
     .white_labels=kWhiteLabels_TZE200_cover, .white_labels_count=sizeof(kWhiteLabels_TZE200_cover)/sizeof(kWhiteLabels_TZE200_cover[0]),
     .from_zigbee=kFzCow,.from_zigbee_count=sizeof(kFzCow)/sizeof(kFzCow[0]),
     .to_zigbee=kTzCow,.to_zigbee_count=sizeof(kTzCow)/sizeof(kTzCow[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .fingerprints=kFpCow, .fingerprints_count=sizeof(kFpCow)/sizeof(kFpCow[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

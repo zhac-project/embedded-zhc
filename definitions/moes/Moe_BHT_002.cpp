@@ -310,8 +310,6 @@ constexpr WhiteLabel kWhiteLabels[] = { {"Moes", "BHT-002/BHT-006"} };   // z2m:
         .to_zigbee=tz, .to_zigbee_count=sizeof(tz)/sizeof(tz[0]),                            \
         .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,            \
         .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),         \
-        .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,                              \
-        .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,                   \
         .tuya_time_start=1,                                                                  \
         .tuya_legacy_datapoints=true, /* z2m legacy fz: no datapoint retransmit filter */      \
     };

@@ -69,8 +69,6 @@ extern const PreparedDefinition kDef_TS0601_air_quality_sensor_3{
     .from_zigbee=FX3::fz_list,.from_zigbee_count=FX3::fz_count,
     .to_zigbee=FX3::tz_list,.to_zigbee_count=FX3::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 

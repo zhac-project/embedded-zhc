@@ -74,7 +74,7 @@ extern const PreparedDefinition kDefTZE200_bjawzodf{
     .from_zigbee_count        = sizeof(kFz) / sizeof(kFz[0]),
     .to_zigbee                = nullptr,
     .to_zigbee_count          = 0,
-    .configure                = ::zhc::tuya::extend::tuya_base_configure(),
+    .configure                = nullptr,
     .on_event                 = nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

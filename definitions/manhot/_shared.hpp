@@ -97,6 +97,4 @@ inline constexpr const char* kPressFunValues[] = {
         .from_zigbee = ns::FX::fz_list, .from_zigbee_count = ns::FX::fz_count,                      \
         .to_zigbee = ns::FX::tz_list, .to_zigbee_count = ns::FX::tz_count,                          \
         .configure = ::zhc::tuya::extend::tuya_base_configure(), .on_event = nullptr,               \
-        .config_steps = ::zhc::tuya::kConfigStepsTuyaMagicPacket,                                   \
-        .config_steps_count = ::zhc::tuya::kConfigStepsTuyaMagicPacketCount,                        \
     }

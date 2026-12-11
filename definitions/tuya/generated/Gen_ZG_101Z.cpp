@@ -70,7 +70,7 @@ extern const PreparedDefinition kDefGen_ZG_101Z{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzGen_ZG_101Z,.from_zigbee_count=sizeof(kFzGen_ZG_101Z)/sizeof(kFzGen_ZG_101Z[0]),
     .to_zigbee=kTz_Gen_ZG_101Z,.to_zigbee_count=sizeof(kTz_Gen_ZG_101Z)/sizeof(kTz_Gen_ZG_101Z[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .fingerprints=kAnyManu_kDefGen_ZG_101Z, .fingerprints_count=sizeof(kAnyManu_kDefGen_ZG_101Z)/sizeof(kAnyManu_kDefGen_ZG_101Z[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

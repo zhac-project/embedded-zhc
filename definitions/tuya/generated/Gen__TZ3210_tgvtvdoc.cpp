@@ -66,7 +66,7 @@ extern const PreparedDefinition kDefGen__TZ3210_tgvtvdoc{
     .from_zigbee_count=sizeof(kFz__TZ3210_tgvtvdoc)/sizeof(kFz__TZ3210_tgvtvdoc[0]),
     .to_zigbee=kTz__TZ3210_tgvtvdoc,
     .to_zigbee_count=sizeof(kTz__TZ3210_tgvtvdoc)/sizeof(kTz__TZ3210_tgvtvdoc[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),
+    .configure=nullptr,
     .on_event=nullptr,
     .bindings=kZ2mBinds,
     .bindings_count=sizeof(kZ2mBinds)/sizeof(kZ2mBinds[0]),

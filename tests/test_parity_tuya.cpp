@@ -125,6 +125,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/dp_extra.hpp"
+#include "definitions/tuya/extend.hpp"
 #include "test_ctx.hpp"
 
 // Task 10: sirens and emergency buttons. TS0224 (tuya.ts:18517-18532, tzLocal.TS0224 :1283-1299): `light` = genOnOff on / off with no
@@ -134,6 +135,11 @@
 // TS0601_sos (:6725-6738, lib/tuya.ts:1784 valueConverter.static; _TZE284_2baujqot): DP23 -> action "emergency" whatever it carries.
 // TS0218 (:3549-3556; fromZigbee.ts:1734-1743 command_emergency, :426-476 battery): ssIasAce command 0x02 -> action "emergency", genPowerCfg
 // 0x0021 raw / 2 -> battery, action an enum, no genOnOff bind. `dp::static_label` is shared with 07P4 and Moes SFL02-Z-2 (their labels stay).
+// Task 11: the Tuya magic packet (lib/tuya.ts:1345-1348 configureMagicPacket: endpoints[0].read("genBasic", ["manufacturerName",
+// "zclVersion", "appVersion", "modelId", "powerSource", 0xFFFE]); pushed by tuyaBase :4724, tuyaMagicPacket :5399). tuya_base_configure() and
+// magic_packet() send it on endpoint 1; a definition whose z2m definition has no tuyaBase / tuyaMagicPacket / configureMagicPacket sends none;
+// one that also carried kConfigStepsTuyaMagicPacket sends it once. The (model id, manufacturer) tables below come from running every z2m
+// definition's own configure() (zhac-tools/parity/tuya_2026_12_11/scripts/magic_audit.py), not from the code under test.
 using namespace zhc;
 
 namespace {
@@ -1855,6 +1861,279 @@ void t10_sirens_emergency() {
     t10_flag_collision();
 }
 
+
+// ── Task 11: the magic packet is sent ───────────────────────────────
+// The genBasic Read attribute ids as the step payload / hook argument: manufacturerName 0x0004, zclVersion 0x0000, appVersion 0x0001,
+// modelId 0x0005, powerSource 0x0007, 0xFFFE (lib/tuya.ts:1348), two bytes each, little endian.
+const Bytes kT11Magic = {0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x05, 0x00, 0x07, 0x00, 0xFE, 0xFF};
+struct T11Pair { const char* model; const char* manu; };
+
+int t11_magic_reads(const Rec& r) {
+    int n = 0;
+    for (const Sent& s : r.reads)
+        if (s.cluster == 0x0000 && s.payload == kT11Magic) ++n;
+    return n;
+}
+bool t11_has_stub(const PreparedDefinition& d) {
+    return d.configure && (d.configure == zhc::tuya::extend::tuya_base_configure() || d.configure == zhc::tuya::extend::magic_packet());
+}
+bool t11_has_step(const PreparedDefinition& d) {
+    for (std::size_t i = 0; i < d.config_steps_count; ++i) {
+        const ConfigStep& s = d.config_steps[i];
+        if (s.op == ConfigStepOp::Read && s.cluster_id == 0x0000 && (s.endpoint == 0 || s.endpoint == 1) &&
+            s.payload_len == sizeof(zhc::tuya::kTuyaMagicPacketAttrs) &&
+            std::memcmp(s.payload, zhc::tuya::kTuyaMagicPacketAttrs, s.payload_len) == 0) return true;
+    }
+    return false;
+}
+// What the hub sends while it configures the device with this fingerprint: the reads, with every bind accepted.
+bool t11_configure(const char* model, const char* manu, Rec& r, bool& resolved) {
+    const PreparedDefinition* d = resolve(model, manu);
+    resolved = d != nullptr;
+    if (!d) return false;
+    RuntimeContext& ctx = rec_ctx(r);
+    const bool ok = run_configure(*d, ctx);
+    g_rec = nullptr;
+    return ok;
+}
+// `want` = how many magic reads a device with each fingerprint gets (z2m: 1 for a tuyaBase / tuyaMagicPacket / configureMagicPacket
+// definition, 0 for the others), and the one read is genBasic on endpoint 1 with no manufacturer code.
+void t11_pairs(const T11Pair* t, std::size_t n, int want, const char* what) {
+    for (std::size_t i = 0; i < n; ++i) {
+        Rec r;
+        bool resolved = false;
+        t11_configure(t[i].model, t[i].manu, r, resolved);
+        char msg[200];
+        std::snprintf(msg, sizeof msg, "t11_magic_packet: %s %s / %s resolves", what, t[i].model, t[i].manu);
+        check(resolved, msg);
+        const int got = t11_magic_reads(r);
+        std::snprintf(msg, sizeof msg, "t11_magic_packet: %s %s / %s gets %d magic read(s), z2m %d (all reads %zu)", what, t[i].model, t[i].manu, got, want,
+                      r.reads.size());
+        check(got == want, msg);
+        if (want == 1 && got == 1) {
+            bool shape = false;
+            for (const Sent& s : r.reads) if (s.payload == kT11Magic) shape = s.ep == 1 && s.cluster == 0x0000 && s.manu == 0;
+            std::snprintf(msg, sizeof msg, "t11_magic_packet: %s %s / %s reads genBasic on endpoint 1, no manufacturer code", what, t[i].model, t[i].manu);
+            check(shape, msg);
+        }
+    }
+}
+
+// z2m tuyaBase (tuya.ts ZB-DG03, "tuyaBase({dp: true})"): the one packet, and nothing else is read.
+void t11_one_packet() {
+    Rec r;
+    bool resolved = false;
+    const bool ok = t11_configure("TS0601", "_TZE204_v6iczj35", r, resolved);
+    check(resolved && ok, "t11_magic_packet: _TZE204_v6iczj35 resolves and configure succeeds");
+    check(r.reads.size() == 1 && t11_magic_reads(r) == 1, "t11_magic_packet: _TZE204_v6iczj35 configure reads exactly once, the magic attributes");
+    check(r.reads.size() == 1 && r.reads[0].ep == 1 && r.reads[0].cluster == 0x0000 && r.reads[0].manu == 0 && r.reads[0].payload == kT11Magic,
+          "t11_magic_packet: _TZE204_v6iczj35 read = endpoint 1, genBasic, 0x0004 0x0000 0x0001 0x0005 0x0007 0xFFFE, manufacturer code 0");
+    check(r.cmds.empty(), "t11_magic_packet: _TZE204_v6iczj35 configure sends no command");
+}
+
+// One packet from a definition that carried both the stub and kConfigStepsTuyaMagicPacket (or a longer step list with the read in it).
+const T11Pair kT11Dup[] = {
+    {"TS0601", "_TZE28C1000000_1co7rppm"},  // kDef_SWDZ_1_B -> z2m tuya:SWDZ-1-B exact
+    {"TS0601", "_TZE204_jrtvxwvy"},  // kDef_TS0601_floor_thermostat_jrtvxwvy -> z2m tuya:TS0601_floor_thermostat_jrtvxwvy exact
+    {"TS0601", "_TZE200_myd45weu"},  // kDefTS0601_soil -> z2m tuya:TS0601_soil exact
+    {"TS0225", "_TZE200_2aaelwxk"},  // kDef_ZG_205Z_A_TS0225 -> z2m hobeian:ZG-205Z/A exact
+    {"CK-BL702-MWS-01(7016)", "HOBEIAN"},  // kDef_ZG_205Z_A_CK -> z2m hobeian:ZG-205Z/A exact
+    {"TS0601", "_TZ3210_emqmwtym"},  // kDefEPJ_ZB -> z2m tuya:EPJ-ZB exact
+    {"TS0601", "_TZE204_vw5ufrvc"},  // kDef_TS0601_air_quality_sensor_3 -> z2m tuya:TS0601_air_quality_sensor_3 exact
+    {"ZG-107Z", ""},  // kDef_ZG_107Z -> z2m hobeian:ZG-107Z exact
+    {"ZG-307Z", ""},  // kDef_ZG_307Z -> z2m hobeian:ZG-307Z exact
+    {"TS0601", "_TZ3210_5rta89nj"},  // kDef_ZC_LP01 -> z2m moes:ZC-LP01 exact
+    {"TS004F", "_TZ3000_wc3gjyp3"},  // kDef_ERS_10TZBVB_AA -> z2m moes:ERS-10TZBVB-AA NONEXACT
+    {"TS0601", "_TZE200_aoclfnxz"},  // kDef_BHT_002 -> z2m moes:BHT-002 exact
+    {"TS0601", "_TZE200_5toc8efa"},  // kDef_BHT_002_5toc8efa -> z2m moes:BHT-002 exact
+    {"TS0601", "_TZE200_ztvwu4nk"},  // kDef_BHT_002_rawtemp -> z2m moes:BHT-002 exact
+    {"TS0601", "_TZE284_cf4b5ktf"},  // kDef_ZM7LT3 -> z2m moes:ZM7LT3 exact
+    {"TS0601", "_TZE200_chyvmhay"},  // kDef_D368308_2010 -> z2m lidl:368308_2010 exact
+    {"TS0601", "_TZE200_jowqowye"},  // kDef_SISWD11_ZB -> z2m mercator:SISWD11-ZB exact
+    {"TS0601", "_TZE20C1000000_9segdjw4"},  // kDef_MS_TRI_ZB -> z2m nova_digital:MS-TRI-ZB exact
+    {"TS0601", "_TZE200_urvgsb2x"},  // kDef_EPT_A30Z_GY_PL -> z2m homycloud:EPT-A30Z/GY-PL exact
+    {"TS0601", "_TZE200_kafooqvr"},  // kDef_WTFHA025 -> z2m knockautx:WTFHA025 exact
+    {"TS0601", "_TZE204_lnsk1ead"},  // kDef_MS_JT_63 -> z2m movesmart:MS-JT-63 exact
+    {"TS0601", "_TZE284_hva0ao7p"},  // kDef_SY_6872860 -> z2m sygonix:SY-6872860 exact
+    {"TS0601", "_TZE200_d2nady2a"},  // kDef_ST001 -> z2m gluon:ST001 exact
+    {"TS0601", "_TZE284_7qc2wlqr"},  // kDef_BL82_TYZ1 -> z2m manhot:BL82-TYZ1 exact
+    {"TS0601", "_TZE284_ncc7uahd"},  // kDef_MH03_1Z_OLED -> z2m manhot:MH03-1Z-OLED exact
+    {"TS0601", "_TZE284_dnhhp8ew"},  // kDef_MH03_2Z_OLED -> z2m manhot:MH03-2Z-OLED exact
+    {"TS0601", "_TZE284_59dz7ioi"},  // kDef_MH03_3Z_OLED -> z2m manhot:MH03-3Z-OLED exact
+    {"TS0601", "_TZE284_esnu2jxv"},  // kDef_MH03_4Z_OLED -> z2m manhot:MH03-4Z-OLED exact
+    {"TS0601", "_TZE284_zykra2yj"},  // kDef_MH03_6Z_OLED -> z2m manhot:MH03-6Z-OLED exact
+    {"TS0601", "_TZE284_hwv3by9k"},  // kDef_MH03_8Z_OLED -> z2m manhot:MH03-8Z-OLED exact
+    {"TS0603", "_TZE600_wxq8dpha"},  // kDef_VM_Zigbee_S02_0_10V (ZHAC lists TS0603; z2m lonsonho VM-Zigbee-S02-0-10V is found by model name)
+};
+// Steps only (no stub): unchanged, still one packet.
+const T11Pair kT11StepOnly[] = {
+    {"TS0052", "_TZ3000_zjtxnoft"},  // kDefGen_TS0052_2 -> z2m tuya:TS0052_2 exact
+    {"TS004F", "_TZ3000_abrsvsou"},  // kDefGen_ZG_101ZD -> z2m hobeian:ZG-101Z/D NONEXACT
+    {"TS004F", "_TZ3000_4fjiwweb"},  // kDef_TS004F_knob -> z2m tuya:ERS-10TZBVK-AA NONEXACT
+    {"TS0001", "_TZ3000_hktqahrq"},  // kDef_WHD02 -> z2m tuya:WHD02 exact
+    {"TS011F", "_TZ3000_rk2yzt0u"},  // kDefZN231392_TS011F -> z2m tuya:ZN231392 NONEXACT
+    {"TS0001", "_TZ3000_o4cjetlm"},  // kDefZN231392_TS0001 -> z2m tuya:ZN231392 NONEXACT
+    {"TS0011", "_TYZB01_rifa0wlb"},  // kDefZN231392_TS0011 -> z2m tuya:ZN231392 NONEXACT
+    {"TS0222", "_TZ3000_kky16aay"},  // kDefTS0222_temperature_humidity -> z2m tuya:TS0222_temperature_humidity exact
+    {"TS0222", "_TZ3000_8uxxzz4b"},  // kDefTS0222_light -> z2m tuya:TS0222_light exact
+    {"TS0222", "_TZ3000_t9qqxn70"},  // kDefTHE01860A -> z2m tuya:THE01860A exact
+    {"TS0222", "_TZ3000_j6adk9id"},  // kDefTS0222_solar_light -> z2m tuya:TS0222_solar_light exact
+    {"TS110E", "_TZ3210_zxbtub8r"},  // kDefTS110E_1gang_1 -> z2m tuya:TS110E_1gang_1 exact
+    {"TS0002", "_TZ3000_01gpyda5"},  // kDef_TS0002_basic -> z2m tuya:TS0002_basic exact
+    {"TS0002", "_TZ3000_hznzbl0x"},  // kDef_TS0002_basic_countdown -> z2m tuya:TS0002_basic exact
+};
+// z2m definitions with a tuyaBase / tuyaMagicPacket / configureMagicPacket whose ZHAC definition carries the stub, one per vendor registry.
+const T11Pair kT11Send[] = {
+    {"TS0601", "_TZE200_n8dljorx"},  // kDefGen_ZG_102Z -> z2m hobeian:ZG-102Z
+    {"TS011F", "_TZ3000_2xlvlnez"},  // kDefMoes__TZ3000_2xlvlnez -> z2m moes:ZP-LZ-FR2U
+    {"TS0601", "_TZE200_yw7cahqs"},  // kDef_SEA801 -> z2m saswell:SEA801-Zigbee/SEA802-Zigbee
+    {"TS0601", "_TZE204_8fffc3kb"},  // kDefGle__TZE204_8fffc3kb -> z2m gledopto:GL-SPI-206P
+    {"TS0601", "_TZE204_p3lqqy2r"},  // kDefNam__TZE204_p3lqqy2r -> z2m namron:4512752/4512753
+    {"TS0601", "_TZE200_1vxgqfba"},  // kDefZem__TZE200_1vxgqfba -> z2m zemismart:ZM25R1
+    {"TS011F", "_TZ3218_kwht8j5m"},  // kDefQa__TZ3218_kwht8j5m -> z2m qa:QASZP
+    {"TS0601", "_TZE204_b8vxct9l"},  // kDefLin__TZE204_b8vxct9l -> z2m lincukoo:SZLR08T
+    {"TS0601", "_TZE200_moycceze"},  // kDefImm__TZE200_moycceze -> z2m immax:07505L
+    {"TS0601", "_TZE284_1oft6qso"},  // kDef_CH8Z -> z2m automaton:CH8Z
+    {"TS0601", "_TZE204_s139roas"},  // kDefAva__TZE204_s139roas -> z2m avatto:ZWSH16
+    {"TS0601", "_TZE204_6ewjlefg"},  // kDef_BVRF_L001 -> z2m beca:BVRF-L001
+    {"TS0601", "_TZE200_lhpnrfmy"},  // kDefBox__TZE200_lhpnrfmy -> z2m box:ERC2201-Z
+    {"TS0225", "_TZ3210_eep3fewj"},  // kDef_TS0225_EKAZA -> z2m ekaza:TS0225_EKAZA
+    {"TS0601", "_TZE200_awnadkan"},  // kDefEng__TZE200_awnadkan -> z2m engo:EONE-230W
+    {"TS0601", "_TZE200_i48qyn9s"},  // kDefEss__TZE200_i48qyn9s -> z2m essentials:_TZE200_i48qyn9s
+    {"TS0601", "_TZE200_dmfguuli"},  // kDef_EZ200 -> z2m evanell:EZ200
+    {"TS110F", "_TZ3210_lfbz816s"},  // kDef_ZB006_X -> z2m fantem:ZB006-X
+    {"TS0601", "_TZE200_wt9agwf3"},  // kDef_FK_V02 -> z2m frankever:FK_V02
+    {"TS0601", "_TZE200_4hbx5cvx"},  // kDef_TS0601_futurehome_thermostat -> z2m futurehome:TS0601_futurehome_thermostat
+    {"TS0601", "_TZE200_sh1btabb"},  // kDef_QT06_1 -> z2m giex:QT06_1
+    {"TS0601", "_TZE28C1000000_ntqql63p"},  // kDef_TS0601_GIRIER -> z2m girier:TS0601_GIRIER
+    {"TS0601", "_TZE200_vrjkcam9"},  // kDef_PF_PM02D_TYZ -> z2m iotperfect:PF-PM02D-TYZ
+    {"TS0601", "_TZE200_htnnfasr"},  // kDefLid__TZE200_htnnfasr -> z2m lidl:PSBZS A1
+    {"TS0225", "_TZ3218_awarhusb"},  // kDef_ES1ZZ_TY_ -> z2m linptech:ES1ZZ(TY)
+    {"TS0601", "_TZE200_lq0ffndf"},  // kDef_MG_GPO02Z -> z2m makegood:MG-GPO02Z
+    {"TS0601", "_TZE204_k6rdmisz"},  // kDefMaz__TZE204_k6rdmisz -> z2m mazda:TR-M2Z
+    {"TS0601", "_TZE200_ne4pikwm"},  // kDefNed__TZE200_ne4pikwm -> z2m nedis:ZBHTR20WT
+    {"TS0601", "_TZE200_nlrfgpny"},  // kDefNeo__TZE200_nlrfgpny -> z2m neo:NAS-AB06B2
+    {"TS0601", "_TZE204_qvxrkeif"},  // kDefNou__TZE204_qvxrkeif -> z2m nous:E9
+    {"TS0601", "_TZE204_kgaxpvxr"},  // kDefOne__TZE204_kgaxpvxr -> z2m onenuo:288WZ
+    {"TS0601", "_TZE200_7a5ob7xq"},  // kDefOrz__TZE200_7a5ob7xq -> z2m orztech:_TZE200_7a5ob7xq
+    {"TS0601", "_TZE200_akjefhj5"},  // kDef_ZVG1 -> z2m rtx:ZVG1
+    {"TS0601", "_TZE200_ytx9fudw"},  // kDefSen__TZE200_ytx9fudw -> z2m senoro:Senoro.Win
+    {"TS0601", "_TZE204_uc0iv1hb"},  // kDef_ZB_DG02 -> z2m spacetronik:ZB-DG02
+    {"TS0601", "_TZE204_p1qrtljn"},  // kDefTec__TZE204_p1qrtljn -> z2m tech:VNTH-T2_v2
+    {"TS0601", "_TZE204_6fk3gewc"},  // kDef_PCI_E -> z2m weten:PCI E
+    {"TS0601", "_TZE284_hbjwgkdh"},  // kDefXen__TZE284_hbjwgkdh -> z2m xenon:X7726
+    {"TS0601", "_TZE204_dqy15zxy"},  // kDef_ZCMR_1 -> z2m nova_digital:ZCMR-1
+    {"TS0601", "_TZE200_ops9sidw"},  // kDef_MW833P -> z2m mowe:MW833P
+};
+// z2m definitions WITHOUT any of the three (legacy converters, own configure) whose ZHAC definition carried the stub: no packet.
+const T11Pair kT11Silent[] = {
+    {"TS0601", "_TZE200_nojsjtj2"},  // kDefGen_ZG_101Z -> z2m tuya:ZG-101Z
+    {"TS0207", "_TZ3210_p68kms0l"},  // kDefGen__TZ3210_p68kms0l -> z2m tuya:RB-SRAIN01
+    {"TS0207", "_TZ3210_tgvtvdoc"},  // kDefGen__TZ3210_tgvtvdoc -> z2m tuya:RB-SRAIN01
+    {"TS0601", "_TZE200_mja3fuja"},  // kDefTZE200_mja3fuja -> z2m tuya:TS0601_air_quality_sensor
+    {"TS0601", "_TZE204_wzre8hu2"},  // kDef_TS0601_cover_1_tilt -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_bjawzodf"},  // kDefTZE200_bjawzodf -> z2m tuya:TS0601_temperature_humidity_sensor_1
+    {"TS0601", "_TZE200_pisltm67"},  // kDefTZE200_body -> z2m tuya:S-LUX-ZB
+    {"TS0601", "_TZE200_bq5c8xfe"},  // kDefTZE200_bq5c8xfe -> z2m tuya:TS0601_temperature_humidity_sensor_1
+    {"TS0601", "_TZE200_bqcqqjpb"},  // kDefTZE200_bqcqqjpb -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_dwcarsat"},  // kDefTS0601_air_house_keeper -> z2m tuya:TS0601_smart_air_house_keeper
+    {"TS0601", "_TZE200_3ejwxpmu"},  // kDefTS0601_air_quality -> z2m tuya:TS0601_temperature_humidity_co2_sensor
+    {"TS0601", "_TZE200_44af8vyi"},  // kDefTS0601_th_sensor_1 -> z2m tuya:TS0601_temperature_humidity_sensor_1
+    {"TS0601", "_TZE200_zl1kmjqx"},  // kDefTS0601_th_sensor_zl -> z2m tuya:TS0601_temperature_humidity_sensor_1
+    {"TS0601", "_TZE200_khx7nnka"},  // kDefTS0601_illuminance_xfy -> z2m tuya:XFY-CGQ-ZIGB
+    {"TS0601", "_TZE200_7bztmfm1"},  // kDefDCR_CO -> z2m tuya:DCR-CO
+    {"TS0601", "_TZE200_qq9mpfhw"},  // kDefTS0601_water_sensor -> z2m tuya:TS0601_water_sensor
+    {"TS0601", "_TZE200_vzqtvljm"},  // kDefTS0601_ith_sensor -> z2m tuya:TS0601_illuminance_temperature_humidity_sensor_1
+    {"TS0601", "_TZE200_fwoorn8y"},  // kDefTM081 -> z2m tuya:TM001-ZA/TM081
+    {"TS0601", "_TZE200_kzm5w4iz"},  // kDefTS0601_vibration -> z2m tuya:TS0601_vibration_sensor
+    {"TS0601", "_TZE200_byzdayie"},  // kDefTS0601_din -> z2m tuya:TS0601_din
+    {"TS0601", "_TZE200_holel4dk"},  // kDefTS0601_tshps_radar -> z2m tuya:TS0601_smart_human_presence_sensor_1
+    {"TS0601", "_TZE200_4vobcgd3"},  // kDefTS0601_cover -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_nogaemzt"},  // kDefTS0601_cover_inv -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_hkdl5fmv"},  // kDefHochDin -> z2m tuya:TS0601_rcbo
+    {"TS0601", "_TZE200_cowvfni3"},  // kDefTZE200_cover -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_3i3exuay"},  // kDefTZE200_door2 -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_auin8mzr"},  // kDefTZE200_motion -> z2m tuya:TS0601_motion_sensor
+    {"TS0601", "_TZE200_fdtjuw7u"},  // kDefTZE200_multi_outlet -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_nueqqe6k"},  // kDefTZE200_nueqqe6k -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_8ygsuhe1"},  // kDefTZE200_presence_zone -> z2m tuya:TS0601_air_quality_sensor
+    {"TS0601", "_TZE200_ryfmq5rl"},  // kDefTZE200_radar_v5 -> z2m tuya:TS0601_air_quality_sensor
+    {"TS0601", "_TZE200_fctwhugx"},  // kDefTZE200_relay_power -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_rddyvrci"},  // kDefTZE200_roller_shade -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_fsb6zw01"},  // kDefTZE200_switch_4gang -> z2m tuya:TS0601_din
+    {"TS0601", "_TZE200_zpzndjez"},  // kDefTZE200_zpzndjez -> z2m tuya:TS0601_cover_1
+    {"TS0601", "_TZE200_eegnwoyw"},  // kDefTS0601_cover_2 -> z2m tuya:TS0601_cover_2
+    {"TS0601", "_TZE204_kyzjsjo3"},  // kDef_QAT44Z4H -> z2m qa:QAT44Z4H
+    {"TS0601", "_TZE204_4cl0dzt4"},  // kDef_QAT44Z6H -> z2m qa:QAT44Z6H
+    {"TS0601", "_TZE200_8daqwrsj"},  // kDef_SMART_HEAT10 -> z2m alecto:SMART-HEAT10
+    {"TS0601", "_TZE200_qtbrwrfv"},  // kDef_SMART_SMOKE10 -> z2m alecto:SMART-SMOKE10
+    {"5j6ifxj", ""},  // kDef_BW_IS3 -> z2m blitzwolf:BW-IS3
+    {"TS0601", "_TZE200_yenbr4om"},  // kDef_BSEED_TS0601_cover -> z2m bseed:BSEED_TS0601_cover
+    {"TS0202", "_TZ3210_0aqbrnts"},  // kDef_ZB003_X -> z2m fantem:ZB003-X
+    {"TS0601", "_TZE200_swhwv3k3"},  // kDef_C10_3E_1_2 -> z2m novo:C10-3E-1.2
+    {"TS0601", "_TZE200_arge1ptm"},  // kDef_QT_05M -> z2m qoto:QT-05M
+    {"TS0601", "_TZE200_zivfvd7h"},  // kDef_GS361A_H04 -> z2m siterwell:GS361A-H04
+    {"TS0601", "_TZE200_sbordckq"},  // kDef_SM_1CTW_EU -> z2m somgoms:SM-1CTW-EU
+    {"tdtqgwv", ""},  // kDef_ZSTY_SM_11ZG_US_W -> z2m somgoms:ZSTY-SM-11ZG-US-W
+    {"bordckq", ""},  // kDef_ZSTY_SM_1CTZG_US_W -> z2m somgoms:ZSTY-SM-1CTZG-US-W
+    {"hpb9yts", ""},  // kDef_ZSTY_SM_1DMZG_US_W -> z2m somgoms:ZSTY-SM-1DMZG-US-W
+};
+
+// Definitions an earlier task of this round gave `.configure = tuya_base_configure()` (z2m tuyaBase): one packet each.
+const T11Pair kT11Earlier[] = {
+    {"TS0601", "_TZE200_jthf7vb6"},   // WLS-100z (Task 6, tuya.ts:9588)
+    {"Excellux", "CAT0001"},          // ZG-102MV (Task 6, tuya.ts:30154)
+    {"TS0601", "_TZE204_mqij5jas"},   // JKD-839Z (Task 8, tuya.ts:5215)
+    {"TS0601", "_TZE20C_ycab9txf"},   // ZAS-01P (Task 8, tuya.ts:31332)
+};
+
+void t11_tables() {
+    t11_pairs(kT11Earlier, std::size(kT11Earlier), 1, "earlier task:");
+    t11_pairs(kT11Dup, std::size(kT11Dup), 1, "stub + step:");
+    t11_pairs(kT11StepOnly, std::size(kT11StepOnly), 1, "step only:");
+    t11_pairs(kT11Send, std::size(kT11Send), 1, "z2m sends:");
+    t11_pairs(kT11Silent, std::size(kT11Silent), 0, "z2m silent:");
+}
+
+// No registered definition (any vendor registry) has both the stub and the step: the packet would go twice.
+void t11_registry_guard() {
+    std::size_t stubs = 0, steps = 0;
+    for (const PreparedDefinition* d : registries()) {
+        if (!d) continue;
+        const bool stub = t11_has_stub(*d), step = t11_has_step(*d);
+        stubs += stub; steps += step;
+        if (stub && step) {
+            char msg[200];
+            std::snprintf(msg, sizeof msg, "t11_magic_packet: %s / %s carries the stub AND a magic step (packet sent twice)", d->vendor ? d->vendor : "?",
+                          d->model ? d->model : "?");
+            check(false, msg);
+        }
+    }
+    // The walk sees the definitions it guards (a registry change that hides them all would pass the loop above).
+    check(stubs >= 500 && steps >= 100, "t11_magic_packet: the registry walk sees the stub and step carriers");
+}
+
+// The host may have no read hook (ZCL reads not wired): configure neither crashes nor changes its result.
+void t11_no_read_hook() {
+    const PreparedDefinition* stub = resolve("TS0601", "_TZE204_v6iczj35");
+    const PreparedDefinition* step_only = resolve("TS0002", "_TZ3000_01gpyda5");
+    if (!stub || !step_only) { check(false, "t11_magic_packet: no-hook definitions resolve"); return; }
+    RuntimeContext& ctx = test_ctx();
+    const auto rd = ctx.configure_read;
+    ctx.configure_read = nullptr;
+    check(run_configure(*stub, ctx), "t11_magic_packet: a stub definition configures to success without a read hook (the packet is skipped)");
+    // As before: a magic Read STEP is fail-closed without the hook (dispatch.cpp Read case), the stub is not.
+    check(!run_configure(*step_only, ctx), "t11_magic_packet: a step-only definition still fails configure without a read hook (unchanged)");
+    ctx.configure_read = rd;
+}
+
+void t11_magic_packet() {
+    t11_one_packet();
+    t11_tables();
+    t11_registry_guard();
+    t11_no_read_hook();
+}
+
 }  // namespace
 
 int main() {
@@ -1870,6 +2149,7 @@ int main() {
     t8_announce_query();
     t9_ts0216();
     t10_sirens_emergency();
+    t11_magic_packet();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

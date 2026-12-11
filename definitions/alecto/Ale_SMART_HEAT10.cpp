@@ -108,7 +108,7 @@ extern const PreparedDefinition kDef_SMART_HEAT10{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SMART_HEAT10, .from_zigbee_count=sizeof(kFz_SMART_HEAT10)/sizeof(kFz_SMART_HEAT10[0]),
     .to_zigbee=kTz_SMART_HEAT10, .to_zigbee_count=sizeof(kTz_SMART_HEAT10)/sizeof(kTz_SMART_HEAT10[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_SMART_HEAT10, .bindings_count=sizeof(kBind_SMART_HEAT10)/sizeof(kBind_SMART_HEAT10[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };

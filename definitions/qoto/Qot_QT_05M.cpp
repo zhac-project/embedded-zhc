@@ -108,7 +108,7 @@ extern const PreparedDefinition kDef_QT_05M{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_QT_05M, .from_zigbee_count=sizeof(kFz_QT_05M)/sizeof(kFz_QT_05M[0]),
     .to_zigbee=kTz_QT_05M, .to_zigbee_count=sizeof(kTz_QT_05M)/sizeof(kTz_QT_05M[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBind_QT_05M,
     .bindings_count           = sizeof(kBind_QT_05M)/sizeof(kBind_QT_05M[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

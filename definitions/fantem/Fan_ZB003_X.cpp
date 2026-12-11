@@ -209,7 +209,7 @@ extern const PreparedDefinition kDef_ZB003_X{
     .white_labels=kWhiteLabels_ZB003_X, .white_labels_count=sizeof(kWhiteLabels_ZB003_X)/sizeof(kWhiteLabels_ZB003_X[0]),
     .from_zigbee=kFz_ZB003_X, .from_zigbee_count=sizeof(kFz_ZB003_X)/sizeof(kFz_ZB003_X[0]),
     .to_zigbee=kTz_ZB003_X,   .to_zigbee_count=sizeof(kTz_ZB003_X)/sizeof(kTz_ZB003_X[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ZB003_X, .bindings_count=sizeof(kBindings_ZB003_X)/sizeof(kBindings_ZB003_X[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };

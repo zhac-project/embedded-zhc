@@ -20,6 +20,7 @@
 #include <span>
 #include <vector>
 
+#include "definitions/tuya/extend.hpp"
 #include "zhc/devices/lincukoo_registry.hpp"
 #include "zhc/devices/moes_registry.hpp"
 #include "zhc/devices/tier_e_registries.hpp"
@@ -124,7 +125,7 @@ int main() {
     assert(s.type == ValueType::StringRef && std::strcmp(s.str, "high") == 0);
     const Value b = decode(*soil, 15, 0x02, {0, 0, 0, 80}, "battery");
     assert(b.type == ValueType::Int && b.i == 80);
-    // tuyaBase: magic packet on pairing.
-    assert(soil->config_steps_count == 1 && soil->config_steps[0].cluster_id == 0x0000);
+    // tuyaBase({dp: true}) (tuya.ts:6279-6283): the magic packet on pairing, sent once by the ConfigureFn (no config step beside it).
+    assert(soil->configure == tuya::extend::tuya_base_configure() && soil->config_steps_count == 0);
     return 0;
 }

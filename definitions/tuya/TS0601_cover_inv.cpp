@@ -40,7 +40,7 @@ extern const PreparedDefinition kDefTS0601_cover_inv{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzInv,.from_zigbee_count=sizeof(kFzInv)/sizeof(kFzInv[0]),
     .to_zigbee=kTzInv,.to_zigbee_count=sizeof(kTzInv)/sizeof(kTzInv[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=nullptr,.on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }  // namespace zhc::devices::tuya

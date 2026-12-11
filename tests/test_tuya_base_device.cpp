@@ -9,11 +9,13 @@
 #include <span>
 
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/extend.hpp"
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::tuya {
 extern const PreparedDefinition kDefTZE200_bjawzodf;
+extern const PreparedDefinition kDefGen__TZE204_v6iczj35;
 }
 
 using namespace zhc;
@@ -65,9 +67,12 @@ static void test_tze200_bjawzodf_dp_report() {
 }
 
 static void test_configure_hook_identity() {
-    // tuyaBase-style ConfigureFn should be wired on the device.
+    // tuyaBase-style ConfigureFn is wired on a device whose z2m definition has tuyaBase (ZB-DG03, tuya.ts:5247-5250).
+    assert(devices::tuya::kDefGen__TZE204_v6iczj35.configure == ::zhc::tuya::extend::tuya_base_configure());
+    // _TZE200_bjawzodf is TS0601_temperature_humidity_sensor_1 in z2m (tuya.ts:4456-4472: legacy fromZigbee, no extend,
+    // no configure): since the ConfigureFn sends the magic packet (Task 11) it carries none.
     const auto& def = devices::tuya::kDefTZE200_bjawzodf;
-    assert(def.configure != nullptr);
+    assert(def.configure == nullptr);
 }
 
 int main() {

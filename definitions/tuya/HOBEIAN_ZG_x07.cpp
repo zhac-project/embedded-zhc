@@ -201,8 +201,6 @@ extern const PreparedDefinition kDef_ZG_107Z{
     .from_zigbee=FX107::fz_list, .from_zigbee_count=FX107::fz_count,
     .to_zigbee=FX107::tz_list, .to_zigbee_count=FX107::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
 };
 
 extern const PreparedDefinition kDef_ZG_307Z{
@@ -214,8 +212,6 @@ extern const PreparedDefinition kDef_ZG_307Z{
     .from_zigbee=FX307::fz_list, .from_zigbee_count=FX307::fz_count,
     .to_zigbee=FX307::tz_list, .to_zigbee_count=FX307::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
 };
 
 extern const PreparedDefinition kDef_ZG_807ZP{

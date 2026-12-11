@@ -83,7 +83,7 @@ extern const PreparedDefinition kDef_GS361A_H04{
     .white_labels=kWhiteLabels_GS361A_H04, .white_labels_count=sizeof(kWhiteLabels_GS361A_H04)/sizeof(kWhiteLabels_GS361A_H04[0]),
     .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .configure=nullptr, .on_event=nullptr,
     .bindings=nullptr, .bindings_count=0,
     .fingerprints=kAnyManu_kDef_GS361A_H04, .fingerprints_count=sizeof(kAnyManu_kDef_GS361A_H04)/sizeof(kAnyManu_kDef_GS361A_H04[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

@@ -71,7 +71,7 @@ extern const PreparedDefinition kDefTS0601_cover{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzCover,.from_zigbee_count=sizeof(kFzCover)/sizeof(kFzCover[0]),
     .to_zigbee=kTzCover,.to_zigbee_count=sizeof(kTzCover)/sizeof(kTzCover[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=nullptr,.on_event=nullptr,
     .fingerprints=kFp_TS0601_cover, .fingerprints_count=sizeof(kFp_TS0601_cover)/sizeof(kFp_TS0601_cover[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
@@ -82,7 +82,7 @@ extern const PreparedDefinition kDefTS0601_cover_2{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzCover,.from_zigbee_count=sizeof(kFzCover)/sizeof(kFzCover[0]),
     .to_zigbee=kTzCover2,.to_zigbee_count=sizeof(kTzCover2)/sizeof(kTzCover2[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=nullptr,.on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 
@@ -174,7 +174,7 @@ extern const PreparedDefinition kDef_TS0601_cover_1_tilt{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzTiltCover,.from_zigbee_count=sizeof(kFzTiltCover)/sizeof(kFzTiltCover[0]),
     .to_zigbee=kTzTiltCover,.to_zigbee_count=sizeof(kTzTiltCover)/sizeof(kTzTiltCover[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=nullptr,.on_event=nullptr,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }  // namespace zhc::devices::tuya

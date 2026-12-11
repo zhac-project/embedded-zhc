@@ -162,7 +162,9 @@ static void test_definition_decodes_dp() {
 
 static void test_dwcarsat_definition_shape() {
     const auto& def = devices::tuya::kDefTS0601_air_house_keeper;
-    assert(def.configure != nullptr);          // tuyaBase configure wired
+    // z2m TS0601_smart_air_house_keeper (tuya.ts:4997-5012): legacy fromZigbee, no tuyaBase, no configure; the ConfigureFn sends the
+    // magic packet (Task 11), so the definition carries none.
+    assert(def.configure == nullptr);
     assert(def.manufacturer_names_count == 2);  // _TZE200 + _TZE204 dwcarsat
 }
 

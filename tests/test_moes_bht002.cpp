@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/extend.hpp"
 #include "zhc/devices/moes_registry.hpp"
 #include "zhc/devices/tuya_registry.hpp"
 #include "zhc/runtime/definition.hpp"
@@ -517,16 +518,31 @@ static void test_program_everywhere() {
     }
 }
 
-// Pairing: tuyaBase magic packet; the MCU clock answered in the 1970 epoch.
+// The one read the ConfigureFn sends while the definition is configured.
+struct BhtRead { int n = 0; std::uint8_t ep = 0; std::uint16_t cluster = 0xFFFF; std::uint8_t count = 0; std::uint16_t manu = 1;
+                 std::vector<std::uint8_t> ids; };
+static BhtRead g_bht_read;
+static bool bht_read(std::uint16_t, std::uint8_t ep, std::uint16_t cl, const std::uint8_t* ids, std::uint8_t n, std::uint16_t manu) {
+    ++g_bht_read.n; g_bht_read.ep = ep; g_bht_read.cluster = cl; g_bht_read.count = n; g_bht_read.manu = manu;
+    g_bht_read.ids.assign(ids, ids + 2 * n);
+    return true;
+}
+
+// Pairing: tuyaBase magic packet (moes.ts:1510-1593, tuyaBase({forceTimeUpdates: true, timeStart: "1970"}); lib/tuya.ts:1345-1348);
+// the MCU clock answered in the 1970 epoch. The packet is sent once, by the ConfigureFn (Task 11), no config step beside it.
 static void test_configure() {
     const std::uint8_t kMagic[] = {0x04, 0x00, 0x00, 0x00, 0x01, 0x00,
                                    0x05, 0x00, 0x07, 0x00, 0xFE, 0xFF};
     for (const auto* def : kFamily) {
         assert(def->tuya_time_start == 1);
-        assert(def->config_steps_count == 1);
-        const ConfigStep& s = def->config_steps[0];
-        assert(s.op == ConfigStepOp::Read && s.cluster_id == 0x0000);
-        assert(s.payload_len == sizeof(kMagic) && std::memcmp(s.payload, kMagic, sizeof(kMagic)) == 0);
+        assert(def->configure == ::zhc::tuya::extend::tuya_base_configure());
+        assert(def->config_steps_count == 0);
+        g_bht_read = BhtRead{};
+        RuntimeContext ctx{};
+        ctx.configure_read = bht_read;
+        def->configure(0, ctx);
+        assert(g_bht_read.n == 1 && g_bht_read.ep == 1 && g_bht_read.cluster == 0x0000 && g_bht_read.manu == 0 && g_bht_read.count == 6);
+        assert(g_bht_read.ids.size() == sizeof(kMagic) && std::memcmp(g_bht_read.ids.data(), kMagic, sizeof(kMagic)) == 0);
     }
 }
 

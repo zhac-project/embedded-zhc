@@ -297,8 +297,6 @@ extern const PreparedDefinition kDef_SWDZ_1_B{
     .from_zigbee=kFzSwdz,.from_zigbee_count=sizeof(kFzSwdz)/sizeof(kFzSwdz[0]),
     .to_zigbee=kTzSwdz,.to_zigbee_count=sizeof(kTzSwdz)/sizeof(kTzSwdz[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .tuya_time_start=1 };
 
 extern const PreparedDefinition kDef_TO_WK_1W_B{
