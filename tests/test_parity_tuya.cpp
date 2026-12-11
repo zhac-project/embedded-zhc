@@ -4305,6 +4305,82 @@ void t19_knob_stop() {
     }
 }
 
+// Fix round 1 (review C1, I1): the filter is z2m's, so it must stay off where z2m publishes a repeated number. z2m meta.publishDuplicateTransaction
+// (lib/utils.ts:108) is set on Legrand 067646 (legrand.ts:152), 067755 (:51), 067773 (:294), WNRL24 (:311), 067774 (:326), WNAL63 (:803) and
+// Vesternet VES-ZB-REM-013 (vesternet.ts:138); WNRCB46WH (:893) has it too but its own recall converter never filtered. Eglo 99099 (eglo.ts) and
+// Müller Licht MLI-404011 (muller_licht.ts) use local converters with no filter for ONE frame each: eglo99099_command_on (:19-30) and
+// eglo99099_color_temp_step (:112-125), tint404011_move_to_color_temp (:28); their other converters wrap fz.command_* and filter.
+const T19Conv* t19_row(const char* name) {
+    for (const T19Conv& c : t19_convs())
+        if (std::strcmp(c.name, name) == 0) return &c;
+    return nullptr;
+}
+// Sends one frame of `c` twice (same TSN, endpoint 1, no time passing); returns how many of the two published something.
+int t19_published_of_two(const PreparedDefinition& d, const T19Conv& c, RuntimeStore<1>& st, std::uint8_t tsn, std::uint8_t frame_control = 0x01) {
+    Bytes f = {frame_control, tsn, c.cmd};
+    f.insert(f.end(), c.payload.begin(), c.payload.end());
+    int n = 0;
+    for (int i = 0; i < 2; ++i)
+        if (t19_send(d, c.cluster, 1, f, t19_ctx(st)).merged.count != 0) ++n;
+    return n;
+}
+void t19_publish_duplicates() {
+    for (const char* model : {"067646", "067755", "067773", "067774", "WNAL63", "WNRL24", "VES-ZB-REM-013"}) {
+        const PreparedDefinition* d = named(model);
+        char what[200];
+        if (!d) { std::snprintf(what, sizeof what, "t19_publish_dup: %s is registered", model); check(false, what); continue; }
+        std::snprintf(what, sizeof what, "t19_publish_dup: %s sets publish_duplicate_transaction (z2m meta.publishDuplicateTransaction)", model);
+        check(d->publish_duplicate_transaction, what);
+        RuntimeStore<1> st{};
+        g_t19_now = 120000;
+        int rows = 0;
+        for (const T19Conv& c : t19_convs()) {
+            if (!t19_has_fz(*d, c.fz)) continue;
+            ++rows;
+            std::snprintf(what, sizeof what, "t19_publish_dup: %s %s TSN 7 twice -> two actions (z2m publishes the repeat)", model, c.name);
+            check(t19_published_of_two(*d, c, st, 7) == 2, what);
+        }
+        std::snprintf(what, sizeof what, "t19_publish_dup: %s lists generic command converters (the rows above ran)", model);
+        check(rows > 0, what);
+    }
+    // WNRCB46WH is no user of a filtered converter: its own recall-by-group converter never filtered, so a repeat publishes (unchanged).
+    if (const PreparedDefinition* d = named("WNRCB46WH")) {
+        RuntimeStore<1> st{};
+        g_t19_now = 121000;
+        // The device sends this recall server-to-client (frame control 0x09), the converter's direction.
+        const T19Conv rec = {"wnrcb46wh recall", nullptr, 0x0005, 0x05, {0xED, 0xFF, 0x01}, "button_1"};
+        check(t19_published_of_two(*d, rec, st, 7, 0x09) == 2, "t19_publish_dup: WNRCB46WH recall TSN 7 twice -> two actions (own converter, no filter, as z2m)");
+    } else check(false, "t19_publish_dup: WNRCB46WH is registered");
+}
+// Eglo 99099: `on` and stepColorTemp are unfiltered in z2m, the rest filter. MLI-404011: moveToColorTemp is unfiltered, the rest filter.
+void t19_unfiltered() {
+    struct Case { const char* model; const char* conv; int want; const char* why; };
+    const Case cases[] = {
+        {"99099", "kFzCommandOn", 2, "eglo99099_command_on has no filter (eglo.ts:19-30)"},
+        {"99099", "kFzCommandStepColorTemp", 2, "eglo99099_color_temp_step has no filter (eglo.ts:112-125)"},
+        {"99099", "kFzCommandOff", 1, "eglo99099_command_off wraps fz.command_off, which filters"},
+        {"99099", "kFzCommandStep", 1, "eglo99099_command_step wraps fz.command_step"},
+        {"99099", "kFzCommandMoveToLevel", 1, "eglo99099_command_move_to_level wraps fz.command_move_to_level"},
+        {"99099", "kFzCommandMoveToColorTemp", 1, "eglo99099_command_move_to_color_temp wraps fz.command_move_to_color_temp"},
+        {"99099", "kFzCommandRecall", 1, "eglo99099_command_recall wraps fz.command_recall"},
+        {"MLI-404011/MLI-404049", "kFzCommandMoveToColorTemp", 2, "tint404011_move_to_color_temp has no filter (muller_licht.ts:28)"},
+        {"MLI-404011/MLI-404049", "kFzCommandOn", 1, "fz.command_on filters"},
+        {"MLI-404011/MLI-404049", "kFzCommandStep", 1, "fz.command_step filters"},
+        {"MLI-404011/MLI-404049", "kFzCommandMoveToColor", 1, "fz.command_move_to_color filters"},
+    };
+    for (const Case& k : cases) {
+        const PreparedDefinition* d = named(k.model);
+        const T19Conv* row = t19_row(k.conv);
+        char what[220];
+        if (!d || !row) { std::snprintf(what, sizeof what, "t19_unfiltered: %s and %s resolve", k.model, k.conv); check(false, what); continue; }
+        RuntimeStore<1> st{};
+        g_t19_now = 130000;
+        // The def lists a converter for this frame (the row's own or its unfiltered twin): the frame publishes.
+        std::snprintf(what, sizeof what, "t19_unfiltered: %s %s TSN 7 twice -> %d action(s): %s", k.model, k.conv, k.want, k.why);
+        check(t19_published_of_two(*d, *row, st, 7) == k.want, what);
+    }
+}
+
 void t19_remotes() {
     t19_dedupe();
     t19_single_button();
@@ -4312,6 +4388,8 @@ void t19_remotes() {
     t19_ts004f();
     t19_mixed();
     t19_knob_stop();
+    t19_publish_duplicates();
+    t19_unfiltered();
 }
 
 int main() {

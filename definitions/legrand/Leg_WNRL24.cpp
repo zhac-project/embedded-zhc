@@ -53,6 +53,7 @@ extern const PreparedDefinition kDef_WNRL24{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_WNRL24, .bindings_count=sizeof(kBindings_WNRL24)/sizeof(kBindings_WNRL24[0]),
+    .publish_duplicate_transaction=true,   // z2m meta.publishDuplicateTransaction: a repeated transaction number publishes again
 };
 
 }  // namespace zhc::devices::legrand

@@ -45,6 +45,7 @@ extern const PreparedDefinition kDef_D067774{
     .endpoint_map       = kEndpoints_D067774,
     .endpoint_map_count = sizeof(kEndpoints_D067774)/sizeof(kEndpoints_D067774[0]),
     .endpoint_action_suffix = true,
+    .publish_duplicate_transaction=true,   // z2m meta.publishDuplicateTransaction: a repeated transaction number publishes again
 };
 
 }  // namespace zhc::devices::legrand

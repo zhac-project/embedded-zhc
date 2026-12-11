@@ -2437,6 +2437,50 @@ extern const FzConverter kFzCommandStepColorTemp{
     .user_config       = nullptr,
 };
 
+// The three z2m converters that read the same frame as a fz.command_* but never call hasAlreadyProcessedMessage, so a repeated
+// transaction number publishes again there: eglo99099_command_on (eglo.ts:19-30), eglo99099_color_temp_step (eglo.ts:112-125) and
+// tint404011_move_to_color_temp (muller_licht.ts:28). Same decoders as kFzCommandOn / kFzCommandStepColorTemp /
+// kFzCommandMoveToColorTemp, without tsn_deduped (Eglo 99099, Müller Licht MLI-404011).
+extern const FzConverter kFzCommandOnNoDedupe{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genOnOff",
+    .type_mask         = type_bit(MessageType::Command),
+    .command_id        = 0x01,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .zcl_fn = fz_cmd_on },
+    .user_config       = nullptr,
+};
+extern const FzConverter kFzCommandStepColorTempNoDedupe{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "lightingColorCtrl",
+    .type_mask         = type_bit(MessageType::Command),
+    .command_id        = 0x4C,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .zcl_fn = fz_cmd_step_color_temp },
+    .user_config       = nullptr,
+};
+extern const FzConverter kFzCommandMoveToColorTempNoDedupe{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "lightingColorCtrl",
+    .type_mask         = type_bit(MessageType::Command),
+    .command_id        = 0x0A,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .zcl_fn = fz_cmd_move_to_color_temp },
+    .user_config       = nullptr,
+};
+
 // ── Philips Hue dimmer (manuSpecificPhilips 0xFC00 cmd 0x00) ──────────
 
 namespace {

@@ -104,6 +104,7 @@ extern const PreparedDefinition kDef_VES_ZB_REM_013{
     .endpoint_map=kEndpoints_VES_ZB_REM_013,
     .endpoint_map_count=sizeof(kEndpoints_VES_ZB_REM_013)/sizeof(kEndpoints_VES_ZB_REM_013[0]),
     .endpoint_action_suffix=true,
+    .publish_duplicate_transaction=true,   // z2m meta.publishDuplicateTransaction: a repeated transaction number publishes again
 };
 
 }  // namespace zhc::devices::vesternet

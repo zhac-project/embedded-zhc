@@ -27,12 +27,13 @@
 //
 // z2m-source: eglo.ts #99099.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/command_actions.hpp"   // kFzCommand*NoDedupe
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::eglo {
 namespace {
 const FzConverter* const kFz_D99099[] = {
-    &::zhc::generic::kFzCommandOn,
+    &::zhc::generic::kFzCommandOnNoDedupe,   // z2m eglo99099_command_on has no TSN filter (the others filter)
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandMove,
@@ -40,7 +41,7 @@ const FzConverter* const kFz_D99099[] = {
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandStop,
     &::zhc::generic::kFzCommandRecall,
-    &::zhc::generic::kFzCommandStepColorTemp,
+    &::zhc::generic::kFzCommandStepColorTempNoDedupe,   // z2m eglo99099_color_temp_step has no TSN filter
 };
 constexpr const char* kModels_D99099[] = { "ERCU_3groups_Zm" };
 

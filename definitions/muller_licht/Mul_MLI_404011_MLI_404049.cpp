@@ -32,6 +32,7 @@
 // zigbeeModels now; the Lidl / Aldi TS1001 remotes keep their manufacturer-gated definitions (matched first).
 // The rest of this remote's parity (action_group, …) is a W6 row.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/command_actions.hpp"   // kFzCommand*NoDedupe
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::muller_licht {
@@ -44,7 +45,7 @@ const FzConverter* const kFz_MLI_404011_MLI_404049[] = {
     &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,
     &::zhc::generic::kFzCommandMove, &::zhc::generic::kFzCommandMoveWithOnOff,
     &::zhc::generic::kFzCommandStop, &::zhc::generic::kFzCommandStopWithOnOff,
-    &::zhc::generic::kFzCommandMoveToColorTemp,  // color_temperature_move
+    &::zhc::generic::kFzCommandMoveToColorTempNoDedupe,  // color_temperature_move (z2m tint404011_move_to_color_temp has no TSN filter)
     &::zhc::generic::kFzCommandMoveToColor,      // color_move
 };
 

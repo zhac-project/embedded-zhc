@@ -26,6 +26,12 @@ extern const FzConverter kFzCommandStopMoveStep;       // 0x0300 / 0x47 -> stop_
 // z2m fzLocal.command_stop_move_raw (tuya.ts:2460, hobeian.ts:117, the ERS-10TZBVK-AA / ZG-101ZD knobs): the same frame
 // as kFzCommandStopMoveStep, published as `hue_stop`. List one of the two, not both.
 extern const FzConverter kFzCommandStopMoveRaw;        // 0x0300 / 0x47 -> hue_stop
+// The same decoders as kFzCommandOn / kFzCommandStepColorTemp / kFzCommandMoveToColorTemp (_shared.cpp), without the transaction-number
+// filter: z2m's local eglo99099_command_on, eglo99099_color_temp_step and tint404011_move_to_color_temp never call
+// hasAlreadyProcessedMessage. Only for definitions whose z2m converter for that frame is one of those three.
+extern const FzConverter kFzCommandOnNoDedupe;               // 0x0006 / 0x01 -> on          (Eglo 99099)
+extern const FzConverter kFzCommandStepColorTempNoDedupe;    // 0x0300 / 0x4C -> color_temperature_step_up / _down (Eglo 99099)
+extern const FzConverter kFzCommandMoveToColorTempNoDedupe;  // 0x0300 / 0x0A -> color_temperature_move (Müller Licht MLI-404011)
 extern const FzConverter kFzCommandSceneAdd;           // 0x0005 / 0x00 -> add
 extern const FzConverter kFzCommandSceneRemove;        // 0x0005 / 0x02 -> remove
 extern const FzConverter kFzCommandSceneRemoveAll;     // 0x0005 / 0x03 -> remove_all
