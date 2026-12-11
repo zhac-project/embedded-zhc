@@ -24,6 +24,9 @@
 
 using namespace zhc;
 
+// Task 32: TS0601_smoke_4 and TS0601_cover_3 are shared z2m names now; the pins below also name the definition.
+namespace zhc::devices::tuya { extern const PreparedDefinition kDefTZE200_vzekyi4c; extern const PreparedDefinition kDefTZE200_nw1r9hp6; }
+
 namespace {
 
 const PreparedDefinition* match(const char* manufacturer) {
@@ -64,6 +67,7 @@ constexpr std::uint8_t kBool = 0x01, kValue = 0x02, kEnum = 0x04;
 static void test_vzekyi4c_is_a_smoke_sensor() {
     const PreparedDefinition* d = match("_TZE200_vzekyi4c");
     assert(d && std::strcmp(d->model, "TS0601_smoke_4") == 0);
+    assert(d == &devices::tuya::kDefTZE200_vzekyi4c);
 
     const std::uint8_t k0[] = {0x00}, k1[] = {0x01};
     const std::uint8_t k87[] = {0x00, 0x00, 0x00, 0x57};
@@ -94,6 +98,7 @@ static void test_vzekyi4c_is_a_smoke_sensor() {
 static void test_nw1r9hp6_is_a_curtain_motor() {
     const PreparedDefinition* d = match("_TZE200_nw1r9hp6");
     assert(d && std::strcmp(d->model, "TS0601_cover_3") == 0);
+    assert(d == &devices::tuya::kDefTZE200_nw1r9hp6);
 
     const std::uint8_t k0[] = {0x00}, k1[] = {0x01};
     const std::uint8_t k40[] = {0x00, 0x00, 0x00, 0x28};

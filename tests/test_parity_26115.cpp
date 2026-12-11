@@ -91,6 +91,10 @@ namespace zhc::devices::moes        { extern const PreparedDefinition kDef_SFL02
                                       extern const PreparedDefinition kDef_ZC_HM_dp;
                                       extern const PreparedDefinition kDef_FWJZCEH18A001_dp; }
 namespace zhc::devices::tuya        { extern const PreparedDefinition kDef_CK_BL702_AL_01_Z102; }
+// Task 32: definitions behind names that are shared since the rename (test_detects_and_graduations).
+namespace zhc::devices::tuya        { extern const PreparedDefinition kDef_TS0601_switch_4_gang_1_58of2pfn;
+                                      extern const PreparedDefinition kDef_TS0601_switch_6_gang_znkkcauq;
+                                      extern const PreparedDefinition kDef_TOQCB2_80_lyqazpe6; }
 namespace zhc::devices::yale        { extern const PreparedDefinition kDef_LIA; }
 namespace zhc::devices::lumi        { extern const PreparedDefinition kDefZNMHLDJ01LM;
                                       extern const PreparedDefinition kDefWSDCGQ12LM; }
@@ -714,6 +718,15 @@ void test_detects_and_graduations() {
         {"EFEKTA_ePST_POW_V2_E", "EfektaLab", "EFEKTA_ePST_POW_V2"},
     };
     for (const Want& w : wants) resolves(all, w);
+    // Task 32: TS0601_switch_4_gang_1 / TS0601_switch_6_gang (12 definitions each) and TOQCB2-80 (8) are z2m's names of several definitions now;
+    // each of these fingerprints must still land on the definition it landed on when the name was unique.
+    check(find_definition("TS0601", "_TZE204_58of2pfn", all) == &devices::tuya::kDef_TS0601_switch_4_gang_1_58of2pfn,
+          "TS0601_switch_4_gang_1: _TZE204_58of2pfn lands on its own definition");
+    check(find_definition("TS0601", "_TZE284_znkkcauq", all) == &devices::tuya::kDef_TS0601_switch_6_gang_znkkcauq,
+          "TS0601_switch_6_gang: _TZE284_znkkcauq lands on its own definition");
+    check(find_definition("TS0601", "_TZE204_lyqazpe6", all) == &devices::tuya::kDef_TOQCB2_80_lyqazpe6 &&
+          find_definition("TS0601", "_TZE284_lyqazpe6", all) == &devices::tuya::kDef_TOQCB2_80_lyqazpe6,
+          "TOQCB2-80: _TZE204_lyqazpe6 and _TZE284_lyqazpe6 land on their own definition");
 
     RuntimeContext ctx{};
     // SFL02-Z-2: scene datapoints carry a static action; words for 103 / 104.

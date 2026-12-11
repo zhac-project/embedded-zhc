@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: _TZE200_fdtjuw7u 4-socket power strip. z2m-source: tuya.ts.
+// Tier 2: _TZE200_fdtjuw7u curtain motor (z2m TS0601_cover_1, legacy tuya_cover). z2m-source: tuya.ts.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"

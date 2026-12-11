@@ -91,6 +91,9 @@
 
 using namespace zhc;
 
+// Task 32: the definition a shared z2m model name must still land on (w6_t1_any_manufacturer).
+namespace zhc::devices::tuya { extern const PreparedDefinition kDefTZE200_cover; }
+
 // A byte list a table row can hold at compile time. The rows used to carry std::vector<std::uint8_t>, so every row of
 // a table was a run-time constructor call plus its cleanup: one function with thousands of them took the compiler
 // more than 7 GB under ASan + UBSan (-fsanitize=null / alignment checks on each call, growing with the square of the
@@ -702,6 +705,8 @@ void w6_t1_any_manufacturer() {
     check(is(resolve("CO_V15", nullptr), "HS1CA-M"), "w6_t1: CO_V15 without a manufacturer → HS1CA-M");
     check(is(resolve("ZG-204ZK", "HOBEIAN"), "ZG-204ZK"), "w6_t1: ZG-204ZK + HOBEIAN");
     check(is(resolve("owvfni3", "_TZE200_zzzzzzzz"), "TS0601_cover_1"), "w6_t1: owvfni3 any manufacturer → TS0601_cover_1");
+    // `TS0601_cover_1` is z2m's name of 51 definitions now (it was `TS0601_cover`, 4 definitions): the old-module id lands on the definition of _TZE200_cowvfni3.
+    check(resolve("owvfni3", "_TZE200_zzzzzzzz") == &devices::tuya::kDefTZE200_cover, "w6_t1: owvfni3 any manufacturer → the TS0601_cover_1 definition of _TZE200_cowvfni3");
     // No twin left: a manufacturer-gated definition followed by an ungated one with the same model and converters
     // (fingerprint-split siblings, both gated, are fine).
     const auto gated = [](const PreparedDefinition* d) { return d->manufacturer_name_prefix || d->manufacturer_names_count; };
@@ -5163,7 +5168,24 @@ void w6_t7c2_binbool() {
     int bad = 0;
     for (const Row& r : rows) {
         const PreparedDefinition* d = resolve(r.zm, r.manu);
-        if (!is(d, r.model)) d = named(r.model);
+        if (!is(d, r.model)) {
+            // By name only where exactly one definition carries it (QT06_2): z2m's names are shared by several definitions since
+            // Task 32, and the first of them is not the one this fingerprint belongs to.
+            int n = 0;
+            const PreparedDefinition* only = nullptr;
+            for (const PreparedDefinition* x : registries())
+                if (is(x, r.model)) { ++n; only = x; }
+            d = n == 1 ? only : nullptr;
+        } else {
+            // The model was the generated, per-fingerprint name before Task 32, so the pin meant "the definition made for this fingerprint".
+            // With the shared z2m name the definition must also list this fingerprint itself.
+            bool lists = false;
+            for (std::size_t i = 0; i < d->manufacturer_names_count; ++i) lists |= std::strcmp(d->manufacturer_names[i], r.manu) == 0;
+            for (std::size_t i = 0; i < d->fingerprints_count; ++i)
+                lists |= d->fingerprints[i].model && d->fingerprints[i].manufacturer && std::strcmp(d->fingerprints[i].model, r.zm) == 0 &&
+                         std::strcmp(d->fingerprints[i].manufacturer, r.manu) == 0;
+            if (!lists) d = nullptr;
+        }
         if (!d) { std::printf("  binbool: %s missing\n", r.model); ++bad; continue; }
         const auto t = tuya_dp(*d, r.dp, r.type, {r.on});
         const auto f = tuya_dp(*d, r.dp, r.type, {static_cast<std::uint8_t>(1 - r.on)});

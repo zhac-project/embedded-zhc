@@ -75,6 +75,9 @@
 
 using namespace zhc;
 
+// Task 32: the definition a shared z2m model name must still land on (see w1_detections()).
+namespace zhc::devices::tuya { extern const PreparedDefinition kDefGen__TZE284_zm8zpwas; }
+
 namespace {
 
 int g_failures = 0;
@@ -474,6 +477,9 @@ void w1_detections() {
     resolves({"YKV24SAED", "Yooksmart", "TS0301_dual_rail"});
     check(has_wl(def_for("TS0301", "_TZE210_inpjmc0h"), "Yooksmart", "YKV24SAED"), "Yooksmart YKV24SAED white label");
     resolves({"TS0601", "_TZE284_sdvbnmj5", "ZPV-01"});   // Novato ZPV-01
+    // Task 32: `ZPV-01` is the name of two definitions now; the twin _TZE284_sdvbnmj5 lands on the one of _TZE284_zm8zpwas, as before.
+    check(find_definition("TS0601", "_TZE284_sdvbnmj5", all()) == &devices::tuya::kDefGen__TZE284_zm8zpwas,
+          "ZPV-01: _TZE284_sdvbnmj5 lands on the definition of _TZE284_zm8zpwas");
 }
 
 // 72 (S part): HYSYIOT rebrands of HOBEIAN models (#13953).

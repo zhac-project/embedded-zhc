@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: _TZE200_bqcqqjpb temp+humidity.
+// Tier 2: _TZE200_bqcqqjpb curtain motor (z2m TS0601_cover_1, legacy tuya_cover).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"

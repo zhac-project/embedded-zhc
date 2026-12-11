@@ -53,6 +53,9 @@
 
 using namespace zhc;
 
+// Task 32: the definition a shared z2m model name must still land on (see detections()).
+namespace zhc::devices::tuya { extern const PreparedDefinition kDefGen__TZE284_68utemio; }
+
 namespace {
 
 int g_failures = 0;
@@ -481,6 +484,10 @@ void detections() {
         {"SLZB-07MG26", "SMLIGHT", "Silabs series 2 router"},
     };
     for (const Want& x : w) resolves(registries(), x);
+    // Task 32: `TS0601_dimmer_1_gang_1` is z2m's name of 27 definitions now; before the rename the name was unique to the definition of
+    // _TZE284_68utemio, which also lists the twin _TZE284_xc7dve2g. The twin must still land on that definition.
+    check(find_definition("TS0601", "_TZE284_xc7dve2g", registries()) == &devices::tuya::kDefGen__TZE284_68utemio,
+          "TS0601_dimmer_1_gang_1: _TZE284_xc7dve2g lands on the definition of _TZE284_68utemio");
 }
 
 // TZ-ZT01_GA4 was a min stub; now decodes its four datapoints.
