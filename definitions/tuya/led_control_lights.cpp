@@ -39,7 +39,13 @@
 // brightness); colorTemperature / hue / saturation are fz.color_colortemp's (kFzColor).
 // Configure as z2m: no binds / reporting, light.ts configure reads (colorCapabilities, colorTempPhysicalMin /
 // Max).
-// z2m-source: lidl.ts #14149505L/14149506L_2; tuya.ts #TS0505A_led; tuya.ts (lib) led_control, led_controller
+// Task 29: TYZS1L (tuya.ts:8698, zigbeeModel TS0503A, "Led strip controller HSB"; the xy TS0503A is pinned to _TZ3000_obacbukl): tuyaLight() +
+// fz [on_off, led_controller], tz [led_controller, ignore_transition, ignore_rate] (lib/tuya.ts:3785-3822). Exposes state, brightness,
+// effect (six), do_not_disturb. `state` is led_controller's, not light_onoff_brightness': ON (and TOGGLE, any word but "off") =
+// moveToLevelWithOnOff {255, 0}, OFF = offWithEffect {1, 1}; `color` {h, s} = moveToHue then moveToSaturation, hue 0..360 and saturation
+// 0..100 mapped to 0..254, transtime 0 (the hub's key is `color_hs` "h,s"; z2m exposes no colour). brightness / brightness_move / brightness_step /
+// effect / do_not_disturb are m.light's and tuyaLight's. configure: light.ts' colour reads (no bind, no report, no magic packet).
+// z2m-source: lidl.ts #14149505L/14149506L_2; tuya.ts #TS0505A_led, #TYZS1L; tuya.ts (lib) led_control, led_controller
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -47,6 +53,7 @@
 #include "definitions/_generic/light.hpp"   // kTzColorRedFix
 #include "definitions/_generic/light_configure.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/light_rows.hpp"
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/dispatch.hpp"
 namespace zhc::devices::tuya {
@@ -372,6 +379,68 @@ constexpr FzConverter kFzLedLevelKeep{
     .user_config       = nullptr,
 };
 
+// ── TYZS1L: tuya.tz.led_controller ──
+bool is_word_off(const char* s) {
+    return s && (s[0] == 'o' || s[0] == 'O') && (s[1] == 'f' || s[1] == 'F') && (s[2] == 'f' || s[2] == 'F') && !s[3];
+}
+// `state`: z2m `value.toLowerCase() === "off"` is OFF, any other word ON. The hub also writes a Bool and 0 / 1.
+bool tz_tyzs1l_state(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                     RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "state") return false;
+    bool off = false;
+    if (in.type == ValueType::Bool) off = !in.b;
+    else if (in.type == ValueType::Uint) off = in.u == 0;
+    else if (in.type == ValueType::Int) off = in.i == 0;
+    else if (in.type == ValueType::StringRef && in.str) off = is_word_off(in.str);
+    else return false;
+    if (off) {   // genOnOff offWithEffect {effectid 1, effectvariant 1}
+        if (!led_header(out, 0x40, 2, out_size)) return false;
+        out[3] = 0x01; out[4] = 0x01;
+        ctx.tz_cluster_override = 0x0006;
+    } else {     // genLevelCtrl moveToLevelWithOnOff {level 255, transtime 0, optionsMask 0, optionsOverride 0}
+        if (!led_header(out, 0x04, 5, out_size)) return false;
+        out[3] = 0xFF; out[4] = 0x00; out[5] = 0x00; out[6] = 0x00; out[7] = 0x00;
+    }
+    return true;
+}
+constexpr TzConverter kTzTyzs1lState{
+    .key = "state", .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x04, .fn = &tz_tyzs1l_state, .user_config = nullptr };
+
+// "h,s": hue 0..360, saturation 0..100 (the hub's `color_hs`).
+bool parse_hs(const char* s, double& h, double& sat) {
+    if (!s) return false;
+    char* end = nullptr;
+    h = std::strtod(s, &end);
+    if (end == s || *end != ',') return false;
+    const char* p = end + 1;
+    sat = std::strtod(p, &end);
+    if (end == p || *end != '\0') return false;
+    return h >= 0 && h <= 360 && sat >= 0 && sat <= 100;
+}
+// z2m `color` {h, s}: moveToHue {hue = mapNumberRange(h, 0, 360, 0, 254), direction 0, transtime 0, options 0 / 0}, then moveToSaturation
+// {saturation = mapNumberRange(s, 0, 100, 0, 254), transtime 0, options 0 / 0}: the second one is the frame after.
+bool tz_tyzs1l_color(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
+                     RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    double h = 0, s = 0;
+    if (key != "color_hs" || in.type != ValueType::StringRef || !parse_hs(in.str, h, s)) return false;
+    const auto map254 = [](double v, double from_high) { return static_cast<std::uint8_t>(std::floor(v * 254.0 / from_high + 0.5)); };
+    if (ctx.tz_frame == 1) {
+        if (!led_header(out, 0x03, 5, out_size)) return false;
+        out[3] = map254(s, 100.0);
+        out[4] = 0x00; out[5] = 0x00; out[6] = 0x00; out[7] = 0x00;
+        return true;
+    }
+    if (!led_header(out, 0x00, 6, out_size)) return false;
+    out[3] = map254(h, 360.0);
+    out[4] = 0x00; out[5] = 0x00; out[6] = 0x00; out[7] = 0x00; out[8] = 0x00;
+    if (ctx.tz_frame == 0) ctx.tz_frames_after = 1;
+    return true;
+}
+constexpr TzConverter kTzTyzs1lColor{
+    .key = "color_hs", .cluster = "lightingColorCtrl", .cluster_id = 0x0300, .command_id = 0x00, .fn = &tz_tyzs1l_color, .user_config = nullptr };
+
 // The frame's tuyaRgbMode wins over a remembered mode (kFzColor runs first).
 const FzConverter* const kFz[] = {
     &kFzOnOff, &kFzBrightness, &kFzColorTemperature, &kFzColor, &kFzLedController,
@@ -383,6 +452,15 @@ const TzConverter* const kTzLidl[] = {
     &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 const TzConverter* const kTzLed[] = {
     &kTzOnOff, &kTzLedLevel, &kTzLedColourMapped, &kTzEffect, &::zhc::tuya::kTzTuyaDoNotDisturb };
+
+// led_controller [state, color] first, then m.light's brightness writers and tz.effect, then tuyaLight's do_not_disturb.
+const TzConverter* const kTzTyzs1l[] = {
+    &kTzTyzs1lState, &kTzTyzs1lColor, &kTzBrightness, &kTzBrightnessMove, &kTzBrightnessStep, &kTzEffect,
+    &::zhc::tuya::kTzTuyaDoNotDisturb };
+constexpr Expose kExposesTyzs1l[] = {
+    ::zhc::tuya::kExposeLightState, ::zhc::tuya::kExposeLightBrightness, ::zhc::tuya::kExposeLightEffect,
+    ::zhc::tuya::kExposeDoNotDisturb };
+constexpr const char* kModelsTyzs1l[] = { "TS0503A" };
 
 constexpr const char* kEffects[] = {
     "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect", "colorloop", "stop_colorloop" };
@@ -437,6 +515,20 @@ extern const PreparedDefinition kDef_TS0505A_led{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTzLed, .to_zigbee_count=sizeof(kTzLed)/sizeof(kTzLed[0]),
+    .configure=nullptr, .on_event=nullptr,
+    .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
+};
+
+// Every TS0503A that is not _TZ3000_obacbukl (kDefTS0503A): model-only, so it takes the other manufacturers (Pass 2).
+extern const PreparedDefinition kDefTYZS1L{
+    .zigbee_models=kModelsTyzs1l, .zigbee_models_count=sizeof(kModelsTyzs1l)/sizeof(kModelsTyzs1l[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .model="TYZS1L", .vendor="Tuya",
+    .meta=nullptr, .exposes=kExposesTyzs1l, .exposes_count=sizeof(kExposesTyzs1l)/sizeof(kExposesTyzs1l[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
+    .to_zigbee=kTzTyzs1l, .to_zigbee_count=sizeof(kTzTyzs1l)/sizeof(kTzTyzs1l[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
 };

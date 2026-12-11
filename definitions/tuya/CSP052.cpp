@@ -3,7 +3,7 @@
 // Tier 2: ClickSmart+ CSP052 — 2 gang dimmer module.
 // z2m-source: tuya.ts #CSP052
 //   m.deviceEndpoints {l1: 1, l2: 2} + m.light({powerOnBehavior: false, l1 / l2, configureReporting}): bind genOnOff +
-//   genLevelCtrl, onOff {0, MAX, 1} / currentLevel {5, MAX, 1} per gang.
+//   genLevelCtrl, onOff {0, MAX, 1} / currentLevel {5, MAX, 1} per gang; brightness_move / brightness_step.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -15,6 +15,7 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzEffect,
     &::zhc::generic::kTzBrightnessMove,
+    &::zhc::generic::kTzBrightnessStep,
 };
 static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_d0ebf47e9301;
 constexpr const char* kEnum0[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };

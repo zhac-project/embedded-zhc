@@ -7,6 +7,8 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"   // kReportsDimmer_1ep, kConfigStepsTuyaMagicPacket
+#include "definitions/tuya/light_rows.hpp"
+#include "definitions/tuya/ts110e.hpp"   // kFzTuyaTs110e, kTzTuyaTs110eLight, min / max brightness writers
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -51,15 +53,35 @@ extern const PreparedDefinition kDefTS110E{
 // configure = tuya.configureMagicPacket (the genBasic read; the hub sends it
 // without waiting for the answer, so an unsupported attribute cannot fail it).
 // Tuya-styled, so it wins over the generic def (P1 before P2).
+// Task 29: fz TS110E (min_brightness / max_brightness from 0xFC03 / 0xFC04, brightness from 0xF000), TS110E_options min / max writers (the two
+// exposes), TS110E_light_onoff_brightness (genOnOff `on` before the level write, ts110e.hpp) and m.light's brightness_move / brightness_step.
+// The bare kDefTS110E above (not a z2m definition) keeps the shared tables.
+namespace {
+const FzConverter* const kFz_1g1[] = {
+    &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness, &::zhc::tuya::kFzTuyaPowerOnBehavior,
+    &::zhc::tuya::kFzTuyaTs110eSwitchType, &::zhc::tuya::kFzTuyaTs110e,
+};
+const TzConverter* const kTz_1g1[] = {
+    &::zhc::tuya::kTzTuyaTs110eLight, &::zhc::generic::kTzOnOff, &::zhc::generic::kTzBrightness,
+    &::zhc::generic::kTzBrightnessMove, &::zhc::generic::kTzBrightnessStep,
+    &::zhc::tuya::kTzTuyaPowerOnBehavior, &::zhc::tuya::kTzTuyaTs110eMinBrightness, &::zhc::tuya::kTzTuyaTs110eMaxBrightness,
+    &::zhc::tuya::kTzTuyaTs110eSwitchType,
+};
+constexpr Expose kExposes_1g1[] = {
+    ::zhc::tuya::kExposeLightState, ::zhc::tuya::kExposeLightBrightness, kAutoExposes[2], kAutoExposes[3],
+    {"min_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Minimum light brightness", nullptr, 0, ExposeCategory::State, 1, 255, 0},
+    {"max_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Maximum light brightness", nullptr, 0, ExposeCategory::State, 1, 255, 0},
+};
+}  // namespace
 extern const PreparedDefinition kDefTS110E_1gang_1{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus_1gang_1,.manufacturer_names_count=sizeof(kManus_1gang_1)/sizeof(kManus_1gang_1[0]),
     .model="TS110E_1gang_1",.vendor="Tuya",
-    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .meta=nullptr,.exposes=kExposes_1g1,.exposes_count=sizeof(kExposes_1g1)/sizeof(kExposes_1g1[0]),
     .white_labels=nullptr,.white_labels_count=0,
-    .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
-    .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
+    .from_zigbee=kFz_1g1,.from_zigbee_count=sizeof(kFz_1g1)/sizeof(kFz_1g1[0]),
+    .to_zigbee=kTz_1g1,.to_zigbee_count=sizeof(kTz_1g1)/sizeof(kTz_1g1[0]),
     .configure=nullptr,.on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,

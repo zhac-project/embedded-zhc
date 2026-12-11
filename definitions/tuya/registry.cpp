@@ -783,6 +783,7 @@ extern const PreparedDefinition kDef_MG_AU03GPOZLP;
 extern const PreparedDefinition kDef_TS0601_co2_th;
 extern const PreparedDefinition kDef_EZ_500FS;
 extern const PreparedDefinition kDefTS0503A;
+extern const PreparedDefinition kDefTYZS1L;   // Task 29: TS0503A from any other manufacturer (z2m TYZS1L)
 extern const PreparedDefinition kDefTS0503B;
 extern const PreparedDefinition kDefTS0504A;
 extern const PreparedDefinition kDefTS0504B;
@@ -2037,6 +2038,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0601_co2_th,
     &kDef_EZ_500FS,
     &kDefTS0503A,
+    &kDefTYZS1L,   // after the pinned TS0503A (Pass 2: the model-only def takes the other manufacturers)
     &kDefTS0503B,
     &kDefTS0504A,
     &kDefTS0504B,

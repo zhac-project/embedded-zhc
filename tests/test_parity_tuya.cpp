@@ -136,6 +136,15 @@
 // 0x400B / 0x400C); TS0505 and CK-TLSR8258 are plain m.light (no 0xF000, no do_not_disturb). TS0501B_dimmer is configureReporting: true (bind + report +
 // read of onOff, currentLevel, colorTemperature), TS0501B_dimmer_2 min_brightness = lightingColorCtrl cmd 0xE0 {minimum u16}, TS0504B_color white pick, WZ5_dim_2
 // led_control (tuyaRgbMode 0xF0 before a command in a new mode). Expected values: scripts/t28_z2m_vectors.js (z2m's own converters; task-28-z2m-vectors.txt).
+//
+// Task 29: dimmer modules and the remaining Tuya ZCL lights (tuya.ts:14664-14686 TS1101 1ch / 2ch, :17960 TS110E_1gang_1, :18052 TS110E_2gang_1, :8691-8706
+// TS0503A / TYZS1L, :7259-7281 CSP051 / CSP052, :26090 TS0901; lib/tuya.ts:3563-3573 TS110E_light_onoff_brightness, :3785-3822 led_controller, :3275 /
+// :4009 min_brightness_attribute). TS1101: tuyaLight({minBrightness: "attribute"}) = state, brightness, min_brightness (genLevelCtrl 0xFC00 = min << 8 | 0xFF),
+// effect, do_not_disturb, 0xF000 brightness; the 2ch adds endpoints l1 / l2, bind + report onOff {0, MAX, 1} / currentLevel {5, MAX, 1} per endpoint and the
+// magic packet. TS110E_1gang_1 / 2gang_1 take genOnOff `on` BEFORE the level write when the message has state "ON" or a brightness above 1. TYZS1L (zigbeeModel
+// TS0503A, any manufacturer but _TZ3000_obacbukl): led_controller `state` (ON = moveToLevelWithOnOff 255, else offWithEffect {1, 1}) and `color` {h, s} =
+// moveToHue + moveToSaturation. CSP051 / CSP052 take brightness_step (m.light). TS0901 = m.battery() + m.light(): effect and power_on_behavior, no `action`.
+// Expected values: scripts/t29_z2m_vectors.js (z2m's own converters; task-29-z2m-vectors.txt).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -8454,6 +8463,388 @@ void t28_tuya_lights() {
     t28_wz5_one_message();
 }
 
+// ── Task 29: dimmer modules, TYZS1L, CSP051 / 052, TS0901 ───────────
+const PreparedDefinition* t29_def(const char* label, const char* zm, const char* manu) {
+    const PreparedDefinition* d = resolve(zm, manu);
+    char what[160];
+    std::snprintf(what, sizeof what, "t29_dimmer_modules: %s resolves (%s / %s)", label, zm, manu ? manu : "-");
+    check(d != nullptr, what);
+    return d;
+}
+void t29_exposes(const char* label, const PreparedDefinition* d, const std::vector<T28Ex>& want, const std::vector<const char*>& absent) {
+    if (!d) return;
+    char what[200];
+    for (const T28Ex& w : want) {
+        const Expose* x = find_expose(*d, w.name);
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: %s exposes %s", label, w.name);
+        check(x != nullptr, what);
+        if (!x) continue;
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: %s %s type / access as z2m", label, w.name);
+        check(x->type == w.type && x->access == w.access, what);
+        if (w.hi > w.lo) {
+            std::snprintf(what, sizeof what, "t29_dimmer_modules: %s %s range %d..%d", label, w.name, w.lo, w.hi);
+            check(x->value_min == w.lo && x->value_max == w.hi, what);
+        }
+        if (!w.values.empty()) {
+            bool same = x->enum_count == w.values.size();
+            for (std::size_t i = 0; same && i < w.values.size(); ++i) same = std::strcmp(x->enum_values[i], w.values[i]) == 0;
+            std::snprintf(what, sizeof what, "t29_dimmer_modules: %s %s values as z2m", label, w.name);
+            check(same, what);
+        }
+    }
+    for (const char* a : absent) {
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: %s has no %s expose (z2m has none)", label, a);
+        check(find_expose(*d, a) == nullptr, what);
+    }
+}
+// An attribute report (command 0x0A) from endpoint `ep`.
+DispatchResult t29_rep(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster, std::uint16_t attr, std::uint8_t type,
+                       std::initializer_list<std::uint8_t> v) {
+    Bytes f = {0x18, ++g_t27_tsn, 0x0A, std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), type};
+    f.insert(f.end(), v.begin(), v.end());
+    return t19_send(d, cluster, ep, f, test_ctx());
+}
+bool t29_wire(const Enc& e, std::uint16_t cluster, const Bytes& want, const char* what) {
+    const bool ok = e.ok && e.cluster == cluster && e.frame == want;
+    if (!ok) { std::printf("  %s: got %s cluster %04X:", what, e.ok ? "" : "(refused)", e.cluster); print_frame(e.frame); }
+    check(ok, what);
+    return ok;
+}
+bool t29_wire(const Enc3& e, std::uint16_t cluster, const Bytes& want, const char* what) {
+    const bool ok = e.ok && e.cluster == cluster && e.frame == want;
+    if (!ok) { std::printf("  %s: got %s cluster %04X:", what, e.ok ? "" : "(refused)", e.cluster); print_frame(e.frame); }
+    check(ok, what);
+    return ok;
+}
+std::string t29_msg(const char* label, const char* what) { return std::string("t29_dimmer_modules: ") + label + " " + what; }
+
+// m.light's writers (z2m vectors "toZigbee state / brightness / effect / brightness_move / brightness_step on the dimmer modules").
+void t29_light_writes(const char* label, const PreparedDefinition* d, bool with_effect = true) {
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    t29_wire(encode(*d, "state", str("ON"), ctx), 0x0006, {0x11, 0x00, 0x01}, t29_msg(label, "state ON -> genOnOff on").c_str());
+    t29_wire(encode(*d, "state", str("OFF"), ctx), 0x0006, {0x11, 0x00, 0x00}, t29_msg(label, "state OFF -> genOnOff off").c_str());
+    t29_wire(encode(*d, "brightness", uval(100), ctx), 0x0008, {0x11, 0x00, 0x04, 100, 0, 0, 0, 0}, t29_msg(label, "brightness 100 -> moveToLevelWithOnOff").c_str());
+    if (with_effect)
+        t29_wire(encode(*d, "effect", str("blink"), ctx), 0x0003, {0x11, 0x00, 0x40, 0x00, 0x00}, t29_msg(label, "effect blink -> genIdentify triggerEffect {0, 0}").c_str());
+    // z2m light_brightness_move: movemode = value > 0 ? 0 : 1, rate = |value|, options 0 / 0; light_brightness_step: stepmode likewise, stepsize, transtime 0, options 0 / 0.
+    t29_wire(encode(*d, "brightness_move", ival(20), ctx), 0x0008, {0x11, 0x00, 0x01, 0, 20, 0, 0}, t29_msg(label, "brightness_move 20 -> move {up, 20}").c_str());
+    t29_wire(encode(*d, "brightness_move", ival(-20), ctx), 0x0008, {0x11, 0x00, 0x01, 1, 20, 0, 0}, t29_msg(label, "brightness_move -20 -> move {down, 20}").c_str());
+    t29_wire(encode(*d, "brightness_step", ival(20), ctx), 0x0008, {0x11, 0x00, 0x02, 0, 20, 0, 0, 0, 0}, t29_msg(label, "brightness_step 20 -> step {up, 20}").c_str());
+    t29_wire(encode(*d, "brightness_step", ival(-20), ctx), 0x0008, {0x11, 0x00, 0x02, 1, 20, 0, 0, 0, 0}, t29_msg(label, "brightness_step -20 -> step {down, 20}").c_str());
+}
+
+// genLevelCtrl 0xFC00 = min << 8 | 0xFF (u16, no default response): z2m min_brightness_attribute writes `parseInt(hex(min) + "ff", 16)`.
+void t29_min_brightness_writes(const char* label, const PreparedDefinition* d) {
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    t29_wire(encode(*d, "min_brightness", uval(1), ctx), 0x0008, {0x10, 0x00, 0x02, 0x00, 0xFC, 0x21, 0xFF, 0x01}, t29_msg(label, "min_brightness 1 -> 0xFC00 = 0x01FF").c_str());
+    t29_wire(encode(*d, "min_brightness", uval(5), ctx), 0x0008, {0x10, 0x00, 0x02, 0x00, 0xFC, 0x21, 0xFF, 0x05}, t29_msg(label, "min_brightness 5 -> 0xFC00 = 0x05FF").c_str());
+    t29_wire(encode(*d, "min_brightness", uval(16), ctx), 0x0008, {0x10, 0x00, 0x02, 0x00, 0xFC, 0x21, 0xFF, 0x10}, t29_msg(label, "min_brightness 16 -> 0xFC00 = 0x10FF").c_str());
+    t29_wire(encode(*d, "min_brightness", uval(100), ctx), 0x0008, {0x10, 0x00, 0x02, 0x00, 0xFC, 0x21, 0xFF, 0x64}, t29_msg(label, "min_brightness 100 -> 0xFC00 = 0x64FF").c_str());
+    t29_wire(encode(*d, "min_brightness", uval(255), ctx), 0x0008, {0x10, 0x00, 0x02, 0x00, 0xFC, 0x21, 0xFF, 0xFF}, t29_msg(label, "min_brightness 255 -> 0xFC00 = 0xFFFF").c_str());
+}
+
+// ── TS1101 dimmer modules ──
+void t29_ts1101() {
+    const std::vector<T28Ex> ex1 = {
+        kT28State, kT28Bri, {"min_brightness", ExposeType::Numeric, Access::StateSet, 1, 255, {}},
+        {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff6}, kT28Dnd};
+    // 1ch: tuyaLight({minBrightness: "attribute"}) (tuya.ts:14664). Was the battery-switch stub (state / battery / voltage).
+    const PreparedDefinition* d1 = t29_def("TS1101 1ch", "TS1101", "_TZ3000_xfs39dbf");
+    t29_exposes("TS1101 1ch", d1, ex1, {"battery", "voltage", "power_on_behavior", "color_temp"});
+    if (d1) {
+        // The oracle's order: light (state, brightness, min_brightness), effect, do_not_disturb.
+        check(d1->exposes_count == 5, "t29_dimmer_modules: TS1101 1ch has exactly the five exposes of z2m");
+        check(d1->endpoint_map_count == 0, "t29_dimmer_modules: TS1101 1ch has no endpoint map");
+        // Decode: onOff, currentLevel (fz.on_off, fz.brightness), tuyaFz.brightness 0xF000 = mapNumberRange(v, 0, 1000, 0, 255), min_brightness_attribute.
+        check(b_is(t29_rep(*d1, 1, 0x0006, 0x0000, 0x10, {1}), "state", true), "t29_dimmer_modules: TS1101 1ch onOff 1 -> state true");
+        check(i_of(t29_rep(*d1, 1, 0x0008, 0x0000, 0x20, {200}), "brightness", 200), "t29_dimmer_modules: TS1101 1ch currentLevel 200 -> brightness 200");
+        check(i_of(t29_rep(*d1, 1, 0x0008, 0xF000, 0x21, {0xF4, 0x01}), "brightness", 128), "t29_dimmer_modules: TS1101 1ch 0xF000 = 500 -> brightness 128");
+        check(i_of(t29_rep(*d1, 1, 0x0008, 0xF000, 0x21, {0x00, 0x00}), "brightness", 0), "t29_dimmer_modules: TS1101 1ch 0xF000 = 0 -> brightness 0");
+        // z2m min_brightness_attribute reads the first two hex digits of the value: 0x10FF -> 16, 0xFFFF -> 255, 0x00FF -> 255 (z2m's own quirk: a minimum below 16 reads
+        // wrong there, 0x05FF = 95; the high byte is the minimum, so 5 here).
+        check(i_of(t29_rep(*d1, 1, 0x0008, 0xFC00, 0x21, {0xFF, 0x10}), "min_brightness", 16), "t29_dimmer_modules: TS1101 1ch 0xFC00 = 0x10FF -> min_brightness 16");
+        check(i_of(t29_rep(*d1, 1, 0x0008, 0xFC00, 0x21, {0xFF, 0xFF}), "min_brightness", 255), "t29_dimmer_modules: TS1101 1ch 0xFC00 = 0xFFFF -> min_brightness 255");
+        check(i_of(t29_rep(*d1, 1, 0x0008, 0xFC00, 0x21, {0xFF, 0x05}), "min_brightness", 5), "t29_dimmer_modules: TS1101 1ch 0xFC00 = 0x05FF -> min_brightness 5 (the high byte; z2m reads 95)");
+        check(!has(t29_rep(*d1, 1, 0x0001, 0x0021, 0x20, {200}), "battery"), "t29_dimmer_modules: TS1101 1ch decodes no battery (mains dimmer module)");
+        t29_light_writes("TS1101 1ch", d1);
+        t29_min_brightness_writes("TS1101 1ch", d1);
+        t29_wire(encode(*d1, "do_not_disturb", bval(true), test_ctx()), 0x0300, {0x11, 0x00, 0xFA, 0x01}, "t29_dimmer_modules: TS1101 1ch do_not_disturb true -> lightingColorCtrl 0xFA {1}");
+        // z2m configure: nothing (no tuyaBase, no configureReporting; the module lists no lightingColorCtrl: oracle `[]`) and no binds.
+        T28Cfg c;
+        check(t28_configure(*d1, c) && c.binds.empty() && c.reports.empty() && c.reads.empty() && d1->bindings_count == 0 && d1->reports_count == 0,
+              "t29_dimmer_modules: TS1101 1ch configure sends nothing (z2m: no bind, no reporting, no magic packet)");
+    }
+
+    // 2ch: m.deviceEndpoints {l1: 1, l2: 2} + tuyaLight({minBrightness: "attribute", endpointNames, configureReporting: true}) + configureMagicPacket (tuya.ts:14671).
+    const std::vector<T28Ex> ex2 = {
+        {"state_l1", ExposeType::Binary, Access::StateSet, 0, 0, {}}, {"brightness_l1", ExposeType::Numeric, Access::StateSet, 0, 254, {}},
+        {"min_brightness_l1", ExposeType::Numeric, Access::StateSet, 1, 255, {}},
+        {"state_l2", ExposeType::Binary, Access::StateSet, 0, 0, {}}, {"brightness_l2", ExposeType::Numeric, Access::StateSet, 0, 254, {}},
+        {"min_brightness_l2", ExposeType::Numeric, Access::StateSet, 1, 255, {}},
+        {"effect_l1", ExposeType::Enum, Access::Set, 0, 0, kT28Eff6}, {"effect_l2", ExposeType::Enum, Access::Set, 0, 0, kT28Eff6}, kT28Dnd};
+    const PreparedDefinition* d2 = t29_def("TS1101 2ch", "TS1101", "_TZ3000_7ysdnebc");
+    t29_exposes("TS1101 2ch", d2, ex2, {"state", "brightness", "min_brightness", "effect", "battery", "voltage"});
+    if (d2) {
+        check(d2->exposes_count == 9, "t29_dimmer_modules: TS1101 2ch has exactly the nine exposes of z2m");
+        check(d2->endpoint_map_count == 2 && d2->endpoint_map[0].endpoint == 1 && std::strcmp(d2->endpoint_map[0].label, "l1") == 0 &&
+              d2->endpoint_map[1].endpoint == 2 && std::strcmp(d2->endpoint_map[1].label, "l2") == 0,
+              "t29_dimmer_modules: TS1101 2ch endpoint map {l1: 1, l2: 2}");
+        // Endpoint 2 has its own channel: every key carries the suffix of the endpoint the report came from.
+        check(b_is(t29_rep(*d2, 2, 0x0006, 0x0000, 0x10, {1}), "state_l2", true), "t29_dimmer_modules: TS1101 2ch onOff on endpoint 2 -> state_l2 true");
+        check(b_is(t29_rep(*d2, 1, 0x0006, 0x0000, 0x10, {0}), "state_l1", false), "t29_dimmer_modules: TS1101 2ch onOff on endpoint 1 -> state_l1 false");
+        check(i_of(t29_rep(*d2, 2, 0x0008, 0x0000, 0x20, {100}), "brightness_l2", 100), "t29_dimmer_modules: TS1101 2ch currentLevel on endpoint 2 -> brightness_l2 100");
+        check(i_of(t29_rep(*d2, 2, 0x0008, 0xF000, 0x21, {0xF4, 0x01}), "brightness_l2", 128), "t29_dimmer_modules: TS1101 2ch 0xF000 = 500 on endpoint 2 -> brightness_l2 128");
+        check(i_of(t29_rep(*d2, 1, 0x0008, 0xF000, 0x21, {0xF4, 0x01}), "brightness_l1", 128), "t29_dimmer_modules: TS1101 2ch 0xF000 = 500 on endpoint 1 -> brightness_l1 128");
+        check(i_of(t29_rep(*d2, 1, 0x0008, 0xFC00, 0x21, {0xFF, 0x10}), "min_brightness_l1", 16), "t29_dimmer_modules: TS1101 2ch 0xFC00 on endpoint 1 -> min_brightness_l1 16");
+        check(i_of(t29_rep(*d2, 2, 0x0008, 0xFC00, 0x21, {0xFF, 0x1F}), "min_brightness_l2", 31), "t29_dimmer_modules: TS1101 2ch 0xFC00 = 0x1FFF on endpoint 2 -> min_brightness_l2 31");
+        t29_light_writes("TS1101 2ch", d2);
+        t29_min_brightness_writes("TS1101 2ch", d2);
+        // configure: z2m reads the magic packet, then per cluster and per endpoint bind + report + read (setupAttributes): onOff {0, 65000, 1}, currentLevel {5, 65000, 1}.
+        T28Cfg c;
+        const bool ok = t28_configure(*d2, c);
+        check(ok && c.binds == std::vector<std::uint16_t>({0x0006, 0x0008, 0x0006, 0x0008}),
+              "t29_dimmer_modules: TS1101 2ch binds genOnOff and genLevelCtrl on both endpoints");
+        check(c.reports.size() == 4 && c.reports[0].cluster == 0x0006 && c.reports[0].attr == 0x0000 && c.reports[0].min == 0 && c.reports[0].max == 65000 && c.reports[0].change == 1 &&
+              c.reports[1].cluster == 0x0008 && c.reports[1].attr == 0x0000 && c.reports[1].min == 5 && c.reports[1].max == 65000 && c.reports[1].change == 1 &&
+              c.reports[2].cluster == 0x0006 && c.reports[3].cluster == 0x0008,
+              "t29_dimmer_modules: TS1101 2ch reports onOff {0, 65000, 1} and currentLevel {5, 65000, 1} on both endpoints");
+        bool reads_onoff = false, reads_level = false, magic = false;
+        for (const T28Cfg::Rd& r : c.reads) {
+            reads_onoff |= r.cluster == 0x0006 && r.attrs == Bytes{0x00, 0x00};
+            reads_level |= r.cluster == 0x0008 && r.attrs == Bytes{0x00, 0x00};
+            magic |= r.cluster == 0x0000 && r.attrs == kT28Magic;
+        }
+        check(reads_onoff && reads_level, "t29_dimmer_modules: TS1101 2ch reads onOff and currentLevel after the reports (setupAttributes read: true)");
+        check(magic && c.reads.size() == 5 && c.reads[0].cluster == 0x0000, "t29_dimmer_modules: TS1101 2ch sends the magic packet once, first (z2m configureMagicPacket), then the four reads");
+        check(d2->white_labels_count == 1 && std::strcmp(d2->white_labels[0].vendor, "OXT") == 0 && std::strcmp(d2->white_labels[0].model, "SWTZ25") == 0,
+              "t29_dimmer_modules: TS1101 2ch keeps the OXT SWTZ25 white label");
+    }
+}
+
+// ── TS110E dimmers: TS110E_light_onoff_brightness ──
+// z2m (lib/tuya.ts:3563-3573) sends genOnOff `on` before light_onoff_brightness when message.state === "ON" or the message has a numeric brightness > 1.
+void t29_ts110e_light(const char* label, const PreparedDefinition* d) {
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    const Bytes on = {0x11, 0x00, 0x01};
+    auto level = [](std::uint8_t l) { return Bytes{0x11, 0x00, 0x04, l, 0, 0, 0, 0}; };
+    struct B { std::uint8_t v; bool before; };
+    for (const B b : {B{200, true}, B{2, true}, B{1, false}, B{0, false}}) {
+        char w[100];
+        std::snprintf(w, sizeof w, "brightness %u: moveToLevelWithOnOff", b.v);
+        const Enc3 m = encode_n(*d, "brightness", uval(b.v), ctx, 0);
+        t29_wire(m, 0x0008, level(b.v), t29_msg(label, w).c_str());
+        std::snprintf(w, sizeof w, "brightness %u: %s", b.v, b.before ? "one frame before" : "no frame before");
+        check(m.ok && m.before == (b.before ? 1 : 0) && m.after == 0, t29_msg(label, w).c_str());
+        if (b.before) {
+            std::snprintf(w, sizeof w, "brightness %u: the frame before is genOnOff on", b.v);
+            t29_wire(encode_n(*d, "brightness", uval(b.v), ctx, 1), 0x0006, on, t29_msg(label, w).c_str());
+        }
+    }
+    // state: ON is [on, on] (the extra one and light_onoff_brightness' own), OFF and TOGGLE one frame.
+    const Enc3 s_on = encode_n(*d, "state", str("ON"), ctx, 0);
+    t29_wire(s_on, 0x0006, on, t29_msg(label, "state ON: genOnOff on").c_str());
+    check(s_on.ok && s_on.before == 1, t29_msg(label, "state ON: one more genOnOff on before it (z2m sends two)").c_str());
+    t29_wire(encode_n(*d, "state", str("ON"), ctx, 1), 0x0006, on, t29_msg(label, "state ON: the frame before is genOnOff on").c_str());
+    const Enc3 s_off = encode_n(*d, "state", str("OFF"), ctx, 0);
+    t29_wire(s_off, 0x0006, {0x11, 0x00, 0x00}, t29_msg(label, "state OFF: genOnOff off").c_str());
+    check(s_off.ok && s_off.before == 0, t29_msg(label, "state OFF: nothing before it").c_str());
+    const Enc3 s_tog = encode_n(*d, "state", str("TOGGLE"), ctx, 0);
+    t29_wire(s_tog, 0x0006, {0x11, 0x00, 0x02}, t29_msg(label, "state TOGGLE: genOnOff toggle").c_str());
+    check(s_tog.ok && s_tog.before == 0, t29_msg(label, "state TOGGLE: nothing before it").c_str());
+    // One message, both keys (z2m vectors "TS110E_light_onoff_brightness"): the extra `on` goes once, whichever key comes first.
+    const KeyValue st_on{"state", str("ON")}, st_off{"state", str("OFF")}, b200{"brightness", uval(200)}, b1{"brightness", uval(1)}, b100{"brightness", uval(100)};
+    const T28Frame f_on{0x0006, on}, f_off{0x0006, {0x11, 0x00, 0x00}};
+    t28_frames_are(t28_send(*d, ctx, {st_on, b200}), {f_on, {0x0008, level(200)}}, t29_msg(label, "{state ON, brightness 200}: [on, level 200]").c_str());
+    t28_frames_are(t28_send(*d, ctx, {b200, st_on}), {f_on, {0x0008, level(200)}}, t29_msg(label, "{brightness 200, state ON}: [on, level 200]").c_str());
+    t28_frames_are(t28_send(*d, ctx, {st_off, b200}), {f_on, f_off}, t29_msg(label, "{state OFF, brightness 200}: [on, off] (z2m sends the on first too)").c_str());
+    t28_frames_are(t28_send(*d, ctx, {b1, st_on}), {f_on, {0x0008, level(1)}}, t29_msg(label, "{brightness 1, state ON}: [on, level 1]").c_str());
+    t28_frames_are(t28_send(*d, ctx, {b100}), {f_on, {0x0008, level(100)}}, t29_msg(label, "{brightness 100}: [on, level 100]").c_str());
+    t28_frames_are(t28_send(*d, ctx, {b1}), {{0x0008, level(1)}}, t29_msg(label, "{brightness 1}: [level 1] only").c_str());
+    // light_brightness_move / light_brightness_step come with m.light.
+    t29_wire(encode(*d, "brightness_move", ival(20), ctx), 0x0008, {0x11, 0x00, 0x01, 0, 20, 0, 0}, t29_msg(label, "brightness_move 20 -> move {up, 20}").c_str());
+    t29_wire(encode(*d, "brightness_step", ival(20), ctx), 0x0008, {0x11, 0x00, 0x02, 0, 20, 0, 0, 0, 0}, t29_msg(label, "brightness_step 20 -> step {up, 20}").c_str());
+    t29_wire(encode(*d, "brightness_step", ival(-20), ctx), 0x0008, {0x11, 0x00, 0x02, 1, 20, 0, 0, 0, 0}, t29_msg(label, "brightness_step -20 -> step {down, 20}").c_str());
+}
+
+void t29_ts110e() {
+    // TS110E_1gang_1 (tuya.ts:17960): power_on_behavior, switch_type, min_brightness, max_brightness, light (state, brightness); effect: false.
+    const std::vector<T28Ex> ex = {
+        {"power_on_behavior", ExposeType::Enum, Access::StateSet, 0, 0, {"off", "previous", "on"}},
+        {"switch_type", ExposeType::Enum, Access::StateSet, 0, 0, {"toggle", "state", "momentary"}},
+        {"min_brightness", ExposeType::Numeric, Access::StateSet, 1, 255, {}}, {"max_brightness", ExposeType::Numeric, Access::StateSet, 1, 255, {}},
+        kT28State, kT28Bri};
+    for (const char* manu : {"_TZ3210_zxbtub8r", "_TZ3210_cyuyd5az"}) {
+        char label[40];
+        std::snprintf(label, sizeof label, "TS110E_1gang_1 %s", manu);
+        const PreparedDefinition* d = t29_def(label, "TS110E", manu);
+        t29_exposes(label, d, ex, {"effect", "do_not_disturb", "color_temp"});
+        if (!d) continue;
+        check(d->exposes_count == 6, t29_msg(label, "has exactly the six exposes of z2m").c_str());
+        // tuya.fz.TS110E: 0xFC03 / 0xFC04 (0..1000 -> 1..255), 0xF000 (0..1000 -> 0..255; mapNumberRange rounds).
+        check(i_of(t29_rep(*d, 1, 0x0008, 0xFC03, 0x21, {0xF4, 0x01}), "min_brightness", 128), t29_msg(label, "0xFC03 = 500 -> min_brightness 128").c_str());
+        check(i_of(t29_rep(*d, 1, 0x0008, 0xFC03, 0x21, {0x00, 0x00}), "min_brightness", 1), t29_msg(label, "0xFC03 = 0 -> min_brightness 1").c_str());
+        check(i_of(t29_rep(*d, 1, 0x0008, 0xFC04, 0x21, {0xE8, 0x03}), "max_brightness", 255), t29_msg(label, "0xFC04 = 1000 -> max_brightness 255").c_str());
+        check(i_of(t29_rep(*d, 1, 0x0008, 0xFC04, 0x21, {0xF4, 0x01}), "max_brightness", 128), t29_msg(label, "0xFC04 = 500 -> max_brightness 128").c_str());
+        check(i_of(t29_rep(*d, 1, 0x0008, 0xF000, 0x21, {0xF4, 0x01}), "brightness", 128), t29_msg(label, "0xF000 = 500 -> brightness 128").c_str());
+        check(i_of(t29_rep(*d, 1, 0x0008, 0xF000, 0x21, {0x00, 0x00}), "brightness", 0), t29_msg(label, "0xF000 = 0 -> brightness 0").c_str());
+        check(i_of(t29_rep(*d, 1, 0x0008, 0x0000, 0x20, {200}), "brightness", 200), t29_msg(label, "currentLevel 200 -> brightness 200 (fz.brightness)").c_str());
+        // tuya.tz.TS110E_options: min_brightness = mapNumberRange(v, 1, 255, 0, 1000) u16 on 0xFC03, max_brightness on 0xFC04.
+        RuntimeContext& ctx = test_ctx();
+        t29_wire(encode(*d, "min_brightness", uval(128), ctx), 0x0008, {0x10, 0x00, 0x02, 0x03, 0xFC, 0x21, 0xF4, 0x01}, t29_msg(label, "min_brightness 128 -> 0xFC03 = 500").c_str());
+        t29_wire(encode(*d, "min_brightness", uval(1), ctx), 0x0008, {0x10, 0x00, 0x02, 0x03, 0xFC, 0x21, 0x00, 0x00}, t29_msg(label, "min_brightness 1 -> 0xFC03 = 0").c_str());
+        t29_wire(encode(*d, "max_brightness", uval(255), ctx), 0x0008, {0x10, 0x00, 0x02, 0x04, 0xFC, 0x21, 0xE8, 0x03}, t29_msg(label, "max_brightness 255 -> 0xFC04 = 1000").c_str());
+        t29_wire(encode(*d, "switch_type", str("state"), ctx), 0x0008, {0x10, 0x00, 0x02, 0x02, 0xFC, 0x20, 0x02}, t29_msg(label, "switch_type state -> 0xFC02 = 2").c_str());
+        t29_ts110e_light(label, d);
+        // configure is the magic packet only (z2m configureReporting: false; no colour cluster), unchanged.
+        T28Cfg c;
+        check(t28_configure(*d, c) && c.binds.empty() && c.reports.empty() && c.reads.size() == 1 && c.reads[0].attrs == kT28Magic,
+              t29_msg(label, "configure is the magic packet only (no bind, no reporting)").c_str());
+    }
+    // TS110E_2gang_1 (tuya.ts:18052): the same light writer per gang, brightness_step added (m.light).
+    const PreparedDefinition* g = t29_def("TS110E_2gang_1", "TS110E", "_TZ3210_wdexaypg");
+    if (g) {
+        t29_ts110e_light("TS110E_2gang_1", g);
+        check(find_expose(*g, "min_brightness_l1") && find_expose(*g, "max_brightness_l2") && find_expose(*g, "effect_l2") && g->exposes_count == 13,
+              "t29_dimmer_modules: TS110E_2gang_1 exposes are unchanged (thirteen, per gang)");
+    }
+    // The bare TS110E (no manufacturer pin, not a z2m definition) keeps its writers: state ON is one frame.
+    const PreparedDefinition* bare = resolve("TS110E", "_TZ3210_unlisted");
+    if (bare) check(encode_n(*bare, "brightness", uval(200), test_ctx(), 0).before == 0, "t29_dimmer_modules: the generic TS110E sends no extra on (not a z2m definition)");
+    // EKAC-T3096Z: DP2 / DP8 scaled and the magic packet since Tasks 11 / 13; only the model name is left (Task 32).
+    const PreparedDefinition* ek = t29_def("EKAC-T3096Z", "TS110E", "_TZE200_ubgdwsnr");
+    if (ek) {
+        check(i_of(tuya_report(*ek, 2, 0x02, {0x00, 0x00, 0x01, 0xF4}, test_ctx()), "brightness_l1", 127), "t29_dimmer_modules: EKAC-T3096Z DP2 500 -> brightness_l1 127 (scale0_254to0_1000)");
+        check(i_of(tuya_report(*ek, 8, 0x02, {0x00, 0x00, 0x03, 0xE8}, test_ctx()), "brightness_l2", 254), "t29_dimmer_modules: EKAC-T3096Z DP8 1000 -> brightness_l2 254");
+        Rec r;
+        bool resolved = false;
+        t11_configure("TS110E", "_TZE200_ubgdwsnr", r, resolved);
+        check(resolved && t11_magic_reads(r) == 1, "t29_dimmer_modules: EKAC-T3096Z configure sends the magic packet once (tuyaBase)");
+    }
+}
+
+// ── TS0503A pin and TYZS1L ──
+void t29_tyzs1l() {
+    // z2m: TS0503A / _TZ3000_obacbukl is the xy colour light (tuya.ts:8691); every other TS0503A is TYZS1L (:8698, zigbeeModel).
+    const PreparedDefinition* xy = t29_def("TS0503A", "TS0503A", "_TZ3000_obacbukl");
+    check(is(xy, "TS0503A") && find_expose(*xy, "color_x"), "t29_dimmer_modules: TS0503A / _TZ3000_obacbukl is the xy colour light");
+    for (const char* manu : {"_TZ3000_other", "_TZ3000_xxxx", "", "_TZ3000_obacbukl2"}) {
+        char what[120];
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: TS0503A / \"%s\" is TYZS1L", manu);
+        check(is(resolve("TS0503A", manu), "TYZS1L"), what);
+    }
+    check(is(resolve("TS0503A", nullptr), "TYZS1L"), "t29_dimmer_modules: TS0503A without a manufacturer name is TYZS1L");
+    // TYZS1L is registered after the pinned TS0503A, and no other TS0503A manufacturer name is claimed.
+    std::size_t at_pin = ~std::size_t{0}, at_tyzs1l = ~std::size_t{0};
+    std::size_t i = 0;
+    for (const PreparedDefinition* d : registries()) {
+        if (is(d, "TS0503A")) at_pin = i;
+        if (is(d, "TYZS1L")) at_tyzs1l = i;
+        ++i;
+    }
+    check(at_pin != ~std::size_t{0} && at_tyzs1l != ~std::size_t{0} && at_pin < at_tyzs1l, "t29_dimmer_modules: TYZS1L is registered after the pinned TS0503A");
+    check(xy && xy->manufacturer_names_count == 1 && std::strcmp(xy->manufacturer_names[0], "_TZ3000_obacbukl") == 0, "t29_dimmer_modules: TS0503A is pinned to _TZ3000_obacbukl");
+
+    const PreparedDefinition* d = t29_def("TYZS1L", "TS0503A", "_TZ3000_other");
+    if (!d) return;
+    check(std::strcmp(d->vendor, "Tuya") == 0, "t29_dimmer_modules: TYZS1L vendor Tuya");
+    t29_exposes("TYZS1L", d, {kT28State, kT28Bri, {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff6}, kT28Dnd},
+                {"color_temp", "color_x", "color_y", "color_power_on_behavior", "min_brightness", "power_on_behavior", "battery"});
+    check(d->exposes_count == 4, "t29_dimmer_modules: TYZS1L has exactly the four exposes of z2m");
+    RuntimeContext& ctx = test_ctx();
+    // fz: on_off, brightness, tuyaFz.brightness (0xF000), led_controller (colorTemperature, tuyaBrightness 0xF001, tuyaRgbMode 0xF000).
+    check(b_is(t29_rep(*d, 1, 0x0006, 0x0000, 0x10, {1}), "state", true), "t29_dimmer_modules: TYZS1L onOff 1 -> state true");
+    check(i_of(t29_rep(*d, 1, 0x0008, 0xF000, 0x21, {0xF4, 0x01}), "brightness", 128), "t29_dimmer_modules: TYZS1L genLevelCtrl 0xF000 = 500 -> brightness 128");
+    check(i_of(t29_rep(*d, 1, 0x0300, 0xF001, 0x20, {120}), "brightness", 120), "t29_dimmer_modules: TYZS1L lightingColorCtrl tuyaBrightness 120 -> brightness 120 (led_controller)");
+    check(s_is(t29_rep(*d, 1, 0x0300, 0xF000, 0x20, {1}), "color_mode", "hs"), "t29_dimmer_modules: TYZS1L tuyaRgbMode 1 -> color_mode hs");
+    check(s_is(t29_rep(*d, 1, 0x0300, 0xF000, 0x20, {0}), "color_mode", "color_temp"), "t29_dimmer_modules: TYZS1L tuyaRgbMode 0 -> color_mode color_temp");
+    check(i_of(t29_rep(*d, 1, 0x0300, 0x0007, 0x21, {0x2C, 0x01}), "color_temp", 300), "t29_dimmer_modules: TYZS1L colorTemperature 300 -> color_temp 300");
+    // tuya.tz.led_controller state: ON (anything but "off", TOGGLE included) = moveToLevelWithOnOff {255, 0}, OFF = offWithEffect {1, 1}.
+    const Bytes full = {0x11, 0x00, 0x04, 0xFF, 0, 0, 0, 0}, off_fx = {0x11, 0x00, 0x40, 0x01, 0x01};
+    for (const char* v : {"ON", "on", "TOGGLE"}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: TYZS1L state %s -> moveToLevelWithOnOff 255", v);
+        t29_wire(encode(*d, "state", str(v), ctx), 0x0008, full, what);
+    }
+    t29_wire(encode(*d, "state", bval(true), ctx), 0x0008, full, "t29_dimmer_modules: TYZS1L state true -> moveToLevelWithOnOff 255");
+    for (const char* v : {"OFF", "off"}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: TYZS1L state %s -> offWithEffect {1, 1}", v);
+        t29_wire(encode(*d, "state", str(v), ctx), 0x0006, off_fx, what);
+    }
+    t29_wire(encode(*d, "state", bval(false), ctx), 0x0006, off_fx, "t29_dimmer_modules: TYZS1L state false -> offWithEffect {1, 1}");
+    // m.light's brightness (light_onoff_brightness: 255 is sent as 254), effect, do_not_disturb, brightness_move / step.
+    t29_wire(encode(*d, "brightness", uval(100), ctx), 0x0008, {0x11, 0x00, 0x04, 100, 0, 0, 0, 0}, "t29_dimmer_modules: TYZS1L brightness 100 -> moveToLevelWithOnOff 100");
+    t29_wire(encode(*d, "brightness", uval(255), ctx), 0x0008, {0x11, 0x00, 0x04, 254, 0, 0, 0, 0}, "t29_dimmer_modules: TYZS1L brightness 255 -> moveToLevelWithOnOff 254");
+    t29_wire(encode(*d, "effect", str("okay"), ctx), 0x0003, {0x11, 0x00, 0x40, 0x02, 0x00}, "t29_dimmer_modules: TYZS1L effect okay -> triggerEffect {2, 0}");
+    t29_wire(encode(*d, "do_not_disturb", bval(true), ctx), 0x0300, {0x11, 0x00, 0xFA, 0x01}, "t29_dimmer_modules: TYZS1L do_not_disturb true -> 0xFA {1}");
+    t29_wire(encode(*d, "brightness_step", ival(20), ctx), 0x0008, {0x11, 0x00, 0x02, 0, 20, 0, 0, 0, 0}, "t29_dimmer_modules: TYZS1L brightness_step 20");
+    // No colour_temp writer, no hue / saturation writer (z2m: "no converter").
+    check(!encode(*d, "color_temp", uval(300), ctx).ok && !encode(*d, "hue", uval(100), ctx).ok, "t29_dimmer_modules: TYZS1L has no color_temp / hue writer (z2m has none)");
+    // color {h, s} = moveToHue {mapNumberRange(h, 0, 360, 0, 254)} then moveToSaturation {mapNumberRange(s, 0, 100, 0, 254)}, transtime 0 (the hub's key is `color_hs` "h,s").
+    struct Hs { const char* text; std::uint8_t hue, sat; };
+    for (const Hs h : {Hs{"120,50", 85, 127}, Hs{"0,0", 0, 0}, Hs{"360,100", 254, 254}, Hs{"180,100", 127, 254}}) {
+        char what[120];
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: TYZS1L color_hs %s -> moveToHue %u, then moveToSaturation %u", h.text, h.hue, h.sat);
+        const Enc3 m = encode_n(*d, "color_hs", str(h.text), ctx, 0);
+        t29_wire(m, 0x0300, {0x11, 0x00, 0x00, h.hue, 0, 0, 0, 0, 0}, what);
+        check(m.ok && m.before == 0 && m.after == 1, "t29_dimmer_modules: TYZS1L color_hs is two frames (hue, then saturation)");
+        t29_wire(encode_n(*d, "color_hs", str(h.text), ctx, 1), 0x0300, {0x11, 0x00, 0x03, h.sat, 0, 0, 0, 0}, "t29_dimmer_modules: TYZS1L color_hs second frame is moveToSaturation");
+    }
+    check(!encode(*d, "color_hs", str("nonsense"), ctx).ok && !encode(*d, "color_hs", str("361,10"), ctx).ok && !encode(*d, "color_hs", str("10,101"), ctx).ok,
+          "t29_dimmer_modules: TYZS1L color_hs refuses a text that is no \"h,s\" in 0..360 / 0..100");
+    // configure (m.light -> light.ts): the colour attribute reads, no bind, no reporting, no magic packet (no tuyaBase).
+    T28Cfg c;
+    check(t28_configure(*d, c) && c.binds.empty() && c.reports.empty() && c.reads.size() == 2 && t28_colour_reads(c, 0), "t29_dimmer_modules: TYZS1L configure reads the colour attributes only");
+}
+
+// ── CSP051 / CSP052: brightness_step ──
+void t29_csp() {
+    const PreparedDefinition* c1 = t29_def("CSP051", "TS110F", "_TZ3000_estfrmup");
+    const PreparedDefinition* c1b = t29_def("CSP051 (Lonsonho)", "TS110F", "_TZ3000_ktuoyvt5");
+    const PreparedDefinition* c2 = t29_def("CSP052", "TS110F", "_TZ3000_hexqj6ls");
+    for (const PreparedDefinition* d : {c1, c1b, c2}) {
+        if (!d) continue;
+        const char* label = d == c2 ? "CSP052" : "CSP051";
+        t29_light_writes(label, d);
+        check(find_expose(*d, "brightness_step") == nullptr && find_expose(*d, "brightness_move") == nullptr, t29_msg(label, "brightness_move / brightness_step are writers without an expose (as z2m)").c_str());
+    }
+    if (c1) t29_wire(encode(*c1, "power_on_behavior", str("previous"), test_ctx()), 0x0006, {0x10, 0x00, 0x02, 0x03, 0x40, 0x30, 0xFF}, "t29_dimmer_modules: CSP051 power_on_behavior previous is still written");
+}
+
+// ── TS0901 (m.battery() + m.light()) ──
+void t29_ts0901() {
+    const PreparedDefinition* d = t29_def("TS0901", "TS0901", nullptr);
+    if (!d) return;
+    t29_exposes("TS0901", d, {kT28State, kT28Bri, {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff6},
+                              {"power_on_behavior", ExposeType::Enum, Access::StateSet, 0, 0, kT28Pob4}}, {"action"});
+    // The old `action` row (a genOnOff command from the device) is gone: the command publishes nothing, as fz.on_off in z2m.
+    check(!has(zcl(*d, 0x0006, {0x01, 0x30, 0x01}, test_ctx()), "action"), "t29_dimmer_modules: TS0901 genOnOff command on is no `action`");
+    check(!has(zcl(*d, 0x0006, {0x01, 0x31, 0x00}, test_ctx()), "action"), "t29_dimmer_modules: TS0901 genOnOff command off is no `action`");
+    check(b_is(t29_rep(*d, 1, 0x0006, 0x0000, 0x10, {1}), "state", true), "t29_dimmer_modules: TS0901 onOff 1 -> state true");
+    check(i_of(t29_rep(*d, 1, 0x0008, 0x0000, 0x20, {100}), "brightness", 100), "t29_dimmer_modules: TS0901 currentLevel 100 -> brightness 100");
+    // fz.power_on_behavior (genOnOff startUpOnOff 0x4003): {0 off, 1 on, 2 toggle, 255 previous}.
+    struct P { std::uint8_t raw; const char* word; };
+    for (const P p : {P{0, "off"}, P{1, "on"}, P{2, "toggle"}, P{255, "previous"}}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: TS0901 startUpOnOff %u -> power_on_behavior %s", p.raw, p.word);
+        check(s_is(t29_rep(*d, 1, 0x0006, 0x4003, 0x30, {p.raw}), "power_on_behavior", p.word), what);
+        std::snprintf(what, sizeof what, "t29_dimmer_modules: TS0901 power_on_behavior %s -> write 0x4003 = %u", p.word, p.raw);
+        t29_wire(encode(*d, "power_on_behavior", str(p.word), test_ctx()), 0x0006, {0x10, 0x00, 0x02, 0x03, 0x40, 0x30, p.raw}, what);
+    }
+    t29_light_writes("TS0901", d);
+}
+
+void t29_dimmer_modules() {
+    t29_ts1101();
+    t29_ts110e();
+    t29_tyzs1l();
+    t29_csp();
+    t29_ts0901();
+}
+
 }  // namespace
 
 int main() {
@@ -8495,6 +8886,7 @@ int main() {
     t27_meter_rule();
     t27_magic();
     t28_tuya_lights();
+    t29_dimmer_modules();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

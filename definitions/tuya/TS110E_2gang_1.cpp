@@ -6,8 +6,8 @@
 //   + fz tuya power_on_behavior_1 / TS110E_switch_type / TS110E; tz TS110E_light_onoff_brightness / power_on_behavior_1 /
 //   TS110E_options. configure: m.light binds genOnOff + genLevelCtrl and reports onOff {0, MAX, 1} / currentLevel
 //   {5, MAX, 1} per gang; magic packet.
-// Deferred: TS110E_light_onoff_brightness's extra genOnOff on before moveToLevelWithOnOff (a firmware workaround:
-// a write sends one frame here; the brightness write is the generic moveToLevelWithOnOff).
+// TS110E_light_onoff_brightness's extra genOnOff `on` before moveToLevelWithOnOff (a firmware workaround, z2m#15902) is the frame before
+// (kTzTuyaTs110eLight, ts110e.hpp); m.light's brightness_step is kTzBrightnessStep (Task 29).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/ts110e.hpp"
@@ -22,10 +22,12 @@ const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaTs110e,
 };
 const TzConverter* const kTz[] = {
+    &::zhc::tuya::kTzTuyaTs110eLight,
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzEffect,
     &::zhc::generic::kTzBrightnessMove,
+    &::zhc::generic::kTzBrightnessStep,
     &::zhc::tuya::kTzTuyaPowerOnBehavior,
     &::zhc::tuya::kTzTuyaTs110eMinBrightness,
     &::zhc::tuya::kTzTuyaTs110eMaxBrightness,

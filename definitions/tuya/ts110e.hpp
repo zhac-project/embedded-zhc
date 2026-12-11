@@ -13,6 +13,10 @@
 //                              and the kept brightness is within 1 of the new one, genOnOff on instead (z2m: the
 //                              light ignores moveToLevelTuya to its own level). `state` alone is plain on / off.
 //   kTzTuyaTs110eCountdown   — tzLocal.ts110eCountdown: genOnOff tuyaCountdown (0xF0) {u32 LE seconds}.
+//   kTzTuyaTs110eLight       — tuya.tz.TS110E_light_onoff_brightness (TS110E_1gang_1, TS110E_2gang_1): the generic state / brightness writers
+//                              (kTzOnOff, kTzBrightness, which must follow it in to_zigbee: they combine state + brightness of one message),
+//                              with z2m's extra genOnOff `on` before them (one frame before) when the message has state "ON" or a
+//                              brightness above 1 ("does not turn off with physical press otherwise", z2m#15902).
 // Header-only, as tuya/scene_button.hpp: its users do not rebuild every includer of tuya/_shared.hpp.
 // z2m-source: lib/tuya.ts TS110E / TS110E_light_type / TS110E_options / TS110E_onoff_brightness,
 //             tuya.ts #TS110E_1gang_2 (tzLocal.ts110eCountdown).
@@ -144,5 +148,47 @@ inline bool tz_tuya_ts110e_countdown(std::string_view, const Value& v, const TzC
 }
 inline constexpr TzConverter kTzTuyaTs110eCountdown{ .key = "countdown", .cluster = "genOnOff",
     .cluster_id = 0x0006, .command_id = 0xF0, .fn = &tz_tuya_ts110e_countdown, .user_config = nullptr };
+
+// z2m `message.state === "ON"` (the hub also writes a Bool or a 1).
+inline bool ts110e_is_on(const Value& v) {
+    if (v.type == ValueType::Bool) return v.b;
+    if (v.type == ValueType::Uint) return v.u == 1;
+    if (v.type == ValueType::Int) return v.i == 1;
+    return v.type == ValueType::StringRef && v.str && (v.str[0] == 'O' || v.str[0] == 'o') && (v.str[1] == 'N' || v.str[1] == 'n') && !v.str[2];
+}
+// tuya.tz.TS110E_light_onoff_brightness (lib/tuya.ts:3563-3573): `if (message.state === "ON" || (typeof message.brightness === "number" &&
+// message.brightness > 1)) entity.command("genOnOff", "on")`, then tz.light_onoff_brightness. A wildcard converter, listed before the generic
+// writers: for the keys state / brightness it asks them for the main frame (the generic writers see their own converter, so their state +
+// brightness combining works) and adds the extra `on` as the frame before (RuntimeContext::tz_frame 1). z2m reads the message, so the look
+// covers every key of it (tz_message), not only the one being written.
+inline bool tz_tuya_ts110e_light(std::string_view key, const Value& v, const TzConverter&, const PreparedDefinition& def,
+                                 RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    if (ctx.tz_frame == 1) {   // the extra genOnOff `on`
+        if (out.size() < 3) return false;
+        out[0] = 0x11; out[1] = 0x00; out[2] = 0x01;
+        n = 3;
+        ctx.tz_cluster_override = 0x0006;
+        return true;
+    }
+    const bool state = key == "state";
+    if (!state && key != "brightness") return false;
+    bool on_first = false;
+    auto look = [&on_first](std::string_view k, const Value& val) {
+        double d = 0;
+        if (k == "state") on_first = on_first || ts110e_is_on(val);
+        else if (k == "brightness") on_first = on_first || (ts110e_number(val, d) && d > 1);
+    };
+    look(key, v);
+    for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count; ++i)
+        if (ctx.tz_message[i].key) look(ctx.tz_message[i].key, ctx.tz_message[i].value);
+    const TzConverter& gen = state ? ::zhc::generic::kTzOnOff : ::zhc::generic::kTzBrightness;
+    if (!gen.fn(key, v, gen, def, ctx, out, n)) return false;
+    if (ctx.tz_cluster_override == 0xFFFF) ctx.tz_cluster_override = gen.cluster_id;   // state: genOnOff, brightness: genLevelCtrl
+    if (ctx.tz_frame == 0 && on_first) ctx.tz_frames_before = 1;
+    return true;
+}
+inline constexpr TzConverter kTzTuyaTs110eLight{ .key = nullptr, .cluster = "genLevelCtrl", .cluster_id = 0x0008,
+    .command_id = 0x04, .fn = &tz_tuya_ts110e_light, .user_config = nullptr };
 
 }  // namespace zhc::tuya

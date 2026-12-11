@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: ClickSmart+ CSP051 — 1 gang dimmer module.
 // z2m-source: tuya.ts #CSP051
-//   m.light(): on / off, brightness, effect, power_on_behavior (startUpOnOff); no reporting, no magic packet.
+//   m.light(): on / off, brightness, effect, power_on_behavior (startUpOnOff), brightness_move / brightness_step; no reporting, no magic packet.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -14,6 +14,7 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzEffect,
     &::zhc::generic::kTzBrightnessMove,
+    &::zhc::generic::kTzBrightnessStep,
     &::zhc::generic::kTzPowerOnBehavior1,
 };
 constexpr const char* kEnum0[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };

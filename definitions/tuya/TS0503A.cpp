@@ -7,7 +7,8 @@
 // goes out as 0.7006 / 0.2993), effect with colorloop, do_not_disturb, color_power_on_behavior; no colour temperature. light.ts
 // configure reads colorCapabilities and colorTempPhysicalMin / Max (kConfigReadLightColor). The genOnOff / genLevelCtrl /
 // lightingColorCtrl binds stay (inert without reports; z2m binds nothing). color_mode is what fz.color_colortemp publishes (z2m
-// has no expose for it; the hub lists it). Pinning the definition to _TZ3000_obacbukl and the TYZS1L definition are Task 29.
+// has no expose for it; the hub lists it). Task 29: pinned to _TZ3000_obacbukl as z2m (tuya.ts:8691 fingerprint); every other TS0503A is
+// TYZS1L (led_control_lights.cpp, tuya.ts:8698 zigbeeModel).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/light_configure.hpp"
@@ -17,6 +18,7 @@
 namespace zhc::devices::tuya {
 namespace {
 constexpr const char* kModels[] = { "TS0503A" };
+constexpr const char* kManus[] = { "_TZ3000_obacbukl" };
 constexpr Expose kAutoExposes[] = {
     ::zhc::tuya::kExposeLightState,
     ::zhc::tuya::kExposeLightBrightness,
@@ -32,7 +34,7 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 
 extern const PreparedDefinition kDefTS0503A{
     .zigbee_models=kModels,.zigbee_models_count=1,
-    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
+    .manufacturer_name_prefix=nullptr,.manufacturer_names=kManus,.manufacturer_names_count=sizeof(kManus)/sizeof(kManus[0]),
     .model="TS0503A",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
