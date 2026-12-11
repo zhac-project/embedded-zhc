@@ -37,7 +37,10 @@
 // move the remembered mode / colour (z2m reads its state), and upstream's
 // transtime 0.1 is 0 on the wire as here. The colour is exposed as hue + saturation (z2m
 // `color` composite, modes [hs]; 0..254 as kFzColor publishes them); hue / saturation, color_hs, color_hex and
-// color (rgb() / hex) take the colour path (0xE1, the other axis from the kept colour); the other colour keys
+// color (rgb() / hex) take the colour path (0xE1, the other axis from the kept colour). A brightness and a colour key in
+// one message, in either order, are one 0xE1 carrying both with at most one tuyaRgbMode {1} before it (z2m's one
+// convertSet): the converter that sees the first of the two takes the other from ctx.tz_message and marks it consumed
+// (tz_consumed); a colour that does not read is not the message's colour. The other colour keys
 // fall to the generic kTzColor, which also gives the hub's colour card its write access.
 // Configure as z2m's tuyaLight without configureReporting: no binds, no reporting, light.ts reads (kConfigReadLightColor);
 // the colorCapabilities cache write of its configure is host bookkeeping.
@@ -299,7 +302,44 @@ bool wz_parse_hs(const char* s, float& h, float& sat) {
     return h >= 0.0f && h <= 360.0f && sat >= 0.0f && sat <= 100.0f;
 }
 
-// White mode: brightness -> genLevelCtrl moveToLevel. Colour mode: not claimed.
+// The colour a colour key carries, as hue degrees and saturation percent (hue / saturation alone keep the other half of the kept colour).
+// False for a key that is no colour key and for a value that does not read.
+bool wz_colour_of(std::string_view key, const Value& in, const WzMem& m, float& h, float& sat) {
+    if (key == "hue" || key == "saturation") {
+        // 0..254 as kFzColor publishes them; the other axis is the kept one (z2m `color` {hue} / {saturation} with the state's other half).
+        double v = 0;
+        if (!wz_number(in, v) || v < 0 || v > 254) return false;
+        h = static_cast<float>(m.hue);
+        sat = static_cast<float>(m.sat);
+        if (key == "hue") h = static_cast<float>(std::floor(v * 360.0 / 254.0 + 0.5));
+        else sat = static_cast<float>(std::floor(v * 100.0 / 254.0 + 0.5));
+        return true;
+    }
+    if (key == "color_hs") return in.type == ValueType::StringRef && wz_parse_hs(in.str, h, sat);
+    if (key == "color_hex" || key == "color") {
+        // `color` also takes "rgb(r, g, b)" and a bare "rrggbb" (readable colour values).
+        ::zhc::color::Rgb rgb{};
+        if (in.type != ValueType::StringRef) return false;
+        if (!(key == "color" ? ::zhc::color::parse_color(in.str, rgb) : ::zhc::color::parse_hex(in.str, rgb))) return false;
+        if (rgb.r == 0 && rgb.g == 0 && rgb.b == 0) return false;   // black has no colour
+        double hue = 0, sat01 = 0;
+        ::zhc::color::rgb_to_hs(rgb, hue, sat01);
+        h = static_cast<float>(hue);
+        sat = static_cast<float>(sat01 * 100.0);
+        return true;
+    }
+    return false;
+}
+// z2m led_control is one convertSet per message: a brightness and a colour in the same message are one 0xE1 carrying both, whatever the
+// order of the keys. The message entry (index) of the first colour key that reads, -1 when there is none; reads, does not consume.
+int wz_message_colour(const RuntimeContext& ctx, const WzMem& m, float& h, float& sat) {
+    for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count && i < 32; ++i)
+        if (ctx.tz_message[i].key && wz_colour_of(ctx.tz_message[i].key, ctx.tz_message[i].value, m, h, sat)) return i;
+    return -1;
+}
+std::uint8_t wz_level_of(double v) { return static_cast<std::uint8_t>(v < 0 ? 0 : v > 254 ? 254 : v + 0.5); }
+
+// White mode: brightness -> genLevelCtrl moveToLevel. Colour mode, or a colour in the same message: not claimed (tz_wz_colour).
 bool tz_wz_level(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
                  RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
@@ -309,9 +349,11 @@ bool tz_wz_level(std::string_view, const Value& in, const TzConverter&, const Pr
     }
     WzMem m = wz_load(ctx);
     if (m.mode == kWzColour) return false;
+    float h = 0, sat = 0;
+    if (wz_message_colour(ctx, m, h, sat) >= 0) return false;
     double v = 0;
     if (!wz_number(in, v)) return false;
-    m.bri = static_cast<std::uint8_t>(v < 0 ? 0 : v > 254 ? 254 : v + 0.5);
+    m.bri = wz_level_of(v);
     if (!wz_header(out, 0x00, 5, out_size)) return false;
     out[3] = m.bri;
     out[4] = 0x00; out[5] = 0x00;   // transtime
@@ -322,12 +364,13 @@ bool tz_wz_level(std::string_view, const Value& in, const TzConverter&, const Pr
     return true;
 }
 
-// color_temp (-> white), hue / saturation / color_hs / color_hex / color (-> colour), brightness in colour mode.
+// color_temp (-> white), hue / saturation / color_hs / color_hex / color (-> colour), brightness in colour mode or with a colour in the message.
 bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                   RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
-    if (ctx.tz_frame == 1) {   // the mode switch before the main frame: white for color_temp, colour for the colour keys
-        if (key != "color_temp" && key != "hue" && key != "saturation" && key != "color_hs" && key != "color_hex" && key != "color") return false;
+    if (ctx.tz_frame == 1) {   // the mode switch before the main frame: white for color_temp, colour for the colour keys and their brightness
+        if (key != "color_temp" && key != "brightness" && key != "hue" && key != "saturation" && key != "color_hs" && key != "color_hex" && key != "color")
+            return false;
         return wz_rgb_mode(out, out_size, key == "color_temp" ? 0 : 1);
     }
     WzMem m = wz_load(ctx);
@@ -342,46 +385,42 @@ bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, con
         wz_store(ctx, m, false, false);
         return true;
     }
+    float h = 0, sat = 0;
+    bool colour = false;   // the 0xE1 carries a colour of the message (else only the kept one with a new brightness)
+    bool bri = false;      // ... and a brightness of the message (else the kept one)
     if (key == "brightness") {
-        if (m.mode != kWzColour) return false;
         double v = 0;
         if (!wz_number(in, v)) return false;
-        m.bri = static_cast<std::uint8_t>(v < 0 ? 0 : v > 254 ? 254 : v + 0.5);
-        if (!wz_colour_frame(m, out, out_size)) return false;
-        wz_store(ctx, m, false, true);
-        return true;
-    }
-    float h = 0, sat = 0;
-    if (key == "hue" || key == "saturation") {
-        // 0..254 as kFzColor publishes them; the other axis is the kept one (z2m `color` {hue} / {saturation} with the state's other half).
-        double v = 0;
-        if (!wz_number(in, v) || v < 0 || v > 254) return false;
-        h = static_cast<float>(m.hue);
-        sat = static_cast<float>(m.sat);
-        if (key == "hue") h = static_cast<float>(std::floor(v * 360.0 / 254.0 + 0.5));
-        else sat = static_cast<float>(std::floor(v * 100.0 / 254.0 + 0.5));
-    } else if (key == "color_hs") {
-        if (in.type != ValueType::StringRef || !wz_parse_hs(in.str, h, sat)) return false;
-    } else if (key == "color_hex" || key == "color") {
-        // `color` also takes "rgb(r, g, b)" and a bare "rrggbb" (readable colour values).
-        ::zhc::color::Rgb rgb{};
-        if (in.type != ValueType::StringRef) return false;
-        if (!(key == "color" ? ::zhc::color::parse_color(in.str, rgb) : ::zhc::color::parse_hex(in.str, rgb)))
-            return false;
-        if (rgb.r == 0 && rgb.g == 0 && rgb.b == 0) return false;   // black has no colour
-        double hue = 0, sat01 = 0;
-        ::zhc::color::rgb_to_hs(rgb, hue, sat01);
-        h = static_cast<float>(hue);
-        sat = static_cast<float>(sat01 * 100.0);
+        const int at = wz_message_colour(ctx, m, h, sat);   // brightness first: the colour is a later key of the message, take it with this frame
+        if (at < 0 && m.mode != kWzColour) return false;
+        m.bri = wz_level_of(v);
+        bri = true;
+        if (at >= 0) {
+            ctx.tz_consumed |= std::uint32_t{1} << at;
+            colour = true;
+        }
     } else {
-        return false;
+        if (!wz_colour_of(key, in, m, h, sat)) return false;
+        colour = true;
+        // colour first: a brightness that reads, later in the message, is this frame's brightness
+        for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count && i < 32; ++i) {
+            double v = 0;
+            if (ctx.tz_message[i].key && std::strcmp(ctx.tz_message[i].key, "brightness") == 0 && wz_number(ctx.tz_message[i].value, v)) {
+                ctx.tz_consumed |= std::uint32_t{1} << i;
+                m.bri = wz_level_of(v);
+                bri = true;
+                break;
+            }
+        }
     }
-    m.hue = static_cast<std::uint16_t>(h);                  // whole degrees, as the u16 wire field
-    m.sat = static_cast<std::uint8_t>(sat + 0.5f);
+    if (colour) {
+        m.hue = static_cast<std::uint16_t>(h);              // whole degrees, as the u16 wire field
+        m.sat = static_cast<std::uint8_t>(sat + 0.5f);
+    }
     if (ctx.tz_frame == 0) ctx.tz_frames_before = m.mode == kWzColour ? 0 : 1;
     m.mode = kWzColour;
     if (!wz_colour_frame(m, out, out_size)) return false;
-    wz_store(ctx, m, true, false);
+    wz_store(ctx, m, colour, bri);
     return true;
 }
 

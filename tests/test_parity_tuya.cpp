@@ -8335,10 +8335,123 @@ void t28_wz5() {
           "t28_tuya_lights: WZ5_dim_2 white -> colour again: tuyaRgbMode {1} first");
 }
 
+// ── WZ5_dim_2, fix round 1: brightness + colour in ONE message ──
+// z2m led_control is one convertSet per message (tuya.ts:1128-1240): a message with a colour (any key order) sends tuyaRgbMode {1} when the mode
+// changes and ONE 0xE1 carrying the message's brightness and colour. Expected frames: task-28-z2m-vectors.txt ("brightness + colour in one message").
+struct T28Frame { std::uint16_t cluster; Bytes frame; };
+// The sender of dispatch.hpp (rules 1-2): keys in message order, a key an earlier result consumed sends nothing, frames before, main, after.
+std::vector<T28Frame> t28_send(const PreparedDefinition& d, RuntimeContext& ctx, const std::vector<KeyValue>& msg) {
+    std::vector<T28Frame> out;
+    ctx.tz_message = msg.data();
+    ctx.tz_message_count = static_cast<std::uint8_t>(msg.size());
+    std::uint32_t consumed = 0;
+    for (std::size_t i = 0; i < msg.size(); ++i) {
+        if (consumed & (std::uint32_t{1} << i)) continue;
+        std::uint8_t buf[96] = {};
+        ctx.tz_frame = 0;
+        const TzDispatchResult r = dispatch_to_zigbee(d, msg[i].key, msg[i].value, ctx, std::span<std::uint8_t>(buf, sizeof buf));
+        if (!r.ok) continue;
+        consumed |= r.consumed;
+        const T28Frame main{r.cluster_id, Bytes(buf, buf + r.frame_size)};
+        std::vector<T28Frame> after;
+        for (std::uint8_t f = 1; f <= r.frames_before + r.frames_after; ++f) {
+            std::uint8_t xb[96] = {};
+            ctx.tz_frame = f;
+            const TzDispatchResult x = dispatch_to_zigbee(d, msg[i].key, msg[i].value, ctx, std::span<std::uint8_t>(xb, sizeof xb));
+            ctx.tz_frame = 0;
+            if (!x.ok) continue;
+            (f <= r.frames_before ? out : after).push_back({x.cluster_id, Bytes(xb, xb + x.frame_size)});
+        }
+        out.push_back(main);
+        out.insert(out.end(), after.begin(), after.end());
+    }
+    ctx.tz_frame = 0; ctx.tz_message = nullptr; ctx.tz_message_count = 0;
+    return out;
+}
+bool t28_frames_are(const std::vector<T28Frame>& got, const std::vector<T28Frame>& want, const char* what) {
+    bool ok = got.size() == want.size();
+    for (std::size_t i = 0; ok && i < want.size(); ++i) ok = got[i].cluster == want[i].cluster && got[i].frame == want[i].frame;
+    if (!ok) {
+        std::printf("  %s: got %zu frame(s):", what, got.size());
+        for (const T28Frame& f : got) { std::printf(" [%04X", f.cluster); for (std::uint8_t b : f.frame) std::printf(" %02X", b); std::printf("]"); }
+        std::printf("\n");
+    }
+    check(ok, what);
+    return ok;
+}
+// 0xE1 {hue u16, saturation u16 (0..1000), brightness u16 (0..1000)} and tuyaRgbMode {enable}, as the hub frames them (control byte 0x01).
+T28Frame t28_e1(std::uint16_t hue, std::uint16_t sat, std::uint16_t bri) {
+    return {0x0300, {0x01, 0x00, 0xE1, std::uint8_t(hue & 0xFF), std::uint8_t(hue >> 8), std::uint8_t(sat & 0xFF), std::uint8_t(sat >> 8),
+                     std::uint8_t(bri & 0xFF), std::uint8_t(bri >> 8)}};
+}
+T28Frame t28_rgb(std::uint8_t enable) { return {0x0300, {0x01, 0x00, 0xF0, enable}}; }
+
+void t28_wz5_one_message() {
+    const PreparedDefinition* d = resolve("TS0505B", "_TZB210_3zfp8mki");
+    if (!d) { check(false, "t28_tuya_lights: WZ5_dim_2 resolves (one message)"); return; }
+    const KeyValue bri100{"brightness", uval(100)}, hs{"color_hs", str("120,50")}, hex{"color_hex", str("#00FF00")}, bri200{"brightness", uval(200)};
+    // z2m {brightness: 100, color: {h: 120, s: 50}}: [tuyaRgbMode 1, 0xE1 {brightness 394, hue 120, saturation 500}] on a fresh device and from white
+    // (state color_mode color_temp); from colour (state hs) the 0xE1 alone. 100 / 254 * 1000 = 394.
+    for (int order = 0; order < 2; ++order) {
+        const std::vector<KeyValue> msg = order == 0 ? std::vector<KeyValue>{bri100, hs} : std::vector<KeyValue>{hs, bri100};
+        const char* o = order == 0 ? "brightness first" : "colour first";
+        char what[200];
+        {
+            RuntimeStore<1> st{};
+            std::snprintf(what, sizeof what, "t28_tuya_lights: WZ5_dim_2 fresh device, brightness + color_hs in one message (%s): tuyaRgbMode {1}, one 0xE1", o);
+            t28_frames_are(t28_send(*d, t28_ctx(st), msg), {t28_rgb(1), t28_e1(120, 500, 394)}, what);
+        }
+        {
+            RuntimeStore<1> st{};
+            RuntimeContext& ctx = t28_ctx(st);
+            check(encode_n(*d, "color_temp", uval(300), ctx, 0).ok, "t28_tuya_lights: WZ5_dim_2 one message: put the light in white mode");
+            std::snprintf(what, sizeof what, "t28_tuya_lights: WZ5_dim_2 from white, brightness + color_hs in one message (%s): tuyaRgbMode {1}, one 0xE1", o);
+            t28_frames_are(t28_send(*d, ctx, msg), {t28_rgb(1), t28_e1(120, 500, 394)}, what);
+            // Now in colour mode: the same message is the 0xE1 alone.
+            std::snprintf(what, sizeof what, "t28_tuya_lights: WZ5_dim_2 from colour, brightness + color_hs in one message (%s): one 0xE1, no tuyaRgbMode", o);
+            t28_frames_are(t28_send(*d, ctx, msg), {t28_e1(120, 500, 394)}, what);
+        }
+    }
+    // The other colour keys: z2m {brightness: 200, color: {hex: "#00FF00"}} from white = [tuyaRgbMode 1, 0xE1 {brightness 787, hue 120, saturation 1000}].
+    for (int order = 0; order < 2; ++order) {
+        const std::vector<KeyValue> msg = order == 0 ? std::vector<KeyValue>{bri200, hex} : std::vector<KeyValue>{hex, bri200};
+        RuntimeStore<1> st{};
+        RuntimeContext& ctx = t28_ctx(st);
+        check(encode_n(*d, "color_temp", uval(300), ctx, 0).ok, "t28_tuya_lights: WZ5_dim_2 one message: put the light in white mode (hex)");
+        t28_frames_are(t28_send(*d, ctx, msg), {t28_rgb(1), t28_e1(120, 1000, 787)},
+                       order == 0 ? "t28_tuya_lights: WZ5_dim_2 brightness + color_hex in one message (brightness first)"
+                                  : "t28_tuya_lights: WZ5_dim_2 brightness + color_hex in one message (colour first)");
+    }
+    // The state afterwards is the message's: colour mode, hue 120, saturation 50 %, brightness 100: the next brightness write is a 0xE1 with them.
+    {
+        RuntimeStore<1> st{};
+        RuntimeContext& ctx = t28_ctx(st);
+        t28_send(*d, ctx, {bri100, hs});
+        t28_frames_are(t28_send(*d, ctx, {bri200}), {t28_e1(120, 500, 787)}, "t28_tuya_lights: WZ5_dim_2 after a brightness + colour message the kept colour is the message's");
+    }
+    // A colour that does not parse is not the message's colour: the brightness goes out on its own, as z2m would refuse the colour.
+    {
+        RuntimeStore<1> st{};
+        const KeyValue bad{"color_hs", str("nonsense")};
+        const std::vector<T28Frame> f = t28_send(*d, t28_ctx(st), {bri100, bad});
+        check(f.size() == 2 && f[0].frame == t28_rgb(0).frame && f[1].cluster == 0x0008 && f[1].frame.size() == 8 && f[1].frame[2] == 0x00 && f[1].frame[3] == 100,
+              "t28_tuya_lights: WZ5_dim_2 brightness + an unreadable colour: the brightness alone (tuyaRgbMode {0}, moveToLevel)");
+    }
+    // Brightness + color_temp stays the white path: [tuyaRgbMode 0, moveToLevel 100, moveToColorTemp 300] on a fresh device (z2m vector).
+    {
+        RuntimeStore<1> st{};
+        const KeyValue ct{"color_temp", uval(300)};
+        const std::vector<T28Frame> f = t28_send(*d, t28_ctx(st), {bri100, ct});
+        check(f.size() == 3 && f[0].frame == t28_rgb(0).frame && f[1].cluster == 0x0008 && f[1].frame[3] == 100 && f[2].cluster == 0x0300 && f[2].frame[2] == 0x0A,
+              "t28_tuya_lights: WZ5_dim_2 brightness + color_temp is still tuyaRgbMode {0}, level, colour temperature");
+    }
+}
+
 void t28_tuya_lights() {
     t28_lights();
     t28_ts0504b_white();
     t28_wz5();
+    t28_wz5_one_message();
 }
 
 }  // namespace

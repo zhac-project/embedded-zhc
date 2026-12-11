@@ -3501,7 +3501,7 @@ void w3t2_fix1() {
         // tuyaLight({colorTemp, color}) with configureReporting off: lib/modernExtend.ts:1310 default false, :1424 binds only when true; Task 28).
         const bool want_bind = std::strcmp(model, "TS0503B") != 0 && std::strcmp(model, "TS0504B") != 0;
         check(find_expose(d, "color_x") && find_expose(d, "color_mode") && binds(d, 0x0300) == want_bind,
-              "colour block rows + 0x0300 bind (not TS0503B)");
+              "colour block rows + 0x0300 bind (not TS0503B / TS0504B)");
     }
     check(find_expose(def_by_model("OPL 130 C"), "hue") && find_expose(def_by_model("TS0504B"), "color_temp") &&
           !find_expose(def_by_model("TS0503A"), "color_temp"), "colour block = z2m's colour modes");
