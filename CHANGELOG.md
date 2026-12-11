@@ -102,8 +102,9 @@ The detail entries below name every key.
   `auto_power`, `fault`, `switch`, GSKS-ZB `tamper`, HD-T1000 `window_detection`, `frost_protection`,
   `child_lock`, TRV603-WZ `window_detection` and M9-zigbee-SL / M9-zigbee-SL-2 `presence` publish `true` / `false` (they were
   numbers or nothing).
-- **Tuya DP dimmers (TS0601_dimmer_*, knob dimmers, TS0601_light, MS032Z)**: `brightness`, `min_brightness`,
-  `max_brightness` now 0..254 (were the device's raw 0..1000; MS032Z's 0..100). The 2-gang dimmer
+- **Tuya DP dimmers (TS0601_dimmer_*, the knob dimmer `_TZE200_p0gzbqct`, Ekaza EKAC-T3096Z, TS0601_light,
+  MS032Z)**: `brightness`, `min_brightness`, `max_brightness` and their per-gang `_lN` keys now 0..254 (were the
+  device's raw 0..1000; MS032Z's 0..100). The 2-gang dimmer
   `_TZE200_fjjbhx9d` / `_TZE200_gwkapsoq` / `_TZE204_zenj4lxv` publishes `countdown_l1` / `countdown_l2` (both
   channels shared one `countdown` before).
 
