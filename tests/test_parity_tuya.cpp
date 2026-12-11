@@ -1247,6 +1247,7 @@ void t7_opener() {
 
 // TS0603: tuya.ts:16509-16531. meta.tuyaDatapoints [1 state raw] [3 garage_door_contact trueFalseInvert] [12 null null]; binds
 // genBasic on endpoint 1; exposes `state` binary STATE_SET (true/false) and `garage_door_contact` binary STATE. Four fingerprints.
+// ZHAC decodes `state` (a bool DP1) but holds the write: remote door control waits for the owner decision (Task 64).
 void t7_ts0603() {
     const char* const names[] = {"_TZE608_c75zqghm", "_TZE608_fmemczv1", "_TZE608_xkr8gep3", "_TZE608_lapuuoke"};
     RuntimeContext& ctx = test_ctx();
@@ -1258,10 +1259,17 @@ void t7_ts0603() {
         check(b_is(tuya_report(*d, 1, 0x01, {0x01}, ctx), "state", true), what);
         std::snprintf(what, sizeof what, "t7_garage: TS0603 %s DP1 bool 0 -> state false", n);
         check(b_is(tuya_report(*d, 1, 0x01, {0x00}, ctx), "state", false), what);
-        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s state true -> DP1 bool 1", n);
-        bytes_are(encode(*d, "state", bval(true), ctx), tuya_frame({1, 0x01, 0, 1, 1}), what);
-        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s state false -> DP1 bool 0", n);
-        bytes_are(encode(*d, "state", bval(false), ctx), tuya_frame({1, 0x01, 0, 1, 0}), what);
+        // `state` moves a physical door. z2m writes it (STATE_SET, a bool DP1), but ZHAC refused every `state` write before this
+        // task (the Numeric row refused the Bool a Binary expose sends); decoding it must not switch remote door control on, so the
+        // write stays held with GDC311ZBQ1 `trigger` until the owner decides (Task 64, owner question Q1).
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `state` true is refused (door control held, Task 64)", n);
+        check(!encode(*d, "state", bval(true), ctx).ok, what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `state` false is refused (door control held, Task 64)", n);
+        check(!encode(*d, "state", bval(false), ctx).ok, what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `state` as a number is refused too", n);
+        check(!encode(*d, "state", ival(1), ctx).ok && !encode(*d, "state", uval(1), ctx).ok, what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s `garage_door_contact` is not writable (z2m readOnly)", n);
+        check(!encode(*d, "garage_door_contact", bval(true), ctx).ok, what);
         std::snprintf(what, sizeof what, "t7_garage: TS0603 %s DP1 is one Bool row `state` (no Numeric row left)", n);
         check(only_row(*d, 1, "state", TuyaDpType::Bool), what);
         // DP3 trueFalseInvert (unchanged): the DP false -> closed.
@@ -1274,8 +1282,8 @@ void t7_ts0603() {
         check(tuya_report(*d, 12, 0x04, {0x02}, ctx).merged.count == 0, what);
         std::snprintf(what, sizeof what, "t7_garage: TS0603 %s binds genBasic on endpoint 1", n);
         check(binds(*d, 1, 0x0000), what);
-        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s exposes state (Binary StateSet) and garage_door_contact (Binary State)", n);
-        check(d->exposes_count == 2 && binary_set(*d, "state") && binary_state(*d, "garage_door_contact"), what);
+        std::snprintf(what, sizeof what, "t7_garage: TS0603 %s exposes state and garage_door_contact, both Binary State (state write held)", n);
+        check(d->exposes_count == 2 && binary_state(*d, "state") && binary_state(*d, "garage_door_contact"), what);
     }
 }
 

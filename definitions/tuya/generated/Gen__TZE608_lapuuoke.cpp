@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0603 / _TZE608_lapuuoke).
-// Edited by hand (2026-12-11 Tuya parity, Task 7): state is a Bool row, DP12 ignored, genBasic bound. z2m-source: tuya.ts #TS0603
+// Edited by hand (2026-12-11 Tuya parity, Task 7): state is a decode-only Bool row (write held, Task 64), DP12 ignored, genBasic bound. z2m-source: tuya.ts #TS0603
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -28,15 +28,8 @@ const FzConverter* const kFz__TZE608_lapuuoke[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZE608_lapuuoke,
 };
-constexpr TzConverter kTzDp__TZE608_lapuuoke{
-    .key         = nullptr,                // wildcard — claims any mapped key
-    .cluster     = "manuSpecificTuya",
-    .cluster_id  = 0xEF00,
-    .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
-    .user_config = &kMap__TZE608_lapuuoke,
-};
-const TzConverter* const kTz__TZE608_lapuuoke[] = { &kTzDp__TZE608_lapuuoke };
+// No toZigbee: z2m writes `state` (STATE_SET, DP1 bool), which moves the door. Remote door control is held for an owner
+// decision (Task 64, with GDC311ZBQ1 `trigger`), so nothing here writes a datapoint. `garage_door_contact` is read-only in z2m too.
 constexpr const char* kM__TZE608_lapuuoke[] = { "TS0603" };
 constexpr const char* kN__TZE608_lapuuoke[] = { "_TZE608_lapuuoke" };
 // z2m binds genBasic on endpoint 1 (tuya.ts:16519-16522).
@@ -54,8 +47,8 @@ extern const PreparedDefinition kDefGen__TZE608_lapuuoke{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE608_lapuuoke,
     .from_zigbee_count=sizeof(kFz__TZE608_lapuuoke)/sizeof(kFz__TZE608_lapuuoke[0]),
-    .to_zigbee=kTz__TZE608_lapuuoke,
-    .to_zigbee_count=sizeof(kTz__TZE608_lapuuoke)/sizeof(kTz__TZE608_lapuuoke[0]),
+    .to_zigbee=nullptr,
+    .to_zigbee_count=0,
     .configure=::zhc::tuya::extend::tuya_base_configure(),
     .on_event=nullptr,
     .bindings=kBind__TZE608_lapuuoke, .bindings_count=sizeof(kBind__TZE608_lapuuoke)/sizeof(kBind__TZE608_lapuuoke[0]) };
