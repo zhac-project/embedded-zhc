@@ -10,6 +10,7 @@
 //   DP105 boost_time                   DP107 comfort_temperature
 //   DP108 eco_temperature              DP110 battery_low (bool)
 //   DP115 window_open (bool)
+//   DP112 workdays_schedule, DP113 holidays_schedule (lib/legacy.ts:2395-2418, :5628-5654; Task 24)
 // READ for all; WRITE (factory::TuyaRw) for setpoint + child_lock (exposed
 // StateSet). running_state, mode, schedules, window_detection composite remain
 // deferred. WARNING: setpoint write controls heating — encode host-tested,
@@ -18,6 +19,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/raw_write.hpp"
 namespace zhc::devices::tuya {
 namespace {
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
@@ -33,8 +35,10 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::numeric(107,"comfort_temperature",1),
     ::zhc::tuya::dp::numeric(108,"eco_temperature",1),
     ::zhc::tuya::dp::binary(110,"battery_low"),
-    ::zhc::tuya::dp::binary(115,"window_open")};
-    static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,13}; };
+    ::zhc::tuya::dp::binary(115,"window_open"),
+    ::zhc::tuya::dp::schedule_legacy(112,"workdays_schedule"),
+    ::zhc::tuya::dp::schedule_legacy(113,"holidays_schedule")};
+    static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,sizeof(e)/sizeof(e[0])}; };
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={
@@ -45,14 +49,16 @@ constexpr const char* kN[]={
     "_TZE284_znlqjmih"};
 constexpr Expose kExp[]={
     {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0}};
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"workdays_schedule", ExposeType::String, Access::StateSet, nullptr, "Workdays schedule, 6 entries max, example: \"00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C\"", nullptr, 0},
+    {"holidays_schedule", ExposeType::String, Access::StateSet, nullptr, "Holidays schedule, 6 entries max, example: \"00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C\"", nullptr, 0}};
 }
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
 constexpr FingerprintPair kAnyManu_kDefTS0601_thermostat[] = { {"kud7u2l", nullptr} };
 extern const PreparedDefinition kDefTS0601_thermostat{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=17,.model="TS0601_thermostat",
-    .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=2,
+    .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,

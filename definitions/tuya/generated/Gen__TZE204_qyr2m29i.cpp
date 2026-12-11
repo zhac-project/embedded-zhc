@@ -19,7 +19,7 @@ static constexpr const auto& kEnum__TZE204_qyr2m29i_screen_orientation_dp113 = :
 static constexpr const auto& kEnum__TZE204_qyr2m29i_hysteresis_dp127 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9;
 
 static constexpr const auto& kEntries__TZE204_qyr2m29i = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5326d21bae8b;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_qyr2m29i{ kEntries__TZE204_qyr2m29i, 26 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_qyr2m29i{ kEntries__TZE204_qyr2m29i, sizeof(kEntries__TZE204_qyr2m29i)/sizeof(kEntries__TZE204_qyr2m29i[0]) };
 constexpr FzConverter kFzDp__TZE204_qyr2m29i{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -72,13 +72,13 @@ constexpr Expose kAutoExposes__TZE204_qyr2m29i[] = {
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_qyr2m29i_12, 6},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE204_qyr2m29i_13, 2},
     {"system_mode", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE204_qyr2m29i_14, 3},
-    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"", nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"", nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for wednesday, example: \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"", nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, "Schedule for thursday, example: \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"", nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, "Schedule for friday, example: \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"", nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, "Schedule for saturday, example: \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"", nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "Schedule for sunday, example: \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"", nullptr, 0},
     {"comfort_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30, 0},
     {"eco_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30, 0},
     {"holiday_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30, 0},

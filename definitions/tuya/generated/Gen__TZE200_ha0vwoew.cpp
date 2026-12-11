@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_ha0vwoew).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -26,8 +27,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ha0vwoew[] = {
     { 42, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 43, "sensor_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ha0vwoew_sensor_mode_dp43, sizeof(kEnum__TZE200_ha0vwoew_sensor_mode_dp43)/sizeof(kEnum__TZE200_ha0vwoew_sensor_mode_dp43[0]) },
     { 53, "min_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    ::zhc::tuya::dp::schedule_thermosphere(16),   // DP16: the seven schedule_<day> keys (thermosphereScheduleDatapoints)
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ha0vwoew{ kEntries__TZE200_ha0vwoew, 8 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ha0vwoew{ kEntries__TZE200_ha0vwoew, sizeof(kEntries__TZE200_ha0vwoew)/sizeof(kEntries__TZE200_ha0vwoew[0]) };
 constexpr FzConverter kFzDp__TZE200_ha0vwoew{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -79,6 +81,13 @@ constexpr Expose kAutoExposes__TZE200_ha0vwoew[] = {
     {"open_window_sensing_time", ExposeType::Numeric, Access::StateSet, "minutes", nullptr, nullptr, 0, ExposeCategory::State, 1, 30, 1},
     {"open_window_drop_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 2, 4, 1},
     {"open_window_off_time", ExposeType::Numeric, Access::StateSet, "minutes", nullptr, nullptr, 0, ExposeCategory::State, 10, 60, 5},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"", nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"", nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for wednesday, example: \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"", nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, "Schedule for thursday, example: \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"", nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, "Schedule for friday, example: \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"", nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, "Schedule for saturday, example: \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"", nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "Schedule for sunday, example: \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"", nullptr, 0},
 };
 // --- end auto-generated exposes ---
 }  // namespace

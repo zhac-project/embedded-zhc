@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_ymldrmzx).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -28,13 +29,14 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ymldrmzx[] = {
     { 49, "valve_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "boost_heating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 102, "boost_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 104, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 105, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 106, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 107, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 108, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 109, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_trv603wz(103, "schedule_monday"),
+    ::zhc::tuya::dp::schedule_trv603wz(104, "schedule_tuesday"),
+    ::zhc::tuya::dp::schedule_trv603wz(105, "schedule_wednesday"),
+    ::zhc::tuya::dp::schedule_trv603wz(106, "schedule_thursday"),
+    ::zhc::tuya::dp::schedule_trv603wz(107, "schedule_friday"),
+    ::zhc::tuya::dp::schedule_trv603wz(108, "schedule_saturday"),
+    ::zhc::tuya::dp::schedule_trv603wz(109, "schedule_sunday"),
+    ::zhc::tuya::dp::holiday_unix_ts(110, "holiday_time"),
     { 111, "screen_orientation", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ymldrmzx_screen_orientation_dp111, sizeof(kEnum__TZE284_ymldrmzx_screen_orientation_dp111)/sizeof(kEnum__TZE284_ymldrmzx_screen_orientation_dp111[0]) },
     { 112, "antifrost_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 114, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -43,7 +45,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ymldrmzx[] = {
     { 117, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 118, "fault_code", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ymldrmzx{ kEntries__TZE284_ymldrmzx, 26 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ymldrmzx{ kEntries__TZE284_ymldrmzx, sizeof(kEntries__TZE284_ymldrmzx)/sizeof(kEntries__TZE284_ymldrmzx[0]) };
 constexpr FzConverter kFzDp__TZE284_ymldrmzx{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -89,17 +91,17 @@ constexpr Expose kAutoExposes__TZE284_ymldrmzx[] = {
     {"comfort_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 15, 35, 0},
     {"eco_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 22, 0},
     {"holiday_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 35, 0},
-    {"holiday_time", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"holiday_time", ExposeType::String, Access::StateSet, nullptr, "Holiday start and end time in format YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM", nullptr, 0},
     {"boost_heating", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"boost_time", ExposeType::Numeric, Access::StateSet, "min", nullptr, nullptr, 0, ExposeCategory::State, 0, 30, 0},
     {"frost_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule in 8 segments format: HH:MM/TT.T HH:MM/TT.T ...", nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule in 8 segments format: HH:MM/TT.T HH:MM/TT.T ...", nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule in 8 segments format: HH:MM/TT.T HH:MM/TT.T ...", nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, "Schedule in 8 segments format: HH:MM/TT.T HH:MM/TT.T ...", nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, "Schedule in 8 segments format: HH:MM/TT.T HH:MM/TT.T ...", nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, "Schedule in 8 segments format: HH:MM/TT.T HH:MM/TT.T ...", nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "Schedule in 8 segments format: HH:MM/TT.T HH:MM/TT.T ...", nullptr, 0},
     {"screen_orientation", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_ymldrmzx_23, 4},
     {"fault_code", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };

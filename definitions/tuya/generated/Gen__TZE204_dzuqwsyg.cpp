@@ -12,7 +12,7 @@ namespace {
 static constexpr const auto& kEnum__TZE204_dzuqwsyg_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
 static constexpr const auto& kEntries__TZE204_dzuqwsyg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_3530b6c2e695;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_dzuqwsyg{ kEntries__TZE204_dzuqwsyg, 7 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_dzuqwsyg{ kEntries__TZE204_dzuqwsyg, sizeof(kEntries__TZE204_dzuqwsyg)/sizeof(kEntries__TZE204_dzuqwsyg[0]) };
 constexpr FzConverter kFzDp__TZE204_dzuqwsyg{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -56,7 +56,7 @@ constexpr Expose kAutoExposes__TZE204_dzuqwsyg[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"max_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 35, 45, 0},
     {"deadzone_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 5, 0},
-    {"schedule_text", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_text", ExposeType::String, Access::StateSet, nullptr, "Weekly schedule in the format \"HH:MM/TT HH:MM/TT ...\".\n                    Example for 12 segments:\n                    \"06:00/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20\".\n                    Each segment contains:\n                    - HH:MM: Time in 24-hour format.\n                    - TT: Temperature in °C.\n                    Ensure all 12 segments are defined and separated by spaces.", nullptr, 0},
 };
 // --- end auto-generated exposes ---
 }  // namespace

@@ -6320,22 +6320,28 @@ void t23_fix1_writer_id() {
 
 // What was there before keeps working: the variants Task 24 owns, the Saswell day program and the schedule DPs that were never ScheduleDay rows.
 void t23_earlier_schedules() {
-    // TV02-Zigbee (thermostatScheduleDaySingleDP, Task 24): the rows keep the old 12-byte decode and no write.
+    // TV02-Zigbee (thermostatScheduleDaySingleDP, tuya.ts:12057, lib/tuya.ts:2227-2255; Task 24): z2m's 30-byte day, not the old 12-byte layout; still no write (ea.STATE).
     if (const PreparedDefinition* tv = resolve("TS0601", "_TZE200_hue3yfsn")) {
-        check(s_is(tuya_report(*tv, 108, 0x00, {6, 0, 43, 17, 20, 52, 20, 0, 42, 24, 0, 36}, test_ctx()), "schedule_monday", "06:00/21.5 17:20/26.0 20:00/21.0 24:00/18.0"),
-              "t23_earlier: TV02 schedule_monday (DP108) still reads the 12-byte layout it read before");
+        check(s_is(tuya_report(*tv, 108, 0x00, {36, 0, 215, 104, 1, 4, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180}, test_ctx()),
+                        "schedule_monday", "06:00/21.5 17:20/26 24:00/18"),
+              "t23_earlier: TV02 schedule_monday (DP108) reads z2m's single-datapoint day (Task 24; was the 12-byte layout)");
         check(!encode(*tv, "schedule_monday", str("06:00/21.5 17:20/26.0 20:00/21.0 24:00/18.0"), test_ctx()).ok, "t23_earlier: TV02 schedule_monday is still not written");
         const Expose* x = find_expose(*tv, "schedule_monday");
         check(x && x->access == Access::State, "t23_earlier: TV02 schedule_monday stays a read-only expose (z2m ea.STATE, tuya.ts:12021)");
     } else check(false, "t23_earlier: _TZE200_hue3yfsn resolves");
-    // TRV602Z and TRV603-WZ: same.
+    // TRV602Z (tuya.ts:13139, lib/tuya.ts:2389-2452) and TRV603-WZ (tuya.ts:13364, lib/tuya.ts:2453-2503): their own codecs now, read and written (Task 24; were the 12-byte layout, no write).
     for (const char* fp : {"_TZE204_ltwbm23f", "_TZE284_ymldrmzx"}) {
         const PreparedDefinition* d = resolve("TS0601", fp);
         if (!d) { check(false, "t23_earlier: TRV602Z / TRV603-WZ resolves"); continue; }
-        const int dp = std::strcmp(fp, "_TZE284_ymldrmzx") == 0 ? 103 : 102;
-        check(s_is(tuya_report(*d, static_cast<std::uint8_t>(dp), 0x00, {6, 0, 43, 17, 20, 52, 20, 0, 42, 24, 0, 36}, test_ctx()), "schedule_monday", "06:00/21.5 17:20/26.0 20:00/21.0 24:00/18.0"),
-              "t23_earlier: TRV602Z / TRV603-WZ schedule_monday reads what it read before (Task 24)");
-        check(!encode(*d, "schedule_monday", str("06:00/21.5 17:20/26.0 20:00/21.0 24:00/18.0"), test_ctx()).ok, "t23_earlier: TRV602Z / TRV603-WZ schedule_monday is not written (Task 24)");
+        const bool trv603 = std::strcmp(fp, "_TZE284_ymldrmzx") == 0;
+        const int dp = trv603 ? 103 : 102;
+        const Bytes frame = trv603 ? Bytes{0x07, 0x10, 0x3c, 0x2a, 0x53, 0x21, 0x78, 0x2a, 0x8c, 0x20, 0xad, 0x2b, 0xbe, 0x22, 0xd2, 0x2a, 0xdf, 0x1f}
+                                   : Bytes{1, 0xc1, 0x68, 0x30, 0xd7, 0xc1, 0xfe, 0x20, 0xa0, 0xc2, 0xd0, 0x30, 0xd7, 0xc3, 0x48, 0x20, 0xa0, 0xc4, 0x38, 0x30, 0xd7, 0xc5, 0x46, 0x20, 0xa0};
+        const char* text = trv603 ? "06:00/21.0 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5"
+                                  : "06:00/21.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2";
+        check(s_is(tuya_report(*d, static_cast<std::uint8_t>(dp), 0x00, frame, test_ctx()), "schedule_monday", text),
+              "t23_earlier: TRV602Z / TRV603-WZ schedule_monday reads z2m's own codec (Task 24)");
+        check(encode(*d, "schedule_monday", str(text), test_ctx()).ok, "t23_earlier: TRV602Z / TRV603-WZ schedule_monday is written (Task 24)");
     }
     // Saswell SEA801 (kTuyaDpFlagSaswellSchedule): DP123 = Sunday reports [mode 4] + 4 x [minutes BE, tenths BE], DP109 takes a day.
     const PreparedDefinition* sea = &devices::saswell::kDef_SEA801;
@@ -6406,6 +6412,581 @@ void t23_schedule_codec() {
     t23_earlier_schedules();
 }
 
+
+// ── Task 24: the other thermostat schedule formats ─────────────────────────────────────────────────────────────────────────────────────────
+// Every vector below comes from running z2m's own converters (zhac-tools/parity/tuya_2026_12_11/scripts/t24_z2m_vectors.js on the v26.139.0 oracle
+// bundle; its output is in the report), never from the code under test. A write that z2m refuses (it throws) is refused here too; the places where
+// ZHAC refuses MORE than z2m (z2m would send a wrapped, truncated or dropped value) are named in the checks that pin them ("stricter").
+//   TRV602Z   (tuya.ts:13139-13145, lib/tuya.ts:2389-2452)  [day] + 6 x [0xC0|min>>8][min&255][preset<<4][temp x10], text HH:MM/T.T/P
+//   TRV603-WZ (tuya.ts:13364-13371, lib/tuya.ts:2453-2503)  [7][count][hour*10+min/10][2*T] x8, text HH:MM/TT.T; holiday_time = two unix times
+//   TV02      (tuya.ts:12021-12063, lib/tuya.ts:2164-2327)  one DP per day, 10 x [min/10][T hi][T lo]; `schedule` composite {week_day, schedule} on
+//                                                           DP106; holiday_start_stop = 24 digits as a Tuya string
+//   thermosphere (tuya.ts:2559-2595)  DP16: [day bitmask] + [slot, h, m, T hi, T lo] records, one slot per message
+//   BAC-002-ALZB (tuya.ts:9494-9540) DP101: 12 x [h][m][2*T], text HH:MM/T; PO-BOCO-ELEC (lib/tuya.ts:2707-2860)
+//   legacy TS0601_thermostat (lib/legacy.ts:2395-2418, :5628-5654)  DP112 / 113: 6 x [h][m][T]
+//   TS0601_smart_temperature_switch (lib/tuya.ts thermostatSchedule)  DP7: base64 string of 12-byte records <-> a list of objects
+constexpr const char* kDescTv02Holiday =
+    "The holiday mode will automatically start at the set time starting point and run the holiday temperature. Can be defined in the following format: `startYear/startMonth/startDay startHours:startMinutes | endYear/endMonth/endDay endHours:endMinutes`. For example: `2022/10/01 16:30 | 2022/10/21 18:10`. After the end of holiday mode, it switches to \"auto\" mode and uses schedule.";
+constexpr const char* kDescTv02Schedule =
+    "Schedule will work with \"auto\" preset. In this mode, the device executes a preset week programming temperature time and temperature. Before using these properties, check `working_day` property. Each day can contain up to 10 segments. At least 1 segment should be defined. Different count of segments can be defined for each day, e.g., 3 segments for Monday, 5 segments for Thursday, etc. It should be defined in the following format: `hours:minutes/temperature`. Minutes can be only tens, i.e., 00, 10, 20, 30, 40, 50. Segments should be divided by space symbol. Each day should end with the last segment of 24:00. Examples: `04:00/20 08:30/22 10:10/18 18:40/24 22:50/19.5`; `06:00/21.5 17:20/26 24:00/18`. The temperature will be set from the beginning/start of one period and until the next period, e.g., `04:00/20 24:00/22` means that from 00:00 to 04:00 temperature will be 20 degrees and from 04:00 to 00:00 temperature will be 22 degrees.";
+constexpr const char* kDescTv02Day =
+    "Schedule for monday, example: \"HH:MM/C\"";
+constexpr const char* kDescTrv603Holiday =
+    "Holiday start and end time in format YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM";
+constexpr const char* kDescTrv603Day =
+    "Schedule in 8 segments format: HH:MM/TT.T HH:MM/TT.T ...";
+constexpr const char* kDescTrv602zDay =
+    "Schedule for monday, example: \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"";
+constexpr const char* kDescLegacyWorkdays =
+    "Workdays schedule, 6 entries max, example: \"00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C\"";
+constexpr const char* kDescLegacyHolidays =
+    "Holidays schedule, 6 entries max, example: \"00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C\"";
+constexpr const char* kDescBac002 =
+    "Weekly schedule in the format \"HH:MM/TT HH:MM/TT ...\".\n                    Example for 12 segments:\n                    \"06:00/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20\".\n                    Each segment contains:\n                    - HH:MM: Time in 24-hour format.\n                    - TT: Temperature in °C.\n                    Ensure all 12 segments are defined and separated by spaces.";
+constexpr const char* kDescBocoDay =
+    "Schedule for the auto mode. Can be defined in the following format: `mode / hours:minutes / mode`. For example: `comfort / 06:00 / eco / 12:00 / off`. Note: Minutes can only be set by multiple of 5. Your limited to 9 modes max.";
+constexpr const char* kDescBocoHoliday =
+    "The holiday mode will automatically start at the set time starting point and run the holiday mode. Can be defined in the following format: `startYear/startMonth/startDay startHours:startMinutes | endYear/endMonth/endDay endHours:endMinutes  | mode`. For example: `2024/12/12 09:00 | 2024/12/14 10:00 | comfort`Note: You cannot set an interval superior at 255 hours. The end date minutes will be ignore.";
+constexpr const char* kDescSwitch =
+    "Schedules for automatic mode work at certain week day and time";
+constexpr const char* kDescThermosphereDay =
+    "Schedule for monday, example: \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"";
+
+
+Bytes t24_ascii(const std::string& s) { return Bytes(s.begin(), s.end()); }
+// setData frame of one datapoint of any wire type.
+Bytes t24_frame(int dp, int type, const Bytes& payload) {
+    Bytes f = {0x01, 0x00, 0x00, 0x00, 0x01, static_cast<std::uint8_t>(dp), static_cast<std::uint8_t>(type),
+               static_cast<std::uint8_t>(payload.size() >> 8), static_cast<std::uint8_t>(payload.size() & 255)};
+    f.insert(f.end(), payload.begin(), payload.end());
+    return f;
+}
+Bytes t24_with_day(int day, const Bytes& rest) { Bytes b = {static_cast<std::uint8_t>(day)}; b.insert(b.end(), rest.begin(), rest.end()); return b; }
+bool t24_described(const PreparedDefinition& d, const char* key, const char* want) {
+    const Expose* x = find_expose(d, key);
+    return x && x->description && std::strcmp(x->description, want) == 0;
+}
+std::string t24_day_key_desc(const char* tmpl, const char* key) {      // the text of kDesc*Day for another day
+    std::string s = tmpl;
+    const std::size_t at = s.find("monday");
+    if (at != std::string::npos) s.replace(at, 6, key + 9);
+    return s;
+}
+bool t24_reads(const PreparedDefinition& d, int dp, int type, const Bytes& bytes, const char* key, const char* text, const char* what, RuntimeContext* ctx = nullptr) {
+    const bool ok = s_is(tuya_report(d, static_cast<std::uint8_t>(dp), static_cast<std::uint8_t>(type), bytes, ctx ? *ctx : test_ctx()), key, text);
+    check(ok, what);
+    return ok;
+}
+bool t24_silent(const PreparedDefinition& d, int dp, int type, const Bytes& bytes, const char* key, const char* what, RuntimeContext* ctx = nullptr) {
+    const bool ok = !has(tuya_report(d, static_cast<std::uint8_t>(dp), static_cast<std::uint8_t>(type), bytes, ctx ? *ctx : test_ctx()), key);
+    check(ok, what);
+    return ok;
+}
+
+// ── TRV602Z ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t24_trv602z() {
+    const char* const fps[] = {"_TZE204_ltwbm23f", "_TZE204_qyr2m29i", "_TZE284_ltwbm23f"};
+    const char* const text = "06:00/21.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2";
+    const Bytes rest = {0xc1, 0x68, 0x30, 0xd7, 0xc1, 0xfe, 0x20, 0xa0, 0xc2, 0xd0, 0x30, 0xd7, 0xc3, 0x48, 0x20, 0xa0, 0xc4, 0x38, 0x30, 0xd7, 0xc5, 0x46, 0x20, 0xa0};
+    for (const char* fp : fps) {
+        const PreparedDefinition* d = resolve("TS0601", fp);
+        char what[200];
+        if (!d) { check(false, "t24_trv602z: the fingerprint resolves"); continue; }
+        for (int w = 0; w < 7; ++w) {
+            const Bytes frame = t24_with_day(w + 1, rest);
+            std::snprintf(what, sizeof what, "t24_trv602z: %s DP%d reads %s as z2m's TRV602Z converter prints it", fp, 102 + w, kT23Keys[w]);
+            t24_reads(*d, 102 + w, 0x00, frame, kT23Keys[w], text, what);
+            std::snprintf(what, sizeof what, "t24_trv602z: %s %s writes DP%d with the day byte %d", fp, kT23Keys[w], 102 + w, w + 1);
+            t23_writes(*d, kT23Keys[w], text, 102 + w, frame, what);
+            std::snprintf(what, sizeof what, "t24_trv602z: %s %s is a writable text with z2m's description", fp, kT23Keys[w]);
+            check(t23_text_expose(*d, kT23Keys[w]) && t24_described(*d, kT23Keys[w], t24_day_key_desc(kDescTrv602zDay, kT23Keys[w]).c_str()), what);
+        }
+        // z2m throws: not 6 transitions, a transition that is not time/temperature/preset, preset other than 2 / 3, temperature outside 5.0..30.0, hour > 24, minute > 60.
+        t23_refuses(*d, "schedule_monday", str("06:00/21.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3"), "t24_trv602z: 5 transitions are refused (z2m: there should be 6)");
+        t23_refuses(*d, "schedule_monday", str("06:00/21.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2 23:00/16.0/2"), "t24_trv602z: 7 transitions are refused");
+        t23_refuses(*d, "schedule_monday", str("06:00/21.5 08:30/16.0 12:00/21.5 14:00/16.0 18:00/21.5 22:30/16.0"), "t24_trv602z: a transition without its preset is refused (wrong transition format)");
+        t23_refuses(*d, "schedule_monday", str("06:00/21.5/1 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2"), "t24_trv602z: preset 1 is refused (2 = eco, 3 = comfort)");
+        t23_refuses(*d, "schedule_monday", str("06:00/4.9/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2"), "t24_trv602z: 4.9 degrees are refused (z2m: below 5)");
+        t23_refuses(*d, "schedule_monday", str("25:00/21.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2"), "t24_trv602z: hour 25 is refused");
+        t23_refuses(*d, "schedule_monday", str("06:61/21.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2"), "t24_trv602z: minute 61 is refused");
+        t23_refuses(*d, "schedule_monday", str("06:xx/21.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2"), "t24_trv602z: a minute that is no number is refused (z2m would send NaN as 0)");
+        t23_refuses(*d, "schedule_monday", ival(5), "t24_trv602z: a value that is no text is refused");
+        // z2m accepts hour 24 (minutes 1440 = c5 a0): the same bytes.
+        t23_writes(*d, "schedule_sunday", "06:00/21.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 24:00/16.0/2", 108,
+                   {7, 0xc1, 0x68, 0x30, 0xd7, 0xc1, 0xfe, 0x20, 0xa0, 0xc2, 0xd0, 0x30, 0xd7, 0xc3, 0x48, 0x20, 0xa0, 0xc4, 0x38, 0x30, 0xd7, 0xc5, 0xa0, 0x20, 0xa0}, "t24_trv602z: 24:00 is sent as z2m sends it (c5 a0)");
+        // Stricter than z2m: the temperature byte holds 0..25.5 degrees (tenths in ONE byte); z2m accepts up to 30.0 and sends the byte wrapped (26.0 -> 0x04 = 0.4 degrees).
+        t23_refuses(*d, "schedule_monday", str("06:00/26.0/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2"), "t24_trv602z: 26.0 degrees are refused (stricter: z2m wraps the byte to 0.4)");
+        t23_writes(*d, "schedule_monday", "06:00/25.5/3 08:30/16.0/2 12:00/21.5/3 14:00/16.0/2 18:00/21.5/3 22:30/16.0/2", 102,
+                   {1, 0xc1, 0x68, 0x30, 0xff, 0xc1, 0xfe, 0x20, 0xa0, 0xc2, 0xd0, 0x30, 0xd7, 0xc3, 0x48, 0x20, 0xa0, 0xc4, 0x38, 0x30, 0xd7, 0xc5, 0x46, 0x20, 0xa0}, "t24_trv602z: 25.5 degrees fit the byte (0xff)");
+    }
+    // z2m prints what the arithmetic gives for a slot whose first byte is below 0xC0: ((b - 192) << 8) | next, floor(/60) and % 60 keep their sign.
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_ltwbm23f")) {
+        const Bytes odd = {1, 0, 5, 48, 215, 193, 104, 48, 215, 193, 104, 48, 215, 193, 104, 48, 215, 193, 104, 48, 215, 193, 104, 48, 215};
+        t24_reads(*d, 102, 0x00, odd, "schedule_monday", "-820:-7/21.5/3 06:00/21.5/3 06:00/21.5/3 06:00/21.5/3 06:00/21.5/3 06:00/21.5/3", "t24_trv602z: a slot below 0xC0 prints as z2m prints it");
+        t24_silent(*d, 102, 0x00, Bytes(rest.begin(), rest.begin() + 20), "schedule_monday", "t24_trv602z: a frame shorter than the day publishes nothing (z2m prints NaN)");
+    }
+}
+
+// ── TRV603-WZ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t24_trv603wz() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_ymldrmzx");
+    if (!d) { check(false, "t24_trv603wz: _TZE284_ymldrmzx resolves"); return; }
+    const char* const text = "06:00/21.0 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5";
+    const Bytes frame = {0x07, 0x10, 0x3c, 0x2a, 0x53, 0x21, 0x78, 0x2a, 0x8c, 0x20, 0xad, 0x2b, 0xbe, 0x22, 0xd2, 0x2a, 0xdf, 0x1f};
+    char what[200];
+    for (int w = 0; w < 7; ++w) {
+        std::snprintf(what, sizeof what, "t24_trv603wz: DP%d reads %s", 103 + w, kT23Keys[w]);
+        t24_reads(*d, 103 + w, 0x00, frame, kT23Keys[w], text, what);
+        std::snprintf(what, sizeof what, "t24_trv603wz: %s writes DP%d (meta 7, count 16, 8 pairs)", kT23Keys[w], 103 + w);
+        t23_writes(*d, kT23Keys[w], text, 103 + w, frame, what);
+        std::snprintf(what, sizeof what, "t24_trv603wz: %s is a writable text with z2m's description", kT23Keys[w]);
+        check(t23_text_expose(*d, kT23Keys[w]) && t24_described(*d, kT23Keys[w], kDescTrv603Day), what);
+    }
+    t24_reads(*d, 103, 0x00, {7, 0}, "schedule_monday", "", "t24_trv603wz: a frame shorter than 4 bytes reads as the empty text (z2m: `if (!v || v.length < 4) return \"\"`)");
+    // z2m refuses a segment that is not ^(\d{2}):(\d{2})/(\d{1,2}(.5|.0)?)$, hour 24, minute 60.
+    const char* const seven = "06:00/21.0 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0";
+    t23_refuses(*d, "schedule_monday", str("6:00/21.0 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5"), "t24_trv603wz: a one-digit hour is refused (z2m: wrong format)");
+    t23_refuses(*d, "schedule_monday", str("06:00/21.3 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5"), "t24_trv603wz: 21.3 is refused (z2m: only .0 and .5)");
+    t23_refuses(*d, "schedule_monday", str("24:00/21.0 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5"), "t24_trv603wz: hour 24 is refused (z2m: must be 0-23)");
+    t23_refuses(*d, "schedule_monday", str("06:60/21.0 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5"), "t24_trv603wz: minute 60 is refused");
+    t23_refuses(*d, "schedule_monday", ival(1), "t24_trv603wz: a value that is no text is refused");
+    // Stricter than z2m (it sends what the regex lets through): exactly 8 segments, a minute on the 10-minute grid (z2m truncates 06:35 to 06:30), 5..35 degrees.
+    t23_refuses(*d, "schedule_monday", str(seven), "t24_trv603wz: 7 segments are refused (stricter: the device takes 8, z2m sends count 14)");
+    t23_refuses(*d, "schedule_monday", str((std::string(text) + " 23:00/15.0").c_str()), "t24_trv603wz: 9 segments are refused");
+    t23_refuses(*d, "schedule_monday", str("06:35/21.0 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5"), "t24_trv603wz: minute 35 is refused (stricter: z2m sends 06:30)");
+    t23_refuses(*d, "schedule_monday", str("06:00/40.0 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5"), "t24_trv603wz: 40.0 degrees are refused (stricter: 5..35, the model's setpoint range)");
+    t23_refuses(*d, "schedule_monday", str("06:00/4.5 08:30/16.5 12:00/21.0 14:00/16.0 17:30/21.5 19:00/17.0 21:00/21.0 22:30/15.5"), "t24_trv603wz: 4.5 degrees are refused");
+    // holiday_time: DP110, two big-endian unix times (UTC), "YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM".
+    const Bytes hol = {0x6b, 0x1d, 0x0d, 0x10, 0x6b, 0x1f, 0xc5, 0x28};
+    t24_reads(*d, 110, 0x00, hol, "holiday_time", "2026/12/12 09:00 | 2026/12/14 10:30", "t24_trv603wz: DP110 reads holiday_time");
+    bytes_are(encode(*d, "holiday_time", str("2026/12/12 09:00 | 2026/12/14 10:30"), test_ctx()), t23_setdata(110, hol), "t24_trv603wz: holiday_time writes the two unix times");
+    t24_reads(*d, 110, 0x00, {0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0}, "holiday_time", "1969/12/31 23:59 | 1970/01/01 00:00", "t24_trv603wz: the unix times are signed 32-bit, as in JavaScript (-1 is 1969/12/31 23:59)");
+    t24_reads(*d, 110, 0x00, {0x6d, 0x67, 0x39, 0xc4, 0x6d, 0x67, 0x3a, 0x00}, "holiday_time", "2028/02/29 23:59 | 2028/03/01 00:00", "t24_trv603wz: a leap day reads as z2m prints it");
+    bytes_are(encode(*d, "holiday_time", str("2028/02/29 23:59 | 2028/03/01 00:00"), test_ctx()), t23_setdata(110, {0x6d, 0x67, 0x39, 0xc4, 0x6d, 0x67, 0x3a, 0x00}), "t24_trv603wz: a leap day writes as z2m writes it");
+    t23_refuses(*d, "holiday_time", str("2027/02/29 23:59 | 2027/03/01 00:00"), "t24_trv603wz: 29 February of a year that has none is refused (stricter: z2m's Date.UTC rolls it to 1 March)");
+    t24_reads(*d, 110, 0x00, {1, 2, 3, 4, 5, 6, 7}, "holiday_time", "", "t24_trv603wz: a holiday frame that is not 8 bytes reads as the empty text (z2m: `v?.length !== 8`)");
+    for (const char* bad : {"2026/13/12 09:00 | 2026/12/14 10:30", "2026/12/12 09:00", "2026/12/32 09:00 | 2026/12/14 10:30", "2026/12/12 25:00 | 2026/12/14 10:30",
+                            "2026/12/12 09:60 | 2026/12/14 10:30", "2026-12-12 09:00 | 2026-12-14 10:30", "soon | later"}) {
+        std::snprintf(what, sizeof what, "t24_trv603wz: holiday_time \"%s\" is refused", bad);
+        t23_refuses(*d, "holiday_time", str(bad), what);
+    }
+    check(t23_text_expose(*d, "holiday_time") && t24_described(*d, "holiday_time", kDescTrv603Holiday), "t24_trv603wz: holiday_time is a writable text with z2m's description");
+}
+
+// ── TV02-Zigbee ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t24_tv02() {
+    const char* const fps[] = {"_TZE200_7yoranx2", "_TZE200_e9ba97vf", "_TZE200_fsow0qsk", "_TZE200_hue3yfsn", "_TZE200_k1tumq4t", "_TZE200_kds0pmmv", "_TZE200_lhzapfg9",
+                               "_TZE200_lllliz3p", "_TZE200_lnbfnyxd", "_TZE200_py4cm3he", "_TZE200_sur6q7ko", "_TZE200_wsbfwodu", "_TZE200_x9axofse"};
+    const int dps[7] = {108, 112, 109, 113, 110, 114, 111};
+    const Bytes rep = {36, 0, 215, 104, 1, 4, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180, 144, 0, 180};
+    const Bytes ten = {36, 0, 215, 40, 0, 220, 50, 1, 4, 60, 0, 180, 70, 0, 190, 80, 0, 200, 90, 0, 210, 100, 0, 220, 110, 0, 230, 120, 0, 240};
+    const std::string shown = "06:00/21.5 17:20/26 24:00/18";
+    const std::string json_ok = "{\"week_day\":\"monday\",\"schedule\":\"06:00/21.5 17:20/26 24:00/18\"}";
+    Bytes day_pad = {};                                    // [bitmap] + 3 periods + 7 x the padding period
+    auto composite = [&](int bits) { Bytes b = {static_cast<std::uint8_t>(bits), 36, 0, 215, 104, 1, 4, 144, 0, 180}; for (int i = 0; i < 7; ++i) b.insert(b.end(), {144, 0, 180}); return b; };
+    char what[260];
+    for (const char* fp : fps) {
+        const PreparedDefinition* d = resolve("TS0601", fp);
+        if (!d) { std::snprintf(what, sizeof what, "t24_tv02: %s resolves", fp); check(false, what); continue; }
+        for (int w = 0; w < 7; ++w) {
+            std::snprintf(what, sizeof what, "t24_tv02: %s DP%d reads %s as thermostatScheduleDaySingleDP prints it", fp, dps[w], kT23Keys[w]);
+            t24_reads(*d, dps[w], 0x00, rep, kT23Keys[w], shown.c_str(), what);
+            std::snprintf(what, sizeof what, "t24_tv02: %s %s stays read-only (z2m ea.STATE) with z2m's description", fp, kT23Keys[w]);
+            const Expose* x = find_expose(*d, kT23Keys[w]);
+            check(x && x->type == ExposeType::String && x->access == Access::State && t24_described(*d, kT23Keys[w], t24_day_key_desc(kDescTv02Day, kT23Keys[w]).c_str()), what);
+            std::snprintf(what, sizeof what, "t24_tv02: %s %s is not written", fp, kT23Keys[w]);
+            t23_refuses(*d, kT23Keys[w], str(shown.c_str()), what);
+        }
+        std::snprintf(what, sizeof what, "t24_tv02: %s DP106 reads `schedule` with the same converter", fp);
+        t24_reads(*d, 106, 0x00, rep, "schedule", shown.c_str(), what);
+        // The composite write: separate days by default (no working_day kept), the day bit; padded to 10 periods with 24:00 / 18 degrees.
+        std::snprintf(what, sizeof what, "t24_tv02: %s `schedule` {monday} with no working_day writes DP106 [1, ...]", fp);
+        bytes_are(encode(*d, "schedule", str(json_ok.c_str()), t21_ctx({})), t23_setdata(106, composite(1)), what);
+        std::snprintf(what, sizeof what, "t24_tv02: %s `schedule` is a settable composite with z2m's description", fp);
+        const Expose* sx = find_expose(*d, "schedule");
+        check(sx && sx->type == ExposeType::String && sx->access == Access::Set && t24_described(*d, "schedule", kDescTv02Schedule), what);
+        std::snprintf(what, sizeof what, "t24_tv02: %s holiday_start_stop is a writable text with z2m's description", fp);
+        const Expose* hx = find_expose(*d, "holiday_start_stop");
+        check(hx && hx->type == ExposeType::String && hx->access == Access::StateSet && t24_described(*d, "holiday_start_stop", kDescTv02Holiday), what);
+    }
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_hue3yfsn");
+    if (!d) { check(false, "t24_tv02: _TZE200_hue3yfsn resolves"); return; }
+    t24_reads(*d, 108, 0x00, ten, "schedule_monday", "06:00/21.5 06:40/22 08:20/26 10:00/18 11:40/19 13:20/20 15:00/21 16:40/22 18:20/23 20:00/24", "t24_tv02: ten periods read as z2m prints them");
+    t24_reads(*d, 108, 0x00, {6, 0, 205, 144, 0, 180, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, "schedule_monday", "01:00/20.5 24:00/18",
+                "t24_tv02: reading stops after the first 24:00 period (z2m: `if (rHours === 24) break`)");
+    t24_silent(*d, 108, 0x00, {6, 0, 43, 17, 20, 52, 20, 0, 42, 24, 0, 36}, "schedule_monday", "t24_tv02: the 12-byte frame of the old reader publishes nothing (stricter: z2m prints NaN for the missing periods)");
+    auto write = [&](const char* json, std::initializer_list<T21Kept> kept, const Bytes& want, const char* label) {
+        std::snprintf(what, sizeof what, "t24_tv02: %s", label);
+        bytes_are(encode(*d, "schedule", str(json), t21_ctx(kept)), t23_setdata(106, want), what);
+    };
+    auto refused = [&](const char* json, std::initializer_list<T21Kept> kept, const char* label) {
+        std::snprintf(what, sizeof what, "t24_tv02: %s", label);
+        t23_refuses(*d, "schedule", str(json), what, &t21_ctx(kept));
+    };
+    write("{\"week_day\":\"sunday\",\"schedule\":\"06:00/21.5 17:20/26 24:00/18\"}", {{"working_day", "separate"}}, composite(64), "sunday with working_day separate sets bit 64");
+    write("{\"week_day\":\"wednesday\",\"schedule\":\"06:00/21.5 17:20/26 24:00/18\"}", {{"working_day", "mon_sun"}}, composite(127), "mon_sun sets every day (127) whatever the day");
+    write("{\"week_day\":\"friday\",\"schedule\":\"06:00/21.5 17:20/26 24:00/18\"}", {{"working_day", "mon_fri+sat+sun"}}, composite(31), "mon_fri+sat+sun: a workday sets 31");
+    write("{\"week_day\":\"saturday\",\"schedule\":\"06:00/21.5 17:20/26 24:00/18\"}", {{"working_day", "mon_fri+sat+sun"}}, composite(32), "mon_fri+sat+sun: saturday keeps its own bit (32)");
+    {
+        Bytes b = {2, 24, 0, 200, 51, 0, 220, 61, 0, 180, 112, 0, 240, 137, 0, 195};          // 04:00/20 08:30/22 10:10/18 18:40/24 22:50/19.5
+        for (int i = 0; i < 5; ++i) b.insert(b.end(), {144, 0, 180});
+        write("{\"week_day\":\"tuesday\",\"schedule\":\"04:00/20 08:30/22 10:10/18 18:40/24 22:50/19.5\"}", {}, b, "five periods are padded with five 24:00 / 18 periods");
+    }
+    refused("{\"week_day\":\"monday\",\"schedule\":\"06:00/21.5 24:00/18\"}", {{"working_day", "weekly"}}, "a working_day z2m does not know is refused (it throws)");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"24:00/18\"}", {}, "one period is refused (at least 2)");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"01:00/20 02:00/20 03:00/20 04:00/20 05:00/20 06:00/20 07:00/20 08:00/20 09:00/20 10:00/20 24:00/20\"}", {}, "eleven periods are refused (at most 10)");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"06:15/21.5 24:00/18\"}", {}, "minute 15 is refused (tens only)");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"06:00/30.5 24:00/18\"}", {}, "30.5 degrees are refused (5..30)");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"06:00/4.5 24:00/18\"}", {}, "4.5 degrees are refused");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"06:00/20.2 24:00/18\"}", {}, "20.2 degrees are refused (steps of 0.5)");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"08:00/20 06:00/18\"}", {}, "an hour that goes back is refused");
+    refused("{\"week_day\":\"someday\",\"schedule\":\"06:00/20 24:00/18\"}", {}, "an unknown week_day is refused");
+    refused("{\"schedule\":\"06:00/20 24:00/18\"}", {}, "a message without week_day is refused");
+    refused("{\"week_day\":\"monday\"}", {}, "a message without the schedule is refused");
+    refused("{\"week_day\":\"monday\",\"schedule\":5}", {}, "a schedule that is no text is refused");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"xx:00/20 24:00/18\"}", {}, "an hour that is no number is refused (z2m lets NaN through as 0)");
+    refused("\"06:00/20 24:00/18\"", {}, "a bare text instead of the composite is refused");
+    refused("{\"week_day\":\"monday\",\"schedule\":\"06:00/20 24:10/18\"}", {}, "24:10 is refused (stricter: z2m sends segment 145, past the day)");
+    // holiday_start_stop, DP46, a Tuya STRING of 24 digits.
+    const char* const digits = "202210011630202210211810";
+    t24_reads(*d, 46, 0x03, t24_ascii(digits), "holiday_start_stop", "2022/10/01 16:30 | 2022/10/21 18:10", "t24_tv02: DP46 reads the digits as `YYYY/MM/DD hh:mm | YYYY/MM/DD hh:mm`");
+    bytes_are(encode(*d, "holiday_start_stop", str("2022/10/01 16:30 | 2022/10/21 18:10"), test_ctx()), t24_frame(46, 0x03, t24_ascii(digits)), "t24_tv02: holiday_start_stop writes the digits as a string datapoint");
+    t23_refuses(*d, "holiday_start_stop", str("2022/1/1 6:30 | 2022/10/21 18:10"), "t24_tv02: a holiday text that is not 24 digits is refused (stricter: z2m sends 21 digits)");
+    t23_refuses(*d, "holiday_start_stop", str("2022/10/01 16:30 | 2022/10/21 18:1"), "t24_tv02: 23 digits are refused (stricter: z2m sends them)");
+    t23_refuses(*d, "holiday_start_stop", str("2022/10/01 16:30 | 2022/10/21 18:100"), "t24_tv02: 25 digits are refused (stricter: z2m sends them)");
+    t23_refuses(*d, "holiday_start_stop", str("no dates"), "t24_tv02: a text with no digits is refused (z2m throws)");
+    t23_refuses(*d, "holiday_start_stop", str("2022/13/01 16:30 | 2022/10/21 18:10"), "t24_tv02: month 13 is refused (stricter)");
+    t23_refuses(*d, "holiday_start_stop", str("2022/10/01 24:30 | 2022/10/21 18:10"), "t24_tv02: hour 24 is refused (stricter)");
+    t24_silent(*d, 46, 0x03, t24_ascii("2022100116302022102118"), "holiday_start_stop", "t24_tv02: a short DP46 string publishes nothing (stricter: z2m slices what it has)");
+    // The two keys the old tz converter wrote (frost_protection) are untouched.
+    bytes_are(encode(*d, "frost_protection", bval(true), test_ctx()), t24_frame(10, 0x01, {1}), "t24_tv02: frost_protection ON still writes DP10 true (TV02FrostProtection)");
+}
+
+
+// ── thermosphere ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// DP16 carries a day bitmask (bit 0 = Monday) and [slot, hour, minute, T hi, T lo] records; z2m merges each record into the kept day text (four slots,
+// default "00:00/16.0"), writes one message per slot: [1 << day, slot, h, m, T hi, T lo].
+void t24_thermosphere() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_ha0vwoew");
+    if (!d) { check(false, "t24_thermosphere: _TZE200_ha0vwoew resolves"); return; }
+    const char* const def4 = "00:00/16.0 00:00/16.0 00:00/16.0 00:00/16.0";
+    const char* const kept = "06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0";
+    t24_reads(*d, 16, 0x00, {1, 1, 8, 30, 0, 200}, "schedule_monday", "00:00/16.0 08:30/20.0 00:00/16.0 00:00/16.0", "t24_thermosphere: slot 1 of Monday with no kept text starts from four 00:00/16.0", &t21_ctx({}));
+    t24_reads(*d, 16, 0x00, {4, 2, 16, 0, 0, 250}, "schedule_wednesday", kept, "t24_thermosphere: a record equal to the kept slot leaves the day as it was", &t21_ctx({{"schedule_wednesday", kept}}));
+    t24_reads(*d, 16, 0x00, {4, 2, 17, 15, 0, 235}, "schedule_wednesday", "06:00/19.0 09:00/16.0 17:15/23.5 23:30/16.0", "t24_thermosphere: slot 2 of Wednesday replaces that slot of the kept text", &t21_ctx({{"schedule_wednesday", kept}}));
+    {
+        const DispatchResult r = tuya_report(*d, 16, 0x00, {5, 0, 6, 0, 0, 190, 3, 23, 30, 0, 160}, t21_ctx({}));
+        check(s_is(r, "schedule_monday", "06:00/19.0 00:00/16.0 00:00/16.0 23:30/16.0") && s_is(r, "schedule_wednesday", "06:00/19.0 00:00/16.0 00:00/16.0 23:30/16.0") && !has(r, "schedule_tuesday"),
+              "t24_thermosphere: bits 0 and 2 update Monday and Wednesday with both records (slots 0 and 3), not Tuesday");
+    }
+    {
+        const DispatchResult r = tuya_report(*d, 16, 0x00, {5, 0, 7, 5, 0, 180}, t21_ctx({{"schedule_monday", kept}}));
+        check(s_is(r, "schedule_monday", "07:05/18.0 09:00/16.0 16:00/25.0 23:30/16.0") && s_is(r, "schedule_wednesday", "07:05/18.0 00:00/16.0 00:00/16.0 00:00/16.0"),
+              "t24_thermosphere: each day of the bitmask merges into its own kept text");
+    }
+    t24_reads(*d, 16, 0x00, {1, 4, 8, 30, 0, 200}, "schedule_monday", def4, "t24_thermosphere: slot 4 is no slot and is skipped (the day is still published)", &t21_ctx({}));
+    t24_reads(*d, 16, 0x00, {1, 1, 8, 30, 0}, "schedule_monday", def4, "t24_thermosphere: a partial record is skipped", &t21_ctx({}));
+    // Writes: one message per slot, the first is the main frame (the sender asks for the three after it).
+    const char* const text = "06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0";
+    const Bytes want[4] = {t23_setdata(16, {4, 0, 6, 0, 0, 0xbe}), t23_setdata(16, {4, 1, 9, 0, 0, 0xa0}), t23_setdata(16, {4, 2, 16, 0, 0, 0xfa}), t23_setdata(16, {4, 3, 23, 30, 0, 0xa0})};
+    RuntimeContext& ctx = test_ctx();                       // one context for the four frames: frame 0 keeps the converter the others ask
+    for (int f = 0; f < 4; ++f) {
+        const Enc3 e = encode_n(*d, "schedule_wednesday", str(text), ctx, static_cast<std::uint8_t>(f));
+        char what[160];
+        std::snprintf(what, sizeof what, "t24_thermosphere: schedule_wednesday frame %d is slot %d of day bit 4", f, f);
+        bytes_are(e, want[f], what);
+        std::snprintf(what, sizeof what, "t24_thermosphere: frame %d %s", f, f == 0 ? "asks for three more" : "asks for no more");
+        check(e.ok && e.before == 0 && e.after == (f == 0 ? 3 : 0), what);
+    }
+    check(!encode_n(*d, "schedule_wednesday", str(text), ctx, 4).ok, "t24_thermosphere: there is no fifth frame");
+    {
+        RuntimeContext& c2 = test_ctx();
+        bytes_are(encode_n(*d, "schedule_monday", str(text), c2, 0), t23_setdata(16, {1, 0, 6, 0, 0, 0xbe}), "t24_thermosphere: Monday is bit 1");
+        RuntimeContext& c3 = test_ctx();
+        bytes_are(encode_n(*d, "schedule_sunday", str(text), c3, 0), t23_setdata(16, {64, 0, 6, 0, 0, 0xbe}), "t24_thermosphere: Sunday is bit 64");
+        bytes_are(encode_n(*d, "schedule_sunday", str(text), c3, 3), t23_setdata(16, {64, 3, 23, 30, 0, 0xa0}), "t24_thermosphere: ... and its slot 3 follows");
+    }
+    t23_refuses(*d, "schedule_monday", str("06:00/19.0 09:00/16.0 16:00/25.0"), "t24_thermosphere: three transitions are refused (z2m: there should be 4)");
+    t23_refuses(*d, "schedule_monday", str("06:00/36.0 09:00/16.0 16:00/25.0 23:30/16.0"), "t24_thermosphere: 36.0 degrees are refused (5..35)");
+    t23_refuses(*d, "schedule_monday", str("06:00/19.0 09:00/16.0 16:00/25.0 23:30/4.9"), "t24_thermosphere: 4.9 degrees are refused");
+    t23_refuses(*d, "schedule_monday", ival(3), "t24_thermosphere: a value that is no text is refused");
+    for (int w = 0; w < 7; ++w) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t24_thermosphere: %s is a writable text with z2m's description", kT23Keys[w]);
+        check(t23_text_expose(*d, kT23Keys[w]) && t24_described(*d, kT23Keys[w], t24_day_key_desc(kDescThermosphereDay, kT23Keys[w]).c_str()), what);
+    }
+}
+
+// ── BAC-002-ALZB ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t24_bac002() {
+    const Bytes data = {6, 0, 40, 11, 30, 42, 13, 30, 44, 17, 30, 46, 6, 0, 48, 12, 0, 46, 14, 30, 44, 17, 30, 42, 6, 0, 38, 12, 30, 40, 14, 30, 42, 18, 30, 40};
+    const char* const text = "06:00/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20";
+    for (const char* fp : {"_TZE200_dzuqwsyg", "_TZE204_dzuqwsyg"}) {
+        const PreparedDefinition* d = resolve("TS0601", fp);
+        char what[200];
+        if (!d) { check(false, "t24_bac002: the fingerprint resolves"); continue; }
+        std::snprintf(what, sizeof what, "t24_bac002: %s DP101 reads the 36 bytes as z2m's format() prints them (temperature byte / 2)", fp);
+        t24_reads(*d, 101, 0x00, data, "schedule_text", text, what);
+        std::snprintf(what, sizeof what, "t24_bac002: %s schedule_text writes the 36 bytes to DP101", fp);
+        bytes_are(encode(*d, "schedule_text", str(text), test_ctx()), t23_setdata(101, data), what);
+        // 20.5 is byte 41 (z2m: Number(t) * 2).
+        Bytes half = data; half[35] = 41;
+        t23_writes(*d, "schedule_text", "06:00/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20.5", 101, half, "t24_bac002: 20.5 degrees are byte 41");
+        t24_reads(*d, 101, 0x00, half, "schedule_text", "06:00/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20.5", "t24_bac002: byte 41 reads as 20.5");
+        t23_refuses(*d, "schedule_text", str("06:00/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21"), "t24_bac002: 11 segments are refused (z2m: matches.length !== 12, nothing is sent)");
+        t23_refuses(*d, "schedule_text", str((std::string(text) + " 19:00/20").c_str()), "t24_bac002: 13 segments are refused");
+        t23_refuses(*d, "schedule_text", str("6:00/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20"), "t24_bac002: a one-digit hour does not match z2m's regex and is refused");
+        t23_refuses(*d, "schedule_text", str("24:00/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20"), "t24_bac002: hour 24 does not match ([01][0-9]|2[0-3])");
+        t23_refuses(*d, "schedule_text", str("06:60/20 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20"), "t24_bac002: minute 60 does not match ([0-5][0-9])");
+        // Stricter than z2m: its regex scan reads "40" as "4" (byte 8) and "20.7" as "20", a token must be one whole HH:MM/T.
+        t23_refuses(*d, "schedule_text", str("06:00/40 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20"), "t24_bac002: 40 degrees are refused (stricter: z2m sends 4 degrees)");
+        t23_refuses(*d, "schedule_text", str("06:00/20.7 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20"), "t24_bac002: 20.7 is refused");
+        t23_refuses(*d, "schedule_text", ival(7), "t24_bac002: a value that is no text is refused");
+        t24_silent(*d, 101, 0x00, Bytes(data.begin(), data.begin() + 30), "schedule_text", "t24_bac002: a report shorter than 36 bytes publishes nothing", nullptr);
+        std::snprintf(what, sizeof what, "t24_bac002: %s schedule_text is a writable text with z2m's description", fp);
+        check(t23_text_expose(*d, "schedule_text") && t24_described(*d, "schedule_text", kDescBac002), what);
+    }
+}
+
+// ── legacy TS0601_thermostat ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t24_legacy() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_2atgpdho");
+    if (!d) { check(false, "t24_legacy: _TZE200_2atgpdho resolves"); return; }
+    check(is(d, "TS0601_thermostat"), "t24_legacy: _TZE200_2atgpdho is the legacy TS0601_thermostat definition");
+    t24_reads(*d, 112, 0x00, {6, 0, 20, 0x48, 0, 15, 11, 30, 15, 12, 30, 15, 17, 30, 20, 22, 0, 15}, "workdays_schedule", "06:00/20°C 08:00/15°C 11:30/15°C 12:30/15°C 17:30/20°C 22:00/15°C",
+              "t24_legacy: DP112 reads workdays_schedule (bit 0x40 of the hour is the current-slot flag, not part of the hour)");
+    t24_reads(*d, 113, 0x00, {6, 0, 20, 8, 0, 15, 11, 30, 15, 12, 30, 15, 17, 30, 20, 22, 0, 15}, "holidays_schedule", "06:00/20°C 08:00/15°C 11:30/15°C 12:30/15°C 17:30/20°C 22:00/15°C", "t24_legacy: DP113 reads holidays_schedule");
+    t24_silent(*d, 112, 0x00, {6, 0, 20, 8, 0, 15}, "workdays_schedule", "t24_legacy: a report shorter than 18 bytes publishes nothing");
+    const char* const ex = "00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C";
+    bytes_are(encode(*d, "workdays_schedule", str(ex), test_ctx()), t23_setdata(112, {0, 20, 5, 1, 20, 5, 6, 59, 15, 18, 0, 5, 20, 0, 5, 23, 30, 5}), "t24_legacy: workdays_schedule writes DP112 as z2m's example does");
+    bytes_are(encode(*d, "holidays_schedule", str("06:00/20°C 08:00/15°C 11:30/15°C 12:30/15°C 17:30/20°C 22:00/15°C"), test_ctx()),
+              t23_setdata(113, {6, 0, 20, 8, 0, 15, 11, 30, 15, 12, 30, 15, 17, 30, 20, 22, 0, 15}), "t24_legacy: holidays_schedule writes DP113");
+    t23_refuses(*d, "workdays_schedule", str("00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C"), "t24_legacy: 5 entries are refused (z2m: undefined.split throws)");
+    t23_refuses(*d, "workdays_schedule", str("00:20/4°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C"), "t24_legacy: 4 degrees are refused (5..34)");
+    t23_refuses(*d, "workdays_schedule", str("00:20/35°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C"), "t24_legacy: 35 degrees are refused");
+    t23_refuses(*d, "workdays_schedule", str("24:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C"), "t24_legacy: hour 24 is refused");
+    t23_refuses(*d, "workdays_schedule", str("00:60/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C"), "t24_legacy: minute 60 is refused");
+    t23_refuses(*d, "workdays_schedule", str("xx:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C"), "t24_legacy: an hour that is no number is refused (z2m lets NaN through as 0)");
+    t23_refuses(*d, "workdays_schedule", ival(3), "t24_legacy: a value that is no text is refused");
+    t23_refuses(*d, "workdays_schedule", str("00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 22:00/5°C 23:30/5°C"), "t24_legacy: 7 entries are refused (stricter: z2m sends the first six and drops the seventh)");
+    for (const char* key : {"workdays_schedule", "holidays_schedule"}) {
+        const Expose* x = find_expose(*d, key);
+        char what[160];
+        std::snprintf(what, sizeof what, "t24_legacy: %s is a writable text with z2m's description", key);
+        check(x && x->type == ExposeType::String && x->access == Access::StateSet &&
+                  t24_described(*d, key, std::strcmp(key, "workdays_schedule") == 0 ? kDescLegacyWorkdays : kDescLegacyHolidays), what);
+    }
+    // What the definition already did is still there.
+    bytes_are(encode(*d, "current_heating_setpoint", real(21.5f), test_ctx()), t24_frame(2, 0x02, {0, 0, 0, 215}), "t24_legacy: the setpoint still writes DP2 x10");
+}
+
+// ── PO-BOCO-ELEC ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t24_boco() {
+    const int dps[7] = {114, 115, 116, 117, 118, 119, 120};
+    for (const char* fp : {"_TZE204_d6i25bwg", "_TZE204_3q3maeoo"}) {
+        const PreparedDefinition* d = resolve("TS0601", fp);
+        char what[220];
+        if (!d) { check(false, "t24_boco: the fingerprint resolves"); continue; }
+        for (int w = 0; w < 7; ++w) {
+            std::snprintf(what, sizeof what, "t24_boco: %s DP%d reads %s with the day byte %d in front", fp, dps[w], kT23Keys[w], 81 + w);
+            t24_reads(*d, dps[w], 0x00, {static_cast<std::uint8_t>(81 + w), 0, 72, 3, 144, 5}, kT23Keys[w], "comfort / 06:00 / eco / 12:00 / off", what);
+            std::snprintf(what, sizeof what, "t24_boco: %s %s writes DP%d with the day byte %d", fp, kT23Keys[w], dps[w], 81 + w);
+            t23_writes(*d, kT23Keys[w], "comfort / 06:00 / eco / 12:00 / off", dps[w], {static_cast<std::uint8_t>(81 + w), 0, 72, 3, 144, 5}, what);
+            std::snprintf(what, sizeof what, "t24_boco: %s %s is a writable text with z2m's description", fp, kT23Keys[w]);
+            check(t23_text_expose(*d, kT23Keys[w]) && t24_described(*d, kT23Keys[w], kDescBocoDay), what);
+        }
+        // A time after 21:15 does not fit a byte: bit 0x40 of the mode byte before it is bit 8; 24:00 is 288 and ends the list.
+        t24_reads(*d, 114, 0x00, {81, 0x40, 8, 3}, "schedule_monday", "comfort / 22:00 / eco", "t24_boco: the time byte 8 with bit 0x40 on the mode byte is 22:00");
+        t23_writes(*d, "schedule_sunday", "comfort / 06:00 / eco / 22:00 / off", 120, {87, 0, 72, 0x43, 8, 5}, "t24_boco: 22:00 is 264, byte 8 and bit 0x40 on the mode before it");
+        t24_reads(*d, 114, 0x00, {81, 0, 72, 0x43, 32, 5}, "schedule_monday", "comfort / 06:00 / eco", "t24_boco: 24:00 (288) ends the schedule; the bytes after it are padding");
+        t23_writes(*d, "schedule_tuesday", "comfort / 06:00 / eco / 24:00 / off", 115, {82, 0, 72, 0x43, 0x20, 5}, "t24_boco: 24:00 is written as 288 (byte 32, bit 0x40)");
+        t24_reads(*d, 114, 0x00, {81, 0, 72, 9, 144, 5}, "schedule_monday", "comfort / 06:00", "t24_boco: an unknown mode byte ends the list");
+        t24_reads(*d, 114, 0x00, {81}, "schedule_monday", "", "t24_boco: a frame with only the day byte reads as the empty text");
+        t23_writes(*d, "schedule_monday", "antifrost", 114, {81, 4}, "t24_boco: a single mode is [day, mode]");
+        t23_refuses(*d, "schedule_monday", str("comfort / eco"), "t24_boco: two modes in a row are refused (stricter: z2m sends [81, 0, 3])");
+        t23_refuses(*d, "schedule_monday", str("comfort / 06:00"), "t24_boco: a list that does not end with a mode is refused");
+        t23_refuses(*d, "schedule_monday", str("06:00 / comfort"), "t24_boco: a list that does not start with a mode is refused");
+        t23_refuses(*d, "schedule_monday", str("comfort / 06:07 / off"), "t24_boco: minute 7 is refused (stricter: z2m sends 06:05)");
+        t23_refuses(*d, "schedule_monday", str("comfort / 00:00 / off"), "t24_boco: 00:00 is refused (stricter: z2m drops the time and sends [81, 0, 5])");
+        t23_refuses(*d, "schedule_monday", str("comfort / 25:00 / off"), "t24_boco: hour 25 is refused");
+        t23_refuses(*d, "schedule_monday", str("comfort / 24:05 / off"), "t24_boco: 24:05 is refused");
+        t23_refuses(*d, "schedule_monday", str("comfort / 06:00 / boost"), "t24_boco: an unknown mode is refused");
+        t23_refuses(*d, "schedule_monday", str("comfort / 01:00 / eco / 02:00 / off / 03:00 / eco / 04:00 / off / 05:00 / eco / 06:00 / off / 07:00 / eco / 08:00 / off / 09:00 / comfort / 10:00 / off"), "t24_boco: ten modes are refused (z2m's own description: 9 at most)");
+        t23_refuses(*d, "schedule_monday", ival(1), "t24_boco: a value that is no text is refused");
+        // holiday_start_stop, DP143: [yy, month, day, hour, minute, mode, 0, hours]; the end minutes are those of the start (z2m).
+        t24_reads(*d, 143, 0x00, {26, 12, 12, 9, 0, 0, 0, 49}, "holiday_start_stop", "2026/12/12 09:00 | 2026/12/14 10:00 | comfort", "t24_boco: DP143 reads start, start + 49 hours and the mode");
+        t24_reads(*d, 143, 0x00, {26, 12, 30, 22, 15, 3, 0, 10}, "holiday_start_stop", "2026/12/30 22:15 | 2026/12/31 08:15 | eco", "t24_boco: the end rolls into the next day and keeps the start's minutes");
+        bytes_are(encode(*d, "holiday_start_stop", str("2026/12/12 09:00 | 2026/12/14 10:00 | comfort"), test_ctx()), t23_setdata(143, {26, 12, 12, 9, 0, 0, 0, 49}), "t24_boco: holiday_start_stop writes DP143");
+        bytes_are(encode(*d, "holiday_start_stop", str("2026/12/12 09:00 | 2026/12/12 21:30 | eco"), test_ctx()), t23_setdata(143, {26, 12, 12, 9, 0, 3, 0, 12}), "t24_boco: the end minutes of the text are ignored (12 hours)");
+        t23_refuses(*d, "holiday_start_stop", str("2026/12/12 09:00 | 2027/01/12 10:00 | comfort"), "t24_boco: more than 255 hours is refused (z2m throws)");
+        t23_refuses(*d, "holiday_start_stop", str("2026/12/14 09:00 | 2026/12/12 10:00 | comfort"), "t24_boco: a negative interval is refused (z2m throws)");
+        t23_refuses(*d, "holiday_start_stop", str("2026/12/12 09:00 | 2026/12/14 10:00 | boost"), "t24_boco: an unknown holiday mode is refused (z2m: syntax error)");
+        t23_refuses(*d, "holiday_start_stop", str("2026/12/12 09:00 | 2026/12/14 10:00"), "t24_boco: a holiday without the mode is refused");
+        t23_refuses(*d, "holiday_start_stop", str("2026/13/12 09:00 | 2026/12/14 10:00 | comfort"), "t24_boco: month 13 is refused (stricter)");
+        t23_refuses(*d, "holiday_start_stop", str("2026/12/12 24:00 | 2026/12/14 10:00 | comfort"), "t24_boco: hour 24 is refused (stricter)");
+        t23_refuses(*d, "holiday_start_stop", str("2100/12/12 09:00 | 2100/12/14 10:00 | comfort"), "t24_boco: year 2100 is refused (stricter: the byte holds the year since 2000)");
+        t24_silent(*d, 143, 0x00, {26, 12, 12, 9, 0}, "holiday_start_stop", "t24_boco: a holiday frame shorter than 8 bytes publishes nothing (stricter: z2m throws)");
+        std::snprintf(what, sizeof what, "t24_boco: %s holiday_start_stop is a writable text with z2m's description", fp);
+        check(t23_text_expose(*d, "holiday_start_stop") && t24_described(*d, "holiday_start_stop", kDescBocoHoliday), what);
+    }
+}
+
+// ── TS0601_smart_temperature_switch ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t24_switch() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_roujjevx");
+    if (!d) { check(false, "t24_switch: _TZE284_roujjevx resolves"); return; }
+    const std::string one_json =
+        "[{\"enabled\":true,\"work_mode\":\"cooling\",\"temperature_f\":68.5,\"start\":{\"hour\":6,\"minute\":30},\"end\":{\"hour\":22,\"minute\":0},"
+        "\"week_days\":{\"sunday\":false,\"monday\":true,\"tuesday\":false,\"wednesday\":false,\"thursday\":false,\"friday\":true,\"saturday\":false}}]";
+    const std::string two_json =
+        "[{\"enabled\":true,\"work_mode\":\"cooling\",\"temperature_f\":68.5,\"start\":{\"hour\":6,\"minute\":30},\"end\":{\"hour\":22,\"minute\":0},"
+        "\"week_days\":{\"sunday\":false,\"monday\":true,\"tuesday\":false,\"wednesday\":false,\"thursday\":false,\"friday\":true,\"saturday\":false}},"
+        "{\"enabled\":false,\"work_mode\":\"heating\",\"temperature_f\":72,\"start\":{\"hour\":0,\"minute\":0},\"end\":{\"hour\":23,\"minute\":59},"
+        "\"week_days\":{\"sunday\":true,\"monday\":false,\"tuesday\":false,\"wednesday\":false,\"thursday\":false,\"friday\":false,\"saturday\":true}}]";
+    const std::string one_b64 = "AIACgq0BhgUoIgKH";                           // 00 80 02 82 ad 01 86 05 28 22 02 87
+    const std::string two_b64 = "AIACgq0BhgUoIgKHAAAAgtAAAAWfQQI3";           // + 00 00 00 82 d0 00 00 05 9f 41 02 37
+    auto published = [&](const std::string& b64) {
+        const DispatchResult r = tuya_report(*d, 7, 0x03, t24_ascii(b64), test_ctx());
+        const Value* v = r.merged.find("schedules");
+        return v && v->type == ValueType::StringRef && v->str ? std::string(v->str) : std::string("(nothing)");
+    };
+    const std::string mark(1, '\x1D');
+    check(published(one_b64) == mark + one_json, "t24_switch: DP7 (a base64 string) reads as the list z2m's thermostatSchedule.from makes: one object per 12-byte record");
+    check(published(two_b64) == mark + two_json, "t24_switch: two records read as two objects (a flag byte 0x80 = enabled, the day mask 0x01 sunday .. 0x40 saturday, T = (raw - 0x8000) / 10)");
+    check(published(one_b64.substr(0, 12)) == "(nothing)", "t24_switch: a record that is cut short publishes nothing (stricter: z2m throws on the short slice)");
+    check(published("!!!!") == "(nothing)", "t24_switch: a DP7 that is no base64 publishes nothing");
+    bytes_are(encode(*d, "schedules", str(one_json.c_str()), test_ctx()), t24_frame(7, 0x03, t24_ascii(one_b64)), "t24_switch: one schedule writes DP7 as a base64 string (the checksum byte is the sum of the first ten)");
+    bytes_are(encode(*d, "schedules", str(two_json.c_str()), test_ctx()), t24_frame(7, 0x03, t24_ascii(two_b64)), "t24_switch: two schedules write 24 bytes of base64");
+    bytes_are(encode(*d, "schedules", str("[]"), test_ctx()), t24_frame(7, 0x03, {}), "t24_switch: an empty list writes the empty string");
+    // The temperature is Math.round(F * 10) + 0x8000: -4 F is 0x7fd8.
+    {
+        std::string neg = two_json;
+        neg.replace(neg.find("\"temperature_f\":72"), 18, "\"temperature_f\":-4");
+        neg = "[" + neg.substr(neg.find("{\"enabled\":false"));
+        bytes_are(encode(*d, "schedules", str(neg.c_str()), test_ctx()), t24_frame(7, 0x03, t24_ascii("AAAAf9gAAAWfQQI8")), "t24_switch: -4 F is 0x7fd8");
+    }
+    // z2m's expose is `ea.SET` of at most 3 schedules; the converter itself checks nothing, ZHAC refuses what the record cannot hold or the device cannot take.
+    std::string four = "[" + one_json.substr(1, one_json.size() - 2);
+    four += "," + one_json.substr(1, one_json.size() - 2) + "," + one_json.substr(1, one_json.size() - 2) + "," + one_json.substr(1, one_json.size() - 2) + "]";
+    t23_refuses(*d, "schedules", str(four.c_str()), "t24_switch: four schedules are refused (the expose allows 3)");
+    t23_refuses(*d, "schedules", str("{\"enabled\":true}"), "t24_switch: an object that is no list is refused");
+    t23_refuses(*d, "schedules", str("[1]"), "t24_switch: a list of numbers is refused");
+    t23_refuses(*d, "schedules", ival(1), "t24_switch: a value that is no text is refused");
+    auto bad = [&](const char* from, const char* to, const char* what) {
+        std::string s = one_json;
+        const std::size_t at = s.find(from);
+        s.replace(at, std::strlen(from), to);
+        t23_refuses(*d, "schedules", str(s.c_str()), what);
+    };
+    bad("\"hour\":6", "\"hour\":24", "t24_switch: hour 24 is refused (the expose: 0..23)");
+    bad("\"minute\":30", "\"minute\":60", "t24_switch: minute 60 is refused");
+    bad("\"hour\":6", "\"hour\":6.5", "t24_switch: a fractional hour is refused (stricter: z2m truncates)");
+    bad("\"cooling\"", "\"fan\"", "t24_switch: a work_mode that is neither heating nor cooling is refused");
+    bad("\"enabled\":true", "\"enabled\":\"yes\"", "t24_switch: `enabled` that is no boolean is refused");
+    bad("68.5", "300", "t24_switch: 300 F is refused (stricter: the setpoint range of the model is -4..221)");
+    bad("\"temperature_f\":68.5,", "", "t24_switch: a schedule with no temperature is refused (stricter: z2m writes 0x0000 = -3276.8 F)");
+    bad("\"monday\":true", "\"monday\":1", "t24_switch: a day that is no boolean is refused");
+    const Expose* x = find_expose(*d, "schedules");
+    check(x && x->type == ExposeType::String && x->access == Access::Set && x->description && std::strcmp(x->description, kDescSwitch) == 0,
+          "t24_switch: `schedules` is a settable list with z2m's description");
+}
+
+// ── the writers and the rows ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t24_hook_table() {
+    struct W { std::uint8_t id; std::uint8_t wire; };
+    const W ws[] = {{tuya::kTuyaRawWriterScheduleTrv602z, 0}, {tuya::kTuyaRawWriterScheduleTrv603wz, 0}, {tuya::kTuyaRawWriterHolidayUnixTs, 0},
+                    {tuya::kTuyaRawWriterScheduleTv02, 0}, {tuya::kTuyaRawWriterHolidayTv02, 3}, {tuya::kTuyaRawWriterScheduleLegacy, 0},
+                    {tuya::kTuyaRawWriterScheduleBac002, 0}, {tuya::kTuyaRawWriterScheduleBoco, 0}, {tuya::kTuyaRawWriterHolidayBoco, 0},
+                    {tuya::kTuyaRawWriterSchedulesList, 3}, {tuya::kTuyaRawWriterThermosphere, 0}};
+    for (const W& w : ws) {
+        const tuya::TuyaRawWriter* found = nullptr;
+        int same = 0;
+        for (std::size_t i = 0; i < tuya::kTuyaRawWritersCount; ++i)
+            if (tuya::kTuyaRawWriters[i].id == w.id) { found = &tuya::kTuyaRawWriters[i]; ++same; }
+        char what[160];
+        std::snprintf(what, sizeof what, "t24_hook_table: writer id %u is registered once with an expander, an encoder and keys", w.id);
+        check(same == 1 && found && found->expand && found->encode && found->keys && found->n_keys > 0, what);
+        std::snprintf(what, sizeof what, "t24_hook_table: writer id %u sends a datapoint of wire type %u (3 = string, 0 = raw)", w.id, w.wire);
+        check(found && found->wire_type == w.wire, what);
+    }
+    check(tuya::kTuyaRawWriterScheduleTrv602z == 13 && tuya::kTuyaRawWriterThermosphere == 23, "t24_hook_table: the ids follow Task 23's 10, 11, 12 without a gap");
+    const tuya::TuyaDpMapEntry rows[] = {
+        tuya::dp::schedule_trv602z(102, "schedule_monday", 1), tuya::dp::schedule_trv603wz(103, "schedule_monday"), tuya::dp::holiday_unix_ts(110, "holiday_time"),
+        tuya::dp::schedule_tv02(106, "schedule"), tuya::dp::holiday_tv02(46, "holiday_start_stop"), tuya::dp::schedule_legacy(112, "workdays_schedule"),
+        tuya::dp::schedule_bac002(101, "schedule_text"), tuya::dp::schedule_boco(114, "schedule_monday", 1), tuya::dp::holiday_boco(143, "holiday_start_stop"),
+        tuya::dp::schedules_list(7, "schedules"), tuya::dp::schedule_thermosphere(16),
+    };
+    for (std::size_t i = 0; i < std::size(rows); ++i) {
+        const tuya::TuyaRawWriter* w = tuya::tuya_raw_writer(rows[i]);
+        check(w && w->id == ws[i].id, "t24_hook_table: each row constructor names its own writer");
+        // Identical-code folding: every expander replaced by ONE address; the id still finds the writer.
+        tuya::TuyaDpMapEntry folded = rows[i];
+        folded.expand = &tuya::tuya_dp_expand_thresholds;
+        check(tuya::tuya_raw_writer(folded) == w, "t24_hook_table: a row whose expander was folded into another address still finds its own writer");
+    }
+    // TV02: the day rows share the DP106 row's expander and have no writer (z2m ea.STATE).
+    const tuya::TuyaDpMapEntry day = tuya::dp::schedule_single_read(108, "schedule_monday");
+    check(day.expand == rows[3].expand && tuya::tuya_raw_writer(day) == nullptr, "t24_hook_table: a TV02 day row has the composite row's decoder and no writer");
+    // None of these rows derives an expose: every definition lists its own (z2m's descriptions).
+    const tuya::TuyaDatapointMap all{rows, static_cast<std::uint8_t>(std::size(rows))};
+    Expose ex[16] = {};
+    const char* labels[8] = {};
+    check(tuya::exposes_from_dp_map(all, ex, 16, labels, 8) == 0, "t24_hook_table: the new rows derive no expose of their own");
+    // The thermosphere row is found by the keys of its writer, the seven days.
+    const tuya::TuyaDpMapEntry th[] = {tuya::dp::schedule_thermosphere(16)};
+    const tuya::TuyaDatapointMap thm{th, 1};
+    for (const char* k : kT23Keys) check(tuya::tuya_raw_row_for_key(thm, k) == &th[0], "t24_hook_table: a day key is routed to the thermosphere row");
+    check(tuya::tuya_raw_row_for_key(thm, "schedule") == nullptr && tuya::tuya_raw_row_for_key(thm, "schedule_text") == nullptr, "t24_hook_table: other keys are not");
+}
+
+// Where the rows are: every registered definition's datapoint maps. No Raw row carries the old ScheduleDay flag any more (TV02, TRV602Z and TRV603-WZ were the
+// last); T24_DUMP=1 lists the rows of the new writers per definition.
+void t24_rows_in_registry() {
+    int flagged = 0;
+    std::map<std::uint8_t, int> by_writer;
+    std::set<const void*> seen;
+    for (const PreparedDefinition* d : registries()) {
+        auto scan = [&](const void* cfg) {
+            if (!cfg) return;
+            const auto* m = static_cast<const tuya::TuyaDatapointMap*>(cfg);
+            if (!seen.insert(m->entries).second) return;       // definitions that share a table count it once
+            for (std::uint8_t r = 0; r < m->count; ++r) {
+                const tuya::TuyaDpMapEntry& e = m->entries[r];
+                if (e.type != TuyaDpType::Raw) continue;
+                if (e.flags & tuya::kTuyaDpFlagScheduleDay) ++flagged;
+                if (!e.enum_table && e.enum_count >= tuya::kTuyaRawWriterScheduleTrv602z && e.enum_count <= tuya::kTuyaRawWriterThermosphere) ++by_writer[e.enum_count];
+            }
+        };
+        for (std::uint8_t i = 0; i < d->to_zigbee_count; ++i)
+            if (d->to_zigbee[i] && d->to_zigbee[i]->fn == &tuya::tz_tuya_datapoints) scan(d->to_zigbee[i]->user_config);
+        for (std::uint8_t i = 0; i < d->from_zigbee_count; ++i)
+            if (d->from_zigbee[i] && d->from_zigbee[i]->family == FrameFamily::TuyaDp && d->from_zigbee[i]->fn.tuya_fn == &tuya::fz_tuya_datapoints) scan(d->from_zigbee[i]->user_config);
+    }
+    if (std::getenv("T24_DUMP")) for (const auto& kv : by_writer) std::printf("  writer %u: %d row(s) in %zu distinct map(s) scanned\n", kv.first, kv.second, seen.size());
+    check(flagged == 0, "t24_rows_in_registry: no registered Raw row carries the old ScheduleDay flag (4 x [h, m, t * 2], z2m's format of none of them)");
+    // Distinct rows (maps shared by several definitions count once): 13 TV02 defs share one table.
+    check(by_writer[tuya::kTuyaRawWriterScheduleTv02] == 1 && by_writer[tuya::kTuyaRawWriterHolidayTv02] == 1, "t24_rows_in_registry: the TV02 table carries the composite and the holiday row once");
+    check(by_writer[tuya::kTuyaRawWriterScheduleTrv602z] == 7 && by_writer[tuya::kTuyaRawWriterScheduleTrv603wz] == 7 && by_writer[tuya::kTuyaRawWriterHolidayUnixTs] == 1,
+          "t24_rows_in_registry: TRV602Z (one shared table) and TRV603-WZ carry seven day rows each, TRV603-WZ the holiday row");
+    check(by_writer[tuya::kTuyaRawWriterScheduleBoco] == 7 && by_writer[tuya::kTuyaRawWriterHolidayBoco] == 1 && by_writer[tuya::kTuyaRawWriterScheduleBac002] == 1 &&
+          by_writer[tuya::kTuyaRawWriterScheduleLegacy] == 2 && by_writer[tuya::kTuyaRawWriterSchedulesList] == 1 && by_writer[tuya::kTuyaRawWriterThermosphere] == 1,
+          "t24_rows_in_registry: PO-BOCO-ELEC, BAC-002-ALZB, the legacy thermostat, the switch and the thermosphere carry their rows");
+}
+
+// The older tests pin what the variants did before; Task 24 changes it where z2m says so (listed in the report, "Earlier fixes changed").
+void t24_schedule_variants() {
+    t24_trv602z();
+    t24_trv603wz();
+    t24_tv02();
+    t24_thermosphere();
+    t24_bac002();
+    t24_legacy();
+    t24_boco();
+    t24_switch();
+    t24_hook_table();
+    t24_rows_in_registry();
+}
+
 }  // namespace
 
 int main() {
@@ -6437,6 +7018,7 @@ int main() {
     t21_raw_thresholds();
     t22_raw_meters();
     t23_schedule_codec();
+    t24_schedule_variants();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

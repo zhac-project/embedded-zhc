@@ -18,7 +18,7 @@ static constexpr const auto& kEnum__TZE200_wsbfwodu_system_mode_dp107 = ::zhc::s
 static constexpr const auto& kEnum__TZE200_wsbfwodu_heating_stop_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f;
 
 static constexpr const auto& kEntries__TZE200_wsbfwodu = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d81ed6db9c49;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_wsbfwodu{ kEntries__TZE200_wsbfwodu, 26 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_wsbfwodu{ kEntries__TZE200_wsbfwodu, sizeof(kEntries__TZE200_wsbfwodu)/sizeof(kEntries__TZE200_wsbfwodu[0]) };
 constexpr FzConverter kFzDp__TZE200_wsbfwodu{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -67,15 +67,16 @@ constexpr Expose kAutoExposes__TZE200_wsbfwodu[] = {
     {"frost_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"boost_timeset_countdown", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 465, 0},
     {"holiday_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30, 0},
-    {"holiday_start_stop", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"holiday_start_stop", ExposeType::String, Access::StateSet, nullptr, "The holiday mode will automatically start at the set time starting point and run the holiday temperature. Can be defined in the following format: `startYear/startMonth/startDay startHours:startMinutes | endYear/endMonth/endDay endHours:endMinutes`. For example: `2022/10/01 16:30 | 2022/10/21 18:10`. After the end of holiday mode, it switches to \"auto\" mode and uses schedule.", nullptr, 0},
     {"working_day", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_wsbfwodu_16, 3},
-    {"schedule_monday", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_tuesday", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_wednesday", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_thursday", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_friday", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_saturday", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_sunday", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
+    {"schedule", ExposeType::String, Access::Set, nullptr, "Schedule will work with \"auto\" preset. In this mode, the device executes a preset week programming temperature time and temperature. Before using these properties, check `working_day` property. Each day can contain up to 10 segments. At least 1 segment should be defined. Different count of segments can be defined for each day, e.g., 3 segments for Monday, 5 segments for Thursday, etc. It should be defined in the following format: `hours:minutes/temperature`. Minutes can be only tens, i.e., 00, 10, 20, 30, 40, 50. Segments should be divided by space symbol. Each day should end with the last segment of 24:00. Examples: `04:00/20 08:30/22 10:10/18 18:40/24 22:50/19.5`; `06:00/21.5 17:20/26 24:00/18`. The temperature will be set from the beginning/start of one period and until the next period, e.g., `04:00/20 24:00/22` means that from 00:00 to 04:00 temperature will be 20 degrees and from 04:00 to 00:00 temperature will be 22 degrees.", nullptr, 0},
+    {"schedule_monday", ExposeType::String, Access::State, nullptr, "Schedule for monday, example: \"HH:MM/C\"", nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::State, nullptr, "Schedule for tuesday, example: \"HH:MM/C\"", nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::State, nullptr, "Schedule for wednesday, example: \"HH:MM/C\"", nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::State, nullptr, "Schedule for thursday, example: \"HH:MM/C\"", nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::State, nullptr, "Schedule for friday, example: \"HH:MM/C\"", nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::State, nullptr, "Schedule for saturday, example: \"HH:MM/C\"", nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::State, nullptr, "Schedule for sunday, example: \"HH:MM/C\"", nullptr, 0},
     {"online", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"error_status", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_roujjevx).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -28,8 +29,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_roujjevx[] = {
     { 30, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 55, "cooling_delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 56, "cooling_delay_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::schedules_list(7, "schedules"),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_roujjevx{ kEntries__TZE284_roujjevx, 13 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_roujjevx{ kEntries__TZE284_roujjevx, sizeof(kEntries__TZE284_roujjevx)/sizeof(kEntries__TZE284_roujjevx[0]) };
 constexpr FzConverter kFzDp__TZE284_roujjevx{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -75,6 +77,7 @@ constexpr Expose kAutoExposes__TZE284_roujjevx[] = {
     {"cooling_delay_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
     {"cooling_delay", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::Config, 0, 10, 1},
     {"countdown", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::Config, 0, 86400, 1},
+    {"schedules", ExposeType::String, Access::Set, nullptr, "Schedules for automatic mode work at certain week day and time", nullptr, 0, ExposeCategory::Config},
 };
 // --- end auto-generated exposes ---
 }  // namespace

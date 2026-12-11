@@ -433,7 +433,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_347d18d67967[9] = {
     { 103, "induction_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 105, "momentary_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3530b6c2e695[7] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3530b6c2e695[8] = {
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -441,6 +441,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3530b6c2e695[7] = {
     ::zhc::tuya::dp::calibration_4096(27),
     { 28, "fan_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb[0]) },
     { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::schedule_bac002(101, "schedule_text"),
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_385b5d9a4431[2] = {
     { 5, "motor_direction", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f[0]) },
@@ -605,13 +606,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5326d21bae8b[26] = {
     { 10, "min_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 15, "window", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 47, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 102, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 103, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 104, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 105, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 106, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 107, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 108, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_trv602z(102, "schedule_monday", 1),
+    ::zhc::tuya::dp::schedule_trv602z(103, "schedule_tuesday", 2),
+    ::zhc::tuya::dp::schedule_trv602z(104, "schedule_wednesday", 3),
+    ::zhc::tuya::dp::schedule_trv602z(105, "schedule_thursday", 4),
+    ::zhc::tuya::dp::schedule_trv602z(106, "schedule_friday", 5),
+    ::zhc::tuya::dp::schedule_trv602z(107, "schedule_saturday", 6),
+    ::zhc::tuya::dp::schedule_trv602z(108, "schedule_sunday", 7),
     { 110, "motor_thrust", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_0a984b01d947, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0a984b01d947)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0a984b01d947[0]) },
     { 111, "display_brightness", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_25d16ab7d8e3, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25d16ab7d8e3)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25d16ab7d8e3[0]) },
     { 113, "screen_orientation", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e[0]) },
@@ -706,7 +707,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5ce6a67725b1[9] = {
     { 117, "static_dwell_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 118, "fall_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5e33b25a345f[25] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5e33b25a345f[26] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568[0]) },
     { 8, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 11, "energy_consumed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -715,13 +716,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5e33b25a345f[25] = {
     { 46, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159[0]) },
     { 101, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 108, "boost_heating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 114, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 115, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 116, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 117, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 118, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 119, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 120, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::schedule_boco(114, "schedule_monday", 1),
+    ::zhc::tuya::dp::schedule_boco(115, "schedule_tuesday", 2),
+    ::zhc::tuya::dp::schedule_boco(116, "schedule_wednesday", 3),
+    ::zhc::tuya::dp::schedule_boco(117, "schedule_thursday", 4),
+    ::zhc::tuya::dp::schedule_boco(118, "schedule_friday", 5),
+    ::zhc::tuya::dp::schedule_boco(119, "schedule_saturday", 6),
+    ::zhc::tuya::dp::schedule_boco(120, "schedule_sunday", 7),
     { 123, "boost_timeset_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 126, "auto_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03[0]) },
     { 127, "manual_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03[0]) },
@@ -732,6 +733,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5e33b25a345f[25] = {
     { 141, "reset_consumption", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 142, "power_rating", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 144, "mode_switching", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2bcaaf1c8b3d, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2bcaaf1c8b3d)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2bcaaf1c8b3d[0]) },
+    ::zhc::tuya::dp::holiday_boco(143, "holiday_start_stop"),
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5ebda9600ed1[8] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -1832,7 +1834,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d7d7624d3bdd[8] = {
     { 103, "current", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
     { 104, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d81ed6db9c49[26] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d81ed6db9c49[27] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966[0]) },
     { 8, "open_window", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 10, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },   // TV02FrostProtection: a bool DP (W6-T7c2 fix round 1)
@@ -1848,18 +1850,19 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d81ed6db9c49[26] = {
     { 102, "open_window_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 104, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 105, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 106, "schedule", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_tv02(106, "schedule"),
     // TV02SystemMode (lib/tuya.ts:2863): DP107 is a boolean, false = heat / OFF, true = off / ON.
     { 107, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_TV02_system_mode, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_TV02_system_mode)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_TV02_system_mode[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 107, "heating_stop", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 115, "online", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 112, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 109, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 113, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 110, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 114, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 111, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_single_read(108, "schedule_monday"),
+    ::zhc::tuya::dp::schedule_single_read(112, "schedule_tuesday"),
+    ::zhc::tuya::dp::schedule_single_read(109, "schedule_wednesday"),
+    ::zhc::tuya::dp::schedule_single_read(113, "schedule_thursday"),
+    ::zhc::tuya::dp::schedule_single_read(110, "schedule_friday"),
+    ::zhc::tuya::dp::schedule_single_read(114, "schedule_saturday"),
+    ::zhc::tuya::dp::schedule_single_read(111, "schedule_sunday"),
+    ::zhc::tuya::dp::holiday_tv02(46, "holiday_start_stop"),
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d95f0fe88682[24] = {
     { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

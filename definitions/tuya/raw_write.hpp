@@ -32,6 +32,9 @@
 //
 // z2m-source: lib/tuya.ts thermostatScheduleDayMultiDP / ...WithTransitionCount / ...WithDayNumber, ZWT198_schedule; lib/legacy.ts x5h_thermostat;
 // devices/tuya.ts hhst001Schedule, trv603ScheduleConverter;
+// z2m-source: lib/tuya.ts thermostatScheduleDayMultiDP_TRV602Z[_WithDayNumber], thermostatScheduleDayMultiDP_TRV603WZ, thermostatHolidayStartStopUnixTS,
+// thermostatScheduleDaySingleDP, thermostatHolidayStartStop, PO_BOCO_ELEC_schedule / _holiday, thermostatSchedule; devices/tuya.ts thermosphereScheduleDatapoints,
+// the BAC-002-ALZB DP101 / DP202 converters; lib/legacy.ts tuya_thermostat fz (:2395-2418) and tuya_thermostat_schedule_programming_mode (:5628-5654);
 // z2m-source: lib/tuya.ts threshold_2 / threshold_3 / valueConverterBasic.thresholdBlocks; devices/tuya.ts spm01v25Thresholds /
 // spm02Thresholds / the data_report_duration templates (SPM01V2, SPM02V2.5, SDM01) / tzLocal.TS0601_rcbo_threshold.
 
@@ -60,6 +63,17 @@ inline constexpr std::uint8_t kTuyaRawWriterRcbo             = 9;   // TS0601_rc
 inline constexpr std::uint8_t kTuyaRawWriterScheduleDay      = 10;  // thermostat day schedule, [day] + n x [HH][MM][tHi][tLo]
 inline constexpr std::uint8_t kTuyaRawWriterScheduleZwt198   = 11;  // ZWT198 DP109: six weekday + two holiday transitions in one datapoint
 inline constexpr std::uint8_t kTuyaRawWriterScheduleX5h      = 12;  // X5H-GB-B DP30: eight transitions
+inline constexpr std::uint8_t kTuyaRawWriterScheduleTrv602z  = 13;  // TRV602Z: [day] + 6 x [0xC0 | min >> 8][min][preset << 4][temp x 10], text HH:MM/T.T/P
+inline constexpr std::uint8_t kTuyaRawWriterScheduleTrv603wz = 14;  // TRV603-WZ: [7][count][hour * 10 + min / 10][2 * T] x 8, text HH:MM/TT.T
+inline constexpr std::uint8_t kTuyaRawWriterHolidayUnixTs    = 15;  // TRV603-WZ holiday_time: two big-endian unix times <-> "YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM"
+inline constexpr std::uint8_t kTuyaRawWriterScheduleTv02     = 16;  // TV02 `schedule` composite {week_day, schedule} on DP106 (decode: the single-datapoint day)
+inline constexpr std::uint8_t kTuyaRawWriterHolidayTv02      = 17;  // TV02 holiday_start_stop: 24 digits as a Tuya string
+inline constexpr std::uint8_t kTuyaRawWriterScheduleLegacy   = 18;  // legacy TS0601_thermostat workdays_schedule / holidays_schedule: 6 x [h][m][T]
+inline constexpr std::uint8_t kTuyaRawWriterScheduleBac002   = 19;  // BAC-002-ALZB schedule_text: DP101, 12 x [h][m][2 * T]
+inline constexpr std::uint8_t kTuyaRawWriterScheduleBoco     = 20;  // PO-BOCO-ELEC day: [80 + day] + mode / time bytes
+inline constexpr std::uint8_t kTuyaRawWriterHolidayBoco      = 21;  // PO-BOCO-ELEC holiday_start_stop DP143: 8 bytes
+inline constexpr std::uint8_t kTuyaRawWriterSchedulesList    = 22;  // TS0601_smart_temperature_switch `schedules`: base64 string of 12-byte records <-> list of objects
+inline constexpr std::uint8_t kTuyaRawWriterThermosphere     = 23;  // thermosphere DP16: one slot per message, seven keys
 
 struct TuyaRawWriter {
     TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the lookup key of a writer with no id)
@@ -69,6 +83,8 @@ struct TuyaRawWriter {
     std::uint8_t        id{0};     // 0: found by `expand`; else the id the rows carry (see above)
     // Does this row's own table name `key`? Null: the `keys` list alone decides.
     bool              (*row_has_key)(const TuyaDpMapEntry& row, std::string_view key){nullptr};
+    // The Tuya datapoint type of the frame it writes: 0 Raw, 3 String (z2m sends a returned string through sendDataPointStringBuffer, a returned array as raw).
+    std::uint8_t        wire_type{0};
 };
 
 extern const TuyaRawWriter kTuyaRawWriters[];
@@ -185,6 +201,39 @@ bool tuya_dp_expand_schedule_x5h(const TuyaDpMapEntry& e, const Value& raw, Runt
 // a day needs. nullptr for a row that is no schedule row. A definition with its own expose list writes the same text there (z2m's example of that model).
 const char* tuya_schedule_description(const TuyaDpMapEntry& row);
 
+// ── the other thermostat schedule formats (Task 24) ──
+//
+// Every one is z2m's converter of that model, byte for byte, with its refusals (where z2m throws, the write is refused; where it would send a wrapped,
+// truncated or dropped value the write is refused too and the check says so). A row's `divisor` is the day (TRV602Z, PO-BOCO-ELEC) where the format has one.
+//
+//   TRV602Z (lib/tuya.ts:2389-2452)  [day] + 6 x [0xC0 | (minutes >> 8)][minutes & 255][preset << 4][temperature x 10]; the text is "HH:MM/T.T/P" x 6, preset 2 (eco)
+//       or 3 (comfort), hour 0..24, minute 0..60, temperature 5.0 .. 25.5 (z2m accepts up to 30.0 and sends the one byte wrapped).
+//   TRV603-WZ (lib/tuya.ts:2453-2503)  [7][count = 2 x segments][hour * 10 + minute / 10][2 x temperature] x 8, "HH:MM/TT.T" x 8; holiday_time (lib/tuya.ts:2190-2229)
+//       two big-endian unix times (UTC) as "YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM".
+//   TV02-Zigbee (lib/tuya.ts:2227-2327)  ten periods of [minutes / 10][temperature x 10 BE16] per datapoint (reads: the seven day datapoints and DP106); the write is the
+//       `schedule` composite {"week_day", "schedule"} to DP106: [day bitmap] + the periods padded to ten with [144, 0, 180] (24:00, 18 degrees); the bitmap follows the kept
+//       `working_day` (mon_sun 127, mon_fri+sat+sun 31 for a workday, else the day's own bit). holiday_start_stop (lib/tuya.ts:2164-2188) is the digits of the text as a Tuya string.
+//   thermosphere (devices/tuya.ts:2559-2595)  DP16: a day bitmask and [slot, hour, minute, T hi, T lo] records; a report merges its slots into the kept day text, a write sends
+//       one message per slot (the sender asks for the three frames after the first).
+//   BAC-002-ALZB (devices/tuya.ts:9462-9500)  DP101 twelve [hour][minute][2 x temperature]; the write key is `schedule_text`.
+//   legacy TS0601_thermostat (lib/legacy.ts:2395-2418, :5628-5654)  DP112 / 113: six [hour (bit 0x40 = the slot now running)][minute][temperature], "HH:MM/T°C" x 6.
+//   PO-BOCO-ELEC (lib/tuya.ts:2707-2860)  day: [80 + day] then mode bytes and 5-minute time bytes ("comfort / 06:00 / eco / 22:00 / off"; a time past 255 sets bit 0x40 of the mode
+//       byte before it, 24:00 = 288 ends the list); holiday: [year - 2000, month, day, hour, minute, mode, 0, hours].
+//   TS0601_smart_temperature_switch (lib/tuya.ts thermostatSchedule)  DP7 is a Tuya string holding base64 of up to three 12-byte records
+//       [0][flags: 0x80 enabled][work mode 2 = cooling][T + 0x8000 hi, lo (tenths of a degree F)][start minutes BE16][end minutes BE16][weekday mask][2][sum of the first ten];
+//       it reads and writes as a JSON list of {enabled, work_mode, temperature_f, start{hour, minute}, end{hour, minute}, week_days{sunday .. saturday}}.
+bool tuya_dp_expand_schedule_trv602z(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_schedule_trv603wz(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_holiday_unix_ts(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_schedule_single(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_holiday_tv02(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_schedule_legacy(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_schedule_bac002(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_schedule_boco(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_holiday_boco(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_schedules_list(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_thermosphere(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
 namespace dp {
 
 // z2m thermostatScheduleDayMultiDP[WithTransitionCount / WithDayNumber(day, n)] on datapoint `dp_id`: `n` transitions, `day` 0 or 1..7.
@@ -204,6 +253,46 @@ constexpr TuyaDpMapEntry schedule_day_by_unit(std::uint8_t dp_id, const char* ke
     return { dp_id, key, TuyaDpType::Raw, n, nullptr, kTuyaRawWriterScheduleDay, 0, 0.0f, &tuya_dp_expand_schedule_day, &kTuyaScheduleDaysByUnit[day] };
 }
 
+
+// Task 24. `day` is 1..7 (Monday first) where the format has one.
+constexpr TuyaDpMapEntry schedule_trv602z(std::uint8_t dp_id, const char* key, std::uint8_t day) {
+    return { dp_id, key, TuyaDpType::Raw, day, nullptr, kTuyaRawWriterScheduleTrv602z, 0, 0.0f, &tuya_dp_expand_schedule_trv602z, nullptr };
+}
+constexpr TuyaDpMapEntry schedule_trv603wz(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 8, nullptr, kTuyaRawWriterScheduleTrv603wz, 0, 0.0f, &tuya_dp_expand_schedule_trv603wz, nullptr };
+}
+constexpr TuyaDpMapEntry holiday_unix_ts(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterHolidayUnixTs, 0, 0.0f, &tuya_dp_expand_holiday_unix_ts, nullptr };
+}
+// TV02: a day datapoint is read only (z2m exposes it ea.STATE), DP106 `schedule` reads the same text and takes the composite write.
+constexpr TuyaDpMapEntry schedule_single_read(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_schedule_single, nullptr };
+}
+constexpr TuyaDpMapEntry schedule_tv02(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterScheduleTv02, 0, 0.0f, &tuya_dp_expand_schedule_single, nullptr };
+}
+constexpr TuyaDpMapEntry holiday_tv02(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterHolidayTv02, 0, 0.0f, &tuya_dp_expand_holiday_tv02, nullptr };
+}
+constexpr TuyaDpMapEntry schedule_legacy(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterScheduleLegacy, 0, 0.0f, &tuya_dp_expand_schedule_legacy, nullptr };
+}
+constexpr TuyaDpMapEntry schedule_bac002(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterScheduleBac002, 0, 0.0f, &tuya_dp_expand_schedule_bac002, nullptr };
+}
+constexpr TuyaDpMapEntry schedule_boco(std::uint8_t dp_id, const char* key, std::uint8_t day) {
+    return { dp_id, key, TuyaDpType::Raw, day, nullptr, kTuyaRawWriterScheduleBoco, 0, 0.0f, &tuya_dp_expand_schedule_boco, nullptr };
+}
+constexpr TuyaDpMapEntry holiday_boco(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterHolidayBoco, 0, 0.0f, &tuya_dp_expand_holiday_boco, nullptr };
+}
+constexpr TuyaDpMapEntry schedules_list(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterSchedulesList, 0, 0.0f, &tuya_dp_expand_schedules_list, nullptr };
+}
+// Thermosphere DP16: no key of its own (the rows of the seven days are the keys of the writer).
+constexpr TuyaDpMapEntry schedule_thermosphere(std::uint8_t dp_id) {
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterThermosphere, 0, 0.0f, &tuya_dp_expand_thermosphere, nullptr };
+}
 
 // The settings block of SPM01V2.5 (`kTuyaRawWriterMeterV25`) or SPM02 (`kTuyaRawWriterMeterSpm02`); `table` lists the records for decode and routing.
 constexpr TuyaDpMapEntry meter_block(std::uint8_t dp_id, const TuyaThresholdTable* table, std::uint8_t writer_id) {

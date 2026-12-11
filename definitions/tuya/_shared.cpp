@@ -774,8 +774,9 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                 out.put(e.out_key, v);
                 return true;
             }
-            // Schedule day, the OLD layout (TV02-Zigbee, TRV602Z, TRV603-WZ only; the z2m day
-            // codecs are dp::schedule_day in raw_write.hpp): 4 × [h, m, t*2]. Some devices reuse the same DP
+            // Schedule day, the OLD layout, 4 × [h, m, t*2]: since Task 24 no registered definition carries the
+            // flag (z2m's day codecs are the dp::schedule_* rows of raw_write.hpp); kept for the maps of
+            // tests/test_tuya_datapoints.cpp. Some devices reuse the same DP
             // for schedule frames and a short non-schedule value (e.g. TRV26
             // DP17 carries either open_window_time or schedule_monday). Use
             // content shape to disambiguate: a schedule-day entry MUST see a
@@ -1729,7 +1730,7 @@ bool tz_tuya_datapoints(std::string_view key,
                 out[2] = 0x00;                             // cmd: setData
                 out[3] = 0x00; out[4] = 0x01;              // tuya seq (big-endian, 1)
                 out[5] = entry->dp_id;
-                out[6] = static_cast<std::uint8_t>(TuyaDpType::Raw);
+                out[6] = w->wire_type ? w->wire_type : static_cast<std::uint8_t>(TuyaDpType::Raw);   // a string datapoint (TV02 holiday, the switch's schedules) is type 3
                 out[7] = static_cast<std::uint8_t>(len >> 8);
                 out[8] = static_cast<std::uint8_t>(len);
                 out_size = 9 + len;
