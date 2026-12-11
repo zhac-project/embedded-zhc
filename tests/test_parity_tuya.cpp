@@ -1101,6 +1101,27 @@ void t6_zg102mv() {
     check(r.merged.count == 0, "t6_water_contact: ZG-102MV decodes no IAS zone frame");
 }
 
+// What run_configure sends while the hub refuses one bind: every bind tried, the reports and the reads that still go out.
+struct T6Cfg { std::vector<std::uint16_t> binds; int reports = 0; int reads = 0; std::uint8_t read_ep = 0; std::uint16_t refuse = 0; };
+T6Cfg* g_t6 = nullptr;
+bool t6_bind(std::uint16_t, std::uint8_t, std::uint16_t cl) { g_t6->binds.push_back(cl); return cl != g_t6->refuse; }
+bool t6_report(std::uint16_t, std::uint8_t, std::uint16_t, std::uint16_t, std::uint8_t, std::uint16_t, std::uint16_t, std::uint32_t,
+               std::uint16_t) { ++g_t6->reports; return true; }
+bool t6_read(std::uint16_t, std::uint8_t ep, std::uint16_t, const std::uint8_t*, std::uint8_t, std::uint16_t) {
+    ++g_t6->reads; g_t6->read_ep = ep; return true;
+}
+// Runs configure on `d` with the hooks above; `refuse` = the cluster whose bind fails. Returns run_configure's result.
+bool t6_configure(const PreparedDefinition& d, std::uint16_t refuse, T6Cfg& out) {
+    RuntimeContext& ctx = test_ctx();
+    const auto b = ctx.configure_bind; const auto r = ctx.configure_report; const auto rd = ctx.configure_read;
+    out = T6Cfg{}; out.refuse = refuse; g_t6 = &out;
+    ctx.configure_bind = t6_bind; ctx.configure_report = t6_report; ctx.configure_read = t6_read;
+    const bool ok = run_configure(d, ctx);
+    ctx.configure_bind = b; ctx.configure_report = r; ctx.configure_read = rd;
+    g_t6 = nullptr;
+    return ok;
+}
+
 // TS0207_water_leak_detector: tuya.ts:6145-6203. exposes water_leak, battery_low, battery, tamper (no voltage); zigbeeModel
 // TS0207, FNB54-WTS08ML1.0, AY222Z, HS222Z; configure binds genPowerCfg, reporting.batteryPercentageRemaining (constants.ts
 // repInterval HOUR 3600, MAX 65000, change 0) and the read of 0x0021 that function does.
@@ -1130,9 +1151,18 @@ void t6_ts0207() {
     bool read = false;
     for (std::size_t i = 0; i < d->config_steps_count; ++i) {
         const ConfigStep& s = d->config_steps[i];
-        if (s.op == ConfigStepOp::Read && s.cluster_id == 0x0001 && s.payload_len == 2 && s.payload[0] == 0x21 && s.payload[1] == 0x00) read = true;
+        if (s.op == ConfigStepOp::Read && s.endpoint == 1 && s.cluster_id == 0x0001 && s.payload_len == 2 && s.payload[0] == 0x21 && s.payload[1] == 0x00) read = true;
     }
     check(d->config_steps_count == 1 && read, "t6_water_contact: TS0207 reads batteryPercentageRemaining (0x0021) after the report");
+    // z2m binds genPowerCfg only; the ssIasZone bind ZHAC keeps (earlier ruling) is the optional tail, as on TS0202: a refusal must
+    // not stop the battery report and read that z2m does make.
+    check(d->bindings_count == 2 && d->bindings_optional_count == 1 && d->bindings[1].cluster_id == 0x0500 && d->bindings[0].cluster_id == 0x0001,
+          "t6_water_contact: TS0207 binds genPowerCfg (mandatory) then ssIasZone as the one optional tail row");
+    T6Cfg c;
+    check(t6_configure(*d, 0x0500, c) && c.binds.size() == 2 && c.reports == 1 && c.reads == 1 && c.read_ep == 1,
+          "t6_water_contact: TS0207 configure goes on to the battery report and read when the IAS bind is refused");
+    check(!t6_configure(*d, 0x0001, c) && c.binds.size() == 1 && c.reports == 0 && c.reads == 0,
+          "t6_water_contact: TS0207 configure still stops when the genPowerCfg bind is refused");
     // Unchanged: the water-leak decode.
     RuntimeContext& ctx = test_ctx();
     const DispatchResult r = zcl(*d, 0x0500, ias_change(0x0001), ctx);

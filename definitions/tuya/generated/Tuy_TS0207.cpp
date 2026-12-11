@@ -37,6 +37,8 @@ constexpr Expose kExposes_TS0207[] = {
       "%",  nullptr, nullptr, 0 },
 };
 
+// {1, genPowerCfg}, {1, ssIasZone}: z2m binds genPowerCfg only. ssIasZone stays as the one OPTIONAL last row (bindings_optional_count = 1,
+// as TS0202) until the hub's IAS enrolment is hardware-verified, so a refusal does not stop the battery report and read below.
 static constexpr const auto& kBindings_TS0207 = ::zhc::shared_tables::kTbl_BindingSpec_75ba2cea3065;
 
 // reporting.batteryPercentageRemaining: HOUR .. MAX (constants.ts repInterval 3600 / 65000), change 0 ...
@@ -72,6 +74,7 @@ extern const PreparedDefinition kDef_TS0207{
     .on_event                 = nullptr,
     .bindings                 = kBindings_TS0207,
     .bindings_count           = sizeof(kBindings_TS0207)/sizeof(kBindings_TS0207[0]),
+    .bindings_optional_count  = 1,   // the trailing ssIasZone bind (z2m binds genPowerCfg only; earlier ruling keeps it, as TS0202)
     .reports                  = kReports_TS0207,
     .reports_count            = sizeof(kReports_TS0207)/sizeof(kReports_TS0207[0]),
     .config_steps             = kConfigSteps_TS0207,
