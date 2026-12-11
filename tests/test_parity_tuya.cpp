@@ -154,6 +154,13 @@
 // (:20894, DP3). MS032Z (:32214) is scale(0, 254, 0, 100) on DP127. TS0601_fan_5_levels_and_light_5_levels DP105 (:18489-18509) is a five-step table, not
 // a scale. Left as they were (the device or z2m keeps the raw value or ZHAC already scaled): Moes ZS-D1 / D2 / D3 (moes.ts:595-760, valueConverter.raw),
 // Mercator SISWD11-ZB, Lonsonho VM-Zigbee-S02-0-10V, MG-DIM02Z DP142, Moes SFD02-Z, QA QADZ1LR, Zemismart ZMD-208-2.
+// Task 14: derived cover `state`. z2m valueConverter.coverPosition (lib/tuya.ts:1724-1733) publishes the position as reported and, through
+// publish({state}), `state` CLOSE at position 0 else OPEN; coverPositionInverted (:1734-1743) publishes 100 - v and the state of THAT position
+// (CLOSE when 100 - v is 0). Writes: coverPosition.to is the plain number, coverPositionInverted.to is 100 - v (the `invert_cover` option is not
+// offered by the hub: its default, off). A datapoint z2m maps through `valueConverter.raw` stays a plain position with no state. The rows below
+// are tuya.ts's tuyaDatapoints for every cover whose position goes through one of the two converters (the fingerprints of each model from
+// zhac-tools/parity/tuya_2026_12_11/inventory.json). The legacy `tuya_cover` fz (TS0601_cover_1 / _2 / M3TYW, lib/legacy.ts:3501) and
+// ZB-Sm (legacy zb_sm_cover) are not coverPosition rows and are not touched.
 using namespace zhc;
 
 namespace {
@@ -2682,6 +2689,157 @@ void t13_brightness_scale() {
 
 }  // namespace
 
+// ── Task 14: derived cover state ────────────────────────────────────
+// One datapoint row: `derived` = z2m maps it through coverPosition / coverPositionInverted (position + state), else it is
+// valueConverter.raw (position only). `inv` = coverPositionInverted.
+struct T14Row { std::uint8_t dp; const char* key; bool inv; bool derived; bool skip_write = false; };
+
+Bytes t14_value(std::int64_t v) {
+    return {static_cast<std::uint8_t>((v >> 24) & 0xFF), static_cast<std::uint8_t>((v >> 16) & 0xFF),
+            static_cast<std::uint8_t>((v >> 8) & 0xFF), static_cast<std::uint8_t>(v & 0xFF)};
+}
+
+void t14_one(const char* id, const char* mfr, const char* who, std::initializer_list<T14Row> rows) {
+    char what[200];
+    const PreparedDefinition* d = resolve(id, mfr);
+    if (!d) { std::snprintf(what, sizeof what, "t14_cover_state: %s %s / %s resolves", who, id, mfr); check(false, what); return; }
+    RuntimeContext& ctx = test_ctx();
+    struct P { std::int64_t raw, pos; const char* state; };
+    const P plain[] = {{0, 0, "CLOSE"}, {40, 40, "OPEN"}, {100, 100, "OPEN"}};
+    const P inverted[] = {{100, 0, "CLOSE"}, {30, 70, "OPEN"}, {0, 100, "OPEN"}};
+    std::size_t idx = 0;
+    for (const T14Row& r : rows) {
+        for (const P& p : r.inv ? inverted : plain) {
+            const DispatchResult res = tuya_report(*d, r.dp, 0x02, t14_value(p.raw), ctx);
+            if (r.derived) {
+                std::snprintf(what, sizeof what, "t14_cover_state: %s %s DP%u %lld -> %s %lld + state %s", who, mfr, r.dp,
+                              static_cast<long long>(p.raw), r.key, static_cast<long long>(p.pos), p.state);
+                check(i_of(res, r.key, p.pos) && s_is(res, "state", p.state), what);
+            } else {
+                std::snprintf(what, sizeof what, "t14_cover_state: %s %s DP%u %lld -> %s %lld, no state (z2m raw)", who, mfr, r.dp,
+                              static_cast<long long>(p.raw), r.key, static_cast<long long>(p.raw));
+                check(i_of(res, r.key, p.raw) && !has(res, "state"), what);
+                break;   // the plain probe table is enough for a raw row
+            }
+        }
+        // The write goes to the first row of a key (z2m picks the first matching datapoint): plain, or 100 - v.
+        bool first = true;
+        std::size_t j = 0;
+        for (const T14Row& q : rows) { if (j++ < idx && std::strcmp(q.key, r.key) == 0) first = false; }
+        if (first && r.derived && !r.skip_write) {
+            std::snprintf(what, sizeof what, "t14_cover_state: %s %s %s 70 -> DP%u %d", who, mfr, r.key, r.dp, r.inv ? 30 : 70);
+            bytes_are(encode(*d, r.key, ival(70), ctx),
+                      tuya_frame({r.dp, 0x02, 0, 4, 0, 0, 0, static_cast<std::uint8_t>(r.inv ? 30 : 70)}), what);
+        }
+        ++idx;
+    }
+}
+
+void t14_cover(const char* who, const char* id, std::initializer_list<const char*> mfrs, std::initializer_list<T14Row> rows) {
+    for (const char* m : mfrs) t14_one(id, m, who, rows);
+}
+
+// Models that decode `state` from a plain position (coverPosition).
+void t14_plain_covers() {
+    t14_cover("ZSM-01", "TS0601", {"_TZE284_zofmmt9s"}, {{9, "position", false, true}, {8, "position", false, true}});
+    t14_cover("TS130F_xbexmf8h", "TS130F", {"_TZE20C_xbexmf8h"}, {{2, "position", false, true}});
+    t14_cover("TS0301_cover_1", "TS0301", {"_TZE210_m6lwazh9"}, {{2, "position", false, true}, {3, "position", false, true}});
+    // z2m lists DP9 (set) before DP8 (report); the def lists DP8 first, so the write is not pinned here (Task 59 reorders it).
+    t14_cover("TS0301_cover_2", "TS0301", {"_TZE210_xgzzuerd"}, {{9, "position", false, true, true}, {8, "position", false, true, true}});
+    t14_cover("WSER40", "TS0601", {"_TZE200_pk0sfzvr"}, {{102, "position", false, true}, {103, "position", false, true}});
+    t14_cover("TS0601_cover_7", "TS0601", {"_TZE200_zvo63cmo"}, {{2, "position", false, true}, {3, "position", false, false}});
+    t14_cover("_TZE200_rgeapp2c", "TS0601", {"_TZE200_rgeapp2c"}, {{2, "position_c1", false, true}, {5, "position_c2", false, true}});
+    t14_cover("_TZE204_7lb6j8wg", "TS0601", {"_TZE204_7lb6j8wg"},
+              {{2, "position_c1", false, true}, {5, "position_c2", false, true}, {102, "position_c3", false, true}});
+    t14_cover("YY-LT500", "TS0601", {"_TZE200_a8z0g46u", "_TZE204_a8z0g46u"}, {{7, "position", false, true}, {8, "position", false, true}});
+    t14_cover("TS0601_cover_9", "TS0601", {"_TZE200_p2qzzazi"}, {{2, "position", false, true}, {3, "position", false, false}});
+    t14_cover("TS0601_cover_10", "TS0601", {"_TZE200_clm4gdw4", "_TZE200_2vfxweng", "_TZE200_gnw1rril", "_TZE204_ycke4deo", "_TZE284_clm4gdw4"},
+              {{2, "position", false, true}, {3, "position", false, false}});
+    t14_cover("BX82-TYZ1", "TS0601", {"_TZE204_2rvvqjoa"}, {{2, "position", false, true}, {3, "position", false, false}});
+    // _TZE200_68nvbio9 / _TZE200_cf1sl3tj are on-off stubs (Task 41 repoints them to this definition): not touched here.
+    t14_cover("TS0601_cover_3", "TS0601",
+              {"_TZE200_pw7mji0l", "_TZE200_nw1r9hp6", "_TZE200_9p5xmj5r", "_TZE200_eevqq1uv",
+               "_TZE204_ejh6owwz", "_TZE200_ba69l9ol", "_TZE200_68nvbi09", "_TZE200_vexa5o82", "_TZE200_sfqyhvpv", "_TZE284_n73badib"},
+              {{2, "position", false, true}});
+    t14_cover("TS0601_cover_5", "TS0601",
+              {"_TZE200_p6vz3wzt", "_TZE204_p6vz3wzt", "_TZE284_b7kbnl6q", "_TZE284_uqfph8ah", "_TZE284_waa352qv", "_TZE284_pxwixtky"},
+              {{2, "position", false, true}});
+    t14_cover("TS0601_cover_with_1_switch", "TS0601", {"_TZE200_jhkttplm"}, {{2, "position", false, true}});
+    t14_cover("TS0601_cover_with_2_switch", "TS0601", {"_TZE200_5nldle7w"}, {{2, "position", false, true}});
+    t14_cover("_TZE204_q9xty0ad", "TS0601", {"_TZE204_q9xty0ad", "_TZE284_q9xty0ad"}, {{9, "position", false, true}, {8, "position", false, true}});
+    t14_cover("TS0601_cover_12", "TS0601", {"_TZE200_mlglxwp3", "_TZE204_tgl8i2np", "_TZE284_a0hirjnh"},
+              {{2, "position", false, true}, {3, "position", false, true}});
+    t14_cover("TS0601_cover_15", "TS0601", {"_TZE200_bjzrowv2", "_TZE204_bjzrowv2", "_TZE284_bjzrowv2"},
+              {{2, "position", false, true}, {3, "position", false, true}});
+    t14_cover("RM28-LE", "TS0601", {"_TZE200_fodv6bkr"}, {{2, "position", false, true}, {3, "position", false, true}});
+    t14_cover("TS0601_cover_switch_2", "TS0601", {"_TZE204_trwaxi57"}, {{2, "position", false, true}});
+    // Done before this task (EPJ-ZB DP104 on dp::cover_position): stays.
+    // (z2m sends EPJ-ZB with tuyaSendCommand "sendData", a different frame header: the write is not pinned here.)
+    t14_cover("EPJ-ZB", "TS0601", {"_TZ3210_emqmwtym"}, {{104, "position", false, true, true}});
+}
+
+// Models that decode `state` from an inverted position (coverPositionInverted): raw 100 = closed.
+void t14_inverted_covers() {
+    t14_cover("TS0601_cover_6", "TS0601", {"_TZE200_cpbo62rn", "_TZE200_libht6ua", "_TZE284_libht6ua"},
+              {{2, "position", true, true}, {3, "position", true, true}});
+    t14_cover("TS0601_cover_8", "TS0601", {"_TZE204_r0jdjrvi", "_TZE200_g5xqosu7", "_TZE204_g5xqosu7", "_TZE200_9vpe3fl1", "_TZE28C1000000_alh14edn"},
+              {{2, "position", true, true}, {3, "position", true, true}});
+    t14_cover("ZM25TQ", "TS0601", {"_TZE200_fzo2pocs", "_TZE284_fzo2pocs"}, {{2, "position", true, true}, {3, "position", true, true}});
+    t14_cover("ZM79E-DT", "TS0601", {"_TZE200_ax8a8ahx"}, {{2, "position", true, true}, {3, "position", true, true}});
+    t14_cover("MB60L-ZG-ZT-TY", "TS0601", {"_TZE284_2gi1hy8s"}, {{9, "position", true, true}});
+    t14_cover("M515EGBZTN", "TS0601", {"_TZE200_vdiuwbkq"}, {{2, "position", true, true}});
+    t14_cover("TS0601_cover_11", "TS0601", {"_TZE284_r3szw0xr"}, {{9, "position", true, true}, {8, "position", true, true}});
+    // PIMS3028 (tuya.ts:29082-29083): DP2 coverPosition, DP3 coverPositionInverted.
+    t14_cover("PIMS3028", "TS0601", {"_TZE200_eqpaxqdv"}, {{2, "position", false, true}, {3, "position", true, true}});
+    // Done before this task (own expander in the def): stays, and decodes once.
+    t14_cover("TS0601_lqhqj73n", "TS0601", {"_TZE284_lqhqj73n"}, {{2, "position", true, true}, {3, "position", true, true}});
+}
+
+// No double inversion: a datapoint decoded through the inversion flag once is still decoded once, and an out-of-range report is
+// clamped as it always was (a malformed report is not a negative percent).
+void t14_no_double_inversion() {
+    RuntimeContext& ctx = test_ctx();
+    // Moes GM25TEQ-TYZ-2/25 (moes.ts:2258, coverPositionInverted DP9 / DP8): a def on the plain inversion flag, not changed by this task.
+    if (const PreparedDefinition* g = resolve("TS0601", "_TZE204_xtrnjaoz")) {
+        check(i_of(tuya_report(*g, 9, 0x02, t14_value(30), ctx), "position", 70) &&
+              i_of(tuya_report(*g, 8, 0x02, t14_value(30), ctx), "position", 70),
+              "t14_cover_state: GM25TEQ (left on the plain inversion) DP9 / DP8 30 -> position 70, inverted once");
+        bytes_are(encode(*g, "position", ival(70), ctx), tuya_frame({9, 0x02, 0, 4, 0, 0, 0, 30}),
+                  "t14_cover_state: GM25TEQ (left on the plain inversion) position 70 -> DP9 30, inverted once");
+    } else {
+        check(false, "t14_cover_state: GM25TEQ TS0601 / _TZE204_xtrnjaoz resolves");
+    }
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE200_cpbo62rn")) {
+        check(i_of(tuya_report(*d, 2, 0x02, t14_value(130), ctx), "position", 0) && s_is(tuya_report(*d, 2, 0x02, t14_value(130), ctx), "state", "CLOSE"),
+              "t14_cover_state: cover_6 DP2 130 -> position 0 + CLOSE (clamped)");
+        check(i_of(tuya_report(*d, 2, 0x02, t14_value(-1), ctx), "position", 100) && s_is(tuya_report(*d, 2, 0x02, t14_value(-1), ctx), "state", "OPEN"),
+              "t14_cover_state: cover_6 DP2 -1 -> position 100 + OPEN (clamped)");
+        bytes_are(encode(*d, "position", ival(130), ctx), tuya_frame({2, 0x02, 0, 4, 0, 0, 0, 0}),
+                  "t14_cover_state: cover_6 position 130 -> DP2 0 (clamped)");
+    } else {
+        check(false, "t14_cover_state: cover_6 TS0601 / _TZE200_cpbo62rn resolves");
+    }
+}
+
+// Every def that publishes `state` from a position also exposes `state` and `position` (the derived value has somewhere to show).
+void t14_state_exposed() {
+    for (const char* m : {"_TZE200_cpbo62rn", "_TZE200_p2qzzazi", "_TZE204_2rvvqjoa", "_TZE284_r3szw0xr", "_TZE200_eqpaxqdv", "_TZE200_fodv6bkr",
+                          "_TZE204_trwaxi57", "_TZE200_nw1r9hp6", "_TZE200_vdiuwbkq", "_TZE284_2gi1hy8s"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        char what[120];
+        std::snprintf(what, sizeof what, "t14_cover_state: %s exposes state and position", m);
+        // A definition with no expose list of its own gets one from its datapoint map (state and position are in it).
+        check(d && (d->exposes_count == 0 || (find_expose(*d, "state") && find_expose(*d, "position"))), what);
+    }
+}
+
+void t14_cover_state() {
+    t14_plain_covers();
+    t14_inverted_covers();
+    t14_no_double_inversion();
+    t14_state_exposed();
+}
+
 int main() {
     t1_ae720k_state();
     t2_pa44z_match();
@@ -2698,6 +2856,7 @@ int main() {
     t11_magic_packet();
     t12_bool_typing();
     t13_brightness_scale();
+    t14_cover_state();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

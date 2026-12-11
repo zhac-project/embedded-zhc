@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_ax8a8ahx).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -19,8 +20,8 @@ static constexpr const auto& kEnum__TZE200_ax8a8ahx_set_upper_limit_dp102 = ::zh
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ax8a8ahx[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ax8a8ahx_state_dp1, sizeof(kEnum__TZE200_ax8a8ahx_state_dp1)/sizeof(kEnum__TZE200_ax8a8ahx_state_dp1[0]) },
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 3, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
+    ::zhc::tuya::dp::cover_position_inv(2, "position"),
+    ::zhc::tuya::dp::cover_position_inv(3, "position"),
     { 4, "opening_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ax8a8ahx_opening_mode_dp4, sizeof(kEnum__TZE200_ax8a8ahx_opening_mode_dp4)/sizeof(kEnum__TZE200_ax8a8ahx_opening_mode_dp4[0]) },
     { 7, "work_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ax8a8ahx_work_state_dp7, sizeof(kEnum__TZE200_ax8a8ahx_work_state_dp7)/sizeof(kEnum__TZE200_ax8a8ahx_work_state_dp7[0]) },
     { 101, "motor_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ax8a8ahx_motor_direction_dp101, sizeof(kEnum__TZE200_ax8a8ahx_motor_direction_dp101)/sizeof(kEnum__TZE200_ax8a8ahx_motor_direction_dp101[0]) },

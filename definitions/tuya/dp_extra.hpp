@@ -21,9 +21,13 @@
 //   dp::cover_position(dp, key) — z2m valueConverter.coverPosition: the position as reported and, as
 //     z2m's converter publishes alongside, `state` CLOSE at 0 else OPEN (z2m's invert_cover option is not
 //     offered by the hub: its default, off). Written as the plain number.
+//   dp::cover_position_inv(dp, key) — z2m valueConverter.coverPositionInverted: the position published as 100 - raw
+//     (clamped to 0..100 first, as the hub always has) and `state` CLOSE when that is 0 else OPEN; written as 100 - v.
+//     The inversion is done here and by the write flag, once: a row is this or a plain kTuyaDpFlagInvertPosition row
+//     (dp::position_inv), never both.
 //
 // z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw / valueConverter.coverPosition /
-// valueConverter.static,
+// valueConverter.coverPositionInverted / valueConverter.static,
 // getDataValue,
 // dpValueFromString.
 
@@ -56,6 +60,8 @@ bool tuya_dp_expand_brightness_steps(const TuyaDpMapEntry& e, const Value& raw, 
 std::int64_t tuya_brightness_steps_to_device(double brightness);
 bool tuya_dp_expand_cover_position(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_cover_position_inv(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_value_is(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
@@ -89,6 +95,12 @@ constexpr TuyaDpMapEntry text(std::uint8_t dp_id, const char* key) {
 
 constexpr TuyaDpMapEntry cover_position(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_cover_position, nullptr };
+}
+
+// kTuyaDpFlagInvertPosition is the write side (100 - v); the decode is the expander, which replaces the flag's own.
+constexpr TuyaDpMapEntry cover_position_inv(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, kTuyaDpFlagInvertPosition, 0.0f,
+             &tuya_dp_expand_cover_position_inv, nullptr };
 }
 
 // z2m valueConverterBasic.lookup with plain numbers (no tuya.enum()): a value datapoint (type 2) both ways.

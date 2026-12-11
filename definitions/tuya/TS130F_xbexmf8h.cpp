@@ -10,6 +10,7 @@
 // z2m-source: tuya.ts #TS130F_xbexmf8h.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -21,7 +22,7 @@ static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_763
 constexpr ::zhc::tuya::TuyaEnumEntry kSwitchType[]={{0,"momentary"},{1,"toggle"}};
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,4),
-    ::zhc::tuya::dp::numeric(2,"position",1),
+    ::zhc::tuya::dp::cover_position(2,"position"),
     {3,"calibration",::zhc::TuyaDpType::Enum,1,kOnOffOn0,1,::zhc::tuya::kTuyaDpFlagEnumBool},
     ::zhc::tuya::dp::enum_lookup(8,"motor_direction",kDir,2),
     ::zhc::tuya::dp::numeric(10,"calibration_time",10),

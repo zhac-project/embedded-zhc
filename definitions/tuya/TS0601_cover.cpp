@@ -11,6 +11,7 @@
 // primary). On-device control UNVERIFIED (no hardware).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "zhc/runtime/dispatch.hpp"
@@ -95,8 +96,8 @@ namespace {
 static constexpr const auto& kWser40St = ::zhc::shared_tables::kTbl_TuyaEnumEntry_795fd82540aa;
 struct cfg_wser40 { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kWser40St,3),
-    ::zhc::tuya::dp::numeric(102,"position",1),
-    ::zhc::tuya::dp::numeric(103,"position",1)};
+    ::zhc::tuya::dp::cover_position(102,"position"),
+    ::zhc::tuya::dp::cover_position(103,"position")};
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,sizeof(e)/sizeof(e[0])}; };
 using FXWser40=::zhc::tuya::factory::TuyaRw<cfg_wser40>;
 constexpr const char* kWser40N[]={"_TZE200_pk0sfzvr"};

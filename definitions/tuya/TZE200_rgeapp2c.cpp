@@ -9,14 +9,14 @@
 // dp::position_inv only for devices upstream marks coverPositionInverted --
 // this one is not.
 //
-// KNOWN GAP: z2m's coverPosition ALSO publishes a derived open/close state
+// z2m's coverPosition ALSO publishes a derived open/close state
 // (`publish({state: position === 0 ? "CLOSE" : "OPEN"})`) as a side effect of
-// decoding position. A TuyaDpMapEntry maps one DP to one key and cannot emit
-// a second derived key, so that convenience state is not reproduced here. The
-// real per-cover state is still covered by DP1/DP4 (state_c1 / state_c2),
-// which is the value the device itself reports.
+// decoding position; dp::cover_position does the same. That publish is not
+// endpoint-suffixed in z2m either: the key is the bare `state`, next to the
+// per-cover state_c1 / state_c2 the device reports on DP1 / DP4.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -30,9 +30,9 @@ struct cfg {
         ::zhc::tuya::dp::binary(101, "state_s1"),
         ::zhc::tuya::dp::binary(102, "state_s2"),
         ::zhc::tuya::dp::enum_lookup(1, "state_c1", kCoverState, 3),
-        ::zhc::tuya::dp::numeric(2, "position_c1", 1),
+        ::zhc::tuya::dp::cover_position(2, "position_c1"),
         ::zhc::tuya::dp::enum_lookup(4, "state_c2", kCoverState, 3),
-        ::zhc::tuya::dp::numeric(5, "position_c2", 1),
+        ::zhc::tuya::dp::cover_position(5, "position_c2"),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };

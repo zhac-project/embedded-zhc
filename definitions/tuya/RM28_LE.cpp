@@ -11,6 +11,7 @@
 // strings differ. Renamed here for z2m parity (product decision).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -26,8 +27,8 @@ static constexpr const auto& kBorder = ::zhc::shared_tables::kTbl_TuyaEnumEntry_
 static constexpr const auto& kClick = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kState,3),
-    ::zhc::tuya::dp::numeric(2,"position",1),
-    ::zhc::tuya::dp::numeric(3,"position",1),
+    ::zhc::tuya::dp::cover_position(2,"position"),
+    ::zhc::tuya::dp::cover_position(3,"position"),
     ::zhc::tuya::dp::enum_lookup(4,"mode",kMode,2),
     ::zhc::tuya::dp::enum_lookup(5,"motor_direction",kDir,2),
     ::zhc::tuya::dp::binary(6,"auto_power"),

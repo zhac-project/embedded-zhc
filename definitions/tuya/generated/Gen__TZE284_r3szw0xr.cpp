@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_r3szw0xr).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -27,8 +28,8 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_r3szw0xr_border_dp16[] = {
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_r3szw0xr[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_r3szw0xr_state_dp1, sizeof(kEnum__TZE284_r3szw0xr_state_dp1)/sizeof(kEnum__TZE284_r3szw0xr_state_dp1[0]) },
     { 3, "work_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_r3szw0xr_work_state_dp3, sizeof(kEnum__TZE284_r3szw0xr_work_state_dp3)/sizeof(kEnum__TZE284_r3szw0xr_work_state_dp3[0]) },
-    { 9, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 8, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
+    ::zhc::tuya::dp::cover_position_inv(9, "position"),
+    ::zhc::tuya::dp::cover_position_inv(8, "position"),
     { 103, "speed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 104, "dot_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_r3szw0xr_dot_mode_dp104, sizeof(kEnum__TZE284_r3szw0xr_dot_mode_dp104)/sizeof(kEnum__TZE284_r3szw0xr_dot_mode_dp104[0]) },
     { 11, "direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_r3szw0xr_direction_dp11, sizeof(kEnum__TZE284_r3szw0xr_direction_dp11)/sizeof(kEnum__TZE284_r3szw0xr_direction_dp11[0]) },

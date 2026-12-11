@@ -8,6 +8,7 @@
 // strings differ. Renamed for z2m parity (product decision).
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_q9xty0ad).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -18,10 +19,11 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q9xty0ad_motor_direction_dp11
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_q9xty0ad[] = {
-    { 9, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::cover_position(9, "position"),
+    ::zhc::tuya::dp::cover_position(8, "position"),
     { 11, "motor_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q9xty0ad_motor_direction_dp11, sizeof(kEnum__TZE204_q9xty0ad_motor_direction_dp11)/sizeof(kEnum__TZE204_q9xty0ad_motor_direction_dp11[0]) },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_q9xty0ad{ kEntries__TZE204_q9xty0ad, 2 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_q9xty0ad{ kEntries__TZE204_q9xty0ad, sizeof(kEntries__TZE204_q9xty0ad)/sizeof(kEntries__TZE204_q9xty0ad[0]) };
 constexpr FzConverter kFzDp__TZE204_q9xty0ad{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

@@ -10,6 +10,7 @@
 // z2m-source: tuya.ts #TS0301_cover_1.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -23,8 +24,8 @@ static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_258
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(1, "state", kAction, 4),
-        ::zhc::tuya::dp::numeric(2, "position", 1),
-        ::zhc::tuya::dp::numeric(3, "position", 1),
+        ::zhc::tuya::dp::cover_position(2, "position"),
+        ::zhc::tuya::dp::cover_position(3, "position"),
         ::zhc::tuya::dp::enum_lookup(5, "reverse_direction", kDir, 2),
         ::zhc::tuya::dp::numeric(13, "battery", 1),
     };

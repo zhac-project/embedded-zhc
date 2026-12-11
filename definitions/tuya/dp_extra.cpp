@@ -56,6 +56,19 @@ bool tuya_dp_expand_cover_position(const TuyaDpMapEntry& e, const Value& raw, Ru
     return true;
 }
 
+bool tuya_dp_expand_cover_position_inv(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
+                                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key) return false;
+    // z2m coverPositionInverted.from: position = 100 - v, then publish({state}) from that position. The clamp is the
+    // one the plain kTuyaDpFlagInvertPosition decode has: a malformed report is not a negative percent.
+    Value p{}; p.type = ValueType::Int;
+    p.i = 100 - (raw.i < 0 ? 0 : (raw.i > 100 ? 100 : raw.i));
+    out.put(e.out_key, p);
+    Value st{}; st.type = ValueType::StringRef; st.str = p.i == 0 ? "CLOSE" : "OPEN";
+    out.put("state", st);
+    return true;
+}
+
 bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (raw.type != ValueType::BytesRef || !e.out_key) return false;

@@ -8,6 +8,7 @@
 // strings differ. Renamed for z2m parity (product decision).
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_vdiuwbkq).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -21,7 +22,7 @@ static constexpr const auto& kEnum__TZE200_vdiuwbkq_border_dp16 = ::zhc::shared_
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_vdiuwbkq[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_vdiuwbkq_state_dp1, sizeof(kEnum__TZE200_vdiuwbkq_state_dp1)/sizeof(kEnum__TZE200_vdiuwbkq_state_dp1[0]) },
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
+    ::zhc::tuya::dp::cover_position_inv(2, "position"),
     { 5, "motor_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_vdiuwbkq_motor_direction_dp5, sizeof(kEnum__TZE200_vdiuwbkq_motor_direction_dp5)/sizeof(kEnum__TZE200_vdiuwbkq_motor_direction_dp5[0]) },
     { 16, "border", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_vdiuwbkq_border_dp16, sizeof(kEnum__TZE200_vdiuwbkq_border_dp16)/sizeof(kEnum__TZE200_vdiuwbkq_border_dp16[0]) },
 };

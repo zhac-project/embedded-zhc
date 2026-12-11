@@ -5,6 +5,7 @@
 // z2m-source: tuya.ts #ZSM-01
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -15,8 +16,8 @@ static constexpr const auto& kBack = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25
 static constexpr const auto& kClick = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,3),
-    ::zhc::tuya::dp::numeric(9,"position",1),
-    ::zhc::tuya::dp::numeric(8,"position",1),
+    ::zhc::tuya::dp::cover_position(9,"position"),
+    ::zhc::tuya::dp::cover_position(8,"position"),
     ::zhc::tuya::dp::enum_lookup(11,"control_back_mode",kBack,2),
     ::zhc::tuya::dp::numeric(19,"position_best",1),
     ::zhc::tuya::dp::enum_lookup(20,"click_control",kClick,2)};

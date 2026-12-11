@@ -17,6 +17,7 @@
 //
 // z2m-source: tuya.ts #TS0601_cover_8 (whiteLabel Zemismart ZM25TQ).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -35,8 +36,8 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZM25TQ_remote_pairing[] = { {1, "PAIR
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZM25TQ[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum_ZM25TQ_state_dp1, sizeof(kEnum_ZM25TQ_state_dp1)/sizeof(kEnum_ZM25TQ_state_dp1[0]) },
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 3, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
+    ::zhc::tuya::dp::cover_position_inv(2, "position"),
+    ::zhc::tuya::dp::cover_position_inv(3, "position"),
     { 5, "reverse_direction", ::zhc::TuyaDpType::Enum, 1, kEnum_ZM25TQ_reverse_direction, 2 },
     { 7, "work_state", ::zhc::TuyaDpType::Enum, 1, kEnum_ZM25TQ_work_state, 2 },
     { 12, "motor_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

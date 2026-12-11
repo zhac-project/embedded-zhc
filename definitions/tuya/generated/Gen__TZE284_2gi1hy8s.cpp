@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_2gi1hy8s).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -19,7 +20,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_2gi1hy8s_set_limits_dp16[] = 
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_2gi1hy8s[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_2gi1hy8s_state_dp1, sizeof(kEnum__TZE284_2gi1hy8s_state_dp1)/sizeof(kEnum__TZE284_2gi1hy8s_state_dp1[0]) },
-    { 9, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
+    ::zhc::tuya::dp::cover_position_inv(9, "position"),
     { 11, "motor_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_2gi1hy8s_motor_direction_dp11, sizeof(kEnum__TZE284_2gi1hy8s_motor_direction_dp11)/sizeof(kEnum__TZE284_2gi1hy8s_motor_direction_dp11[0]) },
     { 13, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 16, "set_limits", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_2gi1hy8s_set_limits_dp16, sizeof(kEnum__TZE284_2gi1hy8s_set_limits_dp16)/sizeof(kEnum__TZE284_2gi1hy8s_set_limits_dp16[0]) },

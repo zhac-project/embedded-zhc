@@ -5,11 +5,12 @@
 //
 // Sibling of _TZE200_rgeapp2c (2 switches + 2 shutters). coverPosition is the
 // identity map unless the user sets invert_cover, so position rides divisor 1.
-// Same known gap as that device: z2m's coverPosition also publishes a derived
-// OPEN/CLOSE state as a side effect, which a one-DP-to-one-key map cannot do;
+// Like that device it publishes z2m's derived OPEN/CLOSE state (bare `state`,
+// as coverPosition's publish is not endpoint-suffixed) next to each position;
 // the real per-cover state is carried by DP1/DP4/DP101.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -20,11 +21,11 @@ static constexpr const auto& kCoverState3 = ::zhc::shared_tables::kTbl_TuyaEnumE
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::enum_lookup(1, "state_c1", kCoverState3, 3),
-        ::zhc::tuya::dp::numeric(2, "position_c1", 1),
+        ::zhc::tuya::dp::cover_position(2, "position_c1"),
         ::zhc::tuya::dp::enum_lookup(4, "state_c2", kCoverState3, 3),
-        ::zhc::tuya::dp::numeric(5, "position_c2", 1),
+        ::zhc::tuya::dp::cover_position(5, "position_c2"),
         ::zhc::tuya::dp::enum_lookup(101, "state_c3", kCoverState3, 3),
-        ::zhc::tuya::dp::numeric(102, "position_c3", 1),
+        ::zhc::tuya::dp::cover_position(102, "position_c3"),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };

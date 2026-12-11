@@ -8,6 +8,7 @@
 // z2m-source: tuya.ts #TS0601_cover_switch_2
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -18,7 +19,7 @@ static constexpr const auto& kCal = ::zhc::shared_tables::kTbl_TuyaEnumEntry_10b
 static constexpr const auto& kDir = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,4),
-    ::zhc::tuya::dp::numeric(2,"position",1),
+    ::zhc::tuya::dp::cover_position(2,"position"),
     ::zhc::tuya::dp::enum_lookup(3,"calibration",kCal,2),
     ::zhc::tuya::dp::binary(7,"backlight_mode"),
     ::zhc::tuya::dp::enum_lookup(8,"motor_direction",kDir,2),

@@ -18,6 +18,7 @@
 // z2m-source: tuya.ts #TS0601_cover_5.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -33,7 +34,7 @@ static constexpr const auto& kInd = ::zhc::shared_tables::kTbl_TuyaEnumEntry_291
 
 #define ZHC_COVER5_ROWS(STATE)                                              \
     ::zhc::tuya::dp::enum_lookup(1, "state", STATE, 3),                     \
-    ::zhc::tuya::dp::numeric(2, "position", 1),                             \
+    ::zhc::tuya::dp::cover_position(2, "position"),                         \
     ::zhc::tuya::dp::enum_lookup(3, "calibration", kCalib, 2),              \
     ::zhc::tuya::dp::binary(7, "backlight_mode"),                           \
     ::zhc::tuya::dp::enum_lookup(8, "motor_direction", kDir, 2),            \

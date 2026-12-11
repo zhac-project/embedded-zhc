@@ -20,6 +20,7 @@
 // matching row on decode, so both are listed deliberately.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -39,8 +40,8 @@ struct cfg {
         ::zhc::tuya::dp::enum_lookup(1, "state", kAction, 4),
         ::zhc::tuya::dp::enum_lookup(3, "motor_state", kMotorSt, 3),
         ::zhc::tuya::dp::enum_lookup(7, "slow_mode", kSlowMode, 2),
-        ::zhc::tuya::dp::numeric(8, "position", 1),
-        ::zhc::tuya::dp::numeric(9, "position", 1),
+        ::zhc::tuya::dp::cover_position(8, "position"),
+        ::zhc::tuya::dp::cover_position(9, "position"),
         ::zhc::tuya::dp::enum_lookup(11, "motor_direction", kDir, 2),
         ::zhc::tuya::dp::numeric(13, "battery", 1),
         ::zhc::tuya::dp::enum_lookup(15, "cover_type", kCoverType, 5),

@@ -11,6 +11,7 @@
 // z2m-source: tuya.ts #TS0601_cover_12.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -22,8 +23,8 @@ static constexpr const auto& kMotor = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c
 static constexpr const auto& kSit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2a38dd167b8d;
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::enum_lookup(1,"state",kSt,4),
-    ::zhc::tuya::dp::numeric(2,"position",1),
-    ::zhc::tuya::dp::numeric(3,"position",1),
+    ::zhc::tuya::dp::cover_position(2,"position"),
+    ::zhc::tuya::dp::cover_position(3,"position"),
     ::zhc::tuya::dp::enum_lookup(5,"motor_direction",kDir,2),
     ::zhc::tuya::dp::enum_lookup(7,"motor_state",kMotor,3),
     ::zhc::tuya::dp::numeric(10,"total_time",1),

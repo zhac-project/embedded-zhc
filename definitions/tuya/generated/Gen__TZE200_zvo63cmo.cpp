@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_zvo63cmo).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -11,7 +12,7 @@ static constexpr const auto& kEnum__TZE200_zvo63cmo_state_dp1 = ::zhc::shared_ta
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_zvo63cmo[] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_zvo63cmo_state_dp1, sizeof(kEnum__TZE200_zvo63cmo_state_dp1)/sizeof(kEnum__TZE200_zvo63cmo_state_dp1[0]) },
-    { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::cover_position(2, "position"),
     { 3, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
