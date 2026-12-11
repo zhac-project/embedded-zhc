@@ -94,6 +94,13 @@ constexpr TuyaDpMapEntry thresholds(std::uint8_t dp_id,
              &tuya_dp_expand_thresholds, table };
 }
 
+// z2m `valueConverter.threshold` (lib/tuya.ts:1910-1922): two [state, protection, value_be16] records ->
+// threshold_N / threshold_N_protection / threshold_N_value. Decode only.
+constexpr TuyaDpMapEntry threshold8(std::uint8_t dp_id) {
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f,
+             &tuya_dp_expand_threshold8, nullptr };
+}
+
 // `dpFaultBitmap(dp_id, key, table)` — bitmap of fault flags joined into one
 // comma-separated string under `key`.
 constexpr TuyaDpMapEntry fault_bitmap(std::uint8_t dp_id, const char* key,

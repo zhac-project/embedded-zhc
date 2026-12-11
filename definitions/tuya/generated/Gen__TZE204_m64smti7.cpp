@@ -4,23 +4,35 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/raw_write.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 // z2m phaseVariant2WithPhase on DP6/7/8 (the generator dropped these rows).
 constexpr ::zhc::tuya::TuyaPhaseKeys kPhaseA{ "voltage_a", "current_a", "power_a" };
+// z2m threshold_2 / threshold_3 (tuya.ts:14222-14247): the converter decodes every record of its alarm lookups, but this model has
+// rows (so writes) only for high_temperature (DP17) and over_current / over_voltage / under_voltage (DP18).
+constexpr ::zhc::tuya::TuyaThresholdDef kThreshold2Defs__TZE204_m64smti7[] = {
+    { 3, "overload_breaker",         "overload_threshold",         true },
+    { 4, "leakage_breaker",          "leakage_threshold",          true },
+    { 5, "high_temperature_breaker", "high_temperature_threshold" },
+};
+constexpr ::zhc::tuya::TuyaThresholdTable kThreshold2__TZE204_m64smti7{
+    kThreshold2Defs__TZE204_m64smti7, sizeof(kThreshold2Defs__TZE204_m64smti7)/sizeof(kThreshold2Defs__TZE204_m64smti7[0]) };
+constexpr ::zhc::tuya::TuyaThresholdDef kThreshold3Defs__TZE204_m64smti7[] = {
+    { 1, "over_current_breaker",         "over_current_threshold"         },
+    { 3, "over_voltage_breaker",         "over_voltage_threshold"         },
+    { 4, "under_voltage_breaker",        "under_voltage_threshold"        },
+    { 8, "insufficient_balance_breaker", "insufficient_balance_threshold", true },
+};
+constexpr ::zhc::tuya::TuyaThresholdTable kThreshold3__TZE204_m64smti7{
+    kThreshold3Defs__TZE204_m64smti7, sizeof(kThreshold3Defs__TZE204_m64smti7)/sizeof(kThreshold3Defs__TZE204_m64smti7[0]) };
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_m64smti7[] = {
     ::zhc::tuya::dp::phase_variant2_with_phase(6, &kPhaseA),
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 17, "high_temperature_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "high_temperature_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "over_current_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "over_current_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "over_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "over_voltage_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "under_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "under_voltage_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::threshold_2(17, &kThreshold2__TZE204_m64smti7),
+    ::zhc::tuya::dp::threshold_3(18, &kThreshold3__TZE204_m64smti7),
     { 103, "temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_m64smti7{ kEntries__TZE204_m64smti7, sizeof(kEntries__TZE204_m64smti7)/sizeof(kEntries__TZE204_m64smti7[0]) };

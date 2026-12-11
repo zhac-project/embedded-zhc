@@ -188,6 +188,9 @@ struct TuyaThresholdDef {
     std::uint8_t id;
     const char*  enabled_key;
     const char*  value_key;
+    // The record decodes but is never written (z2m has no row for its keys on this model); only the writable
+    // expanders of raw_write.hpp read it.
+    bool         read_only{false};
 };
 
 struct TuyaThresholdTable {
@@ -746,6 +749,15 @@ bool tuya_dp_expand_phase_variant2_phase(const TuyaDpMapEntry& e, const Value& r
 //
 // `expand_cfg` is a `const TuyaThresholdTable*`.
 bool tuya_dp_expand_thresholds(const TuyaDpMapEntry& e, const Value& raw,
+                                RuntimeContext& ctx,
+                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// z2m `valueConverter.threshold` (lib/tuya.ts:1910-1922; TS0601_din_2 / _din_3, EA4161C-BI DP17): two 4-byte records
+// [state, protection, value_hi, value_lo] -> `threshold_1` / `threshold_2` ("not_set" 0, "over_current_threshold" 1,
+// "over_voltage_threshold" 3), `threshold_N_protection` (Bool: 1 ON, 0 OFF) and `threshold_N_value` (be16). A state or
+// protection byte the lookups lack publishes no key (z2m: undefined). Decode only: z2m has no write for it. Needs the
+// 8 bytes z2m reads. No `expand_cfg`.
+bool tuya_dp_expand_threshold8(const TuyaDpMapEntry& e, const Value& raw,
                                 RuntimeContext& ctx,
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 

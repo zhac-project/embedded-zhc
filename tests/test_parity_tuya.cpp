@@ -93,14 +93,27 @@
 // `action` scene_1..scene_6 (:7900). fzLocal.TS0601_smart_thermostat_command (:2362-2389, M9Pro `fromZigbee` :28953) reads manuSpecificTuya
 // commandDataRequest (0xEF00 cmd 0x00; herdsman parses it from a frame whose direction is client to server, zclFrame.ts:132-137), the FIRST datapoint
 // only: DP1 `thermostat` = data[0] ? ON : OFF, DP2 `current_heating_setpoint` = data[3], DP5 `fan_mode` = data[0]; anything else publishes nothing.
+//
+// Task 21: Raw datapoint writers and the breaker protection thresholds. z2m threshold_2 / threshold_3 (lib/tuya.ts:1923-2086) rebuild ONE
+// raw record per write: threshold_2 (DP17) overload id 3 at offset 0 (4 bytes, the value in the low byte), leakage id 4 at 4 (8 bytes), high_temperature
+// id 5 at 8 (12 bytes); threshold_3 (DP18) over_current id 1 at 0 (4 bytes, low byte), over_voltage id 3 at 4, under_voltage id 4 at 8,
+// insufficient_balance id 8 at 12 (16 bytes); a record is [id, ON 1 / OFF 0, value hi, value lo], the bytes before it zero, the other half of the
+// pair from meta.state (getFromLookup throws on an undefined state, so a write whose partner is unknown sends nothing). thresholdBlocks.to
+// (lib/tuya.ts:1586-1614; EAYCBM-Z-1P tuya.ts:3314) always sends every alarm in table order, {...meta.state, ...meta.message}. valueConverter.threshold
+// (lib/tuya.ts:1910-1922; TS0601_din_2 :14517, _din_3 :14583, EA4161C-BI :22957) reads DP17 as two 4-byte [state, protection, value hi, value lo]
+// records into threshold_N / threshold_N_protection / threshold_N_value and has no write.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
+#include <cstdlib>
+#include <map>
+#include <set>
 #include <span>
 #include <string>
+#include <type_traits>
 #include <vector>
 #include "zhc/devices/adeo_registry.hpp"
 #include "zhc/devices/adurosmart_registry.hpp"
@@ -164,6 +177,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "test_ctx.hpp"
 
 // Task 10: sirens and emergency buttons. TS0224 (tuya.ts:18517-18532, tzLocal.TS0224 :1283-1299): `light` = genOnOff on / off with no
@@ -213,6 +227,10 @@
 // lookups (lookup({off: 0, on: 1, previous: 2}) without tuya.enum()) decode from a value OR an enum datapoint (getHandlersForDP
 // lib/tuya.ts:4385-4400, tuyaDatapoints `from`) and write the converter's type; ruling Q4: ZHAC keeps its write type and gets a
 // decode-only row of the other wire type (dp::lookup_twin, kTuyaDpFlagDecodeOnly).
+namespace zhc::devices::saswell {
+extern const PreparedDefinition kDef_SEA801;   // Task 21: the one Raw writer that predates the hook
+}
+
 using namespace zhc;
 
 namespace {
@@ -4664,6 +4682,390 @@ void t20_data_request() {
     }
 }
 
+
+// ── Task 21: Raw datapoint writers, breaker thresholds ──────────────
+// The state the hub keeps for the device (ctx.state_text, z2m meta.state); text as the shadow bridge answers: a Bool "1" / "0", a number as
+// decimal text, a string as it is.
+struct T21Kept { const char* key; const char* text; };
+std::vector<T21Kept> g_t21_kept;
+bool t21_kept_text(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    for (const T21Kept& k : g_t21_kept) {
+        if (std::strcmp(k.key, key) != 0) continue;
+        if (std::strlen(k.text) + 1 > cap) return false;
+        std::strcpy(out, k.text);
+        return true;
+    }
+    return false;
+}
+RuntimeContext& t21_ctx(std::initializer_list<T21Kept> kept) {
+    g_t21_kept.assign(kept.begin(), kept.end());
+    RuntimeContext& c = test_ctx();
+    c.state_text = &t21_kept_text;
+    return c;
+}
+// setData frame of one Raw datapoint (type 0x00).
+Bytes t21_raw(std::uint8_t dp, const Bytes& payload) {
+    Bytes f = {0x01, 0x00, 0x00, 0x00, 0x01, dp, 0x00, 0x00, static_cast<std::uint8_t>(payload.size())};
+    f.insert(f.end(), payload.begin(), payload.end());
+    return f;
+}
+// One write with the state kept, one message key list when given: the frame must equal `want`.
+bool t21_write(const PreparedDefinition& d, std::initializer_list<T21Kept> kept, const char* key, const Value& v, const Bytes& want,
+               const char* what, std::initializer_list<KeyValue> message = {}) {
+    RuntimeContext& c = t21_ctx(kept);
+    std::vector<KeyValue> msg(message.begin(), message.end());
+    if (!msg.empty()) { c.tz_message = msg.data(); c.tz_message_count = static_cast<std::uint8_t>(msg.size()); }
+    return bytes_are(encode(d, key, v, c), want, what);
+}
+bool t21_refused(const PreparedDefinition& d, std::initializer_list<T21Kept> kept, const char* key, const Value& v, const char* what) {
+    RuntimeContext& c = t21_ctx(kept);
+    const bool ok = !encode(d, key, v, c).ok;
+    check(ok, what);
+    return ok;
+}
+
+// DP17 `valueConverter.threshold` (lib/tuya.ts:1910-1922): two 4-byte records. din_2 (_TZE200_lsanae15, _TZE204_lsanae15), din_3 (_TZE200_rhblgy0z,
+// _TZE204_rhblgy0z), EA4161C-BI (_TZE204_l6llgoxq).
+void t21_threshold8() {
+    RuntimeContext& ctx = test_ctx();
+    const char* const who[] = {"_TZE200_lsanae15", "_TZE204_lsanae15", "_TZE200_rhblgy0z", "_TZE204_rhblgy0z", "_TZE204_l6llgoxq"};
+    char what[200];
+    for (const char* m : who) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        std::snprintf(what, sizeof what, "t21_threshold8: %s resolves", m);
+        check(d != nullptr, what);
+        if (!d) continue;
+        // [1,1,0,30, 3,0,0,250]: over_current_threshold ON 30 A, over_voltage_threshold OFF 250 V.
+        const DispatchResult r = tuya_report(*d, 17, 0x00, {1, 1, 0, 30, 3, 0, 0, 250}, ctx);
+        std::snprintf(what, sizeof what, "t21_threshold8: %s DP17 [1,1,0,30, 3,0,0,250] -> threshold_1 over_current_threshold, protection ON, value 30", m);
+        check(s_is(r, "threshold_1", "over_current_threshold") && b_is(r, "threshold_1_protection", true) && i_of(r, "threshold_1_value", 30), what);
+        std::snprintf(what, sizeof what, "t21_threshold8: %s DP17 -> threshold_2 over_voltage_threshold, protection OFF, value 250", m);
+        check(s_is(r, "threshold_2", "over_voltage_threshold") && b_is(r, "threshold_2_protection", false) && i_of(r, "threshold_2_value", 250), what);
+        // state 0 not_set, a 16-bit value; a state or protection byte the lookups lack publishes no key (z2m: undefined).
+        const DispatchResult q = tuya_report(*d, 17, 0x00, {0, 0, 0x01, 0x2C, 2, 7, 1, 4}, ctx);
+        std::snprintf(what, sizeof what, "t21_threshold8: %s DP17 [0,0,1,44, 2,7,1,4] -> not_set, OFF, 300; unknown state / protection bytes publish nothing", m);
+        check(s_is(q, "threshold_1", "not_set") && b_is(q, "threshold_1_protection", false) && i_of(q, "threshold_1_value", 300) &&
+              !has(q, "threshold_2") && !has(q, "threshold_2_protection") && i_of(q, "threshold_2_value", 260), what);
+    }
+    // The generic Numeric rows of the same datapoint are gone: no dp_17 leak.
+    const PreparedDefinition* din2 = resolve("TS0601", "_TZE200_lsanae15");
+    if (din2) {
+        const DispatchResult r = tuya_report(*din2, 17, 0x00, {1, 1, 0, 30, 3, 0, 0, 250}, ctx);
+        check(!has(r, "dp_17"), "t21_threshold8: din_2 DP17 does not surface as dp_17");
+    }
+}
+
+// threshold_2 / threshold_3 writes on STB3L-125-ZJ (_TZE200 / _TZE204 / _TZE284 _wbhaespm; ZXB3-125 boards share _TZE204_wbhaespm).
+void t21_stb3l() {
+    const char* const names[] = {"_TZE200_wbhaespm", "_TZE204_wbhaespm", "_TZE284_wbhaespm"};
+    char what[200];
+    for (const char* m : names) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        std::snprintf(what, sizeof what, "t21_stb3l: %s resolves", m);
+        check(d != nullptr, what);
+        if (!d) continue;
+        // threshold_3 over_current: Buffer.from([1, on, 0, value]), one byte of value (lib/tuya.ts:2005-2021).
+        std::snprintf(what, sizeof what, "t21_stb3l: %s over_current_threshold 30 (breaker ON kept) -> DP18 raw [1,1,0,30]", m);
+        t21_write(*d, {{"over_current_breaker", "1"}}, "over_current_threshold", uval(30), t21_raw(18, {1, 1, 0, 30}), what);
+        std::snprintf(what, sizeof what, "t21_stb3l: %s over_current_threshold 30 (breaker OFF kept) -> DP18 raw [1,0,0,30]", m);
+        t21_write(*d, {{"over_current_breaker", "0"}}, "over_current_threshold", uval(30), t21_raw(18, {1, 0, 0, 30}), what);
+    }
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_wbhaespm");
+    if (!d) return;
+    // threshold_3: over_voltage id 3 at 4 (8 bytes, u16 BE), under_voltage id 4 at 8 (12), insufficient_balance id 8 at 12 (16).
+    t21_write(*d, {{"over_voltage_breaker", "ON"}}, "over_voltage_threshold", uval(250), t21_raw(18, {0, 0, 0, 0, 3, 1, 0, 250}),
+              "t21_stb3l: over_voltage_threshold 250 (breaker ON kept as text) -> [0,0,0,0, 3,1,0,250]");
+    t21_write(*d, {{"over_voltage_breaker", "1"}}, "over_voltage_threshold", uval(300), t21_raw(18, {0, 0, 0, 0, 3, 1, 1, 0x2C}),
+              "t21_stb3l: over_voltage_threshold 300 -> the value is 16-bit big endian [.., 3,1,1,44]");
+    t21_write(*d, {{"under_voltage_threshold", "180"}}, "under_voltage_breaker", str("OFF"),
+              t21_raw(18, {0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 180}),
+              "t21_stb3l: under_voltage_breaker OFF (threshold 180 kept) -> [0 x8, 4,0,0,180]");
+    t21_write(*d, {{"under_voltage_threshold", "180"}}, "under_voltage_breaker", bval(true),
+              t21_raw(18, {0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 0, 180}),
+              "t21_stb3l: under_voltage_breaker true (a Bool, as the Binary expose publishes) -> [0 x8, 4,1,0,180]");
+    t21_write(*d, {{"insufficient_balance_breaker", "1"}}, "insufficient_balance_threshold", uval(100),
+              t21_raw(18, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 100}),
+              "t21_stb3l: insufficient_balance_threshold 100 -> 16 bytes, id 8 at 12");
+    // threshold_2 (DP17): overload id 3 at 0 (4 bytes), leakage id 4 at 4, high_temperature id 5 at 8.
+    t21_write(*d, {{"overload_breaker", "1"}}, "overload_threshold", uval(10), t21_raw(17, {3, 1, 0, 10}),
+              "t21_stb3l: overload_threshold 10 -> DP17 raw [3,1,0,10]");
+    t21_write(*d, {{"overload_threshold", "10"}}, "overload_breaker", str("ON"), t21_raw(17, {3, 1, 0, 10}),
+              "t21_stb3l: overload_breaker ON (threshold 10 kept) -> DP17 raw [3,1,0,10]");
+    t21_write(*d, {{"leakage_breaker", "1"}}, "leakage_threshold", uval(30), t21_raw(17, {0, 0, 0, 0, 4, 1, 0, 30}),
+              "t21_stb3l: leakage_threshold 30 -> DP17 [0,0,0,0, 4,1,0,30]");
+    t21_write(*d, {{"leakage_threshold", "30"}}, "leakage_breaker", bval(false), t21_raw(17, {0, 0, 0, 0, 4, 0, 0, 30}),
+              "t21_stb3l: leakage_breaker OFF (threshold 30 kept) -> DP17 [0,0,0,0, 4,0,0,30]");
+    t21_write(*d, {{"high_temperature_breaker", "1"}}, "high_temperature_threshold", uval(80), t21_raw(17, {0, 0, 0, 0, 0, 0, 0, 0, 5, 1, 0, 80}),
+              "t21_stb3l: high_temperature_threshold 80 -> DP17 [0 x8, 5,1,0,80]");
+    // A decimal value is cut like a Buffer write (30.7 -> 30); a numeric text is a number (toNumber).
+    t21_write(*d, {{"over_voltage_breaker", "1"}}, "over_voltage_threshold", real(255.9f), t21_raw(18, {0, 0, 0, 0, 3, 1, 0, 255}),
+              "t21_stb3l: over_voltage_threshold 255.9 -> 255");
+    t21_write(*d, {{"over_voltage_breaker", "1"}}, "over_voltage_threshold", str("260"), t21_raw(18, {0, 0, 0, 0, 3, 1, 1, 4}),
+              "t21_stb3l: over_voltage_threshold \"260\" -> 260");
+    // Unknown partner: z2m's getFromLookup(undefined) / toNumber(undefined) throw, nothing is sent.
+    t21_refused(*d, {}, "over_current_threshold", uval(30), "t21_stb3l: over_current_threshold with the breaker unknown sends nothing (z2m throws)");
+    t21_refused(*d, {}, "leakage_threshold", uval(30), "t21_stb3l: leakage_threshold with the breaker unknown sends nothing (z2m throws)");
+    t21_refused(*d, {}, "over_current_breaker", str("ON"), "t21_stb3l: over_current_breaker with the threshold unknown sends nothing (z2m throws)");
+    t21_refused(*d, {{"over_current_breaker", "maybe"}}, "over_current_threshold", uval(30), "t21_stb3l: a breaker state that is no ON / OFF counts as unknown");
+    // Values z2m cannot put in the record: out of range, not a number, a word that is no state.
+    t21_refused(*d, {{"over_current_breaker", "1"}}, "over_current_threshold", uval(300), "t21_stb3l: over_current_threshold 300 does not fit the one byte: refused, not wrapped");
+    t21_refused(*d, {{"over_voltage_breaker", "1"}}, "over_voltage_threshold", uval(70000), "t21_stb3l: over_voltage_threshold 70000 does not fit 16 bits");
+    t21_refused(*d, {{"over_voltage_breaker", "1"}}, "over_voltage_threshold", ival(-1), "t21_stb3l: a negative threshold is refused");
+    t21_refused(*d, {{"over_voltage_breaker", "1"}}, "over_voltage_threshold", str("high"), "t21_stb3l: a threshold that is no number is refused");
+    t21_refused(*d, {{"over_voltage_threshold", "250"}}, "over_voltage_breaker", str("maybe"), "t21_stb3l: a breaker word that is no ON / OFF is refused, not read as OFF");
+    // The expose set: every one of the 14 is StateSet (it was before: the keys were writable as plain value datapoints).
+    for (const char* k : {"over_current", "over_voltage", "under_voltage", "insufficient_balance", "overload", "leakage", "high_temperature"}) {
+        char b[64], t[64];
+        std::snprintf(b, sizeof b, "%s_breaker", k);
+        std::snprintf(t, sizeof t, "%s_threshold", k);
+        std::snprintf(what, sizeof what, "t21_stb3l: %s and %s are StateSet exposes", b, t);
+        check(binary_set(*d, b) && find_expose(*d, t) && find_expose(*d, t)->access == Access::StateSet, what);
+    }
+    // Decode: DP17 and DP18 now publish (the generic Numeric rows never matched a raw datapoint).
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r17 = tuya_report(*d, 17, 0x00, {3, 1, 0, 10, 4, 0, 0, 30, 5, 1, 0, 80}, ctx);
+    check(b_is(r17, "overload_breaker", true) && i_of(r17, "overload_threshold", 10) && b_is(r17, "leakage_breaker", false) &&
+          i_of(r17, "leakage_threshold", 30) && b_is(r17, "high_temperature_breaker", true) && i_of(r17, "high_temperature_threshold", 80),
+          "t21_stb3l: DP17 [3,1,0,10, 4,0,0,30, 5,1,0,80] -> overload / leakage / high_temperature breaker + threshold");
+    const DispatchResult r18 = tuya_report(*d, 18, 0x00, {1, 1, 0, 30, 3, 0, 1, 0x2C, 4, 1, 0, 180, 8, 1, 0, 100}, ctx);
+    check(b_is(r18, "over_current_breaker", true) && i_of(r18, "over_current_threshold", 30) && b_is(r18, "over_voltage_breaker", false) &&
+          i_of(r18, "over_voltage_threshold", 300) && b_is(r18, "under_voltage_breaker", true) && i_of(r18, "under_voltage_threshold", 180) &&
+          b_is(r18, "insufficient_balance_breaker", true) && i_of(r18, "insufficient_balance_threshold", 100),
+          "t21_stb3l: DP18 [1,1,0,30, 3,0,1,44, 4,1,0,180, 8,1,0,100] -> the four breakers and thresholds");
+    check(!has(r18, "dp_18") && !has(r17, "dp_17"), "t21_stb3l: DP17 / DP18 do not surface as dp_17 / dp_18");
+    // Other keys of the same definition keep their own rows.
+    t21_write(*d, {}, "state", bval(true), tuya_frame({16, 0x01, 0x00, 0x01, 0x01}), "t21_stb3l: state still writes DP16 bool");
+}
+
+// Both halves of a pair in one message: one frame with both new values (tz_take), the partner's own frame is not sent.
+void t21_pair_in_message() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_wbhaespm");
+    if (!d) { check(false, "t21_pair_in_message: _TZE204_wbhaespm resolves"); return; }
+    const KeyValue pair[] = {{"over_current_threshold", uval(25)}, {"over_current_breaker", bval(true)}};
+    RuntimeContext& c = t21_ctx({{"over_current_breaker", "0"}});
+    c.tz_message = pair; c.tz_message_count = 2;
+    const Enc e = encode(*d, "over_current_threshold", uval(25), c);
+    bytes_are(e, t21_raw(18, {1, 1, 0, 25}), "t21_pair_in_message: threshold 25 + breaker true in one message -> [1,1,0,25] (the message value, not the kept OFF)");
+    check((c.tz_consumed & 2u) != 0, "t21_pair_in_message: the breaker key of the message is consumed (no second frame)");
+    // The breaker first: same frame, the threshold is consumed.
+    const KeyValue rev[] = {{"over_current_breaker", str("OFF")}, {"over_current_threshold", uval(40)}};
+    RuntimeContext& c2 = t21_ctx({});
+    c2.tz_message = rev; c2.tz_message_count = 2;
+    bytes_are(encode(*d, "over_current_breaker", str("OFF"), c2), t21_raw(18, {1, 0, 0, 40}),
+              "t21_pair_in_message: breaker OFF + threshold 40 (breaker first, nothing kept) -> [1,0,0,40]");
+    check((c2.tz_consumed & 2u) != 0, "t21_pair_in_message: the threshold key of the message is consumed");
+}
+
+// ZBN-DJ-63 (TS0601 / _TZE204_lb0fsvba; tuya.ts:3160-3300): the ten keys z2m lists as `ea.ALL` write; overload and insufficient_balance have no z2m
+// row and stay read-only.
+void t21_zbn_dj63() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_lb0fsvba");
+    if (!d) { check(false, "t21_zbn_dj63: _TZE204_lb0fsvba resolves"); return; }
+    char what[200];
+    struct K { const char* name; const char* partner; std::uint8_t dp; std::uint8_t off; std::uint8_t id; bool one_byte; };
+    // Layout per lib/tuya.ts: DP17 leakage id 4 @4, high_temperature id 5 @8; DP18 over_current id 1 @0 (one byte), over_voltage 3 @4, under_voltage 4 @8.
+    const K keys[] = {
+        {"over_current", "A", 18, 0, 1, true},   {"over_voltage", "V", 18, 4, 3, false}, {"under_voltage", "V", 18, 8, 4, false},
+        {"leakage", "mA", 17, 4, 4, false},      {"high_temperature", "C", 17, 8, 5, false},
+    };
+    for (const K& k : keys) {
+        char brk[64], thr[64];
+        std::snprintf(brk, sizeof brk, "%s_breaker", k.name);
+        std::snprintf(thr, sizeof thr, "%s_threshold", k.name);
+        Bytes want(static_cast<std::size_t>(k.off) + 4, 0);
+        want[k.off] = k.id; want[k.off + 1] = 1; want[k.off + 2] = 0; want[k.off + 3] = 42;
+        std::snprintf(what, sizeof what, "t21_zbn_dj63: %s writable (threshold 42, breaker ON kept)", thr);
+        t21_write(*d, {{brk, "1"}}, thr, uval(42), t21_raw(k.dp, want), what);
+        std::snprintf(what, sizeof what, "t21_zbn_dj63: %s writable (breaker ON, threshold 42 kept)", brk);
+        t21_write(*d, {{thr, "42"}}, brk, bval(true), t21_raw(k.dp, want), what);
+        const Expose* eb = find_expose(*d, brk);
+        const Expose* et = find_expose(*d, thr);
+        std::snprintf(what, sizeof what, "t21_zbn_dj63: %s and %s are StateSet exposes (z2m ea.ALL)", brk, thr);
+        check(eb && et && eb->access == Access::StateSet && et->access == Access::StateSet, what);
+        (void)k.one_byte;
+    }
+    // No z2m row for these (tuya.ts:3279-3290): refused, and the exposes stay State.
+    t21_refused(*d, {{"overload_breaker", "1"}}, "overload_threshold", uval(5), "t21_zbn_dj63: overload_threshold has no z2m row: refused");
+    t21_refused(*d, {{"overload_threshold", "5"}}, "overload_breaker", bval(true), "t21_zbn_dj63: overload_breaker has no z2m row: refused");
+    t21_refused(*d, {{"insufficient_balance_breaker", "1"}}, "insufficient_balance_threshold", uval(5), "t21_zbn_dj63: insufficient_balance_threshold has no z2m row: refused");
+    // Decode is unchanged: all four DP18 records and the three DP17 records still publish.
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r = tuya_report(*d, 18, 0x00, {1, 1, 0, 30, 3, 0, 0, 250, 4, 1, 0, 200, 8, 0, 0, 7}, ctx);
+    check(b_is(r, "over_current_breaker", true) && i_of(r, "over_current_threshold", 30) && b_is(r, "over_voltage_breaker", false) &&
+          i_of(r, "over_voltage_threshold", 250) && b_is(r, "under_voltage_breaker", true) && i_of(r, "under_voltage_threshold", 200) &&
+          b_is(r, "insufficient_balance_breaker", false) && i_of(r, "insufficient_balance_threshold", 7),
+          "t21_zbn_dj63: DP18 decode keeps all four records");
+}
+
+// RMDZB-1PNL63 (TS0601 / _TZE204_m64smti7; tuya.ts:14176-14254): rows only for high_temperature (DP17) and over_current / over_voltage /
+// under_voltage (DP18), but the converter decodes every record it knows.
+void t21_rmdzb() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_m64smti7");
+    if (!d) { check(false, "t21_rmdzb: _TZE204_m64smti7 resolves"); return; }
+    t21_write(*d, {{"over_current_breaker", "1"}}, "over_current_threshold", uval(20), t21_raw(18, {1, 1, 0, 20}), "t21_rmdzb: over_current_threshold 20 -> DP18 [1,1,0,20]");
+    t21_write(*d, {{"under_voltage_threshold", "180"}}, "under_voltage_breaker", str("ON"), t21_raw(18, {0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 0, 180}),
+              "t21_rmdzb: under_voltage_breaker ON -> DP18 [0 x8, 4,1,0,180]");
+    t21_write(*d, {{"high_temperature_breaker", "0"}}, "high_temperature_threshold", uval(90), t21_raw(17, {0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 90}),
+              "t21_rmdzb: high_temperature_threshold 90 -> DP17 [0 x8, 5,0,0,90]");
+    t21_refused(*d, {{"leakage_breaker", "1"}}, "leakage_threshold", uval(30), "t21_rmdzb: leakage_threshold has no z2m row on this model: refused");
+    t21_refused(*d, {{"insufficient_balance_breaker", "1"}}, "insufficient_balance_threshold", uval(30), "t21_rmdzb: insufficient_balance_threshold has no z2m row on this model: refused");
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r17 = tuya_report(*d, 17, 0x00, {0, 0, 0, 0, 0, 0, 0, 0, 5, 1, 0, 80}, ctx);
+    check(b_is(r17, "high_temperature_breaker", true) && i_of(r17, "high_temperature_threshold", 80), "t21_rmdzb: DP17 [.. 5,1,0,80] -> high_temperature_breaker true, threshold 80");
+    const DispatchResult r18 = tuya_report(*d, 18, 0x00, {1, 1, 0, 30, 3, 0, 1, 0x2C, 4, 1, 0, 180}, ctx);
+    check(b_is(r18, "over_current_breaker", true) && i_of(r18, "over_current_threshold", 30) && b_is(r18, "over_voltage_breaker", false) &&
+          i_of(r18, "over_voltage_threshold", 300) && b_is(r18, "under_voltage_breaker", true) && i_of(r18, "under_voltage_threshold", 180),
+          "t21_rmdzb: DP18 [1,1,0,30, 3,0,1,44, 4,1,0,180] -> over_current / over_voltage / under_voltage");
+    check(!has(r18, "dp_18") && !has(r17, "dp_17"), "t21_rmdzb: DP17 / DP18 do not surface as dp_17 / dp_18");
+}
+
+// EAYCBM-Z-1P (TS0601 / _TZE204_davzgqq0; tuya.ts:3314-3372, thresholdBlocks lib/tuya.ts:1586-1614): every write sends the three DP18 blocks in
+// table order from {...meta.state, ...meta.message}; leakage_* stay State (DP17, no write).
+void t21_eaycbm() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_davzgqq0");
+    if (!d) { check(false, "t21_eaycbm: _TZE204_davzgqq0 resolves"); return; }
+    const std::initializer_list<T21Kept> kept = {{"over_current_breaker", "1"}, {"over_current_threshold", "30"}, {"over_voltage_breaker", "0"},
+                                                 {"over_voltage_threshold", "250"}, {"under_voltage_breaker", "1"}, {"under_voltage_threshold", "180"}};
+    t21_write(*d, kept, "over_voltage_threshold", uval(260), t21_raw(18, {1, 1, 0, 30, 3, 0, 1, 4, 4, 1, 0, 180}),
+              "t21_eaycbm: over_voltage_threshold 260 -> all three blocks [1,1,0,30, 3,0,1,4, 4,1,0,180]");
+    t21_write(*d, kept, "under_voltage_breaker", str("OFF"), t21_raw(18, {1, 1, 0, 30, 3, 0, 0, 250, 4, 0, 0, 180}),
+              "t21_eaycbm: under_voltage_breaker OFF -> the same three blocks with the new state");
+    // thresholds are 16 bit for every alarm, over_current included.
+    t21_write(*d, kept, "over_current_threshold", uval(300), t21_raw(18, {1, 1, 1, 0x2C, 3, 0, 0, 250, 4, 1, 0, 180}),
+              "t21_eaycbm: over_current_threshold 300 -> (v >> 8) & 255, v & 255 = 1, 44");
+    // The message wins over the kept state, and its other keys are consumed.
+    {
+        const KeyValue m[] = {{"over_current_threshold", uval(25)}, {"over_current_breaker", str("OFF")}};
+        RuntimeContext& c = t21_ctx(kept);
+        c.tz_message = m; c.tz_message_count = 2;
+        bytes_are(encode(*d, "over_current_threshold", uval(25), c), t21_raw(18, {1, 0, 0, 25, 3, 0, 0, 250, 4, 1, 0, 180}),
+                  "t21_eaycbm: message {over_current_threshold 25, over_current_breaker OFF} -> [1,0,0,25, ...] (message over state)");
+        check((c.tz_consumed & 2u) != 0, "t21_eaycbm: the breaker key of the message is consumed");
+    }
+    // One value unknown: z2m's getFromLookup / toNumber throw, nothing is sent.
+    t21_refused(*d, {{"over_current_breaker", "1"}, {"over_current_threshold", "30"}, {"over_voltage_breaker", "0"}}, "over_voltage_threshold", uval(260),
+                "t21_eaycbm: a block value unknown (under_voltage_*) sends nothing");
+    // leakage stays read-only.
+    t21_refused(*d, {{"leakage_breaker", "1"}}, "leakage_threshold", uval(30), "t21_eaycbm: leakage_threshold stays read-only (z2m ea.STATE, the device ignores DP17 writes)");
+    t21_refused(*d, kept, "leakage_breaker", bval(true), "t21_eaycbm: leakage_breaker stays read-only");
+    char what[256];
+    for (const char* k : {"over_current", "over_voltage", "under_voltage"}) {
+        char b[64], t[64];
+        std::snprintf(b, sizeof b, "%s_breaker", k);
+        std::snprintf(t, sizeof t, "%s_threshold", k);
+        std::snprintf(what, sizeof what, "t21_eaycbm: %s and %s are StateSet exposes", b, t);
+        check(binary_set(*d, b) && find_expose(*d, t) && find_expose(*d, t)->access == Access::StateSet, what);
+    }
+    check(find_expose(*d, "leakage_threshold") && find_expose(*d, "leakage_threshold")->access == Access::State &&
+          find_expose(*d, "leakage_breaker") && find_expose(*d, "leakage_breaker")->access == Access::State,
+          "t21_eaycbm: leakage_breaker / leakage_threshold stay State");
+    // Decode is unchanged.
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r = tuya_report(*d, 18, 0x00, {1, 1, 0, 30, 3, 0, 1, 4, 4, 1, 0, 180}, ctx);
+    check(b_is(r, "over_current_breaker", true) && i_of(r, "over_current_threshold", 30) && b_is(r, "over_voltage_breaker", false) &&
+          i_of(r, "over_voltage_threshold", 260) && b_is(r, "under_voltage_breaker", true) && i_of(r, "under_voltage_threshold", 180),
+          "t21_eaycbm: DP18 decode unchanged");
+}
+
+// A Raw row with no writer registered still refuses (Saswell's day program writes as before).
+void t21_no_writer() {
+    // Rows of every kind a definition can hold for a raw datapoint: plain keyed Raw, an expander without a writer, a keyless expander.
+    static constexpr ::zhc::tuya::TuyaDpMapEntry rows[] = {
+        { 9,  "blob",  TuyaDpType::Raw, 1, nullptr, 0, 0 },
+        { 10, "quiet", TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &::zhc::tuya::tuya_dp_expand_ignore, nullptr },
+        ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
+    };
+    static constexpr ::zhc::tuya::TuyaDatapointMap map{ rows, sizeof(rows) / sizeof(rows[0]) };
+    static constexpr TzConverter tz{ .key = nullptr, .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+                                     .fn = &::zhc::tuya::tz_tuya_datapoints, .user_config = &map };
+    const TzConverter* const list[] = {&tz};
+    PreparedDefinition d{};
+    d.model = "t21-no-writer"; d.to_zigbee = list; d.to_zigbee_count = 1;
+    RuntimeContext& c = test_ctx();
+    check(!encode(d, "blob", str("00ff"), c).ok, "t21_no_writer: a keyed Raw row without an expander refuses a write");
+    check(!encode(d, "blob", uval(1), c).ok, "t21_no_writer: ... of a number as well");
+    check(!encode(d, "quiet", str("x"), c).ok, "t21_no_writer: a Raw row whose expander has no registered writer refuses");
+    check(!encode(d, "voltage", uval(230), c).ok, "t21_no_writer: a key of a decode-only expander (phase_variant2) is not a row's key: refused");
+    check(!encode(d, "over_current_threshold", uval(30), t21_ctx({{"over_current_breaker", "1"}})).ok,
+          "t21_no_writer: a threshold key the definition's rows do not write refuses");
+    // Saswell: the day program writes DP109 as before.
+    {
+        const PreparedDefinition* sea = &devices::saswell::kDef_SEA801;
+        const Enc e = encode(*sea, "schedule_monday", str("06:00/21 22:00/17"), test_ctx());
+        check(e.ok && e.frame.size() == 9 + 18 && e.frame[5] == 109 && e.frame[6] == 0x00, "t21_no_writer: SEA801 schedule_monday still writes DP109 (Saswell day program)");
+    }
+}
+
+// The hook's interface as later tasks consume it (Tasks 22 / 23 / 24 register encoders in kTuyaRawWriters): the types, the table, the lookups.
+static_assert(std::is_same_v<tuya::TuyaRawEncodeFn,
+                             bool (*)(const tuya::TuyaDpMapEntry&, std::string_view, const Value&, RuntimeContext&, std::uint8_t*, std::uint16_t,
+                                      std::uint16_t&)>,
+              "TuyaRawEncodeFn");
+static_assert(std::is_same_v<decltype(tuya::TuyaRawWriter::expand), tuya::TuyaDpExpandFn> &&
+                  std::is_same_v<decltype(tuya::TuyaRawWriter::encode), tuya::TuyaRawEncodeFn> &&
+                  std::is_same_v<decltype(tuya::TuyaRawWriter::keys), const char* const*> &&
+                  std::is_same_v<decltype(tuya::TuyaRawWriter::n_keys), std::uint8_t>,
+              "TuyaRawWriter");
+void t21_hook_table() {
+    check(tuya::kTuyaRawWritersCount >= 3, "t21_hook_table: kTuyaRawWriters lists threshold_2, threshold_3 and thresholdBlocks");
+    for (std::size_t i = 0; i < tuya::kTuyaRawWritersCount; ++i) {
+        const tuya::TuyaRawWriter& w = tuya::kTuyaRawWriters[i];
+        check(w.expand && w.encode && w.keys && w.n_keys > 0, "t21_hook_table: every writer has an expander, an encoder and keys");
+        check(tuya::tuya_raw_writer(w.expand) == &w, "t21_hook_table: the lookup by expander finds its own entry (no expander twice)");
+    }
+    check(tuya::tuya_raw_writer(&tuya::tuya_dp_expand_threshold_2) && tuya::tuya_raw_writer(&tuya::tuya_dp_expand_threshold_3) &&
+              tuya::tuya_raw_writer(&tuya::tuya_dp_expand_threshold_blocks),
+          "t21_hook_table: the three threshold expanders have a writer");
+    check(!tuya::tuya_raw_writer(&tuya::tuya_dp_expand_thresholds) && !tuya::tuya_raw_writer(&tuya::tuya_dp_expand_ignore) &&
+              !tuya::tuya_raw_writer(&tuya::tuya_dp_expand_phase_variant2) && !tuya::tuya_raw_writer(nullptr),
+          "t21_hook_table: the read-only expanders (dp::thresholds, ignored, phase_variant2) and a null expander have none");
+}
+
+// T21_DUMP_RAW_USERS=1 ./zhc_parity_tuya_tests lists every Raw row of the registered Tuya datapoint maps by how a write of it goes: the Saswell
+// day program, a registered writer, an expander with no writer, a plain Raw row. Diagnostic for the tasks that add writers; asserts nothing.
+void t21_dump_raw_users() {
+    std::map<std::string, std::map<std::string, std::set<std::string>>> by_kind;   // kind -> "dp key" -> defs
+    for (const PreparedDefinition* d : registries()) {
+        for (std::uint8_t i = 0; i < d->to_zigbee_count; ++i) {
+            const TzConverter* c = d->to_zigbee[i];
+            if (!c || c->fn != &tuya::tz_tuya_datapoints || !c->user_config) continue;
+            const auto* m = static_cast<const tuya::TuyaDatapointMap*>(c->user_config);
+            for (std::uint8_t r = 0; r < m->count; ++r) {
+                const tuya::TuyaDpMapEntry& e = m->entries[r];
+                if (e.type != TuyaDpType::Raw) continue;
+                const char* kind = (e.flags & tuya::kTuyaDpFlagSaswellSchedule) ? "saswell day program (DP 109 write)"
+                                   : (e.expand && tuya::tuya_raw_writer(e.expand)) ? "registered writer"
+                                   : e.expand                                     ? "expander without a writer (refuses)"
+                                                                                  : "plain Raw row (refuses)";
+                char k[96];
+                std::snprintf(k, sizeof k, "dp%u %s", e.dp_id, e.out_key ? e.out_key : "(no key)");
+                by_kind[kind][k].insert(std::string(d->model ? d->model : "?") + (d->vendor ? std::string("/") + d->vendor : std::string()));
+            }
+        }
+    }
+    for (const auto& [kind, rows] : by_kind) {
+        std::size_t defs = 0;
+        std::set<std::string> all;
+        for (const auto& [k, ds] : rows) all.insert(ds.begin(), ds.end());
+        defs = all.size();
+        std::printf("RAW %s: %zu distinct rows, %zu definitions\n", kind.c_str(), rows.size(), defs);
+        for (const auto& [k, ds] : rows) std::printf("  %s  (%zu def%s)%s\n", k.c_str(), ds.size(), ds.size() == 1 ? "" : "s",
+                                                      ds.size() <= 3 ? ("  " + *ds.begin()).c_str() : "");
+    }
+}
+
+void t21_raw_thresholds() {
+    t21_threshold8();
+    t21_stb3l();
+    t21_pair_in_message();
+    t21_zbn_dj63();
+    t21_rmdzb();
+    t21_eaycbm();
+    t21_no_writer();
+    t21_hook_table();
+    if (std::getenv("T21_DUMP_RAW_USERS")) t21_dump_raw_users();
+}
+
 }  // namespace
 
 int main() {
@@ -4692,6 +5094,7 @@ int main() {
     t20_y1_in();
     t20_to6_action();
     t20_data_request();
+    t21_raw_thresholds();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

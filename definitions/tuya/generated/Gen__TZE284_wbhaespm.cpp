@@ -4,6 +4,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -18,20 +19,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_wbhaespm[] = {
     ::zhc::tuya::dp::phase_variant2_with_phase(8, &kPhaseC),
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 17, "overload_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "overload_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "leakage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "leakage_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "high_temperature_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "high_temperature_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "over_current_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "over_current_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "over_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "over_voltage_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "under_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "under_voltage_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "insufficient_balance_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 18, "insufficient_balance_breaker", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    // z2m threshold_2 / threshold_3 (tuya.ts:14339-14370): a row for every key, so every record writes.
+    ::zhc::tuya::dp::threshold_2(17, &::zhc::tuya::kTuyaThreshold2),
+    ::zhc::tuya::dp::threshold_3(18, &::zhc::tuya::kTuyaThreshold3),
     { 21, "leakage_test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 102, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };

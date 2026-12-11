@@ -11,10 +11,15 @@
 //         same 4-byte [code, on, value_be16] records dp::thresholds decodes,
 //         publishing `<name>_breaker` / `<name>_threshold`.
 //
+// WRITES: the six dp18 keys (over_current / over_voltage / under_voltage,
+// breaker + threshold) write through the Raw writer of tuya/raw_write.hpp
+// (z2m thresholdBlocks.to, lib/tuya.ts:1599-1612): every write sends the three
+// records of dp18 in table order, each value from the same message or the kept
+// state; a value that is not known refuses the write, as z2m's converter
+// throws. leakage_breaker / leakage_threshold (dp17) stay read-only: z2m
+// exposes them ea.STATE ("the device ignores DP 17 writes").
+//
 // NOT PORTED:
-//   * dp18 writes — upstream's thresholdBlocks.to rebuilds every record from
-//     the merged device state (multi-key read-modify-write), which a ZHC tz
-//     converter cannot do. The breaker / threshold keys are read-only here.
 //   * dp19 `breaker_id` — a string datapoint; no string DP codec here.
 //
 // queryOnDeviceAnnounce (z2m tuya.ts:3318): the 2P variant only reports dp17/18
@@ -25,6 +30,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/raw_write.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -48,7 +54,7 @@ struct cfg_eaycbm {
         ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
         ::zhc::tuya::dp::binary(16, "state"),
         ::zhc::tuya::dp::thresholds(17, &kLeakage),
-        ::zhc::tuya::dp::thresholds(18, &kEaycbm),
+        ::zhc::tuya::dp::threshold_blocks(18, &kEaycbm),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };
@@ -60,18 +66,18 @@ constexpr Expose kExposes[] = {
     { "power",   ExposeType::Numeric, ::zhc::Access::State, "W",   nullptr, nullptr, 0 },
     { "voltage", ExposeType::Numeric, ::zhc::Access::State, "V",   nullptr, nullptr, 0 },
     { "current", ExposeType::Numeric, ::zhc::Access::State, "A",   nullptr, nullptr, 0 },
-    // Protection — read-only, see the header note.
-    { "over_current_breaker",    ExposeType::Binary,  ::zhc::Access::State, nullptr,
+    // Protection — written as the three dp18 records (see the header note); leakage stays read-only.
+    { "over_current_breaker",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,
       "Switch off when current exceeds the threshold", nullptr, 0 },
-    { "over_current_threshold",  ExposeType::Numeric, ::zhc::Access::State, "A",
+    { "over_current_threshold",  ExposeType::Numeric, ::zhc::Access::StateSet, "A",
       "Overcurrent threshold", nullptr, 0, ExposeCategory::State, 1, 63, 1 },
-    { "over_voltage_breaker",    ExposeType::Binary,  ::zhc::Access::State, nullptr,
+    { "over_voltage_breaker",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,
       "Switch off when voltage exceeds the threshold", nullptr, 0 },
-    { "over_voltage_threshold",  ExposeType::Numeric, ::zhc::Access::State, "V",
+    { "over_voltage_threshold",  ExposeType::Numeric, ::zhc::Access::StateSet, "V",
       "Overvoltage threshold", nullptr, 0, ExposeCategory::State, 230, 300, 1 },
-    { "under_voltage_breaker",   ExposeType::Binary,  ::zhc::Access::State, nullptr,
+    { "under_voltage_breaker",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,
       "Switch off when voltage drops below the threshold", nullptr, 0 },
-    { "under_voltage_threshold", ExposeType::Numeric, ::zhc::Access::State, "V",
+    { "under_voltage_threshold", ExposeType::Numeric, ::zhc::Access::StateSet, "V",
       "Undervoltage threshold", nullptr, 0, ExposeCategory::State, 80, 220, 1 },
     { "leakage_breaker",   ExposeType::Binary,  ::zhc::Access::State, nullptr,
       "Residual current protection enabled (EAYCBM-Z-2P with RCD only)", nullptr, 0 },

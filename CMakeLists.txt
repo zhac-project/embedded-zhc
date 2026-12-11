@@ -50,6 +50,7 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/registry.cpp
     definitions/tuya/_shared.cpp
     definitions/tuya/dp_extra.cpp
+    definitions/tuya/raw_write.cpp
     definitions/tuya/registry.cpp
     definitions/tuya/TS0224.cpp
     definitions/tuya/TS0222_sensors.cpp

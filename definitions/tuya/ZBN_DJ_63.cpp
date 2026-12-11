@@ -31,14 +31,14 @@
 // strings — ZHC's convention for a binary expose, consistent with every
 // other definition in this tree.
 //
-// WRITE PATH for dp17/dp18: still read-only, deliberately. Upstream's
-// encoder rebuilds the record for the key being set by pairing it with the
-// LAST PUBLISHED value of its partner key (threshold with breaker, and vice
-// versa) and re-sending both. A ZHC tz converter is handed one key and has
-// no access to the shadow, so it cannot pair them; writing a threshold
-// without its enable flag — or an enable flag with a zero threshold — would
-// silently change breaker protection settings. Left read-only until the
-// converter interface can carry the partner value.
+// WRITE PATH for dp17/dp18: the ten keys z2m lists as `ea.ALL` (over_current,
+// over_voltage, under_voltage, leakage, high_temperature; breaker + threshold)
+// write through the Raw writers of tuya/raw_write.hpp (z2m threshold_2 /
+// threshold_3): each write sends ONE record at its fixed offset, the other half
+// of the pair taken from the same message or the kept state. A write whose
+// partner is not known is refused, as z2m's converter throws. The overload and
+// insufficient_balance records decode but have no z2m row, so they stay
+// read-only.
 //
 // FIXED FROM THE FIRST PORT: `relay_power_on_state` had the labels
 // off/on/memory. Upstream's lookup is {Off: 0, On: 1, Restore: 2} — the
@@ -49,6 +49,7 @@
 // z2m-source: tuya.ts #ZBN-DJ-63.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp_extra.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -82,21 +83,21 @@ constexpr ::zhc::tuya::TuyaEnumEntry kFaultLookup[] = {
     {1u << 16,   "no_balance_alarm"},
 };
 
-// dp17 — upstream `threshold_2.from` alarmLookup.
+// dp17 — upstream `threshold_2.from` alarmLookup. z2m has rows (so writes) for leakage and high_temperature only.
 constexpr ::zhc::tuya::TuyaThresholdDef kThreshold2Defs[] = {
-    { 3, "overload_breaker",         "overload_threshold"         },
+    { 3, "overload_breaker",         "overload_threshold",         true },
     { 4, "leakage_breaker",          "leakage_threshold"          },
     { 5, "high_temperature_breaker", "high_temperature_threshold" },
 };
 constexpr ::zhc::tuya::TuyaThresholdTable kThreshold2{
     kThreshold2Defs, sizeof(kThreshold2Defs)/sizeof(kThreshold2Defs[0]) };
 
-// dp18 — upstream `threshold_3.from` alarmLookup.
+// dp18 — upstream `threshold_3.from` alarmLookup. z2m has rows (so writes) for over_current / over_voltage / under_voltage only.
 constexpr ::zhc::tuya::TuyaThresholdDef kThreshold3Defs[] = {
     { 1, "over_current_breaker",         "over_current_threshold"         },
     { 3, "over_voltage_breaker",         "over_voltage_threshold"         },
     { 4, "under_voltage_breaker",        "under_voltage_threshold"        },
-    { 8, "insufficient_balance_breaker", "insufficient_balance_threshold" },
+    { 8, "insufficient_balance_breaker", "insufficient_balance_threshold", true },
 };
 constexpr ::zhc::tuya::TuyaThresholdTable kThreshold3{
     kThreshold3Defs, sizeof(kThreshold3Defs)/sizeof(kThreshold3Defs[0]) };
@@ -113,8 +114,8 @@ struct cfg_zbn_dj63 {
         ::zhc::tuya::dp::numeric(14, "charge_energy", 100),
         ::zhc::tuya::dp::numeric(15, "leakage_current", 1),
         ::zhc::tuya::dp::binary(16, "state"),
-        ::zhc::tuya::dp::thresholds(17, &kThreshold2),
-        ::zhc::tuya::dp::thresholds(18, &kThreshold3),
+        ::zhc::tuya::dp::threshold_2(17, &kThreshold2),
+        ::zhc::tuya::dp::threshold_3(18, &kThreshold3),
         ::zhc::tuya::dp::numeric(102, "recover_count", 1),
         ::zhc::tuya::dp::numeric(103, "temperature", 1),
         ::zhc::tuya::dp::binary(104, "recover_enable"),
@@ -184,26 +185,26 @@ constexpr Expose kExp_ZbnDj63[] = {
       ExposeCategory::Config },
     { "relay_power_on_state", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, "Relay state after power-on",
       kRelayPowerOnOpts, sizeof(kRelayPowerOnOpts)/sizeof(kRelayPowerOnOpts[0]), ExposeCategory::Config },
-    // Protection — read-only, see the header note on writes.
-    { "over_current_breaker",   ExposeType::Binary,  ::zhc::Access::State, nullptr, "Overcurrent alarm enabled", nullptr, 0,
+    // Protection (z2m ea.ALL: the hub has no GET, so StateSet) — see the header note on writes.
+    { "over_current_breaker",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Overcurrent alarm enabled", nullptr, 0,
       ExposeCategory::Config },
-    { "over_current_threshold", ExposeType::Numeric, ::zhc::Access::State, "A", "Overcurrent threshold", nullptr, 0,
+    { "over_current_threshold", ExposeType::Numeric, ::zhc::Access::StateSet, "A", "Overcurrent threshold", nullptr, 0,
       ExposeCategory::Config, 10, 63, 1 },
-    { "over_voltage_breaker",   ExposeType::Binary,  ::zhc::Access::State, nullptr, "Overvoltage alarm enabled", nullptr, 0,
+    { "over_voltage_breaker",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Overvoltage alarm enabled", nullptr, 0,
       ExposeCategory::Config },
-    { "over_voltage_threshold", ExposeType::Numeric, ::zhc::Access::State, "V", "Overvoltage threshold", nullptr, 0,
+    { "over_voltage_threshold", ExposeType::Numeric, ::zhc::Access::StateSet, "V", "Overvoltage threshold", nullptr, 0,
       ExposeCategory::Config, 240, 260, 1 },
-    { "under_voltage_breaker",  ExposeType::Binary,  ::zhc::Access::State, nullptr, "Undervoltage alarm enabled", nullptr, 0,
+    { "under_voltage_breaker",  ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Undervoltage alarm enabled", nullptr, 0,
       ExposeCategory::Config },
-    { "under_voltage_threshold",ExposeType::Numeric, ::zhc::Access::State, "V", "Undervoltage threshold", nullptr, 0,
+    { "under_voltage_threshold",ExposeType::Numeric, ::zhc::Access::StateSet, "V", "Undervoltage threshold", nullptr, 0,
       ExposeCategory::Config, 195, 220, 1 },
-    { "leakage_breaker",        ExposeType::Binary,  ::zhc::Access::State, nullptr, "Leakage current alarm enabled", nullptr, 0,
+    { "leakage_breaker",        ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Leakage current alarm enabled", nullptr, 0,
       ExposeCategory::Config },
-    { "leakage_threshold",      ExposeType::Numeric, ::zhc::Access::State, "mA", "Leakage current threshold", nullptr, 0,
+    { "leakage_threshold",      ExposeType::Numeric, ::zhc::Access::StateSet, "mA", "Leakage current threshold", nullptr, 0,
       ExposeCategory::Config, 10, 99, 1 },
-    { "high_temperature_breaker",   ExposeType::Binary,  ::zhc::Access::State, nullptr, "Temperature alarm enabled", nullptr, 0,
+    { "high_temperature_breaker",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Temperature alarm enabled", nullptr, 0,
       ExposeCategory::Config },
-    { "high_temperature_threshold", ExposeType::Numeric, ::zhc::Access::State, "°C", "Temperature threshold", nullptr, 0,
+    { "high_temperature_threshold", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", "Temperature threshold", nullptr, 0,
       ExposeCategory::Config, 10, 85, 1 },
     // dp17 record id 3 and dp18 record id 8 decode too, though upstream
     // declares no expose for either. Kept so the values are not dropped.

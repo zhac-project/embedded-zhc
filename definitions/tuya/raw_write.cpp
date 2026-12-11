@@ -1,0 +1,200 @@
+// SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
+// SPDX-License-Identifier: Apache-2.0
+// Tier 2: the Raw datapoint writers (see raw_write.hpp) and the breaker threshold encoders.
+// z2m-source: lib/tuya.ts valueConverter.threshold_2 / threshold_3 / valueConverterBasic.thresholdBlocks (:1586-1614, :1923-2086).
+#include "definitions/tuya/raw_write.hpp"
+
+#include "zhc/runtime/dispatch.hpp"   // tz_take
+
+#include <cstdlib>
+#include <cstring>
+
+namespace zhc::tuya {
+
+namespace {
+
+// z2m utils.toNumber: a number, or a text that is wholly one (decimal, no hex / inf / nan). False for anything else.
+bool number_of(const Value& v, double& out) {
+    switch (v.type) {
+        case ValueType::Uint:  out = static_cast<double>(v.u); return true;
+        case ValueType::Int:   out = static_cast<double>(v.i); return true;
+        case ValueType::Float: out = static_cast<double>(v.f); return v.f == v.f;
+        case ValueType::StringRef: {
+            if (!v.str || !*v.str) return false;
+            for (const char* c = v.str; *c; ++c)
+                if (!std::strchr("0123456789+-.eE", *c)) return false;
+            char* end = nullptr;
+            out = std::strtod(v.str, &end);
+            return end && *end == '\0';
+        }
+        default: return false;
+    }
+}
+
+// The value z2m reads from `meta.message[name]` or, failing that, `meta.state[name]`: the sibling key of the message
+// first (tz_take, which consumes it: its value goes in this frame), else the kept state as text in `buf`.
+bool sibling(RuntimeContext& ctx, const char* name, Value& v, char (&buf)[48]) {
+    if (const Value* m = tz_take(ctx, name)) { v = *m; return true; }
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, name, buf, sizeof buf)) return false;
+    buf[sizeof buf - 1] = '\0';
+    v = Value{}; v.type = ValueType::StringRef; v.str = buf;
+    return true;
+}
+
+// The value of `name` for one frame: the key being written is `in`, any other comes from sibling().
+bool value_for(RuntimeContext& ctx, std::string_view written, const Value& in, const char* name, Value& v, char (&buf)[48]) {
+    if (written == name) { v = in; return true; }
+    return sibling(ctx, name, v, buf);
+}
+
+// A record's value as the bytes of the frame: a whole number in 0 .. limit (a Buffer write cuts a fraction; a value
+// z2m would wrap or throw on is refused here, the write never carries a threshold the user did not ask for).
+bool threshold_value(const Value& v, double limit, unsigned& out) {
+    double n = 0;
+    if (!number_of(v, n) || !(n >= 0.0) || n >= limit + 1.0) return false;
+    out = static_cast<unsigned>(n);
+    return true;
+}
+
+// ── threshold_2 / threshold_3 ────────────────────────────────────────
+
+// Where a record sits in the frame (lib/tuya.ts:1923-2086: Buffer.alloc(offset + 4) with the record at `offset`) and
+// whether its value is one byte (Buffer.from([id, on, 0, value])) or 16 bit (writeUInt16BE).
+struct Slot { std::uint8_t id; std::uint8_t offset; bool one_byte; };
+constexpr Slot kSlots2[] = { {3, 0, true}, {4, 4, false}, {5, 8, false} };
+constexpr Slot kSlots3[] = { {1, 0, true}, {3, 4, false}, {4, 8, false}, {8, 12, false} };
+
+bool encode_record(const TuyaDpMapEntry& e, std::string_view key, const Value& in, RuntimeContext& ctx,
+                   std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len, const Slot* slots, std::size_t n_slots) {
+    const auto* tbl = static_cast<const TuyaThresholdTable*>(e.expand_cfg);
+    if (!tbl || !tbl->defs) return false;
+    const TuyaThresholdDef* def = nullptr;
+    bool is_breaker = false;
+    for (std::uint8_t i = 0; i < tbl->count && !def; ++i) {
+        const TuyaThresholdDef& d = tbl->defs[i];
+        if (d.read_only || !d.enabled_key || !d.value_key) continue;
+        if (key == d.enabled_key) { def = &d; is_breaker = true; }
+        else if (key == d.value_key) def = &d;
+    }
+    if (!def) return false;
+    const Slot* slot = nullptr;
+    for (std::size_t i = 0; i < n_slots; ++i)
+        if (slots[i].id == def->id) slot = &slots[i];
+    if (!slot || slot->offset + 4u > cap) return false;
+
+    // The other half of the pair, from the message or the kept state; unknown = z2m throws, nothing is sent.
+    char buf[48];
+    Value other{};
+    bool on = false;
+    unsigned value = 0;
+    if (is_breaker) {
+        if (!value_as_bool(in, on) || !sibling(ctx, def->value_key, other, buf) ||
+            !threshold_value(other, slot->one_byte ? 255.0 : 65535.0, value))
+            return false;
+    } else {
+        if (!threshold_value(in, slot->one_byte ? 255.0 : 65535.0, value) || !sibling(ctx, def->enabled_key, other, buf) ||
+            !value_as_bool(other, on))
+            return false;
+    }
+    std::memset(payload, 0, slot->offset + 4u);
+    std::uint8_t* r = payload + slot->offset;
+    r[0] = slot->id;
+    r[1] = on ? 1 : 0;
+    r[2] = slot->one_byte ? 0 : static_cast<std::uint8_t>(value >> 8);
+    r[3] = static_cast<std::uint8_t>(value);
+    len = static_cast<std::uint16_t>(slot->offset + 4u);
+    return true;
+}
+
+bool encode_threshold_2(const TuyaDpMapEntry& e, std::string_view key, const Value& in, RuntimeContext& ctx,
+                        std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    return encode_record(e, key, in, ctx, payload, cap, len, kSlots2, std::size(kSlots2));
+}
+bool encode_threshold_3(const TuyaDpMapEntry& e, std::string_view key, const Value& in, RuntimeContext& ctx,
+                        std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    return encode_record(e, key, in, ctx, payload, cap, len, kSlots3, std::size(kSlots3));
+}
+
+// ── thresholdBlocks ──────────────────────────────────────────────────
+
+// lib/tuya.ts:1599-1612: every alarm of the table in order, [code, breaker, value >> 8, value & 0xff], the values
+// of {...meta.state, ...meta.message}.
+bool encode_threshold_blocks(const TuyaDpMapEntry& e, std::string_view key, const Value& in, RuntimeContext& ctx,
+                             std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    const auto* tbl = static_cast<const TuyaThresholdTable*>(e.expand_cfg);
+    if (!tbl || !tbl->defs || tbl->count == 0 || tbl->count * 4u > cap) return false;
+    bool listed = false;
+    for (std::uint8_t i = 0; i < tbl->count; ++i) {
+        const TuyaThresholdDef& d = tbl->defs[i];
+        if (!d.enabled_key || !d.value_key) return false;
+        listed |= !d.read_only && (key == d.enabled_key || key == d.value_key);
+    }
+    if (!listed) return false;
+    char buf[48];
+    for (std::uint8_t i = 0; i < tbl->count; ++i) {
+        const TuyaThresholdDef& d = tbl->defs[i];
+        Value v{};
+        bool on = false;
+        unsigned value = 0;
+        if (!value_for(ctx, key, in, d.enabled_key, v, buf) || !value_as_bool(v, on)) return false;
+        if (!value_for(ctx, key, in, d.value_key, v, buf) || !threshold_value(v, 65535.0, value)) return false;
+        std::uint8_t* r = payload + 4u * i;
+        r[0] = d.id;
+        r[1] = on ? 1 : 0;
+        r[2] = static_cast<std::uint8_t>(value >> 8);
+        r[3] = static_cast<std::uint8_t>(value);
+    }
+    len = static_cast<std::uint16_t>(tbl->count * 4u);
+    return true;
+}
+
+const char* const kKeys2[] = { "overload_breaker", "overload_threshold", "leakage_breaker", "leakage_threshold",
+                               "high_temperature_breaker", "high_temperature_threshold" };
+const char* const kKeys3[] = { "over_current_breaker", "over_current_threshold", "over_voltage_breaker", "over_voltage_threshold",
+                               "under_voltage_breaker", "under_voltage_threshold", "insufficient_balance_breaker",
+                               "insufficient_balance_threshold" };
+const char* const kKeysBlocks[] = { "over_current_breaker", "over_current_threshold", "over_voltage_breaker",
+                                    "over_voltage_threshold", "under_voltage_breaker", "under_voltage_threshold" };
+
+}  // namespace
+
+bool tuya_dp_expand_threshold_2(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    return tuya_dp_expand_thresholds(e, raw, ctx, out);
+}
+bool tuya_dp_expand_threshold_3(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    return tuya_dp_expand_thresholds(e, raw, ctx, out);
+}
+bool tuya_dp_expand_threshold_blocks(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    return tuya_dp_expand_thresholds(e, raw, ctx, out);
+}
+
+// One entry per expander that writes. A Raw row whose expander is not listed refuses every write.
+extern const TuyaRawWriter kTuyaRawWriters[] = {
+    { &tuya_dp_expand_threshold_2,      &encode_threshold_2,      kKeys2,      std::size(kKeys2)      },
+    { &tuya_dp_expand_threshold_3,      &encode_threshold_3,      kKeys3,      std::size(kKeys3)      },
+    { &tuya_dp_expand_threshold_blocks, &encode_threshold_blocks, kKeysBlocks, std::size(kKeysBlocks) },
+};
+extern const std::size_t kTuyaRawWritersCount = std::size(kTuyaRawWriters);
+
+const TuyaRawWriter* tuya_raw_writer(TuyaDpExpandFn expand) {
+    for (std::size_t i = 0; i < kTuyaRawWritersCount; ++i)
+        if (kTuyaRawWriters[i].expand == expand) return &kTuyaRawWriters[i];
+    return nullptr;
+}
+
+const TuyaDpMapEntry* tuya_raw_row_for_key(const TuyaDatapointMap& map, std::string_view key) {
+    for (std::uint8_t i = 0; i < map.count; ++i) {
+        const TuyaDpMapEntry& row = map.entries[i];
+        if (row.type != TuyaDpType::Raw || !row.expand) continue;
+        const TuyaRawWriter* w = tuya_raw_writer(row.expand);
+        if (!w) continue;
+        for (std::uint8_t k = 0; k < w->n_keys; ++k)
+            if (key == w->keys[k]) return &row;
+    }
+    return nullptr;
+}
+
+}  // namespace zhc::tuya

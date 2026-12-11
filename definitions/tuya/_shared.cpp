@@ -7,6 +7,7 @@
 
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp_extra.hpp"   // kTuyaDpFlagText
+#include "definitions/tuya/raw_write.hpp"  // the Raw writers (tz_tuya_datapoints)
 
 #include <span>
 #include "definitions/_generic/_shared.hpp"  // ZclWriteSpec / tz_zcl_write_attr
@@ -1612,7 +1613,7 @@ bool tz_tuya_datapoints(std::string_view key,
                          const Value& input,
                          const TzConverter& self,
                          const PreparedDefinition& def,
-                         RuntimeContext&,
+                         RuntimeContext& ctx,
                          std::span<std::uint8_t> out,
                          std::size_t& out_size) {
     out_size = 0;
@@ -1631,6 +1632,8 @@ bool tz_tuya_datapoints(std::string_view key,
         if (registered && owned) return false;
     }
     const TuyaDpMapEntry* entry = find_entry_by_key(*map, key);
+    // A key no row names, but the writer of a Raw row's expander does (breaker thresholds: raw_write.hpp).
+    if (!entry) entry = tuya_raw_row_for_key(*map, key);
     if (!entry) return false;
     // dp::static_label: z2m valueConverter.static has only `from`, so the key is decode only.
     if (entry->expand == &tuya_dp_expand_static_label) return false;
@@ -1709,7 +1712,28 @@ bool tz_tuya_datapoints(std::string_view key,
                 out_size = kTotal;
                 return true;
             }
-            return false;   // other Raw payloads — not yet
+            // Any other Raw row writes only through the writer of its expander (raw_write.hpp); none registered = refused.
+            {
+                const TuyaRawWriter* w = entry->expand ? tuya_raw_writer(entry->expand) : nullptr;
+                if (!w || out.size() <= 9) return false;
+                const std::size_t room = out.size() - 9;
+                std::uint16_t len = 0;
+                if (!w->encode(*entry, key, input, ctx, out.data() + 9,
+                               static_cast<std::uint16_t>(room > 0xFFFFu ? 0xFFFFu : room), len) ||
+                    len > room) {
+                    return false;
+                }
+                out[0] = 0x01;                             // fc: cluster-specific c→s
+                out[1] = 0x00;                             // tsn — platform patches
+                out[2] = 0x00;                             // cmd: setData
+                out[3] = 0x00; out[4] = 0x01;              // tuya seq (big-endian, 1)
+                out[5] = entry->dp_id;
+                out[6] = static_cast<std::uint8_t>(TuyaDpType::Raw);
+                out[7] = static_cast<std::uint8_t>(len >> 8);
+                out[8] = static_cast<std::uint8_t>(len);
+                out_size = 9 + len;
+                return true;
+            }
         case TuyaDpType::String: {
             // dp::text: the string as one byte per character (z2m dpValueFromString),
             // built here directly like the Raw frames above (val[4] is too small).
@@ -2216,6 +2240,24 @@ bool tuya_dp_expand_thresholds(const TuyaDpMapEntry& e, const Value& raw,
         }
     }
     return emitted;
+}
+
+bool tuya_dp_expand_threshold8(const TuyaDpMapEntry&, const Value& raw, RuntimeContext&,
+                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::span<const std::uint8_t> b;
+    if (!raw_bytes(raw, 8, b)) return false;
+    static constexpr const char* kThresholdKeys[2][3] = {
+        { "threshold_1", "threshold_1_protection", "threshold_1_value" },
+        { "threshold_2", "threshold_2_protection", "threshold_2_value" },
+    };
+    for (int i = 0; i < 2; ++i) {
+        const std::uint8_t* r = b.data() + 4 * i;
+        const char* state = r[0] == 0 ? "not_set" : r[0] == 1 ? "over_current_threshold" : r[0] == 3 ? "over_voltage_threshold" : nullptr;
+        if (state) { Value v{}; v.type = ValueType::StringRef; v.str = state; out.put(kThresholdKeys[i][0], v); }
+        if (r[1] <= 1) { Value v{}; v.type = ValueType::Bool; v.b = r[1] == 1; out.put(kThresholdKeys[i][1], v); }
+        put_int(out, kThresholdKeys[i][2], (static_cast<std::int64_t>(r[2]) << 8) | r[3]);
+    }
+    return true;
 }
 
 bool tuya_dp_expand_fault_bitmap(const TuyaDpMapEntry& e, const Value& raw,
