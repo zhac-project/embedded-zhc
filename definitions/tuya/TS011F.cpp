@@ -69,7 +69,7 @@ constexpr const char* kModels[] = { "TS011F" };
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 // --- end auto-generated block ---
 
-// Exposes of z2m's tuyaOnOff order (oracle): state, countdown, power_outage_memory, switch_type_button, indicator_mode, power, current, voltage, energy,
+// Exposes of z2m's tuyaOnOff order (oracle): state, countdown, power_outage_memory, switch_type_button, indicator_mode, power, current, voltage, energy (the array below lists voltage before current),
 // child_lock.
 constexpr Expose kExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
@@ -145,7 +145,7 @@ extern const PreparedDefinition kDefTS011F{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
-    // z2m configure: tuya.configureMagicPacket first (tuya.ts:13594). The Elivco def above spells the same read as steps.
+    // z2m configure: tuya.configureMagicPacket (tuya.ts:13594); ZHAC sends it as the last configure step (order accepted in Task 11). The Elivco def above spells the same read as steps.
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
 .reports=::zhc::tuya::kReportsPlugVIPE_1ep,

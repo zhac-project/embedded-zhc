@@ -155,8 +155,10 @@ The detail entries below name every key.
 - **Tuya TS011F plugs: `power_on_behavior` is now `power_outage_memory`.** The generic TS011F plug and the Elivco LSPA9
   (`_TZ3000_okaz9tjs`) showed the start-up state as `power_on_behavior` (`off`, `on`, `previous`); Zigbee2MQTT's key for these plugs is
   `power_outage_memory` with the words `on`, `off`, `restore` (`restore` is what `previous` was: the same value in the device). The hub
-  reports and offers the new key only; a write to `power_on_behavior` still reaches the device, but nothing shows it back. Rules and
-  scripts that read `power_on_behavior` of these plugs need the new key.
+  reports and offers the new key only; a write to `power_on_behavior` still reaches the device, but nothing shows it back. In Home Assistant the
+  `power_on_behavior` select goes away and a `power_outage_memory` select appears, so automations on the old entity need the new one.
+  The old `power_on_behavior` value stays in the hub, frozen, until the plug is re-interviewed; rules and scripts that read it
+  should move to `power_outage_memory`.
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 

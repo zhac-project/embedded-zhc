@@ -7830,7 +7830,7 @@ void t27_meter_rule() {
     check(gen && gen->meter_poll == 0, "t27_meter: the generic TS011F plug has no poll");
 }
 
-// z2m tuyaBase (TS0121_plug, tuya.ts:13501) and configureMagicPacket (TS011F_plug_1, :13594): the packet goes first. kDefTS0121 and the generic kDefTS011F were
+// z2m tuyaBase (TS0121_plug, tuya.ts:13501) and configureMagicPacket (TS011F_plug_1, :13594); ZHAC sends the packet last (Task 11). kDefTS0121 and the generic kDefTS011F were
 // left out of Task 11 for a per-definition check (task-11-report "Deferred"); both z2m definitions send it.
 void t27_magic() {
     static const T11Pair kPairs[] = {
