@@ -4641,6 +4641,27 @@ void t20_data_request() {
         check(!has(t20_through(*m9, rep, c).r, "action"),
               "t20_data_request: M9Pro the same dataReport again is a retransmit and is dropped (the filter still works)");
     }
+    // Dispatch treats a message as a device request only on the device side (direction client to server), as the decoder does: a hand-built
+    // TuyaDp message with command 0 and the direction server to client (decode_frame never produces one) is an ordinary report. The TSN
+    // filter still drops its repeat, and an unmapped datapoint of it still surfaces as `dp_N`.
+    {
+        RuntimeStore<1> st{};
+        RuntimeContext& c = t19_ctx(st);
+        g_t19_now = 40000;
+        auto up = [&](std::uint8_t dp, std::uint8_t tsn) {
+            const std::uint8_t one = 1;
+            const TuyaDpRecord rec{dp, 0x01, std::span<const std::uint8_t>(&one, 1)};
+            DecodedMessage msg{};
+            msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya"; msg.type = MessageType::Command;
+            msg.direction = Direction::ServerToClient; msg.command_id = 0x00; msg.src_endpoint = 1; msg.transaction_sequence = tsn;
+            InboundApsFrame raw{};
+            raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
+            return dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(&rec, 1), *m9, raw, c);
+        };
+        check(s_is(up(1, 9), "action", "scene_1"), "t20_data_request: M9Pro cmd 0 with the direction server to client is read as a report (DP1 -> scene_1)");
+        check(!has(up(1, 9), "action"), "t20_data_request: M9Pro the repeat of that message (same TSN) is dropped: the retransmit filter applies, it is no request");
+        check(has(up(9, 10), "dp_9"), "t20_data_request: M9Pro an unmapped datapoint of that message surfaces as dp_9, it is no request");
+    }
 }
 
 }  // namespace

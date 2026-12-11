@@ -293,7 +293,9 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     // A device-sent dataRequest (cmd 0x00, def.tuya_accepts_data_request; decode_frame) is read by z2m's own fzLocal converter, which has no such
     // filter; its TSN is the sender's, so it neither starts a window nor is dropped by one, and its datapoints are commands to other devices,
     // not state: never surfaced as a raw `dp_<id>` either.
-    const bool data_request = msg.family == FrameFamily::TuyaDp && msg.command_id == 0x00;
+    // Only on the device side (direction client to server), the way decode_frame produces it: a message built another way is an ordinary report.
+    const bool data_request = msg.family == FrameFamily::TuyaDp && msg.command_id == 0x00 &&
+                              msg.direction == Direction::ClientToServer;
     bool dp_duplicate = false;
     if (msg.family == FrameFamily::TuyaDp && !data_request && !def.publish_duplicate_transaction && !def.tuya_legacy_datapoints)
         if (DeviceRuntimeState* st = ctx.device_state())
