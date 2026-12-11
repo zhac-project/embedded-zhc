@@ -147,6 +147,13 @@
 // off / ON), _TZE28C1000000_jaunkx9g / usmqzgdm state_lN (:11148, :11246), TRV603-WZ DP14 (:13299), S8 DP112 battery_low trueFalse0 (:17615),
 // M9-zigbee-SL(-2) presence (:20681, :20762), XZ-AKT101 air_switch (:26354), RM28-LE DP12 motor_fault `v !== 0` (:28659), PIMS3028 DP6 / 12 /
 // 103 (:29039), GSKS-ZB tamper (:29511), HD-T1000 DP8 / 10 / 40 (:30761), _TZE284_0kihjsys state_l1..l5 (:30896).
+// Task 13: DP dimmer brightness. z2m valueConverter.scale0_254to0_1000 = valueConverterBasic.scale(0, 254, 0, 1000) (lib/tuya.ts:1645; scale
+// :1535-1540; mapNumberRange + precisionRound lib/utils.ts:28, :98): the device counts 0..1000, z2m publishes Math.round(v * 254 / 1000) and writes
+// Math.round(v * 1000 / 254). Used by TS0601_dimmer_1_gang_1 (tuya.ts:6770, DP2 / 3 / 5), _1_gang_3 (:6878, DP142), _dimmer_2 (:6901, dpLight scale
+// [0, 254, 0, 1000], DP2 / 3 / 5 and 8 / 9 / 11), _3 (:6972), _4 (:7035), _5 (:7100), _knob (:7152, DP2 / 3), EKAC-T3096Z (:18036, DP2 / 8), TS0601_light
+// (:20894, DP3). MS032Z (:32214) is scale(0, 254, 0, 100) on DP127. TS0601_fan_5_levels_and_light_5_levels DP105 (:18489-18509) is a five-step table, not
+// a scale. Left as they were (the device or z2m keeps the raw value or ZHAC already scaled): Moes ZS-D1 / D2 / D3 (moes.ts:595-760, valueConverter.raw),
+// Mercator SISWD11-ZB, Lonsonho VM-Zigbee-S02-0-10V, MG-DIM02Z DP142, Moes SFD02-Z, QA QADZ1LR, Zemismart ZMD-208-2.
 using namespace zhc;
 
 namespace {
@@ -2441,6 +2448,238 @@ void t12_bool_typing() {
     t12_hd_t1000();
 }
 
+// ── Task 13: DP dimmer brightness scaled 0..1000 -> 0..254 ───────────
+std::int64_t t13_round(double x) { return static_cast<std::int64_t>(std::floor(x + 0.5)); }   // Math.round
+// z2m scale(0, 254, 0, dev_max): from = (raw * 254) / dev_max, to = (v * dev_max) / 254, each rounded (mapNumberRange).
+std::int64_t t13_from(std::int64_t raw, int dev_max) { return t13_round(static_cast<double>(raw) * 254.0 / dev_max); }
+std::int64_t t13_to(std::int64_t v, int dev_max) { return t13_round(static_cast<double>(v) * dev_max / 254.0); }
+Bytes t13_be4(std::int64_t n) {
+    return {static_cast<std::uint8_t>(n >> 24), static_cast<std::uint8_t>(n >> 16), static_cast<std::uint8_t>(n >> 8), static_cast<std::uint8_t>(n)};
+}
+DispatchResult t13_value(const PreparedDefinition& d, std::uint8_t dp, std::int64_t n, RuntimeContext& ctx) {
+    return tuya_report(d, dp, 0x02, t13_be4(n), ctx);
+}
+// The setData frame of one value datapoint (type 0x02, 4 bytes, big endian).
+Bytes t13_value_frame(std::uint8_t dp, std::int64_t n) {
+    Bytes f = tuya_frame({dp, 0x02, 0x00, 0x04});
+    const Bytes v = t13_be4(n);
+    f.insert(f.end(), v.begin(), v.end());
+    return f;
+}
+
+// One scaled row: the device's 0 / quarter / half / three-quarter / full value (the quarters are Math.round halves: 63.5 -> 64, 190.5 -> 191) decodes to
+// 0 / 64 / 127 / 191 / 254, and 254 / 127 / 0 / 1 / 100 / 255 write back what z2m sends.
+void t13_scaled(const PreparedDefinition& d, const char* who, std::uint8_t dp, const char* key, int dev_max) {
+    RuntimeContext& ctx = test_ctx();
+    char what[220];
+    struct P { std::int64_t raw, want; };
+    const P ps[] = {{0, 0}, {dev_max / 4, 64}, {dev_max / 2, 127}, {dev_max * 3 / 4, 191}, {dev_max, 254}};
+    for (const P& p : ps) {
+        std::snprintf(what, sizeof what, "t13_brightness_scale: %s DP%u %lld -> %s %lld (z2m scale 0..254 / 0..%d)", who, unsigned(dp),
+                      static_cast<long long>(p.raw), key, static_cast<long long>(p.want), dev_max);
+        check(i_of(t13_value(d, dp, p.raw, ctx), key, p.want), what);
+    }
+    const P ws[] = {{254, dev_max}, {127, dev_max / 2}, {0, 0}, {1, t13_to(1, dev_max)}, {100, t13_to(100, dev_max)}, {255, t13_to(255, dev_max)}};
+    for (const P& w : ws) {
+        std::snprintf(what, sizeof what, "t13_brightness_scale: %s %s %lld -> DP%u value %lld", who, key, static_cast<long long>(w.raw), unsigned(dp),
+                      static_cast<long long>(w.want));
+        bytes_are(encode(d, key, ival(w.raw), ctx), t13_value_frame(dp, w.want), what);
+    }
+}
+
+// Every device value 0..dev_max and every brightness 0..254 against z2m's formula.
+void t13_sweep(const PreparedDefinition& d, const char* who, std::uint8_t dp, const char* key, int dev_max) {
+    RuntimeContext& ctx = test_ctx();
+    int bad_dec = 0, bad_enc = 0;
+    std::int64_t first_dec = -1, first_enc = -1;
+    for (std::int64_t raw = 0; raw <= dev_max; ++raw)
+        if (!i_of(t13_value(d, dp, raw, ctx), key, t13_from(raw, dev_max))) { if (!bad_dec++) first_dec = raw; }
+    for (std::int64_t v = 0; v <= 254; ++v) {
+        const Enc e = encode(d, key, ival(v), ctx);
+        if (!e.ok || e.frame != t13_value_frame(dp, t13_to(v, dev_max))) { if (!bad_enc++) first_enc = v; }
+    }
+    char what[200];
+    std::snprintf(what, sizeof what, "t13_brightness_scale: %s DP%u decode sweep 0..%d (%d wrong, first at %lld)", who, unsigned(dp), dev_max, bad_dec,
+                  static_cast<long long>(first_dec));
+    check(bad_dec == 0, what);
+    std::snprintf(what, sizeof what, "t13_brightness_scale: %s %s encode sweep 0..254 (%d wrong, first at %lld)", who, key, bad_enc,
+                  static_cast<long long>(first_enc));
+    check(bad_enc == 0, what);
+}
+
+struct T13Row { std::uint8_t dp; const char* key; };
+void t13_rows(const char* model_id, const char* manufacturer, const char* who, std::initializer_list<T13Row> rows, int dev_max = 1000) {
+    const PreparedDefinition* d = resolve(model_id, manufacturer);
+    if (!d) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t13_brightness_scale: %s / %s (%s) resolves", model_id, manufacturer, who);
+        check(false, what);
+        return;
+    }
+    for (const T13Row& r : rows) t13_scaled(*d, manufacturer, r.dp, r.key, dev_max);
+}
+
+// The single-channel dimmers: DP2 brightness, DP3 min_brightness, DP5 max_brightness.
+void t13_dimmer_1_gang_1() {
+    // The 29 fingerprints of tuya.ts:6750-6769 that have a ZHAC definition (`_TZE28C1000000_68utemio` rides on the _TZE284_68utemio twin rule).
+    const char* const names[] = {"_TZE200_0hb4rdnp", "_TZE200_0nauxa0p", "_TZE200_1agwnems", "_TZE200_3p5ydos3", "_TZE200_4mh6tyyo", "_TZE200_579lguh2",
+                                 "_TZE200_9cxuhakf", "_TZE200_9i9dt8is", "_TZE200_a0syesf5", "_TZE200_ctq0k47x", "_TZE200_dfxkcots", "_TZE200_ebwgzdqq",
+                                 "_TZE200_gne0e6mk", "_TZE200_ip2akl4w", "_TZE200_itp8dt7f", "_TZE200_la2c2uo9", "_TZE200_ojzhk75b", "_TZE200_swaamsoy",
+                                 "_TZE200_vucankjx", "_TZE200_w4cryh2i", "_TZE200_ykgar0ow", "_TZE204_68utemio", "_TZE204_9qhuzgo0", "_TZE204_hlx9tnzb",
+                                 "_TZE204_n9ctkb6j", "_TZE204_vevc4c6g", "_TZE284_68utemio", "_TZE284_m1cvyneb", "_TZE284_xc7dve2g", "_TZE28C1000000_68utemio"};
+    for (const char* n : names)
+        t13_rows("TS0601", n, "TS0601_dimmer_1_gang_1", {{2, "brightness"}, {3, "min_brightness"}, {5, "max_brightness"}});
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_ip2akl4w");
+    if (d) {
+        t13_sweep(*d, "TS0601_dimmer_1_gang_1", 2, "brightness", 1000);
+        // The task's own examples: DP2 1000 -> 254, 500 -> 127; brightness 254 -> 1000, 127 -> 500.
+        RuntimeContext& ctx = test_ctx();
+        check(i_of(t13_value(*d, 2, 1000, ctx), "brightness", 254) && i_of(t13_value(*d, 2, 500, ctx), "brightness", 127),
+              "t13_brightness_scale: dimmer_1_gang_1 DP2 1000 -> 254, 500 -> 127");
+        bytes_are(encode(*d, "brightness", ival(254), ctx), t13_value_frame(2, 1000), "t13_brightness_scale: dimmer_1_gang_1 brightness 254 -> DP2 1000");
+        bytes_are(encode(*d, "brightness", ival(127), ctx), t13_value_frame(2, 500), "t13_brightness_scale: dimmer_1_gang_1 brightness 127 -> DP2 500");
+    }
+}
+
+// TS0601_dimmer_1_gang_3 (_TZE200_qzaing2g): DP142 brightness; the min / max DPs are commented out in z2m (tuya.ts:6894-6895) and stay unmapped.
+void t13_dimmer_1_gang_3() {
+    t13_rows("TS0601", "_TZE200_qzaing2g", "TS0601_dimmer_1_gang_3", {{142, "brightness"}});
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_qzaing2g");
+    if (d) check(dp_count(*d, 143, "min_brightness", TuyaDpType::Numeric).on_dp == 0 && dp_count(*d, 144, "max_brightness", TuyaDpType::Numeric).on_dp == 0,
+                 "t13_brightness_scale: dimmer_1_gang_3 has no DP143 / DP144 row (z2m has them commented out)");
+}
+
+// TS0601_dimmer_2 (tuya.ts:6901-6969; _TZE200_fjjbhx9d, _TZE200_gwkapsoq, _TZE204_zenj4lxv): dpLight on DP1/2/3/5 and DP7/8/9/11 with scale [0, 254, 0, 1000],
+// countdown_l1 / _l2 on DP6 / DP12, power_on_behavior DP14 and backlight_mode DP21 as enums. The table had two rows, both `countdown`.
+void t13_dimmer_2() {
+    for (const char* n : {"_TZE200_fjjbhx9d", "_TZE200_gwkapsoq", "_TZE204_zenj4lxv"}) {
+        t13_rows("TS0601", n, "TS0601_dimmer_2",
+                 {{2, "brightness_l1"}, {3, "min_brightness_l1"}, {5, "max_brightness_l1"}, {8, "brightness_l2"}, {9, "min_brightness_l2"}, {11, "max_brightness_l2"}});
+        const PreparedDefinition* d = resolve("TS0601", n);
+        if (!d) continue;
+        RuntimeContext& ctx = test_ctx();
+        char what[160];
+        std::snprintf(what, sizeof what, "t13_brightness_scale: dimmer_2 %s DP1 / DP7 bool -> state_l1 / state_l2", n);
+        check(b_is(tuya_report(*d, 1, 0x01, {1}, ctx), "state_l1", true) && b_is(tuya_report(*d, 7, 0x01, {0}, ctx), "state_l2", false), what);
+        std::snprintf(what, sizeof what, "t13_brightness_scale: dimmer_2 %s state_l2 true -> DP7 bool 1", n);
+        bytes_are(encode(*d, "state_l2", bval(true), ctx), tuya_frame({7, 0x01, 0, 1, 1}), what);
+        std::snprintf(what, sizeof what, "t13_brightness_scale: dimmer_2 %s DP6 / DP12 -> countdown_l1 / countdown_l2 (one key each)", n);
+        check(i_of(t13_value(*d, 6, 300, ctx), "countdown_l1", 300) && !has(t13_value(*d, 6, 300, ctx), "countdown") &&
+              i_of(t13_value(*d, 12, 45, ctx), "countdown_l2", 45) && !has(t13_value(*d, 12, 45, ctx), "countdown"), what);
+        std::snprintf(what, sizeof what, "t13_brightness_scale: dimmer_2 %s countdown_l2 120 -> DP12 value 120", n);
+        bytes_are(encode(*d, "countdown_l2", ival(120), ctx), t13_value_frame(12, 120), what);
+        std::snprintf(what, sizeof what, "t13_brightness_scale: dimmer_2 %s DP14 enum 2 -> power_on_behavior previous, DP21 enum 1 -> backlight_mode normal", n);
+        check(s_is(tuya_report(*d, 14, 0x04, {2}, ctx), "power_on_behavior", "previous") &&
+              s_is(tuya_report(*d, 21, 0x04, {1}, ctx), "backlight_mode", "normal"), what);
+        std::snprintf(what, sizeof what, "t13_brightness_scale: dimmer_2 %s power_on_behavior previous -> DP14 enum 2", n);
+        bytes_are(encode(*d, "power_on_behavior", str("previous"), ctx), tuya_frame({14, 0x04, 0, 1, 2}), what);
+        std::snprintf(what, sizeof what, "t13_brightness_scale: dimmer_2 %s backlight_mode inverted -> DP21 enum 2", n);
+        bytes_are(encode(*d, "backlight_mode", str("inverted"), ctx), tuya_frame({21, 0x04, 0, 1, 2}), what);
+    }
+}
+
+// TS0601_dimmer_3 (tuya.ts:7001-7019): three channels, DP2/3/5, DP8/9/11, DP16/17/19.
+void t13_dimmer_3() {
+    for (const char* n : {"_TZE200_vm1gyrso", "_TZE204_1v1dxkck", "_TZE204_znvwzxkq", "_TZE284_znvwzxkq", "_TZE200_vizxbhco"})
+        t13_rows("TS0601", n, "TS0601_dimmer_3",
+                 {{2, "brightness_l1"}, {3, "min_brightness_l1"}, {5, "max_brightness_l1"}, {8, "brightness_l2"}, {9, "min_brightness_l2"},
+                  {11, "max_brightness_l2"}, {16, "brightness_l3"}, {17, "min_brightness_l3"}, {19, "max_brightness_l3"}});
+}
+
+// TS0601_dimmer_4 (tuya.ts:7052-7077): two channels; TS0601_dimmer_5 (:7114-7126): one channel; TS0601_dimmer_knob (:7164-7165): DP2 / DP3 only.
+void t13_dimmer_4_5_knob() {
+    for (const char* n : {"_TZE200_bxoo2swd", "_TZE204_bxoo2swd", "_TZE200_tsxpl0d0"})
+        t13_rows("TS0601", n, "TS0601_dimmer_4",
+                 {{2, "brightness_l1"}, {3, "min_brightness_l1"}, {5, "max_brightness_l1"}, {8, "brightness_l2"}, {9, "min_brightness_l2"}, {11, "max_brightness_l2"}});
+    for (const char* n : {"_TZE204_dcnsggvz", "_TZE200_dcnsggv", "_TZE200_dcnsggvz"})
+        t13_rows("TS0601", n, "TS0601_dimmer_5", {{2, "brightness"}, {3, "min_brightness"}, {5, "max_brightness"}});
+    t13_rows("TS0601", "_TZE200_p0gzbqct", "TS0601_dimmer_knob", {{2, "brightness"}, {3, "min_brightness"}});
+}
+
+// EKAC-T3096Z (tuya.ts:18036-18050; TS110E / _TZE200_ubgdwsnr): DP2 / DP8. TS0601_light (:20894-20904): DP3, five fingerprints.
+void t13_ekac_light() {
+    t13_rows("TS110E", "_TZE200_ubgdwsnr", "EKAC-T3096Z", {{2, "brightness_l1"}, {8, "brightness_l2"}});
+    for (const char* n : {"_TZE200_86nbew0j", "_TZE200_io0zdqh1", "_TZE200_drs6j6m5", "_TZE200_ywe90lt0", "_TZE200_qyss8gjy"})
+        t13_rows("TS0601", n, "TS0601_light", {{3, "brightness"}});
+}
+
+// MS032Z (tuya.ts:32260): DP127 brightness = scale(0, 254, 0, 100), the device works in percent.
+void t13_ms032z() {
+    t13_rows("TS0601", "_TZE284_rovbuqdo", "MS032Z", {{127, "brightness"}}, 100);
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_rovbuqdo");
+    if (!d) return;
+    t13_sweep(*d, "MS032Z", 127, "brightness", 100);
+    RuntimeContext& ctx = test_ctx();
+    check(i_of(t13_value(*d, 127, 50, ctx), "brightness", 127) && i_of(t13_value(*d, 127, 100, ctx), "brightness", 254),
+          "t13_brightness_scale: MS032Z DP127 50 -> 127, 100 -> 254");
+    bytes_are(encode(*d, "brightness", ival(254), ctx), t13_value_frame(127, 100), "t13_brightness_scale: MS032Z brightness 254 -> DP127 100");
+    // The other MS032Z value datapoints are not scaled.
+    check(i_of(t13_value(*d, 126, 77, ctx), "speed", 77) && i_of(t13_value(*d, 134, 12, ctx), "light_off_delay", 12),
+          "t13_brightness_scale: MS032Z speed / light_off_delay stay raw");
+}
+
+// TS0601_fan_5_levels_and_light_5_levels (tuya.ts:18489-18509): DP105 `brightness` is a five-step table on a value datapoint.
+void t13_fan_light() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_ikul00sx");
+    if (!d) { check(false, "t13_brightness_scale: TS0601 / _TZE284_ikul00sx resolves"); return; }
+    RuntimeContext& ctx = test_ctx();
+    char what[160];
+    struct P { std::int64_t in, want; };
+    // from: <= 300 -> 51, <= 410 -> 102, <= 520 -> 153, <= 650 -> 203, else 254.
+    for (const P& p : {P{0, 51}, P{300, 51}, P{301, 102}, P{410, 102}, P{411, 153}, P{520, 153}, P{521, 203}, P{650, 203}, P{651, 254}, P{1000, 254}, P{1200, 254}}) {
+        std::snprintf(what, sizeof what, "t13_brightness_scale: fan_5_levels_and_light_5_levels DP105 %lld -> brightness %lld", static_cast<long long>(p.in),
+                      static_cast<long long>(p.want));
+        check(i_of(t13_value(*d, 105, p.in, ctx), "brightness", p.want), what);
+    }
+    // to: <= 25 -> 300, <= 76 -> 410, <= 127 -> 520, <= 178 -> 650, else 1000.
+    for (const P& p : {P{-5, 300}, P{0, 300}, P{25, 300}, P{26, 410}, P{76, 410}, P{77, 520}, P{127, 520}, P{128, 650}, P{178, 650}, P{179, 1000}, P{254, 1000}}) {
+        std::snprintf(what, sizeof what, "t13_brightness_scale: fan_5_levels_and_light_5_levels brightness %lld -> DP105 value %lld", static_cast<long long>(p.in),
+                      static_cast<long long>(p.want));
+        bytes_are(encode(*d, "brightness", ival(p.in), ctx), t13_value_frame(105, p.want), what);
+    }
+    bytes_are(encode(*d, "brightness", real(25.5f), ctx), t13_value_frame(105, 410), "t13_brightness_scale: fan_5_levels_and_light_5_levels brightness 25.5 -> DP105 410");
+    check(only_row(*d, 105, "brightness", TuyaDpType::Numeric), "t13_brightness_scale: fan_5_levels_and_light_5_levels DP105 is one Numeric row");
+}
+
+// Review Focus 3: what was scaled already is not scaled twice, and what z2m keeps raw stays raw.
+void t13_untouched() {
+    RuntimeContext& ctx = test_ctx();
+    // Already on dp::scale_0_254: Mercator SISWD11-ZB DP2 (mercator.ts:209), Lonsonho VM-Zigbee-S02-0-10V (TS0603 / _TZE600_wxq8dpha, lonsonho.ts:352-361).
+    t13_rows("TS0601", "_TZE200_jowqowye", "SISWD11-ZB", {{2, "brightness"}});
+    t13_rows("TS0603", "_TZE600_wxq8dpha", "VM-Zigbee-S02-0-10V",
+             {{2, "brightness_l1"}, {3, "min_brightness_l1"}, {5, "max_brightness_l1"}, {8, "brightness_l2"}, {9, "min_brightness_l2"}, {11, "max_brightness_l2"}});
+    // On a float divisor of their own (1000 / 254): MG-DIM02Z DP142, Moes SFD02-Z (two names), QA QADZ1LR, Zemismart ZMD-208-2: 1000 -> 254, not 64.5.
+    struct F { const char* model_id; const char* manu; std::uint8_t dp; const char* key; };
+    for (const F& f : {F{"TS0601", "_TZE284_da26abzz", 142, "brightness"}, F{"TS0601", "_TZE284_t88bjhfu", 2, "brightness"},
+                       F{"TS0601", "_TZE284_z98viqa6", 2, "brightness"}, F{"TS0601", "_TZE28C1000000_brx4eku5", 2, "brightness"},
+                       F{"TS0601", "_TZE28C1000000_gheewd2t", 2, "brightness_l1"}}) {
+        const PreparedDefinition* d = resolve(f.model_id, f.manu);
+        char what[160];
+        std::snprintf(what, sizeof what, "t13_brightness_scale: %s DP%u 1000 -> %s 254 (already scaled, not twice)", f.manu, unsigned(f.dp), f.key);
+        check(d && approx(f_of(t13_value(*d, f.dp, 1000, ctx), f.key), 254.0, 0.6), what);
+    }
+    // z2m valueConverter.raw: Moes ZS-D1 / ZS-D2 / ZS-D3 keep the device's 10..1000 (moes.ts:595-760).
+    struct R { const char* manu; const char* key; };
+    for (const R& r : {R{"_TZE284_a1ovdobn", "brightness_1"}, R{"_TZE200_rlqamjhp", "brightness_2"}, R{"_TZE284_vizxbhco", "brightness_1"}}) {
+        const PreparedDefinition* d = resolve("TS0601", r.manu);
+        char what[160];
+        std::snprintf(what, sizeof what, "t13_brightness_scale: Moes %s DP2/8 1000 -> %s 1000 (z2m keeps the raw value)", r.manu, r.key);
+        check(d && i_of(t13_value(*d, std::strcmp(r.key, "brightness_2") == 0 ? 8 : 2, 1000, ctx), r.key, 1000), what);
+    }
+}
+
+void t13_brightness_scale() {
+    t13_dimmer_1_gang_1();
+    t13_dimmer_1_gang_3();
+    t13_dimmer_2();
+    t13_dimmer_3();
+    t13_dimmer_4_5_knob();
+    t13_ekac_light();
+    t13_ms032z();
+    t13_fan_light();
+    t13_untouched();
+}
+
 }  // namespace
 
 int main() {
@@ -2458,6 +2697,7 @@ int main() {
     t10_sirens_emergency();
     t11_magic_packet();
     t12_bool_typing();
+    t13_brightness_scale();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

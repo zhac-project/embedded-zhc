@@ -1591,7 +1591,20 @@ bool tz_tuya_datapoints(std::string_view key,
             val_len = 1;
             break;
         case TuyaDpType::Numeric:
-            if ((entry->flags & kTuyaDpFlagNumericLookup) && entry->enum_table) {
+            if (entry->expand == &tuya_dp_expand_brightness_steps) {
+                // dp::brightness_steps (z2m tuya.ts:18489-18509): the five-step value for a brightness.
+                double b = 0.0;
+                if      (input.type == ValueType::Float) b = static_cast<double>(input.f);
+                else if (input.type == ValueType::Int)   b = static_cast<double>(input.i);
+                else if (input.type == ValueType::Uint)  b = static_cast<double>(input.u);
+                else return false;
+                if (b != b) return false;   // NaN
+                const std::int64_t n = tuya_brightness_steps_to_device(b);
+                val[0] = static_cast<std::uint8_t>(n >> 24);
+                val[1] = static_cast<std::uint8_t>(n >> 16);
+                val[2] = static_cast<std::uint8_t>(n >> 8);
+                val[3] = static_cast<std::uint8_t>(n);
+            } else if ((entry->flags & kTuyaDpFlagNumericLookup) && entry->enum_table) {
                 // Label -> number, sent as the s32 the device expects.
                 if (input.type != ValueType::StringRef || !input.str) return false;
                 bool hit = false;

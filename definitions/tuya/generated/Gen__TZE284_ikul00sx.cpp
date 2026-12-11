@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_ikul00sx).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -9,8 +10,9 @@ namespace {
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ikul00sx[] = {
     { 1, "fan_state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 104, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::brightness_steps(105, "brightness"),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ikul00sx{ kEntries__TZE284_ikul00sx, 2 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ikul00sx{ kEntries__TZE284_ikul00sx, sizeof(kEntries__TZE284_ikul00sx) / sizeof(kEntries__TZE284_ikul00sx[0]) };
 constexpr FzConverter kFzDp__TZE284_ikul00sx{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

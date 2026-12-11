@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS110E / _TZE200_ubgdwsnr).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ubgdwsnr[] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::scale_0_254(2, "brightness_l1"),
     { 7, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::scale_0_254(8, "brightness_l2"),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ubgdwsnr{ kEntries__TZE200_ubgdwsnr, 4 };
 constexpr FzConverter kFzDp__TZE200_ubgdwsnr{

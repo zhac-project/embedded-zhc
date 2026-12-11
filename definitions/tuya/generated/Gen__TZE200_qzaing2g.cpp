@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_qzaing2g).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -13,7 +14,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_qzaing2g[] = {
     { 23, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 101, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 141, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 142, "brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::scale_0_254(142, "brightness"),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_qzaing2g{ kEntries__TZE200_qzaing2g, 7 };
 constexpr FzConverter kFzDp__TZE200_qzaing2g{

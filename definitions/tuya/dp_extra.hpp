@@ -6,7 +6,9 @@
 // of tuya/_shared.hpp / dp.hpp:
 //   dp::scale_0_254(dp, key) — z2m valueConverter.scale0_254to0_1000: the device counts 0..1000, z2m
 //     publishes Math.round(v * 254 / 1000) and writes Math.round(v * 1000 / 254) (the write is the
-//     float-divisor encode every scaled datapoint uses; the decode rounds, as z2m does).
+//     float-divisor encode every scaled datapoint uses; the decode rounds, as z2m does). dp::scale_0_254_n(dp, key,
+//     device_max) is the same for a device that counts 0..device_max (z2m scale(0, 254, 0, device_max)).
+//   dp::brightness_steps(dp, key) — the five-step brightness of the fan-and-light module (see below).
 //   dp::text(dp, key) — a string datapoint published and written as text (z2m valueConverter.raw on a
 //     dataTypes.string datapoint: getDataValue joins the bytes into a string; a string value is sent with
 //     sendDataPointStringBuffer, one byte per character). Decoded from a string or raw datapoint; written
@@ -48,6 +50,10 @@ inline constexpr std::uint8_t kTuyaTextMax = 55;
 
 bool tuya_dp_expand_round_scaled(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_brightness_steps(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// The write side of dp::brightness_steps: the datapoint value z2m sends for a brightness (0..254, a float is compared as is).
+std::int64_t tuya_brightness_steps_to_device(double brightness);
 bool tuya_dp_expand_cover_position(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
@@ -59,9 +65,22 @@ bool tuya_dp_expand_static_label(const TuyaDpMapEntry& e, const Value& raw, Runt
 
 namespace dp {
 
+// z2m valueConverterBasic.scale(0, 254, 0, device_max): the device counts 0..device_max (1000 for most dimmers, 100 for
+// the MS032Z stair-light controller).
+constexpr TuyaDpMapEntry scale_0_254_n(std::uint8_t dp_id, const char* key, std::uint16_t device_max) {
+    return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, 0, static_cast<float>(device_max) / 254.0f,
+             &tuya_dp_expand_round_scaled, nullptr };
+}
+
 constexpr TuyaDpMapEntry scale_0_254(std::uint8_t dp_id, const char* key) {
-    return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, 0, 1000.0f / 254.0f, &tuya_dp_expand_round_scaled,
-             nullptr };
+    return scale_0_254_n(dp_id, key, 1000);
+}
+
+// z2m's TS0601_fan_5_levels_and_light_5_levels DP105 `brightness` (tuya.ts:18489-18509): not a scale but five steps on
+// a value datapoint. Read: <= 300 -> 51, <= 410 -> 102, <= 520 -> 153, <= 650 -> 203, else 254. Write: <= 25 -> 300,
+// <= 76 -> 410, <= 127 -> 520, <= 178 -> 650, else 1000 (the encode side is in tz_tuya_datapoints).
+constexpr TuyaDpMapEntry brightness_steps(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_brightness_steps, nullptr };
 }
 
 constexpr TuyaDpMapEntry text(std::uint8_t dp_id, const char* key) {

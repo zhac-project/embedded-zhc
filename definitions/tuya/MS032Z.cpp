@@ -6,14 +6,13 @@
 // Drives an addressable strip as a staircase effect: motion at either end
 // (dp128/dp129) runs the configured animation up or down the strip.
 //
-// dp127 brightness: z2m scales 0..254 to 0..100. embedded-zhc has no scaling
-// DP helper, so the raw 0..254 value is published and the expose declares that
-// range — a UI slider reads the bounds off the expose, so it presents
-// correctly; only the unit differs from z2m's percentage.
+// dp127 brightness: the device works in percent, z2m scales 0..254 to 0..100
+// (scale(0, 254, 0, 100)), so `brightness` is 0..254 as everywhere else.
 //
 // z2m-source: tuya.ts #MS032Z.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -42,7 +41,7 @@ struct cfg_ms032z {
         ::zhc::tuya::dp::numeric(124, "step_count", 1),
         ::zhc::tuya::dp::enum_lookup(125, "effect", kEffect, 6),
         ::zhc::tuya::dp::numeric(126, "speed", 1),
-        ::zhc::tuya::dp::numeric(127, "brightness", 1),
+        ::zhc::tuya::dp::scale_0_254_n(127, "brightness", 100),   // z2m scale(0, 254, 0, 100): the device works in percent
         ::zhc::tuya::dp::binary(128, "motion_up"),
         ::zhc::tuya::dp::binary(129, "motion_down"),
         ::zhc::tuya::dp::numeric(134, "light_off_delay", 1),

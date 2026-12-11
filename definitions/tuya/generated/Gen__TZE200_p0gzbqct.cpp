@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_p0gzbqct).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -11,8 +12,8 @@ static constexpr const auto& kEnum__TZE200_p0gzbqct_light_type_dp4 = ::zhc::shar
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_p0gzbqct[] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "min_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::scale_0_254(2, "brightness"),
+    ::zhc::tuya::dp::scale_0_254(3, "min_brightness"),
     { 4, "light_type", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_p0gzbqct_light_type_dp4, sizeof(kEnum__TZE200_p0gzbqct_light_type_dp4)/sizeof(kEnum__TZE200_p0gzbqct_light_type_dp4[0]) },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_p0gzbqct{ kEntries__TZE200_p0gzbqct, 4 };
