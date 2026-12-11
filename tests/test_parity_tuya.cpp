@@ -1518,6 +1518,16 @@ void t9_decode(const PreparedDefinition& generic, const PreparedDefinition& sbpc
         const DispatchResult dur = zcl(*d, 0x0502, t9_report(0x0000, 0x21, {30, 0}), ctx);
         std::snprintf(what, sizeof what, "t9_ts0216: %s attr 0x0000 = 30 -> duration 30", who);
         check(i_of(dur, "duration", 30), what);
+        // A malformed frame: a negative or a 32-bit maxDuration is no u16 duration; nothing is published (and nothing is cast to unsigned).
+        const DispatchResult neg = zcl(*d, 0x0502, t9_report(0x0000, 0x29, {0xFF, 0xFF}), ctx);
+        std::snprintf(what, sizeof what, "t9_ts0216: %s a negative attr 0x0000 (int16 -1) publishes no duration", who);
+        check(!has(neg, "duration"), what);
+        const DispatchResult big = zcl(*d, 0x0502, t9_report(0x0000, 0x23, {0x70, 0x11, 0x01, 0x00}), ctx);
+        std::snprintf(what, sizeof what, "t9_ts0216: %s attr 0x0000 = 70000 (u32, over the u16 range) publishes no duration", who);
+        check(!has(big, "duration"), what);
+        const DispatchResult edge = zcl(*d, 0x0502, t9_report(0x0000, 0x21, {0xFF, 0xFF}), ctx);
+        std::snprintf(what, sizeof what, "t9_ts0216: %s attr 0x0000 = 65535 still publishes duration 65535", who);
+        check(i_of(edge, "duration", 65535), what);
         const DispatchResult both = zcl(*d, 0x0502, {0x18, ++g_ias_tsn, 0x0A, 0x00, 0x00, 0x21, 0x3C, 0x00, 0x00, 0xF0, 0x20, 0x01}, ctx);
         std::snprintf(what, sizeof what, "t9_ts0216: %s one report with duration and alarm publishes both", who);
         check(i_of(both, "duration", 60) && b_is(both, "alarm", true), what);
@@ -1563,6 +1573,14 @@ void t9_ts0216() {
     t9_resolve(generic, sbpc);
     if (!generic) return;
     if (!sbpc) sbpc = generic;   // reported above; the checks below still run, against the one definition there is
+    // tuya.ts:15515: the Hejhome GKZ-SA141 white label belongs to _TYZB01_sbpc1zrb only.
+    if (sbpc != generic) {
+        check(generic->white_labels_count == 0, "t9_ts0216: the plain TS0216 carries no white label");
+        check(sbpc->white_labels_count == 1 && sbpc->white_labels && sbpc->white_labels[0].vendor &&
+                  std::strcmp(sbpc->white_labels[0].vendor, "Hejhome") == 0 && sbpc->white_labels[0].model &&
+                  std::strcmp(sbpc->white_labels[0].model, "GKZ-SA141") == 0,
+              "t9_ts0216: _TYZB01_sbpc1zrb carries the Hejhome GKZ-SA141 white label");
+    }
     t9_exposes(*generic, "TS0216");
     t9_exposes(*sbpc, "sbpc1zrb");
     t9_decode(*generic, *sbpc);

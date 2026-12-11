@@ -37,7 +37,8 @@ bool fz_ts0216_siren(const DecodedMessage& msg, const FzConverter& self, const P
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool any = false;
     double n = 0;
-    if (const Value* v = msg.payload.find("0"); v && number_of(*v, n)) {   // maxDuration
+    // maxDuration is a u16: a negative or larger value (a malformed frame) is not published, and never cast to unsigned.
+    if (const Value* v = msg.payload.find("0"); v && number_of(*v, n) && n >= 0 && n <= 65535) {
         Value o{}; o.type = ValueType::Uint; o.u = static_cast<std::uint64_t>(n);
         any = out.put("duration", o) || any;
     }
@@ -117,7 +118,8 @@ constexpr const char* kModelsGen_TS0216[] = { "TS0216" };
 constexpr const char* kManusSbpc1zrb[] = { "_TYZB01_sbpc1zrb" };
 }
 
-constexpr WhiteLabel kWhiteLabels_Gen_TS0216[] = {
+// z2m attaches the Hejhome GKZ-SA141 label to _TYZB01_sbpc1zrb only (tuya.ts:15515).
+constexpr WhiteLabel kWhiteLabels_Gen_TS0216_sbpc1zrb[] = {
     {"Hejhome","GKZ-SA141"},
 };
 extern const PreparedDefinition kDefGen_TS0216{
@@ -126,7 +128,7 @@ extern const PreparedDefinition kDefGen_TS0216{
     .manufacturer_names_count=0,
     .model="TS0216",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=kWhiteLabels_Gen_TS0216, .white_labels_count=sizeof(kWhiteLabels_Gen_TS0216)/sizeof(kWhiteLabels_Gen_TS0216[0]),
+    .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTzTuyaTs0216,.to_zigbee_count=sizeof(kTzTuyaTs0216)/sizeof(kTzTuyaTs0216[0]),
     .configure=nullptr,.on_event=nullptr,
@@ -139,7 +141,7 @@ extern const PreparedDefinition kDefGen_TS0216_sbpc1zrb{
     .manufacturer_names_count=sizeof(kManusSbpc1zrb)/sizeof(kManusSbpc1zrb[0]),
     .model="TS0216",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=kWhiteLabels_Gen_TS0216, .white_labels_count=sizeof(kWhiteLabels_Gen_TS0216)/sizeof(kWhiteLabels_Gen_TS0216[0]),
+    .white_labels=kWhiteLabels_Gen_TS0216_sbpc1zrb, .white_labels_count=sizeof(kWhiteLabels_Gen_TS0216_sbpc1zrb)/sizeof(kWhiteLabels_Gen_TS0216_sbpc1zrb[0]),
     .from_zigbee=kFzSbpc1zrb,.from_zigbee_count=sizeof(kFzSbpc1zrb)/sizeof(kFzSbpc1zrb[0]),
     .to_zigbee=kTzTuyaTs0216Sbpc1zrb,.to_zigbee_count=sizeof(kTzTuyaTs0216Sbpc1zrb)/sizeof(kTzTuyaTs0216Sbpc1zrb[0]),
     .configure=nullptr,.on_event=nullptr,
