@@ -14,6 +14,7 @@
 // Not ported: identify.
 // z2m-source: ctm.ts #mTouch_OnOff.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/command_dedupe.hpp"   // tsn_deduped: z2m m.commandsOnOff filters re-sends
 
 #include <cstdint>
 #include "definitions/_shared_tables/tables.hpp"
@@ -87,7 +88,7 @@ const FzConverter kFzCommandOnOff{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_command_on_off },
+    .fn                = { .zcl_fn = ::zhc::generic::tsn_deduped<fz_command_on_off> },
     .user_config       = nullptr,
 };
 

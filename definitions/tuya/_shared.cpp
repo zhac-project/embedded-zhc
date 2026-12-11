@@ -1065,13 +1065,32 @@ bool is_action_retransmit(RuntimeContext& ctx, std::uint8_t endpoint, std::uint8
 // reset directly, this can be removed.
 void reset_action_dedup_cache_for_test() {}
 
+namespace {
+// The definition lists the generic converter for genOnOff command `cmd` (0x00 off, 0x01 on, 0x02 toggle).
+bool lists_generic_onoff_command(const PreparedDefinition& def, std::uint8_t cmd) {
+    const FzConverter* want = cmd == 0x00 ? &::zhc::generic::kFzCommandOff
+                            : cmd == 0x01 ? &::zhc::generic::kFzCommandOn
+                                          : &::zhc::generic::kFzCommandToggle;
+    for (std::size_t i = 0; i < def.from_zigbee_count; ++i)
+        if (def.from_zigbee[i] == want) return true;
+    return false;
+}
+}  // namespace
+
 bool fz_tuya_action(const DecodedMessage& msg, const FzConverter& self,
-                     const PreparedDefinition&,
+                     const PreparedDefinition& def,
                      RuntimeContext& ctx,
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     const auto* cfg =
         reinterpret_cast<const TuyaActionConfig*>(self.user_config);
     if (!cfg) return false;
+
+    // z2m tuya.fz.on_off_action reads commandTuyaAction only; a genOnOff on / off / toggle frame belongs to
+    // fz.command_on / off / toggle, which filter their own re-sends (Task 19). Where the definition lists them, they
+    // keep these frames: both converters taking one frame's transaction number would count it twice and drop the
+    // first press, and the bare `on` / `off` of z2m would come out as `<ep>_on`. Without them (TS0041 ... TS0046) this
+    // converter still reads the frame, as before.
+    if (msg.command_id <= 0x02 && lists_generic_onoff_command(def, static_cast<std::uint8_t>(msg.command_id))) return false;
 
     // Dedup retx before any decode work — same (device, tsn) within
     // window returns "matched but no output", so the dispatcher won't

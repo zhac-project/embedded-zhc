@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: generic command decoders z2m's commandsColorCtrl / commandsScenes extends use that _shared.cpp lacks (W6-T7a).
 // z2m-source: fromZigbee.ts command_step_hue / command_step_saturation / command_move_to_saturation /
-// command_move_to_hue / command_stop_move_step / identify; modernExtend.ts commandsScenes.
+// command_move_to_hue / command_stop_move_step / identify; modernExtend.ts commandsScenes; devices/tuya.ts
+// fzLocal.command_stop_move_raw. Every command converter here drops a re-sent frame (command_dedupe.hpp), as z2m's do.
 #include "definitions/_generic/command_actions.hpp"
+#include "definitions/_generic/command_dedupe.hpp"
 
 namespace zhc::generic {
 namespace {
@@ -61,6 +63,13 @@ bool fz_stop_move_step(const DecodedMessage&, const FzConverter&, const Prepared
     put_str(out, "action", "stop_move_step");
     return true;
 }
+// fzLocal.command_stop_move_raw (devices/tuya.ts:2460-2473, devices/hobeian.ts:117-127; ERS-10TZBVK-AA, ZG-101ZD): the knob's
+// lightingColorCtrl commandStopMove without parameters (command 0x47) reaches z2m as a `raw` frame, which publishes `hue_stop`.
+bool fz_stop_move_raw(const DecodedMessage&, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    put_str(out, "action", "hue_stop");
+    return true;
+}
 bool fz_scene_add(const DecodedMessage&, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
                   FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     put_str(out, "action", "add");
@@ -92,14 +101,15 @@ constexpr FzConverter cmd(const char* cluster, std::uint16_t id, FromZigbeeFn fn
 
 }  // namespace
 
-extern const FzConverter kFzCommandStepHue = cmd("lightingColorCtrl", 0x02, &fz_step_hue);
-extern const FzConverter kFzCommandStepSaturation = cmd("lightingColorCtrl", 0x05, &fz_step_saturation);
-extern const FzConverter kFzCommandMoveToSaturation = cmd("lightingColorCtrl", 0x03, &fz_move_to_saturation);
-extern const FzConverter kFzCommandMoveToHue = cmd("lightingColorCtrl", 0x00, &fz_move_to_hue);
-extern const FzConverter kFzCommandStopMoveStep = cmd("lightingColorCtrl", 0x47, &fz_stop_move_step);
-extern const FzConverter kFzCommandSceneAdd = cmd("genScenes", 0x00, &fz_scene_add);
-extern const FzConverter kFzCommandSceneRemove = cmd("genScenes", 0x02, &fz_scene_remove);
-extern const FzConverter kFzCommandSceneRemoveAll = cmd("genScenes", 0x03, &fz_scene_remove_all);
+extern const FzConverter kFzCommandStepHue = cmd("lightingColorCtrl", 0x02, &tsn_deduped<fz_step_hue>);
+extern const FzConverter kFzCommandStepSaturation = cmd("lightingColorCtrl", 0x05, &tsn_deduped<fz_step_saturation>);
+extern const FzConverter kFzCommandMoveToSaturation = cmd("lightingColorCtrl", 0x03, &tsn_deduped<fz_move_to_saturation>);
+extern const FzConverter kFzCommandMoveToHue = cmd("lightingColorCtrl", 0x00, &tsn_deduped<fz_move_to_hue>);
+extern const FzConverter kFzCommandStopMoveStep = cmd("lightingColorCtrl", 0x47, &tsn_deduped<fz_stop_move_step>);
+extern const FzConverter kFzCommandStopMoveRaw = cmd("lightingColorCtrl", 0x47, &tsn_deduped<fz_stop_move_raw>);
+extern const FzConverter kFzCommandSceneAdd = cmd("genScenes", 0x00, &tsn_deduped<fz_scene_add>);
+extern const FzConverter kFzCommandSceneRemove = cmd("genScenes", 0x02, &tsn_deduped<fz_scene_remove>);
+extern const FzConverter kFzCommandSceneRemoveAll = cmd("genScenes", 0x03, &tsn_deduped<fz_scene_remove_all>);
 
 extern const FzConverter kFzIdentifyAction{
     .family = FrameFamily::Zcl, .cluster = "genIdentify",

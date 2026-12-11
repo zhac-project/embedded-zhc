@@ -75,6 +75,16 @@
 // (battery_low only). Command only, as z2m: TS020C and RH3040 (fz.ias_occupancy_alarm_1; RH3040 keeps the attribute path its old generic
 // decoder had, now under `occupancy`), TS0210 (ias_vibration_alarm_1_with_timeout: vibration + tamper + battery_low, false after 90 s; the
 // `sensitivity` writer is tzLocal.TS0210_sensitivity, tuya.ts:1708: toNumber -> ssIasZone 0x0013 as given).
+//
+// Task 19: scene remotes. z2m utils.hasAlreadyProcessedMessage (lib/utils.ts:107-160) is the first line of every fz.command_* (fromZigbee.ts:
+// 1311-1760) and of the m.commandsOnOff / commandsWindowCovering / commandsScenes extends (lib/modernExtend.ts:769, :1756, :2767): a frame whose
+// ZCL transaction number the same endpoint of the same device sent in the last 10 s is dropped (store key `<ieee>-<endpoint id>`, five numbers, a
+// duplicate does not re-arm its 10 s, meta.publishDuplicateTransaction turns it off). tuya.fz.on_off_action (lib/tuya.ts:4053-4064) prefixes the
+// button number on a device with more than one endpoint. TS0041 / TS0041A (tuya.ts:8958-9004), TS0042 (:9006), TS0043 (:9030), TS0045 (:16766),
+// TS0046 (:16796): on_off_action + fz.battery, exposes battery + the action list, configureMagicPacket, NO battery reporting (z2m #8072).
+// TS004F (:9097-9179): the 21-value list, command_on / off / step / move / stop / step_color_temperature, event-mode write at configure,
+// m.battery({voltage: true}) (bind + report). YSR-MINI-Z (:16830) and ERS-10TZBVK-AA (:16987, fzLocal.command_stop_move_raw :2460): the same
+// converters; commandStopMove with no payload is `hue_stop`.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -139,6 +149,8 @@
 #include "zhc/types.hpp"
 #include "zhc/zcl/decoder.hpp"
 #include "zhc/zcl/tuya_dp.hpp"
+#include "definitions/_generic/command_actions.hpp"
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/dp_extra.hpp"
@@ -3883,6 +3895,425 @@ void t18_ias_rest() {
     t18_ts0210();
 }
 
+// ── Task 19: scene remotes — TSN dedupe, action lists, own battery ──
+// z2m utils.hasAlreadyProcessedMessage (lib/utils.ts:107-160): a frame whose ZCL transaction number this endpoint sent in the last 10 s is
+// dropped (store key `<ieee>-<endpoint id>`, so per device and endpoint, not per cluster or command; five numbers, a duplicate does not
+// re-arm its 10 s; meta.publishDuplicateTransaction turns it off). Every fz.command_* of fromZigbee.ts:1311-1760 and the m.commands*
+// extends (lib/modernExtend.ts:769, :1756, :2767) start with it.
+std::uint32_t g_t19_now = 0;
+std::uint32_t t19_now() { return g_t19_now; }
+// A context whose device store is `st` (device 0) and whose clock is g_t19_now.
+RuntimeContext& t19_ctx(RuntimeStore<1>& st) {
+    RuntimeContext& c = test_ctx();
+    c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0; c.now_ms = t19_now;
+    return c;
+}
+// A cluster-specific command from the device (frame control 0x01), as the remotes send them.
+Bytes t19_cmd(std::uint8_t tsn, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload = {}) {
+    Bytes f = {0x01, tsn, cmd};
+    f.insert(f.end(), payload.begin(), payload.end());
+    return f;
+}
+// `zcl` from endpoint `ep`.
+DispatchResult t19_send(const PreparedDefinition& d, std::uint16_t cluster, std::uint8_t ep, const Bytes& frame, RuntimeContext& ctx) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 200;
+    raw.data = std::span<const std::uint8_t>(frame.data(), frame.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) { check(false, "t19_remotes: a frame decodes"); return {}; }
+    return dispatch_from_zigbee(msg, {}, d, raw, ctx);
+}
+
+// One row per generic command converter: the frame that reaches it and the action z2m publishes for it.
+struct T19Conv { const char* name; const FzConverter* fz; std::uint16_t cluster; std::uint8_t cmd; Bytes payload; const char* action; };
+const std::vector<T19Conv>& t19_convs() {
+    using namespace generic;
+    static const std::vector<T19Conv> v = {
+        {"kFzCommandOn", &kFzCommandOn, 0x0006, 0x01, {}, "on"},
+        {"kFzCommandOff", &kFzCommandOff, 0x0006, 0x00, {}, "off"},
+        {"kFzCommandOffWithEffect", &kFzCommandOffWithEffect, 0x0006, 0x40, {0x00, 0x00}, "off"},
+        {"kFzCommandToggle", &kFzCommandToggle, 0x0006, 0x02, {}, "toggle"},
+        {"kFzCommandMoveToLevel", &kFzCommandMoveToLevel, 0x0008, 0x00, {0x80, 0x0A, 0x00}, "brightness_move_to_level"},
+        {"kFzCommandMoveToLevelWithOnOff", &kFzCommandMoveToLevelWithOnOff, 0x0008, 0x04, {0x80, 0x0A, 0x00}, "brightness_move_to_level"},
+        {"kFzCommandMove", &kFzCommandMove, 0x0008, 0x01, {0x00, 0x32}, "brightness_move_up"},
+        {"kFzCommandMoveWithOnOff", &kFzCommandMoveWithOnOff, 0x0008, 0x05, {0x01, 0x32}, "brightness_move_down"},
+        {"kFzCommandStep", &kFzCommandStep, 0x0008, 0x02, {0x00, 0x20, 0x0A, 0x00}, "brightness_step_up"},
+        {"kFzCommandStepWithOnOff", &kFzCommandStepWithOnOff, 0x0008, 0x06, {0x01, 0x20, 0x0A, 0x00}, "brightness_step_down"},
+        {"kFzCommandStop", &kFzCommandStop, 0x0008, 0x03, {}, "brightness_stop"},
+        {"kFzCommandStopWithOnOff", &kFzCommandStopWithOnOff, 0x0008, 0x07, {}, "brightness_stop"},
+        {"kFzCommandMoveToHue", &kFzCommandMoveToHue, 0x0300, 0x00, {0x40, 0x00, 0x0A, 0x00}, "move_to_hue"},
+        {"kFzCommandMoveHue", &kFzCommandMoveHue, 0x0300, 0x01, {0x01, 0x32}, "hue_move"},
+        {"kFzCommandStepHue", &kFzCommandStepHue, 0x0300, 0x02, {0x01, 0x05, 0x0A}, "color_hue_step_up"},
+        {"kFzCommandMoveToSaturation", &kFzCommandMoveToSaturation, 0x0300, 0x03, {0x80, 0x0A, 0x00}, "move_to_saturation"},
+        {"kFzCommandStepSaturation", &kFzCommandStepSaturation, 0x0300, 0x05, {0x01, 0x05, 0x0A}, "color_saturation_step_up"},
+        {"kFzCommandMoveToHueAndSaturation", &kFzCommandMoveToHueAndSaturation, 0x0300, 0x06, {0x7F, 0xFE, 0x07, 0x00}, "move_to_hue_and_saturation"},
+        {"kFzCommandMoveToColor", &kFzCommandMoveToColor, 0x0300, 0x07, {0x00, 0x40, 0x00, 0x20, 0x0A, 0x00}, "color_move"},
+        {"kFzCommandMoveToColorTemp", &kFzCommandMoveToColorTemp, 0x0300, 0x0A, {0x72, 0x01, 0x0A, 0x00}, "color_temperature_move"},
+        {"kFzCommandEnhancedMoveToHueAndSat", &kFzCommandEnhancedMoveToHueAndSat, 0x0300, 0x43, {0x00, 0x80, 0xFE, 0x0A, 0x00},
+         "enhanced_move_to_hue_and_saturation"},
+        {"kFzCommandColorLoopSet", &kFzCommandColorLoopSet, 0x0300, 0x44, {0x07, 0x01, 0x00, 0x1E, 0x00, 0x00, 0x00}, "color_loop_set"},
+        {"kFzCommandStopMoveStep", &kFzCommandStopMoveStep, 0x0300, 0x47, {}, "stop_move_step"},
+        {"kFzCommandMoveColorTemperature", &kFzCommandMoveColorTemperature, 0x0300, 0x4B, {0x01, 0x32, 0x00, 0x00, 0x00, 0xFF, 0x00}, "color_temperature_move_up"},
+        {"kFzCommandStepColorTemp", &kFzCommandStepColorTemp, 0x0300, 0x4C, {0x01, 0x0A, 0x00, 0x0A, 0x00, 0x00, 0x00, 0xFF, 0x00}, "color_temperature_step_up"},
+        {"kFzCommandSceneAdd", &kFzCommandSceneAdd, 0x0005, 0x00, {0x00, 0x00, 0x01, 0x0A, 0x00, 0x00}, "add"},
+        {"kFzCommandSceneRemove", &kFzCommandSceneRemove, 0x0005, 0x02, {0x00, 0x00, 0x01}, "remove"},
+        {"kFzCommandSceneRemoveAll", &kFzCommandSceneRemoveAll, 0x0005, 0x03, {0x00, 0x00}, "remove_all"},
+        {"kFzCommandStore", &kFzCommandStore, 0x0005, 0x04, {0x00, 0x00, 0x01}, "store_1"},
+        {"kFzCommandRecall", &kFzCommandRecall, 0x0005, 0x05, {0x00, 0x00, 0x02}, "recall_2"},
+        {"kFzCommandCoverOpen", &kFzCommandCoverOpen, 0x0102, 0x00, {}, "open"},
+        {"kFzCommandCoverClose", &kFzCommandCoverClose, 0x0102, 0x01, {}, "close"},
+        {"kFzCommandCoverStop", &kFzCommandCoverStop, 0x0102, 0x02, {}, "stop"},
+    };
+    return v;
+}
+
+// Every generic command converter, on a bare definition: the same number from the same endpoint twice in 10 s is one action (z2m
+// hasAlreadyProcessedMessage), a new number is another, the same number from another endpoint is another (key `<ieee>-<endpoint>`), and
+// the number is free again after 10 s. Without a device store (a host with none) nothing is dropped.
+void t19_dedupe_one(const T19Conv& c) {
+    const FzConverter* const fz[] = {c.fz};
+    PreparedDefinition d{};
+    d.model = "t19-generic"; d.from_zigbee = fz; d.from_zigbee_count = 1;
+    RuntimeStore<1> st{};
+    g_t19_now = 50000;
+    // The payload is part of the frame: build it per call.
+    auto frame = [&](std::uint8_t tsn) { Bytes f = {0x01, tsn, c.cmd}; f.insert(f.end(), c.payload.begin(), c.payload.end()); return f; };
+    auto go = [&](std::uint8_t ep, std::uint8_t tsn) {
+        RuntimeContext& ctx = t19_ctx(st);
+        return t19_send(d, c.cluster, ep, frame(tsn), ctx);
+    };
+    char what[160];
+    DispatchResult r = go(1, 7);
+    std::snprintf(what, sizeof what, "t19_dedupe: %s TSN 7 -> action %s", c.name, c.action);
+    check(s_is(r, "action", c.action), what);
+    r = go(1, 7);
+    std::snprintf(what, sizeof what, "t19_dedupe: %s TSN 7 again (same endpoint, 0 s) -> no action", c.name);
+    check(!has(r, "action"), what);
+    r = go(1, 8);
+    std::snprintf(what, sizeof what, "t19_dedupe: %s TSN 8 -> a second action", c.name);
+    check(s_is(r, "action", c.action), what);
+    r = go(2, 7);
+    std::snprintf(what, sizeof what, "t19_dedupe: %s TSN 7 from endpoint 2 -> action (the key is device + endpoint)", c.name);
+    check(s_is(r, "action", c.action), what);
+    r = go(1, 7);
+    std::snprintf(what, sizeof what, "t19_dedupe: %s TSN 7 again after endpoint 2 sent it -> still no action", c.name);
+    check(!has(r, "action"), what);
+    g_t19_now += 10001;
+    r = go(1, 7);
+    std::snprintf(what, sizeof what, "t19_dedupe: %s TSN 7 after 10 s -> action again", c.name);
+    check(s_is(r, "action", c.action), what);
+    // No store: every frame goes through.
+    RuntimeContext& bare = test_ctx();
+    check(s_is(t19_send(d, c.cluster, 1, frame(9), bare), "action", c.action) && s_is(t19_send(d, c.cluster, 1, frame(9), bare), "action", c.action),
+          "t19_dedupe: a host without a device store drops nothing");
+}
+void t19_dedupe() {
+    for (const T19Conv& c : t19_convs()) t19_dedupe_one(c);
+    // meta.publishDuplicateTransaction (utils.ts:108): the filter is off.
+    const FzConverter* const fz[] = {&generic::kFzCommandOn};
+    PreparedDefinition d{};
+    d.model = "t19-generic-dup"; d.from_zigbee = fz; d.from_zigbee_count = 1; d.publish_duplicate_transaction = true;
+    RuntimeStore<1> st{};
+    g_t19_now = 90000;
+    RuntimeContext& c1 = t19_ctx(st);
+    check(s_is(t19_send(d, 0x0006, 1, t19_cmd(7, 0x01), c1), "action", "on"), "t19_dedupe: publishDuplicateTransaction TSN 7 -> on");
+    RuntimeContext& c2 = t19_ctx(st);
+    check(s_is(t19_send(d, 0x0006, 1, t19_cmd(7, 0x01), c2), "action", "on"), "t19_dedupe: publishDuplicateTransaction TSN 7 again -> on again");
+}
+
+// ── Definitions ─────────────────────────────────────────────────────
+const char* const kT19Ts004fActions[] = {
+    "on", "off", "brightness_step_up", "brightness_step_down", "brightness_move_up", "brightness_move_down", "color_temperature_step_up",
+    "color_temperature_step_down", "brightness_stop", "1_single", "1_double", "1_hold", "2_single", "2_double", "2_hold", "3_single", "3_double",
+    "3_hold", "4_single", "4_double", "4_hold"};
+// "<n>_single", "<n>_double", "<n>_hold" for n = 1..buttons, z2m's order (tuya.ts:9041).
+std::vector<std::string> t19_buttons(int buttons) {
+    std::vector<std::string> v;
+    for (int n = 1; n <= buttons; ++n)
+        for (const char* c : {"single", "double", "hold"}) v.push_back(std::to_string(n) + "_" + c);
+    return v;
+}
+bool t19_action_is(const PreparedDefinition& d, const char* who, const std::vector<std::string>& want) {
+    const Expose* a = find_expose(d, "action");
+    char what[160];
+    std::snprintf(what, sizeof what, "t19_remotes: %s exposes `action` as an Enum (State)", who);
+    if (!a || a->type != ExposeType::Enum || a->access != Access::State) { check(false, what); return false; }
+    bool same = a->enum_count == want.size();
+    for (std::size_t i = 0; same && i < want.size(); ++i) same = a->enum_values[i] && want[i] == a->enum_values[i];
+    std::snprintf(what, sizeof what, "t19_remotes: %s `action` lists %zu values in z2m's order", who, want.size());
+    if (!same && a->enum_count) {
+        std::printf("  %s: got %u:", who, static_cast<unsigned>(a->enum_count));
+        for (std::size_t i = 0; i < a->enum_count; ++i) std::printf(" %s", a->enum_values[i]);
+        std::printf("\n");
+    }
+    check(same, what);
+    return same;
+}
+bool t19_has_fz(const PreparedDefinition& d, const FzConverter* fz) {
+    for (std::size_t i = 0; i < d.from_zigbee_count; ++i)
+        if (d.from_zigbee[i] == fz) return true;
+    return false;
+}
+bool t19_report_of(const PreparedDefinition& d, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.reports_count; ++i)
+        if (d.reports[i].cluster_id == cluster) return true;
+    return false;
+}
+// The battery of a remote whose z2m definition is `fz.battery` + `e.battery()` (+ `e.battery_voltage()`), no reporting (#8072): the
+// definition decodes genPowerCfg itself and exposes the battery, so the hub's genPowerCfg supplement (zhc_adapter_fallback.cpp
+// base_handles_cluster: a genPowerCfg binding, a genPowerCfg fz converter or a battery / voltage expose) adds nothing; it has no
+// genPowerCfg bind and no report.
+void t19_battery_no_reporting(const PreparedDefinition& d, const char* who, bool voltage) {
+    char what[200];
+    const Expose* b = find_expose(d, "battery");
+    std::snprintf(what, sizeof what, "t19_remotes: %s exposes battery (Numeric %% 0..100, State, diagnostic)", who);
+    check(b && b->type == ExposeType::Numeric && b->access == Access::State && b->unit && std::strcmp(b->unit, "%") == 0 &&
+          b->category == ExposeCategory::Diagnostic && expose_min(*b) == 0 && expose_max(*b) == 100, what);
+    const Expose* v = find_expose(d, "voltage");
+    std::snprintf(what, sizeof what, "t19_remotes: %s %s a voltage expose (z2m %s)", who, voltage ? "has" : "has no", voltage ? "e.battery_voltage()" : "e.battery() only");
+    check(voltage ? (v && v->type == ExposeType::Numeric && v->unit && std::strcmp(v->unit, "mV") == 0 && v->category == ExposeCategory::Diagnostic) : !v, what);
+    std::snprintf(what, sizeof what, "t19_remotes: %s decodes genPowerCfg itself (kFzBattery)", who);
+    check(t19_has_fz(d, &generic::kFzBattery), what);
+    std::snprintf(what, sizeof what, "t19_remotes: %s binds no genPowerCfg and reports nothing (z2m #8072)", who);
+    check(!bound_to(d, 0x0001) && d.reports_count == 0 && !t19_report_of(d, 0x0001), what);
+    // A battery report decodes: 0x0021 = 180 half-percent -> 90 %.
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r = t19_send(d, 0x0001, 1, {0x18, 0x31, 0x0A, 0x21, 0x00, 0x20, 180}, ctx);
+    std::snprintf(what, sizeof what, "t19_remotes: %s genPowerCfg 0x0021 = 180 -> battery 90", who);
+    check(f_of(r, "battery") == 90.0, what);
+}
+// z2m configure = tuya.configureMagicPacket (tuya.ts:8975 and the like): the genBasic read goes out once, on endpoint 1.
+void t19_magic(const PreparedDefinition& d, const char* who) {
+    Rec r;
+    RuntimeContext& ctx = rec_ctx(r);
+    const bool ok = run_configure(d, ctx);
+    g_rec = nullptr;
+    char what[160];
+    std::snprintf(what, sizeof what, "t19_remotes: %s configure reads the Tuya magic packet once (genBasic, endpoint 1)", who);
+    int packets = 0;
+    for (const Sent& s : r.reads) if (s.ep == 1 && s.cluster == 0x0000 && s.payload == kT11Magic && s.manu == 0) ++packets;
+    check(ok && packets == 1, what);
+    std::snprintf(what, sizeof what, "t19_remotes: %s configure sends no genPowerCfg bind", who);
+    bool bat = false;
+    for (const Sent& s : r.binds) if (s.cluster == 0x0001) bat = true;
+    check(!bat, what);
+}
+const PreparedDefinition* t19_def(const char* model_id, const char* mfr, const char* model, const char* who) {
+    const PreparedDefinition* d = resolve(model_id, mfr);
+    if (!d || !is(d, model)) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t19_remotes: %s resolves (%s / %s -> %s)", who, model_id, mfr, d && d->model ? d->model : "nothing");
+        check(false, what);
+        return nullptr;
+    }
+    return d;
+}
+// A button press frame (genOnOff cmd 0xFD, value 0 / 1 / 2 = single / double / hold) from endpoint `ep`.
+DispatchResult t19_press(const PreparedDefinition& d, RuntimeContext& ctx, std::uint8_t ep, std::uint8_t tsn, std::uint8_t click) {
+    return t19_send(d, 0x0006, ep, t19_cmd(tsn, 0xFD, {click}), ctx);
+}
+
+// TS0041 (tuya.ts:8958-8983), TS0041A (:8985-9004): tuya.fz.on_off_action + fz.battery, exposes battery + action [single, double, hold]
+// (TS0041A also battery_voltage), configure = configureMagicPacket, no battery reporting. The button label has no `<ep>_` prefix on
+// these two models (lib/tuya.ts:4057-4058).
+void t19_single_button() {
+    struct One { const char* model_id; const char* mfr; const char* model; bool voltage; };
+    for (const One o : {One{"TS0041", "_TZ3000_t19ts0041", "TS0041", false}, One{"TS0041A", "_TZ3000_t19ts041a", "TS0041A", true}}) {
+        const PreparedDefinition* d = t19_def(o.model_id, o.mfr, o.model, o.model);
+        if (!d) continue;
+        t19_action_is(*d, o.model, {"single", "double", "hold"});
+        t19_battery_no_reporting(*d, o.model, o.voltage);
+        t19_magic(*d, o.model);
+        RuntimeStore<1> st{};
+        g_t19_now = 20000;
+        const char* want[] = {"single", "double", "hold"};
+        for (std::uint8_t click = 0; click < 3; ++click) {
+            char what[160];
+            std::snprintf(what, sizeof what, "t19_remotes: %s click %u -> %s", o.model, click, want[click]);
+            check(s_is(t19_press(*d, t19_ctx(st), 1, 0x40 + click, click), "action", want[click]), what);
+        }
+        // z2m on_off_action dedupes by TSN (lib/tuya.ts:4053: hasAlreadyProcessedMessage(msg, model, msg.data[0])).
+        check(!has(t19_press(*d, t19_ctx(st), 1, 0x40, 0), "action"), "t19_remotes: a button frame with TSN 0x40 again publishes no second action");
+        check(s_is(t19_press(*d, t19_ctx(st), 1, 0x43, 0), "action", "single"), "t19_remotes: TSN 0x43 is a new press");
+    }
+}
+
+// TS0042 (tuya.ts:9006-9028), TS0043 (:9030-9051), TS0045 (:16766-16794), TS0046 (:16796-16828): on_off_action + fz.battery, exposes
+// battery + action `<n>_single|double|hold` for n buttons, configureMagicPacket, no reporting. The label carries the button number
+// (on_off_action: `<endpoint id>_` on a device with more than one endpoint).
+void t19_multi_button() {
+    struct M { const char* model_id; const char* mfr; const char* model; int buttons; };
+    for (const M m : {M{"TS0042", "_TZ3000_t19ts0042", "TS0042", 2}, M{"TS0043", "_TZ3000_t19ts0043", "TS0043", 3},
+                      M{"TS0045", "_TZ3000_qfhhb5y4", "TS0045", 5}, M{"TS0046", "_TZ3000_t19ts0046", "TS0046", 6}}) {
+        const PreparedDefinition* d = t19_def(m.model_id, m.mfr, m.model, m.model);
+        if (!d) continue;
+        t19_action_is(*d, m.model, t19_buttons(m.buttons));
+        t19_battery_no_reporting(*d, m.model, false);
+        t19_magic(*d, m.model);
+        RuntimeStore<1> st{};
+        g_t19_now = 30000;
+        const char* click[] = {"single", "double", "hold"};
+        std::uint8_t tsn = 0x50;
+        for (int ep = 1; ep <= m.buttons; ++ep)
+            for (std::uint8_t c = 0; c < 3; ++c) {
+                char want[24], what[160];
+                std::snprintf(want, sizeof want, "%d_%s", ep, click[c]);
+                std::snprintf(what, sizeof what, "t19_remotes: %s endpoint %d click %u -> %s", m.model, ep, c, want);
+                check(s_is(t19_press(*d, t19_ctx(st), static_cast<std::uint8_t>(ep), ++tsn, c), "action", want), what);
+            }
+        char what[160];
+        std::snprintf(what, sizeof what, "t19_remotes: %s the same frame twice is one action", m.model);
+        check(s_is(t19_press(*d, t19_ctx(st), 3 <= m.buttons ? 3 : 1, 0x70, 1), "action", 3 <= m.buttons ? "3_double" : "1_double") &&
+              !has(t19_press(*d, t19_ctx(st), 3 <= m.buttons ? 3 : 1, 0x70, 1), "action"), what);
+    }
+    // TS0046 with TSN 0x71 from endpoint 3: "3_double" (the brief's example).
+    if (const PreparedDefinition* d = t19_def("TS0046", "_TZ3000_t19ts0046", "TS0046", "TS0046")) {
+        RuntimeStore<1> st{};
+        check(s_is(t19_press(*d, t19_ctx(st), 3, 0x71, 1), "action", "3_double"), "t19_remotes: TS0046 endpoint 3 double -> 3_double (not a bare `double`)");
+    }
+}
+
+// TS004F (tuya.ts:9097-9179): tuyaBase + m.battery({voltage: true}) + m.identify; fz on_off_action, operation_mode, command_on / off / step /
+// move / stop / step_color_temperature; the 21-value action list; configure = genBasic magic read, write tuyaOperationMode (genOnOff
+// 0x8004, enum8) = 1, read it back, bind genOnOff on endpoints 1-4 that exist, and m.battery's genPowerCfg bind + batteryPercentageRemaining
+// report {1 h, 65000 (MAX), 10}.
+void t19_ts004f() {
+    const PreparedDefinition* d = t19_def("TS004F", "_TZ3000_nuombroo", "TS004F", "TS004F");
+    if (!d) return;
+    t19_action_is(*d, "TS004F", {std::begin(kT19Ts004fActions), std::end(kT19Ts004fActions)});
+    check(find_expose(*d, "operation_mode") && find_expose(*d, "operation_mode")->access == Access::StateSet, "t19_remotes: TS004F keeps operation_mode (Enum, StateSet)");
+    const Expose* b = find_expose(*d, "battery");
+    const Expose* v = find_expose(*d, "voltage");
+    check(b && b->type == ExposeType::Numeric && b->category == ExposeCategory::Diagnostic && expose_max(*b) == 100, "t19_remotes: TS004F exposes battery 0..100 (m.battery)");
+    check(v && v->type == ExposeType::Numeric && v->unit && std::strcmp(v->unit, "mV") == 0, "t19_remotes: TS004F exposes voltage mV (m.battery({voltage: true}))");
+    check(t19_has_fz(*d, &generic::kFzBattery) && t19_has_fz(*d, &tuya::kFzTuyaActionPerEp) && !t19_has_fz(*d, &tuya::kFzTuyaMultiAction),
+          "t19_remotes: TS004F decodes the battery and the per-endpoint Tuya action (not the flat legacy one)");
+
+    // Event mode: the clicks, per endpoint, `<ep>_` prefixed.
+    RuntimeStore<1> st{};
+    g_t19_now = 40000;
+    check(s_is(t19_press(*d, t19_ctx(st), 1, 0x10, 0), "action", "1_single"), "t19_remotes: TS004F endpoint 1 click -> 1_single");
+    check(s_is(t19_press(*d, t19_ctx(st), 2, 0x11, 2), "action", "2_hold"), "t19_remotes: TS004F endpoint 2 hold -> 2_hold");
+    check(s_is(t19_press(*d, t19_ctx(st), 3, 0x12, 1), "action", "3_double"), "t19_remotes: TS004F endpoint 3 double -> 3_double");
+    check(s_is(t19_press(*d, t19_ctx(st), 4, 0x13, 0), "action", "4_single"), "t19_remotes: TS004F endpoint 4 click -> 4_single");
+    check(!has(t19_press(*d, t19_ctx(st), 4, 0x13, 0), "action"), "t19_remotes: TS004F the same press frame twice is one action");
+
+    // Command mode (group control): fz.command_on / off / step / move / stop / step_color_temperature (fromZigbee.ts:1385-1556), bare labels.
+    struct C { std::uint16_t cluster; std::uint8_t cmd; Bytes payload; const char* action; };
+    const C cmds[] = {
+        {0x0006, 0x01, {}, "on"}, {0x0006, 0x00, {}, "off"},
+        {0x0008, 0x02, {0x00, 0x20, 0x0A, 0x00}, "brightness_step_up"}, {0x0008, 0x02, {0x01, 0x20, 0x0A, 0x00}, "brightness_step_down"},
+        {0x0008, 0x06, {0x00, 0x20, 0x0A, 0x00}, "brightness_step_up"}, {0x0008, 0x06, {0x01, 0x20, 0x0A, 0x00}, "brightness_step_down"},
+        {0x0008, 0x01, {0x00, 0x32}, "brightness_move_up"}, {0x0008, 0x01, {0x01, 0x32}, "brightness_move_down"},
+        {0x0008, 0x05, {0x00, 0x32}, "brightness_move_up"}, {0x0008, 0x05, {0x01, 0x32}, "brightness_move_down"},
+        {0x0008, 0x03, {}, "brightness_stop"}, {0x0008, 0x07, {}, "brightness_stop"},
+        {0x0300, 0x4C, {0x01, 0x0A, 0x00, 0x0A, 0x00, 0x00, 0x00, 0xFF, 0x00}, "color_temperature_step_up"},
+        {0x0300, 0x4C, {0x03, 0x0A, 0x00, 0x0A, 0x00, 0x00, 0x00, 0xFF, 0x00}, "color_temperature_step_down"},
+    };
+    std::uint8_t tsn = 0x20;
+    for (const C& c : cmds) {
+        Bytes f = {0x01, ++tsn, c.cmd};
+        f.insert(f.end(), c.payload.begin(), c.payload.end());
+        char what[160];
+        std::snprintf(what, sizeof what, "t19_remotes: TS004F 0x%04X cmd 0x%02X -> %s", c.cluster, c.cmd, c.action);
+        const DispatchResult r = t19_send(*d, c.cluster, 1, f, t19_ctx(st));
+        check(s_is(r, "action", c.action), what);
+        std::snprintf(what, sizeof what, "t19_remotes: TS004F 0x%04X cmd 0x%02X again with the same TSN -> no action", c.cluster, c.cmd);
+        check(!has(t19_send(*d, c.cluster, 1, f, t19_ctx(st)), "action"), what);
+    }
+    // The command-mode `on` is the bare word: the Tuya action converter (it also reads genOnOff on / off) leaves the frame to command_on.
+    check(s_is(t19_send(*d, 0x0006, 2, t19_cmd(0x60, 0x01), t19_ctx(st)), "action", "on"), "t19_remotes: TS004F command on from endpoint 2 is `on`, not `2_on`");
+
+    // Configure.
+    check(t11_has_step(*d), "t19_remotes: TS004F configure reads the Tuya magic packet (genBasic)");
+    bool write = false, readback = false;
+    for (std::size_t i = 0; i < d->config_steps_count; ++i) {
+        const ConfigStep& s = d->config_steps[i];
+        if (s.op == ConfigStepOp::Write && s.endpoint == 1 && s.cluster_id == 0x0006 && s.attr_id == 0x8004 && s.attr_type == 0x30 && s.payload_len == 1 && s.payload[0] == 1)
+            write = true;
+        if (s.op == ConfigStepOp::Read && s.endpoint == 1 && s.cluster_id == 0x0006 && s.payload_len == 2 && s.payload[0] == 0x04 && s.payload[1] == 0x80) readback = true;
+    }
+    check(write, "t19_remotes: TS004F configure writes tuyaOperationMode (genOnOff 0x8004 enum8) = 1, event mode");
+    check(readback, "t19_remotes: TS004F configure reads tuyaOperationMode back");
+    std::uint8_t on_off_eps = 0;
+    bool power_cfg = false;
+    for (std::size_t i = 0; i < d->bindings_count; ++i) {
+        if (d->bindings[i].cluster_id == 0x0006) on_off_eps |= static_cast<std::uint8_t>(1u << (d->bindings[i].endpoint - 1));
+        if (d->bindings[i].cluster_id == 0x0001 && d->bindings[i].endpoint == 1) power_cfg = true;
+    }
+    check(on_off_eps == 0x0F && power_cfg && d->bindings_optional_count == 3,
+          "t19_remotes: TS004F binds genOnOff on endpoints 1-4 (2-4 optional: not every variant has them) and genPowerCfg on 1");
+    bool report = false;
+    for (std::size_t i = 0; i < d->reports_count; ++i) {
+        const ReportingSpec& s = d->reports[i];
+        if (s.endpoint == 1 && s.cluster_id == 0x0001 && s.attr_id == 0x0021 && s.min_interval == 3600 && s.max_interval == 65000 && s.reportable_change == 10) report = true;
+    }
+    check(d->reports_count == 1 && report, "t19_remotes: TS004F reports batteryPercentageRemaining {3600, 65000, 10} (m.battery default)");
+}
+
+// Retransmits on the definitions that mix the Tuya action converter with the generic command ones (YSR-MINI-Z tuya.ts:16830-16887,
+// TS004F_6_button :9180): the press frame (0xFD) and the command frames (on / off ...) each give one action, the bare `on` / `off`
+// word stays bare, and a re-sent frame gives nothing.
+void t19_mixed() {
+    struct Dev { const char* mfr; const char* model; int endpoints; };
+    for (const Dev dv : {Dev{"_TZ3000_g9g2xnch", "YSR-MINI-Z", 4}, Dev{"_TZ3000_pcqjmcud", "YSR-MINI-Z", 4}, Dev{"_TZ3000_r0o2dahu", "TS004F_6_button", 6}}) {
+        const PreparedDefinition* d = t19_def("TS004F", dv.mfr, dv.model, dv.model);
+        if (!d) continue;
+        RuntimeStore<1> st{};
+        g_t19_now = 60000;
+        char what[200];
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) command on TSN 5 -> `on` (the bare word, not `1_on`)", dv.model, dv.mfr);
+        check(s_is(t19_send(*d, 0x0006, 1, t19_cmd(5, 0x01), t19_ctx(st)), "action", "on"), what);
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) command on TSN 5 re-sent -> no second action", dv.model, dv.mfr);
+        check(!has(t19_send(*d, 0x0006, 1, t19_cmd(5, 0x01), t19_ctx(st)), "action"), what);
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) command off TSN 6 -> off, re-sent -> nothing", dv.model, dv.mfr);
+        check(s_is(t19_send(*d, 0x0006, 1, t19_cmd(6, 0x00), t19_ctx(st)), "action", "off") &&
+              !has(t19_send(*d, 0x0006, 1, t19_cmd(6, 0x00), t19_ctx(st)), "action"), what);
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) endpoint 3 double TSN 7 -> 3_double, re-sent -> nothing", dv.model, dv.mfr);
+        check(s_is(t19_press(*d, t19_ctx(st), 3, 7, 1), "action", "3_double") && !has(t19_press(*d, t19_ctx(st), 3, 7, 1), "action"), what);
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) step TSN 8 -> brightness_step_up, re-sent -> nothing", dv.model, dv.mfr);
+        check(s_is(t19_send(*d, 0x0008, 1, t19_cmd(8, 0x02, {0x00, 0x20, 0x0A, 0x00}), t19_ctx(st)), "action", "brightness_step_up") &&
+              !has(t19_send(*d, 0x0008, 1, t19_cmd(8, 0x02, {0x00, 0x20, 0x0A, 0x00}), t19_ctx(st)), "action"), what);
+    }
+}
+
+// ERS-10TZBVK-AA (tuya.ts:16987, fzLocal.command_stop_move_raw :2460-2473) and HOBEIAN ZG-101ZD (hobeian.ts:1879, :117-127): a
+// lightingColorCtrl command 0x47 with no payload (commandStopMove, which herdsman delivers as `raw`) publishes `hue_stop`, deduped by TSN.
+void t19_knob_stop() {
+    struct K { const char* mfr; const char* model; };
+    for (const K k : {K{"_TZ3000_1fqpj6qz", "ERS-10TZBVK-AA"}, K{"_TZ3000_4fjiwweb", "ERS-10TZBVK-AA"}, K{"_TZ3000_402vrq2i", "ZG-101ZD"}}) {
+        const PreparedDefinition* d = t19_def("TS004F", k.mfr, k.model, k.model);
+        if (!d) continue;
+        RuntimeStore<1> st{};
+        g_t19_now = 70000;
+        char what[160];
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) lightingColorCtrl 0x47 -> hue_stop", k.model, k.mfr);
+        check(s_is(t19_send(*d, 0x0300, 1, t19_cmd(0x21, 0x47), t19_ctx(st)), "action", "hue_stop"), what);
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) lightingColorCtrl 0x47 re-sent -> no second action", k.model, k.mfr);
+        check(!has(t19_send(*d, 0x0300, 1, t19_cmd(0x21, 0x47), t19_ctx(st)), "action"), what);
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) lightingColorCtrl 0x47 with a new TSN -> hue_stop again", k.model, k.mfr);
+        check(s_is(t19_send(*d, 0x0300, 1, t19_cmd(0x22, 0x47), t19_ctx(st)), "action", "hue_stop"), what);
+        // The rest of the surface stays: moveHue mode 0 is still hue_stop, mode 1 hue_move, toggle and step as before, each deduped.
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) moveHue / toggle / step keep their actions", k.model, k.mfr);
+        check(s_is(t19_send(*d, 0x0300, 1, t19_cmd(0x23, 0x01, {0x01, 0x32}), t19_ctx(st)), "action", "hue_move") &&
+              s_is(t19_send(*d, 0x0006, 1, t19_cmd(0x24, 0x02), t19_ctx(st)), "action", "toggle") &&
+              s_is(t19_send(*d, 0x0008, 1, t19_cmd(0x25, 0x02, {0x00, 0x20, 0x0A, 0x00}), t19_ctx(st)), "action", "brightness_step_up") &&
+              !has(t19_send(*d, 0x0008, 1, t19_cmd(0x25, 0x02, {0x00, 0x20, 0x0A, 0x00}), t19_ctx(st)), "action"), what);
+        // The Tuya clicks (multi_action: bare labels, retransmits dropped).
+        std::snprintf(what, sizeof what, "t19_remotes: %s (%s) click -> single (bare), re-sent -> nothing", k.model, k.mfr);
+        check(s_is(t19_press(*d, t19_ctx(st), 1, 0x26, 0), "action", "single") && !has(t19_press(*d, t19_ctx(st), 1, 0x26, 0), "action"), what);
+    }
+}
+
+void t19_remotes() {
+    t19_dedupe();
+    t19_single_button();
+    t19_multi_button();
+    t19_ts004f();
+    t19_mixed();
+    t19_knob_stop();
+}
+
 int main() {
     t1_ae720k_state();
     t2_pa44z_match();
@@ -3904,6 +4335,7 @@ int main() {
     t16_enum_label_twins();
     t17_announce_poll();
     t18_ias_rest();
+    t19_remotes();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

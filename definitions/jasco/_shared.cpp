@@ -5,6 +5,7 @@
 // z2m-source: jasco.ts #43095 via converters/fromZigbee.ts
 //             command_on_state / command_off_state.
 #include "definitions/jasco/_shared.hpp"
+#include "definitions/_generic/command_dedupe.hpp"   // tsn_deduped: z2m command_on_state / _off_state filter re-sends
 
 namespace zhc::devices::jasco {
 namespace {
@@ -52,7 +53,7 @@ const ::zhc::FzConverter kFzCommandOnState{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = ::zhc::Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_on_state },
+    .fn                = { .zcl_fn = ::zhc::generic::tsn_deduped<fz_cmd_on_state> },
     .user_config       = nullptr,
 };
 
@@ -67,7 +68,7 @@ const ::zhc::FzConverter kFzCommandOffState{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = ::zhc::Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_off_state },
+    .fn                = { .zcl_fn = ::zhc::generic::tsn_deduped<fz_cmd_off_state> },
     .user_config       = nullptr,
 };
 

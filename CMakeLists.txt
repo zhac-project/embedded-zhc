@@ -164,6 +164,8 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0215A.cpp
     definitions/tuya/TZE200_rgbww.cpp
     definitions/tuya/TS0041.cpp
+    definitions/tuya/TS0041A.cpp
+    definitions/tuya/TS0046.cpp
     definitions/tuya/TZE200_pet_feeder.cpp
     definitions/tuya/TZE200_fall.cpp
     definitions/tuya/SPM01.cpp

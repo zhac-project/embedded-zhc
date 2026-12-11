@@ -23,6 +23,9 @@ extern const FzConverter kFzCommandStepSaturation;     // 0x0300 / 0x05 -> color
 extern const FzConverter kFzCommandMoveToSaturation;   // 0x0300 / 0x03 -> move_to_saturation
 extern const FzConverter kFzCommandMoveToHue;          // 0x0300 / 0x00 -> move_to_hue
 extern const FzConverter kFzCommandStopMoveStep;       // 0x0300 / 0x47 -> stop_move_step
+// z2m fzLocal.command_stop_move_raw (tuya.ts:2460, hobeian.ts:117, the ERS-10TZBVK-AA / ZG-101ZD knobs): the same frame
+// as kFzCommandStopMoveStep, published as `hue_stop`. List one of the two, not both.
+extern const FzConverter kFzCommandStopMoveRaw;        // 0x0300 / 0x47 -> hue_stop
 extern const FzConverter kFzCommandSceneAdd;           // 0x0005 / 0x00 -> add
 extern const FzConverter kFzCommandSceneRemove;        // 0x0005 / 0x02 -> remove
 extern const FzConverter kFzCommandSceneRemoveAll;     // 0x0005 / 0x03 -> remove_all

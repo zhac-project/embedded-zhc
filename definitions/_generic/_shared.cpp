@@ -27,6 +27,7 @@
 #include "zhc/runtime/expose_range.hpp"   // default_numeric_range
 #include "zhc/runtime/store.hpp"          // already_processed (kFzOnOffSkipDuplicate)
 #include "definitions/_generic/on_off_skip_duplicate.hpp"
+#include "definitions/_generic/command_dedupe.hpp"       // tsn_deduped (every kFzCommand*)
 
 namespace zhc::generic {
 
@@ -633,6 +634,10 @@ ZHC_FZ_IGNORE(kFzIgnoreIlluminanceReport,  "msIlluminanceMeasurement");
 // string literal in each trampoline. ZCL cluster-specific commands
 // travel Client→Server (device is client), so `direction` pins to
 // `ClientToServer` to avoid a stray AttributeReport matching.
+//
+// Every kFzCommand* below is wrapped in tsn_deduped<> (command_dedupe.hpp): z2m's fz.command_* all start with
+// utils.hasAlreadyProcessedMessage, so a re-sent frame (same device, endpoint and ZCL transaction number within 10 s)
+// publishes no second action (Task 19, tuya parity round).
 
 namespace {
 
@@ -771,7 +776,7 @@ extern const FzConverter kFzCommandOn{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_on },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_on> },
     .user_config       = nullptr,
 };
 // z2m ikea styrbarCommandOn: the same "on" from STYRBAR's own converter, which does not call addActionGroup (W6-H2).
@@ -786,7 +791,7 @@ extern const FzConverter kFzStyrbarCommandOn{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_on },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_on> },
     .user_config       = nullptr,
 };
 
@@ -800,7 +805,7 @@ extern const FzConverter kFzCommandOff{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_off },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_off> },
     .user_config       = nullptr,
 };
 
@@ -817,7 +822,7 @@ extern const FzConverter kFzCommandOffWithEffect{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_off },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_off> },
     .user_config       = nullptr,
 };
 
@@ -831,7 +836,7 @@ extern const FzConverter kFzCommandToggle{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_toggle },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_toggle> },
     .user_config       = nullptr,
 };
 
@@ -845,7 +850,7 @@ extern const FzConverter kFzCommandMoveToLevel{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move_to_level },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move_to_level> },
     .user_config       = nullptr,
 };
 
@@ -859,7 +864,7 @@ extern const FzConverter kFzCommandMoveToColorTemp{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move_to_color_temp },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move_to_color_temp> },
     .user_config       = nullptr,
 };
 
@@ -873,7 +878,7 @@ extern const FzConverter kFzCommandMoveToHueAndSaturation{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move_to_hue_and_sat },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move_to_hue_and_sat> },
     .user_config       = nullptr,
 };
 
@@ -887,7 +892,7 @@ extern const FzConverter kFzCommandStep{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_step },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_step> },
     .user_config       = nullptr,
 };
 
@@ -1024,7 +1029,7 @@ extern const FzConverter kFzCommandMoveHue{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move_hue },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move_hue> },
     .user_config       = nullptr,
 };
 
@@ -1038,7 +1043,7 @@ extern const FzConverter kFzCommandMoveToColor{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move_to_color },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move_to_color> },
     .user_config       = nullptr,
 };
 
@@ -1052,7 +1057,7 @@ extern const FzConverter kFzCommandMoveColorTemperature{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move_color_temperature },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move_color_temperature> },
     .user_config       = nullptr,
 };
 
@@ -1066,7 +1071,7 @@ extern const FzConverter kFzCommandMove{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move> },
     .user_config       = nullptr,
 };
 
@@ -1080,7 +1085,7 @@ extern const FzConverter kFzCommandStop{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_stop },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_stop> },
     .user_config       = nullptr,
 };
 
@@ -1096,7 +1101,7 @@ extern const FzConverter kFzCommandMoveToLevelWithOnOff{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move_to_level },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move_to_level> },
     .user_config       = nullptr,
 };
 
@@ -1110,7 +1115,7 @@ extern const FzConverter kFzCommandMoveWithOnOff{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_move },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_move> },
     .user_config       = nullptr,
 };
 
@@ -1124,7 +1129,7 @@ extern const FzConverter kFzCommandStepWithOnOff{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_step },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_step> },
     .user_config       = nullptr,
 };
 
@@ -1138,7 +1143,7 @@ extern const FzConverter kFzCommandStopWithOnOff{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_stop },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_stop> },
     .user_config       = nullptr,
 };
 
@@ -1170,7 +1175,7 @@ extern const FzConverter kFzCommandCoverOpen{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_cover_open },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_cover_open> },
     .user_config       = nullptr,
 };
 extern const FzConverter kFzCommandCoverClose{
@@ -1183,7 +1188,7 @@ extern const FzConverter kFzCommandCoverClose{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_cover_close },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_cover_close> },
     .user_config       = nullptr,
 };
 extern const FzConverter kFzCommandCoverStop{
@@ -1196,7 +1201,7 @@ extern const FzConverter kFzCommandCoverStop{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_cover_stop },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_cover_stop> },
     .user_config       = nullptr,
 };
 
@@ -2064,7 +2069,7 @@ extern const FzConverter kFzCommandEnhancedMoveToHueAndSat{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_enhanced_move_to_hue_and_sat },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_enhanced_move_to_hue_and_sat> },
     .user_config       = nullptr,
 };
 
@@ -2078,7 +2083,7 @@ extern const FzConverter kFzCommandColorLoopSet{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_color_loop_set },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_color_loop_set> },
     .user_config       = nullptr,
 };
 
@@ -2428,7 +2433,7 @@ extern const FzConverter kFzCommandStepColorTemp{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_step_color_temp },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_step_color_temp> },
     .user_config       = nullptr,
 };
 
@@ -2512,7 +2517,7 @@ extern const FzConverter kFzCommandRecall{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_recall },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_recall> },
     .user_config       = nullptr,
 };
 
@@ -2548,7 +2553,7 @@ extern const FzConverter kFzCommandStore{
     .frame_flags_mask  = 0,
     .frame_flags_value = 0,
     .direction         = Direction::ClientToServer,
-    .fn                = { .zcl_fn = fz_cmd_store },
+    .fn                = { .zcl_fn = tsn_deduped<fz_cmd_store> },
     .user_config       = nullptr,
 };
 

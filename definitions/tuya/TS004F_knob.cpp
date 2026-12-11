@@ -17,8 +17,10 @@
 // Full z2m expose parity — see extra/docs/TS004F_KNOB_PARITY_TICKET.md. W6-T7c2: z2m's 6 manufacturers (the three
 // HOBEIAN ids → ZG-101ZD below, same surface), action_color_temperature_delta, configure = z2m (binds genPowerCfg /
 // genOnOff, battery % report, operation_mode + battery read-backs), voltage expose dropped (z2m has none).
-// Not ported: action_brightness_delta (z2m publishes it only with the simulated_brightness option),
-// fzLocal.command_stop_move_raw (lightingColorCtrl 0x47 → hue_stop), the 0xE001 0xD011 read.
+// Not ported: action_brightness_delta (z2m publishes it only with the simulated_brightness option), the 0xE001 0xD011 read.
+// Task 19 (tuya parity): fzLocal.command_stop_move_raw (lightingColorCtrl 0x47 without parameters → hue_stop, tuya.ts:2460) is
+// kFzCommandStopMoveRaw; the kFzCommand* converters here drop a re-sent frame (same transaction number, 10 s), as z2m's do. The same
+// list serves the HOBEIAN ZG-101ZD below (hobeian.ts:1879 lists the same converters).
 // z2m-source: tuya.ts #ERS-10TZBVK-AA; hobeian.ts #ZG-101ZD
 //
 // Actions:
@@ -28,6 +30,7 @@
 //   - brightness_step_up/_down          (genLevelCtrl cmd 0x02)
 //   - color_temperature_step_up/_down   (lightingColorCtrl cmd 0x4C)
 //   - hue_move / hue_stop + action_rate (lightingColorCtrl cmd 0x01)
+//   - hue_stop                          (lightingColorCtrl cmd 0x47, no payload)
 //
 // operation_mode (command/event): read+write expose on genOnOff attr
 //   0x8004 — kFzTuyaOperationMode (report) + kTzTuyaOperationMode (write).
@@ -45,6 +48,7 @@
 // (Previously deferred because `ConfigStepOp` lacked a Write op — now done.)
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/command_actions.hpp"   // kFzCommandStopMoveRaw
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
@@ -111,6 +115,7 @@ const FzConverter* const kFz_TS004F_knob[] = {
     &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,         // genLevelCtrl cmd 0x02 → brightness_step_up/_down
     &::zhc::generic::kFzCommandStepColorTemp, // lightingColorCtrl cmd 0x4C → color_temperature_step_up/_down
     &::zhc::generic::kFzCommandMoveHue,        // lightingColorCtrl cmd 0x01 → hue_move / hue_stop + action_rate
+    &::zhc::generic::kFzCommandStopMoveRaw,    // lightingColorCtrl cmd 0x47 (commandStopMove, no payload) → hue_stop
     &::zhc::tuya::kFzTuyaOperationMode,        // genOnOff attr 0x8004 → operation_mode {command,event}
     &::zhc::generic::kFzBattery,              // genPowerCfg 0x0020 + 0x0021
 };
