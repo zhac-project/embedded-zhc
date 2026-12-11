@@ -5887,43 +5887,43 @@ void t22_raw_meters() {
 // The models below are the z2m definitions that use them, with the datapoint and the day number of each weekday (Monday first); the manufacturer
 // names are the fingerprints ZHAC serves. HHST001's unit-dependent schedule (tuya.ts:2748-2767), AR331's trv603ScheduleConverter (tuya.ts:621-662,
 // the same bytes), ZWT198_schedule (lib/tuya.ts:2631-2705) and X5H-GB-B (lib/legacy.ts:1608-1626, :4320-4345) are below.
-struct T23Model { const char* z2m; int n; int dp[7]; int day[7]; const char* fps[24]; };
+struct T23Model { const char* z2m; int n; int dp[7]; int day[7]; const char* fps[24]; const char* ex; };   // ex: the example in the expose description
 const T23Model kT23Models[] = {
-    {"ME168_AVATTO", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_4aijvczq", "_TZE200_cxakecfo", "_TZE200_r5ksy7qo", "_TZE200_ybsqljjg"}},
-    {"TRV26", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE204_xdtnpp1a", "_TZE284_xdtnpp1a"}},
-    {"TRV60_thermostat", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE284_ty5neqqo"}},
-    {"EONE-230W", 4, {109,110,111,112,113,114,115}, {1,2,3,4,5,6,7}, {"_TZE200_awnadkan", "_TZE204_ca3i8m8p"}},
-    {"EONE-BATB", 4, {109,110,111,112,113,114,115}, {1,2,3,4,5,6,7}, {"_TZE200_gtouvmvl"}},
-    {"E25-BATB", 6, {109,110,111,112,113,114,115}, {0,0,0,0,0,0,0}, {"_TZE204_cg8hdnjv"}},
-    {"EONE", 6, {109,110,111,112,113,114,115}, {0,0,0,0,0,0,0}, {"_TZE204_djurk6p5"}},
-    {"E40", 4, {109,110,111,112,113,114,115}, {1,2,3,4,5,6,7}, {"_TZE204_glk6viwg", "_TZE204_lnxdk2ch"}},
-    {"TR-M2Z", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_k6rdmisz", "_TZE284_k6rdmisz"}},
-    {"ZTRV-S01", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_ivdc0kwl"}},
-    {"VNTH-T2_v2", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_p1qrtljn"}},
-    {"VNTH-T2_v1", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_r7brscr6"}},
-    {"TR-M3Z", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_eekpf0ft", "_TZE284_eekpf0ft"}},
-    {"TYBAC-006", 4, {112,111,110,109,108,107,106}, {1,2,3,4,5,6,7}, {"_TZE204_mpbki2zm", "_TZE204_qujphad5"}},
-    {"TS0601_thermostat_14", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_vjpaih9f", "_TZE284_vjpaih9f"}},
-    {"AR331Pro", 8, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE284_nbv4tdaz"}},
-    {"TS0601_thermostat_2", 4, {101,102,103,104,105,106,107}, {0,0,0,0,0,0,0}, {"_TZE200_0hg58wyk"}},
-    {"TS0601_thermostat_3", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_4utwoz2", "_TZE200_4utwozi2", "_TZE200_6rdj8dzm", "_TZE200_9xfjixap", "_TZE200_bvu2wnxz", "_TZE200_d3z1ukqw", "_TZE200_jkfbph7l", "_TZE200_ow09xlxm", "_TZE200_rv6iuyxb", "_TZE200_rxntag7i", "_TZE200_rxq4iti9", "_TZE200_suxywabt", "_TZE200_yqgbrdyo", "_TZE204_o3x45p96", "_TZE204_ogx8u5z6", "_TZE284_c6wv4xyo", "_TZE284_o3x45p96", "_TZE284_ogx8u5z6", "_TZE284_p3dbf6qs", "_TZE284_rv6iuyxb"}},
-    {"TS0601_thermostat_1", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE200_a4bpgplm", "_TZE200_bvrlmajk", "_TZE200_dv8abrrz", "_TZE200_z1tyspqw"}},
-    {"TS0601_floor_thermostat", 4, {110,109,108,107,106,105,101}, {0,0,0,0,0,0,0}, {"_TZE200_edl8pz1k", "_TZE204_edl8pz1k"}},
-    {"TS0601_GTZ10", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_eo6xhfbo", "_TZE200_pbo8cj0z"}},
-    {"TS0601_thermostat_5", 6, {33,34,28,29,30,31,32}, {6,7,1,2,3,4,5}, {"_TZE200_hvaxb2tc"}},
-    {"TRV602", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE200_rtrmfadk", "_TZE204_9mjy74mp"}},
-    {"TRV601", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE204_cvcu2p6e", "_TZE204_rtrmfadk"}},
-    {"BAB-1413_Pro", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE204_g2ki0ejr"}},
-    {"TS0601_thermostat_4", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_pcdmj88b", "_TZE284_pcdmj88b"}},
-    {"PRO-900Z", 4, {101,105,106,107,108,109,110}, {1,2,3,4,5,6,7}, {"_TZE204_tagezcph"}},
-    {"BOT-R9V-ZB", 6, {65,66,67,68,69,70,71}, {1,2,3,4,5,6,7}, {"_TZE204_wc2w9t1s"}},
-    {"TS0601_thermostat_6", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE284_cgr0rhza"}},
+    {"ME168_AVATTO", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_4aijvczq", "_TZE200_cxakecfo", "_TZE200_r5ksy7qo", "_TZE200_ybsqljjg"}, "06:00/21.0 08:00/16.0 12:00/21.0 14:00/16.0 18:00/21.0 22:00/16.0"},
+    {"TRV26", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE204_xdtnpp1a", "_TZE284_xdtnpp1a"}, "06:00/21.5 17:20/26 20:00/21 24:00/18"},
+    {"TRV60_thermostat", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE284_ty5neqqo"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"EONE-230W", 4, {109,110,111,112,113,114,115}, {1,2,3,4,5,6,7}, {"_TZE200_awnadkan", "_TZE204_ca3i8m8p"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"EONE-BATB", 4, {109,110,111,112,113,114,115}, {1,2,3,4,5,6,7}, {"_TZE200_gtouvmvl"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"E25-BATB", 6, {109,110,111,112,113,114,115}, {0,0,0,0,0,0,0}, {"_TZE204_cg8hdnjv"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"EONE", 6, {109,110,111,112,113,114,115}, {0,0,0,0,0,0,0}, {"_TZE204_djurk6p5"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"E40", 4, {109,110,111,112,113,114,115}, {1,2,3,4,5,6,7}, {"_TZE204_glk6viwg", "_TZE204_lnxdk2ch"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TR-M2Z", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_k6rdmisz", "_TZE284_k6rdmisz"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"ZTRV-S01", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_ivdc0kwl"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"VNTH-T2_v2", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_p1qrtljn"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"VNTH-T2_v1", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_r7brscr6"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TR-M3Z", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_eekpf0ft", "_TZE284_eekpf0ft"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TYBAC-006", 4, {112,111,110,109,108,107,106}, {1,2,3,4,5,6,7}, {"_TZE204_mpbki2zm", "_TZE204_qujphad5"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_thermostat_14", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_vjpaih9f", "_TZE284_vjpaih9f"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"AR331Pro", 8, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE284_nbv4tdaz"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_thermostat_2", 4, {101,102,103,104,105,106,107}, {0,0,0,0,0,0,0}, {"_TZE200_0hg58wyk"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_thermostat_3", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_4utwoz2", "_TZE200_4utwozi2", "_TZE200_6rdj8dzm", "_TZE200_9xfjixap", "_TZE200_bvu2wnxz", "_TZE200_d3z1ukqw", "_TZE200_jkfbph7l", "_TZE200_ow09xlxm", "_TZE200_rv6iuyxb", "_TZE200_rxntag7i", "_TZE200_rxq4iti9", "_TZE200_suxywabt", "_TZE200_yqgbrdyo", "_TZE204_o3x45p96", "_TZE204_ogx8u5z6", "_TZE284_c6wv4xyo", "_TZE284_o3x45p96", "_TZE284_ogx8u5z6", "_TZE284_p3dbf6qs", "_TZE284_rv6iuyxb"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_thermostat_1", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE200_a4bpgplm", "_TZE200_bvrlmajk", "_TZE200_dv8abrrz", "_TZE200_z1tyspqw"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_floor_thermostat", 4, {110,109,108,107,106,105,101}, {0,0,0,0,0,0,0}, {"_TZE200_edl8pz1k", "_TZE204_edl8pz1k"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_GTZ10", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_eo6xhfbo", "_TZE200_pbo8cj0z"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_thermostat_5", 6, {33,34,28,29,30,31,32}, {6,7,1,2,3,4,5}, {"_TZE200_hvaxb2tc"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TRV602", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE200_rtrmfadk", "_TZE204_9mjy74mp"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TRV601", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE204_cvcu2p6e", "_TZE204_rtrmfadk"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"BAB-1413_Pro", 4, {17,18,19,20,21,22,23}, {1,2,3,4,5,6,7}, {"_TZE204_g2ki0ejr"}, "06:00/21.5 17:20/26 20:00/21 24:00/18"},
+    {"TS0601_thermostat_4", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE204_pcdmj88b", "_TZE284_pcdmj88b"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"PRO-900Z", 4, {101,105,106,107,108,109,110}, {1,2,3,4,5,6,7}, {"_TZE204_tagezcph"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"BOT-R9V-ZB", 6, {65,66,67,68,69,70,71}, {1,2,3,4,5,6,7}, {"_TZE204_wc2w9t1s"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_thermostat_6", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE284_cgr0rhza"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
     // Rows that were missing: AR331 (trv603ScheduleConverter(day), n = 4 and no range checks in z2m), ME173 (tuya.ts:12345-12351, WithDayNumber(day, 6)),
     // TS0601_floor_thermostat_006 (tuya.ts:23202-23208, MultiDP day 0), HHST001 (tuya.ts:25107-25113, DP112 = Monday .. DP106 = Sunday).
-    {"AR331", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE284_noixx2uz"}},
-    {"ME173", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_nhxzhga5"}},
-    {"TS0601_floor_thermostat_006", 4, {110,109,108,107,106,105,101}, {0,0,0,0,0,0,0}, {"_TZE204_6a4vxfnv", "_TZE204_0hhou4yj"}},
-    {"HHST001", 4, {112,111,110,109,108,107,106}, {1,2,3,4,5,6,7}, {"_TZE204_q12rv9gj", "_TZE284_zgisddrg", "_TZE284_ksqviprv", "_TZE284_6l44ypoc", "_TZE284_qvmmpbye"}},
+    {"AR331", 4, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE284_noixx2uz"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"ME173", 6, {28,29,30,31,32,33,34}, {1,2,3,4,5,6,7}, {"_TZE200_nhxzhga5"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"TS0601_floor_thermostat_006", 4, {110,109,108,107,106,105,101}, {0,0,0,0,0,0,0}, {"_TZE204_6a4vxfnv", "_TZE204_0hhou4yj"}, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C"},
+    {"HHST001", 4, {112,111,110,109,108,107,106}, {1,2,3,4,5,6,7}, {"_TZE204_q12rv9gj", "_TZE284_zgisddrg", "_TZE284_ksqviprv", "_TZE284_6l44ypoc", "_TZE284_qvmmpbye"}, "06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0"},
 };
 const char* const kT23Keys[7] = {"schedule_monday", "schedule_tuesday", "schedule_wednesday", "schedule_thursday",
                                  "schedule_friday", "schedule_saturday", "schedule_sunday"};
@@ -5965,21 +5965,29 @@ bool t23_refuses(const PreparedDefinition& d, const char* key, const Value& v, c
 }
 // Is `key` a writable text expose of `d`? A definition with no expose list of its own gets it derived from its datapoint map, as the hub does
 // (exposes_from_dp_map; zhac_adapter).
-bool t23_text_expose(const PreparedDefinition& d, const char* key) {
-    if (d.exposes_count) {
-        const Expose* x = find_expose(d, key);
-        return x && x->type == ExposeType::String && x->access == Access::StateSet;
-    }
+// The expose of `key` as the hub lists it. The pointer of a derived one is valid until the next call.
+const Expose* t23_expose(const PreparedDefinition& d, const char* key) {
+    if (d.exposes_count) return find_expose(d, key);
+    static Expose ex[96];
+    static const char* labels[96];
     for (std::uint8_t i = 0; i < d.to_zigbee_count; ++i) {
         if (!d.to_zigbee[i] || d.to_zigbee[i]->fn != &tuya::tz_tuya_datapoints) continue;
-        Expose ex[96] = {};
-        const char* labels[96] = {};
         const std::size_t n = tuya::exposes_from_dp_map(*static_cast<const tuya::TuyaDatapointMap*>(d.to_zigbee[i]->user_config), ex, 96, labels, 96);
         for (std::size_t k = 0; k < n; ++k)
-            if (std::strcmp(ex[k].name, key) == 0) return ex[k].type == ExposeType::String && ex[k].access == Access::StateSet;
+            if (std::strcmp(ex[k].name, key) == 0) return &ex[k];
     }
-    return false;
+    return nullptr;
 }
+bool t23_text_expose(const PreparedDefinition& d, const char* key) {
+    const Expose* x = t23_expose(d, key);
+    return x && x->type == ExposeType::String && x->access == Access::StateSet;
+}
+// z2m scheduleAllDays (lib/tuya.ts:776-779): `Schedule for ${day}, example: "${example}"`.
+bool t23_described(const PreparedDefinition& d, const char* key, const std::string& want) {
+    const Expose* x = t23_expose(d, key);
+    return x && x->description && want == x->description;
+}
+std::string t23_all_days(const char* key, const char* example) { return std::string("Schedule for ") + (key + 9) + ", example: \"" + example + "\""; }
 
 // Every definition of every model: each weekday's datapoint decodes its own frame and writes it back byte for byte (the day byte is the day number
 // of that row), and the key is a writable text expose.
@@ -6001,6 +6009,8 @@ void t23_all_rows() {
                 t23_writes(*d, kT23Keys[w], text, m.dp[w], frame, what, &wctx);
                 std::snprintf(what, sizeof what, "t23_all_rows: %s %s exposes %s as a writable text", m.z2m, fp, kT23Keys[w]);
                 check(t23_text_expose(*d, kT23Keys[w]), what);
+                std::snprintf(what, sizeof what, "t23_all_rows: %s %s %s describes itself as z2m's scheduleAllDays does (the day, an example of %d transitions)", m.z2m, fp, kT23Keys[w], m.n);
+                check(t23_described(*d, kT23Keys[w], t23_all_days(kT23Keys[w], m.ex)), what);
             }
         }
     }
@@ -6232,6 +6242,8 @@ void t23_zwt198() {
                    &t21_ctx({{"schedule_holiday", ho.c_str()}}));
         t23_refuses(*d, "schedule_holiday", str("18:00/24.0 20:30/25.5 21:00/20.0"), "t23_zwt198: three holiday items are refused", &t21_ctx({{"schedule_weekday", wk.c_str()}}));
         check(t23_text_expose(*d, "schedule_weekday") && t23_text_expose(*d, "schedule_holiday"), "t23_zwt198: both keys are writable text exposes");
+        check(t23_described(*d, "schedule_weekday", "Workdays (6 times `hh:mm/cc.c\xC2\xB0" "C`)") && t23_described(*d, "schedule_holiday", "Holidays (2 times `hh:mm/cc.c\xC2\xB0" "C)`"),
+              "t23_zwt198: the descriptions are z2m's (tuya.ts:16028-16029): Workdays (6 times ...), Holidays (2 times ...)");
     }
     // _TZE284_aaeaifez is AVATTO ZWT100 (avatto.ts:674, a different converter set): it shared the ZWT198 table and keeps what it had, the raw bytes.
     if (const PreparedDefinition* z100 = resolve("TS0601", "_TZE284_aaeaifez")) {
@@ -6267,6 +6279,43 @@ void t23_x5h() {
     bad("t23_x5h: nine periods are refused (z2m would drop the ninth)", "06:00/15 08:30/16.5 10:00/18 12:30/19.5 14:00/21 16:30/22.5 18:00/24 20:30/25.5 21:00/20");
     bad("t23_x5h: a period with no \"/\" is refused", "06:00 08:30/16.5 10:00/18 12:30/19.5 14:00/21 16:30/22.5 18:00/24 20:30/25.5");
     check(t23_text_expose(*d, "schedule"), "t23_x5h: schedule is a writable text expose");
+    check(t23_described(*d, "schedule",
+                        "There are 8 periods in the schedule in total. 6 for workdays and 2 for holidays. It should be set in the following format for each of the periods: "
+                        "`hours:minutes/temperature`. All periods should be set at once and delimited by the space symbol. "
+                        "For example: `06:00/20.5 08:00/15 11:30/15 13:30/15 17:00/22 22:00/15 06:00/20 22:00/15`. "
+                        "The thermostat doesn't report the schedule by itself even if you change it manually from device"),
+          "t23_x5h: the description is z2m's (tuya.ts:15877-15885)");
+}
+
+// Review M1: a schedule row is named by the writer id it carries (Task 21's rule, `tuya_raw_writer`), never by the address of its expander: with every
+// expander replaced by ONE address (identical-code folding) the derived exposes are still there, and a row with the expander but no id is no schedule row.
+void t23_fix1_writer_id() {
+    tuya::TuyaDpMapEntry rows[3] = {
+        tuya::dp::schedule_day(17, "schedule_monday", 4, 1),
+        tuya::dp::schedule_zwt198(109, "schedule_weekday", false),
+        tuya::dp::schedule_x5h(30, "schedule"),
+    };
+    const tuya::TuyaDpMapEntry originals[3] = {rows[0], rows[1], rows[2]};
+    for (tuya::TuyaDpMapEntry& r : rows) r.expand = &tuya::tuya_dp_expand_thresholds;   // folded
+    const tuya::TuyaDatapointMap folded{rows, 3};
+    Expose ex[8] = {};
+    const char* labels[8] = {};
+    const std::size_t n = tuya::exposes_from_dp_map(folded, ex, 8, labels, 8);
+    check(n == 3 && ex[0].type == ExposeType::String && ex[1].type == ExposeType::String && ex[2].type == ExposeType::String &&
+              ex[0].access == Access::StateSet && ex[1].access == Access::StateSet && ex[2].access == Access::StateSet,
+          "t23_fix1_writer_id: three schedule rows whose expanders were folded into one address still derive a writable text expose each");
+    check(ex[0].description && std::strcmp(ex[0].description, "Schedule for monday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"") == 0 &&
+              ex[1].description && ex[2].description,
+          "t23_fix1_writer_id: ... with their descriptions (by writer id, not by expander)");
+    // A row with the expander and no id: not a schedule row (it has no writer either).
+    tuya::TuyaDpMapEntry no_id = originals[0];
+    no_id.enum_count = 0;
+    const tuya::TuyaDatapointMap lone{&no_id, 1};
+    check(tuya::exposes_from_dp_map(lone, ex, 8, labels, 8) == 0 && tuya::tuya_raw_writer(no_id) == nullptr, "t23_fix1_writer_id: the expander without the writer id is no schedule row");
+    // Another writer's Raw row (a threshold row) and a plain Raw row derive nothing.
+    const tuya::TuyaDpMapEntry others[2] = {tuya::dp::threshold_2(17, &tuya::kTuyaThreshold2), {9, "blob", TuyaDpType::Raw, 1, nullptr, 0, 0}};
+    const tuya::TuyaDatapointMap other_map{others, 2};
+    check(tuya::exposes_from_dp_map(other_map, ex, 8, labels, 8) == 0, "t23_fix1_writer_id: a threshold row and a plain Raw row derive no expose");
 }
 
 // What was there before keeps working: the variants Task 24 owns, the Saswell day program and the schedule DPs that were never ScheduleDay rows.
@@ -6353,6 +6402,7 @@ void t23_schedule_codec() {
     t23_hhst001();
     t23_zwt198();
     t23_x5h();
+    t23_fix1_writer_id();
     t23_earlier_schedules();
 }
 

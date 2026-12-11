@@ -180,6 +180,11 @@ bool tuya_dp_expand_schedule_zwt198(const TuyaDpMapEntry& e, const Value& raw, R
 bool tuya_dp_expand_schedule_x5h(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
+// The description z2m gives the expose of a schedule row (`Schedule for <day>, example: "HH:MM/C ..."` of scheduleAllDays, lib/tuya.ts:776-779, with
+// as many transitions as the row takes; ZWT198 tuya.ts:16028-16029; X5H tuya.ts:15877-15885): what a UI shows, and the way it learns how many transitions
+// a day needs. nullptr for a row that is no schedule row. A definition with its own expose list writes the same text there (z2m's example of that model).
+const char* tuya_schedule_description(const TuyaDpMapEntry& row);
+
 namespace dp {
 
 // z2m thermostatScheduleDayMultiDP[WithTransitionCount / WithDayNumber(day, n)] on datapoint `dp_id`: `n` transitions, `day` 0 or 1..7.

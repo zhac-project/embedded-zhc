@@ -66,8 +66,8 @@ constexpr Expose kAutoExposes__TZE204_oh8y8pv8[] = {
     {"deadzone_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
     {"backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_oh8y8pv8_12, 4},
     {"working_day", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_oh8y8pv8_13, 4},
-    {"schedule_weekday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_holiday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_weekday", ExposeType::String, Access::StateSet, nullptr, "Workdays (6 times `hh:mm/cc.c\xC2\xB0" "C`)", nullptr, 0},
+    {"schedule_holiday", ExposeType::String, Access::StateSet, nullptr, "Holidays (2 times `hh:mm/cc.c\xC2\xB0" "C)`", nullptr, 0},
 };
 // --- end auto-generated exposes ---
 }  // namespace

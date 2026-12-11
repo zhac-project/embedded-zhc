@@ -2428,10 +2428,12 @@ std::size_t exposes_from_dp_map(const TuyaDatapointMap& map, Expose* out, std::s
             x.unit = unit_for(e.out_key);
         } else if (e.type == TuyaDpType::String) {
             x.type = ExposeType::String;
-        } else if (e.type == TuyaDpType::Raw && (e.expand == &tuya_dp_expand_schedule_day || e.expand == &tuya_dp_expand_schedule_zwt198 ||
-                                                e.expand == &tuya_dp_expand_schedule_x5h)) {
-            x.type = ExposeType::String;   // a day program (z2m scheduleAllDays: a text, STATE_SET): raw_write.hpp
+        } else if (const char* desc = tuya_schedule_description(e)) {
+            // A schedule row, named by the writer id it carries (never by its expander's address): a day program as z2m exposes it, a text, STATE_SET,
+            // with z2m's description (raw_write.hpp).
+            x.type = ExposeType::String;
             x.access = Access::StateSet;
+            x.description = desc;
             out[n++] = x;
             continue;
         } else {

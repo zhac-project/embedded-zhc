@@ -686,6 +686,18 @@ bool encode_schedule_x5h(const TuyaDpMapEntry&, std::string_view, const Value& i
     return true;
 }
 
+const char* const kScheduleDays[7] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
+// scheduleAllDays(access, example): `Schedule for ${day}, example: "${example}"`, the example of n times "HH:MM/C" (z2m's text where its definitions have no
+// better one).
+#define T23_DESC(n_, ex_)                                                                                                              \
+    { "Schedule for monday, example: \"" ex_ "\"", "Schedule for tuesday, example: \"" ex_ "\"", "Schedule for wednesday, example: \"" ex_ "\"", \
+      "Schedule for thursday, example: \"" ex_ "\"", "Schedule for friday, example: \"" ex_ "\"", "Schedule for saturday, example: \"" ex_ "\"", \
+      "Schedule for sunday, example: \"" ex_ "\"" }
+const char* const kScheduleDesc4[7] = T23_DESC(4, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C");
+const char* const kScheduleDesc6[7] = T23_DESC(6, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C");
+const char* const kScheduleDesc8[7] = T23_DESC(8, "HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C");
+#undef T23_DESC
+
 // A schedule row always has a key of its own and is found by it, so this writer routes no key to a row that does not name it.
 const char* const kKeysSchedule[] = { "schedule_monday", "schedule_tuesday", "schedule_wednesday", "schedule_thursday",
                                       "schedule_friday", "schedule_saturday", "schedule_sunday" };
@@ -702,6 +714,10 @@ bool tuya_dp_expand_schedule_day(const TuyaDpMapEntry& e, const Value& raw, Runt
     unsigned scale = 10;
     if (cfg->by_unit) {
         // z2m: DP46 of the same report, else the kept `temperature_scale`; anything but "fahrenheit" reads Celsius.
+        // ponytail: DP46 must PRECEDE this datapoint in the same frame (the row sees only what the frame has published so far) or be known from an earlier
+        // report (the kept state); z2m looks at the whole frame, so a frame that carries the schedule before DP46 is read with the kept unit (Celsius when
+        // none). Upgrade: a second pass over the records in fz_tuya_datapoints. z2m's `{optimistic: false}` on these rows (tuya.ts:25107-25113) is not ported:
+        // the hub's mirror of a written text is not switched off.
         const Value* u = out.find("temperature_scale");
         char buf[48];
         Value kv{};
@@ -767,6 +783,26 @@ bool tuya_dp_expand_schedule_x5h(const TuyaDpMapEntry& e, const Value& raw, Runt
     Value v{}; v.type = ValueType::StringRef; v.str = s;
     out.put(e.out_key, v);
     return true;
+}
+
+const char* tuya_schedule_description(const TuyaDpMapEntry& e) {
+    if (e.type != TuyaDpType::Raw || e.enum_table) return nullptr;
+    switch (e.enum_count) {                                  // the writer id the row carries
+        case kTuyaRawWriterScheduleDay: {
+            const char* const* table = e.divisor == 4 ? kScheduleDesc4 : e.divisor == 6 ? kScheduleDesc6 : e.divisor == 8 ? kScheduleDesc8 : nullptr;
+            if (!table || !e.out_key || std::strncmp(e.out_key, "schedule_", 9) != 0) return nullptr;
+            for (int i = 0; i < 7; ++i)
+                if (std::strcmp(e.out_key + 9, kScheduleDays[i]) == 0) return table[i];
+            return nullptr;
+        }
+        case kTuyaRawWriterScheduleZwt198: return e.divisor == 1 ? "Holidays (2 times `hh:mm/cc.c\xC2\xB0" "C)`" : "Workdays (6 times `hh:mm/cc.c\xC2\xB0" "C`)";
+        case kTuyaRawWriterScheduleX5h:
+            return "There are 8 periods in the schedule in total. 6 for workdays and 2 for holidays. It should be set in the following format for each of the periods: "
+                   "`hours:minutes/temperature`. All periods should be set at once and delimited by the space symbol. "
+                   "For example: `06:00/20.5 08:00/15 11:30/15 13:30/15 17:00/22 22:00/15 06:00/20 22:00/15`. "
+                   "The thermostat doesn't report the schedule by itself even if you change it manually from device";
+        default: return nullptr;
+    }
 }
 
 // One entry per expander that writes. A Raw row whose expander is not listed refuses every write.

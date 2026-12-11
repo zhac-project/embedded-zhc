@@ -1199,7 +1199,7 @@ void w2_d1_me173() {
     check(is_dp(encode(d, "local_temperature_calibration", cal), 47, 0x02, 0xFFFFFFFDu),
           "ME173 local_temperature_calibration -3 -> DP47 s32 0xFFFFFFFD (to: v => v)");
     // Task 23 (Tuya z2m parity round): the schedule DPs 28-34 are no longer deferred, z2m has them (tuya.ts:12345-12351 thermostatScheduleDayMultiDPWithDayNumber(1..7, 6),
-    // exposes scheduleAllDays(ea.STATE_SET) :12389); their codec and frames are pinned in test_parity_tuya.cpp (t23_).
+    // exposes scheduleAllDays(ea.STATE_SET) :12276); their codec and frames are pinned in test_parity_tuya.cpp (t23_).
     check(has_expose(d, "boost_timeset_countdown") && has_expose(d, "schedule_monday"),
           "ME173 exposes boost_timeset_countdown and the schedule DPs 28-34 (Task 23)");
     check(d.tuya_time_start == 1, "ME173 tuyaBase timeStart 1970");

@@ -146,13 +146,13 @@ constexpr Expose kAutoExposes__TZE204_q12rv9gj[] = {
     {"night_standby_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Nighttime standby brightness", nullptr, 0, ExposeCategory::State, 0, 8, 1},
     {"humidity_calibration", ExposeType::Numeric, Access::StateSet, nullptr, "Humidity calibration, each step is 3%", nullptr, 0, ExposeCategory::State, -9, 9, 1},
     {"lock_mode", ExposeType::Enum, Access::StateSet, nullptr, "Child lock mode", kOptsLockMode, 2},
-    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0\"", nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0\"", nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for wednesday, example: \"06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0\"", nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, "Schedule for thursday, example: \"06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0\"", nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, "Schedule for friday, example: \"06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0\"", nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, "Schedule for saturday, example: \"06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0\"", nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "Schedule for sunday, example: \"06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0\"", nullptr, 0},
 };
 // --- end auto-generated exposes ---
 }  // namespace

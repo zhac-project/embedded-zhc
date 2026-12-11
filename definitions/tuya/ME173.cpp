@@ -124,13 +124,13 @@ constexpr Expose kExposes_Me173[] = {
       "Duration of the boost preset, which heats at 35 °C", nullptr, 0, ExposeCategory::State, 0, 180, 0 },
     { "boost_timeset_countdown", ExposeType::Numeric, ::zhc::Access::State, "min",
       "Remaining boost time", nullptr, 0 },
-    { "schedule_monday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "schedule_tuesday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "schedule_wednesday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "schedule_thursday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "schedule_friday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "schedule_saturday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "schedule_sunday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_monday", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Schedule for monday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_tuesday", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Schedule for tuesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_wednesday", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Schedule for wednesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_thursday", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Schedule for thursday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_friday", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Schedule for friday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_saturday", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Schedule for saturday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_sunday", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Schedule for sunday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
 };
 
 constexpr const char* kM_Me173[] = { "TS0601" };
