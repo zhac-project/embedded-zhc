@@ -50,6 +50,14 @@
 // (:5215) and NOT on DCR-CO (:5046, legacy converters, no tuyaBase), GA01 (:5231, tuyaBase({dp: true})) or SA12IZL (:14109,
 // tuyaBase()): those three stay without an on_event. The hub calls on_event(Announce) with ctx.configure_cmd set
 // (zhac_adapter.cpp:3206-3218).
+//
+// Task 9: TS0216 sound and flash siren (tuya.ts:15505-15522; lib/tuya.ts:4336-4354 fz ts0216_siren, :3831-3871 tz ts0216_alarm /
+// ts0216_volume / ts0216_duration; heiman.ts:2708 HS2WD-E keeps only _TYZB01_8scntis1 / _TYZB01_4obovpbi). ssIasWd 0x0502: attr 0x0000
+// maxDuration -> `duration`, attr 0x0002 -> `volume` = mapNumberRange(raw, 100, 10, 0, 100) (_TYZB01_sbpc1zrb: raw 0 -> 0, else
+// mapNumberRange(raw, 100, 33, 1, 100)), attr 0xF000 -> `alarm` = (raw != 0). Writes: `alarm` = startWarning {info value ? 36 : 0,
+// duration 0, strobe duty 0, strobe level 3}; `volume` = attr 0x0002 u8 mapNumberRange(v, 0, 100, 100, 10) (sbpc1zrb: v == 0 ? 0 :
+// mapNumberRange(v, 1, 100, 100, 33)); `duration` = maxDuration. Exposes alarm (binary), volume (0..100); no `action`; binds genPowerCfg only
+// (the hub supplement adds it, with battery).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -1418,6 +1426,149 @@ void t8_helper() {
     g_rec = nullptr;
 }
 
+
+// ── Task 9: TS0216 siren ────────────────────────────────────────────
+// ssIasWd frames as the siren sends them (Report Attributes 0x0A / Read Attributes Response 0x01, server to client), one attribute each.
+Bytes t9_report(std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> value) {
+    Bytes f = {0x18, ++g_ias_tsn, 0x0A, std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), type};
+    f.insert(f.end(), value.begin(), value.end());
+    return f;
+}
+Bytes t9_read(std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> value) {
+    Bytes f = {0x18, ++g_ias_tsn, 0x01, std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), 0x00, type};
+    f.insert(f.end(), value.begin(), value.end());
+    return f;
+}
+const char* const kT9Sbpc = "_TYZB01_sbpc1zrb";
+
+void t9_resolve(const PreparedDefinition*& generic, const PreparedDefinition*& sbpc) {
+    // heiman.ts:2708: HS2WD-E answers to TS0216 only with these two manufacturers.
+    for (const char* m : {"_TYZB01_8scntis1", "_TYZB01_4obovpbi"}) {
+        const PreparedDefinition* h = resolve("TS0216", m);
+        char what[96];
+        std::snprintf(what, sizeof what, "t9_ts0216: TS0216 / %s is Heiman HS2WD-E", m);
+        check(h && is(h, "HS2WD-E") && h->vendor && std::strcmp(h->vendor, "Heiman") == 0, what);
+    }
+    // tuya.ts:15505: zigbeeModel TS0216 (any manufacturer) is the Tuya TS0216.
+    generic = resolve("TS0216", "_TZ3000_t9generic");
+    check(generic && is(generic, "TS0216") && generic->vendor && std::strcmp(generic->vendor, "Tuya") == 0,
+          "t9_ts0216: an unlisted TS0216 manufacturer lands on Tuya TS0216");
+    for (const char* m : {"_TYZB01_t9other", "_TZ3000_abc12345", "_TYZB01_8scntis"})
+        check(resolve("TS0216", m) == generic, "t9_ts0216: every other TS0216 manufacturer lands on the same Tuya TS0216");
+    check(resolve("TS0216", nullptr) == generic, "t9_ts0216: TS0216 without a manufacturer lands on Tuya TS0216");
+    // The Hejhome GKZ-SA141 (_TYZB01_sbpc1zrb) is Tuya TS0216 too, with its own volume scale.
+    sbpc = resolve("TS0216", kT9Sbpc);
+    check(sbpc && is(sbpc, "TS0216") && sbpc->vendor && std::strcmp(sbpc->vendor, "Tuya") == 0 && sbpc != generic,
+          "t9_ts0216: _TYZB01_sbpc1zrb is a Tuya TS0216 of its own (volume scale)");
+}
+
+void t9_exposes(const PreparedDefinition& d, const char* who) {
+    char what[160];
+    const Expose* alarm = find_expose(d, "alarm");
+    std::snprintf(what, sizeof what, "t9_ts0216: %s exposes alarm as a Binary the hub can set", who);
+    check(alarm && alarm->type == ExposeType::Binary && alarm->access == Access::StateSet, what);
+    const Expose* vol = find_expose(d, "volume");
+    std::snprintf(what, sizeof what, "t9_ts0216: %s exposes volume as a Numeric 0..100 the hub can set", who);
+    check(vol && vol->type == ExposeType::Numeric && vol->access == Access::StateSet && vol->value_min == 0 && vol->value_max == 100 &&
+              vol->value_step == 0 && vol->value_decimals == 0, what);
+    std::snprintf(what, sizeof what, "t9_ts0216: %s has no `action` expose (not a remote)", who);
+    check(!find_expose(d, "action"), what);
+    std::snprintf(what, sizeof what, "t9_ts0216: %s binds neither 0xEF00 nor genOnOff (z2m binds genPowerCfg only)", who);
+    check(!bound_to(d, 0xEF00) && !bound_to(d, 0x0006), what);
+    // A genOnOff toggle is no `action` either: the remote decoder is gone.
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r = zcl(d, 0x0006, {0x01, ++g_ias_tsn, 0x02}, ctx);
+    std::snprintf(what, sizeof what, "t9_ts0216: %s publishes no `action` for an on/off command", who);
+    check(!has(r, "action"), what);
+}
+
+void t9_volume_decode(const PreparedDefinition& d, const char* who, std::uint8_t raw, std::int64_t want) {
+    RuntimeContext& ctx = test_ctx();
+    char what[160];
+    const DispatchResult rep = zcl(d, 0x0502, t9_report(0x0002, 0x20, {raw}), ctx);
+    std::snprintf(what, sizeof what, "t9_ts0216: %s attr 0x0002 report raw %u -> volume %lld", who, raw, static_cast<long long>(want));
+    check(i_of(rep, "volume", want), what);
+    const DispatchResult rd = zcl(d, 0x0502, t9_read(0x0002, 0x20, {raw}), ctx);
+    std::snprintf(what, sizeof what, "t9_ts0216: %s attr 0x0002 read response raw %u -> volume %lld", who, raw, static_cast<long long>(want));
+    check(i_of(rd, "volume", want), what);
+}
+
+void t9_decode(const PreparedDefinition& generic, const PreparedDefinition& sbpc) {
+    RuntimeContext& ctx = test_ctx();
+    // lib/tuya.ts:4342: mapNumberRange(raw, 100, 10, 0, 100) = (raw - 100) * 100 / -90, rounded.
+    t9_volume_decode(generic, "TS0216", 10, 100);
+    t9_volume_decode(generic, "TS0216", 55, 50);
+    t9_volume_decode(generic, "TS0216", 100, 0);
+    t9_volume_decode(generic, "TS0216", 20, 89);    // 88.89
+    // :4345-4348 _TYZB01_sbpc1zrb: raw 0 -> 0, else mapNumberRange(raw, 100, 33, 1, 100) = 1 + (raw - 100) * 99 / -67.
+    t9_volume_decode(sbpc, "sbpc1zrb", 33, 100);
+    t9_volume_decode(sbpc, "sbpc1zrb", 0, 0);
+    t9_volume_decode(sbpc, "sbpc1zrb", 100, 1);
+    t9_volume_decode(sbpc, "sbpc1zrb", 66, 51);     // 51.24
+    for (const PreparedDefinition* d : {&generic, &sbpc}) {
+        const char* who = d == &generic ? "TS0216" : "sbpc1zrb";
+        char what[160];
+        // :4350-4352 attr 0xF000 -> alarm = (value !== 0); :4339 maxDuration -> duration.
+        const DispatchResult on = zcl(*d, 0x0502, t9_report(0xF000, 0x20, {0x01}), ctx);
+        std::snprintf(what, sizeof what, "t9_ts0216: %s attr 0xF000 = 1 -> alarm true", who);
+        check(b_is(on, "alarm", true), what);
+        const DispatchResult off = zcl(*d, 0x0502, t9_report(0xF000, 0x20, {0x00}), ctx);
+        std::snprintf(what, sizeof what, "t9_ts0216: %s attr 0xF000 = 0 -> alarm false", who);
+        check(b_is(off, "alarm", false), what);
+        const DispatchResult dur = zcl(*d, 0x0502, t9_report(0x0000, 0x21, {30, 0}), ctx);
+        std::snprintf(what, sizeof what, "t9_ts0216: %s attr 0x0000 = 30 -> duration 30", who);
+        check(i_of(dur, "duration", 30), what);
+        const DispatchResult both = zcl(*d, 0x0502, {0x18, ++g_ias_tsn, 0x0A, 0x00, 0x00, 0x21, 0x3C, 0x00, 0x00, 0xF0, 0x20, 0x01}, ctx);
+        std::snprintf(what, sizeof what, "t9_ts0216: %s one report with duration and alarm publishes both", who);
+        check(i_of(both, "duration", 60) && b_is(both, "alarm", true), what);
+    }
+}
+
+void t9_write(const PreparedDefinition& d, const char* who, const char* key, const Value& v, const Bytes& want, const char* what) {
+    RuntimeContext& ctx = test_ctx();
+    char msg[200];
+    std::snprintf(msg, sizeof msg, "t9_ts0216: %s %s", who, what);
+    const Enc e = encode(d, key, v, ctx);
+    bytes_are(e, want, msg);
+    if (e.ok) check(e.cluster == 0x0502, "t9_ts0216: the write goes to ssIasWd (0x0502)");
+}
+
+void t9_encode(const PreparedDefinition& generic, const PreparedDefinition& sbpc) {
+    RuntimeContext& ctx = test_ctx();
+    for (const PreparedDefinition* d : {&generic, &sbpc}) {
+        const char* who = d == &generic ? "TS0216" : "sbpc1zrb";
+        // :3857-3868 startWarning {startwarninginfo: value ? (2 << 4) + (1 << 2) : 0, warningduration 0, strobedutycycle 0, strobelevel 3}.
+        t9_write(*d, who, "alarm", bval(true), {0x01, 0x00, 0x00, 0x24, 0x00, 0x00, 0x00, 0x03}, "alarm true -> startWarning info 0x24");
+        t9_write(*d, who, "alarm", bval(false), {0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03}, "alarm false -> startWarning info 0");
+        // :3831-3835 write ssIasWd maxDuration (0x0000, u16).
+        t9_write(*d, who, "duration", uval(30), {0x10, 0x00, 0x02, 0x00, 0x00, 0x21, 0x1E, 0x00}, "duration 30 -> write attr 0x0000 u16 30");
+        // :3840-3854 assertNumber: a word or a Bool is no volume.
+        check(!encode(*d, "volume", str("loud"), ctx).ok, "t9_ts0216: volume \"loud\" is refused");
+        check(!encode(*d, "volume", bval(true), ctx).ok, "t9_ts0216: volume true is refused");
+    }
+    // mapNumberRange(v, 0, 100, 100, 10) = 100 - v * 0.9, written as attr 0x0002 type 0x20.
+    t9_write(generic, "TS0216", "volume", uval(50), {0x10, 0x00, 0x02, 0x02, 0x00, 0x20, 0x37}, "volume 50 -> write attr 0x0002 u8 55");
+    t9_write(generic, "TS0216", "volume", uval(100), {0x10, 0x00, 0x02, 0x02, 0x00, 0x20, 0x0A}, "volume 100 -> write attr 0x0002 u8 10");
+    t9_write(generic, "TS0216", "volume", uval(0), {0x10, 0x00, 0x02, 0x02, 0x00, 0x20, 0x64}, "volume 0 -> write attr 0x0002 u8 100");
+    // :3845-3848 _TYZB01_sbpc1zrb: value 0 -> 0, else mapNumberRange(v, 1, 100, 100, 33) = 100 - (v - 1) * 67 / 99.
+    t9_write(sbpc, "sbpc1zrb", "volume", uval(0), {0x10, 0x00, 0x02, 0x02, 0x00, 0x20, 0x00}, "volume 0 -> write attr 0x0002 u8 0");
+    t9_write(sbpc, "sbpc1zrb", "volume", uval(1), {0x10, 0x00, 0x02, 0x02, 0x00, 0x20, 0x64}, "volume 1 -> write attr 0x0002 u8 100");
+    t9_write(sbpc, "sbpc1zrb", "volume", uval(50), {0x10, 0x00, 0x02, 0x02, 0x00, 0x20, 0x43}, "volume 50 -> write attr 0x0002 u8 67");
+    t9_write(sbpc, "sbpc1zrb", "volume", uval(100), {0x10, 0x00, 0x02, 0x02, 0x00, 0x20, 0x21}, "volume 100 -> write attr 0x0002 u8 33");
+}
+
+void t9_ts0216() {
+    const PreparedDefinition* generic = nullptr;
+    const PreparedDefinition* sbpc = nullptr;
+    t9_resolve(generic, sbpc);
+    if (!generic) return;
+    if (!sbpc) sbpc = generic;   // reported above; the checks below still run, against the one definition there is
+    t9_exposes(*generic, "TS0216");
+    t9_exposes(*sbpc, "sbpc1zrb");
+    t9_decode(*generic, *sbpc);
+    t9_encode(*generic, *sbpc);
+}
+
 }  // namespace
 
 int main() {
@@ -1431,6 +1582,7 @@ int main() {
     t7_garage();
     t8_helper();
     t8_announce_query();
+    t9_ts0216();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

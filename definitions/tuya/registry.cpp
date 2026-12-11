@@ -31,6 +31,7 @@ extern const PreparedDefinition kDefGen_TS0105;
 extern const PreparedDefinition kDefGen_TS0115;
 extern const PreparedDefinition kDefGen_TS020C;
 extern const PreparedDefinition kDefGen_TS0216;
+extern const PreparedDefinition kDefGen_TS0216_sbpc1zrb;
 extern const PreparedDefinition kDefGen_TS0224;
 extern const PreparedDefinition kDefGen_TS0301;
 extern const PreparedDefinition kDefGen_TS0505;
@@ -1285,6 +1286,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_TS0115,
     &kDefGen_TS020C,
     &kDefGen_TS0216,
+    &kDefGen_TS0216_sbpc1zrb,
     &kDefGen_TS0224,
     &kDefGen_TS0301,
     &kDefGen_TS0505,
