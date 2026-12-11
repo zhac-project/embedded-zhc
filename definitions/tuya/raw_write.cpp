@@ -1078,8 +1078,8 @@ bool encode_holiday_tv02(const TuyaDpMapEntry&, std::string_view, const Value& i
     for (int i = 0; i < 2; ++i) {
         const char* p = digits + 12 * i;
         auto two = [&](int at) { return (p[at] - '0') * 10 + (p[at + 1] - '0'); };
-        const int mo = two(4), d = two(6), h = two(8), mi = two(10);
-        if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return false;
+        const int year = two(0) * 100 + two(2), mo = two(4), d = two(6), h = two(8), mi = two(10);
+        if (mo < 1 || mo > 12 || d < 1 || d > static_cast<int>(days_in_month(year, static_cast<unsigned>(mo))) || h > 23 || mi > 59) return false;
     }
     std::memcpy(payload, digits, 24);
     len = 24;
@@ -1376,7 +1376,9 @@ bool tuya_dp_expand_schedule_trv603wz(const TuyaDpMapEntry& e, const Value& raw,
     char tmp[16 * 12 + 4];
     std::size_t off = 0;
     for (unsigned i = 0, k = 0; i < count; i += 2, ++k) {
-        if (3 + i >= raw.bytes.size() || k >= 16) return false;        // pairs the frame does not hold: z2m prints NaN
+        // Nothing is published for a pair the frame does not hold (z2m prints NaN) nor past 16 pairs (the text buffer; the device sends 8 segments = count 16,
+        // z2m would print any count up to 255).
+        if (3 + i >= raw.bytes.size() || k >= 16) return false;
         const unsigned t = raw.bytes[2 + i], c2 = raw.bytes[3 + i];
         const int w = std::snprintf(tmp + off, sizeof tmp - off, "%s%02u:%02u/%u.%u", k ? " " : "", t / 10, (t % 10) * 10, c2 / 2, (c2 % 2) * 5);
         if (w <= 0 || static_cast<std::size_t>(w) >= sizeof tmp - off) return false;
@@ -1406,12 +1408,14 @@ bool tuya_dp_expand_holiday_unix_ts(const TuyaDpMapEntry& e, const Value& raw, R
 }
 
 // thermostatScheduleDaySingleDP.from: ten periods [minutes / 10][T hi][T lo] from byte 0; "HH:MM/T" with the temperature T / 10 as a JavaScript number; stops after the
-// first period of hour 24. A frame under 30 bytes publishes nothing (z2m prints NaN).
+// first period of hour 24, so a frame that ENDS at that period reads as z2m prints it. A period the frame does not hold (cut inside it, or the frame ends before any 24:00)
+// publishes nothing (z2m prints NaN or a temperature of 0 for it).
 bool tuya_dp_expand_schedule_single(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (raw.type != ValueType::BytesRef || raw.bytes.size() < 30 || !e.out_key) return false;
+    if (raw.type != ValueType::BytesRef || !e.out_key) return false;
     char tmp[10 * 16];
     std::size_t off = 0;
     for (int i = 0; i < 10; ++i) {
+        if (raw.bytes.size() < 3u * static_cast<unsigned>(i + 1)) return false;
         const std::uint8_t* b = raw.bytes.data() + 3 * i;
         const unsigned total = b[0] * 10u, hours = total / 60, minutes = total % 60;
         const unsigned t = (static_cast<unsigned>(b[1]) << 8) + b[2];

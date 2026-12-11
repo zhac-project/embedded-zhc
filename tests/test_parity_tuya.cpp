@@ -6615,6 +6615,12 @@ void t24_tv02() {
     t24_reads(*d, 108, 0x00, {6, 0, 205, 144, 0, 180, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, "schedule_monday", "01:00/20.5 24:00/18",
                 "t24_tv02: reading stops after the first 24:00 period (z2m: `if (rHours === 24) break`)");
     t24_silent(*d, 108, 0x00, {6, 0, 43, 17, 20, 52, 20, 0, 42, 24, 0, 36}, "schedule_monday", "t24_tv02: the 12-byte frame of the old reader publishes nothing (stricter: z2m prints NaN for the missing periods)");
+    // Fix round 1 (M1): z2m reads period by period and stops at the first hour 24, so a frame that ENDS at that period reads as z2m prints it.
+    t24_reads(*d, 108, 0x00, {6, 0, 205, 144, 0, 180}, "schedule_monday", "01:00/20.5 24:00/18", "t24_tv02: a 6-byte frame that ends at its 24:00 period reads as z2m prints it");
+    t24_reads(*d, 106, 0x00, {6, 0, 205, 144, 0, 180}, "schedule", "01:00/20.5 24:00/18", "t24_tv02: DP106 `schedule` reads the same short frame");
+    t24_reads(*d, 112, 0x00, {144, 0, 180}, "schedule_tuesday", "24:00/18", "t24_tv02: a 3-byte frame with 24:00 first reads as `24:00/18`");
+    t24_silent(*d, 108, 0x00, {6, 0, 205}, "schedule_monday", "t24_tv02: a frame that ends before any 24:00 publishes nothing (stricter: z2m prints NaN:NaN/0 for the rest)");
+    t24_silent(*d, 108, 0x00, {6, 0, 205, 144, 0}, "schedule_monday", "t24_tv02: a frame cut inside a period publishes nothing (stricter: z2m prints that period with temperature 0)");
     auto write = [&](const char* json, std::initializer_list<T21Kept> kept, const Bytes& want, const char* label) {
         std::snprintf(what, sizeof what, "t24_tv02: %s", label);
         bytes_are(encode(*d, "schedule", str(json), t21_ctx(kept)), t23_setdata(106, want), what);
@@ -6657,6 +6663,14 @@ void t24_tv02() {
     t23_refuses(*d, "holiday_start_stop", str("no dates"), "t24_tv02: a text with no digits is refused (z2m throws)");
     t23_refuses(*d, "holiday_start_stop", str("2022/13/01 16:30 | 2022/10/21 18:10"), "t24_tv02: month 13 is refused (stricter)");
     t23_refuses(*d, "holiday_start_stop", str("2022/10/01 24:30 | 2022/10/21 18:10"), "t24_tv02: hour 24 is refused (stricter)");
+    // Fix round 1 (M2): a day that the month does not have (z2m sends "202202311630..." as it is).
+    t23_refuses(*d, "holiday_start_stop", str("2022/02/31 16:30 | 2022/10/21 18:10"), "t24_tv02: 31 February is refused (stricter)");
+    t23_refuses(*d, "holiday_start_stop", str("2023/02/29 16:30 | 2023/03/01 18:10"), "t24_tv02: 29 February of a common year is refused");
+    t23_refuses(*d, "holiday_start_stop", str("2100/02/29 16:30 | 2100/03/01 18:10"), "t24_tv02: 29 February 2100 (no leap year) is refused");
+    t23_refuses(*d, "holiday_start_stop", str("2022/04/01 16:30 | 2022/04/31 18:10"), "t24_tv02: 31 April as the end is refused");
+    bytes_are(encode(*d, "holiday_start_stop", str("2024/02/29 16:30 | 2024/03/01 18:10"), test_ctx()), t24_frame(46, 0x03, t24_ascii("202402291630202403011810")),
+              "t24_tv02: 29 February 2024 (a leap year) is written as z2m writes it");
+    bytes_are(encode(*d, "holiday_start_stop", str("2022/04/30 16:30 | 2022/05/31 18:10"), test_ctx()), t24_frame(46, 0x03, t24_ascii("202204301630202205311810")), "t24_tv02: 30 April and 31 May are fine");
     t24_silent(*d, 46, 0x03, t24_ascii("2022100116302022102118"), "holiday_start_stop", "t24_tv02: a short DP46 string publishes nothing (stricter: z2m slices what it has)");
     // The two keys the old tz converter wrote (frost_protection) are untouched.
     bytes_are(encode(*d, "frost_protection", bval(true), test_ctx()), t24_frame(10, 0x01, {1}), "t24_tv02: frost_protection ON still writes DP10 true (TV02FrostProtection)");
@@ -6743,6 +6757,14 @@ void t24_bac002() {
         t23_refuses(*d, "schedule_text", str("06:00/20.7 11:30/21 13:30/22 17:30/23 06:00/24 12:00/23 14:30/22 17:30/21 06:00/19 12:30/20 14:30/21 18:30/20"), "t24_bac002: 20.7 is refused");
         t23_refuses(*d, "schedule_text", ival(7), "t24_bac002: a value that is no text is refused");
         t24_silent(*d, 101, 0x00, Bytes(data.begin(), data.begin() + 30), "schedule_text", "t24_bac002: a report shorter than 36 bytes publishes nothing", nullptr);
+        // Fix round 1 (M4): z2m's DP101 `from` returns `schedule` (and keeps `schedule_text` in its state): both keys are published; `schedule` is read-only.
+        {
+            const DispatchResult r = tuya_report(*d, 101, 0x00, data, test_ctx());
+            std::snprintf(what, sizeof what, "t24_bac002: %s DP101 publishes `schedule` as well, with the same text (z2m returns `schedule`)", fp);
+            check(s_is(r, "schedule", text) && s_is(r, "schedule_text", text), what);
+        }
+        t23_refuses(*d, "schedule", str(text), "t24_bac002: `schedule` is read-only (z2m: the writing key is schedule_text)");
+        check(find_expose(*d, "schedule") == nullptr, "t24_bac002: `schedule` has no expose (z2m exposes schedule_text only)");
         std::snprintf(what, sizeof what, "t24_bac002: %s schedule_text is a writable text with z2m's description", fp);
         check(t23_text_expose(*d, "schedule_text") && t24_described(*d, "schedule_text", kDescBac002), what);
     }

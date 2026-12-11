@@ -433,7 +433,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_347d18d67967[9] = {
     { 103, "induction_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 105, "momentary_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3530b6c2e695[8] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3530b6c2e695[9] = {
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -442,6 +442,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3530b6c2e695[8] = {
     { 28, "fan_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb[0]) },
     { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     ::zhc::tuya::dp::schedule_bac002(101, "schedule_text"),
+    ::zhc::tuya::dp::schedule_bac002_read(101, "schedule"),   // z2m publishes `schedule` too
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_385b5d9a4431[2] = {
     { 5, "motor_direction", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f[0]) },

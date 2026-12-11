@@ -280,6 +280,10 @@ constexpr TuyaDpMapEntry schedule_legacy(std::uint8_t dp_id, const char* key) {
 constexpr TuyaDpMapEntry schedule_bac002(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterScheduleBac002, 0, 0.0f, &tuya_dp_expand_schedule_bac002, nullptr };
 }
+// BAC-002-ALZB: z2m's DP101 `from` returns `schedule`; the same decoder as schedule_bac002 under that key, no writer (the write key is `schedule_text`).
+constexpr TuyaDpMapEntry schedule_bac002_read(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_schedule_bac002, nullptr };
+}
 constexpr TuyaDpMapEntry schedule_boco(std::uint8_t dp_id, const char* key, std::uint8_t day) {
     return { dp_id, key, TuyaDpType::Raw, day, nullptr, kTuyaRawWriterScheduleBoco, 0, 0.0f, &tuya_dp_expand_schedule_boco, nullptr };
 }
