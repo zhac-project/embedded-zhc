@@ -1781,6 +1781,69 @@ void t10_static_label() {
     }
 }
 
+// Fix round 1, review I-1: z2m valueConverter.static (lib/tuya.ts:1784) has only `from`, so a write of a fixed-label key is refused.
+// Before, the row was an Enum with no table and encode_enum sent any number as an enum datapoint (07P4 `action` 3 went to DP1).
+void t10_static_label_read_only() {
+    RuntimeContext& ctx = test_ctx();
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE284_2baujqot")) {
+        check(!encode(*d, "action", uval(1), ctx).ok, "t10_static_label_read_only: SOS action 1 is refused");
+        check(!encode(*d, "action", str("emergency"), ctx).ok, "t10_static_label_read_only: SOS action \"emergency\" is refused");
+    } else check(false, "t10_static_label_read_only: SOS button resolves");
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE284_0or4eirj")) {   // 07P4
+        check(!encode(*d, "action", uval(3), ctx).ok, "t10_static_label_read_only: 07P4 action 3 is refused");
+        check(!encode(*d, "action", str("scene_3"), ctx).ok, "t10_static_label_read_only: 07P4 action \"scene_3\" is refused");
+        bytes_are(encode(*d, "state_l1", bval(true), ctx), tuya_frame({24, 0x01, 0, 1, 1}), "t10_static_label_read_only: 07P4 state_l1 still writes DP24");
+    } else check(false, "t10_static_label_read_only: 07P4 resolves");
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE284_uenof8jd")) {   // Moes SFL02-Z-2
+        check(!encode(*d, "action", uval(1), ctx).ok, "t10_static_label_read_only: SFL02-Z-2 action 1 is refused");
+        check(!encode(*d, "action", str("scene_2"), ctx).ok, "t10_static_label_read_only: SFL02-Z-2 action \"scene_2\" is refused");
+        bytes_are(encode(*d, "state_l1", bval(true), ctx), tuya_frame({24, 0x01, 0, 1, 1}), "t10_static_label_read_only: SFL02-Z-2 state_l1 still writes DP24");
+    } else check(false, "t10_static_label_read_only: SFL02-Z-2 resolves");
+}
+
+// Fix round 1: kTuyaDpFlagText and kTuyaDpFlagLookupFallback were both 0x400. No shipped row carries one on the wrong type, but a text flag on an
+// Enum row made its decode publish the last word for an unmapped value (the lookup fallback), and a fallback flag on a String row let the
+// text writer send. Each flag must mean one thing.
+void t10_flag_collision() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* any = resolve("TS0601", "_TZE284_2baujqot");
+    if (!any) { check(false, "t10_flag_collision: a definition resolves"); return; }
+    static constexpr tuya::TuyaEnumEntry kWords[] = { {0, "a"}, {1, "b"} };
+    // A text flag on an Enum row: an unmapped value publishes nothing (no fallback flag).
+    static constexpr tuya::TuyaDpMapEntry kEnumText[] = { {3, "mode", TuyaDpType::Enum, 1, kWords, 2, tuya::kTuyaDpFlagText} };
+    static constexpr tuya::TuyaDatapointMap kEnumTextMap{kEnumText, 1};
+    // The real fallback flag on an Enum row: an unmapped value publishes the last word (control).
+    static constexpr tuya::TuyaDpMapEntry kEnumFall[] = { {3, "mode", TuyaDpType::Enum, 1, kWords, 2, tuya::kTuyaDpFlagLookupFallback} };
+    static constexpr tuya::TuyaDatapointMap kEnumFallMap{kEnumFall, 1};
+    const std::uint8_t seven[] = {7};
+    const TuyaDpRecord rec{3, 0x04, std::span<const std::uint8_t>(seven, 1)};
+    for (const tuya::TuyaDatapointMap* m : {&kEnumTextMap, &kEnumFallMap}) {
+        FzConverter self = tuya::kFzTuyaDatapoints;
+        self.user_config = m;
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        DecodedMessage msg{};
+        tuya::fz_tuya_datapoints(std::span<const TuyaDpRecord>(&rec, 1), msg, self, *any, ctx, out);
+        const Value* v = out.find("mode");
+        if (m == &kEnumTextMap) check(!v, "t10_flag_collision: a text flag on an Enum row is no lookup fallback (unmapped value 7 publishes nothing)");
+        else check(v && v->type == ValueType::StringRef && v->str && std::strcmp(v->str, "b") == 0,
+                   "t10_flag_collision: the fallback flag publishes the last word for an unmapped value");
+    }
+    // A fallback flag on a String row is no text row: the writer refuses it; the real text flag writes (control).
+    static constexpr tuya::TuyaDpMapEntry kStrFall[] = { {4, "msg", TuyaDpType::String, 1, nullptr, 0, tuya::kTuyaDpFlagLookupFallback} };
+    static constexpr tuya::TuyaDatapointMap kStrFallMap{kStrFall, 1};
+    static constexpr tuya::TuyaDpMapEntry kStrText[] = { tuya::dp::text(4, "msg") };
+    static constexpr tuya::TuyaDatapointMap kStrTextMap{kStrText, 1};
+    for (const tuya::TuyaDatapointMap* m : {&kStrFallMap, &kStrTextMap}) {
+        const TzConverter tz{"msg", "manuSpecificTuya", 0xEF00, 0x00, &tuya::tz_tuya_datapoints, m};
+        std::uint8_t buf[96] = {};
+        std::size_t n = 0;
+        const bool ok = tuya::tz_tuya_datapoints("msg", str("hi"), tz, *any, ctx, std::span<std::uint8_t>(buf, sizeof(buf)), n);
+        if (m == &kStrFallMap) check(!ok, "t10_flag_collision: a fallback flag on a String row is no text row (the write is refused)");
+        else check(ok && n == 11 && buf[5] == 4 && buf[6] == 0x03 && buf[8] == 2 && buf[9] == 'h' && buf[10] == 'i',
+                   "t10_flag_collision: the text flag writes the string as a string datapoint");
+    }
+}
+
 void t10_sirens_emergency() {
     t10_static_label();
     t10_ts0224();
@@ -1788,6 +1851,8 @@ void t10_sirens_emergency() {
     t10_za03();
     t10_sos();
     t10_ts0218();
+    t10_static_label_read_only();
+    t10_flag_collision();
 }
 
 }  // namespace

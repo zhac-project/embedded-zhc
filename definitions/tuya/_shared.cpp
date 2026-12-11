@@ -1580,6 +1580,8 @@ bool tz_tuya_datapoints(std::string_view key,
     }
     const TuyaDpMapEntry* entry = find_entry_by_key(*map, key);
     if (!entry) return false;
+    // dp::static_label: z2m valueConverter.static has only `from`, so the key is decode only.
+    if (entry->expand == &tuya_dp_expand_static_label) return false;
 
     std::uint8_t val[4];
     std::uint16_t val_len = 0;

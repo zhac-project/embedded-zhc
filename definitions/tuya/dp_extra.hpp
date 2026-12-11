@@ -13,7 +13,8 @@
 //     as a string datapoint (type 0x03) of up to kTuyaTextMax bytes.
 //   dp::numeric_lookup(dp, key, tbl, n) / dp::value_is(dp, key, tbl, n) — see below (W6-T7c2, from EPJ-ZB).
 //   dp::static_label(dp, key, label) — z2m valueConverter.static(label): the datapoint only signals; any report of it
-//     publishes `label` under `key`, whatever the value or type. Read only (scene keys of 07P4 / Moes SFL02-Z-2, the
+//     publishes `label` under `key`, whatever the value or type. Decode only: a write of the key is refused (z2m's
+//     static has no `to`; tz_tuya_datapoints) (scene keys of 07P4 / Moes SFL02-Z-2, the
 //     sos button's `action`).
 //   dp::cover_position(dp, key) — z2m valueConverter.coverPosition: the position as reported and, as
 //     z2m's converter publishes alongside, `state` CLOSE at 0 else OPEN (z2m's invert_cover option is not
@@ -30,8 +31,18 @@
 
 namespace zhc::tuya {
 
-// TuyaDpMapEntry::flags bit for dp::text (encode side in tz_tuya_datapoints).
-inline constexpr std::uint16_t kTuyaDpFlagText = 0x400;
+// TuyaDpMapEntry::flags bit for dp::text (encode side in tz_tuya_datapoints). 0x800: it was 0x400, the same bit as
+// kTuyaDpFlagLookupFallback (_shared.hpp), so each flag read as the other on a row of the other type.
+inline constexpr std::uint16_t kTuyaDpFlagText = 0x800;
+// Every TuyaDpMapEntry::flags bit is one distinct bit: a new flag that reuses a value fails to compile.
+static_assert(kTuyaDpFlagInvertBool + kTuyaDpFlagInvertPosition + kTuyaDpFlagScheduleDay + kTuyaDpFlagBoolEnum +
+                      kTuyaDpFlagEnumBool + kTuyaDpFlagNumericLookup + kTuyaDpFlagSaswellSchedule + kTuyaDpFlagSigned8 +
+                      kTuyaDpFlagSigned16 + kTuyaDpFlagLookupFallback + kTuyaDpFlagText ==
+                  (kTuyaDpFlagInvertBool | kTuyaDpFlagInvertPosition | kTuyaDpFlagScheduleDay | kTuyaDpFlagBoolEnum |
+                   kTuyaDpFlagEnumBool | kTuyaDpFlagNumericLookup | kTuyaDpFlagSaswellSchedule | kTuyaDpFlagSigned8 |
+                   kTuyaDpFlagSigned16 | kTuyaDpFlagLookupFallback | kTuyaDpFlagText),
+              "TuyaDpMapEntry::flags: two flags share a bit");
+static_assert(kTuyaDpFlagText <= 0xFFFF && (kTuyaDpFlagText & (kTuyaDpFlagText - 1)) == 0, "flags is 16 bits, one bit per flag");
 // Longest text a write sends: the hub builds a write in a 64-byte frame, 9 bytes of it the setData header.
 inline constexpr std::uint8_t kTuyaTextMax = 55;
 
