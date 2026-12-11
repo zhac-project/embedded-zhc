@@ -153,7 +153,7 @@ namespace {
 constexpr const char* kKeyMode  = "system_mode_device";   // z2m meta.state.system_mode_device
 constexpr const char* kKeyPower = "power_state_device";   // z2m meta.state.power_state_device
 
-// The last value this report put under `key` (z2m runs the datapoints of one report in order on one meta.state).
+// The last value this report put under `key` (z2m runs the datapoints of one report in order on one meta.state; see dp_extra.hpp for the one order that differs).
 const Value* last_put(const FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key) {
     for (int i = static_cast<int>(out.count) - 1; i >= 0; --i)
         if (out.items[i].key && std::strcmp(out.items[i].key, key) == 0) return &out.items[i].value;

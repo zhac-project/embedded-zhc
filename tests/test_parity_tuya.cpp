@@ -9437,10 +9437,13 @@ void t31_cross(const T31Cross& c) {
         const DispatchResult r = t31_dps(*d, {t31_e(2, 3)}, t21_ctx({}));
         check(t31_no(r, "system_mode") && t31_no(r, "system_mode_device"), W("DP2 3 (names no mode) publishes nothing and keeps nothing"));
     }
-    // One report with both datapoints: z2m runs them in order on the same state.
+    // One report with both datapoints. z2m runs them in order on one meta.state, which is what the DP1-then-DP2 and the [DP2, DP1 true] cases below follow.
+    // DELIBERATE DEVIATION, not z2m parity: [DP2 heat, DP1 false] is "off" here (the unit is off), but z2m publishes "heat": its merge of one report's results
+    // keeps the value the earlier DP2 returned (lib/tuya.ts:4035, `{...from(), ...result}` for BAC-001's null-key DP1; BAC-002-ALZB / L2-T-F-MF only write
+    // meta.state.system_mode, which the payload value beats). Devices send DP1 before DP2, so z2m's order is not seen in practice.
     {
         const DispatchResult a = t31_dps(*d, {t31_e(2, 1), t31_b(1, false)}, t21_ctx({}));
-        check(s_is(a, "system_mode", "off"), W("[DP2 heat, DP1 false] -> off"));
+        check(s_is(a, "system_mode", "off"), W("[DP2 heat, DP1 false] -> off (deliberate deviation: z2m's merge gives heat)"));
         const DispatchResult b = t31_dps(*d, {t31_e(2, 1), t31_b(1, true)}, t21_ctx({}));
         check(s_is(b, "system_mode", "heat"), W("[DP2 heat, DP1 true] -> heat (DP1 reads the mode of the same report)"));
         const DispatchResult cc = t31_dps(*d, {t31_b(1, false), t31_e(2, 1)}, t21_ctx({}));
@@ -9448,7 +9451,7 @@ void t31_cross(const T31Cross& c) {
         const DispatchResult dd = t31_dps(*d, {t31_b(1, true), t31_e(2, 2)}, t21_ctx({}));
         check(s_is(dd, "system_mode", "fan_only"), W("[DP1 true, DP2 fan_only] -> fan_only"));
     }
-    // Writes. "off": DP1 false and nothing else. Any mode: DP1 true first, DP2 enum after it; the DP2 frame goes only when the DP1 frame did.
+    // Writes. "off": DP1 false and nothing else. Any mode: DP1 true first, DP2 enum after it; the DP2 frame goes only when the DP1 frame was handed to the radio.
     RuntimeContext& ctx = test_ctx();
     {
         const Enc3 e = encode_n(*d, "system_mode", str("off"), ctx, 0);
@@ -9461,7 +9464,7 @@ void t31_cross(const T31Cross& c) {
         const Enc3 e0 = encode_n(*d, "system_mode", str(kModes[m]), ctx, 0);
         std::snprintf(what, sizeof what, "write %s -> DP1 bool true first", kModes[m]);
         bytes_are(e0, t31_wb(1, true), W(what));
-        check(e0.ok && e0.before == 0 && e0.after == 1, W("the mode frame is the one AFTER the power frame (it goes only when the power frame went)"));
+        check(e0.ok && e0.before == 0 && e0.after == 1, W("the mode frame is the one AFTER the power frame (it goes only when the power frame was handed to the radio)"));
         const Enc3 e1 = encode_n(*d, "system_mode", str(kModes[m]), ctx, 1);
         std::snprintf(what, sizeof what, "write %s -> then DP2 enum %d", kModes[m], m);
         bytes_are(e1, t31_we(2, std::uint8_t(m)), W(what));
@@ -9567,7 +9570,7 @@ void t31_x10() {
         check(s_is(t31_dps(*d, {t31_b(111, true)}, test_ctx()), "system_mode", "heat"), W("bool echo true -> heat"));
         check(s_is(t31_dps(*d, {t31_b(111, false)}, test_ctx()), "system_mode", "cool"), W("bool echo false -> cool"));
         const DispatchResult r = t31_dps(*d, {t31_e(111, 1)}, test_ctx());
-        check(r.merged.count == 1, W("one key per report (the bool twin abstains on an enum report)"));
+        check(r.merged.count == 1, W("one key per report (the Bool twin reads the enum report too; the Enum row, listed last, wins the merge)"));
         const DispatchResult rb = t31_dps(*d, {t31_b(111, true)}, test_ctx());
         check(rb.merged.count == 1, W("one key per bool report (the enum row abstains)"));
         bytes_are(encode(*d, "system_mode", str("heat"), ctx), t31_we(111, 1), W("write heat -> enum 1"));

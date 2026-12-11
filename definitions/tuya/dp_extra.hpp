@@ -104,11 +104,13 @@ bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& r
 //                     whatever the power);
 //   follows_power also keeps `power_state_device` (the power report publishes it).
 // What is kept is the hub's shadow, read through RuntimeContext::state_text (nothing kept, or no hook: the power report publishes `fallback`);
-// the datapoints of ONE report see each other first (z2m runs them in order on one meta.state). A mode no row names publishes nothing
-// (z2m BAC-001 publishes its default and forgets the kept mode; the device sends no such value).
+// the datapoints of ONE report see each other first (z2m runs them in order on one meta.state). One order differs from z2m on purpose:
+// [mode, power false] publishes "off" here (the unit is off); z2m's merge of one report keeps the earlier mode value (lib/tuya.ts:4035) and
+// publishes it. A mode no row names publishes nothing (z2m BAC-001 publishes its default and forgets the kept mode; the device sends no such value).
 // A write of `system_mode`: "off" is DP power false; a mode is DP power true, then DP mode enum. The enum goes as the frame AFTER the
-// power frame: the sender sends the frames before the main one whether or not they went, and the frames after it only when it did, and
-// z2m never sends the mode when the power frame failed (its await throws). A word that is no mode is refused before any frame.
+// power frame: the sender sends the frames before the main one whether or not they went, and the frames after it only when the main frame
+// was handed to the radio (the hub knows only that local send result: a power frame lost over the air still lets the mode frame go; z2m awaits
+// the send itself and throws, so it never sends the mode when the power frame fails). A word that is no mode is refused before any frame.
 struct TuyaSystemModeCfg {
     std::uint8_t         power_dp;
     std::uint8_t         mode_dp;
