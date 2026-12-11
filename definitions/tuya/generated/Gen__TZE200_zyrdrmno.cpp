@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kFzGen__TZE200_zyrdrmno = ::zhc::shared_tables::kTbl_FzPtr_d524345cd2fe;
@@ -31,7 +32,7 @@ extern const PreparedDefinition kDefGen__TZE200_zyrdrmno{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz_min_TS0601__TZE200_zyrdrmno_Gen__TZE200_zyrdrmno, .from_zigbee_count=sizeof(kFz_min_TS0601__TZE200_zyrdrmno_Gen__TZE200_zyrdrmno)/sizeof(kFz_min_TS0601__TZE200_zyrdrmno_Gen__TZE200_zyrdrmno[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
-    .configure=nullptr,.on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };
 }

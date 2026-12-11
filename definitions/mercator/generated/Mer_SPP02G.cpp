@@ -17,6 +17,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
@@ -62,7 +63,7 @@ extern const PreparedDefinition kDef_SPP02G{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SPP02G, .from_zigbee_count=sizeof(kFz_SPP02G)/sizeof(kFz_SPP02G[0]),
     .to_zigbee=kTz_SPP02G, .to_zigbee_count=sizeof(kTz_SPP02G)/sizeof(kTz_SPP02G[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBindings_SPP02G, .bindings_count=sizeof(kBindings_SPP02G)/sizeof(kBindings_SPP02G[0]),
     .reports=kMeterReports_Def_SPP02G,
     .reports_count=sizeof(kMeterReports_Def_SPP02G)/sizeof(kMeterReports_Def_SPP02G[0]),

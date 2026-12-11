@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -73,7 +74,7 @@ extern const PreparedDefinition kDef_TS011F_plug_3{
     .white_labels=kWhiteLabels_TS011F_plug_3, .white_labels_count=sizeof(kWhiteLabels_TS011F_plug_3)/sizeof(kWhiteLabels_TS011F_plug_3[0]),
     .from_zigbee=kFz_TS011F_plug_3, .from_zigbee_count=sizeof(kFz_TS011F_plug_3)/sizeof(kFz_TS011F_plug_3[0]),
     .to_zigbee=kTz_TS011F_plug_3, .to_zigbee_count=sizeof(kTz_TS011F_plug_3)/sizeof(kTz_TS011F_plug_3[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 // No binds: z2m makes none (configure = magic packet only; W6-T3 fix round 1).
     // z2m electricityMeasurementPoll({metering: appVersion 100/160/192 or swBuildId "1.0.5"}): both
     // manufacturers this definition matches (_TZ3000_2uollq9d appVersion 192, _TZ3000_cehuw1lw "1.0.5") are in

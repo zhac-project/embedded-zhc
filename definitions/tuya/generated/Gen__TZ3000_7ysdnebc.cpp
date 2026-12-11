@@ -6,6 +6,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kFzGen__TZ3000_7ysdnebc = ::zhc::shared_tables::kTbl_FzPtr_d524345cd2fe;
@@ -45,7 +46,7 @@ extern const PreparedDefinition kDefGen__TZ3000_7ysdnebc{
     .white_labels=kWhiteLabels_Gen_TZ3000_7ysdnebc, .white_labels_count=sizeof(kWhiteLabels_Gen_TZ3000_7ysdnebc)/sizeof(kWhiteLabels_Gen_TZ3000_7ysdnebc[0]),
     .from_zigbee=kFz_min_TS1101__TZ3000_7ysdnebc_Gen__TZ3000_7ysdnebc, .from_zigbee_count=sizeof(kFz_min_TS1101__TZ3000_7ysdnebc_Gen__TZ3000_7ysdnebc)/sizeof(kFz_min_TS1101__TZ3000_7ysdnebc_Gen__TZ3000_7ysdnebc[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
-    .configure=nullptr,.on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kZ2mReports,
     .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),

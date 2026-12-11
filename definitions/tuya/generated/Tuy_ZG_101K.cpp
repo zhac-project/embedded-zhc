@@ -9,6 +9,7 @@
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -66,7 +67,7 @@ extern const PreparedDefinition kDef_ZG_101K{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
 };
 

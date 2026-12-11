@@ -18,6 +18,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
@@ -58,7 +59,7 @@ extern const PreparedDefinition kDef_HG08673{
     .white_labels=kWhiteLabels_HG08673, .white_labels_count=sizeof(kWhiteLabels_HG08673)/sizeof(kWhiteLabels_HG08673[0]),
     .from_zigbee=kFz_HG08673, .from_zigbee_count=sizeof(kFz_HG08673)/sizeof(kFz_HG08673[0]),
     .to_zigbee=kTz_HG08673, .to_zigbee_count=sizeof(kTz_HG08673)/sizeof(kTz_HG08673[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 .reports=kMeterReports_Def_HG08673,
 .reports_count=sizeof(kMeterReports_Def_HG08673)/sizeof(kMeterReports_Def_HG08673[0]),

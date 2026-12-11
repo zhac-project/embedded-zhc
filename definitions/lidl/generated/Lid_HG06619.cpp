@@ -7,6 +7,7 @@
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
@@ -32,7 +33,7 @@ extern const PreparedDefinition kDef_HG06619{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_HG06619, .from_zigbee_count=sizeof(kFz_HG06619)/sizeof(kFz_HG06619[0]),
     .to_zigbee=kTz_HG06619, .to_zigbee_count=sizeof(kTz_HG06619)/sizeof(kTz_HG06619[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };
 

@@ -6,6 +6,7 @@
 // z2m-source: zemismart.ts #ZM-RM02
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
@@ -63,7 +64,7 @@ extern const PreparedDefinition kDef_ZM_RM02{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=nullptr, .bindings_count=0,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };

@@ -12,6 +12,7 @@
 // z2m-source: mercator.ts #SMA03P.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::mercator {
 namespace {
@@ -37,7 +38,7 @@ extern const PreparedDefinition kDef_SMA03P{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_SMA03P, .from_zigbee_count=sizeof(kFz_SMA03P)/sizeof(kFz_SMA03P[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBindings_SMA03P, .bindings_count=sizeof(kBindings_SMA03P)/sizeof(kBindings_SMA03P[0]),
 };
 

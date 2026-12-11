@@ -2087,7 +2087,64 @@ const T11Pair kT11Earlier[] = {
     {"TS0601", "_TZE20C_ycab9txf"},   // ZAS-01P (Task 8, tuya.ts:31332)
 };
 
+// z2m definitions with a tuyaBase / tuyaMagicPacket / configureMagicPacket whose ZHAC definition had neither the ConfigureFn nor the step (the
+// packet was never sent) and no configure of its own: fingerprints that name the manufacturer, one per definition (audit "add_stub").
+const T11Pair kT11Gap[] = {
+    {"C-ZB-SEMO", "Candeo"},  // kDef_C_ZB_SEMO -> z2m candeo:C-ZB-SEMO
+    {"TS0001", "_TZ3000_majwnphg"},  // kDef_JR_ZDS01 -> z2m girier:JR-ZDS01
+    {"TS0601", "_TZE200_wlosfena"},  // kDef_D07703L -> z2m immax:07703L
+    {"TS004F", "_TZ3000_krwtzhfd"},  // kDef_D07767L -> z2m immax:07767L
+    {"TS011F", "_TZ3000_0yxeawjt"},  // kDef_WK34_EU -> z2m lellki:WK34-EU
+    {"TS011F", "_TZ3000_z6fgd73r"},  // kDef_XF_EU_S100_1_M -> z2m lellki:XF-EU-S100-1-M
+    {"TS011F", "_TZ3000_kdi2o9m6"},  // kDef_HG06337 -> z2m lidl:HG06337
+    {"TS0101", "_TZ3000_pnzfdr9y"},  // kDef_HG06619 -> z2m lidl:HG06619
+    {"TS0101", "_TZ3000_br3laukf"},  // kDef_HG06620 -> z2m lidl:HG06620
+    {"TS011F", "_TZ3000_j1v25l17"},  // kDef_HG08673 -> z2m lidl:HG08673
+    {"TS0001", "_TZ3000_t3s9qmmg"},  // kDef_X701A -> z2m lonsonho:X701A
+    {"TS0201", "_TZ3000_82ptnsd4"},  // kDef_SMA03P -> z2m mercator:SMA03P
+    {"TS011F", "_TZ3210_raqjcxo5"},  // kDef_SPP02G -> z2m mercator:SPP02G
+    {"TS011F", "_TZ3210_7jnk7l3k"},  // kDef_SPP02GIP -> z2m mercator:SPP02GIP
+    {"TS011F", "_TZ3210_pfbzs1an"},  // kDef_SPPUSB02 -> z2m mercator:SPPUSB02
+    {"TS0222", "_TZ3000_ubuikmgo"},  // kDef_ZSS_QT_LTH_C -> z2m moes:ZSS-QT-LTH-C
+    {"TS0601", "_TZE284_wtikaxzs"},  // kDef_E6 -> z2m nous:E6
+    {"TS0601", "_TZE200_lve3dvpy"},  // kDef_SZ_T04 -> z2m nous:SZ-T04
+    {"TS110E", "_TZ3210_hzdhb62z"},  // kDef_QADZ1 -> z2m qa:QADZ1
+    {"TS0041A", "_TYZB01_ub7urdza"},  // kDef_SBDV_00032 -> z2m sber:SBDV-00032
+    {"TS1101", "_TZ3000_7ysdnebc"},  // kDefGen__TZ3000_7ysdnebc -> z2m tuya:TS1101_dimmer_module_2ch
+    {"TS1002", "_TZ3000_etufnltx"},  // kDefGen__TZ3000_etufnltx -> z2m tuya:F00XN00-04-1
+    {"TS0601", "_TZ3000_uim07oem"},  // kDefGen__TZ3000_uim07oem -> z2m tuya:TS0601_switch
+    {"TS0601", "_TZE200_2dpplnsn"},  // kDefGen__TZE200_2dpplnsn -> z2m tuya:HT-10
+    {"TS0601", "_TZE200_f1pvdgoh"},  // kDefGen__TZE200_f1pvdgoh -> z2m tuya:TS0601_pir
+    {"TS0601", "_TZE200_ghynnvos"},  // kDefGen__TZE200_ghynnvos -> z2m tuya:TS0601_pir
+    {"TS0601", "_TZE200_me6wtiqs"},  // kDefGen__TZE200_me6wtiqs -> z2m tuya:TS0601_pir
+    {"TS0601", "_TZE200_wv90ladg"},  // kDefGen__TZE200_wv90ladg -> z2m tuya:HT-08
+    {"TS0601", "_TZE200_xby0s3ta"},  // kDefGen__TZE200_xby0s3ta -> z2m tuya:TS0601_thermostat
+    {"TS0601", "_TZE200_znzs7yaw"},  // kDefGen__TZE200_znzs7yaw -> z2m tuya:HY08WE
+    {"TS0601", "_TZE200_zyrdrmno"},  // kDefGen__TZE200_zyrdrmno -> z2m tuya:ZB-Sm
+    {"TS0601", "_TZE284_5ys44kzo"},  // kDefGen__TZE284_5ys44kzo -> z2m tuya:TYSCENECUBE
+    {"TS0222", "_TYZB01_4mdqxxnn"},  // kDefTS0222 -> z2m tuya:TS0222
+    {"Excellux", "DHT0001"},  // kDef_DHT0001 -> z2m tuya:DHT0001
+    {"TS0201", "_TZ3000_dowj6gyi"},  // kDef_IH_K009 -> z2m tuya:IH-K009
+    {"TS0201", "_TZ3000_itnrsufe"},  // kDef_KCTW1Z -> z2m tuya:KCTW1Z
+    {"TS0201", "_TZ3000_qaaysllp"},  // kDef_LCZ030 -> z2m tuya:LCZ030
+    {"TS0111", "_TYZB01_ymcdbl3u"},  // kDef_TS0111_valve -> z2m tuya:TS0111_valve
+    {"TS011F", "_TZ3000_2uollq9d"},  // kDef_TS011F_plug_3 -> z2m tuya:TS011F_plug_3
+    {"TS0202", "_TYZB01_vwqnz1sn"},  // kDef_TS0202_3 -> z2m tuya:TS0202_3
+    {"TS0001", "_TZE21C_dohbhb5k"},  // kDef_TYONOFFTS -> z2m tuya:1-ZB-WSD
+    {"TS0201", "_TZ3000_bguser20"},  // kDef_WSD500A -> z2m tuya:WSD500A
+    {"Excellux", "DSS0010"},  // kDef_ZG_101K -> z2m tuya:ZG-101K
+    {"Excellux", "VABRATE"},  // kDef_ZG_103V -> z2m tuya:ZG-103V
+    {"Excellux", "NTCHT01"},  // kDef_ZG_105NTH -> z2m tuya:ZG-105NTH
+    {"Excellux", "C6B7KM9"},  // kDef_ZG_301A -> z2m tuya:ZG-301A
+    {"Arteco", "A89G12C"},  // kDef_ZS_SF00 -> z2m tuya:ZS-SF00
+    {"TS0101", "_TZ3210_eymunffl"},  // kDef_R7060 -> z2m woox:R7060
+    {"TS0601", "_TZE200_wnvhlcgl"},  // kDef_R7067 -> z2m woox:R7067
+    {"TS011F", "_TZ3000_b1q8kwmh"},  // kDef_ZMO_606_20A -> z2m zemismart:ZMO-606-20A
+    {"TS0601", "_TZE200_zqtiam4u"},  // kDef_ZM_RM02 -> z2m zemismart:ZM-RM02
+};
+
 void t11_tables() {
+    t11_pairs(kT11Gap, std::size(kT11Gap), 1, "z2m sends, was silent:");
     t11_pairs(kT11Earlier, std::size(kT11Earlier), 1, "earlier task:");
     t11_pairs(kT11Dup, std::size(kT11Dup), 1, "stub + step:");
     t11_pairs(kT11StepOnly, std::size(kT11StepOnly), 1, "step only:");

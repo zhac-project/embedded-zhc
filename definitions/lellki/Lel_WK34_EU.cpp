@@ -14,6 +14,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::lellki {
 namespace {
@@ -56,7 +57,7 @@ extern const PreparedDefinition kDef_WK34_EU{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_WK34_EU, .from_zigbee_count=sizeof(kFz_WK34_EU)/sizeof(kFz_WK34_EU[0]),
     .to_zigbee=kTz_WK34_EU, .to_zigbee_count=sizeof(kTz_WK34_EU)/sizeof(kTz_WK34_EU[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };
 

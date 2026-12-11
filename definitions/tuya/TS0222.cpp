@@ -7,6 +7,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries[] = {
@@ -69,7 +70,7 @@ extern const PreparedDefinition kDefTS0222{
     .white_labels_count=sizeof(kWhiteLabels_TS0222)/sizeof(kWhiteLabels_TS0222[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
-    .configure=nullptr,.on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .fingerprints=kFp_TS0222, .fingerprints_count=sizeof(kFp_TS0222)/sizeof(kFp_TS0222[0]),

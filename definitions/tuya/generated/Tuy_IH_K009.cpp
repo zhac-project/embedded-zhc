@@ -5,6 +5,7 @@
 // z2m-source: tuya.ts #IH-K009.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -34,7 +35,7 @@ extern const PreparedDefinition kDef_IH_K009{
     .white_labels=kWhiteLabels_IH_K009, .white_labels_count=sizeof(kWhiteLabels_IH_K009)/sizeof(kWhiteLabels_IH_K009[0]),
     .from_zigbee=kFz_IH_K009, .from_zigbee_count=sizeof(kFz_IH_K009)/sizeof(kFz_IH_K009[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };
 

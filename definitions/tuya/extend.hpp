@@ -57,8 +57,9 @@ constexpr ConfigureFn magic_packet() {
     return &detail::magic_packet_fn;
 }
 
-// Magic-packet payloads referenced by PreparedDefinition::meta when
-// the device uses `magic_packet()` as its configure hook.
+// Old per-definition payload records, kept for the definitions that still point `meta` at one (Avatto LZWSM16-1) and
+// for tests. NOT what is sent: tuya_base_configure() and magic_packet() always send kTuyaMagicPacketAttrs
+// (little endian, ending 0xFFFE), whatever `meta` holds.
 
 struct TuyaMagicPacket {
     const std::uint8_t* bytes;
@@ -66,6 +67,7 @@ struct TuyaMagicPacket {
     std::uint16_t       cluster_id;     // 0 means "no cluster preamble"
 };
 
+// A different, big-endian layout without 0xFFFE: not the packet z2m sends and not sent by anything.
 inline constexpr std::uint8_t kMagicReadAttrsBytes[] = {
     0x00, 0x01, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01,
     0x00, 0x05, 0x00, 0x07,

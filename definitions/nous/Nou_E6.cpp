@@ -13,6 +13,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::nous {
 namespace {
@@ -87,7 +88,7 @@ extern const PreparedDefinition kDef_E6{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_E6, .from_zigbee_count=sizeof(kFz_E6)/sizeof(kFz_E6[0]),
     .to_zigbee=kTz_E6, .to_zigbee_count=sizeof(kTz_E6)/sizeof(kTz_E6[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBind_E6, .bindings_count=sizeof(kBind_E6)/sizeof(kBind_E6[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };

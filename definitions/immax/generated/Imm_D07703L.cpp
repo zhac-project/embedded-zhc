@@ -14,6 +14,7 @@
 #include <cstring>
 #include <string>
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::immax {
 namespace {
@@ -191,7 +192,7 @@ extern const PreparedDefinition kDef_D07703L{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_D07703L, .from_zigbee_count=sizeof(kFz_D07703L)/sizeof(kFz_D07703L[0]),
     .to_zigbee=kTz_D07703L, .to_zigbee_count=sizeof(kTz_D07703L)/sizeof(kTz_D07703L[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .fingerprints=kAnyManu_kDef_D07703L, .fingerprints_count=sizeof(kAnyManu_kDef_D07703L)/sizeof(kAnyManu_kDef_D07703L[0]),
 };

@@ -11,6 +11,7 @@
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::lonsonho {
 namespace {
@@ -41,7 +42,7 @@ extern const PreparedDefinition kDef_X701A{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_X701A, .from_zigbee_count=sizeof(kFz_X701A)/sizeof(kFz_X701A[0]),
     .to_zigbee=kTz_X701A, .to_zigbee_count=sizeof(kTz_X701A)/sizeof(kTz_X701A[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };
 

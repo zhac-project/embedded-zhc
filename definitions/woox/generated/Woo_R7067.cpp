@@ -41,6 +41,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::woox {
 namespace {
@@ -151,7 +152,7 @@ extern const PreparedDefinition kDef_R7067{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_R7067, .from_zigbee_count=sizeof(kFz_R7067)/sizeof(kFz_R7067[0]),
     .to_zigbee=kTz_R7067,   .to_zigbee_count=sizeof(kTz_R7067)/sizeof(kTz_R7067[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBind_R7067,
     .bindings_count=sizeof(kBind_R7067)/sizeof(kBind_R7067[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)

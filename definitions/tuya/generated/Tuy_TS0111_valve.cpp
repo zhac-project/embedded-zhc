@@ -7,6 +7,7 @@
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -41,7 +42,7 @@ extern const PreparedDefinition kDef_TS0111_valve{
     .white_labels=kWhiteLabels_TS0111_valve, .white_labels_count=sizeof(kWhiteLabels_TS0111_valve)/sizeof(kWhiteLabels_TS0111_valve[0]),
     .from_zigbee=kFz_TS0111_valve, .from_zigbee_count=sizeof(kFz_TS0111_valve)/sizeof(kFz_TS0111_valve[0]),
     .to_zigbee=kTz_TS0111_valve, .to_zigbee_count=sizeof(kTz_TS0111_valve)/sizeof(kTz_TS0111_valve[0]),
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };
 

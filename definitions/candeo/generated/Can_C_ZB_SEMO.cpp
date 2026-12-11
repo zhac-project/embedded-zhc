@@ -5,6 +5,7 @@
 // z2m-source: candeo.ts #C-ZB-SEMO.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/extend.hpp"
 
 
 namespace zhc::devices::candeo {
@@ -35,7 +36,7 @@ extern const PreparedDefinition kDef_C_ZB_SEMO{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_C_ZB_SEMO, .from_zigbee_count=sizeof(kFz_C_ZB_SEMO)/sizeof(kFz_C_ZB_SEMO[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
-    .configure=nullptr, .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .fingerprints=kFp_C_ZB_SEMO, .fingerprints_count=sizeof(kFp_C_ZB_SEMO)/sizeof(kFp_C_ZB_SEMO[0]),
 };
