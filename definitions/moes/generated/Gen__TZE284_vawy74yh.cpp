@@ -10,7 +10,7 @@ namespace {
 static constexpr const auto& kEnum__TZE284_vawy74yh_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 static constexpr const auto& kEntries__TZE284_vawy74yh = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_2596ce935571;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_vawy74yh{ kEntries__TZE284_vawy74yh, 4 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_vawy74yh{ kEntries__TZE284_vawy74yh, sizeof(kEntries__TZE284_vawy74yh)/sizeof(kEntries__TZE284_vawy74yh[0]) };
 constexpr FzConverter kFzDp__TZE284_vawy74yh{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

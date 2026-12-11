@@ -11,7 +11,7 @@ static constexpr const auto& kEnum__TZE200_ntcy3xu1_battery_state_dp14 = ::zhc::
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ntcy3xu1[] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 4, "tamper", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 4, "tamper", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ntcy3xu1_battery_state_dp14, sizeof(kEnum__TZE200_ntcy3xu1_battery_state_dp14)/sizeof(kEnum__TZE200_ntcy3xu1_battery_state_dp14[0]) },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ntcy3xu1{ kEntries__TZE200_ntcy3xu1, 3 };

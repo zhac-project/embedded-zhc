@@ -351,7 +351,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_21daab62825d[53] = {
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_23a79d127b69[3] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 4, "tamper", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 4, "tamper", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 14, "battery_low", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_24103a005d91[6] = {
@@ -362,8 +362,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_24103a005d91[6] = {
     { 103, "switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 104, "fading_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2596ce935571[4] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2596ce935571[5] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
+    { 9, "self_test", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_self_test3, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_self_test3)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_self_test3[0]) },
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21[0]) },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -1364,8 +1365,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_b7965649817d[7] = {
     { 11, "fault_alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21[0]) },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "self_test", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 17, "self_test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_b9ca134ee4ce[8] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b[0]) },
@@ -2186,10 +2187,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_facb12d5b3c5[21] = {
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_fcf111c87029[6] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 2, "smoke_concentration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 11, "device_fault", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 11, "device_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "test", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 101, "test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_fd60fceb5969[8] = {
     { 104, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -3278,6 +3279,12 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_de4828ea2ec1[4] = {
     { 1, "check_success" },
     { 2, "check_failure" },
     { 3, "others" },
+};
+// z2m lookup({checking: 0, check_success: 1, check_failure: 2}) — HS2SA-1 / ZSS-HM-SSD01 DP9 self_test (tuya.ts:13862).
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_self_test3[3] = {
+    { 0, "checking" },
+    { 1, "check_success" },
+    { 2, "check_failure" },
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_df7101932ca2[1] = {
  {1, "ON"} 

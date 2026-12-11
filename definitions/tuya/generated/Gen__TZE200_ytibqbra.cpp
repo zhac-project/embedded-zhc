@@ -8,10 +8,10 @@ namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ytibqbra[] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 4, "tamper", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 4, "tamper", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 11, "fault_alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 17, "alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ytibqbra{ kEntries__TZE200_ytibqbra, 6 };

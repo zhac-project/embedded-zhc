@@ -10,14 +10,23 @@ namespace {
 
 static constexpr const auto& kEnum__TZE284_6ycgarab_alarm_volume_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_17efe3069714;
 
+// z2m tuya.ts:14054-14067: the null-key reader for DP1 maps the enum {alarm 0, none 1, detecting 2, unknown 3} to BOTH
+// `smoke_state` (the word) and `smoke` (= the word is "alarm"): two rows on DP1; the EnumBool row lists the alarm value only.
+static constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_6ycgarab_smoke_state_dp1[] = {
+    { 0, "alarm" }, { 1, "none" }, { 2, "detecting" }, { 3, "unknown" },
+};
+static constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_6ycgarab_smoke_dp1[] = { { 0, "alarm" } };
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_6ycgarab[] = {
+    { 1, "smoke_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_6ycgarab_smoke_state_dp1, sizeof(kEnum__TZE284_6ycgarab_smoke_state_dp1)/sizeof(kEnum__TZE284_6ycgarab_smoke_state_dp1[0]) },
+    { 1, "smoke", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_6ycgarab_smoke_dp1, sizeof(kEnum__TZE284_6ycgarab_smoke_dp1)/sizeof(kEnum__TZE284_6ycgarab_smoke_dp1[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 5, "alarm_volume", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_6ycgarab_alarm_volume_dp5, sizeof(kEnum__TZE284_6ycgarab_alarm_volume_dp5)/sizeof(kEnum__TZE284_6ycgarab_alarm_volume_dp5[0]) },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "alarm_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 17, "alarm_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 18, "carbon_monoxide", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_6ycgarab{ kEntries__TZE284_6ycgarab, 5 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_6ycgarab{ kEntries__TZE284_6ycgarab, sizeof(kEntries__TZE284_6ycgarab)/sizeof(kEntries__TZE284_6ycgarab[0]) };
 constexpr FzConverter kFzDp__TZE284_6ycgarab{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -46,6 +55,8 @@ constexpr TzConverter kTzDp__TZE284_6ycgarab{
 const TzConverter* const kTz__TZE284_6ycgarab[] = { &kTzDp__TZE284_6ycgarab };
 constexpr const char* kM__TZE284_6ycgarab[] = { "TS0601" };
 constexpr const char* kN__TZE284_6ycgarab[] = { "_TZE284_6ycgarab", "_TZE284_aoah6bv8" };
+// z2m tuyaBase({bindBasicOnConfigure: true}): configureBindBasic binds genBasic on endpoint 1 (lib/tuya.ts:1356).
+constexpr BindingSpec kBindings__TZE284_6ycgarab[] = { {1, 0x0000} };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE284_6ycgarab_1[] = {"alarm", "none", "detecting", "unknown"};
 constexpr const char* kAutoOpts__TZE284_6ycgarab_2[] = {"mute", "low", "medium", "high"};
@@ -73,6 +84,7 @@ extern const PreparedDefinition kDefGen__TZE284_6ycgarab{
     .to_zigbee_count=sizeof(kTz__TZE284_6ycgarab)/sizeof(kTz__TZE284_6ycgarab[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
     .on_event=nullptr,
+    .bindings=kBindings__TZE284_6ycgarab, .bindings_count=sizeof(kBindings__TZE284_6ycgarab)/sizeof(kBindings__TZE284_6ycgarab[0]),
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 }  // namespace zhc::devices::tuya

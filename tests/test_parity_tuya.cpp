@@ -15,6 +15,10 @@
 // SA12IZL (tuya.ts:14095-14111, lib/legacy.ts:1252-1279 fz, :4033-4047 tz; TS0601 / _TZE200_5d3vhjro): DP1 smoke
 // (`value === 0`, so an enum or a value datapoint), DP15 battery, DP16 silence_siren, DP20 alarm {0: true, 1: false};
 // writes DP16 bool, DP20 enum (`value ? 0 : 1`).
+//
+// Task 3: smoke alarm datapoints (tuya.ts:13810-14090). TS0601_smoke_co DP1 (enum {alarm, none, detecting, unknown} ->
+// smoke_state + smoke), genBasic bind; the boolean DPs behind Binary exposes (tamper, silence, self_test, alarm_switch,
+// device_fault, test) are Bool rows that read and write a Bool; HS2SA-1 / ZSS-HM-SSD01 DP9 self_test; smoke_3 exposes.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -453,12 +457,209 @@ void t2_sa12izl() {
     bytes_are(encode(*d, "alarm", bval(false), ctx), tuya_frame({20, 0x04, 0, 1, 1}), "t2_sa12izl: alarm false -> DP20 enum 1");
 }
 
+// ── Task 3: smoke alarm datapoints ──────────────────────────────────
+// z2m tuya.ts:13810-14090. The boolean datapoints behind Binary exposes (`valueConverter.raw` / `onOff`, type-agnostic
+// getDataValue) were Numeric rows in ZHAC: a Bool report was dropped and the write was refused. Each is now one Bool row.
+
+// The rows of a definition's Tuya datapoint map on one datapoint: how many, how many carry `key`, how many of those have
+// `type`. A Numeric row left behind a Bool retype would be a second row on the datapoint (Review Focus 2).
+struct DpCount { int on_dp = 0; int with_key = 0; int typed = 0; };
+DpCount dp_count(const PreparedDefinition& d, std::uint8_t dp, const char* key, TuyaDpType type) {
+    DpCount c{};
+    for (std::uint8_t i = 0; i < d.from_zigbee_count; ++i) {
+        const FzConverter* f = d.from_zigbee[i];
+        if (!f || f->family != FrameFamily::TuyaDp || f->fn.tuya_fn != &tuya::fz_tuya_datapoints || !f->user_config) continue;
+        const auto* map = static_cast<const tuya::TuyaDatapointMap*>(f->user_config);
+        for (std::uint8_t j = 0; j < map->count; ++j) {
+            const auto& e = map->entries[j];
+            if (e.dp_id != dp) continue;
+            ++c.on_dp;
+            if (e.out_key && std::strcmp(e.out_key, key) == 0) { ++c.with_key; if (e.type == type) ++c.typed; }
+        }
+    }
+    return c;
+}
+// DP `dp` carries exactly one row, `key`, of `type`.
+bool only_row(const PreparedDefinition& d, std::uint8_t dp, const char* key, TuyaDpType type) {
+    const DpCount c = dp_count(d, dp, key, type);
+    return c.on_dp == 1 && c.with_key == 1 && c.typed == 1;
+}
+
+// A boolean datapoint behind `key`: a Bool report (type 0x01) decodes both ways, the row is the only one on the datapoint,
+// and (when `writable`) a Bool writes back as the Bool frame z2m sends.
+void t3_bool_dp(const PreparedDefinition& d, const char* who, std::uint8_t dp, const char* key, bool writable) {
+    RuntimeContext& ctx = test_ctx();
+    char what[160];
+    DispatchResult r = tuya_report(d, dp, 0x01, {0x01}, ctx);
+    std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP%u bool 1 -> %s true", who, unsigned(dp), key);
+    check(b_is(r, key, true), what);
+    r = tuya_report(d, dp, 0x01, {0x00}, ctx);
+    std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP%u bool 0 -> %s false", who, unsigned(dp), key);
+    check(b_is(r, key, false), what);
+    std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP%u is one Bool row `%s` (no Numeric row left)", who, unsigned(dp), key);
+    check(only_row(d, dp, key, TuyaDpType::Bool), what);
+    if (!writable) return;
+    std::snprintf(what, sizeof what, "t3_smoke_rows: %s %s true -> DP%u bool 1", who, key, unsigned(dp));
+    bytes_are(encode(d, key, bval(true), ctx), tuya_frame({dp, 0x01, 0, 1, 1}), what);
+    std::snprintf(what, sizeof what, "t3_smoke_rows: %s %s false -> DP%u bool 0", who, key, unsigned(dp));
+    bytes_are(encode(d, key, bval(false), ctx), tuya_frame({dp, 0x01, 0, 1, 0}), what);
+}
+
+// TS0601_smoke_co (tuya.ts:14036-14090; TS0601 / _TZE284_6ycgarab, _TZE284_aoah6bv8).
+void t3_smoke_co() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_6ycgarab");
+    if (!d) { check(false, "t3_smoke_rows: smoke_co _TZE284_6ycgarab resolves"); return; }
+    check(resolve("TS0601", "_TZE284_aoah6bv8") == d, "t3_smoke_rows: smoke_co _TZE284_aoah6bv8 is the same definition");
+    RuntimeContext& ctx = test_ctx();
+    // DP1 (null key, enum {alarm 0, none 1, detecting 2, unknown 3}): ONE report fills `smoke_state` (the word) and `smoke`
+    // (= the word is "alarm").
+    struct St { std::uint8_t raw; const char* word; bool smoke; };
+    const St sts[] = {{0, "alarm", true}, {1, "none", false}, {2, "detecting", false}, {3, "unknown", false}};
+    for (const St& s : sts) {
+        const DispatchResult r = tuya_report(*d, 1, 0x04, {s.raw}, ctx);
+        char what[120];
+        std::snprintf(what, sizeof what, "t3_smoke_rows: smoke_co DP1 enum %u -> smoke_state \"%s\"", unsigned(s.raw), s.word);
+        check(s_is(r, "smoke_state", s.word), what);
+        std::snprintf(what, sizeof what, "t3_smoke_rows: smoke_co DP1 enum %u -> smoke %s", unsigned(s.raw), s.smoke ? "true" : "false");
+        check(b_is(r, "smoke", s.smoke), what);
+    }
+    // The two keys are two rows on DP1 (smoke_state, smoke), nothing else.
+    check(dp_count(*d, 1, "smoke_state", TuyaDpType::Enum).on_dp == 2 && dp_count(*d, 1, "smoke_state", TuyaDpType::Enum).typed == 1 &&
+          dp_count(*d, 1, "smoke", TuyaDpType::Enum).typed == 1, "t3_smoke_rows: smoke_co DP1 is exactly the smoke_state and smoke Enum rows");
+    // DP18 (trueFalseEnum0) is unchanged.
+    check(b_is(tuya_report(*d, 18, 0x04, {0x00}, ctx), "carbon_monoxide", true), "t3_smoke_rows: smoke_co DP18 enum 0 -> carbon_monoxide true");
+    check(b_is(tuya_report(*d, 18, 0x04, {0x01}, ctx), "carbon_monoxide", false), "t3_smoke_rows: smoke_co DP18 enum 1 -> carbon_monoxide false");
+    t3_bool_dp(*d, "smoke_co", 16, "silence", true);
+    t3_bool_dp(*d, "smoke_co", 17, "alarm_switch", true);
+    // bindBasicOnConfigure (lib/tuya.ts:1356, configureBindBasic): genBasic on endpoint 1.
+    bool bound = false;
+    for (std::uint8_t i = 0; i < d->bindings_count; ++i)
+        if (d->bindings[i].endpoint == 1 && d->bindings[i].cluster_id == 0x0000) bound = true;
+    check(bound, "t3_smoke_rows: smoke_co binds genBasic {1, 0x0000}");
+}
+
+// smoke_1 (tuya.ts:13817; _TZE200_0zaf1cr8, _TZE204_ntcy3xu1, _TZE284_0zaf1cr8), smoke_6 (:13833; _TZE200_ntcy3xu1),
+// smoke_5 (:13942; _TZE200_ytibqbra): DP4 tamper raw behind e.tamper().
+void t3_smoke_tamper() {
+    struct Fp { const char* mfr; const char* who; };
+    const Fp fps[] = {{"_TZE200_0zaf1cr8", "smoke_1"}, {"_TZE204_ntcy3xu1", "smoke_1"}, {"_TZE284_0zaf1cr8", "smoke_1"},
+                      {"_TZE200_ntcy3xu1", "smoke_6"}, {"_TZE200_ytibqbra", "smoke_5"}};
+    RuntimeContext& ctx = test_ctx();
+    for (const Fp& f : fps) {
+        const PreparedDefinition* d = resolve("TS0601", f.mfr);
+        if (!d) { check(false, "t3_smoke_rows: smoke_1/5/6 fingerprint resolves"); continue; }
+        char who[64];
+        std::snprintf(who, sizeof who, "%s %s", f.who, f.mfr);
+        t3_bool_dp(*d, who, 4, "tamper", false);
+        // Unchanged: DP1 smoke is trueFalse0 (0 = alarm).
+        char what[120];
+        std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP1 enum 0 -> smoke true", who);
+        check(b_is(tuya_report(*d, 1, 0x04, {0x00}, ctx), "smoke", true), what);
+    }
+    // smoke_1 DP14 battery_low is trueFalse0 too; smoke_6 DP14 is the battery_state enum.
+    check(b_is(tuya_report(*resolve("TS0601", "_TZE200_0zaf1cr8"), 14, 0x01, {0x00}, ctx), "battery_low", true),
+          "t3_smoke_rows: smoke_1 DP14 bool 0 -> battery_low true");
+    check(s_is(tuya_report(*resolve("TS0601", "_TZE200_ntcy3xu1"), 14, 0x04, {0x02}, ctx), "battery_state", "high"),
+          "t3_smoke_rows: smoke_6 DP14 enum 2 -> battery_state high");
+    // smoke_5: DP16 silence (raw behind tuya.exposes.silence(), STATE_SET) reads and writes as a Bool.
+    const PreparedDefinition* s5 = resolve("TS0601", "_TZE200_ytibqbra");
+    if (s5) t3_bool_dp(*s5, "smoke_5", 16, "silence", true);
+}
+
+// ZSS-QY-SSD-A-EN (tuya.ts:14009; _TZE200_e2bedvo9, _TZE200_dnz6yvl2, _TZE284_e2bedvo9): DP16 silence and DP17 self_test,
+// tuya.exposes.silence() / selfTest() = Binary(true, false) STATE_SET.
+void t3_zss_qy() {
+    for (const char* mfr : {"_TZE200_e2bedvo9", "_TZE200_dnz6yvl2", "_TZE284_e2bedvo9"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        if (!d) { check(false, "t3_smoke_rows: ZSS-QY fingerprint resolves"); continue; }
+        char who[64];
+        std::snprintf(who, sizeof who, "ZSS-QY %s", mfr);
+        t3_bool_dp(*d, who, 16, "silence", true);
+        t3_bool_dp(*d, who, 17, "self_test", true);
+        const Expose* st = find_expose(*d, "self_test");
+        check(st && st->type == ExposeType::Binary && st->access == Access::StateSet, "t3_smoke_rows: ZSS-QY self_test Binary, StateSet");
+    }
+}
+
+// HS2SA-1 (tuya.ts:13848; _TZE204_ai4rqhky, _TZE284_ai4rqhky) and Moes ZSS-HM-SSD01 (moes.ts:1955; _TZE200_vawy74yh,
+// _TZE204_vawy74yh, _TZE284_vawy74yh, the same table): DP9 self_test lookup {checking 0, check_success 1, check_failure 2}.
+void t3_self_test_lookup() {
+    RuntimeContext& ctx = test_ctx();
+    for (const char* mfr : {"_TZE204_ai4rqhky", "_TZE284_ai4rqhky", "_TZE200_vawy74yh", "_TZE204_vawy74yh", "_TZE284_vawy74yh"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        if (!d) { check(false, "t3_smoke_rows: HS2SA-1 / ZSS-HM-SSD01 fingerprint resolves"); continue; }
+        const char* words[] = {"checking", "check_success", "check_failure"};
+        for (std::uint8_t i = 0; i < 3; ++i) {
+            char what[120];
+            std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP9 enum %u -> self_test \"%s\"", mfr, unsigned(i), words[i]);
+            check(s_is(tuya_report(*d, 9, 0x04, {i}, ctx), "self_test", words[i]), what);
+        }
+        char what[120];
+        std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP9 enum 3 publishes no self_test (z2m lookup throws)", mfr);
+        check(!has(tuya_report(*d, 9, 0x04, {0x03}, ctx), "self_test"), what);
+        std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP9 is one Enum row `self_test`", mfr);
+        check(only_row(*d, 9, "self_test", TuyaDpType::Enum), what);
+        // The Moes ZSS-HM-SSD01 definitions carry placeholder exposes (moes.ts, not this round's file): decode only there.
+        if (std::strstr(mfr, "ai4rqhky")) {
+            const Expose* st = find_expose(*d, "self_test");
+            check(st && st->type == ExposeType::Enum && st->access == Access::State && st->enum_count == 3, "t3_smoke_rows: HS2SA-1 self_test Enum, State, 3 words");
+        }
+        // The rest of the table is unchanged: DP14 battery_state, DP15 battery, DP16 silence (Bool, ON/OFF).
+        check(s_is(tuya_report(*d, 14, 0x04, {0x02}, ctx), "battery_state", "high"), "t3_smoke_rows: HS2SA-1 DP14 enum 2 -> battery_state high");
+        check(i_of(tuya_report(*d, 15, 0x02, {0, 0, 0, 80}, ctx), "battery", 80), "t3_smoke_rows: HS2SA-1 DP15 value 80 -> battery 80");
+        t3_bool_dp(*d, mfr, 16, "silence", true);
+    }
+}
+
+// TS0601_smoke_3 (tuya.ts:13903; _TZE200_ux5v4dbd): exposes smoke and battery_state.
+void t3_smoke_3() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_ux5v4dbd");
+    if (!d) { check(false, "t3_smoke_rows: smoke_3 _TZE200_ux5v4dbd resolves"); return; }
+    check(d->exposes_count == 2, "t3_smoke_rows: smoke_3 has exactly the two z2m exposes");
+    const Expose* smk = find_expose(*d, "smoke");
+    const Expose* bat = find_expose(*d, "battery_state");
+    check(smk && smk->type == ExposeType::Binary && smk->access == Access::State, "t3_smoke_rows: smoke_3 smoke Binary, State");
+    check(bat && bat->type == ExposeType::Enum && bat->access == Access::State && bat->enum_count == 3 &&
+          std::strcmp(bat->enum_values[0], "low") == 0 && std::strcmp(bat->enum_values[1], "medium") == 0 &&
+          std::strcmp(bat->enum_values[2], "high") == 0 && bat->category == ExposeCategory::Diagnostic,
+          "t3_smoke_rows: smoke_3 battery_state Enum low / medium / high, State, Diagnostic");
+    RuntimeContext& ctx = test_ctx();
+    check(b_is(tuya_report(*d, 1, 0x04, {0x00}, ctx), "smoke", true), "t3_smoke_rows: smoke_3 DP1 enum 0 -> smoke true");
+    check(b_is(tuya_report(*d, 1, 0x04, {0x01}, ctx), "smoke", false), "t3_smoke_rows: smoke_3 DP1 enum 1 -> smoke false");
+    check(s_is(tuya_report(*d, 14, 0x04, {0x01}, ctx), "battery_state", "medium"), "t3_smoke_rows: smoke_3 DP14 enum 1 -> battery_state medium");
+}
+
+// PA-44Z (tuya.ts:13877; _TZE200_rccxox8p, _TZE284_rccxox8p, _TZE200_m9skfctm, _TZE284_qvzsq3s2): DP11 device_fault (raw,
+// Binary), DP16 silence (raw, STATE_SET), DP101 test (raw, Binary). DP1 smoke is Task 2's and stays as it is.
+void t3_pa44z() {
+    for (const char* mfr : {"_TZE200_rccxox8p", "_TZE284_rccxox8p", "_TZE200_m9skfctm", "_TZE284_qvzsq3s2"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        if (!d) { check(false, "t3_smoke_rows: PA-44Z fingerprint resolves"); continue; }
+        char who[64];
+        std::snprintf(who, sizeof who, "PA-44Z %s", mfr);
+        t3_bool_dp(*d, who, 11, "device_fault", false);
+        t3_bool_dp(*d, who, 16, "silence", true);
+        t3_bool_dp(*d, who, 101, "test", false);
+        check(b_is(tuya_report(*d, 1, 0x04, {0x00}, test_ctx()), "smoke", true), "t3_smoke_rows: PA-44Z DP1 enum 0 still -> smoke true");
+    }
+}
+
+void t3_smoke_rows() {
+    t3_smoke_co();
+    t3_smoke_tamper();
+    t3_zss_qy();
+    t3_self_test_lookup();
+    t3_smoke_3();
+    t3_pa44z();
+}
+
 }  // namespace
 
 int main() {
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();
+    t3_smoke_rows();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
