@@ -29,19 +29,25 @@
 // colour mode. Mode, hue, saturation and brightness are what the hub last
 // sent, kept in DeviceRuntimeState::scratch[0..5] (lost on restart: white
 // mode, hue 0, saturation 100, brightness 254 then, upstream's defaults).
-// Gaps: the 0xF0 tuyaRgbMode switch upstream sends before the first command
-// in a new mode (one frame per key here), the device's own reports do not
+// tuyaRgbMode {enable} (lightingColorCtrl 0xF0) goes out as the frame before a command that
+// changes the mode (z2m: colorMode !== meta.state.color_mode; a device with no kept mode counts
+// as changing, so even the first brightness write sends {0}): the main frame is the command
+// itself, the switch is tz_frames_before = 1. The kept mode is scratch[0], else the hub's
+// color_mode (the shadow) after a restart. Gaps: the device's own reports do not
 // move the remembered mode / colour (z2m reads its state), and upstream's
-// transtime 0.1 is 0 on the wire as here. color_hs, color_hex and color (rgb() / hex) take the
-// colour path; the other colour keys fall to the generic kTzColor, which also
-// gives the hub's colour card its write access.
+// transtime 0.1 is 0 on the wire as here. The colour is exposed as hue + saturation (z2m
+// `color` composite, modes [hs]; 0..254 as kFzColor publishes them); hue / saturation, color_hs, color_hex and
+// color (rgb() / hex) take the colour path (0xE1, the other axis from the kept colour); the other colour keys
+// fall to the generic kTzColor, which also gives the hub's colour card its write access.
+// Configure as z2m's tuyaLight without configureReporting: no binds, no reporting, light.ts reads (kConfigReadLightColor);
+// the colorCapabilities cache write of its configure is host bookkeeping.
 #include <cstdlib>
 #include <cstring>
 #include <strings.h>   // strcasecmp
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/_generic/light_configure.hpp"
-#include "definitions/tuya/_shared.hpp"   // kReportsLightRGBCCT_1ep (WZ5_dim_2), tuyaLight extras
+#include "definitions/tuya/_shared.hpp"   // tuyaLight extras
 #include "definitions/tuya/light_rows.hpp"
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/dispatch.hpp"
@@ -104,10 +110,6 @@ constexpr const char* kManusMoveToLevel[] = {
     "_TZB210_yatkpuha",     // MiBoxer E3-ZR (z2m v26.133.0, #13627)
     "_TZB210_wy1pyu1q" };   // MiBoxer E3-ZR (z2m v26.139.0, z2m#33830)
 
-constexpr const char* kEffects[] = {
-    "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect",
-    "colorloop", "stop_colorloop" };
-constexpr const char* kColorPowerOn[] = { "initial", "previous", "customized" };
 // do_not_disturb / color_power_on_behavior: settings the light never reports.
 // StateSet as z2m (its convertSet hands the value back as state), so the hub
 // shows what was set last.
@@ -123,8 +125,6 @@ constexpr Expose kExposes[] = {
     ::zhc::tuya::kExposeDoNotDisturb,
     ::zhc::tuya::kExposeColorPowerOnBehavior,
 };
-
-static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 
 // z2m TS0505B_1 white labels.
 constexpr WhiteLabel kWhiteLabels[] = {
@@ -241,6 +241,11 @@ WzMem wz_load(RuntimeContext& ctx) {
         if (b[4] & 1) { m.hue = static_cast<std::uint16_t>(b[1] | (b[2] << 8)); m.sat = b[3]; }
         if (b[4] & 2) m.bri = b[5];
     }
+    // After a restart the mode comes from the hub's state (z2m: meta.state.color_mode), else it is unknown.
+    if (m.mode == 0) {
+        const int i = ctx.state_index("color_mode", ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0]));
+        m.mode = i == 2 ? kWzWhite : i >= 0 ? kWzColour : std::uint8_t{0};
+    }
     return m;
 }
 void wz_store(RuntimeContext& ctx, const WzMem& m, bool colour, bool bri) {
@@ -268,6 +273,12 @@ void wz_put16(std::span<std::uint8_t> out, std::size_t at, std::uint16_t v) {
     out[at] = static_cast<std::uint8_t>(v & 0xFF);
     out[at + 1] = static_cast<std::uint8_t>(v >> 8);
 }
+// lightingColorCtrl tuyaRgbMode (0xF0) {enable}: 1 colour, 0 white (z2m led_control, tuya.ts:1142-1150), the frame before a command in a new mode.
+bool wz_rgb_mode(std::span<std::uint8_t> out, std::size_t& out_size, std::uint8_t enable) {
+    if (!wz_header(out, 0xF0, 1, out_size)) return false;
+    out[3] = enable;
+    return true;
+}
 // 0xE1: hue, saturation 0..1000, brightness 0..1000 (utils.mapNumberRange, rounded).
 bool wz_colour_frame(const WzMem& m, std::span<std::uint8_t> out, std::size_t& out_size) {
     if (!wz_header(out, 0xE1, 6, out_size)) return false;
@@ -292,6 +303,10 @@ bool wz_parse_hs(const char* s, float& h, float& sat) {
 bool tz_wz_level(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&,
                  RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
+    if (ctx.tz_frame == 1) {   // the switch to white, before the level: a lightingColorCtrl frame from the genLevelCtrl converter
+        ctx.tz_cluster_override = 0x0300;
+        return wz_rgb_mode(out, out_size, 0);
+    }
     WzMem m = wz_load(ctx);
     if (m.mode == kWzColour) return false;
     double v = 0;
@@ -301,15 +316,20 @@ bool tz_wz_level(std::string_view, const Value& in, const TzConverter&, const Pr
     out[3] = m.bri;
     out[4] = 0x00; out[5] = 0x00;   // transtime
     out[6] = 0x00; out[7] = 0x00;   // optionsMask, optionsOverride
+    if (ctx.tz_frame == 0) ctx.tz_frames_before = m.mode == kWzWhite ? 0 : 1;
     m.mode = kWzWhite;
     wz_store(ctx, m, false, true);
     return true;
 }
 
-// color_temp (-> white), color_hs / color_hex / color (-> colour), brightness in colour mode.
+// color_temp (-> white), hue / saturation / color_hs / color_hex / color (-> colour), brightness in colour mode.
 bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                   RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
+    if (ctx.tz_frame == 1) {   // the mode switch before the main frame: white for color_temp, colour for the colour keys
+        if (key != "color_temp" && key != "hue" && key != "saturation" && key != "color_hs" && key != "color_hex" && key != "color") return false;
+        return wz_rgb_mode(out, out_size, key == "color_temp" ? 0 : 1);
+    }
     WzMem m = wz_load(ctx);
     if (key == "color_temp") {
         double v = 0;
@@ -317,6 +337,7 @@ bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, con
         if (!wz_header(out, 0x0A, 6, out_size)) return false;   // moveToColorTemp
         wz_put16(out, 3, static_cast<std::uint16_t>(v + 0.5));
         out[5] = 0x00; out[6] = 0x00; out[7] = 0x00; out[8] = 0x00;
+        if (ctx.tz_frame == 0) ctx.tz_frames_before = m.mode == kWzWhite ? 0 : 1;
         m.mode = kWzWhite;
         wz_store(ctx, m, false, false);
         return true;
@@ -331,7 +352,15 @@ bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, con
         return true;
     }
     float h = 0, sat = 0;
-    if (key == "color_hs") {
+    if (key == "hue" || key == "saturation") {
+        // 0..254 as kFzColor publishes them; the other axis is the kept one (z2m `color` {hue} / {saturation} with the state's other half).
+        double v = 0;
+        if (!wz_number(in, v) || v < 0 || v > 254) return false;
+        h = static_cast<float>(m.hue);
+        sat = static_cast<float>(m.sat);
+        if (key == "hue") h = static_cast<float>(std::floor(v * 360.0 / 254.0 + 0.5));
+        else sat = static_cast<float>(std::floor(v * 100.0 / 254.0 + 0.5));
+    } else if (key == "color_hs") {
         if (in.type != ValueType::StringRef || !wz_parse_hs(in.str, h, sat)) return false;
     } else if (key == "color_hex" || key == "color") {
         // `color` also takes "rgb(r, g, b)" and a bare "rrggbb" (readable colour values).
@@ -349,6 +378,7 @@ bool tz_wz_colour(std::string_view key, const Value& in, const TzConverter&, con
     }
     m.hue = static_cast<std::uint16_t>(h);                  // whole degrees, as the u16 wire field
     m.sat = static_cast<std::uint8_t>(sat + 0.5f);
+    if (ctx.tz_frame == 0) ctx.tz_frames_before = m.mode == kWzColour ? 0 : 1;
     m.mode = kWzColour;
     if (!wz_colour_frame(m, out, out_size)) return false;
     wz_store(ctx, m, true, false);
@@ -366,18 +396,15 @@ const TzConverter* const kTzWz[] = {
     &::zhc::generic::kTzEffect, &::zhc::generic::kTzEffectColorLoop,
     &::zhc::tuya::kTzTuyaDoNotDisturb, &::zhc::tuya::kTzTuyaColorPowerOnBehavior };
 constexpr Expose kExposesWz[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0,
-     ExposeCategory::State, 153, 500, 1},
-    {"color_hs", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, 3},
-    {"effect", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light",
-     kEffects, 8},
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0,
-     ExposeCategory::Config},
-    {"color_power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state",
-     kColorPowerOn, 3, ExposeCategory::Config},
+    ::zhc::tuya::kExposeLightState,
+    ::zhc::tuya::kExposeLightBrightness,
+    ::zhc::tuya::kExposeLightColorTemp153_500,
+    {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    ::zhc::tuya::kExposeLightColorMode,
+    ::zhc::tuya::kExposeLightEffectColor,
+    ::zhc::tuya::kExposeDoNotDisturb,
+    ::zhc::tuya::kExposeColorPowerOnBehavior,
 };
 constexpr const char* kManusWz[] = { "_TZB210_3zfp8mki" };
 }  // namespace
@@ -392,8 +419,9 @@ extern const PreparedDefinition kDef_WZ5_dim_2{
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTzWz,.to_zigbee_count=sizeof(kTzWz)/sizeof(kTzWz[0]),
     .configure=nullptr,.on_event=nullptr,
-    .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
-    .reports=::zhc::tuya::kReportsLightRGBCCT_1ep,
-    .reports_count=::zhc::tuya::kReportsLightRGBCCT_1ep_count,
+    .bindings=nullptr,.bindings_count=0,
+    .reports=nullptr,.reports_count=0,
+    .config_steps=::zhc::generic::kConfigReadLightColor,
+    .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 }

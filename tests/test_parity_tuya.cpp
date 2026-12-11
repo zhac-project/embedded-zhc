@@ -129,6 +129,13 @@
 // tuya.fz.TS011F_electrical_measurement (lib/tuya.ts:4091-4137) is on plug_1 and with_threshold only (TS0121 and plug_3 use fz.electrical_measurement): while
 // meta.state.state is OFF every haElectricalMeasurement frame also publishes `power` 0 (only power: current and voltage stay as reported). Expected values:
 // scripts/t27_z2m_vectors.js (z2m's own converters; output in task-27-z2m-vectors.txt).
+//
+// Task 28: tuyaLight bundle on the TS050x lights (lib/tuya.ts:5034-5100 tuyaLight, devices/tuya.ts:1256-1282 TS0504B_color, :5564-5890). tuyaLight (CK-BL702
+// 7008, WZ5_dim_2, TS0504B, TS0501A, TS0501B_dimmer / _2, ECD-ZB-REPEATER, TS0503A, TS0502A, TS0504A) adds tuyaFz.brightness (genLevelCtrl 0xF000, 0..1000 ->
+// mapNumberRange(.., 0, 1000, 0, 255)), tz effect, do_not_disturb and the light.ts configure reads (colorCapabilities 0x400A, colorTempPhysicalMin / Max
+// 0x400B / 0x400C); TS0505 and CK-TLSR8258 are plain m.light (no 0xF000, no do_not_disturb). TS0501B_dimmer is configureReporting: true (bind + report +
+// read of onOff, currentLevel, colorTemperature), TS0501B_dimmer_2 min_brightness = lightingColorCtrl cmd 0xE0 {minimum u16}, TS0504B_color white pick, WZ5_dim_2
+// led_control (tuyaRgbMode 0xF0 before a command in a new mode). Expected values: scripts/t28_z2m_vectors.js (z2m's own converters; task-28-z2m-vectors.txt).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -7846,6 +7853,494 @@ void t27_magic() {
     check(resolved && end_read, "t27_magic: TS0121 still reads onOff / 0x8002 / 0x8001 at the end of configure");
 }
 
+
+// ── Task 28: tuyaLight bundle ───────────────────────────────────────
+// Expose rows: name, type, access, bounds (hi > lo = checked), enum values in z2m's order (empty = not checked).
+struct T28Ex {
+    const char* name; ExposeType type; Access access; std::int32_t lo; std::int32_t hi; std::vector<const char*> values;
+};
+const std::vector<const char*> kT28Eff6 = {"blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect"};
+const std::vector<const char*> kT28Eff8 = {"blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect", "colorloop", "stop_colorloop"};
+const std::vector<const char*> kT28Cpob = {"initial", "previous", "customized"};
+const std::vector<const char*> kT28Pob4 = {"off", "on", "toggle", "previous"};
+const T28Ex kT28State{"state", ExposeType::Binary, Access::StateSet, 0, 0, {}};
+const T28Ex kT28Bri{"brightness", ExposeType::Numeric, Access::StateSet, 0, 254, {}};
+const T28Ex kT28Dnd{"do_not_disturb", ExposeType::Binary, Access::StateSet, 0, 0, {}};
+const T28Ex kT28Cp{"color_power_on_behavior", ExposeType::Enum, Access::StateSet, 0, 0, kT28Cpob};
+
+void t28_exposes(const char* label, const PreparedDefinition* d, const std::vector<T28Ex>& want, const std::vector<const char*>& absent) {
+    if (!d) return;
+    char what[200];
+    for (const T28Ex& w : want) {
+        const Expose* x = find_expose(*d, w.name);
+        std::snprintf(what, sizeof what, "t28_tuya_lights: %s exposes %s", label, w.name);
+        check(x != nullptr, what);
+        if (!x) continue;
+        std::snprintf(what, sizeof what, "t28_tuya_lights: %s %s type / access as z2m", label, w.name);
+        check(x->type == w.type && x->access == w.access, what);
+        if (w.hi > w.lo) {
+            std::snprintf(what, sizeof what, "t28_tuya_lights: %s %s range %d..%d", label, w.name, w.lo, w.hi);
+            check(x->value_min == w.lo && x->value_max == w.hi, what);
+        }
+        if (!w.values.empty()) {
+            bool same = x->enum_count == w.values.size();
+            for (std::size_t i = 0; same && i < w.values.size(); ++i) same = std::strcmp(x->enum_values[i], w.values[i]) == 0;
+            std::snprintf(what, sizeof what, "t28_tuya_lights: %s %s values as z2m", label, w.name);
+            check(same, what);
+        }
+    }
+    for (const char* a : absent) {
+        std::snprintf(what, sizeof what, "t28_tuya_lights: %s has no %s expose (z2m has none)", label, a);
+        check(find_expose(*d, a) == nullptr, what);
+    }
+}
+
+const PreparedDefinition* t28_def(const char* label, const char* zm, const char* manu) {
+    const PreparedDefinition* d = resolve(zm, manu);
+    char what[160];
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s resolves (%s / %s)", label, zm, manu ? manu : "-");
+    check(d != nullptr, what);
+    return d;
+}
+
+// What configure sends, in order: binds, reports, reads (cluster + attribute bytes).
+struct T28Cfg {
+    std::vector<std::uint16_t> binds;
+    struct Rep { std::uint16_t cluster, attr, min, max; std::uint32_t change; };
+    std::vector<Rep> reports;
+    struct Rd { std::uint16_t cluster; Bytes attrs; };
+    std::vector<Rd> reads;
+};
+T28Cfg* g_t28 = nullptr;
+bool t28_bind(std::uint16_t, std::uint8_t, std::uint16_t cl) { g_t28->binds.push_back(cl); return true; }
+bool t28_report(std::uint16_t, std::uint8_t, std::uint16_t cl, std::uint16_t attr, std::uint8_t, std::uint16_t mn, std::uint16_t mx, std::uint32_t ch,
+                std::uint16_t) { g_t28->reports.push_back({cl, attr, mn, mx, ch}); return true; }
+bool t28_read(std::uint16_t, std::uint8_t, std::uint16_t cl, const std::uint8_t* ids, std::uint8_t n, std::uint16_t) {
+    g_t28->reads.push_back({cl, Bytes(ids, ids + 2 * n)});
+    return true;
+}
+bool t28_configure(const PreparedDefinition& d, T28Cfg& out) {
+    RuntimeContext& ctx = test_ctx();
+    ctx.configure_bind = t28_bind; ctx.configure_report = t28_report; ctx.configure_read = t28_read;
+    g_t28 = &out;
+    const bool ok = run_configure(d, ctx);
+    g_t28 = nullptr;
+    return ok;
+}
+// light.ts configure (lib/light.ts:98-115, via modernExtend.ts:1422 lightConfigure): colorCapabilities 0x400A, then colorTempPhysicalMin / Max
+// 0x400B / 0x400C, on lightingColorCtrl.
+const Bytes kT28ReadCaps = {0x0A, 0x40};
+const Bytes kT28ReadMinMax = {0x0B, 0x40, 0x0C, 0x40};
+bool t28_colour_reads(const T28Cfg& c, std::size_t at) {
+    return c.reads.size() >= at + 2 && c.reads[at].cluster == 0x0300 && c.reads[at].attrs == kT28ReadCaps &&
+           c.reads[at + 1].cluster == 0x0300 && c.reads[at + 1].attrs == kT28ReadMinMax;
+}
+const Bytes kT28Magic = {0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x05, 0x00, 0x07, 0x00, 0xFE, 0xFF};
+
+// genLevelCtrl 0xF000 (uint16): tuyaFz.brightness = mapNumberRange(v, 0, 1000, 0, 255) (lib/tuya.ts:3875-3883).
+DispatchResult t28_f000(const PreparedDefinition& d, std::uint16_t v) {
+    return t27_rep(d, 0x0008, 0xF000, 0x21, {std::uint8_t(v & 0xFF), std::uint8_t(v >> 8)}, test_ctx());
+}
+void t28_brightness_report(const char* label, const PreparedDefinition* d, bool decoded) {
+    if (!d) return;
+    char what[160];
+    if (!decoded) {
+        // m.light has no tuyaFz.brightness: the attribute publishes nothing.
+        std::snprintf(what, sizeof what, "t28_tuya_lights: %s: 0xF000 = 500 publishes no brightness (m.light, no tuyaFz.brightness)", label);
+        check(!has(t28_f000(*d, 500), "brightness"), what);
+        return;
+    }
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s: 0xF000 = 500 -> brightness 128", label);
+    check(i_of(t28_f000(*d, 500), "brightness", 128), what);
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s: 0xF000 = 0 -> brightness 0", label);
+    check(i_of(t28_f000(*d, 0), "brightness", 0), what);
+    // z2m: mapNumberRange(1000, 0, 1000, 0, 255) = 255; the library clamps to the light's 0..254 on purpose (fz_tuya_brightness).
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s: 0xF000 = 1000 -> brightness 254 (z2m 255, clamped to the exposed 0..254)", label);
+    check(i_of(t28_f000(*d, 1000), "brightness", 254), what);
+}
+// tz.effect (toZigbee.ts:1486-1510): the identify effects = genIdentify triggerEffect {effectid, variant 0}, colorloop = moveHue up rate 17.
+void t28_effect_writes(const char* label, const PreparedDefinition* d, bool colour) {
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    char what[160];
+    const Enc blink = encode(*d, "effect", str("blink"), ctx);
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s effect blink -> genIdentify triggerEffect {0, 0}", label);
+    check(blink.ok && blink.cluster == 0x0003 && blink.frame.size() == 5 && blink.frame[2] == 0x40 && blink.frame[3] == 0 && blink.frame[4] == 0, what);
+    const Enc okay = encode(*d, "effect", str("okay"), ctx);
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s effect okay -> effectid 2", label);
+    check(okay.ok && okay.cluster == 0x0003 && okay.frame.size() == 5 && okay.frame[3] == 2, what);
+    if (!colour) return;
+    const Enc loop = encode(*d, "effect", str("colorloop"), ctx);
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s effect colorloop -> lightingColorCtrl moveHue {up, rate 17}", label);
+    check(loop.ok && loop.cluster == 0x0300 && loop.frame.size() == 7 && loop.frame[2] == 0x01 && loop.frame[3] == 0x01 && loop.frame[4] == 17, what);
+}
+// light_onoff_brightness / light_colortemp: state, brightness and (colour temperature lights) color_temp have a writer.
+void t28_basic_writes(const char* label, const PreparedDefinition* d, std::uint16_t ct) {
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    char what[160];
+    const Enc on = encode(*d, "state", str("ON"), ctx);
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s state ON writes genOnOff", label);
+    check(on.ok && on.cluster == 0x0006, what);
+    const Enc bri = encode(*d, "brightness", uval(100), ctx);
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s brightness 100 writes genLevelCtrl", label);
+    check(bri.ok && bri.cluster == 0x0008, what);
+    if (!ct) return;
+    const Enc t = encode(*d, "color_temp", uval(ct), ctx);
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s color_temp %u -> moveToColorTemp", label, ct);
+    check(t.ok && t.cluster == 0x0300 && t.frame.size() >= 5 && t.frame[2] == 0x0A && t.frame[3] == (ct & 0xFF) && t.frame[4] == (ct >> 8), what);
+}
+void t28_do_not_disturb(const char* label, const PreparedDefinition* d) {
+    if (!d) return;
+    char what[160];
+    const Enc e = encode(*d, "do_not_disturb", bval(true), test_ctx());
+    std::snprintf(what, sizeof what, "t28_tuya_lights: %s do_not_disturb true -> lightingColorCtrl 0xFA {1}", label);
+    check(e.ok && e.cluster == 0x0300 && e.frame.size() == 4 && e.frame[2] == 0xFA && e.frame[3] == 1, what);
+}
+
+// ── exposes, converters and configure of the tuyaLight lights ──
+void t28_lights() {
+    // TS0505 = m.light({colorTemp [153, 500], color xy + hs}) (tuya.ts:5615). Was the leftover stub: one `action` row, no writers.
+    const PreparedDefinition* ts0505 = t28_def("TS0505", "TS0505", nullptr);
+    t28_exposes("TS0505", ts0505,
+                {kT28State, kT28Bri, {"color_temp", ExposeType::Numeric, Access::StateSet, 153, 500, {}},
+                 {"color_temp_startup", ExposeType::Numeric, Access::StateSet, 153, 500, {}},
+                 {"color_x", ExposeType::Numeric, Access::StateSet, 0, 0, {}}, {"color_y", ExposeType::Numeric, Access::StateSet, 0, 0, {}},
+                 {"hue", ExposeType::Numeric, Access::StateSet, 0, 0, {}}, {"saturation", ExposeType::Numeric, Access::StateSet, 0, 0, {}},
+                 {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff8},
+                 {"power_on_behavior", ExposeType::Enum, Access::StateSet, 0, 0, kT28Pob4}},
+                {"action", "do_not_disturb", "color_power_on_behavior"});
+    t28_basic_writes("TS0505", ts0505, 300);
+    t28_effect_writes("TS0505", ts0505, true);
+    t28_brightness_report("TS0505", ts0505, false);
+    if (ts0505) {
+        RuntimeContext& ctx = test_ctx();
+        const Enc pob = encode(*ts0505, "power_on_behavior", str("previous"), ctx);
+        check(pob.ok && pob.cluster == 0x0006, "t28_tuya_lights: TS0505 power_on_behavior writes genOnOff startUpOnOff");
+        const Enc cts = encode(*ts0505, "color_temp_startup", uval(300), ctx);
+        check(cts.ok && cts.cluster == 0x0300, "t28_tuya_lights: TS0505 color_temp_startup writes lightingColorCtrl");
+        // m.light colour has no applyRedFix: 0.701 / 0.299 goes out as 45940 / 19595 (z2m vector), not the 0.7006 / 0.2993 fix.
+        const Enc red = encode(*ts0505, "color_xy", str("0.701,0.299"), ctx);
+        check(red.ok && red.cluster == 0x0300 && red.frame.size() >= 7 && red.frame[2] == 0x07 &&
+              red.frame[3] == (45940 & 0xFF) && red.frame[4] == (45940 >> 8) && red.frame[5] == (19595 & 0xFF) && red.frame[6] == (19595 >> 8),
+              "t28_tuya_lights: TS0505 colour xy is the plain moveToColor (no red fix)");
+        check(!encode(*ts0505, "do_not_disturb", bval(true), ctx).ok, "t28_tuya_lights: TS0505 has no do_not_disturb writer (m.light)");
+        // `action` was the junk row of the stub: genOnOff on / off / toggle is a light's state, not a button.
+        check(!has(zcl(*ts0505, 0x0006, {0x19, 0x01, 0x01}, test_ctx()), "action"), "t28_tuya_lights: TS0505 genOnOff on is not an `action`");
+        T28Cfg c;
+        t28_configure(*ts0505, c);
+        check(c.binds.empty() && ts0505->reports_count == 0 && c.reads.size() == 2 && t28_colour_reads(c, 0),
+              "t28_tuya_lights: TS0505 configure = the two colour reads, no binds, no reports (configureReporting false)");
+    }
+
+    // CK-BL702-AL-01(7008_Z102LG01-1) = tuyaBase + tuyaLight({colorTemp [142, 500], color: true}) + power_on_behavior (tuya.ts:5583).
+    for (const char* zm : {"CK-BL702-AL-01(7008_Z102LG01-1)", "CK-BL702-AL-02(7008)-1"}) {
+        const PreparedDefinition* d = t28_def("CK-BL702-AL-01 7008", zm, nullptr);
+        t28_exposes("CK-BL702-AL-01 7008", d,
+                    {kT28State, kT28Bri, {"color_temp", ExposeType::Numeric, Access::StateSet, 142, 500, {}},
+                     {"color_x", ExposeType::Numeric, Access::StateSet, 0, 0, {}}, {"color_y", ExposeType::Numeric, Access::StateSet, 0, 0, {}},
+                     {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff8}, kT28Dnd, kT28Cp,
+                     {"power_on_behavior", ExposeType::Enum, Access::StateSet, 0, 0, kT28Pob4}},
+                    {"hue", "saturation"});   // z2m colour = xy only (oracle: x, y, no hue / saturation)
+    }
+    const PreparedDefinition* bl702 = t28_def("CK-BL702-AL-01 7008", "CK-BL702-AL-01(7008_Z102LG01-1)", nullptr);
+    t28_effect_writes("CK-BL702-AL-01 7008", bl702, true);
+    t28_basic_writes("CK-BL702-AL-01 7008", bl702, 300);
+    t28_brightness_report("CK-BL702-AL-01 7008", bl702, true);
+    t28_do_not_disturb("CK-BL702-AL-01 7008", bl702);
+    if (bl702) {
+        T28Cfg c;
+        t28_configure(*bl702, c);
+        // tuyaBase first (the magic packet, genBasic), then lightConfigure; no binds, no reports (z2m configureReporting false).
+        check(c.binds.empty() && bl702->reports_count == 0 && c.reads.size() == 3 && c.reads[0].cluster == 0x0000 && c.reads[0].attrs == kT28Magic &&
+              t28_colour_reads(c, 1),
+              "t28_tuya_lights: CK-BL702 7008 configure = magic packet, then the two colour reads; no binds, no reports");
+    }
+
+    // CK-TLSR8258-L5PI-01(7009) = m.light({colorTemp [153, 370], effect, powerOnBehavior, color xy + hs}) (tuya.ts:5834).
+    const PreparedDefinition* l5pi = t28_def("CK-TLSR8258-L5PI-01(7009)", "CK-TLSR8258-L5PI-01(7009)", nullptr);
+    t28_exposes("CK-TLSR8258-L5PI-01(7009)", l5pi,
+                {kT28State, kT28Bri, {"color_temp", ExposeType::Numeric, Access::StateSet, 153, 370, {}},
+                 {"color_temp_startup", ExposeType::Numeric, Access::StateSet, 153, 370, {}},   // withColorTempStartup(colorTemp.range)
+                 {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff8},
+                 {"power_on_behavior", ExposeType::Enum, Access::StateSet, 0, 0, kT28Pob4}},
+                {"do_not_disturb", "color_power_on_behavior"});
+    t28_brightness_report("CK-TLSR8258-L5PI-01(7009)", l5pi, false);
+    if (l5pi) {
+        T28Cfg c;
+        t28_configure(*l5pi, c);
+        check(c.binds.empty() && l5pi->reports_count == 0 && c.reads.size() == 2 && t28_colour_reads(c, 0),
+              "t28_tuya_lights: CK-TLSR8258-L5PI-01(7009) configure = the two colour reads, no binds (configureReporting false)");
+    }
+
+    // TS0504B = tuyaLight({colorTemp [454, 500], startup false, color: true}) + tzLocal.TS0504B_color (tuya.ts:5856).
+    const PreparedDefinition* ts0504b = t28_def("TS0504B", "TS0504B", nullptr);
+    t28_exposes("TS0504B", ts0504b,
+                {kT28State, kT28Bri, {"color_temp", ExposeType::Numeric, Access::StateSet, 454, 500, {}},
+                 {"color_x", ExposeType::Numeric, Access::StateSet, 0, 0, {}}, {"color_y", ExposeType::Numeric, Access::StateSet, 0, 0, {}},
+                 {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff8}, kT28Dnd, kT28Cp},
+                {"color_temp_startup"});
+    t28_effect_writes("TS0504B", ts0504b, true);
+    t28_basic_writes("TS0504B", ts0504b, 480);
+    t28_brightness_report("TS0504B", ts0504b, true);
+    t28_do_not_disturb("TS0504B", ts0504b);
+    if (ts0504b) {
+        T28Cfg c;
+        t28_configure(*ts0504b, c);
+        check(c.binds.empty() && ts0504b->reports_count == 0 && c.reads.size() == 2 && t28_colour_reads(c, 0),
+              "t28_tuya_lights: TS0504B configure = the two colour reads, no binds (configureReporting false)");
+    }
+
+    // TS0501A = tuyaLight() (tuya.ts:5864): on/off, brightness, the six identify effects, do_not_disturb.
+    const PreparedDefinition* ts0501a = t28_def("TS0501A", "TS0501A", nullptr);
+    t28_exposes("TS0501A", ts0501a, {kT28State, kT28Bri, {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff6}, kT28Dnd},
+                {"color_temp", "color_x", "color_power_on_behavior"});
+    t28_effect_writes("TS0501A", ts0501a, false);
+    t28_basic_writes("TS0501A", ts0501a, 0);
+    t28_brightness_report("TS0501A", ts0501a, true);
+    t28_do_not_disturb("TS0501A", ts0501a);
+    if (ts0501a) {
+        T28Cfg c;
+        t28_configure(*ts0501a, c);
+        check(t28_colour_reads(c, 0), "t28_tuya_lights: TS0501A configure reads the colour attributes (light.ts configure)");
+    }
+
+    // TS0501B_dimmer = tuyaLight({colorTemp [153, 500], configureReporting: true, effect: false}) (tuya.ts:5876): no battery, no effect.
+    const PreparedDefinition* dim = t28_def("TS0501B_dimmer", "TS0501B", "_TZB210_rkgngb5o");
+    t28_exposes("TS0501B_dimmer", dim, {kT28State, kT28Bri, {"color_temp", ExposeType::Numeric, Access::StateSet, 153, 500, {}}, kT28Dnd},
+                {"battery", "voltage", "effect", "color_x"});
+    t28_basic_writes("TS0501B_dimmer", dim, 300);
+    t28_brightness_report("TS0501B_dimmer", dim, true);
+    t28_do_not_disturb("TS0501B_dimmer", dim);
+    if (dim) {
+        RuntimeContext& ctx = test_ctx();
+        check(i_of(t27_rep(*dim, 0x0008, 0x0000, 0x20, {200}, ctx), "brightness", 200), "t28_tuya_lights: TS0501B_dimmer decodes currentLevel (fz.brightness)");
+        check(i_of(t27_rep(*dim, 0x0300, 0x0007, 0x21, {0x2C, 0x01}, ctx), "color_temp", 300), "t28_tuya_lights: TS0501B_dimmer decodes colorTemperature (fz.color_colortemp)");
+        check(b_is(t27_rep(*dim, 0x0006, 0x0000, 0x10, {1}, ctx), "state", true), "t28_tuya_lights: TS0501B_dimmer decodes onOff");
+        check(!has(t27_rep(*dim, 0x0001, 0x0021, 0x20, {200}, ctx), "battery"), "t28_tuya_lights: TS0501B_dimmer decodes no battery (mains dimmer)");
+        T28Cfg c;
+        t28_configure(*dim, c);
+        // z2m (oracle): lightConfigure reads, then per cluster bind + Configure Reporting + read: onOff {0, 65000, 1}, currentLevel {5, 65000, 1},
+        // colorTemperature {10, 65000, 1} (lib/modernExtend.ts:1428-1437, setupAttributes :185-232). No magic packet: the definition has no tuyaBase.
+        check(c.binds.size() == 3 && c.binds[0] == 0x0006 && c.binds[1] == 0x0008 && c.binds[2] == 0x0300,
+              "t28_tuya_lights: TS0501B_dimmer binds genOnOff, genLevelCtrl, lightingColorCtrl");
+        check(c.reports.size() == 3 && c.reports[0].cluster == 0x0006 && c.reports[0].attr == 0x0000 && c.reports[0].min == 0 && c.reports[0].max == 65000 &&
+              c.reports[0].change == 1 &&
+              c.reports[1].cluster == 0x0008 && c.reports[1].attr == 0x0000 && c.reports[1].min == 5 && c.reports[1].max == 65000 && c.reports[1].change == 1 &&
+              c.reports[2].cluster == 0x0300 && c.reports[2].attr == 0x0007 && c.reports[2].min == 10 && c.reports[2].max == 65000 && c.reports[2].change == 1,
+              "t28_tuya_lights: TS0501B_dimmer reports onOff {0, 65000, 1}, currentLevel {5, 65000, 1}, colorTemperature {10, 65000, 1}");
+        check(c.reads.size() == 5 && t28_colour_reads(c, 0) && c.reads[2].cluster == 0x0006 && c.reads[2].attrs == Bytes{0x00, 0x00} &&
+              c.reads[3].cluster == 0x0008 && c.reads[3].attrs == Bytes{0x00, 0x00} && c.reads[4].cluster == 0x0300 && c.reads[4].attrs == Bytes{0x07, 0x00},
+              "t28_tuya_lights: TS0501B_dimmer reads the colour attributes, then onOff, currentLevel, colorTemperature");
+    }
+
+    // TS0501B_dimmer_2 = tuyaLight({minBrightness: "command", effect: false}) (tuya.ts:5884).
+    const PreparedDefinition* dim2 = t28_def("TS0501B_dimmer_2", "TS0501B", "_TZB210_g01ie5wu");
+    t28_exposes("TS0501B_dimmer_2", dim2,
+                {kT28State, kT28Bri, {"min_brightness", ExposeType::Numeric, Access::StateSet, 1, 255, {}}, kT28Dnd},
+                {"battery", "voltage", "effect", "color_temp"});
+    t28_basic_writes("TS0501B_dimmer_2", dim2, 0);
+    t28_brightness_report("TS0501B_dimmer_2", dim2, true);
+    t28_do_not_disturb("TS0501B_dimmer_2", dim2);
+    if (dim2) {
+        RuntimeContext& ctx = test_ctx();
+        // tuyaTz.min_brightness_command (lib/tuya.ts:3275-3287): lightingColorCtrl command 0xE0 {minimum: u16 LE}; z2m vector 1, 100, 255.
+        bytes_are(encode(*dim2, "min_brightness", uval(100), ctx), {0x01, 0x00, 0xE0, 100, 0x00}, "t28_tuya_lights: dimmer_2 min_brightness 100 -> 0x0300 cmd 0xE0 {100}");
+        bytes_are(encode(*dim2, "min_brightness", uval(1), ctx), {0x01, 0x00, 0xE0, 1, 0x00}, "t28_tuya_lights: dimmer_2 min_brightness 1 -> 0xE0 {1}");
+        bytes_are(encode(*dim2, "min_brightness", uval(255), ctx), {0x01, 0x00, 0xE0, 255, 0x00}, "t28_tuya_lights: dimmer_2 min_brightness 255 -> 0xE0 {255}");
+        const Enc m = encode(*dim2, "min_brightness", uval(100), ctx);
+        check(m.ok && m.cluster == 0x0300, "t28_tuya_lights: dimmer_2 min_brightness goes to lightingColorCtrl (not the genLevelCtrl 0xFC00 attribute)");
+        check(!encode(*dim2, "min_brightness", uval(0), ctx).ok && !encode(*dim2, "min_brightness", uval(256), ctx).ok,
+              "t28_tuya_lights: dimmer_2 min_brightness outside the exposed 1..255 is refused (z2m would send it)");
+        T28Cfg c;
+        t28_configure(*dim2, c);
+        check(c.binds.empty() && dim2->reports_count == 0 && c.reads.size() == 2 && t28_colour_reads(c, 0),
+              "t28_tuya_lights: TS0501B_dimmer_2 configure = the two colour reads, no binds, no reports");
+    }
+
+    // ECD-ZB-REPEATER = tuyaLight() on _TZ3210_cmnwaylf (tuya.ts:5891): exposes and converters were right; the configure reads were missing.
+    const PreparedDefinition* ecd = t28_def("ECD-ZB-REPEATER", "TS0501B", "_TZ3210_cmnwaylf");
+    t28_exposes("ECD-ZB-REPEATER", ecd, {kT28State, kT28Bri, {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff6}, kT28Dnd}, {"color_temp"});
+    t28_brightness_report("ECD-ZB-REPEATER", ecd, true);
+    if (ecd) {
+        T28Cfg c;
+        t28_configure(*ecd, c);
+        check(c.binds.empty() && ecd->reports_count == 0 && c.reads.size() == 2 && t28_colour_reads(c, 0),
+              "t28_tuya_lights: ECD-ZB-REPEATER configure = the two colour reads (lightConfigure), nothing else");
+    }
+
+    // TS0503A = tuyaLight({color: true}) (tuya.ts:8691; the model match is Task 29): effect with colorloop, 0xF000, colour reads.
+    const PreparedDefinition* ts0503a = t28_def("TS0503A", "TS0503A", "_TZ3000_obacbukl");
+    t28_exposes("TS0503A", ts0503a,
+                {kT28State, kT28Bri, {"color_x", ExposeType::Numeric, Access::StateSet, 0, 0, {}}, {"color_y", ExposeType::Numeric, Access::StateSet, 0, 0, {}},
+                 {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff8}, kT28Dnd, kT28Cp},
+                {"color_temp"});
+    t28_effect_writes("TS0503A", ts0503a, true);
+    t28_brightness_report("TS0503A", ts0503a, true);
+    if (ts0503a) {
+        T28Cfg c;
+        t28_configure(*ts0503a, c);
+        check(t28_colour_reads(c, 0), "t28_tuya_lights: TS0503A configure reads the colour attributes");
+    }
+
+    // TS0502A = tuyaLight({colorTemp [153, 500]}) (tuya.ts:8707).
+    const PreparedDefinition* ts0502a = t28_def("TS0502A", "TS0502A", nullptr);
+    t28_exposes("TS0502A", ts0502a,
+                {kT28State, kT28Bri, {"color_temp", ExposeType::Numeric, Access::StateSet, 153, 500, {}},
+                 {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff6}, kT28Dnd},
+                {"color_x", "color_power_on_behavior"});
+    t28_effect_writes("TS0502A", ts0502a, false);
+    t28_basic_writes("TS0502A", ts0502a, 300);
+    t28_brightness_report("TS0502A", ts0502a, true);
+    t28_do_not_disturb("TS0502A", ts0502a);
+    if (ts0502a) {
+        T28Cfg c;
+        t28_configure(*ts0502a, c);
+        check(t28_colour_reads(c, 0), "t28_tuya_lights: TS0502A configure reads the colour attributes");
+    }
+
+    // TS0504A = tuyaLight({colorTemp: {range: undefined}, color: true}) (tuya.ts:8773): color_temp 150..500 (exposes.ts default).
+    const PreparedDefinition* ts0504a = t28_def("TS0504A", "TS0504A", nullptr);
+    t28_exposes("TS0504A", ts0504a,
+                {kT28State, kT28Bri, {"color_temp", ExposeType::Numeric, Access::StateSet, 150, 500, {}},
+                 {"color_x", ExposeType::Numeric, Access::StateSet, 0, 0, {}}, {"color_y", ExposeType::Numeric, Access::StateSet, 0, 0, {}},
+                 {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff8}, kT28Dnd, kT28Cp},
+                {});
+    t28_effect_writes("TS0504A", ts0504a, true);
+    t28_brightness_report("TS0504A", ts0504a, true);
+    if (ts0504a) {
+        T28Cfg c;
+        t28_configure(*ts0504a, c);
+        check(t28_colour_reads(c, 0), "t28_tuya_lights: TS0504A configure reads the colour attributes");
+    }
+}
+
+// ── TS0504B_color (tuya.ts:1256-1282): the white pick ──
+void t28_ts0504b_white() {
+    const PreparedDefinition* d = resolve("TS0504B", nullptr);
+    if (!d) { check(false, "t28_tuya_lights: TS0504B resolves"); return; }
+    RuntimeContext& ctx = test_ctx();
+    // enableWhite = RGB (1, 1, 1) [r / 255: so 255, 255, 255 or #FFFFFF; {r: 1, g: 1, b: 1} is NOT white] || xy x 0.3125 || y 0.32894736842105265
+    // (z2m frontend white) || x 0.323 || y 0.329 (Home Assistant white picker): `||`, one axis is enough. White = lightingColorCtrl tuyaRgbMode {enable: 0}
+    // and nothing else; any other colour is tz.light_color (moveToColor 0x07).
+    struct W { const char* key; const char* val; bool white; const char* what; };
+    const W cases[] = {
+        {"color_xy", "0.3125,0.3289", true, "xy 0.3125 / 0.3289 (z2m frontend white)"},
+        {"color_xy", "0.323,0.329", true, "xy 0.323 / 0.329 (Home Assistant white)"},
+        {"color_xy", "0.3125,0.5", true, "xy x = 0.3125 alone"},
+        {"color_xy", "0.5,0.329", true, "xy y = 0.329 alone"},
+        {"color_xy", "0.5,0.32894736842105265", true, "xy y = 0.32894736842105265 alone"},
+        {"color_xy", "0.323,0.5", true, "xy x = 0.323 alone"},
+        {"color_xy", "0.5,0.4", false, "xy 0.5 / 0.4"},
+        {"color_xy", "0.3126,0.4", false, "xy 0.3126 / 0.4 (not the white values)"},
+        {"color", "rgb(255,255,255)", true, "rgb 255, 255, 255"},
+        {"color", "rgb(255, 255, 255)", true, "rgb 255, 255, 255 with blanks"},
+        {"color", "ffffff", true, "bare ffffff"},
+        {"color_hex", "#FFFFFF", true, "hex #FFFFFF"},
+        {"color_hex", "#ffffff", true, "hex #ffffff"},
+        {"color_hex", "#fefefe", false, "hex #fefefe"},
+        {"color_hex", "#010101", false, "hex #010101 (rgb 1, 1, 1 of 255)"},
+        {"color", "rgb(1,1,1)", false, "rgb 1, 1, 1 (not white: red = 1 / 255)"},
+        {"color_hex", "#FF0000", false, "hex #FF0000"},
+    };
+    for (const W& c : cases) {
+        char what[160];
+        const Enc e = encode(*d, c.key, str(c.val), ctx);
+        if (c.white) {
+            std::snprintf(what, sizeof what, "t28_tuya_lights: TS0504B %s %s (%s) -> tuyaRgbMode {0}, no colour frame", c.key, c.val, c.what);
+            check(e.ok && e.cluster == 0x0300 && e.frame.size() == 4 && e.frame[2] == 0xF0 && e.frame[3] == 0x00, what);
+        } else {
+            std::snprintf(what, sizeof what, "t28_tuya_lights: TS0504B %s %s (%s) -> moveToColor", c.key, c.val, c.what);
+            check(e.ok && e.cluster == 0x0300 && e.frame.size() >= 3 && e.frame[2] == 0x07, what);
+        }
+    }
+    // The red fix of tuyaLight({color: true}) stays on the colours that are not white: 0.701 / 0.299 -> 0.7006 / 0.2993 (z2m vector 45914 / 19615).
+    const Enc red = encode(*d, "color_xy", str("0.701,0.299"), ctx);
+    check(red.ok && red.frame.size() >= 7 && red.frame[2] == 0x07 && red.frame[3] == (45914 & 0xFF) && red.frame[4] == (45914 >> 8) &&
+          red.frame[5] == (19615 & 0xFF) && red.frame[6] == (19615 >> 8), "t28_tuya_lights: TS0504B colour xy keeps the red fix");
+    // Another colour key is not the white pick's business.
+    check(encode(*d, "color_x", real(0.3125f), ctx).ok, "t28_tuya_lights: TS0504B color_x still goes to the colour writer");
+}
+
+// ── WZ5_dim_2 (tuya.ts:5781, tzLocal.led_control :1128): tuyaRgbMode before a command in a new mode ──
+RuntimeContext& t28_ctx(RuntimeStore<1>& st) {
+    RuntimeContext& c = test_ctx();
+    c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+    return c;
+}
+bool t28_rgb_mode(const Enc3& e, std::uint8_t enable) {
+    return e.ok && e.cluster == 0x0300 && e.frame == Bytes{0x01, 0x00, 0xF0, enable};
+}
+// All frames of one write: [before..., main, after...] with their clusters, as a sender builds them.
+void t28_wz5() {
+    const PreparedDefinition* d = resolve("TS0505B", "_TZB210_3zfp8mki");
+    if (!d) { check(false, "t28_tuya_lights: WZ5_dim_2 resolves"); return; }
+    // Exposes (oracle): light {state, brightness, color_temp 153..500, color hs = hue + saturation}, effect (colorloop), do_not_disturb, color_power_on_behavior.
+    t28_exposes("WZ5_dim_2", d,
+                {kT28State, kT28Bri, {"color_temp", ExposeType::Numeric, Access::StateSet, 153, 500, {}},
+                 {"hue", ExposeType::Numeric, Access::StateSet, 0, 0, {}}, {"saturation", ExposeType::Numeric, Access::StateSet, 0, 0, {}},
+                 {"effect", ExposeType::Enum, Access::Set, 0, 0, kT28Eff8}, kT28Dnd, kT28Cp},
+                {"color_hs", "power_on_behavior"});
+    t28_brightness_report("WZ5_dim_2", d, true);
+    t28_effect_writes("WZ5_dim_2", d, true);
+    {
+        T28Cfg c;
+        t28_configure(*d, c);
+        check(c.binds.empty() && d->reports_count == 0 && c.reads.size() == 2 && t28_colour_reads(c, 0),
+              "t28_tuya_lights: WZ5_dim_2 configure = the two colour reads, no binds, no reports (configureReporting false)");
+    }
+    RuntimeStore<1> st{};
+    RuntimeContext& ctx = t28_ctx(st);
+    // Fresh device (no color_mode in the state): z2m's colorMode defaults to color_temp, which differs from `undefined`, so even a brightness write sends
+    // tuyaRgbMode {0} first (vector: brightness 100, state {} -> [tuyaRgbMode 0, moveToLevel 100]).
+    Enc3 m = encode_n(*d, "brightness", uval(100), ctx, 0);
+    check(m.ok && m.cluster == 0x0008 && m.frame.size() == 8 && m.frame[2] == 0x00 && m.frame[3] == 100 && m.before == 1 && m.after == 0,
+          "t28_tuya_lights: WZ5_dim_2 fresh brightness: moveToLevel, one frame before");
+    check(t28_rgb_mode(encode_n(*d, "brightness", uval(100), ctx, 1), 0), "t28_tuya_lights: WZ5_dim_2 fresh brightness: the frame before is tuyaRgbMode {0}");
+    // Now in white mode (color_mode color_temp): brightness is the level alone.
+    m = encode_n(*d, "brightness", uval(120), ctx, 0);
+    check(m.ok && m.cluster == 0x0008 && m.before == 0 && m.after == 0, "t28_tuya_lights: WZ5_dim_2 white mode brightness: no tuyaRgbMode");
+    m = encode_n(*d, "color_temp", uval(300), ctx, 0);
+    check(m.ok && m.cluster == 0x0300 && m.frame.size() >= 5 && m.frame[2] == 0x0A && m.frame[3] == 0x2C && m.frame[4] == 0x01 && m.before == 0,
+          "t28_tuya_lights: WZ5_dim_2 white mode color_temp: moveToColorTemp alone");
+    // Colour from white: [tuyaRgbMode 1, 0xE1 {hue, saturation, brightness}].
+    m = encode_n(*d, "color_hs", uval(0), ctx, 0);   // not a "h,s" text: refused, mode stays white
+    check(!m.ok, "t28_tuya_lights: WZ5_dim_2 color_hs needs a \"h,s\" text");
+    m = encode_n(*d, "color_hs", str("120,50"), ctx, 0);
+    check(m.ok && m.cluster == 0x0300 && m.frame.size() == 9 && m.frame[2] == 0xE1 && m.frame[3] == 120 && m.frame[4] == 0 && m.frame[5] == (500 & 0xFF) &&
+          m.frame[6] == (500 >> 8) && m.frame[7] == (472 & 0xFF) && m.frame[8] == (472 >> 8) && m.before == 1 && m.after == 0,
+          "t28_tuya_lights: WZ5_dim_2 colour from white: 0xE1 {120, 500, 472}, one frame before");   // 120 / 254 * 1000 = 472 (brightness 120 kept)
+    check(t28_rgb_mode(encode_n(*d, "color_hs", str("120,50"), ctx, 1), 1), "t28_tuya_lights: WZ5_dim_2 colour from white: the frame before is tuyaRgbMode {1}");
+    // In colour mode: colour and brightness are 0xE1 alone, no tuyaRgbMode.
+    m = encode_n(*d, "color_hex", str("#FF0000"), ctx, 0);
+    check(m.ok && m.frame.size() == 9 && m.frame[2] == 0xE1 && m.before == 0, "t28_tuya_lights: WZ5_dim_2 colour mode colour: 0xE1 alone");
+    m = encode_n(*d, "brightness", uval(200), ctx, 0);
+    check(m.ok && m.cluster == 0x0300 && m.frame.size() == 9 && m.frame[2] == 0xE1 && m.frame[7] == (787 & 0xFF) && m.frame[8] == (787 >> 8) && m.before == 0,
+          "t28_tuya_lights: WZ5_dim_2 colour mode brightness 200: 0xE1 with 787 (z2m vector), no tuyaRgbMode");
+    // hue / saturation, the rows the hs colour is exposed as (hue 0..254, saturation 0..254 as kFzColor publishes): the other axis is the kept one.
+    m = encode_n(*d, "hue", uval(127), ctx, 0);
+    check(m.ok && m.cluster == 0x0300 && m.frame.size() == 9 && m.frame[2] == 0xE1 && m.frame[3] == (180 & 0xFF) && m.frame[4] == (180 >> 8) &&
+          m.frame[5] == (1000 & 0xFF) && m.frame[6] == (1000 >> 8) && m.before == 0,
+          "t28_tuya_lights: WZ5_dim_2 hue 127 (180 degrees) keeps the saturation (#FF0000: 100 %) and goes as 0xE1");
+    m = encode_n(*d, "saturation", uval(127), ctx, 0);
+    check(m.ok && m.cluster == 0x0300 && m.frame.size() == 9 && m.frame[2] == 0xE1 && m.frame[3] == (180 & 0xFF) && m.frame[5] == (500 & 0xFF) &&
+          m.frame[6] == (500 >> 8) && m.before == 0, "t28_tuya_lights: WZ5_dim_2 saturation 127 (50 %) keeps the hue and goes as 0xE1");
+    // Back to white: [tuyaRgbMode 0, moveToColorTemp] (vector: color_temp 300, state hs).
+    m = encode_n(*d, "color_temp", uval(300), ctx, 0);
+    check(m.ok && m.cluster == 0x0300 && m.frame[2] == 0x0A && m.before == 1, "t28_tuya_lights: WZ5_dim_2 colour -> color_temp: moveToColorTemp, one frame before");
+    check(t28_rgb_mode(encode_n(*d, "color_temp", uval(300), ctx, 1), 0), "t28_tuya_lights: WZ5_dim_2 colour -> color_temp: the frame before is tuyaRgbMode {0}");
+    // And a colour after that goes through tuyaRgbMode {1} again.
+    m = encode_n(*d, "color_hex", str("#00FF00"), ctx, 0);
+    check(m.ok && m.frame[2] == 0xE1 && m.before == 1 && t28_rgb_mode(encode_n(*d, "color_hex", str("#00FF00"), ctx, 1), 1),
+          "t28_tuya_lights: WZ5_dim_2 white -> colour again: tuyaRgbMode {1} first");
+}
+
+void t28_tuya_lights() {
+    t28_lights();
+    t28_ts0504b_white();
+    t28_wz5();
+}
+
 }  // namespace
 
 int main() {
@@ -7886,6 +8381,7 @@ int main() {
     t27_plugs();
     t27_meter_rule();
     t27_magic();
+    t28_tuya_lights();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

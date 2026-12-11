@@ -3497,8 +3497,9 @@ void w3t2_fix1() {
         const PreparedDefinition& d = def_by_model(model);
         expect_cmd(encode(d, "color_xy", str("0.701,0.299")), 0x0300, 0x07, {0x5A, 0xB3, 0x9F, 0x4C, 0x00, 0x00, 0x00, 0x00},
                    "applyRedFix on a former fill-in colour light");
-        // TS0503B (z2m tuyaLight without configureReporting, sonoff_miboxer Task 3) binds nothing.
-        const bool want_bind = std::strcmp(model, "TS0503B") != 0;
+        // TS0503B (z2m tuyaLight without configureReporting, sonoff_miboxer Task 3) binds nothing; nor does TS0504B (tuya.ts:5856,
+        // tuyaLight({colorTemp, color}) with configureReporting off: lib/modernExtend.ts:1310 default false, :1424 binds only when true; Task 28).
+        const bool want_bind = std::strcmp(model, "TS0503B") != 0 && std::strcmp(model, "TS0504B") != 0;
         check(find_expose(d, "color_x") && find_expose(d, "color_mode") && binds(d, 0x0300) == want_bind,
               "colour block rows + 0x0300 bind (not TS0503B)");
     }

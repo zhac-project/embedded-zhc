@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: eWeLink CK-TLSR8258-L5PI-01(7009) 18 W RGBCW E27 bulb (z2m v26.115.1 window).
 // z2m m.light({colorTemp: [153, 370], effect, powerOnBehavior, color: xy/hs}).
+// m.light without configureReporting: no binds, no reporting; light.ts configure reads colorCapabilities and colorTempPhysicalMin /
+// Max (kConfigReadLightColor). color_temp_startup carries the colour-temperature range (withColorTempStartup(colorTemp.range)).
 // z2m-source: tuya.ts #CK-TLSR8258-L5PI-01(7009).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
+#include "definitions/_generic/light_configure.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/light_rows.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -20,22 +24,20 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &::zhc::generic::kTzColorTempStartup,
 };
-constexpr const char* kOpts7[] = { "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect", "colorloop", "stop_colorloop" };
-constexpr const char* kOpts8[] = { "off", "on", "toggle", "previous" };
 constexpr Expose kExp[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 153, 370, 1},
+    ::zhc::tuya::kExposeLightState,
+    ::zhc::tuya::kExposeLightBrightness,
+    {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", "Color temperature of this light", nullptr, 0, ExposeCategory::State, 153, 370, 1},
     {"color_x", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_y", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"hue", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"saturation", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"effect", ExposeType::Enum, Access::Set, nullptr, nullptr, kOpts7, 8},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kOpts8, 4, ExposeCategory::Config},
-    ::zhc::generic::kExposeColorTempStartup,
+    ::zhc::tuya::kExposeLightEffectColor,
+    ::zhc::generic::kExposePowerOnBehavior,
+    {"color_temp_startup", ExposeType::Numeric, Access::StateSet, "mired", "Color temperature after cold power on of this light",
+     nullptr, 0, ExposeCategory::Config, 153, 370, 1},
 };
 constexpr const char* kM[] = { "CK-TLSR8258-L5PI-01(7009)" };
-static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_b07a6cd342c4;
 }  // namespace
 
 extern const PreparedDefinition kDef_CK_TLSR8258_L5PI_01_7009{
@@ -48,7 +50,9 @@ extern const PreparedDefinition kDef_CK_TLSR8258_L5PI_01_7009{
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
-    .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings=nullptr, .bindings_count=0,
+    .reports=nullptr, .reports_count=0,
+    .config_steps=::zhc::generic::kConfigReadLightColor, .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 
 }  // namespace zhc::devices::tuya

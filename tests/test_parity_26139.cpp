@@ -2040,7 +2040,9 @@ void w5_wz5_dim_2() {
     check(ct.ok && ct.cluster == 0x0300 && ct.frame[2] == 0x0A && w5_u16(ct, 3) == 300 &&
           wb.cluster == 0x0008 && wb.frame.size() == 8 && wb.frame[2] == 0x00 && wb.frame[3] == 50,
           "WZ5_dim_2 color_temp -> moveToColorTemp, then brightness -> moveToLevel again");
-    check(w4_exposes(d, {"state", "brightness", "color_temp", "color_hs", "do_not_disturb"}) &&
+    // Task 28: z2m's WZ5_dim_2 colour is `color: {modes: ["hs"]}` = the hue + saturation composite (z2m_exposes.json WZ5_dim_2; tuya.ts:5781-5786),
+    // never a `color_hs` row.
+    check(w4_exposes(d, {"state", "brightness", "color_temp", "hue", "saturation", "do_not_disturb"}) &&
           !has_expose(d, "power_on_behavior"), "WZ5_dim_2 exposes");
 }
 

@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: ECODO ECD-ZB-REPEATER — repeater with indicator LED.
 // z2m-source: tuya.ts #ECD-ZB-REPEATER
-//   tuyaLight(): m.light (on / off, brightness, effect) + tuya brightness (0xF000) + do_not_disturb; no reporting.
+//   tuyaLight(): m.light (on / off, brightness, effect) + tuya brightness (0xF000) + do_not_disturb; no reporting. light.ts
+//   configure reads colorCapabilities and colorTempPhysicalMin / Max on an endpoint with lightingColorCtrl (kConfigReadLightColor).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/light_configure.hpp"
 #include "definitions/tuya/_shared.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -42,5 +44,6 @@ extern const PreparedDefinition kDef_ECD_ZB_REPEATER{
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
+    .config_steps=::zhc::generic::kConfigReadLightColor, .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 }  // namespace zhc::devices::tuya
