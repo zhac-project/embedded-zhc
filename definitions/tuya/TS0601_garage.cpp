@@ -10,6 +10,7 @@
 // hardware AND review remote-access exposure before enabling control. ***
 // z2m-source: tuya.ts #TS0601_garage_door_opener
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -22,7 +23,9 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::binary_inv(3,"garage_door_contact"),  // DP3 wire 0 = closed = true
     ::zhc::tuya::dp::numeric(4,"run_time",1),           // DP4
     ::zhc::tuya::dp::numeric(5,"open_alarm_time",1),    // DP5
-    ::zhc::tuya::dp::enum_lookup(12,"status",kStatus,sizeof(kStatus)/sizeof(kStatus[0]))};  // DP12 read-only
+    ::zhc::tuya::dp::enum_lookup(12,"status",kStatus,sizeof(kStatus)/sizeof(kStatus[0])),  // DP12 read-only
+    // z2m dpEnumLookup reads the datapoint whatever its wire type (lib/tuya.ts:4385-4400): a value datapoint reads too.
+    ::zhc::tuya::dp::lookup_twin(12,"status",kStatus,sizeof(kStatus)/sizeof(kStatus[0]),::zhc::TuyaDpType::Numeric)};
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,sizeof(e)/sizeof(e[0])}; };
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kM[]={"TS0601"};

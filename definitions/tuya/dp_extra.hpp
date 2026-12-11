@@ -14,6 +14,8 @@
 //     sendDataPointStringBuffer, one byte per character). Decoded from a string or raw datapoint; written
 //     as a string datapoint (type 0x03) of up to kTuyaTextMax bytes.
 //   dp::numeric_lookup(dp, key, tbl, n) / dp::value_is(dp, key, tbl, n) — see below (W6-T7c2, from EPJ-ZB).
+//   dp::lookup_twin(dp, key, tbl, n, other) — the decode-only row of the OTHER wire type beside a lookup row (z2m reads a
+//     plain-number lookup from a value or an enum datapoint; see below). The row before it keeps the write type.
 //   dp::static_label(dp, key, label) — z2m valueConverter.static(label): the datapoint only signals; any report of it
 //     publishes `label` under `key`, whatever the value or type. Decode only: a write of the key is refused (z2m's
 //     static has no `to`; tz_tuya_datapoints) (scene keys of 07P4 / Moes SFL02-Z-2, the
@@ -44,15 +46,20 @@ namespace zhc::tuya {
 // TuyaDpMapEntry::flags bit for dp::text (encode side in tz_tuya_datapoints). 0x800: it was 0x400, the same bit as
 // kTuyaDpFlagLookupFallback (_shared.hpp), so each flag read as the other on a row of the other type.
 inline constexpr std::uint16_t kTuyaDpFlagText = 0x800;
+// A row that only decodes: tz_tuya_datapoints never picks it for a write of its key (the row before it, of the other wire
+// type, does). The twin of a plain-number lookup (dp::lookup_twin) carries it.
+inline constexpr std::uint16_t kTuyaDpFlagDecodeOnly = 0x1000;
 // Every TuyaDpMapEntry::flags bit is one distinct bit: a new flag that reuses a value fails to compile.
 static_assert(kTuyaDpFlagInvertBool + kTuyaDpFlagInvertPosition + kTuyaDpFlagScheduleDay + kTuyaDpFlagBoolEnum +
                       kTuyaDpFlagEnumBool + kTuyaDpFlagNumericLookup + kTuyaDpFlagSaswellSchedule + kTuyaDpFlagSigned8 +
-                      kTuyaDpFlagSigned16 + kTuyaDpFlagLookupFallback + kTuyaDpFlagText ==
+                      kTuyaDpFlagSigned16 + kTuyaDpFlagLookupFallback + kTuyaDpFlagText + kTuyaDpFlagDecodeOnly ==
                   (kTuyaDpFlagInvertBool | kTuyaDpFlagInvertPosition | kTuyaDpFlagScheduleDay | kTuyaDpFlagBoolEnum |
                    kTuyaDpFlagEnumBool | kTuyaDpFlagNumericLookup | kTuyaDpFlagSaswellSchedule | kTuyaDpFlagSigned8 |
-                   kTuyaDpFlagSigned16 | kTuyaDpFlagLookupFallback | kTuyaDpFlagText),
+                   kTuyaDpFlagSigned16 | kTuyaDpFlagLookupFallback | kTuyaDpFlagText | kTuyaDpFlagDecodeOnly),
               "TuyaDpMapEntry::flags: two flags share a bit");
-static_assert(kTuyaDpFlagText <= 0xFFFF && (kTuyaDpFlagText & (kTuyaDpFlagText - 1)) == 0, "flags is 16 bits, one bit per flag");
+static_assert(kTuyaDpFlagDecodeOnly <= 0xFFFF && (kTuyaDpFlagDecodeOnly & (kTuyaDpFlagDecodeOnly - 1)) == 0 &&
+                  (kTuyaDpFlagText & (kTuyaDpFlagText - 1)) == 0,
+              "flags is 16 bits, one bit per flag");
 // Longest text a write sends: the hub builds a write in a 64-byte frame, 9 bytes of it the setData header.
 inline constexpr std::uint8_t kTuyaTextMax = 55;
 
@@ -113,6 +120,19 @@ constexpr TuyaDpMapEntry cover_position_inv(std::uint8_t dp_id, const char* key)
 constexpr TuyaDpMapEntry numeric_lookup(std::uint8_t dp_id, const char* key, const TuyaEnumEntry* tbl,
                                         std::uint8_t n) {
     return { dp_id, key, TuyaDpType::Numeric, 1, tbl, n, kTuyaDpFlagNumericLookup };
+}
+
+// z2m valueConverterBasic.lookup with plain numbers decodes a datapoint of ANY wire type (getHandlersForDP / tuyaDatapoints `from`
+// read the value whatever the type) and writes a value datapoint (type 2); a lookup of tuya.enum(n) writes an enum (type 4). A
+// ZHAC lookup row decodes ONE wire type, so the other wire type was dropped. Q4 (PROGRESS.md "Synthesis"): beside the existing row
+// (Enum row = dp::enum_lookup, or Numeric row = dp::numeric_lookup) put its twin: the same table on the OTHER wire type,
+// decode-only. The existing row keeps the write type; a report of either type publishes `key` once (an enum report only matches
+// the Enum row, a value report the Numeric one). The twin goes AFTER the row it twins (a derived expose list takes the first
+// row of a key).
+constexpr TuyaDpMapEntry lookup_twin(std::uint8_t dp_id, const char* key, const TuyaEnumEntry* tbl, std::uint8_t n,
+                                     TuyaDpType other) {
+    return { dp_id, key, other, 1, tbl, n,
+             static_cast<std::uint16_t>(kTuyaDpFlagDecodeOnly | (other == TuyaDpType::Numeric ? kTuyaDpFlagNumericLookup : 0)) };
 }
 
 // z2m trueFalse1 / onOffEnumOn1 read off a value datapoint (type 2): Bool, true when the raw value equals the

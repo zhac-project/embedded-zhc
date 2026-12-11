@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_gyzlwu5q).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -12,12 +13,14 @@ static constexpr const auto& kEnum__TZE284_gyzlwu5q_battery_state_dp14 = ::zhc::
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_gyzlwu5q[] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_gyzlwu5q_battery_state_dp14, sizeof(kEnum__TZE284_gyzlwu5q_battery_state_dp14)/sizeof(kEnum__TZE284_gyzlwu5q_battery_state_dp14[0]) },
+    // z2m valueConverter.batteryState is a plain-number lookup (tuya.ts:28623): a value datapoint reads too.
+    ::zhc::tuya::dp::lookup_twin(14, "battery_state", kEnum__TZE284_gyzlwu5q_battery_state_dp14, sizeof(kEnum__TZE284_gyzlwu5q_battery_state_dp14)/sizeof(kEnum__TZE284_gyzlwu5q_battery_state_dp14[0]), ::zhc::TuyaDpType::Numeric),
     { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 23, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "version", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_gyzlwu5q{ kEntries__TZE284_gyzlwu5q, 6 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_gyzlwu5q{ kEntries__TZE284_gyzlwu5q, sizeof(kEntries__TZE284_gyzlwu5q)/sizeof(kEntries__TZE284_gyzlwu5q[0]) };
 constexpr FzConverter kFzDp__TZE284_gyzlwu5q{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

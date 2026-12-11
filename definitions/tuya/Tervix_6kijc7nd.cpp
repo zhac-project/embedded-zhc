@@ -14,6 +14,7 @@
 // ported; the schedule codec is not implemented upstream either.
 // z2m-source: tuya.ts #_TZE284_6kijc7nd.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -32,19 +33,25 @@ struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, kSysMode, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
         { 2, "mode", ::zhc::TuyaDpType::Numeric, 1, kMode, 2, kTuyaDpFlagNumericLookup },
+        // z2m lookup({...}) with plain numbers (tuya.ts:15692-15706): any wire type reads, so each value row has an enum twin.
+        ::zhc::tuya::dp::lookup_twin(2, "mode", kMode, 2, ::zhc::TuyaDpType::Enum),
         { 3, "working_status", ::zhc::TuyaDpType::Numeric, 1, kWork, 2, kTuyaDpFlagNumericLookup },
+        ::zhc::tuya::dp::lookup_twin(3, "working_status", kWork, 2, ::zhc::TuyaDpType::Enum),
         ::zhc::tuya::dp::binary(8, "window_check"),
         ::zhc::tuya::dp::binary(10, "frost_protection"),
         ::zhc::tuya::dp::numeric(16, "current_heating_setpoint", 10),
         ::zhc::tuya::dp::numeric(19, "upper_temp", 10),
         ::zhc::tuya::dp::numeric(24, "local_temperature", 10),
         { 25, "window_state", ::zhc::TuyaDpType::Numeric, 1, kWindow, 2, kTuyaDpFlagNumericLookup },
+        ::zhc::tuya::dp::lookup_twin(25, "window_state", kWindow, 2, ::zhc::TuyaDpType::Enum),
         ::zhc::tuya::dp::numeric(27, "temperature_correction", 1),
         ::zhc::tuya::dp::numeric(34, "humidity", 1),
         ::zhc::tuya::dp::binary(39, "factory_reset"),
         ::zhc::tuya::dp::binary(40, "child_lock"),
         { 43, "sensor_choose", ::zhc::TuyaDpType::Numeric, 1, kSensor, 2, kTuyaDpFlagNumericLookup },
+        ::zhc::tuya::dp::lookup_twin(43, "sensor_choose", kSensor, 2, ::zhc::TuyaDpType::Enum),
         { 58, "run_mode", ::zhc::TuyaDpType::Numeric, 1, kRunMode, 2, kTuyaDpFlagNumericLookup },
+        ::zhc::tuya::dp::lookup_twin(58, "run_mode", kRunMode, 2, ::zhc::TuyaDpType::Enum),
         ::zhc::tuya::dp::numeric(101, "switch_sensitivity", 10),
         ::zhc::tuya::dp::numeric(102, "floor_temp_protection", 10),
         ::zhc::tuya::dp::numeric(103, "floor_low_protection", 10),

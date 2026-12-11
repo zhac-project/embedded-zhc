@@ -48,6 +48,7 @@
 //
 // z2m-source: tuya.ts #ZBN-DJ-63.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -126,6 +127,8 @@ struct cfg_zbn_dj63 {
         ::zhc::tuya::dp::numeric(125, "alarm_low_current_count", 1),
         ::zhc::tuya::dp::numeric(127, "status", 1),
         ::zhc::tuya::dp::enum_lookup(134, "relay_power_on_state", kRelayPowerOnState, 3),
+        // z2m lookup({Off: 0, On: 1, Restore: 2}) has plain numbers (tuya.ts:3308): a value datapoint reads too; the write stays an enum.
+        ::zhc::tuya::dp::lookup_twin(134, "relay_power_on_state", kRelayPowerOnState, 3, ::zhc::TuyaDpType::Numeric),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };

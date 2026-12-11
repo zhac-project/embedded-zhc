@@ -19,7 +19,7 @@ static constexpr const auto& kEnum__TZE284_znvwzxkq_light_type_l3_dp18 = ::zhc::
 static constexpr const auto& kEnum__TZE284_znvwzxkq_backlight_mode_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d;
 
 static constexpr const auto& kEntries__TZE284_znvwzxkq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_ddb652c61db0;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_znvwzxkq{ kEntries__TZE284_znvwzxkq, 21 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_znvwzxkq{ kEntries__TZE284_znvwzxkq, sizeof(kEntries__TZE284_znvwzxkq)/sizeof(kEntries__TZE284_znvwzxkq[0]) };
 constexpr FzConverter kFzDp__TZE284_znvwzxkq{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

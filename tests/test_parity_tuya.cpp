@@ -167,6 +167,14 @@
 // (lib/tuya.ts:1677-1680, a 12-bit wrap: from v > 4000 ? v - 4096 : v, to v < 0 ? 4096 + v : v) on fancoil DP44 (:9279), BAC-002-ALZB DP27 (:9447)
 // and TYBAC-006 DP27 (:21994). valueConverter.errorOrBatteryLow (lib/tuya.ts:2899-2907) publishes `error` = the value and returns (value === 1) for
 // the row's key: thermostat_3 / _5 / THAH202001 key null (`error` only), thermostat_4 / thermostat_6 / TR-M3Z `fault_alarm`, thermostat_14 `battery_low`.
+// Task 16: enum writes by label and plain-number lookups (Q4). z2m valueConverterBasic.lookup (lib/tuya.ts:1521-1534) writes
+// utils.getFromLookup(v, map) (lib/utils.ts:715-728): a string tries itself, lower- and upper-cased as a key, a NUMBER is the key with its
+// decimal text, so lookup({"1": enum(0), ... "5": enum(4)}) takes 3 -> enum(2) and a number no label names sends nothing. ZHAC sent a
+// number as the raw index (fan_switch fan_speed 3 -> raw 3, "speed 4"). A table with a numeric label now reads a number as that label;
+// a table without one keeps the raw index (a rule or script that wrote the index keeps working; z2m would ignore it). The plain-number
+// lookups (lookup({off: 0, on: 1, previous: 2}) without tuya.enum()) decode from a value OR an enum datapoint (getHandlersForDP
+// lib/tuya.ts:4385-4400, tuyaDatapoints `from`) and write the converter's type; ruling Q4: ZHAC keeps its write type and gets a
+// decode-only row of the other wire type (dp::lookup_twin, kTuyaDpFlagDecodeOnly).
 using namespace zhc;
 
 namespace {
@@ -565,6 +573,12 @@ bool only_row(const PreparedDefinition& d, std::uint8_t dp, const char* key, Tuy
     const DpCount c = dp_count(d, dp, key, type);
     return c.on_dp == 1 && c.with_key == 1 && c.typed == 1;
 }
+// DP `dp` carries exactly the row `key` of `type` and its decode-only twin of `twin` (Task 16, dp::lookup_twin): two rows, one of each type.
+// The pair is checked in detail (order, flag, table) in t16_twin.
+bool row_and_twin(const PreparedDefinition& d, std::uint8_t dp, const char* key, TuyaDpType type, TuyaDpType twin) {
+    const DpCount a = dp_count(d, dp, key, type), b = dp_count(d, dp, key, twin);
+    return a.on_dp == 2 && a.with_key == 2 && a.typed == 1 && b.typed == 1;
+}
 
 // A boolean datapoint behind `key`: a Bool report (type 0x01) decodes both ways, the row is the only one on the datapoint,
 // and (when `writable`) a Bool writes back as the Bool frame z2m sends.
@@ -678,8 +692,8 @@ void t3_self_test_lookup() {
         char what[120];
         std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP9 enum 3 publishes no self_test (z2m lookup throws)", mfr);
         check(!has(tuya_report(*d, 9, 0x04, {0x03}, ctx), "self_test"), what);
-        std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP9 is one Enum row `self_test`", mfr);
-        check(only_row(*d, 9, "self_test", TuyaDpType::Enum), what);
+        std::snprintf(what, sizeof what, "t3_smoke_rows: %s DP9 is the Enum row `self_test` and its decode-only value twin", mfr);
+        check(row_and_twin(*d, 9, "self_test", TuyaDpType::Enum, TuyaDpType::Numeric), what);
         // The Moes ZSS-HM-SSD01 definitions carry placeholder exposes (moes.ts, not this round's file): decode only there.
         if (std::strstr(mfr, "ai4rqhky")) {
             const Expose* st = find_expose(*d, "self_test");
@@ -755,7 +769,7 @@ void t4_bool_dp(const PreparedDefinition& d, const char* who, std::uint8_t dp, c
 }
 
 // z2m `lookup({none: 0, fault: 1, serious_fault: 2, sensor_fault: 3, probe_fault: 4, power_fault: 5})`, plain numbers: the
-// device reports a value datapoint (type 2). Task 16 adds the decode-only enum twin; an enum-typed report is not read here.
+// device reports a value datapoint (type 2). Task 16 added the decode-only enum twin (t16_twins), so an enum-typed report reads too.
 void t4_fault_dp(const PreparedDefinition& d, const char* who) {
     RuntimeContext& ctx = test_ctx();
     static const char* const words[] = {"none", "fault", "serious_fault", "sensor_fault", "probe_fault", "power_fault"};
@@ -767,8 +781,8 @@ void t4_fault_dp(const PreparedDefinition& d, const char* who) {
     char what[160];
     std::snprintf(what, sizeof what, "t4_gas_rows: %s DP11 value 6 publishes no fault (z2m lookup throws)", who);
     check(!has(tuya_report(d, 11, 0x02, {0, 0, 0, 6}, ctx), "fault"), what);
-    std::snprintf(what, sizeof what, "t4_gas_rows: %s DP11 is one Numeric row `fault`", who);
-    check(only_row(d, 11, "fault", TuyaDpType::Numeric), what);
+    std::snprintf(what, sizeof what, "t4_gas_rows: %s DP11 is the Numeric row `fault` and its decode-only enum twin", who);
+    check(row_and_twin(d, 11, "fault", TuyaDpType::Numeric, TuyaDpType::Enum), what);
 }
 
 // The datapoint map a definition decodes with (its fz_tuya_datapoints converter).
@@ -1275,7 +1289,7 @@ void t7_opener() {
     check(s_is(tuya_report(d, 12, 0x04, {0x00}, ctx), "status", "Open Time Alarm"), "t7_garage: opener DP12 enum 0 -> status Open Time Alarm");
     check(s_is(tuya_report(d, 12, 0x04, {0x01}, ctx), "status", "Run Time Alarm"), "t7_garage: opener DP12 enum 1 -> status Run Time Alarm");
     check(!has(tuya_report(d, 12, 0x04, {0x03}, ctx), "status"), "t7_garage: opener DP12 enum 3 (not in the lookup) publishes no status");
-    check(only_row(d, 12, "status", TuyaDpType::Enum), "t7_garage: opener DP12 is one Enum row status");
+    check(row_and_twin(d, 12, "status", TuyaDpType::Enum, TuyaDpType::Numeric), "t7_garage: opener DP12 is the Enum row status and its decode-only value twin");
     // The other rows decode as before.
     check(i_of(tuya_report(d, 2, 0x02, {0, 0, 0, 30}, ctx), "countdown", 30), "t7_garage: opener DP2 value 30 -> countdown 30");
     check(i_of(tuya_report(d, 4, 0x02, {0, 0, 0, 20}, ctx), "run_time", 20), "t7_garage: opener DP4 value 20 -> run_time 20");
@@ -3098,6 +3112,306 @@ void t15_calibration_error() {
     t15_wrap_4096();
 }
 
+// ── Task 16: enum writes by label, plain-number lookup twins ────────
+Bytes t16_enum_frame(std::uint8_t dp, std::uint8_t raw) { return tuya_frame({dp, 0x04, 0x00, 0x01, raw}); }
+Bytes t16_value_frame(std::uint8_t dp, std::uint8_t raw) { return tuya_frame({dp, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, raw}); }
+
+// A numeric-label table: every (label, raw) pair writes `raw` from the number (unsigned and signed) and from its text; a number
+// that is no label sends nothing (z2m getFromLookup: lookup[3] is undefined for lookup({"1": ...}) and the converter sends nothing).
+struct T16Label { int label; std::uint8_t raw; };
+void t16_labels(const PreparedDefinition& d, const char* who, const char* key, std::uint8_t dp,
+                std::initializer_list<T16Label> pairs, std::initializer_list<int> not_labels) {
+    RuntimeContext& ctx = test_ctx();
+    char what[200];
+    for (const T16Label& p : pairs) {
+        char txt[16];
+        std::snprintf(txt, sizeof txt, "%d", p.label);
+        std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s Uint %d -> DP%u enum %u", who, key, p.label, unsigned(dp), unsigned(p.raw));
+        bytes_are(encode(d, key, uval(static_cast<std::uint64_t>(p.label)), ctx), t16_enum_frame(dp, p.raw), what);
+        std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s Int %d -> DP%u enum %u", who, key, p.label, unsigned(dp), unsigned(p.raw));
+        bytes_are(encode(d, key, ival(p.label), ctx), t16_enum_frame(dp, p.raw), what);
+        std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s \"%s\" -> DP%u enum %u", who, key, txt, unsigned(dp), unsigned(p.raw));
+        bytes_are(encode(d, key, str(txt), ctx), t16_enum_frame(dp, p.raw), what);
+    }
+    for (int n : not_labels) {
+        std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s %d names no label: nothing is sent", who, key, n);
+        check(!encode(d, key, ival(n), ctx).ok && (n < 0 || !encode(d, key, uval(static_cast<std::uint64_t>(n)), ctx).ok), what);
+    }
+}
+
+void t16_enum_labels() {
+    // TS0601_fan_switch (tuya.ts:18307-18340; TS0601 / _TZE200_r32ctezx, _TZE204_r32ctezx, _TZE28C1000000_z5jz7wpo): DP3 fan_speed =
+    // lookup({"1": enum(0) ... "5": enum(4)}), the expose is a number 1..5.
+    for (const char* mfr : {"_TZE200_r32ctezx", "_TZE204_r32ctezx", "_TZE28C1000000_z5jz7wpo"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        if (!d) { check(false, "t16_enum_label_twins: fan_switch fingerprint resolves"); continue; }
+        t16_labels(*d, mfr, "fan_speed", 3, {{1, 0}, {2, 1}, {3, 2}, {4, 3}, {5, 4}}, {0, 6, -1, 255});
+    }
+    // TS0601_fan_5_levels_and_light_switch (tuya.ts:18425-18455; _TZE200_lawxy9e2, _TZE204_lawxy9e2): DP3 speed, the same lookup.
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE200_lawxy9e2"))
+        t16_labels(*d, "_TZE200_lawxy9e2", "speed", 3, {{1, 0}, {3, 2}, {5, 4}}, {0, 6});
+    else check(false, "t16_enum_label_twins: fan_5_levels_and_light_switch resolves");
+    // TS020C hold_time (tuya.ts:3497-3506), AY-204Z keep_time (:17853-17862), ZG-204ZL keep_time (hobeian.ts:1716-1725): lookup({"10": enum(0),
+    // "30": 1, "60": 2, "120": 3}); nbkshs6k keep_time (tuya.ts:23931-23940): {"30": 0, "60": 1, "120": 2}.
+    if (const PreparedDefinition* d = resolve("TS020C", "_TZ3000_whatever"))
+        t16_labels(*d, "TS020C", "hold_time", 102, {{10, 0}, {30, 1}, {60, 2}, {120, 3}}, {1, 2, 3, 20});
+    else check(false, "t16_enum_label_twins: TS020C resolves");
+    if (const PreparedDefinition* d = resolve("AY-204Z", "AOYAN"))
+        t16_labels(*d, "AY-204Z", "keep_time", 10, {{10, 0}, {30, 1}, {60, 2}, {120, 3}}, {0, 1, 2, 3});
+    else check(false, "t16_enum_label_twins: AY-204Z resolves");
+    if (const PreparedDefinition* d = resolve("ZG-204ZL", "_TZE200_3towulqd"))
+        t16_labels(*d, "ZG-204ZL", "keep_time", 10, {{10, 0}, {30, 1}, {60, 2}, {120, 3}}, {0, 1, 2, 3});
+    else check(false, "t16_enum_label_twins: ZG-204ZL resolves");
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_nbkshs6k"))
+        t16_labels(*d, "_TZE204_nbkshs6k", "keep_time", 10, {{30, 0}, {60, 1}, {120, 2}}, {0, 1, 2, 10});
+    else check(false, "t16_enum_label_twins: _TZE204_nbkshs6k resolves");
+    // Mowe MW836P (mowe.ts:170-181; TS0601 / _TZE284_mexuq6lm): DP112 relay_delay lookup({"0": enum(0), "1": 1, "5": 2, "10": 3, "20": 4, "30": 5}).
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE284_mexuq6lm"))
+        t16_labels(*d, "MW836P", "relay_delay", 112, {{0, 0}, {1, 1}, {5, 2}, {10, 3}, {20, 4}, {30, 5}}, {2, 3, 4, 6});
+    else check(false, "t16_enum_label_twins: MW836P resolves");
+    // PIMS3028 (tuya.ts:29087; _TZE200_eqpaxqdv): DP7 work_state lookup({opening: enum(0), closing: enum(1), 123: enum(2)}): the number 123 is
+    // the label "123", the number 2 is no label.
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE200_eqpaxqdv"))
+        t16_labels(*d, "_TZE200_eqpaxqdv", "work_state", 7, {{123, 2}}, {2});
+    else check(false, "t16_enum_label_twins: _TZE200_eqpaxqdv resolves");
+
+    // A table with no numeric label keeps the raw index (z2m would send nothing; a rule that wrote the index keeps working), the
+    // words write as before. OXT-4CH-RELAY-AC DP14 power_on_behavior_l1 (powerOnBehavior: off 0, on 1, previous 2).
+    RuntimeContext& ctx = test_ctx();
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_m9dzckna")) {
+        bytes_are(encode(*d, "power_on_behavior_l1", uval(2), ctx), t16_enum_frame(14, 2), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 Uint 2 (no numeric label) -> DP14 enum 2");
+        bytes_are(encode(*d, "power_on_behavior_l1", ival(1), ctx), t16_enum_frame(14, 1), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 Int 1 (no numeric label) -> DP14 enum 1");
+        bytes_are(encode(*d, "power_on_behavior_l1", str("previous"), ctx), t16_enum_frame(14, 2), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 \"previous\" -> DP14 enum 2");
+    } else check(false, "t16_enum_label_twins: OXT-4CH resolves");
+    // ZBN-DJ-63 (tuya.ts:3308; _TZE204_lb0fsvba): DP134 relay_power_on_state lookup({Off: 0, On: 1, Restore: 2}): the words write as before.
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_lb0fsvba")) {
+        bytes_are(encode(*d, "relay_power_on_state", str("Off"), ctx), t16_enum_frame(134, 0), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"Off\" -> DP134 enum 0");
+        bytes_are(encode(*d, "relay_power_on_state", str("On"), ctx), t16_enum_frame(134, 1), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"On\" -> DP134 enum 1");
+        bytes_are(encode(*d, "relay_power_on_state", str("Restore"), ctx), t16_enum_frame(134, 2), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"Restore\" -> DP134 enum 2");
+        check(!encode(*d, "relay_power_on_state", str("restore"), ctx).ok, "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"restore\" (no such label) is refused, as before");
+    } else check(false, "t16_enum_label_twins: ZBN-DJ-63 resolves");
+}
+
+// ── the twin rows ───────────────────────────────────────────────────
+// Every row of every Tuya datapoint map of `d` on datapoint `dp`, in map order.
+std::vector<const tuya::TuyaDpMapEntry*> t16_rows(const PreparedDefinition& d, std::uint8_t dp) {
+    std::vector<const tuya::TuyaDpMapEntry*> rows;
+    for (std::uint8_t i = 0; i < d.from_zigbee_count; ++i) {
+        const FzConverter* f = d.from_zigbee[i];
+        if (!f || f->family != FrameFamily::TuyaDp || f->fn.tuya_fn != &tuya::fz_tuya_datapoints || !f->user_config) continue;
+        const auto* map = static_cast<const tuya::TuyaDatapointMap*>(f->user_config);
+        for (std::uint8_t j = 0; j < map->count; ++j)
+            if (map->entries[j].dp_id == dp) rows.push_back(&map->entries[j]);
+    }
+    return rows;
+}
+// How many times one report of datapoint `dp` (wire type `type`) puts `key` into the payload, over every fz_tuya_datapoints converter of `d`
+// (dispatch_from_zigbee merges the payload, so only this sees a double publish).
+int t16_emits(const PreparedDefinition& d, std::uint8_t dp, std::uint8_t type, std::vector<std::uint8_t> data, const char* key) {
+    RuntimeContext& ctx = test_ctx();
+    const TuyaDpRecord rec{dp, type, std::span<const std::uint8_t>(data.data(), data.size())};
+    int n = 0;
+    for (std::uint8_t i = 0; i < d.from_zigbee_count; ++i) {
+        const FzConverter* f = d.from_zigbee[i];
+        if (!f || f->family != FrameFamily::TuyaDp || f->fn.tuya_fn != &tuya::fz_tuya_datapoints) continue;
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        DecodedMessage msg{};
+        tuya::fz_tuya_datapoints(std::span<const TuyaDpRecord>(&rec, 1), msg, *f, d, ctx, out);
+        for (std::uint8_t j = 0; j < out.count; ++j)
+            if (std::strcmp(out.items[j].key, key) == 0) ++n;
+    }
+    return n;
+}
+
+struct T16Word { std::uint8_t raw; const char* word; };
+struct T16Twin {
+    const char* who;            // the z2m model
+    const char* zm;             // fingerprint: model id, manufacturer name
+    const char* manu;
+    std::uint8_t dp;
+    const char* key;
+    TuyaDpType first;           // the existing row's wire type (it keeps the write type); the twin is the other one
+    const T16Word* words;
+    std::size_t n;
+};
+
+constexpr T16Word kT16PowerOn[] = {{0, "off"}, {1, "on"}, {2, "previous"}};
+constexpr T16Word kT16LightType[] = {{0, "led"}, {1, "incandescent"}, {2, "halogen"}};
+constexpr T16Word kT16BatteryState[] = {{0, "low"}, {1, "medium"}, {2, "high"}};
+constexpr T16Word kT16SelfTest[] = {{0, "checking"}, {1, "check_success"}, {2, "check_failure"}};
+constexpr T16Word kT16Fault[] = {{0, "none"}, {1, "fault"}, {2, "serious_fault"}, {3, "sensor_fault"}, {4, "probe_fault"}, {5, "power_fault"}};
+constexpr T16Word kT16Garage[] = {{0, "Open Time Alarm"}, {1, "Run Time Alarm"}, {2, "Normal"}};
+constexpr T16Word kT16RelayOn[] = {{0, "Off"}, {1, "On"}, {2, "Restore"}};
+constexpr T16Word kT16TervixMode[] = {{0, "manual"}, {1, "program"}};
+constexpr T16Word kT16TervixWork[] = {{0, "Keeping Warm"}, {1, "Working"}};
+constexpr T16Word kT16TervixWindow[] = {{1, "open"}, {0, "close"}};
+constexpr T16Word kT16TervixSensor[] = {{0, "in"}, {1, "out"}};
+constexpr T16Word kT16TervixRun[] = {{1, "heat_mode"}, {2, "cool_mode"}};
+#define T16_N(a) (sizeof(a) / sizeof((a)[0]))
+
+void t16_twin(const T16Twin& c) {
+    char what[220];
+    const PreparedDefinition* d = resolve(c.zm, c.manu);
+    if (!d) {
+        std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s / %s resolves", c.who, c.zm, c.manu);
+        check(false, what);
+        return;
+    }
+    RuntimeContext& ctx = test_ctx();
+    const TuyaDpType other = c.first == TuyaDpType::Enum ? TuyaDpType::Numeric : TuyaDpType::Enum;
+    // Two rows on the datapoint: the existing one (its type, not decode-only), then its decode-only twin of the other wire type on the same
+    // table. A third row, or a twin before the row, would double-publish or let the twin take a write.
+    const std::vector<const tuya::TuyaDpMapEntry*> rows = t16_rows(*d, c.dp);
+    std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s / %s DP%u has exactly two rows, the existing row then its twin", c.who, c.zm, c.manu, unsigned(c.dp));
+    const bool pair = rows.size() == 2 && rows[0]->out_key && rows[1]->out_key &&
+                      std::strcmp(rows[0]->out_key, c.key) == 0 && std::strcmp(rows[1]->out_key, c.key) == 0 &&
+                      rows[0]->type == c.first && !(rows[0]->flags & tuya::kTuyaDpFlagDecodeOnly) &&
+                      rows[1]->type == other && (rows[1]->flags & tuya::kTuyaDpFlagDecodeOnly) &&
+                      rows[0]->enum_table && rows[1]->enum_table == rows[0]->enum_table && rows[1]->enum_count == rows[0]->enum_count &&
+                      ((rows[1]->flags & tuya::kTuyaDpFlagNumericLookup) != 0) == (other == TuyaDpType::Numeric) &&
+                      ((rows[0]->flags & tuya::kTuyaDpFlagNumericLookup) != 0) == (c.first == TuyaDpType::Numeric);
+    check(pair, what);
+    // Decode: the word from an enum datapoint AND from a value datapoint, each published once; a raw value the lookup does not name
+    // publishes nothing on either (z2m throws).
+    for (std::size_t i = 0; i < c.n; ++i) {
+        const T16Word& w = c.words[i];
+        std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s DP%u enum %u -> %s \"%s\" once", c.who, c.manu, unsigned(c.dp), unsigned(w.raw), c.key, w.word);
+        check(s_is(tuya_report(*d, c.dp, 0x04, {w.raw}, ctx), c.key, w.word) && t16_emits(*d, c.dp, 0x04, {w.raw}, c.key) == 1, what);
+        std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s DP%u value %u -> %s \"%s\" once", c.who, c.manu, unsigned(c.dp), unsigned(w.raw), c.key, w.word);
+        check(s_is(tuya_report(*d, c.dp, 0x02, {0, 0, 0, w.raw}, ctx), c.key, w.word) && t16_emits(*d, c.dp, 0x02, {0, 0, 0, w.raw}, c.key) == 1, what);
+    }
+    std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s DP%u enum 9 / value 9 name no word and publish nothing", c.who, c.manu, unsigned(c.dp));
+    check(t16_emits(*d, c.dp, 0x04, {9}, c.key) == 0 && t16_emits(*d, c.dp, 0x02, {0, 0, 0, 9}, c.key) == 0, what);
+    // Write: the last word goes out on the EXISTING row's type, as before the twin (ruling Q4: the write type waits for captures).
+    const T16Word& last = c.words[c.n - 1];
+    std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s %s \"%s\" is written as the existing row's datapoint type", c.who, c.manu, c.key, last.word);
+    bytes_are(encode(*d, c.key, str(last.word), ctx), c.first == TuyaDpType::Enum ? t16_enum_frame(c.dp, last.raw) : t16_value_frame(c.dp, last.raw), what);
+}
+
+void t16_twins() {
+    // z2m: lib/tuya.ts:1627 powerOnBehavior, :1643 lightType, :1649 batteryState are lookup({...}) of plain numbers (no tuya.enum()); the rows
+    // below are the tuya.ts lines that use them.
+    static const T16Twin twins[] = {
+        // ZBN-DJ-63 tuya.ts:3308 lookup({Off: 0, On: 1, Restore: 2}) (a plain-number lookup inline).
+        {"ZBN-DJ-63", "TS0601", "_TZE204_lb0fsvba", 134, "relay_power_on_state", TuyaDpType::Enum, kT16RelayOn, T16_N(kT16RelayOn)},
+        // TS0601_dimmer_3 tuya.ts:7003 / :7009 / :7017 light_type_l1 / l2 / l3 (valueConverter.lightType).
+        {"dimmer_3", "TS0601", "_TZE200_vm1gyrso", 4, "light_type_l1", TuyaDpType::Enum, kT16LightType, T16_N(kT16LightType)},
+        {"dimmer_3", "TS0601", "_TZE204_1v1dxkck", 10, "light_type_l2", TuyaDpType::Enum, kT16LightType, T16_N(kT16LightType)},
+        {"dimmer_3", "TS0601", "_TZE204_znvwzxkq", 18, "light_type_l3", TuyaDpType::Enum, kT16LightType, T16_N(kT16LightType)},
+        {"dimmer_3", "TS0601", "_TZE284_znvwzxkq", 4, "light_type_l1", TuyaDpType::Enum, kT16LightType, T16_N(kT16LightType)},
+        {"dimmer_3", "TS0601", "_TZE200_vizxbhco", 18, "light_type_l3", TuyaDpType::Enum, kT16LightType, T16_N(kT16LightType)},
+        // TS0601_dimmer_knob tuya.ts:7167-7172 DP4 light_type.
+        {"dimmer_knob", "TS0601", "_TZE200_p0gzbqct", 4, "light_type", TuyaDpType::Enum, kT16LightType, T16_N(kT16LightType)},
+        // OXT-4CH-RELAY-AC tuya.ts:7677-7680 DP14..17 power_on_behavior_l1..l4 (valueConverter.powerOnBehavior).
+        {"OXT-4CH-RELAY-AC", "TS0601", "_TZE28C1000000_f5efvtbv", 14, "power_on_behavior_l1", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"OXT-4CH-RELAY-AC", "TS0601", "_TZE204_m9dzckna", 15, "power_on_behavior_l2", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"OXT-4CH-RELAY-AC", "TS0601", "_TZE204_m9dzckna", 16, "power_on_behavior_l3", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"OXT-4CH-RELAY-AC", "TS0601", "_TZE204_m9dzckna", 17, "power_on_behavior_l4", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        // MG-ZG01W tuya.ts:8454 and MG-AU03GPOZLP-XX :8493 DP14 power_on_behavior (valueConverter.powerOnBehavior).
+        {"MG-ZG01W", "TS0601", "_TZE200_gbagoilo", 14, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"MG-ZG01W", "TS0601", "_TZE284_xnwxmj8z", 14, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"MG-AU03GPOZLP-XX", "TS0601", "_TZE284_lq0ffndf", 14, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        // _TZE284_6kijc7nd (Tervix) tuya.ts:15692-15706: plain-number lookups on Numeric rows, the twin is the Enum row.
+        {"6kijc7nd", "TS0601", "_TZE284_6kijc7nd", 2, "mode", TuyaDpType::Numeric, kT16TervixMode, T16_N(kT16TervixMode)},
+        {"6kijc7nd", "TS0601", "_TZE204_6kijc7nd", 3, "working_status", TuyaDpType::Numeric, kT16TervixWork, T16_N(kT16TervixWork)},
+        {"6kijc7nd", "TS0601", "_TZE284_6kijc7nd", 25, "window_state", TuyaDpType::Numeric, kT16TervixWindow, T16_N(kT16TervixWindow)},
+        {"6kijc7nd", "TS0601", "_TZE284_6kijc7nd", 43, "sensor_choose", TuyaDpType::Numeric, kT16TervixSensor, T16_N(kT16TervixSensor)},
+        {"6kijc7nd", "TS0601", "_TZE284_6kijc7nd", 58, "run_mode", TuyaDpType::Numeric, kT16TervixRun, T16_N(kT16TervixRun)},
+        // TS0601_light tuya.ts:20898-20905 DP2 power_on_behavior (five fingerprints on one table).
+        {"TS0601_light", "TS0601", "_TZE200_86nbew0j", 2, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"TS0601_light", "TS0601", "_TZE200_io0zdqh1", 2, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"TS0601_light", "TS0601", "_TZE200_drs6j6m5", 2, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"TS0601_light", "TS0601", "_TZE200_ywe90lt0", 2, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"TS0601_light", "TS0601", "_TZE200_qyss8gjy", 2, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        // TS0601_knob_dimmer_switch tuya.ts:26777 DP106 power_on_behavior.
+        {"knob_dimmer_switch", "TS0601", "_TZE284_tgeqdjgk", 106, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        {"knob_dimmer_switch", "TS0601", "_TZE200_tgeqdjgk", 106, "power_on_behavior", TuyaDpType::Enum, kT16PowerOn, T16_N(kT16PowerOn)},
+        // 228WZH tuya.ts:28622-28626 DP14 battery_state; HS2SA-1 tuya.ts:13862 / 13863 and Moes ZSS-HM-SSD01 (moes.ts:1970-1979) DP9 self_test / DP14 battery_state.
+        {"228WZH", "TS0601", "_TZE284_gyzlwu5q", 14, "battery_state", TuyaDpType::Enum, kT16BatteryState, T16_N(kT16BatteryState)},
+        {"HS2SA-1", "TS0601", "_TZE204_ai4rqhky", 9, "self_test", TuyaDpType::Enum, kT16SelfTest, T16_N(kT16SelfTest)},
+        {"HS2SA-1", "TS0601", "_TZE284_ai4rqhky", 14, "battery_state", TuyaDpType::Enum, kT16BatteryState, T16_N(kT16BatteryState)},
+        {"ZSS-HM-SSD01", "TS0601", "_TZE200_vawy74yh", 9, "self_test", TuyaDpType::Enum, kT16SelfTest, T16_N(kT16SelfTest)},
+        {"ZSS-HM-SSD01", "TS0601", "_TZE284_vawy74yh", 14, "battery_state", TuyaDpType::Enum, kT16BatteryState, T16_N(kT16BatteryState)},
+        // JKD-816COM-Z tuya.ts:30441-30452 and ZB-DG03 DP11 fault: plain-number lookup on a Numeric row, the twin is the Enum row.
+        {"JKD-816COM-Z", "TS0601", "_TZE204_qaxkdgyt", 11, "fault", TuyaDpType::Numeric, kT16Fault, T16_N(kT16Fault)},
+        {"ZB-DG03", "TS0601", "_TZE204_v6iczj35", 11, "fault", TuyaDpType::Numeric, kT16Fault, T16_N(kT16Fault)},
+        // TS0601_garage_door_opener tuya.ts:16479-16486 DP12 status (dpEnumLookup, read from any wire type by getHandlersForDP).
+        {"garage_door_opener", "TS0601", "_TZE200_nklqjk62", 12, "status", TuyaDpType::Enum, kT16Garage, T16_N(kT16Garage)},
+        {"garage_door_opener", "TS0601", "_TZE284_nklqjk62", 12, "status", TuyaDpType::Enum, kT16Garage, T16_N(kT16Garage)},
+    };
+    for (const T16Twin& c : twins) t16_twin(c);
+}
+
+// The twin must not catch a write and must not add an expose: a synthetic map with the twin BEFORE the row (the order a real table never has)
+// still writes on the row, and a derived expose list names the key once.
+void t16_twin_order() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* any = resolve("TS0601", "_TZE284_2baujqot");
+    if (!any) { check(false, "t16_twin_order: a definition resolves"); return; }
+    static constexpr tuya::TuyaEnumEntry kWords[] = { {0, "a"}, {1, "b"} };
+    static constexpr tuya::TuyaDpMapEntry kTwinFirst[] = {
+        tuya::dp::lookup_twin(3, "mode", kWords, 2, TuyaDpType::Numeric),
+        {3, "mode", TuyaDpType::Enum, 1, kWords, 2, 0},
+    };
+    static constexpr tuya::TuyaDatapointMap kTwinFirstMap{kTwinFirst, 2};
+    static constexpr tuya::TuyaDpMapEntry kRowFirst[] = {
+        {3, "mode", TuyaDpType::Numeric, 1, kWords, 2, tuya::kTuyaDpFlagNumericLookup},
+        tuya::dp::lookup_twin(3, "mode", kWords, 2, TuyaDpType::Enum),
+    };
+    static constexpr tuya::TuyaDatapointMap kRowFirstMap{kRowFirst, 2};
+    for (const tuya::TuyaDatapointMap* m : {&kTwinFirstMap, &kRowFirstMap}) {
+        const TzConverter tz{"mode", "manuSpecificTuya", 0xEF00, 0x00, &tuya::tz_tuya_datapoints, m};
+        std::uint8_t buf[32] = {};
+        std::size_t n = 0;
+        const bool ok = tuya::tz_tuya_datapoints("mode", str("b"), tz, *any, ctx, std::span<std::uint8_t>(buf, sizeof(buf)), n);
+        const bool numeric_row = m == &kRowFirstMap;
+        check(ok && n == (numeric_row ? 13u : 10u) && buf[5] == 3 && buf[6] == (numeric_row ? 0x02 : 0x04) && buf[n - 1] == 1,
+              "t16_twin_order: a write of \"b\" goes out on the row that is not decode-only, whatever the order");
+    }
+    // The twin alone: no row takes the write.
+    static constexpr tuya::TuyaDpMapEntry kOnlyTwin[] = { tuya::dp::lookup_twin(3, "mode", kWords, 2, TuyaDpType::Enum) };
+    static constexpr tuya::TuyaDatapointMap kOnlyTwinMap{kOnlyTwin, 1};
+    const TzConverter tz2{"mode", "manuSpecificTuya", 0xEF00, 0x00, &tuya::tz_tuya_datapoints, &kOnlyTwinMap};
+    std::uint8_t buf2[32] = {};
+    std::size_t n2 = 0;
+    check(!tuya::tz_tuya_datapoints("mode", str("b"), tz2, *any, ctx, std::span<std::uint8_t>(buf2, sizeof(buf2)), n2),
+          "t16_twin_order: a decode-only twin alone takes no write");
+    // Derived exposes: the pair is ONE `mode` expose, whichever row comes first.
+    for (const tuya::TuyaDatapointMap* m : {&kTwinFirstMap, &kRowFirstMap}) {
+        Expose out[8] = {};
+        const char* labels[16] = {};
+        const std::size_t en = tuya::exposes_from_dp_map(*m, out, 8, labels, 16);
+        int modes = 0;
+        for (std::size_t i = 0; i < en; ++i) if (out[i].name && std::strcmp(out[i].name, "mode") == 0) ++modes;
+        check(en == 1 && modes == 1, "t16_twin_order: a derived expose list names the pair's key once");
+    }
+}
+
+// The flag bits stay one bit each (the static_assert in dp_extra.hpp is the compile-time guard; this pins the value the tables carry).
+void t16_flag_bits() {
+    const std::uint16_t all[] = {tuya::kTuyaDpFlagInvertBool, tuya::kTuyaDpFlagInvertPosition, tuya::kTuyaDpFlagScheduleDay,
+                                 tuya::kTuyaDpFlagBoolEnum, tuya::kTuyaDpFlagEnumBool, tuya::kTuyaDpFlagNumericLookup,
+                                 tuya::kTuyaDpFlagSaswellSchedule, tuya::kTuyaDpFlagSigned8, tuya::kTuyaDpFlagSigned16,
+                                 tuya::kTuyaDpFlagLookupFallback, tuya::kTuyaDpFlagText, tuya::kTuyaDpFlagDecodeOnly};
+    std::uint32_t seen = 0;
+    bool distinct = true;
+    for (std::uint16_t f : all) { distinct = distinct && (f & (f - 1)) == 0 && (seen & f) == 0; seen |= f; }
+    check(distinct, "t16_flag_bits: every TuyaDpMapEntry flag is its own bit, kTuyaDpFlagDecodeOnly included");
+    const tuya::TuyaDpMapEntry twin = tuya::dp::lookup_twin(5, "k", nullptr, 0, TuyaDpType::Numeric);
+    check((twin.flags & tuya::kTuyaDpFlagDecodeOnly) && (twin.flags & tuya::kTuyaDpFlagNumericLookup) && twin.type == TuyaDpType::Numeric,
+          "t16_flag_bits: a Numeric twin is decode-only and a numeric lookup");
+    const tuya::TuyaDpMapEntry etwin = tuya::dp::lookup_twin(5, "k", nullptr, 0, TuyaDpType::Enum);
+    check((etwin.flags & tuya::kTuyaDpFlagDecodeOnly) && !(etwin.flags & tuya::kTuyaDpFlagNumericLookup) && etwin.type == TuyaDpType::Enum,
+          "t16_flag_bits: an Enum twin is decode-only and no numeric lookup");
+}
+
+void t16_enum_label_twins() {
+    t16_flag_bits();
+    t16_enum_labels();
+    t16_twins();
+    t16_twin_order();
+}
+
 int main() {
     t1_ae720k_state();
     t2_pa44z_match();
@@ -3116,6 +3430,7 @@ int main() {
     t13_brightness_scale();
     t14_cover_state();
     t15_calibration_error();
+    t16_enum_label_twins();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

@@ -12,6 +12,7 @@
 //
 // z2m-source: tuya.ts #MG-AU03GPOZLP-XX.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -27,6 +28,8 @@ struct cfg_mg_au03 {
         ::zhc::tuya::dp::binary(1, "state_left"),
         ::zhc::tuya::dp::binary(2, "state_right"),
         ::zhc::tuya::dp::enum_lookup(14, "power_on_behavior", kPobMgAu03, 3),
+        // z2m valueConverter.powerOnBehavior is a plain-number lookup (tuya.ts:8493): a value datapoint reads too; the write stays an enum.
+        ::zhc::tuya::dp::lookup_twin(14, "power_on_behavior", kPobMgAu03, 3, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::binary(16, "backlight_mode"),
         ::zhc::tuya::dp::numeric(20, "energy", 1000),
         ::zhc::tuya::dp::numeric(21, "current", 1000),

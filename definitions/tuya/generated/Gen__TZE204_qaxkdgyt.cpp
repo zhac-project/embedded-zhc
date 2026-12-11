@@ -20,6 +20,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_qaxkdgyt[] = {
     { 9, "self_test", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_qaxkdgyt_self_test_dp9, sizeof(kEnum__TZE204_qaxkdgyt_self_test_dp9)/sizeof(kEnum__TZE204_qaxkdgyt_self_test_dp9[0]) },
     // z2m lookup({none: 0, ... power_fault: 5}) with plain numbers (tuya.ts:30441): a value datapoint.
     ::zhc::tuya::dp::numeric_lookup(11, "fault", kEnum__TZE204_qaxkdgyt_fault_dp11, sizeof(kEnum__TZE204_qaxkdgyt_fault_dp11)/sizeof(kEnum__TZE204_qaxkdgyt_fault_dp11[0])),
+    ::zhc::tuya::dp::lookup_twin(11, "fault", kEnum__TZE204_qaxkdgyt_fault_dp11, sizeof(kEnum__TZE204_qaxkdgyt_fault_dp11)/sizeof(kEnum__TZE204_qaxkdgyt_fault_dp11[0]), ::zhc::TuyaDpType::Enum),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_qaxkdgyt{ kEntries__TZE204_qaxkdgyt, sizeof(kEntries__TZE204_qaxkdgyt)/sizeof(kEntries__TZE204_qaxkdgyt[0]) };
 constexpr FzConverter kFzDp__TZE204_qaxkdgyt{

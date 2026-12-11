@@ -10,7 +10,7 @@ namespace {
 static constexpr const auto& kEnum__TZE200_gbagoilo_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 static constexpr const auto& kEntries__TZE200_gbagoilo = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_179c9504d1d5;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_gbagoilo{ kEntries__TZE200_gbagoilo, 7 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_gbagoilo{ kEntries__TZE200_gbagoilo, sizeof(kEntries__TZE200_gbagoilo)/sizeof(kEntries__TZE200_gbagoilo[0]) };
 constexpr FzConverter kFzDp__TZE200_gbagoilo{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

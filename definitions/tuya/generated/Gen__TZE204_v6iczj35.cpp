@@ -15,6 +15,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_v6iczj35[] = {
     { 10, "preheat", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     // z2m lookup({none: 0, ... power_fault: 5}) with plain numbers (tuya.ts:5263): a value datapoint.
     ::zhc::tuya::dp::numeric_lookup(11, "fault", kEnum__TZE204_v6iczj35_fault_dp11, sizeof(kEnum__TZE204_v6iczj35_fault_dp11)/sizeof(kEnum__TZE204_v6iczj35_fault_dp11[0])),
+    ::zhc::tuya::dp::lookup_twin(11, "fault", kEnum__TZE204_v6iczj35_fault_dp11, sizeof(kEnum__TZE204_v6iczj35_fault_dp11)/sizeof(kEnum__TZE204_v6iczj35_fault_dp11[0]), ::zhc::TuyaDpType::Enum),
     { 12, "lifecycle", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_v6iczj35{ kEntries__TZE204_v6iczj35, sizeof(kEntries__TZE204_v6iczj35)/sizeof(kEntries__TZE204_v6iczj35[0]) };

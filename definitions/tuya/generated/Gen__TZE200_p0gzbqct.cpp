@@ -15,8 +15,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_p0gzbqct[] = {
     ::zhc::tuya::dp::scale_0_254(2, "brightness"),
     ::zhc::tuya::dp::scale_0_254(3, "min_brightness"),
     { 4, "light_type", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_p0gzbqct_light_type_dp4, sizeof(kEnum__TZE200_p0gzbqct_light_type_dp4)/sizeof(kEnum__TZE200_p0gzbqct_light_type_dp4[0]) },
+    // z2m valueConverter.lightType is a plain-number lookup (tuya.ts:7166): a value datapoint reads too; the write stays an enum.
+    ::zhc::tuya::dp::lookup_twin(4, "light_type", kEnum__TZE200_p0gzbqct_light_type_dp4, sizeof(kEnum__TZE200_p0gzbqct_light_type_dp4)/sizeof(kEnum__TZE200_p0gzbqct_light_type_dp4[0]), ::zhc::TuyaDpType::Numeric),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_p0gzbqct{ kEntries__TZE200_p0gzbqct, 4 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_p0gzbqct{ kEntries__TZE200_p0gzbqct, sizeof(kEntries__TZE200_p0gzbqct)/sizeof(kEntries__TZE200_p0gzbqct[0]) };
 constexpr FzConverter kFzDp__TZE200_p0gzbqct{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

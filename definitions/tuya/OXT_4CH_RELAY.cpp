@@ -8,6 +8,7 @@
 // _TZE204_/_TZE284_f5efvtbv stay on that def, as upstream.
 // z2m-source: tuya.ts #OXT-4CH-RELAY-AC.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -26,10 +27,15 @@ struct cfg {
         ::zhc::tuya::dp::numeric(8, "countdown_l2", 1),
         ::zhc::tuya::dp::numeric(9, "countdown_l3", 1),
         ::zhc::tuya::dp::numeric(10, "countdown_l4", 1),
+        // z2m valueConverter.powerOnBehavior is a plain-number lookup (tuya.ts:7677-7680): a value datapoint reads too; the write stays an enum.
         ::zhc::tuya::dp::enum_lookup(14, "power_on_behavior_l1", kPowerOnBehavior, 3),
+        ::zhc::tuya::dp::lookup_twin(14, "power_on_behavior_l1", kPowerOnBehavior, 3, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::enum_lookup(15, "power_on_behavior_l2", kPowerOnBehavior, 3),
+        ::zhc::tuya::dp::lookup_twin(15, "power_on_behavior_l2", kPowerOnBehavior, 3, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::enum_lookup(16, "power_on_behavior_l3", kPowerOnBehavior, 3),
+        ::zhc::tuya::dp::lookup_twin(16, "power_on_behavior_l3", kPowerOnBehavior, 3, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::enum_lookup(17, "power_on_behavior_l4", kPowerOnBehavior, 3),
+        ::zhc::tuya::dp::lookup_twin(17, "power_on_behavior_l4", kPowerOnBehavior, 3, ::zhc::TuyaDpType::Numeric),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };

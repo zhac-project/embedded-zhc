@@ -1253,7 +1253,8 @@ namespace {
 const TuyaDpMapEntry* find_entry_by_key(const TuyaDatapointMap& map,
                                          std::string_view key) {
     for (std::uint8_t i = 0; i < map.count; ++i) {
-        if (map.entries[i].out_key &&
+        // A decode-only row (the twin of a plain-number lookup, dp::lookup_twin) never takes a write.
+        if (map.entries[i].out_key && !(map.entries[i].flags & kTuyaDpFlagDecodeOnly) &&
             key == map.entries[i].out_key) {
             return &map.entries[i];
         }
@@ -1384,6 +1385,21 @@ bool encode_numeric(const TuyaDpMapEntry& e, const Value& in,
     return true;
 }
 
+// A label that is a plain integer ("60", "-1", "0"; no sign but '-', no leading zero: the key a JS number's decimal text names).
+bool label_as_int(const char* s, std::int64_t& out) {
+    if (!s || !*s) return false;
+    const bool neg = *s == '-';
+    if (neg) ++s;
+    if (!*s || (*s == '0' && (s[1] || neg))) return false;
+    std::int64_t v = 0;
+    for (; *s; ++s) {
+        if (*s < '0' || *s > '9' || v > 100000000000LL) return false;
+        v = v * 10 + (*s - '0');
+    }
+    out = neg ? -v : v;
+    return true;
+}
+
 bool encode_enum(const TuyaDpMapEntry& e, const Value& in,
                   std::uint8_t out_val[1]) {
     // kTuyaDpFlagEnumBool (W6-T7a): a Binary expose writes its boolean; the table lists the true raw value of a
@@ -1413,12 +1429,25 @@ bool encode_enum(const TuyaDpMapEntry& e, const Value& in,
         out_val[0] = b ? on : static_cast<std::uint8_t>(1 - on);
         return true;
     }
-    if (in.type == ValueType::Uint) {
-        out_val[0] = static_cast<std::uint8_t>(in.u);
-        return true;
-    }
-    if (in.type == ValueType::Int) {
-        out_val[0] = static_cast<std::uint8_t>(in.i);
+    // A number. z2m getFromLookup(number, lookup) (lib/utils.ts:723-726) reads it as the key with its decimal text: lookup({"1": enum(0), ...
+    // "5": enum(4)}) takes 3 -> enum(2), and a number no key names sends nothing. A table with a numeric label reads a number that way
+    // (fan_switch fan_speed, the hold / keep time tables, MW836P relay_delay); any other table keeps the number as the raw enum value, as
+    // before (a rule or script that wrote the index keeps working; z2m would send nothing).
+    if (in.type == ValueType::Uint || in.type == ValueType::Int) {
+        const bool huge = in.type == ValueType::Uint && in.u > static_cast<std::uint64_t>(INT64_MAX);
+        const std::int64_t n = in.type == ValueType::Int ? in.i : static_cast<std::int64_t>(in.u);
+        bool numeric_labels = false;
+        for (std::uint8_t i = 0; e.enum_table && i < e.enum_count; ++i) {
+            std::int64_t label = 0;
+            if (!label_as_int(e.enum_table[i].label, label)) continue;
+            numeric_labels = true;
+            if (!huge && label == n) {
+                out_val[0] = static_cast<std::uint8_t>(e.enum_table[i].value);
+                return true;
+            }
+        }
+        if (numeric_labels) return false;
+        out_val[0] = static_cast<std::uint8_t>(in.type == ValueType::Uint ? in.u : static_cast<std::uint64_t>(in.i));
         return true;
     }
     if (in.type == ValueType::StringRef && in.str && e.enum_table) {
