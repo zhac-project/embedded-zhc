@@ -95,6 +95,10 @@ extern const PreparedDefinition kDefGen__TZE284_tuhfx7tf{
     .to_zigbee_count=sizeof(kTz__TZE284_tuhfx7tf)/sizeof(kTz__TZE284_tuhfx7tf[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
     .on_event=nullptr,
+    .config_steps=::zhc::tuya::kConfigStepsTuyaPoll10,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaPollCount,
+    .config_callbacks=::zhc::tuya::kConfigCallbacksTuyaDataQuery,
+    .config_callbacks_count=::zhc::tuya::kConfigCallbacksTuyaDataQueryCount,
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 }  // namespace zhc::devices::tuya

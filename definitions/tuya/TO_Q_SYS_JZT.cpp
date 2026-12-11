@@ -114,6 +114,10 @@ extern const PreparedDefinition kDef_TO_Q_SYS_JZT_dp{
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .config_steps=::zhc::tuya::kConfigStepsTuyaPoll10,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaPollCount,
+    .config_callbacks=::zhc::tuya::kConfigCallbacksTuyaDataQuery,
+    .config_callbacks_count=::zhc::tuya::kConfigCallbacksTuyaDataQueryCount,
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 

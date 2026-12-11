@@ -7,6 +7,7 @@
 // `// z2m-source:` provenance line.
 
 #include "zhc/runtime/definition.hpp"
+#include "zhc/runtime/poll.hpp"
 #include "zhc/types.hpp"
 #include "zhc/zcl/tuya_dp.hpp"
 
@@ -81,6 +82,31 @@ bool value_as_bool(const Value& in, bool& out);
 // its own calls it from its Announce branch; one without sets `.on_event = on_event_query_on_announce`.
 bool send_data_query(RuntimeContext& ctx, std::uint8_t endpoint = 1);
 void on_event_query_on_announce(std::uint16_t device_index, EventId event_id, RuntimeContext& ctx);
+
+// ── dataQuery poll ─────────────────────────────────────────────────
+//
+// z2m tuyaBase({queryIntervalSeconds: N}) (lib/tuya.ts:4782-4791, modernExtend.poll) sends the same dataQuery to the
+// first endpoint every N seconds, for devices that do not report on their own (TOWSMR1 10 s, TOQCB2-80 180 s ...).
+// A config step flagged kStepFlagPoll runs on the hub's poll scheduler (zhc/runtime/poll.hpp: for a device that stays
+// awake; an interval under kPollMinS runs at kPollMinS); its Callback gets the configure hooks, so
+// `config_cb_data_query` is `send_data_query` on the step's endpoint. A def wires one of the lists below:
+//   .config_steps=kConfigStepsTuyaPoll<N>, .config_steps_count=kConfigStepsTuyaPollCount,
+//   .config_callbacks=kConfigCallbacksTuyaDataQuery, .config_callbacks_count=kConfigCallbacksTuyaDataQueryCount
+// A def with steps or callbacks of its own builds its list with data_query_poll_step instead (at most
+// kPollRowsMax poll steps per definition).
+bool config_cb_data_query(std::uint16_t device_nwk, std::uint8_t endpoint, RuntimeContext& ctx);
+
+constexpr ::zhc::ConfigStep data_query_poll_step(std::uint16_t interval_s, std::uint8_t cb_index) {
+    return { ::zhc::ConfigStepOp::Callback, 1, 0, cb_index, ::zhc::kStepFlagPoll, nullptr, 0, interval_s, 0 };
+}
+
+inline constexpr ::zhc::ConfigStep kConfigStepsTuyaPoll10[]  = { data_query_poll_step(10, 0) };
+inline constexpr ::zhc::ConfigStep kConfigStepsTuyaPoll60[]  = { data_query_poll_step(60, 0) };
+inline constexpr ::zhc::ConfigStep kConfigStepsTuyaPoll180[] = { data_query_poll_step(180, 0) };
+inline constexpr ::zhc::ConfigStep kConfigStepsTuyaPoll600[] = { data_query_poll_step(600, 0) };
+inline constexpr std::uint8_t kConfigStepsTuyaPollCount = 1;
+inline constexpr ::zhc::ConfigCallbackFn kConfigCallbacksTuyaDataQuery[] = { &config_cb_data_query };
+inline constexpr std::uint8_t kConfigCallbacksTuyaDataQueryCount = 1;
 
 // ── fz_tuya_datapoints ─────────────────────────────────────────────
 //

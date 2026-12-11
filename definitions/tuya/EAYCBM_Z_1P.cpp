@@ -16,8 +16,9 @@
 //     the merged device state (multi-key read-modify-write), which a ZHC tz
 //     converter cannot do. The breaker / threshold keys are read-only here.
 //   * dp19 `breaker_id` — a string datapoint; no string DP codec here.
-//   * queryOnDeviceAnnounce — the 2P variant only reports dp17/18 when
-//     queried; no DP query on announce here.
+//
+// queryOnDeviceAnnounce (z2m tuya.ts:3318): the 2P variant only reports dp17/18
+// when queried, so an Announce sends the dataQuery (on_event_query_on_announce).
 //
 // z2m-source: tuya.ts #EAYCBM-Z-1P.
 #include "definitions/tuya/_shared.hpp"
@@ -94,7 +95,7 @@ extern const PreparedDefinition kDef_EAYCBM_Z_1P{
     .white_labels=kWL, .white_labels_count=sizeof(kWL)/sizeof(kWL[0]),
     .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=::zhc::tuya::on_event_query_on_announce,
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 

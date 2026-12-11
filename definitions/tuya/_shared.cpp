@@ -1585,6 +1585,10 @@ void on_event_query_on_announce(std::uint16_t, EventId event_id, RuntimeContext&
     if (event_id == EventId::Announce) (void)send_data_query(ctx);
 }
 
+bool config_cb_data_query(std::uint16_t, std::uint8_t endpoint, RuntimeContext& ctx) {
+    return send_data_query(ctx, endpoint);
+}
+
 bool tz_tuya_datapoints(std::string_view key,
                          const Value& input,
                          const TzConverter& self,

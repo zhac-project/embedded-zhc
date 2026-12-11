@@ -58,6 +58,14 @@
 // duration 0, strobe duty 0, strobe level 3}; `volume` = attr 0x0002 u8 mapNumberRange(v, 0, 100, 100, 10) (sbpc1zrb: v == 0 ? 0 :
 // mapNumberRange(v, 1, 100, 100, 33)); `duration` = maxDuration. Exposes alarm (binary), volume (0..100); no `action`; binds genPowerCfg only
 // (the hub supplement adds it, with battery).
+//
+// Task 17: dataQuery on announce (the rest) and the periodic dataQuery poll (lib/tuya.ts:4742-4752 queryOnDeviceAnnounce, :4782-4791
+// queryIntervalSeconds = modernExtend.poll; devices/tuya.ts). Announce: EAYCBM-Z-1P :3318, TS020C :3464, TS0601_temperature_humidity_sensor_2
+// :4612, ZTH05Z :4691 (not _TZE2841000000_qf5mzewi), air_quality_sensor_3 :4943, co2_temperature_humidity_sensor :5034, Pro Line X10 :15725,
+// RSH-HS06 :17763, BLE-YL01 :22149, smart_temperature_switch :29667, MS032Z :32218; not PM2.5_airbox (:4960 tuyaBase({dp: true})). Poll:
+// BLE-YL01 600 s (:22151), TOWSMR1 10 s (:22470), TO-Q-SYS-JZT 10 s (:22743), TOQCB2-80 180 s (:23724), TO-Q-SA1 60 s (:27325). SPM01V2.5
+// (:19351-19372, setupSpm01v25Polling :800-813): dataQuery on announce and every 10 s, but _TZE200_iwn0gpzz ignores dataQuery and gets DP35
+// enum 1 (sendDataPointEnum) instead.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -3412,6 +3420,219 @@ void t16_enum_label_twins() {
     t16_twin_order();
 }
 
+// ── Task 17: dataQuery on announce (rest) and the dataQuery poll ────
+struct T17Fp { const char* model; const char* mfr; };
+
+std::size_t t17_poll_rows(const PreparedDefinition& d) {
+    std::size_t n = 0;
+    for (std::size_t i = 0; d.config_steps && i < d.config_steps_count; ++i) n += is_poll_step(d.config_steps[i]);
+    return n;
+}
+
+void t17_helper() {
+    const ConfigStep s = tuya::data_query_poll_step(60, 3);
+    check(s.op == ConfigStepOp::Callback && s.endpoint == 1 && s.cmd_id == 3 && s.flags == kStepFlagPoll && s.payload == nullptr &&
+              s.payload_len == 0 && s.wait_ms == 60 && s.manu_code == 0 && is_poll_step(s),
+          "t17_helper: data_query_poll_step(60, 3) is {Callback, ep 1, cb 3, kStepFlagPoll, interval 60 s}");
+    check(tuya::kConfigStepsTuyaPoll10[0].wait_ms == 10 && tuya::kConfigStepsTuyaPoll60[0].wait_ms == 60 &&
+              tuya::kConfigStepsTuyaPoll180[0].wait_ms == 180 && tuya::kConfigStepsTuyaPoll600[0].wait_ms == 600 &&
+              tuya::kConfigStepsTuyaPollCount == 1 && tuya::kConfigCallbacksTuyaDataQueryCount == 1,
+          "t17_helper: the shared poll lists carry 10 / 60 / 180 / 600 s");
+    Rec r;
+    RuntimeContext& ctx = rec_ctx(r);
+    check(tuya::config_cb_data_query(0x1234, 1, ctx) && r.cmds.size() == 1 && r.cmds[0].ep == 1 && r.cmds[0].cluster == 0xEF00 &&
+              r.cmds[0].cmd == 0x03 && r.cmds[0].payload.empty() && r.cmds[0].manu == 0,
+          "t17_helper: config_cb_data_query sends dataQuery (0xEF00 cmd 0x03, empty) on endpoint 1");
+    check(tuya::config_cb_data_query(0x1234, 2, ctx) && r.cmds.size() == 2 && r.cmds[1].ep == 2,
+          "t17_helper: config_cb_data_query sends to the step's endpoint");
+    ctx.configure_cmd = nullptr;
+    check(!tuya::config_cb_data_query(0x1234, 1, ctx) && r.cmds.size() == 2, "t17_helper: config_cb_data_query is false without configure_cmd");
+    g_rec = nullptr;
+    check(tuya::kConfigCallbacksTuyaDataQuery[0] == &tuya::config_cb_data_query, "t17_helper: the shared callback list is config_cb_data_query");
+}
+
+// z2m queryOnDeviceAnnounce: Announce sends exactly one dataQuery (t8_expect_query's checks; messages carry the Task 17 name).
+void t17_expect_announce(const char* model, const char* mfr) {
+    char who[96];
+    std::snprintf(who, sizeof who, "t17_announce_poll: %s / %s", model, mfr);
+    const PreparedDefinition* d = resolve(model, mfr);
+    char what[192];
+    std::snprintf(what, sizeof what, "%s resolves", who);
+    check(d != nullptr, what);
+    if (!d) return;
+    std::snprintf(what, sizeof what, "%s has an on_event", who);
+    check(d->on_event != nullptr, what);
+    if (!d->on_event) return;
+    const Rec a = t8_announce(*d, EventId::Announce);
+    std::snprintf(what, sizeof what, "%s Announce sends exactly one dataQuery {ep 1, 0xEF00, cmd 0x03, empty}", who);
+    check(a.cmds.size() == 1 && a.cmds[0].ep == 1 && a.cmds[0].cluster == 0xEF00 && a.cmds[0].cmd == 0x03 && a.cmds[0].payload.empty() &&
+              a.cmds[0].manu == 0 && a.reads.empty() && a.binds.empty(), what);
+    std::snprintf(what, sizeof what, "%s FirstSeen and Checkin send nothing", who);
+    check(t8_announce(*d, EventId::FirstSeen).cmds.empty() && t8_announce(*d, EventId::Checkin).cmds.empty(), what);
+}
+
+void t17_expect_no_announce(const char* model, const char* mfr, const char* why) {
+    const PreparedDefinition* d = resolve(model, mfr);
+    char what[192];
+    std::snprintf(what, sizeof what, "t17_announce_poll: %s / %s has no on_event (%s)", model, mfr, why);
+    check(d && !d->on_event, what);
+}
+
+// A definition with one dataQuery poll row: a Callback of `interval_s` s whose callback (run the way the hub runs a poll: the step's
+// endpoint, no configure_sleep) sends dataQuery; run_configure skips it and sends no dataQuery of its own.
+void t17_expect_poll(const char* model, const char* mfr, std::uint16_t interval_s) {
+    char who[96];
+    std::snprintf(who, sizeof who, "t17_announce_poll: %s / %s", model, mfr);
+    char what[256];
+    const PreparedDefinition* d = resolve(model, mfr);
+    std::snprintf(what, sizeof what, "%s resolves", who);
+    check(d != nullptr, what);
+    if (!d) return;
+    std::snprintf(what, sizeof what, "%s has exactly one poll row (at most %zu allowed)", who, kPollRowsMax);
+    check(t17_poll_rows(*d) == 1 && t17_poll_rows(*d) <= kPollRowsMax, what);
+    const ConfigStep* st = nullptr;
+    for (std::size_t i = 0; d->config_steps && i < d->config_steps_count; ++i)
+        if (is_poll_step(d->config_steps[i])) st = &d->config_steps[i];
+    if (!st) return;
+    std::snprintf(what, sizeof what, "%s polls every %u s with a Callback on endpoint 1", who, unsigned(interval_s));
+    check(st->op == ConfigStepOp::Callback && st->wait_ms == interval_s && st->wait_ms >= kPollMinS && st->endpoint == 1, what);
+    std::snprintf(what, sizeof what, "%s poll callback exists", who);
+    const bool cb_ok = d->config_callbacks && st->cmd_id < d->config_callbacks_count && d->config_callbacks[st->cmd_id];
+    check(cb_ok, what);
+    if (!cb_ok) return;
+    Rec r;
+    RuntimeContext& ctx = rec_ctx(r);
+    ctx.configure_sleep = nullptr;
+    const bool sent = d->config_callbacks[st->cmd_id](0x1234, st->endpoint ? st->endpoint : 1, ctx);
+    std::snprintf(what, sizeof what, "%s poll callback sends one dataQuery {ep 1, 0xEF00, cmd 0x03, empty}", who);
+    check(sent && r.cmds.size() == 1 && r.cmds[0].ep == 1 && r.cmds[0].cluster == 0xEF00 && r.cmds[0].cmd == 0x03 &&
+              r.cmds[0].payload.empty() && r.cmds[0].manu == 0 && r.reads.empty(), what);
+    g_rec = nullptr;
+    Rec c;
+    RuntimeContext& cctx = rec_ctx(c);
+    const bool ok = run_configure(*d, cctx);
+    g_rec = nullptr;
+    std::snprintf(what, sizeof what, "%s configure skips the poll row (no command sent, still succeeds)", who);
+    check(ok && c.cmds.empty(), what);
+}
+
+void t17_announce() {
+    // z2m tuyaBase({queryOnDeviceAnnounce: true}) (tuya.ts line in the header comment).
+    t17_expect_announce("TS0601", "_TZE204_davzgqq0");                       // EAYCBM-Z-1P
+    t17_expect_announce("TS020C", "_TZ3000_t17ts020c");                      // TS020C (zigbeeModel, any manufacturer)
+    // TS0601_temperature_humidity_sensor_2, tuya.ts:4590-4606 (24 fingerprints)
+    const char* const sensor2[] = {
+        "_TZE200_yjjdcqsq", "_TZE284_9yapgbuv", "_TZE200_9yapgbuv", "_TZE200_utkemkbs", "_TZE204_utkemkbs", "_TZE284_utkemkbs",
+        "_TZE204_9yapgbuv", "_TZE204_upagmta9", "_TZE200_cirvgep4", "_TZE204_d7lpruvi", "_TZE200_upagmta9", "_TZE204_yjjdcqsq",
+        "_TZE204_jygvp6fk", "_TZE204_cirvgep4", "_TZE284_yjjdcqsq", "_TZE200_d7lpruvi", "_TZE284_hdyjyqjm", "_TZE284_d7lpruvi",
+        "_TZE284_upagmta9", "_TZE204_ksz749x8", "_TZE204_1wnh8bqp", "_TZE284_1wnh8bqp", "_TZE284_ksz749x8", "_TZE204_kwi6bbk4"};
+    for (const char* m : sensor2) t17_expect_announce("TS0601", m);
+    // ZTH05Z (tuya.ts:4680-4691): every manufacturer but _TZE2841000000_qf5mzewi.
+    for (const char* m : {"_TZE200_vvmbj46n", "_TZE284_vvmbj46n", "_TZE200_w6n8jeuu", "_TZE284_cwyqwqbf"}) t17_expect_announce("TS0601", m);
+    t17_expect_announce("TS0601", "_TZE204_vw5ufrvc");                       // TS0601_air_quality_sensor_3
+    t17_expect_announce("TS0601", "_TZE204_pkpfn9hc");                       // TS0601_co2_temperature_humidity_sensor
+    t17_expect_announce("TS0601", "_TZE284_rfpyqax9");                       // Pro Line X10 (Tervix)
+    t17_expect_announce("TS0601", "_TZE204_rfpyqax9");
+    t17_expect_announce("TS0601", "_TZE200_ysm4dsb1");                       // RSH-HS06
+    t17_expect_announce("TS0601", "_TZE200_v1jqz5cy");                       // BLE-YL01
+    t17_expect_announce("TS0601", "_TZE200_d9mzkhoq");
+    t17_expect_announce("TS0601", "_TZE284_roujjevx");                       // TS0601_smart_temperature_switch
+    t17_expect_announce("TS0601", "_TZE284_rovbuqdo");                       // MS032Z
+    // The shared defs keep their other models: the second definition in the air-quality file is not given the hook.
+    const PreparedDefinition* aq2 = named("TS0601_air_quality_sensor_2");
+    check(aq2 && !aq2->on_event, "t17_announce_poll: TS0601_air_quality_sensor_2 (no queryOnDeviceAnnounce in z2m) has no on_event");
+    // z2m has none of these: PM2.5_airbox tuyaBase({dp: true}) :4960; TOWSMR1 / TO-Q-SYS-JZT / TOQCB2-80 / TO-Q-SA1 only poll.
+    t17_expect_no_announce("TS0601", "_TZE284_it9utkro", "PM2.5_airbox tuyaBase({dp: true}), tuya.ts:4960");
+    t17_expect_no_announce("TS0601", "_TZE284_kobbcyum", "TOWSMR1 only polls, tuya.ts:22470");
+    t17_expect_no_announce("TS0601", "_TZE284_6ocnqlhn", "TO-Q-SYS-JZT only polls, tuya.ts:22743");
+    t17_expect_no_announce("TS0601", "_TZE284_q22avxbv", "TOQCB2-80 only polls, tuya.ts:23724");
+    t17_expect_no_announce("TS0601", "_TZE284_pglpvdar", "TO-Q-SA1 only polls, tuya.ts:27325");
+    // ZTH05Z _TZE284_qf5mzewi shares one definition with _TZE2841000000_qf5mzewi, which z2m must NOT query (tuya.ts:4683-4691: battery
+    // drain). The hub gives on_event no manufacturer name, so neither is queried (deferred: report).
+    t17_expect_no_announce("TS0601", "_TZE2841000000_qf5mzewi", "z2m excludes it, tuya.ts:4691");
+    t17_expect_no_announce("TS0601", "_TZE284_qf5mzewi", "same definition as the excluded _TZE2841000000_qf5mzewi");
+}
+
+void t17_poll() {
+    for (const char* m : {"_TZE204_kobbcyum", "_TZE284_kobbcyum", "_TZE284_hecsejsb", "_TZE284_432zhuwe", "_TZE204_432zhuwe",
+                          "_TZE284_s5vuaadg", "_TZE284_tuhfx7tf", "_TZE204_tuhfx7tf"})
+        t17_expect_poll("TS0601", m, 10);                                    // TOWSMR1, queryIntervalSeconds: 10
+    t17_expect_poll("TS0601", "_TZE284_6ocnqlhn", 10);                       // TO-Q-SYS-JZT, 10
+    for (const char* m : {"_TZE284_q22avxbv", "_TZE204_q22avxbv", "_TZE204_mrffaamu", "_TZE204_tzreobvu", "_TZE284_mrffaamu",
+                          "_TZE284_tzreobvu", "_TZE284_9xstqowh", "_TZE284_kv1nvirl", "_TZE284_lyqazpe6", "_TZE204_lyqazpe6"})
+        t17_expect_poll("TS0601", m, 180);                                   // TOQCB2-80, 3 * 60
+    for (const char* m : {"_TZE284_pglpvdar", "_TZE284_4hdbt6rn"}) t17_expect_poll("TS0601", m, 60);   // TO-Q-SA1, 60
+    for (const char* m : {"_TZE200_v1jqz5cy", "_TZE200_d9mzkhoq"}) t17_expect_poll("TS0601", m, 600);  // BLE-YL01, 10 * 60 (backlight poll deferred)
+    // A definition that only announces has no poll row: z2m sets no queryIntervalSeconds on it.
+    for (const char* m : {"_TZE204_davzgqq0", "_TZE204_vw5ufrvc", "_TZE204_pkpfn9hc", "_TZE284_rfpyqax9", "_TZE200_ysm4dsb1",
+                          "_TZE284_roujjevx", "_TZE284_rovbuqdo", "_TZE200_vvmbj46n", "_TZE204_cirvgep4"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        char what[128];
+        std::snprintf(what, sizeof what, "t17_announce_poll: %s announces only, no poll row", m);
+        check(d && t17_poll_rows(*d) == 0, what);
+    }
+}
+
+// SPM01V2.5 (tuya.ts:19351-19372 onEvent; setupSpm01v25Polling :800-813): a dataQuery on announce and every data_report_duration s
+// (default 10, the hub's shortest); _TZE200_iwn0gpzz ignores dataQuery and gets sendDataPointEnum(35, 1) instead.
+void t17_spm01v25() {
+    struct Fp { const char* mfr; bool dp35; };
+    for (const Fp f : {Fp{"_TZE204_iwn0gpzz", false}, Fp{"_TZE284_iwn0gpzz", false}, Fp{"_TZE200_iwn0gpzz", true}}) {
+        char who[96];
+        std::snprintf(who, sizeof who, "t17_spm01v25: %s", f.mfr);
+        char what[256];
+        const PreparedDefinition* d = resolve("TS0601", f.mfr);
+        std::snprintf(what, sizeof what, "%s is SPM01V2.5", who);
+        check(is(d, "SPM01V2.5"), what);
+        if (!d) continue;
+        if (f.dp35) {
+            check(d->on_event != nullptr, "t17_spm01v25: _TZE200_iwn0gpzz has an on_event");
+            if (d->on_event) {
+                const Rec a = t8_announce(*d, EventId::Announce);
+                const Bytes want = {0x00, 0x01, 35, 0x04, 0x00, 0x01, 0x01};   // seq 1, DP35, enum, 1 byte, value 1
+                check(a.cmds.size() == 1 && a.cmds[0].ep == 1 && a.cmds[0].cluster == 0xEF00 && a.cmds[0].cmd == 0x00 &&
+                          a.cmds[0].payload == want && a.cmds[0].manu == 0,
+                      "t17_spm01v25: _TZE200_iwn0gpzz Announce sends DP35 enum 1 (dataRequest), not a dataQuery");
+            }
+        } else {
+            t17_expect_announce("TS0601", f.mfr);
+        }
+        // The poll: one row, 10 s, callback sends the same query as the announce.
+        std::snprintf(what, sizeof what, "%s has exactly one poll row, a Callback every 10 s", who);
+        const ConfigStep* st = nullptr;
+        for (std::size_t i = 0; d->config_steps && i < d->config_steps_count; ++i)
+            if (is_poll_step(d->config_steps[i])) st = &d->config_steps[i];
+        check(t17_poll_rows(*d) == 1 && st && st->op == ConfigStepOp::Callback && st->wait_ms == 10 && st->endpoint == 1, what);
+        if (!st || !d->config_callbacks || st->cmd_id >= d->config_callbacks_count || !d->config_callbacks[st->cmd_id]) {
+            check(false, "t17_spm01v25: poll callback exists");
+            continue;
+        }
+        Rec r;
+        RuntimeContext& ctx = rec_ctx(r);
+        ctx.configure_sleep = nullptr;
+        const bool sent = d->config_callbacks[st->cmd_id](0x1234, 1, ctx);
+        g_rec = nullptr;
+        if (f.dp35) {
+            const Bytes want = {0x00, 0x01, 35, 0x04, 0x00, 0x01, 0x01};
+            std::snprintf(what, sizeof what, "%s poll sends DP35 enum 1", who);
+            check(sent && r.cmds.size() == 1 && r.cmds[0].cluster == 0xEF00 && r.cmds[0].cmd == 0x00 && r.cmds[0].payload == want, what);
+        } else {
+            std::snprintf(what, sizeof what, "%s poll sends dataQuery", who);
+            check(sent && r.cmds.size() == 1 && r.cmds[0].cluster == 0xEF00 && r.cmds[0].cmd == 0x03 && r.cmds[0].payload.empty(), what);
+        }
+    }
+    // SPM02 / SPM01 (other z2m models in the same file) get neither.
+    const PreparedDefinition* spm02 = resolve("TS0601", "_TZE284_ves1ycwx");
+    check(spm02 && !spm02->on_event && t17_poll_rows(*spm02) == 0, "t17_spm01v25: SPM02 (_TZE284_ves1ycwx) gets no announce and no poll");
+}
+
+void t17_announce_poll() {
+    t17_helper();
+    t17_announce();
+    t17_poll();
+    t17_spm01v25();
+}
+
 int main() {
     t1_ae720k_state();
     t2_pa44z_match();
@@ -3431,6 +3652,7 @@ int main() {
     t14_cover_state();
     t15_calibration_error();
     t16_enum_label_twins();
+    t17_announce_poll();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

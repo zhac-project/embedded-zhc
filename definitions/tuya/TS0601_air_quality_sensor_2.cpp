@@ -40,9 +40,10 @@ extern const PreparedDefinition kDef_TS0601_air_quality_sensor_2{
 
 // TS0601_air_quality_sensor_3, 5-in-1 air quality sensor, TS0601
 // _TZE204_vw5ufrvc (z2m v26.139.0): the sensor_2 datapoints with humidity
-// raw. tuyaBase({dp, queryOnConfigure, queryOnDeviceAnnounce}); the hub has no
-// Tuya dataQuery, and upstream notes CO2 / VOC / HCHO are only reported after
-// one (temperature and humidity report on their own). Configure = magic packet.
+// raw. tuyaBase({dp, queryOnConfigure, queryOnDeviceAnnounce}): upstream notes
+// CO2 / VOC / HCHO are only reported after a dataQuery (temperature and humidity
+// report on their own), so the hub sends one at configure and on Announce.
+// Configure = magic packet.
 // z2m-source: tuya.ts #TS0601_air_quality_sensor_3.
 namespace zhc::devices::tuya {
 namespace {
@@ -68,7 +69,7 @@ extern const PreparedDefinition kDef_TS0601_air_quality_sensor_3{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX3::fz_list,.from_zigbee_count=FX3::fz_count,
     .to_zigbee=FX3::tz_list,.to_zigbee_count=FX3::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=::zhc::tuya::on_event_query_on_announce,
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 

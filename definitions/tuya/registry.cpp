@@ -1056,6 +1056,7 @@ extern const PreparedDefinition kDefTZE200_siren;
 extern const PreparedDefinition kDef_SPM01;
 // R10 W2 (Tuya)
 extern const PreparedDefinition kDef_SPM01V25;
+extern const PreparedDefinition kDef_SPM01V25_tze200;
 extern const PreparedDefinition kDef_SPM02;
 extern const PreparedDefinition kDef_ME173;
 extern const PreparedDefinition kDef_SP107E_Zigbee;
@@ -2304,6 +2305,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_siren,
     &kDef_SPM01,
     &kDef_SPM01V25,
+    &kDef_SPM01V25_tze200,
     &kDef_SPM02,
     &kDef_ME173,
     &kDef_SP107E_Zigbee,

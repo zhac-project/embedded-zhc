@@ -56,5 +56,9 @@ extern const PreparedDefinition kDefGen__TZE200_d9mzkhoq{
     .to_zigbee=kTz__TZE200_d9mzkhoq,
     .to_zigbee_count=sizeof(kTz__TZE200_d9mzkhoq)/sizeof(kTz__TZE200_d9mzkhoq[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=::zhc::tuya::on_event_query_on_announce,
+    .config_steps=::zhc::tuya::kConfigStepsTuyaPoll600,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaPollCount,
+    .config_callbacks=::zhc::tuya::kConfigCallbacksTuyaDataQuery,
+    .config_callbacks_count=::zhc::tuya::kConfigCallbacksTuyaDataQueryCount };
 }  // namespace zhc::devices::tuya

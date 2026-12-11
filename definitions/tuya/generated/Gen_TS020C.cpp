@@ -64,7 +64,7 @@ extern const PreparedDefinition kDefGen_TS020C{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzGen_TS020C,.from_zigbee_count=sizeof(kFzGen_TS020C)/sizeof(kFzGen_TS020C[0]),
     .to_zigbee=kTz_Gen_TS020C,.to_zigbee_count=sizeof(kTz_Gen_TS020C)/sizeof(kTz_Gen_TS020C[0]),
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=::zhc::tuya::on_event_query_on_announce,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };

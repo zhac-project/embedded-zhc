@@ -70,11 +70,32 @@ extern const PreparedDefinition kDef_SPM01{
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr };
 
 // ── SPM01V2.5 / SPM02 (z2m v26.133.0, #13599) ─────────────────────────
-// Thresholds are read-only (multi-key RMW writes not ported), the polling /
-// DP query on announce is not ported, and DP18 id 8 is emitted as-is (no
-// sticky "keep the user's < 30 s interval" rule). energy_reset follows
-// Nou_D4Z: write false (what upstream's `reset` sends for "RESET").
+// Thresholds are read-only (multi-key RMW writes not ported) and DP18 id 8 is
+// emitted as-is (no sticky "keep the user's < 30 s interval" rule).
+// energy_reset follows Nou_D4Z: write false (what upstream's `reset` sends for
+// "RESET").
+//
+// SPM01V2.5 stops reporting unless it is polled (z2m #30506): z2m's onEvent
+// (tuya.ts:19351-19372, setupSpm01v25Polling :800-813) sends a query on every
+// deviceAnnounce and every `data_report_duration` s (default 10, clamped
+// 5..3600). Here: a query on Announce and a hub poll every 10 s, the default
+// and the hub's shortest (a user-set data_report_duration cannot move a
+// definition poll; and 5 s runs at 10 s). The query is dataQuery, except for
+// `_TZE200_iwn0gpzz`, which ignores it and is asked with sendDataPointEnum
+// (35, 1); the hub gives a definition no manufacturer name, so that one is a
+// definition of its own (kDef_SPM01V25_tze200).
 namespace {
+// sendDataPointEnum(endpoint, 35, 1): dataRequest, Tuya seq 1, DP35 enum, one byte, value 1.
+bool send_dp35(RuntimeContext& ctx, std::uint8_t endpoint) {
+    static constexpr std::uint8_t kBody[] = { 0x00, 0x01, 35, 0x04, 0x00, 0x01, 0x01 };
+    return ctx.configure_cmd &&
+           ctx.configure_cmd(ctx.device_index, endpoint, 0xEF00, 0x00, kBody, sizeof(kBody), kStepFlagDisableDefaultResponse, 0, 0);
+}
+bool cb_query_dp35(std::uint16_t, std::uint8_t endpoint, RuntimeContext& ctx) { return send_dp35(ctx, endpoint); }
+void on_event_query_dp35(std::uint16_t, EventId event_id, RuntimeContext& ctx) {
+    if (event_id == EventId::Announce) (void)send_dp35(ctx, 1);
+}
+constexpr ConfigCallbackFn kCallbacksDp35[] = { &cb_query_dp35 };
 // spm01v25Thresholds: ids 1/3/4 alarm + value, 7/9 flag-only, 8 value-only.
 constexpr ::zhc::tuya::TuyaThresholdDef kV25Defs[] = {
     { 1, "over_current_alarm",   "over_current_threshold"  },
@@ -131,7 +152,8 @@ constexpr Expose kExposesV25[] = {
     { "energy_reset", ExposeType::Binary, ::zhc::Access::Set, nullptr,
       "Write false to reset the energy counters (the wire value upstream sends for RESET)", nullptr, 0, ExposeCategory::Config },
 };
-constexpr const char* kManusV25[] = { "_TZE200_iwn0gpzz", "_TZE204_iwn0gpzz", "_TZE284_iwn0gpzz" };
+constexpr const char* kManusV25[] = { "_TZE204_iwn0gpzz", "_TZE284_iwn0gpzz" };
+constexpr const char* kManusV25Tze200[] = { "_TZE200_iwn0gpzz" };   // asked with DP35, see above
 
 // spm02Thresholds: ids 1-4 alarm + value, 5/7/9 flag-only.
 constexpr ::zhc::tuya::TuyaThresholdDef kSpm02Defs[] = {
@@ -201,7 +223,27 @@ extern const PreparedDefinition kDef_SPM01V25{
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=FX25::fz_list, .from_zigbee_count=FX25::fz_count,
     .to_zigbee=FX25::tz_list, .to_zigbee_count=FX25::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=::zhc::tuya::on_event_query_on_announce,
+    .config_steps=::zhc::tuya::kConfigStepsTuyaPoll10,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaPollCount,
+    .config_callbacks=::zhc::tuya::kConfigCallbacksTuyaDataQuery,
+    .config_callbacks_count=::zhc::tuya::kConfigCallbacksTuyaDataQueryCount };
+// _TZE200_iwn0gpzz: the same device tables, queried with DP35 (see above).
+extern const PreparedDefinition kDef_SPM01V25_tze200{
+    .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
+    .manufacturer_name_prefix=nullptr,
+    .manufacturer_names=kManusV25Tze200, .manufacturer_names_count=sizeof(kManusV25Tze200)/sizeof(kManusV25Tze200[0]),
+    .model="SPM01V2.5", .vendor="Tuya",
+    .meta=nullptr,
+    .exposes=kExposesV25, .exposes_count=sizeof(kExposesV25)/sizeof(kExposesV25[0]),
+    .white_labels=nullptr, .white_labels_count=0,
+    .from_zigbee=FX25::fz_list, .from_zigbee_count=FX25::fz_count,
+    .to_zigbee=FX25::tz_list, .to_zigbee_count=FX25::tz_count,
+    .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=on_event_query_dp35,
+    .config_steps=::zhc::tuya::kConfigStepsTuyaPoll10,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaPollCount,
+    .config_callbacks=kCallbacksDp35,
+    .config_callbacks_count=sizeof(kCallbacksDp35)/sizeof(kCallbacksDp35[0]) };
 extern const PreparedDefinition kDef_SPM02{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
